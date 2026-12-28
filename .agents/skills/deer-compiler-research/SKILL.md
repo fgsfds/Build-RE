@@ -1,13 +1,16 @@
 ---
 name: deer-compiler-research
-description: Investigate Watcom C32 10.5 code generation and ABI questions for exact Deer-RE rewrites.
+description: Distinguish Deer-RE Watcom profiles, ABI contracts and the first code generation mismatch.
 ---
 
 # Compiler research
 
 Use matching-decomp `match-binary` for the ABI and `compiler-forensics` when comparing compiler profiles. Start with `python tools/restore.py context <unit>`.
 
-Use the [exact rewrite workflow](../deer-exact-restoration/SKILL.md) for the repository's compiler, verification commands, and production acceptance.
+Choose [the source profile](../../../docs/RESTORATION-WORKFLOW.md#source-profiles)
+for the module. Keep 10.5 bundled controls separate from Build 11.0, 11.0c
+and the full source kits. See [exact restoration](../deer-exact-restoration/SKILL.md)
+for acceptance.
 
 - Start with the tracked source span, original instructions, caller and consumer evidence, and the [attempt log](../../../docs/C-REWRITE-ATTEMPTS.md). Record the reference hash, logical address, flags, complete span, and expected relocations. Treat uncertain names and layouts as hypotheses.
 - Frame one compiler question with a predicted instruction or fixup change and a bounded variant budget. Test small stand-alone idioms where practical. Stop at the first useful result and save the exact candidate before another probe.

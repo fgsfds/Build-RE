@@ -2,10 +2,23 @@
 
 Work from the repository root on `main` with Python 3.12. Read
 [the exact build guide](EXACT-BUILD.md) for the pinned Watcom 10.5 inputs.
-Use matching-decomp on demand. Start with `match-binary` for source work and
-`verify-reconstruction` for ownership, OMF and LE comparisons. Keep the
-installed plugin outside the checkout. An independent original belongs
-only in ignored scratch. Never use a rebuilt image as its own reference.
+Keep the independent original in ignored scratch. Never use a rebuilt
+image as its own reference.
+
+## Matching-decomp
+
+Load the relevant installed skill and its specific guide. Keep the plugin
+out of construction. Local pins and checks determine acceptance.
+For these PowerShell examples, set `$skill` to the loaded `SKILL.md` path.
+
+```powershell
+$scripts = (Resolve-Path -LiteralPath (Join-Path (Split-Path -Parent $skill) '../../scripts')).Path
+$rekit = Join-Path $scripts 'rekit.py'
+python -B $rekit --help
+```
+
+For a reusable issue, follow the plugin's `references/maintenance.md`.
+If the plugin is unavailable, use local checks and flag missing evidence.
 
 ## Plan a batch
 
@@ -22,9 +35,6 @@ per-stage limit in seconds from 240. It leaves process locking, exit
 status and fresh PASS checks in place.
 
 ```powershell
-$plugins = "$HOME/.codex/plugins/cache/decomp-tools/matching-decomp"
-$kit = Get-ChildItem $plugins -Directory | Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
-$rekit = Join-Path $kit.FullName 'scripts/rekit.py'
 python tools/restore.py doctor --rekit $rekit
 python tools/restore.py plan --limit 10
 python tools/restore.py context getmousevalues
@@ -163,11 +173,16 @@ Record any adopted source revision and carry forward the license.
 Keep the exact Python linker as default. Spend about one fifth of restoration
 time investigating natural compiler units, symbol providers and conventional
 WMAKE, WLIB and WLINK builds. Start with independently linked subsystems.
-The native build must only use sources, pinned dependencies, a makefile and
-linker inputs. Keep the original and placement manifests on the verifier side.
-Check actual archive members, map providers, shared returns and native LE
-relocations. Count overlapping ranges once. Promote a new default only after
-clean builds reproduce the entire original and pass the same checks.
+Verify actual map providers, shared returns and native LE records. Count
+overlapping ranges once. A complete subsystem link can still select
+[precompiled members](EXACT-BUILD.md#binary-dependencies).
+
+Promote only when repeated clean WMAKE/WLINK builds reproduce Deer 1.06
+from source, including startup, runtime and the embedded stub. Require
+zero precompiled code. Exclude Python even from required staging, plus
+references, manual placement or relocation inventories, packing and patches.
+Verify full bytes, ordered relocations and regressions independently.
+Keep the bundled and optional source profiles working during migration.
 
 ## Ghidra tools
 

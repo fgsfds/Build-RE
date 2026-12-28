@@ -3,13 +3,20 @@ name: deer-restoration-coordination
 description: Coordinate bounded Deer-RE compiler research and C, ABI, or verifier reviews with isolated ownership and serialized compilation.
 ---
 
-# Rewrite coordination
+# Assign one bounded check
 
-Use the [routing guide](../../../docs/RESTORATION-AGENTS.md) and read the chosen profile once. Keep ready commands and CI observation with the integrator. When delegation is authorized, give each researcher one concrete question. Use the matching-decomp checks from the shared workflow.
+Use the [routing and CI guide](../../../docs/RESTORATION-AGENTS.md)
+only when needed. Choose `deer-helper` for low-cost read-only comparisons,
+`deer-research` for a new ABI hypothesis or `deer-review` for independent
+judgment. If the selected worker is unavailable, do the work locally.
+A clean report can be one sentence with the scope checked.
 
-- Give each child one question, an absolute checkout and runtime path, frozen inputs, owned scratch where applicable, a variant budget, required evidence, and a stop rule. Give a reviewer the request and raw evidence without a proposed verdict.
-- Run one windowless DOSBox compiler job at a time across the integrator and children. Freeze shared inputs during acceptance. Keep the compiler slot assigned until the running process exits.
-- The integrator owns production files, acceptance, measurements, documentation, commits, and authorized publication. Verify that promised artifacts exist before using the result.
-- Keep exact bytes, full context, LE fixup sites and targets, and measured attribution in scope. A focused review can finish while the integrator runs the full build.
-- Follow the [CI observation procedure](../../../docs/RESTORATION-AGENTS.md#ci-observation). For workflow comparisons, measure wall time through verified completion, including integration and revisions. Track requalification of saved candidates separately from fresh rewrites.
-- Configuration changes and bounded trials stay within their requested scope. If work is paused, stop new launches in that scope and retain live job handles until they can be observed or handed back.
+Verify returned evidence. Keep shared inputs frozen during acceptance.
+One exclusive windowless DOSBox slot covers this checkout, including
+workers. On pause, stop new launches and observe or hand back any live handle.
+Release the slot only after exit. Setup and bounded trials leave restoration paused.
+
+When comparing workflows, time equivalent inputs through integration and
+revisions. Distinguish requalification from fresh recovery. A focused
+review can finish while the integrator's final checks remain pending.
+Report check status separately from the review.

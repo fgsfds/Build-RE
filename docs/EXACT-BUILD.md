@@ -303,6 +303,11 @@ replacement needs provenance and license notices as well as the exact
 checks below. Do not add copied executables or new binary dependencies to
 the repository.
 
+Pinned objects can preserve an exact baseline during migration. Every one
+that supplies instructions still blocks [final acceptance](RESTORATION-WORKFLOW.md#historical-linking),
+including members selected implicitly from an archive. Verify the source
+replacement and its bindings before retiring the old provider.
+
 ## Watcom runtime
 
 All exact builds use the [recovered runtime](../src/runtime/README.md).

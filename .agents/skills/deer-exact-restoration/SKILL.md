@@ -1,6 +1,6 @@
 ---
 name: deer-exact-restoration
-description: Apply matching-decomp to Deer-RE's verified Watcom 10.5 build and its DOS/4G relocations.
+description: Apply matching-decomp to Deer-RE's bundled and historical source profiles and their DOS/4G relocations.
 ---
 
 # Exact C restoration
@@ -17,8 +17,8 @@ matching-decomp `match-binary` skill for source recovery and
 3. Compare compiler output, control flow, OMF addends and LE targets before
    integration. Check the entire enclosing public for shared paths. Keep the
    production owner until the replacement qualifies.
-4. Use focused batches during development. Finish once with the full clean
+4. Select the [build profile](../../../docs/RESTORATION-WORKFLOW.md#source-profiles). Use focused batches during development. Finish once with the full clean
    image and tests. Keep declared data, assembly, inline helpers, guards and
-   reused binaries separate from native C. Update the generated chart.
+   reused binaries separate from native C. Check the generated Markdown tables.
 5. Follow [exact verification](../../../docs/EXACT-BUILD.md) for the standard
    CI command and alternate DOSBox runner. Leave game smoke disabled.

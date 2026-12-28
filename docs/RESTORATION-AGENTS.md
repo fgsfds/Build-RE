@@ -1,12 +1,18 @@
 # Restoration work and CI
 
-Use the [batch workflow](RESTORATION-WORKFLOW.md) directly. The optional
-[research](../.codex/agents/deer-research.toml) and
-[review](../.codex/agents/deer-review.toml) profiles support independently
-assigned questions. Follow the same matching-decomp evidence requirements
-for all work. Keep production edits, compiler scheduling, acceptance and
-publication with the integrator. Give researchers isolated scratch. Share
-only frozen inputs during a review.
+Use [deer-helper](../.codex/agents/deer-helper.toml) for low-cost read-only
+checks of bounded lists, links or logs. Give it the exact revision and paths.
+Use [research](../.codex/agents/deer-research.toml) for one novel compiler or
+ABI question in assigned scratch, or [review](../.codex/agents/deer-review.toml)
+for an independent check of frozen inputs. Read only the selected profile.
+Supply the absolute checkout and runtime, one question, evidence required,
+a budget and a stop rule. Give reviewers raw evidence without a proposed verdict.
+
+The integrator verifies returned paths and findings and owns the
+[build](RESTORATION-WORKFLOW.md), shared edits, scheduling, acceptance,
+metrics and publication. Serialize all compiler jobs in this checkout.
+On pause stop launches, observe any live job and release its slot on exit.
+No delegation is required.
 
 ## CI observation
 

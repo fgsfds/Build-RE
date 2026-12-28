@@ -28,11 +28,12 @@ the assembly plan, build profiles and library breakdown.
 
 ## Project goals
 
-Recover readable C while preserving original hand-written assembly. Replace
-precompiled code only when the source and its bindings can be verified.
-Develop a [conventional Watcom build](docs/RESTORATION-WORKFLOW.md#historical-linking)
-alongside the exact build. The current Python linker places the objects and
-generates the LE loader. The original executable is used only for verification.
+Recover as much readable C as possible and keep justified assembly.
+The current Python linker places objects and generates the LE loader.
+Replace each remaining precompiled member with verified source. The
+[final WMAKE/WLINK build](docs/RESTORATION-WORKFLOW.md#historical-linking)
+must generate native relocations without Python or precompiled code.
+Use the original only for independent verification.
 
 ## Build and documentation
 
