@@ -2,7 +2,7 @@
 
 Restore on `main`. Keep both pinned executables exact, including LE relocation sites, classes, targets and order. The Watcom 10.5 startup identifies one library member. Determine compiler and flags per module from [measured evidence](reconstruction.md#build-inputs).
 
-Follow the repository [documentation policy](../AGENTS.md#documentation-policy) for note scope, brevity and evidence placement.
+Follow the repository [documentation policy](../AGENTS.md#documentation-rules) for note scope, brevity and evidence placement.
 
 ## Matching-decomp
 
@@ -25,6 +25,48 @@ python -B $rekit le-summary out/update/GAME.EXE
 Keep the plugin out of construction. EPB checks determine acceptance.
 For reusable issues follow the plugin's `references/maintenance.md`.
 If unavailable, use local checks and flag missing evidence.
+
+## Project checks
+
+Qualify both GAME.EXE releases. Preserve the independent NASM or pinned
+OMF oracle, all section boundaries and ordered LE records. Keep startup
+and arbitrary leaf slices outside [C registration](#registration-and-storage).
+Review [provenance](reconstruction.md#binary-dependencies),
+[native link goals](reconstruction.md#conventional-build-migration)
+and [Build references](BUILD-SOURCE-REFERENCES.md). Look for relevant work
+in Deer-RE, Fate-RE, Blood-RE and Redneck-Rampage-RE. Run [the working loop](#working-loop)
+and check freshness with `doctor` before refreshing
+[measurements](C-RESTORATION-PROGRESS.md).
+
+Keep [attempts](C-RESTORATION-ATTEMPTS.md) to 2–4 sentences per verified
+blocker. Include the target, unusual flags, first reproducible mismatch,
+next distinct test and one evidence path when useful. Prefer executable
+checks and short edits in place. Include rationale, validation and limits
+in commit messages.
+
+## Focused attempts
+
+With matching-decomp 2.5.248 or newer, run one lookup per family.
+
+```powershell
+python -B tools/restore.py context game_ui_screens absval crtlower --rekit $rekit
+```
+
+Pass only a trusted installation. The command loads its reporting helper,
+prints short rows and saves full JSON in ignored `work/contexts/`. Failed
+selectors remain visible and return nonzero. Omit `--rekit` for native JSON.
+Refresh after edits.
+
+The snapshot always contains full bindings, relocations and OMF placements.
+Without the plugin use `--details` for that depth. Compile related units
+once and test each registered placement with
+`python tools/restore.py probe absval crtlower --build work/probes`.
+
+For an isolated fixed-profile family use the plugin's `references/probes.md`.
+Start with a control and up to 15 spread variants. Use `omf-review` on
+standalone CODE+BSS objects or `diff` for a single pair. Add
+`--brief work/reports` for short output. Inspect full typed fixups before
+integration. Keep the project's pinned compiler runner and release checks.
 
 ## Plan a batch
 
@@ -57,16 +99,15 @@ Treat pseudocode as a hypothesis; only the placement and whole-image gates below
 
 ## Working loop
 
-1. Read `AGENTS.md`, the relevant repository skill, [stopped attempts](C-RESTORATION-ATTEMPTS.md), and the target's original callers/data consumers.
-2. Run `context`, derive the actual ABI/bounds/relocations, and keep a bounded hypothesis in ignored `work/<batch>/`. Retain source, flags, input/tool hashes, objects, logs and first meaningful differences. Stop after three failed variants per hypothesis or the first useful answer.
+1. Read `AGENTS.md`, the relevant matching-decomp guide, [stopped attempts](C-RESTORATION-ATTEMPTS.md), and the target's original callers/data consumers.
+2. Run `context`, derive the actual ABI/bounds/relocations, and keep a bounded hypothesis in ignored `work/<batch>/`. Retain source, flags, input/tool hashes, objects, logs and first meaningful differences. Reassess a hand-written hypothesis after three distinct failures. Keep unvisited variants available for a wider sweep.
 3. Register only a complete runtime section or complete pinned historical CODE section. Prefer defined C and truthful register contracts; preserve returning error handlers, faults, alias/store order and partial-register state. Count necessary machine boundaries as assembly.
 4. Run the complete placement probe, then rebuild both production images for acceptance. A size match, matched prefix or old output hash is insufficient.
-5. Refresh measured coverage when attribution changes; save an unresolved note only if it changes the next probe. Follow the documentation policy rather than adding a batch report. Commit/sign per `AGENTS.md`; after an authorized push, follow [CI observation](RESTORATION-AGENTS.md#ci-observation).
+5. Refresh coverage when attribution changes. Keep only actionable blockers. Follow [publication](#publication) after an authorized push.
 
 ```text
 python tools/restore.py context <source-or-unit> --details
-python tools/restore.py compile --build work/<batch>
-python tools/restore.py probe <unit> --build work/<batch>
+python tools/restore.py probe <unit> <another-unit> --build work/<batch>
 python tools/restore.py validate --build work/restoration-build
 python tools/restoration_coverage.py --write
 python tools/restoration_coverage.py --check
@@ -127,6 +168,20 @@ Precompiled CODE stays out of both assembly rows and C.
 - `__based(__segname("_CODE"))` selects current CODE; literal `_TEXT` creates another section and can introduce selector setup. CODE literals remain data. `#pragma data_seg("CONST","DATA")` can place named literals, subject to the normal ownership gate.
 - Preserve actual stack/FPU/FLAGS contracts. Paired PUSHF16/CLI/POPF16 boundaries change ESP by -2/+2 and require a fixed valid frame, balanced child calls, no unsafe ESP-relative C access while biased, and restoration on every returning path. Keep live DOS carry inside an audited boundary.
 - Compiler-widened loads do not alone prove a C overread: a valid halfword access within an eight-byte union can become a masked DWORD load. Conversely, early machine mismatch does not justify an oversized `memcmp` source span.
+
+## Publication
+
+Check [Build and verify EPB](../.github/workflows/build.yml) and its `build` job.
+For authorized pushes query the exact SHA with the GitHub API. Follow
+pagination for push runs, jobs in the current attempt, check runs and
+commit statuses. If results are unexpectedly empty, compare `head_sha` in
+unfiltered runs. A PR result cannot confirm a push. An aggregate pending
+status with zero contexts shows no active job.
+
+Keep live run and job IDs. Poll every 30–60 seconds through completion
+or a real deadline. Report failures and any missing, skipped or pending
+required checks. A timeout leaves observation incomplete. Do not retry,
+cancel or comment without authorization.
 
 ## Evidence and tools
 

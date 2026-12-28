@@ -11,7 +11,7 @@ import build_epb
 import build_raster
 from c_restoration import registrations, bind_payload, select_section, omf_original
 from link_omf import link_section
-from restoration_build import ROOT, TOOLS, compile_units, digest, write_json, load_units, assert_fresh
+from restoration_build import DEFAULT_FLAGS, ROOT, TOOLS, compile_units, digest, write_json, load_units, assert_fresh
 from verification_diagnostics import code_mismatch
 
 
@@ -21,11 +21,18 @@ def snapshot():
     return {p.relative_to(ROOT).as_posix(): digest(p) for p in sorted(paths)}
 
 
-def context(name, details=False):
+def context_lookup(details=False):
     runtime = json.loads((TOOLS / 'inputs/runtime-layout.json').read_text())
     manifest = json.loads((TOOLS / 'inputs/omf/layout.json').read_text())
-    result = {'query': name, 'targets': {}, 'units': [r for r in registrations()
-              if name in (r['name'], r['source'])]}
+    units = {}
+    for row in registrations():
+        for key in {row['name'], row['source']}:
+            units.setdefault(key, []).append(row)
+    return lambda name: context_record(name, details, units.get(name, []), runtime, manifest)
+
+
+def context_record(name, details, units, runtime, manifest):
+    result = {'query': name, 'targets': {}, 'units': units}
     for target, sections in runtime.items():
         matches = [dict(section, source_path='src/' + section['source'] + '.asm')
                    for section in sections if name == section['source']]
@@ -53,19 +60,62 @@ def context(name, details=False):
     if not result['units'] and not result.get('omf_targets') and not any(result['targets'].values()):
         raise ValueError(f'Unknown runtime source or C unit: {name}')
     result['details'] = details
-    print(json.dumps(result, indent=2))
+    return result
 
 
-def probe(name, build):
-    rows = [r for r in registrations() if name in (r['name'], r['source'])]
-    if len(rows) != 1:
-        raise ValueError('Probe requires exactly one registered C unit')
-    row = rows[0]
-    compile_units(build, [row['name']], incremental=True)
+def brief_context(row):
+    parts = []
+    for unit in row['units']:
+        parts.append(f"src/{unit['source']}.c -> {unit['name']}.obj {unit.get('flags', DEFAULT_FLAGS)}")
+        for target, entry in unit['targets'].items():
+            owner = entry.get('source', 'OMF')
+            parts.append(f"{target} {owner} section={entry['section']} "
+                         f"at={entry['address']:#x} bindings={len(entry['bindings'])}")
+    for target, sections in row['targets'].items():
+        for section in sections:
+            parts.append(f"{target} {section['source_path']} at={section['address']:#x} "
+                         f"bytes={section['size']} bindings={section.get('binding_count', len(section.get('bindings', {})))} "
+                         f"LE={section.get('relocation_count', len(section.get('relocations', [])))}")
+        for section in row.get('omf_targets', {}).get(target, []):
+            parts.append(f"{target} {section['input']['file']} section={section['section']} "
+                         f"at={section['address']:#x} bytes={section['size']}")
+    return ' | '.join(parts)
+
+
+def display_context(args):
+    lookup = context_lookup(args.details or bool(args.rekit))
+    if args.rekit:
+        from runpy import run_path
+        api = args.rekit.resolve(strict=True).with_name('attempt_reports.py')
+        if args.rekit.name != 'rekit.py' or not api.is_file():
+            raise ValueError('Use trusted matching-decomp 2.5.248 or newer scripts/rekit.py')
+        report = run_path(str(api))['print_context']
+        raise SystemExit(report(args.units, lookup, brief_context, ROOT / 'work/contexts'))
+    rows = {key: lookup(key) for key in dict.fromkeys(args.units)}
+    print(json.dumps(rows[args.units[0]] if len(args.units) == 1 else rows, indent=2))
+
+
+def probe(names, build):
+    registry = registrations()
+    selected = {}
+    for name in names:
+        rows = [r for r in registry if name in (r['name'], r['source'])]
+        if len(rows) != 1:
+            raise ValueError(f'Probe requires exactly one registered C unit for {name}')
+        selected[rows[0]['name']] = rows[0]
+    if not selected:
+        raise ValueError('Select at least one C unit')
+    compile_units(build, list(selected), incremental=True)
     runtime = json.loads((TOOLS / 'inputs/runtime-layout.json').read_text())
     versions = json.loads((TOOLS / 'inputs/versions.json').read_text())
     manifest = json.loads((TOOLS / 'inputs/omf/layout.json').read_text())
     nasm = build_epb.bundled_nasm() if sys.platform == 'win32' else 'nasm'
+    for row in selected.values():
+        probe_unit(row, build, runtime, versions, manifest, nasm)
+    print('Focused probes passed. Whole-image validate is required for acceptance.')
+
+
+def probe_unit(row, build, runtime, versions, manifest, nasm):
     with TemporaryDirectory(prefix='epb-probe-') as scratch:
         for target, placement in row['targets'].items():
             module = None
@@ -83,9 +133,8 @@ def probe(name, build):
             if payload != expected_code:
                 raise ValueError(code_mismatch(row['name'], payload, expected_code, section['address']))
             if sorted(map(tuple, fixups)) != sorted(map(tuple, expected_fixups)):
-                raise ValueError(f'{target}: LE relocation sites/classes/targets differ')
-            print(f'{target}: exact probe; {len(payload)} bytes, {len(fixups)} LE sites')
-    print('Focused probe passed; whole-image validate is required for acceptance.')
+                raise ValueError(f"{row['name']} {target}: LE relocation sites/classes/targets differ")
+            print(f"{row['name']} {target}: exact probe, {len(payload)} bytes, {len(fixups)} LE sites")
 
 
 def validate(build, full=False):
@@ -130,12 +179,14 @@ def doctor(build):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
-    p = commands.add_parser('context'); p.add_argument('name')
+    p = commands.add_parser('context')
+    p.add_argument('units', nargs='+')
+    p.add_argument('--rekit', type=Path, help='Use trusted matching-decomp rekit.py for a brief view and full local JSON')
     p.add_argument('--details', action='store_true', help='include all bindings and relocations')
     for command in ('probe', 'compile', 'validate', 'doctor'):
         p = commands.add_parser(command)
         if command == 'probe':
-            p.add_argument('name')
+            p.add_argument('units', nargs='+')
         p.add_argument('--build', type=Path, default=ROOT / 'work/restoration-build')
         if command == 'validate':
             p.add_argument('--full', action='store_true')
@@ -143,9 +194,9 @@ def main():
     args = parser.parse_args()
     try:
         if args.command == 'context':
-            context(args.name, args.details)
+            display_context(args)
         elif args.command == 'probe':
-            probe(args.name, args.build.resolve())
+            probe(args.units, args.build.resolve())
         elif args.command == 'compile':
             compile_units(args.build, incremental=True)
         elif args.command == 'validate':

@@ -16,6 +16,34 @@ from omf_sections import read_object
 
 
 class RegistrationTests(unittest.TestCase):
+    def test_context_groups_both_placements_and_retains_detailed_evidence(self):
+        with patch.object(restore, 'registrations', wraps=restore.registrations) as registrations:
+            lookup = restore.context_lookup(True)
+            full = lookup('game_ui_screens')
+            summary = restore.brief_context(full)
+            self.assertIn('raster', lookup('raster')['query'])
+            self.assertEqual(lookup('absval')['units'], lookup('runtime/absval')['units'])
+            self.assertIn('OMF', restore.brief_context(lookup('crtlower')))
+            with self.assertRaisesRegex(ValueError, 'Unknown'):
+                lookup('no-such-unit')
+            registrations.assert_called_once_with()
+        sample = restore.context_lookup(False)('game_ui_screens')
+        for target, sections in full['targets'].items():
+            self.assertIn(target, summary)
+            count = len(sections[0]['relocations'])
+            self.assertIn(f'LE={count}', summary)
+            self.assertEqual(count, sample['targets'][target][0]['relocation_count'])
+            self.assertLessEqual(len(sample['targets'][target][0]['relocations']), 8)
+
+    def test_grouped_probe_resolves_all_names_before_one_compiler_call(self):
+        with patch.object(restore, 'compile_units') as compile_units, patch.object(restore, 'probe_unit') as check:
+            restore.probe(['absval', 'runtime/absval', 'crtlower'], Path('private'))
+            compile_units.assert_called_once_with(Path('private'), ['absval', 'crtlower'], incremental=True)
+            self.assertEqual([c.args[0]['name'] for c in check.call_args_list], ['absval', 'crtlower'])
+            with self.assertRaisesRegex(ValueError, 'no-such-unit'):
+                restore.probe(['absval', 'no-such-unit'], Path('private'))
+            self.assertEqual(compile_units.call_count, 1)
+
     def manifest(self, rows):
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
