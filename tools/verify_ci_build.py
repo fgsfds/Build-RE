@@ -173,6 +173,10 @@ def main():
     env = python_environment(dependencies)
     env.pop('PYTHONOPTIMIZE', None)
     runner = StageRunner(build, env)
+    if args.full:
+        # This audit depends only on frozen sources, pins and documentation.
+        # Reject stale transfers before starting DOSBox or the test worker.
+        runner.python('coverage-docs', TOOLS / 'restoration_coverage.py', '--check')
     with tooling_tests(runner, full=args.full, jobs=args.jobs):
         if args.full:
             runner.python('watcom-idioms', TOOLS / 'check_watcom_idioms.py',
@@ -214,7 +218,6 @@ def main():
             verify_data_inventory(build / 'fonts.json', TOOLS / 'data/matching-graphics-font-dependency.json')
             runner.python('components', TOOLS / 'component_inventory.py', build,
                           '--output', build / 'components.json')
-            runner.python('coverage-docs', TOOLS / 'restoration_coverage.py', '--check')
     if args.full:
         if args.reuse_checks:
             from validation_workflow import dependency_files

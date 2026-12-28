@@ -118,7 +118,10 @@ Build work each batch. Check [ownership](BINARY-DEPENDENCIES.md) and
 [inline evidence](RECONSTRUCTION.md#inline-assembly-audit). Keep the exact
 demo build through [native link acceptance](HISTORICAL-LINKING.md#default-build-acceptance).
 Use [focused batches](#check-several-changes-together) with `--reuse-checks`
-and a fresh `batch --finish`.
+and a fresh `batch --finish`. Full validation checks coverage documents
+and transfer pins before starting tests and compilers. A stale digest
+requires a reviewed source transfer. The final input check also covers
+all three coverage documents.
 
 ## Focused attempts
 
@@ -131,7 +134,15 @@ python -B tools/restore.py context bkgcolor gfxclip --rekit $rekit
 Pass only a trusted installation. The command loads its reporting helper,
 prints short rows and saves full JSON in ignored `work/contexts/`. Failed
 selectors remain visible and return nonzero. Omit `--rekit` for native JSON.
-Refresh after edits.
+Refresh after edits. With matching-decomp 2.5.250, identical display text
+can refer to an earlier summary. Check the saved records independently.
+
+Run small or exhaustive families in one pass. For a single flag profile
+where one match is enough, the plugin's `probe --pilot auto` runs all
+inputs below 64 and samples 16 otherwise. Put the control first. Resume
+without the pilot for full coverage. Count startup and resume time together.
+Keep the full gate on frozen inputs. Check cheap independent pins first
+and never reuse a focused result as acceptance evidence.
 
 Use `--reference work/reference.exe` with unambiguous symbols for decoded
 instructions and LE evidence. Export one Ghidra routine per directory.
@@ -236,7 +247,7 @@ use the trusted local plugin for research. Normal builds have no plugin dependen
 ```powershell
 python tools/restore.py sweep src/fate/collect_input.c --build work/input-search --rekit $rekit --watcom100a work/historical-kit --reference work/reference.exe --symbol collect_input_ --raw-offset 0x52b1a --size 3097
 python tools/restore.py sweep src/engine/wall_projection.c --build work/clip-search --rekit $rekit --watcom100a work/historical-kit --control work/restoration-build/wallclip.obj
-python tools/restore.py sweep work/variants --build work/variant-search --rekit $rekit --pilot 16
+python tools/restore.py sweep work/variants --build work/variant-search --rekit $rekit --pilot auto
 python tools/restore.py sweep work/variants --build work/variant-search --rekit $rekit --chunk 96
 python $rekit omf-groups work/previous-objects --segment CODE --summary
 ```
@@ -250,7 +261,9 @@ python $rekit omf-groups work/previous-objects --segment CODE --summary
 - The driver deduplicates source contents before compiling. It pins each
   compiler, runner, flags, driver, source and staged name and checks cached
   source, object and log hashes. Each windowless batch exits before the next.
-- The pilot keeps the first control and spreads up to 16 distinct inputs
+- With plugin 2.5.250 or newer, `--pilot auto` counts distinct source
+  hashes. Below 64 it runs all inputs. Otherwise it keeps the first
+  control and spreads the sample of 16 distinct inputs
   across the ordered family in each profile. Partial runs exit 1 with
   `stop=pilot` and unvisited hashes. A separate pilot report survives
   replacing `sweep.json`. Omit `--pilot` to reuse checked objects and visit
@@ -567,6 +580,13 @@ marker objects. This mode produces diagnostic candidates only.
 After refreshing CODE inventories, run `python tools/sync_historical_crt_owners.py` to check historical ownership. Review changes from `--write` before updating the pinned selected-byte test. The tool only trims existing historical selections.
 
 ## Publication
+
+For delegated triage, give one helper a fresh context and only the full
+SHA, repo, branch and expected checks or a redacted failure log. Ask for
+the run link, attempt, first failing step and missing evidence. Use routine
+polling for waits. Keep edits, reruns, credentials and final decisions
+with the integrator. If no workflow is configured, record that separately
+from a passing run. Verify the evidence below before reporting success.
 
 Sign only reviewed inputs. After an authorized push run
 `python tools/watch_push.py <full-pushed-sha>` alongside independent work.

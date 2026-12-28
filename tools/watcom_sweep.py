@@ -37,7 +37,8 @@ def configure(command):
     command.add_argument('--keep-going', action='store_true',
                          help='Report rejected sources separately in research batches and still exit 1')
     limit = command.add_mutually_exclusive_group()
-    limit.add_argument('--pilot', type=int, metavar='N', help='Sample N distinct inputs per profile, control first')
+    limit.add_argument('--pilot', type=lambda v: v if v == 'auto' else int(v), metavar='N|auto',
+                       help='Sample N inputs per profile. auto runs all below 64, otherwise 16')
     limit.add_argument('--patience', type=int, default=0, help='Optional repeat cutoff per profile, disabled by default')
     command.add_argument('--control', type=Path, help='Compare complete OMF CODE against this control object')
     command.add_argument('--review', action='store_true', help='Rank CODE+BSS and align three x86 outputs against --control')
@@ -309,7 +310,8 @@ def review_outputs(args, result, target):
 def run(args):
     if not 1 <= args.chunk <= 125 or args.patience < 0:
         raise ValueError('Choose a chunk size of 1 to 125 and nonnegative patience')
-    if getattr(args, 'pilot', None) is not None and (not 1 <= args.pilot <= 125 or args.patience):
+    if getattr(args, 'pilot', None) is not None and (
+            args.patience or (args.pilot != 'auto' and not 1 <= args.pilot <= 125)):
         raise ValueError('Choose a pilot of 1 to 125 inputs without a repeat cutoff')
     flags = args.flags.split()
     if not flags or not all(re.fullmatch(r'/[A-Za-z0-9_]+(?:=[A-Za-z0-9_]+)?', f) for f in flags):
@@ -343,9 +345,16 @@ def run(args):
         raise ValueError('Unpinned DOSBox')
     sources = candidates(args.sources)
     selection = None
-    if args.pilot is not None:
+    count = args.pilot
+    if count == 'auto':
+        try:
+            from probe_groups import automatic_pilot
+        except ImportError as exc:
+            raise ValueError('--pilot auto requires matching-decomp 2.5.250 or newer') from exc
+        count = automatic_pilot(len(sources))
+    if count is not None:
         keys = list(sources)
-        selection = [keys[i] for i in sample_indices(len(keys), args.pilot)]
+        selection = [keys[i] for i in sample_indices(len(keys), count)]
     target, check = comparison(args, signature)
     report = args.build / 'sweep.json'
     if args.build.exists() and (not report.is_file() or json.loads(report.read_bytes()).get('kind') != 'watcom-sweep'):

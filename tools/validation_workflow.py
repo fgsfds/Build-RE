@@ -21,7 +21,8 @@ def validation_inputs():
     paths.update(path for path in (ROOT / 'src').rglob('*')
                  if path.suffix.lower() in ('.c', '.h', '.asm', '.inc'))
     paths.update(path for path in (TOOLS / 'data').iterdir() if path.is_file())
-    paths.update((TOOLS / 'inputs.sha256', ROOT / 'docs/RECONSTRUCTION.md'))
+    paths.update((TOOLS / 'inputs.sha256', ROOT / 'docs/RECONSTRUCTION.md',
+                  ROOT / 'README.md', ROOT / 'docs/C-RESTORATION-PROGRESS.md'))
     return {path.relative_to(ROOT).as_posix(): digest(path) for path in sorted(paths)}
 
 

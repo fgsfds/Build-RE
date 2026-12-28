@@ -240,6 +240,7 @@ class Sweeps(unittest.TestCase):
         self.assertFalse(parser.parse_args(base + ['--code-only']).include_bss)
         self.assertEqual(parser.parse_args(base).patience, 0)
         self.assertEqual(parser.parse_args(base + ['--pilot', '16']).pilot, 16)
+        self.assertEqual(parser.parse_args(base + ['--pilot', 'auto']).pilot, 'auto')
         with self.assertRaises(argparse.ArgumentError):
             parser.parse_args(base + ['--pilot', '16', '--patience', '32'])
         self.assertTrue(parser.parse_args(base + ['--include-bss']).include_bss)
