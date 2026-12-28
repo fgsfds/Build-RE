@@ -93,6 +93,13 @@ with a full byte, symbol and relocation check earns credit. No upstream
 object enters the build. The [cache module](C-RESTORATION-PROGRESS.md#cache-and-group-files)
 already matches in full.
 
+The [overhead map](C-RESTORATION-PROGRESS.md#overhead-map) adapts the wall
+visibility tests from [Build GAME.C](https://github.com/gamesrc-ver-recreation/build/blob/88ffca1bdb8d93c731f6d02e62ae5119393bc73b/GAME.C#L5647)
+and the player arrow and height shading from [PCExhumed map.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/map.cpp#L120).
+The DOS versions use separate [mulscale](https://github.com/gamesrc-ver-recreation/build/blob/88ffca1bdb8d93c731f6d02e62ae5119393bc73b/PRAGMAS.H#L16)
+products, ascending sectors and different sprite lists. See
+[BUILDLIC.TXT](../BUILDLIC.TXT) and [GPL-2.0.TXT](../GPL-2.0.TXT).
+
 ## Findings at the remaining gaps
 
 | Candidate | Evidence checked | Result |

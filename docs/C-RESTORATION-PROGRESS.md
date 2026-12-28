@@ -9,15 +9,15 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 91,892 | 98,112 | 89,834 |
-| ASM to reconstruct | 339,999 | 338,031 | 336,898 |
-| ASM to keep | 14,992 | 14,994 | 14,992 |
+| Restored C | 93,877 | 100,097 | 91,858 |
+| ASM to reconstruct | 337,892 | 335,924 | 334,752 |
+| ASM to keep | 15,114 | 15,116 | 15,114 |
 | WMAKE / WLINK | 60,414 | 60,529 | 58,614 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **79.113% remains in assembly**
-including inline code. The retained assembly total includes 696 inline bytes in
-each PowerSlave release and 698 in Exhumed.
+Across all 1,339,744 instruction bytes, **78.665% remains in assembly**
+including inline code. The retained assembly total includes 818 inline bytes in
+each PowerSlave release and 820 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
@@ -60,7 +60,7 @@ builds still use the assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) checks 110 units. Fifty-eight
+The [C verifier](../tools/c_restoration.py) checks 110 units. Fifty-nine
 match as whole modules in every release. The retail input modules also match in full.
 Exhumed additionally matches the complete `prtf`, `sprintf`, `efgfmt`,
 `localtim` and `timeutil` units.
@@ -68,9 +68,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 93,388 | 445,051 | 91,892 |
-| Exhumed EU retail | 99,610 | 449,309 | 98,112 |
-| September 24 modified | 91,330 | 439,915 | 89,834 |
+| PowerSlave US retail | 95,495 | 445,051 | 93,877 |
+| Exhumed EU retail | 101,717 | 449,309 | 100,097 |
+| September 24 modified | 93,476 | 439,915 | 91,858 |
 
 The verifier counts the union of the matched spans. In each release
 800 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -739,6 +739,24 @@ The release symbols place the send sequence immediately after each slot.
 The network routines are verified statically. No packet or interrupt test
 is part of acceptance.
 
+## Overhead map
+
+All six functions in [map.c](../src/c/map.c) match as one object. Each
+retail release has 2,133 bytes and 71 LE relocations. September has 2,172
+bytes and 72 relocations. The storage check covers both zoom variables
+and the retail-only tower flag. The [inline audit](#inline-assembly)
+excludes 122 bytes per release, leaving 2,011 C bytes in each retail
+file and 2,050 in September.
+
+The [source comparison](HISTORICAL-PORT-REVIEW.md#build-version-comparison)
+identified the wall passes. The DOS code shifts each product separately
+before combining the coordinates. In September, both passes skip sectors
+more than 15 shade steps from the player. Retail clamps the two-sided wall
+shade at 12 and retains the cutoff for one-sided walls. Each eligible
+sector draws markers inside the second pass. September scans the sector
+for status 120 and uses color 152. Retail checks `bShowTowers` and traverses
+status 406 with color 170.
+
 ## Game angles
 
 [trigdat.c](../src/c/trigdat.c) matches as a complete 518-byte module.
@@ -781,6 +799,7 @@ range into the verified function. It counts shared instructions once.
 | [cdaudio.c](../src/c/cdaudio.c) | Video mode reset on a missing MSCDEX driver | 2 EU only |
 | [light.c](../src/c/light.c) | Five absolute values in `TintPalette` | 30 |
 | [fish.c](../src/c/fish.c) | Three absolute values in `FishBitesEnemy` | 18 |
+| [map.c](../src/c/map.c) | Two absolute values and 22 fixed-point multiplies with a variable shift | 122 |
 | [mathutil.c](../src/c/mathutil.c) | Four rounded fixed-point multiplies, one division and a square root | 145 |
 | [wad.c](../src/c/wad.c) | Watcom 10.0 `malloc.h` stack adjustment in `WAD_AddFile` | 2 |
 

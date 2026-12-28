@@ -235,9 +235,8 @@
         "exhumed-eu-retail": "map.s",
         "powerslave-1996-09-24-modified": "map_early.s"
       },
-      "functions": [
-        "GrabMap_"
-      ]
+      "per_release": true,
+      "verify_storage": true
     },
     {
       "name": "runlist",
