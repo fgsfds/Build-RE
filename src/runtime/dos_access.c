@@ -3,14 +3,13 @@ extern int dosret0(int code, int flag);
 #pragma aux dosret0 parm [eax] [edx] value [eax] modify exact [eax];
 
 /* These stages share the caller's frame. EAX enters with the filename and
- * EDX with the mode; the final stage returns the translated errno. */
+ * EDX with the mode. Watcom saves EBX and ECX in the first stage.
+ * The translation stage falls through from the check, consumes carry,
+ * and restores both registers before returning to the caller. */
 void access(void);
-#pragma aux access aborts;
+#pragma aux access modify exact [eax edx];
 void access_translate(void);
-#pragma aux access_translate aborts;
-
-extern void save_access_registers(void);
-#pragma aux save_access_registers = "push ebx" "push ecx" modify exact [];
+#pragma aux access_translate aborts modify exact [eax edx];
 
 /* DOS 43h returns the attribute word in CX and sets carry on error. */
 extern void dos_get_attributes(void);
@@ -51,7 +50,6 @@ extern void in_dx(unsigned long);
 
 void access(void)
 {
-    save_access_registers();
     in_bx(from_dx());
     in_dx(from_ax());
     in_ax(0);
@@ -64,6 +62,7 @@ void access(void)
         access_ah(6);
         access_carry();
     }
+    access_translate();
 }
 
 /* Conservative clobbers keep the compiler from coalescing the result copies. */

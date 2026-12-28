@@ -13,13 +13,15 @@ int printf(const char *format, ...);
 void reportandexit(void);
 #define reportandexit_wrapper(message) do { printf(message); reportandexit(); } while (0)
 
-#pragma aux divscale4 =\
-	"mov edx, eax",\
-	"sar edx, 28",\
-	"shl eax, 4",\
-	"idiv ebx",\
-	parm nomemory [eax][ebx]\
-	modify exact [eax edx]\
+/* The eviction cost is (weight * 16) / (200 - lock). The lock is
+ * 1..199 here. Keep the divisor in EBX while C forms the two halves
+ * of the signed dividend in EDX:EAX for Build's divscale4. */
+extern long cache_ratio(long weight, long divisor);
+#pragma aux cache_ratio = "" parm nomemory [eax] [ebx] value [eax] modify exact [];
+extern long cache_high(long);
+#pragma aux cache_high = "" parm nomemory [edx] value [edx] modify exact [];
+extern long divide_cache_weight(unsigned long low, long high);
+#pragma aux divide_cache_weight = "idiv ebx" parm nomemory [eax] [edx] value [eax] modify exact [eax edx];
 
 allocache (long *newhandle, long newbytes, char *newlockptr)
 {
@@ -50,7 +52,11 @@ allocache (long *newhandle, long newbytes, char *newlockptr)
 		{
 			if ((long)*CAC_LOCK(zz) >= 200) { daval = 0x7fffffff; break; }
 			if (*CAC_LOCK(zz) > 0)
-				daval += divscale4((CAC_LENG(zz)>>10)+64,200-*CAC_LOCK(zz));
+			{
+				long weight = cache_ratio((CAC_LENG(zz) >> 10) + 64, 200 - *CAC_LOCK(zz));
+				daval += divide_cache_weight((unsigned long)weight << 4,
+				                            cache_high(weight) >> 28);
+			}
 			i += CAC_LENG(zz); zz++;
 		}
 		if (daval < bestval)

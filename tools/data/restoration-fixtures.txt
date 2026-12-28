@@ -15,6 +15,7 @@ check_text_window_state {exe} {build}/txtpos.obj {build}/txtcolor.obj {build}/tx
 check_palette_bios {exe} {build}/palrepl.obj | palrepl
 check_graphics_text_settings {exe} {build}/chsize.obj {build}/txorient.obj {build}/txpath.obj {build}/chspace.obj {build}/txalign.obj | chsize txorient txpath chspace txalign
 check_palette_upload {exe} {build}/upal.obj | upal
+check_cache_allocator {exe} {build}/cacheunt.obj | cacheunt
 check_loadtile {exe} {build}/loadart.obj | loadart
 check_video_shutdown {exe} {build}/vidshut.obj | vidshut
 check_permanent_tile {exe} {build}/loadart.obj | loadart

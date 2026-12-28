@@ -1,12 +1,12 @@
 {
   "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
-  "build_inventory_sha256": "d4efbd04ba6f698567a7bbd7c83d4f90e1985e204f609a05e6f6ad7f0d4a008c",
-  "report_sha256": "64914220f4170285f2326660c130e6ce3d70f601848e7f2da41bdf124d3beeaa",
+  "build_inventory_sha256": "3a10ee78d401e00e0f2caf13372e40d9d886d5e5081e4dec432b448a6cee8622",
+  "report_sha256": "acd18fd27527770be7b1c81c73dddd05e6fe9d64c1295a52ba0f81e3a23d1ceb",
   "method": "Fresh Watcom 10.5 marker comparison with distinct-end retry, checked segment overrides and packed banked switch. Counts use verified placements only. Older transfer records document individual changes.",
   "code_bytes": 414639,
-  "compiler_instructions": 378291,
+  "compiler_instructions": 378301,
   "compiler_tables_and_alignment": 5379,
-  "inline_assembly": 13808,
+  "inline_assembly": 13798,
   "standalone_assembly": 17161,
   "watcom100a_inline_delta": 1364,
   "preserved_assembly": 30145,
@@ -985,6 +985,16 @@
       "source": "src/engine/nextpage.c",
       "evidence": "tools/data/watcom-page-frame-copy-transfer.json",
       "sha256": "3c8c1de1e971baa0f00f874e4740737fcda24ca8eaab1b91bf91c9ad38eb7667"
+    },
+    {
+      "source": "src/cache/cacheunit.c",
+      "evidence": "tools/data/watcom-cache-eviction-transfer.json",
+      "sha256": "53d822b35bb1eecf4908cbd950fd77784af03b2ee0623b18ae20ea75232e0463"
+    },
+    {
+      "source": "src/runtime/dos_access.c",
+      "evidence": "tools/data/watcom-access-save-transfer.json",
+      "sha256": "8f7e3793e5b0e8fdd03822d1c709ff6bf57a4f1ca205d45d6f31898b90802f99"
     }
   ],
   "standalone_transfers": [

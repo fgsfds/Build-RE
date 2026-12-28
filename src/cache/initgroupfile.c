@@ -5,9 +5,11 @@
 #define O_BINARY 0x0200
 #define O_RDWR 2
 #define S_IREAD 0x0100
+/* Declare offsets first to keep groupfilpos at BSS +49416 and
+ * fileoffs at +49420 in the combined Watcom cache object. */
+extern long *fileoffs;
 extern long groupfil, groupfilpos, numfiles;
 extern char *filelist;
-extern long *fileoffs;
 extern char group_list_allocation_error[], group_offsets_allocation_error[];
 void uninitgroupfile(void);
 int open(const char *filename, int flags, ...);

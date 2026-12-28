@@ -1,0 +1,66 @@
+{
+  "bytes": 698,
+  "previous_inline": 10,
+  "transferred_ranges": [
+    [
+      223,
+      231
+    ]
+  ],
+  "inline_bytes": 2,
+  "inline_offsets": [
+    [
+      231,
+      233
+    ]
+  ],
+  "before_source_sha256": "5061ebbf237a778f272ea997e043cb749f955220315d277bb7015cbea6e28407",
+  "source_sha256": "5061ebbf237a778f272ea997e043cb749f955220315d277bb7015cbea6e28407",
+  "baseline_ordinary_sha256": "ca576345f54392e95bf46d75875f3355ea3b19d0780efd35fa7a10434e10c332",
+  "ordinary_object_sha256": "ca576345f54392e95bf46d75875f3355ea3b19d0780efd35fa7a10434e10c332",
+  "marker_object_sha256": "3c8741340ca314d304b604c390e5301894d482c16c241d8802e9a571210bb221",
+  "baseline_marker_sha256": "ac27d073899319aa3b06d1a1bffb706eb4b9d6b5e9f2cbb0ebfd9f7d4f88c11f",
+  "method": "C shifts form the dividend for the signed eviction cost. The remaining two inline bytes divide by the lock weight in EBX. Compare normalized records and ordered bindings for the allocator, archive initializer, prefix, layout and linked cache unit. Count the linked placement once.",
+  "object": "cacheunt.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "d4efbd04ba6f698567a7bbd7c83d4f90e1985e204f609a05e6f6ad7f0d4a008c",
+  "inventory_sha256": "3a10ee78d401e00e0f2caf13372e40d9d886d5e5081e4dec432b448a6cee8622",
+  "baseline_report_sha256": "64914220f4170285f2326660c130e6ce3d70f601848e7f2da41bdf124d3beeaa",
+  "updated_report_sha256": "acd18fd27527770be7b1c81c73dddd05e6fe9d64c1295a52ba0f81e3a23d1ceb",
+  "publics": [
+    {
+      "symbol": "allocache_",
+      "offset": 0,
+      "raw_offset": 418419,
+      "bytes": 698,
+      "previous_inline": 10,
+      "inline_bytes": 2,
+      "inline_offsets": [
+        [
+          231,
+          233
+        ]
+      ]
+    }
+  ],
+  "source_headers": {
+    "src/cache/agecache.c": "21f29aa8bbd772f8a246b0c3c22b2cd198a1e373604732b5fecd3e19ac743e82",
+    "src/cache/allocache.c": "98371f11b8500b594fbb076263077d8b5c2fc6b2b62c33b76ef17359eba4b840",
+    "src/cache/cache.h": "a843ed2e672b23d72440d1cd2873b73e9672961971eb6ddad61a09807ffea360",
+    "src/cache/cacheprefix.c": "4ccc2724da70defbbb411a8698e92fbbb8af600e31b4ec579a832cea77212088",
+    "src/cache/globals.c": "9a7968fa27c059f3807ff208e4cf1f03a3b0de98135f69a4896496bdf0204eb6",
+    "src/cache/initcache.c": "8ad33aa399d8d06c4b206cd9477724fdc6b4108b14ab94e9678f10cf652634f4",
+    "src/cache/initgroupfile.c": "fe6d0b534fc0b0354b5f8f3ffc7fcdb54d5e2b7512d37f26487bac5f620a0778",
+    "src/cache/kclose.c": "61c42c5d9a4e63a887daf42db396c99500470a44d481e7cc8ac8adb2cb350811",
+    "src/cache/kfilelength.c": "cd5e05ee4f72a38de717d16e2f98e21c35d2a4d2a6344d5827eb2e7bdcdb9662",
+    "src/cache/klseek.c": "cd2a224ca007fe5ebb75ee2c5520c2d82eeb053793e352fc99be227a37fbc689",
+    "src/cache/kopen4load.c": "a40e9f782b8f0da34f956339f211a21f3c9719de5d761ad8c780f3185380d0dd",
+    "src/cache/kread.c": "7b98232eb5dbf33247cb3d2ebc652444f9f85fcb40dbbe02834f6a4a2029f669",
+    "src/cache/messages.c": "914f99a3c035a7a841fa54d0bb6b2dd97c7901934d88b3f36e122ca5c539cb58",
+    "src/cache/messages_const.c": "addba64a2b5e4daf18d950adea9cd2b4d3339c305fd4da1b2fd61e97ba06e522",
+    "src/cache/reportandexit.c": "7ddeff210f1fe72a510c5bc66efaaca03e4125a5fff91089d2a6b4663de66186",
+    "src/cache/uninitgroupfile.c": "369a527c3138cb06881fd24c7bfb7a5fd836dc4570de36a6293948886594cb9b"
+  },
+  "symbol": "allocache_",
+  "raw_offset": 418419
+}

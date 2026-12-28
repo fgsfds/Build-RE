@@ -15,8 +15,8 @@ The source figures use the **Default (10.5)** build.
 
 | Measure | Share of CODE | Progress |
 | --- | ---: | --- |
-| Restored C | **91.234%** | `█████████████████████▉░░` |
-| ASM to reconstruct | **0.199%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
+| Restored C | **91.236%** | `█████████████████████▉░░` |
+| ASM to reconstruct | **0.196%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 | ASM to keep | **7.270%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
 | WMAKE / WLINK | **86.792%** | `████████████████████▉░░░` |
 | Precompiled libraries | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
@@ -26,18 +26,18 @@ The source figures use the **Default (10.5)** build.
 
 **Default (10.5)** uses the Watcom compiler included in this repository.
 Of 414,639 CODE bytes, 17,161 standalone assembly bytes
-(4.139%, including tables and alignment) and 13,808 inline bytes
-(3.330%) make up the remaining assembly.
-Together they account for **7.469%** (30,969 bytes).
+(4.139%, including tables and alignment) and 13,798 inline bytes
+(3.328%) make up the remaining assembly.
+Together they account for **7.466%** (30,959 bytes).
 
 **ASM to keep** covers 30,145 bytes supported by [historical assembly](docs/RECONSTRUCTION.md#when-to-keep-assembly)
 or matching inline helpers, including their tables and alignment.
-**ASM to reconstruct** covers the remaining 824 bytes,
+**ASM to reconstruct** covers the remaining 814 bytes,
 including runtime code still under review for a verified library match.
 WMAKE / WLINK measures the share compiled and linked in subsystem trials.
 It overlaps the source rows.
 
-**Restored C** counts 378,291 instruction bytes (91.234%).
+**Restored C** counts 378,301 instruction bytes (91.236%).
 It excludes precompiled libraries, inline and standalone assembly, tables and alignment.
 Compiler tables and alignment account for 5,379 more bytes.
 All CODE bytes are now accounted for.
@@ -55,9 +55,9 @@ supply 91,506 and 4,019 bytes respectively. GRAPH.LIB supplies
 recompiles 31 functions in 25 complete units with Watcom 10.0a.
 The other C units still use 10.5. Both builds match the same demo byte for byte.
 
-It uses **32,333 assembly bytes (7.798%)**,
+It uses **32,323 assembly bytes (7.795%)**,
 including 17,161 standalone (4.139%)
-and 15,172 inline (3.659%).
+and 15,162 inline (3.657%).
 Precompiled libraries supply 0 CODE bytes (0%).
 The 10.0a units use 1,364 more inline assembly bytes.
 

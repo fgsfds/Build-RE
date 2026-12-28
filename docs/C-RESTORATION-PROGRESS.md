@@ -2047,15 +2047,15 @@ The [heap field accessors](../src/runtime/heap_region_fields.c) establish native
 <!-- code-attribution:start -->
 | CODE attribution (bundled Watcom 10.5) | Bytes | Percent |
 | --- | ---: | ---: |
-| Compiler-generated instructions | 378,291 | 91.234% |
+| Compiler-generated instructions | 378,301 | 91.236% |
 | Compiler tables and alignment | 5,379 | 1.297% |
-| Inline assembly in C objects | 13,808 | 3.330% |
+| Inline assembly in C objects | 13,798 | 3.328% |
 | Standalone assembly, tables and alignment | 17,161 | 4.139% |
 | Precompiled libraries | 0 | 0.000% |
 | Unattributed code | 0 | 0.000% |
 | **Total CODE** | **414,639** | **100.000%** |
 
-**Remaining assembly is 30,969 bytes (7.469% of CODE).**
+**Remaining assembly is 30,959 bytes (7.466% of CODE).**
 This combines standalone and inline assembly from source. Precompiled libraries count separately.
 
 The audit accounts for every CODE byte, including tables and alignment.
@@ -2192,6 +2192,17 @@ The inventory-panel return now uses a ten-byte C-generated epilogue from the exi
 The held-sprite routine now supplies one additional 30-byte C slice for the Z-range argument loads and call. It is compiled as an isolated helper so the previously accepted `heldspr.obj` sections and source remain unchanged. The target slice's four sprite relocations and relative call match exactly.
 
 The `nextpage_` routine now supplies a 54-byte clock-aging slice and a 25-byte frame-state slice from C. All ten LE targets match; the clock slice also retains its two exact relative calls. Its remaining assembly spans total 1,576 bytes.
+
+### Cache eviction
+
+The [allocator](../src/cache/allocache.c) matches 698 bytes and 47 LE
+references. C forms the signed dividend for the eviction score. The
+[two remaining inline bytes](../tools/data/watcom-cache-eviction-transfer.json)
+divide it by 200 minus the lock value. The [allocator test](../tools/check_cache_allocator.py)
+checks 205 cases at two addresses, including all lock values from 1 to 199,
+free and protected blocks, score ties and leftover space. Declaring the
+archive offsets first preserves the two final BSS symbols in the combined
+cache object.
 
 ### Frame presentation
 
@@ -2953,6 +2964,8 @@ The [environment copy](../src/runtime/environment_copy.c) now clears the vector 
 
 [DOS access](../src/runtime/dos_access.c) now sets up the service, tests the
 write request and read-only attribute, and copies the result registers in C.
+The [entry prologue](../tools/data/watcom-access-save-transfer.json) saves
+EBX and ECX before falling through to the shared translation path.
 A DOS error skips both tests with carry set. The [access check](../tools/check_dos_access.py)
 verifies all 48 combinations of mode, attributes and service status on both
 the reference and rebuilt code, including the original denial word `0x0600`.
