@@ -8,6 +8,9 @@
 #include "CDROM.H"
 
 struct player_record players[16];
+char quote_text[192][64];
+char *user_quote;
+short user_quote_time;
 char actor_type[9216];
 short frags[16][16];
 long crctable[256];

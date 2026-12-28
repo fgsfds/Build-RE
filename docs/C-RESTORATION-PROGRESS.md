@@ -34,10 +34,10 @@ when the original archive supplies the comparison data.
 ### Native build
 
 The WMAKE / WLINK bar measures the [verified native link](CONVENTIONAL.md).
-It overlaps the source categories. WMAKE built 304,540 bytes (59.735%) in
-383 units. WLINK placed 325,110 bytes (63.769%) including
+It overlaps the source categories. WMAKE built 304,933 bytes (59.812%) in
+385 units. WLINK placed 325,503 bytes (63.846%) including
 20,570 bytes assembled separately with NASM. The linked ranges
-cover 14,131 of 24,141 distinct relocation sites in code (58.535%).
+cover 14,150 of 24,141 distinct relocation sites in code (58.614%).
 The same site crossing a page boundary counts once. The second copies
 of `fmemcpy` and `strcpy`, 164 bytes of switch data, 2,092 bytes of
 embedded runtime data and the trial caller are excluded. The complete executable still uses the Python linker.

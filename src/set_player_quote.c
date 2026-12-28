@@ -12,27 +12,23 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/game2.c
  */
-struct player { char prefix[666];short cursectnum;char gap[72];short fta,ftq;char tail[827]; };
-extern struct player players[16];
-struct sector { char prefix[29];char floorpal;char tail[10]; };
-extern struct sector sectors[1024];
-extern short view_player;
-extern int window_x1,window_y1,window_x2,window_y2;
-void rotate_sprite(int,int,int,short,short,signed char,unsigned char,unsigned char,int,int,int,int);
-#pragma aux rotate_sprite modify exact [eax ebx ecx edx]
-extern short user_quote_time,connecthead,connectpoint2[16];
-extern char *user_quote;
-extern char quote_text[192][64];
-extern int coop,screen_size,multimode,fta_on;
-extern char pub,pus;
-int draw_text(int,int,char *,char);
-#pragma aux draw_text modify exact [eax ebx ecx edx]
-void set_player_quote(short q,struct player *p)
+#include "USERDEFS.H"
+#include "PLAYER.H"
+
+extern unsigned char redraw_page, redraw_status;
+
+void set_player_quote(short quote, struct player_record *player)
 {
-    if(fta_on==1) {
-        if(p->fta>0 && q!=115 && q!=116)
-            if(p->ftq==115 || p->ftq==116) return;
-        p->fta=100;
-        if(p->ftq!=q) {pub=1;pus=1;p->ftq=q;}
+    if (ud.fta_on == 1) {
+        /* Only quotes 115 and 116 can replace either one while active. */
+        if (player->fta > 0 && quote != 115 && quote != 116)
+            if (player->ftq == 115 || player->ftq == 116)
+                return;
+        player->fta = 100;
+        if (player->ftq != quote) {
+            redraw_page = 1;
+            redraw_status = 1;
+            player->ftq = quote;
+        }
     }
 }

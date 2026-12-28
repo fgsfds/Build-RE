@@ -12,38 +12,49 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/game2.c
  */
-struct player { char prefix[666];short cursectnum;char gap[72];short fta,ftq;char tail[827]; };
-extern struct player players[16];
-struct sector { char prefix[29];char floorpal;char tail[10]; };
-extern struct sector sectors[1024];
-extern short view_player;
-extern int window_x1,window_y1,window_x2,window_y2;
-void rotate_sprite(int,int,int,short,short,signed char,unsigned char,unsigned char,int,int,int,int);
-#pragma aux rotate_sprite modify exact [eax ebx ecx edx]
-extern short user_quote_time,connecthead,connectpoint2[16];
+#include "USERDEFS.H"
+#include "PLAYER.H"
+
+extern unsigned char redraw_page, redraw_status;
+extern short user_quote_time, view_player, connecthead, connectpoint2[16];
 extern char *user_quote;
 extern char quote_text[192][64];
-extern int coop,screen_size,multimode,fta_on;
-extern char pub,pus;
-int draw_text(int,int,char *,char);
+
+int draw_text(int, int, char *, char);
 #pragma aux draw_text modify exact [eax ebx ecx edx]
+
 void draw_quotes(void)
 {
-    short i,j,k;
-    if(user_quote_time>0) {
-        if(screen_size>0) draw_text(160,159,user_quote,0);
-        else draw_text(160,192,user_quote,0);
-        if(user_quote_time==1) {pub=1;pus=1;}
+    short remaining, player, y;
+
+    if (user_quote_time > 0) {
+        if (ud.screen_size > 0)
+            draw_text(160, 159, user_quote, 0);
+        else
+            draw_text(160, 192, user_quote, 0);
+        if (user_quote_time == 1) {
+            redraw_page = 1;
+            redraw_status = 1;
+        }
     }
-    j=players[view_player].fta;
-    if(j>1) {
-        if(coop!=1 && screen_size>0 && multimode>1) {
-            j=0;k=8;
-            for(i=connecthead;i>=0;i=connectpoint2[i]) if(i>j) j=i;
-            if(j>=4 && j<=8) k+=8;
-            else if(j>8 && j<=12) k+=16;
-            else if(j>12) k+=24;
-        } else k=0;
-        draw_text(160,k,quote_text[players[view_player].ftq],0);
+    remaining = players[view_player].fta;
+    if (remaining > 1) {
+        if (ud.coop != 1 && ud.screen_size > 0 && ud.multimode > 1) {
+            /* The highest connected slot sets the height of the score area. */
+            short highest = 0;
+            y = 8;
+            for (player = connecthead; player >= 0; player = connectpoint2[player])
+                if (player > highest)
+                    highest = player;
+            if (highest >= 4 && highest <= 8)
+                y += 8;
+            else if (highest > 8 && highest <= 12)
+                y += 16;
+            else if (highest > 12)
+                y += 24;
+        } else {
+            y = 0;
+        }
+        draw_text(160, y, quote_text[players[view_player].ftq], 0);
     }
 }

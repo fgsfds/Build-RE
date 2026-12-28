@@ -248,6 +248,18 @@
       "sites": 8,
       "wmake": true
     },
+    "QUOTES": {
+      "start": "0x14d48",
+      "bytes": 287,
+      "sites": 16,
+      "wmake": true
+    },
+    "SETQUOTE": {
+      "start": "0x14e68",
+      "bytes": 106,
+      "sites": 3,
+      "wmake": true
+    },
     "GLYPH": {
       "start": "0x11c84",
       "bytes": 342,
@@ -2354,6 +2366,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "6fce14d3470d170dc8f977527f7e9a5bde2a9e86fc7e6c04010335162bfed02b",
-  "trial_sha256": "fc367e6e242adf6ffe457274c92bdf78b4b130a671e3288de10446d5f9ca6ccd"
+  "sources_sha256": "cae1924db5f9e5620de3bebadaf7bf2d7d9234d20978d373930a85ce731650e4",
+  "trial_sha256": "8beef8c47e3c914c1f62d169fe62b059be13447045eb1bb54c45fd90ff26c779"
 }

@@ -300,6 +300,12 @@ sector sprite chains and calls [sprite tile selection](../src/cache_sprite_tiles
 Both routines read Build's resident tile addresses (`_waloff`) and set
 the same bitset (`_gotpic`) as `mark_tile`.
 
+[Quote display](../src/draw_quotes.c) and [quote selection](../src/set_player_quote.c)
+share the player layout, user settings and both redraw flags with other game
+code. The timer and quote index are at offsets 740 and 742 in each player.
+Watcom reads the index by shifting a dword loaded at offset 740. The two
+text calls resolve to the same `draw_text_` entry in `TEXTPAIR.OBJ`.
+
 The [hunting map](../src/draw_hunt_map.c) uses Build's `drawline256_`
 and the same viewed player as `myos`. Check the original address even
 when the import uses the alternate name `_screenpeek`. The

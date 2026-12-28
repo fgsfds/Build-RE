@@ -86,6 +86,8 @@ file game\smalltxt.obj
 file game\smallflg.obj
 file game\digits.obj
 file game\textpair.obj
+file game\quotes.obj
+file game\setquote.obj
 file game\glyph.obj
 file game\menutext.obj
 file game\myospal.obj

@@ -47,6 +47,8 @@ UNITS = {
     "SMALLFLG": "draw_small_uppercase_text_with_flags",
     "DIGITS": "draw_text_fixed_digits",
     "TEXTPAIR": "draw_text_pair",
+    "QUOTES": "draw_quotes",
+    "SETQUOTE": "set_player_quote",
     "GLYPH": "draw_text_through_selected_glyph",
     "MENUTEXT": "menu_text",
     "MYOSPAL": "myospal",

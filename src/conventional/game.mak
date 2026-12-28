@@ -9,6 +9,7 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       buttons.obj dist2d.obj dist3d.obj sectorz.obj validsec.obj &
       screen.obj decimal.obj menubg.obj range.obj reticle.obj &
       smalltxt.obj smallflg.obj digits.obj textpair.obj glyph.obj &
+      quotes.obj setquote.obj &
       menutext.obj myospal.obj myospals.obj counter.obj rd2pal.obj &
       rd3pal.obj rdpal.obj &
       agedeer.obj ageboar.obj huntwind.obj hunclock.obj timer0.obj &

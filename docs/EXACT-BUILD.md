@@ -123,10 +123,10 @@ separate relocated pointer to the score text buffer.
 
 ## Uninitialized game storage
 
-[game_bss.c](../src/game_bss.c) reserves 452,950 bytes in 105 public variables.
-The WMAKE object has two additional uninitialized bytes before the
-dword-aligned settings record. Check that alignment separately from
-the original addresses.
+[game_bss.c](../src/game_bss.c) reserves 465,244 bytes in 108 public variables.
+The WMAKE object places the settings record on a dword boundary immediately
+after the short globals. Check that alignment separately from the original
+addresses.
 
 The [CD drive list](../src/cdrom.h) starts at object three offset
 `0x21ea48` and has one byte per drive letter. The 50-byte [real-mode
@@ -162,9 +162,12 @@ starts 1,156 bytes into that record. Compile-time checks protect its layout.
 
 The [player layout](../src/player.h) gives level entry, inventory, palette,
 noise, scoring, view and weapon code the same 1,571-byte stride. The 16 players occupy 25,136
-bytes before the quote table. Each water-sprite record occupies three
-bytes. Each [actor state](../src/motion.h) occupies 71 bytes. The
-4,096 actors use 290,816 bytes. The target, previous and saved
+bytes before the quote table at object offset `0x92040`. Its 192 rows of 64 bytes
+end at the first recorded input. The user message pointer and its timer are
+separate reservations at `0xbd9b0` and `0xbf564`.
+
+Each water-sprite record occupies three bytes. Each [actor state](../src/motion.h)
+occupies 71 bytes. The 4,096 actors use 290,816 bytes. The target, previous and saved
 [interpolation arrays](../src/interpol.h) each hold 2,048 entries.
 The [sector animation arrays](../src/animate.h) each have 64 slots.
 Each slot uses a sector number, a pointer, a velocity and a goal.

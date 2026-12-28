@@ -197,6 +197,8 @@ struct player_record {
 
 typedef char player_stride_check[sizeof(struct player_record) == 1571 ? 1 : -1];
 #define PLAYER_OFFSET(field) ((unsigned)&(((struct player_record *)0)->field))
+typedef char player_quote_time_check[PLAYER_OFFSET(fta) == 0x2e4 ? 1 : -1];
+typedef char player_quote_index_check[PLAYER_OFFSET(ftq) == 0x2e6 ? 1 : -1];
 typedef char player_mode_check[PLAYER_OFFSET(game_mode) == 0x53c ? 1 : -1];
 typedef char player_records_check[PLAYER_OFFSET(weaprecs) == 0x314 ? 1 : -1];
 typedef char player_pals_check[PLAYER_OFFSET(pals) == 0x578 ? 1 : -1];
