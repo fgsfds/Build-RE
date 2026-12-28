@@ -88,6 +88,37 @@ Latest local profile: `work/shared-engine/compile-20261202T230654222520Z`. Scrat
 
 Integer/address conversion modules establish the pinned flat32 representation only, not bounds/effective-type exemptions. Preserve native IDIV faults, INT_MIN absolute-value behavior, possible nontermination and ordered aliases. See [stopped engine probes](C-RESTORATION-ATTEMPTS.md#engine).
 
+## TekWar and Witchaven
+
+[willtate/tekwar](https://github.com/willtate/tekwar/tree/6fc2e2b6832dba70a2688254aa7608336182915f/SRC)
+and [willtate/whaven](https://github.com/willtate/whaven/tree/a2f1c658733d8f0e650bd7f2feed52a06cb5afa5/SRC)
+mirror [Les Bird's Capstone releases](https://lesbird.github.io/capstone/index.html).
+Use `TEKGAME.C` and `GAME.C` for the 14 common Watcom pragmas and their
+callers. Both releases carry identical `BUILD.H`, `ENGINE.OBJ`,
+`CACHE1D.OBJ` and `A.OBJ` files. They supply compiled engine routines
+alongside game source. Check the two `MULTI.OBJ` revisions separately.
+
+The [two-release comparison](../tools/data/capstone-build.json) locates
+twelve ranges with 1,097 bytes and 19 ordered fields per image. Nine
+`ENGINE.OBJ` entries cover 908 bytes. Start with the two box tests
+(460 bytes), then animation offsets, sprite insertion and removal,
+the previous wall, the mouse pair and 2D screen clearing. The older `A.OBJ` entry
+`SPRITEVLINE_` matches the 28-byte tail of EPB's [masked column](../src/build/raster.asm)
+at `MSPRITEVLINE_` (A.OBJ offset 2816). The two backward branches reach
+the preceding masked loop. EPB's ordinary `SPRITEVLINE_` at offset 2700
+uses different branch displacements. Exclude the four alignment bytes
+after the masked return. The [object checks](../tools/tests/test_capstone_build.py)
+also compare the preceding 32 bytes, including the test for color 255,
+so the entire 60-byte loop agrees.
+
+Witchaven's `MULTI.OBJ` corroborates the 89-byte table initializer and
+72-byte reverse scan in [mmulti.c](../src/build/mmulti.c).
+The store at `initcrc_+72` has addend −4. The load at `getcrc_+50`
+has addend zero. Both resolve to one table in LE object 3, at offset
+0x260a68 for retail and 0x2f2178 for the update. TekWar's network
+revision gives no additional match. Keep the 1996 module controls above
+for the surrounding code and storage.
+
 ## Watcom runtime
 
 [Deer's CRT sources](https://github.com/fgsfds/Deer-RE/tree/7923e4acf54de6a0ea4d12aff8dae40e0c8fa4e8/src/runtime)

@@ -1,0 +1,48 @@
+{
+  "revisions": {
+    "willtate/tekwar": "6fc2e2b6832dba70a2688254aa7608336182915f",
+    "willtate/whaven": "a2f1c658733d8f0e650bd7f2feed52a06cb5afa5"
+  },
+  "images": {
+    "epb10": {
+      "file": "extreme-paintbrawl/retail-1.0/engine/game.exe",
+      "sha256": "2bd11a0091090037593428c797cdb2e21c973c5c7cac00fc6e128dbff8020e67",
+      "expected": {
+        "ranges": 12,
+        "code_bytes": 1097,
+        "fields": 19,
+        "bindings_sha256": "a801b7c3189beb37ef33cff3ada438afa6a13ec45c41d9590af17c1945200dff"
+      }
+    },
+    "epb11": {
+      "file": "extreme-paintbrawl/patched-1.01/engine/game.exe",
+      "sha256": "9e122e35c5fc77ce2078c4b8927be29e2d0440b905c6d6d11019359c5013506c",
+      "expected": {
+        "ranges": 12,
+        "code_bytes": 1097,
+        "fields": 19,
+        "bindings_sha256": "d6c4cd4940a446ae3aabc105b34cf07d510a4bf44e7ed7df54ca1b5d7ce22c68"
+      }
+    }
+  },
+  "publics": {
+    "shared/A.OBJ": [
+      "SPRITEVLINE_"
+    ],
+    "shared/ENGINE.OBJ": [
+      "clipinsidebox_",
+      "clipinsideboxline_",
+      "animateoffs_",
+      "insertsprite_",
+      "deletesprite_",
+      "lastwall_",
+      "initmouse_",
+      "getmousevalues_",
+      "clear2dscreen_"
+    ],
+    "whaven/MULTI.OBJ": [
+      "initcrc_",
+      "getcrc_"
+    ]
+  }
+}

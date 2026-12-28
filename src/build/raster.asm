@@ -920,6 +920,8 @@ msetupspritevline_:
     ret
 
 align_code
+; TekWar and Witchaven A.OBJ call this masked entry SPRITEVLINE_.
+; The two back edges include the 32 bytes before the public label.
 global mspritevline_
     ;eax = 0, ebx = x, ecx = cnt, edx = y, esi = yplc, edi = p
 mprestartsvline:
