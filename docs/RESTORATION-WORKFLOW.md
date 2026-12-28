@@ -589,6 +589,16 @@ python -B $rekit omf-candidates work/reference.exe work/historical-kit/lib386/do
 python -B tools/verify_graph_services.py work/reference.exe work/historical-kit/lib386/dos/graph.lib work/graph-display.json work/openwatcom
 ```
 
+To reproduce the [DOS and graphics inline helpers](RECONSTRUCTION.md#watcom-inline-helpers),
+use the same source revision with `bld/clib`, `bld/graphlib`, `bld/hdr`
+and `bld/watcom`, plus the 10.0a libraries. Run this check separately
+from other DOSBox jobs. It uses the project's pinned Watcom 10.5
+compiler and checks temporary OMF surveys with matching-decomp.
+
+```powershell
+python -B tools/verify_watcom_inline.py work/reference.exe work/historical-kit/lib386/dos work/openwatcom $rekit
+```
+
 ## Read-only triage
 
 Run the project checks first. Use deterministic comparisons on the complete

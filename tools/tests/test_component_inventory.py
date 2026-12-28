@@ -230,28 +230,39 @@ class ComponentTests(unittest.TestCase):
             list(math_evidence(bytes(audit.END)))
 
     def test_conversion_sources_only_change_the_module_name(self):
-        from watcom_assembly import float_module
+        from watcom_assembly import historical_module
         text = '  modstart  fsi4386\n  xdefp __FSI4\n  ; fsi4386\n'
-        self.assertEqual(float_module(text, 'fsi386'), text.replace('fsi4386', 'fsi386', 1))
+        self.assertEqual(historical_module(text, 'fsi386'), text.replace('fsi4386', 'fsi386', 1))
         for bad in ('', text + text):
             with self.assertRaisesRegex(ValueError, 'MODSTART'):
-                float_module(bad, 'fsi386')
+                historical_module(bad, 'fsi386')
+
+    def test_error_callback_decoration_preserves_the_call(self):
+        from watcom_assembly import historical_module
+        text = 'modstart doserror\nxref __set_errno_dos\nxref __set_errno_dos\ncall __set_errno_dos\n'
+        self.assertEqual(historical_module(text, 'error386'),
+                         text.replace('doserror', 'error386').replace('__set_errno_dos', '__set_errno_dos_'))
+        with self.assertRaisesRegex(ValueError, 'callback'):
+            historical_module(text.split('call')[0], 'error386')
 
     def test_crt_assembly_covers_both_startup_segments_and_unselected_helpers(self):
         from historical_crt import inventory
         from watcom_assembly import assembly_source, crt_evidence
         items = list(crt_evidence())
-        self.assertEqual(len(items), 9)
+        self.assertEqual(len(items), 10)
         names = [row['name'] for _, row, _ in items]
-        extra = {'ini87386', 'fsfd386', 'fsi386', 'ifs386'}
+        extra = {'ini87386', 'fsfd386', 'fsi386', 'ifs386', 'error386'}
         self.assertEqual(set(names), {'__stos', 'cstrt386', 'spawn386', 'stk386'} | extra)
         self.assertEqual(names.count('cstrt386'), 2)
-        self.assertEqual(sum(m['size'] for _, m, _ in items), 1501)
-        self.assertEqual(sum(len(m['fixups']) for _, m, _ in items), 59)
+        self.assertEqual(sum(m['size'] for _, m, _ in items), 1520)
+        self.assertEqual(sum(len(m['fixups']) for _, m, _ in items), 60)
         self.assertTrue(extra.isdisjoint(r['name'] for r in inventory()))
-        conversions = [m for _, m, _ in items if m['name'] in extra - {'ini87386'}]
+        conversions = [m for _, m, _ in items if m['name'] in extra - {'ini87386', 'error386'}]
         self.assertEqual([(m['size'], len(m['publics']), m['fixups']) for m in conversions],
                          [(86, 1, []), (132, 6, []), (60, 2, [])])
+        handler, = (m for _, m, _ in items if m['name'] == 'error386')
+        fix, = handler['fixups']
+        self.assertEqual((handler['size'], fix['site'], fix['relative'], fix['offset']), (19, 9, True, 0x5571d))
         aliases = {'fsi386': 'fsi4386', 'ifs386': 'i4fs386'}
         for kind, row, code in items:
             self.assertIsNone(code)

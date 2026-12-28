@@ -78,18 +78,19 @@ def crt_evidence(image=None, archive=None):
             rows.append(dict(row, address=CODE_BASE, code_segment=part['segment'],
                              size=part['size'], fixups=[]))
 
-    # The x87 and conversion helpers have no fixups. Verify complete objects
-    # independently of the optional build's selected library contributions.
+    # Verify complete objects independently of the optional build's selected
+    # contributions. Only the DOS error handler has a relative call here.
     history = json.loads((Path(__file__).parent / 'data/historical-members.json').read_bytes())
     for key, witness in EVIDENCE['members'].items():
         if not key.startswith('crt/') or 'unselected' not in witness:
             continue
         name = key.split('/')[1]
         entry, = (r for r in history['members'] if r['package'] == 'crt' and r['member'] == name)
-        if history['packages']['crt']['sha256'] != LIB_SHA256 or entry['references']:
+        fixes = witness['unselected'].get('fixups', [])
+        if history['packages']['crt']['sha256'] != LIB_SHA256 or entry['references'] != len(fixes):
             raise ValueError('Unexpected runtime archive or fixups for ' + name)
         rows.append(dict(witness['unselected'], name=name, sha256=entry['member_sha256'],
-                         address=int(entry['address'], 16), size=entry['size'], fixups=[]))
+                         address=int(entry['address'], 16), size=entry['size'], fixups=fixes))
     yield from recorded_segments('crt', rows, LIB_SHA256, image, archive)
 
 
@@ -131,16 +132,21 @@ def verify_reproduced_image(member, proof, image, pointers):
     return start, start + size
 
 
-def float_module(source, name):
+def historical_module(source, name):
     """Restore the historical MODSTART name without changing any instruction."""
     text, count = re.subn(r'^(\s*modstart\s+)\w+(?=\s*$)', r'\g<1>' + name, source, flags=re.M)
     if count != 1:
         raise ValueError('Missing or duplicate MODSTART for ' + name)
+    if name == 'error386':
+        # Only the external name differs. The two XREF forms and CALL must agree.
+        text, count = re.subn(r'\b__set_errno_dos\b', '__set_errno_dos_', text)
+        if count != 3:
+            raise ValueError('Unexpected DOS error callback')
     return text
 
 
-def verify_float_objects(wasm, sources):
-    """Assemble pinned, local source texts and compare every byte of four OMF members."""
+def verify_runtime_objects(wasm, sources):
+    """Assemble pinned, local source texts and compare every byte of five OMF members."""
     from tempfile import TemporaryDirectory
     from types import SimpleNamespace
     import restoration_build as build
@@ -154,10 +160,10 @@ def verify_float_objects(wasm, sources):
     # The narrowing helper is byte-identical in the 10.0a and 10.5 archives.
     # Use it as a control without counting its CODE twice in the inventory.
     members = {key.split('/')[1]: EVIDENCE['members'][key] for key in
-               ('clib105/fdfs386', 'crt/fsfd386', 'crt/fsi386', 'crt/ifs386')}
+               ('clib105/fdfs386', 'crt/fsfd386', 'crt/fsi386', 'crt/ifs386', 'crt/error386')}
     work = build.ROOT / 'work'
     work.mkdir(exist_ok=True)
-    with TemporaryDirectory(dir=work, prefix='float-') as folder:
+    with TemporaryDirectory(dir=work, prefix='wasm-') as folder:
         stage = Path(folder)
         (stage / 'wasm.exe').write_bytes(wasm.read_bytes())
         (stage / 'w32run.exe').write_bytes(runner.read_bytes())
@@ -165,7 +171,7 @@ def verify_float_objects(wasm, sources):
             (stage / header).write_text(sources['bld/watcom/h/' + header] + '\n', encoding='ascii')
         units = []
         for name, member in members.items():
-            source = float_module(sources[member['source']], name)
+            source = historical_module(sources[member['source']], name)
             (stage / (name + '.asm')).write_text(source + '\n', encoding='ascii')
             command = f'wasm -zq -3 -ms -fpc -fo={name}.obj {name}.asm > {name}.log'
             units.append(SimpleNamespace(name=name, command=command))
@@ -181,7 +187,7 @@ def verify_sources(root, math=None, *, early_clib=None, crt=None, wasm=None):
 
     sources, early = {}, {}
     if wasm and not early_clib:
-        raise ValueError('Use --early-clib with --wasm for conversion sources')
+        raise ValueError('Use --early-clib with --wasm for assembly sources')
     if crt and not early_clib:
         raise ValueError('Use --early-clib with --crt to check the earlier declarations')
     for directory, evidence, texts in ((root, EVIDENCE, sources), (early_clib, EVIDENCE['early_clib'], early)):
@@ -231,7 +237,7 @@ def verify_sources(root, math=None, *, early_clib=None, crt=None, wasm=None):
     if set(verified) != required:
         raise ValueError('Watcom assembly evidence missing from the verified archives')
     if wasm:
-        verify_float_objects(wasm, early)
+        verify_runtime_objects(wasm, early)
     return verified
 
 
@@ -241,9 +247,9 @@ if __name__ == '__main__':
     parser.add_argument('--math', type=Path, help='Reverify full bound segments from Watcom 10.0a MATH387R.LIB')
     parser.add_argument('--early-clib', type=Path, help='Open Watcom source at ' + EVIDENCE['early_clib']['revision'])
     parser.add_argument('--crt', type=Path, help='Reverify bound segments from Watcom 10.0a DOS CLIB3R.LIB')
-    parser.add_argument('--wasm', type=Path, help='Reassemble four conversion objects using 10.5 BINW/WASM.EXE')
+    parser.add_argument('--wasm', type=Path, help='Reassemble five runtime objects using 10.5 BINW/WASM.EXE')
     args = parser.parse_args()
     result = verify_sources(args.source, args.math, early_clib=args.early_clib, crt=args.crt, wasm=args.wasm)
     if args.wasm:
-        print('Reproduced four complete floating-point OMF members.')
+        print('Reproduced five complete runtime OMF members.')
     print(f'Verified {sum(result.values())} public names across {len(result)} assembly members.')

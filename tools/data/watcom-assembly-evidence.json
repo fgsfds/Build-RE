@@ -192,6 +192,40 @@
         ]
       },
       "linked_sha256": "c35626660cf8ce288f9e09f14ec8737585ac465200844347c2e5762ed2ae0b29"
+    },
+    "crt/error386": {
+      "source": "bld/clib/_dos/a/error386.asm",
+      "member_sha256": "1b0a62378544d707082b5045fe872b1d7cbbaab096127350680024d71847fbe6",
+      "unselected": {
+        "member_offset": 25952,
+        "member_size": 167,
+        "publics": [
+          [
+            1,
+            0,
+            "__doserror_"
+          ]
+        ],
+        "fixups": [
+          {
+            "site": 9,
+            "relative": true,
+            "frame": [
+              5,
+              null
+            ],
+            "target": [
+              2,
+              1
+            ],
+            "displacement": 0,
+            "original": 0,
+            "object": 1,
+            "offset": 349981
+          }
+        ]
+      },
+      "linked_sha256": "adb0b22c8a68d51fc320b034282877430a197f88d8fda1b55d117097acd3b5be"
     }
   },
   "early_clib": {
@@ -208,7 +242,8 @@
       "bld/clib/cgsupp/a/fdfs386.asm": "392466ed3ca70bbd76d5361f3de5d594544536d7676d2c98ea146c190ed5c242",
       "bld/clib/cgsupp/a/fsfd386.asm": "ea7caabbbc858540f734532ac1647e9a7027662c6b9d036850eed66ed1cf67c3",
       "bld/clib/cgsupp/a/fsi4386.asm": "a2411505feb1516c3b967e4ae33c840215131b7d7fa4e72e97d16f10ee4361e7",
-      "bld/clib/cgsupp/a/i4fs386.asm": "40384d4159f1fef96d1f6ca686218fa45be754eccfa36d0f0fb13b046d542343"
+      "bld/clib/cgsupp/a/i4fs386.asm": "40384d4159f1fef96d1f6ca686218fa45be754eccfa36d0f0fb13b046d542343",
+      "bld/clib/_dos/a/error386.asm": "af06b10cf573422bb39c5179b06c1610344c630be450bf94ef339d47ff0ca30e"
     }
   },
   "reproduced": {

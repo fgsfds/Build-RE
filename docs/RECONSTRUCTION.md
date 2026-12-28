@@ -542,11 +542,12 @@ inline assembly, including their tables and alignment, into two groups.
 
 - **ASM to keep** has positive historical evidence. Examples include
   Build's rasterizer object, matching inline helpers from `PRAGMAS.H`
-  and HMI assembler modules. Twenty-two [Watcom assembly members](BINARY-DEPENDENCIES.md#watcom-assembly-evidence)
-  have corroborating source declarations. WASM reproduces seven whole
-  objects, including four numeric conversions and the DOS search member
-  covered by those declarations. Preserve the verified instructions,
-  ABI and patchable operands in symbolic source.
+  and HMI assembler modules. Twenty-three [Watcom assembly members](BINARY-DEPENDENCIES.md#watcom-assembly-evidence)
+  have corroborating source declarations. WASM reproduces eight whole
+  objects, including four numeric conversions and both DOS search and
+  error handling. The [inline helper check](#watcom-inline-helpers)
+  covers the surviving parts of verified pragmas in 28 more members.
+  Preserve the instructions, ABI and patchable operands in symbolic source.
 - **ASM to reconstruct** is the open balance. Check runtime and SDK
   providers first. Prefer rebuilding verified source for matching libraries.
   Revisit C-origin functions in complete translation units. Leave
@@ -559,6 +560,39 @@ Prefer completing the module or its native link over chasing isolated
 register moves. The checkpoint recomputes both groups from active
 ownership and checks the bundled preservation count against the audit.
 Selected precompiled libraries are excluded from both groups.
+
+### Watcom inline helpers
+
+The [site list](../tools/watcom_inline.py) records the historical member,
+current object, helper start and caller lines. The [offline check](RESTORATION-WORKFLOW.md#historical-runtime-ownership)
+uses Watcom 10.5 to assemble 45 instruction bodies from the first Open
+Watcom revision. The probe replaces the calling conventions with empty
+test wrappers. It never runs the instructions. The checker compares every
+body with the 10.0a libraries and the demo, including parts already
+generated from C. The complete 28 members cover 6,115 CODE bytes,
+223 OMF fields and 154 LE sites.
+
+| Scope | Helper sites | Bytes in complete helpers | Compiled from C | Retained inline |
+| --- | ---: | ---: | ---: | ---: |
+| DOS CLIB3R | 60 | 451 | 158 | 293 |
+| GRAPH | 17 | 102 | 36 | 66 |
+| Total | 77 | 553 | 194 | 359 |
+
+The [DOS file helpers](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/watcom/h/tinyio.h#L1260-L1397)
+include service selection, carry handling and the split seek result.
+The four [write calls](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/clib/handleio/c/write.c#L386-L427)
+use the same `os_write` helper. The [string copy](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/clib/string/c/strcpy.c#L43-L56)
+matches both byte tests, both branches and the saved destination.
+The two-byte `enable` member occurs elsewhere in the image. Three calls
+from game input, network initialization and shutdown establish its entry
+at raw `0x85a09` before the check accepts `STI`.
+
+The [CGA](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/graphlib/c/grcga.c#L108-L132)
+paths share a color rotation. The [palette and transfer helpers](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/graphlib/c/fast256.c#L146-L205)
+include the DPMI and Phar Lap branches. The commented Cirrus call stays
+outside this evidence. Only `sub esp,eax` belongs to `__doalloca`.
+The subsequent three-byte pointer stores in `write` and `scrollwr` remain
+open, even where one marker covers both operations.
 
 ### Process library inline boundaries
 
