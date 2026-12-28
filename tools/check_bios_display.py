@@ -17,6 +17,9 @@ LEGACY = 'detect_legacy_display_adapters_'
 CLEAR = '_TxtClear_'
 HERCULES = 'program_hercules_graphics_'
 SUPPORT = 'bios_mode_supported_'
+SET_HERCULES = 'set_hercules_mode_'
+APPLY = 'apply_graphics_mode_state_'
+RESET = 'reset_video_state_'
 MONO = 'detect_mono_adapter_'
 COLOR = 'detect_color_adapter_'
 PROBE = 'probe_video_adapter_'
@@ -29,15 +32,17 @@ MONO_SCREEN, COLOR_SCREEN = MONO_BASE + MONO_OFFSET, COLOR_BASE + COLOR_OFFSET
 REGS = (r.UC_X86_REG_EAX, r.UC_X86_REG_EBX, r.UC_X86_REG_ECX, r.UC_X86_REG_EDX)
 
 
-def routines(exe, obj, clear):
+def routines(exe, obj, clear, video):
     if sha256(exe).hexdigest() != TARGET_SHA256:
         raise ValueError('Wrong reference executable')
     bind = production_binder(DATA_OFFSETS, FUNCTION_ADDRESSES, CODE_OFFSETS)
     result, cache = {}, {}
-    for name in (SET, DETECT, LEGACY, CLEAR, HERCULES):
+    sources = {SET: obj, DETECT: obj, LEGACY: obj, CLEAR: clear, HERCULES: obj,
+               SUPPORT: video, SET_HERCULES: video, RESET: video}
+    for name, source in sources.items():
         raw, size = LEAVES[name]
         address = raw - 0x25600
-        code, _ = bind(clear if name == CLEAR else obj, name, address, cache)
+        code, _ = bind(source, name, address, cache)
         if code != exe[raw:raw + size]:
             raise ValueError(f'{name} differs from the demo')
         result[name] = address, bytes(code)
@@ -130,13 +135,16 @@ def check_hercules(code):
     return 1
 
 
-def exercise(code, name, calls, expected, *, request=0, preserve=0, flags=0, equipment=0x56):
+def exercise(code, name, calls, expected, *, request=0, preserve=0, flags=0, equipment=0x56,
+             masks=None):
     """Each scripted call specifies its service, register inputs and return values."""
     cpu = display_machine(code)
     cpu.mem_write(DATA_OFFSETS['_preserve_display'], struct.pack('<H', preserve))
     cpu.mem_write(BIOS + 0x10, b'\x56')
     cpu.mem_write(BIOS + 0x88, bytes([flags]))
     cpu.reg_write(r.UC_X86_REG_EAX, request)
+    if masks is not None:
+        cpu.mem_write(DATA_OFFSETS['_adapter_mode_masks'], struct.pack('<3I', *masks))
     saved = {r.UC_X86_REG_EBX: 0x24681357, r.UC_X86_REG_ECX: 0x13579bdf,
              r.UC_X86_REG_EDX: 0x98badcfe, r.UC_X86_REG_EBP: 0x11223344,
              r.UC_X86_REG_ES: 8, r.UC_X86_REG_FS: 8}
@@ -159,12 +167,17 @@ def exercise(code, name, calls, expected, *, request=0, preserve=0, flags=0, equ
         uc.reg_write(r.UC_X86_REG_BP, 0xabcd)
 
     def helper(uc, address, size, service):
+        if service == APPLY:
+            args = uc.mem_read(uc.reg_read(r.UC_X86_REG_ESP) + 4, 20)
+            if struct.unpack('<5I', args) != (1, 24, MONO_OFFSET, 0, 2):
+                raise ValueError('Unexpected Hercules mode arguments')
         reply(service)
 
     cpu.hook_add(UC_HOOK_INTR, interrupt)
-    for service in (SUPPORT, MONO, COLOR, PROBE):
+    helpers = (DETECT, HERCULES, APPLY) if name in (SUPPORT, SET_HERCULES) else (SUPPORT, MONO, COLOR, PROBE)
+    for service in helpers:
         address = FUNCTION_ADDRESSES[service]
-        cpu.mem_write(address, b'\xc3')
+        cpu.mem_write(address, b'\xc2\x14\x00' if service == APPLY else b'\xc3')
         cpu.hook_add(UC_HOOK_CODE, helper, service, begin=address, end=address)
     cpu.emu_start(code[name][0], STOP, count=250)
     saved.update({r.UC_X86_REG_ESP: STACK + 4, r.UC_X86_REG_EIP: STOP, r.UC_X86_REG_AX: expected})
@@ -176,9 +189,35 @@ def exercise(code, name, calls, expected, *, request=0, preserve=0, flags=0, equ
     return 1
 
 
-def check(exe, obj, clear):
-    code = routines(exe, obj, clear)
-    count = check_text_cells(code) + check_hercules(code)
+def check_modes(code):
+    count = 0
+    # Adapters 1 and 2 support disjoint mode sets. Check high input bits,
+    # the no-clear request and the five-bit shift count of the 386.
+    masks = (0, 1 << 3, 1 << 31)
+    for mode, expected in ((3, 1), (0x1234ff83, 1), (0x23, 1), (0x9f, 1), (0x84, 0)):
+        count += exercise(code, SUPPORT, [(DETECT, (), (0xa5a50201,))], expected,
+                          request=mode, masks=masks)
+    for pair, supported in ((0x010d, True), (0x0f02, True), (0x100c, False), (0xff01, False)):
+        calls = [(DETECT, (), (pair,))]
+        if supported:
+            calls += [(HERCULES, (), ()), (APPLY, (720, 2, 1, 350), ())]
+        count += exercise(code, SET_HERCULES, calls, int(supported))
+    for size, index in ((2, 1), (16, 15), (17, 0), (256, 15)):
+        cpu = display_machine(code)
+        for helper in ('set_graphics_clipping_', 'reset_text_display_'):
+            cpu.mem_write(FUNCTION_ADDRESSES[helper], b'\xc3')
+        cpu.mem_write(DATA_OFFSETS['_palette_size'], struct.pack('<H', size))
+        cpu.mem_write(DATA_OFFSETS['_drawing_color'], b'\xff\xff')
+        run_display(cpu, code[RESET][0], 250)
+        if cpu.mem_read(DATA_OFFSETS['_drawing_color'], 2) != struct.pack('<H', index):
+            raise ValueError(f'Wrong drawing color for palette size {size}')
+        count += 1
+    return count
+
+
+def check(exe, obj, clear, video):
+    code = routines(exe, obj, clear, video)
+    count = check_text_cells(code) + check_hercules(code) + check_modes(code)
 
     def query(mode):
         return 0x10, (0xf00, 0, 0, 0), (0x5080 | mode,)
@@ -202,15 +241,18 @@ def check(exe, obj, clear):
             (0x0101, 0, [mono, mono], 0x0606), (0x0204, 0xa3, [], 0x0304),
             (0x0402, 0xb9, [], 0x0403), (0x0404, 0x8a, [], 0x0404),
             (0x0807, 0, [probe], 0x0810), (0x0702, 0, [probe], 0x0902),
-            (0x0308, 0, [(PROBE, (), (0,))], 0x0308), (0x820c, 0, [], 0x820c)):
+            (0x0308, 0, [(PROBE, (), (0,))], 0x0308), (0x820c, 0, [], 0x820c),
+            (0xff01, 0, [mono], 0xff06)):
         calls = [present, (0x10, combo, (0x1a, pair))] + helpers
         count += exercise(code, DETECT, calls, result, flags=flags)
 
-    # The second EGA probe clears CL, leaving ECX's upper half from the first reply.
+    # The second probe leaves ECX's upper half from the first reply.
+    # BH is compared as signed and BL as unsigned, even when bit 7 is set.
     for switches, config, flags, mode, helpers, result in (
             (11, 3, 0xb3, 3, [mono], 0x0603), (0, 0, 0xa9, 7, [mono], 0x0306),
             (4, 1, 0x87, 11, [mono], 0x0406), (5, 0x103, 0, 15, [color], 0x0205),
             (6, 0x200, 0, 3, [color, mono], 0x0602), (7, 4, 0, 7, [color, mono], 0x0206),
+            (8, 0xff03, 0, 3, [color], 0x0502), (9, 0x00ff, 0, 3, [color, mono], 0x0602),
             (12, None, 0, 3, [color, mono], 0x0602)):
         calls = [(0x10, (0x1200, 0x10, 0, 0), (0, 0, 0xa5b60700 | switches, 0x42))]
         if config is not None:
@@ -228,6 +270,8 @@ if __name__ == '__main__':
     parser.add_argument('executable', type=Path)
     parser.add_argument('object', type=Path)
     parser.add_argument('clear', type=Path)
+    parser.add_argument('video', type=Path)
     args = parser.parse_args()
-    count = check(args.executable.read_bytes(), args.object.read_bytes(), args.clear.read_bytes())
+    count = check(args.executable.read_bytes(), args.object.read_bytes(),
+                  args.clear.read_bytes(), args.video.read_bytes())
     print(f'PASS: {count} display cases')

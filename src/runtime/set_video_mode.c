@@ -212,18 +212,23 @@ short set_vga_graphics_mode(short mode)
     return 0;
 }
 
+/* Register-only constraints keep the primary code and the signed
+ * adapter pair live while extracting the secondary code. */
+extern short primary_in_dx(short code);
+#pragma aux primary_in_dx = "" parm [dx] value [dx] modify exact [];
+extern int adapters_in_eax(int pair);
+#pragma aux adapters_in_eax = "" parm [eax] value [eax] modify exact [];
 extern void program_hercules_graphics(void);
 #pragma aux program_hercules_graphics modify exact [eax];
-extern short primary_display_adapter(short adapters);
-#pragma aux primary_display_adapter = "xor dh,dh" parm [dx] value [dx] modify exact [];
 
 short set_hercules_mode(void)
 {
     short adapters, primary, secondary;
 
     adapters = detect_display_adapters();
-    primary = primary_display_adapter(adapters);
+    primary = primary_in_dx(adapters);
     secondary = adapters >> 8;
+    primary &= 0xff;
     if ((primary >= 13 && primary <= 15) ||
         (secondary >= 13 && secondary <= 15)) {
         program_hercules_graphics();
@@ -272,26 +277,26 @@ short set_planar_graphics_mode(short mode)
 }
 
 extern const unsigned long adapter_mode_masks[];
-extern short save_mode_byte(short mode);
-#pragma aux save_mode_byte = "mov edx,eax" "xor dh,ah" parm [ax] value [dx] modify exact [];
 extern short adapter_pair_in_cx(short adapters);
 #pragma aux adapter_pair_in_cx = "" parm [cx] value [cx] modify exact [];
 /* The processor masks the shift count to five bits, including for high modes. */
 extern unsigned long select_mode_bit(unsigned long bit, int mode);
 #pragma aux select_mode_bit = "shl edx,cl" parm [edx] [ecx] value [edx] modify exact [];
-extern short normalize_bios_mode(short mode);
-#pragma aux normalize_bios_mode = "and dl,7fh" parm [dx] value [dx] modify exact [];
 
 short bios_mode_supported(short mode)
 {
     short pair, primary, secondary;
+    int codes;
     unsigned long mask;
 
-    mode = save_mode_byte(mode);
-    pair = adapter_pair_in_cx(detect_display_adapters());
-    mode = normalize_bios_mode(mode);
-    secondary = pair >> 8;
-    primary = pair & 0xff;
+    /* Only AL carries the mode. Bit 7 requests that video memory be kept. */
+    mode &= 0xff;
+    pair = detect_display_adapters();
+    codes = adapters_in_eax(pair);
+    primary = adapter_pair_in_cx(pair);
+    mode &= ~0x80;
+    secondary = (short)(codes >> 8);
+    primary &= 0xff;
     mask = select_mode_bit(1, mode);
     if ((adapter_mode_masks[primary] & mask) || (adapter_mode_masks[secondary] & mask))
         return vga_result_in_ax(1);
@@ -325,8 +330,8 @@ extern void restore_default_pattern(int count, const unsigned char *source, unsi
 extern void reset_text_display(void);
 #pragma aux reset_text_display modify exact [eax];
 
-extern short video_default_color(short maximum);
-#pragma aux video_default_color = "and al,0fh" "xor ah,ah" parm [ax] value [ax] modify exact [eax];
+extern short palette_index_in_ax(short index);
+#pragma aux palette_index_in_ax = "" parm [ax] value [ax] modify exact [];
 
 void reset_video_state(void)
 {
@@ -368,9 +373,10 @@ void reset_video_state(void)
     active_text_page = 0;
     color = palette_size;
     line_pattern = -1;
-    --color;
     line_pattern_phase = 0;
-    color = video_default_color(color);
+    /* The drawing index is the low nibble of the last palette entry. */
+    color = palette_index_in_ax(color - 1);
+    color = palette_index_in_ax(color & ~0xf0) & 0xff;
     drawing_action = 0;
     drawing_color = color;
     pattern_transparent = 1;

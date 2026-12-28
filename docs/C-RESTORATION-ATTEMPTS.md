@@ -232,15 +232,13 @@ in `reset_text_display_`. The original shift remains inline.
 Moving the blue component mask and shift into C changed the palette upload
 stack layout from EBP-16 to EBP-8. The original inline extraction remains.
 
-## Display adapter high-byte clearing
+## VGA pixel address helpers
 
-Watcom 10.5 did not preserve the verified `set_hercules_mode` placement
-when the `xor dh,dh` helper was replaced with an unsigned-byte cast, a
-register-bound zero assignment, or a union byte assignment. The exact linker
-first rejected `vidmode.obj` at `0x95893` in each trial. A byte cast in the
-three `bit_in_cx` callers likewise failed the `vgapix.obj` check at `0x956e0`.
-The original helpers remain in production. Retry only after identifying the
-emitted instruction or scheduling difference in the affected objects.
+An unsigned-byte cast in the three `bit_in_cx` callers failed the
+`vgapix.obj` check at `0x956e0`. Compare the first differing instruction
+and its register lifetime before trying more casts. In
+[`set_hercules_mode`](../src/runtime/set_video_mode.c), keeping the pair
+in DX until after sign extension let Watcom generate the high-byte clear.
 
 ## Graphics line clipping branch order
 

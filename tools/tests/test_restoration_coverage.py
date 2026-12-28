@@ -103,6 +103,37 @@ class CoverageRendering(unittest.TestCase):
             with self.subTest(updates=updates), self.assertRaises(ValueError):
                 check(prior, updates)
 
+    def test_inline_transfer_requires_the_last_retained_objects(self):
+        chain = restoration_coverage.retained_source_chain
+        prior = dict(source_sha256='initial', object='clip.obj',
+                     ordinary_object_sha256='a', marker_object_sha256='m')
+        kept = dict(baseline_content_sha256='same', content_sha256='same',
+                    code_bytes=12, fixups=1)
+        split = dict(object='clip.obj', before_source_sha256='initial', source_sha256='remaining',
+                     retained=['line_'],
+                     ordinary=dict(kept, prior_object_sha256='a', baseline_sha256='a', object_sha256='b'),
+                     marker=dict(kept, prior_object_sha256='m', baseline_sha256='m', object_sha256='n'))
+        row = dict(symbol='line_', raw_offset='0x400', bytes=12, previous_inline_offsets=[[2, 7]],
+                   transferred_ranges=[[4, 7]], inline_offsets=[[2, 4]])
+        update = dict(target_sha256=restoration_coverage.TARGET_SHA256, object='clip.obj',
+                      before_source_sha256='remaining', source_sha256='updated',
+                      before_ordinary_object_sha256='b', ordinary_object_sha256='c',
+                      before_marker_object_sha256='n', marker_object_sha256='o',
+                      recovered_bytes=3, publics=[row])
+        placements = {('clip.obj', 'line_', '0x400', 12)}
+        self.assertEqual(chain(prior, [split], [update], placements), 'updated')
+        with self.assertRaises(ValueError):
+            chain(prior, [], [update], placements)
+        for change in (dict(target_sha256='another'), dict(object='other.obj'),
+                       dict(before_source_sha256='initial'), dict(before_marker_object_sha256='m'),
+                       dict(before_ordinary_object_sha256='a'), dict(recovered_bytes=2),
+                       dict(publics=[row, row], recovered_bytes=6),
+                       dict(publics=[dict(row, raw_offset='0x401')]),
+                       dict(publics=[dict(row, transferred_ranges=[[5, 8]])]),
+                       dict(publics=[dict(row, inline_offsets=[[7, 9]])])):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                chain(prior, [split], [dict(update, **change)], placements)
+
     def test_new_inline_sites_only_replace_standalone_code(self):
         check = restoration_coverage.check_standalone_inline
         transfer = dict(previous_standalone_bytes=6, net_compiler_bytes=4)

@@ -1,9 +1,18 @@
 extern short cursor_visible;
+
+/* Keep extracted display codes in AX and the EGA memory count in BX.
+ * These register constraints do not emit instructions. */
+extern short display_in_ax(short code);
+#pragma aux display_in_ax = "" parm [ax] value [ax] modify exact [];
+extern short memory_in_bx(short count);
+#pragma aux memory_in_bx = "" parm [bx] value [bx] modify exact [];
+
 extern short text_rows_bios(int service, int address, int screen, int control);
 #pragma aux text_rows_bios = "push bp" "int 10h" "pop bp" parm [eax] [edx] [ecx] [ebx] value [ax] modify exact [eax ebx ecx edx];
-/* The BIOS mode number is in the low seven bits of AL. */
-extern short query_text_rows_mode(int service, int address, int screen, int control);
-#pragma aux query_text_rows_mode = "push bp" "int 10h" "pop bp" "and al,7fh" "xor ah,ah" parm [eax] [edx] [ecx] [ebx] value [ax] modify exact [eax ebx ecx edx];
+
+/* The BIOS mode query returns the column count in AH. Discard the
+ * no-clear bit in AL, then extract the mode from the low byte. */
+#define current_bios_mode() (display_in_ax(text_rows_bios(0xf00, 0, 0, 0) & ~0x80) & 0xff)
 
 extern unsigned short bios_data_selector;
 extern unsigned long bios_data_offset;
@@ -73,7 +82,7 @@ void read_graphics_mode_state(void)
     bios_columns = (unsigned short __far *)((__segment)bios_data_selector :> (unsigned short *)(bios_data_offset + 0x4a));
     text_columns = *bios_columns;
     palette_size = 0x20;
-    video_mode = query_text_rows_mode(0xf00, 0, 0, 0);
+    video_mode = current_bios_mode();
 
     adapter = detect_display_adapters() & 0xff;
     display_class = adapter_in_dx(adapter_class_table[adapter]);
@@ -81,7 +90,8 @@ void read_graphics_mode_state(void)
     video_memory_kib = video_memory_table[display_class];
     adapter_class = display_class;
     if (video_memory_kib == -1)
-        video_memory_kib = ((query_ega_memory(0, 0, 0x10, 0x1200) & 0xff) + 1) << 6;
+        video_memory_kib =
+            (memory_in_bx(query_ega_memory(0, 0, 0x10, 0x1200) & 0xff) + 1) << 6;
     if (graphics_active || adapter_class < 4)
         text_page_count = 8;
     else
@@ -237,26 +247,15 @@ short set_and_query_bios_mode(int mode)
             mode |= 0x80;
         text_rows_bios(mode_in_ebx(mode), 0, 0, 0);
     }
-    return query_text_rows_mode(0xf00, 0, 0, 0);
+    return current_bios_mode();
 }
 
-/* INT 10h function 1Ah reports the display codes in BL and BH. */
+/* INT 10h function 1Ah returns a signature in AL. The second call
+ * provides the active and alternate adapter codes in BL and BH. */
 extern short bios_display_service(int dx, int cx, int bx, int service);
-#pragma aux bios_display_service = "push bp" "int 10h" "pop bp" "xor ah,ah" parm [edx] [ecx] [ebx] [eax] value [ax] modify exact [eax ebx ecx edx];
-extern unsigned char bios_display_combination(int dx, int cx, int bx, int service);
-#pragma aux bios_display_combination = "push bp" "int 10h" "pop bp" "movsx eax,bx" "sar eax,8" "mov dl,bl" "mov dh,al" parm [edx] [ecx] [ebx] [eax] value [bl] modify exact [eax ebx ecx edx];
-/* Keep the primary BIOS code in BL for the first range checks. */
-extern unsigned char primary_bios_code(void);
-#pragma aux primary_bios_code = value [bl] modify exact [];
-/* The packed primary and secondary adapter codes occupy DL and DH. */
-extern unsigned char primary_display(void);
-#pragma aux primary_display = value [dl] modify exact [];
-extern unsigned char secondary_display(void);
-#pragma aux secondary_display = value [dh] modify exact [];
-extern void set_primary_display(unsigned char code);
-#pragma aux set_primary_display = "" parm [dl] modify exact [edx];
-extern void set_secondary_display(unsigned char code);
-#pragma aux set_secondary_display = "" parm [dh] modify exact [edx];
+#pragma aux bios_display_service = "push bp" "int 10h" "pop bp" parm [edx] [ecx] [ebx] [eax] value [ax] modify exact [eax ebx ecx edx];
+extern short bios_display_combination(int dx, int cx, int bx, int service);
+#pragma aux bios_display_combination = "push bp" "int 10h" "pop bp" parm [edx] [ecx] [ebx] [eax] value [bx] modify exact [eax ebx ecx edx];
 
 extern unsigned char detect_mono_display(void);
 #pragma aux detect_mono_display "detect_mono_adapter_" modify exact [eax];
@@ -269,31 +268,39 @@ short detect_display_adapters(void)
 {
     unsigned char flags;
     unsigned char __far *equipment;
+    short codes, alternate;
+    unsigned char primary, secondary;
 
-    if (bios_display_service(0, 0, 0, 0x1a00) != 0x1a)
+    if ((bios_display_service(0, 0, 0, 0x1a00) & 0xff) != 0x1a)
         goto fallback;
-    if (bios_display_combination(0, 0, 0, 0x1a00) > 0xc)
+
+    codes = bios_display_combination(0, 0, 0, 0x1a00);
+    alternate = display_in_ax((short)(codes >> 8));
+    primary = (unsigned char)codes;
+    secondary = (unsigned char)alternate;
+
+    if (primary > 0xc)
         goto fallback;
-    if (primary_bios_code() == 1)
-        set_primary_display(detect_mono_display());
-    if (secondary_display() == 1)
-        set_secondary_display(detect_mono_display());
-    if (primary_display() == 4 || secondary_display() == 4) {
+    if (primary == 1)
+        primary = detect_mono_display();
+    if (secondary == 1)
+        secondary = detect_mono_display();
+    if (primary == 4 || secondary == 4) {
         equipment = (unsigned char __far *)((__segment)bios_data_selector :> (unsigned char *)(bios_data_offset + 0x88));
         flags = *equipment & 15;
         if (flags == 3)
-            set_secondary_display(flags);
+            secondary = flags;
         if (flags == 9)
-            set_primary_display(3);
+            primary = 3;
     }
-    if (primary_display() == 7 || primary_display() == 8) {
+    if (primary == 7 || primary == 8) {
         if (probe_video_adapter())
-            set_primary_display(primary_display() + 9);
-    } else if (secondary_display() == 7 || secondary_display() == 8) {
+            primary = primary + 9;
+    } else if (secondary == 7 || secondary == 8) {
         if (probe_video_adapter())
-            set_secondary_display(9);
+            secondary = 9;
     }
-    return (short)(primary_display() + ((unsigned short)secondary_display() << 8));
+    return (short)(primary + ((unsigned short)secondary << 8));
 
 fallback:
     return detect_legacy_display_adapters();
@@ -308,27 +315,28 @@ extern unsigned char detect_legacy_color_display(void);
 /* Function 12h with BL = 10h queries EGA state. The configuration
  * call clears only CL, retaining the incoming high bits of ECX. */
 extern short bios_ega_switches(int dx, int cx, int bx, int service);
-#pragma aux bios_ega_switches = "push bp" "int 10h" "pop bp" "xor ch,ch" parm [edx] [ecx] [ebx] [eax] value [cx] modify exact [eax ebx ecx edx];
+#pragma aux bios_ega_switches = "push bp" "int 10h" "pop bp" parm [edx] [ecx] [ebx] [eax] value [cx] modify exact [eax ebx ecx edx];
 extern short bios_ega_configuration(int dx, unsigned char cl, int bx, int service);
-#pragma aux bios_ega_configuration = "push bp" "int 10h" "pop bp" "movsx eax,bx" "sar eax,8" "xor bh,bh" parm [edx] [cl] [ebx] [eax] value [ax] modify exact [eax ebx ecx edx];
-extern short bios_ega_memory(void);
-#pragma aux bios_ega_memory = value [bx] modify exact [];
+#pragma aux bios_ega_configuration = "push bp" "int 10h" "pop bp" parm [edx] [cl] [ebx] [eax] value [bx] modify exact [eax ebx ecx edx];
 extern unsigned char bios_legacy_active_mode(int dx, int cx, int bx, int service);
 #pragma aux bios_legacy_active_mode = "push bp" "int 10h" "pop bp" parm [edx] [ecx] [ebx] [eax] value [al] modify exact [eax ebx ecx edx];
 
 short detect_legacy_display_adapters(void)
 {
-    volatile unsigned char color, mono;
-    short ega;
+    volatile unsigned char mono, color;
+    short ega, config, memory;
     unsigned char flags, mode;
     unsigned char __far *equipment;
     unsigned short secondary, primary;
 
-    if (bios_ega_switches(0, 0, 0x10, 0x1200) >= 0xc)
+    if ((bios_ega_switches(0, 0, 0x10, 0x1200) & 0xff) >= 0xc)
         goto fallback_color;
 
-    ega = bios_ega_configuration(0, 0, 0x10, 0x1200);
-    if (ega > 1 || bios_ega_memory() > 3) {
+    /* The original test sign-extends BH and treats BL as a memory code. */
+    config = bios_ega_configuration(0, 0, 0x10, 0x1200);
+    ega = display_in_ax((short)(config >> 8));
+    memory = memory_in_bx(config & 0xff);
+    if (ega > 1 || memory > 3) {
         color = detect_legacy_color_display();
         goto probe_mono;
     }

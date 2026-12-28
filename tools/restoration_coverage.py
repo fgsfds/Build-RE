@@ -347,8 +347,37 @@ def retained_source_pin(prior, update):
     return update['source_sha256']
 
 
-def retained_source_chain(prior, revisions):
-    """Check successive moves out of one object in the recorded order."""
+def check_retained_inline(prior, retained, update, placements):
+    """Check instruction transfers in an object left behind by an earlier split."""
+    obj = prior['object']
+    if (update['target_sha256'] != TARGET_SHA256 or update['object'] != obj
+            or update['before_source_sha256'] != prior['source_sha256']
+            or not update['source_sha256'] or update['source_sha256'] == prior['source_sha256']):
+        raise ValueError('Retained inline source or object differs')
+    for field in ('ordinary_object_sha256', 'marker_object_sha256'):
+        if update['before_' + field] != prior[field] or not update[field]:
+            raise ValueError('Retained inline object baseline differs')
+    seen = set()
+    recovered = 0
+    for row in update['publics']:
+        symbol = row['symbol']
+        size = row['bytes']
+        if (symbol in seen or symbol not in retained
+                or (obj, symbol, row['raw_offset'], size) not in placements):
+            raise ValueError('Retained inline public differs')
+        seen.add(symbol)
+        old = public_sites(row['previous_inline_offsets'], size)
+        new = public_sites(row['inline_offsets'], size)
+        moved = public_sites(row['transferred_ranges'], size)
+        if not moved or not new < old or moved != old - new:
+            raise ValueError('Retained inline ranges differ')
+        recovered += len(moved)
+    if not recovered or recovered != update['recovered_bytes']:
+        raise ValueError('Retained inline total differs')
+
+
+def retained_source_chain(prior, revisions, updates=(), placements=()):
+    """Verify splits first, then any inline changes to the retained object."""
     digest = prior['source_sha256']
     previous = None
     for revision in revisions:
@@ -363,6 +392,12 @@ def retained_source_chain(prior, revisions):
                      ordinary_object_sha256=revision['ordinary']['object_sha256'],
                      marker_object_sha256=revision['marker']['object_sha256'])
         previous = revision
+    for update in updates:
+        if not previous:
+            raise ValueError('Missing retained object for inline transfer')
+        check_retained_inline(prior, previous['retained'], update, placements)
+        digest = update['source_sha256']
+        prior = update
     return digest
 
 
@@ -546,6 +581,14 @@ def read_attribution_audit():
         if inputs & (merged | consolidated.keys() | retained.keys()):
             raise ValueError('Conflicting merged source history')
         merged.update(inputs)
+    inline_updates = {}
+    placements = {(row['object'], row['symbol'], row['raw_offset'], row['bytes'])
+                  for row in inventory['spans']}
+    for entry in audit.get('retained_inline_transfers', []):
+        evidence = (ROOT / entry['evidence']).read_bytes()
+        if not text_sha_matches(evidence, entry['sha256']):
+            raise ValueError('Retained inline evidence digest differs')
+        inline_updates.setdefault(entry['source'], []).append(json.loads(evidence))
     for source, transfer in replacements:
         if (ROOT / source).is_file():
             check_standalone_revision(transfer, (ROOT / source).read_bytes(), source_transfers.get(source))
@@ -570,7 +613,7 @@ def read_attribution_audit():
                     raise ValueError('Retained public object differs')
                 prior = dict(prior, object=update['object'])
             retained_publics[source] = revisions
-        digest = retained_source_chain(prior, revisions)
+        digest = retained_source_chain(prior, revisions, inline_updates.pop(source, ()), placements)
         if source in consolidated:
             check_consolidated_public(source_transfers[source], consolidated[source])
         elif source not in merged and not text_sha_matches((ROOT / source).read_bytes(), digest):
@@ -663,8 +706,10 @@ def read_attribution_audit():
         transfer = json.loads(evidence)
         previous = json.loads((ROOT / 'tools/data/watcom-text-start-transfer.json').read_bytes())
         shared = transfer['shared_mode_map']
+        mode_source = 'src/runtime/set_video_mode.c'
         mode_pin = retained_source_chain(dict(shared, object='vidmode.obj'),
-                                         retained.pop('src/runtime/set_video_mode.c', []))
+                                         retained.pop(mode_source, []),
+                                         inline_updates.pop(mode_source, ()), placements)
         start, end = transfer['transferred']
         expected = []
         for lo, hi in previous['inline_offsets']:
@@ -685,7 +730,7 @@ def read_attribution_audit():
                 or not text_sha_matches((ROOT / 'src/runtime/set_video_mode.c').read_bytes(), mode_pin)
                 or not text_sha_matches((ROOT / 'src/runtime/gfxmode.h').read_bytes(), shared['header_sha256'])):
             raise ValueError('Invalid text shift transfer evidence')
-    if retained:
+    if retained or inline_updates:
         raise ValueError('Missing history for retained sources')
     if 'render_native_evidence_sha256' in audit:
         evidence = (ROOT / 'tools/data/render-native-attribution.json').read_bytes()

@@ -734,12 +734,21 @@ The [display checks](../tools/check_bios_display.py) verify both text
 buffers, empty rectangles, all 15 Hercules port writes and the bounds
 of the 32 KiB clear. The hardware I/O and repeated stores remain inline.
 
-Three [display routines](../src/runtime/set_standard_text_rows.c) now use C
-for BIOS request arguments, mode preservation and adapter selection.
-Watcom generates 77 more instruction bytes. The [display checks](../tools/check_bios_display.py)
-exercise 22 BIOS response sequences, including a rejected mode, both legacy
-fallbacks and an EGA probe that clears only CL. They verify the equipment
-byte through a separate BIOS selector and check that BP survives each call.
+The [BIOS display routines](../src/runtime/set_standard_text_rows.c)
+extract the active and alternate display codes in C. They sign-extend
+the EGA configuration byte and mask the memory code separately.
+[Video mode selection](../src/runtime/set_video_mode.c) also uses C for
+Hercules detection, mode masks and the default drawing color. The
+[display](../tools/data/watcom-stdrows-inline-transfer.json) and
+[mode](../tools/data/watcom-vidmode-inline-transfer.json) marker comparisons
+place 30 and 13 more bytes in compiler-generated instructions across seven
+routines. The BIOS interrupts and the 386 variable-count shift remain inline.
+
+The [display fixture](../tools/check_bios_display.py) checks 45 cases,
+including high-bit adapter codes, both fallback paths, the EGA probe that
+clears only CL, Hercules mode arguments and palette-size boundaries.
+It checks the equipment byte through a separate selector and tests BP
+preservation across BIOS calls.
 
 The PCM input and output modules now each start with a 256-slot C table.
 Their 160 function pointers use the symbols of the routines that follow.
@@ -1976,15 +1985,15 @@ The [heap field accessors](../src/runtime/heap_region_fields.c) establish native
 <!-- code-attribution:start -->
 | CODE attribution (bundled Watcom 10.5) | Bytes | Percent |
 | --- | ---: | ---: |
-| Compiler-generated instructions | 378,005 | 91.165% |
+| Compiler-generated instructions | 378,048 | 91.175% |
 | Compiler tables and alignment | 5,379 | 1.297% |
-| Inline assembly in C objects | 14,084 | 3.397% |
+| Inline assembly in C objects | 14,041 | 3.386% |
 | Standalone assembly, tables and alignment | 17,171 | 4.141% |
 | Precompiled libraries | 0 | 0.000% |
 | Unattributed code | 0 | 0.000% |
 | **Total CODE** | **414,639** | **100.000%** |
 
-**Remaining assembly is 31,255 bytes (7.538% of CODE).**
+**Remaining assembly is 31,212 bytes (7.528% of CODE).**
 This combines standalone and inline assembly from source. Precompiled libraries count separately.
 
 The audit accounts for every CODE byte, including tables and alignment.
