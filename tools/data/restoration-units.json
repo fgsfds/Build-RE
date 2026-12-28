@@ -18465,5 +18465,1050 @@
         ]
       }
     }
+  },
+  {
+    "source": "runtime/open",
+    "name": "open",
+    "flags": "/4r /s /or /ms /r /zp1 /5r /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "fd77825ecf485d6fde49981551b912fc582ba1250c7d33ba84a6938ddb910468",
+          "section": 1
+        },
+        "address": 667260,
+        "section": 1,
+        "bindings": {
+          "sopen_": [
+            1,
+            601760
+          ],
+          "isatty_": [
+            1,
+            614792
+          ],
+          "__set_errno_": [
+            1,
+            613706
+          ],
+          "__set_errno_dos_": [
+            1,
+            613301
+          ],
+          "___umaskval": [
+            3,
+            82820
+          ],
+          "__IOMode_": [
+            1,
+            614831
+          ],
+          "__fmode": [
+            3,
+            82553
+          ],
+          "__SetIOMode_": [
+            1,
+            614916
+          ],
+          "open_": [
+            1,
+            601724
+          ],
+          "__set_binary_": [
+            1,
+            602249
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            626
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/runtime/open.c": "3003f6ed3687b15a440a1ca74135ccdf7ff291db0d51ad099b4efe1f643915e6",
+            "src/runtime/rtargs.h": "c0e7f9e9dea7e3ebffaca27c358dcb2850f5a2218e07e03be6153ab17c4598fc",
+            "src/runtime/rtmode.h": "4d8f4bd4a37afe264d0a08b0ae42b867deb80683e7e716eaeb57f1bc9a6b1abb"
+          },
+          "declarations": {
+            "src/runtime/open.c:dos_open": "9ad6fc5d13e2cfdfaf510ff7eac6c4b222ffe3131c0b78cecac03a260b885083",
+            "src/runtime/open.c:dos_close": "e49372c7f960db38061d15d62b6039c692399b58a108b475a7d79200d3a68e8f",
+            "src/runtime/open.c:dos_truncate": "6e33a861cea07b22e3a888049f23773b92998335252e2d28bbbb2e4476c0c779",
+            "src/runtime/open.c:dos_create": "b16422cee8818d51702d8562b8ab99c9a24c487ea0c556d12ed67e724ea8fc92",
+            "src/runtime/open.c:get_request": "37412b7608c5f248b5c39dd69ee858425ce82aa34e06c4c092651d22e10a0544",
+            "src/runtime/open.c:get_device_info": "3847a321e53eb06609ad0efcd9cafa34335d8486e4356b29a68f5a2ba3d3bfff",
+            "src/runtime/open.c:set_device_info": "704e9521b8d56beb8d3452ab42f93880d3c531de237df8a0c82b5ec71dd3eb14",
+            "src/runtime/open.c:device_word": "3f46f97138c876e0e474b47c8147bd7377cf7e72fb572f547fd948f4cb1900e2"
+          },
+          "code_sha256": "bde2ed7dc54b23acc837b4af052f6e7d6e4d179e858bcb9d6cdbd99a0e972ff0",
+          "ranges": [
+            {
+              "offset": 91,
+              "bytes": "cd21d1d0d1c8",
+              "declaration": "src/runtime/open.c:dos_open"
+            },
+            {
+              "offset": 159,
+              "bytes": "cd21d1d0d1c8",
+              "declaration": "src/runtime/open.c:dos_close"
+            },
+            {
+              "offset": 202,
+              "bytes": "cd21d1d0d1c8",
+              "declaration": "src/runtime/open.c:dos_truncate"
+            },
+            {
+              "offset": 219,
+              "bytes": "cd21d1d0d1c8",
+              "declaration": "src/runtime/open.c:dos_close"
+            },
+            {
+              "offset": 318,
+              "bytes": "cd21d1d0d1c8",
+              "declaration": "src/runtime/open.c:dos_create"
+            },
+            {
+              "offset": 349,
+              "bytes": "cd21d1d0d1c8",
+              "declaration": "src/runtime/open.c:dos_close"
+            },
+            {
+              "offset": 380,
+              "bytes": "cd21d1d0d1c8",
+              "declaration": "src/runtime/open.c:dos_open"
+            },
+            {
+              "offset": 559,
+              "bytes": "b000",
+              "declaration": "src/runtime/open.c:get_request"
+            },
+            {
+              "offset": 563,
+              "bytes": "cd21d1d2d1ca",
+              "declaration": "src/runtime/open.c:get_device_info"
+            },
+            {
+              "offset": 597,
+              "bytes": "b600",
+              "declaration": "src/runtime/open.c:device_word"
+            },
+            {
+              "offset": 603,
+              "bytes": "cd21d1d2d1ca",
+              "declaration": "src/runtime/open.c:set_device_info"
+            }
+          ]
+        }
+      },
+      "update": {
+        "omf": {
+          "sha256": "fd77825ecf485d6fde49981551b912fc582ba1250c7d33ba84a6938ddb910468",
+          "section": 1
+        },
+        "address": 656174,
+        "section": 1,
+        "bindings": {
+          "sopen_": [
+            1,
+            590674
+          ],
+          "isatty_": [
+            1,
+            603720
+          ],
+          "__set_errno_": [
+            1,
+            602634
+          ],
+          "__set_errno_dos_": [
+            1,
+            602229
+          ],
+          "___umaskval": [
+            3,
+            82980
+          ],
+          "__IOMode_": [
+            1,
+            603759
+          ],
+          "__fmode": [
+            3,
+            82713
+          ],
+          "__SetIOMode_": [
+            1,
+            603844
+          ],
+          "open_": [
+            1,
+            590638
+          ],
+          "__set_binary_": [
+            1,
+            591163
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            626
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/runtime/open.c": "3003f6ed3687b15a440a1ca74135ccdf7ff291db0d51ad099b4efe1f643915e6",
+            "src/runtime/rtargs.h": "c0e7f9e9dea7e3ebffaca27c358dcb2850f5a2218e07e03be6153ab17c4598fc",
+            "src/runtime/rtmode.h": "4d8f4bd4a37afe264d0a08b0ae42b867deb80683e7e716eaeb57f1bc9a6b1abb"
+          },
+          "declarations": {
+            "src/runtime/open.c:dos_open": "9ad6fc5d13e2cfdfaf510ff7eac6c4b222ffe3131c0b78cecac03a260b885083",
+            "src/runtime/open.c:dos_close": "e49372c7f960db38061d15d62b6039c692399b58a108b475a7d79200d3a68e8f",
+            "src/runtime/open.c:dos_truncate": "6e33a861cea07b22e3a888049f23773b92998335252e2d28bbbb2e4476c0c779",
+            "src/runtime/open.c:dos_create": "b16422cee8818d51702d8562b8ab99c9a24c487ea0c556d12ed67e724ea8fc92",
+            "src/runtime/open.c:get_request": "37412b7608c5f248b5c39dd69ee858425ce82aa34e06c4c092651d22e10a0544",
+            "src/runtime/open.c:get_device_info": "3847a321e53eb06609ad0efcd9cafa34335d8486e4356b29a68f5a2ba3d3bfff",
+            "src/runtime/open.c:set_device_info": "704e9521b8d56beb8d3452ab42f93880d3c531de237df8a0c82b5ec71dd3eb14",
+            "src/runtime/open.c:device_word": "3f46f97138c876e0e474b47c8147bd7377cf7e72fb572f547fd948f4cb1900e2"
+          },
+          "code_sha256": "bde2ed7dc54b23acc837b4af052f6e7d6e4d179e858bcb9d6cdbd99a0e972ff0",
+          "ranges": [
+            {
+              "offset": 91,
+              "bytes": "cd21d1d0d1c8",
+              "declaration": "src/runtime/open.c:dos_open"
+            },
+            {
+              "offset": 159,
+              "bytes": "cd21d1d0d1c8",
+              "declaration": "src/runtime/open.c:dos_close"
+            },
+            {
+              "offset": 202,
+              "bytes": "cd21d1d0d1c8",
+              "declaration": "src/runtime/open.c:dos_truncate"
+            },
+            {
+              "offset": 219,
+              "bytes": "cd21d1d0d1c8",
+              "declaration": "src/runtime/open.c:dos_close"
+            },
+            {
+              "offset": 318,
+              "bytes": "cd21d1d0d1c8",
+              "declaration": "src/runtime/open.c:dos_create"
+            },
+            {
+              "offset": 349,
+              "bytes": "cd21d1d0d1c8",
+              "declaration": "src/runtime/open.c:dos_close"
+            },
+            {
+              "offset": 380,
+              "bytes": "cd21d1d0d1c8",
+              "declaration": "src/runtime/open.c:dos_open"
+            },
+            {
+              "offset": 559,
+              "bytes": "b000",
+              "declaration": "src/runtime/open.c:get_request"
+            },
+            {
+              "offset": 563,
+              "bytes": "cd21d1d2d1ca",
+              "declaration": "src/runtime/open.c:get_device_info"
+            },
+            {
+              "offset": 597,
+              "bytes": "b600",
+              "declaration": "src/runtime/open.c:device_word"
+            },
+            {
+              "offset": 603,
+              "bytes": "cd21d1d2d1ca",
+              "declaration": "src/runtime/open.c:set_device_info"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "source": "runtime/read",
+    "name": "read",
+    "flags": "/4r /s /or /ms /r /zp1 /5r /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "958e864073d0e29e6796ed46283bd5a12cd2881eabdc899d09d2e7d3823e80b5",
+          "section": 1
+        },
+        "address": 671404,
+        "section": 1,
+        "bindings": {
+          "__IOMode_": [
+            1,
+            614831
+          ],
+          "__set_errno_": [
+            1,
+            613706
+          ],
+          "__set_errno_dos_": [
+            1,
+            613301
+          ],
+          "lseek_": [
+            1,
+            604811
+          ],
+          "read_": [
+            1,
+            605868
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            251
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/runtime/read.c": "ef0bc93fcf82bc5f0e6157abb5f373950577a8680117539cc09aa10c236aa642",
+            "src/runtime/rtmode.h": "4d8f4bd4a37afe264d0a08b0ae42b867deb80683e7e716eaeb57f1bc9a6b1abb"
+          },
+          "declarations": {
+            "src/runtime/read.c:dos_read": "ef2ab5bd699ae8d5e58214ae6fc7631b03828fe6651d222163eb3a116a2917a4"
+          },
+          "code_sha256": "e46326d46425c10e2c698600452c8229a76756ac4ce8b2b8ef8741806f37592f",
+          "ranges": [
+            {
+              "offset": 65,
+              "bytes": "cd21d1d0d1c8",
+              "declaration": "src/runtime/read.c:dos_read"
+            },
+            {
+              "offset": 115,
+              "bytes": "cd21d1d0d1c8",
+              "declaration": "src/runtime/read.c:dos_read"
+            }
+          ]
+        }
+      },
+      "update": {
+        "omf": {
+          "sha256": "958e864073d0e29e6796ed46283bd5a12cd2881eabdc899d09d2e7d3823e80b5",
+          "section": 1
+        },
+        "address": 660332,
+        "section": 1,
+        "bindings": {
+          "__IOMode_": [
+            1,
+            603759
+          ],
+          "__set_errno_": [
+            1,
+            602634
+          ],
+          "__set_errno_dos_": [
+            1,
+            602229
+          ],
+          "lseek_": [
+            1,
+            593752
+          ],
+          "read_": [
+            1,
+            594796
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            251
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/runtime/read.c": "ef0bc93fcf82bc5f0e6157abb5f373950577a8680117539cc09aa10c236aa642",
+            "src/runtime/rtmode.h": "4d8f4bd4a37afe264d0a08b0ae42b867deb80683e7e716eaeb57f1bc9a6b1abb"
+          },
+          "declarations": {
+            "src/runtime/read.c:dos_read": "ef2ab5bd699ae8d5e58214ae6fc7631b03828fe6651d222163eb3a116a2917a4"
+          },
+          "code_sha256": "e46326d46425c10e2c698600452c8229a76756ac4ce8b2b8ef8741806f37592f",
+          "ranges": [
+            {
+              "offset": 65,
+              "bytes": "cd21d1d0d1c8",
+              "declaration": "src/runtime/read.c:dos_read"
+            },
+            {
+              "offset": 115,
+              "bytes": "cd21d1d0d1c8",
+              "declaration": "src/runtime/read.c:dos_read"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "source": "runtime/write",
+    "name": "write",
+    "flags": "/4r /s /or /ms /r /zp1 /5r /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "dd088ae629f3cf32863cd38f1815bc2607b707851b77f1876b4368e6348be510",
+          "section": 1
+        },
+        "address": 670836,
+        "section": 1,
+        "bindings": {
+          "__IOMode_": [
+            1,
+            614831
+          ],
+          "__set_errno_": [
+            1,
+            613706
+          ],
+          "__set_errno_dos_": [
+            1,
+            613301
+          ],
+          "stackavail_": [
+            1,
+            604802
+          ],
+          "__STKOVERFLOW_": [
+            1,
+            607851
+          ],
+          "write_": [
+            1,
+            605300
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            469
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/runtime/rtmode.h": "4d8f4bd4a37afe264d0a08b0ae42b867deb80683e7e716eaeb57f1bc9a6b1abb",
+            "src/runtime/rtwrite.h": "941f0e67c4738aa34e49bc5bc292099f997eb8e619b8a18a2b173faa2f944987",
+            "src/runtime/write.c": "76b38634782389fae21b56b6df15e2e64c4b0c37084bca80bd22acba1e421b15"
+          },
+          "declarations": {
+            "src/runtime/write.c:dos_seek": "f9d47869a867f4315aa5be282e4bd6ba5c1396f7f1983ae8d250b0ea255d23aa",
+            "src/runtime/write.c:dos_write": "e2db5564929aecfb525f1cc48fe21e64a2a616d72288c8ace39836405f7f0dea",
+            "src/runtime/write.c:reserve_buffer": "2cf05131a2bf7e29ca3c6dc58d3ae1b2c8879e59a92988220b80ac1c252f6e1f"
+          },
+          "code_sha256": "5a95f758b7b6109103a5d456ea2186a3cf34208b638a73a7cd5a02ed73cd996b",
+          "ranges": [
+            {
+              "offset": 73,
+              "bytes": "cd2166d1d266d1ca",
+              "declaration": "src/runtime/write.c:dos_seek"
+            },
+            {
+              "offset": 127,
+              "bytes": "cd21d1d0d1c8",
+              "declaration": "src/runtime/write.c:dos_write"
+            },
+            {
+              "offset": 215,
+              "bytes": "29c4",
+              "declaration": "src/runtime/write.c:reserve_buffer"
+            },
+            {
+              "offset": 279,
+              "bytes": "cd21d1d0d1c8",
+              "declaration": "src/runtime/write.c:dos_write"
+            },
+            {
+              "offset": 369,
+              "bytes": "cd21d1d0d1c8",
+              "declaration": "src/runtime/write.c:dos_write"
+            },
+            {
+              "offset": 419,
+              "bytes": "cd21d1d0d1c8",
+              "declaration": "src/runtime/write.c:dos_write"
+            }
+          ]
+        }
+      },
+      "update": {
+        "omf": {
+          "sha256": "dd088ae629f3cf32863cd38f1815bc2607b707851b77f1876b4368e6348be510",
+          "section": 1
+        },
+        "address": 659764,
+        "section": 1,
+        "bindings": {
+          "__IOMode_": [
+            1,
+            603759
+          ],
+          "__set_errno_": [
+            1,
+            602634
+          ],
+          "__set_errno_dos_": [
+            1,
+            602229
+          ],
+          "stackavail_": [
+            1,
+            593743
+          ],
+          "__STKOVERFLOW_": [
+            1,
+            596779
+          ],
+          "write_": [
+            1,
+            594228
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            469
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/runtime/rtmode.h": "4d8f4bd4a37afe264d0a08b0ae42b867deb80683e7e716eaeb57f1bc9a6b1abb",
+            "src/runtime/rtwrite.h": "941f0e67c4738aa34e49bc5bc292099f997eb8e619b8a18a2b173faa2f944987",
+            "src/runtime/write.c": "76b38634782389fae21b56b6df15e2e64c4b0c37084bca80bd22acba1e421b15"
+          },
+          "declarations": {
+            "src/runtime/write.c:dos_seek": "f9d47869a867f4315aa5be282e4bd6ba5c1396f7f1983ae8d250b0ea255d23aa",
+            "src/runtime/write.c:dos_write": "e2db5564929aecfb525f1cc48fe21e64a2a616d72288c8ace39836405f7f0dea",
+            "src/runtime/write.c:reserve_buffer": "2cf05131a2bf7e29ca3c6dc58d3ae1b2c8879e59a92988220b80ac1c252f6e1f"
+          },
+          "code_sha256": "5a95f758b7b6109103a5d456ea2186a3cf34208b638a73a7cd5a02ed73cd996b",
+          "ranges": [
+            {
+              "offset": 73,
+              "bytes": "cd2166d1d266d1ca",
+              "declaration": "src/runtime/write.c:dos_seek"
+            },
+            {
+              "offset": 127,
+              "bytes": "cd21d1d0d1c8",
+              "declaration": "src/runtime/write.c:dos_write"
+            },
+            {
+              "offset": 215,
+              "bytes": "29c4",
+              "declaration": "src/runtime/write.c:reserve_buffer"
+            },
+            {
+              "offset": 279,
+              "bytes": "cd21d1d0d1c8",
+              "declaration": "src/runtime/write.c:dos_write"
+            },
+            {
+              "offset": 369,
+              "bytes": "cd21d1d0d1c8",
+              "declaration": "src/runtime/write.c:dos_write"
+            },
+            {
+              "offset": 419,
+              "bytes": "cd21d1d0d1c8",
+              "declaration": "src/runtime/write.c:dos_write"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "source": "runtime/sbrk386",
+    "name": "sbrk386",
+    "flags": "/4r /s /or /ms /r /zp1 /5r /bt=dos /ol",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "826eef26b26bda5ca03389596d0400f337938d0b67d9136d03b5a7e01a2d5edd",
+          "section": 1
+        },
+        "address": 692027,
+        "section": 1,
+        "bindings": {
+          "__Extender": [
+            3,
+            82962
+          ],
+          "__ExtenderSubtype": [
+            3,
+            82963
+          ],
+          "__get_errno_ptr_": [
+            1,
+            608183
+          ],
+          "__curbrk": [
+            3,
+            82916
+          ],
+          "__brk_": [
+            1,
+            626691
+          ],
+          "__STACKTOP": [
+            3,
+            82936
+          ],
+          "sbrk_": [
+            1,
+            626491
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            403
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/runtime/rtbreak.h": "3f2a7942ac6d9fd9d8e4202e7439d8dcba1b744856e891e9894fbf68a29d1428",
+            "src/runtime/sbrk386.c": "b4ff8e24c4588e761ed5f548b301c10256c253a590f58094503c2916b0504611"
+          },
+          "declarations": {
+            "src/runtime/rtbreak.h:data_limit": "6122d1ca595d7a95df00fa4147b603c5cf6f54891d1812c2067a974e74731031",
+            "src/runtime/rtbreak.h:allocate_dos": "471045254dd22107601171437aea5fd7c8aff4b92a37bec88f92f7ec66cba218",
+            "src/runtime/rtbreak.h:allocate_dpmi": "480baafe0c0a9a9e266f3407747edb1ef492a0c2e36b5bab0154c87fe0d4eec1",
+            "src/runtime/sbrk386.c:query_selector": "7aaae3168ac1dc6e0544f644f3266f01cd68fa506f37fef1637192438b1ab5c5",
+            "src/runtime/sbrk386.c:data_selector": "eaefff4fcf9e8239ffcef30feaf6cd6b0da90ddd792ea1370fe447ed3d48170e",
+            "src/runtime/sbrk386.c:change_limit": "6f945068649c34261dda33da27b71237ee3810c7cfdd96864fc83c11bf767189"
+          },
+          "code_sha256": "b864ba0eb7a8ac3ab6a4ce47c71941baf42293aabd41e0e78280e06e648cbc63",
+          "ranges": [
+            {
+              "offset": 79,
+              "bytes": "b405b001cd3119c04074106689d8c1e0106689c866893866897002",
+              "declaration": "src/runtime/rtbreak.h:allocate_dpmi"
+            },
+            {
+              "offset": 113,
+              "bytes": "cd2119dbf7d321d8",
+              "declaration": "src/runtime/rtbreak.h:allocate_dos"
+            },
+            {
+              "offset": 169,
+              "bytes": "31c0668cd80f03c0",
+              "declaration": "src/runtime/rtbreak.h:data_limit"
+            },
+            {
+              "offset": 245,
+              "bytes": "668cd8",
+              "declaration": "src/runtime/sbrk386.c:data_selector"
+            },
+            {
+              "offset": 251,
+              "bytes": "b4edcd21c1e01f81e7ffff000009c7",
+              "declaration": "src/runtime/sbrk386.c:query_selector"
+            },
+            {
+              "offset": 276,
+              "bytes": "b44acd21d1d0d1c8",
+              "declaration": "src/runtime/sbrk386.c:change_limit"
+            },
+            {
+              "offset": 288,
+              "bytes": "668cd8",
+              "declaration": "src/runtime/sbrk386.c:data_selector"
+            },
+            {
+              "offset": 295,
+              "bytes": "b44acd21d1d0d1c8",
+              "declaration": "src/runtime/sbrk386.c:change_limit"
+            },
+            {
+              "offset": 373,
+              "bytes": "668cd8",
+              "declaration": "src/runtime/sbrk386.c:data_selector"
+            }
+          ]
+        }
+      },
+      "update": {
+        "omf": {
+          "sha256": "826eef26b26bda5ca03389596d0400f337938d0b67d9136d03b5a7e01a2d5edd",
+          "section": 1
+        },
+        "address": 680955,
+        "section": 1,
+        "bindings": {
+          "__Extender": [
+            3,
+            83122
+          ],
+          "__ExtenderSubtype": [
+            3,
+            83123
+          ],
+          "__get_errno_ptr_": [
+            1,
+            597111
+          ],
+          "__curbrk": [
+            3,
+            83076
+          ],
+          "__brk_": [
+            1,
+            615619
+          ],
+          "__STACKTOP": [
+            3,
+            83096
+          ],
+          "sbrk_": [
+            1,
+            615419
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            403
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/runtime/rtbreak.h": "3f2a7942ac6d9fd9d8e4202e7439d8dcba1b744856e891e9894fbf68a29d1428",
+            "src/runtime/sbrk386.c": "b4ff8e24c4588e761ed5f548b301c10256c253a590f58094503c2916b0504611"
+          },
+          "declarations": {
+            "src/runtime/rtbreak.h:data_limit": "6122d1ca595d7a95df00fa4147b603c5cf6f54891d1812c2067a974e74731031",
+            "src/runtime/rtbreak.h:allocate_dos": "471045254dd22107601171437aea5fd7c8aff4b92a37bec88f92f7ec66cba218",
+            "src/runtime/rtbreak.h:allocate_dpmi": "480baafe0c0a9a9e266f3407747edb1ef492a0c2e36b5bab0154c87fe0d4eec1",
+            "src/runtime/sbrk386.c:query_selector": "7aaae3168ac1dc6e0544f644f3266f01cd68fa506f37fef1637192438b1ab5c5",
+            "src/runtime/sbrk386.c:data_selector": "eaefff4fcf9e8239ffcef30feaf6cd6b0da90ddd792ea1370fe447ed3d48170e",
+            "src/runtime/sbrk386.c:change_limit": "6f945068649c34261dda33da27b71237ee3810c7cfdd96864fc83c11bf767189"
+          },
+          "code_sha256": "b864ba0eb7a8ac3ab6a4ce47c71941baf42293aabd41e0e78280e06e648cbc63",
+          "ranges": [
+            {
+              "offset": 79,
+              "bytes": "b405b001cd3119c04074106689d8c1e0106689c866893866897002",
+              "declaration": "src/runtime/rtbreak.h:allocate_dpmi"
+            },
+            {
+              "offset": 113,
+              "bytes": "cd2119dbf7d321d8",
+              "declaration": "src/runtime/rtbreak.h:allocate_dos"
+            },
+            {
+              "offset": 169,
+              "bytes": "31c0668cd80f03c0",
+              "declaration": "src/runtime/rtbreak.h:data_limit"
+            },
+            {
+              "offset": 245,
+              "bytes": "668cd8",
+              "declaration": "src/runtime/sbrk386.c:data_selector"
+            },
+            {
+              "offset": 251,
+              "bytes": "b4edcd21c1e01f81e7ffff000009c7",
+              "declaration": "src/runtime/sbrk386.c:query_selector"
+            },
+            {
+              "offset": 276,
+              "bytes": "b44acd21d1d0d1c8",
+              "declaration": "src/runtime/sbrk386.c:change_limit"
+            },
+            {
+              "offset": 288,
+              "bytes": "668cd8",
+              "declaration": "src/runtime/sbrk386.c:data_selector"
+            },
+            {
+              "offset": 295,
+              "bytes": "b44acd21d1d0d1c8",
+              "declaration": "src/runtime/sbrk386.c:change_limit"
+            },
+            {
+              "offset": 373,
+              "bytes": "668cd8",
+              "declaration": "src/runtime/sbrk386.c:data_selector"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "source": "runtime/isatt",
+    "name": "isatt",
+    "flags": "/4r /s /or /ms /r /zp1 /5r /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "6f71f8c7f9d84b5212c2c901637c42378abd6772b82703b152672b2e0be9c9ff",
+          "section": 1
+        },
+        "address": 680328,
+        "section": 1,
+        "bindings": {
+          "isatty_": [
+            1,
+            614792
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            39
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/runtime/isatt.c": "b6ebc265bf7fe70eb4c43a3e37c5ba8168ef279176755512659565f13a3757b3"
+          },
+          "declarations": {
+            "src/runtime/isatt.c:dos_device_flags": "f9bbb7978234abb37fc2e75e6ad53038b20d7bd20090f6694f990f652b392a8a"
+          },
+          "code_sha256": "1215ddfdfb1a2d51911140ce1f3cd5689ac284ac911a6a6c16fdb3ba3100e238",
+          "ranges": [
+            {
+              "offset": 5,
+              "bytes": "b000b444cd21d1d2d1ca",
+              "declaration": "src/runtime/isatt.c:dos_device_flags"
+            }
+          ]
+        }
+      },
+      "update": {
+        "omf": {
+          "sha256": "6f71f8c7f9d84b5212c2c901637c42378abd6772b82703b152672b2e0be9c9ff",
+          "section": 1
+        },
+        "address": 669256,
+        "section": 1,
+        "bindings": {
+          "isatty_": [
+            1,
+            603720
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            39
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/runtime/isatt.c": "b6ebc265bf7fe70eb4c43a3e37c5ba8168ef279176755512659565f13a3757b3"
+          },
+          "declarations": {
+            "src/runtime/isatt.c:dos_device_flags": "f9bbb7978234abb37fc2e75e6ad53038b20d7bd20090f6694f990f652b392a8a"
+          },
+          "code_sha256": "1215ddfdfb1a2d51911140ce1f3cd5689ac284ac911a6a6c16fdb3ba3100e238",
+          "ranges": [
+            {
+              "offset": 5,
+              "bytes": "b000b444cd21d1d2d1ca",
+              "declaration": "src/runtime/isatt.c:dos_device_flags"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "source": "runtime/d_setvec",
+    "name": "d_setvec",
+    "flags": "/4r /s /or /ms /r /zp1 /5r /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "fd8a63f9319832071d3babe772d78ed26d5c24f89fa50ed057904a22cbc302cb",
+          "section": 1
+        },
+        "address": 671357,
+        "section": 1,
+        "bindings": {
+          "__Extender": [
+            3,
+            82962
+          ],
+          "_dos_setvect_": [
+            1,
+            605821
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            45
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/runtime/d_setvec.c": "08d6a8f117cdac6397a4f0115c287b189971835b8c5b6fae0ec775aa94d1fe1e"
+          },
+          "declarations": {
+            "src/runtime/d_setvec.c:write_extender_vector": "863f47ad4e8f403142b1d40431c9000cf82f3f86a08c18ca74c6e761be9992bf",
+            "src/runtime/d_setvec.c:write_dos_vector": "9a4c32d47d0ebd50d41d5dd68535813175c41c691fe58290407a0592aef9d5d2"
+          },
+          "code_sha256": "cb9e68d4f03a8ae843b6d92ae0d8ac66b7335aadbc7bdb7f9be6e8e57041404f",
+          "ranges": [
+            {
+              "offset": 21,
+              "bytes": "1e8ed988c1b004b425cd211f",
+              "declaration": "src/runtime/d_setvec.c:write_extender_vector"
+            },
+            {
+              "offset": 35,
+              "bytes": "1e8ed9b425cd211f",
+              "declaration": "src/runtime/d_setvec.c:write_dos_vector"
+            }
+          ]
+        }
+      },
+      "update": {
+        "omf": {
+          "sha256": "fd8a63f9319832071d3babe772d78ed26d5c24f89fa50ed057904a22cbc302cb",
+          "section": 1
+        },
+        "address": 660285,
+        "section": 1,
+        "bindings": {
+          "__Extender": [
+            3,
+            83122
+          ],
+          "_dos_setvect_": [
+            1,
+            594749
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            45
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/runtime/d_setvec.c": "08d6a8f117cdac6397a4f0115c287b189971835b8c5b6fae0ec775aa94d1fe1e"
+          },
+          "declarations": {
+            "src/runtime/d_setvec.c:write_extender_vector": "863f47ad4e8f403142b1d40431c9000cf82f3f86a08c18ca74c6e761be9992bf",
+            "src/runtime/d_setvec.c:write_dos_vector": "9a4c32d47d0ebd50d41d5dd68535813175c41c691fe58290407a0592aef9d5d2"
+          },
+          "code_sha256": "cb9e68d4f03a8ae843b6d92ae0d8ac66b7335aadbc7bdb7f9be6e8e57041404f",
+          "ranges": [
+            {
+              "offset": 21,
+              "bytes": "1e8ed988c1b004b425cd211f",
+              "declaration": "src/runtime/d_setvec.c:write_extender_vector"
+            },
+            {
+              "offset": 35,
+              "bytes": "1e8ed9b425cd211f",
+              "declaration": "src/runtime/d_setvec.c:write_dos_vector"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "source": "runtime/strcpy",
+    "name": "strcpy",
+    "flags": "/4r /s /or /ms /r /zp1 /5r /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "140cb87ab80dcefd618bd634d620e7848fd793ae55845559e95d7fc76d10b292",
+          "section": 1
+        },
+        "address": 665445,
+        "section": 1,
+        "bindings": {
+          "strcpy_": [
+            1,
+            599909
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            31
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/runtime/strcpy.c": "fab8f7273747e862ec7be944d1735a0614706ac4b0ec854100973075af38e496"
+          },
+          "declarations": {
+            "src/runtime/strcpy.c:copy_pairs": "97ea3a1d601d15fa9d892e880804438a43b7cdce57707f2b2d77788ed8845b1f"
+          },
+          "code_sha256": "8c05089d4f927f7113c961ee898d082d5b911b7bd41912ce0b9a12959a23501c",
+          "ranges": [
+            {
+              "offset": 1,
+              "bytes": "508a0a880880f90074118a4a0183c20288480183c00280f90075e658",
+              "declaration": "src/runtime/strcpy.c:copy_pairs"
+            }
+          ]
+        }
+      },
+      "update": {
+        "omf": {
+          "sha256": "140cb87ab80dcefd618bd634d620e7848fd793ae55845559e95d7fc76d10b292",
+          "section": 1
+        },
+        "address": 654373,
+        "section": 1,
+        "bindings": {
+          "strcpy_": [
+            1,
+            588837
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            31
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/runtime/strcpy.c": "fab8f7273747e862ec7be944d1735a0614706ac4b0ec854100973075af38e496"
+          },
+          "declarations": {
+            "src/runtime/strcpy.c:copy_pairs": "97ea3a1d601d15fa9d892e880804438a43b7cdce57707f2b2d77788ed8845b1f"
+          },
+          "code_sha256": "8c05089d4f927f7113c961ee898d082d5b911b7bd41912ce0b9a12959a23501c",
+          "ranges": [
+            {
+              "offset": 1,
+              "bytes": "508a0a880880f90074118a4a0183c20288480183c00280f90075e658",
+              "declaration": "src/runtime/strcpy.c:copy_pairs"
+            }
+          ]
+        }
+      }
+    }
   }
 ]

@@ -103,8 +103,10 @@ to the [Stream prefix](../src/runtime/crtstrm.h). The two linked `fgets`
 call sites in SoundScape and GUS MIDI pass 81 and 80 respectively.
 The historical routine requires a size of at least two.
 
-The same donor supplies the formatted-input scanner, near heap, DOS error
-mapping and case-insensitive comparison. Put the forwarding functions
+The same donor supplies the formatted-input scanner, near heap, DOS file
+and memory services, error mapping, string copy and case-insensitive
+comparison. The copy loop reads the second byte only when the first is
+nonzero. Its 28 authored bytes count as inline assembly. Put the forwarding functions
 before their implementations to let Watcom fold the public aliases at
 offset zero. Preserve the order in `nexpand.c`. Its first 56 bytes jump
 past the manager to a shared continuation.
