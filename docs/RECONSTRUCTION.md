@@ -40,11 +40,11 @@ from reconstructed operands.
 ## Build inventories and evidence
 
 <!-- restoration-coverage:start -->
-- **Restored C** accounts for 378,356 instruction bytes (91.249% of CODE).
+- **Restored C** accounts for 378,359 instruction bytes (91.250% of CODE).
   It excludes precompiled libraries, assembly, tables and alignment.
 - The [Watcom object inventory](../tools/data/matching-routines.json) covers 7,495 routines
   and tables totaling 397,478 bytes (95.86% of CODE).
-  These mixed C/inline-assembly objects include 13,743 inline bytes
+  These mixed C/inline-assembly objects include 13,740 inline bytes
   and 5,379 bytes of compiler tables and alignment.
 - [Assembly CODE inventory](../tools/data/matching-assembly.json) lists the assembled source.
   The default build uses 17,161 bytes (4.139% of CODE)
@@ -542,10 +542,10 @@ inline assembly, including their tables and alignment, into two groups.
 
 - **ASM to keep** has positive historical evidence. Examples include
   Build's rasterizer object, matching inline helpers from `PRAGMAS.H`
-  and HMI assembler modules. Nineteen [Watcom assembly members](BINARY-DEPENDENCIES.md#watcom-assembly-evidence)
-  have corroborating source declarations. For three members, WASM
-  reproduces the entire OMF object, including the DOS search member
-  already covered by declarations. Preserve the verified instructions,
+  and HMI assembler modules. Twenty-two [Watcom assembly members](BINARY-DEPENDENCIES.md#watcom-assembly-evidence)
+  have corroborating source declarations. WASM reproduces seven whole
+  objects, including four numeric conversions and the DOS search member
+  covered by those declarations. Preserve the verified instructions,
   ABI and patchable operands in symbolic source.
 - **ASM to reconstruct** is the open balance. Check runtime and SDK
   providers first. Prefer rebuilding verified source for matching libraries.

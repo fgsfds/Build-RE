@@ -2,7 +2,7 @@
 #include "vgaport.h"
 
 #ifndef FATE_ENGINE_UNIT
-/* Some index writes still need the original full-register calling sequence. */
+/* Indices 7 and 11h (retrace end) still need the full-register port call. */
 extern void koutp(long port, long data);
 extern long kinp(long port);
 #pragma aux koutp = "out dx,al" parm [edx] [eax] modify exact []
@@ -27,9 +27,9 @@ void set_vga_vertical_timing(long total, long blank_start, long blank_end,
                              long retrace_start, long retrace_end, long display_end)
 {
     unsigned char overflow;
-    koutp(CRTC, 0x11);
+    outp(CRTC, vga_index(0x11));
     outp(DATA, kinp(DATA) & 0x7f);
-    koutp(CRTC, 6);
+    outp(CRTC, vga_index(6));
     outp(DATA, total_for_crtc(total) & 255);
 
     /* Pack bits 8 and 9 into CRTC overflow, preserving bit 4. */
@@ -37,7 +37,7 @@ void set_vga_vertical_timing(long total, long blank_start, long blank_end,
     overflow += (display_end & 0x100) >> 7;
     overflow += (retrace_start & 0x100) >> 6;
     overflow += (blank_start & 0x100) >> 5;
-    overflow = overflow + (total_for_crtc(total & 0x200) >> 4);
+    overflow += (total_for_crtc(total & 0x200) >> 4);
     overflow += (display_end & 0x200) >> 3;
     overflow += (retrace_start & 0x200) >> 2;
     koutp(CRTC, 7);
@@ -50,7 +50,7 @@ void set_vga_vertical_timing(long total, long blank_start, long blank_end,
     outp(DATA, retrace_start & 255);
     koutp(CRTC, 0x11);
     outp(DATA, (retrace_end & 15) + (kinp(DATA) & 0xf0));
-    koutp(CRTC, 0x12);
+    outp(CRTC, vga_index(0x12));
     outp(DATA, display_end & 255);
     outp(CRTC, vga_index(0x15));
     outp(DATA, blank_start & 255);

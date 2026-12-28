@@ -114,6 +114,84 @@
       "source": "bld/clib/startup/a/stk386.asm",
       "member_sha256": "0591b0d90c52bd739849b2704bc56426d6881926d7f6ce8789ac48cef099cef1",
       "linked_sha256": "49dd8404c617f18040b5ef38bcb666464dbd9cd78ee80598140cc5d4c6645d93"
+    },
+    "crt/fsfd386": {
+      "source": "bld/clib/cgsupp/a/fsfd386.asm",
+      "member_sha256": "fb2fee2c35849f7a5ffb4216e323108cf3739aae468c72a124c68db969e0965a",
+      "unselected": {
+        "member_offset": 31648,
+        "member_size": 198,
+        "publics": [
+          [
+            1,
+            0,
+            "__FSFD"
+          ]
+        ]
+      },
+      "linked_sha256": "fa77f34324760627f55b3e252b59f86562e73016df61b8fae41f48cf97c4d274"
+    },
+    "crt/fsi386": {
+      "source": "bld/clib/cgsupp/a/fsi4386.asm",
+      "member_sha256": "212182b17ca87f954559c368011a53f3aa7be3fba35adbe014793318b66cbc58",
+      "unselected": {
+        "member_offset": 31856,
+        "member_size": 293,
+        "publics": [
+          [
+            1,
+            0,
+            "__FSI4"
+          ],
+          [
+            1,
+            10,
+            "__FSU4"
+          ],
+          [
+            1,
+            20,
+            "__FSI2"
+          ],
+          [
+            1,
+            30,
+            "__FSU2"
+          ],
+          [
+            1,
+            40,
+            "__FSI1"
+          ],
+          [
+            1,
+            50,
+            "__FSU1"
+          ]
+        ]
+      },
+      "linked_sha256": "120e287eb4b580e0534d78dc3538ee943d299d29bb37ecbaa17f5bb027137b84"
+    },
+    "crt/ifs386": {
+      "source": "bld/clib/cgsupp/a/i4fs386.asm",
+      "member_sha256": "8eece6bd44a1f996ae7554bbfed92ea2884933a91b3fd8124d2545852e4e5883",
+      "unselected": {
+        "member_offset": 32480,
+        "member_size": 181,
+        "publics": [
+          [
+            1,
+            43,
+            "__I4FS"
+          ],
+          [
+            1,
+            0,
+            "__U4FS"
+          ]
+        ]
+      },
+      "linked_sha256": "c35626660cf8ce288f9e09f14ec8737585ac465200844347c2e5762ed2ae0b29"
     }
   },
   "early_clib": {
@@ -124,7 +202,13 @@
       "bld/clib/fpu/a/ini87386.asm": "aa57bea360c8537685c07b7cd67c1def4517641f2a1db939288a7acae48f9e8f",
       "bld/clib/process/a/spawn386.asm": "eb1c5d5b0b47c0bef7275a616141d3fbd9fcf8082ad74b9a7d4ec3fe3840d61a",
       "bld/clib/startup/a/stk386.asm": "14b68750ee16ace9998a7c5f9d5022da05f57ebdaaf634b73f8e3567b6a43b5a",
-      "bld/clib/_dos/a/find386.asm": "d4b639fb6df63ab5023b7809469fec80a4f1f608334ec68443295b9f1fbb3e85"
+      "bld/clib/_dos/a/find386.asm": "d4b639fb6df63ab5023b7809469fec80a4f1f608334ec68443295b9f1fbb3e85",
+      "bld/watcom/h/mdef.inc": "6c634e2cc6181424424773f73d2a179b5359d2ffc4ae1543b131e50e52b2696b",
+      "bld/watcom/h/struct.inc": "5cc4d68189436f7bfc2b3912b43cd4129815e45cd0888f46e287390e9db2fdd8",
+      "bld/clib/cgsupp/a/fdfs386.asm": "392466ed3ca70bbd76d5361f3de5d594544536d7676d2c98ea146c190ed5c242",
+      "bld/clib/cgsupp/a/fsfd386.asm": "ea7caabbbc858540f734532ac1647e9a7027662c6b9d036850eed66ed1cf67c3",
+      "bld/clib/cgsupp/a/fsi4386.asm": "a2411505feb1516c3b967e4ae33c840215131b7d7fa4e72e97d16f10ee4361e7",
+      "bld/clib/cgsupp/a/i4fs386.asm": "40384d4159f1fef96d1f6ca686218fa45be754eccfa36d0f0fb13b046d542343"
     }
   },
   "reproduced": {

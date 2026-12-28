@@ -1209,7 +1209,10 @@ The first write to index 9 and the write to index 16 preserve the
 surrounding register allocation. Keeping bit 9 of the total in EAX
 lets the separate timing object use [three more native writes](../tools/data/watcom-crtc-blanking-transfer.json)
 for indices 21, 22 and the final 9. The first two of those set the
-vertical blanking interval.
+vertical blanking interval. Adding the disjoint overflow bits in register
+order lets Watcom emit [three further writes](../tools/data/watcom-crtc-setup-transfer.json)
+for the first 11h, total (6) and display end (12h). Index 7 and the second
+11h still need the full-register output helper.
 
 [Watcom 10.0a now compiles the complete function](../src/engine/nextpage.c)
 and the six-entry table at `0x4b47e`. Watcom 10.5 emits the same table from

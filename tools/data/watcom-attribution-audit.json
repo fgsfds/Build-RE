@@ -1,15 +1,15 @@
 {
   "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
-  "build_inventory_sha256": "c902f40b833c6afd04da0161d732c9d3c1fec0f242768f30236a810ca7c085dc",
-  "report_sha256": "c5983677b9d7fe9cfe2a020ea0e59f3326a367cbea2e6b527f02a78795990ede",
+  "build_inventory_sha256": "085ec124a39ce119ab57ec0426dd9ee79d39043c2aeb2ab40afd7048389a8073",
+  "report_sha256": "d7958da793fa304891801c4ec791bd3a61207a209ef86aa0a122fe2e8cc95d08",
   "method": "Fresh Watcom 10.5 marker comparison with distinct-end retry, checked segment overrides and packed banked switch. Counts use verified placements only. Older transfer records document individual changes.",
   "code_bytes": 414639,
-  "compiler_instructions": 378356,
+  "compiler_instructions": 378359,
   "compiler_tables_and_alignment": 5379,
-  "inline_assembly": 13743,
+  "inline_assembly": 13740,
   "standalone_assembly": 17161,
   "watcom100a_inline_delta": 1364,
-  "preserved_assembly": 30145,
+  "preserved_assembly": 30203,
   "unattributed": 0,
   "measured_routines": 7495,
   "unresolved_routines": 0,
@@ -1055,6 +1055,11 @@
       "source": "src/runtime/upload_bios_palette.c",
       "evidence": "tools/data/watcom-palette-selectors-transfer.json",
       "sha256": "98d7867c758c604628b08c8fc7333009136433c3f02d27e777f98bc5dfc169b1"
+    },
+    {
+      "source": "src/engine/set_vga_vertical_timing.c",
+      "evidence": "tools/data/watcom-crtc-setup-transfer.json",
+      "sha256": "eb9ae2fd877721c24bd24fbab61eef3e9b1baeb29ae470a86717e584590c9e87"
     }
   ],
   "standalone_transfers": [

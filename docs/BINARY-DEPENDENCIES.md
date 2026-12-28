@@ -167,7 +167,7 @@ Matching CODE alone cannot identify the historical compiler release.
 ### Watcom assembly evidence
 
 The [evidence list](../tools/data/watcom-assembly-evidence.json) pairs
-19 exact member hashes with 133 public names across two Open Watcom revisions.
+22 exact member hashes with 142 public names across two Open Watcom revisions.
 The names identify assembly implementations of the DOS I/O, interrupt
 and floating-point helpers, seven graphics modules and the x87 emulator.
 The [graphics build rules](https://github.com/open-watcom/open-watcom-v2/blob/9b2d603c019abc38fd23e43c9f3d9d3a2c3c52f8/bld/graphlib/fix/master.mif#L82-L98)
@@ -177,7 +177,8 @@ includes the assembly file declaring all three interrupt entries.
 The inventory counts assembly in these matches toward **ASM to keep**
 only after checking each complete member, fixups and LE targets. This
 covers 10,658 standalone bytes including 79 bytes of tables and alignment,
-plus 1,313 inline assembly bytes including the 54 in the DOS file searches. The two
+plus 1,369 inline assembly bytes including 54 in the DOS file searches
+and 58 in conversion helpers. The two
 MATH387R members contribute 593 of the standalone bytes. The audit
 checks hashes of their complete bound CODE and all 36 absolute LE sites
 separately from the bundled archives. Their [startup](../src/runtime/fpu_startup.asm)
@@ -200,19 +201,32 @@ It checks both segment hashes for the startup member and counts it once.
 | `cstrt386` including `BEGTEXT` | 743 | 5 | 34 | 31 |
 | `spawn386` | 206 | 1 | 20 | 19 |
 | `__stos` | 163 | 2 | 0 | 0 |
+| `fsi386` | 132 | 6 | 0 | 0 |
+| `fsfd386` | 86 | 1 | 0 | 0 |
 | `stk386` | 72 | 4 | 5 | 4 |
+| `ifs386` | 60 | 2 | 0 | 0 |
 | `ini87386` | 39 | 1 | 0 | 0 |
-| Total | 1,223 | 13 | 59 | 54 |
+| Total | 1,501 | 22 | 59 | 54 |
 
-The two exact profiles keep all 102 bytes already compiled from C in the
-fill and stack members. Of the other 1,121 bytes, 1,113 are standalone
-instructions and eight are alignment. The [menu trial](../experiments/conventional/README.md#source-built-runtime-assembly)
+The two exact profiles keep 102 compiler bytes in the fill and stack
+members and 220 in the three conversions. The remaining bytes comprise
+58 inline assembly bytes, 1,113 standalone instruction
+bytes and eight alignment bytes. The [menu trial](../experiments/conventional/README.md#source-built-runtime-assembly)
 also verifies the stack selector's initializer in DATA.
 The [DOS entry trial](../experiments/conventional/README.md#source-built-dos-entry)
 builds both complete `cstrt386` variants from source. Its object hashes
 match CLIB3R members 20 and 179 before WLIB adds a timestamp. WLINK
 selects `rtentry.lib` ahead of CLIB3R. The historical members supply
 comparison evidence only for this part of the menu link.
+
+The [early conversion sources](https://github.com/open-watcom/open-watcom-v2/tree/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/clib/cgsupp/a)
+reproduce complete CLIB3R objects with WASM 10.5 and `-3 -ms -fpc`.
+The staged filenames and `modstart` identifiers use `fsi386` and `ifs386`
+in place of `fsi4386` and `i4fs386`. No instructions change. The 198, 293
+and 181 bytes of members 50, 51 and 54 match exactly, including all
+nine public offsets. Member 45 (`fdfs386`, 188 bytes) also matches the
+already counted 10.5 object. The [numeric trial](../experiments/conventional/check_numeric.py)
+continues to build the C implementations.
 
 The [startup library](../experiments/conventional/README.md#native-startup-link)
 adds three complete WASM object matches. For each one, even the OMF
@@ -243,7 +257,8 @@ ownership by the corresponding historical member.
 
 To repeat the declaration checks offline, use Open Watcom v2 revisions
 `9b2d603c019abc38fd23e43c9f3d9d3a2c3c52f8` for the first 13 members
-and `6b9cb4438959d845a2b4dd4bf19f7908ecd608e9` for these five and the DOS search module.
+and `6b9cb4438959d845a2b4dd4bf19f7908ecd608e9` for the eight CRT members, the DOS search
+module and the conversion control.
 The checker normalizes line endings and trailing whitespace before
 hashing the sources.
 
@@ -253,7 +268,10 @@ python tools/watcom_assembly.py C:/sources/open-watcom-v2 --early-clib C:/source
 
 Add `--math PATH/TO/MATH387R.LIB --crt PATH/TO/DOS/CLIB3R.LIB` to
 rebind the complete segments from authorized 10.0a media. The source
-build requires neither extra archive.
+build requires neither extra archive. To reproduce the four complete
+objects, add `--wasm C:/WATCOM105/BINW/WASM.EXE` with `--early-clib`.
+The checker verifies both macro includes, the source files, assembler,
+runner and DOSBox before using a temporary directory under `work/`.
 
 ### Stored regions
 
