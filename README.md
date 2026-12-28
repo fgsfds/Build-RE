@@ -41,8 +41,10 @@ only as **Precompiled libraries**.
 the source categories. The [current build](docs/reconstruction.md#build-inputs)
 still uses Python for layout and LE relocations.
 
-See [byte counts and library inputs](docs/C-RESTORATION-PROGRESS.md) and
-the [conventional build plan](docs/reconstruction.md#conventional-build-migration).
+The goal for both releases is maximum readable C, justified assembly and
+[historical WMAKE/WLINK builds](docs/reconstruction.md#conventional-build-migration)
+without Python or precompiled code. The [library inventory](docs/C-RESTORATION-PROGRESS.md)
+tracks the remaining binary inputs.
 
 ## Build and verify
 

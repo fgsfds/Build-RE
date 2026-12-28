@@ -62,16 +62,15 @@ manifest.
 
 ## Binary dependencies
 
-Aim for zero precompiled CODE. Build authorized library source with the
-measured compiler profile and WLIB when possible. Authentic vendor libraries
-may remain dependencies when source is unavailable. Record the release,
-archive, member, hash, license and selected sections. Verify complete bytes
-and fixups before linking. Keep [selected precompiled inputs](C-RESTORATION-PROGRESS.md)
-separate from restored C and assembly.
+The current exact builds still select historical objects. Record the
+release, archive, member, digest, license and sections for each provider.
+Verify bytes and fixups and [report binary inputs](C-RESTORATION-PROGRESS.md)
+separately. Keep extracted game objects in private research only.
 
-Use extracted game objects only as temporary research aids or comparison
-inputs. Do not make them production dependencies. Keep the reference
-executable on the verification side of the build.
+For final acceptance build every selected code member from authorized
+source with its measured toolchain. Check startup, runtime, embedded stub
+and implicit library searches. Rebuilding a library index around a binary
+member leaves that member precompiled.
 
 ## Conventional build migration
 
@@ -96,9 +95,10 @@ trials in each release. Record only findings that change the next trial.
    verified bytes and relocations. A matching DOS stub alone earns no credit.
 
 Promote the new build only when a clean checkout reproduces **both** pinned
-executables, LE record order and regression results without Python, reference
-images, manual placement inventories, custom packing or post-link changes
-during construction. Keep Python available for analysis and verification.
+executables, LE record order and regression results with zero precompiled code.
+Repeat from empty outputs without Python, reference images, manual placement
+inventories, custom packing or post-link changes during staging, compilation
+or linking. Use Python for analysis and independent verification.
 
 ### DOS subsystem build
 

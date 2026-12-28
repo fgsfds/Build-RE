@@ -3,12 +3,20 @@ name: epb-restoration-coordination
 description: Coordinate independent EPB compiler research and C/ABI review with bounded context, isolated scratch and serialized windowless compilation.
 ---
 
-Use `docs/RESTORATION-AGENTS.md` and read the selected profile once. The integrator runs ready scripts, triage, deterministic checks, CI observation and small edits directly.
+# Assign one bounded check
 
-- Give a fresh child one unresolved question, absolute cwd/runtime, frozen inputs, owned scratch, variant budget, required artifacts and a stop rule. Keep the packet at most 150 words plus paths. Supply reviewers raw evidence without a seeded verdict.
-- The integrator owns shared edits, acceptance, attribution, metrics and publication under the user's signing policy. Exactly one windowless DOSBox session may run across parent and children. Freeze inputs during acceptance.
-- Preserve both pinned executable hashes, complete spans, fixup typing/sites/targets, ABI guards and honest fixture scope. A focused review may finish while final integrator gates remain pending.
-- Observe exact-SHA push CI directly using the routing guide. Retain live handles, use actual clock deadlines, report extra failures and distinguish required-gate results from unresolved check policy.
-- Compare complete outputs and end-to-end wall time including parent corrections. Absent token counters do not establish token savings. A role catalog is not a worker quota.
+Use the [routing and CI guide](../../../docs/RESTORATION-AGENTS.md)
+only when needed. Choose `epb-helper` for low-cost read-only comparisons,
+`epb-research` for a new ABI hypothesis or `epb-review` for independent
+judgment. If the selected worker is unavailable, do the work locally.
+A clean report can be one sentence with the scope checked.
 
-A pause stops launches within its scope. Observe a live compiler before releasing its lease; return its handle if still running. Configuration work or bounded tests do not resume a broader paused goal. Publication follows existing authorization.
+Verify returned evidence. Keep shared inputs frozen during acceptance.
+One exclusive windowless DOSBox slot covers this checkout, including
+workers. On pause, stop new launches and observe or hand back any live handle.
+Release the slot only after exit. Setup and bounded trials leave restoration paused.
+
+When comparing workflows, time equivalent inputs through integration and
+revisions. Distinguish requalification from fresh recovery. A focused
+review can finish while the integrator's final checks remain pending.
+Report check status separately from the review.

@@ -4,6 +4,28 @@ Restore on `main`. Keep both pinned executables exact, including LE relocation s
 
 Follow the repository [documentation policy](../AGENTS.md#documentation-policy) for note scope, brevity and evidence placement.
 
+## Matching-decomp
+
+Load the relevant skill only. Use `match-binary` for source,
+`compiler-forensics` for toolchain and unit boundaries, `decomp-recovery`
+for interrupted probes, `reconstruct-data` for storage and
+`verify-reconstruction` for attribution.
+
+For an independent LE check after validation, set `$skill` to the loaded
+matching-decomp `SKILL.md` path in PowerShell. Compare each image with its
+own [pins](../tools/inputs/versions.json).
+
+```powershell
+$scripts = (Resolve-Path -LiteralPath (Join-Path (Split-Path -Parent $skill) '../../scripts')).Path
+$rekit = Join-Path $scripts 'rekit.py'
+python -B $rekit le-summary out/retail-1.0/GAME.EXE
+python -B $rekit le-summary out/update/GAME.EXE
+```
+
+Keep the plugin out of construction. EPB checks determine acceptance.
+For reusable issues follow the plugin's `references/maintenance.md`.
+If unavailable, use local checks and flag missing evidence.
+
 ## Plan a batch
 
 Choose adjacent game, engine or runtime routines with shared callers, flags or storage.
@@ -12,11 +34,6 @@ only when a mismatch or independent evidence warrants it. Compare both releases.
 Group focused probes into one checkpoint of roughly 500–1,000 new compiler bytes,
 a coherent module, a linker milestone or 60–90 productive minutes. Stop earlier
 for risk, user direction or quota limits. Group reusable plugin fixes by checkpoint.
-
-Use `matching-decomp` on demand. Start with `match-binary` for matching,
-`compiler-forensics` for toolchain evidence, `decomp-recovery` for uncertain
-boundaries, `reconstruct-data` for storage or `verify-reconstruction` for
-attribution and independent checks. Follow the EPB commands below for acceptance.
 
 ## Choosing a matching C implementation
 
@@ -50,7 +67,7 @@ Treat pseudocode as a hypothesis; only the placement and whole-image gates below
 python tools/restore.py context <source-or-unit> --details
 python tools/restore.py compile --build work/<batch>
 python tools/restore.py probe <unit> --build work/<batch>
-python tools/restore.py validate --full --build work/restoration-build
+python tools/restore.py validate --build work/restoration-build
 python tools/restoration_coverage.py --write
 python tools/restoration_coverage.py --check
 ```
