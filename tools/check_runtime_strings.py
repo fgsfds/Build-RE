@@ -10,7 +10,7 @@ from unicorn.x86_const import (
 
 from check_start_hook import DS, image
 from check_string_search import HAYSTACK, NEEDLE, PRESERVED, STACK, STOP, machine
-from verify_c_leaf import DATA_OFFSETS, FUNCTION_ADDRESSES
+from verify_c_leaf import DATA_OFFSETS, FUNCTION_ADDRESSES, LEAVES, bind_leaf_details
 
 
 def check_table(memory):
@@ -42,12 +42,12 @@ def difference(left, right, count=None):
     return 0
 
 
-def verify(memory):
+def verify(memory, fill_object=None):
     check_table(memory)
     cpu = machine(memory)
     calls = 0
 
-    def call(name, first, second=0, third=None):
+    def call(name, first, second=0, third=None, *, entry=None):
         nonlocal calls
         cpu.mem_write(STACK, pack('<I', STOP))
         cpu.reg_write(UC_X86_REG_ESP, STACK)
@@ -58,7 +58,7 @@ def verify(memory):
             cpu.reg_write(reg, 0x12340000 + reg)
         if third is not None:
             cpu.reg_write(UC_X86_REG_EBX, third)
-        cpu.emu_start(FUNCTION_ADDRESSES[name + '_'], STOP, count=4096)
+        cpu.emu_start(entry if entry is not None else FUNCTION_ADDRESSES[name + '_'], STOP, count=4096)
         assert cpu.reg_read(UC_X86_REG_EIP) == STOP, name
         assert cpu.reg_read(UC_X86_REG_ESP) == STACK + 4, name
         assert cpu.reg_read(UC_X86_REG_ES) == 0x18, name
@@ -104,18 +104,37 @@ def verify(memory):
         assert call('strupr', NEEDLE) == NEEDLE
         assert cpu.mem_read(NEEDLE, len(value) + 1) == text.upper() + value[len(text):] + b'\0'
 
-    for offset in range(4):
-        base = HAYSTACK + offset
-        for n in (0, 1, 2, 3, 4, 7, 8, 15, 16, 17, 31, 32, 33, 64, 97, 256):
-            cpu.mem_write(base - 1, guard * (n + 2))
-            assert call('memset', base, 0x123456fe, n) == base
-            assert cpu.mem_read(base - 1, n + 2) == guard + b'\xfe' * n + guard
+    original = FUNCTION_ADDRESSES['memset_']
+    entries = [original]
+    if fill_object is not None:
+        # Rebind the relative __STOSB call as well as checking its original target.
+        entries.append(0x280000)
+        for entry in entries:
+            body, refs = bind_leaf_details(fill_object, 'memset_', {}, address=entry,
+                                           functions=FUNCTION_ADDRESSES)
+            assert not refs and len(body) == LEAVES['memset_'][1]
+            if entry == original:
+                assert body == memory[entry:entry + len(body)]
+            else:
+                cpu.mem_write(entry, body)
+    for entry in entries:
+        for offset in range(4):
+            base = HAYSTACK + offset
+            for n in (0, 1, 2, 3, 4, 7, 8, 15, 16, 17, 31, 32, 33, 64, 97, 256):
+                for value in (0, 0x123456fe, 0xffffffff):
+                    cpu.mem_write(base - 1, guard * (n + 2))
+                    assert call('memset', base, value, n, entry=entry) == base
+                    assert cpu.reg_read(UC_X86_REG_EBX) == n
+                    filled = bytes([value & 255]) * n
+                    assert cpu.mem_read(base - 1, n + 2) == guard + filled + guard
     return calls
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('executable', type=Path)
+    parser.add_argument('--fill-object', type=Path)
     args = parser.parse_args()
-    calls = verify(image(args.executable.read_bytes()))
+    calls = verify(image(args.executable.read_bytes()),
+                   args.fill_object.read_bytes() if args.fill_object else None)
     print(f'PASS: 257 classification entries and {calls} runtime string and memory calls')

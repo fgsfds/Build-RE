@@ -1,0 +1,244 @@
+{
+  "bytes": 1225,
+  "previous_inline": 209,
+  "transferred_ranges": [
+    [
+      761,
+      763
+    ]
+  ],
+  "inline_bytes": 207,
+  "inline_offsets": [
+    [
+      91,
+      95
+    ],
+    [
+      141,
+      145
+    ],
+    [
+      201,
+      205
+    ],
+    [
+      247,
+      251
+    ],
+    [
+      317,
+      321
+    ],
+    [
+      372,
+      376
+    ],
+    [
+      441,
+      445
+    ],
+    [
+      483,
+      487
+    ],
+    [
+      503,
+      513
+    ],
+    [
+      575,
+      578
+    ],
+    [
+      603,
+      615
+    ],
+    [
+      684,
+      687
+    ],
+    [
+      759,
+      761
+    ],
+    [
+      795,
+      799
+    ],
+    [
+      813,
+      814
+    ],
+    [
+      820,
+      881
+    ],
+    [
+      896,
+      897
+    ],
+    [
+      909,
+      915
+    ],
+    [
+      924,
+      930
+    ],
+    [
+      969,
+      972
+    ],
+    [
+      1021,
+      1051
+    ],
+    [
+      1102,
+      1105
+    ],
+    [
+      1154,
+      1184
+    ]
+  ],
+  "before_source_sha256": "88fc337b556961633f372365c43681b850211208b6ed936d435a524cc03581f5",
+  "source_sha256": "88fc337b556961633f372365c43681b850211208b6ed936d435a524cc03581f5",
+  "baseline_ordinary_sha256": "282fadeb8b3a6eba9a1e9145c2ac89a1c390952ba8db04a665ed16d6856c8ae0",
+  "ordinary_object_sha256": "4ebcebe1dfb3c553e6fccb2eef17444679a3664e752dee4cd9e739eca6439b1c",
+  "marker_object_sha256": "18fa3e64467c6a823ddbd021446444be4523ede28b00ca750c22afc6fc164102",
+  "baseline_marker_sha256": "dc44c66dcef92ad01ce9a2b717047df1e514198dab158b16ab48e235517305ea",
+  "method": "A volatile C store follows the aperture read. The single-byte line and right edge share one two-byte instruction. The entire editor object matches, including the shared return and all ordered fixups.",
+  "object": "editor16.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "3a10ee78d401e00e0f2caf13372e40d9d886d5e5081e4dec432b448a6cee8622",
+  "inventory_sha256": "9b366d87e8043897cd51b57b8138c0f20daf96c03cbfc00f629b90a287a3c288",
+  "baseline_report_sha256": "acd18fd27527770be7b1c81c73dddd05e6fe9d64c1295a52ba0f81e3a23d1ceb",
+  "updated_report_sha256": "4004d67638d50b10f51fa5f9f0ad1d3b6a440ca9f4ea276c492d5c994a664c3e",
+  "publics": [
+    {
+      "symbol": "drawline16_",
+      "offset": 0,
+      "raw_offset": 499406,
+      "bytes": 1225,
+      "previous_inline": 209,
+      "inline_bytes": 207,
+      "inline_offsets": [
+        [
+          91,
+          95
+        ],
+        [
+          141,
+          145
+        ],
+        [
+          201,
+          205
+        ],
+        [
+          247,
+          251
+        ],
+        [
+          317,
+          321
+        ],
+        [
+          372,
+          376
+        ],
+        [
+          441,
+          445
+        ],
+        [
+          483,
+          487
+        ],
+        [
+          503,
+          513
+        ],
+        [
+          575,
+          578
+        ],
+        [
+          603,
+          615
+        ],
+        [
+          684,
+          687
+        ],
+        [
+          759,
+          761
+        ],
+        [
+          795,
+          799
+        ],
+        [
+          813,
+          814
+        ],
+        [
+          820,
+          881
+        ],
+        [
+          896,
+          897
+        ],
+        [
+          909,
+          915
+        ],
+        [
+          924,
+          930
+        ],
+        [
+          969,
+          972
+        ],
+        [
+          1021,
+          1051
+        ],
+        [
+          1102,
+          1105
+        ],
+        [
+          1154,
+          1184
+        ]
+      ]
+    }
+  ],
+  "source_headers": {
+    "src/engine/clear2dscreen.c": "6debf81191723b1b5b3974ae383b3df11a762db17e9f5269f2abbca4de274f4d",
+    "src/engine/draw2dgrid.c": "15719e49bce456d6741f293cfabc4ef09ce41ab514dbd113fd3091bdcd02e739",
+    "src/engine/drawline16.c": "58c064d5696760b02d16f1b77092b2372faa0cffa3b607808aa1f35c045956b7",
+    "src/engine/drawline256.c": "5bbc14e729cdacd95f347f71591977e66c6910df64486607760463f7bae5bb1e",
+    "src/engine/lines.c": "e981373fbc5bba9227b3d61530b223229291e2f060f984a0adb7d4374c3c2322",
+    "src/engine/modes16.c": "1c96d8a2d77d11661e77cb8383b20bac7a2595877150f0393e80a5b8ad6d9a51",
+    "src/engine/pixstore.h": "149b54dee5baf4e0363708dbf28fed457bc4da97e12a2f81a1347146669aae68",
+    "src/engine/vgaport.h": "b22c3545c10bf4fbf0c18e7488108a9e651c6d85bd507135dd568dca274a21fd"
+  },
+  "before_source_headers": {
+    "src/engine/clear2dscreen.c": "6debf81191723b1b5b3974ae383b3df11a762db17e9f5269f2abbca4de274f4d",
+    "src/engine/draw2dgrid.c": "15719e49bce456d6741f293cfabc4ef09ce41ab514dbd113fd3091bdcd02e739",
+    "src/engine/drawline16.c": "7a525e399029d32cff6a54f3f98ec630abfcbf2d4dab0c08880f5ac20c47e4e4",
+    "src/engine/drawline256.c": "5bbc14e729cdacd95f347f71591977e66c6910df64486607760463f7bae5bb1e",
+    "src/engine/lines.c": "e981373fbc5bba9227b3d61530b223229291e2f060f984a0adb7d4374c3c2322",
+    "src/engine/modes16.c": "1c96d8a2d77d11661e77cb8383b20bac7a2595877150f0393e80a5b8ad6d9a51",
+    "src/engine/pixstore.h": "149b54dee5baf4e0363708dbf28fed457bc4da97e12a2f81a1347146669aae68",
+    "src/engine/vgaport.h": "b22c3545c10bf4fbf0c18e7488108a9e651c6d85bd507135dd568dca274a21fd"
+  },
+  "symbol": "drawline16_",
+  "raw_offset": 499406
+}

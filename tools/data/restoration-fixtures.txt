@@ -139,7 +139,7 @@ check_set_driver_callback {exe} {build}/sdc.obj | sdc
 check_release_dos_selector {exe} {build}/rds.obj | rds
 check_configure_fpu {exe} {asm}/ini87386.bin | chk8087
 check_mono_pixel_address {exe} {build}/vgapix.obj {build}/grcga.obj | vgapix grcga
-check_engine_pixels {exe} {build} | pixels portio
+check_engine_pixels {exe} {build} | pixels portio editor16
 check_float_integer_conversions {exe} --unsigned-object {build}/u32float.obj --truncate-object {build}/flttrunc.obj | fltint u32float i32float flttrunc fltwiden
 check_spawn_fpu_callbacks {exe} | chk8087 save8087
 check_mouse_binding {exe} | mouseui
@@ -147,7 +147,7 @@ check_mouse_scale {exe} {build}/mouseui.obj | mouseui
 check_mouse_button_menu {exe} {build}/mouseui.obj | mouseui
 check_crt_tables {exe} {build} | crtinit crtfinal
 check_string_search {exe} {build}/strfind.obj | strfind rtstrchr
-check_runtime_strings {exe} | rtctype rtatoi rtstrcpy rtstrlen rtstric rtnicmp rtncpy rtncmp rtstrupr catseg rtstrchr rtmemst
+check_runtime_strings {exe} --fill-object {build}/rtmemst.obj | rtctype rtatoi rtstrcpy rtstrlen rtstric rtnicmp rtncpy rtncmp rtstrupr catseg rtstrchr rtmemst
 check_tokenize {exe} {build} | delimmap rttok rtmemst
 check_board_5_script {exe} {build}/boards.obj | boards
 check_board_7_script {exe} {build}/boards.obj | boards

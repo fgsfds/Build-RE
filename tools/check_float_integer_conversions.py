@@ -68,7 +68,7 @@ def check_to_float(memory, name, values, candidate=None):
             expected = ((bit + 127) << 23) | (aligned & 0x7fffff)
             if value < 0:
                 expected |= 0x80000000
-        cpu.mem_write(STACK, pack('<I', STOP))
+        cpu.mem_write(STACK - 4, pack('<II', 0xfeedface, STOP))
         cpu.reg_write(UC_X86_REG_EAX, value & 0xffffffff)
         cpu.reg_write(UC_X86_REG_ECX, CALLER_ECX)
         cpu.reg_write(UC_X86_REG_ESP, STACK)
@@ -77,6 +77,10 @@ def check_to_float(memory, name, values, candidate=None):
         assert cpu.reg_read(UC_X86_REG_ECX) == CALLER_ECX
         assert cpu.reg_read(UC_X86_REG_ESP) == STACK + 4
         assert cpu.reg_read(UC_X86_REG_EIP) == STOP
+        if not signed:
+            # Only the nonzero path saves ECX below the return address.
+            saved = CALLER_ECX if value else 0xfeedface
+            assert cpu.mem_read(STACK - 4, 4) == pack('<I', saved)
 
 
 def check_truncation(memory, obj):

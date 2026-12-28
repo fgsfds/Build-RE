@@ -1,10 +1,4 @@
 /* The Watcom fill primitive advances EAX and consumes ECX. */
-extern void preserve_fill_registers(void *);
-#pragma aux preserve_fill_registers = "push eax" "push ecx" parm [eax] modify exact [];
-extern void *restore_fill_registers(void);
-#pragma aux restore_fill_registers = "pop ecx" "pop eax" value [eax] modify exact [ecx eax];
-extern void *fill_destination(void);
-#pragma aux fill_destination = value [eax] modify exact [];
 extern unsigned low_byte_pattern(void);
 #pragma aux low_byte_pattern = value [edx] modify exact [];
 /* Replicate the low input byte into the entire 32-bit pattern. */
@@ -17,19 +11,19 @@ extern void finish_low_byte(unsigned char);
 #pragma aux finish_low_byte = parm [dl] modify exact [ecx];
 extern unsigned pattern_in_edx(unsigned);
 #pragma aux pattern_in_edx = parm [edx] value [edx] modify exact [];
-extern unsigned fill_count(void);
-#pragma aux fill_count = value [ebx] modify exact [];
 extern void fill_byte_pattern(void *, unsigned, unsigned);
 #pragma aux fill_byte_pattern "__STOSB" parm [eax] [edx] [ecx] modify exact [eax edx ecx];
 
-void *memset(void *, int, unsigned);
-#pragma aux memset modify exact [eax edx ecx];
-void *memset(void *destination, int value, unsigned size)
+/* Export the DOS register entry. Its result is the original destination
+ * in EAX. Reserve EDX for the helper's scratch result so Watcom saves
+ * EAX and ECX across __STOSB and restores both before returning. */
+void fill_memory(void *, int, unsigned);
+#pragma aux fill_memory "memset_" parm [eax] [edx] [ebx] value [edx] modify exact [edx];
+void fill_memory(void *destination, int value, unsigned size)
 {
     unsigned pattern;
     union { unsigned word; unsigned char byte[sizeof(unsigned)]; } u;
-    preserve_fill_registers(destination);
-    u.word = low_byte_pattern();
+    u.word = (unsigned)value;
     u.byte[1] = u.byte[0];
     pattern = pattern_in_edx(u.word);
     pattern = pattern_in_edx(pattern << 8);
@@ -38,6 +32,5 @@ void *memset(void *destination, int value, unsigned size)
     pattern = pattern_in_edx(pattern << 8);
     finish_low_byte(high_byte());
     pattern = low_byte_pattern();
-    fill_byte_pattern(fill_destination(), pattern, fill_count());
-    return restore_fill_registers();
+    fill_byte_pattern(destination, pattern, size);
 }

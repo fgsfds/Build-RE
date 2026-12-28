@@ -45,6 +45,17 @@ extern long ydim16, pageoffset;
 	"lea eax, [eax+eax*4]",\
 	parm nomemory [eax]\
 
+/* A read loads the VGA latches, then the write applies the plane mask.
+ * Keep the aperture address in EDI across both operations. */
+extern void hold_latch(long address);
+#pragma aux hold_latch = "" parm nomemory [edi] modify exact [];
+extern volatile unsigned char *latched_address(void);
+#pragma aux latched_address = "" parm nomemory value [edi] modify exact [edi];
+
+/* Start the shallow line in ESI with its endpoint row ready in ECX. */
+extern long line_address(long start, long end_row);
+#pragma aux line_address = "" parm nomemory [esi] [ecx] value [esi] modify exact [];
+
 #pragma aux drawpixel =\
 	"mov byte ptr [edi], al",\
 	parm [edi][eax]\
@@ -147,7 +158,9 @@ drawline16(long x1, long y1, long x2, long y2, char col)
 		dx = (x2>>3)-(x1>>3);
 		if (dx == 0)
 		{
-			outpw(0x3ce,0x8+((lmask&rmask)<<8)); drawpixel(p,readpixel(p));
+			outpw(0x3ce,0x8+((lmask&rmask)<<8));
+			hold_latch(p);
+			*latched_address() = readpixel(p);
 			return;
 		}
 
@@ -155,7 +168,9 @@ drawline16(long x1, long y1, long x2, long y2, char col)
 
 		outpw(0x3ce,0x8+(lmask<<8)); drawpixel(p,readpixel(p)); p++;
 		if (dx > 0) { koutp(0x3cf,0xff); clearbufbyte(p,dx,0L); p += dx; }
-		koutp(0x3cf,rmask); drawpixel(p,readpixel(p));
+		koutp(0x3cf,rmask);
+		hold_latch(p);
+		*latched_address() = readpixel(p);
 		return;
 	}
 
@@ -167,7 +182,7 @@ drawline16(long x1, long y1, long x2, long y2, char col)
 			i = x1; x1 = x2; x2 = i;
 			i = y1; y1 = y2; y2 = i;
 		}
-		p = (mul5(y1)<<7)+x1+pageoffset;
+		p = line_address((mul5(y1)<<7)+x1+pageoffset, y2);
 		d = 0;
 		if (y2 > y1) pinc = 640; else pinc = -640;
 		for(i=dx;i>0;i--)

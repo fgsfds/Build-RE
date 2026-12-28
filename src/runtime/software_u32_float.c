@@ -1,10 +1,6 @@
 /* Convert to a single-precision bit pattern without rounding. */
-extern void save_scan_register(void);
-#pragma aux save_scan_register = "push ecx" modify exact [];
-extern void restore_scan_register(void);
-#pragma aux restore_scan_register = "pop ecx" modify exact [];
-extern void scan_high_bit(void);
-#pragma aux scan_high_bit = "bsr ecx,eax" modify exact [ecx];
+extern void scan_high_bit(unsigned long);
+#pragma aux scan_high_bit = "bsr ecx,eax" parm [eax] modify exact [ecx];
 extern unsigned long eax_value(void);
 #pragma aux eax_value = value [eax] modify exact [];
 extern void in_eax(unsigned long);
@@ -24,16 +20,24 @@ extern void in_ch(unsigned char);
 extern unsigned long _lrotl(unsigned long, unsigned);
 #pragma intrinsic(_lrotl)
 extern void skip_zero_float(void);
-#pragma aux skip_zero_float = "or eax,eax" "db 74h, 26h" /* marker-rel8 +3,+4 */ modify exact [];
+#pragma aux skip_zero_float = "or eax,eax" "db 74h, 26h" /* marker-rel8 +1,+2 */ modify exact [];
+
+/* The zero path goes directly to RET. A tail call lets Watcom save ECX
+ * only on the nonzero path, where BSR and the exponent both use it. */
+static unsigned long convert_nonzero(unsigned long);
+#pragma aux convert_nonzero parm [eax] modify exact [eax];
 
 unsigned long u32_to_float(unsigned long);
-#pragma aux u32_to_float modify exact [eax ecx];
+#pragma aux u32_to_float modify exact [eax];
 unsigned long u32_to_float(unsigned long value)
 {
-    (void)value;
     skip_zero_float();
-    save_scan_register();
-    scan_high_bit();
+    return convert_nonzero(value);
+}
+
+static unsigned long convert_nonzero(unsigned long value)
+{
+    scan_high_bit(value);
     /* Preserve the bit index in CH while CL becomes the rotate count. */
     in_ch(cl_value());
     /* Align the highest set bit with the implicit leading mantissa bit. */
@@ -48,6 +52,5 @@ unsigned long u32_to_float(unsigned long value)
     in_ecx(ecx_value() & 255UL);
     in_ecx(ecx_value() << 23);
     in_eax(eax_value() | ecx_value());
-    restore_scan_register();
     return eax_value();
 }
