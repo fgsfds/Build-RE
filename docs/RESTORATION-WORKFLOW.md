@@ -45,7 +45,15 @@ python -B tools/restore.py context timer input --rekit $rekit
 Pass only a trusted installation. The command loads its reporting helper,
 prints short rows and saves full JSON in ignored `work/contexts/`. Failed
 selectors remain visible and return nonzero. Omit `--rekit` for native JSON.
-Refresh after edits.
+Refresh after edits. With matching-decomp 2.5.250, identical display text
+can refer to an earlier summary. Check the saved records independently.
+
+Run small or exhaustive families in one pass. For a single flag profile
+where one match is enough, the plugin's `probe --pilot auto` runs all
+inputs below 64 and samples 16 otherwise. Put the control first. Resume
+without the pilot for full coverage. Count startup and resume time together.
+Keep the full gate on frozen inputs. Check cheap independent pins first
+and never reuse a focused result as acceptance evidence.
 
 Select a unique registered name, C path, span or public. Check whole-unit
 versus function selection and defines per release. The offset and span
@@ -281,6 +289,13 @@ For documentation-only work check the affected claims, commands and links.
 Leave compilation and new restoration work paused.
 
 ## Publication
+
+For delegated triage, give one helper a fresh context and only the full
+SHA, repo, branch and expected checks or a redacted failure log. Ask for
+the run link, attempt, first failing step and missing evidence. Use routine
+polling for waits. Keep edits, reruns, credentials and final decisions
+with the integrator. If no workflow is configured, record that separately
+from a passing run. Verify the evidence below before reporting success.
 
 Stage only intended files. Check the staged diff and whitespace, exclude
 private inputs and build outputs, and [sign authorized commits](../AGENTS.md).
