@@ -126,6 +126,7 @@ check_set_binary {exe} {build}/rtopen.obj | rtopen
 check_dos_open {exe} {build}/rtopen.obj | rtopen
 check_far_move {exe} {build}/rtfmove.obj | rtfmove
 check_dos_access {exe} {build}/dosacc.obj | dosacc
+check_dos_services {exe} {build} | cldesc dosunlnk isatty rtlseek d_getvec d_setvec gfxdos hook387
 check_timer_irq_mask {exe} {build}/timerirq.obj | timerirq
 check_program_pit {exe} {build}/timerirq.obj | timerirq
 check_audio_command_wrappers {exe} {build}/audiocmd.obj | audiocmd

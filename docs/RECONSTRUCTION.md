@@ -40,11 +40,11 @@ from reconstructed operands.
 ## Build inventories and evidence
 
 <!-- restoration-coverage:start -->
-- **Restored C** accounts for 378,164 instruction bytes (91.203% of CODE).
+- **Restored C** accounts for 378,226 instruction bytes (91.218% of CODE).
   It excludes precompiled libraries, assembly, tables and alignment.
 - The [Watcom object inventory](../tools/data/matching-routines.json) covers 7,496 routines
   and tables totaling 397,478 bytes (95.86% of CODE).
-  These mixed C/inline-assembly objects include 13,935 inline bytes
+  These mixed C/inline-assembly objects include 13,873 inline bytes
   and 5,379 bytes of compiler tables and alignment.
 - [Assembly CODE inventory](../tools/data/matching-assembly.json) lists the assembled source.
   The default build uses 17,161 bytes (4.139% of CODE)
@@ -416,6 +416,24 @@ It checks all eight IRQ bits, preservation of the other mask bits, zero
 and nonzero queue depths, the UART flag, disabled interrupts during I/O
 and re-enabling before the handler is removed. The queue stub advances
 one entry per call. The long timeout path is covered by byte comparison.
+
+## DOS service requests
+
+The runtime uses byte and word arguments to select interrupt services.
+For example, [seek](../src/runtime/seek_dos_descriptor.c) writes 42h to AH
+and keeps the origin in AL. The [vector setter](../src/runtime/set_interrupt_vector.c)
+passes the vector in CL for DOS/4G and in AL for DOS. It restores DS
+on both exits. The [getter](../src/runtime/dos_interrupt_vectors.c)
+returns the offset through EBX so Watcom generates the move to EAX.
+
+The [service check](../tools/check_dos_services.py) binds ten compiled
+routines and verifies their bytes and LE targets before emulation. It
+checks descriptor errors, the extender boundaries at 2 and 8, selector
+restoration and graphics buffer contents on success and failure. The
+DOS/4G x87 case calls the compiled vector setter for interrupt 7. The
+Windows case checks the debugger service sequence and the state address.
+The [palette check](../tools/check_palette_upload.py) covers the DPMI
+and DOS/4G real-mode register frames separately.
 
 ## DOS process dispatch
 

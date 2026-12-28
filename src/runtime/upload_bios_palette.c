@@ -110,10 +110,16 @@ extern void point_es_at_data(void);
 #pragma aux point_es_at_data = "push ds" "pop es" modify exact [es];
 extern void point_fs_at_data(void);
 #pragma aux point_fs_at_data = "push ds" "pop fs" modify exact [fs];
-extern void simulate_dpmi_interrupt(struct dpmi_registers *registers);
-#pragma aux simulate_dpmi_interrupt = "mov ax,300h" "int 31h" parm [edi] modify exact [eax ebx ecx edx];
-extern int simulate_dos_interrupt(struct dos_interrupt_registers *registers, int bx, int cx, int di);
-#pragma aux simulate_dos_interrupt = "push ds" "push fs" "pop ds" "mov ax,2511h" "int 21h" "pop ds" parm [edx] [ebx] [ecx] [edi] value [eax] modify exact [eax ebx ecx edx];
+extern void simulate_dpmi_interrupt(unsigned request, struct dpmi_registers *registers);
+#pragma aux simulate_dpmi_interrupt = "int 31h" parm [eax] [edi] modify exact [eax ebx ecx edx];
+/* DOS/4G uses the frame in FS. Change DS only for the call, keeping
+ * the frame pointer and the other parameters in registers. */
+extern unsigned incoming_eax(void);
+#pragma aux incoming_eax = value [eax] modify exact [];
+extern void select_dos_frame(struct dos_interrupt_registers *, int, int, int);
+#pragma aux select_dos_frame = "push ds" "push fs" "pop ds" parm [edx] [ebx] [ecx] [edi] modify exact [eax];
+extern int simulate_dos_interrupt(unsigned request);
+#pragma aux simulate_dos_interrupt = "int 21h" "pop ds" parm [eax] value [eax] modify exact [eax ebx ecx edx];
 
 /* DPMI function 0300h reads the interrupt number in BL and flags in BH. */
 extern void load_dpmi_vector(unsigned char vector);
@@ -137,6 +143,7 @@ int call_graphics_real_mode_interrupt(int interrupt_number, short ax, short bx,
     struct dpmi_registers dpmi;
     struct dos_interrupt_registers dos;
     struct dpmi_registers *frame;
+    union { unsigned value; unsigned short ax; } request;
     int destination, data_register, base_register;
     int result;
 
@@ -156,7 +163,9 @@ int call_graphics_real_mode_interrupt(int interrupt_number, short ax, short bx,
         destination = retain_dpmi_base(di);
         no_dpmi_stack_copy(0);
         dpmi.edi = destination;
-        simulate_dpmi_interrupt(frame);
+        request.value = destination;
+        request.ax = 0x300;
+        simulate_dpmi_interrupt(request.value, frame);
         return interrupt_result_in_eax(dpmi.eax);
     }
     clear_interrupt_frame(0, sizeof(dos), &dos);
@@ -165,6 +174,10 @@ int call_graphics_real_mode_interrupt(int interrupt_number, short ax, short bx,
     dos.eax = ax;
     dos.edx = dx;
     dos.es = es;
-    result = simulate_dos_interrupt(&dos, bx, cx, di);
+    select_dos_frame(&dos, bx, cx, di);
+    /* Service selection writes only the low word of the accumulator. */
+    request.value = incoming_eax();
+    request.ax = 0x2511;
+    result = simulate_dos_interrupt(request.value);
     return interrupt_result_in_eax(result);
 }

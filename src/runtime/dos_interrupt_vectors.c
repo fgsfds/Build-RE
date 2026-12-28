@@ -10,10 +10,11 @@ extern unsigned char extender_type(unsigned char);
 #pragma aux extender_type = parm nomemory [ah] value [ah] modify exact [ecx edx];
 
 /* ES:EBX is the far address. The selector move is MOV EDX,ES (8C C2).
- * The Watcom assembler adds a 66h prefix for MOV DX,ES. */
+ * The Watcom assembler adds a 66h prefix for MOV DX,ES.
+ * Declare the offset in EBX so Watcom moves it to EAX on return. */
 extern InterruptHandler read_vector(unsigned, unsigned char);
-#pragma aux read_vector = "push es" "int 21h" 0x8c 0xc2 "pop es" "mov eax,ebx" \
-    parm [eax] [cl] value [dx eax] modify exact [eax ebx ecx edx];
+#pragma aux read_vector = "push es" "int 21h" 0x8c 0xc2 "pop es" \
+    parm [eax] [cl] value [dx ebx] modify exact [eax ebx ecx edx];
 
 InterruptHandler _dos_getvect(unsigned vector)
 {

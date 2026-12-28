@@ -1,0 +1,92 @@
+{
+  "bytes": 189,
+  "previous_inline": 43,
+  "transferred_ranges": [
+    [
+      27,
+      31
+    ],
+    [
+      98,
+      102
+    ],
+    [
+      166,
+      170
+    ],
+    [
+      179,
+      183
+    ]
+  ],
+  "inline_bytes": 27,
+  "inline_offsets": [
+    [
+      31,
+      47
+    ],
+    [
+      102,
+      109
+    ],
+    [
+      170,
+      172
+    ],
+    [
+      183,
+      185
+    ]
+  ],
+  "before_source_sha256": "70f0864e8b8543a07be740e9146c74b8c3dd2383a0b3231a40d2f16350b9563e",
+  "source_sha256": "2c39f468651cf68ae018401d1064a1b98eea4000615d84a7fa91e5b9ec0deb18",
+  "baseline_ordinary_sha256": "906741628d5a9c6be6d26d97b8ffec014b49d4abbcf474c6de287e9ec0205ea5",
+  "ordinary_object_sha256": "8b96c0ef5b3f15549b119ea9a127bef28a04d44f560998087df98df59ce52282",
+  "marker_object_sha256": "c83b37af79a808c62efabecd375a4dfb6eac8c40b6a760622f3aa5f1fc17f4e3",
+  "baseline_marker_sha256": "0cb239c9ea732fa4a6e58cce3b57302034b31ca8f8e0e819a10c7bde2c0f743e",
+  "method": "The low word of each C request selects DPMI allocation or release, or its DOS/4G equivalent. Count the two publics in file order.",
+  "object": "gfxdos.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "4bfd706705d265996203b4e3157c53da73b7bce92c974b280e9294b5679edc02",
+  "inventory_sha256": "98283ab23d7825af5e7388cd4d55f49bce33495802e7e4d0c4d8945b344e6192",
+  "baseline_report_sha256": "3579b01f6468ed70aa9b2e007ee80ea0896eacb712893dba705512d97924e902",
+  "updated_report_sha256": "9737e2c396cc1010584179ffa3bda405525f4d819536f71374b2c813bb1ae69f",
+  "publics": [
+    {
+      "symbol": "allocate_graphics_dos_buffer_",
+      "offset": 0,
+      "raw_offset": 623459,
+      "bytes": 145,
+      "previous_inline": 31,
+      "inline_bytes": 23,
+      "inline_offsets": [
+        [
+          31,
+          47
+        ],
+        [
+          102,
+          109
+        ]
+      ]
+    },
+    {
+      "symbol": "free_graphics_dos_buffer_",
+      "offset": 145,
+      "raw_offset": 623604,
+      "bytes": 44,
+      "previous_inline": 12,
+      "inline_bytes": 4,
+      "inline_offsets": [
+        [
+          25,
+          27
+        ],
+        [
+          38,
+          40
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "bytes": 291,
+  "previous_inline": 60,
+  "transferred_ranges": [
+    [
+      9,
+      13
+    ],
+    [
+      31,
+      33
+    ],
+    [
+      49,
+      51
+    ],
+    [
+      74,
+      76
+    ],
+    [
+      94,
+      96
+    ],
+    [
+      180,
+      182
+    ],
+    [
+      227,
+      229
+    ],
+    [
+      239,
+      241
+    ],
+    [
+      281,
+      283
+    ]
+  ],
+  "inline_bytes": 40,
+  "inline_offsets": [
+    [
+      13,
+      15
+    ],
+    [
+      33,
+      35
+    ],
+    [
+      51,
+      53
+    ],
+    [
+      76,
+      80
+    ],
+    [
+      96,
+      98
+    ],
+    [
+      124,
+      130
+    ],
+    [
+      170,
+      173
+    ],
+    [
+      177,
+      180
+    ],
+    [
+      182,
+      184
+    ],
+    [
+      217,
+      219
+    ],
+    [
+      229,
+      231
+    ],
+    [
+      241,
+      243
+    ],
+    [
+      273,
+      276
+    ],
+    [
+      278,
+      281
+    ],
+    [
+      283,
+      285
+    ]
+  ],
+  "before_source_sha256": "6b914fcba97e38414bbbcffbd8494e6fbb6da85a0ba62897e0620d5adeb5ed24",
+  "source_sha256": "748070efe4976d6003d5ba9c7a75abac0ac2f78ab2499cde66eef8465098e4da",
+  "baseline_ordinary_sha256": "e2de7b81a915887739cb466702aee99c24ae0d0e580ec68c231967a280668681",
+  "ordinary_object_sha256": "e2de7b81a915887739cb466702aee99c24ae0d0e580ec68c231967a280668681",
+  "marker_object_sha256": "f9147cc078bcf26634cd9aef6dfc3793b70cb323d293fd5b942a5ea75c68950b",
+  "baseline_marker_sha256": "1d4f8a59c06182a7c4ab6dbfd9123f19d18fdfc2d69f1cca4cf8e26025290a22",
+  "method": "The C requests select AX=1600h for the mode query, AH=FAh for six debugger services and AH=30h for both DOS version queries. Compare both publics in file order.",
+  "object": "hook387.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "4bfd706705d265996203b4e3157c53da73b7bce92c974b280e9294b5679edc02",
+  "inventory_sha256": "98283ab23d7825af5e7388cd4d55f49bce33495802e7e4d0c4d8945b344e6192",
+  "baseline_report_sha256": "3579b01f6468ed70aa9b2e007ee80ea0896eacb712893dba705512d97924e902",
+  "updated_report_sha256": "9737e2c396cc1010584179ffa3bda405525f4d819536f71374b2c813bb1ae69f",
+  "publics": [
+    {
+      "symbol": "__hook387",
+      "offset": 0,
+      "raw_offset": 590442,
+      "bytes": 202,
+      "previous_inline": 40,
+      "inline_bytes": 26,
+      "inline_offsets": [
+        [
+          13,
+          15
+        ],
+        [
+          33,
+          35
+        ],
+        [
+          51,
+          53
+        ],
+        [
+          76,
+          80
+        ],
+        [
+          96,
+          98
+        ],
+        [
+          124,
+          130
+        ],
+        [
+          170,
+          173
+        ],
+        [
+          177,
+          180
+        ],
+        [
+          182,
+          184
+        ]
+      ]
+    },
+    {
+      "symbol": "__unhook387",
+      "offset": 202,
+      "raw_offset": 590644,
+      "bytes": 89,
+      "previous_inline": 20,
+      "inline_bytes": 14,
+      "inline_offsets": [
+        [
+          15,
+          17
+        ],
+        [
+          27,
+          29
+        ],
+        [
+          39,
+          41
+        ],
+        [
+          71,
+          74
+        ],
+        [
+          76,
+          79
+        ],
+        [
+          81,
+          83
+        ]
+      ]
+    }
+  ]
+}

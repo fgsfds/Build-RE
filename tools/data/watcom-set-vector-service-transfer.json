@@ -1,0 +1,76 @@
+{
+  "bytes": 43,
+  "previous_inline": 20,
+  "transferred_ranges": [
+    [
+      22,
+      28
+    ],
+    [
+      36,
+      38
+    ]
+  ],
+  "inline_bytes": 12,
+  "inline_offsets": [
+    [
+      19,
+      22
+    ],
+    [
+      28,
+      31
+    ],
+    [
+      33,
+      36
+    ],
+    [
+      38,
+      41
+    ]
+  ],
+  "before_source_sha256": "eacd9d8db896059384f0cf7ca75cd40e4822cfd81d9ee9be801528589aaf0e82",
+  "source_sha256": "e7642089e1c12e8487480cbc9c4caf90bf84715d0c1af26593a77b7dfe788d65",
+  "baseline_ordinary_sha256": "5675123869c43ed02665e89d4c74f2644a725490e9672cf4725ea787ab0a5d29",
+  "ordinary_object_sha256": "5675123869c43ed02665e89d4c74f2644a725490e9672cf4725ea787ab0a5d29",
+  "marker_object_sha256": "c824ad68db70937a09c1059aa07cc385affec760cb4bdc288c9613edf858245c",
+  "baseline_marker_sha256": "72b818644847c24e790337f0a7884e2eecdc2afa47e8a1ed19e0b9deed7b8d86",
+  "method": "C passes the DOS/4G vector in CL and operation 4 in AL, or the DOS vector in AL. Both paths select service 25h in AH.",
+  "object": "d_setvec.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "4bfd706705d265996203b4e3157c53da73b7bce92c974b280e9294b5679edc02",
+  "inventory_sha256": "98283ab23d7825af5e7388cd4d55f49bce33495802e7e4d0c4d8945b344e6192",
+  "baseline_report_sha256": "3579b01f6468ed70aa9b2e007ee80ea0896eacb712893dba705512d97924e902",
+  "updated_report_sha256": "9737e2c396cc1010584179ffa3bda405525f4d819536f71374b2c813bb1ae69f",
+  "publics": [
+    {
+      "symbol": "_dos_setvect_",
+      "offset": 0,
+      "raw_offset": 547294,
+      "bytes": 43,
+      "previous_inline": 20,
+      "inline_bytes": 12,
+      "inline_offsets": [
+        [
+          19,
+          22
+        ],
+        [
+          28,
+          31
+        ],
+        [
+          33,
+          36
+        ],
+        [
+          38,
+          41
+        ]
+      ]
+    }
+  ],
+  "symbol": "_dos_setvect_",
+  "raw_offset": 547294
+}

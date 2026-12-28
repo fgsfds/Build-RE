@@ -10,8 +10,6 @@ extern long *position_in_edi(long *);
 #pragma aux position_in_edi = parm [edi] value [edi] modify exact [];
 extern unsigned high_offset_in_ecx(unsigned);
 #pragma aux high_offset_in_ecx = parm [ecx] value [ecx] modify exact [];
-extern unsigned seek_service(unsigned);
-#pragma aux seek_service = "mov ah,42h" parm [eax] value [eax] modify exact [];
 /* DOS returns the position in DX:AX and reports failure in carry. */
 extern long dos_seek(unsigned, int, unsigned, unsigned, long *);
 /* Use the historical operand-size prefix before each SS override. */
@@ -25,15 +23,18 @@ long lseek(int handle, long offset, int origin)
     long status;
     long *result;
     unsigned high;
+    union { unsigned value; unsigned char byte[4]; } request;
 
     handle = handle_in_ecx(handle);
     origin = kind_in_eax(origin);
     result = position_in_edi(&position);
     handle = handle_in_ebx(handle);
-    origin = seek_service(origin);
+    /* Keep the origin in AL while selecting the seek service in AH. */
+    request.value = origin;
+    request.byte[1] = 0x42;
     high = high_offset_in_ecx(offset);
     high = high_offset_in_ecx(high >> 16);
-    status = dos_seek(origin, handle, high, offset, result);
+    status = dos_seek(request.value, handle, high, offset, result);
     if (status < 0) {
         set_dos_errno(status & 0xffff);
         return -1;

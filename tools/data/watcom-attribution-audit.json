@@ -1,12 +1,12 @@
 {
   "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
-  "build_inventory_sha256": "4bfd706705d265996203b4e3157c53da73b7bce92c974b280e9294b5679edc02",
-  "report_sha256": "3579b01f6468ed70aa9b2e007ee80ea0896eacb712893dba705512d97924e902",
+  "build_inventory_sha256": "98283ab23d7825af5e7388cd4d55f49bce33495802e7e4d0c4d8945b344e6192",
+  "report_sha256": "9737e2c396cc1010584179ffa3bda405525f4d819536f71374b2c813bb1ae69f",
   "method": "Fresh Watcom 10.5 marker comparison with distinct-end retry, checked segment overrides and packed banked switch. Counts use verified placements only. Older transfer records document individual changes.",
   "code_bytes": 414639,
-  "compiler_instructions": 378164,
+  "compiler_instructions": 378226,
   "compiler_tables_and_alignment": 5379,
-  "inline_assembly": 13935,
+  "inline_assembly": 13873,
   "standalone_assembly": 17161,
   "watcom100a_inline_delta": 1364,
   "preserved_assembly": 30145,
@@ -860,6 +860,51 @@
       "source": "src/engine/video_unit.c",
       "evidence": "tools/data/watcom-video-ports-transfer.json",
       "sha256": "3e008205fac355ac5da939d4c866fa655ecce927558affe93025e4c37035e4b1"
+    },
+    {
+      "source": "src/runtime/dos_interrupt_vectors.c",
+      "evidence": "tools/data/watcom-get-vector-offset-transfer.json",
+      "sha256": "4d04432af02914a5bc602b1b52b8f2272bca7f272e075408fe724e9b63977f5d"
+    },
+    {
+      "source": "src/runtime/set_interrupt_vector.c",
+      "evidence": "tools/data/watcom-set-vector-service-transfer.json",
+      "sha256": "3ce5ad3131ce0a4128227599154cdf0267239390056f2f793256e9926fea898f"
+    },
+    {
+      "source": "src/runtime/seek_dos_descriptor.c",
+      "evidence": "tools/data/watcom-seek-service-transfer.json",
+      "sha256": "c1e01dddfa69d4bcc2195efb04a81cda05c66fa300b694bad6b1927e47397e3d"
+    },
+    {
+      "source": "src/runtime/close_descriptor.c",
+      "evidence": "tools/data/watcom-close-service-transfer.json",
+      "sha256": "d3017b0b93146d01ebeb48e70954aed6a21235858b2df71d15adb6fd33179921"
+    },
+    {
+      "source": "src/runtime/detect_dos_device.c",
+      "evidence": "tools/data/watcom-device-query-service-transfer.json",
+      "sha256": "a3cb35f1128d2b5587fbac27057062d92f63fa1c3abeda8b300beceb71ed434c"
+    },
+    {
+      "source": "src/runtime/hook387.c",
+      "evidence": "tools/data/watcom-emulator-services-transfer.json",
+      "sha256": "af589f62e716a89c9825cd40a232506db4a0a72f55d5f44dd0fe3b0af832d536"
+    },
+    {
+      "source": "src/runtime/remove_dos_file.c",
+      "evidence": "tools/data/watcom-remove-file-service-transfer.json",
+      "sha256": "f01e929a268de7c2418747087112fd96fe18f07768bc4f4c32fa40e80a670058"
+    },
+    {
+      "source": "src/runtime/graphics_dos_buffer.c",
+      "evidence": "tools/data/watcom-graphics-dos-services-transfer.json",
+      "sha256": "270277e5c31378abf403d71ad58410d6d0e35815eff09ae0933b612fbb862776"
+    },
+    {
+      "source": "src/runtime/upload_bios_palette.c",
+      "evidence": "tools/data/watcom-graphics-interrupt-services-transfer.json",
+      "sha256": "afd67e089cd3213a93cc367deb0c2ac111a48880c6a51e5bf1b35632ec3ad470"
     }
   ],
   "standalone_transfers": [

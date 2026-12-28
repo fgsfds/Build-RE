@@ -1,0 +1,56 @@
+{
+  "bytes": 30,
+  "previous_inline": 10,
+  "transferred_ranges": [
+    [
+      7,
+      9
+    ]
+  ],
+  "inline_bytes": 8,
+  "inline_offsets": [
+    [
+      5,
+      7
+    ],
+    [
+      9,
+      15
+    ]
+  ],
+  "before_source_sha256": "a6511b96caedb5a7cddfcd174097e21bc598a30e5af551fcf0b18c31b23303c0",
+  "source_sha256": "1281e6c7d64042cd7a6c37d25a49c6b7bcd3a14680ffe24fced92daa365bc109",
+  "baseline_ordinary_sha256": "ef742a3333862976ca77798c53653326f8e61f3786621edfede09244a860e4fb",
+  "ordinary_object_sha256": "36aedc769e906ce898141b648011b3d091389e20ed8e2322b55dfb7b7d816b17",
+  "marker_object_sha256": "b5637cf11cf25b51a9ef1502dbd8c3c5bbf1c4a7b7d58c2f7da56fdc91dbafca",
+  "baseline_marker_sha256": "c08560fbf3567345ea109d80259ab93363bee68f51fd87e6b8b975b36bc365a7",
+  "method": "C supplies AH=44h. The original MOV AL,0 and carry handling remain inline.",
+  "object": "isatty.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "4bfd706705d265996203b4e3157c53da73b7bce92c974b280e9294b5679edc02",
+  "inventory_sha256": "98283ab23d7825af5e7388cd4d55f49bce33495802e7e4d0c4d8945b344e6192",
+  "baseline_report_sha256": "3579b01f6468ed70aa9b2e007ee80ea0896eacb712893dba705512d97924e902",
+  "updated_report_sha256": "9737e2c396cc1010584179ffa3bda405525f4d819536f71374b2c813bb1ae69f",
+  "publics": [
+    {
+      "symbol": "isatty_",
+      "offset": 0,
+      "raw_offset": 568563,
+      "bytes": 30,
+      "previous_inline": 10,
+      "inline_bytes": 8,
+      "inline_offsets": [
+        [
+          5,
+          7
+        ],
+        [
+          9,
+          15
+        ]
+      ]
+    }
+  ],
+  "symbol": "isatty_",
+  "raw_offset": 568563
+}
