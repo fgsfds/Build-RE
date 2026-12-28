@@ -20,6 +20,49 @@ python -B $rekit --help
 For a reusable issue, follow the plugin's `references/maintenance.md`.
 If the plugin is unavailable, use local checks and flag missing evidence.
 
+## Project checks
+
+Prioritize guarded Deer 1.06 code. Distinguish the bundled 10.5 build,
+[11.0 ENGINE and CACHE1D](BUILD110.md) and partial 11.0c replacements.
+Check [providers](EXACT-BUILD.md#binary-dependencies) and
+[assembly](EXACT-BUILD.md#assembly-attribution). Guards, extracts and
+unverified spans earn no C credit. Prove register, flags and memory
+independence for reordering. For existing guarded OMF corrections check
+both target preservation and rejection of unexpected encodings.
+
+Use [focused batches](#check-several-changes-together) with `--reuse-checks`.
+The [full checkpoint](CONVENTIONAL.md#run-a-full-checkpoint) needs
+`--watcom110`, `--apogee` and `--mact` with `batch --finish`. Check
+[Fate-RE](https://github.com/fgsfds/Fate-RE) each batch. Compare the
+[pinned sources](EXACT-BUILD.md#input-provenance) with
+[vanilla Duke3D](https://github.com/fabiensanglard/vanilla_duke3D),
+[Duke Nukem 3D](https://github.com/videogamepreservation/dukenukem3d),
+[released sources](https://github.com/commercial-game-sources/duke_nukem_3d)
+or [Blood-RE](https://github.com/NBlood/Blood-RE) as needed.
+
+## Focused attempts
+
+With matching-decomp 2.5.248 or newer, run one lookup per family.
+
+```powershell
+python -B tools/restore.py context getmousevalues ENGINE:drawrooms_ --rekit $rekit
+```
+
+Pass only a trusted installation. The command loads its reporting helper,
+prints short rows and saves full JSON in ignored `work/contexts/`. Failed
+selectors remain visible and return nonzero. Omit `--rekit` for native JSON.
+Refresh after edits.
+
+The public search range reports its overlap count and LE field count.
+Review the full record for actual sites, bindings and guards before
+choosing the [probe scope](#probe-and-integrate).
+
+For an isolated fixed-profile family use the plugin's `references/probes.md`.
+Start with a control and up to 15 spread variants. Use `omf-review` on
+standalone CODE+BSS objects or `diff` for a single pair. Add
+`--brief work/reports` for short output. Inspect full typed fixups before
+integration. Keep the project's pinned compiler runner and release checks.
+
 ## Plan a batch
 
 Put a verified original at `work/reference.exe` or pass `--reference <path>`.
@@ -37,8 +80,7 @@ status and fresh PASS checks in place.
 ```powershell
 python tools/restore.py doctor --rekit $rekit
 python tools/restore.py plan --limit 10
-python tools/restore.py context getmousevalues
-python tools/restore.py context ENGINE:drawrooms_
+python tools/restore.py context getmousevalues ENGINE:drawrooms_ --rekit $rekit
 ```
 
 The doctor checks the pins and compares the original's fixup summary with
@@ -140,8 +182,22 @@ Use `python tools/restore.py validate` for a fresh single build. See
 
 Only publish authorized, tested source, tools and documentation. Keep local
 inputs, objects, executables and logs private. After an authorized push,
-[watch the exact commit](RESTORATION-AGENTS.md#ci-observation) while doing
+[watch the exact commit](#publication) while doing
 independent work. Resolve failures before the next push.
+
+## Publication
+
+Check [Build and verify Deer](../.github/workflows/build.yml) and its `build` job.
+For authorized pushes query the exact SHA with the GitHub API. Follow
+pagination for push runs, jobs in the current attempt, check runs and
+commit statuses. If results are unexpectedly empty, compare `head_sha` in
+unfiltered runs. A PR result cannot confirm a push. An aggregate pending
+status with zero contexts shows no active job.
+
+Keep live run and job IDs. Poll every 30–60 seconds through completion
+or a real deadline. Report failures and any missing, skipped or pending
+required checks. A timeout leaves observation incomplete. Do not retry,
+cancel or comment without authorization.
 
 ## Source profiles
 

@@ -13,6 +13,24 @@ import verify_control as control
 
 
 class RestorationTests(unittest.TestCase):
+    def test_context_reuses_public_index_and_preserves_search_extent(self):
+        from unittest.mock import Mock
+
+        modules = {}
+        image = Mock(file_offset=lambda address: address)
+        entries = [restore.Public("UNIT", name, offset, 12) for name, offset in (("a_", 16), ("b_", 32))]
+        with patch.object(restore, "publics", return_value=iter(entries)) as read, \
+                patch.object(restore, "ref_fields", return_value={16: (7, 0, 2, 16)}):
+            rows = [restore.context(key, image, modules=modules, notes=["b"])
+                    for key in ("unit:a_", "UNIT:b_")]
+            read.assert_called_once_with("UNIT")
+            with self.assertRaises(ValueError):
+                restore.context("UNIT:c_", image, modules=modules)
+        self.assertEqual(rows[0]["le_fields"], {"0x10": (7, 0, 2, 16)})
+        self.assertEqual(rows[1]["attempt_lines"], [1])
+        self.assertIn("search extent only", restore.brief_context(rows[0]))
+        self.assertIn("LE=1", restore.brief_context(rows[0]))
+
     def test_hitscans_need_no_instruction_or_frame_corrections(self):
         from unittest.mock import Mock
 

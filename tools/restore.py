@@ -98,9 +98,14 @@ def publics(only=None):
                 yield Public(module.name, name, module.base + offset, ends[offset] - offset)
 
 
-def find_public(selector):
+def find_public(selector, modules=None):
     module, name = selector.split(":", 1)
-    matches = [p for p in publics(module.upper()) if p.name.casefold() == name.casefold()]
+    module = module.upper()
+    if modules is None:
+        modules = {}
+    if module not in modules:
+        modules[module] = list(publics(module))
+    matches = [p for p in modules[module] if p.name.casefold() == name.casefold()]
     if len(matches) != 1:
         raise ValueError(f"Expected one pinned public for {selector}")
     return matches[0]
@@ -122,16 +127,23 @@ def ref_fields(image, address, size):
     return fields
 
 
-def context(selector, image):
+def attempt_notes():
+    notes = ROOT / "docs/C-REWRITE-ATTEMPTS.md"
+    return notes.read_text(encoding="utf-8").casefold().splitlines()
+
+
+def context(selector, image, *, modules=None, notes=None):
     if ":" in selector:
-        pub = find_public(selector)
+        pub = find_public(selector, modules)
         name, address, size = pub.name.rstrip("_"), pub.address, pub.size
+        fields = ref_fields(image, address, size)
         result = {"public": pub.selector, "overlapping_units": overlap(pub),
                   "search_extent_only": True}
     else:
         name = registered(selector)
         address, size, sites = REGISTERED[name]
-        if ref_fields(image, address, size) != sites:
+        fields = ref_fields(image, address, size)
+        if fields != sites:
             raise ValueError(f"LE declarations differ for {name}")
         source = ROOT / "src" / (name + ".c")
         if name in control.ALIGNMENTS:
@@ -148,15 +160,42 @@ def context(selector, image):
         if name in control.ALIGNMENTS:
             align = control.ALIGNMENTS[name]
             result.update(alignment=align.boundary, fill="Watcom NOP" if align.compiler else "zero")
-    fields = ref_fields(image, address, size)
-    notes = ROOT / "docs/C-REWRITE-ATTEMPTS.md"
-    attempts = [i for i, line in enumerate(notes.read_text(encoding="utf-8").splitlines(), 1)
-                if name.casefold() in line.casefold() or hex(address) in line.lower()]
+    if notes is None:
+        notes = attempt_notes()
+    attempts = [i for i, line in enumerate(notes, 1) if name.casefold() in line or hex(address) in line]
     result.update(unit=name, address=hex(address), bytes=size,
                   file_offset=hex(image.file_offset(address)), flags=flags(name),
                   le_count=len(fields), le_fields={hex(k): v for k, v in fields.items()},
                   attempt_lines=attempts)
     return result
+
+
+def brief_context(row):
+    if row.get("search_extent_only"):
+        owner = f"search extent only, overlaps={len(row['overlapping_units'])}"
+    else:
+        owner = (f"{row['source']} guards={row['guards']} "
+                 f"frame changes={row['frame_slot_instructions']}")
+    return (f"{owner} | {row['address']} bytes={row['bytes']} file={row['file_offset']} "
+            f"LE={row['le_count']} | {' '.join(row['flags'])} | notes={row['attempt_lines'][:6]}")
+
+
+def display_context(args):
+    image = Image(args.reference.read_bytes())
+    notes, modules = attempt_notes(), {}
+
+    def lookup(key):
+        return context(key, image, modules=modules, notes=notes)
+
+    if args.rekit:
+        from runpy import run_path
+        api = args.rekit.resolve(strict=True).with_name("attempt_reports.py")
+        if args.rekit.name != "rekit.py" or not api.is_file():
+            raise ValueError("Use trusted matching-decomp 2.5.248 or newer scripts/rekit.py")
+        report = run_path(str(api))["print_context"]
+        raise SystemExit(report(args.units, lookup, brief_context, ROOT / "work/contexts"))
+    rows = {key: lookup(key) for key in dict.fromkeys(args.units)}
+    print(json.dumps(rows[args.units[0]] if len(args.units) == 1 else rows, indent=2))
 
 
 def plan(reference, limit, *, bundled=False):
@@ -412,9 +451,11 @@ def parse_args(argv=None):
                                          help="Use this Watcom 11.0 root for complete Build sources")
             engine_compiler.add_argument("--watcom11", type=Path,
                                          help="Use this Watcom 11.0c root for partial engine sources")
-        if action in ("context", "probe"):
-            cmd.add_argument("unit")
+        if action == "context":
+            cmd.add_argument("units", nargs="+")
+            cmd.add_argument("--rekit", type=Path, help="Use trusted matching-decomp rekit.py for a brief view and full local JSON")
         if action == "probe":
+            cmd.add_argument("unit")
             cmd.add_argument("source", type=Path)
         if action == "plan":
             cmd.add_argument("--limit", type=int, default=8)
@@ -448,7 +489,7 @@ def parse_args(argv=None):
 def main():
     args = parse_args()
     if args.command == "context":
-        print(json.dumps(context(args.unit, Image(args.reference.read_bytes())), indent=2))
+        display_context(args)
     elif args.command == "plan":
         plan(args.reference, args.limit, bundled=args.bundled)
     elif args.command == "doctor":

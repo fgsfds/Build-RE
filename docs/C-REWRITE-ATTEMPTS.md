@@ -72,7 +72,7 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
 - Guard preimages must remain unique after replacements: use
   `find(pattern, first+1)`, not `bytes.count`. Count frame permutations exactly
   and retain full operand-copy/fold identities; follow the
-  [exact restoration skill](../.agents/skills/deer-exact-restoration/SKILL.md).
+  [exact checks](RESTORATION-WORKFLOW.md#project-checks).
 - Object-1 offsets use base `0x10000`; cross-object E8 has a zero disk
   displacement and kind-8 LE target. NASM fixup bytes can look like labels:
   verify jump-table targets/alignment. Confirm imported CODE registration and
