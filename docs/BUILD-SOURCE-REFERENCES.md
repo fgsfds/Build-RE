@@ -88,6 +88,21 @@ Latest local profile: `work/shared-engine/compile-20261202T230654222520Z`. Scrat
 
 Integer/address conversion modules establish the pinned flat32 representation only, not bounds/effective-type exemptions. Preserve native IDIV faults, INT_MIN absolute-value behavior, possible nontermination and ordered aliases. See [stopped engine probes](C-RESTORATION-ATTEMPTS.md#engine).
 
+## Watcom runtime
+
+[Deer's CRT sources](https://github.com/fgsfds/Deer-RE/tree/7923e4acf54de6a0ea4d12aff8dae40e0c8fa4e8/src/runtime)
+and [per-member flags](https://github.com/fgsfds/Deer-RE/blob/7923e4acf54de6a0ea4d12aff8dae40e0c8fa4e8/src/conventional/runtime.mak)
+reproduce the 10.5 CLIB3R stream allocation, file opening, line input,
+environment and token routines and the MATH387R decimal conversions.
+Use the final `/5r` switch with `/ms /r /zp1`. The object member names
+and flags live in the [registry](../tools/data/restoration-units.json).
+
+Use the full 26-byte [BufferedStream](../src/runtime/crtfile.h) for table
+arithmetic, allocation and initialization. Only the first 20 bytes belong
+to the [Stream prefix](../src/runtime/crtstrm.h). The two linked `fgets`
+call sites in SoundScape and GUS MIDI pass 81 and 80 respectively.
+The historical routine requires a size of at least two.
+
 ## Gravis UltraSound
 
 The GF1 modules in [src/audio](../src/audio) adapt

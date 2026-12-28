@@ -5,12 +5,12 @@ builds on `main`. The [README](../README.md#restoration) shows progress bars.
 
 <!-- code-attribution:start -->
 
-150 registered C units across both releases.
+158 registered C units across both releases.
 
 | Measure | Retail 1.0 | Update |
 | --- | ---: | ---: |
 | Measured CODE bytes | 646,703 | 635,825 |
-| Restored C instructions | 38,994 (6.030%) | 38,991 (6.132%) |
+| Restored C instructions | 41,442 (6.408%) | 41,439 (6.517%) |
 | Standalone ASM | 322,594 (49.883%) | 311,717 (49.026%) |
 | Audited inline ASM | 1,256 (0.194%) | 1,258 (0.198%) |
 | Unaudited mixed sections charged to ASM | 0 (0.000%) | 0 (0.000%) |
@@ -18,13 +18,13 @@ builds on `main`. The [README](../README.md#restoration) shows progress bars.
 | ASM to reconstruct | 317,844 (49.148%) | 306,969 (48.279%) |
 | ASM to keep | 6,006 (0.929%) | 6,006 (0.945%) |
 | Of which retained inline ASM | 260 (0.040%) | 260 (0.041%) |
-| Precompiled CODE | 283,859 (43.893%) | 283,859 (44.644%) |
-| ASM as a share of source-owned instructions | 89.253% | 88.922% |
+| Precompiled CODE | 281,411 (43.515%) | 281,411 (44.259%) |
+| ASM as a share of source-owned instructions | 88.655% | 88.308% |
 | Excluded table and padding bytes in audited sections | 6,023 | 5,858 |
-| Active placements | 146 | 147 |
-| Replaced historical sections | 112 | 113 |
+| Active placements | 154 | 155 |
+| Replaced historical sections | 120 | 121 |
 | Placements with audited inline ASM | 44 | 45 |
-| Compiled CODE definitions | 392 | 393 |
+| Compiled CODE definitions | 407 | 408 |
 
 | Precompiled input | Retail CODE bytes | Update CODE bytes |
 | --- | ---: | ---: |
@@ -32,9 +32,9 @@ builds on `main`. The [README](../README.md#restoration) shows progress bars.
 | `Redneck-Rampage-RE/BUILD.LIB` | 119,771 | 119,771 |
 | `Redneck-Rampage-RE/mact/MACT386.LIB` | 33,351 | 33,351 |
 | `watcom-startup.obj` | 743 | 743 |
-| `watcom105-full/lib386/DOS/CLIB3R.LIB` | 14,770 | 14,770 |
+| `watcom105-full/lib386/DOS/CLIB3R.LIB` | 13,409 | 13,409 |
 | `watcom105-full/lib386/DOS/EMU387.LIB` | 12,838 | 12,838 |
-| `watcom105-full/lib386/MATH387R.LIB` | 3,017 | 3,017 |
+| `watcom105-full/lib386/MATH387R.LIB` | 1,930 | 1,930 |
 | `watcom110c/lib386/math387r.lib` | 118 | 118 |
 
 <!-- code-attribution:end -->

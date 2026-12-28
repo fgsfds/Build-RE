@@ -16955,5 +16955,753 @@
         }
       }
     }
+  },
+  {
+    "source": "runtime/allocfp",
+    "name": "allocfp",
+    "flags": "/4r /s /or /ms /r /zp1 /5r /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "246dc01c34b9a99ddfd07306b6bdfb756c60819602b846701403394327658111",
+          "section": 1
+        },
+        "address": 678226,
+        "section": 1,
+        "bindings": {
+          "___ClosedStreams": [
+            3,
+            2894452
+          ],
+          "___iob": [
+            3,
+            82032
+          ],
+          "malloc_": [
+            1,
+            604404
+          ],
+          "memset_": [
+            1,
+            604928
+          ],
+          "___OpenStreams": [
+            3,
+            2894596
+          ],
+          "__set_errno_": [
+            1,
+            613706
+          ],
+          "free_": [
+            1,
+            604631
+          ],
+          "__allocfp_": [
+            1,
+            612690
+          ],
+          "__freefp_": [
+            1,
+            612856
+          ],
+          "__purgefp_": [
+            1,
+            612913
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            253
+          ]
+        ]
+      },
+      "update": {
+        "omf": {
+          "sha256": "246dc01c34b9a99ddfd07306b6bdfb756c60819602b846701403394327658111",
+          "section": 1
+        },
+        "address": 667154,
+        "section": 1,
+        "bindings": {
+          "___ClosedStreams": [
+            3,
+            3490180
+          ],
+          "___iob": [
+            3,
+            82192
+          ],
+          "malloc_": [
+            1,
+            593345
+          ],
+          "memset_": [
+            1,
+            593856
+          ],
+          "___OpenStreams": [
+            3,
+            3490324
+          ],
+          "__set_errno_": [
+            1,
+            602634
+          ],
+          "free_": [
+            1,
+            593572
+          ],
+          "__allocfp_": [
+            1,
+            601618
+          ],
+          "__freefp_": [
+            1,
+            601784
+          ],
+          "__purgefp_": [
+            1,
+            601841
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            253
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "source": "runtime/fgets",
+    "name": "fgets",
+    "flags": "/4r /s /or /ms /r /zp1 /5r /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "1e656954fa4eaa05d69b4b062974a87941c54fa6bf538a5e1a517703eee45c45",
+          "section": 1
+        },
+        "address": 673034,
+        "section": 1,
+        "bindings": {
+          "fgetc_": [
+            1,
+            614937
+          ],
+          "fgets_": [
+            1,
+            607498
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            105
+          ]
+        ]
+      },
+      "update": {
+        "omf": {
+          "sha256": "1e656954fa4eaa05d69b4b062974a87941c54fa6bf538a5e1a517703eee45c45",
+          "section": 1
+        },
+        "address": 661962,
+        "section": 1,
+        "bindings": {
+          "fgetc_": [
+            1,
+            603865
+          ],
+          "fgets_": [
+            1,
+            596426
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            105
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "source": "runtime/fopen",
+    "name": "fopen",
+    "flags": "/4r /s /or /ms /r /zp1 /5r /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "d27500867631556799038fb46cf2e99e61eec593045ad1f881795d2aa24c1ea6",
+          "section": 1
+        },
+        "address": 666531,
+        "section": 1,
+        "bindings": {
+          "tolower_": [
+            1,
+            600629
+          ],
+          "__set_errno_": [
+            1,
+            613706
+          ],
+          "__fmode": [
+            3,
+            82553
+          ],
+          "sopen_": [
+            1,
+            601760
+          ],
+          "__freefp_": [
+            1,
+            612856
+          ],
+          "fseek_": [
+            1,
+            603121
+          ],
+          "__chktty_": [
+            1,
+            613753
+          ],
+          "__open_flags_": [
+            1,
+            600995
+          ],
+          "__allocfp_": [
+            1,
+            612690
+          ],
+          "__doopen_": [
+            1,
+            601204
+          ],
+          "_fsopen_": [
+            1,
+            601400
+          ],
+          "___OpenStreams": [
+            3,
+            2894596
+          ],
+          "__doclose_": [
+            1,
+            600252
+          ],
+          "___ClosedStreams": [
+            3,
+            2894452
+          ],
+          "close_file_": [
+            1,
+            601467
+          ],
+          "fopen_": [
+            1,
+            601457
+          ],
+          "freopen_": [
+            1,
+            601571
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            642
+          ]
+        ]
+      },
+      "update": {
+        "omf": {
+          "sha256": "d27500867631556799038fb46cf2e99e61eec593045ad1f881795d2aa24c1ea6",
+          "section": 1
+        },
+        "address": 655445,
+        "section": 1,
+        "bindings": {
+          "tolower_": [
+            1,
+            589721
+          ],
+          "__set_errno_": [
+            1,
+            602634
+          ],
+          "__fmode": [
+            3,
+            82713
+          ],
+          "sopen_": [
+            1,
+            590674
+          ],
+          "__freefp_": [
+            1,
+            601784
+          ],
+          "fseek_": [
+            1,
+            592035
+          ],
+          "__chktty_": [
+            1,
+            602681
+          ],
+          "__open_flags_": [
+            1,
+            589909
+          ],
+          "__allocfp_": [
+            1,
+            601618
+          ],
+          "__doopen_": [
+            1,
+            590118
+          ],
+          "_fsopen_": [
+            1,
+            590314
+          ],
+          "___OpenStreams": [
+            3,
+            3490324
+          ],
+          "__doclose_": [
+            1,
+            589180
+          ],
+          "___ClosedStreams": [
+            3,
+            3490180
+          ],
+          "close_file_": [
+            1,
+            590381
+          ],
+          "fopen_": [
+            1,
+            590371
+          ],
+          "freopen_": [
+            1,
+            590485
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            642
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "source": "runtime/setenvp",
+    "name": "setenvp",
+    "flags": "/4r /s /or /ms /r /zp1 /5r /bt=dos /ola",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "949e47f06e16d17c4d33a0142347353b7e056fa984c76a50a91e6875ae3cb981",
+          "section": 1
+        },
+        "address": 692508,
+        "section": 1,
+        "bindings": {
+          "_environ": [
+            3,
+            82980
+          ],
+          "__Envptr": [
+            3,
+            82965
+          ],
+          "_nmalloc_": [
+            1,
+            604404
+          ],
+          "___env_mask": [
+            3,
+            82984
+          ],
+          "memset_": [
+            1,
+            604928
+          ],
+          "_nfree_": [
+            1,
+            604631
+          ],
+          "__setenvp_": [
+            1,
+            626972
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            212
+          ]
+        ]
+      },
+      "update": {
+        "omf": {
+          "sha256": "949e47f06e16d17c4d33a0142347353b7e056fa984c76a50a91e6875ae3cb981",
+          "section": 1
+        },
+        "address": 681436,
+        "section": 1,
+        "bindings": {
+          "_environ": [
+            3,
+            83140
+          ],
+          "__Envptr": [
+            3,
+            83125
+          ],
+          "_nmalloc_": [
+            1,
+            593345
+          ],
+          "___env_mask": [
+            3,
+            83144
+          ],
+          "memset_": [
+            1,
+            593856
+          ],
+          "_nfree_": [
+            1,
+            593572
+          ],
+          "__setenvp_": [
+            1,
+            615900
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            212
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "source": "runtime/strtok",
+    "name": "strtok",
+    "flags": "/4r /s /or /ms /r /zp1 /5r /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "704d0a679fba7f3ed3e0c8b38cfafd93ce2023915b702977e87012a68c654ade",
+          "section": 1
+        },
+        "address": 672138,
+        "section": 1,
+        "bindings": {
+          "_nexttok": [
+            3,
+            82564
+          ],
+          "__setbits_": [
+            1,
+            621645
+          ],
+          "__Bits": [
+            3,
+            31560
+          ],
+          "strtok_": [
+            1,
+            606602
+          ],
+          "@segment:_DATA": [
+            3,
+            82564
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            149
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ]
+      },
+      "update": {
+        "omf": {
+          "sha256": "704d0a679fba7f3ed3e0c8b38cfafd93ce2023915b702977e87012a68c654ade",
+          "section": 1
+        },
+        "address": 661066,
+        "section": 1,
+        "bindings": {
+          "_nexttok": [
+            3,
+            82724
+          ],
+          "__setbits_": [
+            1,
+            610573
+          ],
+          "__Bits": [
+            3,
+            31596
+          ],
+          "strtok_": [
+            1,
+            595530
+          ],
+          "@segment:_DATA": [
+            3,
+            82724
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            149
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "source": "runtime/cvt",
+    "name": "cvt",
+    "flags": "/4r /s /or /ms /r /zp1 /5r /bt=dos /fpi87 /zl /of",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "d38a0be87216e05a2dc6af4a988aa1b3b91feb071fc77254470fa42c7cde3b49",
+          "section": 1
+        },
+        "address": 710483,
+        "section": 1,
+        "bindings": {
+          "__Nan_Inf_": [
+            1,
+            644630
+          ],
+          "frexp_": [
+            1,
+            645575
+          ],
+          "modf_": [
+            1,
+            645550
+          ],
+          "_Scale_": [
+            1,
+            623458
+          ],
+          "__Bin2String": [
+            1,
+            640913
+          ],
+          "__cvt_": [
+            1,
+            644947
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            477
+          ]
+        ]
+      },
+      "update": {
+        "omf": {
+          "sha256": "d38a0be87216e05a2dc6af4a988aa1b3b91feb071fc77254470fa42c7cde3b49",
+          "section": 1
+        },
+        "address": 699411,
+        "section": 1,
+        "bindings": {
+          "__Nan_Inf_": [
+            1,
+            633558
+          ],
+          "frexp_": [
+            1,
+            634503
+          ],
+          "modf_": [
+            1,
+            634478
+          ],
+          "_Scale_": [
+            1,
+            612386
+          ],
+          "__Bin2String": [
+            1,
+            629841
+          ],
+          "__cvt_": [
+            1,
+            633875
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            477
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "source": "runtime/frexp",
+    "name": "frexp",
+    "flags": "/4r /s /or /ms /r /zp1 /5r /bt=dos /fpi87 /zl /of",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "338384221009f54f67e57b9fe57fd8fc339f77819988259b84ea6f4cc6cb4c96",
+          "section": 1
+        },
+        "address": 711111,
+        "section": 1,
+        "bindings": {
+          "frexp_": [
+            1,
+            645575
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            111
+          ]
+        ]
+      },
+      "update": {
+        "omf": {
+          "sha256": "338384221009f54f67e57b9fe57fd8fc339f77819988259b84ea6f4cc6cb4c96",
+          "section": 1
+        },
+        "address": 700039,
+        "section": 1,
+        "bindings": {
+          "frexp_": [
+            1,
+            634503
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            111
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "source": "runtime/strtod",
+    "name": "strtod",
+    "flags": "/4r /s /or /ms /r /zp1 /5r /bt=dos /fpi87 /zl /of /ol",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "6e0b19e8a61eee8ce765e7d92998d769ea0d69c60aeadca83c60ddd89fc19e04",
+          "section": 1
+        },
+        "address": 674024,
+        "section": 1,
+        "bindings": {
+          "__ZBuf2F": [
+            1,
+            623302
+          ],
+          "__set_ERANGE_": [
+            1,
+            613718
+          ],
+          "__HugeValue": [
+            3,
+            31568
+          ],
+          "_Scale10V_": [
+            1,
+            623523
+          ],
+          "strtod_": [
+            1,
+            608488
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            499
+          ]
+        ]
+      },
+      "update": {
+        "omf": {
+          "sha256": "6e0b19e8a61eee8ce765e7d92998d769ea0d69c60aeadca83c60ddd89fc19e04",
+          "section": 1
+        },
+        "address": 662952,
+        "section": 1,
+        "bindings": {
+          "__ZBuf2F": [
+            1,
+            612230
+          ],
+          "__set_ERANGE_": [
+            1,
+            602646
+          ],
+          "__HugeValue": [
+            3,
+            31604
+          ],
+          "_Scale10V_": [
+            1,
+            612451
+          ],
+          "strtod_": [
+            1,
+            597416
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            499
+          ]
+        ]
+      }
+    }
   }
 ]
