@@ -162,6 +162,20 @@ class ProgressTests(unittest.TestCase):
 
 
 class BatchTests(unittest.TestCase):
+    def test_index_preserves_shared_aliases_and_all_placements(self):
+        with patch.object(restore, "load", wraps=restore.load) as load:
+            lookup = restore.context_lookup()
+            row = lookup("available_stack_bytes")
+            self.assertEqual(lookup(row["replacement"]["symbol"]), row)
+            with self.assertRaisesRegex(ValueError, "Expected one source"):
+                lookup("buffer_emit_byte")
+            self.assertEqual(len(lookup("src/game/buffer_emit_byte.asm")["placements"]), 2)
+            load.assert_called_once_with(restore.MANIFEST)
+        text = restore.brief_context(row)
+        for placement in row["placements"]:
+            self.assertIn(placement["version"] + "/" + placement["program"], text)
+            self.assertIn(hex(placement["file_offset"]), text)
+
     def test_manifest_path_resolves_shared_buffer_callback(self):
         with self.assertRaises(ValueError):
             restore.context("buffer_emit_byte")

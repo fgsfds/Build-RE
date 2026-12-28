@@ -66,5 +66,5 @@ then use `python tools/restore.py batch --finish`.
 - [Restoration workflow, Ghidra and compiler profiles](docs/RESTORATION-WORKFLOW.md)
 - [Executable layout, source references and porting pitfalls](docs/RECONSTRUCTION.md)
 - [Unresolved compiler attempts](docs/C-RESTORATION-ATTEMPTS.md)
-- [Research/review routing](docs/RESTORATION-AGENTS.md)
+- [Focused probes and release checks](docs/RESTORATION-WORKFLOW.md#focused-attempts)
 - [Historical source licenses](LICENSES/README.md)

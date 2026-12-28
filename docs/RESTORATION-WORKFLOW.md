@@ -18,6 +18,45 @@ python -B $rekit --help
 For a reusable issue, follow the plugin's `references/maintenance.md`.
 If the plugin is unavailable, use local checks and flag missing evidence.
 
+## Project checks
+
+Keep the accepted assembly as independent evidence. Verify both editions
+of each game and both copies of the shared MZ launcher. Count `75.EXE` once
+in [combined measurements](#measured-coverage). Check the build mode and
+denominators in `C-ATTRIBUTION.JSON`. Only verified C instructions count.
+Check actual segment and public spelling for each declaration. The current
+readonly mask uses `_TEXT`/CODE and a leading underscore.
+
+Use [pinned profiles](#pinned-compiler-profiles) and a focused
+`batch --reuse-checks` before [acceptance](#acceptance) with `batch --finish`.
+Check [Deer-RE](https://github.com/fgsfds/Deer-RE) and
+[Fate-RE](https://github.com/fgsfds/Fate-RE) at checkpoints. See
+[guidance origins](AGENT-GUIDANCE-ORIGIN.md).
+
+## Focused attempts
+
+With matching-decomp 2.5.248 or newer, run one lookup per family.
+
+```powershell
+python -B tools/restore.py context available_stack_bytes src/game/buffer_emit_byte.asm --rekit $rekit
+```
+
+Pass only a trusted installation. The command loads its reporting helper,
+prints short rows and saves full JSON in ignored `work/contexts/`. Failed
+selectors remain visible and return nonzero. Omit `--rekit` for native JSON.
+Refresh after edits.
+
+Each row lists every version, program, file position and source range.
+Open the snapshot for defines and fixups. Use the exact assembly path
+when a C source supplies multiple owners. Use `tools/probe_c.py` for a
+single private candidate with the pinned flags.
+
+For an isolated fixed-profile family use the plugin's `references/probes.md`.
+Start with a control and up to 15 spread variants. Use `omf-review` on
+standalone CODE+BSS objects or `diff` for a single pair. Add
+`--brief work/reports` for short output. Inspect full typed fixups before
+integration. Keep the project's pinned compiler runner and release checks.
+
 ## Plan a batch
 
 Copy your local paths into ignored `work/restore.json`. Paths resolve from the
@@ -114,7 +153,7 @@ gates below decide production credit.
 6. Audit code/data/inline-assembly attribution, update current coverage, and prove
    the committed inputs equal the verified inputs. Sign and publish as directed
    by [AGENTS.md](../AGENTS.md); verify the remote SHA and observe
-   [exact-SHA CI](RESTORATION-AGENTS.md#ci-observation-by-the-integrator).
+   [exact-SHA CI](#publication).
 
 No prefix, equal-size object, old build, synthetic fixture or private probe grants
 production credit. Keep the assembly baseline until its replacement qualifies.
@@ -310,10 +349,24 @@ new files in whitespace checks and stage only intended changes.
 Run compiler jobs under one exclusive lease, windowlessly, and wait/reap each
 owned DOSBox process before another launch. Skip gameplay smoke unless requested.
 An explicit pause stops new restoration work; documentation maintenance does not
-resume it. Use [routing](RESTORATION-AGENTS.md) for independent research/review.
+resume it.
 
 For aliased spans, keep one verified canonical production placement. Update the
 manifest recorder so regeneration does not restore a redundant ASM writer.
+
+## Publication
+
+There is no tracked Actions workflow. Report empty check lists as no checks.
+For authorized pushes query the exact SHA with the GitHub API. Follow
+pagination for push runs, jobs in the current attempt, check runs and
+commit statuses. If results are unexpectedly empty, compare `head_sha` in
+unfiltered runs. A PR result cannot confirm a push. An aggregate pending
+status with zero contexts shows no active job.
+
+Keep live run and job IDs. Poll every 30–60 seconds through completion
+or a real deadline. Report failures and any missing, skipped or pending
+required checks. A timeout leaves observation incomplete. Do not retry,
+cancel or comment without authorization.
 
 ## Measured coverage
 

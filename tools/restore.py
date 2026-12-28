@@ -38,35 +38,62 @@ def save(path, value):
     path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
-def matches(unit, manifest):
-    key = Path(unit).stem
+def source_index(manifest):
     sources = {row["source"] for row in manifest["assemblies"]}
+    aliases = {}
+    for source in sources:
+        aliases.setdefault(Path(source).stem, set()).add(source)
+    for source, entry in build_c.REPLACEMENTS.items():
+        for name in (Path(entry["source"]).stem, entry["symbol"]):
+            aliases.setdefault(name, set()).add(source)
+    return sources, aliases
+
+
+def matches(unit, manifest, index=None):
+    sources, aliases = index or source_index(manifest)
     # One C translation unit can supply distinct campaign and prologue spans.
     # Honor an explicit manifest path before searching shared C aliases.
     path = Path(unit).as_posix()
     if path in sources:
         return path
-    found = {source for source in sources if Path(source).stem == key}
-    for source, entry in build_c.REPLACEMENTS.items():
-        if key in (Path(entry["source"]).stem, entry["symbol"]):
-            found.add(source)
+    found = aliases.get(Path(unit).stem, set())
     if len(found) != 1:
         raise ValueError(f"Expected one source for {unit!r}, got {sorted(found)}")
-    return found.pop()
+    return next(iter(found))
 
 
-def context(unit):
+def context_lookup():
     manifest = load(MANIFEST)
-    source = matches(unit, manifest)
-    placements = []
+    index = source_index(manifest)
+    placements = {}
     for image in manifest["images"]:
         for piece in image["pieces"]:
             entry = manifest["assemblies"][piece["assembly"]]
-            if entry["source"] == source:
-                placements.append(dict(version=image["version"], program=image["program"],
-                                       file_offset=piece["offset"], source_offset=piece["start"],
-                                       size=piece["size"], defines=entry["defines"]))
-    return dict(assembly=source, replacement=build_c.REPLACEMENTS.get(source), placements=placements)
+            placements.setdefault(entry["source"], []).append(dict(
+                version=image["version"], program=image["program"], file_offset=piece["offset"],
+                source_offset=piece["start"], size=piece["size"], defines=entry["defines"]))
+
+    def lookup(unit):
+        source = matches(unit, manifest, index)
+        return dict(assembly=source, replacement=build_c.REPLACEMENTS.get(source),
+                    placements=placements.get(source, []))
+
+    return lookup
+
+
+def context(unit):
+    return context_lookup()(unit)
+
+
+def brief_context(row):
+    parts = [row["assembly"]]
+    entry = row["replacement"]
+    if entry:
+        parts.append(f"{entry['source']} {entry['symbol']} {entry.get('profile', 'default')}")
+    for item in row["placements"]:
+        parts.append(f"{item['version']}/{item['program']} file={item['file_offset']:#x} "
+                     f"source={item['source_offset']:#x} bytes={item['size']}")
+    return " | ".join(parts)
 
 
 def configuration(path):
@@ -125,7 +152,8 @@ def focused_signature(source, inputs):
 
 def focused(config, units, build, inputs, reuse):
     manifest = load(MANIFEST)
-    sources = list(dict.fromkeys(matches(unit, manifest) for unit in units))
+    index = source_index(manifest)
+    sources = list(dict.fromkeys(matches(unit, manifest, index) for unit in units))
     cache = WORK / "restore" / "checks"
     signatures, selected = {}, {}
     for source in sources:
@@ -268,7 +296,9 @@ def validate(config, build, inputs, profiles, finish):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("context").add_argument("unit")
+    context_cmd = sub.add_parser("context")
+    context_cmd.add_argument("units", nargs="+")
+    context_cmd.add_argument("--rekit", type=Path, help="Use trusted matching-decomp rekit.py for a brief view and full local JSON")
     for command in ("doctor", "validate", "batch"):
         p = sub.add_parser(command)
         p.add_argument("--config", type=Path, default=WORK / "restore.json")
@@ -282,7 +312,16 @@ def main():
             p.add_argument("--finish", action="store_true")
     args = parser.parse_args()
     if args.command == "context":
-        print(json.dumps(context(args.unit), indent=2))
+        lookup = context_lookup()
+        if args.rekit:
+            from runpy import run_path
+            api = args.rekit.resolve(strict=True).with_name("attempt_reports.py")
+            if args.rekit.name != "rekit.py" or not api.is_file():
+                raise ValueError("Use trusted matching-decomp 2.5.248 or newer scripts/rekit.py")
+            report = run_path(str(api))["print_context"]
+            raise SystemExit(report(args.units, lookup, brief_context, ROOT / "work/contexts"))
+        rows = {key: lookup(key) for key in dict.fromkeys(args.units)}
+        print(json.dumps(rows[args.units[0]] if len(args.units) == 1 else rows, indent=2))
         return
     if args.command == "batch":
         if args.finish and (args.units or args.reuse_checks):
