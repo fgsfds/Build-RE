@@ -312,6 +312,7 @@
           "LoadFX_",
           "GetSpriteSoundPitch_",
           "BendAmbientSound_",
+          "CheckAmbience_",
           "GetDistFromDXDY_",
           "MuteSounds_",
           "SetChanPan_",
@@ -344,6 +345,7 @@
           "LoadFX_",
           "GetSpriteSoundPitch_",
           "BendAmbientSound_",
+          "CheckAmbience_",
           "GetDistFromDXDY_",
           "MuteSounds_",
           "SetChanPan_",
@@ -374,6 +376,7 @@
           "FreeSounds_",
           "LoadStaticSounds_",
           "GetSpriteSoundPitch_",
+          "CheckAmbience_",
           "GetDistFromDXDY_",
           "MuteSounds_",
           "SetChanPan_",
@@ -1282,26 +1285,7 @@
         "powerslave-us-retail": "netbios.s",
         "exhumed-eu-retail": "netbios_eu.s",
         "powerslave-1996-09-24-modified": "netbios_early.s"
-      },
-      "functions": [
-        "_hmiNETBIOSInitSystem",
-        "_hmiNETBIOSUnInitSystem",
-        "_hmiNETBIOSGetActiveNodes",
-        "_hmiNETBIOSGetConsoleNode",
-        "_hmiNETBIOSSortNodes",
-        "_hmiNETBIOSGetNetworkAddr",
-        "_hmiNETBIOSAddNode",
-        "_hmiNETBIOSInstalled",
-        "_hmiNETBIOSGetData",
-        "_hmiNETBIOSGetHeader",
-        "_hmiNETBIOSPostListen",
-        "_hmiNETBIOSAddName",
-        "_hmiNETBIOSDeleteName",
-        "_hmiNETBIOSGetAdapterStatus",
-        "_hmiNETBIOSCancelAll",
-        "_hmiNETBIOSSendPacket",
-        "_hmiNETBIOSListenForPacket"
-      ]
+      }
     },
     {
       "name": "ipx",

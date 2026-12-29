@@ -9,13 +9,13 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 95,341 | 101,561 | 93,443 |
-| ASM to reconstruct | 336,406 | 334,438 | 333,145 |
+| Restored C | 95,969 | 102,189 | 94,071 |
+| ASM to reconstruct | 335,778 | 333,810 | 332,517 |
 | ASM to keep | 15,136 | 15,138 | 15,136 |
-| WMAKE / WLINK | 63,546 | 63,661 | 61,785 |
+| WMAKE / WLINK | 63,930 | 64,045 | 62,169 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **78.328% remains in assembly**
+Across all 1,339,744 instruction bytes, **78.188% remains in assembly**
 including inline code. The retained assembly total includes 840 inline bytes in
 each PowerSlave release and 842 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
@@ -23,12 +23,12 @@ and consumes no precompiled code.
 
 WMAKE / WLINK measures the overlapping share verified by the [twenty-one
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 2,401 for US retail, 2,402 for Exhumed
-and 2,291 for September. [CD audio](#cd-audio) has a separate program
+The native relocation counts are 2,412 for US retail, 2,413 for Exhumed
+and 2,302 for September. [CD audio](#cd-audio) has a separate program
 for each release. The event, map and stream programs each cover two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings).
-Of the 188,992 bytes across the releases, 186,410 also count toward C.
+Of the 190,144 bytes across the releases, 187,562 also count toward C.
 The 2,582 remaining bytes comprise 639 bytes of HMI interrupt helpers,
 1,569 inline engine bytes, 366 inline map bytes, six bytes from Watcom
 stack allocations and the two-byte Exhumed video interrupt.
@@ -68,9 +68,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 96,981 | 445,051 | 95,341 |
-| Exhumed EU retail | 103,203 | 449,309 | 101,561 |
-| September 24 modified | 95,083 | 439,915 | 93,443 |
+| PowerSlave US retail | 97,609 | 445,051 | 95,969 |
+| Exhumed EU retail | 103,831 | 449,309 | 102,189 |
+| September 24 modified | 95,711 | 439,915 | 94,071 |
 
 The verifier counts the union of the matched spans. In each release
 800 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -556,10 +556,11 @@ under [GPL version 2](../licenses/GPL-2.0.txt).
 
 ## Sound
 
-The [sound module](../src/c/sound.c) matches 30 routines, 2,024 instruction
-bytes and 89 code relocations per retail release. September matches 28
-routines, 1,878 bytes and 76 code relocations. These include startup,
-channel muting and the four-channel entrance effect. The shared
+The [sound module](../src/c/sound.c) matches 31 routines, 2,268 instruction
+bytes and 103 code relocations per retail release. September matches 29
+routines, 2,122 bytes and 90 code relocations. The ambient sound path
+sets bit 14 of the sample ID and passes the unsigned word to `PlayFXAtXYZ`.
+The shared
 [sound declarations](../src/c/sound.h) keep pitch and channel arguments
 consistent at call sites.
 
@@ -739,7 +740,9 @@ storage. These uninitialized fields contribute no instruction bytes.
 
 The complete [IPX driver](../src/c/ipx.c) matches all 20 entry points
 and 4,241 bytes in each release. The [NetBIOS driver](../src/c/netbios.c)
-matches 17 of 18 entries, covering 3,892 bytes. Both use Watcom 10.0
+matches all 18 entries, 4,276 bytes and 153 LE sites per release.
+The send routine scales the 78-byte slot index in EDX before adding it
+to the base in EAX. Both drivers use Watcom 10.0
 `/4r /s /od /d2 /bt=dos`. Each packet buffer starts after a 48-byte IPX
 event control block or 64-byte NetBIOS control block. The IPX payload
 also follows a 30-byte header. Keeping the offset within its 16-bit

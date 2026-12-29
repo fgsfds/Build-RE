@@ -59,7 +59,7 @@ TESTS = {
     "engine": ("btest", "Build geometry, tiles and display passed",
                "7a081bc713da9cfba6bd8bb768824055f0f6fd94c5e63879f83f1585ee9af5c4"),
     "hmi": ("hmitest", "HMI configuration passed",
-            "f425a7dc0316829859a9ec8aa813bfd69fbcd306e62ab942789553d3ce36701b"),
+            "e2c869d08293ac0bd40ed01e1abe616446ff3597baa530920548185ed5d69ecf"),
     "cache": ("ctest", "Cache wrap and locks passed",
               "b3af743c577992975cc0732267dc7205eceafa4898b7b86f0117a4bf72c161ed"),
     "replay": ("rtest", "Recording and save round trip passed",

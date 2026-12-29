@@ -13,10 +13,10 @@ the default for all three releases.
 | [Cache and group files](cache.lnk) | 1,951 | 134 |
 | [Recording and saves](replay.lnk) | 1,716 | 101 |
 | [RGB lookup](color.lnk) | 821 | 17 |
-| [HMI drivers and configuration](hmi.lnk) | 15,786 | 414 |
+| [HMI drivers and configuration](hmi.lnk) | 16,170 | 425 |
 | [Build routines](engine.lnk), excluding cache | 8,685 | 261 |
 | [Sequence renderer](frames.lnk), excluding angle routines | 1,770 | 112 |
-| Shared subtotal | 31,704 | 1,068 |
+| Shared subtotal | 32,088 | 1,079 |
 | [Retail events](events.lnk) | 4,586 | 283 |
 | [Retail input and network](packets.lnk), excluding recording | 1,552 | 95 |
 | [September events](evsept.lnk) | 4,440 | 275 |
@@ -31,9 +31,9 @@ the default for all three releases.
 | [September CD audio](cdsept.lnk) | 3,884 | 185 |
 | [Retail map](automap.lnk) | 2,133 | 71 |
 | [September map](mapsept.lnk) | 2,172 | 71 |
-| **US retail** | **63,546** | **2,401** |
-| **Exhumed retail** | **63,661** | **2,402** |
-| **September release** | **61,785** | **2,291** |
+| **US retail** | **63,930** | **2,412** |
+| **Exhumed retail** | **64,045** | **2,413** |
+| **September release** | **62,169** | **2,302** |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -269,8 +269,9 @@ of the public symbols without storing the zeros in the executable.
 The checker follows 308 relative calls and all 429 native relocation records
 in the HMI code sections, including four jump table entries. It also verifies
 the initialized hexadecimal digit pointer. The instruction totals exclude
-19 bytes of dispatch data and alignment, plus the 384-byte NetBIOS send
-routine and its 11 relocation records. The [isolated test](hmitest.c)
+19 bytes of dispatch data and alignment. The complete NetBIOS object
+includes all 384 bytes and 11 relocations of the send routine.
+The [isolated test](hmitest.c)
 reads synthetic network and audio settings, checks flags, numbers and
 device fields, and writes an INI section. It checks the entire 492-byte
 file. It calls no network or audio drivers.
@@ -451,4 +452,4 @@ timestamps and record checksums can vary.
 | `streame.exe` | 25,472 | `2746b213fbbc83c6727de818f1298b2629c239a6f482604185bd007c59a0f60e` |
 | `replay.exe` | 30,664 | `be2f1e0109ef135084e9db30eea49d6630e3a4c5d8f01ce1d7d9a442e368e8f7` |
 | `color.exe` | 21,890 | `195db4438dae4f707856a26ff693ce3d70d643618d2d540b4cd8fde6a375e383` |
-| `hmi.exe` | 50,794 | `f425a7dc0316829859a9ec8aa813bfd69fbcd306e62ab942789553d3ce36701b` |
+| `hmi.exe` | 50,794 | `e2c869d08293ac0bd40ed01e1abe616446ff3597baa530920548185ed5d69ecf` |

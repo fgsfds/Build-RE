@@ -371,6 +371,11 @@ void BendAmbientSound(void) {
 
 extern short SectSound[], SectSoundSect[];
 
+/* Keep the flagged sound in AX. PlayFXAtXYZ takes the zero-extended
+ * word in EAX, with the source wall's Y coordinate live in ESI. */
+extern unsigned short ambientEffect(unsigned short);
+#pragma aux ambientEffect = "" parm nomemory [ax] value [ax] modify exact [];
+
 void CheckAmbience(int nSect) {
     short sect = nSect;
 
@@ -382,7 +387,8 @@ void CheckAmbience(int nSect) {
 
         if (nAmbientChannel < 0) {
             int z = sector[source].floorz;
-            PlayFXAtXYZ(SectSound[sect] | 0x4000, w->x, w->y, z, sect);
+            PlayFXAtXYZ(ambientEffect((unsigned short)(SectSound[sect] | 0x4000)),
+                        w->x, w->y, z, sect);
             return;
         }
         sound = &sActiveSound[nAmbientChannel];

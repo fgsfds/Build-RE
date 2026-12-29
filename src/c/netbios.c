@@ -310,6 +310,12 @@ int __cdecl hmiNETBIOSGetHeader(void *pHeader, unsigned long wHSize, unsigned ch
     return 1;
 }
 
+/* At the address calculation Watcom scales the element index in EDX,
+ * then adds it to the base in EAX. This ABI hint emits no code and
+ * keeps the original eight stack slots in the unoptimized driver. */
+extern NETBIOSListenElem *sendSlot(NETBIOSListenElem *);
+#pragma aux sendSlot = "" parm nomemory [eax] value [eax] modify exact [];
+
 int __cdecl hmiNETBIOSSendData(void *pHeader, unsigned long wHSize,
         void *pData, unsigned long wDSize, unsigned long wNode) {
     unsigned wIndex;
@@ -334,7 +340,8 @@ int __cdecl hmiNETBIOSSendData(void *pHeader, unsigned long wHSize,
             return 0;
         }
     }
-    sElement = &netbios.pSendElements[wIndex];
+    sElement = sendSlot((NETBIOSListenElem *)(wIndex * sizeof(*sElement) +
+            (unsigned long)netbios.pSendElements));
     sElement->wFlags = 0x9000;
     netbios.pSendPacket = netbios.pSendPacketPtr + sElement->wOffset;
     netbios.wNCBOffset = sElement->wOffset;

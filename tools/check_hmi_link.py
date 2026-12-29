@@ -58,7 +58,7 @@ def check(stage):
         covered = [verify_module(image, symbols, *modules[n], units[n], release, info,
                                  spans[release], debug) for n in ORDER]
         size, credited, calls, records = map(sum, zip(*covered))
-        require((size, credited, calls, records) == (15786, 414, 308, 429), "HMI coverage differs")
+        require((size, credited, calls, records) == (16170, 425, 308, 429), "HMI coverage differs")
         print(f"{release}: {size} instruction bytes, {credited} credited LE records, "
               f"{calls} calls and {records} native text relocations checked")
 
