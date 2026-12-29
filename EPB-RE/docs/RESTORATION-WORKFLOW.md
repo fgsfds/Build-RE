@@ -108,19 +108,23 @@ python -B tools/check_transport.py --dependencies work/analysis-deps --build wor
 python -B tools/check_combat.py --dependencies work/analysis-deps --build work/actprobe
 ```
 
-The [actor check](../tools/check_actors.py) runs all 17 routines at both
+The [actor check](../tools/check_actors.py) runs all 18 routines at both
 addresses. It uses synthetic records and scripted engine calls to check
 spawn order, movement, damage, player state, lighting and ambient sounds.
-The [assembly test](../tools/tests/test_actor_helpers.py) checks the
-original 4,592-byte and 2,176-byte blocks against their combined placement,
-including the shared return and the final 15 bytes of alignment.
+The status 12 cases link the real hit, movement and sky checks. They
+cover explosive triggers, tagged groups, sector changes, the floor
+clearance limit and the random scrap calls before sprite deletion.
+The [assembly test](../tools/tests/test_actor_helpers.py) compares the
+original 4,592-byte and 2,176-byte blocks plus the 875-byte `movefallers`
+routine with their combined placement. It checks both shared returns
+and the five bytes of alignment before `movestandables`.
 
 The [standable check](../tools/check_stand.py) exercises `movestandables`
 and `bounce` in both releases. It supplies two different stack values
 for each of the side bolt and crane paths, then repeats the cases with
 a preceding sprite that changes the value. It also checks the tripwire,
 explosion, touch plate and slope calculations. The
-[boundary test](../tools/tests/test_standables.py) rejoins the three
+[boundary test](../tools/tests/test_standables.py) rejoins the
 parts of the original 9,312-byte block, verifies the order of its 233
 loader records and checks each retained Build helper against the NASM code.
 

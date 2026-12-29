@@ -34,30 +34,36 @@ class StandableTests(unittest.TestCase):
         for target, (digest, sites_digest) in hashes.items():
             with self.subTest(target=target), TemporaryDirectory() as directory:
                 scratch = Path(directory)
+                joined, = [s for s in layout[target] if s['source'] == 'game_actor_helpers']
                 pieces = [s for s in layout[target] if s['source'] == source]
-                first, code, tail = pieces
-                start = first['address']
-                self.assertEqual([s['size'] for s in pieces], [880, 8429, 3])
-                self.assertEqual([s['address'] - start for s in pieces], [0, 880, 9309])
-                self.assertEqual([len(s['relocations']) for s in pieces], [20, 213, 0])
-                bindings = {}
+                pad, code, tail = pieces
+                start = joined['address'] + 6768
+                self.assertEqual([s['size'] for s in pieces], [5, 8429, 3])
+                self.assertEqual([s['address'] - start for s in pieces], [875, 880, 9309])
+                self.assertEqual([len(s['relocations']) for s in pieces], [0, 213, 0])
+                bindings = dict(joined['bindings'])
                 for part in pieces:
                     bindings.update(part['bindings'])
                 del bindings['PART']
                 bindings['START_ADDRESS'] = hex(start)
                 full = build_epb.assemble(nasm, scratch, source, bindings)
                 self.assertEqual(sha256(full).hexdigest(), digest)
-                sites = [[part['address'] - start + offset, *record]
-                         for part in pieces for offset, *record in part['relocations']]
+                # Include movefallers and all its ordered sites from the
+                # end of the joined actor unit.
+                sites = [[pos - 6768, *rec] for pos, *rec in joined['relocations'] if pos >= 6768]
+                self.assertEqual(len(sites), 20)
+                sites.extend([part['address'] - start + offset, *record]
+                             for part in pieces for offset, *record in part['relocations'])
                 original = json.dumps([start, 9312, sites], separators=(',', ':')).encode('ascii')
                 self.assertEqual(sha256(original).hexdigest(), sites_digest)
 
                 chunks = [build_epb.assemble(nasm, scratch, source, part['bindings'])
                           for part in pieces]
-                self.assertEqual([len(b) for b in chunks], [880, 8429, 3])
-                self.assertEqual(b''.join(chunks), full)
+                self.assertEqual([len(b) for b in chunks], [5, 8429, 3])
+                actor_code = build_epb.assemble(nasm, scratch, joined['source'], joined['bindings'])
+                self.assertEqual(actor_code[6768:] + b''.join(chunks), full)
                 totals = [assemble_audit(nasm, scratch, source, s['bindings']) for s in pieces]
-                self.assertEqual(totals, [{'assembly': 875, 'data_or_padding': 5},
+                self.assertEqual(totals, [{'data_or_padding': 5},
                                           {'assembly': 8428, 'data_or_padding': 1},
                                           {'data_or_padding': 3}])
                 place = row['targets'][target]

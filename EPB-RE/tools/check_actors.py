@@ -316,6 +316,140 @@ def check(target, objects, sections, rows, build):
     return len(calls)
 
 
+def check_fallers(target, objects, sections, rows, build):
+    # Link ifhitbyweapon, ssp, movesprite and both space checks. The
+    # engine callbacks supply collisions, random values and new sprites.
+    stubs = {'krand': 0, 'EGS': 13, 'deletesprite': 1, 'clipmove': 10, 'changespritesect': 2}
+    sym, put, get, expect, call, _, calls = scripted_game(
+        target, objects, sections, rows, build, stubs)
+
+    def sprite(i):
+        return sym['_sprite'] + 44 * i
+
+    def hit(i):
+        return sym['_hittype'] + 71 * i
+
+    head = sym['_headspritestat'] + 12 * 2
+    links = sym['_nextspritestat']
+    sector = sym['_sector'] + 4 * 40
+    s, h = sprite(3), hit(3)
+
+    def reset(state=0):
+        put(head, 'h', 3)
+        put(sym['_gravity'], 'i', 600)
+        for i, tile in ((3, 920), (7, 1250), (8, 1255), (9, 1250)):
+            a = sprite(i)
+            put(links + i * 2, 'h', -1)
+            put(a, '44s', b'')
+            put(a, '3iHh', 100, -150, 10000, 65, tile)
+            put(a + 18, 'B', 7)
+            put(a + 24, '4h', 4, 12, 123, -1)
+            put(a + 38, '3h', 0, 61 if i != 9 else 62, 10)
+            put(hit(i), '71s', b'')
+            put(hit(i) + 5, 'h', -1)
+            put(hit(i) + 19, 'ii', 60000, 0)
+        put(h + 47, 'i', state)
+        put(sector, '80s', b'')
+        put(sector + 8, 'i', 60000)
+
+    def run():
+        call('movefallers')
+
+    put(head, 'h', -1)
+    run()  # Jump directly into the shared movefx epilogue.
+    for weapon, damage, health, released, pending in (
+            (2605, -1, 10, False, -1), (2605, 9, 1, False, -1),
+            (123, 10, 10, False, 0), (916, 11, -1, True, -1),
+            (2605, 10, 0, True, -1), (1670, 10, 0, True, -1),
+            (1247, 10, 0, True, -1), (1079, 10, 0, True, -1)):
+        reset()
+        put(h + 1, '3h', weapon, 0, damage)
+        put(s + 8, 'i', -2147483648)
+        run()
+        require(get(s + 42, 'h') == (health,) and get(h + 5, 'h') == (pending,) and
+                get(h + 47, 'ii') == (int(released), 123), 'Damage type and release threshold')
+        require(get(s + 8, 'i') == (-2147483648,) and get(s + 28, 'h') == (123,),
+                'Restore height across signed wrap and preserve angle')
+
+    reset()
+    put(h + 1, '3h', 2605, 0, 10)
+    for i, successor in ((3, 7), (7, 8), (8, 9)):
+        put(links + i * 2, 'h', successor)
+        put(sprite(successor) + 38, 'h', 9)
+    run()
+    require(get(s + 12, 'H') == (1,), 'Clear hitscan flag on the triggering sprite')
+    for i in (7, 8, 9):
+        require(get(sprite(i) + 12, 'H') == (65 if i == 9 else 0x8001,) and
+                get(hit(i) + 47, 'i') == (int(i != 9),) and
+                get(sprite(i) + 38, 'h') == (9 if i == 9 else 6,),
+                'Release matching steam sprites and advance their delay on this tick')
+
+    reset(1)
+    put(s + 38, 'h', 4)
+    run()
+    require(get(s + 36, 'hh') == (0, 1), 'Delay above three')
+    expect('krand', result=49)
+    expect('krand', result=1027)
+    run()
+    require(get(s + 32, '4h') == (17, 0, -1027, -2) and get(s + 8, 'i') == (10000,),
+            'Set both velocities without moving on the launch tick')
+
+    for ceiling, floor, palette, speed, final in (
+            (0, 0, 0, -3, 597), (1, 0, 0, -3, 97), (1, 1, 0, -3, -3),
+            (1, 1, 1, -3, 597), (0, 0, 0, 6000, 6144)):
+        reset(1)
+        put(sector + 12, '3h', ceiling, floor, 84)
+        put(sector + 21, 'B', palette)
+        put(sector + 24, 'h', 80)
+        put(s + 36, 'h', speed)
+        run()
+        require(get(s + 36, 'h') == (final,) and get(s + 8, 'i') == (10000 + final,),
+                'Space gravity and falling speed cap')
+
+    # A move crosses into sector 5, whose floor is both a sky and close
+    # enough for impact. Gravity sees the sky, but impact uses sector 4.
+    reset(1)
+    put(s + 28, 'h', 0)
+    put(s + 32, '3h', 21, 0, 10)
+    put(sym['_sintable'] + 1024, 'h', 16384)
+    put(sector + 40 + 8, 'i', 10010)
+    put(sector + 40 + 14, 'h', 1)
+    put(sector + 40 + 24, 'h', 80)
+
+    def slide(x, y, z, candidate, *_):
+        require(get(candidate, 'h') == (4,) and get(z, 'i') == (10000,), 'Initial clip state')
+        put(candidate, 'h', 5)
+        put(x, 'i', 113)
+
+    expect('clipmove', s, s + 4, None, None, 13 << 13, 0, 28, 1024, 1024, 0x10001, effect=slide)
+    expect('changespritesect', 3, 5, effect=lambda i, n: put(sprite(i) + 24, 'h', n))
+    run()
+    require(get(s, '3i') == (113, -150, 10015) and get(s + 32, 'h') == (13,),
+            'Horizontal drag and sector switch')
+
+    for gap, pieces in ((4096, 0), (4095, 1), (256, 8)):
+        reset(1)
+        put(sector + 8, 'i', 10000 + gap)
+        put(sym['_gravity'], 'i', 0)
+        put(links + 6, 'h', 7)
+        put(hit(7) + 47, 'i', 1)
+        put(sprite(7) + 38, 'h', 12)
+        if gap == 256:
+            put(s + 36, 'h', -80)
+        if pieces:
+            expect('krand', result=pieces - 1)
+            for j in range(pieces):
+                for value in (2049, 66, 2051, 16 + j, 8197, 262, 263):
+                    expect('krand', result=value)
+                expect('EGS', 4, -21, -272, 7947, 2390 + j, -8, 48, 48, 3, 66, -513, 3, 5,
+                       result=17 + j)
+            expect('deletesprite', 3, effect=lambda i: put(links + 2 * i, 'h', -1))
+        run()
+        require(get(sprite(7) + 38, 'h') == (9,), 'Continue from the link saved before deletion')
+        require(get(s + 8, 'i') == (10000,), 'No vertical step at the floor clearance limit')
+    return len(calls)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--dependencies', type=Path, help='directory containing Unicorn')
@@ -330,8 +464,14 @@ def main():
                 and r['source'] in ('game/actors', 'game/sprclass', 'game/sndpos')]
         require(len(rows) == 3 and {r['name'] for r in rows} == {'actors', 'sprclass', 'sndpos'},
                 'Missing or ambiguous actor unit')
-        print(target, check(target, info['objects'], layout[target], rows, args.build),
-              'actor calls passed')
+        count = check(target, info['objects'], layout[target], rows, args.build)
+        names = {'actors', 'sprclass', 'tilea', 'tileb',
+                 'combat' if target == 'retail-1.0' else 'combatu'}
+        fallers = [r for r in registrations() if target in r['targets'] and r['name'] in names]
+        require(len(fallers) == len(names) and {r['name'] for r in fallers} == names,
+                'Missing or ambiguous faller units')
+        tested = check_fallers(target, info['objects'], layout[target], fallers, args.build)
+        print(target, count, 'actor and', tested, 'faller calls passed')
 
 
 if __name__ == '__main__':

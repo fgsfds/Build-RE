@@ -1,9 +1,10 @@
 ; Original standalone block by default. PART=1 continues game_actor_helpers
 ; at the same origin. PART=2 emits only the trailing alignment.
+; PART=4 continues the helpers and also emits the alignment.
 %ifndef PART
 %define PART 0
 %endif
-%if PART != 1
+%if PART != 1 && PART != 4
 bits 32
 org START_ADDRESS
 %endif

@@ -29,7 +29,7 @@ class ActorTests(unittest.TestCase):
         }
         names = ('ssp insertspriteq lotsofmoney lotsofmail lotsofpaper guts gutsdir '
                  'setsectinterpolate clearsectinterpolate ms movefta ifhitsectors '
-                 'ifhitbyweapon movecyclers movedummyplayers moveplayers movefx').split()
+                 'ifhitbyweapon movecyclers movedummyplayers moveplayers movefx movefallers').split()
         nasm = build_epb.bundled_nasm() if sys.platform == 'win32' else 'nasm'
         versions = json.loads((INPUTS / 'versions.json').read_bytes())
         layout = json.loads((INPUTS / 'runtime-layout.json').read_bytes())
@@ -39,12 +39,14 @@ class ActorTests(unittest.TestCase):
         for target, expected in hashes.items():
             with self.subTest(target=target), TemporaryDirectory() as directory:
                 scratch = Path(directory)
-                code, tail = [s for s in layout[target] if s['source'] in (source, update)]
+                code, = [s for s in layout[target] if s['source'] == source]
+                tail, = [s for s in layout[target] if s['source'] == 'game_actor_dispatch'
+                         and s['bindings']['PART'] == '5']
                 place = row['targets'][target]
                 self.assertEqual((place['source'], place['address']), (source, code['address']))
-                self.assertEqual(tail['address'], code['address'] + 6753)
-                self.assertEqual((code['size'], tail['size']), (6753, 15))
-                self.assertEqual((len(code['relocations']), tail['relocations']), (250, []))
+                self.assertEqual(tail['address'], code['address'] + 7643)
+                self.assertEqual((code['size'], tail['size']), (7643, 5))
+                self.assertEqual((len(code['relocations']), tail['relocations']), (270, []))
 
                 full = dict(code['bindings'])
                 del full['PART']
@@ -57,21 +59,28 @@ class ActorTests(unittest.TestCase):
                 # from the joined CODE. Only sites in the second block move.
                 self.assertEqual((len(first), len(second)), (4592, 2176))
                 sites = code['relocations']
-                second_sites = [[pos - 4592, *args] for pos, *args in sites[168:]]
+                second_sites = [[pos - 4592, *args] for pos, *args in sites[168:250]]
                 original = [[code['address'], 4592, sites[:168]],
                             [code['address'] + 4592, 2176, second_sites]]
                 serial = json.dumps(original, separators=(',', ':')).encode('ascii')
                 self.assertEqual(sha256(serial).hexdigest(), expected[2])
-                block = first + second
+                # The first 875 bytes of the dispatch span share the
+                # movefx return. Reassemble them separately with their
+                # original alignment and absolute exit address.
+                full['START_ADDRESS'] = hex(code['address'] + 6768)
+                full['PART'] = '1'
+                third = build_epb.assemble(nasm, scratch, tail['source'], full)
+                self.assertEqual(len(third), 880)
+                block = first + second + third
                 fragments = [build_epb.assemble(nasm, scratch, s['source'], s['bindings'])
                              for s in (code, tail)]
-                self.assertEqual([len(data) for data in fragments], [6753, 15])
+                self.assertEqual([len(data) for data in fragments], [7643, 5])
                 self.assertEqual(b''.join(fragments), block)
                 self.assertEqual(assemble_audit(nasm, scratch, source, code['bindings']),
-                                 {'assembly': 6661, 'data_or_padding': 92})
-                self.assertEqual(assemble_audit(nasm, scratch, update, tail['bindings']),
-                                 {'data_or_padding': 15})
-                self.assertEqual(instruction_count(place, len(fragments[0])), 6661)
+                                 {'assembly': 7536, 'data_or_padding': 107})
+                self.assertEqual(assemble_audit(nasm, scratch, tail['source'], tail['bindings']),
+                                 {'data_or_padding': 5})
+                self.assertEqual(instruction_count(place, len(fragments[0])), 7536)
                 base = versions[target]['objects'][0][1]
                 for name, (offset, length) in zip(names, place['instruction_ranges'], strict=True):
                     self.assertEqual(place['bindings'][name + '_'],
@@ -82,6 +91,12 @@ class ActorTests(unittest.TestCase):
                         self.assertEqual((op, offset + 21 + disp), (0x7c, 0x11db))
                         op, disp = struct.unpack_from('<Bi', block, offset + length - 5)
                         self.assertEqual((op, length + disp), (0xe9, 16))
+                    elif name == 'movefallers':
+                        self.assertEqual((offset, length), (6768, 875))
+                        op, disp = struct.unpack_from('<Bb', block, offset + 26)
+                        self.assertEqual((op, offset + 28 + disp), (0x7c, 0x1a57))
+                        op, disp = struct.unpack_from('<Bi', block, offset + length - 5)
+                        self.assertEqual((op, length + disp), (0xe9, 15))
                     else:
                         self.assertEqual(block[offset + length - 1], 0xc3)
 

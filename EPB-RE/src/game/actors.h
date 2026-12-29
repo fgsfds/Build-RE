@@ -5,8 +5,9 @@
 #include "world.h"
 #include "sndstate.h"
 
-/* Common tile constants from the two actor units. */
+/* Common tile constants shared by the actor units. */
 #define WOODENHORSE 904
+#define FIREEXT 916
 #define HORSEONSIDE 1026
 #define RUBBERCAN 1062
 #define OOZFILTER 1079
@@ -17,9 +18,12 @@
 #define EXPLODINGBARREL 1238
 #define FIREBARREL 1240
 #define SEENINE 1247
+#define STEAM 1250
+#define CEILINGSTEAM 1255
 #define FIREVASE 1390
 #define RADIUSEXPLOSION 1670
 #define EXPLOSION2 1890
+#define SCRAP6 2390
 #define TRIPBOMB 2566
 #define RPG 2605
 #define CANWITHSOMETHING2 4580
@@ -59,5 +63,13 @@ extern void makeitfall(short);
 extern short spawn(short, short);
 extern short ssp(short, unsigned long);
 extern short ifhitbyweapon(short);
+
+/* Watcom evaluates the stacked arguments from right to left, then
+ * the register arguments. The order of krand calls affects later ticks. */
+#define RANDOM_SCRAP(s, i) \
+    EGS((s)->sectnum, (s)->x + (unsigned long)(krand() & 255) - 128, \
+        (s)->y + (unsigned long)(krand() & 255) - 128, (s)->z - (8ul << 8) - (krand() & 8191), \
+        SCRAP6 + (krand() & 15), -8, 48, 48, krand() & 2047, (krand() & 63) + 64, \
+        -512 - (krand() & 2047), (i), 5)
 
 #endif

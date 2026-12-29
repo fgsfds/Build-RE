@@ -46,7 +46,6 @@ Prepared for public release: 03/21/2003 - Charlie Wiederhold, 3D Realms
 #define HURTRAIL 859
 #define TREE1 908
 #define TREE2 910
-#define FIREEXT 916
 #define TOILETWATER 921
 #define BOX 951
 #define CONE 978
@@ -54,11 +53,8 @@ Prepared for public release: 03/21/2003 - Charlie Wiederhold, 3D Realms
 #define CRANE 1222
 #define BLOODPOOL 1226
 #define SEENINEDEAD 1248
-#define STEAM 1250
-#define CEILINGSTEAM 1255
 #define TRASH 1272
 #define FLOORFLAME 2333
-#define SCRAP6 2390
 #define SCRAP3 2408
 #define LASERLINE 2567
 #define SIDEBOLT1 4525
@@ -89,12 +85,6 @@ extern void operateactivators(short, short);
 extern void operatemasterswitches(short);
 extern void loadtile(short);
 extern int ksqrt(long);
-
-#define RANDOM_SCRAP(s, i) \
-    EGS((s)->sectnum, (s)->x + (unsigned long)(krand() & 255) - 128, \
-        (s)->y + (unsigned long)(krand() & 255) - 128, (s)->z - (8ul << 8) - (krand() & 8191), \
-        SCRAP6 + (krand() & 15), -8, 48, 48, krand() & 2047, (krand() & 63) + 64, \
-        -512 - (krand() & 2047), (i), 5)
 
 /* Two status-6 paths read the native stack image left by an earlier
  * sprite or the caller. This relies on Watcom's flat DOS addresses,

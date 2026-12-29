@@ -1,5 +1,6 @@
 ; PART=0 retains this original block. PART=1 adds the following two routines
-; through the last return. Watcom shares the epilogue at ACTOR_EXIT.
+; through the last return. PART=4 also includes the 15-byte alignment
+; and movefallers, which jumps back to the exit of movefx.
 bits 32
 org START_ADDRESS
 %ifndef PART
@@ -1438,6 +1439,9 @@ loc_11db:
     db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
     db 0x8d, 0x52, 0x00    ; alignment: lea edx, [edx]
     db 0x8b, 0xdb    ; alignment: mov ebx, ebx
-%if PART = 1
+%if PART = 1 || PART = 4
 %include "game_actor_update.asm"
+%endif
+%if PART = 4
+%include "game_actor_dispatch.asm"
 %endif

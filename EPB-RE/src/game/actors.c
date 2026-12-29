@@ -733,3 +733,93 @@ void movefx(void)
         i = nexti;
     }
 }
+
+extern long gravity;
+extern long floorspace(short), ceilingspace(short);
+
+/* Status 12. Watcom shares the empty-list exit with movefx above.
+ * Keep the original sector for the floor tests even when ssp crosses
+ * into a new one. The space checks use the sprite's new sector. */
+void movefallers(void)
+{
+    short i, nexti, sect, j;
+    spritetype *s;
+    /* Watcom reuses one slot for saved health, gravity and scrap count. */
+    long value;
+
+    i = headspritestat[12];
+    while (i >= 0) {
+        nexti = nextspritestat[i];
+        s = &sprite[i];
+
+        sect = s->sectnum;
+
+        if (hittype[i].temp_data[0] == 0) {
+            /* Only a lethal explosion releases the entire tagged group. */
+            s->z -= (16ul << 8);
+            hittype[i].temp_data[1] = s->ang;
+            value = s->extra;
+            j = ifhitbyweapon(i);
+            if (j >= 0) {
+                if (j == FIREEXT || j == RPG || j == RADIUSEXPLOSION || j == SEENINE ||
+                    j == OOZFILTER) {
+                    if (s->extra <= 0) {
+                        hittype[i].temp_data[0] = 1;
+                        j = headspritestat[12];
+                        while (j >= 0) {
+                            if (sprite[j].hitag == sprite[i].hitag) {
+                                hittype[j].temp_data[0] = 1;
+                                sprite[j].cstat &= ~64;
+                                if (sprite[j].picnum == CEILINGSTEAM || sprite[j].picnum == STEAM)
+                                    sprite[j].cstat |= 32768;
+                            }
+                            j = nextspritestat[j];
+                        }
+                    }
+                } else {
+                    hittype[i].extra = 0;
+                    s->extra = value;
+                }
+            }
+            s->ang = hittype[i].temp_data[1];
+            s->z += (16ul << 8);
+        } else if (hittype[i].temp_data[0] == 1) {
+            /* The release delay counts down by three. Movement starts
+             * on the next tick, after assigning the initial velocities. */
+            if (s->lotag > 0) {
+                s->lotag -= 3;
+                if (s->lotag <= 0) {
+                    s->xvel = (32ul + krand()) & 63;
+                    s->zvel = -(1024 + (krand() & 1023));
+                }
+            } else {
+                if (s->xvel > 0) {
+                    s->xvel -= 8;
+                    ssp(i, 0x10001);
+                }
+
+                if (floorspace(s->sectnum))
+                    value = 0;
+                else if (ceilingspace(s->sectnum))
+                    value = gravity / 6;
+                else
+                    value = gravity;
+
+                if (s->z < (long)(sector[sect].floorz - (1ul << 8))) {
+                    s->zvel += (unsigned long)value;
+                    if (s->zvel > 6144)
+                        s->zvel = 6144;
+                    s->z += (unsigned long)s->zvel;
+                }
+                if ((long)(sector[sect].floorz - (unsigned long)s->z) < (16 << 8)) {
+                    j = 1 + (krand() & 7);
+                    for (value = 0; value < j; value++)
+                        RANDOM_SCRAP(s, i);
+                    deletesprite(i);
+                }
+            }
+        }
+
+        i = nexti;
+    }
+}
