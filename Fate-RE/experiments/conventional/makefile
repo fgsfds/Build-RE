@@ -407,7 +407,7 @@ ptrl16.obj : patrol.c
 actmove.obj : actmove.c
 intabs.obj : intabs.c
 panreg.obj : panreg.c
-advance.obj : advance.c bsprite.h objseq.h
+advance.obj : advance.c seqctx.h bsprite.h bgeom.h objseq.h
 termdata.obj : termdata.c terminal.h
 modtext.obj : modtext.c levmods.h
 seqtexts.obj : seqtexts.c

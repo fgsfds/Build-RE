@@ -12,7 +12,7 @@ import verify_c_leaf as leaf
 PUBLIC = 'start_sequence_'
 FIRST = 'sequence_start_before_move'
 LAST = 'sequence_start_move_and_finish'
-SLOT = '_start_sequence_count'
+SLOT = '_active_sequence_count'
 
 
 def synthetic(sites, name=SLOT, relative=False, size=1017):
@@ -45,6 +45,30 @@ def pin(blob, moves=None):
     with patch.dict(leaf.LEAF_CONTEXT_SHA256, {PUBLIC: code, seq.MOVE_PUBLIC: alt}), \
             patch.dict(leaf.LEAF_CONTEXT_RECORD_SHA256, {PUBLIC: records, seq.MOVE_PUBLIC: alt_records}):
         yield
+
+
+class PresetEffects(unittest.TestCase):
+    def test_empty_first_slot_ends_list_even_with_more_templates(self):
+        row = [0] * 60
+        row[8:12] = [71, 1, 3, 0]
+        self.assertEqual(seq.preset_effects(row), ([], []))
+
+    def test_sound_selection_consumes_one_roll_and_sign_extends(self):
+        row = [0] * 60
+        row[52:55] = [75, 76, -19]
+        calls, pieces = seq.preset_effects(row)
+        self.assertEqual(calls, [['random', 1234], ['sound', 0xffffffed, 100, 200, 2]])
+        self.assertEqual(pieces, [])
+
+    def test_velocity_words_and_both_sprite_flags(self):
+        row = [0] * 60
+        row[4:8] = [37, 2, 3, 1]
+        calls, pieces = seq.preset_effects(row)
+        self.assertEqual([c for c in calls if c[0] != 'random'], [
+            ['spawn', 37, [100, 200, 300], 2, 100],
+            ['move', 100, 2185216, 4291768448, 0, 1024, 1024, 0],
+        ])
+        self.assertEqual(pieces, [(100, 426, 65161, 65212, 0xc000)])
 
 
 class SequenceStartContext(unittest.TestCase):

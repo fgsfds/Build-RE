@@ -782,6 +782,7 @@ if ($Target -eq 'scripts') {
         'src/runtime/random.c' = 'randcrt.c'
         'src/fate/pan_sector_registration.c' = 'panreg.c'
         'src/fate/advance_sequences.c' = 'advance.c'
+        'src/fate/seqctx.h' = 'seqctx.h'
         'src/fate/objseq.h' = 'objseq.h'
         'src/fate/sprite_creation.c' = 'sprmake.c'
         'src/fate/append_sprite_event.c' = 'event.c'

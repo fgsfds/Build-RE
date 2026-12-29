@@ -56,8 +56,8 @@ def execute(code, address, initial):
     return after,writes
 
 
-def compiled_descriptors(blob):
-    """Return recover_sequences' selected row structure from compiled source only.
+def compiled_descriptors(blob, indices=SELECTED):
+    """Return the requested descriptor rows from compiled source only.
 
     Call verify(exe, blob) first when accepting a newly built object's exactness.
     This function never reads or runs FATE.EXE; untouched fields model zeroed BSS.
@@ -66,7 +66,7 @@ def compiled_descriptors(blob):
     table,writes=execute(code,0x380000,b'\0'*TABLE_SIZE)
     if len(writes)!=1956:raise ValueError('Wrong initializer store count')
     result={}
-    for index in SELECTED:
+    for index in indices:
         row=struct.unpack_from('<60h',table,index*120)
         result[index]=dict(start=row[0],end=row[1],final=row[2],next=row[3],
                            debris=list(row[4:52]),sounds=list(row[52:]))

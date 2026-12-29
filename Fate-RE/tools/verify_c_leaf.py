@@ -20033,9 +20033,9 @@ LEAF_CONTEXT_RECORDS['tile_modes_context_'] = _tile_mode_oracle['records']
 # Two complete builds of the sequence starter. The 386 speed layout supplies
 # only the two movement loads. No branch, call or absolute field changes owner.
 _SEQUENCE_DATA = {
-    '_start_sequence_sprites': 0x2040a0, '_start_sequence_sectors': 0x27c3a0,
-    '_start_sequence_rows': 0x6807c, '_start_sequence_count': 0x7dee0,
-    '_start_sequence_list': 0x67a3c, '_start_sequence_tile_heights': 0x1f4020,
+    '_sprite': 0x2040a0, '_sector': 0x27c3a0,
+    '_object_sequence_definitions': 0x6807c, '_active_sequence_count': 0x7dee0,
+    '_active_sequence_sprites': 0x67a3c, '_start_sequence_tile_heights': 0x1f4020,
     '_start_sequence_error_buffer': 0x67e3c, '_start_sequence_overflow_text': 0x1b0,
 }
 _SEQUENCE_FUNCTIONS = {
@@ -20052,7 +20052,7 @@ LEAF_CONTEXT_LITERALS['start_sequence_'] = (0, hashlib.sha256(b'').hexdigest(), 
 LEAF_CONTEXT_SHA256['start_sequence_'] = (
     'ec5ca74795b064234dc15b2bb38b6308e43d6e205a8687f42f66d10912d3797c')
 LEAF_CONTEXT_RECORD_SHA256['start_sequence_'] = (
-    '6df9d93455a3d8e41ceddff95d8fbc6acc41ad0bbb04f4f263241d4122b6042e')
+    '17735f23e3bdea8559811bc5dadcb91616dca46f354965a381568aab14877d29')
 for _symbol, _first, _last in (('sequence_start_before_move', 0, 853),
                                ('sequence_start_move_and_finish', 859, 1017)):
     LEAVES[_symbol] = (0x375dd + _first, _last - _first)
@@ -20061,7 +20061,7 @@ LEAF_CONTEXT_LITERALS['sequence_move_layout_'] = (0, hashlib.sha256(b'').hexdige
 LEAF_CONTEXT_SHA256['sequence_move_layout_'] = (
     '1c18a182c8fc2c2ce54a304eca20ec11ed8677ff73446029ae61f4d1036ca254')
 LEAF_CONTEXT_RECORD_SHA256['sequence_move_layout_'] = (
-    '8eeda29dabd1f8d76418e57e9275d74963a8ebc65c24f55f361aeaa7b92210c0')
+    '2c24ae554deef888458740aedd8f6f7b32c3caf0f19c2b8adf4641d9c5dc1154')
 LEAVES['sequence_start_move_inputs'] = (0x37932, 6)
 LEAF_CODE_SLICES['sequence_start_move_inputs'] = ('sequence_move_layout_', 879, 885, 1030)
 

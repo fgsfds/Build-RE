@@ -268,7 +268,7 @@ def context_controls(primary, movement, *, alternate=False):
         assert changed
         reject(bad, 'fixup records')
         reject(mutate_public_byte(blob, public, fix.offset), 'context digest')
-    for relative, name in ((True, 'sequence_move_'), (False, '_start_sequence_count')):
+    for relative, name in ((True, 'sequence_move_'), (False, '_active_sequence_count')):
         index = externals.index(name)
         for change in (lambda f: replace(f, target=(2, index)),
                        lambda f: replace(f, displacement=f.displacement + 1),
@@ -353,18 +353,35 @@ def main(exe, build):
                                 build/'add.obj', build/'initseq.obj')
     assert not result['c_candidate_exact'] and result['compiler_bytes'] == SIZE
     assert result['exact_code'] and result['assembly_bytes'] == 0
-    descriptors = compiled_descriptors((build/'initseq.obj').read_bytes())
+    descriptors = compiled_descriptors((build/'initseq.obj').read_bytes(), range(1, 74))
+    # In a zeroed table, row 26 terminates before six type-71 entries.
+    assert descriptors[26]['debris'][::4] == [0] + [71] * 6 + [0] * 5
     advance, append = (build/'advance.obj').read_bytes(), (build/'add.obj').read_bytes()
     # Run the longer speed layout at two private addresses. At the original
     # address it would overwrite the first thirteen bytes of advancement.
     other, _ = bind(moves, True, PRIVATE + 0x2000, public=MOVE_PUBLIC)
+    controls = {row['case']: row for row in result['cases']}
+    expected_rows = None
     for entry, code in ((ADDRESS, placed), (PRIVATE, relocated),
                         (PRIVATE, alternate), (PRIVATE + 0x2000, other)):
         rows = fixtures(reference, blob, advance, append, descriptors, code, address=entry)
-        assert rows == result['cases'] and len(rows) == 30
+        assert len(rows) == 98 and len(controls) == 30
+        actual = {row['case']: row for row in rows}
+        assert len(actual) == len(rows) and all(actual[k] == v for k, v in controls.items())
+        presets = [actual[f'recovered_{i}'] for i in range(1, 74)]
+        spawned = {i: [call[1] for call in row['calls'] if call[0] == 'spawn']
+                   for i, row in enumerate(presets, 1)}
+        # Row 28 starts the next sequence explicitly after the door trace.
+        # Its second start repeats row 29's eleven templates.
+        assert spawned[26] == [] and spawned[28] == spawned[29]
+        assert spawned[29] == [59, 60, 61, 62, 63, 64, 65, 62, 63, 64, 65]
+        assert sum(len(slots) for i, slots in spawned.items() if i != 28) == 322
+        if expected_rows is None:
+            expected_rows = rows
+        assert rows == expected_rows
     print('PASS: 1017 compiler bytes from two complete C layouts. '
           f'50 DATA sites, 14 calls, {checks} negative controls, 48 position cases, '
-          '8 scalar cases, 30 original/compiled/placed/relocated comparisons. '
+          '8 scalar cases, 98 comparisons including 73 presets and 322 initial plus 11 chained spawns. '
           'Callbacks modeled with real returns. No gameplay or fatal exit exercised.')
 
 

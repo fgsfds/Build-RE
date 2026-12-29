@@ -1,8 +1,6 @@
 /* Active entries are one-based. A swapped-in slot waits for the next pass. */
-#include "bsprite.h"
-#include "objseq.h"
+#include "seqctx.h"
 
-extern short active_sequence_count, active_sequence_sprites[];
 extern void sequence_remove_sprite(short);
 
 void advance_sequences(void)

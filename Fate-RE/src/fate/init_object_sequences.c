@@ -1,568 +1,550 @@
-/* Object-sequence definitions recovered as field values, not instruction bytes. */
+/* Object animation, debris and sound presets. Sequence IDs start at one.
+ * Write only the specified fields. Reinitializing leaves unlisted slots
+ * intact. These block macros expand in the original assignment order. */
 #include "objseq.h"
+
+#define ANIMATION(id, first_tile, last_tile, idle_tile, next_id) { \
+    object_sequence_definitions[id].start = (first_tile); \
+    object_sequence_definitions[id].end = (last_tile); \
+    object_sequence_definitions[id].final = (idle_tile); \
+    object_sequence_definitions[id].next = (next_id); \
+}
+
+#define DEBRIS(id, slot, template_id, radius, velocity, set_mark) { \
+    object_sequence_definitions[id].debris[slot].type = (template_id); \
+    object_sequence_definitions[id].debris[slot].spread = (radius); \
+    object_sequence_definitions[id].debris[slot].speed = (velocity); \
+    object_sequence_definitions[id].debris[slot].mark = (set_mark); \
+}
+
+#define SOUNDS(id, a, b, c, d, e, f, g, h) { \
+    object_sequence_definitions[id].sounds[0] = (a); \
+    object_sequence_definitions[id].sounds[1] = (b); \
+    object_sequence_definitions[id].sounds[2] = (c); \
+    object_sequence_definitions[id].sounds[3] = (d); \
+    object_sequence_definitions[id].sounds[4] = (e); \
+    object_sequence_definitions[id].sounds[5] = (f); \
+    object_sequence_definitions[id].sounds[6] = (g); \
+    object_sequence_definitions[id].sounds[7] = (h); \
+}
 
 void init_object_sequences(void)
 {
-    /* Sequence 1. */
-    object_sequence_definitions[1].start = 807; object_sequence_definitions[1].end = 810; object_sequence_definitions[1].final = 0; object_sequence_definitions[1].next = 0;
-    object_sequence_definitions[1].sounds[0] = 28; object_sequence_definitions[1].sounds[1] = 29; object_sequence_definitions[1].sounds[2] = 30; object_sequence_definitions[1].sounds[3] = 28;
-    object_sequence_definitions[1].sounds[4] = 29; object_sequence_definitions[1].sounds[5] = 30; object_sequence_definitions[1].sounds[6] = 28; object_sequence_definitions[1].sounds[7] = 29;
-    /* Sequence 2. */
-    object_sequence_definitions[2].start = 1184; object_sequence_definitions[2].end = 1185; object_sequence_definitions[2].final = 1183; object_sequence_definitions[2].next = 2;
-    /* Sequence 3. */
-    object_sequence_definitions[3].start = 341; object_sequence_definitions[3].end = 345; object_sequence_definitions[3].final = 346; object_sequence_definitions[3].next = 0;
-    object_sequence_definitions[3].debris[0][0] = 4; object_sequence_definitions[3].debris[0][1] = 1; object_sequence_definitions[3].debris[0][2] = 3; object_sequence_definitions[3].debris[0][3] = 1;
-    object_sequence_definitions[3].debris[1][0] = 5; object_sequence_definitions[3].debris[1][1] = 1; object_sequence_definitions[3].debris[1][2] = 3; object_sequence_definitions[3].debris[1][3] = 1;
-    object_sequence_definitions[3].debris[2][0] = 6; object_sequence_definitions[3].debris[2][1] = 1; object_sequence_definitions[3].debris[2][2] = 3; object_sequence_definitions[3].debris[2][3] = 1;
-    object_sequence_definitions[3].debris[3][0] = 7; object_sequence_definitions[3].debris[3][1] = 1; object_sequence_definitions[3].debris[3][2] = 3; object_sequence_definitions[3].debris[3][3] = 1;
-    object_sequence_definitions[3].debris[4][0] = 8; object_sequence_definitions[3].debris[4][1] = 1; object_sequence_definitions[3].debris[4][2] = 3; object_sequence_definitions[3].debris[4][3] = 1;
-    object_sequence_definitions[3].debris[5][0] = 9; object_sequence_definitions[3].debris[5][1] = 1; object_sequence_definitions[3].debris[5][2] = 3; object_sequence_definitions[3].debris[5][3] = 1;
-    object_sequence_definitions[3].debris[6][0] = 10; object_sequence_definitions[3].debris[6][1] = 1; object_sequence_definitions[3].debris[6][2] = 3; object_sequence_definitions[3].debris[6][3] = 1;
-    object_sequence_definitions[3].debris[7][0] = 11; object_sequence_definitions[3].debris[7][1] = 1; object_sequence_definitions[3].debris[7][2] = 3; object_sequence_definitions[3].debris[7][3] = 1;
-    object_sequence_definitions[3].debris[8][0] = 7; object_sequence_definitions[3].debris[8][1] = 1; object_sequence_definitions[3].debris[8][2] = 3; object_sequence_definitions[3].debris[8][3] = 1;
-    object_sequence_definitions[3].debris[9][0] = 8; object_sequence_definitions[3].debris[9][1] = 1; object_sequence_definitions[3].debris[9][2] = 3; object_sequence_definitions[3].debris[9][3] = 1;
-    object_sequence_definitions[3].debris[10][0] = 9; object_sequence_definitions[3].debris[10][1] = 1; object_sequence_definitions[3].debris[10][2] = 3; object_sequence_definitions[3].debris[10][3] = 1;
-    object_sequence_definitions[3].debris[11][0] = 10; object_sequence_definitions[3].debris[11][1] = 1; object_sequence_definitions[3].debris[11][2] = 3; object_sequence_definitions[3].debris[11][3] = 1;
-    object_sequence_definitions[3].sounds[0] = 100; object_sequence_definitions[3].sounds[1] = 101; object_sequence_definitions[3].sounds[2] = 102; object_sequence_definitions[3].sounds[3] = 100;
-    object_sequence_definitions[3].sounds[4] = 101; object_sequence_definitions[3].sounds[5] = 102; object_sequence_definitions[3].sounds[6] = 100; object_sequence_definitions[3].sounds[7] = 101;
-    /* Sequence 4. */
-    object_sequence_definitions[4].start = 827; object_sequence_definitions[4].end = 832; object_sequence_definitions[4].final = 0; object_sequence_definitions[4].next = 0;
-    object_sequence_definitions[4].debris[0][0] = 31; object_sequence_definitions[4].debris[0][1] = 0; object_sequence_definitions[4].debris[0][2] = 5; object_sequence_definitions[4].debris[0][3] = 1;
-    object_sequence_definitions[4].debris[1][0] = 32; object_sequence_definitions[4].debris[1][1] = 0; object_sequence_definitions[4].debris[1][2] = 5; object_sequence_definitions[4].debris[1][3] = 1;
-    object_sequence_definitions[4].debris[2][0] = 33; object_sequence_definitions[4].debris[2][1] = 0; object_sequence_definitions[4].debris[2][2] = 5; object_sequence_definitions[4].debris[2][3] = 1;
-    object_sequence_definitions[4].debris[3][0] = 34; object_sequence_definitions[4].debris[3][1] = 0; object_sequence_definitions[4].debris[3][2] = 5; object_sequence_definitions[4].debris[3][3] = 1;
-    object_sequence_definitions[4].debris[4][0] = 31; object_sequence_definitions[4].debris[4][1] = 0; object_sequence_definitions[4].debris[4][2] = 5; object_sequence_definitions[4].debris[4][3] = 1;
-    object_sequence_definitions[4].debris[5][0] = 32; object_sequence_definitions[4].debris[5][1] = 0; object_sequence_definitions[4].debris[5][2] = 5; object_sequence_definitions[4].debris[5][3] = 1;
-    object_sequence_definitions[4].debris[6][0] = 33; object_sequence_definitions[4].debris[6][1] = 0; object_sequence_definitions[4].debris[6][2] = 5; object_sequence_definitions[4].debris[6][3] = 1;
-    object_sequence_definitions[4].debris[7][0] = 34; object_sequence_definitions[4].debris[7][1] = 0; object_sequence_definitions[4].debris[7][2] = 5; object_sequence_definitions[4].debris[7][3] = 1;
-    object_sequence_definitions[4].debris[8][0] = 31; object_sequence_definitions[4].debris[8][1] = 0; object_sequence_definitions[4].debris[8][2] = 5; object_sequence_definitions[4].debris[8][3] = 1;
-    object_sequence_definitions[4].debris[9][0] = 32; object_sequence_definitions[4].debris[9][1] = 0; object_sequence_definitions[4].debris[9][2] = 5; object_sequence_definitions[4].debris[9][3] = 1;
-    object_sequence_definitions[4].debris[10][0] = 33; object_sequence_definitions[4].debris[10][1] = 0; object_sequence_definitions[4].debris[10][2] = 5; object_sequence_definitions[4].debris[10][3] = 1;
-    object_sequence_definitions[4].debris[11][0] = 34; object_sequence_definitions[4].debris[11][1] = 0; object_sequence_definitions[4].debris[11][2] = 5; object_sequence_definitions[4].debris[11][3] = 1;
-    object_sequence_definitions[4].sounds[0] = 93; object_sequence_definitions[4].sounds[1] = 94; object_sequence_definitions[4].sounds[2] = 93; object_sequence_definitions[4].sounds[3] = 93;
-    object_sequence_definitions[4].sounds[4] = 94; object_sequence_definitions[4].sounds[5] = 96; object_sequence_definitions[4].sounds[6] = 97; object_sequence_definitions[4].sounds[7] = 94;
-    /* Sequence 5. */
-    object_sequence_definitions[5].start = 2477; object_sequence_definitions[5].end = 2485; object_sequence_definitions[5].final = 2486; object_sequence_definitions[5].next = 11;
-    object_sequence_definitions[5].debris[0][0] = 71; object_sequence_definitions[5].debris[0][1] = 0; object_sequence_definitions[5].debris[0][2] = 3; object_sequence_definitions[5].debris[0][3] = 0;
-    object_sequence_definitions[5].debris[1][0] = 71; object_sequence_definitions[5].debris[1][1] = 1; object_sequence_definitions[5].debris[1][2] = 3; object_sequence_definitions[5].debris[1][3] = 0;
-    object_sequence_definitions[5].debris[2][0] = 71; object_sequence_definitions[5].debris[2][1] = 1; object_sequence_definitions[5].debris[2][2] = 4; object_sequence_definitions[5].debris[2][3] = 0;
-    object_sequence_definitions[5].debris[3][0] = 71; object_sequence_definitions[5].debris[3][1] = 1; object_sequence_definitions[5].debris[3][2] = 5; object_sequence_definitions[5].debris[3][3] = 0;
-    object_sequence_definitions[5].debris[4][0] = 71; object_sequence_definitions[5].debris[4][1] = 1; object_sequence_definitions[5].debris[4][2] = 4; object_sequence_definitions[5].debris[4][3] = 0;
-    object_sequence_definitions[5].debris[5][0] = 71; object_sequence_definitions[5].debris[5][1] = 1; object_sequence_definitions[5].debris[5][2] = 4; object_sequence_definitions[5].debris[5][3] = 0;
-    object_sequence_definitions[5].debris[6][0] = 71; object_sequence_definitions[5].debris[6][1] = 1; object_sequence_definitions[5].debris[6][2] = 5; object_sequence_definitions[5].debris[6][3] = 0;
-    object_sequence_definitions[5].debris[7][0] = 71; object_sequence_definitions[5].debris[7][1] = 1; object_sequence_definitions[5].debris[7][2] = 5; object_sequence_definitions[5].debris[7][3] = 0;
-    object_sequence_definitions[5].sounds[0] = 40; object_sequence_definitions[5].sounds[1] = 41; object_sequence_definitions[5].sounds[2] = 42; object_sequence_definitions[5].sounds[3] = 43;
-    object_sequence_definitions[5].sounds[4] = 44; object_sequence_definitions[5].sounds[5] = 45; object_sequence_definitions[5].sounds[6] = 42; object_sequence_definitions[5].sounds[7] = 40;
-    /* Sequence 6. */
-    object_sequence_definitions[6].start = 2552; object_sequence_definitions[6].end = 2560; object_sequence_definitions[6].final = 2561; object_sequence_definitions[6].next = 6;
-    /* Sequence 7. */
-    object_sequence_definitions[7].start = 2552; object_sequence_definitions[7].end = 2560; object_sequence_definitions[7].final = 2561; object_sequence_definitions[7].next = 6;
-    object_sequence_definitions[7].debris[0][0] = 25; object_sequence_definitions[7].debris[0][1] = 1; object_sequence_definitions[7].debris[0][2] = 5; object_sequence_definitions[7].debris[0][3] = 0;
-    object_sequence_definitions[7].debris[1][0] = 37; object_sequence_definitions[7].debris[1][1] = 1; object_sequence_definitions[7].debris[1][2] = 5; object_sequence_definitions[7].debris[1][3] = 0;
-    object_sequence_definitions[7].debris[2][0] = 88; object_sequence_definitions[7].debris[2][1] = 1; object_sequence_definitions[7].debris[2][2] = 4; object_sequence_definitions[7].debris[2][3] = 0;
-    object_sequence_definitions[7].debris[3][0] = 88; object_sequence_definitions[7].debris[3][1] = 1; object_sequence_definitions[7].debris[3][2] = 5; object_sequence_definitions[7].debris[3][3] = 0;
-    object_sequence_definitions[7].debris[4][0] = 88; object_sequence_definitions[7].debris[4][1] = 1; object_sequence_definitions[7].debris[4][2] = 4; object_sequence_definitions[7].debris[4][3] = 0;
-    object_sequence_definitions[7].debris[5][0] = 88; object_sequence_definitions[7].debris[5][1] = 1; object_sequence_definitions[7].debris[5][2] = 4; object_sequence_definitions[7].debris[5][3] = 0;
-    object_sequence_definitions[7].debris[6][0] = 88; object_sequence_definitions[7].debris[6][1] = 1; object_sequence_definitions[7].debris[6][2] = 5; object_sequence_definitions[7].debris[6][3] = 0;
-    object_sequence_definitions[7].debris[7][0] = 88; object_sequence_definitions[7].debris[7][1] = 1; object_sequence_definitions[7].debris[7][2] = 5; object_sequence_definitions[7].debris[7][3] = 0;
-    object_sequence_definitions[7].sounds[0] = 60; object_sequence_definitions[7].sounds[1] = 61; object_sequence_definitions[7].sounds[2] = 62; object_sequence_definitions[7].sounds[3] = 63;
-    object_sequence_definitions[7].sounds[4] = 60; object_sequence_definitions[7].sounds[5] = 61; object_sequence_definitions[7].sounds[6] = 62; object_sequence_definitions[7].sounds[7] = 63;
-    /* Sequence 8. */
-    object_sequence_definitions[8].start = 2552; object_sequence_definitions[8].end = 2560; object_sequence_definitions[8].final = 2561; object_sequence_definitions[8].next = 6;
-    object_sequence_definitions[8].debris[0][0] = 24; object_sequence_definitions[8].debris[0][1] = 1; object_sequence_definitions[8].debris[0][2] = 5; object_sequence_definitions[8].debris[0][3] = 0;
-    object_sequence_definitions[8].debris[1][0] = 37; object_sequence_definitions[8].debris[1][1] = 1; object_sequence_definitions[8].debris[1][2] = 5; object_sequence_definitions[8].debris[1][3] = 0;
-    object_sequence_definitions[8].debris[2][0] = 88; object_sequence_definitions[8].debris[2][1] = 1; object_sequence_definitions[8].debris[2][2] = 4; object_sequence_definitions[8].debris[2][3] = 0;
-    object_sequence_definitions[8].debris[3][0] = 88; object_sequence_definitions[8].debris[3][1] = 1; object_sequence_definitions[8].debris[3][2] = 5; object_sequence_definitions[8].debris[3][3] = 0;
-    object_sequence_definitions[8].debris[4][0] = 88; object_sequence_definitions[8].debris[4][1] = 1; object_sequence_definitions[8].debris[4][2] = 4; object_sequence_definitions[8].debris[4][3] = 0;
-    object_sequence_definitions[8].debris[5][0] = 88; object_sequence_definitions[8].debris[5][1] = 1; object_sequence_definitions[8].debris[5][2] = 4; object_sequence_definitions[8].debris[5][3] = 0;
-    object_sequence_definitions[8].debris[6][0] = 88; object_sequence_definitions[8].debris[6][1] = 1; object_sequence_definitions[8].debris[6][2] = 5; object_sequence_definitions[8].debris[6][3] = 0;
-    object_sequence_definitions[8].debris[7][0] = 88; object_sequence_definitions[8].debris[7][1] = 1; object_sequence_definitions[8].debris[7][2] = 5; object_sequence_definitions[8].debris[7][3] = 0;
-    object_sequence_definitions[8].sounds[0] = 60; object_sequence_definitions[8].sounds[1] = 61; object_sequence_definitions[8].sounds[2] = 62; object_sequence_definitions[8].sounds[3] = 63;
-    object_sequence_definitions[8].sounds[4] = 60; object_sequence_definitions[8].sounds[5] = 61; object_sequence_definitions[8].sounds[6] = 62; object_sequence_definitions[8].sounds[7] = 63;
-    /* Sequence 9. */
-    object_sequence_definitions[9].start = 2552; object_sequence_definitions[9].end = 2560; object_sequence_definitions[9].final = 2561; object_sequence_definitions[9].next = 6;
-    object_sequence_definitions[9].debris[0][0] = 26; object_sequence_definitions[9].debris[0][1] = 1; object_sequence_definitions[9].debris[0][2] = 5; object_sequence_definitions[9].debris[0][3] = 0;
-    object_sequence_definitions[9].debris[1][0] = 37; object_sequence_definitions[9].debris[1][1] = 1; object_sequence_definitions[9].debris[1][2] = 5; object_sequence_definitions[9].debris[1][3] = 0;
-    object_sequence_definitions[9].debris[2][0] = 88; object_sequence_definitions[9].debris[2][1] = 1; object_sequence_definitions[9].debris[2][2] = 4; object_sequence_definitions[9].debris[2][3] = 0;
-    object_sequence_definitions[9].debris[3][0] = 88; object_sequence_definitions[9].debris[3][1] = 1; object_sequence_definitions[9].debris[3][2] = 5; object_sequence_definitions[9].debris[3][3] = 0;
-    object_sequence_definitions[9].debris[4][0] = 88; object_sequence_definitions[9].debris[4][1] = 1; object_sequence_definitions[9].debris[4][2] = 4; object_sequence_definitions[9].debris[4][3] = 0;
-    object_sequence_definitions[9].debris[5][0] = 88; object_sequence_definitions[9].debris[5][1] = 1; object_sequence_definitions[9].debris[5][2] = 4; object_sequence_definitions[9].debris[5][3] = 0;
-    object_sequence_definitions[9].debris[6][0] = 88; object_sequence_definitions[9].debris[6][1] = 1; object_sequence_definitions[9].debris[6][2] = 5; object_sequence_definitions[9].debris[6][3] = 0;
-    object_sequence_definitions[9].debris[7][0] = 88; object_sequence_definitions[9].debris[7][1] = 1; object_sequence_definitions[9].debris[7][2] = 5; object_sequence_definitions[9].debris[7][3] = 0;
-    object_sequence_definitions[9].sounds[0] = 60; object_sequence_definitions[9].sounds[1] = 61; object_sequence_definitions[9].sounds[2] = 62; object_sequence_definitions[9].sounds[3] = 63;
-    object_sequence_definitions[9].sounds[4] = 60; object_sequence_definitions[9].sounds[5] = 61; object_sequence_definitions[9].sounds[6] = 62; object_sequence_definitions[9].sounds[7] = 63;
-    /* Sequence 10. */
-    object_sequence_definitions[10].start = 803; object_sequence_definitions[10].end = 806; object_sequence_definitions[10].final = 0; object_sequence_definitions[10].next = 0;
-    object_sequence_definitions[10].sounds[0] = 47; object_sequence_definitions[10].sounds[1] = 48; object_sequence_definitions[10].sounds[2] = 49; object_sequence_definitions[10].sounds[3] = 47;
-    object_sequence_definitions[10].sounds[4] = 48; object_sequence_definitions[10].sounds[5] = 49; object_sequence_definitions[10].sounds[6] = 47; object_sequence_definitions[10].sounds[7] = 48;
-    /* Sequence 11. */
-    object_sequence_definitions[11].start = 2396; object_sequence_definitions[11].end = 2404; object_sequence_definitions[11].final = 2405; object_sequence_definitions[11].next = 11;
-    /* Sequence 12. */
-    object_sequence_definitions[12].start = 1386; object_sequence_definitions[12].end = 1386; object_sequence_definitions[12].final = 1386; object_sequence_definitions[12].next = 0;
-    /* Sequence 13. */
-    object_sequence_definitions[13].start = 910; object_sequence_definitions[13].end = 915; object_sequence_definitions[13].final = 0; object_sequence_definitions[13].next = 0;
-    object_sequence_definitions[13].debris[0][0] = 41; object_sequence_definitions[13].debris[0][1] = 1; object_sequence_definitions[13].debris[0][2] = 3; object_sequence_definitions[13].debris[0][3] = 1;
-    object_sequence_definitions[13].debris[1][0] = 41; object_sequence_definitions[13].debris[1][1] = 1; object_sequence_definitions[13].debris[1][2] = 3; object_sequence_definitions[13].debris[1][3] = 1;
-    object_sequence_definitions[13].debris[2][0] = 41; object_sequence_definitions[13].debris[2][1] = 1; object_sequence_definitions[13].debris[2][2] = 3; object_sequence_definitions[13].debris[2][3] = 1;
-    object_sequence_definitions[13].debris[3][0] = 41; object_sequence_definitions[13].debris[3][1] = 1; object_sequence_definitions[13].debris[3][2] = 3; object_sequence_definitions[13].debris[3][3] = 1;
-    object_sequence_definitions[13].debris[4][0] = 41; object_sequence_definitions[13].debris[4][1] = 1; object_sequence_definitions[13].debris[4][2] = 3; object_sequence_definitions[13].debris[4][3] = 1;
-    object_sequence_definitions[13].debris[5][0] = 41; object_sequence_definitions[13].debris[5][1] = 1; object_sequence_definitions[13].debris[5][2] = 3; object_sequence_definitions[13].debris[5][3] = 1;
-    object_sequence_definitions[13].debris[6][0] = 41; object_sequence_definitions[13].debris[6][1] = 1; object_sequence_definitions[13].debris[6][2] = 3; object_sequence_definitions[13].debris[6][3] = 1;
-    object_sequence_definitions[13].debris[7][0] = 41; object_sequence_definitions[13].debris[7][1] = 1; object_sequence_definitions[13].debris[7][2] = 3; object_sequence_definitions[13].debris[7][3] = 1;
-    object_sequence_definitions[13].debris[8][0] = 41; object_sequence_definitions[13].debris[8][1] = 1; object_sequence_definitions[13].debris[8][2] = 3; object_sequence_definitions[13].debris[8][3] = 1;
-    object_sequence_definitions[13].debris[9][0] = 41; object_sequence_definitions[13].debris[9][1] = 1; object_sequence_definitions[13].debris[9][2] = 3; object_sequence_definitions[13].debris[9][3] = 1;
-    object_sequence_definitions[13].debris[10][0] = 41; object_sequence_definitions[13].debris[10][1] = 1; object_sequence_definitions[13].debris[10][2] = 3; object_sequence_definitions[13].debris[10][3] = 1;
-    object_sequence_definitions[13].debris[11][0] = 41; object_sequence_definitions[13].debris[11][1] = 1; object_sequence_definitions[13].debris[11][2] = 3; object_sequence_definitions[13].debris[11][3] = 1;
-    object_sequence_definitions[13].sounds[0] = 95; object_sequence_definitions[13].sounds[1] = 96; object_sequence_definitions[13].sounds[2] = 97; object_sequence_definitions[13].sounds[3] = 98;
-    object_sequence_definitions[13].sounds[4] = 95; object_sequence_definitions[13].sounds[5] = 96; object_sequence_definitions[13].sounds[6] = 97; object_sequence_definitions[13].sounds[7] = 98;
-    /* Sequence 14. */
-    object_sequence_definitions[14].start = 859; object_sequence_definitions[14].end = 861; object_sequence_definitions[14].final = 858; object_sequence_definitions[14].next = 14;
-    /* Sequence 15. */
-    object_sequence_definitions[15].start = 910; object_sequence_definitions[15].end = 915; object_sequence_definitions[15].final = 0; object_sequence_definitions[15].next = 0;
-    object_sequence_definitions[15].debris[0][0] = 42; object_sequence_definitions[15].debris[0][1] = 0; object_sequence_definitions[15].debris[0][2] = 5; object_sequence_definitions[15].debris[0][3] = 1;
-    object_sequence_definitions[15].debris[1][0] = 42; object_sequence_definitions[15].debris[1][1] = 0; object_sequence_definitions[15].debris[1][2] = 5; object_sequence_definitions[15].debris[1][3] = 1;
-    object_sequence_definitions[15].debris[2][0] = 42; object_sequence_definitions[15].debris[2][1] = 0; object_sequence_definitions[15].debris[2][2] = 5; object_sequence_definitions[15].debris[2][3] = 1;
-    object_sequence_definitions[15].debris[3][0] = 42; object_sequence_definitions[15].debris[3][1] = 0; object_sequence_definitions[15].debris[3][2] = 5; object_sequence_definitions[15].debris[3][3] = 1;
-    object_sequence_definitions[15].debris[4][0] = 42; object_sequence_definitions[15].debris[4][1] = 0; object_sequence_definitions[15].debris[4][2] = 5; object_sequence_definitions[15].debris[4][3] = 1;
-    object_sequence_definitions[15].debris[5][0] = 42; object_sequence_definitions[15].debris[5][1] = 0; object_sequence_definitions[15].debris[5][2] = 5; object_sequence_definitions[15].debris[5][3] = 1;
-    object_sequence_definitions[15].debris[6][0] = 42; object_sequence_definitions[15].debris[6][1] = 0; object_sequence_definitions[15].debris[6][2] = 5; object_sequence_definitions[15].debris[6][3] = 1;
-    object_sequence_definitions[15].debris[7][0] = 42; object_sequence_definitions[15].debris[7][1] = 0; object_sequence_definitions[15].debris[7][2] = 5; object_sequence_definitions[15].debris[7][3] = 1;
-    object_sequence_definitions[15].debris[8][0] = 42; object_sequence_definitions[15].debris[8][1] = 0; object_sequence_definitions[15].debris[8][2] = 5; object_sequence_definitions[15].debris[8][3] = 1;
-    object_sequence_definitions[15].debris[9][0] = 42; object_sequence_definitions[15].debris[9][1] = 0; object_sequence_definitions[15].debris[9][2] = 5; object_sequence_definitions[15].debris[9][3] = 1;
-    object_sequence_definitions[15].debris[10][0] = 42; object_sequence_definitions[15].debris[10][1] = 0; object_sequence_definitions[15].debris[10][2] = 5; object_sequence_definitions[15].debris[10][3] = 1;
-    object_sequence_definitions[15].debris[11][0] = 42; object_sequence_definitions[15].debris[11][1] = 0; object_sequence_definitions[15].debris[11][2] = 5; object_sequence_definitions[15].debris[11][3] = 1;
-    object_sequence_definitions[15].sounds[0] = 99; object_sequence_definitions[15].sounds[1] = 99; object_sequence_definitions[15].sounds[2] = 99; object_sequence_definitions[15].sounds[3] = 99;
-    object_sequence_definitions[15].sounds[4] = 99; object_sequence_definitions[15].sounds[5] = 99; object_sequence_definitions[15].sounds[6] = 99; object_sequence_definitions[15].sounds[7] = 99;
-    /* Sequence 16. */
-    object_sequence_definitions[16].start = 910; object_sequence_definitions[16].end = 915; object_sequence_definitions[16].final = 0; object_sequence_definitions[16].next = 0;
-    object_sequence_definitions[16].debris[0][0] = 31; object_sequence_definitions[16].debris[0][1] = 0; object_sequence_definitions[16].debris[0][2] = 5; object_sequence_definitions[16].debris[0][3] = 1;
-    object_sequence_definitions[16].debris[1][0] = 32; object_sequence_definitions[16].debris[1][1] = 0; object_sequence_definitions[16].debris[1][2] = 5; object_sequence_definitions[16].debris[1][3] = 1;
-    object_sequence_definitions[16].sounds[0] = 95; object_sequence_definitions[16].sounds[1] = 96; object_sequence_definitions[16].sounds[2] = 97; object_sequence_definitions[16].sounds[3] = 98;
-    object_sequence_definitions[16].sounds[4] = 95; object_sequence_definitions[16].sounds[5] = 96; object_sequence_definitions[16].sounds[6] = 97; object_sequence_definitions[16].sounds[7] = 98;
-    /* Sequence 17. */
-    object_sequence_definitions[17].start = 2477; object_sequence_definitions[17].end = 2485; object_sequence_definitions[17].final = 2486; object_sequence_definitions[17].next = 11;
-    object_sequence_definitions[17].debris[0][0] = 44; object_sequence_definitions[17].debris[0][1] = 1; object_sequence_definitions[17].debris[0][2] = 5; object_sequence_definitions[17].debris[0][3] = 0;
-    object_sequence_definitions[17].debris[1][0] = 71; object_sequence_definitions[17].debris[1][1] = 1; object_sequence_definitions[17].debris[1][2] = 3; object_sequence_definitions[17].debris[1][3] = 0;
-    object_sequence_definitions[17].debris[2][0] = 71; object_sequence_definitions[17].debris[2][1] = 1; object_sequence_definitions[17].debris[2][2] = 4; object_sequence_definitions[17].debris[2][3] = 0;
-    object_sequence_definitions[17].debris[3][0] = 71; object_sequence_definitions[17].debris[3][1] = 1; object_sequence_definitions[17].debris[3][2] = 5; object_sequence_definitions[17].debris[3][3] = 0;
-    object_sequence_definitions[17].debris[4][0] = 71; object_sequence_definitions[17].debris[4][1] = 1; object_sequence_definitions[17].debris[4][2] = 4; object_sequence_definitions[17].debris[4][3] = 0;
-    object_sequence_definitions[17].debris[5][0] = 71; object_sequence_definitions[17].debris[5][1] = 1; object_sequence_definitions[17].debris[5][2] = 4; object_sequence_definitions[17].debris[5][3] = 0;
-    object_sequence_definitions[17].debris[6][0] = 71; object_sequence_definitions[17].debris[6][1] = 1; object_sequence_definitions[17].debris[6][2] = 5; object_sequence_definitions[17].debris[6][3] = 0;
-    object_sequence_definitions[17].sounds[0] = 40; object_sequence_definitions[17].sounds[1] = 41; object_sequence_definitions[17].sounds[2] = 42; object_sequence_definitions[17].sounds[3] = 43;
-    object_sequence_definitions[17].sounds[4] = 44; object_sequence_definitions[17].sounds[5] = 45; object_sequence_definitions[17].sounds[6] = 40; object_sequence_definitions[17].sounds[7] = 41;
-    /* Sequence 18. */
-    object_sequence_definitions[18].start = 2477; object_sequence_definitions[18].end = 2485; object_sequence_definitions[18].final = 2486; object_sequence_definitions[18].next = 11;
-    object_sequence_definitions[18].debris[0][0] = 45; object_sequence_definitions[18].debris[0][1] = 1; object_sequence_definitions[18].debris[0][2] = 5; object_sequence_definitions[18].debris[0][3] = 0;
-    object_sequence_definitions[18].debris[1][0] = 71; object_sequence_definitions[18].debris[1][1] = 1; object_sequence_definitions[18].debris[1][2] = 3; object_sequence_definitions[18].debris[1][3] = 0;
-    object_sequence_definitions[18].debris[2][0] = 71; object_sequence_definitions[18].debris[2][1] = 1; object_sequence_definitions[18].debris[2][2] = 4; object_sequence_definitions[18].debris[2][3] = 0;
-    object_sequence_definitions[18].debris[3][0] = 71; object_sequence_definitions[18].debris[3][1] = 1; object_sequence_definitions[18].debris[3][2] = 5; object_sequence_definitions[18].debris[3][3] = 0;
-    object_sequence_definitions[18].debris[4][0] = 71; object_sequence_definitions[18].debris[4][1] = 1; object_sequence_definitions[18].debris[4][2] = 4; object_sequence_definitions[18].debris[4][3] = 0;
-    object_sequence_definitions[18].debris[5][0] = 71; object_sequence_definitions[18].debris[5][1] = 1; object_sequence_definitions[18].debris[5][2] = 4; object_sequence_definitions[18].debris[5][3] = 0;
-    object_sequence_definitions[18].debris[6][0] = 71; object_sequence_definitions[18].debris[6][1] = 1; object_sequence_definitions[18].debris[6][2] = 5; object_sequence_definitions[18].debris[6][3] = 0;
-    object_sequence_definitions[18].sounds[0] = 40; object_sequence_definitions[18].sounds[1] = 41; object_sequence_definitions[18].sounds[2] = 42; object_sequence_definitions[18].sounds[3] = 43;
-    object_sequence_definitions[18].sounds[4] = 44; object_sequence_definitions[18].sounds[5] = 45; object_sequence_definitions[18].sounds[6] = 40; object_sequence_definitions[18].sounds[7] = 41;
-    /* Sequence 19. */
-    object_sequence_definitions[19].start = 2477; object_sequence_definitions[19].end = 2485; object_sequence_definitions[19].final = 2486; object_sequence_definitions[19].next = 11;
-    object_sequence_definitions[19].debris[0][0] = 46; object_sequence_definitions[19].debris[0][1] = 1; object_sequence_definitions[19].debris[0][2] = 5; object_sequence_definitions[19].debris[0][3] = 0;
-    object_sequence_definitions[19].debris[1][0] = 71; object_sequence_definitions[19].debris[1][1] = 1; object_sequence_definitions[19].debris[1][2] = 3; object_sequence_definitions[19].debris[1][3] = 0;
-    object_sequence_definitions[19].debris[2][0] = 71; object_sequence_definitions[19].debris[2][1] = 1; object_sequence_definitions[19].debris[2][2] = 4; object_sequence_definitions[19].debris[2][3] = 0;
-    object_sequence_definitions[19].debris[3][0] = 71; object_sequence_definitions[19].debris[3][1] = 1; object_sequence_definitions[19].debris[3][2] = 5; object_sequence_definitions[19].debris[3][3] = 0;
-    object_sequence_definitions[19].debris[4][0] = 71; object_sequence_definitions[19].debris[4][1] = 1; object_sequence_definitions[19].debris[4][2] = 4; object_sequence_definitions[19].debris[4][3] = 0;
-    object_sequence_definitions[19].debris[5][0] = 71; object_sequence_definitions[19].debris[5][1] = 1; object_sequence_definitions[19].debris[5][2] = 4; object_sequence_definitions[19].debris[5][3] = 0;
-    object_sequence_definitions[19].debris[6][0] = 71; object_sequence_definitions[19].debris[6][1] = 1; object_sequence_definitions[19].debris[6][2] = 5; object_sequence_definitions[19].debris[6][3] = 0;
-    object_sequence_definitions[19].sounds[0] = 40; object_sequence_definitions[19].sounds[1] = 41; object_sequence_definitions[19].sounds[2] = 42; object_sequence_definitions[19].sounds[3] = 43;
-    object_sequence_definitions[19].sounds[4] = 44; object_sequence_definitions[19].sounds[5] = 45; object_sequence_definitions[19].sounds[6] = 40; object_sequence_definitions[19].sounds[7] = 41;
-    /* Sequence 20. */
-    object_sequence_definitions[20].start = 2477; object_sequence_definitions[20].end = 2485; object_sequence_definitions[20].final = 2486; object_sequence_definitions[20].next = 11;
-    object_sequence_definitions[20].debris[0][0] = 47; object_sequence_definitions[20].debris[0][1] = 1; object_sequence_definitions[20].debris[0][2] = 5; object_sequence_definitions[20].debris[0][3] = 0;
-    object_sequence_definitions[20].debris[1][0] = 71; object_sequence_definitions[20].debris[1][1] = 1; object_sequence_definitions[20].debris[1][2] = 3; object_sequence_definitions[20].debris[1][3] = 0;
-    object_sequence_definitions[20].debris[2][0] = 71; object_sequence_definitions[20].debris[2][1] = 1; object_sequence_definitions[20].debris[2][2] = 4; object_sequence_definitions[20].debris[2][3] = 0;
-    object_sequence_definitions[20].debris[3][0] = 71; object_sequence_definitions[20].debris[3][1] = 1; object_sequence_definitions[20].debris[3][2] = 5; object_sequence_definitions[20].debris[3][3] = 0;
-    object_sequence_definitions[20].debris[4][0] = 71; object_sequence_definitions[20].debris[4][1] = 1; object_sequence_definitions[20].debris[4][2] = 4; object_sequence_definitions[20].debris[4][3] = 0;
-    object_sequence_definitions[20].debris[5][0] = 71; object_sequence_definitions[20].debris[5][1] = 1; object_sequence_definitions[20].debris[5][2] = 4; object_sequence_definitions[20].debris[5][3] = 0;
-    object_sequence_definitions[20].debris[6][0] = 71; object_sequence_definitions[20].debris[6][1] = 1; object_sequence_definitions[20].debris[6][2] = 5; object_sequence_definitions[20].debris[6][3] = 0;
-    object_sequence_definitions[20].sounds[0] = 40; object_sequence_definitions[20].sounds[1] = 41; object_sequence_definitions[20].sounds[2] = 42; object_sequence_definitions[20].sounds[3] = 43;
-    object_sequence_definitions[20].sounds[4] = 44; object_sequence_definitions[20].sounds[5] = 45; object_sequence_definitions[20].sounds[6] = 40; object_sequence_definitions[20].sounds[7] = 41;
-    /* Sequence 21. */
-    object_sequence_definitions[21].start = 2477; object_sequence_definitions[21].end = 2485; object_sequence_definitions[21].final = 2486; object_sequence_definitions[21].next = 11;
-    object_sequence_definitions[21].debris[0][0] = 48; object_sequence_definitions[21].debris[0][1] = 1; object_sequence_definitions[21].debris[0][2] = 5; object_sequence_definitions[21].debris[0][3] = 0;
-    object_sequence_definitions[21].debris[1][0] = 71; object_sequence_definitions[21].debris[1][1] = 1; object_sequence_definitions[21].debris[1][2] = 3; object_sequence_definitions[21].debris[1][3] = 0;
-    object_sequence_definitions[21].debris[2][0] = 71; object_sequence_definitions[21].debris[2][1] = 1; object_sequence_definitions[21].debris[2][2] = 4; object_sequence_definitions[21].debris[2][3] = 0;
-    object_sequence_definitions[21].debris[3][0] = 71; object_sequence_definitions[21].debris[3][1] = 1; object_sequence_definitions[21].debris[3][2] = 5; object_sequence_definitions[21].debris[3][3] = 0;
-    object_sequence_definitions[21].debris[4][0] = 71; object_sequence_definitions[21].debris[4][1] = 1; object_sequence_definitions[21].debris[4][2] = 4; object_sequence_definitions[21].debris[4][3] = 0;
-    object_sequence_definitions[21].debris[5][0] = 71; object_sequence_definitions[21].debris[5][1] = 1; object_sequence_definitions[21].debris[5][2] = 4; object_sequence_definitions[21].debris[5][3] = 0;
-    object_sequence_definitions[21].debris[6][0] = 71; object_sequence_definitions[21].debris[6][1] = 1; object_sequence_definitions[21].debris[6][2] = 5; object_sequence_definitions[21].debris[6][3] = 0;
-    object_sequence_definitions[21].sounds[0] = 40; object_sequence_definitions[21].sounds[1] = 41; object_sequence_definitions[21].sounds[2] = 42; object_sequence_definitions[21].sounds[3] = 43;
-    object_sequence_definitions[21].sounds[4] = 44; object_sequence_definitions[21].sounds[5] = 45; object_sequence_definitions[21].sounds[6] = 40; object_sequence_definitions[21].sounds[7] = 41;
-    /* Sequence 22. */
-    object_sequence_definitions[22].start = 2477; object_sequence_definitions[22].end = 2485; object_sequence_definitions[22].final = 2486; object_sequence_definitions[22].next = 11;
-    object_sequence_definitions[22].debris[0][0] = 49; object_sequence_definitions[22].debris[0][1] = 1; object_sequence_definitions[22].debris[0][2] = 5; object_sequence_definitions[22].debris[0][3] = 0;
-    object_sequence_definitions[22].debris[1][0] = 71; object_sequence_definitions[22].debris[1][1] = 1; object_sequence_definitions[22].debris[1][2] = 3; object_sequence_definitions[22].debris[1][3] = 0;
-    object_sequence_definitions[22].debris[2][0] = 71; object_sequence_definitions[22].debris[2][1] = 1; object_sequence_definitions[22].debris[2][2] = 4; object_sequence_definitions[22].debris[2][3] = 0;
-    object_sequence_definitions[22].debris[3][0] = 71; object_sequence_definitions[22].debris[3][1] = 1; object_sequence_definitions[22].debris[3][2] = 5; object_sequence_definitions[22].debris[3][3] = 0;
-    object_sequence_definitions[22].debris[4][0] = 71; object_sequence_definitions[22].debris[4][1] = 1; object_sequence_definitions[22].debris[4][2] = 4; object_sequence_definitions[22].debris[4][3] = 0;
-    object_sequence_definitions[22].debris[5][0] = 71; object_sequence_definitions[22].debris[5][1] = 1; object_sequence_definitions[22].debris[5][2] = 4; object_sequence_definitions[22].debris[5][3] = 0;
-    object_sequence_definitions[22].debris[6][0] = 71; object_sequence_definitions[22].debris[6][1] = 1; object_sequence_definitions[22].debris[6][2] = 5; object_sequence_definitions[22].debris[6][3] = 0;
-    object_sequence_definitions[22].sounds[0] = 40; object_sequence_definitions[22].sounds[1] = 41; object_sequence_definitions[22].sounds[2] = 42; object_sequence_definitions[22].sounds[3] = 43;
-    object_sequence_definitions[22].sounds[4] = 44; object_sequence_definitions[22].sounds[5] = 45; object_sequence_definitions[22].sounds[6] = 40; object_sequence_definitions[22].sounds[7] = 41;
-    /* Sequence 23. */
-    object_sequence_definitions[23].start = 2477; object_sequence_definitions[23].end = 2485; object_sequence_definitions[23].final = 2486; object_sequence_definitions[23].next = 11;
-    object_sequence_definitions[23].debris[0][0] = 50; object_sequence_definitions[23].debris[0][1] = 1; object_sequence_definitions[23].debris[0][2] = 5; object_sequence_definitions[23].debris[0][3] = 0;
-    object_sequence_definitions[23].debris[1][0] = 71; object_sequence_definitions[23].debris[1][1] = 1; object_sequence_definitions[23].debris[1][2] = 3; object_sequence_definitions[23].debris[1][3] = 0;
-    object_sequence_definitions[23].debris[2][0] = 71; object_sequence_definitions[23].debris[2][1] = 1; object_sequence_definitions[23].debris[2][2] = 4; object_sequence_definitions[23].debris[2][3] = 0;
-    object_sequence_definitions[23].debris[3][0] = 71; object_sequence_definitions[23].debris[3][1] = 1; object_sequence_definitions[23].debris[3][2] = 5; object_sequence_definitions[23].debris[3][3] = 0;
-    object_sequence_definitions[23].debris[4][0] = 71; object_sequence_definitions[23].debris[4][1] = 1; object_sequence_definitions[23].debris[4][2] = 4; object_sequence_definitions[23].debris[4][3] = 0;
-    object_sequence_definitions[23].debris[5][0] = 71; object_sequence_definitions[23].debris[5][1] = 1; object_sequence_definitions[23].debris[5][2] = 4; object_sequence_definitions[23].debris[5][3] = 0;
-    object_sequence_definitions[23].debris[6][0] = 71; object_sequence_definitions[23].debris[6][1] = 1; object_sequence_definitions[23].debris[6][2] = 5; object_sequence_definitions[23].debris[6][3] = 0;
-    object_sequence_definitions[23].sounds[0] = 40; object_sequence_definitions[23].sounds[1] = 41; object_sequence_definitions[23].sounds[2] = 42; object_sequence_definitions[23].sounds[3] = 43;
-    object_sequence_definitions[23].sounds[4] = 44; object_sequence_definitions[23].sounds[5] = 45; object_sequence_definitions[23].sounds[6] = 40; object_sequence_definitions[23].sounds[7] = 41;
-    /* Sequence 24. */
-    object_sequence_definitions[24].start = 2477; object_sequence_definitions[24].end = 2485; object_sequence_definitions[24].final = 2486; object_sequence_definitions[24].next = 11;
-    object_sequence_definitions[24].debris[0][0] = 51; object_sequence_definitions[24].debris[0][1] = 1; object_sequence_definitions[24].debris[0][2] = 5; object_sequence_definitions[24].debris[0][3] = 0;
-    object_sequence_definitions[24].debris[1][0] = 71; object_sequence_definitions[24].debris[1][1] = 1; object_sequence_definitions[24].debris[1][2] = 3; object_sequence_definitions[24].debris[1][3] = 0;
-    object_sequence_definitions[24].debris[2][0] = 71; object_sequence_definitions[24].debris[2][1] = 1; object_sequence_definitions[24].debris[2][2] = 4; object_sequence_definitions[24].debris[2][3] = 0;
-    object_sequence_definitions[24].debris[3][0] = 71; object_sequence_definitions[24].debris[3][1] = 1; object_sequence_definitions[24].debris[3][2] = 5; object_sequence_definitions[24].debris[3][3] = 0;
-    object_sequence_definitions[24].debris[4][0] = 71; object_sequence_definitions[24].debris[4][1] = 1; object_sequence_definitions[24].debris[4][2] = 4; object_sequence_definitions[24].debris[4][3] = 0;
-    object_sequence_definitions[24].debris[5][0] = 71; object_sequence_definitions[24].debris[5][1] = 1; object_sequence_definitions[24].debris[5][2] = 4; object_sequence_definitions[24].debris[5][3] = 0;
-    object_sequence_definitions[24].debris[6][0] = 71; object_sequence_definitions[24].debris[6][1] = 1; object_sequence_definitions[24].debris[6][2] = 5; object_sequence_definitions[24].debris[6][3] = 0;
-    object_sequence_definitions[24].sounds[0] = 40; object_sequence_definitions[24].sounds[1] = 41; object_sequence_definitions[24].sounds[2] = 42; object_sequence_definitions[24].sounds[3] = 43;
-    object_sequence_definitions[24].sounds[4] = 44; object_sequence_definitions[24].sounds[5] = 45; object_sequence_definitions[24].sounds[6] = 40; object_sequence_definitions[24].sounds[7] = 41;
-    /* Sequence 25. */
-    object_sequence_definitions[25].start = 1362; object_sequence_definitions[25].end = 1363; object_sequence_definitions[25].final = 1363; object_sequence_definitions[25].next = 0;
-    object_sequence_definitions[25].sounds[0] = 103; object_sequence_definitions[25].sounds[1] = 104; object_sequence_definitions[25].sounds[2] = 103; object_sequence_definitions[25].sounds[3] = 104;
-    object_sequence_definitions[25].sounds[4] = 103; object_sequence_definitions[25].sounds[5] = 104; object_sequence_definitions[25].sounds[6] = 103; object_sequence_definitions[25].sounds[7] = 104;
-    /* Sequence 26. */
-    object_sequence_definitions[26].start = 2772; object_sequence_definitions[26].end = 2780; object_sequence_definitions[26].final = 2781; object_sequence_definitions[26].next = 27;
-    object_sequence_definitions[26].debris[1][0] = 71; object_sequence_definitions[26].debris[1][1] = 1; object_sequence_definitions[26].debris[1][2] = 3; object_sequence_definitions[26].debris[1][3] = 0;
-    object_sequence_definitions[26].debris[2][0] = 71; object_sequence_definitions[26].debris[2][1] = 1; object_sequence_definitions[26].debris[2][2] = 4; object_sequence_definitions[26].debris[2][3] = 0;
-    object_sequence_definitions[26].debris[3][0] = 71; object_sequence_definitions[26].debris[3][1] = 1; object_sequence_definitions[26].debris[3][2] = 5; object_sequence_definitions[26].debris[3][3] = 0;
-    object_sequence_definitions[26].debris[4][0] = 71; object_sequence_definitions[26].debris[4][1] = 1; object_sequence_definitions[26].debris[4][2] = 4; object_sequence_definitions[26].debris[4][3] = 0;
-    object_sequence_definitions[26].debris[5][0] = 71; object_sequence_definitions[26].debris[5][1] = 1; object_sequence_definitions[26].debris[5][2] = 4; object_sequence_definitions[26].debris[5][3] = 0;
-    object_sequence_definitions[26].debris[6][0] = 71; object_sequence_definitions[26].debris[6][1] = 1; object_sequence_definitions[26].debris[6][2] = 5; object_sequence_definitions[26].debris[6][3] = 0;
-    object_sequence_definitions[26].sounds[0] = 75; object_sequence_definitions[26].sounds[1] = 76; object_sequence_definitions[26].sounds[2] = 77; object_sequence_definitions[26].sounds[3] = 78;
-    object_sequence_definitions[26].sounds[4] = 75; object_sequence_definitions[26].sounds[5] = 76; object_sequence_definitions[26].sounds[6] = 77; object_sequence_definitions[26].sounds[7] = 78;
-    /* Sequence 27. */
-    object_sequence_definitions[27].start = 2772; object_sequence_definitions[27].end = 2780; object_sequence_definitions[27].final = 2781; object_sequence_definitions[27].next = 27;
-    /* Sequence 28: prison door first stage. */
-    object_sequence_definitions[28].start = 1516; object_sequence_definitions[28].end = 1516; object_sequence_definitions[28].final = 1516; object_sequence_definitions[28].next = 29;
-    object_sequence_definitions[28].sounds[0] = 103; object_sequence_definitions[28].sounds[1] = 104; object_sequence_definitions[28].sounds[2] = 103; object_sequence_definitions[28].sounds[3] = 104;
-    object_sequence_definitions[28].sounds[4] = 103; object_sequence_definitions[28].sounds[5] = 104; object_sequence_definitions[28].sounds[6] = 103; object_sequence_definitions[28].sounds[7] = 104;
-    /* Sequence 29: prison door second stage. */
-    object_sequence_definitions[29].start = 1517; object_sequence_definitions[29].end = 1521; object_sequence_definitions[29].final = 1521; object_sequence_definitions[29].next = 0;
-    object_sequence_definitions[29].debris[0][0] = 59; object_sequence_definitions[29].debris[0][1] = 1; object_sequence_definitions[29].debris[0][2] = 4; object_sequence_definitions[29].debris[0][3] = 0;
-    object_sequence_definitions[29].debris[1][0] = 60; object_sequence_definitions[29].debris[1][1] = 2; object_sequence_definitions[29].debris[1][2] = 3; object_sequence_definitions[29].debris[1][3] = 0;
-    object_sequence_definitions[29].debris[2][0] = 61; object_sequence_definitions[29].debris[2][1] = 2; object_sequence_definitions[29].debris[2][2] = 5; object_sequence_definitions[29].debris[2][3] = 0;
-    object_sequence_definitions[29].debris[3][0] = 62; object_sequence_definitions[29].debris[3][1] = 2; object_sequence_definitions[29].debris[3][2] = 3; object_sequence_definitions[29].debris[3][3] = 0;
-    object_sequence_definitions[29].debris[4][0] = 63; object_sequence_definitions[29].debris[4][1] = 2; object_sequence_definitions[29].debris[4][2] = 2; object_sequence_definitions[29].debris[4][3] = 0;
-    object_sequence_definitions[29].debris[5][0] = 64; object_sequence_definitions[29].debris[5][1] = 2; object_sequence_definitions[29].debris[5][2] = 4; object_sequence_definitions[29].debris[5][3] = 0;
-    object_sequence_definitions[29].debris[6][0] = 65; object_sequence_definitions[29].debris[6][1] = 2; object_sequence_definitions[29].debris[6][2] = 4; object_sequence_definitions[29].debris[6][3] = 0;
-    object_sequence_definitions[29].debris[7][0] = 62; object_sequence_definitions[29].debris[7][1] = 2; object_sequence_definitions[29].debris[7][2] = 3; object_sequence_definitions[29].debris[7][3] = 0;
-    object_sequence_definitions[29].debris[8][0] = 63; object_sequence_definitions[29].debris[8][1] = 2; object_sequence_definitions[29].debris[8][2] = 2; object_sequence_definitions[29].debris[8][3] = 0;
-    object_sequence_definitions[29].debris[9][0] = 64; object_sequence_definitions[29].debris[9][1] = 2; object_sequence_definitions[29].debris[9][2] = 4; object_sequence_definitions[29].debris[9][3] = 0;
-    object_sequence_definitions[29].debris[10][0] = 65; object_sequence_definitions[29].debris[10][1] = 1; object_sequence_definitions[29].debris[10][2] = 2; object_sequence_definitions[29].debris[10][3] = 0;
-    object_sequence_definitions[29].sounds[0] = 103; object_sequence_definitions[29].sounds[1] = 104; object_sequence_definitions[29].sounds[2] = 103; object_sequence_definitions[29].sounds[3] = 104;
-    object_sequence_definitions[29].sounds[4] = 103; object_sequence_definitions[29].sounds[5] = 104; object_sequence_definitions[29].sounds[6] = 103; object_sequence_definitions[29].sounds[7] = 104;
-    /* Sequence 30. */
-    object_sequence_definitions[30].start = 1524; object_sequence_definitions[30].end = 1524; object_sequence_definitions[30].final = 1524; object_sequence_definitions[30].next = 0;
-    /* Sequence 31. */
-    object_sequence_definitions[31].start = 1525; object_sequence_definitions[31].end = 1525; object_sequence_definitions[31].final = 1525; object_sequence_definitions[31].next = 0;
-    object_sequence_definitions[31].debris[0][0] = 4; object_sequence_definitions[31].debris[0][1] = 1; object_sequence_definitions[31].debris[0][2] = 5; object_sequence_definitions[31].debris[0][3] = 1;
-    object_sequence_definitions[31].debris[1][0] = 5; object_sequence_definitions[31].debris[1][1] = 1; object_sequence_definitions[31].debris[1][2] = 4; object_sequence_definitions[31].debris[1][3] = 1;
-    object_sequence_definitions[31].debris[2][0] = 6; object_sequence_definitions[31].debris[2][1] = 1; object_sequence_definitions[31].debris[2][2] = 6; object_sequence_definitions[31].debris[2][3] = 1;
-    object_sequence_definitions[31].debris[3][0] = 7; object_sequence_definitions[31].debris[3][1] = 1; object_sequence_definitions[31].debris[3][2] = 5; object_sequence_definitions[31].debris[3][3] = 1;
-    object_sequence_definitions[31].debris[4][0] = 8; object_sequence_definitions[31].debris[4][1] = 1; object_sequence_definitions[31].debris[4][2] = 5; object_sequence_definitions[31].debris[4][3] = 1;
-    object_sequence_definitions[31].debris[5][0] = 9; object_sequence_definitions[31].debris[5][1] = 1; object_sequence_definitions[31].debris[5][2] = 6; object_sequence_definitions[31].debris[5][3] = 1;
-    object_sequence_definitions[31].debris[6][0] = 10; object_sequence_definitions[31].debris[6][1] = 1; object_sequence_definitions[31].debris[6][2] = 5; object_sequence_definitions[31].debris[6][3] = 1;
-    object_sequence_definitions[31].debris[7][0] = 11; object_sequence_definitions[31].debris[7][1] = 1; object_sequence_definitions[31].debris[7][2] = 4; object_sequence_definitions[31].debris[7][3] = 1;
-    object_sequence_definitions[31].debris[8][0] = 7; object_sequence_definitions[31].debris[8][1] = 1; object_sequence_definitions[31].debris[8][2] = 4; object_sequence_definitions[31].debris[8][3] = 1;
-    object_sequence_definitions[31].debris[9][0] = 8; object_sequence_definitions[31].debris[9][1] = 1; object_sequence_definitions[31].debris[9][2] = 5; object_sequence_definitions[31].debris[9][3] = 1;
-    object_sequence_definitions[31].debris[10][0] = 9; object_sequence_definitions[31].debris[10][1] = 1; object_sequence_definitions[31].debris[10][2] = 4; object_sequence_definitions[31].debris[10][3] = 1;
-    object_sequence_definitions[31].debris[11][0] = 10; object_sequence_definitions[31].debris[11][1] = 1; object_sequence_definitions[31].debris[11][2] = 3; object_sequence_definitions[31].debris[11][3] = 1;
-    object_sequence_definitions[31].sounds[0] = 100; object_sequence_definitions[31].sounds[1] = 101; object_sequence_definitions[31].sounds[2] = 102; object_sequence_definitions[31].sounds[3] = 100;
-    object_sequence_definitions[31].sounds[4] = 101; object_sequence_definitions[31].sounds[5] = 102; object_sequence_definitions[31].sounds[6] = 100; object_sequence_definitions[31].sounds[7] = 101;
-    /* Sequence 32. */
-    object_sequence_definitions[32].start = 1402; object_sequence_definitions[32].end = 1402; object_sequence_definitions[32].final = 1402; object_sequence_definitions[32].next = 0;
-    /* Sequence 33. */
-    object_sequence_definitions[33].start = 1400; object_sequence_definitions[33].end = 1400; object_sequence_definitions[33].final = 1400; object_sequence_definitions[33].next = 0;
-    /* Sequence 34. */
-    object_sequence_definitions[34].start = 1392; object_sequence_definitions[34].end = 1392; object_sequence_definitions[34].final = 1392; object_sequence_definitions[34].next = 35;
-    /* Sequence 35. */
-    object_sequence_definitions[35].start = 1393; object_sequence_definitions[35].end = 1393; object_sequence_definitions[35].final = 1393; object_sequence_definitions[35].next = 36;
-    /* Sequence 36. */
-    object_sequence_definitions[36].start = 1393; object_sequence_definitions[36].end = 1393; object_sequence_definitions[36].final = 1393; object_sequence_definitions[36].next = 0;
-    /* Sequence 37. */
-    object_sequence_definitions[37].start = 1398; object_sequence_definitions[37].end = 1398; object_sequence_definitions[37].final = 1398; object_sequence_definitions[37].next = 42;
-    /* Sequence 38. */
-    object_sequence_definitions[38].start = 1291; object_sequence_definitions[38].end = 1291; object_sequence_definitions[38].final = 1291; object_sequence_definitions[38].next = 0;
-    object_sequence_definitions[38].debris[0][0] = 3; object_sequence_definitions[38].debris[0][1] = 1; object_sequence_definitions[38].debris[0][2] = 6; object_sequence_definitions[38].debris[0][3] = 0;
-    object_sequence_definitions[38].debris[1][0] = 3; object_sequence_definitions[38].debris[1][1] = 1; object_sequence_definitions[38].debris[1][2] = 5; object_sequence_definitions[38].debris[1][3] = 0;
-    object_sequence_definitions[38].debris[2][0] = 3; object_sequence_definitions[38].debris[2][1] = 1; object_sequence_definitions[38].debris[2][2] = 5; object_sequence_definitions[38].debris[2][3] = 0;
-    object_sequence_definitions[38].debris[3][0] = 3; object_sequence_definitions[38].debris[3][1] = 1; object_sequence_definitions[38].debris[3][2] = 5; object_sequence_definitions[38].debris[3][3] = 0;
-    object_sequence_definitions[38].debris[4][0] = 3; object_sequence_definitions[38].debris[4][1] = 1; object_sequence_definitions[38].debris[4][2] = 5; object_sequence_definitions[38].debris[4][3] = 0;
-    object_sequence_definitions[38].debris[5][0] = 3; object_sequence_definitions[38].debris[5][1] = 1; object_sequence_definitions[38].debris[5][2] = 5; object_sequence_definitions[38].debris[5][3] = 0;
-    object_sequence_definitions[38].debris[6][0] = 4; object_sequence_definitions[38].debris[6][1] = 1; object_sequence_definitions[38].debris[6][2] = 6; object_sequence_definitions[38].debris[6][3] = 1;
-    object_sequence_definitions[38].debris[7][0] = 5; object_sequence_definitions[38].debris[7][1] = 1; object_sequence_definitions[38].debris[7][2] = 4; object_sequence_definitions[38].debris[7][3] = 1;
-    object_sequence_definitions[38].debris[8][0] = 6; object_sequence_definitions[38].debris[8][1] = 1; object_sequence_definitions[38].debris[8][2] = 4; object_sequence_definitions[38].debris[8][3] = 1;
-    object_sequence_definitions[38].debris[9][0] = 7; object_sequence_definitions[38].debris[9][1] = 1; object_sequence_definitions[38].debris[9][2] = 4; object_sequence_definitions[38].debris[9][3] = 1;
-    object_sequence_definitions[38].debris[10][0] = 8; object_sequence_definitions[38].debris[10][1] = 1; object_sequence_definitions[38].debris[10][2] = 5; object_sequence_definitions[38].debris[10][3] = 1;
-    object_sequence_definitions[38].debris[11][0] = 9; object_sequence_definitions[38].debris[11][1] = 1; object_sequence_definitions[38].debris[11][2] = 5; object_sequence_definitions[38].debris[11][3] = 1;
-    object_sequence_definitions[38].sounds[0] = 95; object_sequence_definitions[38].sounds[1] = 96; object_sequence_definitions[38].sounds[2] = 97; object_sequence_definitions[38].sounds[3] = 98;
-    object_sequence_definitions[38].sounds[4] = 95; object_sequence_definitions[38].sounds[5] = 96; object_sequence_definitions[38].sounds[6] = 97; object_sequence_definitions[38].sounds[7] = 98;
-    /* Sequence 39. */
-    object_sequence_definitions[39].start = 957; object_sequence_definitions[39].end = 966; object_sequence_definitions[39].final = 0; object_sequence_definitions[39].next = 0;
-    object_sequence_definitions[39].sounds[0] = 95; object_sequence_definitions[39].sounds[1] = 96; object_sequence_definitions[39].sounds[2] = 97; object_sequence_definitions[39].sounds[3] = 98;
-    object_sequence_definitions[39].sounds[4] = 95; object_sequence_definitions[39].sounds[5] = 96; object_sequence_definitions[39].sounds[6] = 97; object_sequence_definitions[39].sounds[7] = 98;
-    /* Sequence 40. */
-    object_sequence_definitions[40].start = 917; object_sequence_definitions[40].end = 926; object_sequence_definitions[40].final = 0; object_sequence_definitions[40].next = 0;
-    object_sequence_definitions[40].debris[0][0] = 53; object_sequence_definitions[40].debris[0][1] = 1; object_sequence_definitions[40].debris[0][2] = 5; object_sequence_definitions[40].debris[0][3] = 0;
-    object_sequence_definitions[40].debris[1][0] = 54; object_sequence_definitions[40].debris[1][1] = 1; object_sequence_definitions[40].debris[1][2] = 6; object_sequence_definitions[40].debris[1][3] = 1;
-    object_sequence_definitions[40].debris[2][0] = 55; object_sequence_definitions[40].debris[2][1] = 1; object_sequence_definitions[40].debris[2][2] = 6; object_sequence_definitions[40].debris[2][3] = 0;
-    object_sequence_definitions[40].debris[3][0] = 56; object_sequence_definitions[40].debris[3][1] = 1; object_sequence_definitions[40].debris[3][2] = 5; object_sequence_definitions[40].debris[3][3] = 1;
-    object_sequence_definitions[40].debris[4][0] = 57; object_sequence_definitions[40].debris[4][1] = 1; object_sequence_definitions[40].debris[4][2] = 4; object_sequence_definitions[40].debris[4][3] = 0;
-    object_sequence_definitions[40].debris[5][0] = 56; object_sequence_definitions[40].debris[5][1] = 1; object_sequence_definitions[40].debris[5][2] = 5; object_sequence_definitions[40].debris[5][3] = 0;
-    object_sequence_definitions[40].debris[6][0] = 55; object_sequence_definitions[40].debris[6][1] = 1; object_sequence_definitions[40].debris[6][2] = 6; object_sequence_definitions[40].debris[6][3] = 1;
-    object_sequence_definitions[40].debris[7][0] = 58; object_sequence_definitions[40].debris[7][1] = 1; object_sequence_definitions[40].debris[7][2] = 5; object_sequence_definitions[40].debris[7][3] = 0;
-    object_sequence_definitions[40].debris[8][0] = 53; object_sequence_definitions[40].debris[8][1] = 1; object_sequence_definitions[40].debris[8][2] = 5; object_sequence_definitions[40].debris[8][3] = 1;
-    object_sequence_definitions[40].debris[9][0] = 57; object_sequence_definitions[40].debris[9][1] = 1; object_sequence_definitions[40].debris[9][2] = 4; object_sequence_definitions[40].debris[9][3] = 0;
-    object_sequence_definitions[40].debris[10][0] = 55; object_sequence_definitions[40].debris[10][1] = 1; object_sequence_definitions[40].debris[10][2] = 5; object_sequence_definitions[40].debris[10][3] = 0;
-    object_sequence_definitions[40].debris[11][0] = 56; object_sequence_definitions[40].debris[11][1] = 1; object_sequence_definitions[40].debris[11][2] = 5; object_sequence_definitions[40].debris[11][3] = 0;
-    object_sequence_definitions[40].sounds[0] = 95; object_sequence_definitions[40].sounds[1] = 96; object_sequence_definitions[40].sounds[2] = 97; object_sequence_definitions[40].sounds[3] = 98;
-    object_sequence_definitions[40].sounds[4] = 95; object_sequence_definitions[40].sounds[5] = 96; object_sequence_definitions[40].sounds[6] = 97; object_sequence_definitions[40].sounds[7] = 98;
-    /* Sequence 41. */
-    object_sequence_definitions[41].start = 910; object_sequence_definitions[41].end = 916; object_sequence_definitions[41].final = 0; object_sequence_definitions[41].next = 0;
-    object_sequence_definitions[41].debris[0][0] = 53; object_sequence_definitions[41].debris[0][1] = 1; object_sequence_definitions[41].debris[0][2] = 5; object_sequence_definitions[41].debris[0][3] = 1;
-    object_sequence_definitions[41].debris[1][0] = 54; object_sequence_definitions[41].debris[1][1] = 1; object_sequence_definitions[41].debris[1][2] = 4; object_sequence_definitions[41].debris[1][3] = 1;
-    object_sequence_definitions[41].debris[2][0] = 55; object_sequence_definitions[41].debris[2][1] = 1; object_sequence_definitions[41].debris[2][2] = 4; object_sequence_definitions[41].debris[2][3] = 1;
-    object_sequence_definitions[41].debris[3][0] = 56; object_sequence_definitions[41].debris[3][1] = 1; object_sequence_definitions[41].debris[3][2] = 5; object_sequence_definitions[41].debris[3][3] = 1;
-    object_sequence_definitions[41].debris[4][0] = 57; object_sequence_definitions[41].debris[4][1] = 1; object_sequence_definitions[41].debris[4][2] = 4; object_sequence_definitions[41].debris[4][3] = 1;
-    object_sequence_definitions[41].debris[5][0] = 58; object_sequence_definitions[41].debris[5][1] = 1; object_sequence_definitions[41].debris[5][2] = 4; object_sequence_definitions[41].debris[5][3] = 1;
-    object_sequence_definitions[41].debris[6][0] = 56; object_sequence_definitions[41].debris[6][1] = 1; object_sequence_definitions[41].debris[6][2] = 5; object_sequence_definitions[41].debris[6][3] = 1;
-    object_sequence_definitions[41].debris[7][0] = 55; object_sequence_definitions[41].debris[7][1] = 1; object_sequence_definitions[41].debris[7][2] = 4; object_sequence_definitions[41].debris[7][3] = 1;
-    object_sequence_definitions[41].debris[8][0] = 32; object_sequence_definitions[41].debris[8][1] = 1; object_sequence_definitions[41].debris[8][2] = 4; object_sequence_definitions[41].debris[8][3] = 1;
-    object_sequence_definitions[41].debris[9][0] = 33; object_sequence_definitions[41].debris[9][1] = 1; object_sequence_definitions[41].debris[9][2] = 4; object_sequence_definitions[41].debris[9][3] = 1;
-    object_sequence_definitions[41].debris[10][0] = 34; object_sequence_definitions[41].debris[10][1] = 1; object_sequence_definitions[41].debris[10][2] = 4; object_sequence_definitions[41].debris[10][3] = 1;
-    object_sequence_definitions[41].debris[11][0] = 31; object_sequence_definitions[41].debris[11][1] = 1; object_sequence_definitions[41].debris[11][2] = 5; object_sequence_definitions[41].debris[11][3] = 1;
-    object_sequence_definitions[41].sounds[0] = 95; object_sequence_definitions[41].sounds[1] = 96; object_sequence_definitions[41].sounds[2] = 97; object_sequence_definitions[41].sounds[3] = 98;
-    object_sequence_definitions[41].sounds[4] = 95; object_sequence_definitions[41].sounds[5] = 96; object_sequence_definitions[41].sounds[6] = 97; object_sequence_definitions[41].sounds[7] = 98;
-    /* Sequence 42. */
-    object_sequence_definitions[42].start = 827; object_sequence_definitions[42].end = 832; object_sequence_definitions[42].final = 0; object_sequence_definitions[42].next = 0;
-    object_sequence_definitions[42].debris[0][0] = 52; object_sequence_definitions[42].debris[0][1] = 1; object_sequence_definitions[42].debris[0][2] = 4; object_sequence_definitions[42].debris[0][3] = 0;
-    object_sequence_definitions[42].debris[1][0] = 53; object_sequence_definitions[42].debris[1][1] = 0; object_sequence_definitions[42].debris[1][2] = 6; object_sequence_definitions[42].debris[1][3] = 0;
-    object_sequence_definitions[42].debris[2][0] = 54; object_sequence_definitions[42].debris[2][1] = 0; object_sequence_definitions[42].debris[2][2] = 4; object_sequence_definitions[42].debris[2][3] = 0;
-    object_sequence_definitions[42].debris[3][0] = 55; object_sequence_definitions[42].debris[3][1] = 0; object_sequence_definitions[42].debris[3][2] = 4; object_sequence_definitions[42].debris[3][3] = 0;
-    object_sequence_definitions[42].debris[4][0] = 56; object_sequence_definitions[42].debris[4][1] = 0; object_sequence_definitions[42].debris[4][2] = 3; object_sequence_definitions[42].debris[4][3] = 0;
-    object_sequence_definitions[42].debris[5][0] = 57; object_sequence_definitions[42].debris[5][1] = 0; object_sequence_definitions[42].debris[5][2] = 2; object_sequence_definitions[42].debris[5][3] = 0;
-    object_sequence_definitions[42].debris[6][0] = 58; object_sequence_definitions[42].debris[6][1] = 0; object_sequence_definitions[42].debris[6][2] = 3; object_sequence_definitions[42].debris[6][3] = 0;
-    object_sequence_definitions[42].debris[7][0] = 52; object_sequence_definitions[42].debris[7][1] = 1; object_sequence_definitions[42].debris[7][2] = 4; object_sequence_definitions[42].debris[7][3] = 0;
-    object_sequence_definitions[42].debris[8][0] = 52; object_sequence_definitions[42].debris[8][1] = 1; object_sequence_definitions[42].debris[8][2] = 6; object_sequence_definitions[42].debris[8][3] = 0;
-    object_sequence_definitions[42].debris[9][0] = 52; object_sequence_definitions[42].debris[9][1] = 1; object_sequence_definitions[42].debris[9][2] = 5; object_sequence_definitions[42].debris[9][3] = 0;
-    object_sequence_definitions[42].sounds[0] = 95; object_sequence_definitions[42].sounds[1] = 96; object_sequence_definitions[42].sounds[2] = 97; object_sequence_definitions[42].sounds[3] = 98;
-    object_sequence_definitions[42].sounds[4] = 95; object_sequence_definitions[42].sounds[5] = 96; object_sequence_definitions[42].sounds[6] = 97; object_sequence_definitions[42].sounds[7] = 98;
-    /* Sequence 43. */
-    object_sequence_definitions[43].start = 886; object_sequence_definitions[43].end = 890; object_sequence_definitions[43].final = 890; object_sequence_definitions[43].next = 43;
-    /* Sequence 44. */
-    object_sequence_definitions[44].start = 942; object_sequence_definitions[44].end = 944; object_sequence_definitions[44].final = 944; object_sequence_definitions[44].next = 44;
-    /* Sequence 45. */
-    object_sequence_definitions[45].start = 945; object_sequence_definitions[45].end = 947; object_sequence_definitions[45].final = 947; object_sequence_definitions[45].next = 45;
-    /* Sequence 46. */
-    object_sequence_definitions[46].start = 2662; object_sequence_definitions[46].end = 2670; object_sequence_definitions[46].final = 2671; object_sequence_definitions[46].next = 47;
-    object_sequence_definitions[46].sounds[0] = 89; object_sequence_definitions[46].sounds[1] = 90; object_sequence_definitions[46].sounds[2] = 91; object_sequence_definitions[46].sounds[3] = 92;
-    object_sequence_definitions[46].sounds[4] = 89; object_sequence_definitions[46].sounds[5] = 90; object_sequence_definitions[46].sounds[6] = 91; object_sequence_definitions[46].sounds[7] = 92;
-    /* Sequence 47. */
-    object_sequence_definitions[47].start = 2662; object_sequence_definitions[47].end = 2670; object_sequence_definitions[47].final = 2671; object_sequence_definitions[47].next = 47;
-    /* Sequence 48. */
-    object_sequence_definitions[48].start = 866; object_sequence_definitions[48].end = 869; object_sequence_definitions[48].final = 0; object_sequence_definitions[48].next = 0;
-    object_sequence_definitions[48].sounds[0] = 80; object_sequence_definitions[48].sounds[1] = 80; object_sequence_definitions[48].sounds[2] = 80; object_sequence_definitions[48].sounds[3] = 80;
-    object_sequence_definitions[48].sounds[4] = 80; object_sequence_definitions[48].sounds[5] = 80; object_sequence_definitions[48].sounds[6] = 80; object_sequence_definitions[48].sounds[7] = 80;
-    /* Sequence 49. */
-    object_sequence_definitions[49].start = 1200; object_sequence_definitions[49].end = 1205; object_sequence_definitions[49].final = 1206; object_sequence_definitions[49].next = 0;
-    object_sequence_definitions[49].debris[0][0] = 75; object_sequence_definitions[49].debris[0][1] = 1; object_sequence_definitions[49].debris[0][2] = 4; object_sequence_definitions[49].debris[0][3] = 0;
-    object_sequence_definitions[49].debris[1][0] = 76; object_sequence_definitions[49].debris[1][1] = 1; object_sequence_definitions[49].debris[1][2] = 3; object_sequence_definitions[49].debris[1][3] = 0;
-    object_sequence_definitions[49].debris[2][0] = 77; object_sequence_definitions[49].debris[2][1] = 1; object_sequence_definitions[49].debris[2][2] = 3; object_sequence_definitions[49].debris[2][3] = 0;
-    object_sequence_definitions[49].debris[3][0] = 78; object_sequence_definitions[49].debris[3][1] = 1; object_sequence_definitions[49].debris[3][2] = 3; object_sequence_definitions[49].debris[3][3] = 0;
-    object_sequence_definitions[49].debris[4][0] = 75; object_sequence_definitions[49].debris[4][1] = 1; object_sequence_definitions[49].debris[4][2] = 3; object_sequence_definitions[49].debris[4][3] = 0;
-    object_sequence_definitions[49].debris[5][0] = 76; object_sequence_definitions[49].debris[5][1] = 1; object_sequence_definitions[49].debris[5][2] = 3; object_sequence_definitions[49].debris[5][3] = 0;
-    object_sequence_definitions[49].debris[6][0] = 77; object_sequence_definitions[49].debris[6][1] = 1; object_sequence_definitions[49].debris[6][2] = 3; object_sequence_definitions[49].debris[6][3] = 0;
-    object_sequence_definitions[49].debris[7][0] = 78; object_sequence_definitions[49].debris[7][1] = 1; object_sequence_definitions[49].debris[7][2] = 3; object_sequence_definitions[49].debris[7][3] = 0;
-    object_sequence_definitions[49].debris[8][0] = 75; object_sequence_definitions[49].debris[8][1] = 1; object_sequence_definitions[49].debris[8][2] = 3; object_sequence_definitions[49].debris[8][3] = 0;
-    object_sequence_definitions[49].debris[9][0] = 76; object_sequence_definitions[49].debris[9][1] = 1; object_sequence_definitions[49].debris[9][2] = 3; object_sequence_definitions[49].debris[9][3] = 0;
-    object_sequence_definitions[49].debris[10][0] = 77; object_sequence_definitions[49].debris[10][1] = 1; object_sequence_definitions[49].debris[10][2] = 3; object_sequence_definitions[49].debris[10][3] = 0;
-    object_sequence_definitions[49].debris[11][0] = 78; object_sequence_definitions[49].debris[11][1] = 1; object_sequence_definitions[49].debris[11][2] = 3; object_sequence_definitions[49].debris[11][3] = 0;
-    object_sequence_definitions[49].sounds[0] = 95; object_sequence_definitions[49].sounds[1] = 96; object_sequence_definitions[49].sounds[2] = 97; object_sequence_definitions[49].sounds[3] = 98;
-    object_sequence_definitions[49].sounds[4] = 95; object_sequence_definitions[49].sounds[5] = 96; object_sequence_definitions[49].sounds[6] = 97; object_sequence_definitions[49].sounds[7] = 98;
-    /* Sequence 50: barrel sequence. */
-    object_sequence_definitions[50].start = 1014; object_sequence_definitions[50].end = 1019; object_sequence_definitions[50].final = 0; object_sequence_definitions[50].next = 0;
-    object_sequence_definitions[50].debris[0][0] = 59; object_sequence_definitions[50].debris[0][1] = 1; object_sequence_definitions[50].debris[0][2] = 4; object_sequence_definitions[50].debris[0][3] = 0;
-    object_sequence_definitions[50].debris[1][0] = 60; object_sequence_definitions[50].debris[1][1] = 2; object_sequence_definitions[50].debris[1][2] = 3; object_sequence_definitions[50].debris[1][3] = 0;
-    object_sequence_definitions[50].debris[2][0] = 61; object_sequence_definitions[50].debris[2][1] = 2; object_sequence_definitions[50].debris[2][2] = 5; object_sequence_definitions[50].debris[2][3] = 0;
-    object_sequence_definitions[50].debris[3][0] = 62; object_sequence_definitions[50].debris[3][1] = 2; object_sequence_definitions[50].debris[3][2] = 3; object_sequence_definitions[50].debris[3][3] = 0;
-    object_sequence_definitions[50].debris[4][0] = 63; object_sequence_definitions[50].debris[4][1] = 2; object_sequence_definitions[50].debris[4][2] = 2; object_sequence_definitions[50].debris[4][3] = 0;
-    object_sequence_definitions[50].debris[5][0] = 64; object_sequence_definitions[50].debris[5][1] = 2; object_sequence_definitions[50].debris[5][2] = 4; object_sequence_definitions[50].debris[5][3] = 0;
-    object_sequence_definitions[50].debris[6][0] = 65; object_sequence_definitions[50].debris[6][1] = 2; object_sequence_definitions[50].debris[6][2] = 4; object_sequence_definitions[50].debris[6][3] = 0;
-    object_sequence_definitions[50].debris[7][0] = 62; object_sequence_definitions[50].debris[7][1] = 2; object_sequence_definitions[50].debris[7][2] = 3; object_sequence_definitions[50].debris[7][3] = 0;
-    object_sequence_definitions[50].debris[8][0] = 63; object_sequence_definitions[50].debris[8][1] = 2; object_sequence_definitions[50].debris[8][2] = 2; object_sequence_definitions[50].debris[8][3] = 0;
-    object_sequence_definitions[50].debris[9][0] = 64; object_sequence_definitions[50].debris[9][1] = 2; object_sequence_definitions[50].debris[9][2] = 4; object_sequence_definitions[50].debris[9][3] = 0;
-    object_sequence_definitions[50].debris[10][0] = 72; object_sequence_definitions[50].debris[10][1] = 0; object_sequence_definitions[50].debris[10][2] = 2; object_sequence_definitions[50].debris[10][3] = 0;
-    object_sequence_definitions[50].debris[11][0] = 73; object_sequence_definitions[50].debris[11][1] = 0; object_sequence_definitions[50].debris[11][2] = 2; object_sequence_definitions[50].debris[11][3] = 0;
-    object_sequence_definitions[50].sounds[0] = 103; object_sequence_definitions[50].sounds[1] = 104; object_sequence_definitions[50].sounds[2] = 103; object_sequence_definitions[50].sounds[3] = 104;
-    object_sequence_definitions[50].sounds[4] = 103; object_sequence_definitions[50].sounds[5] = 104; object_sequence_definitions[50].sounds[6] = 103; object_sequence_definitions[50].sounds[7] = 104;
-    /* Sequence 51. */
-    object_sequence_definitions[51].start = 1008; object_sequence_definitions[51].end = 1013; object_sequence_definitions[51].final = 1013; object_sequence_definitions[51].next = 51;
-    /* Sequence 52. */
-    object_sequence_definitions[52].start = 358; object_sequence_definitions[52].end = 361; object_sequence_definitions[52].final = 361; object_sequence_definitions[52].next = 0;
-    /* Sequence 53. */
-    object_sequence_definitions[53].start = 1014; object_sequence_definitions[53].end = 1019; object_sequence_definitions[53].final = 0; object_sequence_definitions[53].next = 0;
-    object_sequence_definitions[53].debris[0][0] = 59; object_sequence_definitions[53].debris[0][1] = 1; object_sequence_definitions[53].debris[0][2] = 4; object_sequence_definitions[53].debris[0][3] = 0;
-    object_sequence_definitions[53].debris[1][0] = 60; object_sequence_definitions[53].debris[1][1] = 2; object_sequence_definitions[53].debris[1][2] = 3; object_sequence_definitions[53].debris[1][3] = 0;
-    object_sequence_definitions[53].debris[2][0] = 61; object_sequence_definitions[53].debris[2][1] = 2; object_sequence_definitions[53].debris[2][2] = 5; object_sequence_definitions[53].debris[2][3] = 0;
-    object_sequence_definitions[53].debris[3][0] = 62; object_sequence_definitions[53].debris[3][1] = 2; object_sequence_definitions[53].debris[3][2] = 3; object_sequence_definitions[53].debris[3][3] = 0;
-    object_sequence_definitions[53].debris[4][0] = 63; object_sequence_definitions[53].debris[4][1] = 2; object_sequence_definitions[53].debris[4][2] = 2; object_sequence_definitions[53].debris[4][3] = 0;
-    object_sequence_definitions[53].debris[5][0] = 64; object_sequence_definitions[53].debris[5][1] = 2; object_sequence_definitions[53].debris[5][2] = 4; object_sequence_definitions[53].debris[5][3] = 0;
-    object_sequence_definitions[53].debris[6][0] = 65; object_sequence_definitions[53].debris[6][1] = 2; object_sequence_definitions[53].debris[6][2] = 4; object_sequence_definitions[53].debris[6][3] = 0;
-    object_sequence_definitions[53].debris[7][0] = 62; object_sequence_definitions[53].debris[7][1] = 2; object_sequence_definitions[53].debris[7][2] = 3; object_sequence_definitions[53].debris[7][3] = 0;
-    object_sequence_definitions[53].debris[8][0] = 63; object_sequence_definitions[53].debris[8][1] = 2; object_sequence_definitions[53].debris[8][2] = 2; object_sequence_definitions[53].debris[8][3] = 0;
-    object_sequence_definitions[53].debris[9][0] = 64; object_sequence_definitions[53].debris[9][1] = 2; object_sequence_definitions[53].debris[9][2] = 4; object_sequence_definitions[53].debris[9][3] = 0;
-    object_sequence_definitions[53].debris[10][0] = 65; object_sequence_definitions[53].debris[10][1] = 1; object_sequence_definitions[53].debris[10][2] = 2; object_sequence_definitions[53].debris[10][3] = 0;
-    object_sequence_definitions[53].debris[11][0] = 74; object_sequence_definitions[53].debris[11][1] = 0; object_sequence_definitions[53].debris[11][2] = 2; object_sequence_definitions[53].debris[11][3] = 0;
-    object_sequence_definitions[53].sounds[0] = 103; object_sequence_definitions[53].sounds[1] = 104; object_sequence_definitions[53].sounds[2] = 103; object_sequence_definitions[53].sounds[3] = 104;
-    object_sequence_definitions[53].sounds[4] = 103; object_sequence_definitions[53].sounds[5] = 104; object_sequence_definitions[53].sounds[6] = 103; object_sequence_definitions[53].sounds[7] = 104;
-    /* Sequence 54. */
-    object_sequence_definitions[54].start = 2552; object_sequence_definitions[54].end = 2560; object_sequence_definitions[54].final = 2561; object_sequence_definitions[54].next = 6;
-    object_sequence_definitions[54].debris[0][0] = 37; object_sequence_definitions[54].debris[0][1] = 1; object_sequence_definitions[54].debris[0][2] = 5; object_sequence_definitions[54].debris[0][3] = 0;
-    object_sequence_definitions[54].debris[1][0] = 88; object_sequence_definitions[54].debris[1][1] = 0; object_sequence_definitions[54].debris[1][2] = 3; object_sequence_definitions[54].debris[1][3] = 0;
-    object_sequence_definitions[54].debris[2][0] = 88; object_sequence_definitions[54].debris[2][1] = 1; object_sequence_definitions[54].debris[2][2] = 4; object_sequence_definitions[54].debris[2][3] = 0;
-    object_sequence_definitions[54].debris[3][0] = 88; object_sequence_definitions[54].debris[3][1] = 1; object_sequence_definitions[54].debris[3][2] = 5; object_sequence_definitions[54].debris[3][3] = 0;
-    object_sequence_definitions[54].debris[4][0] = 88; object_sequence_definitions[54].debris[4][1] = 1; object_sequence_definitions[54].debris[4][2] = 4; object_sequence_definitions[54].debris[4][3] = 0;
-    object_sequence_definitions[54].debris[5][0] = 88; object_sequence_definitions[54].debris[5][1] = 1; object_sequence_definitions[54].debris[5][2] = 4; object_sequence_definitions[54].debris[5][3] = 0;
-    object_sequence_definitions[54].debris[6][0] = 88; object_sequence_definitions[54].debris[6][1] = 1; object_sequence_definitions[54].debris[6][2] = 5; object_sequence_definitions[54].debris[6][3] = 0;
-    object_sequence_definitions[54].debris[7][0] = 88; object_sequence_definitions[54].debris[7][1] = 1; object_sequence_definitions[54].debris[7][2] = 5; object_sequence_definitions[54].debris[7][3] = 0;
-    object_sequence_definitions[54].debris[8][0] = 88; object_sequence_definitions[54].debris[8][1] = 1; object_sequence_definitions[54].debris[8][2] = 3; object_sequence_definitions[54].debris[8][3] = 0;
-    object_sequence_definitions[54].sounds[0] = 60; object_sequence_definitions[54].sounds[1] = 61; object_sequence_definitions[54].sounds[2] = 62; object_sequence_definitions[54].sounds[3] = 63;
-    object_sequence_definitions[54].sounds[4] = 60; object_sequence_definitions[54].sounds[5] = 61; object_sequence_definitions[54].sounds[6] = 62; object_sequence_definitions[54].sounds[7] = 63;
-    /* Sequence 55: barrel sequence. */
-    object_sequence_definitions[55].start = 1014; object_sequence_definitions[55].end = 1019; object_sequence_definitions[55].final = 0; object_sequence_definitions[55].next = 0;
-    object_sequence_definitions[55].debris[0][0] = 59; object_sequence_definitions[55].debris[0][1] = 1; object_sequence_definitions[55].debris[0][2] = 4; object_sequence_definitions[55].debris[0][3] = 0;
-    object_sequence_definitions[55].debris[1][0] = 60; object_sequence_definitions[55].debris[1][1] = 2; object_sequence_definitions[55].debris[1][2] = 3; object_sequence_definitions[55].debris[1][3] = 0;
-    object_sequence_definitions[55].debris[2][0] = 61; object_sequence_definitions[55].debris[2][1] = 2; object_sequence_definitions[55].debris[2][2] = 5; object_sequence_definitions[55].debris[2][3] = 0;
-    object_sequence_definitions[55].debris[3][0] = 62; object_sequence_definitions[55].debris[3][1] = 2; object_sequence_definitions[55].debris[3][2] = 3; object_sequence_definitions[55].debris[3][3] = 0;
-    object_sequence_definitions[55].debris[4][0] = 63; object_sequence_definitions[55].debris[4][1] = 2; object_sequence_definitions[55].debris[4][2] = 2; object_sequence_definitions[55].debris[4][3] = 0;
-    object_sequence_definitions[55].debris[5][0] = 64; object_sequence_definitions[55].debris[5][1] = 2; object_sequence_definitions[55].debris[5][2] = 4; object_sequence_definitions[55].debris[5][3] = 0;
-    object_sequence_definitions[55].debris[6][0] = 65; object_sequence_definitions[55].debris[6][1] = 2; object_sequence_definitions[55].debris[6][2] = 4; object_sequence_definitions[55].debris[6][3] = 0;
-    object_sequence_definitions[55].debris[7][0] = 62; object_sequence_definitions[55].debris[7][1] = 2; object_sequence_definitions[55].debris[7][2] = 3; object_sequence_definitions[55].debris[7][3] = 0;
-    object_sequence_definitions[55].debris[8][0] = 63; object_sequence_definitions[55].debris[8][1] = 2; object_sequence_definitions[55].debris[8][2] = 2; object_sequence_definitions[55].debris[8][3] = 0;
-    object_sequence_definitions[55].debris[9][0] = 64; object_sequence_definitions[55].debris[9][1] = 2; object_sequence_definitions[55].debris[9][2] = 4; object_sequence_definitions[55].debris[9][3] = 0;
-    object_sequence_definitions[55].debris[10][0] = 65; object_sequence_definitions[55].debris[10][1] = 1; object_sequence_definitions[55].debris[10][2] = 2; object_sequence_definitions[55].debris[10][3] = 0;
-    object_sequence_definitions[55].debris[11][0] = 62; object_sequence_definitions[55].debris[11][1] = 1; object_sequence_definitions[55].debris[11][2] = 3; object_sequence_definitions[55].debris[11][3] = 0;
-    object_sequence_definitions[55].sounds[0] = 103; object_sequence_definitions[55].sounds[1] = 104; object_sequence_definitions[55].sounds[2] = 103; object_sequence_definitions[55].sounds[3] = 104;
-    object_sequence_definitions[55].sounds[4] = 103; object_sequence_definitions[55].sounds[5] = 104; object_sequence_definitions[55].sounds[6] = 103; object_sequence_definitions[55].sounds[7] = 104;
-    /* Sequence 56. */
-    object_sequence_definitions[56].start = 1213; object_sequence_definitions[56].end = 1218; object_sequence_definitions[56].final = 863; object_sequence_definitions[56].next = 0;
-    object_sequence_definitions[56].debris[0][0] = 75; object_sequence_definitions[56].debris[0][1] = 1; object_sequence_definitions[56].debris[0][2] = 4; object_sequence_definitions[56].debris[0][3] = 0;
-    object_sequence_definitions[56].debris[1][0] = 76; object_sequence_definitions[56].debris[1][1] = 1; object_sequence_definitions[56].debris[1][2] = 3; object_sequence_definitions[56].debris[1][3] = 0;
-    object_sequence_definitions[56].debris[2][0] = 77; object_sequence_definitions[56].debris[2][1] = 1; object_sequence_definitions[56].debris[2][2] = 3; object_sequence_definitions[56].debris[2][3] = 0;
-    object_sequence_definitions[56].debris[3][0] = 78; object_sequence_definitions[56].debris[3][1] = 1; object_sequence_definitions[56].debris[3][2] = 3; object_sequence_definitions[56].debris[3][3] = 0;
-    object_sequence_definitions[56].debris[4][0] = 75; object_sequence_definitions[56].debris[4][1] = 1; object_sequence_definitions[56].debris[4][2] = 3; object_sequence_definitions[56].debris[4][3] = 0;
-    object_sequence_definitions[56].debris[5][0] = 76; object_sequence_definitions[56].debris[5][1] = 1; object_sequence_definitions[56].debris[5][2] = 3; object_sequence_definitions[56].debris[5][3] = 0;
-    object_sequence_definitions[56].debris[6][0] = 77; object_sequence_definitions[56].debris[6][1] = 1; object_sequence_definitions[56].debris[6][2] = 3; object_sequence_definitions[56].debris[6][3] = 0;
-    object_sequence_definitions[56].debris[7][0] = 78; object_sequence_definitions[56].debris[7][1] = 1; object_sequence_definitions[56].debris[7][2] = 3; object_sequence_definitions[56].debris[7][3] = 0;
-    object_sequence_definitions[56].debris[8][0] = 75; object_sequence_definitions[56].debris[8][1] = 1; object_sequence_definitions[56].debris[8][2] = 3; object_sequence_definitions[56].debris[8][3] = 0;
-    object_sequence_definitions[56].debris[9][0] = 76; object_sequence_definitions[56].debris[9][1] = 1; object_sequence_definitions[56].debris[9][2] = 3; object_sequence_definitions[56].debris[9][3] = 0;
-    object_sequence_definitions[56].debris[10][0] = 77; object_sequence_definitions[56].debris[10][1] = 1; object_sequence_definitions[56].debris[10][2] = 3; object_sequence_definitions[56].debris[10][3] = 0;
-    object_sequence_definitions[56].debris[11][0] = 78; object_sequence_definitions[56].debris[11][1] = 1; object_sequence_definitions[56].debris[11][2] = 3; object_sequence_definitions[56].debris[11][3] = 0;
-    object_sequence_definitions[56].sounds[0] = 95; object_sequence_definitions[56].sounds[1] = 96; object_sequence_definitions[56].sounds[2] = 97; object_sequence_definitions[56].sounds[3] = 98;
-    object_sequence_definitions[56].sounds[4] = 95; object_sequence_definitions[56].sounds[5] = 96; object_sequence_definitions[56].sounds[6] = 97; object_sequence_definitions[56].sounds[7] = 98;
-    /* Sequence 57. */
-    object_sequence_definitions[57].start = 1219; object_sequence_definitions[57].end = 1219; object_sequence_definitions[57].final = 1219; object_sequence_definitions[57].next = 59;
-    object_sequence_definitions[57].debris[0][0] = 79; object_sequence_definitions[57].debris[0][1] = 3; object_sequence_definitions[57].debris[0][2] = 6; object_sequence_definitions[57].debris[0][3] = 0;
-    object_sequence_definitions[57].debris[1][0] = 80; object_sequence_definitions[57].debris[1][1] = 2; object_sequence_definitions[57].debris[1][2] = 5; object_sequence_definitions[57].debris[1][3] = 0;
-    object_sequence_definitions[57].debris[2][0] = 81; object_sequence_definitions[57].debris[2][1] = 3; object_sequence_definitions[57].debris[2][2] = 5; object_sequence_definitions[57].debris[2][3] = 1;
-    object_sequence_definitions[57].debris[3][0] = 79; object_sequence_definitions[57].debris[3][1] = 2; object_sequence_definitions[57].debris[3][2] = 5; object_sequence_definitions[57].debris[3][3] = 1;
-    object_sequence_definitions[57].debris[4][0] = 80; object_sequence_definitions[57].debris[4][1] = 4; object_sequence_definitions[57].debris[4][2] = 6; object_sequence_definitions[57].debris[4][3] = 0;
-    object_sequence_definitions[57].debris[5][0] = 81; object_sequence_definitions[57].debris[5][1] = 3; object_sequence_definitions[57].debris[5][2] = 5; object_sequence_definitions[57].debris[5][3] = 1;
-    object_sequence_definitions[57].debris[6][0] = 79; object_sequence_definitions[57].debris[6][1] = 3; object_sequence_definitions[57].debris[6][2] = 6; object_sequence_definitions[57].debris[6][3] = 0;
-    object_sequence_definitions[57].debris[7][0] = 80; object_sequence_definitions[57].debris[7][1] = 4; object_sequence_definitions[57].debris[7][2] = 5; object_sequence_definitions[57].debris[7][3] = 1;
-    object_sequence_definitions[57].debris[8][0] = 81; object_sequence_definitions[57].debris[8][1] = 2; object_sequence_definitions[57].debris[8][2] = 6; object_sequence_definitions[57].debris[8][3] = 0;
-    object_sequence_definitions[57].debris[9][0] = 80; object_sequence_definitions[57].debris[9][1] = 3; object_sequence_definitions[57].debris[9][2] = 5; object_sequence_definitions[57].debris[9][3] = 1;
-    object_sequence_definitions[57].sounds[0] = 100; object_sequence_definitions[57].sounds[1] = 101; object_sequence_definitions[57].sounds[2] = 102; object_sequence_definitions[57].sounds[3] = 100;
-    object_sequence_definitions[57].sounds[4] = 101; object_sequence_definitions[57].sounds[5] = 102; object_sequence_definitions[57].sounds[6] = 100; object_sequence_definitions[57].sounds[7] = 101;
-    /* Sequence 58. */
-    object_sequence_definitions[58].start = 1233; object_sequence_definitions[58].end = 1236; object_sequence_definitions[58].final = 1236; object_sequence_definitions[58].next = 58;
-    /* Sequence 59. */
-    object_sequence_definitions[59].start = 1220; object_sequence_definitions[59].end = 1220; object_sequence_definitions[59].final = 1220; object_sequence_definitions[59].next = 0;
-    object_sequence_definitions[59].sounds[0] = 100; object_sequence_definitions[59].sounds[1] = 101; object_sequence_definitions[59].sounds[2] = 102; object_sequence_definitions[59].sounds[3] = 100;
-    object_sequence_definitions[59].sounds[4] = 101; object_sequence_definitions[59].sounds[5] = 102; object_sequence_definitions[59].sounds[6] = 100; object_sequence_definitions[59].sounds[7] = 101;
-    /* Sequence 60. */
-    object_sequence_definitions[60].start = 974; object_sequence_definitions[60].end = 977; object_sequence_definitions[60].final = 977; object_sequence_definitions[60].next = 0;
-    /* Sequence 61: grate sequence. */
-    object_sequence_definitions[61].start = 1408; object_sequence_definitions[61].end = 1408; object_sequence_definitions[61].final = 0; object_sequence_definitions[61].next = 0;
-    object_sequence_definitions[61].debris[0][0] = 62; object_sequence_definitions[61].debris[0][1] = 1; object_sequence_definitions[61].debris[0][2] = 3; object_sequence_definitions[61].debris[0][3] = 0;
-    object_sequence_definitions[61].debris[1][0] = 63; object_sequence_definitions[61].debris[1][1] = 1; object_sequence_definitions[61].debris[1][2] = 3; object_sequence_definitions[61].debris[1][3] = 0;
-    object_sequence_definitions[61].debris[2][0] = 64; object_sequence_definitions[61].debris[2][1] = 1; object_sequence_definitions[61].debris[2][2] = 3; object_sequence_definitions[61].debris[2][3] = 0;
-    object_sequence_definitions[61].debris[3][0] = 65; object_sequence_definitions[61].debris[3][1] = 1; object_sequence_definitions[61].debris[3][2] = 3; object_sequence_definitions[61].debris[3][3] = 0;
-    object_sequence_definitions[61].debris[4][0] = 62; object_sequence_definitions[61].debris[4][1] = 1; object_sequence_definitions[61].debris[4][2] = 3; object_sequence_definitions[61].debris[4][3] = 0;
-    object_sequence_definitions[61].debris[5][0] = 63; object_sequence_definitions[61].debris[5][1] = 1; object_sequence_definitions[61].debris[5][2] = 3; object_sequence_definitions[61].debris[5][3] = 0;
-    object_sequence_definitions[61].sounds[0] = 103; object_sequence_definitions[61].sounds[1] = 104; object_sequence_definitions[61].sounds[2] = 103; object_sequence_definitions[61].sounds[3] = 104;
-    object_sequence_definitions[61].sounds[4] = 103; object_sequence_definitions[61].sounds[5] = 104; object_sequence_definitions[61].sounds[6] = 103; object_sequence_definitions[61].sounds[7] = 104;
-    /* Sequence 62. */
-    object_sequence_definitions[62].start = 1426; object_sequence_definitions[62].end = 1431; object_sequence_definitions[62].final = 187; object_sequence_definitions[62].next = 62;
-    /* Sequence 63. */
-    object_sequence_definitions[63].start = 1419; object_sequence_definitions[63].end = 1422; object_sequence_definitions[63].final = 1387; object_sequence_definitions[63].next = 63;
-    /* Sequence 64. */
-    object_sequence_definitions[64].start = 1237; object_sequence_definitions[64].end = 1237; object_sequence_definitions[64].final = 1237; object_sequence_definitions[64].next = 0;
-    object_sequence_definitions[64].debris[0][0] = 82; object_sequence_definitions[64].debris[0][1] = 1; object_sequence_definitions[64].debris[0][2] = 3; object_sequence_definitions[64].debris[0][3] = 1;
-    object_sequence_definitions[64].debris[1][0] = 82; object_sequence_definitions[64].debris[1][1] = 1; object_sequence_definitions[64].debris[1][2] = 3; object_sequence_definitions[64].debris[1][3] = 1;
-    object_sequence_definitions[64].debris[2][0] = 82; object_sequence_definitions[64].debris[2][1] = 1; object_sequence_definitions[64].debris[2][2] = 3; object_sequence_definitions[64].debris[2][3] = 1;
-    object_sequence_definitions[64].sounds[0] = 103; object_sequence_definitions[64].sounds[1] = 104; object_sequence_definitions[64].sounds[2] = 103; object_sequence_definitions[64].sounds[3] = 104;
-    object_sequence_definitions[64].sounds[4] = 103; object_sequence_definitions[64].sounds[5] = 104; object_sequence_definitions[64].sounds[6] = 103; object_sequence_definitions[64].sounds[7] = 104;
-    /* Sequence 65. */
-    object_sequence_definitions[65].start = 364; object_sequence_definitions[65].end = 364; object_sequence_definitions[65].final = 364; object_sequence_definitions[65].next = 0;
-    object_sequence_definitions[65].debris[0][0] = 84; object_sequence_definitions[65].debris[0][1] = 1; object_sequence_definitions[65].debris[0][2] = 4; object_sequence_definitions[65].debris[0][3] = 0;
-    object_sequence_definitions[65].debris[1][0] = 85; object_sequence_definitions[65].debris[1][1] = 1; object_sequence_definitions[65].debris[1][2] = 4; object_sequence_definitions[65].debris[1][3] = 0;
-    object_sequence_definitions[65].debris[2][0] = 86; object_sequence_definitions[65].debris[2][1] = 1; object_sequence_definitions[65].debris[2][2] = 4; object_sequence_definitions[65].debris[2][3] = 0;
-    object_sequence_definitions[65].debris[3][0] = 87; object_sequence_definitions[65].debris[3][1] = 1; object_sequence_definitions[65].debris[3][2] = 4; object_sequence_definitions[65].debris[3][3] = 0;
-    object_sequence_definitions[65].debris[4][0] = 71; object_sequence_definitions[65].debris[4][1] = 1; object_sequence_definitions[65].debris[4][2] = 3; object_sequence_definitions[65].debris[4][3] = 0;
-    object_sequence_definitions[65].debris[5][0] = 71; object_sequence_definitions[65].debris[5][1] = 1; object_sequence_definitions[65].debris[5][2] = 3; object_sequence_definitions[65].debris[5][3] = 0;
-    object_sequence_definitions[65].debris[6][0] = 71; object_sequence_definitions[65].debris[6][1] = 1; object_sequence_definitions[65].debris[6][2] = 4; object_sequence_definitions[65].debris[6][3] = 0;
-    object_sequence_definitions[65].debris[7][0] = 71; object_sequence_definitions[65].debris[7][1] = 2; object_sequence_definitions[65].debris[7][2] = 5; object_sequence_definitions[65].debris[7][3] = 0;
-    object_sequence_definitions[65].debris[8][0] = 71; object_sequence_definitions[65].debris[8][1] = 1; object_sequence_definitions[65].debris[8][2] = 4; object_sequence_definitions[65].debris[8][3] = 0;
-    /* Sequence 66. */
-    object_sequence_definitions[66].start = 807; object_sequence_definitions[66].end = 810; object_sequence_definitions[66].final = 0; object_sequence_definitions[66].next = 0;
-    object_sequence_definitions[66].sounds[0] = 163; object_sequence_definitions[66].sounds[1] = 163; object_sequence_definitions[66].sounds[2] = 163; object_sequence_definitions[66].sounds[3] = 163;
-    object_sequence_definitions[66].sounds[4] = 163; object_sequence_definitions[66].sounds[5] = 163; object_sequence_definitions[66].sounds[6] = 163; object_sequence_definitions[66].sounds[7] = 163;
-    /* Sequence 67. */
-    object_sequence_definitions[67].start = 1509; object_sequence_definitions[67].end = 1509; object_sequence_definitions[67].final = 1509; object_sequence_definitions[67].next = 67;
-    object_sequence_definitions[67].debris[0][0] = 42; object_sequence_definitions[67].debris[0][1] = 0; object_sequence_definitions[67].debris[0][2] = 5; object_sequence_definitions[67].debris[0][3] = 1;
-    object_sequence_definitions[67].debris[1][0] = 42; object_sequence_definitions[67].debris[1][1] = 0; object_sequence_definitions[67].debris[1][2] = 5; object_sequence_definitions[67].debris[1][3] = 1;
-    object_sequence_definitions[67].debris[2][0] = 42; object_sequence_definitions[67].debris[2][1] = 0; object_sequence_definitions[67].debris[2][2] = 5; object_sequence_definitions[67].debris[2][3] = 1;
-    object_sequence_definitions[67].debris[3][0] = 42; object_sequence_definitions[67].debris[3][1] = 0; object_sequence_definitions[67].debris[3][2] = 5; object_sequence_definitions[67].debris[3][3] = 1;
-    object_sequence_definitions[67].debris[4][0] = 42; object_sequence_definitions[67].debris[4][1] = 0; object_sequence_definitions[67].debris[4][2] = 5; object_sequence_definitions[67].debris[4][3] = 1;
-    object_sequence_definitions[67].debris[5][0] = 42; object_sequence_definitions[67].debris[5][1] = 0; object_sequence_definitions[67].debris[5][2] = 5; object_sequence_definitions[67].debris[5][3] = 1;
-    object_sequence_definitions[67].debris[6][0] = 42; object_sequence_definitions[67].debris[6][1] = 0; object_sequence_definitions[67].debris[6][2] = 5; object_sequence_definitions[67].debris[6][3] = 1;
-    object_sequence_definitions[67].debris[7][0] = 42; object_sequence_definitions[67].debris[7][1] = 0; object_sequence_definitions[67].debris[7][2] = 5; object_sequence_definitions[67].debris[7][3] = 1;
-    object_sequence_definitions[67].debris[8][0] = 42; object_sequence_definitions[67].debris[8][1] = 0; object_sequence_definitions[67].debris[8][2] = 5; object_sequence_definitions[67].debris[8][3] = 1;
-    object_sequence_definitions[67].debris[9][0] = 42; object_sequence_definitions[67].debris[9][1] = 0; object_sequence_definitions[67].debris[9][2] = 5; object_sequence_definitions[67].debris[9][3] = 1;
-    /* Sequence 68. */
-    object_sequence_definitions[68].start = 1255; object_sequence_definitions[68].end = 1259; object_sequence_definitions[68].final = 0; object_sequence_definitions[68].next = 0;
-    object_sequence_definitions[68].sounds[0] = 119; object_sequence_definitions[68].sounds[1] = 119; object_sequence_definitions[68].sounds[2] = 119; object_sequence_definitions[68].sounds[3] = 119;
-    object_sequence_definitions[68].sounds[4] = 123; object_sequence_definitions[68].sounds[5] = 123; object_sequence_definitions[68].sounds[6] = 123; object_sequence_definitions[68].sounds[7] = 123;
-    /* Sequence 69. */
-    object_sequence_definitions[69].start = 2288; object_sequence_definitions[69].end = 2292; object_sequence_definitions[69].final = 2292; object_sequence_definitions[69].next = 69;
-    /* Sequence 70. */
-    object_sequence_definitions[70].start = 2552; object_sequence_definitions[70].end = 2560; object_sequence_definitions[70].final = 2561; object_sequence_definitions[70].next = 6;
-    object_sequence_definitions[70].debris[0][0] = 88; object_sequence_definitions[70].debris[0][1] = 0; object_sequence_definitions[70].debris[0][2] = 3; object_sequence_definitions[70].debris[0][3] = 0;
-    object_sequence_definitions[70].debris[1][0] = 88; object_sequence_definitions[70].debris[1][1] = 1; object_sequence_definitions[70].debris[1][2] = 3; object_sequence_definitions[70].debris[1][3] = 0;
-    object_sequence_definitions[70].debris[2][0] = 88; object_sequence_definitions[70].debris[2][1] = 1; object_sequence_definitions[70].debris[2][2] = 4; object_sequence_definitions[70].debris[2][3] = 0;
-    object_sequence_definitions[70].debris[3][0] = 88; object_sequence_definitions[70].debris[3][1] = 1; object_sequence_definitions[70].debris[3][2] = 5; object_sequence_definitions[70].debris[3][3] = 0;
-    object_sequence_definitions[70].debris[4][0] = 88; object_sequence_definitions[70].debris[4][1] = 1; object_sequence_definitions[70].debris[4][2] = 4; object_sequence_definitions[70].debris[4][3] = 0;
-    object_sequence_definitions[70].debris[5][0] = 88; object_sequence_definitions[70].debris[5][1] = 1; object_sequence_definitions[70].debris[5][2] = 4; object_sequence_definitions[70].debris[5][3] = 0;
-    object_sequence_definitions[70].debris[6][0] = 88; object_sequence_definitions[70].debris[6][1] = 1; object_sequence_definitions[70].debris[6][2] = 5; object_sequence_definitions[70].debris[6][3] = 0;
-    object_sequence_definitions[70].debris[7][0] = 88; object_sequence_definitions[70].debris[7][1] = 1; object_sequence_definitions[70].debris[7][2] = 5; object_sequence_definitions[70].debris[7][3] = 0;
-    object_sequence_definitions[70].sounds[0] = 60; object_sequence_definitions[70].sounds[1] = 61; object_sequence_definitions[70].sounds[2] = 62; object_sequence_definitions[70].sounds[3] = 63;
-    object_sequence_definitions[70].sounds[4] = 60; object_sequence_definitions[70].sounds[5] = 61; object_sequence_definitions[70].sounds[6] = 62; object_sequence_definitions[70].sounds[7] = 63;
-    /* Sequence 71. */
-    object_sequence_definitions[71].start = 1450; object_sequence_definitions[71].end = 1450; object_sequence_definitions[71].final = 1450; object_sequence_definitions[71].next = 0;
-    /* Sequence 72. */
-    object_sequence_definitions[72].start = 1449; object_sequence_definitions[72].end = 1449; object_sequence_definitions[72].final = 1449; object_sequence_definitions[72].next = 0;
-    /* Sequence 73. */
-    object_sequence_definitions[73].start = 1437; object_sequence_definitions[73].end = 1437; object_sequence_definitions[73].final = 1437; object_sequence_definitions[73].next = 0;
+    ANIMATION(1, 807, 810, 0, 0);
+    SOUNDS(1, 28, 29, 30, 28, 29, 30, 28, 29);
+
+    ANIMATION(2, 1184, 1185, 1183, 2);
+
+    ANIMATION(3, 341, 345, 346, 0);
+    DEBRIS(3, 0, 4, 1, 3, 1);
+    DEBRIS(3, 1, 5, 1, 3, 1);
+    DEBRIS(3, 2, 6, 1, 3, 1);
+    DEBRIS(3, 3, 7, 1, 3, 1);
+    DEBRIS(3, 4, 8, 1, 3, 1);
+    DEBRIS(3, 5, 9, 1, 3, 1);
+    DEBRIS(3, 6, 10, 1, 3, 1);
+    DEBRIS(3, 7, 11, 1, 3, 1);
+    DEBRIS(3, 8, 7, 1, 3, 1);
+    DEBRIS(3, 9, 8, 1, 3, 1);
+    DEBRIS(3, 10, 9, 1, 3, 1);
+    DEBRIS(3, 11, 10, 1, 3, 1);
+    SOUNDS(3, 100, 101, 102, 100, 101, 102, 100, 101);
+
+    ANIMATION(4, 827, 832, 0, 0);
+    DEBRIS(4, 0, 31, 0, 5, 1);
+    DEBRIS(4, 1, 32, 0, 5, 1);
+    DEBRIS(4, 2, 33, 0, 5, 1);
+    DEBRIS(4, 3, 34, 0, 5, 1);
+    DEBRIS(4, 4, 31, 0, 5, 1);
+    DEBRIS(4, 5, 32, 0, 5, 1);
+    DEBRIS(4, 6, 33, 0, 5, 1);
+    DEBRIS(4, 7, 34, 0, 5, 1);
+    DEBRIS(4, 8, 31, 0, 5, 1);
+    DEBRIS(4, 9, 32, 0, 5, 1);
+    DEBRIS(4, 10, 33, 0, 5, 1);
+    DEBRIS(4, 11, 34, 0, 5, 1);
+    SOUNDS(4, 93, 94, 93, 93, 94, 96, 97, 94);
+
+    ANIMATION(5, 2477, 2485, 2486, 11);
+    DEBRIS(5, 0, 71, 0, 3, 0);
+    DEBRIS(5, 1, 71, 1, 3, 0);
+    DEBRIS(5, 2, 71, 1, 4, 0);
+    DEBRIS(5, 3, 71, 1, 5, 0);
+    DEBRIS(5, 4, 71, 1, 4, 0);
+    DEBRIS(5, 5, 71, 1, 4, 0);
+    DEBRIS(5, 6, 71, 1, 5, 0);
+    DEBRIS(5, 7, 71, 1, 5, 0);
+    SOUNDS(5, 40, 41, 42, 43, 44, 45, 42, 40);
+
+    ANIMATION(6, 2552, 2560, 2561, 6);
+
+    ANIMATION(7, 2552, 2560, 2561, 6);
+    DEBRIS(7, 0, 25, 1, 5, 0);
+    DEBRIS(7, 1, 37, 1, 5, 0);
+    DEBRIS(7, 2, 88, 1, 4, 0);
+    DEBRIS(7, 3, 88, 1, 5, 0);
+    DEBRIS(7, 4, 88, 1, 4, 0);
+    DEBRIS(7, 5, 88, 1, 4, 0);
+    DEBRIS(7, 6, 88, 1, 5, 0);
+    DEBRIS(7, 7, 88, 1, 5, 0);
+    SOUNDS(7, 60, 61, 62, 63, 60, 61, 62, 63);
+
+    ANIMATION(8, 2552, 2560, 2561, 6);
+    DEBRIS(8, 0, 24, 1, 5, 0);
+    DEBRIS(8, 1, 37, 1, 5, 0);
+    DEBRIS(8, 2, 88, 1, 4, 0);
+    DEBRIS(8, 3, 88, 1, 5, 0);
+    DEBRIS(8, 4, 88, 1, 4, 0);
+    DEBRIS(8, 5, 88, 1, 4, 0);
+    DEBRIS(8, 6, 88, 1, 5, 0);
+    DEBRIS(8, 7, 88, 1, 5, 0);
+    SOUNDS(8, 60, 61, 62, 63, 60, 61, 62, 63);
+
+    ANIMATION(9, 2552, 2560, 2561, 6);
+    DEBRIS(9, 0, 26, 1, 5, 0);
+    DEBRIS(9, 1, 37, 1, 5, 0);
+    DEBRIS(9, 2, 88, 1, 4, 0);
+    DEBRIS(9, 3, 88, 1, 5, 0);
+    DEBRIS(9, 4, 88, 1, 4, 0);
+    DEBRIS(9, 5, 88, 1, 4, 0);
+    DEBRIS(9, 6, 88, 1, 5, 0);
+    DEBRIS(9, 7, 88, 1, 5, 0);
+    SOUNDS(9, 60, 61, 62, 63, 60, 61, 62, 63);
+
+    ANIMATION(10, 803, 806, 0, 0);
+    SOUNDS(10, 47, 48, 49, 47, 48, 49, 47, 48);
+
+    ANIMATION(11, 2396, 2404, 2405, 11);
+
+    ANIMATION(12, 1386, 1386, 1386, 0);
+
+    ANIMATION(13, 910, 915, 0, 0);
+    DEBRIS(13, 0, 41, 1, 3, 1);
+    DEBRIS(13, 1, 41, 1, 3, 1);
+    DEBRIS(13, 2, 41, 1, 3, 1);
+    DEBRIS(13, 3, 41, 1, 3, 1);
+    DEBRIS(13, 4, 41, 1, 3, 1);
+    DEBRIS(13, 5, 41, 1, 3, 1);
+    DEBRIS(13, 6, 41, 1, 3, 1);
+    DEBRIS(13, 7, 41, 1, 3, 1);
+    DEBRIS(13, 8, 41, 1, 3, 1);
+    DEBRIS(13, 9, 41, 1, 3, 1);
+    DEBRIS(13, 10, 41, 1, 3, 1);
+    DEBRIS(13, 11, 41, 1, 3, 1);
+    SOUNDS(13, 95, 96, 97, 98, 95, 96, 97, 98);
+
+    ANIMATION(14, 859, 861, 858, 14);
+
+    ANIMATION(15, 910, 915, 0, 0);
+    DEBRIS(15, 0, 42, 0, 5, 1);
+    DEBRIS(15, 1, 42, 0, 5, 1);
+    DEBRIS(15, 2, 42, 0, 5, 1);
+    DEBRIS(15, 3, 42, 0, 5, 1);
+    DEBRIS(15, 4, 42, 0, 5, 1);
+    DEBRIS(15, 5, 42, 0, 5, 1);
+    DEBRIS(15, 6, 42, 0, 5, 1);
+    DEBRIS(15, 7, 42, 0, 5, 1);
+    DEBRIS(15, 8, 42, 0, 5, 1);
+    DEBRIS(15, 9, 42, 0, 5, 1);
+    DEBRIS(15, 10, 42, 0, 5, 1);
+    DEBRIS(15, 11, 42, 0, 5, 1);
+    SOUNDS(15, 99, 99, 99, 99, 99, 99, 99, 99);
+
+    ANIMATION(16, 910, 915, 0, 0);
+    DEBRIS(16, 0, 31, 0, 5, 1);
+    DEBRIS(16, 1, 32, 0, 5, 1);
+    SOUNDS(16, 95, 96, 97, 98, 95, 96, 97, 98);
+
+    ANIMATION(17, 2477, 2485, 2486, 11);
+    DEBRIS(17, 0, 44, 1, 5, 0);
+    DEBRIS(17, 1, 71, 1, 3, 0);
+    DEBRIS(17, 2, 71, 1, 4, 0);
+    DEBRIS(17, 3, 71, 1, 5, 0);
+    DEBRIS(17, 4, 71, 1, 4, 0);
+    DEBRIS(17, 5, 71, 1, 4, 0);
+    DEBRIS(17, 6, 71, 1, 5, 0);
+    SOUNDS(17, 40, 41, 42, 43, 44, 45, 40, 41);
+
+    ANIMATION(18, 2477, 2485, 2486, 11);
+    DEBRIS(18, 0, 45, 1, 5, 0);
+    DEBRIS(18, 1, 71, 1, 3, 0);
+    DEBRIS(18, 2, 71, 1, 4, 0);
+    DEBRIS(18, 3, 71, 1, 5, 0);
+    DEBRIS(18, 4, 71, 1, 4, 0);
+    DEBRIS(18, 5, 71, 1, 4, 0);
+    DEBRIS(18, 6, 71, 1, 5, 0);
+    SOUNDS(18, 40, 41, 42, 43, 44, 45, 40, 41);
+
+    ANIMATION(19, 2477, 2485, 2486, 11);
+    DEBRIS(19, 0, 46, 1, 5, 0);
+    DEBRIS(19, 1, 71, 1, 3, 0);
+    DEBRIS(19, 2, 71, 1, 4, 0);
+    DEBRIS(19, 3, 71, 1, 5, 0);
+    DEBRIS(19, 4, 71, 1, 4, 0);
+    DEBRIS(19, 5, 71, 1, 4, 0);
+    DEBRIS(19, 6, 71, 1, 5, 0);
+    SOUNDS(19, 40, 41, 42, 43, 44, 45, 40, 41);
+
+    ANIMATION(20, 2477, 2485, 2486, 11);
+    DEBRIS(20, 0, 47, 1, 5, 0);
+    DEBRIS(20, 1, 71, 1, 3, 0);
+    DEBRIS(20, 2, 71, 1, 4, 0);
+    DEBRIS(20, 3, 71, 1, 5, 0);
+    DEBRIS(20, 4, 71, 1, 4, 0);
+    DEBRIS(20, 5, 71, 1, 4, 0);
+    DEBRIS(20, 6, 71, 1, 5, 0);
+    SOUNDS(20, 40, 41, 42, 43, 44, 45, 40, 41);
+
+    ANIMATION(21, 2477, 2485, 2486, 11);
+    DEBRIS(21, 0, 48, 1, 5, 0);
+    DEBRIS(21, 1, 71, 1, 3, 0);
+    DEBRIS(21, 2, 71, 1, 4, 0);
+    DEBRIS(21, 3, 71, 1, 5, 0);
+    DEBRIS(21, 4, 71, 1, 4, 0);
+    DEBRIS(21, 5, 71, 1, 4, 0);
+    DEBRIS(21, 6, 71, 1, 5, 0);
+    SOUNDS(21, 40, 41, 42, 43, 44, 45, 40, 41);
+
+    ANIMATION(22, 2477, 2485, 2486, 11);
+    DEBRIS(22, 0, 49, 1, 5, 0);
+    DEBRIS(22, 1, 71, 1, 3, 0);
+    DEBRIS(22, 2, 71, 1, 4, 0);
+    DEBRIS(22, 3, 71, 1, 5, 0);
+    DEBRIS(22, 4, 71, 1, 4, 0);
+    DEBRIS(22, 5, 71, 1, 4, 0);
+    DEBRIS(22, 6, 71, 1, 5, 0);
+    SOUNDS(22, 40, 41, 42, 43, 44, 45, 40, 41);
+
+    ANIMATION(23, 2477, 2485, 2486, 11);
+    DEBRIS(23, 0, 50, 1, 5, 0);
+    DEBRIS(23, 1, 71, 1, 3, 0);
+    DEBRIS(23, 2, 71, 1, 4, 0);
+    DEBRIS(23, 3, 71, 1, 5, 0);
+    DEBRIS(23, 4, 71, 1, 4, 0);
+    DEBRIS(23, 5, 71, 1, 4, 0);
+    DEBRIS(23, 6, 71, 1, 5, 0);
+    SOUNDS(23, 40, 41, 42, 43, 44, 45, 40, 41);
+
+    ANIMATION(24, 2477, 2485, 2486, 11);
+    DEBRIS(24, 0, 51, 1, 5, 0);
+    DEBRIS(24, 1, 71, 1, 3, 0);
+    DEBRIS(24, 2, 71, 1, 4, 0);
+    DEBRIS(24, 3, 71, 1, 5, 0);
+    DEBRIS(24, 4, 71, 1, 4, 0);
+    DEBRIS(24, 5, 71, 1, 4, 0);
+    DEBRIS(24, 6, 71, 1, 5, 0);
+    SOUNDS(24, 40, 41, 42, 43, 44, 45, 40, 41);
+
+    ANIMATION(25, 1362, 1363, 1363, 0);
+    SOUNDS(25, 103, 104, 103, 104, 103, 104, 103, 104);
+
+    ANIMATION(26, 2772, 2780, 2781, 27);
+    DEBRIS(26, 1, 71, 1, 3, 0);
+    DEBRIS(26, 2, 71, 1, 4, 0);
+    DEBRIS(26, 3, 71, 1, 5, 0);
+    DEBRIS(26, 4, 71, 1, 4, 0);
+    DEBRIS(26, 5, 71, 1, 4, 0);
+    DEBRIS(26, 6, 71, 1, 5, 0);
+    SOUNDS(26, 75, 76, 77, 78, 75, 76, 77, 78);
+
+    ANIMATION(27, 2772, 2780, 2781, 27);
+
+    ANIMATION(28, 1516, 1516, 1516, 29);
+    SOUNDS(28, 103, 104, 103, 104, 103, 104, 103, 104);
+
+    ANIMATION(29, 1517, 1521, 1521, 0);
+    DEBRIS(29, 0, 59, 1, 4, 0);
+    DEBRIS(29, 1, 60, 2, 3, 0);
+    DEBRIS(29, 2, 61, 2, 5, 0);
+    DEBRIS(29, 3, 62, 2, 3, 0);
+    DEBRIS(29, 4, 63, 2, 2, 0);
+    DEBRIS(29, 5, 64, 2, 4, 0);
+    DEBRIS(29, 6, 65, 2, 4, 0);
+    DEBRIS(29, 7, 62, 2, 3, 0);
+    DEBRIS(29, 8, 63, 2, 2, 0);
+    DEBRIS(29, 9, 64, 2, 4, 0);
+    DEBRIS(29, 10, 65, 1, 2, 0);
+    SOUNDS(29, 103, 104, 103, 104, 103, 104, 103, 104);
+
+    ANIMATION(30, 1524, 1524, 1524, 0);
+
+    ANIMATION(31, 1525, 1525, 1525, 0);
+    DEBRIS(31, 0, 4, 1, 5, 1);
+    DEBRIS(31, 1, 5, 1, 4, 1);
+    DEBRIS(31, 2, 6, 1, 6, 1);
+    DEBRIS(31, 3, 7, 1, 5, 1);
+    DEBRIS(31, 4, 8, 1, 5, 1);
+    DEBRIS(31, 5, 9, 1, 6, 1);
+    DEBRIS(31, 6, 10, 1, 5, 1);
+    DEBRIS(31, 7, 11, 1, 4, 1);
+    DEBRIS(31, 8, 7, 1, 4, 1);
+    DEBRIS(31, 9, 8, 1, 5, 1);
+    DEBRIS(31, 10, 9, 1, 4, 1);
+    DEBRIS(31, 11, 10, 1, 3, 1);
+    SOUNDS(31, 100, 101, 102, 100, 101, 102, 100, 101);
+
+    ANIMATION(32, 1402, 1402, 1402, 0);
+
+    ANIMATION(33, 1400, 1400, 1400, 0);
+
+    ANIMATION(34, 1392, 1392, 1392, 35);
+
+    ANIMATION(35, 1393, 1393, 1393, 36);
+
+    ANIMATION(36, 1393, 1393, 1393, 0);
+
+    ANIMATION(37, 1398, 1398, 1398, 42);
+
+    ANIMATION(38, 1291, 1291, 1291, 0);
+    DEBRIS(38, 0, 3, 1, 6, 0);
+    DEBRIS(38, 1, 3, 1, 5, 0);
+    DEBRIS(38, 2, 3, 1, 5, 0);
+    DEBRIS(38, 3, 3, 1, 5, 0);
+    DEBRIS(38, 4, 3, 1, 5, 0);
+    DEBRIS(38, 5, 3, 1, 5, 0);
+    DEBRIS(38, 6, 4, 1, 6, 1);
+    DEBRIS(38, 7, 5, 1, 4, 1);
+    DEBRIS(38, 8, 6, 1, 4, 1);
+    DEBRIS(38, 9, 7, 1, 4, 1);
+    DEBRIS(38, 10, 8, 1, 5, 1);
+    DEBRIS(38, 11, 9, 1, 5, 1);
+    SOUNDS(38, 95, 96, 97, 98, 95, 96, 97, 98);
+
+    ANIMATION(39, 957, 966, 0, 0);
+    SOUNDS(39, 95, 96, 97, 98, 95, 96, 97, 98);
+
+    ANIMATION(40, 917, 926, 0, 0);
+    DEBRIS(40, 0, 53, 1, 5, 0);
+    DEBRIS(40, 1, 54, 1, 6, 1);
+    DEBRIS(40, 2, 55, 1, 6, 0);
+    DEBRIS(40, 3, 56, 1, 5, 1);
+    DEBRIS(40, 4, 57, 1, 4, 0);
+    DEBRIS(40, 5, 56, 1, 5, 0);
+    DEBRIS(40, 6, 55, 1, 6, 1);
+    DEBRIS(40, 7, 58, 1, 5, 0);
+    DEBRIS(40, 8, 53, 1, 5, 1);
+    DEBRIS(40, 9, 57, 1, 4, 0);
+    DEBRIS(40, 10, 55, 1, 5, 0);
+    DEBRIS(40, 11, 56, 1, 5, 0);
+    SOUNDS(40, 95, 96, 97, 98, 95, 96, 97, 98);
+
+    ANIMATION(41, 910, 916, 0, 0);
+    DEBRIS(41, 0, 53, 1, 5, 1);
+    DEBRIS(41, 1, 54, 1, 4, 1);
+    DEBRIS(41, 2, 55, 1, 4, 1);
+    DEBRIS(41, 3, 56, 1, 5, 1);
+    DEBRIS(41, 4, 57, 1, 4, 1);
+    DEBRIS(41, 5, 58, 1, 4, 1);
+    DEBRIS(41, 6, 56, 1, 5, 1);
+    DEBRIS(41, 7, 55, 1, 4, 1);
+    DEBRIS(41, 8, 32, 1, 4, 1);
+    DEBRIS(41, 9, 33, 1, 4, 1);
+    DEBRIS(41, 10, 34, 1, 4, 1);
+    DEBRIS(41, 11, 31, 1, 5, 1);
+    SOUNDS(41, 95, 96, 97, 98, 95, 96, 97, 98);
+
+    ANIMATION(42, 827, 832, 0, 0);
+    DEBRIS(42, 0, 52, 1, 4, 0);
+    DEBRIS(42, 1, 53, 0, 6, 0);
+    DEBRIS(42, 2, 54, 0, 4, 0);
+    DEBRIS(42, 3, 55, 0, 4, 0);
+    DEBRIS(42, 4, 56, 0, 3, 0);
+    DEBRIS(42, 5, 57, 0, 2, 0);
+    DEBRIS(42, 6, 58, 0, 3, 0);
+    DEBRIS(42, 7, 52, 1, 4, 0);
+    DEBRIS(42, 8, 52, 1, 6, 0);
+    DEBRIS(42, 9, 52, 1, 5, 0);
+    SOUNDS(42, 95, 96, 97, 98, 95, 96, 97, 98);
+
+    ANIMATION(43, 886, 890, 890, 43);
+
+    ANIMATION(44, 942, 944, 944, 44);
+
+    ANIMATION(45, 945, 947, 947, 45);
+
+    ANIMATION(46, 2662, 2670, 2671, 47);
+    SOUNDS(46, 89, 90, 91, 92, 89, 90, 91, 92);
+
+    ANIMATION(47, 2662, 2670, 2671, 47);
+
+    ANIMATION(48, 866, 869, 0, 0);
+    SOUNDS(48, 80, 80, 80, 80, 80, 80, 80, 80);
+
+    ANIMATION(49, 1200, 1205, 1206, 0);
+    DEBRIS(49, 0, 75, 1, 4, 0);
+    DEBRIS(49, 1, 76, 1, 3, 0);
+    DEBRIS(49, 2, 77, 1, 3, 0);
+    DEBRIS(49, 3, 78, 1, 3, 0);
+    DEBRIS(49, 4, 75, 1, 3, 0);
+    DEBRIS(49, 5, 76, 1, 3, 0);
+    DEBRIS(49, 6, 77, 1, 3, 0);
+    DEBRIS(49, 7, 78, 1, 3, 0);
+    DEBRIS(49, 8, 75, 1, 3, 0);
+    DEBRIS(49, 9, 76, 1, 3, 0);
+    DEBRIS(49, 10, 77, 1, 3, 0);
+    DEBRIS(49, 11, 78, 1, 3, 0);
+    SOUNDS(49, 95, 96, 97, 98, 95, 96, 97, 98);
+
+    ANIMATION(50, 1014, 1019, 0, 0);
+    DEBRIS(50, 0, 59, 1, 4, 0);
+    DEBRIS(50, 1, 60, 2, 3, 0);
+    DEBRIS(50, 2, 61, 2, 5, 0);
+    DEBRIS(50, 3, 62, 2, 3, 0);
+    DEBRIS(50, 4, 63, 2, 2, 0);
+    DEBRIS(50, 5, 64, 2, 4, 0);
+    DEBRIS(50, 6, 65, 2, 4, 0);
+    DEBRIS(50, 7, 62, 2, 3, 0);
+    DEBRIS(50, 8, 63, 2, 2, 0);
+    DEBRIS(50, 9, 64, 2, 4, 0);
+    DEBRIS(50, 10, 72, 0, 2, 0);
+    DEBRIS(50, 11, 73, 0, 2, 0);
+    SOUNDS(50, 103, 104, 103, 104, 103, 104, 103, 104);
+
+    ANIMATION(51, 1008, 1013, 1013, 51);
+
+    ANIMATION(52, 358, 361, 361, 0);
+
+    ANIMATION(53, 1014, 1019, 0, 0);
+    DEBRIS(53, 0, 59, 1, 4, 0);
+    DEBRIS(53, 1, 60, 2, 3, 0);
+    DEBRIS(53, 2, 61, 2, 5, 0);
+    DEBRIS(53, 3, 62, 2, 3, 0);
+    DEBRIS(53, 4, 63, 2, 2, 0);
+    DEBRIS(53, 5, 64, 2, 4, 0);
+    DEBRIS(53, 6, 65, 2, 4, 0);
+    DEBRIS(53, 7, 62, 2, 3, 0);
+    DEBRIS(53, 8, 63, 2, 2, 0);
+    DEBRIS(53, 9, 64, 2, 4, 0);
+    DEBRIS(53, 10, 65, 1, 2, 0);
+    DEBRIS(53, 11, 74, 0, 2, 0);
+    SOUNDS(53, 103, 104, 103, 104, 103, 104, 103, 104);
+
+    ANIMATION(54, 2552, 2560, 2561, 6);
+    DEBRIS(54, 0, 37, 1, 5, 0);
+    DEBRIS(54, 1, 88, 0, 3, 0);
+    DEBRIS(54, 2, 88, 1, 4, 0);
+    DEBRIS(54, 3, 88, 1, 5, 0);
+    DEBRIS(54, 4, 88, 1, 4, 0);
+    DEBRIS(54, 5, 88, 1, 4, 0);
+    DEBRIS(54, 6, 88, 1, 5, 0);
+    DEBRIS(54, 7, 88, 1, 5, 0);
+    DEBRIS(54, 8, 88, 1, 3, 0);
+    SOUNDS(54, 60, 61, 62, 63, 60, 61, 62, 63);
+
+    ANIMATION(55, 1014, 1019, 0, 0);
+    DEBRIS(55, 0, 59, 1, 4, 0);
+    DEBRIS(55, 1, 60, 2, 3, 0);
+    DEBRIS(55, 2, 61, 2, 5, 0);
+    DEBRIS(55, 3, 62, 2, 3, 0);
+    DEBRIS(55, 4, 63, 2, 2, 0);
+    DEBRIS(55, 5, 64, 2, 4, 0);
+    DEBRIS(55, 6, 65, 2, 4, 0);
+    DEBRIS(55, 7, 62, 2, 3, 0);
+    DEBRIS(55, 8, 63, 2, 2, 0);
+    DEBRIS(55, 9, 64, 2, 4, 0);
+    DEBRIS(55, 10, 65, 1, 2, 0);
+    DEBRIS(55, 11, 62, 1, 3, 0);
+    SOUNDS(55, 103, 104, 103, 104, 103, 104, 103, 104);
+
+    ANIMATION(56, 1213, 1218, 863, 0);
+    DEBRIS(56, 0, 75, 1, 4, 0);
+    DEBRIS(56, 1, 76, 1, 3, 0);
+    DEBRIS(56, 2, 77, 1, 3, 0);
+    DEBRIS(56, 3, 78, 1, 3, 0);
+    DEBRIS(56, 4, 75, 1, 3, 0);
+    DEBRIS(56, 5, 76, 1, 3, 0);
+    DEBRIS(56, 6, 77, 1, 3, 0);
+    DEBRIS(56, 7, 78, 1, 3, 0);
+    DEBRIS(56, 8, 75, 1, 3, 0);
+    DEBRIS(56, 9, 76, 1, 3, 0);
+    DEBRIS(56, 10, 77, 1, 3, 0);
+    DEBRIS(56, 11, 78, 1, 3, 0);
+    SOUNDS(56, 95, 96, 97, 98, 95, 96, 97, 98);
+
+    ANIMATION(57, 1219, 1219, 1219, 59);
+    DEBRIS(57, 0, 79, 3, 6, 0);
+    DEBRIS(57, 1, 80, 2, 5, 0);
+    DEBRIS(57, 2, 81, 3, 5, 1);
+    DEBRIS(57, 3, 79, 2, 5, 1);
+    DEBRIS(57, 4, 80, 4, 6, 0);
+    DEBRIS(57, 5, 81, 3, 5, 1);
+    DEBRIS(57, 6, 79, 3, 6, 0);
+    DEBRIS(57, 7, 80, 4, 5, 1);
+    DEBRIS(57, 8, 81, 2, 6, 0);
+    DEBRIS(57, 9, 80, 3, 5, 1);
+    SOUNDS(57, 100, 101, 102, 100, 101, 102, 100, 101);
+
+    ANIMATION(58, 1233, 1236, 1236, 58);
+
+    ANIMATION(59, 1220, 1220, 1220, 0);
+    SOUNDS(59, 100, 101, 102, 100, 101, 102, 100, 101);
+
+    ANIMATION(60, 974, 977, 977, 0);
+
+    ANIMATION(61, 1408, 1408, 0, 0);
+    DEBRIS(61, 0, 62, 1, 3, 0);
+    DEBRIS(61, 1, 63, 1, 3, 0);
+    DEBRIS(61, 2, 64, 1, 3, 0);
+    DEBRIS(61, 3, 65, 1, 3, 0);
+    DEBRIS(61, 4, 62, 1, 3, 0);
+    DEBRIS(61, 5, 63, 1, 3, 0);
+    SOUNDS(61, 103, 104, 103, 104, 103, 104, 103, 104);
+
+    ANIMATION(62, 1426, 1431, 187, 62);
+
+    ANIMATION(63, 1419, 1422, 1387, 63);
+
+    ANIMATION(64, 1237, 1237, 1237, 0);
+    DEBRIS(64, 0, 82, 1, 3, 1);
+    DEBRIS(64, 1, 82, 1, 3, 1);
+    DEBRIS(64, 2, 82, 1, 3, 1);
+    SOUNDS(64, 103, 104, 103, 104, 103, 104, 103, 104);
+
+    ANIMATION(65, 364, 364, 364, 0);
+    DEBRIS(65, 0, 84, 1, 4, 0);
+    DEBRIS(65, 1, 85, 1, 4, 0);
+    DEBRIS(65, 2, 86, 1, 4, 0);
+    DEBRIS(65, 3, 87, 1, 4, 0);
+    DEBRIS(65, 4, 71, 1, 3, 0);
+    DEBRIS(65, 5, 71, 1, 3, 0);
+    DEBRIS(65, 6, 71, 1, 4, 0);
+    DEBRIS(65, 7, 71, 2, 5, 0);
+    DEBRIS(65, 8, 71, 1, 4, 0);
+
+    ANIMATION(66, 807, 810, 0, 0);
+    SOUNDS(66, 163, 163, 163, 163, 163, 163, 163, 163);
+
+    ANIMATION(67, 1509, 1509, 1509, 67);
+    DEBRIS(67, 0, 42, 0, 5, 1);
+    DEBRIS(67, 1, 42, 0, 5, 1);
+    DEBRIS(67, 2, 42, 0, 5, 1);
+    DEBRIS(67, 3, 42, 0, 5, 1);
+    DEBRIS(67, 4, 42, 0, 5, 1);
+    DEBRIS(67, 5, 42, 0, 5, 1);
+    DEBRIS(67, 6, 42, 0, 5, 1);
+    DEBRIS(67, 7, 42, 0, 5, 1);
+    DEBRIS(67, 8, 42, 0, 5, 1);
+    DEBRIS(67, 9, 42, 0, 5, 1);
+
+    ANIMATION(68, 1255, 1259, 0, 0);
+    SOUNDS(68, 119, 119, 119, 119, 123, 123, 123, 123);
+
+    ANIMATION(69, 2288, 2292, 2292, 69);
+
+    ANIMATION(70, 2552, 2560, 2561, 6);
+    DEBRIS(70, 0, 88, 0, 3, 0);
+    DEBRIS(70, 1, 88, 1, 3, 0);
+    DEBRIS(70, 2, 88, 1, 4, 0);
+    DEBRIS(70, 3, 88, 1, 5, 0);
+    DEBRIS(70, 4, 88, 1, 4, 0);
+    DEBRIS(70, 5, 88, 1, 4, 0);
+    DEBRIS(70, 6, 88, 1, 5, 0);
+    DEBRIS(70, 7, 88, 1, 5, 0);
+    SOUNDS(70, 60, 61, 62, 63, 60, 61, 62, 63);
+
+    ANIMATION(71, 1450, 1450, 1450, 0);
+
+    ANIMATION(72, 1449, 1449, 1449, 0);
+
+    ANIMATION(73, 1437, 1437, 1437, 0);
 }

@@ -2799,11 +2799,22 @@ and copy the signed slot from EBP. Both complete objects and all 127 fixups
 are checked. The second function is 13 bytes longer, so its two private
 placements avoid overwriting the adjacent advancement function.
 
-The [sequence checks](../tools/check_sequence_start_phase.py) run both layouts
-and the exact placement against the original in 30 scenarios, eight scalar
-cases and 48 position cases. They check the live registers, flags, stack,
-callback order and callee cleanup. They also reject 300 mutations. The
-initializer, advancement and list insertion are compiled dependencies.
+The [sequence initializer](../src/fate/init_object_sequences.c), starter
+and [advancement](../src/fate/advance_sequences.c) use the same
+[120-byte records](../src/fate/objseq.h). Each debris entry names its
+template, spread, speed and mark flag. The initializer still makes 1,956
+word stores in 18,114 instruction bytes. Sequence 26 leaves its first
+entry untouched. In a zeroed table this stops the scan before six type-71
+entries. Advancing sequence 28 selects sequence 29, whose eleven pieces
+appear only after an explicit restart.
+
+The [sequence checks](../tools/check_sequence_start_phase.py) compare
+98 scenarios, including all 73 initialized rows, with the original.
+The first starts spawn 322 pieces. The chained start adds eleven. An
+independent calculation checks each callback, velocity word, flag and
+list entry. The 30 original controls also run on the complete 486
+object. Eight scalar and 48 position cases check the register and frame
+contracts. Both complete objects reject 300 mutations in total.
 
 The [frame state machine](../src/fate/weapon_animation.c) matches as a single 1,307-byte Watcom object. It replaces 32 compiler fragments and 21 assembly fragments. The audit moved 764 bytes from standalone assembly to compiler instructions and added no inline assembly. Register constraints carry C values and contain no instructions. All internal branches come directly from the compiler.
 

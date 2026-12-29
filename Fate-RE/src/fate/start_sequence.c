@@ -50,11 +50,11 @@ extern int scan_slot(int);
 /* A row contains a four-word header, twelve four-word debris descriptors
  * and eight sounds. The compiler shares each descriptor's byte offset. */
 enum { FIRST_DEBRIS = 4, DEBRIS_WORDS = 4, FIRST_SOUND = 52 };
-#define DEBRIS_WORD(n) \
-    (*(short *)((char *)&start_sequence_rows + offset + (n) * sizeof(short)))
+#define PIECE_INFO \
+    (*(const struct SequenceDebris *)((const char *)&object_sequence_definitions + offset))
 #define PIECE \
-    (*(StartSequenceSprite *)((char *)&start_sequence_sprites + index))
-#define FLAGS_LOW(sprite) (*(unsigned char *)&(sprite).cstat)
+    (*(spritetype *)((char *)&sprite + index))
+#define FLAGS_LOW(slot) (*(unsigned char *)&(slot).cstat)
 
 /* Both builds compile this complete function. The 386 speed build has
  * a different frame but keeps X at ESP+12 and the signed slot in EBP
@@ -63,76 +63,76 @@ enum { FIRST_DEBRIS = 4, DEBRIS_WORDS = 4, FIRST_SOUND = 52 };
 #define start_sequence sequence_move_layout
 #endif
 
-void start_sequence(short sprite)
+void start_sequence(short slot)
 {
-    short i, type, sector, speed, spread, start_tile;
+    short i, type, sector_number, speed, spread, start_tile;
     long count;
     short spawned;
     int number, j, offset, index;
     long raw_slot;
     SequenceFrame frame;
 
-    number = (start_sequence_sprites[sprite].lotag & 0xff00) >> 8;
+    number = (sprite[slot].lotag & 0xff00) >> 8;
     frame.sequence.full = number;
     if (!(short)number)
         return;
 
-    for (i = 1; i <= *(volatile short *)&start_sequence_count; i++)
-        if (sprite == start_sequence_list[scan_slot(i)])
+    for (i = 1; i <= *(volatile short *)&active_sequence_count; i++)
+        if (slot == active_sequence_sprites[scan_slot(i)])
             return;
 
     {
         int sound_sequence = in_edx(frame.sequence.low);
-        if (start_sequence_rows[sound_sequence][FIRST_SOUND]) {
-            short sound = start_sequence_rows[sound_sequence][FIRST_SOUND + (sequence_random() & 7)];
-            sequence_sound(sound, start_sequence_sprites[sprite].x,
-                           start_sequence_sprites[sprite].y, 2);
+        if (object_sequence_definitions[sound_sequence].sounds[0]) {
+            short sound = object_sequence_definitions[sound_sequence].sounds[sequence_random() & 7];
+            sequence_sound(sound, sprite[slot].x, sprite[slot].y, 2);
         }
     }
 
-    i = in_si(start_sequence_count + 1);
-    count = in_eax(i);
-    start_sequence_count = i;
+    i = in_si(active_sequence_count + 1);
+    count = i;
+    active_sequence_count = i;
     if (count > 511) {
         format_sequence_error(start_sequence_error_buffer, start_sequence_overflow_text);
         report_sequence_error(start_sequence_error_buffer);
     }
     /* A returning error handler can change the count. */
-    start_sequence_list[start_sequence_count] = sprite;
+    active_sequence_sprites[active_sequence_count] = slot;
 
-    start_tile = in_dx(start_sequence_rows[frame.sequence.low][0]);
+    start_tile = object_sequence_definitions[frame.sequence.low].start;
     if (start_tile > 0) {
-        start_sequence_sprites[sprite].picnum = start_tile;
+        sprite[slot].picnum = start_tile;
         number = in_edx(start_tile);
         if (number == 807 || number == 803 || number == 827 ||
             number == 910 || number == 771 || number == 866)
             goto special_tile;
-        if (!in_edx(start_sequence_sprites[sprite].cstat & 128))
+        if (!in_edx(sprite[slot].cstat & 128))
             goto debris;
-        (*(volatile unsigned char *)&start_sequence_sprites[sprite].cstat) &= 127;
+        (*(volatile unsigned char *)&sprite[slot].cstat) &= 127;
 
-        start_sequence_sprites[sprite].z =
-            start_sequence_sectors[start_sequence_sprites[sprite].sectnum].floorz;
+        sprite[slot].z =
+            sector[sprite[slot].sectnum].floorz;
         goto debris;
 
 special_tile:
-        start_sequence_sprites[sprite].shade = -64;
-        if (in_edx(start_sequence_sprites[sprite].owner) == 1) {
-            start_sequence_sprites[sprite].xrepeat = in_dl(start_sequence_sprites[sprite].xrepeat) * 2;
-            start_sequence_sprites[sprite].yrepeat = in_dl(start_sequence_sprites[sprite].yrepeat) * 2;
+        sprite[slot].shade = -64;
+        if (in_edx(sprite[slot].owner) == 1) {
+            sprite[slot].xrepeat = in_dl(sprite[slot].xrepeat) * 2;
+            sprite[slot].yrepeat = in_dl(sprite[slot].yrepeat) * 2;
         }
-        if (!in_edx(in_dx(start_sequence_sprites[sprite].extra) & 0x2000))
+        if (!in_edx(in_dx(sprite[slot].extra) & 0x2000))
             goto debris;
-        FLAGS_LOW(start_sequence_sprites[sprite]) = in_dh(FLAGS_LOW(start_sequence_sprites[sprite]) & 127);
-        start_sequence_sprites[sprite].z =
-            start_sequence_sectors[start_sequence_sprites[sprite].sectnum].floorz;
+        FLAGS_LOW(sprite[slot]) = in_dh(FLAGS_LOW(sprite[slot]) & 127);
+        sprite[slot].z =
+            sector[sprite[slot].sectnum].floorz;
     }
 
 debris:
     for (frame.debris.full = FIRST_DEBRIS;
          (j = in_edx(frame.debris.low)) <= FIRST_SOUND - 1;
          frame.debris.full += DEBRIS_WORDS) {
-        type = start_sequence_rows[frame.sequence.low][j];
+        type = ((const struct SequenceDebris *)
+            ((const char *)&object_sequence_definitions[frame.sequence.low] + j * sizeof(short)))->type;
         if (!type)
             return;
         if (!(sequence_random() & 1))
@@ -143,33 +143,33 @@ debris:
             frame.sign_y.full = 1;
         else
             frame.sign_y.full = -1;
-        frame.position.x = start_sequence_sprites[sprite].x;
-        frame.position.y = start_sequence_sprites[sprite].y;
-        frame.position.z = start_sequence_sprites[sprite].z;
-        sector = start_sequence_sprites[sprite].sectnum;
-        raw_slot = sequence_spawn(in_si(type), &frame.position, sector);
+        frame.position.x = sprite[slot].x;
+        frame.position.y = sprite[slot].y;
+        frame.position.z = sprite[slot].z;
+        sector_number = sprite[slot].sectnum;
+        raw_slot = sequence_spawn(in_si(type), &frame.position, sector_number);
         frame.spawned.full = raw_slot;
         spawned = (short)raw_slot;
 
         index = in_ebx(frame.sequence.low);
-        offset = frame.debris.low * sizeof(short) + index * sizeof(start_sequence_rows[0]);
-        speed = in_di(DEBRIS_WORD(2));
+        offset = frame.debris.low * sizeof(short) + index * sizeof(ObjectSequenceDefinition);
+        speed = in_di(PIECE_INFO.speed);
         if (!speed) {
             long height;
-            if (in_edx(start_sequence_sprites[spawned].cstat & 128)) {
-                height = start_sequence_tile_heights[in_edx(start_sequence_sprites[spawned].picnum)]
-                       * in_ebx(*(volatile unsigned char *)&start_sequence_sprites[spawned].yrepeat) * 2;
+            if (in_edx(sprite[spawned].cstat & 128)) {
+                height = start_sequence_tile_heights[in_edx(sprite[spawned].picnum)]
+                       * in_ebx(*(volatile unsigned char *)&sprite[spawned].yrepeat) * 2;
             } else {
                 height = 0;
             }
-            start_sequence_sprites[frame.spawned.low].z =
-                (long)((unsigned long)start_sequence_sectors[sector].floorz - height);
+            sprite[frame.spawned.low].z =
+                (long)((unsigned long)sector[sector_number].floorz - height);
         } else {
             int sign_x, sign_y, dir_y;
             short vx;
 
-            sign_x = in_ebx(frame.sign_x.low);
-            spread = DEBRIS_WORD(1);
+            sign_x = frame.sign_x.low;
+            spread = PIECE_INFO.spread;
             frame.position.x = DEBRIS_OFFSET(sequence_random(), sign_x, spread);
             sign_y = frame.sign_y.low;
             frame.position.y = in_ebx((long)((unsigned long)(spread *
@@ -178,13 +178,13 @@ debris:
             sequence_move(spawned, frame.position.x, frame.position.y,
                           0, 1024, 1024, 0);
 
-            index = (int)spawned * sizeof(StartSequenceSprite);
+            index = (int)spawned * sizeof(spritetype);
             vx = (short)((sequence_random() & 255) * in_ecx(frame.sign_x.full) * speed);
             dir_y = frame.sign_y.full;
             PIECE.xvel = in_ax(vx);
             PIECE.yvel = (short)(dir_y * (sequence_random() & 255) * speed);
             PIECE.zvel = (short)(speed * ((sequence_random() & 511) * -1));
-            if (in_eax(DEBRIS_WORD(3)) == 1)
+            if (in_eax(PIECE_INFO.mark) == 1)
                 PIECE.extra = in_ax((short)(in_ax(PIECE.extra) | 32768U));
             sequence_append_movement(frame.spawned.low);
         }

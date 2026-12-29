@@ -1110,6 +1110,11 @@
       "source": "src/fate/restore_board_actor_sprites.c",
       "evidence": "tools/data/watcom-board-sequence-binding.json",
       "sha256": "a7aa4df3851e41d35f7cd33c533cac824654e3e843b232ecd18787ae0e0419ed"
+    },
+    {
+      "source": "src/fate/restore_board_actor_sprites.c",
+      "evidence": "tools/data/watcom-board-sequence-header-revision.json",
+      "sha256": "600e219fd0cba7fd876cafb519e2b908e7af8608ee48d366a873d91fd5be2dc2"
     }
   ],
   "standalone_transfers": [

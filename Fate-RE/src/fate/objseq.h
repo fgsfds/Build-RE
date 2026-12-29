@@ -2,9 +2,13 @@
 #define FATE_OBJSEQ_H
 
 #pragma pack(1)
+struct SequenceDebris {
+    short type, spread, speed, mark;
+};
+
 typedef struct {
     short start, end, final, next;
-    short debris[12][4];
+    struct SequenceDebris debris[12];
     short sounds[8];
 } ObjectSequenceDefinition;
 #pragma pack()

@@ -1,0 +1,42 @@
+{
+  "kind": "header_revision",
+  "object": "boardact.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "scope": [
+    "restore_board_actor_sprites_",
+    "report_game_error_"
+  ],
+  "method": "The sequence header names the debris fields and shares the queue declarations. The two board publics keep the same CODE, 54 ordered fixups and two inline bytes in both ordinary and marker comparisons.",
+  "before_source_sha256": "af3c391ed8eebf037786dcd2095659b4d08ac955fed5c4bd6d9490016bed6920",
+  "source_sha256": "af3c391ed8eebf037786dcd2095659b4d08ac955fed5c4bd6d9490016bed6920",
+  "before_source_headers": {
+    "src/engine/bgeom.h": "10fdb196571ccf555e66c0a790a79658ee31c4719e78ec2e1f56ae9977667c44",
+    "src/engine/bsprite.h": "9ae15444f41dc2fa3e98a378fdcef62beed451587458cd015fd9fa1869134813",
+    "src/fate/acttempl.h": "37947236578c9a6ea174eabf432ed032e81996b8c6a51c0d3fde8fdb7c11fcc1",
+    "src/fate/boardids.h": "a1584fc13e38644c28a715f49f346a1c2bcf9cf8b150f94798e7b10102214bed",
+    "src/fate/boardini.h": "5dd70e4044084b07abaac4c90b2c65e4e2d7688b8a9a7e749d3ae63b1a31cb22",
+    "src/fate/copybuf.h": "18fbd5bcd3bbf820bd7984ca09730c4ea2805206423a609a3dfdfc3a5e7c4d43",
+    "src/fate/game_error.c": "5b008af575c97dd170001049305f842c6000d62168ef4e5cd8eadb0ddc1a53fc",
+    "src/fate/objseq.h": "6f420ae479b045da797ea9c4493321deba6b2ad79375ed18c6b3bd74439443d5"
+  },
+  "source_headers": {
+    "src/engine/bgeom.h": "10fdb196571ccf555e66c0a790a79658ee31c4719e78ec2e1f56ae9977667c44",
+    "src/engine/bsprite.h": "9ae15444f41dc2fa3e98a378fdcef62beed451587458cd015fd9fa1869134813",
+    "src/fate/acttempl.h": "37947236578c9a6ea174eabf432ed032e81996b8c6a51c0d3fde8fdb7c11fcc1",
+    "src/fate/boardids.h": "a1584fc13e38644c28a715f49f346a1c2bcf9cf8b150f94798e7b10102214bed",
+    "src/fate/boardini.h": "5dd70e4044084b07abaac4c90b2c65e4e2d7688b8a9a7e749d3ae63b1a31cb22",
+    "src/fate/copybuf.h": "18fbd5bcd3bbf820bd7984ca09730c4ea2805206423a609a3dfdfc3a5e7c4d43",
+    "src/fate/game_error.c": "5b008af575c97dd170001049305f842c6000d62168ef4e5cd8eadb0ddc1a53fc",
+    "src/fate/objseq.h": "fd5b83435e2d2ad392c0cc368344c49657d1b3a5ccfe24463395a3b93ded14da"
+  },
+  "baseline_ordinary_sha256": "b772e031f528f56bda773a39bbfb25261d7ee0556ae2ef0c229f244b35832e0a",
+  "ordinary_object_sha256": "6a924016fa135a93eff18683266b70f5c8b1450849bb75d852c1979c981c5ce4",
+  "ordinary_comparison": "dependency-times",
+  "baseline_marker_sha256": "5ea634bb8a751bb61628ff016f26b79d8c724bda0955ea1eb7978df4006a40f5",
+  "marker_object_sha256": "21f0c0289f2fb5ccab3f49a28185f53025acbb9cc78c019f3d63224190396ec3",
+  "marker_comparison": "dependency-times",
+  "measured_publics": 2,
+  "measured_bytes": 737,
+  "baseline_report_sha256": "e8e21b182c4fe94effe0065e3698f9f77cd75968c52c89bc769250a62a846e90",
+  "updated_report_sha256": "1d30ed1ffe20212b7dda3d4949fffee353d2b10f7dffb36ff4b07b1a91623ef2"
+}

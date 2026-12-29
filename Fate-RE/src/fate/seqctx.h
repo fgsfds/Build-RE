@@ -1,39 +1,18 @@
 #ifndef FATE_SEQUENCE_CONTEXT_H
 #define FATE_SEQUENCE_CONTEXT_H
 
+#include "bsprite.h"
+#include "bgeom.h"
+#include "objseq.h"
+
 #pragma pack(1)
-typedef struct {
-    long x, y, z;
-    short cstat, picnum;
-    signed char shade;
-    unsigned char pal, clipdist, filler, xrepeat, yrepeat;
-    signed char xoffset, yoffset;
-    short sectnum, statnum, ang, owner, xvel, yvel, zvel, lotag, hitag, extra;
-} StartSequenceSprite;
-
-typedef struct {
-    short wallptr, wallnum;
-    long ceilingz, floorz;
-    short ceilingstat, floorstat, ceilingpicnum, ceilingheinum;
-    signed char ceilingshade;
-    unsigned char ceilingpal, ceilingxpanning, ceilingypanning;
-    short floorpicnum, floorheinum;
-    signed char floorshade;
-    unsigned char floorpal, floorxpanning, floorypanning, visibility, filler;
-    short lotag, hitag, extra;
-} SequenceSector;
-
 typedef struct { long x, y, z; } SequencePosition;
 #pragma pack()
 
-typedef char CheckSequenceSprite[sizeof(StartSequenceSprite) == 44 ? 1 : -1];
-typedef char CheckSequenceSector[sizeof(SequenceSector) == 40 ? 1 : -1];
 typedef char CheckSequencePosition[sizeof(SequencePosition) == 12 ? 1 : -1];
 
-extern StartSequenceSprite start_sequence_sprites[];
-extern SequenceSector start_sequence_sectors[];
-/* The initializer uses named fields for the same 120-byte records. */
-extern short start_sequence_rows[][60], start_sequence_count, start_sequence_list[];
+typedef char CheckSequenceDebris[sizeof(struct SequenceDebris) == 8 ? 1 : -1];
+extern short active_sequence_count, active_sequence_sprites[];
 extern short start_sequence_tile_heights[];
 extern char start_sequence_error_buffer[];
 extern char start_sequence_overflow_text[];

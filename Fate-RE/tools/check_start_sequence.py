@@ -12,9 +12,9 @@ from verify_advance_sequences import bind as bind_advance
 from verify_add_listed_sprite import bind as bind_append
 
 ADDRESS, SIZE = 0x11fdd, 1017
-DATA = {'_start_sequence_sprites': 0x2040a0, '_start_sequence_sectors': 0x27c3a0,
-        '_start_sequence_rows': 0x6807c, '_start_sequence_count': 0x7dee0,
-        '_start_sequence_list': 0x67a3c, '_start_sequence_tile_heights': 0x1f4020,
+DATA = {'_sprite': 0x2040a0, '_sector': 0x27c3a0,
+        '_object_sequence_definitions': 0x6807c, '_active_sequence_count': 0x7dee0,
+        '_active_sequence_sprites': 0x67a3c, '_start_sequence_tile_heights': 0x1f4020,
         '_start_sequence_error_buffer': 0x67e3c, '_start_sequence_overflow_text': 0x1b0}
 FUNCTIONS = {'sequence_random_': 0x602d0, 'sequence_sound_': 0x34f79,
              'format_sequence_error_': 0x601f3, 'report_sequence_error_': 0x26a03,
@@ -56,6 +56,42 @@ def verified_placement(exe, blob, moves, *, loaded=False, address=ADDRESS):
         raise ValueError('Sequence start bytes or field count differ')
     verify_leaf_relocations(raw, fields, read_le_fixups(exe)['pointers'], ADDRESS, code_bindings={})
     return placed(blob, moves, loaded, address)[0]
+
+
+def preset_effects(row):
+    """Predict callback arguments and sprite fields for a recovered preset.
+
+    The fixture supplies positions (100, 200, 300), sector 2 and consecutive
+    sprite slots from 100. A zero template ends the list even when later
+    descriptors are populated. All active pieces in these presets move.
+    """
+    calls, particles = [], []
+    rolls = iter((1234 + i * 7919) & 32767 for i in range(1 + 12 * 7))
+
+    def roll():
+        value = next(rolls)
+        calls.append(['random', value])
+        return value
+
+    if row[52]:
+        sample = row[52 + roll() % 8]
+        calls.append(['sound', sample & 0xffffffff, 100, 200, 2])
+    for offset in range(4, 52, 4):
+        template, spread, speed, mark = row[offset:offset + 4]
+        if not template:
+            break
+        assert speed
+        slot = 100 + len(particles)
+        sx, sy = (1 if roll() % 2 == 0 else -1 for _ in range(2))
+        calls.append(['spawn', template, [100, 200, 300], 2, slot])
+        x, y = ((roll() * sign * spread * 64) & 0xffffffff for sign in (sx, sy))
+        calls.append(['move', slot, x, y, 0, 1024, 1024, 0])
+        vx = (roll() % 256) * sx * speed
+        vy = (roll() % 256) * sy * speed
+        vz = -(roll() % 512) * speed
+        flags = 0x4000 | (0x8000 if mark == 1 else 0)
+        particles.append((slot, vx & 0xffff, vy & 0xffff, vz & 0xffff, flags))
+    return calls, particles
 
 
 def fixtures(exe, blob, advance, append, descriptors, body=None, *, address=None):
@@ -185,6 +221,15 @@ def fixtures(exe, blob, advance, append, descriptors, body=None, *, address=None
                 assert uc.reg_read(IP) == 0x3fff00 and uc.reg_read(SP) == 0x3ff004, (name, source, hex(uc.reg_read(IP)), hex(uc.reg_read(SP)))
                 assert all(uc.reg_read(r) == 0x12345678 for r in (BX, CX, DX, SI, DI, BP))
             run(ADDRESS)
+            if name.startswith('recovered_'):
+                expected, particles = preset_effects(row)
+                assert calls == expected, (name, source, calls, expected)
+                assert (get('h', 0xfdee0), get('h', 0xe7a3e)) == (1, 44)
+                assert get('h', 0x82be8) == len(particles)
+                for n, (slot, *fields) in enumerate(particles, 1):
+                    assert get('h', 0xefcbc + 2*n) == slot
+                    piece = 0x2840a0 + slot * 44
+                    assert [get('H', piece + k) for k in (32, 34, 36, 42)] == fields, (name, slot)
             if name == 'recovered_28':
                 # Actual compiled advancement, with a second explicit start operation.
                 trace = []
