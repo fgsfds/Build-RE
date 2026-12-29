@@ -4,6 +4,7 @@
 *.exe binary
 *.asm text eol=lf
 *.inc text eol=lf
+experiments/conventional/core/* text eol=lf
 *.obj binary
 *.py text eol=lf
 *.c text eol=lf

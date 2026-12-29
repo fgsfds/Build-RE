@@ -31,9 +31,11 @@ def measures(counts, breakdown):
                 *breakdown.get('runtime_assembly', {}).values())
     helpers = breakdown.get('retained_inline', {})
     keep = sum(retained) + sum(helpers.values())
+    linked = breakdown.get('native_link', 0)
     if (min(counts['c'], standalone, inline, mixed, opaque, *retained, *helpers.values()) < 0
             or sum(retained) > standalone or sum(helpers.values()) > inline
             or counts['c'] + assembly != counts['source_owned_instruction_bytes']
+            or not 0 <= linked <= counts['source_owned_instruction_bytes']
             or counts['c'] + assembly + opaque != total
             or sum(breakdown['precompiled'].values()) != opaque):
         raise ValueError('Inconsistent CODE attribution')
@@ -41,8 +43,7 @@ def measures(counts, breakdown):
         'Restored C': counts['c'],
         'ASM to reconstruct': assembly - keep,
         'ASM to keep': keep,
-        # No EPB subsystem has yet passed a native WMAKE/WLINK trial.
-        'WMAKE / WLINK': 0,
+        'WMAKE / WLINK': linked,
         'Precompiled libraries': opaque,
     }
 
@@ -105,6 +106,7 @@ def detail_tables(report, build):
             'Of which Watcom runtime ASM': share(sum(detail.get('runtime_assembly', {}).values())),
             'Of which retained inline ASM': share(sum(detail.get('retained_inline', {}).values())),
             'Precompiled CODE': share(c['opaque_code']),
+            'WMAKE / WLINK instructions (overlapping)': share(values['WMAKE / WLINK']),
             'ASM as a share of source-owned instructions': f"{assembly / c['source_owned_instruction_bytes']:.3%}",
             'Excluded table and padding bytes in audited sections': f"{c['data_or_padding']:,}",
             **activity(build, units, target),

@@ -146,3 +146,41 @@ python experiments/conventional/verify.py work/<stage> --rekit <plugin>/scripts/
 The check covers sections, public and private symbols, fixups and physical
 member order in both releases. The archive still needs driver globals, assembly
 entry points and CRT imports before a native link can establish LE placement.
+
+### Native core link
+
+The [core makefile](../experiments/conventional/core/makefile) builds
+28 C and ten assembly modules. WMAKE uses WCC386, WASM and WLINK 10.5,
+with DOS/4G settings from the matching linker configuration. The WASM
+wrappers from [Deer-RE](https://github.com/fgsfds/Deer-RE/tree/f92aad47fa2489e12c03c1bb4b8cfbe80e80130b/src/conventional)
+share the NASM build's instruction includes. Both response files use the
+original relative order. Retail places `__stos` after `rtchr`. The update
+places it before `rtmemcpy`. All imports resolve within these objects.
+
+The two test images use `strpbrk_` as a link-only entry. **Do not run them.**
+They lack startup and the original stack segment, so WLINK warns about the
+missing stack. These results establish a working linker for this subset.
+The 10.5 stub differs from the full game stub, and the subset has no
+page-crossing operands.
+
+After exact validation, supply the path to a local Watcom 10.5 BINW
+directory matching [the tool hashes](../experiments/conventional/core/tools.json).
+The launcher uses the bundled compiler, W32RUN and DOSBox Staging. Choose
+two unused stage names. Each run stages source in a clean directory under
+`work/`, links both images and checks an unchanged WMAKE pass.
+
+```powershell
+$core = './experiments/conventional/core'
+& "$core/build.ps1" -Binw $binw -Stage core-a
+& "$core/build.ps1" -Binw $binw -Stage core-b
+python -B "$core/verify.py" work/core-a work/core-b --rekit $rekit
+```
+
+The post-build check compares whole objects to the exact build, resolves
+local and public symbols from the maps, and compares every contributed
+byte, relative call and ordered LE record against the linked images.
+It also requires identical image hashes across clean builds. After a
+verified source or recipe change use `--write` on that check to refresh
+the [native report](../experiments/conventional/core/verified.json)
+before updating coverage. Only audited instruction ranges count in the
+overlapping WMAKE / WLINK row.

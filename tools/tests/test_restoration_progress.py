@@ -42,6 +42,17 @@ class ProgressTests(unittest.TestCase):
         self.assertIn('**36.000%**', table.splitlines()[2])
         self.assertIn('**44.000%**', table.splitlines()[-1])
 
+    def test_native_coverage_overlaps_source_only(self):
+        data = report()
+        counts = data['targets']['retail-1.0']
+        detail = data['breakdown']['retail-1.0']
+        detail.update(native_link=45, runtime_assembly={'fills': 4})
+        self.assertEqual(list(progress.measures(counts, detail).values()), [20, 16, 9, 45, 55])
+        for bad in (-1, 46):
+            detail['native_link'] = bad
+            with self.assertRaises(ValueError):
+                progress.measures(counts, detail)
+
     def test_keep_requires_separate_standalone_and_inline_budgets(self):
         data = report()
         counts = data['targets']['update']

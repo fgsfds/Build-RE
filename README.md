@@ -25,7 +25,7 @@ the build before C restoration.
 | Restored C | **7.315%** `█▊░░░░░░░░░░░░░░░░░░░░░░` | **7.440%** `█▊░░░░░░░░░░░░░░░░░░░░░░` |
 | ASM to reconstruct | **49.200%** `███████████▊░░░░░░░░░░░░` | **48.331%** `███████████▋░░░░░░░░░░░░` |
 | ASM to keep | **1.306%** `▍░░░░░░░░░░░░░░░░░░░░░░░` | **1.328%** `▍░░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **0.000%** `░░░░░░░░░░░░░░░░░░░░░░░░` | **0.000%** `░░░░░░░░░░░░░░░░░░░░░░░░` |
+| WMAKE / WLINK | **0.692%** `▏░░░░░░░░░░░░░░░░░░░░░░░` | **0.704%** `▏░░░░░░░░░░░░░░░░░░░░░░░` |
 | Precompiled libraries | **42.179%** `██████████▏░░░░░░░░░░░░░` | **42.901%** `██████████▎░░░░░░░░░░░░░` |
 
 <!-- code-attribution:end -->
@@ -37,8 +37,8 @@ the [Build rasterizer](src/build/raster.asm), [Watcom assembly](docs/reconstruct
 and audited inline helpers in the cache and network modules. Unreplaced
 library and startup code counts only as **Precompiled libraries**.
 
-**WMAKE / WLINK** tracks independently built and linked code. It overlaps
-the source categories. The [current build](docs/reconstruction.md#build-inputs)
+**WMAKE / WLINK** counts instructions in [independently linked modules](docs/reconstruction.md#native-core-link).
+It overlaps the source categories. The complete [game build](docs/reconstruction.md#build-inputs)
 still uses Python for layout and LE relocations.
 
 The goal for both releases is maximum readable C, justified assembly and
