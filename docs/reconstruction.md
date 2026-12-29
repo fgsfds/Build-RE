@@ -187,12 +187,20 @@ entry points and CRT imports before a native link can establish LE placement.
 ### Native core link
 
 The [core makefile](../experiments/conventional/core/makefile) links
-46 C and twelve assembly modules. WMAKE uses WCC386, WASM, WLIB and WLINK 10.5,
+61 C and 20 assembly modules. WMAKE uses WCC386, WASM, WLIB and WLINK 10.5,
 with DOS/4G settings from the matching linker configuration. The WASM
 wrappers from [Deer-RE](https://github.com/fgsfds/Deer-RE/tree/f92aad47fa2489e12c03c1bb4b8cfbe80e80130b/src/conventional)
 share the NASM build's instruction includes. Both response files use the
 original relative order. Retail places `__stos` after `rtchr`. The update
 places it before `rtmemcpy`. All imports resolve within these objects.
+
+`wmake gravis` uses C sources and eight relocatable members built from
+source by the pinned host NASM during staging. WLINK resolves the GF1 port,
+interrupt, memory, sound and voice routines. It combines five startup
+members between `Gf1InitStart` and `Gf1InitEnd` in timer, sound, UART,
+voice and memory order. The remaining digital, MIDI note and DMA records
+need more of the original driver and CRT. The four C data tables and
+the five startup members add no instructions to the WLINK percentage.
 
 The [WASM division wrapper](../experiments/conventional/core/chipd32.asm)
 lists DGROUP in reverse because WASM 10.5 reverses the GRPDEF members.
@@ -248,9 +256,13 @@ each member with the compiled object, excluding only WLIB's validated
 timestamp comment. It compares whole objects to the exact build, resolves
 local and public symbols from the maps, and compares every contributed
 byte, relative call and ordered LE record against the linked images.
-The first page has 117 seven-byte records. WLINK emits the last 44
-before the first 73. The verifier predicts the 512-byte block order
-from the linked addresses without the game permutation inventory.
+The first page has 164 seven-byte records. WLINK emits the final 18,
+then the middle 73, then the first 73. The verifier keeps encounter
+order within each page before applying the 512-byte block rule.
+The 64 division pointers occur before five lower-addressed GF1 callbacks
+in the relocation stream. Moving all five callback objects before the
+division module, or splitting them two and three around it, moved the
+records with the objects. The verifier needs no game permutation inventory.
 It also requires identical image hashes across clean builds. After a
 verified source or recipe change use `--write` on that check to refresh
 the [native report](../experiments/conventional/core/verified.json)

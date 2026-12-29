@@ -8,14 +8,18 @@ from pathlib import Path, PureWindowsPath
 import re
 from struct import unpack_from
 import sys
+from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'tools'))
 import build_crt
+import build_epb
 import core_link
+import gravis_entries
 import qualify_shared_engine
 from c_restoration import registrations
-from le import PAGE, order_page
+from le import PAGE, watcom_blocks
 from link_omf import INPUTS, link_section
+from omf_asm import assemble
 from restoration_build import ROOT, load_units, staged_sources
 from restore import doctor
 
@@ -111,10 +115,16 @@ def resolve(modules, layout, symbols):
     for name, (module, publics, _) in modules.items():
         sections, entries, _, _ = module
         rows = layout[name]
-        check([(s['name'], s['cls'], len(s['data'])) for s in sections[1:]]
+        check([(s['name'], s['cls'], len(s['data'])) for s in sections[1:len(rows)+1]]
               == [(s, cls, size) for s, cls, _, _, size in rows], 'Segment mismatch in ' + name)
+        # /d1+ appends Watcom debugging information. The complete OMF
+        # is checked before this point. Only the loadable prefix is in the map.
+        for s in sections[len(rows)+1:]:
+            check((s['name'], s['cls']) in (('$$SYMBOLS', 'DEBSYM'), ('$$TYPES', 'DEBTYP')),
+                  'Unmapped segment in ' + name)
         local[name] = {}
         for seg, offset, symbol in entries:
+            check(0 < seg <= len(rows), 'Symbol outside mapped segments in ' + name)
             _, _, obj, base, _ = rows[seg - 1]
             private = (seg, offset, symbol) not in publics
             scope = local[name] if private else exports
@@ -126,14 +136,28 @@ def resolve(modules, layout, symbols):
 
 
 def native_order(records):
-    """Predict records for this link from map addresses, without any game permutations."""
+    """WLINK visits modules in response order, even when DATA addresses decrease."""
+    def page_key(row):
+        return row[0], row[1] // PAGE
+
     result = []
-    for (obj, page), group in groupby(sorted(records), key=lambda r: (r[0], r[1] // PAGE)):
+    for (obj, page), group in groupby(sorted(records, key=page_key), key=page_key):
         rows = [(kind, flags, site % PAGE, target, offset)
                 for _, site, kind, flags, target, offset in group]
         result.extend((obj, page * PAGE + site, kind, flags, target, offset)
-                      for kind, flags, site, target, offset in order_page(rows, None, page))
+                      for kind, flags, site, target, offset in watcom_blocks(rows))
     return result
+
+
+def check_initializers(layout, exports, names):
+    members = [n for n in gravis_entries.MEMBERS if n in names]
+    check(members == [n for n in names if n in members], 'Reordered Gravis initializer members')
+    owner, address = exports['Gf1InitStart']
+    for name in members:
+        record, = [row for row in layout[name] if row[0] == '_GF1INIT']
+        check(record == ('_GF1INIT', 'DATA', owner, address, 6), 'Gravis table gap at ' + name)
+        address += 6
+    check(exports['Gf1InitEnd'] == [owner, address], 'Unexpected Gravis table boundary')
 
 
 def verify_image(stage, image, controls, reloc):
@@ -146,6 +170,8 @@ def verify_image(stage, image, controls, reloc):
         modules[name] = module
     layout, symbols = read_map((stage / (image + '.map')).read_text(), names, providers)
     exports, private = resolve(modules, layout, symbols)
+    if 'gf1ainit' in names:
+        check_initializers(layout, exports, names)
     blob = (stage / (image + '.exe')).read_bytes()
     info = reloc.le_summary(blob)
     check(not info['issues'] and not info['cross_page_sites'], 'Unexpected split LE record')
@@ -158,12 +184,15 @@ def verify_image(stage, image, controls, reloc):
         sections, _, _, operands = module
         bindings = {**exports, **private[name]}
         for fixup in operands:
+            if len(layout[name]) < fixup.segment < len(sections):
+                continue  # resolve() verified these trailing debug segments.
             check(0 < fixup.segment < len(sections) and
                   sections[fixup.segment]['cls'] in ('CODE', 'DATA') and
                   fixup.offset + fixup.width <= len(sections[fixup.segment]['data']),
                   'Invalid relocated section or field in ' + name)
             method, index = fixup.target
             if method == 0:
+                check(0 < index <= len(layout[name]), 'Target outside loadable segments in ' + name)
                 seg, _, obj, offset, _ = layout[name][index - 1]
                 bindings['@segment:' + seg] = [obj, offset]
             calls += int(fixup.relative)
@@ -171,7 +200,7 @@ def verify_image(stage, image, controls, reloc):
             if not size:
                 continue
             check((i == 1 and cls == 'CODE' and obj == 1) or
-                  (i != 1 and cls in ('DATA', 'BSS') and obj == 2), 'Unexpected segment owner')
+                  (cls in ('DATA', 'BSS') and obj == 2), 'Unexpected segment owner')
             check(occupied[obj].isdisjoint(range(offset, offset + size)), 'Overlapping segments')
             occupied[obj].update(range(offset, offset + size))
             if cls == 'BSS':
@@ -204,7 +233,17 @@ def verify(stages, build, rekit):
     paths, flags = core_link.inputs({u['name']: u for u in registrations()}, staged_sources(load_units()))
     manifest = json.loads((INPUTS / 'omf/layout.json').read_bytes())
     controls = {}
+    nasm = build_epb.bundled_nasm() if sys.platform == 'win32' else 'nasm'
+    with TemporaryDirectory() as scratch:
+        sources = {n: 'src/audio/' + n + '.asm' for n in core_link.object_names('retail')
+                   if n in core_link.GF_ASSEMBLY}
+        for name, (blob, _) in assemble(nasm, scratch, sources).items():
+            if name in gravis_entries.MEMBERS:
+                gravis_entries.entry(blob)
+            controls[name] = build_crt.inspect_module(blob)
     for name in core_link.object_names('retail'):
+        if name in controls:
+            continue
         if name in build_crt.SOURCES:
             hashes = {build_crt.placement(manifest, k, name)['sha256'] for k in core_link.IMAGES}
             digest, = hashes
@@ -224,7 +263,9 @@ def verify(stages, build, rekit):
         libraries.append(check_build_library(stage, reloc_omf))
         for path in paths:
             if path.name not in ('tools.json', 'build.ps1'):
-                check((stage / path.name).read_bytes() == path.read_bytes(), 'Stale source ' + path.name)
+                nested = path.parent == ROOT / 'src/audio' and path.suffix in ('.inc', '.asm')
+                copy = (stage / 'audio' if nested else stage) / path.name
+                check(copy.read_bytes() == path.read_bytes(), 'Stale source ' + path.name)
         for name, pin in json.loads((core_link.CORE / 'tools.json').read_bytes()).items():
             check(sha256((stage / 'binw' / name).read_bytes()).hexdigest() == pin, 'Tool changed ' + name)
         results.append({tag: verify_image(stage, tag, controls, reloc) for tag in core_link.IMAGES.values()})

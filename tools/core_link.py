@@ -3,7 +3,9 @@ from hashlib import sha256
 import json
 import re
 
+import build_audio
 import build_crt
+import gravis_entries
 from c_restoration import instruction_count, select_omf_section
 from restoration_build import ROOT, DEFAULT_FLAGS, dependencies
 
@@ -12,6 +14,7 @@ CORE = ROOT / 'experiments/conventional/core'
 REPORT = CORE / 'verified.json'
 IMAGES = {'retail-1.0': 'retail', 'update': 'update'}
 BUILD_MEMBERS = ('engine', 'cache1d', 'mmulti')
+GF_ASSEMBLY = set(build_audio.GRAVIS) | set(gravis_entries.MEMBERS)
 
 
 def link_inputs(text):
@@ -59,7 +62,16 @@ def inputs(rows, staged):
                                       'retail.lnk', 'update.lnk')}
     flags = {}
     for name in names:
-        if name in build_crt.SOURCES:
+        if name in GF_ASSEMBLY:
+            audio = ROOT / 'src/audio'
+            paths.add(audio / (name + '.asm'))
+            if name in gravis_entries.MEMBERS:
+                paths.add(audio / 'gfentry.inc')
+            else:
+                paths.update((audio / 'gf1omf.inc', audio.parent / 'regreg.inc'))
+                if name != 'gf1ainit':
+                    paths.add(audio / 'gfports.inc')
+        elif name in build_crt.SOURCES:
             wrapper = CORE / (name + '.asm')
             paths.add(wrapper)
             for inc in re.findall(r'^[ \t]*include (\w+\.inc)$', wrapper.read_text(), re.M | re.I):
@@ -105,27 +117,38 @@ def source_measure(placement, target, manifest, listings):
     return address, size, count
 
 
-def coverage(rows, staged, manifest, runtime_counts, listings):
+def coverage(rows, staged, manifest, runtime_counts, listings, audio_counts):
     report = json.loads(REPORT.read_bytes())
     units = {row['name']: row for row in rows}
     if input_digest(*inputs(units, staged)) != report['inputs_sha256']:
         raise ValueError('Native core inputs changed. Repeat both clean WMAKE links and verify them.')
     result = {}
     for target, image in IMAGES.items():
-        addresses = []
+        addresses, data_addresses, initializers = [], [], []
         instructions = size = 0
         for name in object_names(image):
-            if name in build_crt.SOURCES:
+            if name in gravis_entries.MEMBERS:
+                initializers.append(name)
+                continue
+            if name in build_audio.GRAVIS:
+                row, = [r for r in manifest['targets'][target] if r['sha256'] == build_audio.GRAVIS[name]]
+                address, extent, count = row['address'], row['size'], audio_counts[name]['assembly']
+            elif name in build_crt.SOURCES:
                 row = build_crt.placement(manifest, target, name)
                 address, extent, count = row['address'], row['size'], runtime_counts[name]['assembly']
             else:
                 placement = units[unit_name(name)]['targets'][target]
+                if placement.get('data_only'):
+                    data_addresses.append(select_omf_section(placement, manifest['targets'][target])['address'])
+                    continue
                 address, extent, count = source_measure(placement, target, manifest, listings)
             addresses.append(address)
             size += extent
             instructions += count
         trial = report['images'][image]
-        if (addresses != sorted(set(addresses)) or trial['modules'] != len(addresses)
+        if (addresses != sorted(set(addresses)) or data_addresses != sorted(set(data_addresses))
+                or initializers != [n for n in gravis_entries.MEMBERS if n in initializers]
+                or trial['modules'] != len(addresses) + len(data_addresses) + len(initializers)
                 or size != trial['code_bytes'] or not trial['le_records']
                 or not re.fullmatch('[0-9a-f]{64}', trial['sha256'])):
             raise ValueError('Invalid native link evidence for ' + target)

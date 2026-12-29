@@ -21,7 +21,7 @@ The [README](../README.md#restoration) shows progress bars.
 | Of which standalone AudioLib ASM | 2,279 (0.354%) | 2,279 (0.361%) |
 | Of which retained inline ASM | 411 (0.064%) | 411 (0.065%) |
 | Precompiled CODE | 210,984 (32.816%) | 210,984 (33.381%) |
-| WMAKE / WLINK instructions (overlapping) | 9,043 (1.407%) | 9,043 (1.431%) |
+| WMAKE / WLINK instructions (overlapping) | 16,621 (2.585%) | 16,621 (2.630%) |
 | ASM as a share of source-owned instructions | 79.017% | 78.438% |
 | Excluded table and padding bytes in audited sections | 9,795 | 9,638 |
 | Active placements | 205 | 206 |

@@ -273,7 +273,7 @@ def audit(build=None):
                 assembly_percent_of_source_owned=round(100*assembly/source_code,6),
                 assembly_percent_of_code_and_opaque=round(100*assembly/total,6),
                 opaque_percent=round(100*counts['opaque_code']/total,6))
-        linked = core_link.coverage(rows, staged, manifest, runtime_counts, listings)
+        linked = core_link.coverage(rows, staged, manifest, runtime_counts, listings, audio_counts)
         for target in breakdown:
             breakdown[target]['native_link'] = linked[target]
     return {'method':'NASM emitted instruction bytes; explicit db instruction annotations included; '

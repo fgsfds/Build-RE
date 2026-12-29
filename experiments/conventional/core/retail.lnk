@@ -8,8 +8,22 @@ option map=retail.map
 
 file tilea.obj
 file tileb.obj
+file gf1sound.obj
+file gusmixer.obj
+file gusuart.obj
 file gferror.obj
+file gustimer.obj
+file gf1wave.obj
+file gf1pat1.obj
+file gf1addr.obj
+file gf1voice.obj
+file gf1dram.obj
+file gf1mem.obj
 file gf1detct.obj
+file gf1isr.obj
+file gf1sem.obj
+file gf1init2.obj
+file gf1ainit.obj
 file audio.lib(pitch)
 file audio.lib(ll_man)
 file audio.lib(dpmi)
@@ -64,3 +78,13 @@ file noop.obj
 file ini87386.obj
 file i64ts386.obj
 file rtnan.obj
+
+file voltab.obj
+file gf1scale.obj
+file divisor.obj
+file globals.obj
+file wtimer.obj
+file gf1wsnd.obj
+file gf1wuart.obj
+file gf1wvoic.obj
+file gf1wmem.obj

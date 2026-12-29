@@ -35,7 +35,11 @@ $inputs = @(
     Get-Item -LiteralPath "$root/src/game/tilea.c", "$root/src/game/tileb.c"
     Get-Item -LiteralPath "$root/src/build/cache1d.c", "$root/src/build/mmulti.c", "$root/src/build/mmulti.h"
     Get-ChildItem -Path "$PSScriptRoot/../engine/*" -File -Include '*.c', '*.h'
-    Get-Item -LiteralPath "$root/src/audio/gf1detct.c", "$root/src/audio/gf1drv.h"
+    Get-Item -LiteralPath "$root/src/regreg.inc"
+    Get-ChildItem -Path "$root/src/audio/*" -File -Include 'gf1drv.h', 'gf1lock.h', 'gf1sys.h', 'gf1abi.h', 'gf1mem.h',
+        'gf1detct.c', 'gf1sound.c', 'gusmixer.c', 'gusuart.c', 'gustimer.c', 'gf1wave.c', 'gf1pat1.c',
+        'gf1addr.c', 'gf1voice.c', 'gf1dram.c', 'gf1mem.c', 'gf1isr.c', 'voltab.c', 'gf1scale.c',
+        'divisor.c', 'globals.c'
     Get-ChildItem -Path "$root/src/audio/*" -File -Include 'al_lock.h', 'pitch.c', 'll_man.c', 'dpmi.c', 'dma.c', 'debugio.c'
     Get-ChildItem -Path "$PSScriptRoot/*" -File -Include 'makefile', '*.asm', '*.inc', '*.lnk', 'build.bat'
 )
@@ -43,6 +47,26 @@ foreach ($inputFile in $inputs) {
     $dest = Join-Path $scratch $inputFile.Name
     if (Test-Path -LiteralPath $dest) { throw "Ambiguous staged name $dest" }
     Copy-Item -LiteralPath $inputFile.FullName -Destination $dest
+}
+
+# The bundled NASM is a host executable. Assemble these sources before
+# starting the DOS tools. Keep the relative include of ../regreg.inc.
+$nasm = Join-Path $root 'tools/inputs/nasm/nasm.exe'
+if ($pins -notcontains "$((Get-FileHash -LiteralPath $nasm).Hash)  nasm/nasm.exe") {
+    throw 'Unexpected NASM executable'
+}
+$audio = New-Item -ItemType Directory -Path (Join-Path $scratch 'audio')
+Get-ChildItem -Path "$root/src/audio/*" -File -Include 'gf1omf.inc', 'gfports.inc', 'gfentry.inc',
+    'gf1sem.asm', 'gf1init2.asm', 'gf1ainit.asm', 'wtimer.asm', 'gf1wsnd.asm', 'gf1wuart.asm',
+    'gf1wvoic.asm', 'gf1wmem.asm' | Copy-Item -Destination $audio.FullName
+Push-Location -LiteralPath $audio.FullName
+try {
+    foreach ($source in (Get-ChildItem -File -Filter '*.asm')) {
+        & $nasm -Werror -f obj -o "../$($source.BaseName).obj" $source.Name
+        if ($LASTEXITCODE) { throw "NASM failed for $($source.Name)" }
+    }
+} finally {
+    Pop-Location
 }
 
 $config = Join-Path $scratch 'build.conf'

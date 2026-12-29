@@ -9,6 +9,14 @@ BASE = /4r /s /or /bt=dos
 BUILD_OBJECTS = engine.obj cache1d.obj mmulti.obj
 SMALL = $(BASE) /ms /r
 RUNTIME = /4r /s /or /ms /r /zp1 /5r /bt=dos
+GFBASE = /5r /s /of+ /zl /bt=dos
+GFEX = gf1detct.obj gf1wave.obj gf1pat1.obj gf1addr.obj gf1voice.obj &
+       gf1dram.obj voltab.obj gf1scale.obj divisor.obj globals.obj
+GFOPT = gf1sound.obj gf1mem.obj
+GFPORT = gusmixer.obj gusuart.obj gustimer.obj
+GFASM = gf1sem.obj gf1init2.obj gf1ainit.obj wtimer.obj gf1wsnd.obj &
+        gf1wuart.obj gf1wvoic.obj gf1wmem.obj
+GF1 = $(GFEX) $(GFOPT) $(GFPORT) gf1isr.obj $(GFASM)
 
 GAME = tilea.obj tileb.obj
 PLAIN = crtupper.obj crtlower.obj rtchr.obj rtncmp.obj rtncopy.obj &
@@ -22,7 +30,7 @@ OBJECTS = $(PLAIN) $(PACKED) $(ASM) gferror.obj mactmath.obj rtnan.obj &
           ltoa.obj rtstrlen.obj rtconcat.obj rtmemcpy.obj rtint.obj &
           rtintx.obj rtsegr.obj rtfarcpy.obj rtdiv.obj rtsearch.obj &
           rtdrive.obj rtnicmp.obj itoa.obj rtdebug.obj $(GAME) &
-          gf1detct.obj rttty.obj rtenable.obj
+          rttty.obj rtenable.obj
 
 all : retail.exe update.exe build.lib .SYMBOLIC
 
@@ -38,10 +46,10 @@ mmulti.obj : mmulti.c mmulti.h
 $(BUILD_OBJECTS) : makefile
     $(CC) $*.c $(BASE) /fo=$@
 
-retail.exe : retail.lnk $(OBJECTS) audio.lib
+retail.exe : retail.lnk $(OBJECTS) $(GF1) audio.lib
     $(LD) @retail.lnk
 
-update.exe : update.lnk $(OBJECTS) audio.lib
+update.exe : update.lnk $(OBJECTS) $(GF1) audio.lib
     $(LD) @update.lnk
 
 .c.obj:
@@ -58,8 +66,33 @@ tileb.obj : tileb.c
 $(GAME) : makefile
     $(CC) $*.c /4r /s /ot /bt=dos /fo=$@
 
+gravis : $(GF1) .SYMBOLIC
 gf1detct.obj : gf1detct.c gf1drv.h
-    $(CC) gf1detct.c /5r /s /of+ /zl /bt=dos /d1 /otexan /fo=$@
+gf1wave.obj : gf1wave.c gf1abi.h gf1drv.h gf1lock.h
+gf1pat1.obj : gf1pat1.c gf1abi.h gf1drv.h gf1lock.h
+gf1addr.obj : gf1addr.c gf1drv.h gf1lock.h
+gf1voice.obj : gf1voice.c gf1drv.h gf1lock.h
+gf1dram.obj : gf1dram.c gf1drv.h gf1lock.h
+voltab.obj : voltab.c
+gf1scale.obj : gf1scale.c
+divisor.obj : divisor.c gf1drv.h
+globals.obj : globals.c
+$(GFEX) : makefile
+    $(CC) $*.c $(GFBASE) /d1 /otexan /fo=$@
+
+gf1sound.obj : gf1sound.c gf1abi.h gf1drv.h gf1lock.h gf1sys.h
+gf1mem.obj : gf1mem.c gf1abi.h gf1drv.h gf1lock.h gf1mem.h
+$(GFOPT) : makefile
+    $(CC) $*.c $(GFBASE) /d1 /otxan /fo=$@
+
+gf1isr.obj : gf1isr.c gf1drv.h gf1lock.h gf1sys.h makefile
+    $(CC) gf1isr.c $(GFBASE) /d1+ /otxan /fo=$@
+
+gusmixer.obj : gusmixer.c
+gusuart.obj : gusuart.c
+gustimer.obj : gustimer.c
+$(GFPORT) : makefile
+    $(CC) $*.c /5r /s /of+ /ot /ol /or /bt=dos /mf /r /fo=$@
 
 rttty.obj : rttty.c crtstrm.h
 rtenable.obj : rtenable.c

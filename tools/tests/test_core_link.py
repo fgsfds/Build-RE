@@ -145,3 +145,36 @@ class LinkTests(unittest.TestCase):
         self.assertEqual(verify['native_order'](tail + rows), rows[-1:] + rows[:-1] + tail)
         rows[0] = (1, 0, 7, 16, 2, 0x10000)
         self.assertEqual(verify['native_order'](rows), rows[72:] + rows[:72])
+
+    def test_relocation_order_follows_modules_within_a_page(self):
+        high = [(2, 0x800 + 4 * i, 7, 0, 1, i) for i in range(64)]
+        low = [(2, 0x602 + 6 * i, 7, 0, 1, i) for i in range(5)]
+        for split in (0, 2, 5):
+            records = low[:split] + high + low[split:]
+            self.assertEqual(verify['native_order'](records), records)
+
+    def test_no_unmapped_sections_except_trailing_debug_information(self):
+        sections = self.modules['first'][0][0]
+        sections.append(dict(name='$$SYMBOLS', cls='DEBSYM', data=bytes(16)))
+        self.resolve(MAP)
+        sections[-1]['cls'] = 'DATA'
+        with self.assertRaisesRegex(ValueError, 'Unmapped segment'):
+            self.resolve(MAP)
+        sections[-1]['cls'] = 'DEBSYM'
+        self.modules['first'][0][1].append((3, 0, '_lost'))
+        with self.assertRaisesRegex(ValueError, 'outside mapped'):
+            self.resolve(MAP)
+
+    def test_gravis_table_requires_contiguous_ordered_callbacks(self):
+        names = ['wtimer', 'gf1wsnd']
+        layout = {name: [('_GF1INIT', 'DATA', 2, 100 + 6 * i, 6)] for i, name in enumerate(names)}
+        exports = {'Gf1InitStart': [2, 100], 'Gf1InitEnd': [2, 112]}
+        check = verify['check_initializers']
+        check(layout, exports, names)
+        with self.assertRaisesRegex(ValueError, 'Reordered'):
+            check(layout, exports, names[::-1])
+        with self.assertRaisesRegex(ValueError, 'boundary'):
+            check(layout, dict(exports, Gf1InitEnd=[2, 114]), names)
+        layout['gf1wsnd'] = [('_GF1INIT', 'DATA', 2, 108, 6)]
+        with self.assertRaisesRegex(ValueError, 'gap'):
+            check(layout, exports, names)

@@ -25,6 +25,11 @@ def order_page(records, permutation, page_index):
             raise ValueError(f"Invalid relocation permutation on page {page_index + 1}")
         return [records[i] for i in indices]
 
+    return watcom_blocks(records)
+
+
+def watcom_blocks(records):
+    """Pack a page in encounter order, then emit the newest block first."""
     # Watcom writes the most recently allocated relocation block first.
     blocks = [[]]
     used = 0
