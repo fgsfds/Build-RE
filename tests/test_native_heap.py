@@ -36,10 +36,10 @@ class NativeHeap(unittest.TestCase):
         self.assertEqual(native.HEAP_STATE["_lot7p_heap_last_free_block"], native.HEAP_STATE["_lot7p_heap"] + 32)
         self.assertEqual(unpack_from("<10I", native.HEAP_INITIAL, 12),
                          (0, 0, 40, 0, 0xffffffff, 0, 0, 0, 40, 40))
-        self.assertEqual(native.ENGINE_BASE, 9516)
+        self.assertEqual(native.ENGINE_BASE, 11540)
         engine = native.state_symbols(native.ENGINE_BASE)
-        self.assertEqual(engine["_lot7p_last_tile"], 9516)
-        self.assertEqual(engine["_lot7p_packet_checksum_table"], 12684)
+        self.assertEqual(engine["_lot7p_last_tile"], 11540)
+        self.assertEqual(engine["_lot7p_packet_checksum_table"], 14708)
         records = native.heap_state_records()
         omf.check_legacy_flat_records(module(records), records, ())
         for i, (kind, body) in enumerate(records):

@@ -3,7 +3,7 @@
 from hashlib import sha256
 from struct import pack
 
-from omf_leaf import (GF1_SHARED, VOICE_CALLBACK_EXPORTS, VOICE_CALLBACK_SLOTS, VOICE_INIT_BINDINGS,
+from omf_leaf import (GF1_SHARED, NOTE_FIELD_TEMPLATE, VOICE_CALLBACK_EXPORTS, VOICE_CALLBACK_SLOTS, VOICE_INIT_BINDINGS,
                       Mixed32Binding, Mixed32Fragment, Rel32Fragment,
                       named_record, read_legacy_flat_records)
 
@@ -25,8 +25,10 @@ GF_BSS = {
     "_lot7p_active_voices": 7488, "_lot7p_voice_dma": 7492, "_lot7p_voice_selector_first": 7526,
     "_lot7p_voice_selector_second": 7527, "_lot7p_midi_irq": 7528, "_lot7p_gf1_irq": 7529,
     "_lot7p_voice_io_state": 7532, "_lot7p_adlib_control": 7532, "_lot7p_timer_mask": 7536,
+    "_lot7p_note_voices": 7540, "_lot7p_layer_voices": 8596, "_lot7p_note_status": 8852,
+    "_lot7p_note_channels": 8980, "_lot7p_gf1_synth_volume": 9556, "_lot7p_vibrato_voice_count": 9560,
 }
-GF_STORED, GF_ZERO = 940, 7540
+GF_STORED, GF_ZERO = 940, 9564
 TABLE_SHA256 = "904efa13f318574af13730498c834dddfff916cdd46d4e2a4a01bba8ab1f78af"
 
 
@@ -133,6 +135,16 @@ def assembly_records(module):
 
 
 C_MODULES = {
+    "gfcalc": {"lot7p_calculate_frequency_": 0, "lot7p_calculate_frequency_end_": 64},
+    "gfnstop": {"lot7p_stop_note_voice_": 0},
+    "gfnirq": {"lot7p_note_voice_handler_": 0, "lot7p_note_voice_handler_end_": 152},
+    "gfncheck": {"lot7p_note_voice_active_": 0},
+    "gfnstat": {"lot7p_note_active_": 0, "lot7p_note_active_end_": 80},
+    "gfnwait": {"lot7p_wait_note_voice_": 0, "lot7p_wait_note_voice_end_": 252},
+    "gfnoff": {"lot7p_stop_note_": 0, "lot7p_stop_note_end_": 124},
+    "gfdrop": {"lot7p_forget_patch_": 0, "lot7p_forget_patch_end_": 56},
+    "gfpatch": {"lot7p_music_operation_33940_": 0},
+    "gfmute": {"lot7p_silence_channel_": 0},
     "gfslots9": {**VOICE_CALLBACK_EXPORTS, "lot7p_callback_slots_end_": 332},
     "gftimers": GF1_SHARED["gf1_timers"][0],
     "tmroff": {"lot7p_music_operation_320a8_": 0},
@@ -218,7 +230,7 @@ def operands(fragment, start, state, targets):
     result, fixups = [], []
     for binding in fragment.bindings:
         site, name = binding.offset, binding.symbol
-        addend = int.from_bytes(fragment.data[site:site+4], "little")
+        addend = int.from_bytes(fragment.data[site:site+4], "little", signed=True)
         if type(fragment) is Rel32Fragment or getattr(binding, "kind", "abs32") == "rel32":
             if name not in targets or addend or fragment.data[site-1] != 0xe8:
                 raise ValueError("Invalid GF1 call target")
@@ -226,10 +238,16 @@ def operands(fragment, start, state, targets):
         else:
             members = {"_lot7p_voice_slots": (0, 4), "_lot7p_voice_dma_state": (0, 1),
                        "_lot7p_voice_transfer": (0, 2, 4, 8, 12),
-                       "_lot7p_voice_callback_words": range(0, 44, 4)}
-            # The 9.5b initializer and installers normalize OMF addends into
-            # bindings. The 10.5 interrupt dispatcher keeps them in the code.
-            if name == "_lot7p_voice_callback_words" and fragment.bindings == VOICE_INIT_BINDINGS:
+                       "_lot7p_voice_callback_words": range(0, 44, 4),
+                       "_lot7p_layer_voices": (-2,), "_lot7p_note_voices": (0, 19),
+                       "_lot7p_note_status": (0, 1), "_lot7p_note_channels": (0, 6, 11)}
+            # 9.5b normalizes the patch, initializer and installer addends
+            # into bindings. The 10.5 objects keep them in the code.
+            if name == "_lot7p_note_channels" and binding.symbol_addend == 6:
+                if site != 18 or fragment.data != NOTE_FIELD_TEMPLATE:
+                    raise ValueError("Unexpected patch setter operand")
+                addend = 6
+            elif name == "_lot7p_voice_callback_words" and fragment.bindings == VOICE_INIT_BINDINGS:
                 if addend or site not in range(8, 69, 6):
                     raise ValueError("Unexpected callback initializer operand")
                 addend = 4 * ((site - 8) // 6)

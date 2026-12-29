@@ -74,4 +74,15 @@ _lot7p_gf1_irq db ?
 _lot7p_adlib_control label byte
 _lot7p_voice_io_state dd ?
 _lot7p_timer_mask dd ?
+
+; Packed GF1NOTE records (gf1note.h). Layers hold signed voice indices.
+public _lot7p_note_voices, _lot7p_layer_voices, _lot7p_note_status
+public _lot7p_note_channels, _lot7p_gf1_synth_volume, _lot7p_vibrato_voice_count
+_lot7p_note_voices db 32 * 33 dup (?)
+_lot7p_layer_voices dw 32 * 4 dup (?)
+_lot7p_note_status db 32 * 4 dup (?)
+_lot7p_note_channels db 32 * 18 dup (?)
+_lot7p_gf1_synth_volume dw 2 dup (?)
+_lot7p_vibrato_voice_count dw ?
+    dw ?
 end

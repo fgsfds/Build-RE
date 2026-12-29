@@ -93,6 +93,7 @@ UNITS = {
         "vecget": "runtime_vector_get", "tmroff": "music_operation_320a8",
         "gfinit": "initialize_voice_callbacks", "gfidle": "voice_is_idle",
         "gfslots9": "gf1_callbacks", "gfflags": "voice_operation_30140",
+        "gfpatch": "music_operation_33940",
         "gfrblock": "voice_read_block", "gfwblock": "voice_write_block", "gffree": "release_voice",
         "callback": "set_voice_callback", "altcb": "set_voice_callback_alternate",
     }),
@@ -110,11 +111,14 @@ UNITS = {
         "gfavol": "apply_volume", "gfvol": "set_voice_volume",
         "gfwave": "gf1_update_waveform", "gffreq": "update_frequency",
         "gfrate": "set_voice_frequency", "gfhalt": "stop_voice",
+        "gfcalc": "calculate_frequency", "gfnstop": "stop_note_voice", "gfnirq": "note_voice_handler",
     }),
     "w105-gf1-loop": ("-5r -mf -s -of+ -ot -or", {
         "gfslots": "gf1_voice_init", "gfreset": "reset_voice_card",
         "gfdsp": "process_interrupt", "gfwait": "wait_voice_dma", "gfup": "upload_voice_data",
         "gfrdown": "ramp_down_voices",
+        "gfncheck": "note_voice_active", "gfnstat": "note_active", "gfnwait": "wait_note_voice",
+        "gfnoff": "stop_note", "gfdrop": "forget_patch", "gfmute": "silence_channel",
     }),
     "w901-loop": ("-4r -ms -fpc -s -or -ol", {
         "fmthex": "format_hex_field", "growheap": "heap_retry_allocation", "setenvp": "copy_environment",
@@ -125,7 +129,7 @@ UNITS = {
 }
 HEADERS = ("sigtostr.h", "utostr.h", "heapreg.h", "dpmireg.h", "dosheap.h", "dosregs.h", "doswrite.h", "floatfmt.h", "fmtstate.h", "formatcb.h", "scanctx.h", "maptypes.h", "animlist.h",
            "artio.h", "mapio.h", "netnodes.h", "vectors.h",
-           "stream.h", "strglob.h", "engtabs.h", "palettes.h", "sprlist.h", "tileart.h", "voiceio.h", "voiceirq.h", "gfslots.h", "gf1irq.h", "gf1xfer.h", "gf1card.h", "gfvoice.h")
+           "stream.h", "strglob.h", "engtabs.h", "palettes.h", "sprlist.h", "tileart.h", "voiceio.h", "voiceirq.h", "gfslots.h", "gf1irq.h", "gf1xfer.h", "gf1card.h", "gfvoice.h", "gf1note.h")
 ASSEMBLY = {
     "dosgtime": ("get_dos_date", "get_dos_time"),
     "idigits": ("_lot7p_integer_digits",), "ldigits": ("_lot7p_long_digits",),

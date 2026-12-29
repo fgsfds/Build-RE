@@ -24,7 +24,7 @@ class NativeRuntime(unittest.TestCase):
             "_lot7p_program_name": 1280, "_lot7p_argument_count": 1284, "_lot7p_argument_vector": 1288,
             "_lot7p_environment_source": 1292, "_lot7p_dos_major_version": 1298,
             "_lot7p_environment_vector": 1300, "_lot7p_environment_mask": 1304, "_lot7p_temp_seed_value": 1308,
-            "_lot7p_stream_list": 9500, "_lot7p_game_argument_vector": 9504, "_lot7p_game_argument_count": 9508})
+            "_lot7p_stream_list": 11524, "_lot7p_game_argument_vector": 11528, "_lot7p_game_argument_count": 11532})
         records = native.data_state_records("rtstate", native.RT_DATA, native.RT_BSS, native.RT_INITIAL, 12)
         omf_leaf.check_legacy_flat_records(module(records), records, ())
         for index in (3, 4, 6, 7, 9):

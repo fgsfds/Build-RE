@@ -64,10 +64,16 @@ class NativeGF1(unittest.TestCase):
         self.assertEqual(state["_lot7p_gf1_irq"], state["_lot7p_midi_irq"] + 1)
         self.assertEqual(state["_lot7p_adlib_control"], state["_lot7p_voice_io_state"])
         self.assertEqual(state["_lot7p_timer_mask"], state["_lot7p_voice_io_state"] + 4)
-        self.assertEqual(native.RT_ZERO, state["_lot7p_timer_mask"] + 4)
+        self.assertEqual(state["_lot7p_note_voices"], state["_lot7p_timer_mask"] + 4)
+        self.assertEqual(state["_lot7p_layer_voices"], state["_lot7p_note_voices"] + 32 * 33)
+        self.assertEqual(state["_lot7p_note_status"], state["_lot7p_layer_voices"] + 32 * 4 * 2)
+        self.assertEqual(state["_lot7p_note_channels"], state["_lot7p_note_status"] + 32 * 4)
+        self.assertEqual(state["_lot7p_gf1_synth_volume"], state["_lot7p_note_channels"] + 32 * 18)
+        self.assertEqual(state["_lot7p_vibrato_voice_count"], state["_lot7p_gf1_synth_volume"] + 4)
+        self.assertEqual(native.RT_ZERO, state["_lot7p_vibrato_voice_count"] + 4)
         self.assertEqual(native.IO_ZERO, native.RT_ZERO + 12)
         self.assertEqual(native.ENGINE_BASE, native.IO_ZERO + 4)
-        bad = native.data_state_records("gfstate", gf1.GF_DATA, gf1.GF_BSS, bytes(940), 7540)
+        bad = native.data_state_records("gfstate", gf1.GF_DATA, gf1.GF_BSS, bytes(940), 9564)
         with self.assertRaises(ValueError):
             gf1.initial_state(module(bad))
 
@@ -102,6 +108,8 @@ class NativeGF1(unittest.TestCase):
         code[word-3:word+3] = bytes.fromhex("8d400031c0c3")
         sites = [filler, word - 3, word]
         for public in ("callback_store_end", "callback_other_end", "voice_flag_end", "callback_slots_end",
+                       "calculate_frequency_end", "note_voice_handler_end", "note_active_end",
+                       "wait_note_voice_end", "stop_note_end", "forget_patch_end",
                        "update_frequency_end", "set_voice_frequency_end", "stop_voice_end",
                        "gf1_voice_init_end", "voice_dma_remaining_end", "start_dram_transfer_end",
                        "clear_voice_interrupts_end", "update_voice_control_end", "poll_voice_irq_end",
@@ -203,6 +211,19 @@ class NativeGF1(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     gf1.operands(replace(fragment, data=wrong), start, native.GF_STATE, targets)
 
+    def test_patch_field_is_applied_once_after_normalization(self):
+        targets = gf1.code_symbols(gf_map())
+        name = "_lot7p_note_channels"
+        patch = omf.Mixed32Binding("abs32", 18, name, "STATE_F5B42", "src/game/music_operation_316d0.asm", 6)
+        fragment = omf.Mixed32Fragment(omf.NOTE_FIELD_TEMPLATE, (patch,))
+        address = native.GF_STATE[name] + 6
+        fields, writes = gf1.operands(fragment, 0x800, native.GF_STATE, targets)
+        self.assertEqual(fields, ((18, name, address),))
+        self.assertEqual(writes, [(0x812, address)])
+        bad = fragment.data[:18] + pack("<I", 6) + fragment.data[22:]
+        with self.assertRaises(ValueError):
+            gf1.operands(replace(fragment, data=bad), 0x800, native.GF_STATE, targets)
+
     def test_member_offsets_applied_once(self):
         targets = gf1.code_symbols(gf_map())
         for sym, site, name, field in ((omf.GF1_DMA_STOP, 32, "_lot7p_voice_dma_state", 1),
@@ -214,7 +235,12 @@ class NativeGF1(unittest.TestCase):
                                        (omf.GF1_DISPATCH, 584, "_lot7p_voice_callback_words", 20),
                                        (omf.GF1_DISPATCH, 430, "_lot7p_voice_callback_words", 32),
                                        (omf.GF1_MIDI, 67, "_lot7p_voice_callback_words", 36),
-                                       (omf.GF1_MIDI, 104, "_lot7p_voice_callback_words", 40)):
+                                       (omf.GF1_MIDI, 104, "_lot7p_voice_callback_words", 40),
+                                       (omf.GF1_NOTE_STATUS, 27, "_lot7p_layer_voices", -2),
+                                       (omf.GF1_STOP_NOTE, 64, "_lot7p_layer_voices", -2),
+                                       (omf.GF1_STOP_NOTE, 86, "_lot7p_note_voices", 19),
+                                       (omf.GF1_WAIT_NOTE_VOICE, 174, "_lot7p_note_status", 1),
+                                       (omf.GF1_WAIT_NOTE_VOICE, 207, "_lot7p_note_channels", 11)):
             code, bindings, _ = omf.GF1_MODULES[sym]
             fragment = omf.Mixed32Fragment(code, bindings)
             operands, writes = gf1.operands(fragment, 0x800, native.GF_STATE, targets)

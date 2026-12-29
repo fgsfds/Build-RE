@@ -87,10 +87,10 @@ the six- and five-register restores. These shared link helpers earn
 no additional coverage. Verify the two separate 50-byte DPMI images
 and the extra node slot in the engine BSS.
 
-Heap, GF1, argument and file BSS occupy 8, 7,540, 12 and 4 bytes in that
+Heap, GF1, argument and file BSS occupy 8, 9,564, 12 and 4 bytes in that
 order. The framed vector wrapper contributes an empty paragraph-aligned
 BSS segment. WLINK starts BSS at 1,952 after four alignment bytes. Engine
-arrays follow at 9,516. The timer wrapper uses the same instructions
+arrays follow at 11,540. The timer wrapper uses the same instructions
 and calls a distinct GF1 public. Verify CODE padding separately
 from stored DATA and project loader writes relative to each object.
 
@@ -205,6 +205,15 @@ at Ctrl-Z. It performs no seek to undo read-ahead. The raw-mode helper
 changes the descriptor flags before either device IOCTL.
 
 ## Gravis audio
+
+GF1NOTE uses 32 packed 33-byte voice records, four signed layer indices
+per voice, 32 four-byte note records and 32 channels of 18 bytes each.
+They follow the timer mask at GF1 BSS offset 7,540. Two synth levels,
+a vibrato counter and one alignment word follow the channels. Check the
+layer operand as a signed displacement of -2 from the layer array. The
+9.5b patch setter stores its six-byte field offset in the binding. The
+10.5 wait routine carries the vibrato-depth offset of 11 in the operand.
+Verify both against the same channel public, applying each offset once.
 
 The GF1 DMA page ports and adjacent lookup tables share
 [gfdmatab.inc](../src/game/gfdmatab.inc) across all four games and WASM.
