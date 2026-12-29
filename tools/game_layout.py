@@ -59,6 +59,8 @@ UNITS = {
     "MYOSPAL": "myospal",
     "MYOSPALS": "myospalsb",
     "COUNTER": "next_counter",
+    "TMSTART": "start_game_timer",
+    "TMSTOP": "stop_game_timer",
     "RD2PAL": "rd2myospal",
     "RD3PAL": "rd3myospal",
     "RDPAL": "rdmyospal",
@@ -319,6 +321,8 @@ PROVIDERS = {
         "MUSIC_Init_", "MUSIC_Shutdown_", "MUSIC_SetVolume_", "MUSIC_ErrorString_", "_MUSIC_ErrorCode",
     ),
     r"mact\util_lib.obj": ("Error_", "SafeMalloc_", "SafeFree_"),
+    r"mact\task_man.obj": ("TS_ScheduleTask_", "TS_Dispatch_", "TS_Terminate_", "TS_Shutdown_"),
+    r"game\counter.obj": ("next_counter_",),
     r"game\soundcb.obj": ("sound_callback_",),
     r"game\sndalloc.obj": ("USRHOOKS_GetMem_",),
     r"game\sndfree.obj": ("USRHOOKS_FreeMem_",),
@@ -422,7 +426,9 @@ PROVIDERS = {
     r"game\scordata.obj": ("_current_score",),
     r"game\scopdata.obj": ("_scope_width", "_scope_height", "_water_count", "_water_phase"),
     r"game\gamevars.obj": tuple(control.GAME_BSS),
-    r"game\cfgstate.obj": ("_camera_distance", "_camera_clock", "_serial_game", "_input_length", "_show_tics"),
+    r"game\cfgstate.obj": (
+        "_camera_distance", "_camera_clock", "_serial_game", "_timer_handle", "_input_length", "_show_tics",
+    ),
     r"game\weapinit.obj": ("reset_weapons_",),
     r"game\inventry.obj": ("reset_inventory_",),
     r"game\gamedef.obj": (
@@ -615,6 +621,22 @@ def check_keyboard_imports(blob):
                 raise ValueError(f"Wrong keyboard target for {stem} {symbol}")
 
 
+def check_timer_imports(objects):
+    """The task queue belongs to MACT. Its game handle is initialized data."""
+    row = mact_layout.layout_rows()["TASK_MAN"]
+    _, _, tasks, _ = link.read_section(objects["TASK_MAN"], row["section"])
+    base = int(row["address"], 16) - OBJECTS[0].base
+    targets = {symbol: (1, base + off) for off, symbol in tasks}
+    _, _, data, _ = link.read_section(objects["CFGSTATE"], 4)
+    config = control.GAME_STATE_LAYOUTS["game_configuration_defaults"][0] - OBJECTS[2].base
+    targets.update({symbol: (3, config + off) for off, symbol in data if symbol == "_timer_handle"})
+    for stem in ("start_game_timer", "stop_game_timer"):
+        for name, target in control.C_SYMBOL_BINDINGS[stem].items():
+            # The common CODE check verifies the game callback.
+            if name != "next_counter_" and targets.get(name) != tuple(target):
+                raise ValueError(f"Wrong timer target for {stem} {name}")
+
+
 def check_audio_imports(objects, audio):
     """Compare driver and game symbols in both directions at their retail addresses."""
     targets = {}
@@ -657,6 +679,7 @@ def original_modules(objects, audio):
     check_packet_imports()
     check_engine_data_imports()
     check_keyboard_imports(objects["KEYBOARD"])
+    check_timer_imports(objects)
     check_audio_imports(objects, audio)
     # The initialized MemCheck callback also imports a CODE symbol.
     _, callbacks, _, _ = link.read_section(objects["MCCBACK"], 4)

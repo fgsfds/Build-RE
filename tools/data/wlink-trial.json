@@ -320,6 +320,18 @@
       "sites": 2,
       "wmake": true
     },
+    "TMSTART": {
+      "start": "0x11894",
+      "bytes": 46,
+      "sites": 2,
+      "wmake": true
+    },
+    "TMSTOP": {
+      "start": "0x118c4",
+      "bytes": 42,
+      "sites": 2,
+      "wmake": true
+    },
     "RD2PAL": {
       "start": "0x14afc",
       "bytes": 103,
@@ -2741,6 +2753,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "bcb7df28268347aee87c3f9d221d00e4d62dbd102cc67b48a84e3e9df05f9ce4",
-  "trial_sha256": "ce419d3d7fac39aa0185d6c9c42cadcf13b508b48b378d5d752046fceda40552"
+  "sources_sha256": "0dd3d2c37387480a386d8359adb61f10f75686a9c4b67b713ae11437367d1b02",
+  "trial_sha256": "dadbcc1e833c15c22862a0cf3a8e9ce5e7fbc536d0529717fe1ea86b53187ab4"
 }

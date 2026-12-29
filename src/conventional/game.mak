@@ -11,7 +11,8 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       screen.obj decimal.obj menubg.obj drawback.obj range.obj reticle.obj &
       smalltxt.obj smallflg.obj digits.obj textpair.obj glyph.obj &
       quotes.obj setquote.obj &
-      menutext.obj myospal.obj myospals.obj counter.obj rd2pal.obj &
+      menutext.obj myospal.obj myospals.obj rd2pal.obj &
+      counter.obj tmstart.obj tmstop.obj &
       rd3pal.obj rdpal.obj &
       agedeer.obj ageboar.obj huntwind.obj hunclock.obj timer0.obj &
       timer1.obj timer2.obj timer3.obj togmap.obj resetmap.obj rantime.obj &
@@ -55,6 +56,17 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       gamedef.obj cfgstate.obj inputdef.obj huntdef.obj &
       pktdef.obj pkttext.obj pktvars.obj &
       huntdata.obj scordata.obj scopdata.obj gamevars.obj .SYMBOLIC
+
+# The engine clock and MACT task handle share the callback declaration.
+TIMEHDR = gtime.h task_man.h
+counter.obj : counter.c $(TIMEHDR)
+    wcc386 counter.c $(CFLAGS) /fo=$@
+tmstart.obj : tmstart.c $(TIMEHDR)
+    wcc386 tmstart.c $(CFLAGS) /fo=$@
+tmstop.obj : tmstop.c $(TIMEHDR)
+    wcc386 tmstop.c $(CFLAGS) /fo=$@
+cfgstate.obj : cfgstate.c $(TIMEHDR)
+    wcc386 cfgstate.c $(CFLAGS) /fo=$@
 
 # Shared packet layout and Watcom register image.
 MULTIHDR = mmulti.h dpmireg.h

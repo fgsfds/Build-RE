@@ -1,4 +1,6 @@
 /* Initialized configuration, menu and demo state in original address order. */
+#include "GTIME.H"
+
 char setup_path[128] = "HUNTING.CFG";
 int setup_read = 0, camera_distance = 0, camera_clock = 0;
 unsigned char serial_game = 0;
@@ -11,7 +13,7 @@ char debug_on = 0, actor_tog = 0;
 static char pad_debug[2] = {0};
 void *demo_file = 0;
 static int reserved_1f0 = -1;
-void *timer_handle = 0;
+task *timer_handle = 0;
 long frame_count = 0;
 short input_length = 0;
 static char pad_length[2] = {0};

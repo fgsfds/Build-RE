@@ -12,9 +12,14 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/game1.c
  */
-extern short tile_width[4096];
-extern int screen_width,screen_height;
-void rotate_sprite(int,int,int,short,short,char,unsigned char,unsigned char,int,int,int,int);
-#pragma aux rotate_sprite modify exact [eax ebx ecx edx]
-extern volatile int totalclock;
-void next_counter(void) { totalclock++; }
+#include "GTIME.H"
+
+extern volatile long totalclock;
+
+/* Task Manager passes the active task in EAX at 120 Hz. */
+void next_counter(task *timer)
+{
+    (void)timer;
+    /* Keep the volatile post-increment read and wrap at 32 bits. */
+    (*(volatile unsigned long *)&totalclock)++;
+}

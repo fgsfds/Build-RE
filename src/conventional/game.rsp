@@ -101,6 +101,8 @@ file game\menutext.obj
 file game\myospal.obj
 file game\myospals.obj
 file game\counter.obj
+file game\tmstart.obj
+file game\tmstop.obj
 file game\rd2pal.obj
 file game\rd3pal.obj
 file game\rdpal.obj

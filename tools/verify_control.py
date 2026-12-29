@@ -15127,14 +15127,14 @@ C_SYMBOL_BINDINGS = {
     },
     "start_game_timer": {
         "next_counter_": (1, 0x1880),
-        "register_timer_": (1, 0x4e698),
+        "TS_ScheduleTask_": (1, 0x4e698),
         "_timer_handle": (3, 0x9694),
-        "start_timer_": (1, 0x4e850),
+        "TS_Dispatch_": (1, 0x4e850),
     },
     "stop_game_timer": {
         "_timer_handle": (3, 0x9694),
-        "remove_timer_": (1, 0x4e7e0),
-        "stop_timer_": (1, 0x4e630),
+        "TS_Terminate_": (1, 0x4e7e0),
+        "TS_Shutdown_": (1, 0x4e630),
     },
     "draw_text_pair": {
         "_tile_width": (3, 0x17cee8),
@@ -17894,6 +17894,7 @@ USER_HEADER = (("userdefs.h", "USERDEFS.H"),)
 ACTIONS_HEADER = (("actions.h", "ACTIONS.H"),)
 SETUP_HEADER = (("cfgvars.h", "CFGVARS.H"), ("audio/fx_man.h", "FX_MAN.H"),
                 ("audio/sndcards.h", "SNDCARDS.H"))
+TIMER_HEADERS = (("gtime.h", "GTIME.H"), ("mact/task_man.h", "TASK_MAN.H"))
 AUDIO_CONTROL = ("sound_startup", "sound_shutdown", "music_startup", "music_shutdown")
 AUDIO_HEADERS = SETUP_HEADER + (("audioctl.h", "AUDIOCTL.H"), ("audio/music.h", "MUSIC.H"))
 MENU_HEADER = (("menu.h", "MENU.H"),)
@@ -17972,6 +17973,9 @@ C_COMPILE_INCLUDE_FILES = {
     "store_slot": DEBUG_VARS_HEADER,
     "config_defaults": USER_HEADER + PLAYER_HEADERS + SETUP_HEADER,
     **{name: AUDIO_HEADERS for name in AUDIO_CONTROL},
+    **{name: TIMER_HEADERS for name in (
+        "next_counter", "start_game_timer", "stop_game_timer", "game_configuration_defaults",
+    )},
     **{name: (("audio/usrhooks.h", "USRHOOKS.H"),) for name in ("audio_get_memory", "audio_free_memory")},
     "game_exit": SETUP_HEADER + PLAYER_HEADERS + USER_HEADER,
     "startup": SETUP_HEADER + PLAYER_HEADERS,

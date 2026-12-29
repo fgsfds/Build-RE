@@ -258,6 +258,39 @@ class GameLinkTests(TestCase):
             with self.assertRaisesRegex(ValueError, "entries"):
                 game.check_entry(tag, [(0, label.upper())], [])
 
+    def test_timer_callback_and_task_handles(self):
+        from link_libraries import members
+        import mact_layout
+
+        for tag, address, length, sites in (
+                ("COUNTER", 0x11880, 18, 2), ("TMSTART", 0x11894, 46, 2),
+                ("TMSTOP", 0x118C4, 42, 2)):
+            self.assertEqual(game.placements()[tag], (address, length))
+            self.assertEqual(control.C_COMPILE_INCLUDE_FILES[game.UNITS[tag]], control.TIMER_HEADERS)
+            self.assertEqual(len(next(refs for name, _, _, refs in control.CODE
+                                      if name == game.UNITS[tag])), sites)
+        self.assertEqual(control.C_SYMBOL_BINDINGS["next_counter"]["_totalclock"], (3, 0x216F7C))
+        self.assertEqual(control.C_SYMBOL_BINDINGS["start_game_timer"]["next_counter_"], (1, 0x1880))
+
+        row = mact_layout.layout_rows()["TASK_MAN"]
+        task = dict(members(mact_layout.ARCHIVE.read_bytes()))[row["member"]]
+        objects = {"TASK_MAN": task, "CFGSTATE": object()}
+        read_section = game.link.read_section
+
+        def section(blob, index):
+            if blob is objects["CFGSTATE"]:
+                self.assertEqual(index, 4)
+                return b"", [], [(0x1F4, "_timer_handle")], []
+            return read_section(blob, index)
+
+        with patch.object(game.link, "read_section", section):
+            game.check_timer_imports(objects)
+            for stem, key, bad in (("start_game_timer", "TS_ScheduleTask_", (1, 0x4E850)),
+                                   ("stop_game_timer", "_timer_handle", (3, 0x9698))):
+                with patch.dict(control.C_SYMBOL_BINDINGS[stem], {key: bad}):
+                    with self.assertRaisesRegex(ValueError, "Wrong timer target"):
+                        game.check_timer_imports(objects)
+
     def test_audio_imports_resolve_in_both_directions(self):
         from link_libraries import members
         import mact_layout

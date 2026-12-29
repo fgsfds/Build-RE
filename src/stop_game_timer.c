@@ -12,17 +12,12 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/game1.c
  */
-extern short tile_width[4096];
-extern int screen_width,screen_height;
-void rotate_sprite(int,int,int,short,short,char,unsigned char,unsigned char,int,int,int,int);
-#pragma aux rotate_sprite modify exact [eax ebx ecx edx]
-extern void *timer_handle;
-void remove_timer(void *);
-#pragma aux remove_timer modify exact [eax ebx edx]
-void stop_timer(void);
-#pragma aux stop_timer modify exact [eax]
+#include "GTIME.H"
+
 void stop_game_timer(void)
 {
-    if(timer_handle) remove_timer(timer_handle);
-    timer_handle=0;stop_timer();
+    if (timer_handle)
+        TS_Terminate(timer_handle);
+    timer_handle = 0;
+    TS_Shutdown();
 }

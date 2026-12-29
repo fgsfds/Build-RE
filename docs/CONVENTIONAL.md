@@ -306,6 +306,14 @@ against `NHEAPWAL`, `FLUSH`, `FLUSHALL`, `STRLEN` and `TIME`. The
 return at `0x88ebe`. Its initialized pointer at `0xb4874` is distinct from
 the exit record at `0xb4ea4`, which calls [shutdown](../src/mc_auto_stop.c).
 
+The [game timer](../src/start_game_timer.c) schedules
+[`next_counter`](../src/next_counter.c) at 120 Hz with priority 1.
+MACT's `TASK_MAN.OBJ` calls it with a [task pointer](../src/mact/task_man.h).
+The callback increments Build's volatile `_totalclock`. The handle lives
+in `CFGSTATE.OBJ` at offset `0x1f4`. [Shutdown](../src/stop_game_timer.c)
+terminates the task only if the handle is nonzero, clears the handle
+and shuts down the scheduler in both cases.
+
 The game makefile builds `GAMEDEF.OBJ`, `CFGSTATE.OBJ`, `HUNTDEF.OBJ`, `HUNTDATA.OBJ`,
 `SCORDATA.OBJ`, `SCOPDATA.OBJ`, `INPUTDEF.OBJ`, `PKTDEF.OBJ`, `CDTEXT.OBJ`
 and `CDDEF.OBJ`.
