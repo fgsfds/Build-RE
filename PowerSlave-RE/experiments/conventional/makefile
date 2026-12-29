@@ -140,6 +140,35 @@ evtest_s.obj: evtest.c $(testhdr) makefile
 evsept.exe: runlis_s.obj switch_s.obj evtest_s.obj evsept.lnk clib3r.lib
     wlink @evsept.lnk
 
+creathdr = creature.h actors.h build95.h sequence.h makefile
+
+spider.obj: spider.c $(creathdr)
+    $(cc) $*.c $(gameflags) /fo=$@
+
+rat.obj: rat.c $(creathdr)
+    $(cc) $*.c $(gameflags) /fo=$@
+
+lavadude.obj: lavadude.c $(creathdr)
+    $(cc) $*.c $(gameflags) /fo=$@
+
+crtest.obj: crtest.c $(creathdr)
+    $(cc) $*.c $(gameflags) /fo=$@
+
+creature.exe: spider.obj rat.obj lavadude.obj crtest.obj creature.lnk clib3r.lib
+    wlink @creature.lnk
+
+spider_s.obj: spider.c $(creathdr)
+    $(cc) spider.c $(septflags) /fo=$@
+
+lava_s.obj: lavadude.c $(creathdr)
+    $(cc) lavadude.c $(septflags) /fo=$@
+
+crtest_s.obj: crtest.c $(creathdr)
+    $(cc) crtest.c $(septflags) /fo=$@
+
+crsept.exe: spider_s.obj rat.obj lava_s.obj crtest_s.obj crsept.lnk clib3r.lib
+    wlink @crsept.lnk
+
 spawnhdr = spawns.h actors.h build95.h makefile
 
 anubis.obj: anubis.c $(spawnhdr)

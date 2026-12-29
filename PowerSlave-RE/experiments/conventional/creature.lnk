@@ -1,0 +1,6 @@
+system dos4g
+name creature.exe
+option map=creature.map,verbose
+option nodefaultlibs
+file spider.obj,rat.obj,lavadude.obj,crtest.obj
+library clib3r.lib

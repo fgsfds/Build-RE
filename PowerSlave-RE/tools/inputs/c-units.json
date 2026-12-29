@@ -1135,7 +1135,8 @@
       },
       "functions": [
         "InitRats_",
-        "SetRatVel_"
+        "SetRatVel_",
+        "FindFood_"
       ]
     },
     {
@@ -1165,8 +1166,10 @@
         "powerslave-1996-09-24-modified": "spider_early.s"
       },
       "functions": [
-        "InitSpider_"
-      ]
+        "InitSpider_",
+        "BuildSpider_"
+      ],
+      "per_release": true
     },
     {
       "name": "anubis",
@@ -1237,8 +1240,12 @@
         "powerslave-1996-09-24-modified": "lavadude_early.s"
       },
       "functions": [
-        "InitLava_"
-      ]
+        "InitLava_",
+        "BuildLavaLimb_",
+        "FuncLavaLimb_",
+        "BuildLava_"
+      ],
+      "per_release": true
     },
     {
       "name": "fish",

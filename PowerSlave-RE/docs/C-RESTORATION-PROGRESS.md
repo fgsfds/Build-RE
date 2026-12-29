@@ -9,29 +9,29 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 141,572 | 148,512 | 140,783 |
-| ASM to reconstruct | 289,671 | 286,939 | 285,301 |
+| Restored C | 143,594 | 150,534 | 142,799 |
+| ASM to reconstruct | 287,649 | 284,917 | 283,285 |
 | ASM to keep | 15,640 | 15,686 | 15,640 |
-| WMAKE / WLINK | 120,102 | 121,126 | 120,356 |
+| WMAKE / WLINK | 122,379 | 123,403 | 122,627 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **67.840% remains in assembly**
+Across all 1,339,744 instruction bytes, **67.387% remains in assembly**
 including inline code. The retained assembly total includes 1,344 inline bytes in
 each PowerSlave release and 1,390 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
-WMAKE / WLINK measures the overlapping share verified by the [forty-one
+WMAKE / WLINK measures the overlapping share verified by the [forty-three
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 5,117 for US retail, 5,142 for Exhumed
-and 5,113 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
+The native relocation counts are 5,278 for US retail, 5,303 for Exhumed
+and 5,274 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
 each have a separate program for every release. The actor, bubble, calendar,
-engine, event, file, map, object, spawn, stream and text programs each cover
-two profiles.
+creature, engine, event, file, map, object, spawn, stream and text programs
+each cover two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings)
 and the XMIDI driver in the [audio tests](#miles-audio-tracing).
-Of the 361,584 bytes across the releases, 347,441 also count toward C.
+Of the 368,409 bytes across the releases, 354,266 also count toward C.
 The 14,143 remaining bytes comprise 9,951 bytes of retained Build
 rasterizer assembly, 639 bytes of HMI interrupt helpers,
 2,868 inline engine bytes, 366 inline map bytes, 213 bytes of DOS file services,
@@ -77,9 +77,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 143,880 | 445,051 | 141,572 |
-| Exhumed EU retail | 150,866 | 449,309 | 148,512 |
-| September 24 modified | 143,091 | 439,915 | 140,783 |
+| PowerSlave US retail | 145,902 | 445,051 | 143,594 |
+| Exhumed EU retail | 152,888 | 449,309 | 150,534 |
+| September 24 modified | 145,107 | 439,915 | 142,799 |
 
 The verifier counts the union of the matched spans. In each release
 964 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -1038,6 +1038,35 @@ flushes at most 101. The port accesses have static verification only.
 In September, `TweakChecksum` returns after 26 bytes. Three alignment
 bytes and four [dispatch pointers](HISTORICAL-PORT-REVIEW.md#lameduke)
 precede `SendSerialMove`. Those 19 bytes earn no instruction credit.
+
+## Spiders, rat food and lava
+
+| Function | Retail C bytes | September C bytes | Absolute references |
+| --- | ---: | ---: | ---: |
+| [BuildSpider](../src/c/spider.c) | 494 | 494 | 40 |
+| [FindFood](../src/c/rat.c) | 316 | 316 | 18 |
+| [BuildLavaLimb](../src/c/lavadude.c) | 406 | 401 | 28 |
+| [FuncLavaLimb](../src/c/lavadude.c) | 297 | 296 | 17 |
+| [BuildLava](../src/c/lavadude.c) | 509 | 509 | 41 |
+| Total | 2,022 | 2,016 | 144 |
+
+The two constructors allocate slots in ascending order. They save a map
+sprite's coordinates and angle before changing its status. Spiders keep
+the old height. Lava enemies start on the sector floor. The debris handler
+moves and shades each piece, then removes it on impact or once its shade
+exceeds 100.
+
+Rats try one random chunk before looking for a player body. The first
+sight line starts halfway to the ceiling, with signed division toward
+zero. The second uses the rat's current height and sector. Both calls
+test the low word of the visibility result.
+
+The [native tests](../experiments/conventional/README.md#spiders-rat-food-and-lava)
+also cover the three initializers and `SetRatVel`, adding 255 bytes and 17
+LE records to the linked totals. The switch tables after `BuildSpider`,
+`FindFood` and `BuildLava` belong to the following updates. Their 20
+pointers and alignment bytes receive no C credit. The main updates and
+`BuildRat` remain in assembly.
 
 ## Enemy pools
 
