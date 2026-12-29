@@ -24528,6 +24528,223 @@
     }
   },
   {
+    "name": "hudindic",
+    "source": "game/hudindic",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_hud_indicators",
+        "address": 82368,
+        "section": 1,
+        "bindings": {
+          "_window_x1": [
+            3,
+            2376140
+          ],
+          "_window_x2": [
+            3,
+            2376136
+          ],
+          "_window_y1": [
+            3,
+            2376128
+          ],
+          "_window_y2": [
+            3,
+            2376124
+          ],
+          "_xdim": [
+            3,
+            2380984
+          ],
+          "_ydim": [
+            3,
+            2380980
+          ],
+          "rotatesprite_": [
+            1,
+            399006
+          ],
+          "_player_sectors": [
+            3,
+            741790
+          ],
+          "sprintf_": [
+            1,
+            599993
+          ],
+          "ltoa_": [
+            1,
+            599882
+          ],
+          "wrap_strlen_": [
+            1,
+            600048
+          ],
+          "mini_text_": [
+            1,
+            1472
+          ],
+          "_tile_width": [
+            3,
+            1735716
+          ],
+          "_screen_size": [
+            3,
+            955211
+          ],
+          "_multimode": [
+            3,
+            956383
+          ],
+          "_sprite_palettes": [
+            3,
+            1838005
+          ],
+          "_player_names": [
+            3,
+            953732
+          ],
+          "_score_format": [
+            3,
+            440
+          ],
+          "_score_text": [
+            3,
+            770208
+          ],
+          "_connecthead": [
+            3,
+            2494992
+          ],
+          "_connectpoint2": [
+            3,
+            2494728
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            229
+          ],
+          [
+            240,
+            967
+          ],
+          [
+            1216,
+            518
+          ]
+        ]
+      },
+      "update": {
+        "source": "game_hud_indicators",
+        "address": 82304,
+        "section": 1,
+        "bindings": {
+          "_window_x1": [
+            3,
+            2971868
+          ],
+          "_window_x2": [
+            3,
+            2971864
+          ],
+          "_window_y1": [
+            3,
+            2971856
+          ],
+          "_window_y2": [
+            3,
+            2971852
+          ],
+          "_xdim": [
+            3,
+            2976712
+          ],
+          "_ydim": [
+            3,
+            2976708
+          ],
+          "rotatesprite_": [
+            1,
+            387934
+          ],
+          "_player_sectors": [
+            3,
+            989630
+          ],
+          "sprintf_": [
+            1,
+            588921
+          ],
+          "ltoa_": [
+            1,
+            588810
+          ],
+          "wrap_strlen_": [
+            1,
+            588976
+          ],
+          "mini_text_": [
+            1,
+            1472
+          ],
+          "_tile_width": [
+            3,
+            2331444
+          ],
+          "_screen_size": [
+            3,
+            1203531
+          ],
+          "_multimode": [
+            3,
+            1204703
+          ],
+          "_sprite_palettes": [
+            3,
+            2433733
+          ],
+          "_player_names": [
+            3,
+            1202052
+          ],
+          "_score_format": [
+            3,
+            436
+          ],
+          "_score_text": [
+            3,
+            1018048
+          ],
+          "_connecthead": [
+            3,
+            3090720
+          ],
+          "_connectpoint2": [
+            3,
+            3090456
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            229
+          ],
+          [
+            240,
+            967
+          ],
+          [
+            1216,
+            518
+          ]
+        ]
+      }
+    }
+  },
+  {
     "name": "ssret",
     "source": "game/sndscan",
     "flags": "/4r /s /ot /bt=dos /dGAME_UPDATE=0",

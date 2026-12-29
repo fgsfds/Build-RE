@@ -6,8 +6,9 @@ import struct
 import sys
 
 from c_restoration import bind_payload, registrations, select_section
-from link_omf import INPUTS
+from link_omf import INPUTS, link_section
 from omf_sections import read_object
+from restore import omf_original
 
 
 def require(ok, label):
@@ -15,7 +16,7 @@ def require(ok, label):
         raise ValueError(label)
 
 
-def link(cpu, rows, target, sections, objects, build):
+def link(cpu, rows, target, sections, objects, build, manifest):
     symbols = {}
 
     def symbol(name, address):
@@ -23,9 +24,18 @@ def link(cpu, rows, target, sections, objects, build):
 
     for row in rows:
         placement = row['targets'][target]
-        section = select_section(placement, sections)
-        data, records = bind_payload(row, placement, section, objects, build)
-        require([list(r) for r in records] == section['relocations'], 'Unexpected HUD bindings')
+        original = None
+        if 'omf' in placement:
+            section, original = omf_original(placement, manifest, target)
+            code, sites = link_section(section, original, objects)
+            expected = [[addr - section['address'], *site] for addr, site in sorted(sites.items())]
+        else:
+            section = select_section(placement, sections)
+            expected = section['relocations']
+        data, records = bind_payload(row, placement, section, objects, build, original)
+        if original is not None:
+            require(data == code, 'Unexpected CRT helper ' + row['name'])
+        require([list(r) for r in records] == expected, 'Unexpected HUD bindings')
         image = bytearray(data)
         for site, kind, _, obj, offset in records:
             require(kind == 7, 'Unexpected loader operand')
@@ -40,8 +50,9 @@ def link(cpu, rows, target, sections, objects, build):
     return symbols
 
 
-def check(target, objects, sections, rows, build):
+def check(target, objects, sections, rows, build, manifest):
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE
+    from unicorn import x86_const as x86
     from unicorn.x86_const import (UC_X86_REG_EAX, UC_X86_REG_EDX, UC_X86_REG_EBX,
                                    UC_X86_REG_ECX, UC_X86_REG_ESP, UC_X86_REG_EIP,
                                    UC_X86_REG_EBP, UC_X86_REG_ESI, UC_X86_REG_EDI)
@@ -51,8 +62,16 @@ def check(target, objects, sections, rows, build):
         cpu.mem_map(base, (size + 4095) & ~4095)
     arena = (max(base + size for size, base, *_ in objects) + 4095) & ~4095
     cpu.mem_map(arena, 0x4000)
+    # As in Fate-RE's CRT checks, make SS explicitly 32-bit for POP ES
+    # in strlen. Give ES a distinct flat selector to test its restoration.
+    flat = 0x00cf92000000ffff
+    cpu.mem_write(arena, struct.pack('<4Q', 0, 0x00cf9a000000ffff, flat, flat))
+    cpu.reg_write(x86.UC_X86_REG_GDTR, (0, arena, 31, 0))
+    cpu.reg_write(x86.UC_X86_REG_DS, 0x10)
+    cpu.reg_write(x86.UC_X86_REG_SS, 0x10)
+    cpu.reg_write(x86.UC_X86_REG_ES, 0x18)
     stack, end = arena + 0x2000, arena + 0x3000
-    symbols = link(cpu, rows, target, sections, objects, build)
+    symbols = link(cpu, rows, target, sections, objects, build, manifest)
     regs = (UC_X86_REG_EAX, UC_X86_REG_EDX, UC_X86_REG_EBX, UC_X86_REG_ECX)
     saved = (UC_X86_REG_ESI, UC_X86_REG_EDI, UC_X86_REG_EBP)
     read, write, reg = cpu.mem_read, cpu.mem_write, cpu.reg_read
@@ -61,33 +80,42 @@ def check(target, objects, sections, rows, build):
     for key, value in zip(names, clip + (640, 480)):
         write(symbols[key], struct.pack('<I', value))
     write(symbols['_decimal_fmt'], b'%ld\0')
+    write(symbols['_score_format'], b'%d\0')
     drawn = []
     formatted = []
+    labels = []
 
     def word(p):
         return int.from_bytes(read(p, 4), 'little')
 
-    # Run the restored sprintf adapter and integer_abs. Replace only the
-    # underlying decimal formatter and renderer with observable callees.
+    # Use the compiled integer formatter, strlen, sprintf adapter and
+    # absolute value routine. Observe the rendering and decimal backend.
     def external(cpu, address, size, name):
         args = tuple(map(reg, regs))
         if name == 'format_engine_':
             buf, fmt, cursor, writer = args
-            require(fmt == symbols['_decimal_fmt'] and writer == symbols['sprintf_putc_'],
+            score = buf == symbols['_score_text']
+            require(fmt == symbols['_score_format' if score else '_decimal_fmt']
+                    and writer == symbols['sprintf_putc_'],
                     'Unexpected sprintf arguments')
-            if not formatted:
+            if not formatted and not score:
                 require(read(buf, 80) == bytes(80), 'Missing zero initializer')
             n = struct.unpack('<i', read(word(cursor), 4))[0]
             formatted.append(n)
             text = str(n).encode('ascii')
             write(buf, text)
             cpu.reg_write(UC_X86_REG_EAX, len(text))
+        elif name == 'mini_text_':
+            x, y, buf, color = args
+            text = bytes(read(buf, 32)).split(b'\0')[0]
+            labels.append((x, y, text, color, word(reg(UC_X86_REG_ESP) + 4)))
+            cpu.reg_write(UC_X86_REG_EAX, 0xbadf00d)
         else:
             drawn.append(args + struct.unpack('<8I', read(reg(UC_X86_REG_ESP) + 4, 32)))
             for r in regs:
                 cpu.reg_write(r, 0xbadf00d)
 
-    for name, pop in (('format_engine_', 0), ('rotatesprite_', 32)):
+    for name, pop in (('format_engine_', 0), ('rotatesprite_', 32), ('mini_text_', 4)):
         address = symbols[name]
         write(address, struct.pack('<BH', 0xc2, pop))
         cpu.hook_add(UC_HOOK_CODE, external, name, address, address)
@@ -95,10 +123,11 @@ def check(target, objects, sections, rows, build):
     state = cpu.context_save()
     calls = 0
 
-    def test(name, args, expected, numbers=()):
+    def test(name, args, expected, numbers=(), captions=()):
         nonlocal calls
         drawn.clear()
         formatted.clear()
+        labels.clear()
         cpu.context_restore(state)
         write(stack - 256, b'\xcd' * 256)
         write(stack, struct.pack('<I', end) + b''.join(struct.pack('<I', n & 0xffffffff)
@@ -109,9 +138,11 @@ def check(target, objects, sections, rows, build):
         for i, r in enumerate(saved):
             cpu.reg_write(r, 0x57210 + i)
         cpu.emu_start(symbols[name + '_'], end, count=30000)
-        require(reg(UC_X86_REG_EIP) == end and reg(UC_X86_REG_ESP) == stack + 4 * (len(args) - 3)
+        require(reg(x86.UC_X86_REG_ES) == 0x18, 'ES was not restored by ' + name)
+        require(reg(UC_X86_REG_EIP) == end and reg(UC_X86_REG_ESP) == stack + 4 * max(1, len(args) - 3)
                 and all(reg(r) == 0x57210 + i for i, r in enumerate(saved)), 'ABI ' + name)
         require(tuple(formatted) == numbers, f'{name}{args} formatted {formatted}')
+        require(tuple(labels) == captions, f'{name}{args} text {labels}')
         require(drawn == [tuple(v & 0xffffffff for v in d) for d in expected],
                 f'{name}{args} drew {drawn}')
         calls += 1
@@ -211,6 +242,66 @@ def check(target, objects, sections, rows, build):
                         expected.extend(tiles)
                         numbers.extend(values)
                 test('draw_weapon_amounts', (player, 0, 97, mask), expected, tuple(numbers))
+
+    # Width is measured using the minus sign as well as every decimal digit.
+    advances = {ch: i + 2 for i, ch in enumerate('-0123456789')}
+    for ch, advance in advances.items():
+        pic = 2472 + ord(ch) - 48
+        write(symbols['_tile_width'] + 2 * pic, struct.pack('<h', advance - 1))
+    for n in (*bounds, -1000000000, 1234567890):
+        text = str(n)
+        x = 3 - sum(advances[ch] for ch in text) // 2
+        expected = []
+        for ch in text:
+            expected.append(panel(x, 2472 + ord(ch) - 48, 219, flags=129))
+            x += advances[ch]
+        test('draw_digital_number', (3, 97, n, 219, 129), expected)
+
+    icons = ((826, 2460, 0, 0), (906, 2469, 1, 0), (796, 2470, 2, 0),
+             (904, 2467, 0, 0), (852, 2461, 0, 0), (902, 2468, 0, 0), (924, 2463, 0, -1))
+    for mask in range(128):
+        for i, (offset, *_) in enumerate(icons):
+            amount = 1 if mask & (1 << i) else -(i % 2)
+            write(player + offset, struct.pack('<h', amount))
+        for size, players, adjust, y in ((3, 1, 0, 172), (4, 1, 65, 172),
+                                         (4, 2, 56, 172), (5, 2, 0, 154)):
+            write(symbols['_screen_size'], struct.pack('<I', size))
+            write(symbols['_multimode'], struct.pack('<I', players))
+            for selected in (0, 1 + mask % 7):
+                write(player + 969, bytes([selected]))
+                x = 160 - 11 * mask.bit_count() + adjust
+                expected = []
+                for i, (_, pic, dx, dy) in enumerate(icons):
+                    if mask & (1 << i):
+                        expected.append(((x + dx) << 16, (y + dy) << 16, 65536, 0,
+                                         pic, 0, 0, 18, *clip))
+                        if selected == i + 1:
+                            expected.append(((x + 20) << 16, (y + 19) << 16, 65536, 1024,
+                                             20, -32, 0, 18, *clip))
+                        x += 22
+                test('draw_inventory', (player,), expected)
+
+    # The highest connected index sets the number of rows, independently
+    # of the list length. Sprite and player indices are deliberately distinct.
+    for order in ([], [0], [3, 1], [4], [8, 7, 2], [15, 0, 10], list(range(16))):
+        write(symbols['_connecthead'], struct.pack('<h', order[0] if order else -1))
+        captions, points = [], []
+        for i, following in zip(order, order[1:] + [-1]):
+            write(symbols['_connectpoint2'] + 2 * i, struct.pack('<h', following))
+            base = symbols['_player_sectors'] + 1014 * i
+            sprite, color = 70 - i, 255 - i
+            write(base + 162, struct.pack('<h', sprite))
+            write(base + 44, struct.pack('<hh', 4 * i - 17, i))
+            write(symbols['_sprite_palettes'] + 44 * sprite, bytes([color]))
+            label = f'P{i}'.encode()
+            write(symbols['_player_names'] + i * 32, label + b'\0')
+            x, y = 73 * (i % 4), 2 + 8 * (i // 4)
+            points.append(3 * i - 17)
+            captions.append((x + 21, y, label, color, 154))
+            captions.append((x + 67, y, str(points[-1]).encode(), color, 154))
+        bars = [(319 if i else 0, (8 * i) << 16, 65600, 0, 2465, 0, 0, 218, 0, 0, 639, 479)
+                for i in range(1 + max(order, default=0) // 4)]
+        test('draw_frag_bar', (), bars, tuple(points), tuple(captions))
     return calls
 
 
@@ -223,11 +314,15 @@ def main():
         sys.path.insert(0, str(args.dependencies.resolve()))
     versions = json.loads((INPUTS / 'versions.json').read_bytes())
     layout = json.loads((INPUTS / 'runtime-layout.json').read_bytes())
+    manifest = json.loads((INPUTS / 'omf/layout.json').read_bytes())
+    sources = {'game/drawtile', 'game/hudtiles', 'game/hudammo', 'game/hudindic',
+               'runtime/strfmt', 'runtime/ltoa', 'runtime/rtstrlen'}
     for target, info in versions.items():
-        rows = [row for row in registrations() if target in row['targets'] and
-                row['source'] in ('game/drawtile', 'game/hudtiles', 'game/hudammo', 'runtime/strfmt')]
-        require(len(rows) == 4, 'Missing HUD or CRT unit')
-        print(target, check(target, info['objects'], layout[target], rows, args.build), 'calls passed')
+        rows = [r for r in registrations() if target in r['targets'] and r['source'] in sources]
+        require(len(rows) == len(sources) and {r['source'] for r in rows} == sources,
+                'Missing or ambiguous HUD or CRT unit')
+        calls = check(target, info['objects'], layout[target], rows, args.build, manifest)
+        print(target, calls, 'calls passed')
 
 
 if __name__ == '__main__':

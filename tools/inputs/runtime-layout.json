@@ -6781,7 +6781,7 @@
     {
       "source": "game_hud_indicators",
       "address": 82368,
-      "size": 1216,
+      "size": 1734,
       "bindings": {
         "START_ADDRESS": "0x141c0",
         "LINK_ADDRESS_1": "0xa274a",
@@ -6795,7 +6795,19 @@
         "WINDOWY2": "0x2441bc",
         "WINDOWX2": "0x2441c8",
         "WINDOWY1": "0x2441c0",
-        "WINDOWX1": "0x2441cc"
+        "WINDOWX1": "0x2441cc",
+        "CONNECTHEAD": "0x261210",
+        "CONNECTPOINT2": "0x261108",
+        "PLAYER_SPRITE": "0xb5240",
+        "SPRITE_PALETTE": "0x1c0bb5",
+        "PLAYER_NAMES": "0xe8d84",
+        "SCORE_FRAGS": "0xb51ca",
+        "SCORE_SELF": "0xb51cc",
+        "SCORE_FORMAT": "0x1b8",
+        "SCORE_TEXT": "0xbc0a0",
+        "SPRINTF": "0xa27b9",
+        "MINI_TEXT": "0x105c0",
+        "PART": 1
       },
       "relocations": [
         [
@@ -7070,185 +7082,172 @@
           16,
           3,
           2376140
-        ]
-      ]
-    },
-    {
-      "source": "game_overlay_setup",
-      "address": 83584,
-      "size": 520,
-      "bindings": {
-        "START_ADDRESS": "0x14680",
-        "CONNECTHEAD": "0x261210",
-        "CONNECTPOINT2": "0x261108",
-        "YDIM": "0x2454b4",
-        "XDIM": "0x2454b8",
-        "LINK_ADDRESS_5": "0x7169e",
-        "LINK_ADDRESS_6": "0xb5240",
-        "LINK_ADDRESS_7": "0x1c0bb5",
-        "LINK_ADDRESS_8": "0xe8d84",
-        "LINK_ADDRESS_9": "0xb51ca",
-        "LINK_ADDRESS_10": "0xb51cc",
-        "LINK_ADDRESS_11": "0x1b8",
-        "LINK_ADDRESS_12": "0xbc0a0",
-        "SPRINTF": "0xa27b9"
-      },
-      "relocations": [
+        ],
         [
-          12,
+          1228,
           7,
           16,
           3,
           2494992
         ],
         [
-          34,
+          1250,
           7,
           16,
           3,
           2494728
         ],
         [
-          44,
+          1260,
           7,
           16,
           3,
           2380980
         ],
         [
-          51,
+          1267,
           7,
           16,
           3,
           2380984
         ],
         [
-          98,
+          1314,
           7,
           16,
           3,
           2380980
         ],
         [
-          105,
+          1321,
           7,
           16,
           3,
           2380984
         ],
         [
-          158,
+          1374,
           7,
           16,
           3,
           2380980
         ],
         [
-          165,
+          1381,
           7,
           16,
           3,
           2380984
         ],
         [
-          218,
+          1434,
           7,
           16,
           3,
           2380980
         ],
         [
-          225,
+          1441,
           7,
           16,
           3,
           2380984
         ],
         [
-          274,
+          1490,
           7,
           16,
           3,
           2494992
         ],
         [
-          317,
+          1533,
           7,
           16,
           3,
           741952
         ],
         [
-          328,
+          1544,
           7,
           16,
           3,
           1838005
         ],
         [
-          335,
+          1551,
           7,
           16,
           3,
           953732
         ],
         [
-          413,
+          1629,
           7,
           16,
           3,
           741834
         ],
         [
-          420,
+          1636,
           7,
           16,
           3,
           741836
         ],
         [
-          428,
+          1644,
           7,
           0,
           3,
           440
         ],
         [
-          433,
+          1649,
           7,
           16,
           3,
           770208
         ],
         [
-          445,
+          1661,
           7,
           16,
           3,
           741952
         ],
         [
-          462,
+          1678,
           7,
           16,
           3,
           1838005
         ],
         [
-          471,
+          1687,
           7,
           16,
           3,
           770208
         ],
         [
-          495,
+          1711,
           7,
           16,
           3,
           2494728
         ]
       ]
+    },
+    {
+      "source": "game_hud_indicators",
+      "address": 84102,
+      "size": 2,
+      "bindings": {
+        "START_ADDRESS": "0x14886",
+        "PART": 2
+      },
+      "relocations": []
     },
     {
       "source": "game_overlay_draw",
@@ -105608,7 +105607,7 @@
     {
       "source": "game_hud_indicators",
       "address": 82304,
-      "size": 1216,
+      "size": 1734,
       "bindings": {
         "START_ADDRESS": "0x14180",
         "LINK_ADDRESS_1": "0x9fc0a",
@@ -105622,7 +105621,19 @@
         "WINDOWY2": "0x2d58cc",
         "WINDOWX2": "0x2d58d8",
         "WINDOWY1": "0x2d58d0",
-        "WINDOWX1": "0x2d58dc"
+        "WINDOWX1": "0x2d58dc",
+        "CONNECTHEAD": "0x2f2920",
+        "CONNECTPOINT2": "0x2f2818",
+        "PLAYER_SPRITE": "0xf1a60",
+        "SPRITE_PALETTE": "0x2522c5",
+        "PLAYER_NAMES": "0x125784",
+        "SCORE_FRAGS": "0xf19ea",
+        "SCORE_SELF": "0xf19ec",
+        "SCORE_FORMAT": "0x1b4",
+        "SCORE_TEXT": "0xf88c0",
+        "SPRINTF": "0x9fc79",
+        "MINI_TEXT": "0x105c0",
+        "PART": 1
       },
       "relocations": [
         [
@@ -105897,185 +105908,172 @@
           16,
           3,
           2971868
-        ]
-      ]
-    },
-    {
-      "source": "game_overlay_setup",
-      "address": 83520,
-      "size": 520,
-      "bindings": {
-        "START_ADDRESS": "0x14640",
-        "CONNECTHEAD": "0x2f2920",
-        "CONNECTPOINT2": "0x2f2818",
-        "YDIM": "0x2d6bc4",
-        "XDIM": "0x2d6bc8",
-        "LINK_ADDRESS_5": "0x6eb5e",
-        "LINK_ADDRESS_6": "0xf1a60",
-        "LINK_ADDRESS_7": "0x2522c5",
-        "LINK_ADDRESS_8": "0x125784",
-        "LINK_ADDRESS_9": "0xf19ea",
-        "LINK_ADDRESS_10": "0xf19ec",
-        "LINK_ADDRESS_11": "0x1b4",
-        "LINK_ADDRESS_12": "0xf88c0",
-        "SPRINTF": "0x9fc79"
-      },
-      "relocations": [
+        ],
         [
-          12,
+          1228,
           7,
           16,
           3,
           3090720
         ],
         [
-          34,
+          1250,
           7,
           16,
           3,
           3090456
         ],
         [
-          44,
+          1260,
           7,
           16,
           3,
           2976708
         ],
         [
-          51,
+          1267,
           7,
           16,
           3,
           2976712
         ],
         [
-          98,
+          1314,
           7,
           16,
           3,
           2976708
         ],
         [
-          105,
+          1321,
           7,
           16,
           3,
           2976712
         ],
         [
-          158,
+          1374,
           7,
           16,
           3,
           2976708
         ],
         [
-          165,
+          1381,
           7,
           16,
           3,
           2976712
         ],
         [
-          218,
+          1434,
           7,
           16,
           3,
           2976708
         ],
         [
-          225,
+          1441,
           7,
           16,
           3,
           2976712
         ],
         [
-          274,
+          1490,
           7,
           16,
           3,
           3090720
         ],
         [
-          317,
+          1533,
           7,
           16,
           3,
           989792
         ],
         [
-          328,
+          1544,
           7,
           16,
           3,
           2433733
         ],
         [
-          335,
+          1551,
           7,
           16,
           3,
           1202052
         ],
         [
-          413,
+          1629,
           7,
           16,
           3,
           989674
         ],
         [
-          420,
+          1636,
           7,
           16,
           3,
           989676
         ],
         [
-          428,
+          1644,
           7,
           0,
           3,
           436
         ],
         [
-          433,
+          1649,
           7,
           16,
           3,
           1018048
         ],
         [
-          445,
+          1661,
           7,
           16,
           3,
           989792
         ],
         [
-          462,
+          1678,
           7,
           16,
           3,
           2433733
         ],
         [
-          471,
+          1687,
           7,
           16,
           3,
           1018048
         ],
         [
-          495,
+          1711,
           7,
           16,
           3,
           3090456
         ]
       ]
+    },
+    {
+      "source": "game_hud_indicators",
+      "address": 84038,
+      "size": 2,
+      "bindings": {
+        "START_ADDRESS": "0x14846",
+        "PART": 2
+      },
+      "relocations": []
     },
     {
       "source": "game_overlay_draw",

@@ -5,29 +5,29 @@ The [README](../README.md#restoration) shows progress bars.
 
 <!-- code-attribution:start -->
 
-215 registered C units across both releases.
+216 registered C units across both releases.
 
 | Measure | Retail 1.0 | Update |
 | --- | ---: | ---: |
-| Measured CODE bytes | 642,796 | 631,907 |
-| Restored C instructions | 96,931 (15.080%) | 97,065 (15.361%) |
-| Standalone ASM | 332,919 (51.792%) | 321,910 (50.943%) |
+| Measured CODE bytes | 642,774 | 631,885 |
+| Restored C instructions | 98,645 (15.347%) | 98,779 (15.632%) |
+| Standalone ASM | 331,183 (51.524%) | 320,174 (50.670%) |
 | Audited inline ASM | 1,962 (0.305%) | 1,948 (0.308%) |
 | Unaudited mixed sections charged to ASM | 0 (0.000%) | 0 (0.000%) |
-| Total ASM | 334,881 (52.098%) | 323,858 (51.251%) |
-| ASM to reconstruct | 310,122 (48.246%) | 299,115 (47.335%) |
+| Total ASM | 333,145 (51.829%) | 322,122 (50.978%) |
+| ASM to reconstruct | 308,386 (47.977%) | 297,379 (47.062%) |
 | ASM to keep | 24,759 (3.852%) | 24,743 (3.916%) |
 | Of which Watcom runtime ASM | 16,179 (2.517%) | 16,179 (2.560%) |
 | Of which standalone AudioLib ASM | 2,279 (0.355%) | 2,279 (0.361%) |
 | Of which retained inline ASM | 555 (0.086%) | 539 (0.085%) |
-| Precompiled CODE | 210,984 (32.823%) | 210,984 (33.388%) |
+| Precompiled CODE | 210,984 (32.824%) | 210,984 (33.390%) |
 | WMAKE / WLINK instructions (overlapping) | 16,621 (2.586%) | 16,621 (2.630%) |
-| ASM as a share of source-owned instructions | 77.552% | 76.940% |
-| Excluded table and padding bytes in audited sections | 9,909 | 9,755 |
-| Active placements | 209 | 210 |
+| ASM as a share of source-owned instructions | 77.154% | 76.532% |
+| Excluded table and padding bytes in audited sections | 9,931 | 9,777 |
+| Active placements | 210 | 211 |
 | Replaced historical sections | 162 | 163 |
 | Placements with audited inline ASM | 66 | 67 |
-| Compiled CODE definitions | 915 | 916 |
+| Compiled CODE definitions | 918 | 919 |
 
 | Precompiled input | Retail CODE bytes | Update CODE bytes |
 | --- | ---: | ---: |

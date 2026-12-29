@@ -2,6 +2,11 @@
 bits 32
 org START_ADDRESS
 
+%ifndef PART
+%define PART 0
+%endif
+%if PART = 0 || PART = 1
+
     push esi
     push edi
     push ebp
@@ -90,9 +95,9 @@ loc_0073:
     pop edi
     pop esi
     ret 4
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
-    db 0x8b, 0xdb    ; mov ebx, ebx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment: lea edx, [edx]
+    db 0x8b, 0xdb    ; alignment: mov ebx, ebx
     push ebx
     push ecx
     push edx
@@ -411,5 +416,185 @@ loc_04ad:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment: lea edx, [edx]
+
+; Multiplayer score bar. Frag labels are relative to this entry.
+
+    push ebx
+    push ecx
+    push edx
+    push esi
+    push edi
+    push ebp
+    sub esp, 4
+    mov bx, word [CONNECTHEAD]
+    xor esi, esi
+    jmp short frag_0026
+frag_0014:
+    cmp bx, si
+    jle short frag_001b
+    mov esi, ebx
+frag_001b:
+    movsx ebx, bx
+    mov bx, word [nosplit ebx*2 + CONNECTPOINT2]
+frag_0026:
+    test bx, bx
+    jge short frag_0014
+    mov eax, dword [YDIM]
+    dec eax
+    push eax
+    mov eax, dword [XDIM]
+    dec eax
+    push eax
+    push 0
+    push 0
+    push 0xda
+    push 0
+    push 0
+    mov ebx, 0x10040
+    xor ecx, ecx
+    push 0x9a1
+    xor edx, edx
+    xor eax, eax
+    call LINK_ADDRESS_6
+    cmp si, 4
+    jl short frag_0097
+    mov eax, dword [YDIM]
+    dec eax
+    push eax
+    mov eax, dword [XDIM]
+    dec eax
+    push eax
+    push 0
+    push 0
+    push 0xda
+    push 0
+    push 0
+    mov ebx, 0x10040
+    mov edx, 0x80000
+    push 0x9a1
+    xor ecx, ecx
+    mov eax, 0x13f
+    call LINK_ADDRESS_6
+frag_0097:
+    cmp si, 8
+    jl short frag_00d3
+    mov eax, dword [YDIM]
+    dec eax
+    push eax
+    mov eax, dword [XDIM]
+    dec eax
+    push eax
+    push 0
+    push 0
+    push 0xda
+    push 0
+    push 0
+    mov ebx, 0x10040
+    mov edx, 0x100000
+    push 0x9a1
+    xor ecx, ecx
+    mov eax, 0x13f
+    call LINK_ADDRESS_6
+frag_00d3:
+    cmp si, 0xc
+    jl short frag_010f
+    mov eax, dword [YDIM]
+    dec eax
+    push eax
+    mov eax, dword [XDIM]
+    dec eax
+    push eax
+    push 0
+    push 0
+    push 0xda
+    push 0
+    push 0
+    mov ebx, 0x10040
+    mov edx, 0x180000
+    push 0x9a1
+    xor ecx, ecx
+    mov eax, 0x13f
+    call LINK_ADDRESS_6
+frag_010f:
+    mov bx, word [CONNECTHEAD]
+    test bx, bx
+    jge short frag_0125
+    add esp, 4
+    pop ebp
+    pop edi
+    pop esi
+    pop edx
+    pop ecx
+    pop ebx
+    ret
+frag_0125:
+    movsx ebp, bx
+    mov edi, ebp
+    shl edi, 7
+    sub edi, ebp
+    lea edi, [edi*4]
+    sub edi, ebp
+    add edi, edi
+    movsx eax, word [edi + PLAYER_SPRITE]
+    imul eax, eax, 0x2c
+    xor ecx, ecx
+    mov cl, byte [eax + SPRITE_PALETTE]
+    mov eax, ebp
+    mov edx, PLAYER_NAMES
+    shl eax, 5
+    add edx, eax
+    mov eax, ebx
+    xor ah, bh
+    xor bh, bh
+    mov dword [esp], edx
+    and bl, 3
+    and al, 0x1c
+    movsx edx, bx
+    movsx esi, ax
+    lea eax, [edx*8]
+    push 0x9a
+    add eax, edx
+    add esi, esi
+    lea eax, [eax*8]
+    mov ebx, dword [esp + 4]
+    add eax, edx
+    add esi, 2
+    mov dword [esp + 4], eax
+    mov edx, esi
+    add eax, 0x15
+    call MINI_TEXT
+    movsx edx, word [edi + SCORE_FRAGS]
+    movsx eax, word [edi + SCORE_SELF]
+    sub edx, eax
+    push edx
+    push SCORE_FORMAT
+    push SCORE_TEXT
+    call SPRINTF
+    movsx ecx, word [edi + PLAYER_SPRITE]
+    imul ecx, ecx, 0x2c
+    add esp, 0xc
+    push 0x9a
+    mov cl, byte [ecx + SPRITE_PALETTE]
+    mov eax, dword [esp + 4]
+    mov ebx, SCORE_TEXT
+    and ecx, 0xff
+    mov edx, esi
+    add eax, 0x43
+    call MINI_TEXT
+    mov bx, word [nosplit ebp*2 + CONNECTPOINT2]
+    test bx, bx
+    jge near frag_0125
+    add esp, 4
+    pop ebp
+    pop edi
+    pop esi
+    pop edx
+    pop ecx
+    pop ebx
+    ret
+%endif
+%if PART = 0 || PART = 2
+    db 0x8b, 0xc0    ; alignment after return
+%endif

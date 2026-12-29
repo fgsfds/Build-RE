@@ -1,10 +1,15 @@
 #ifndef TILEABI_H
 #define TILEABI_H
 
-/* Player and sector views used by the tile helpers in both releases. */
+/* Relative to the sector word, both releases store the score words
+ * at +44 and +46 and the sprite index at +162. */
 typedef struct {
     short sector;
-    unsigned char rest[1012];
+    unsigned char before_score[42];
+    short frags, self_frags;
+    unsigned char before_sprite[114];
+    short sprite;
+    unsigned char rest[850];
 } PlayerSector;
 
 typedef struct {
