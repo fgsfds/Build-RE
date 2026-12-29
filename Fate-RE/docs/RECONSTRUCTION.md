@@ -52,8 +52,8 @@ from reconstructed operands.
 - [Precompiled libraries](BINARY-DEPENDENCIES.md#complete-library-matches) supply
   0 bytes (0.000% of CODE) in the default build.
 - [Source DATA inventory](../tools/data/matching-initialized.json) covers
-  95,525 stored bytes. C objects supply 91,508 bytes
-  and assembled blocks supply 4,017 bytes.
+  95,525 stored bytes. C objects supply 91,636 bytes
+  and assembled blocks supply 3,889 bytes.
 - [Watcom font dependency](../tools/data/matching-graphics-font-dependency.json) supplies
   9,406 stored bytes from the pinned `GRAPH.LIB`.
 <!-- restoration-coverage:end -->
@@ -307,7 +307,7 @@ two load addresses, including calls through the shared return.
 The [pixel helpers](../src/runtime/pixregs.h) leave the prefixed byte
 rotations inline and let C widen the results. This leaves nine inline
 bytes and 380 compiler bytes in the CGA driver. The same width change
-and a high-byte clear in the [VGA and Hercules routines](../src/runtime/graphics_vga_address.c)
+and a high-byte clear in the [VGA](../src/runtime/graphics_vga.c) and [Hercules](../src/runtime/graphics_hercules.c) routines
 remove a further 19 inline bytes.
 
 ## Monitor detection and display services

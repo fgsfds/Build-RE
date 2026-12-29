@@ -9,7 +9,7 @@
     },
     "gfxconf.obj": {
       "source": "src/runtime/get_video_configuration.c",
-      "source_sha256": "ae7c76ce568de08cef633b11e5367828f979b6eada9ae0dbb610cbe42e6ac6b6",
+      "source_sha256": "71e2bcc1828ab2dda0fa15329a4533e5da968fb56e207a9579d814c9ec159962",
       "ordinary_content_sha256": "023d1bebeab856b589b0dda4d9000c2f648d985971e6b840068d682674c27d9d",
       "marker_content_sha256": "488b3e9f084db689081194ea80ddc2e84e0131c0fc2c955bca33631c65d34af2"
     },
@@ -183,7 +183,7 @@
     }
   },
   "source_headers": {
-    "src/runtime/grstate.h": "03f49c4d9445b5f1127ca67497cedf953415863d8eaf60734083d0ab28695147"
+    "src/runtime/grstate.h": "b54fd01011950026eb1772875f039fe04a06c704faa9029b6bb7368d7ea5ff7c"
   },
   "method": "Group GRAPH configuration and cursor entries by their original translation units. Keep the Hercules setup separate. The ordinary and marker builds preserve every span, inline range and ordered binding. The packed header changes no ordinary or marker content in existing clients.",
   "baseline_inventory_sha256": "6e2b60ea1fb94f6c83aac7b264b1e4a0b1d8af8f0a101d5ae1219f1ee989ffde",

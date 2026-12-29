@@ -1,75 +1,100 @@
-#include "gfxmode.h"
+/* GRAPH mode selection and initialization. Each table entry is a mode
+ * word and a near address. Modes 100h and 101h use the same driver. */
+#include "grstate.h"
+
+#pragma pack(push, 1)
+typedef struct {
+    short mode;
+    const GraphicsDevice *device;
+} VideoMode;
+#pragma pack(pop)
+
+extern GraphicsDevice _TextDevice, _GrCGA_4, _GrCGA_6, _GrHGC_11;
+extern GraphicsDevice _GrEGA_13, _GrEGA_14, _GrEGA_15, _GrEGA_16;
+extern GraphicsDevice _GrVGA_17, _GrVGA_18, _GrVGA_19;
+extern GraphicsDevice _GrSVGA_100, _GrSVGA_102, _GrSVGA_103, _GrSVGA_104, _GrSVGA_105;
+
+static VideoMode VideoModes[] = {
+    { 0, &_TextDevice }, { 1, &_TextDevice },
+    { 2, &_TextDevice }, { 3, &_TextDevice },
+    { 4, &_GrCGA_4 }, { 5, &_GrCGA_4 }, { 6, &_GrCGA_6 }, { 7, &_TextDevice },
+    { 0x0b, &_GrHGC_11 },
+    { 0x0d, &_GrEGA_13 }, { 0x0e, &_GrEGA_14 },
+    { 0x0f, &_GrEGA_15 }, { 0x10, &_GrEGA_16 },
+    { 0x11, &_GrVGA_17 }, { 0x12, &_GrVGA_18 }, { 0x13, &_GrVGA_19 },
+    { 0x100, &_GrSVGA_100 }, { 0x101, &_GrSVGA_100 },
+    { 0x102, &_GrSVGA_102 }, { 0x103, &_GrSVGA_103 },
+    { 0x104, &_GrSVGA_104 }, { 0x105, &_GrSVGA_105 },
+    { -1, 0 }
+};
+
+extern short _ErrorStatus, _CursState, _GrCursor, _DefTextRows, _DefMode;
+extern unsigned char _GrMode;
+extern void _InitState(void);
+#pragma aux _InitState modify exact [eax];
+static short SelectMode(short request);
+#pragma aux SelectMode modify exact [eax];
+extern short _InitDevice(short mode);
+#pragma aux _InitDevice modify exact [eax];
+extern void _FiniDevice(void);
+#pragma aux _FiniDevice modify exact [eax];
+extern short _settextrows(short rows);
+#pragma aux _settextrows modify exact [eax];
+static void _InitVariables(void);
+#pragma aux _InitVariables modify exact [eax];
 
 /* Retain the incoming mode in SI until the startup-mode check. */
 extern short request_in_si(short request);
 #pragma aux request_in_si = "" parm [si] value [si] modify exact [];
-extern const struct graphics_device *graphics_device;
-extern short graphics_error, video_mode, bitmap_bits_per_pixel;
-extern short cursor_enabled, cursor_visible, initial_text_rows, text_rows;
-extern unsigned char graphics_active;
-extern void initialize_graphics_once(void);
-#pragma aux initialize_graphics_once modify exact [eax];
-extern short resolve_requested_video_mode(short mode);
-#pragma aux resolve_requested_video_mode "resolve_video_mode_" modify exact [eax];
-extern short initialize_graphics_device(short mode);
-#pragma aux initialize_graphics_device modify exact [eax];
-extern void shutdown_graphics_device(void);
-#pragma aux shutdown_graphics_device modify exact [eax];
-extern short _settextrows(short rows);
-#pragma aux _settextrows modify exact [eax];
-extern void reset_video_state(void);
-#pragma aux reset_video_state modify exact [eax];
 
-short set_video_mode(short request)
+short _setvideomode(short request)
 {
-    short mode;
-    short previous_mode;
-    const struct graphics_device *previous_device, *next_device;
-    const struct video_mode_entry *entry;
-    graphics_error = 0;
-    initialize_graphics_once();
-    mode = resolve_requested_video_mode(request);
+    short mode, previous_mode;
+    const GraphicsDevice *previous_device, *next_device;
+    const VideoMode *entry;
+    _ErrorStatus = 0;
+    _InitState();
+    mode = SelectMode(request);
     if (mode == -1) {
-        graphics_error = -1;
+        _ErrorStatus = -1;
         return 0;
     }
-    for (entry = video_device_table.entries;; ++entry) {
+    for (entry = VideoModes;; ++entry) {
         if (entry->mode == -1) {
-            graphics_error = -4;
+            _ErrorStatus = -4;
             return 0;
         }
         if (entry->mode == mode)
             break;
     }
-    previous_device = graphics_device;
-    previous_mode = video_mode;
+    previous_device = _ConfigBuffer.device;
+    previous_mode = _ConfigBuffer.video.mode;
     next_device = entry->device;
     if (previous_device)
-        shutdown_graphics_device();
-    graphics_device = next_device;
-    if (!initialize_graphics_device(mode)) {
-        graphics_device = previous_device;
+        _FiniDevice();
+    _ConfigBuffer.device = next_device;
+    if (!_InitDevice(mode)) {
+        _ConfigBuffer.device = previous_device;
         if (previous_device)
-            initialize_graphics_device(previous_mode);
-        graphics_error = -2;
+            _InitDevice(previous_mode);
+        _ErrorStatus = -2;
         return 0;
     }
-    graphics_active = bitmap_bits_per_pixel != 0;
-    cursor_visible = cursor_enabled = !graphics_active;
+    _GrMode = _ConfigBuffer.video.bits != 0;
+    _GrCursor = _CursState = !_GrMode;
     if (request_in_si(request) == -1)
-        _settextrows(initial_text_rows);
-    reset_video_state();
-    return text_rows;
+        _settextrows(_DefTextRows);
+    _InitVariables();
+    return _ConfigBuffer.video.rows;
 }
 
-extern short initial_video_mode;
 extern short _SysMonType(void);
 #pragma aux _SysMonType modify exact [eax];
 /* The BIOS reports the EGA memory configuration in BX. */
 extern short query_ega_memory(int query, int service, int reserved_d, int reserved_c);
 #pragma aux query_ega_memory = "push bp" "int 10h" "pop bp" parm [ebx] [eax] [edx] [ecx] value [bx] modify exact [eax ebx ecx edx];
 
-short resolve_video_mode(short request)
+static short SelectMode(short request)
 {
     unsigned short adapter;
     if (request == -3) {
@@ -132,124 +157,54 @@ mode_0e:
         }
     }
     if (request == -1)
-        return initial_video_mode;
+        return _DefMode;
     return request;
 }
 
-/* Set the graphics mode arguments in the original Watcom register order. */
-extern void apply_legacy_graphics_mode(short width, short bits, short colors, short height,
-            int pages, int selector, unsigned long offset, int stride, int flags);
-#pragma aux apply_legacy_graphics_mode "apply_graphics_mode_state_" parm routine [eax] [ecx] [ebx] [edx] modify exact [eax edx ebx ecx];
-extern short _SetMode(short mode);
-#pragma aux _SetMode modify exact [eax];
+extern void _setcharsize(short, short);
+#pragma aux _setcharsize modify exact [eax edx];
+extern void _settextorient(short, short);
+#pragma aux _settextorient modify exact [eax edx];
+extern void _settextpath(short);
+#pragma aux _settextpath modify exact [eax edx];
+/* Leave EDX ready for _settextalign when calling _setcharspacing. */
+extern void set_spacing_with_alignment(short prepared_pair_value, short value);
+#pragma aux set_spacing_with_alignment "_setcharspacing_" parm [edx] [eax] modify exact [eax];
+extern void _settextalign(short, short);
+#pragma aux _settextalign modify exact [eax edx];
 
-extern unsigned long graphics_offset, mono_text_offset;
-extern short graphics_selector, mono_text_selector;
-
-/* Keep the two VGA return paths in their original order. */
-extern short vga_result_in_ax(short success);
-#pragma aux vga_result_in_ax = "" parm [ax] value [ax] modify exact [];
-
-short set_vga_graphics_mode(short mode)
+static void SetTextInfo(void)
 {
-    if (_SetMode(mode) == mode) {
-        if (mode == 0x11)
-            apply_legacy_graphics_mode(640, 1, 2, 480, 1, graphics_selector, graphics_offset, 0, 0);
-        else if (mode == 0x12)
-            apply_legacy_graphics_mode(640, 4, 16, 480, 1, graphics_selector, graphics_offset, 0, 1);
-        else
-            apply_legacy_graphics_mode(320, 8, 256, 200, 1, graphics_selector, graphics_offset, 0, 0);
-        return vga_result_in_ax(1);
-    }
-    return 0;
+    long height = _ConfigBuffer.video.height;
+    short x = (height * 3) / (_ConfigBuffer.video.rows * 2);
+    short y = ((x * _ConfigBuffer.video.width) * 15) / (height * 32);
+    _setcharsize(x, y);
+    _settextorient(1, 0);
+    _settextpath(0);
+    set_spacing_with_alignment(0, 0);
+    _settextalign(0, 0);
 }
 
-/* Register-only constraints keep the primary code and the signed
- * adapter pair live while extracting the secondary code. */
-extern short primary_in_dx(short code);
-#pragma aux primary_in_dx = "" parm [dx] value [dx] modify exact [];
-extern int adapters_in_eax(int pair);
-#pragma aux adapters_in_eax = "" parm [eax] value [eax] modify exact [];
-extern void program_hercules_graphics(void);
-#pragma aux program_hercules_graphics modify exact [eax];
+typedef struct { short x, y; } PixelPoint;
+extern PixelPoint _CurrPos, _LogOrg;
+extern struct { double x, y; } _CurrPos_w;
+#pragma pack(push, 1)
+extern struct {
+    short invert;
+    float x1, y1, x2, y2;
+} _Window;
+#pragma pack(pop)
 
-short set_hercules_mode(void)
-{
-    short adapters, primary, secondary;
-
-    adapters = _SysMonType();
-    primary = primary_in_dx(adapters);
-    secondary = adapters >> 8;
-    primary &= 0xff;
-    if ((primary >= 13 && primary <= 15) ||
-        (secondary >= 13 && secondary <= 15)) {
-        program_hercules_graphics();
-        apply_legacy_graphics_mode(720, 1, 2, 350, 1, mono_text_selector, mono_text_offset, 0, 2);
-        return 1;
-    }
-    return 0;
-}
-
-extern short text_page_count, palette_size;
-extern const unsigned char two_plane_device[];
-
-extern unsigned outpw(unsigned, unsigned);
-#pragma intrinsic(outpw)
-extern unsigned sequencer_in_edx(unsigned v);
-#pragma aux sequencer_in_edx = parm [edx] value [edx] modify exact [];
-extern short query_ega_memory_configuration(int feature, int service, int unused_dx, int unused_cx);
-#pragma aux query_ega_memory_configuration = "push bp" "int 10h" "pop bp" parm [ebx] [eax] [edx] [ecx] value [bx] modify exact [eax ebx ecx edx];
-
-short set_planar_graphics_mode(short mode)
-{
-    int pages;
-    if (_SetMode(mode) == mode) {
-        if (mode == 0xd)
-            apply_legacy_graphics_mode(320, 4, 16, 200, 8, graphics_selector, graphics_offset, 0x200, 1);
-        else if (mode == 0xe)
-            apply_legacy_graphics_mode(640, 4, 16, 200, 4, graphics_selector, graphics_offset, 0x400, 1);
-        else if (mode == 0xf)
-            apply_legacy_graphics_mode(640, 2, 4, 350, 2, graphics_selector, graphics_offset, 0x800, 1);
-        else
-            apply_legacy_graphics_mode(640, 4, 16, 350, 2, graphics_selector, graphics_offset, 0x800, 1);
-
-        if (!(query_ega_memory_configuration(0x10, 0x1200, 0, 0) & 0xff)) {
-            pages = text_page_count / 4;
-            if (pages < 1)
-                pages = 1;
-            text_page_count = pages;
-            if (mode == 0xf || mode == 0x10) {
-                graphics_device = (const struct graphics_device *)two_plane_device;
-                palette_size = 4;
-                bitmap_bits_per_pixel = 2;
-            }
-        }
-        outpw(sequencer_in_edx(0x3c4), 0xf02);
-        return 1;
-    }
-    return 0;
-}
-
-extern short viewport_offset_x, viewport_offset_y, viewport_origin_x, viewport_origin_y;
-extern float world_bounds[4];
-extern short reverse_second_axis;
-extern float world_first_min, world_second_min, world_first_max, world_second_max;
-extern short pixel_width, pixel_height;
-extern short saved_clip_left, saved_clip_right, saved_clip_top, saved_clip_bottom;
-extern short set_graphics_clipping(unsigned char enabled);
-#pragma aux set_graphics_clipping modify exact [eax];
-extern short text_columns, text_cursor_row, text_cursor_column;
-extern short text_window_bottom, text_window_top, text_window_left, text_window_right;
-extern void reset_graphics_aspect_settings(void);
-#pragma aux reset_graphics_aspect_settings modify exact [eax];
-
-extern unsigned char fill_pattern[8], default_fill_pattern[8];
-extern unsigned char fill_pattern_enabled, text_attribute;
-extern short pattern_origin_x, pattern_origin_y, text_page_offset, active_text_page;
-extern short line_pattern, line_pattern_phase, drawing_action, drawing_color;
-extern short pattern_transparent, text_wrap_enabled;
-extern unsigned long background_color, screen_offset, mode_buffer_offset;
-extern short screen_stride, mode_buffer_stride;
+extern short _setclip(unsigned char enabled);
+#pragma aux _setclip modify exact [eax];
+extern short _Tx_Row_Min, _Tx_Row_Max, _Tx_Col_Min, _Tx_Col_Max;
+extern unsigned char _FillMask[8], _DefMask[8], _HaveMask, _CharAttr;
+extern short _PaRf_x, _PaRf_y, _CurrVisualPage, _CurrActivePage;
+extern short _LineStyle, _StyleWrap, _PlotAct, _CurrColor;
+extern short _Transparent, _Wrap;
+extern unsigned long _CurrBkColor;
+extern void _PaletteInit(void);
+#pragma aux _PaletteInit modify exact [eax];
 
 /* Both pattern arrays have eight bytes. In the small memory model
  * Watcom's size-optimized memcpy saves ES and uses DS for the copy.
@@ -258,75 +213,67 @@ extern void prepare_pattern_copy(const unsigned char *source, unsigned char *des
 #pragma aux prepare_pattern_copy = "" parm [esi] [edi] modify exact [];
 extern void *memcpy(void *, const void *, unsigned);
 #pragma intrinsic(memcpy)
-extern void reset_text_display(void);
-#pragma aux reset_text_display modify exact [eax];
 
 extern short palette_index_in_ax(short index);
 #pragma aux palette_index_in_ax = "" parm [ax] value [ax] modify exact [];
 
-void reset_video_state(void)
+static void _InitVariables(void)
 {
     short color;
-    viewport_offset_x = 0;
-    viewport_offset_y = 0;
-    viewport_origin_x = 0;
-    viewport_origin_y = 0;
-    world_bounds[0] = 0;
-    world_bounds[1] = 0;
-    world_bounds[2] = 0;
-    world_bounds[3] = 0;
-    reverse_second_axis = 1;
-    world_first_min = 0;
-    world_second_min = 0;
-    world_first_max = 1;
-    world_second_max = 1;
-    saved_clip_right = pixel_width - 1;
-    saved_clip_left = 0;
-    saved_clip_bottom = pixel_height - 1;
-    saved_clip_top = 0;
-    set_graphics_clipping(1);
-    text_cursor_row = 0;
-    text_cursor_column = 0;
-    text_window_bottom = text_rows - 1;
-    text_window_top = 0;
-    text_window_left = 0;
-    text_window_right = text_columns - 1;
-    if (graphics_active)
-        reset_graphics_aspect_settings();
+    _CurrPos.x = 0;
+    _CurrPos.y = 0;
+    _LogOrg.x = 0;
+    _LogOrg.y = 0;
+    _CurrPos_w.x = 0;
+    _CurrPos_w.y = 0;
+    _Window.invert = 1;
+    _Window.x1 = 0;
+    _Window.y1 = 0;
+    _Window.x2 = 1;
+    _Window.y2 = 1;
+    _ConfigBuffer.saved_right = _ConfigBuffer.video.width - 1;
+    _ConfigBuffer.saved_left = 0;
+    _ConfigBuffer.saved_bottom = _ConfigBuffer.video.height - 1;
+    _ConfigBuffer.saved_top = 0;
+    _setclip(1);
+    _TextPos.row = 0;
+    _TextPos.column = 0;
+    _Tx_Row_Max = _ConfigBuffer.video.rows - 1;
+    _Tx_Row_Min = 0;
+    _Tx_Col_Min = 0;
+    _Tx_Col_Max = _ConfigBuffer.video.columns - 1;
+    if (_GrMode)
+        SetTextInfo();
 
-    prepare_pattern_copy(default_fill_pattern, fill_pattern);
-    memcpy(fill_pattern, default_fill_pattern, sizeof(fill_pattern));
-    fill_pattern_enabled = 0;
-    pattern_origin_x = 0;
-    pattern_origin_y = 0;
-    text_attribute = 7;
-    background_color = 0;
-    text_page_offset = 0;
-    active_text_page = 0;
-    color = palette_size;
-    line_pattern = -1;
-    line_pattern_phase = 0;
+    prepare_pattern_copy(_DefMask, _FillMask);
+    memcpy(_FillMask, _DefMask, sizeof(_FillMask));
+    _HaveMask = 0;
+    _PaRf_x = 0;
+    _PaRf_y = 0;
+    _CharAttr = 7;
+    _CurrBkColor = 0;
+    _CurrVisualPage = 0;
+    _CurrActivePage = 0;
+    color = _ConfigBuffer.video.colors;
+    _LineStyle = -1;
+    _StyleWrap = 0;
     /* The drawing index is the low nibble of the last palette entry. */
     color = palette_index_in_ax(color - 1);
     color = palette_index_in_ax(color & ~0xf0) & 0xff;
-    drawing_action = 0;
-    drawing_color = color;
-    pattern_transparent = 1;
-    screen_stride = mode_buffer_stride;
-    text_wrap_enabled = 1;
-    screen_offset = mode_buffer_offset;
-    reset_text_display();
+    _PlotAct = 0;
+    _CurrColor = color;
+    _Transparent = 1;
+    _ConfigBuffer.current_selector = _ConfigBuffer.video_selector;
+    _Wrap = 1;
+    _ConfigBuffer.current_offset = _ConfigBuffer.video_offset;
+    _PaletteInit();
 }
 
-extern short adapter_class;
-extern const unsigned long legacy_rgb_palette[];
+extern const unsigned long _VGA_Colours[];
 extern void write_reset_palette_entry(unsigned long color, int index);
-#pragma aux write_reset_palette_entry "replace_palette_entry_" parm [edx] [eax] modify exact [eax edx];
+#pragma aux write_reset_palette_entry "_remappalette_" parm [edx] [eax] modify exact [eax edx];
 extern void upload_legacy_palette(int count, const unsigned long *colors);
-#pragma aux upload_legacy_palette "upload_palette_entries_" parm [edx] [eax] modify exact [eax edx];
-/* Use the saved-register epilogue shared with set_video_mode. */
-extern void finish_text_display_reset(void);
-#pragma aux finish_text_display_reset aborts modify exact [eax];
+#pragma aux upload_legacy_palette "_RemapNum_" parm [edx] [eax] modify exact [eax edx];
 
 /* Register argument order preserves Watcom's original instruction order. */
 extern void clear_text_dac_service(unsigned long dx, unsigned long cx, unsigned long bx, unsigned long ax);
@@ -358,12 +305,13 @@ extern unsigned long current_text_attribute(void);
 extern void advance_text_attribute(unsigned long);
 #pragma aux advance_text_attribute = "" parm [edi] modify exact [edi];
 
-void reset_text_display(void)
+void _PaletteInit(void)
 {
     int white;
 
-    if (adapter_class < 4 || video_mode == 7 || video_mode == 0xf)
-        goto done;
+    if (_ConfigBuffer.video.adapter < 4 || _ConfigBuffer.video.mode == 7 ||
+        _ConfigBuffer.video.mode == 0x0f)
+        return;
 
     clear_text_dac_service(0, 0, 0x10UL, 0x1010UL);
     set_text_index(0);
@@ -384,23 +332,20 @@ void reset_text_display(void)
         } while (index < 16);
     }
 
-    if (palette_size == 2) {
+    if (_ConfigBuffer.video.colors == 2) {
         write_reset_palette_entry(0, 0);
         white = 1;
 white_entry:
         write_reset_palette_entry(0x3f3f3f, white);
-        goto done;
+        return;
     }
-    if (palette_size == 4) {
+    if (_ConfigBuffer.video.colors == 4) {
         write_reset_palette_entry(0, 0);
         write_reset_palette_entry(0x3f3f15, 1);
         write_reset_palette_entry(0x3f153f, 2);
         white = 3;
         goto white_entry;
     }
-    if (palette_size >= 16)
-        upload_legacy_palette(16, legacy_rgb_palette);
-
-done:
-    finish_text_display_reset();
+    if (_ConfigBuffer.video.colors >= 16)
+        upload_legacy_palette(16, _VGA_Colours);
 }

@@ -1,3 +1,5 @@
+#include "grdev.h"
+
 /* GRAPH.LIB grsvgar. The five public device descriptors share the
  * selector, bank callbacks and pixel setup functions in this module. */
 enum {
@@ -48,7 +50,7 @@ extern unsigned outpw(unsigned, unsigned);
 
 /* BIOS arguments use AX, DX, CX and BX, in that order. */
 extern short video(short, short, short, short);
-#pragma aux video = "push bp" "int 10h" "pop bp" \
+#pragma aux video = "push bp" "int 10h" "pop bp"                          \
     parm [ax] [dx] [cx] [bx] value [ax] modify exact [eax ebx ecx edx];
 
 #define WINDOW(seg, ptr) ((unsigned short __far *)((__segment)(seg) :> (ptr)))
@@ -195,7 +197,7 @@ extern void adapter_dx(short);
 extern short banked_probe(void);
 #pragma aux banked_probe "_SuperVGAType_" modify exact [eax];
 extern void banked_apply(short bits, short colors, short height, short width,
-                         int pages, int selector, unsigned long offset, int stride, int flags);
+                         int pages, int selector, unsigned long offset, int page_paragraphs, int flags);
 #pragma aux banked_apply "_GrInit_" parm routine [ecx] [ebx] [edx] [eax] modify exact [eax edx ebx ecx];
 
 /* Each non-VESA adapter maps requests 0x100 through 0x105 to BIOS modes.
@@ -234,17 +236,7 @@ static BankSelector _VGAPageFunc[] = {
     _PageChips, _PageGenoa, _PageS3, _PageCirrus,
 };
 extern BankSelector _SetVGAPage;
-extern unsigned long _EgaOff;
 extern unsigned char _VGAPage;
-extern short _EgaSeg;
-typedef struct {
-    short width, height, columns, rows, colors, bits, pages;
-    short mode, adapter;
-    unsigned char reserved[24];
-    unsigned short selector;
-    unsigned long offset;
-} VideoConfig;
-extern VideoConfig _ConfigBuffer;
 
 static short _SuperVGAInit(short requested)
 {
@@ -274,45 +266,40 @@ static short _SuperVGAInit(short requested)
     switch (index) {
     case 0:
         banked_apply(8, 256, 400, 640, 1, _EgaSeg, _EgaOff, 0, 2);
-        _ConfigBuffer.columns = 80;
-        _ConfigBuffer.rows = 25;
+        _ConfigBuffer.video.columns = 80;
+        _ConfigBuffer.video.rows = 25;
         break;
     case 1:
         banked_apply(8, 256, 480, 640, 1, _EgaSeg, _EgaOff, 0, 2);
-        _ConfigBuffer.columns = 80;
-        _ConfigBuffer.rows = 30;
+        _ConfigBuffer.video.columns = 80;
+        _ConfigBuffer.video.rows = 30;
         break;
     case 2:
         banked_apply(4, 16, 600, 800, 1, _EgaSeg, _EgaOff, 0, 3);
-        _ConfigBuffer.columns = 100;
-        _ConfigBuffer.rows = 40;
+        _ConfigBuffer.video.columns = 100;
+        _ConfigBuffer.video.rows = 40;
         break;
     case 3:
         banked_apply(8, 256, 600, 800, 1, _EgaSeg, _EgaOff, 0, 2);
-        _ConfigBuffer.columns = 100;
-        _ConfigBuffer.rows = 40;
+        _ConfigBuffer.video.columns = 100;
+        _ConfigBuffer.video.rows = 40;
         break;
     case 4:
         banked_apply(4, 16, 768, 1024, 1, _EgaSeg, _EgaOff, 0, 3);
-        _ConfigBuffer.columns = 128;
-        _ConfigBuffer.rows = 50;
+        _ConfigBuffer.video.columns = 128;
+        _ConfigBuffer.video.rows = 50;
         break;
     case 5:
         banked_apply(8, 256, 768, 1024, 1, _EgaSeg, _EgaOff, 0, 2);
-        _ConfigBuffer.columns = 128;
-        _ConfigBuffer.rows = 50;
+        _ConfigBuffer.video.columns = 128;
+        _ConfigBuffer.video.rows = 50;
         break;
     }
-    _ConfigBuffer.adapter = 7;
-    _ConfigBuffer.mode = requested;
+    _ConfigBuffer.video.adapter = 7;
+    _ConfigBuffer.video.mode = requested;
     return 1;
 }
 
-typedef struct {
-    unsigned long address;
-    unsigned short selector, color, mask, bit;
-} Pixel;
-extern Pixel _Screen;
 extern int byte_offset_in_edx(int offset);
 #pragma aux byte_offset_in_edx = parm [edx] value [edx] modify exact [];
 extern void _EGAReset(void);
@@ -376,11 +363,11 @@ static void _Setup100(short x, short y, short color)
     _Screen.color = color;
     offset = planar_offset_in_eax(offset + column);
     bit = x & 7;
-    address = offset + _ConfigBuffer.offset;
+    address = offset + _ConfigBuffer.current_offset;
     column = bit;
     *(volatile unsigned long *)&_Screen.address = address_ready(address);
     mask = mask_in_eax(0x80);
-    selector = load_selector_in_dx(*(volatile unsigned short *)&_ConfigBuffer.selector);
+    selector = load_selector_in_dx(*(volatile unsigned short *)&_ConfigBuffer.current_selector);
     mask >>= column;
     _Screen.selector = selector;
     mask <<= 8;
@@ -420,7 +407,7 @@ static void _Setup128(short x, short y, short color)
     bank = bank_address_in_eax((short)bank);
     address = address_in_edx(address & 0xffff);
     _SetPage(bank);
-    selector = selector_in_ax(_ConfigBuffer.selector);
+    selector = selector_in_ax(_ConfigBuffer.current_selector);
     _Screen.bit = bit;
     _Screen.selector = selector;
     count = count_in_ecx((short)bit);
@@ -428,32 +415,32 @@ static void _Setup128(short x, short y, short color)
     _Screen.color = incoming_color();
     count = count_in_ecx(count);
     mask = bank_address_in_eax((long)mask >> count);
-    address = address_in_edx(address + _ConfigBuffer.offset);
+    address = address_in_edx(address + _ConfigBuffer.current_offset);
     mask = bank_address_in_eax(mask << 8);
     _Screen.address = address;
     _Screen.mask = mask;
 }
 
 /* Watcom shares the address and bank selection tail across these entry points. */
-#define DEFINE_BANKED_BYTE_PIXEL_ADDRESS(name, scanline_bytes)                \
-static void name(short x, short y, short color)                               \
-{                                                                             \
-    int row_offset;                                                           \
-    unsigned long address, offset;                                            \
-    unsigned short selector;                                                  \
-    short bank;                                                               \
-                                                                              \
-    row_offset = (long)y * (scanline_bytes);                                  \
-    address = address_in_edx(row_offset + x);                                 \
-    bank = address >> 16;                                                     \
-    offset = address & 0xffff;                                                \
-    _SetPage(bank);                                                           \
-    _Screen.bit = 0;                                                          \
-    selector = _ConfigBuffer.selector;                                        \
-    _Screen.color = color;                                                    \
-    offset += _ConfigBuffer.offset;                                           \
-    _Screen.selector = selector;                                              \
-    _Screen.address = offset;                                                 \
+#define DEFINE_BANKED_BYTE_PIXEL_ADDRESS(name, scanline_bytes)            \
+static void name(short x, short y, short color)                           \
+{                                                                         \
+    int row_offset;                                                       \
+    unsigned long address, offset;                                        \
+    unsigned short selector;                                              \
+    short bank;                                                           \
+                                                                          \
+    row_offset = (long)y * (scanline_bytes);                              \
+    address = address_in_edx(row_offset + x);                             \
+    bank = address >> 16;                                                 \
+    offset = address & 0xffff;                                            \
+    _SetPage(bank);                                                       \
+    _Screen.bit = 0;                                                      \
+    selector = _ConfigBuffer.current_selector;                            \
+    _Screen.color = color;                                                \
+    offset += _ConfigBuffer.current_offset;                               \
+    _Screen.selector = selector;                                          \
+    _Screen.address = offset;                                             \
 }
 
 DEFINE_BANKED_BYTE_PIXEL_ADDRESS(_Setup640, 640)
@@ -463,7 +450,6 @@ DEFINE_BANKED_BYTE_PIXEL_ADDRESS(_Setup1024, 1024)
 #undef DEFINE_BANKED_BYTE_PIXEL_ADDRESS
 
 /* Callbacks in graphics driver dispatch order. */
-typedef void (*Callback)(void);
 extern void _MoveUp640(void);
 extern void _MoveLeft256(void);
 extern void _MoveDown640(void);
@@ -507,41 +493,41 @@ extern void _PixRead19(void);
 extern void _ScanLeft19(void);
 extern void _ScanRight19(void);
 
-Callback _GrSVGA_100[20] = {
-    (Callback)_SuperVGAInit, _NoOp, _NoOp, _SVGAReset,
-    (Callback)_Setup640, _MoveUp640, _MoveLeft256, _MoveDown640,
+GraphicsDevice _GrSVGA_100 = {
+    _SuperVGAInit, _NoOp, _NoOp, _SVGAReset,
+    _Setup640, _MoveUp640, _MoveLeft256, _MoveDown640,
     _MoveRight256, _Rep19, _CoXor, _And19,
     _CoOr, _GetDot19, _Zap256, _Fill256,
     _PixCopy256, _PixRead256, _ScanLeft256, _ScanRight256,
 };
 
-Callback _GrSVGA_102[20] = {
-    (Callback)_SuperVGAInit, _NoOp, _EGASet, _EGAReset,
-    (Callback)_Setup100, _MoveUp100, _EGAMoveLeft, _MoveDown100,
+GraphicsDevice _GrSVGA_102 = {
+    _SuperVGAInit, _NoOp, _EGASet, _EGAReset,
+    _Setup100, _MoveUp100, _EGAMoveLeft, _MoveDown100,
     _EGAMoveRight, _EGARep, _EGARep, _EGARep,
     _EGARep, _EGAGetDot, _EGAZap, _EGAFill,
     _EGAPixCopy, _EGAReadRow, _EGAScanLeft, _EGAScanRight,
 };
 
-Callback _GrSVGA_103[20] = {
-    (Callback)_SuperVGAInit, _NoOp, _NoOp, _SVGAReset,
-    (Callback)_Setup800, _MoveUp800, _MoveLeft256, _MoveDown800,
+GraphicsDevice _GrSVGA_103 = {
+    _SuperVGAInit, _NoOp, _NoOp, _SVGAReset,
+    _Setup800, _MoveUp800, _MoveLeft256, _MoveDown800,
     _MoveRight256, _Rep19, _CoXor, _And19,
     _CoOr, _GetDot19, _Zap256, _Fill256,
     _PixCopy256, _PixRead256, _ScanLeft256, _ScanRight256,
 };
 
-Callback _GrSVGA_104[20] = {
-    (Callback)_SuperVGAInit, _NoOp, _EGASet, _SVGAReset16,
-    (Callback)_Setup128, _MoveUp128, _EGAMoveLeft, _MoveDown128,
+GraphicsDevice _GrSVGA_104 = {
+    _SuperVGAInit, _NoOp, _EGASet, _SVGAReset16,
+    _Setup128, _MoveUp128, _EGAMoveLeft, _MoveDown128,
     _EGAMoveRight, _EGARep, _EGARep, _EGARep,
     _EGARep, _EGAGetDot, _EGAZap, _EGAFill,
     _EGAPixCopy, _EGAReadRow, _EGAScanLeft, _EGAScanRight,
 };
 
-Callback _GrSVGA_105[20] = {
-    (Callback)_SuperVGAInit, _NoOp, _NoOp, _SVGAReset,
-    (Callback)_Setup1024, _MoveUp1024, _MoveLeft19, _MoveDown1024,
+GraphicsDevice _GrSVGA_105 = {
+    _SuperVGAInit, _NoOp, _NoOp, _SVGAReset,
+    _Setup1024, _MoveUp1024, _MoveLeft19, _MoveDown1024,
     _MoveRight19, _Rep19, _CoXor, _And19,
     _CoOr, _GetDot19, _Zap19, _Fill19,
     _PixCopy19, _PixRead19, _ScanLeft19, _ScanRight19,

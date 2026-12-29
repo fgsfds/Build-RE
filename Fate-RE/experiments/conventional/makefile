@@ -548,11 +548,11 @@ rtdos.lib : gstklowr.obj seginitr.obj fast256r.obj rtdos.lst
 
 svgainfo.obj : svgainfo.c
     $(CC105) svgainfo.c $(GRAPHFLAGS) /orls /nm=svgainfor /fo=$@
-grsvga.obj : grsvga.c
+grsvga.obj : grsvga.c grdev.h grstate.h
     $(CC105) grsvga.c $(GRAPHFLAGS) /orls /nm=grsvgar /fo=$@
 setmode.obj : setmode.c
     $(CC105) setmode.c $(GRAPHFLAGS) /ors /nm=setmoder /fo=$@
-grcga.obj : grcga.c pixregs.h
+grcga.obj : grcga.c grdev.h grstate.h pixregs.h
     $(CC105) grcga.c /4r $(GRAPHBASE) /ors /nm=grcgar /fo=$@
 setrows.obj : setrows.c
     $(CC105) setrows.c $(GRAPHFLAGS) /oars /nm=setrowsr /fo=$@
@@ -776,7 +776,22 @@ gcursor.obj : gcursor.c grstate.h
 gfxconf.obj : gfxconf.c grstate.h
     $(CC105) gfxconf.c $(GRDOS) /nm=getconfr /fo=$@
 
-rtview.lib : windfunc.obj gcursor.obj gfxconf.obj rtview.lst
+vidmode.obj : vidmode.c grstate.h
+    $(CC105) vidmode.c $(GRDOS) /nm=setvideor /fo=$@
+
+grhgc.obj : grhgc.c grdev.h grstate.h pixregs.h
+    $(CC105) grhgc.c $(GRDOS) /nm=grhgcr /fo=$@
+
+grega.obj : grega.c grdev.h grstate.h
+    $(CC105) grega.c $(GRDOS) /nm=gregar /fo=$@
+
+grvga.obj : grvga.c grdev.h grstate.h pixregs.h
+    $(CC105) grvga.c $(GRDOS) /nm=grvgar /fo=$@
+
+grglobal.obj : grglobal.c grstate.h
+    $(CC105) grglobal.c $(GRDOS) /nm=globalr /fo=$@
+
+rtview.lib : windfunc.obj gcursor.obj gfxconf.obj vidmode.obj grhgc.obj grega.obj grvga.obj grglobal.obj rtview.lst
     $(AR) $@ /n /b @rtview.lst
 
 frontail.exe : $(FRONTDEPS) rtview.lib rtvideo.lib rtbits.lib rmath.lib rasdata.obj graster.obj frontail.rsp

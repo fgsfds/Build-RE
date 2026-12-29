@@ -1,0 +1,23 @@
+{
+  "method": "Use the shared GRAPH dispatch and state declarations. All placed instructions and inline ranges are unchanged.",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "af247df7a4fe22dfe319f5166a5f32da470a12e10f0ffbf73db830e580eb1787",
+  "inventory_sha256": "63ba513ac6d9af948f42856754dc2c34624b1ce50d2ba5b99c30fa14685c6ae6",
+  "baseline_report_sha256": "ecd1267e5c5696eca5e79c78d54fb294710638baf89bfa9bd7a6f703ef5099b5",
+  "updated_report_sha256": "d798f3c2e46ade8cba4c905305a99d57babb24f1c09918bb2c31bcc5d7f4e853",
+  "before_inputs": {
+    "src/runtime/graphics_extended_mode.c": "39e2b5e2c29d2c5d029b7f96b9d8cddc3d7a41f663e997444691bf04d077a63e"
+  },
+  "inputs": {
+    "src/runtime/graphics_extended_mode.c": "10c07d0e59508d5eb77d7bb2d1bce7171e3f2e5453bd4fee826c4e94df987c02"
+  },
+  "objects": [
+    "grsvga.obj"
+  ],
+  "measured_publics": 11,
+  "measured_bytes": 1707,
+  "baseline_ordinary_content_sha256": "fc4b71feddf5f6d42bdc249d88c9477cb8f37e71319e559fce43e3f7b7ff7a33",
+  "ordinary_content_sha256": "fc4b71feddf5f6d42bdc249d88c9477cb8f37e71319e559fce43e3f7b7ff7a33",
+  "baseline_marker_content_sha256": "24989c3d9efbe8461c4ce3206d99dc7d8a7a09717f290a3b4f8e68b2c65e7821",
+  "marker_content_sha256": "24989c3d9efbe8461c4ce3206d99dc7d8a7a09717f290a3b4f8e68b2c65e7821"
+}

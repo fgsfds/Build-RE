@@ -22,10 +22,6 @@ UNITS = {
           ('_screen_allocation_message_1', 493), ('_screen_allocation_message_2', 534),
           ('_screen_allocation_message_6', 575), ('_screen_allocation_message_7', 616),
           ('_tile_load_message', 657), ('_frame_rate_format', 667))),
-        ('planar graphics operation and color maps', 'gfxmaps', 0xb24c0, 0x16ec0, 8,
-         (('_graphics_planar_maps', 0),)),
-        ('Hercules CRT timing registers', 'gfxcrt', 0xb2464, 0x16e64, 12,
-         (('_graphics_crt_timing', 0),)),
         ('keyboard scan code to ASCII tables', 'keyascii', 0x9f304, 0x3d04, 256,
          (('_keyboard_ascii_tables', 0),)),
         ('runtime initial x87 control word', '8087cw', 0xb2a90, 0x17490, 2,
@@ -40,10 +36,6 @@ UNITS = {
          (('_x87_emulator_state', 0),)),
         ('graphics adapter classes and memory sizes', 'gfxconf', 0xb231c, 0x16d1c, 88,
          (('__AdapTab', 0), ('__MonTab', 36), ('__MemoryTab', 72))),
-        ('graphics fill pattern defaults', 'gfxflt', 0xb2284, 0x16c84, 19,
-         (('_graphics_fill_defaults', 0),)),
-        ('graphics coordinate defaults', 'gfxcoord', 0xb22d5, 0x16cd5, 34,
-         (('_graphics_coordinate_defaults', 0),)),
     )
 }
 

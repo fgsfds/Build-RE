@@ -10,7 +10,7 @@ from restoration_registry import switch_groups
 from compare_exe import TARGET_SHA256
 from le_fixups import read_le_fixups
 from match_objects import read_object
-from graphics_device_data import CGA_CODE, CGA_PRIVATE, bind_cga_devices
+from graphics_device_data import DRIVERS, bind_table as bind_driver_table
 from verify_c_leaf import (LEAVES, CONTROL_LEAVES, EMPTY_LEVEL_SCRIPTS, DATA_OFFSETS, PROCESS_MEMBERS,
                            NETWORK_PACKET_GROUP,
                            GROUSCAN_SHADE_SHARED_LEAVES,
@@ -366,15 +366,10 @@ MONITOR_TYPES = ('_SysMonType_', 'DCCEmulate_', 'CheckMONO_', 'CheckCGA_', 'ChkC
 OBJECT_NAMES.update(dict.fromkeys(MONITOR_TYPES, 'sysmtype'))
 BIOS_MODES = ('_ValidMode_', '_SetMode_')
 OBJECT_NAMES.update(dict.fromkeys(BIOS_MODES, 'setmode'))
-VIDEO_MODES = (
-    'set_video_mode_', 'resolve_video_mode_',
-    'set_vga_graphics_mode_', 'set_hercules_mode_',
-    'set_planar_graphics_mode_', 'reset_video_state_', 'reset_text_display_',
-)
+VIDEO_MODES = ('_setvideomode_', 'SelectMode_', 'SetTextInfo_', '_InitVariables_', '_PaletteInit_')
 OBJECT_NAMES.update(dict.fromkeys(VIDEO_MODES, 'vidmode'))
 GRAPH_CONFIG = ('_getvideoconfig_', '_CalcNumPages_', '_GetState_', '_InitState_', '_GrInit_')
 OBJECT_NAMES.update(dict.fromkeys(GRAPH_CONFIG, 'gfxconf'))
-OBJECT_NAMES['program_hercules_graphics_'] = 'hercprog'
 OBJECT_NAMES['sbrk_dpmi_allocation_slice_'] = 'heapall'
 
 OBJECT_NAMES['show_intro_'] = 'menuunit'
@@ -427,7 +422,6 @@ WINDOW_COORDINATES = (
 )
 OBJECT_NAMES.update(dict.fromkeys(WINDOW_COORDINATES, 'windfunc'))
 
-OBJECT_NAMES['reset_graphics_aspect_settings_'] = 'gfxasp'
 OBJECT_NAMES['cosine_extended'] = 'cosine'
 OBJECT_NAMES['tangent_extended'] = 'tanext'
 OBJECT_NAMES['extend_single_store_'] = 'expstr'
@@ -660,17 +654,12 @@ FLOAT_INTEGER_CONVERSIONS = (
 OBJECT_NAMES.update(dict.fromkeys(FLOAT_INTEGER_CONVERSIONS, 'fltint'))
 OBJECT_NAMES.update({'set_dos_errno_': 'doserrno', '__setbits_': 'delimmap',
                      'strtok_': 'rttok', 'strchr_': 'rtstrchr', 'strstr_': 'strfind'})
-PLANAR_DRAWING = (
-    'begin_planar_drawing_', 'begin_interleaved_planar_drawing_',
-    'end_planar_drawing_', 'end_interleaved_planar_drawing_',
-)
-OBJECT_NAMES.update(dict.fromkeys(PLANAR_DRAWING, 'plndraw'))
-VGA_PIXEL_ADDRESS = (
-    'address_vga_byte_pixel_', 'address_vga_mono_pixel_',
-    'address_hercules_pixel_',
-)
-OBJECT_NAMES.update(dict.fromkeys(VGA_PIXEL_ADDRESS, 'vgapix'))
-OBJECT_NAMES.update(dict.fromkeys(CGA_CODE, 'grcga'))
+# The no-op callback aliases the initializer's RET. The three additional
+# placements of the EGA port setup are independently verified slices.
+DRIVER_GROUPS = {unit: (size, tuple(key for key in labels if key != '_NoOp_'))
+                 for unit, (_, size, labels) in DRIVERS.items()}
+for _unit, (_, _symbols) in DRIVER_GROUPS.items():
+    OBJECT_NAMES.update(dict.fromkeys(_symbols, _unit))
 OBJECT_NAMES['input_action_keys_2_load_store_'] = 'inpacts'
 OBJECT_NAMES['input_cursor_turn_delta_prefix_'] = 'inpcurs'
 OBJECT_NAMES.update({name: 'inpcurs' for name in (
@@ -686,8 +675,6 @@ OBJECT_NAMES.update({name: 'inpcurs' for name in (
     'input_cursor_turn_delta_scale_',
     'input_cursor_mouse_delta_store_',
 )})
-PLANAR_PIXEL_ADDRESSES = ('address_planar_pixel_320_', 'address_planar_pixel_640_', 'address_two_plane_pixel_')
-OBJECT_NAMES.update(dict.fromkeys(PLANAR_PIXEL_ADDRESSES, 'plan320'))
 OBJECT_NAMES['initialize_graphics_memory_windows_'] = 'gfxdos'
 BIOS_PALETTE_UPLOAD = ('upload_bios_palette_', 'allocate_graphics_dos_buffer_',
                        'free_graphics_dos_buffer_', 'call_graphics_real_mode_interrupt_')
@@ -3754,11 +3741,8 @@ GROUPS = {
     'strfind': (194, ('strstr_',)),
     'rttok': (149, ('strtok_',)),
     'rtstrchr': (26, ('strchr_',)),
-    'grcga': (389, CGA_CODE),
+    **DRIVER_GROUPS,
     'sysmtype': (654, MONITOR_TYPES),
-    'plndraw': (99, PLANAR_DRAWING),
-    'vgapix': (290, VGA_PIXEL_ADDRESS),
-    'plan320': (190, PLANAR_PIXEL_ADDRESSES),
     'gfxdos': (151, ('initialize_graphics_memory_windows_',)),
     'upal': (533, BIOS_PALETTE_UPLOAD),
     'portio': (33, PORT_IO),
@@ -3857,7 +3841,6 @@ GROUPS = {
     'saveslot': (5409, ('write_game_data_',)),
     'gcursor': (343, GRAPH_CURSOR),
     'slpcfg': (140, ('setupslopevlin_', 'setupslopevlin2_')),
-    'gfxasp': (96, ('reset_graphics_aspect_settings_',)),
     'windfunc': (858, WINDOW_COORDINATES),
     'viewbdf': (201, ('draw_view_border_',)),
     'sttext': (197, ('draw_status_message_',)),
@@ -3879,8 +3862,7 @@ GROUPS = {
     'crtfinal': (79, ('__FiniRtns',)),
     'outtext': (686, TEXT_OUTPUT),
     'gfxconf': (695, GRAPH_CONFIG),
-    'vidmode': (1853, VIDEO_MODES),
-    'hercprog': (170, ('program_hercules_graphics_',)),
+    'vidmode': (1327, VIDEO_MODES),
     'setmode': (193, BIOS_MODES),
     'setrows': (1383, TEXT_MODES),
     'erraddr': (12, ('__get_errno_ptr_', '__get_doserrno_ptr_')),
@@ -4125,12 +4107,12 @@ def verify_compiler_groups(exe, directory, names=None):
             # Intact units must match all public positions relative to their first symbol.
             contiguous = name in GRAPH_STATE_UNITS or name in PROCESS_MEMBERS or name in HMI_GROUPS
             contiguous = contiguous or name in DESCRIPTOR_UNITS or name in (
-                'hook387', 'xmsg', 'fprtf', 'initargv', 'chk8087', 'outtext', 'setrows', 'grcga', 'setmode', 'gfxbits', 'windfunc',
+                'hook387', 'xmsg', 'fprtf', 'initargv', 'chk8087', 'outtext', 'setrows', 'vidmode', 'setmode', 'gfxbits', 'windfunc',
                 'gfxconf', 'gcursor',
                 'cfgunit', 'sprlists', 'sprmake', 'keyunit', 'itemsel', 'cdaudio', 'gameinit', 'frameprf',
                 'demomenu', 'mouseui', 'ctlmenu', 'rtfgetc', 'rtfseek', 'stdwrap', 'rtfclose',
                 'rtrecycl', 'errno', 'rtdoopen', 'rtclose', 'rttmp', 'strmbuf', 'rtflush')
-            if contiguous and LEAVES[symbol][0] != LEAVES[symbols[0]][0] + offset:
+            if (contiguous or name in DRIVERS) and LEAVES[symbol][0] != LEAVES[symbols[0]][0] + offset:
                 raise ValueError(f'{name} must stay contiguous')
             layout.append((symbol, offset))
             offset += (CONTROL_LEAVES.get(symbol) or LEAVES[symbol])[1]
@@ -4139,10 +4121,17 @@ def verify_compiler_groups(exe, directory, names=None):
             continue
         if offset != size:
             raise ValueError(f'Unexpected span sizes for {name}')
-        if name == 'grcga':
-            if layout != [(symbol, CGA_PRIVATE[symbol]) for symbol in CGA_CODE]:
-                raise ValueError('CGA driver function order differs')
-            bind_cga_devices((directory / 'grcga.obj').read_bytes())
+        if name in DRIVERS:
+            base, _, labels = DRIVERS[name]
+            if (layout != [(symbol, labels[symbol]) for symbol in symbols]
+                    or LEAVES[symbols[0]][0] != base + 0x25600):
+                raise ValueError(f'{name} driver function order differs')
+            filename = name + '.obj'
+            bind_driver_table(filename, (directory / filename).read_bytes())
+            continue
+        if name == 'vidmode':
+            from verify_runtime_tables import sections
+            sections(name, (directory / 'vidmode.obj').read_bytes(), layout=layout)
             continue
         if name in WITH_CODE:
             code_constants(name, (directory / (name + '.obj')).read_bytes(), layout)
@@ -5076,14 +5065,9 @@ COMPILER_GROUP_PUBLIC_LAYOUTS['heapul'] = tuple(
     for i, symbol in enumerate(GROUPS['heapul'][1])
 )
 
-# Shared port setup slices belong to the existing planar drawing object.
-COMPILER_GROUP_PUBLIC_LAYOUTS['plndraw'] = (
-    ('begin_planar_drawing_', 0), ('begin_interleaved_planar_drawing_', 37),
-    ('end_planar_drawing_', 50), ('end_interleaved_planar_drawing_', 86),
-)
+# The three other users of the port prefix do not extend the EGA member.
 _PLANAR_PORT_REUSE = tuple(f'planar_controller_port_{i}_' for i in range(3))
-GROUPS['plndraw'] = (GROUPS['plndraw'][0], GROUPS['plndraw'][1] + _PLANAR_PORT_REUSE)
-OBJECT_NAMES.update(dict.fromkeys(_PLANAR_PORT_REUSE, 'plndraw'))
+OBJECT_NAMES.update(dict.fromkeys(_PLANAR_PORT_REUSE, 'grega'))
 
 _PACKED_READ_PARTS = tuple(f'{public}_{part}_' for public in ('read_mono_pixel', 'read_two_bit_pixel')
                            for part in ('load', 'count', 'tail'))

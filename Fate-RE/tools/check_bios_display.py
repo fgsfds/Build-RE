@@ -15,11 +15,11 @@ SET = '_SetMode_'
 DETECT = '_SysMonType_'
 LEGACY = 'DCCEmulate_'
 CLEAR = '_TxtClear_'
-HERCULES = 'program_hercules_graphics_'
+HERCULES = 'GraphicsMode_'
 SUPPORT = '_ValidMode_'
-SET_HERCULES = 'set_hercules_mode_'
-APPLY = 'apply_graphics_mode_state_'
-RESET = 'reset_video_state_'
+SET_HERCULES = '_HercInit_'
+APPLY = '_GrInit_'
+RESET = '_InitVariables_'
 MONO = 'CheckMONO_'
 COLOR = 'CheckCGA_'
 PROBE = 'probe_video_adapter_'
@@ -47,11 +47,14 @@ def bind_display_routines(exe, sources):
     return result
 
 
-def display_machine(code):
+def display_machine(code, *, initial_data=None):
     cpu = Uc(UC_ARCH_X86, UC_MODE_32)
     cpu.mem_map(0, 0x400000)
     for address, data in code.values():
         cpu.mem_write(address, data)
+    # Load the compiled defaults before installing this machine's selectors.
+    for address, payload in (initial_data or {}).items():
+        cpu.mem_write(address, payload)
     # Flat, BIOS, monochrome and color selectors have distinct bases.
     for index, base in enumerate((0, BIOS_BASE, MONO_BASE, COLOR_BASE), 1):
         descriptor = bytes((255, 255, 0, 0, base >> 16, 0x93, 0xcf, 0))
@@ -218,7 +221,7 @@ def check_modes(code):
         count += exercise(code, SET_HERCULES, calls, int(supported))
     for size, index in ((2, 1), (16, 15), (17, 0), (256, 15)):
         cpu = display_machine(code)
-        for helper in ('set_graphics_clipping_', 'reset_text_display_'):
+        for helper in ('set_graphics_clipping_', '_PaletteInit_'):
             cpu.mem_write(FUNCTION_ADDRESSES[helper], b'\xc3')
         cpu.mem_write(DATA_OFFSETS['_palette_size'], struct.pack('<H', size))
         cpu.mem_write(DATA_OFFSETS['_drawing_color'], b'\xff\xff')
@@ -232,7 +235,7 @@ def check_modes(code):
 def check(exe, obj, clear, video, monitor, modes):
     code = bind_display_routines(exe, {
         SET: modes, DETECT: monitor, LEGACY: monitor, CLEAR: clear, HERCULES: obj,
-        SUPPORT: modes, SET_HERCULES: video, RESET: video,
+        SUPPORT: modes, SET_HERCULES: obj, RESET: video,
     })
     count = check_text_cells(code) + check_hercules(code) + check_modes(code) + check_mode_bits(code)
 

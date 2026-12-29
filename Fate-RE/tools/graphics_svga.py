@@ -109,6 +109,6 @@ def bind_callbacks(payload, externals, fixups, symbols, start, end):
         target = symbols[externals[fix.target[1]]]
         payload[off:off + 4] = (target - 0x10000).to_bytes(4, 'little')
         targets[off] = target
-    if len(targets) != (end - start) // 4:
-        raise ValueError('Incomplete GRAPH callback set')
+    if list(targets) != list(range(start, end, 4)):
+        raise ValueError('Incomplete or reordered GRAPH callbacks')
     return bytes(payload), targets

@@ -158,43 +158,8 @@ data_16ab0:
 data_16c06:
     dw 0
 
-graphics_text_defaults:
-    db 0x01
-    times 11 db 0x00
-    db 0x01
-    db 0x07
-    db 0x01
-    db 0x00
-    db 0x01
-    times 13 db 0x00
-    db 0x03
-    db 0x00
-
-graphics_draw_defaults:
-    times 4 db 0x00
-    times 2 db 0xff
-    times 4 db 0x00
-    db 0x01
-    times 15 db 0x00
-    dd 0x1749c         ; DATA-relative pointer.
-    times 32 db 0x00
-
-graphics_segment_defaults:
-    db 0x34
-    db 0x00
-    db 0x1c
-    db 0x00
-    db 0x1c
-    db 0x00
-    db 0x1c
-    db 0x00
-    db 0x34
-    times 2 db 0x00
-    db 0x04
-    times 16 db 0x00
-    db 0x0c
-    db 0x00
-    dd 0x2891fc         ; DATA-relative pointer.
+; Dword alignment between GLOBALR and GETCONFR.
+data_16d19:
     times 3 db 0x00
 
 data_173d8:

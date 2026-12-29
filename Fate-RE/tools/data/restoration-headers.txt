@@ -50,7 +50,7 @@ fate/terminal.h
 fate/vesa.h
 fate/vgapal.h
 fate/viddefs.h
-runtime/gfxmode.h
+runtime/grdev.h
 runtime/pixregs.h
 runtime/rtdigits.h
 runtime/rtctype.h

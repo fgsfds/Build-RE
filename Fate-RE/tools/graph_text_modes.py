@@ -35,7 +35,7 @@ DISPLAY_SERVICES = {
     50: ('svgainfo.obj', ((0x02a, 'VideoInt', 81), (0x213, 'VideoInt_bx', 165),
                           (0x235, 'VideoInt', 170), (0x304, 'VideoInt'))),
     51: ('setmode.obj', ((0x09f, 'VideoInt', 133), (0x0b0, 'GetVideoMode', 135))),
-    56: ('vidmode.obj', ((0x0ea, 'EGA_Memory', 133),)),
+    56: ('grega.obj', ((0x0ea, 'EGA_Memory', 133),)),
     95: ('txtpos.obj', ((0x0b9, 'VideoInt', 86),)),
     100: ('vidmode.obj', ((0x1ed, 'EGA_Memory', 544), (0x46e, 'VideoInt', 889),
                           (0x486, 'VideoInt', 890), (0x49c, 'VideoInt', 892))),

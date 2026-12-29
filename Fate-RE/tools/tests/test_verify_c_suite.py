@@ -231,17 +231,23 @@ class CompilerGroups(unittest.TestCase):
     def test_text_state_and_both_clear_paths_are_complete_graph_objects(self):
         self.assertNotIn('gettxtw', GROUPS)
         self.assertNotIn('monodet', GROUPS)
-        self.assertEqual(GROUPS['hercprog'][0], 170)
-        self.assertEqual(GROUPS['vidmode'][0], 1853)
+        for retired in ('hercprog', 'vgapix', 'plan320', 'plndraw', 'gfxasp'):
+            self.assertNotIn(retired, GROUPS)
+        for i in range(3):
+            self.assertEqual(OBJECT_NAMES[f'planar_controller_port_{i}_'], 'grega')
         self.assertEqual(GROUPS['setmode'], (193, ('_ValidMode_', '_SetMode_')))
         self.assertEqual(OBJECT_NAMES['_ValidMode_'], 'setmode')
         self.assertEqual(OBJECT_NAMES['_SetMode_'], 'setmode')
         self.assertNotIn('txtvmode', GROUPS)
         self.assertNotIn('cgatwo', GROUPS)
         self.assertEqual(GROUPS['grcga'], (389, ('_CGAInit_', '_Setup6_', '_Setup4_', '_TextInit_')))
-        self.assertEqual(GROUPS['vgapix'], (290, ('address_vga_byte_pixel_', 'address_vga_mono_pixel_',
-                                                 'address_hercules_pixel_')))
         for unit, origin, size, names in (
+                ('vidmode', 0x9428a, 1327, ('_setvideomode_', 'SelectMode_', 'SetTextInfo_',
+                                            '_InitVariables_', '_PaletteInit_')),
+                ('grhgc', 0x957e9, 403, ('GraphicsMode_', '_HercInit_', '_HercSetup_')),
+                ('grega', 0x9597c, 635, ('_EGAInit_', '_EGASet_', '_EGASetEO_', '_EGAReset_',
+                                         '_EGAResetEO_', '_EGASetup40_', '_EGASetup80_', '_EGASetupMono_')),
+                ('grvga', 0x95bf7, 333, ('_VGAInit_', '_Setup17_', '_Setup19_')),
                 ('sysmtype', 0x9699e, 654, ('_SysMonType_', 'DCCEmulate_', 'CheckMONO_',
                                           'CheckCGA_', 'ChkCursorReg_')),
                 ('txtpos', 0x941c0, 202, ('_gettextposition_', '_settextposition_')),
@@ -260,7 +266,14 @@ class CompilerGroups(unittest.TestCase):
                     layout.append((name, offset))
                     offset += LEAVES[name][1]
                 self.assertEqual(offset, size)
-                self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS[unit], tuple(layout))
+                if unit in ('grhgc', 'grega', 'grvga'):
+                    from graphics_device_data import DRIVERS
+                    labels = DRIVERS[unit][2]
+                    self.assertEqual(layout, [(n, off) for n, off in labels.items() if n != '_NoOp_'])
+                elif unit == 'vidmode':
+                    self.assertEqual([off for _, off in layout], [0, 234, 543, 639, 1073])
+                else:
+                    self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS[unit], tuple(layout))
 
     def test_process_groups_use_complete_procedures_in_original_order(self):
         for unit, length, expected in (

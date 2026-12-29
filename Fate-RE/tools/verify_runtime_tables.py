@@ -1,5 +1,5 @@
 """Check initialized data and pointers in complete runtime members."""
-from bind_initialized_data import LOCAL_STRINGS, bind_data_fields, bind_initialized_data, verify_data_span
+from bind_initialized_data import LOCAL_STRINGS, bind_data_fields, verify_data_span
 from graphics_device_data import TABLES
 from match_objects import read_code_object, read_object
 from omf_fixups import read_externals, read_fixups
@@ -25,11 +25,66 @@ GRAPH_TABLES = {
     'oldpal': ('_CnvColour_', 37, '__VGA_Colours', 64, 'graphics legacy VGA colors'),
     'palrepl': ('_remappalette_', 499, '_EGA_Intensity', 4, 'graphics EGA component bits'),
 }
-UNITS = (*STRINGS, *STATE, *GRAPH_TABLES, 'strmdefs', *PROCESS_STRINGS, 'gfxmode', 'hook387',
-         'noefgfmt', 'svgainfo', 'save8087', 'enterdb')
+UNITS = (*STRINGS, *STATE, *GRAPH_TABLES, 'strmdefs', *PROCESS_STRINGS, 'vidmode', 'hook387',
+         'noefgfmt', 'svgainfo', 'save8087', 'enterdb', 'grglobal')
+
+
+def mode_map(data, externals, fixups):
+    """Check each packed mode word and the corresponding device address."""
+    devices = {key: base + pos for _, base, _, symbols in TABLES.values()
+               for key, pos in symbols.items()}
+    modes = {**dict.fromkeys((0, 1, 2, 3, 7), '__TextDevice'),
+             4: '__GrCGA_4', 5: '__GrCGA_4', 6: '__GrCGA_6', 11: '__GrHGC_11',
+             **{n: f'__GrEGA_{n}' for n in range(13, 17)},
+             **{n: f'__GrVGA_{n}' for n in range(17, 20)},
+             0x101: '__GrSVGA_100',
+             **{n: f'__GrSVGA_{n:x}' for n in (0x100, 0x102, 0x103, 0x104, 0x105)}}
+    fields = [fix for fix in fixups if fix.segment != 1]
+    payload, targets = bind_data_fields(4, data, externals, fields, devices, frame=(5, None))
+    if (len(data) != 138 or data[-6:] != b'\xff\xff' + bytes(4)
+            or list(targets) != list(range(2, 134, 6))):
+        raise ValueError('Invalid mode map pointers or sentinel')
+    for off, mode in zip(targets, sorted(modes), strict=True):
+        if (int.from_bytes(data[off-2:off], 'little') != mode or any(data[off:off+4])
+                or targets[off] != devices[modes[mode]]):
+            raise ValueError('Invalid mode or device binding')
+    # WLINK aligns the next DATA contribution to a dword after the sentinel.
+    return payload + bytes(-len(payload) % 4), targets
+
+
+def graphics_globals(blob):
+    """GLOBALR owns the initial graphics state and a virtual screen/configuration block."""
+    from omf_identity import content_digest
+    segments, symbols = read_object(blob)
+    # Pin the complete record structure so an initialized run of zeros
+    # cannot silently replace the virtual reservation (or vice versa).
+    if (content_digest(blob) != 'a97b10f17cc81b3c3da88f2b5933c108d6d0385d87bcab5034340b76ad6db19d'
+            or [(s['name'], s['cls'], len(s['data'])) for s in segments if s and s['data']]
+            != [('_DATA', 'DATA', 181), ('_BSS', 'BSS', 98)]):
+        raise ValueError('Unexpected GLOBALR object or storage layout')
+    bases = {4: DATA_OFFSETS['__StartUp'], 5: DATA_OFFSETS['__SetVGAPage']}
+    if (len(symbols) != 55 or any(DATA_OFFSETS.get(sym) != bases[i] + off for i, off, sym in symbols)):
+        raise ValueError('Unexpected GRAPH global address')
+    payload, targets = state_pointers(segments[4]['data'], read_externals(blob),
+                                      read_fixups(blob, allow_unfixed_lidata=True))
+    return {'_DATA': ('graphics state, font and configuration pointers',
+                      bases[4], payload, targets, set())}
+
+
+def state_pointers(data, externals, fixups):
+    pointers = {key: DATA_OFFSETS[key] for key in ('__StdFont', '__ConfigBuffer')}
+    payload, targets = bind_data_fields(4, data, externals, fixups, pointers, frame=(5, None))
+    if (list(targets.items()) != [(77, 0x1749c), (177, 0x2891fc)]
+            or any(any(data[site:site + 4]) for site in targets)):
+        raise ValueError('Changed graphics font or configuration pointer')
+    return payload, targets
 
 
 def sections(name, blob, *, layout=None):
+    if name == 'grglobal':
+        if layout:
+            raise ValueError('Unexpected GLOBALR code')
+        return graphics_globals(blob)
     if name == 'strmdefs':
         from omf_identity import content_digest
         segments, symbols = read_object(blob)
@@ -140,24 +195,20 @@ def sections(name, blob, *, layout=None):
             'CONST': ('runtime DPMI vendor name', DATA_OFFSETS['_dpmi_vendor'], data['CONST'], {}, set()),
             '_DATA': ('x87 hook flags', DATA_OFFSETS['_hooked'], data['_DATA'], {}, set()),
         }
-    if name == 'gfxmode':
-        # Each mode selects one complete row of 20 pointers in an adapter table.
-        bases, devices = {}, set()
-        for _, base, size, symbols in TABLES.values():
-            if isinstance(symbols, str):
-                bases[symbols] = base
-                devices.update(range(base, base + size, 80))
-            else:
-                # Super VGA exports each device separately after the mode
-                # numbers and page selectors in the same DATA segment.
-                for symbol, offset in symbols.items():
-                    bases[symbol] = base + offset
-                    devices.add(base + offset)
-        payload, targets = bind_initialized_data(blob, '_video_device_table', 140, bases)
-        if (set(targets) != set(range(2, 134, 6)) or not set(targets.values()) <= devices
-                or payload[-8:] != b'\xff\xff' + bytes(6)):
-            raise ValueError('Invalid mode map pointers, sentinel or alignment')
-        return {'_DATA': ('graphics mode device map', DATA_OFFSETS['_video_device_table'],
+    if name == 'vidmode':
+        check_runtime_member(blob, '_setvideomode_')
+        private = []
+        segments, exports = read_object(blob, local_symbols=private)
+        entries = sorted((off, sym) for i, off, sym in private + exports if i == 1)
+        if ([(i, s['name'], s['cls'], len(s['data'])) for i, s in enumerate(segments) if s and s['data']]
+                != [(1, 'graph_text', 'CODE', 1327), (4, '_DATA', 'DATA', 138)]
+                or exports != [(1, 0, '_setvideomode_'), (1, 1073, '_PaletteInit_')]
+                or private != [(1, 234, 'SelectMode_'), (1, 543, 'SetTextInfo_'),
+                               (1, 639, '_InitVariables_'), (4, 0, '_VideoModes')]
+                or layout is not None and layout != [(sym, off) for off, sym in entries]):
+            raise ValueError('Unexpected video mode entry or table layout')
+        payload, targets = mode_map(segments[4]['data'], read_externals(blob), read_fixups(blob))
+        return {'_DATA': ('graphics mode device map and alignment', DATA_OFFSETS['_VideoModes'],
                           payload, targets, set())}
 
     public, size, section, anchor, length, kind = STRINGS[name]

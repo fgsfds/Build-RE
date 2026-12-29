@@ -3,6 +3,20 @@
 The [current CODE breakdown](#code-attribution) counts inline assembly
 separately and identifies precompiled library contributions.
 
+### Video mode selection and driver tables
+
+The [four restored GRAPH members](HISTORICAL-LINKING.md#video-mode-and-adapter-drivers)
+share one [device layout](../src/runtime/grstate.h) with CGA and Super VGA.
+A failed mode change restores the previous device. A 64 KiB EGA can switch
+to the even/odd driver after initialization. Each table keeps its original
+callback order. The [marker comparison](../tools/data/watcom-graphics-drivers-transfer.json)
+preserves the same 45 inline bytes, including the BIOS services and rotates.
+The EGA controller prefix also supplies three separate six-byte placements.
+
+The [graphics state module](../src/runtime/graphics_globals.c) combines
+the fill patterns and world coordinates with 128 bytes of initial state
+previously supplied by assembly. The CODE total is unchanged.
+
 ### Runtime string comparisons and decimal parsing
 
 Five whole functions retain their 298 compiler bytes with fewer register
@@ -286,10 +300,10 @@ points for bases 2 through 36, signed limits and unsigned wraparound.
 
 The changes move 141 bytes from inline assembly to compiler instructions.
 Both digit alphabets remain in the table count. The
-[video mode map](../src/runtime/graphics_mode_device_map.c) moves another
+[video mode map](../src/runtime/set_video_mode.c) moves another
 138 bytes from assembly to C **DATA**. Its 22 adapter pointers come from
 OMF fixups. The sentinel and two alignment bytes complete the 140-byte
-object.
+range.
 
 ### Water animation, playback and teleportation
 
@@ -2156,7 +2170,7 @@ the text renderer. All 272 direct and clipped cases pass.
 The [CGA driver](../src/runtime/graphics_cga.c) now builds both pixel routines,
 mode initialization and all three device tables together. The [CGA comparison](../tools/data/watcom-graphics-cga-transfer.json)
 credits 10 former standalone bytes and 12 former inline bytes to the compiler.
-[VGA and Hercules](../src/runtime/graphics_vga_address.c) contribute
+[VGA](../src/runtime/graphics_vga.c) and [Hercules](../src/runtime/graphics_hercules.c) contribute
 [19 more inline bytes](../tools/data/watcom-pixel-width-transfer.json).
 The 41-byte gain excludes all previously restored C moved between modules.
 
@@ -3168,13 +3182,13 @@ confirm ten fewer inline bytes across two exact routines.
 
 [CGA pixel bit selection](../src/runtime/graphics_cga.c) now masks the coordinate in C, transferring three inline bytes to compiler output.
 
-[VGA monochrome pixel selection](../src/runtime/graphics_vga_address.c) now masks the coordinate in C, transferring three inline bytes to compiler output.
+[VGA monochrome pixel selection](../src/runtime/graphics_vga.c) now masks the coordinate in C, transferring three inline bytes to compiler output.
 
-[VGA monochrome coordinate selection](../src/runtime/graphics_vga_address.c) now clears the high byte in C, transferring two inline bytes to compiler output.
+[VGA monochrome coordinate selection](../src/runtime/graphics_vga.c) now clears the high byte in C, transferring two inline bytes to compiler output.
 
 [CGA monochrome coordinate selection](../src/runtime/graphics_cga.c) now clears the high byte in C, transferring two inline bytes to compiler output.
 
-[The VGA monochrome column](../src/runtime/graphics_vga_address.c) now uses a signed C shift, transferring three inline bytes to compiler output.
+[The VGA monochrome column](../src/runtime/graphics_vga.c) now uses a signed C shift, transferring three inline bytes to compiler output.
 
 [The CGA row-step functions](../src/runtime/graphics_cga_up.c) now clear the bank bit in C, transferring ten inline bytes to compiler output.
 

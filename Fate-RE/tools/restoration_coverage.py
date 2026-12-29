@@ -462,7 +462,34 @@ def check_merged_output(obj, item, rows, updates):
         raise ValueError('Invalid merged C source')
 
 
-def check_merged_unit(transfer, history, inventory, inline_updates=None):
+def check_consumed_output(unit, output, rows, following):
+    """Join an intermediate member to its next use, including every inline site."""
+    pins = ('source', 'source_sha256', 'ordinary_content_sha256', 'marker_content_sha256')
+    old = sorted((r['symbol'], r['raw_offset'], r['bytes'], r['inline_offsets']) for r in rows)
+    new = sorted((r['previous_symbol'], r['raw_offset'], r['bytes'], r['previous_inline_offsets'])
+                 for r in following['publics'])
+    if not old or old != new or any(output[key] != following[key] for key in pins):
+        raise ValueError(f'Changed intermediate member {unit}')
+
+
+def merged_ranges(rows):
+    """Only verified reuses of a slice can appear outside a contiguous member."""
+    from verify_c_leaf import LEAVES, LEAF_CODE_SLICES
+    members = {r['symbol']: r for r in rows if 'reuse_of' not in r}
+    for row in rows:
+        if 'reuse_of' not in row:
+            continue
+        parent = members.get(row['reuse_of'])
+        entry = LEAF_CODE_SLICES.get(row['symbol'])
+        if (not parent or not entry or entry[0] != parent['symbol'] or entry[3] != parent['bytes']
+                or entry[2] - entry[1] != row['bytes']
+                or LEAVES[row['symbol']] != (row['raw_offset'], row['bytes'])
+                or parent['inline_offsets'] or row['inline_offsets'] or row['recovered_bytes']):
+            raise ValueError('Invalid reused compiler slice')
+    return sorted((r['raw_offset'], r['raw_offset'] + r['bytes']) for r in rows if 'reuse_of' not in r)
+
+
+def check_merged_unit(transfer, history, inventory, inline_updates=None, successors=None):
     """Track each executable span through a merge or a split into whole members."""
     outputs = transfer.get('outputs')
     if outputs is None:
@@ -539,8 +566,16 @@ def check_merged_unit(transfer, history, inventory, inline_updates=None):
             output_rows[unit].append(row)
     for unit, item in outputs.items():
         updates = inline_updates.pop(item['source'], ()) if inline_updates else ()
-        check_merged_output(unit, item, output_rows[unit], updates)
-        ranges = sorted((start, start + size) for obj, _, start, size in measured if obj == unit)
+        if successors and unit in successors:
+            if updates or any(row[0] == unit for row in spans):
+                raise ValueError('Intermediate member still has live outputs')
+            following = successors.pop(unit)
+            check_consumed_output(unit, item, output_rows[unit], following)
+            spans.extend((unit, r['previous_symbol'], r['raw_offset'], r['bytes'])
+                         for r in following['publics'])
+        else:
+            check_merged_output(unit, item, output_rows[unit], updates)
+        ranges = merged_ranges(output_rows[unit])
         if not ranges or any(end != following for (_, end), (following, _) in zip(ranges, ranges[1:])):
             raise ValueError('Merged CODE is not contiguous')
     if (sorted(spans) != sorted(measured) or total != transfer['bytes']
@@ -658,17 +693,34 @@ def read_attribution_audit():
             raise ValueError('Retained inline evidence digest differs')
         inline_updates.setdefault(entry['source'], []).append(json.loads(evidence))
     merged, finished = set(), {}
+    transfers, successors = [], {}
+    mode_source = 'src/runtime/set_video_mode.c'
+    mode_input = None
     for entry in audit.get('merged_units', []):
         evidence = (ROOT / entry['evidence']).read_bytes()
         if not text_sha_matches(evidence, entry['sha256']):
             raise ValueError('Merged unit evidence digest differs')
         transfer = json.loads(evidence)
+        transfers.append(transfer)
+        for obj, item in transfer['inputs'].items():
+            if item.get('previous_output'):
+                if obj in successors:
+                    raise ValueError('Duplicate intermediate input')
+                successors[obj] = item
+    for transfer in transfers:
         history = source_transfers.copy()
         for obj, item in transfer['inputs'].items():
+            if obj in successors and item is successors[obj]:
+                raise ValueError('Missing earlier merge for intermediate input')
             source = item['source']
             if source in retained and source not in transfer.get('retained_sources', {}):
                 # A final merge must consume every remaining public. Check the
                 # split and inline history before validating its new placements.
+                if source == mode_source and 'text_shift_transfer_sha256' in audit:
+                    # The mode map predates the generic transfer ledger.
+                    shift = json.loads((ROOT / 'tools/data/watcom-text-shift-transfer.json').read_bytes())
+                    history[source] = [dict(shift['shared_mode_map'], object='vidmode.obj')]
+                    mode_input = item
                 if not history.get(source):
                     raise ValueError('Missing final split history')
                 revisions = retained.pop(source)
@@ -676,7 +728,7 @@ def read_attribution_audit():
                 finish_retained_input(obj, item, history.pop(source)[-1],
                                       revisions, inline_updates.pop(source, ()))
                 finished[source] = revisions
-        inputs = check_merged_unit(transfer, history, inventory, inline_updates)
+        inputs = check_merged_unit(transfer, history, inventory, inline_updates, successors)
         for source, revision in transfer.get('retained_sources', {}).items():
             part = transfer['inputs'].get(revision['object'])
             if part and part['source'] == source:
@@ -814,10 +866,20 @@ def read_attribution_audit():
         transfer = json.loads(evidence)
         previous = json.loads((ROOT / 'tools/data/watcom-text-start-transfer.json').read_bytes())
         shared = transfer['shared_mode_map']
-        mode_source = 'src/runtime/set_video_mode.c'
-        mode_pin = retained_source_chain(dict(shared, object='vidmode.obj'),
-                                         retained.pop(mode_source, []),
-                                         inline_updates.pop(mode_source, ()), placements)
+        mode_header = 'src/runtime/gfxmode.h'
+        if mode_input is not None:
+            # finish_retained_input already proved the exact mode source and
+            # object chain. The table now belongs to the same translation unit.
+            if ((ROOT / mode_header).exists() or
+                    mode_input['retired_headers'] != {mode_header: shared['header_sha256']}):
+                raise ValueError('Invalid retired video mode header')
+        else:
+            mode_pin = retained_source_chain(dict(shared, object='vidmode.obj'),
+                                             retained.pop(mode_source, []),
+                                             inline_updates.pop(mode_source, ()), placements)
+            if (not text_sha_matches((ROOT / mode_source).read_bytes(), mode_pin)
+                    or not text_sha_matches((ROOT / mode_header).read_bytes(), shared['header_sha256'])):
+                raise ValueError('Invalid video mode source or header')
         start, end = transfer['transferred']
         expected = []
         for lo, hi in previous['inline_offsets']:
@@ -834,11 +896,9 @@ def read_attribution_audit():
                 or transfer['inline_bytes'] != transfer['previous_inline'] - (end - start)
                 or transfer['inline_offsets'] != expected
                 or transfer['before_source_sha256'] != previous['source_sha256']
-                or shared['before_source_sha256'] != transfer['source_sha256']
-                or not text_sha_matches((ROOT / 'src/runtime/set_video_mode.c').read_bytes(), mode_pin)
-                or not text_sha_matches((ROOT / 'src/runtime/gfxmode.h').read_bytes(), shared['header_sha256'])):
+                or shared['before_source_sha256'] != transfer['source_sha256']):
             raise ValueError('Invalid text shift transfer evidence')
-    if retained or inline_updates:
+    if retained or inline_updates or successors:
         raise ValueError('Missing history for retained sources')
     if 'render_native_evidence_sha256' in audit:
         evidence = (ROOT / 'tools/data/render-native-attribution.json').read_bytes()

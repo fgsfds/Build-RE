@@ -168,11 +168,11 @@ CALLS = (
     ('crt/373', 'conread.obj', 'clib/conio/c/gtche.c', (
         (0x014, '_dos', 59),
     )),
-    ('graphics/53', 'vgapix.obj', 'graphlib/c/grvga.c', (
+    ('graphics/53', 'grvga.obj', 'graphlib/c/grvga.c', (
         (0x0ed, '_rotr_b', 125),
         (0x102, '_rotr_b', 126),
     )),
-    ('graphics/55', 'vgapix.obj', 'graphlib/c/grhgc.c', (
+    ('graphics/55', 'grhgc.obj', 'graphlib/c/grhgc.c', (
         (0x12d, '_wror', 141),
         (0x16d, '_rotr_b', 146),
         (0x183, '_rotr_b', 147),

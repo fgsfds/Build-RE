@@ -1154,26 +1154,26 @@ LEAVES.update({
     '_getfillmask_': (0x96fa1, 42),
     '_setfillmask_': (0x96fcb, 116),
     '_getvideoconfig_': (0x951d8, 34),
-    'set_video_mode_': (0x9428a, 234),
+    '_setvideomode_': (0x9428a, 234),
     '_CGAInit_': (0x95664, 124),
-    'set_vga_graphics_mode_': (0x95bf7, 171),
-    'address_vga_byte_pixel_': (0x95d08, 60),
-    'address_vga_mono_pixel_': (0x95ca2, 102),
+    '_VGAInit_': (0x95bf7, 171),
+    '_Setup19_': (0x95d08, 60),
+    '_Setup17_': (0x95ca2, 102),
     '_Setup6_': (0x956e0, 126),
     '_Setup4_': (0x9575e, 109),
-    'address_hercules_pixel_': (0x958fc, 128),
-    'address_planar_pixel_320_': (0x95b39, 85),
-    'address_planar_pixel_640_': (0x95b8e, 12),
-    'address_two_plane_pixel_': (0x95b9a, 93),
-    'set_hercules_mode_': (0x95893, 105),
-    'set_planar_graphics_mode_': (0x9597c, 346),
+    '_HercSetup_': (0x958fc, 128),
+    '_EGASetup40_': (0x95b39, 85),
+    '_EGASetup80_': (0x95b8e, 12),
+    '_EGASetupMono_': (0x95b9a, 93),
+    '_HercInit_': (0x95893, 105),
+    '_EGAInit_': (0x9597c, 346),
     '_ValidMode_': (0x97736, 74),
     '_SetMode_': (0x97780, 119),
-    'resolve_video_mode_': (0x94374, 309),
+    'SelectMode_': (0x94374, 309),
     'CheckCGA_': (0x96bd8, 21),
     '_SysMonType_': (0x9699e, 211),
     'DCCEmulate_': (0x96a71, 230),
-    'program_hercules_graphics_': (0x957e9, 170),
+    'GraphicsMode_': (0x957e9, 170),
     'CheckMONO_': (0x96b57, 129),
     'ChkCursorReg_': (0x96bed, 63),
     '_settextrows_': (0x96437, 230),
@@ -1431,10 +1431,10 @@ LEAVES.update({
     'strchr_': (0x93ef8, 26),
     'spawnvpe_': (0x93da1, 305),
     '_TextInit_': (0x957cb, 30),
-    'begin_planar_drawing_': (0x95ad6, 37),
-    'end_planar_drawing_': (0x95b08, 36),
-    'begin_interleaved_planar_drawing_': (0x95afb, 13),
-    'end_interleaved_planar_drawing_': (0x95b2c, 13),
+    '_EGASet_': (0x95ad6, 37),
+    '_EGAReset_': (0x95b08, 36),
+    '_EGASetEO_': (0x95afb, 13),
+    '_EGAResetEO_': (0x95b2c, 13),
     'upload_bios_palette_': (0x982bd, 166),
     'call_graphics_real_mode_interrupt_': (0x98420, 178),
     'free_graphics_dos_buffer_': (0x983f4, 44),
@@ -1466,9 +1466,9 @@ LEAVES.update({
     'round_double_overflow_mask_': (0x8d5e0, 13),
     'cosine_extended': (0x8fecd, 13),
     'tangent_extended': (0x8feda, 13),
-    'reset_graphics_aspect_settings_': (0x944a9, 96),
-    'reset_video_state_': (0x94509, 434),
-    'reset_text_display_': (0x946bb, 254),
+    'SetTextInfo_': (0x944a9, 96),
+    '_InitVariables_': (0x94509, 434),
+    '_PaletteInit_': (0x946bb, 254),
     'query_vesa_mode_': (0x69128, 73),
     'show_intro_': (0x5e016, 140),
     'draw_status_banner_': (0x5db0e, 230),
@@ -2351,7 +2351,6 @@ FUNCTION_ADDRESSES.update({
     'shutdown_graphics_device_': 0x70049,
     'initialize_text_pages_': 0x6fbfa,
     'reset_video_state_': 0x6ef09,
-    'finish_text_display_reset_': 0x6ed6e,  # shared register restore in set_video_mode
     'reset_text_display_': 0x6f0bb,
     'reset_graphics_aspect_settings_': 0x6eea9,
     'set_graphics_clipping_': 0x71689,
@@ -2879,15 +2878,6 @@ SMALL_MODEL_DATA_REFERENCES = {
         423: ('_default_file_mode', b'\x81\x3d'),
     },
     'getenv_': {10: ('_environment_vector', b'\x8b\x35')},
-    'program_hercules_graphics_': {
-        7: ('_bios_data_offset', b'\xa1'),
-        13: ('_bios_data_selector', b'\x8e\x05'),
-        48: ('_hercules_crtc_registers', b'\x0f\xb6\x90'),
-        78: ('_mono_video_offset', b'\x8b\x3d'),
-        85: ('_mono_video_selector', b'\x66\x8b\x15'),
-        117: ('_bios_data_offset', b'\xa1'),
-        123: ('_bios_data_selector', b'\x8e\x05'),
-    },
     'DCCEmulate_': {
         96: ('__BiosOff', b'\xa1'),
         102: ('__BiosSeg', b'\x8e\x05'),
@@ -3343,10 +3333,16 @@ RUNTIME_MEMBERS = (
      'dbeaa5cbaedaff76146a22e1ca4bff28f895b0abc1d1e562b20a8bff56627605'),
     (('_getvideoconfig_', '_CalcNumPages_', '_GetState_', '_InitState_', '_GrInit_'),
      '023d1bebeab856b589b0dda4d9000c2f648d985971e6b840068d682674c27d9d'),
-    # Packed display routines. Pin the surviving small-model fields and the whole GRAPH member.
-    (('set_video_mode_', 'resolve_video_mode_', 'set_vga_graphics_mode_', 'set_hercules_mode_',
-      'set_planar_graphics_mode_', 'reset_video_state_', 'reset_text_display_'),
-     '5ff4552d8f83267d2849b21bebb46d21e17d8c3e09c09a839ab2d00b693d47f2'),
+    # GRAPH mode selection and complete driver CODE and DATA records.
+    (('_setvideomode_', 'SelectMode_', 'SetTextInfo_', '_InitVariables_', '_PaletteInit_'),
+     '1765edadb1478785caa944fff802ba479647d647419b80e1a34fc50da1742148'),
+    (('GraphicsMode_', '_HercInit_', '_HercSetup_'),
+     '401316748a10db7c6c27df2009560d01fdebf58a75ea995ca0962910b3510be2'),
+    (('_EGAInit_', '_EGASet_', '_EGASetEO_', '_EGAReset_',
+      '_EGAResetEO_', '_EGASetup40_', '_EGASetup80_', '_EGASetupMono_'),
+     '07778115ff3bd7add79f22950119f69b0343a9cda5c2950c15588c99e0cc819f'),
+    (('_VGAInit_', '_Setup17_', '_Setup19_'),
+     '58a3679059fc279438fc394e26ae769be445906c8c640f328dde866ee7324a70'),
     (('_ValidMode_', '_SetMode_'),
      'f25baa8b906d5de5e475d0afbeb6268c9c78f6c1b06794060fd6fba5240b85ea'),
 )
@@ -21381,6 +21377,16 @@ FUNCTION_ADDRESSES.update({
 })
 
 DATA_OFFSETS['_current_graphics_bank'] = 0x289249
+DATA_OFFSETS.update({
+    '__SetVGAPage': DATA_OFFSETS['_bank_selector_callback'],
+    '__StackSeg': DATA_OFFSETS['_saved_data_selector'],
+    '__VGAPage': DATA_OFFSETS['_current_graphics_bank'],
+    '__Palette': 0x16c82,
+    '__CurrFont': 0x16cb1,
+    '__ArcInfo': 0x16cb5,
+    '__CurrState': 0x16d15,
+    '__StdFont': 0x1749c,
+})
 
 FUNCTION_ADDRESSES['expand_dgroup_'] = 0x65535
 FUNCTION_ADDRESSES['__nmemneed_'] = FUNCTION_ADDRESSES['request_more_heap_'] = 0x656f0
@@ -21443,8 +21449,25 @@ LEAF_CONTEXT_RECORD_SHA256['_fmemmove_'] = 'd2388097d5c4c45ad16bdc36ac42722cf6f5
 
 # GRAPH driver calls use the names in the original small-model archive.
 FUNCTION_ADDRESSES.update({
+    'GraphicsMode_': FUNCTION_ADDRESSES['program_hercules_graphics_'],
+    'SelectMode_': FUNCTION_ADDRESSES['resolve_video_mode_'],
+    'SetTextInfo_': FUNCTION_ADDRESSES['reset_graphics_aspect_settings_'],
+    '_InitVariables_': FUNCTION_ADDRESSES['reset_video_state_'],
     '_GrInit_': FUNCTION_ADDRESSES['apply_graphics_mode_state_'],
     '_GetState_': FUNCTION_ADDRESSES['read_graphics_mode_state_'],
+})
+
+DATA_OFFSETS.update({
+    '_VideoModes': DATA_OFFSETS['_video_device_table'],
+    '_GTable': DATA_OFFSETS['_hercules_crtc_registers'],
+    '_ActnTab': DATA_OFFSETS['_planar_action_bits'],
+    '_MonoTab': DATA_OFFSETS['_two_plane_color_map'],
+    '__GrEGA_EO': DATA_OFFSETS['_two_plane_device'],
+    '__EgaOff': DATA_OFFSETS['_graphics_offset'],
+    '__EgaSeg': DATA_OFFSETS['_graphics_selector'],
+    '__CurrPos': DATA_OFFSETS['_viewport_offset_x'],
+    '__StyleWrap': DATA_OFFSETS['_line_pattern_phase'],
+    '__Transparent': DATA_OFFSETS['_pattern_transparent'],
 })
 
 # GRAPH span dispatch uses the same pixel structure as the line kernel.
@@ -21616,11 +21639,11 @@ FUNCTION_ADDRESSES.update({
 })
 
 # The planar controller routines share the saved EDX and VGA port setup.
-LEAF_CONTEXT_SHA256['begin_planar_drawing_'] = '791503effc1adf20efe2d060a10e10c7156f08877fc9c5bd3718d1dcca92ceea'
+LEAF_CONTEXT_SHA256['_EGASet_'] = '791503effc1adf20efe2d060a10e10c7156f08877fc9c5bd3718d1dcca92ceea'
 for _i, _raw in enumerate((0x97877, 0x97c48, 0x97cfb)):
     _symbol = f'planar_controller_port_{_i}_'
     LEAVES[_symbol] = (_raw, 6)
-    LEAF_CODE_SLICES[_symbol] = ('begin_planar_drawing_', 0, 6, 37)
+    LEAF_CODE_SLICES[_symbol] = ('_EGASet_', 0, 6, 37)
 
 # The compiler schedules the segment load after count normalization. The load
 # preserves flags and registers used by that normalization, so place the

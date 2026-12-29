@@ -29,31 +29,86 @@ class GraphicsDeviceDataTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     list(images.data_images(path, path, b''))
 
+
+class GraphicsStateTests(unittest.TestCase):
     def setUp(self):
-        self.segment = {'cls': 'DATA', 'data': bytes(80)}
-        self.fix = SimpleNamespace(segment=1, width=4, location=9, relative=False,
-                                   frame=(1, 2), target=(2, 1), displacement=0, offset=0)
+        from verify_runtime_tables import state_pointers
+        self.bind = state_pointers
+        self.data = bytearray(181)
+        self.names = [None, '__StdFont', '__ConfigBuffer']
+        self.fields = [SimpleNamespace(segment=4, width=4, location=9, relative=False,
+                                       frame=(5, None), target=(2, i), displacement=0, offset=site)
+                       for i, site in enumerate((77, 177), 1)]
 
-    def bind(self, fixups, externals):
-        with patch.object(graphics, 'read_object', return_value=([None, self.segment],
-                                                                [(1, 0, '_graphics_hercules_device')])), \
-             patch.object(graphics, 'read_fixups', return_value=fixups), \
-             patch.object(graphics, 'read_externals', return_value=externals):
-            return graphics.bind_table('gfxherc.obj', b'object')
+    def test_default_font_and_configuration(self):
+        data, targets = self.bind(self.data, self.names, self.fields)
+        self.assertEqual(len(data), 181)
+        self.assertEqual(targets, {77: 0x1749c, 177: 0x2891fc})
+        for site, value in targets.items():
+            self.assertEqual(data[site:site + 4], value.to_bytes(4, 'little'))
 
-    def test_callback_is_bound_to_code_relative_offset(self):
-        data, targets = self.bind([self.fix], [None, 'gfx_cb_70293_'])
-        self.assertEqual(data[:4], (0x60293).to_bytes(4, 'little'))
-        self.assertEqual(targets, {0: 0x70293})
-
-    def test_rejects_unsupported_and_duplicate_fixups(self):
-        for fixups, names in (([self.fix, self.fix], [None, 'gfx_cb_70293_']),
-                              ([self.fix], [None, 'unknown'])):
+    def test_require_ordered_and_unadjusted_targets(self):
+        for fields in (self.fields[::-1], self.fields[:1], self.fields + self.fields):
             with self.assertRaises(ValueError):
-                self.bind(fixups, names)
-        self.fix.relative = True
+                self.bind(self.data, self.names, fields)
         with self.assertRaises(ValueError):
-            self.bind([self.fix], [None, 'gfx_cb_70293_'])
+            self.bind(self.data, [None, '__ConfigBuffer', '__StdFont'], self.fields)
+        for site in (77, 177):
+            data = self.data.copy()
+            data[site] = 1
+            with self.assertRaises(ValueError):
+                self.bind(data, self.names, self.fields)
+
+
+class ModeMapTests(unittest.TestCase):
+    def setUp(self):
+        from verify_runtime_tables import mode_map
+        self.bind = mode_map
+        self.data = bytearray(138)
+        self.data[132:134] = b'\xff\xff'
+        self.externals = [None]
+        self.fields = []
+        for index, mode in enumerate([*range(8), 11, *range(13, 20), *range(0x100, 0x106)]):
+            if mode in (0, 1, 2, 3, 7):
+                name = '__TextDevice'
+            elif mode <= 6:
+                name = '__GrCGA_6' if mode == 6 else '__GrCGA_4'
+            elif mode == 11:
+                name = '__GrHGC_11'
+            elif mode < 17:
+                name = f'__GrEGA_{mode}'
+            elif mode <= 19:
+                name = f'__GrVGA_{mode}'
+            else:
+                name = f'__GrSVGA_{0x100 if mode == 0x101 else mode:x}'
+            self.externals.append(name)
+            pos = 6 * index
+            self.data[pos:pos+2] = mode.to_bytes(2, 'little')
+            self.fields.append(SimpleNamespace(segment=4, width=4, location=9, relative=False,
+                                               frame=(5, None), target=(2, index + 1),
+                                               displacement=0, offset=pos + 2))
+
+    def test_shared_devices_and_alignment(self):
+        data, targets = self.bind(self.data, self.externals, self.fields)
+        self.assertEqual(data[-8:], b'\xff\xff' + bytes(6))
+        self.assertEqual(len(targets), 22)
+        self.assertEqual(targets[50], 0x16e70)
+        self.assertEqual(targets[26], targets[32])
+        self.assertEqual(targets[98], targets[104])
+
+    def test_rejects_wrong_order_modes_devices_and_addends(self):
+        fields = self.fields
+        for fixes in (fields[1:], [fields[0], *fields], [fields[1], fields[0], *fields[2:]]):
+            with self.assertRaises(ValueError):
+                self.bind(self.data, self.externals, fixes)
+        for off in (0, 2, 132, 134):
+            self.data[off] ^= 1
+            with self.assertRaises(ValueError):
+                self.bind(self.data, self.externals, fields)
+            self.data[off] ^= 1
+        self.externals[9] = '__GrEGA_EO'
+        with self.assertRaises(ValueError):
+            self.bind(self.data, self.externals, fields)
 
 
 class CGADeviceTests(unittest.TestCase):
@@ -91,6 +146,18 @@ class CGADeviceTests(unittest.TestCase):
             self.assertEqual(targets[offset], address)
             self.assertEqual(int.from_bytes(data[offset:offset+4], 'little'), address - 0x10000)
         self.assertEqual(data[176:], bytes(64))
+
+    def test_rejects_bad_callback_kinds_and_order(self):
+        self.fixups[0], self.fixups[1] = self.fixups[1], self.fixups[0]
+        with self.assertRaisesRegex(ValueError, 'reordered'):
+            self.bind()
+        self.fixups[0], self.fixups[1] = self.fixups[1], self.fixups[0]
+        for key, value in (('relative', True), ('target', (2, 4)), ('offset', 4)):
+            previous = getattr(self.fixups[0], key)
+            setattr(self.fixups[0], key, value)
+            with self.assertRaisesRegex(ValueError, 'Invalid'):
+                self.bind()
+            setattr(self.fixups[0], key, previous)
 
     def test_rejects_incomplete_or_excess_callbacks(self):
         last = self.fixups.pop()

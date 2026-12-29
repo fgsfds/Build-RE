@@ -9,7 +9,8 @@ check_graphics_move_rows {exe} {build}/txtscrl.obj | txtscrl
 check_bitmap_select {exe} | gfxbits bitcopy bmpmasks gfxbytes spanoffs
 check_text_rows {exe} {build}/txtscrl.obj | txtscrl
 check_other_font {exe} {build}/setrows.obj | setrows
-check_bios_display {exe} {build}/hercprog.obj {build}/txtclear.obj {build}/vidmode.obj {build}/sysmtype.obj {build}/setmode.obj | hercprog txtclear vidmode sysmtype setmode
+check_bios_display {exe} {build}/grhgc.obj {build}/txtclear.obj {build}/vidmode.obj {build}/sysmtype.obj {build}/setmode.obj | grhgc txtclear vidmode sysmtype setmode
+check_graph_modes {exe} {build} | vidmode grhgc grega grvga gfxdev gfxconf grglobal
 check_display_io {exe} {build}/portio.obj {build}/sysmtype.obj {build}/gcursor.obj | portio sysmtype gcursor
 check_graphics_clear {exe} {build}/txtclear.obj | txtclear
 check_text_window_state {exe} {build}/txtpos.obj {build}/txtcolor.obj {build}/txtwind.obj {build}/txtcurs.obj | txtpos txtcolor txtwind txtcurs
@@ -140,7 +141,7 @@ check_query_driver_info {exe} {build}/qwin.obj | qwin
 check_set_driver_callback {exe} {build}/sdc.obj | sdc
 check_release_dos_selector {exe} {build}/rds.obj | rds
 check_configure_fpu {exe} {asm}/ini87386.bin | chk8087
-check_mono_pixel_address {exe} {build}/vgapix.obj {build}/grcga.obj | vgapix grcga
+check_mono_pixel_address {exe} {build}/grvga.obj {build}/grhgc.obj {build}/grcga.obj | grvga grhgc grcga
 check_engine_pixels {exe} {build} | pixels portio editor16
 check_signed_division {exe} {build}/rtdiv.obj | rtdiv
 check_float_integer_conversions {exe} --unsigned-object {build}/u32float.obj --truncate-object {build}/flttrunc.obj | fltint u32float i32float flttrunc fltwiden
@@ -654,7 +655,7 @@ check_svga_pixels {exe} {build}/grsvga.obj | grsvga
 check_graphics_vga_register_probe {exe} {build}/svgainfo.obj | svgainfo
 check_graphics_adapter_override {exe} {build}/svgainfo.obj | svgainfo
 check_graphics_legacy_bios {exe} {build}/svgainfo.obj | svgainfo
-check_graphics_planar_drawing {exe} {build}/plndraw.obj | plndraw
+check_graphics_planar_drawing {exe} {build}/grega.obj | grega
 check_pattern_whole {build}/patwhole.obj | patwhole
 check_planar_selectors {build}/gfxplane.obj | gfxplane
 check_planar_step {exe} {build}/gfxplane.obj | gfxplane

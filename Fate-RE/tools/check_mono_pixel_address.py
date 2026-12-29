@@ -61,17 +61,18 @@ def exercise(memory, code, entry, mode):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('executable', type=Path)
-    parser.add_argument('object', type=Path)
+    parser.add_argument('vga', type=Path)
+    parser.add_argument('hercules', type=Path)
     parser.add_argument('cga', type=Path)
     args = parser.parse_args()
     exe = args.executable.read_bytes()
-    pixels, cga = args.object.read_bytes(), args.cga.read_bytes()
     memory = image(exe)
     pointers = read_le_fixups(exe)['pointers']
     loaded = {name: DS + offset for name, offset in DATA_OFFSETS.items()}
     cases = sites = total = 0
-    for mode, symbol, obj in (('vga', 'address_vga_mono_pixel_', pixels),
-                              ('cga', '_Setup6_', cga), ('hercules', 'address_hercules_pixel_', pixels)):
+    for mode, symbol, source in (('vga', '_Setup17_', args.vga), ('cga', '_Setup6_', args.cga),
+                                 ('hercules', '_HercSetup_', args.hercules)):
+        obj = source.read_bytes()
         raw, length = LEAVES[symbol]
         entry = raw - 0x25600
         code, refs = bind_leaf_details(obj, symbol, DATA_OFFSETS, address=entry, functions=FUNCTION_ADDRESSES)

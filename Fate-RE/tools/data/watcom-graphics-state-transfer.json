@@ -63,7 +63,7 @@
     }
   },
   "source_headers": {
-    "src/runtime/grstate.h": "03f49c4d9445b5f1127ca67497cedf953415863d8eaf60734083d0ab28695147"
+    "src/runtime/grstate.h": "b54fd01011950026eb1772875f039fe04a06c704faa9029b6bb7368d7ea5ff7c"
   },
   "method": "Compare ordinary and marked objects by executable span. Preserve each prior inline range. For retained cursor routines compare unbound bytes and complete fixups relative to each public, ignoring the containing segment size.",
   "baseline_inventory_sha256": "6d93b2c79f9dbf06da391a2417a50d7a8e023eb621d62bab8ff650c6a64651d6",

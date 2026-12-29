@@ -186,9 +186,6 @@ runtime/heap_failure nmemneed /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=nmemn
 runtime/heap_request_rounding heaprnd /4r /s /or /os /bt=dos
 runtime/graphics_monitor_type sysmtype /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=sysmtyper
 runtime/graphics_set_mode setmode /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=setmoder
-runtime/graphics_planar_drawing plndraw /4r /s /or /os /bt=dos
-runtime/graphics_vga_address vgapix /4r /s /or /os /bt=dos
-runtime/graphics_planar_320 plan320 /4r /s /or /os /bt=dos
 runtime/graphics_memory_windows gfxdos /4r /s /or /os /ms /r /bt=dos
 runtime/upload_bios_palette upal /4r /s /or /os /ms /r /bt=dos
 runtime/port_word_io portio
@@ -221,12 +218,11 @@ runtime/clear_screen txtclear /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=
 runtime/display_cursor txtcurs /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=dispcursr
 runtime/graphics_text_modes setrows /3r /s /oars /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=setrowsr
 runtime/graphics_text_output outtext /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=outtextr
-runtime/graphics_aspect gfxasp /4r /s /or /os /bt=dos
 runtime/graphics_clipping gclrect /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=l1clipr
 runtime/graphics_cursor gcursor /4r /s /or /os /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=cursorr
 runtime/get_video_configuration gfxconf /4r /s /or /os /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=getconfr
-runtime/set_video_mode vidmode /4r /s /or /os /bt=dos /ms
-runtime/graphics_hercules hercprog /4r /s /or /os /ms /r /bt=dos
+runtime/set_video_mode vidmode /4r /s /or /os /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=setvideor
+runtime/graphics_hercules grhgc /4r /s /or /os /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=grhgcr
 runtime/coordinate_transforms windfunc /4r /s /or /os /ms /r /fpc /bt=dos /zp1 /zl /zld /nt=graph_text /nm=windfuncr
 fate/draw_view_border viewbdf
 fate/draw_status_text sttext
@@ -950,6 +946,8 @@ runtime/graphics_line_kernel gkernel /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /z
 runtime/txtscrl txtscrl /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=scrollwr
 runtime/near_malloc nearmal /4r /s /or /ms /r /bt=dos
 runtime/near_heap_defaults heapvars
+runtime/graphics_ega grega /4r /s /or /os /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=gregar
+runtime/graphics_vga grvga /4r /s /or /os /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=grvgar
 runtime/graphics_cga grcga /4r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=grcgar
 runtime/graphics_span gspan /3r /s /orls /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=l1fillr
 runtime/graphics_lines gclipwr /3r /s /orls /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=l1liner
@@ -964,12 +962,8 @@ runtime/graphics_packed_read pkread /4r /s /or /bt=dos
 
 runtime/graphics_blit_wrappers blitwrap /4r /s /or /bt=dos
 
-runtime/graphics_fill_defaults gfxflt
-runtime/graphics_coordinate_defaults gfxcoord
-runtime/graphics_planar_device_tables gfxplnr
+runtime/graphics_globals grglobal /4r /s /or /os /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=globalr
 runtime/graphics_io_ports gfxports
-runtime/graphics_hercules_device_table gfxherc
-runtime/graphics_mode_device_map gfxmode
 
 runtime/graphics_bitcopy_loop bitcopy /4r /s /or /bt=dos
 runtime/graphics_capture_even cape     /4r /s /or /bt=dos
@@ -1083,7 +1077,5 @@ fate/keyboard_ascii_tables keyascii /4r /s /or /os /bt=dos
 fate/main_menu_records capmain
 fate/configuration_menu_records cfgmenu /4r /s /or /bt=dos /dFATE_DOS_SHORT_NAMES
 fate/control_menu_records dlgstate
-runtime/graphics_planar_maps gfxmaps /4r /s /or /os /bt=dos
-runtime/graphics_crt_timing gfxcrt /4r /s /or /os /bt=dos
 runtime/dos_register_save regsav
 runtime/graphics_planar_constants gfxpcnst /4r /s /or /os /bt=dos

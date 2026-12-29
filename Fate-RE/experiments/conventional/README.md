@@ -1733,16 +1733,23 @@ to their declared lengths.
 | [vgautils](vgautils.asm) | 58 | 262 | 12 | 0 | 13 |
 | [svgautil](svgautil.asm) | 59 | 1,107 | 60 | 8 | 30 |
 
-[rtview.lib](rtview.lst) contains three complete C objects shared with
-the exact build. [Verification](check_graph_view.py) checks all 188
-relocation fields in the demo and the front end, including local symbols,
-the 88 bytes of adapter tables and the 16 bytes of private scale factors.
+[rtview.lib](rtview.lst) contains eight C objects shared with the exact
+build. [Verification](check_graph_view.py) checks 360 CODE fields, 22
+mode pointers and 180 device callbacks. The objects also supply the
+adapter tables, CRT timings, EGA maps and 16 bytes of private scale factors.
+The DATA-only [globalr](../../src/runtime/graphics_globals.c) supplies 181
+initialized bytes, two pointers and 98 bytes of BSS. Both images preserve
+all 55 exports and the font and configuration targets.
 
 | GRAPH member | CODE | LE sites | Relative calls |
 | --- | ---: | ---: | ---: |
 | [windfuncr](../../src/runtime/coordinate_transforms.c) | 858 | 46 | 48 |
 | [cursorr](../../src/runtime/graphics_cursor.c) | 343 | 21 | 8 |
 | [getconfr](../../src/runtime/get_video_configuration.c) | 695 | 59 | 6 |
+| [setvideor](../../src/runtime/set_video_mode.c) | 1,327 | 74 | 23 |
+| [grhgcr](../../src/runtime/graphics_hercules.c) | 403 | 17 | 3 |
+| [gregar](../../src/runtime/graphics_ega.c) | 635 | 31 | 2 |
+| [grvgar](../../src/runtime/graphics_vga.c) | 333 | 20 | 2 |
 
 WLINK resolves the eight software math imports directly from `rmath.lib`.
 [Coordinate tests](check_coordinates.py) run all ten coordinate entries

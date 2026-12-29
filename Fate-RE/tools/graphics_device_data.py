@@ -1,13 +1,9 @@
 """Bind initialized graphics callback tables from Watcom OMF data objects."""
-import re
-import struct
-
-from graphics_svga import DATA_BASE, DATA_SIZE, DEVICES, bind_callbacks, bind_devices
+from graphics_svga import DATA_BASE, DATA_SIZE, DEVICES, EXTERNAL, bind_callbacks, bind_devices
 from match_objects import read_object
 from omf_fixups import read_externals, read_fixups
 
-# These are the external CODE entries previously supplied as gfx_cb_NNNNN.
-# The compiler now names them and emits their referring sites in the CGA object.
+# External CODE used by the CGA and other monochrome drivers.
 CGA_EXTERNAL = {
     '_MoveUp_': 0x71e08, '_MoveDown_': 0x71e28,
     '_Move1Left_': 0x71dff, '_Move1Right_': 0x71ded,
@@ -23,69 +19,91 @@ CGA_PRIVATE = {'_CGAInit_': 0, '_NoOp_': 123, '_Setup6_': 124, '_Setup4_': 250, 
 CGA_CODE = tuple(name for name in CGA_PRIVATE if name != '_NoOp_')
 
 
-def bind_cga_devices(blob):
-    # The no-op entry shares the last RET of _CGAInit. It is addressable
-    # through all three tables but contributes no additional code bytes.
-    private = []
-    segments, publics = read_object(blob, local_symbols=private)
-    labels = CGA_PRIVATE
-    if ([(i, s['name'], s['cls'], len(s['data'])) for i, s in enumerate(segments) if s and s['data']]
-            != [(1, 'graph_text', 'CODE', 389), (4, '_DATA', 'DATA', 240)]
-            or publics != [(4, pos, name) for name, pos in CGA_DEVICES.items()]
-            or private != [(1, pos, name) for name, pos in labels.items()]
-            or segments[1]['data'][123] != 0xc3):
-        raise ValueError('Unexpected CGA device or entry layout')
-    local = set()
-    externals = read_externals(blob, local_indices=local)
-    if any((name in labels) != (i in local) for i, name in enumerate(externals) if i):
-        raise ValueError('CGA callback visibility differs')
-    payload = bytearray(segments[4]['data'])
-    if any(payload[176:]):
-        raise ValueError('Unexpected text device drawing callbacks')
-    symbols = CGA_EXTERNAL | {name: 0x70064 + pos for name, pos in labels.items()}
-    return bind_callbacks(payload, externals, read_fixups(blob), symbols, 0, 176)
+# Driver-local entries include an address-taken return shared by the
+# initializer and _NoOp. Only the initializer owns that byte of CODE.
+# Entries in EGA_PUBLIC are also called from other drivers.
+EGA_PUBLIC = {'_EGASet_', '_EGASetEO_', '_EGAReset_', '_EGASetup80_'}
+DRIVERS = {
+    'grcga': (0x70064, 389, CGA_PRIVATE),
+    'grhgc': (0x701e9, 403, {
+        'GraphicsMode_': 0, '_HercInit_': 170, '_NoOp_': 274, '_HercSetup_': 275,
+    }),
+    'grega': (0x7037c, 635, {
+        '_EGAInit_': 0, '_NoOp_': 345, '_EGASet_': 346, '_EGASetEO_': 383,
+        '_EGAReset_': 396, '_EGAResetEO_': 432, '_EGASetup40_': 445,
+        '_EGASetup80_': 530, '_EGASetupMono_': 542,
+    }),
+    'grvga': (0x705f7, 333, {
+        '_VGAInit_': 0, '_NoOp_': 170, '_Setup17_': 171, '_Setup19_': 273,
+    }),
+}
+CODE_LOCALS = {(unit + 'r').encode(): tuple(key for key in labels
+                                            if key != '_NoOp_' and key not in EGA_PUBLIC)
+               for unit, (_, _, labels) in DRIVERS.items()}
+PRIVATE_DATA = {
+    'grhgc': [(4, 0, '_GTable')],
+    'grega': [(4, 0, '_ActnTab'), (4, 4, '_MonoTab')],
+}
 
-
-# Other callback names encode original loaded CODE addresses. Raw DATA stores
-# CODE-relative offsets, which the LE loader relocates.
+# Names and offsets come from GRAPH's public device definitions. Only
+# _GrEGA_EO is selected by the initializer rather than by the mode map.
 TABLES = {
-    'grcga.obj': ('graphics cga device tables', 0x16d74, 240, CGA_DEVICES),
-    'gfxplnr.obj': ('graphics planar device tables', 0x16ec8, 640, '_graphics_planar_devices'),
+    'grcga.obj': ('graphics CGA device tables', 0x16d74, 240, CGA_DEVICES),
+    'grhgc.obj': ('graphics Hercules timings and device', 0x16e64, 92, {'__GrHGC_11': 12}),
+    'grega.obj': ('graphics EGA maps and devices', 0x16ec0, 408, {
+        '__GrEGA_13': 8, '__GrEGA_14': 88, '__GrEGA_15': 168, '__GrEGA_16': 248, '__GrEGA_EO': 328,
+    }),
+    'grvga.obj': ('graphics VGA devices', 0x17058, 240, {
+        '__GrVGA_17': 0, '__GrVGA_18': 80, '__GrVGA_19': 160,
+    }),
     'grsvga.obj': ('graphics Super VGA modes, pages and devices', DATA_BASE, DATA_SIZE, DEVICES),
-    'gfxherc.obj': ('graphics hercules device table', 0x16e70, 80, '_graphics_hercules_device'),
+}
+
+# External drawing entries shared with CGA, Super VGA and the rasterizer.
+DRAWING = EXTERNAL | CGA_EXTERNAL | {
+    '_HercMoveUp_': 0x721f8, '_HercMoveDown_': 0x7220a,
+    '_EGAMoveUpLo_': 0x7222a, '_EGAMoveDownLo_': 0x7222f,
+    '_EGAMoveUpHi_': 0x72220, '_EGAMoveDownHi_': 0x72225,
+    '_EGAGetDotMono_': 0x72257, '_EGAZapMono_': 0x724cd,
+    '_EGAFillMono_': 0x7253e, '_EGAPixCopyMono_': 0x72307,
+    '_EGAReadRowMono_': 0x7245e, '_EGAScanLeftMono_': 0x72642, '_EGAScanRightMono_': 0x726f5,
+    '_EGAGetDotEO_': 0x7225f, '_EGAZapEO_': 0x724cd,
+    '_EGAFillEO_': 0x7253e, '_EGAPixCopyEO_': 0x7229f,
+    '_EGAReadRowEO_': 0x72422, '_EGAScanLeftEO_': 0x725f7, '_EGAScanRightEO_': 0x72683,
+    '_EGASetup80_': 0x7058e, '_MoveUp19_': 0x7276f, '_MoveDown19_': 0x72777,
 }
 
 
 def bind_table(name, blob):
-    """Return file-form DATA and offset-to-loaded-address relocations."""
-    if name == 'grcga.obj':
-        return bind_cga_devices(blob)
+    """Bind the DATA segment and check public/private scope of both segments."""
     if name == 'grsvga.obj':
         return bind_devices(blob)
-    _, _, size, public = TABLES[name]
-    segments, publics = read_object(blob)
-    nonempty = [(i, s) for i, s in enumerate(segments) if s and s['data']]
-    if (len(nonempty) != 1 or nonempty[0][1]['cls'] != 'DATA'
-            or len(nonempty[0][1]['data']) != size):
-        raise ValueError(f'{name}: unexpected DATA layout')
-    segment, data = nonempty[0]
-    if publics != [(segment, 0, public)]:
-        raise ValueError(f'{name}: unexpected public layout')
-    payload = bytearray(data['data'])
-    externals = read_externals(blob)
-    targets = {}
-    for fix in read_fixups(blob):
-        off = fix.offset
-        if (fix.segment != segment or fix.width != 4 or fix.location != 9 or fix.relative
-                or fix.frame != (1, 2) or fix.target[0] != 2 or fix.displacement
-                or off % 4 or off + 4 > size or off in targets
-                or not 0 < fix.target[1] < len(externals) or payload[off:off+4] != bytes(4)):
-            raise ValueError(f'{name}: unsupported callback fixup at {off:#x}')
-        symbol = externals[fix.target[1]]
-        match = re.fullmatch(r'gfx_cb_([0-9a-f]{5})_', symbol or '')
-        target = int(match[1], 16) if match else 0
-        if not 0x10000 <= target < 0x10000 + 414639:
-            raise ValueError(f'{name}: unknown callback {symbol}')
-        targets[off] = target
-        struct.pack_into('<I', payload, off, target - 0x10000)
-    return bytes(payload), targets
+    unit = name.removesuffix('.obj')
+    base, size, labels = DRIVERS[unit]
+    _, _, length, devices = TABLES[name]
+    private = []
+    segments, publics = read_object(blob, local_symbols=private)
+    exports = [(1, off, key) for key, off in labels.items() if key in EGA_PUBLIC]
+    locals_ = [(1, off, key) for key, off in labels.items() if key not in EGA_PUBLIC]
+    if ([(i, s['name'], s['cls'], len(s['data'])) for i, s in enumerate(segments) if s and s['data']]
+            != [(1, 'graph_text', 'CODE', size), (4, '_DATA', 'DATA', length)]
+            or publics != exports + [(4, off, key) for key, off in devices.items()]
+            or private != PRIVATE_DATA.get(unit, []) + locals_
+            or segments[1]['data'][labels['_NoOp_']] != 0xc3):
+        raise ValueError(f'Unexpected {unit} device or entry layout')
+    local = set()
+    externals = read_externals(blob, local_indices=local)
+    names = {key for _, _, key in private}
+    if any((key in names) != (i in local) for i, key in enumerate(externals) if i):
+        raise ValueError(f'{unit} callback visibility differs')
+    payload = bytearray(segments[4]['data'])
+    # The text driver only has its four lifecycle operations.
+    end = 176 if unit == 'grcga' else length
+    if any(payload[end:]):
+        raise ValueError('Unexpected text device drawing callbacks')
+    symbols = DRAWING | {key: base + pos for key, pos in labels.items()}
+    return bind_callbacks(payload, externals, read_fixups(blob), symbols, min(devices.values()), end)
+
+
+def bind_cga_devices(blob):
+    return bind_table('grcga.obj', blob)

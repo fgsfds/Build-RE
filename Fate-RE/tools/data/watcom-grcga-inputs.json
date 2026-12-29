@@ -1,0 +1,25 @@
+{
+  "method": "Use the shared GRAPH dispatch and state declarations. All placed instructions and inline ranges are unchanged.",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "af247df7a4fe22dfe319f5166a5f32da470a12e10f0ffbf73db830e580eb1787",
+  "inventory_sha256": "63ba513ac6d9af948f42856754dc2c34624b1ce50d2ba5b99c30fa14685c6ae6",
+  "baseline_report_sha256": "ecd1267e5c5696eca5e79c78d54fb294710638baf89bfa9bd7a6f703ef5099b5",
+  "updated_report_sha256": "d798f3c2e46ade8cba4c905305a99d57babb24f1c09918bb2c31bcc5d7f4e853",
+  "before_inputs": {
+    "src/runtime/graphics_cga.c": "0aeeab5f3fe565cf425a2932541839e03f93029c1e8894776cd02a35a13ef5f5",
+    "src/runtime/pixregs.h": "a1812e43b2d3a77c7698661318c3dea080ed6dcd594eb9e8a3b0f646a9ab3282"
+  },
+  "inputs": {
+    "src/runtime/graphics_cga.c": "a8de3e980d0dbb49bcdd3a0d277152ec7534764b32d8e58770ee35f6337830a8",
+    "src/runtime/pixregs.h": "a1812e43b2d3a77c7698661318c3dea080ed6dcd594eb9e8a3b0f646a9ab3282"
+  },
+  "objects": [
+    "grcga.obj"
+  ],
+  "measured_publics": 4,
+  "measured_bytes": 389,
+  "baseline_ordinary_content_sha256": "b805253e7b4e24d536ea3c97e46674f9d4b99029eb813e674869de4c64481ece",
+  "ordinary_content_sha256": "b805253e7b4e24d536ea3c97e46674f9d4b99029eb813e674869de4c64481ece",
+  "baseline_marker_content_sha256": "27e436275ad414ebb456e0618603fca1a5610c00f5779373b1275cd1184ee00e",
+  "marker_content_sha256": "27e436275ad414ebb456e0618603fca1a5610c00f5779373b1275cd1184ee00e"
+}

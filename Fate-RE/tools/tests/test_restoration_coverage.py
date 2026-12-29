@@ -216,6 +216,33 @@ class CoverageRendering(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify()
 
+    def test_intermediate_member_requires_identical_pins_and_placements(self):
+        check = restoration_coverage.check_consumed_output
+        pins = dict(source='graphics.c', source_sha256='text', ordinary_content_sha256='code',
+                    marker_content_sha256='marked')
+        row = dict(symbol='setup_', raw_offset=100, bytes=12, inline_offsets=[[2, 4]])
+        after = dict(previous_symbol='setup_', raw_offset=100, bytes=12, previous_inline_offsets=[[2, 4]])
+        next_input = dict(pins, publics=[after])
+        check('driver.obj', pins, [row], next_input)
+        for key in pins:
+            with patch.dict(next_input, {key: 'different'}), self.assertRaises(ValueError):
+                check('driver.obj', pins, [row], next_input)
+        for change in (dict(previous_symbol='other_'), dict(raw_offset=101), dict(bytes=11),
+                       dict(previous_inline_offsets=[])):
+            with patch.dict(after, change), self.assertRaises(ValueError):
+                check('driver.obj', pins, [row], next_input)
+
+    def test_controller_reuse_requires_exact_compiler_slice(self):
+        check = restoration_coverage.merged_ranges
+        source = dict(symbol='_EGASet_', raw_offset=0x95ad6, bytes=37, inline_offsets=[])
+        reuse = dict(symbol='planar_controller_port_0_', reuse_of='_EGASet_', raw_offset=0x97877,
+                     bytes=6, inline_offsets=[], recovered_bytes=0)
+        self.assertEqual(check([source, reuse]), [(0x95ad6, 0x95afb)])
+        for change in (dict(bytes=7), dict(raw_offset=0x97878), dict(reuse_of='other_'),
+                       dict(inline_offsets=[[0, 1]]), dict(recovered_bytes=1)):
+            with patch.dict(reuse, change), self.assertRaises(ValueError):
+                check([source, reuse])
+
     def test_inline_transfer_after_merge_uses_output_sites_and_content(self):
         check = restoration_coverage.check_merged_output
         merged = dict(source='merged.c', source_sha256='first',
@@ -745,6 +772,7 @@ class CoverageRendering(unittest.TestCase):
         runtime += (0x6f22c - 0x6f1b9) + (0x70064 - 0x6ffe6) + (0x71b86 - 0x7162c)
         runtime += 0x7162c - 0x7139e  # GRAPH sysmtyper
         runtime += 0x701e9 - 0x70064  # GRAPH grcgar
+        runtime += (0x6f1b9 - 0x6ec8a) + (0x70744 - 0x701e9)  # mode map and three drivers
         runtime += 0x721f7 - 0x72136  # GRAPH setmoder
         runtime += 0x73ec4 - 0x73cca  # GRAPH conversion and arithmetic
         runtime += (0x72136 - 0x71dc4) + (0x73cca - 0x73b48)  # packed pixels and bitmap driver
@@ -762,15 +790,15 @@ class CoverageRendering(unittest.TestCase):
         details = trial_details(414639)
         self.assertIn(f'{linked:,} of those bytes', details)
         self.assertIn(f'{compiled:,} distinct CODE bytes', details)
-        self.assertIn('88.746%).\nWLINK placed', details)
-        self.assertIn('88.746% of demo CODE', details)
+        self.assertIn('89.397%).\nWLINK placed', details)
+        self.assertIn('89.397% of demo CODE', details)
         self.assertIn('| Map editor | WLINK | 6,596 | 124 |', details)
         self.assertIn('| GRAPH drawing, text, state, palette and video | WLINK | 12,122 | 467 |', details)
         self.assertIn('| GRAPH narrowing and arithmetic | WLINK | 506 | 0 |', details)
         self.assertIn('| CGA pixels and bitmap transfers | WLINK | 1,268 | 43 |', details)
         self.assertIn('| GRAPH stack, selectors and DOS palette services | WLINK | 690 | 22 |', details)
         self.assertIn('| Hercules, EGA, VGA and SVGA operations | WLINK | 2,758 | 79 |', details)
-        self.assertIn('| GRAPH window coordinates, cursor and video configuration | WLINK | 1,896 | 126 |', details)
+        self.assertIn('| GRAPH coordinates, cursor, configuration and video drivers | WLINK | 4,594 | 268 |', details)
         self.assertIn('| Board actors, sequences and crushers | WLINK | 54,755 | 4,719 |', details)
         self.assertIn('| Movement and collision queries | WLINK | 18,543 | 324 |', details)
         self.assertIn('| Menus, configuration and game loop | WLINK | 12,069 | 734 |', details)
@@ -795,8 +823,8 @@ class CoverageRendering(unittest.TestCase):
         self.assertIn('| Startup callbacks, DOS searches and heap blocks | WLINK | 719 | 6 |', details)
         self.assertIn('| Near-heap growth and program break | WLINK | 1,824 | 45 |', details)
         self.assertIn('| Multiplayer gameplay and input | WLINK | 14,211 | 836 |', details)
-        self.assertIn('19,967 of 22,549 unique LE relocation', details)
-        self.assertIn('sites in demo CODE (88.549%)', details)
+        self.assertIn('20,109 of 22,549 unique LE relocation', details)
+        self.assertIn('sites in demo CODE (89.179%)', details)
         self.assertIn('| Cache, networking and DPMI | WLINK | 11,891 | 709 |', details)
         self.assertIn('| Presentation, sound and settings | WLINK | 12,888 | 576 |', details)
         self.assertIn('| Startup and gameplay | WLINK | 4,497 | 274 |', details)

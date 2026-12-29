@@ -15,7 +15,7 @@ AI performed the entire restoration. The original game and engine are the work o
 | Restored C | **91.261%** | `█████████████████████▉░░` |
 | ASM to reconstruct | **0.016%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 | ASM to keep | **7.425%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **88.746%** | `█████████████████████▎░░` |
+| WMAKE / WLINK | **89.397%** | `█████████████████████▌░░` |
 | Precompiled libraries | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <details>
@@ -46,7 +46,7 @@ All three profiles build every matched byte from source.
 The [optional comparison](docs/EXACT-BUILD.md#watcom-105-without-precompiled-code) selects library CODE only in place of standalone assembly.
 
 **Initialized DATA** is tracked separately. [C objects and assembly](docs/RECONSTRUCTION.md)
-supply 91,508 and 4,017 bytes respectively. GRAPH.LIB supplies
+supply 91,636 and 3,889 bytes respectively. GRAPH.LIB supplies
 9,406 bytes of font data outside CODE. The DOS/4G stub is also a separate binary input.
 
 **[Mixed (10.5 + 10.0a)](docs/EXACT-BUILD.md#optional-watcom-100a-modules)**
@@ -73,13 +73,13 @@ Precompiled libraries supply 0 CODE bytes (0%).
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built 367,975 distinct CODE bytes (88.746%).
-WLINK placed 367,975 of those bytes (88.746% of demo CODE)
+WMAKE built 370,673 distinct CODE bytes (89.397%).
+WLINK placed 370,673 of those bytes (89.397% of demo CODE)
 in isolated DOS/4G executables with native LE relocations.
 The table counts each demo byte once, even when several trials use it.
 
-The linked ranges contain **19,967 of 22,549 unique LE relocation
-sites in demo CODE (88.549%)**. This measures the
+The linked ranges contain **20,109 of 22,549 unique LE relocation
+sites in demo CODE (89.179%)**. This measures the
 subsystems tested with WLINK. The full executable still uses Python to
 place the objects and emit all 23,359 LE records. Cross-page records
 count once per site. The 801 sites outside CODE are excluded.
@@ -124,7 +124,7 @@ count once per site. The 801 sites outside CODE are excluded.
 | CGA pixels and bitmap transfers | WLINK | 1,268 | 43 |
 | GRAPH stack, selectors and DOS palette services | WLINK | 690 | 22 |
 | Hercules, EGA, VGA and SVGA operations | WLINK | 2,758 | 79 |
-| GRAPH window coordinates, cursor and video configuration | WLINK | 1,896 | 126 |
+| GRAPH coordinates, cursor, configuration and video drivers | WLINK | 4,594 | 268 |
 | Runtime state and initialization | WLINK | 38 | 3 |
 | Signed division and software conversions | WLINK | 348 | 0 |
 
@@ -187,10 +187,14 @@ Four more NASM drivers come from [rtvideo.lib](experiments/conventional/rtvideo.
 These supply 2,758 bytes and 79 CODE sites. The default build supplies
 759 of those bytes as compiled C, 225 as inline assembly and four as
 table data. The conventional build uses assembly for the full drivers.
-Both builds use the same C objects for [world coordinates](src/runtime/coordinate_transforms.c),
-[cursor control](src/runtime/graphics_cursor.c) and [video configuration](src/runtime/get_video_configuration.c).
-They supply 1,896 CODE bytes and 126 sites in the paired link, which
-now builds 51 of 59 GRAPH members from source.
+Seven shared C modules supply 4,594 CODE bytes and 268 sites in
+the paired link. They cover [coordinates](src/runtime/coordinate_transforms.c),
+[cursor control](src/runtime/graphics_cursor.c), [configuration](src/runtime/get_video_configuration.c),
+[mode selection](src/runtime/set_video_mode.c) and the [Hercules](src/runtime/graphics_hercules.c),
+[EGA](src/runtime/graphics_ega.c) and [VGA](src/runtime/graphics_vga.c) drivers.
+All 55 GRAPH members containing CODE now build from source.
+An eighth C module supplies the [graphics globals](src/runtime/graphics_globals.c).
+The three fonts still come from GRAPH.LIB.
 The network trial includes
 the two engine heap wrappers and all 15 packet exits. The multiplayer
 trial links that same library to input, frame processing, packet reception,

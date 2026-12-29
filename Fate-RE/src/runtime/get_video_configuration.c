@@ -15,7 +15,7 @@ extern void _InitState(void);
 #pragma aux _InitState modify exact [eax];
 
 /* The small-model structure copy uses ES. Only EAX may change on return,
- * so Watcom saves the caller's selector around the entire operation. */
+ * so Watcom saves the caller's page_paragraphs around the entire operation. */
 VideoConfiguration *_getvideoconfig(VideoConfiguration *config);
 #pragma aux _getvideoconfig modify exact [eax];
 
@@ -146,17 +146,18 @@ void _InitState(void)
     _Tx_Col_Max = columns - 1;
 }
 
-extern int stride_in_edx(int stride);
-#pragma aux stride_in_edx = "" parm [edx] value [edx] modify exact [];
+extern int selector_in_edx(int selector);
+#pragma aux selector_in_edx = "" parm [edx] value [edx] modify exact [];
 
-/* Keep the selector reload between the mode buffer offset and page count writes. */
+/* GRAPH keeps separate current and base addresses. EGA page spacing
+ * is in 16-byte paragraphs. Reload it before storing the page count. */
 void _GrInit(short width, short height, short colors, short bits,
-             int pages, int stride, unsigned long offset,
-             volatile int selector, int flags)
+             int pages, int selector, unsigned long offset,
+             volatile int page_paragraphs, int flags)
 {
     unsigned long start;
-    int count, buffer_stride;
-    int active_selector;
+    int count, buffer_selector;
+    int spacing;
 
     _GrMode = 1;
     _GetState();
@@ -167,13 +168,13 @@ void _GrInit(short width, short height, short colors, short bits,
     _ConfigBuffer.video.bits = bits;
     count = pages;
     _ConfigBuffer.video_offset = start;
-    active_selector = selector;
+    spacing = page_paragraphs;
     _ConfigBuffer.video.pages = count;
-    buffer_stride = stride_in_edx(stride);
-    _ConfigBuffer.video_selector = active_selector;
-    _ConfigBuffer.stride = buffer_stride;
+    buffer_selector = selector_in_edx(selector);
+    _ConfigBuffer.page_paragraphs = spacing;
+    _ConfigBuffer.video_selector = buffer_selector;
     _ConfigBuffer.flags |= flags;
     start = offset;
-    _ConfigBuffer.current_stride = buffer_stride;
+    _ConfigBuffer.current_selector = buffer_selector;
     _ConfigBuffer.current_offset = start;
 }

@@ -1,3 +1,8 @@
+-+grglobal.obj
+-+grvga.obj
+-+grega.obj
+-+grhgc.obj
+-+vidmode.obj
 -+gfxconf.obj
 -+gcursor.obj
 -+windfunc.obj

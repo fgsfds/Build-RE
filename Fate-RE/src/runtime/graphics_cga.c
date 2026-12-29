@@ -1,22 +1,17 @@
+#include "grdev.h"
 #include "pixregs.h"
 
 /* GRAPH CGA driver. Modes 4 and 5 use four pixels per byte, mode 6
  * uses eight. All three modes have two interleaved 8 KiB banks. */
-extern void _GrInit(short width, short bits, short colors, short height,
-            int pages, int selector, unsigned long offset, int stride, int flags);
-#pragma aux _GrInit parm routine [eax] [ecx] [ebx] [edx] modify exact [eax edx ebx ecx];
 extern unsigned long _CgaOff;
 extern short _CgaSeg;
-extern short _SetMode(short mode);
-#pragma aux _SetMode modify exact [eax];
-
 static short _CGAInit(short mode)
 {
     if (_SetMode(mode) == mode) {
         if (mode == 6)
-            _GrInit(640, 1, 2, 200, 1, _CgaSeg, _CgaOff, 0, 0);
+            set_graphics_layout(640, 1, 2, 200, 1, _CgaSeg, _CgaOff, 0, 0);
         else
-            _GrInit(320, 2, 4, 200, 1, _CgaSeg, _CgaOff, 0, 0);
+            set_graphics_layout(320, 2, 4, 200, 1, _CgaSeg, _CgaOff, 0, 0);
         return 1;
     }
     return 0;
@@ -26,16 +21,6 @@ static short _CGAInit(short mode)
 static void _NoOp(void)
 {
 }
-
-extern struct {
-    unsigned char state[42];   /* preceding fields in the packed GRAPH record */
-    unsigned short selector;
-    unsigned long offset;
-} _ConfigBuffer;
-extern struct {
-    unsigned long address;
-    unsigned short selector, color, mask, bit;
-} _Screen;
 
 extern unsigned short cga_odd_row(unsigned short offset);
 #pragma aux cga_odd_row = "" parm [dx] value [dx] modify exact [];
@@ -70,9 +55,9 @@ static void _Setup6(short x, short y, short color)
         coordinate.byte[1] = 0;
         bit = (unsigned short)x_in_ecx(coordinate.word);
     }
-    selector = load_selector_in_dx(_ConfigBuffer.selector);
+    selector = load_selector_in_dx(_ConfigBuffer.current_selector);
     _Screen.bit = bit;
-    address = bank_address_in_eax(address + _ConfigBuffer.offset);
+    address = bank_address_in_eax(address + _ConfigBuffer.current_offset);
     _Screen.selector = selector;
     count = count_in_dl(*(volatile unsigned char *)&_Screen.bit);
     _Screen.address = address;
@@ -114,13 +99,13 @@ static void _Setup4(short x, short y, short color)
         coordinate.byte[1] = 0;
         bit = column_in_ecx(coordinate.word);
     }
-    selector = load_selector_in_dx(*(volatile unsigned short *)&_ConfigBuffer.selector);
+    selector = load_selector_in_dx(*(volatile unsigned short *)&_ConfigBuffer.current_selector);
     bit = count_in_ecx(bit + bit);
     address = offset_to_eax(offset);
     _Screen.bit = bit;
     _Screen.selector = selector;
     count = count_in_dl(*(volatile unsigned char *)&_Screen.bit);
-    address = bank_address_in_eax(address + _ConfigBuffer.offset);
+    address = bank_address_in_eax(address + _ConfigBuffer.current_offset);
     count = count_in_dl(count + 1);
     _Screen.address = address;
     count = count_in_dl(count + 1);
@@ -151,7 +136,6 @@ static int _TextInit(int requested)
 }
 
 /* Keep the three device records in dispatch order. */
-typedef void (*Callback)(void);
 extern void _MoveUp(void);
 extern void _Move2Left(void);
 extern void _MoveDown(void);
@@ -176,24 +160,24 @@ extern void _Pix1Copy(void);
 extern void _Pix1Read(void);
 extern void _CGAScan1Right(void);
 
-Callback _GrCGA_4[20] = {
-    (Callback)_CGAInit, _NoOp, _NoOp, _NoOp,
-    (Callback)_Setup4, _MoveUp, _Move2Left, _MoveDown,
+GraphicsDevice _GrCGA_4 = {
+    _CGAInit, _NoOp, _NoOp, _NoOp,
+    _Setup4, _MoveUp, _Move2Left, _MoveDown,
     _Move2Right, _CoRep, _CoXor, _CoAnd,
     _CoOr, _Get2Dot, _Pix2Zap, _Pix2Fill,
     _Pix2Copy, _Pix2Read, _CGAScanLeft, _CGAScan2Right,
 };
 
-Callback _GrCGA_6[20] = {
-    (Callback)_CGAInit, _NoOp, _NoOp, _NoOp,
-    (Callback)_Setup6, _MoveUp, _Move1Left, _MoveDown,
+GraphicsDevice _GrCGA_6 = {
+    _CGAInit, _NoOp, _NoOp, _NoOp,
+    _Setup6, _MoveUp, _Move1Left, _MoveDown,
     _Move1Right, _CoRep, _CoXor, _CoAnd,
     _CoOr, _Get1Dot, _Pix1Zap, _Pix1Fill,
     _Pix1Copy, _Pix1Read, _CGAScanLeft, _CGAScan1Right,
 };
 
-Callback _TextDevice[20] = {
-    (Callback)_TextInit, _NoOp, _NoOp, _NoOp,
+GraphicsDevice _TextDevice = {
+    _TextInit, _NoOp, _NoOp, _NoOp,
     0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0,
 };

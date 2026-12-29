@@ -645,16 +645,16 @@
       "object_content_sha256": "c2b73963e2d0108cd0377e9ae2708c58421d70cf22520e473c9579912a9c595f"
     },
     {
-      "kind": "graphics mode device map",
-      "object": "gfxmode.obj",
+      "kind": "graphics mode device map and alignment",
+      "object": "vidmode.obj",
       "bytes": 140,
-      "object_sha256": "2e1c781987aa93bb2a1656957670d555151e5f9e9a8ad8ca431bfcb54fe3a3c4",
+      "object_sha256": "1765edadb1478785caa944fff802ba479647d647419b80e1a34fc50da1742148",
       "payload_sha256": "d4d672f86983b9fdc1098e7db7903afa6ec9bf71bf25860b26756f745aa818ce",
       "raw_offset": "0xaf7c4",
       "ds_offset": "0x141c4",
       "le_targets": 22,
       "object_segment": "_DATA",
-      "object_content_sha256": "1e2d04d7d7e16fd234f209c4ba7403dc8920165649c258b85cb1173a28c867ad"
+      "object_content_sha256": "1765edadb1478785caa944fff802ba479647d647419b80e1a34fc50da1742148"
     },
     {
       "kind": "runtime DPMI vendor name",
@@ -741,6 +741,18 @@
       "object_content_sha256": "8191b3f9e465c5d2b493a569ae7f22781d29ff31fa1e26891a49c93912152526"
     },
     {
+      "kind": "graphics state, font and configuration pointers",
+      "object": "grglobal.obj",
+      "bytes": 181,
+      "object_sha256": "a97b10f17cc81b3c3da88f2b5933c108d6d0385d87bcab5034340b76ad6db19d",
+      "payload_sha256": "0e352b1400996f66c7c53e82458dd55de578b41b4461909a5f7522e83e772f62",
+      "raw_offset": "0xb2264",
+      "ds_offset": "0x16c64",
+      "le_targets": 2,
+      "object_segment": "_DATA",
+      "object_content_sha256": "a97b10f17cc81b3c3da88f2b5933c108d6d0385d87bcab5034340b76ad6db19d"
+    },
+    {
       "kind": "CRT character classes",
       "object": "rtctype.obj",
       "object_sha256": "d4c80146337eec877be02b8ebbf8e4a9985fe07c56589f5351835be5dbf4fd25",
@@ -757,24 +769,6 @@
       "raw_offset": "0x9cf44",
       "ds_offset": "0x1944",
       "object_content_sha256": "e0ba89dadb50ac4614bec8e6428bbfb53b4b4b8f508d19dfe8176e5422d9e5cc"
-    },
-    {
-      "kind": "planar graphics operation and color maps",
-      "object": "gfxmaps.obj",
-      "object_sha256": "5a4251f159832cdc0953662464fc1621511fba5e3100235e7a4ed189b0686315",
-      "bytes": 8,
-      "raw_offset": "0xb24c0",
-      "ds_offset": "0x16ec0",
-      "object_content_sha256": "0d4009287e6522281df8061f96a660214e007500f8644524d16e8c9c03f5b4fc"
-    },
-    {
-      "kind": "Hercules CRT timing registers",
-      "object": "gfxcrt.obj",
-      "object_sha256": "c8e808c176418e35c9816c5c697d255fd956971f3ff3150134764b5a478990d4",
-      "bytes": 12,
-      "raw_offset": "0xb2464",
-      "ds_offset": "0x16e64",
-      "object_content_sha256": "0cd4f29c80b7bad7905db1251be81db79d0bdaf0951a8e57ed6d75fdcfc59fdf"
     },
     {
       "kind": "keyboard scan code to ASCII tables",
@@ -838,24 +832,6 @@
       "raw_offset": "0xb231c",
       "ds_offset": "0x16d1c",
       "object_content_sha256": "023d1bebeab856b589b0dda4d9000c2f648d985971e6b840068d682674c27d9d"
-    },
-    {
-      "kind": "graphics fill pattern defaults",
-      "object": "gfxflt.obj",
-      "object_sha256": "4d9a507e666d8a1aad2b2c7b84a886c9d6adf00e9f2e10a6ee38d98a8a1c84ca",
-      "bytes": 19,
-      "raw_offset": "0xb2284",
-      "ds_offset": "0x16c84",
-      "object_content_sha256": "6b2fe0fec46ec1def69fa546028e60c6d550ffac4343da747066a849d3f8ead1"
-    },
-    {
-      "kind": "graphics coordinate defaults",
-      "object": "gfxcoord.obj",
-      "object_sha256": "3e0022fae6b36c78275c89d224cbbb9c0eb6b0d3bebf6758f5c59ba962f91c0b",
-      "bytes": 34,
-      "raw_offset": "0xb22d5",
-      "ds_offset": "0x16cd5",
-      "object_content_sha256": "31f197924a93754a6409b2cd873454d58c518d16994f0913ae97386a6ae83921"
     },
     {
       "kind": "runtime control alignment",
@@ -1035,7 +1011,7 @@
       "ds_offset": "0x288"
     },
     {
-      "kind": "graphics cga device tables",
+      "kind": "graphics CGA device tables",
       "object": "grcga.obj",
       "object_sha256": "b805253e7b4e24d536ea3c97e46674f9d4b99029eb813e674869de4c64481ece",
       "bytes": 240,
@@ -1045,14 +1021,34 @@
       "le_targets": 44
     },
     {
-      "kind": "graphics planar device tables",
-      "object": "gfxplnr.obj",
-      "object_sha256": "9192740a8293d1ebe8aa3e2dd30df20f62f6c1a62f8fc302dc775ebdb669f485",
-      "bytes": 640,
-      "payload_sha256": "1c3a3f5f2d808f5c1138621fec451efc89032ed97a476a5a42fc687e31f35d5a",
-      "raw_offset": "0xb24c8",
-      "ds_offset": "0x16ec8",
-      "le_targets": 160
+      "kind": "graphics Hercules timings and device",
+      "object": "grhgc.obj",
+      "object_sha256": "401316748a10db7c6c27df2009560d01fdebf58a75ea995ca0962910b3510be2",
+      "bytes": 92,
+      "payload_sha256": "7fbf0f12d7bb443484b4962c9e91f38d37978b4b474b90d5f30e05aef39bc0b3",
+      "raw_offset": "0xb2464",
+      "ds_offset": "0x16e64",
+      "le_targets": 20
+    },
+    {
+      "kind": "graphics EGA maps and devices",
+      "object": "grega.obj",
+      "object_sha256": "07778115ff3bd7add79f22950119f69b0343a9cda5c2950c15588c99e0cc819f",
+      "bytes": 408,
+      "payload_sha256": "e2b758a87134413ef535e93bf81cb2dc1fc040a5618c1bae79731230694ba8b3",
+      "raw_offset": "0xb24c0",
+      "ds_offset": "0x16ec0",
+      "le_targets": 100
+    },
+    {
+      "kind": "graphics VGA devices",
+      "object": "grvga.obj",
+      "object_sha256": "ca59a966c3f7ccb9aab0ab2022cc8d3b7b3abbba6dbce7cafd0ee5b72e0ac7a8",
+      "bytes": 240,
+      "payload_sha256": "43f244f2218db3bb3f459e6a4eaadcd6d87c609ecb17155ba8315b3d6cbbc0f6",
+      "raw_offset": "0xb2658",
+      "ds_offset": "0x17058",
+      "le_targets": 60
     },
     {
       "kind": "graphics Super VGA modes, pages and devices",
@@ -1063,16 +1059,6 @@
       "raw_offset": "0xb2748",
       "ds_offset": "0x17148",
       "le_targets": 112
-    },
-    {
-      "kind": "graphics hercules device table",
-      "object": "gfxherc.obj",
-      "object_sha256": "733a690fb3d31ce8882b1af64907276306164c9e6a64d078833f788c77d4adac",
-      "bytes": 80,
-      "payload_sha256": "ca247db71c27847eacb47c5a06453700fbf076cbf28d04361aa3c580aa0ea45d",
-      "raw_offset": "0xb2470",
-      "ds_offset": "0x16e70",
-      "le_targets": 20
     },
     {
       "kind": "graphics bitmap dispatch defaults",
@@ -1478,36 +1464,16 @@
       "kind": "initialized fields, strings or padding",
       "binary": "remaining_initialized_data.bin",
       "binary_offset": 731,
-      "bytes": 32,
-      "payload_sha256": "8b428cdb1dea0c5aceb3a02f24ce2720630b43a80d4bc2066fd81e911348932d",
-      "raw_offset": "0xb2264",
-      "ds_offset": "0x16c64",
+      "bytes": 3,
+      "payload_sha256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+      "raw_offset": "0xb2319",
+      "ds_offset": "0x16d19",
       "le_targets": 0
     },
     {
       "kind": "initialized fields, strings or padding",
       "binary": "remaining_initialized_data.bin",
-      "binary_offset": 763,
-      "bytes": 62,
-      "payload_sha256": "4587cf32fee00eb26a6e36eeb01dd4949b9dfbb9dcb26bf3af82d30f132b3684",
-      "raw_offset": "0xb2297",
-      "ds_offset": "0x16c97",
-      "le_targets": 1
-    },
-    {
-      "kind": "initialized fields, strings or padding",
-      "binary": "remaining_initialized_data.bin",
-      "binary_offset": 825,
-      "bytes": 37,
-      "payload_sha256": "156861ad87b5c471f2e32cae13f0cc74bdc89a6285577ccc67f174497495db70",
-      "raw_offset": "0xb22f7",
-      "ds_offset": "0x16cf7",
-      "le_targets": 1
-    },
-    {
-      "kind": "initialized fields, strings or padding",
-      "binary": "remaining_initialized_data.bin",
-      "binary_offset": 862,
+      "binary_offset": 734,
       "bytes": 48,
       "payload_sha256": "17b0761f87b081d5cf10757ccc89f12be355c70e2e29df288b65b30710dcbcd1",
       "raw_offset": "0xb29d8",
@@ -1517,7 +1483,7 @@
     {
       "kind": "initialized fields, strings or padding",
       "binary": "remaining_initialized_data.bin",
-      "binary_offset": 910,
+      "binary_offset": 782,
       "bytes": 2,
       "payload_sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
       "raw_offset": "0xb34c2",
@@ -1527,7 +1493,7 @@
     {
       "kind": "initialized fields, strings or padding",
       "binary": "remaining_initialized_data.bin",
-      "binary_offset": 912,
+      "binary_offset": 784,
       "bytes": 2,
       "payload_sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
       "raw_offset": "0xb4fa6",
@@ -1537,7 +1503,7 @@
     {
       "kind": "initialized fields, strings or padding",
       "binary": "remaining_initialized_data.bin",
-      "binary_offset": 914,
+      "binary_offset": 786,
       "bytes": 3,
       "payload_sha256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
       "raw_offset": "0xb4fa9",

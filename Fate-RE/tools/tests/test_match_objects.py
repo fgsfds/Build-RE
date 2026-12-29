@@ -30,6 +30,9 @@ class ObjectMatching(unittest.TestCase):
         body, code = self.fixture()
         for module, name in ((b'outtextr', b'OutputString_'),
                              (b'scrollwr', b'GrShift_'), (b'scrollwr', b'TxtShift_'),
+                             (b'setvideor', b'SelectMode_'), (b'setvideor', b'_InitVariables_'),
+                             (b'grhgcr', b'GraphicsMode_'), (b'grhgcr', b'_HercSetup_'),
+                             (b'gregar', b'_EGAResetEO_'), (b'grvgar', b'_Setup19_'),
                              (b'grcgar', b'_CGAInit_'), (b'grcgar', b'_Setup6_'),
                              (b'grcgar', b'_Setup4_'), (b'grcgar', b'_TextInit_'),
                              (b'grsvgar', b'SuperVGASetMode_'), (b'grsvgar', b'_SuperVGAInit_'),

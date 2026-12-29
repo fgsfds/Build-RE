@@ -75,12 +75,13 @@ def read_code_object(blob):
     # Keep module-local code boundaries private. Ordinary public scans
     # must continue to exclude LPUBDEF, including address-taken callbacks.
     from heap_growth_unit import LOCALS as grownear_locals
-    from graphics_device_data import CGA_CODE
+    from graphics_device_data import CODE_LOCALS as driver_locals
     from graphics_svga import CODE_LOCALS as svga_locals
     return read_object(blob, code_locals={
         b'grownear': grownear_locals,
         b'cursorr': ('TextCursor_', 'GraphCursor_'),
-        b'grcgar': CGA_CODE,
+        **driver_locals,
+        b'setvideor': ('SelectMode_', 'SetTextInfo_', '_InitVariables_'),
         b'grsvgar': svga_locals,
         b'sysmtyper': ('DCCEmulate_', 'CheckMONO_', 'CheckCGA_', 'ChkCursorReg_'),
         b'outtextr': ('OutputString_',),

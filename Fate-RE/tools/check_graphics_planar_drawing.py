@@ -14,10 +14,10 @@ STACK, STOP = 0x3ff000, 0x3fff00
 ACTION = DS + DATA_OFFSETS['_drawing_action']
 TABLE = DS + DATA_OFFSETS['_planar_action_bits']
 ENTRIES = {
-    'begin_planar_drawing_': 0x0205,
-    'begin_interleaved_planar_drawing_': 0x1205,
-    'end_planar_drawing_': 0x0005,
-    'end_interleaved_planar_drawing_': 0x1005,
+    '_EGASet_': 0x0205,
+    '_EGASetEO_': 0x1205,
+    '_EGAReset_': 0x0005,
+    '_EGAResetEO_': 0x1005,
 }
 SAVED = (r.UC_X86_REG_EBX, r.UC_X86_REG_ECX, r.UC_X86_REG_EDX,
          r.UC_X86_REG_ESI, r.UC_X86_REG_EDI, r.UC_X86_REG_EBP)
@@ -74,7 +74,7 @@ def check(executable, obj):
             for action, bits in enumerate((0x00, 0x18, 0x08, 0x10)):
                 if cpu.mem_read(TABLE + action, 1)[0] != bits:
                     raise ValueError('Unexpected logical operation table')
-                tail = [bits << 8 | 3] if name.startswith('begin_') else [0xff08, 0x0f07, 3]
+                tail = [bits << 8 | 3] if name in ('_EGASet_', '_EGASetEO_') else [0xff08, 0x0f07, 3]
                 run(cpu, LEAVES[name][0] - 0x25600, action, [mode, *tail])
                 if patches:
                     cases += 1

@@ -301,9 +301,7 @@ def verify(exe, directory, binaries):
         (0x141a8, 4, ()),
         (0x16ab0, 4, ()),
         (0x16c06, 2, ()),
-        (0x16c64, 32, ()),
-        (0x16c97, 62, (26,)),
-        (0x16cf7, 37, (30,)),
+        (0x16d19, 3, ()),  # after the graphics globals
         (0x173d8, 48, ()),
         (0x17ec2, 2, ()),
         (0x199a6, 2, ()),

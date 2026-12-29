@@ -1245,16 +1245,37 @@ small-model C objects. In `_InitState_`, retaining the column count in a
 local before writing the cursor column gives WCC386 10.5 the original
 interleaving of the loads and stores. The three private display tables
 occupy 88 bytes of DATA in `getconfr`. Both local cursor helpers stay
-private. The separate [Hercules setup](../src/runtime/graphics_hercules.c)
-still belongs to the Hercules driver.
+private.
 
 The two objects contribute 1,038 CODE bytes, 80 absolute fields and
 14 relative calls. All bindings and table locations match the historical
 members. The [attribution audit](../tools/data/watcom-graphics-view-transfer.json)
-preserves the 18 inline BIOS bytes across the regrouping. The paired link
-now replaces 51 of 59 GRAPH members. The other four CODE members are
-`setvideor`, `grhgcr`, `gregar` and `grvgar`. They cover 2,698 bytes.
-The shared state and three font members supply only DATA or BSS.
+preserves the 18 inline BIOS bytes across the regrouping.
+
+### Video mode and adapter drivers
+
+All 55 GRAPH members containing CODE now come from source in the
+paired link. Only three font members still come from GRAPH.LIB.
+The [mode selector](../src/runtime/set_video_mode.c), [Hercules](../src/runtime/graphics_hercules.c),
+[EGA](../src/runtime/graphics_ega.c) and [VGA](../src/runtime/graphics_vga.c)
+contribute 2,698 CODE bytes and 142 absolute sites. Their CODE, DATA,
+public and private definitions and ordered fixups match members 100, 55,
+56 and 53 of the 10.0a library. WLINK selects them from [rtview.lib](../experiments/conventional/rtview.lst)
+and emits the same front-end executables as the library control.
+
+The VGA member exports three devices. Its 240 DATA bytes consist
+entirely of near pointers. The [link check](../experiments/conventional/check_graph_view.py)
+locates them through mode entries 17–19 and confirms the exported
+addresses in the verbose map. It checks every LE target against the
+driver's private CODE entries or the named drawing providers. Each
+adapter's no-op callback shares the final return of its initializer.
+
+[Graphics state](../src/runtime/graphics_globals.c) reproduces member 137,
+`globalr`. The same 55 exports describe 181 initialized bytes and 98
+bytes of virtual storage in both builds. The selected font and configuration
+pointers are at DATA offsets 77 and 177 within the module. They resolve
+to `__StdFont` and `__ConfigBuffer` in each image. WLINK adds three bytes
+before the adapter tables. The exact build keeps that alignment separate.
 
 ### WLINK 10.0 record order
 

@@ -1,0 +1,424 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "outputs": {
+    "vidmode.obj": {
+      "source": "src/runtime/set_video_mode.c",
+      "source_sha256": "f154e38efcee6c8cabd7121821fa1386f57582733827a68f12173e5c99d5e66e",
+      "ordinary_content_sha256": "1765edadb1478785caa944fff802ba479647d647419b80e1a34fc50da1742148",
+      "marker_content_sha256": "99e4bf7f0df92589a2f668400d7755c7a0c7ca26fead9d911955094a7c743add"
+    },
+    "grhgc.obj": {
+      "source": "src/runtime/graphics_hercules.c",
+      "source_sha256": "84fa4cf0bdaaffd49bf309eedefefc6b4bfa661ed4f843d6888bec2bf57ba13a",
+      "ordinary_content_sha256": "401316748a10db7c6c27df2009560d01fdebf58a75ea995ca0962910b3510be2",
+      "marker_content_sha256": "11ccc98b9f0bc47b94fcdf54787d8477f5240fc46cc933f8be7bde1d0dd34cee"
+    },
+    "grega.obj": {
+      "source": "src/runtime/graphics_ega.c",
+      "source_sha256": "0c46753436c697cc7d7c21fbfa657595b47a505f256c29bf05b7d50b9a1af2e4",
+      "ordinary_content_sha256": "07778115ff3bd7add79f22950119f69b0343a9cda5c2950c15588c99e0cc819f",
+      "marker_content_sha256": "2a30458b8a34bd9e5824fd97adc0999990822055787dc165e5ed177cdaec9b58"
+    },
+    "grvga.obj": {
+      "source": "src/runtime/graphics_vga.c",
+      "source_sha256": "d3325df96b7b8435549ddfe26f6576e08b3aa7b68a98432276297432ef7d7e31",
+      "ordinary_content_sha256": "58a3679059fc279438fc394e26ae769be445906c8c640f328dde866ee7324a70",
+      "marker_content_sha256": "78397df25bfc8a423ae8d71f54878547ed88367fa84162af80b1f508d2b515e2"
+    }
+  },
+  "inputs": {
+    "vidmode.obj": {
+      "source": "src/runtime/set_video_mode.c",
+      "source_sha256": "5f7d32dc71e287293ef775ce50dab0a58a984ef3f7b3f072c8c1b963bd59cdfc",
+      "ordinary_content_sha256": "5ff4552d8f83267d2849b21bebb46d21e17d8c3e09c09a839ab2d00b693d47f2",
+      "ordinary_object_sha256": "6fe9ced4a87eb49e3a2dfdbc0ae6e862416a20fbcd7b25fccb639cf7d166505f",
+      "marker_content_sha256": "5fa4a90d2a171376ab9840d7a5ce98660110b81b47173e0a53267af3339ede2e",
+      "marker_object_sha256": "8e5aee09f2184389f2b8ac37f0fce1f51655f580a0678fb44b42c94de679813f",
+      "retired_headers": {
+        "src/runtime/gfxmode.h": "b0e22b5f73bf369b1336c83ab6ba5e33e90ca518f76e1cf92531ad00ee80c737"
+      },
+      "publics": [
+        {
+          "previous_symbol": "set_video_mode_",
+          "symbol": "_setvideomode_",
+          "unit": "vidmode.obj",
+          "raw_offset": 606858,
+          "bytes": 234,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "resolve_video_mode_",
+          "symbol": "SelectMode_",
+          "unit": "vidmode.obj",
+          "raw_offset": 607092,
+          "bytes": 309,
+          "previous_inline_offsets": [
+            [
+              259,
+              265
+            ]
+          ],
+          "inline_offsets": [
+            [
+              259,
+              265
+            ]
+          ],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "reset_video_state_",
+          "symbol": "_InitVariables_",
+          "unit": "vidmode.obj",
+          "raw_offset": 607497,
+          "bytes": 434,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "reset_text_display_",
+          "symbol": "_PaletteInit_",
+          "unit": "vidmode.obj",
+          "raw_offset": 607931,
+          "bytes": 254,
+          "previous_inline_offsets": [
+            [
+              61,
+              67
+            ],
+            [
+              85,
+              91
+            ],
+            [
+              107,
+              113
+            ]
+          ],
+          "inline_offsets": [
+            [
+              61,
+              67
+            ],
+            [
+              85,
+              91
+            ],
+            [
+              107,
+              113
+            ]
+          ],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "set_hercules_mode_",
+          "symbol": "_HercInit_",
+          "unit": "grhgc.obj",
+          "raw_offset": 612499,
+          "bytes": 105,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "set_planar_graphics_mode_",
+          "symbol": "_EGAInit_",
+          "unit": "grega.obj",
+          "raw_offset": 612732,
+          "bytes": 346,
+          "previous_inline_offsets": [
+            [
+              234,
+              240
+            ]
+          ],
+          "inline_offsets": [
+            [
+              234,
+              240
+            ]
+          ],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "set_vga_graphics_mode_",
+          "symbol": "_VGAInit_",
+          "unit": "grvga.obj",
+          "raw_offset": 613367,
+          "bytes": 171,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "gfxasp.obj": {
+      "source": "src/runtime/graphics_aspect.c",
+      "source_sha256": "592cb018475f48f76f71ed79273ab13b9b6d880a83e1847fba95d7f7cd231486",
+      "ordinary_content_sha256": "ae131343a297c5cf5538d2db92b57af509d5037e2cf536aefd0c8f91ebb3f2b5",
+      "ordinary_object_sha256": "8491263cc3cd596593b1fa45ac65643d08f9bf41e0cdb89a7925af2fddf987c7",
+      "marker_content_sha256": "ae131343a297c5cf5538d2db92b57af509d5037e2cf536aefd0c8f91ebb3f2b5",
+      "marker_object_sha256": "9cf56e272c8b546997e5153973eb2e7e364e3a4f619edc39b23dfe51a0a10190",
+      "publics": [
+        {
+          "previous_symbol": "reset_graphics_aspect_settings_",
+          "symbol": "SetTextInfo_",
+          "unit": "vidmode.obj",
+          "raw_offset": 607401,
+          "bytes": 96,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "hercprog.obj": {
+      "source": "src/runtime/graphics_hercules.c",
+      "source_sha256": "75897a4f7a05d57f7b44d1fe3869ab23a2e21eb7cbae2c0210d7e14e0678d483",
+      "ordinary_content_sha256": "284c8ff73c18240c0030692d6f4ff71b92a95484d09a0e5a18bad9ee07958824",
+      "ordinary_object_sha256": "9323f128d9c90e40599a32b0c80376c7025ba3a3a177c7766ea7c1c5a9b5de8e",
+      "marker_content_sha256": "284c8ff73c18240c0030692d6f4ff71b92a95484d09a0e5a18bad9ee07958824",
+      "marker_object_sha256": "749a437182c293acbe3dee699a2159d1fe585e7ac04a07d051c0f3e7d2187309",
+      "previous_output": true,
+      "publics": [
+        {
+          "previous_symbol": "program_hercules_graphics_",
+          "symbol": "GraphicsMode_",
+          "unit": "grhgc.obj",
+          "raw_offset": 612329,
+          "bytes": 170,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "vgapix.obj": {
+      "source": "src/runtime/graphics_vga_address.c",
+      "source_sha256": "c4db0180946cc68bde90c8af614a54e797df9a00dc7cfc58225bd1c93395f876",
+      "ordinary_content_sha256": "ce62f560f58d4be3c6ff4de26d011cbe54cbf30b5c6aeff8d07fc7da446a3496",
+      "ordinary_object_sha256": "8025bc5dcea17e4a13d84746c66f746751685fe3bc73c3141a5bada2590ee19c",
+      "marker_content_sha256": "759ba19bc4c90bbf87959516e18e54452e9b04e6d3836facf73e6b6c5eccd430",
+      "marker_object_sha256": "c1c9bc7fcf7070c81e5a1f5f1f74f9d2847bb1e1345a2b7af392b8cd7d7fe0f0",
+      "publics": [
+        {
+          "previous_symbol": "address_hercules_pixel_",
+          "symbol": "_HercSetup_",
+          "unit": "grhgc.obj",
+          "raw_offset": 612604,
+          "bytes": 128,
+          "previous_inline_offsets": [
+            [
+              26,
+              29
+            ],
+            [
+              90,
+              93
+            ],
+            [
+              112,
+              115
+            ]
+          ],
+          "inline_offsets": [
+            [
+              26,
+              29
+            ],
+            [
+              90,
+              93
+            ],
+            [
+              112,
+              115
+            ]
+          ],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "address_vga_mono_pixel_",
+          "symbol": "_Setup17_",
+          "unit": "grvga.obj",
+          "raw_offset": 613538,
+          "bytes": 102,
+          "previous_inline_offsets": [
+            [
+              66,
+              69
+            ],
+            [
+              87,
+              90
+            ]
+          ],
+          "inline_offsets": [
+            [
+              66,
+              69
+            ],
+            [
+              87,
+              90
+            ]
+          ],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "address_vga_byte_pixel_",
+          "symbol": "_Setup19_",
+          "unit": "grvga.obj",
+          "raw_offset": 613640,
+          "bytes": 60,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "plndraw.obj": {
+      "source": "src/runtime/graphics_planar_drawing.c",
+      "source_sha256": "3bbe7fc5e6f0943f11719ead6bfd359f2a133add80bd681b3a11ed2f02a91b9e",
+      "ordinary_content_sha256": "8c221ffe3525996b5f0e358ea10e59e6dbfb840edc314cc80a9ab844950e90cf",
+      "ordinary_object_sha256": "6f86bf803f8f5bf7586c39cba944d9c446380f7854b6b1e8fbb7b22bb3932919",
+      "marker_content_sha256": "8c221ffe3525996b5f0e358ea10e59e6dbfb840edc314cc80a9ab844950e90cf",
+      "marker_object_sha256": "03d8aff45e415017b2c749ea344f79c97f1d6b14f0893e91937fe0dc21969308",
+      "prior_ordinary_sha256": "6fc45626de7651c14f78e016baf989fa851df9f99128e43b6309c176c9c5a808",
+      "prior_marker_sha256": "44fc0b48e36b210b3225649ec283b3ccbfcfe8c7c6f59c51a2af7242f225902c",
+      "publics": [
+        {
+          "previous_symbol": "begin_planar_drawing_",
+          "symbol": "_EGASet_",
+          "unit": "grega.obj",
+          "raw_offset": 613078,
+          "bytes": 37,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "begin_interleaved_planar_drawing_",
+          "symbol": "_EGASetEO_",
+          "unit": "grega.obj",
+          "raw_offset": 613115,
+          "bytes": 13,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "end_planar_drawing_",
+          "symbol": "_EGAReset_",
+          "unit": "grega.obj",
+          "raw_offset": 613128,
+          "bytes": 36,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "end_interleaved_planar_drawing_",
+          "symbol": "_EGAResetEO_",
+          "unit": "grega.obj",
+          "raw_offset": 613164,
+          "bytes": 13,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "planar_controller_port_0_",
+          "symbol": "planar_controller_port_0_",
+          "unit": "grega.obj",
+          "raw_offset": 620663,
+          "bytes": 6,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0,
+          "reuse_of": "_EGASet_"
+        },
+        {
+          "previous_symbol": "planar_controller_port_1_",
+          "symbol": "planar_controller_port_1_",
+          "unit": "grega.obj",
+          "raw_offset": 621640,
+          "bytes": 6,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0,
+          "reuse_of": "_EGASet_"
+        },
+        {
+          "previous_symbol": "planar_controller_port_2_",
+          "symbol": "planar_controller_port_2_",
+          "unit": "grega.obj",
+          "raw_offset": 621819,
+          "bytes": 6,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0,
+          "reuse_of": "_EGASet_"
+        }
+      ]
+    },
+    "plan320.obj": {
+      "source": "src/runtime/graphics_planar_320.c",
+      "source_sha256": "83949dde0bcd1fab494c4759ed1616b33c1a76a61a15f485c6de7b42f66bc2ca",
+      "ordinary_content_sha256": "4ebea55103de23408bb3ad059eea4f41ded68fa56271e1ba3e92882332a75267",
+      "ordinary_object_sha256": "e6bcf597148186560578bd968854ff0cb3bfc58e7e1a9bc71a11e3cf01fc0e9a",
+      "marker_content_sha256": "4ebea55103de23408bb3ad059eea4f41ded68fa56271e1ba3e92882332a75267",
+      "marker_object_sha256": "5b223d68d3e0e810a7e4c05c16ae895bd1d8bd460101cdc6ed687a809a5892db",
+      "publics": [
+        {
+          "previous_symbol": "address_planar_pixel_320_",
+          "symbol": "_EGASetup40_",
+          "unit": "grega.obj",
+          "raw_offset": 613177,
+          "bytes": 85,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "address_planar_pixel_640_",
+          "symbol": "_EGASetup80_",
+          "unit": "grega.obj",
+          "raw_offset": 613262,
+          "bytes": 12,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "address_two_plane_pixel_",
+          "symbol": "_EGASetupMono_",
+          "unit": "grega.obj",
+          "raw_offset": 613274,
+          "bytes": 93,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        }
+      ]
+    }
+  },
+  "source_headers": {
+    "src/runtime/grdev.h": "46eda699d201188d3f31c2666de3676f7d3562c1fd4194930107f4589a74c48b",
+    "src/runtime/grstate.h": "b54fd01011950026eb1772875f039fe04a06c704faa9029b6bb7368d7ea5ff7c",
+    "src/runtime/pixregs.h": "a1812e43b2d3a77c7698661318c3dea080ed6dcd594eb9e8a3b0f646a9ab3282"
+  },
+  "method": "Restore the original mode, Hercules, EGA and VGA members. The three additional six-byte port setups reuse the EGA prefix. All placed ranges and ordered destinations match. The shared layout changes no ordinary or marker content in the other drivers or configuration routines.",
+  "baseline_inventory_sha256": "af247df7a4fe22dfe319f5166a5f32da470a12e10f0ffbf73db830e580eb1787",
+  "inventory_sha256": "63ba513ac6d9af948f42856754dc2c34624b1ce50d2ba5b99c30fa14685c6ae6",
+  "baseline_report_sha256": "ecd1267e5c5696eca5e79c78d54fb294710638baf89bfa9bd7a6f703ef5099b5",
+  "updated_report_sha256": "d798f3c2e46ade8cba4c905305a99d57babb24f1c09918bb2c31bcc5d7f4e853",
+  "bytes": 2716,
+  "previous_inline": 45,
+  "inline_bytes": 45,
+  "recovered_bytes": 0
+}
