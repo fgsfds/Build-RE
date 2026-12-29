@@ -7,5 +7,6 @@ file timerirq.obj,hmimark.obj,tvnoop.obj
 file mixserv.obj
 file pcm.lib
 file timstate.obj,hmidata.obj,dmstate.obj,mixstate.obj
+file audiocmd.obj,windi.obj,gdt.obj,sdc.obj,qwin.obj,rds.obj,audcmds.obj
 file hmihost.obj
 library rtstart.lib

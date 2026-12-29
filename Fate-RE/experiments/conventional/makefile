@@ -966,6 +966,13 @@ hmierr.obj : hmierr.c hmidrv.h
     $(CC) hmierr.c $(HMIFLAGS) /fo=$@
 
 timerirq.obj : timerirq.c timdata.h
+audiocmd.obj : audiocmd.c
+windi.obj : windi.c
+gdt.obj : gdt.c
+sdc.obj : sdc.c
+qwin.obj : qwin.c
+rds.obj : rds.c
+audcmds.obj : audcmds.c
 # Keep the resident-range markers distinct until their hardware modules link.
 hmimark.obj : hmimark.c
     $(CC) hmimark.c $(HMIFLAGS) /fo=$@
@@ -984,6 +991,7 @@ hmi.lib : timercb.obj hmictrl.obj drvinit.obj audstart.obj audctrl.obj &
     $(AR) hmi.lib /n /b @hmi.lst
 
 hmi.exe : hmi.lib timerirq.obj hmimark.obj tvnoop.obj mixserv.obj pcm.lib &
+          audiocmd.obj windi.obj gdt.obj sdc.obj qwin.obj rds.obj audcmds.obj &
           timstate.obj hmidata.obj dmstate.obj mixstate.obj hmihost.obj rtstart.lib hmi.rsp
     $(LD) @hmi.rsp
 

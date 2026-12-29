@@ -4,12 +4,17 @@ from hashlib import sha256
 import json
 from pathlib import Path, PureWindowsPath
 import re
+import sys
 
 import check_pcm
 import check_runtime_startup
 from check_library import CLIB105, LEGACY, batch_scopes, compare_archive
 from check_storage import data_scopes, signature
 from verify import DEMO, report, require
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools'))
+import hmi_bridges
+from le_fixups import read_le_fixups
 
 
 # Physical library order. CODE bytes, publics, absolute fields, relative fields, demo address.
@@ -41,15 +46,15 @@ CRT = ('strcpy', 'set386', 'fmemcpy', 'memcpy', 'strcat', 'open', 'read', 'lseek
        'exit', 'initfile', 'ioexit', 'xmsg', 'allocfp', 'fclose', 'enterdb', 'gtpid', 'flush',
        'ftell', 'remove', 'qwrit', 'tell', 'unlnk')
 IMAGES = {
-    LEGACY: (10832, 11, 1313, '597d9d6a71322f06ba2e75449fc7a29000235f7c6947295713807401c30756e8'),
-    CLIB105: (11392, 12, 1314, 'd070a194cbad5af3439b3911b2918a565c974f37a6c678fdbf9c48b5fa3faf01'),
+    LEGACY: (10832, 12, 1324, '6b1878fd582952398ca79e8312dc978826509b61493b1cbc85fba058955f209a'),
+    CLIB105: (11392, 12, 1325, '63fea56d2a3c593490539c8dc60f9f606b1f9f843cd9e54a398cd247553a6414'),
 }
 
 
 def check_objects(stage, rekit, controls):
     lib = stage / 'hmi.lib'
-    scopes = batch_scopes(rekit, lib, UNITS, controls, direct=('timerirq',))
-    require(signature(scopes) == 'c0244d642b1e5d7bcbebfd2f35cb78723efdc22618663de7c77eb0de01698fee',
+    scopes = batch_scopes(rekit, lib, UNITS, controls, direct=hmi_bridges.BRIDGES)
+    require(signature(scopes) == '6ab75775ae6e4a5e964510132c968e2b70763b0ce83bab3b322dc5969a5e3ba9',
             'HMI CODE, publics or ordered fixups changed')
     pcm = batch_scopes(rekit, stage / 'pcm.lib', check_pcm.UNITS, controls,
                        direct=SERVICE, experimental=SERVICE)
@@ -138,7 +143,8 @@ def placements(stage, rekit, image, scopes, strings, demo=False):
         link_map = stage / 'hmi.map'
         modules = re.findall(r'^Module: .*?clib3r\.lib\(([^)]+)\)', link_map.read_text('ascii'), re.I | re.M)
         require(tuple(modules) == CRT, 'Unexpected CRT selection')
-        opts = [stage / 'timerirq.obj', stage / 'hmihost.obj', '--wlink-map', link_map, '--require-clean-map']
+        opts = [stage / (name + '.obj') for name in hmi_bridges.BRIDGES]
+        opts.extend([stage / 'hmihost.obj', '--wlink-map', link_map, '--require-clean-map'])
     for name in DATA:
         opts.extend(['--with-data-segment', '2', '_DATA', stage / (name + '.obj')])
     scan = report(rekit, 'omf-candidates', image, lib, stage / 'pcm.lib', stage / 'mixserv.obj',
@@ -153,13 +159,13 @@ def placements(stage, rekit, image, scopes, strings, demo=False):
     else:
         proof = scan['wlink_map']
         require(not proof['diagnostics'] and not proof['unsupported_inputs'] and
-                (proof['supported_placements'], proof['public_names'], proof['referenced_names']) == (20, 331, 296),
+                (proof['supported_placements'], proof['public_names'], proof['referenced_names']) == (27, 336, 301),
                 'Incomplete HMI map evidence')
-        for row, (size, address, count) in zip(support, [(158, 0x132ec, 3), (747, 0x161b4, 0)], strict=True):
-            module, = row['matches']
-            pos, = module['placements']
-            require((module['segment']['size'], pos['address'], len(pos['bindings'])) == (size, address, count)
-                    and pos['wlink']['supported'], 'Changed IRQ or host module')
+        host, = support[-1]['matches']
+        position, = host['placements']
+        require(host['segment']['size'] == 453 and position['address'] == 0x164cf
+                and not position['bindings'] and position['wlink']['supported'],
+                'Changed HMI link host')
 
     positions = {}
     current = 0x10010
@@ -189,10 +195,19 @@ def placements(stage, rekit, image, scopes, strings, demo=False):
             # modules independently identify the block without using the map.
             proof = module['peer_data']
             claims = proof['evidence']
-            require(proof['checked_start'] == pos['offset'] and len(claims) == 12 and
-                    {(c['input'], c['member']) for c in claims} == {(1, 6), (1, 10)} and
-                    {c['public_offset'] for c in claims} == {0, 228, 232, 236, 240, 246},
-                    'Driver state requires independent lock and detector references')
+            # The lock and detector objects give the same proof in both
+            # images. Native driver calls add eleven independently bound sites.
+            expected = {(1, 6): [0, 0, 0, 0, 246, 246], (1, 10): [228, 232, 236, 236, 236, 240]}
+            if not demo:
+                expected.update({(5, None): [228, 232, 236, 240], (7, None): [84, 88, 92, 96],
+                                 (8, None): [92], (9, None): [100, 100]})
+            actual = {}
+            for claim in claims:
+                key = claim['input'], claim.get('member')
+                actual.setdefault(key, []).append(claim['public_offset'])
+            require(proof['checked_start'] == pos['offset'] and
+                    {k: sorted(v) for k, v in actual.items()} == expected,
+                    'Unexpected driver state references')
         require(module['segment']['size'] == size and pos['address'] == (original if demo else native)
                 and module['publics'] == scopes[name]['symbols'] and
                 len(pos['bindings']) == scopes[name]['relocations'] and
@@ -200,7 +215,9 @@ def placements(stage, rekit, image, scopes, strings, demo=False):
         positions[name] = pos
     count = verify_bindings(positions, scopes)
     verify_literals(stage, rekit, image, positions, strings, demo)
-    return dict(internal=count, addresses={k: v['address'] for k, v in positions.items()})
+    calls = hmi_bridges.verify_calls(positions, demo)
+    result = dict(internal=count, addresses={k: v['address'] for k, v in positions.items()})
+    return result, calls, support
 
 
 def verify(stage, rekit, reference, controls=None, *, crt=None, startup_control=None):
@@ -218,12 +235,21 @@ def verify(stage, rekit, reference, controls=None, *, crt=None, startup_control=
     if key == LEGACY:
         require(demo[:header] == image.read_bytes()[:header], 'DOS stub or alignment changed')
     scopes, strings = check_objects(stage, rekit, controls)
-    linked = placements(stage, rekit, image, scopes, strings)
-    original = placements(stage, rekit, reference, scopes, strings, demo=True)
+    linked, calls, support = placements(stage, rekit, image, scopes, strings)
+    original, targets, _ = placements(stage, rekit, reference, scopes, strings, demo=True)
+    require(calls == targets, 'HMI audio or timer call sites changed')
+    data = {row['name']: (address + row['offset'], native - 0x20000 + row['offset'])
+            for name, (_, native, address) in DATA.items()
+            for row in scopes[name]['symbols'] if not row['local']}
+    hmi_bridges.verify_bridges(support[:-1], scopes, data, demo, image.read_bytes(),
+                               le['layout']['data_pages']['offset'], read_le_fixups(demo)['pointers'])
+    bridges = hmi_bridges.ranges()
     startup = check_runtime_startup.verify(stage, rekit, reference, controls, 'hmi', key, digest,
                                            crt=crt, control=startup_control)
-    return dict(sha256=digest, records=records, code=sum(s[0] for s in CODE.values()),
-                publics=sum(s[1] for s in CODE.values()), absolute=sum(s[2] for s in CODE.values()),
+    return dict(sha256=digest, records=records, bridge_calls=len(calls),
+                code=sum(s[0] for s in CODE.values()) + sum(s[1] for s in bridges),
+                publics=sum(s[1] for s in CODE.values()) + len(bridges),
+                absolute=sum(s[2] for s in CODE.values()) + sum(s[2] for s in bridges),
                 relative=sum(s[3] for s in CODE.values()), initialized=sum(s[0] for s in DATA.values()),
                 constants=sum(s[0] for s in LITERALS.values()),
                 data_sites=sum(scopes[name]['relocations'] for name in DATA), runtime_members=len(CRT), startup=startup,
@@ -244,7 +270,7 @@ if __name__ == '__main__':
                      crt=args.compare_crt, startup_control=args.compare_startup)
     if args.repeat:
         require(not args.stage.samefile(args.repeat), 'Choose a second stage')
-        for unit in (*CODE, *DATA, 'hmihost', 'hmimark', 'tvnoop', 'timerirq'):
+        for unit in (*CODE, *DATA, *hmi_bridges.BRIDGES, 'hmihost', 'hmimark', 'tvnoop'):
             name = unit + '.obj'
             require((args.stage / name).read_bytes() == (args.repeat / name).read_bytes(), f'{name} changed')
         require(results == verify(args.repeat, args.rekit, args.reference), 'Changed HMI build')

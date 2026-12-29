@@ -15,7 +15,7 @@ AI performed the entire restoration. The original game and engine are the work o
 | Restored C | **91.261%** | `█████████████████████▉░░` |
 | ASM to reconstruct | **0.016%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 | ASM to keep | **7.425%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **89.463%** | `█████████████████████▌░░` |
+| WMAKE / WLINK | **89.693%** | `█████████████████████▌░░` |
 | Precompiled libraries | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <details>
@@ -73,13 +73,13 @@ Precompiled libraries supply 0 CODE bytes (0%).
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built 370,949 distinct CODE bytes (89.463%).
-WLINK placed 370,949 of those bytes (89.463% of demo CODE)
+WMAKE built 371,902 distinct CODE bytes (89.693%).
+WLINK placed 371,902 of those bytes (89.693% of demo CODE)
 in isolated DOS/4G executables with native LE relocations.
 The table counts each demo byte once, even when several trials use it.
 
-The linked ranges contain **20,132 of 22,549 unique LE relocation
-sites in demo CODE (89.281%)**. This measures the
+The linked ranges contain **20,146 of 22,549 unique LE relocation
+sites in demo CODE (89.343%)**. This measures the
 subsystems tested with WLINK. The full executable still uses Python to
 place the objects and emit all 23,359 LE records. Cross-page records
 count once per site. The 801 sites outside CODE are excluded.
@@ -104,7 +104,7 @@ count once per site. The 801 sites outside CODE are excluded.
 | Menus, configuration and game loop | WLINK | 12,069 | 734 |
 | Board updates, hit dispatch and input | WLINK | 9,176 | 633 |
 | Slot transfers and board entry | WLINK | 11,382 | 538 |
-| HMI drivers, timers and sampled audio | WLINK | 14,188 | 476 |
+| HMI drivers, timers and sampled audio | WLINK | 15,141 | 490 |
 | Multiplayer gameplay and input | WLINK | 14,211 | 836 |
 | Playback, spawn, teleport, ripples and RNG | WLINK | 2,968 | 137 |
 | Level scripts, gameplay and patrols | WLINK | 20,021 | 1,315 |
@@ -149,8 +149,9 @@ WLINK resolves 376 pointers outside CODE, including 311 in the keyboard
 tables. The private row renderer and its preceding public remain outside
 the verified ranges. The menu cache uses a temporary target for the marker return.
 The HMI trial links 11 driver, timer and sample modules to the mixer
-service and both PCM dispatch tables. It emits 30 DATA pointers for
-the timer stack, driver services and error messages.
+service and both PCM dispatch tables. The eight hardware objects supply
+22 procedures. The verifier follows 36 calls to 17 of those procedures
+and checks all 14 references back to timer and driver data.
 The script trial keeps 21 empty board hooks distinct. Gameplay dispatch,
 projectiles, floating sprites, teleporters, board save and restore, loading
 and status use shared game state. The dispatcher calls the common actor

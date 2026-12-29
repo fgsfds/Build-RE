@@ -271,6 +271,13 @@ if ($Target -eq 'hmi') {
         'src/runtime/audio_driver_init.c' = 'drvinit.c'
         'src/runtime/timer_callbacks.c' = 'timercb.c'
         'src/runtime/timer_irq_mask.c' = 'timerirq.c'
+        'src/runtime/audio_command_wrappers.c' = 'audiocmd.c'
+        'src/runtime/windows_driver_interrupt.c' = 'windi.c'
+        'src/runtime/get_driver_tables.c' = 'gdt.c'
+        'src/runtime/set_driver_callback.c' = 'sdc.c'
+        'src/runtime/query_driver_info.c' = 'qwin.c'
+        'src/runtime/release_dos_selector.c' = 'rds.c'
+        'src/runtime/audio_driver_commands.c' = 'audcmds.c'
         'src/runtime/audio_range_markers.c' = 'hmimark.c'
         'src/runtime/timer_vector_noop.c' = 'tvnoop.c'
         'src/runtime/timer_state.c' = 'timstate.c'
@@ -1393,7 +1400,8 @@ if ($isolated) {
         }
         if ($Target -eq 'hmi') {
             $members += 'timerirq', 'hmimark', 'tvnoop', 'timstate', 'hmidata', 'hmihost',
-                        'dmstate', 'mixstate', 'mixserv', 'pcminput', 'pcmaudio'
+                        'dmstate', 'mixstate', 'mixserv', 'pcminput', 'pcmaudio',
+                        'audiocmd', 'windi', 'gdt', 'sdc', 'qwin', 'rds', 'audcmds'
             $objects = @($members | ForEach-Object { "$_.obj" })
         }
         if ($Target -eq 'menus') {
