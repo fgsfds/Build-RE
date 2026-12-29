@@ -414,6 +414,50 @@ class GameLinkTests(TestCase):
         with self.assertRaisesRegex(ValueError, "pointer"):
             spans(fields)
 
+    def test_stack_snapshot_precedes_the_flags_and_uses_runtime_bounds(self):
+        self.assertEqual(control.MC_STACK_BSS, {"_mc_saved_stack": (0x22EE6C, 20),
+                                                "_mc_stack_flags": (0x22EE80, 4)})
+        labels = [(5, 0, "_mc_saved_stack"), (5, 20, "_mc_stack_flags")]
+        section = dict(name="_BSS", cls="BSS", data=bytes(24), initialized=bytes(24))
+        obj = b"", [], [], [None] * 5 + [section], labels
+        self.assertEqual(control.game_bss_size(obj, "mc_stack_bss"), 24)
+        labels[1] = (5, 16, "_mc_stack_flags")
+        with self.assertRaisesRegex(ValueError, "offset"):
+            control.game_bss_size(obj, "mc_stack_bss")
+        self.assertEqual(game.ALIASES["_mc_stack_state"], "_mc_stack_flags")
+        with self.assertRaisesRegex(ValueError, "BSS target"):
+            game.check_bss_imports("mc_clear_stack_failure", {"_mc_stack_state": (3, 0x22EE81)})
+        for name, target in (("__STACKLOW", 0xC8D0), ("__STACKTOP", 0xC8D4)):
+            self.assertIn(name, game.PROVIDERS[r"crt\crwd386.obj"])
+            for stem in ("mc_in_stack", "mc_bootstrap_reset"):
+                self.assertEqual(control.C_SYMBOL_BINDINGS[stem][name], (3, target))
+
+    def test_default_operation_and_final_hooks_require_their_own_code_targets(self):
+        fix = Fixup(4, 0, 4, 9, False, (1, 2), (2, 1), 0)
+        for unit, names, start, symbol, target in (
+            ("mc_operation_hooks", ("_mc_begin_callback", "_mc_end_callback"),
+             0xAD34C, "mc_exception_noop_", 0x72347),
+            ("mc_final_hook", ("_mc_final_callback",),
+             0xABE48, "mc_default_final_callback_", 0x52A8E),
+        ):
+            raw = bytearray(4 * len(names))
+            labels = [(4, i * 4, n) for i, n in enumerate(names)]
+            parts = [None] * 4 + [dict(name="_DATA", cls="DATA", data=raw,
+                                       initialized=b"\1" * len(raw))]
+            def read(field=fix, provider=symbol):
+                return control.game_state_span(unit, (b"", [field], [None, provider], parts, labels))
+            self.assertEqual(read(), (unit, start, struct.pack("<I", target) + raw[4:],
+                                      {start: (7, 16, 1, target)}))
+            for bad in (replace(fix, width=2), replace(fix, location=1),
+                        replace(fix, relative=True), replace(fix, offset=4)):
+                with self.assertRaisesRegex(ValueError, "callback relocation"):
+                    read(bad)
+            with self.assertRaisesRegex(ValueError, "initializers"):
+                read(provider="_handle_noop")
+            raw[-1] = 1
+            with self.assertRaisesRegex(ValueError, "initializers"):
+                read()
+
     def test_allocation_callback_has_one_absolute_code_reference(self):
         fix = Fixup(4, 0, 4, 9, False, (1, 2), (2, 1), 0)
         labels = [(4, 0, "_mc_allocation_callback"), (4, 4, "_mc_search_heap"),
@@ -676,8 +720,8 @@ class GameLinkTests(TestCase):
     def test_linked_providers_match_only_consumed_symbols(self):
         used = {game.ALIASES.get(key, key) for name in game.CODE_STEMS
                 for key in control.C_SYMBOL_BINDINGS[name]}
-        # The data initializer at 0xad42c supplies one additional CODE reference.
-        used.add("_handle_noop")
+        # Three default callbacks are initialized from code addresses.
+        used.update(("_handle_noop", "mc_default_final_callback_", "mc_exception_noop_"))
         # The Apogee drivers import the two game memory hooks.
         used.update(("USRHOOKS_GetMem_", "USRHOOKS_FreeMem_"))
         self.assertEqual({key for group in game.PROVIDERS.values() for key in group}, used)

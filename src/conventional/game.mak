@@ -55,6 +55,8 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       mccheck.obj mclogen.obj mcsmall.obj mcwords.obj &
       mcnear.obj mcfar.obj mcnulls.obj &
       mcstate.obj mcmsgs.obj mcstore.obj mcnullv.obj &
+      mcendop.obj mcinstk.obj mcclrstk.obj mcsetvec.obj mcsethp.obj mcsetfn.obj &
+      mcheapv.obj mcstkbss.obj mcophook.obj mcfnhook.obj &
       gamedef.obj cfgstate.obj inputdef.obj huntdef.obj &
       pktdef.obj pkttext.obj pktvars.obj &
       huntdata.obj scordata.obj scopdata.obj gamevars.obj .SYMBOLIC
@@ -129,6 +131,7 @@ MCORDER = /4r /s /of+ /os /zp1 /bt=dos
 MCLOGFLAGS = /4r /s /os /bt=dos
 MCPTRFLAGS = /4r /s /os /zp1 /bt=dos
 MCNODE = /4r /s /of+ /os /ol /oa /zp1 /bt=dos
+MCFRAMEP = /4r /s /of+ /os /zp1 /zgp /bt=dos
 mcguard.obj : mcguard.c mcblock.h
     wcc386 mcguard.c $(MCFRAME) /fo=$@
 mcfreeop.obj : mcfreeop.c mcblock.h
@@ -237,6 +240,26 @@ mcstore.obj : mcstore.c handles.h
     wcc386 mcstore.c $(MCFLAGS) /fo=$@
 mcnullv.obj : mcnullv.c mcnull.h mcrun.h
     wcc386 mcnullv.c $(MCFLAGS) /fo=$@
+mcendop.obj : mcendop.c mcops.h mcrun.h
+    wcc386 mcendop.c $(MCFLAGS) /fo=$@
+mcinstk.obj : mcinstk.c mcstack.h mcrun.h
+    wcc386 mcinstk.c $(MCFRAME) /fo=$@
+mcclrstk.obj : mcclrstk.c mcstack.h mcrun.h
+    wcc386 mcclrstk.c $(MCFLAGS) /fo=$@
+mcsetvec.obj : mcsetvec.c mcrun.h
+    wcc386 mcsetvec.c $(MCFRAME) /fo=$@
+mcsethp.obj : mcsethp.c mcops.h mcrun.h
+    wcc386 mcsethp.c $(MCFRAME) /fo=$@
+mcsetfn.obj : mcsetfn.c mcrun.h
+    wcc386 mcsetfn.c $(MCFRAMEP) /fo=$@
+mcheapv.obj : mcheapv.c mcops.h mcrun.h
+    wcc386 mcheapv.c $(MCFLAGS) /fo=$@
+mcstkbss.obj : mcstkbss.c mcstack.h mcrun.h
+    wcc386 mcstkbss.c $(MCFLAGS) /fo=$@
+mcophook.obj : mcophook.c mcops.h mcrun.h
+    wcc386 mcophook.c $(MCFLAGS) /fo=$@
+mcfnhook.obj : mcfnhook.c mcrun.h
+    wcc386 mcfnhook.c $(MCFLAGS) /fo=$@
 mcstate.obj : mcstate.c mcstate.h mcrun.h
     wcc386 mcstate.c $(MCFLAGS) /fo=$@
 mcmsgs.obj : mcmsgs.c mcstate.h mcrun.h

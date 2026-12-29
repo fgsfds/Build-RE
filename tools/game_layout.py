@@ -245,6 +245,12 @@ UNITS = {
     "MCNEAR": "mc_reset_near_null",
     "MCFAR": "mc_reset_far_null",
     "MCNULLS": "mc_reset_nulls",
+    "MCENDOP": "mc_end_operation",
+    "MCINSTK": "mc_in_stack",
+    "MCCLRSTK": "mc_clear_stack_failure",
+    "MCSETVEC": "mc_set_vector",
+    "MCSETHP": "mc_set_heap_handler",
+    "MCSETFN": "mc_set_final_callback",
 }
 
 # Data and BSS providers are required but earn no code credit.
@@ -257,6 +263,10 @@ STATE_UNITS = {
     "MCMSGS": "mc_message_state",
     "MCSTORE": "mc_handle_state",
     "MCNULLV": "mc_null_bss",
+    "MCHEAPV": "mc_heap_state",
+    "MCSTKBSS": "mc_stack_bss",
+    "MCOPHOOK": "mc_operation_hooks",
+    "MCFNHOOK": "mc_final_hook",
     "CDTEXT": "cd_text", "CDDEF": "cd_defaults",
     "HUNTDATA": "hunt_state", "SCORDATA": "score_state", "SCOPDATA": "scope_state",
     "CFGSTATE": "game_configuration_defaults", "CONWORDS": "script_keywords",
@@ -274,6 +284,7 @@ MEMBERS = {stem: tuple(row[0] for row in SHARED[stem]) if stem in SHARED else (s
 CODE_STEMS = tuple(member for group in MEMBERS.values() for member in group)
 
 ALIASES = {
+    "_mc_stack_state": "_mc_stack_flags",  # Low byte of the bootstrap's flags word.
     "config_clock_": "clock_",
     "get_angle_": "getangle_",
     "_character_class": "__IsTable",
@@ -348,10 +359,18 @@ PROVIDERS = {
         "_mc_initial_file", "_mc_initial_line", "_mc_operation", "_mc_file", "_mc_line",
         "_mc_last_operation", "_mc_suppressed", "_mc_status", "_mc_error_bits_value",
         "_mc_active_record", "_mc_trace_flags", "_mc_extra_flags", "_mc_last_source",
-        "_mc_enabled", "_mc_depth", "_mc_severity",
+        "_mc_enabled", "_mc_depth", "_mc_severity", "_mc_callback_depth",
     ),
     r"game\mcmsgs.obj": ("_mc_message_busy",),
     r"game\mcstore.obj": ("_active_handle",),
+    r"game\mcstkbss.obj": ("_mc_stack_flags",),
+    r"game\mcheapv.obj": ("_mc_heap_pending",),
+    r"game\mcophook.obj": ("_mc_end_callback",),
+    r"game\mcfnhook.obj": ("_mc_final_callback",),
+    r"game\mcexnop.obj": ("mc_exception_noop_",),
+    r"game\mcfinno.obj": ("mc_default_final_callback_",),
+    r"crt\crwd386.obj": ("__STACKLOW", "__STACKTOP"),
+    r"crt\d_setvec.obj": ("_dos_setvect_",),
     r"game\mcnullv.obj": ("_mc_far_null_word", "_mc_near_null_word"),
     r"game\mcnear.obj": ("mc_reset_near_null_",),
     r"game\mcfar.obj": ("mc_reset_far_null_",),
@@ -537,7 +556,8 @@ def entry_labels(tag):
         return [(0, AUDIO_HOOKS[tag])]
     if tag == "TEXTPAIR":
         return [(0, "draw_text_"), (312, "draw_text_with_apostrophe_")]
-    if tag in ("MCGUARD", "MCFREEOP", "MCTERR", "MCAUTOFL", "MCPATH", "MCRPTREC"):
+    if tag in ("MCGUARD", "MCFREEOP", "MCTERR", "MCAUTOFL", "MCPATH", "MCRPTREC",
+               "MCSETHP", "MCSETFN"):
         return [(0, UNITS[tag].upper())]
     if tag == "MCCALL":
         return [(0, "_handle_noop")]
@@ -721,12 +741,14 @@ def original_modules(objects, audio):
     check_keyboard_imports(objects["KEYBOARD"])
     check_timer_imports(objects)
     check_audio_imports(objects, audio)
-    # The initialized MemCheck callback also imports a CODE symbol.
-    _, callbacks, _, _ = link.read_section(objects["MCCBACK"], 4)
-    used = {name for _, _, name, _ in callbacks}
-    if used != {"_handle_noop"}:
-        raise ValueError("Unexpected MemCheck callback provider")
-    used.update(AUDIO_HOOKS.values())
+    used = set(AUDIO_HOOKS.values())
+    for tag, unit in STATE_UNITS.items():
+        if unit in control.MC_DATA_CALLBACKS:
+            symbol, _, _ = control.MC_DATA_CALLBACKS[unit]
+            _, fields, _, _ = link.read_section(objects[tag], 4)
+            if fields != [(0, False, symbol, 0)]:
+                raise ValueError(f"Unexpected MemCheck callback provider in {unit}")
+            used.add(symbol)
     for tag, stem in UNITS.items():
         start, size = locations[tag]
         blob = objects[tag]

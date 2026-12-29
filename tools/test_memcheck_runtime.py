@@ -108,10 +108,12 @@ class MemCheckRuntimeTests(unittest.TestCase):
         self.assertEqual(setter["_mc_final_callback"], bindings["mc_stop_runtime"]["_mc_final_callback"])
         self.assertEqual(spans["mc_default_final_callback"], (0x62a8e, 1))
         self.assertEqual(setter["mc_default_final_callback_"], (1, 0x52a8e))
-        _, base, data, fixups = control.memcheck_report_data()[1]
         slot = setter["_mc_final_callback"][1] + 0xa0000
-        self.assertEqual(fixups[slot], (7, 16, *setter["mc_default_final_callback_"]))
-        self.assertEqual(int.from_bytes(data[slot - base:slot - base + 4], "little"), 0x52a8e)
+        self.assertEqual(control.GAME_STATE_LAYOUTS["mc_final_hook"], (slot, 4, 1))
+        symbol, routine, initial = control.MC_DATA_CALLBACKS["mc_final_hook"]
+        self.assertEqual(symbol, "mc_default_final_callback_")
+        self.assertEqual(initial, bytes(4))
+        self.assertEqual(spans[routine][0], control.OBJECTS[0].base + setter[symbol][1])
         for name in ("mc_start_runtime", "mc_log_settings"):
             self.assertEqual(bindings["mc_rocket_mode"]["_mc_flags1"], bindings[name]["_mc_flags1"])
         report = bindings["mc_report_formatted"]
@@ -164,7 +166,11 @@ class MemCheckRuntimeTests(unittest.TestCase):
     def test_options_and_counter_boundaries(self):
         head, tail = control.memcheck_report_data()
         self.assertEqual((head[1] + len(head[2]), tail[1]), (0xab7d0, 0xab895))
-        self.assertEqual((len(head[3]), len(tail[3])), (45, 96))
+        self.assertEqual((len(head[3]), len(tail[3])), (45, 95))
+        self.assertEqual(tail[1] + len(tail[2]), 0xabe48)
+        self.assertEqual(control.GAME_STATE_LAYOUTS["mc_final_hook"], (0xabe48, 4, 1))
+        self.assertEqual(control.GAME_STATE_LAYOUTS["mc_heap_state"], (0xabe64, 8, 2))
+        self.assertEqual(control.GAME_STATE_LAYOUTS["mc_operation_hooks"], (0xad34c, 8, 2))
         self.assertEqual(control.GAME_STATE_LAYOUTS["mc_state"], (0xab7d0, 197, 43))
         self.assertEqual(control.GAME_STATE_LAYOUTS["mc_message_state"], (0xad2a4, 2, 2))
         reset = control.C_SYMBOL_BINDINGS["mc_bootstrap_reset"]

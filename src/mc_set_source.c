@@ -1,8 +1,4 @@
-#include "MCRUN.H"
-
-extern uint32 mc_heap_pending, mc_heap_busy;
-void __pascal mc_set_heap_mode(uint32);
-#pragma aux (__pascal) mc_set_heap_mode modify exact [eax ebx ecx edx]
+#include "MCOPS.H"
 
 void __pascal mc_set_source(const char *file, uint32 line)
 {

@@ -309,6 +309,19 @@ single return instruction for the [two-argument callback](../src/handle_noop.c).
 The caller removes the event and allocation record arguments. Check the
 12 data relocations separately from instruction coverage.
 
+The [operation hooks](../src/mc_operation_hooks.c) at `0xad34c` start
+with the no-op entry in `MCEXNOP.OBJ` and a null end hook. The
+[shutdown hook](../src/mc_final_hook.c) at `0xabe48` points to the same
+function selected by [a null setter argument](../src/mc_set_final_callback.c).
+The [heap handler and busy word](../src/mc_heap_state.c) start at `0xabe64`.
+Their [request](../src/mcops.h) passes the busy word by address.
+
+The [stack check](../src/mc_in_stack.c) uses the exclusive bounds
+`__STACKLOW` and `__STACKTOP` in Watcom's `CRWD386.OBJ`. The
+[bootstrap](../src/mc_bootstrap_reset.c) clears the 20-byte
+[snapshot](../src/mc_stack_bss.c) separately from the four-byte flags.
+WLINK resolves `_mc_stack_state` to the low byte of `_mc_stack_flags`.
+
 The packed [MemCheck state](../src/mc_state.c) runs from `0xab7d0` through
 `0xab894`. The two bulk resets start at `mc_flags0` and `mc_total_added`.
 The [entry checks](../tools/test_memcheck_runtime.py) distinguish the

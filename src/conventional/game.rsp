@@ -1,3 +1,4 @@
+alias _mc_stack_state=_mc_stack_flags
 alias config_clock_=clock_
 alias get_angle_=getangle_
 alias _character_class=__IsTable
@@ -294,6 +295,16 @@ file game\mcfar.obj
 file game\mcnulls.obj
 file game\mcstore.obj
 file game\mcnullv.obj
+file game\mcendop.obj
+file game\mcinstk.obj
+file game\mcclrstk.obj
+file game\mcsetvec.obj
+file game\mcsethp.obj
+file game\mcsetfn.obj
+file game\mcheapv.obj
+file game\mcstkbss.obj
+file game\mcophook.obj
+file game\mcfnhook.obj
 file game\mcstate.obj
 file game\mcmsgs.obj
 file game\conwords.obj

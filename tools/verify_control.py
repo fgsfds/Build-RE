@@ -10901,8 +10901,8 @@ C_SYMBOL_BINDINGS = {
         'mc_context_': (1, 342415),
     },
     'mc_in_stack': {
-        '_mc_stack_high': (3, 51412),
-        '_mc_stack_low': (3, 51408),
+        '__STACKTOP': (3, 51412),
+        '__STACKLOW': (3, 51408),
     },
     'mc_check_record_range': {
         'MC_CHECK_GUARDS': (1, 342873),
@@ -16680,9 +16680,9 @@ C_SYMBOL_BINDINGS = {
         "mc_write_bytes_": (1, 0x63632),
         "_mc_align_frames": (3, 0xD35A),
         "mc_save_segments_": (1, 0x7C364),
-        "_mc_stack_high": (3, 0xC8D4),
+        "__STACKTOP": (3, 0xC8D4),
         "_mc_initial_sp": (3, 0xD361),
-        "_mc_stack_low": (3, 0xC8D0),
+        "__STACKLOW": (3, 0xC8D0),
         "_mc_stack_flags": (3, 0x22EE80),
         "_mc_frame_segment": (3, 0xD35F),
     },
@@ -17210,6 +17210,7 @@ C_COMPILE_OPTIONS = {
     **{name: ("/os", "/zp1") for name in (
         "mc_tree_defaults", "mc_tree_formats", "mc_tree_messages", "mc_callbacks",
         "mc_state", "mc_message_state", "mc_handle_state", "mc_null_bss",
+        "mc_heap_state", "mc_operation_hooks", "mc_final_hook", "mc_stack_bss",
     )},
     **{name: ("/os", "/zp1") for name in (
         "mc_current_file", "mc_current_line", "mc_get_initial_file", "mc_get_initial_line",
@@ -17899,6 +17900,8 @@ AUDIO_CONTROL = ("sound_startup", "sound_shutdown", "music_startup", "music_shut
 AUDIO_HEADERS = SETUP_HEADER + (("audioctl.h", "AUDIOCTL.H"), ("audio/music.h", "MUSIC.H"))
 MENU_HEADER = (("menu.h", "MENU.H"),)
 MC_STACK_HEADERS = (("mcstack.h", "MCSTACK.H"), ("mcrun.h", "MCRUN.H"))
+MC_OP_HEADERS = (("mcops.h", "MCOPS.H"), ("mcrun.h", "MCRUN.H"))
+MC_FORMAT_HEADERS = (("mcformat.h", "MCFORMAT.H"), ("mcblock.h", "MCBLOCK.H"))
 MC_NULL_HEADERS = (("mcnull.h", "MCNULL.H"), ("mcrun.h", "MCRUN.H"))
 MC_TRACK_HEADERS = (("mcblock.h", "MCBLOCK.H"), ("mctrack.h", "MCTRACK.H"))
 MC_STATE_HEADERS = (("mcstate.h", "MCSTATE.H"), ("mcrun.h", "MCRUN.H"))
@@ -18013,10 +18016,20 @@ C_COMPILE_INCLUDE_FILES = {
     "mc_rocket_mode": (("mcrun.h", "MCRUN.H"),),
     "mc_report_formatted": (("mcrun.h", "MCRUN.H"),),
     "mc_set_final_callback": (("mcrun.h", "MCRUN.H"),),
-    "mc_bootstrap_reset": (("mcrun.h", "MCRUN.H"),),
+    "mc_bootstrap_reset": MC_STACK_HEADERS,
     "mc_format": (("mcblock.h", "MCBLOCK.H"),),
     "mc_set_location": (("mcrun.h", "MCRUN.H"),),
-    "mc_set_source": (("mcrun.h", "MCRUN.H"),),
+    **{name: MC_OP_HEADERS for name in (
+        "mc_set_source", "mc_begin_operation", "mc_end_operation", "mc_ensure_initialized",
+        "mc_check_small_pointer", "mc_checked_format", "mc_checked_size", "mc_set_heap_handler",
+        "mc_set_heap_mode", "mc_heap_state", "mc_operation_hooks",
+    )},
+    **{name: MC_FORMAT_HEADERS for name in (
+        "mc_context", "mc_describe_allocation", "mc_format_location", "mc_record_text",
+        "mc_origin_prefix", "mc_initialize_allocation",
+    )},
+    "mc_final_hook": (("mcrun.h", "MCRUN.H"),),
+    "mc_mark_allocation": (("mcblock.h", "MCBLOCK.H"),),
     **{name: (("mcblock.h", "MCBLOCK.H"), ("mcalloc.h", "MCALLOC.H"))
        for name in ("mc_calloc", "mc_realloc_compat")},
     "mc_trace_event": (("mcrun.h", "MCRUN.H"),),
@@ -18046,6 +18059,7 @@ C_COMPILE_INCLUDE_FILES = {
     "mc_reportable_record": (("mcblock.h", "MCBLOCK.H"),),
     **{name: MC_STACK_HEADERS for name in (
         "mc_signal_stack_failure", "mc_mark_stack_failure", "mc_clear_stack_failure",
+        "mc_in_stack", "mc_stack_bss",
         "mc_stack_failed", "mc_set_stack_callback", "mc_get_stack_callback",
     )},
     "mc_dispatch_stack_failure": (("mc_stack_failed.c", "MCSTACK.C"),) + MC_STACK_HEADERS,
@@ -18199,8 +18213,8 @@ C_COMPILE_INCLUDE_FILES = {
     "mc_allocate_compat": (("mc_pascal_allocate.c", "MCPHEAP.C"),
                            ("mcblock.h", "MCBLOCK.H"),
                            ("mcalloc.h", "MCALLOC.H")),
-    "mc_enter": (("mc_ensure_initialized.c", "MCOPS.C"),),
-    "mc_enter_preserved": (("mc_ensure_initialized.c", "MCOPS.C"),),
+    "mc_enter": (("mc_ensure_initialized.c", "MCOPS.C"),) + MC_OP_HEADERS,
+    "mc_enter_preserved": (("mc_ensure_initialized.c", "MCOPS.C"),) + MC_OP_HEADERS,
     **{name: MC_NULL_HEADERS for name in (
         "mc_near_pointer_small", "mc_check_access", "mc_reset_near_null",
         "mc_reset_far_null", "mc_reset_nulls", "mc_check_nulls", "mc_null_bss",
@@ -18217,8 +18231,8 @@ C_COMPILE_INCLUDE_FILES = {
     "mc_free_compat": (("mc_pascal_allocate.c", "MCPHEAP.C"),
                        ("mcblock.h", "MCBLOCK.H"),
                        ("mcalloc.h", "MCALLOC.H")),
-    "mc_leave": (("mc_ensure_initialized.c", "MCOPS.C"),),
-    "mc_leave_preserved": (("mc_ensure_initialized.c", "MCOPS.C"),),
+    "mc_leave": (("mc_ensure_initialized.c", "MCOPS.C"),) + MC_OP_HEADERS,
+    "mc_leave_preserved": (("mc_ensure_initialized.c", "MCOPS.C"),) + MC_OP_HEADERS,
     "mc_pascal_allocate": (("mcblock.h", "MCBLOCK.H"), ("mcalloc.h", "MCALLOC.H")),
     "mc_pascal_free": (("mc_pascal_allocate.c", "MCPHEAP.C"),
                        ("mcblock.h", "MCBLOCK.H"),
@@ -20497,8 +20511,6 @@ def memcheck_report_data():
     append_strings(trace_messages)
     append_pointers(append_strings(function_names))
     payload.extend(bytes(7))
-    fixups[start + len(payload)] = (7, 16, 1, 0x52A8E)
-    payload.extend(struct.pack("<II", 0x52A8E, 0))
     return head, ("memcheck_trace_data", start, payload, fixups)
 
 
@@ -20554,6 +20566,9 @@ GAME_STATE_LAYOUTS = {
     "mc_state": (0xAB7D0, 197, 43),
     "mc_message_state": (0xAD2A4, 2, 2),
     "mc_handle_state": (0xB4D44, 4, 1),
+    "mc_final_hook": (0xABE48, 4, 1),
+    "mc_heap_state": (0xABE64, 8, 2),
+    "mc_operation_hooks": (0xAD34C, 8, 2),
     "mc_tree_formats": (0xA82AA, 34, 4),
     "mc_tree_defaults": (0xAD3EC, 20, 5),
     "mc_callbacks": (0xAD42C, 12, 3),
@@ -20714,7 +20729,14 @@ MC_NULL_BSS = {
     "_mc_far_null_word": (0x23CABC, 2),
     "_mc_near_null_word": (0x23CABE, 2),
 }
-BSS_UNITS = {"game_bss": GAME_BSS, "packet_bss": PACKET_BSS, "mc_null_bss": MC_NULL_BSS}
+MC_STACK_BSS = {
+    "_mc_saved_stack": (0x22EE6C, 20),
+    "_mc_stack_flags": (0x22EE80, 4),
+}
+BSS_UNITS = {
+    "game_bss": GAME_BSS, "packet_bss": PACKET_BSS,
+    "mc_null_bss": MC_NULL_BSS, "mc_stack_bss": MC_STACK_BSS,
+}
 C_DATA_UNITS = (*GAME_STATE_LAYOUTS, *BSS_UNITS, "config_text", *STRING_TABLES)
 
 
@@ -20765,12 +20787,21 @@ MC_STATE_ALIASES = {
 }
 
 
+# Each hook starts with one absolute near code pointer. Check the initializer
+# and its exact OMF provider before resolving that pointer into the data image.
+MC_DATA_CALLBACKS = {
+    "mc_callbacks": ("_handle_noop", "handle_noop", struct.pack("<III", 0, 1, 0)),
+    "mc_operation_hooks": ("mc_exception_noop_", "mc_exception_noop", bytes(8)),
+    "mc_final_hook": ("mc_default_final_callback_", "mc_default_final_callback", bytes(4)),
+}
+
+
 def game_state_span(unit, compiled):
     """Require one fully initialized block and every consumer's original offset."""
     address, size, count = GAME_STATE_LAYOUTS[unit]
     code, fixups, externals, sections, publics = compiled
     loaded = [(i, part) for i, part in enumerate(sections) if part and part["data"]]
-    if code or len(loaded) != 1 or (fixups and unit != "mc_callbacks"):
+    if code or len(loaded) != 1 or (fixups and unit not in MC_DATA_CALLBACKS):
         raise ValueError(f"Unexpected code, relocation or extent in {unit}")
     number, part = loaded[0]
     if (part["name"] != "_DATA" or part["cls"] != "DATA"
@@ -20792,19 +20823,20 @@ def game_state_span(unit, compiled):
             or len({sym for _, _, sym in publics}) != count or set(publics) != expected):
         raise ValueError(f"{unit} symbols or references disagree")
     data = bytes(part["data"])
-    if unit == "mc_callbacks":
-        # One absolute near pointer, followed by the heap search flag and a null callback.
-        if (number != 4 or externals != [None, "_handle_noop"] or len(fixups) != 1
-                or data != struct.pack("<III", 0, 1, 0)):
-            raise ValueError("Unexpected MemCheck callback initializers")
+    if unit in MC_DATA_CALLBACKS:
+        symbol, routine, initial = MC_DATA_CALLBACKS[unit]
+        if (number != 4 or externals != [None, symbol] or len(fixups) != 1
+                or data != initial):
+            raise ValueError(f"Unexpected MemCheck callback initializers in {unit}")
         fix = fixups[0]
         if (fix.segment != number or fix.relative or fix.offset or fix.displacement
+                or fix.width != 4 or fix.location != 9
                 or fix.frame != (1, 2) or fix.target != (2, 1)):
-            raise ValueError("Unexpected MemCheck callback relocation")
-        target = next(a for n, a, _, _ in CODE if n == "handle_noop") - OBJECTS[0].base
+            raise ValueError(f"Unexpected MemCheck callback relocation in {unit}")
+        target = next(a for n, a, _, _ in CODE if n == routine) - OBJECTS[0].base
         fields = {address: (7, 16, 1, target)}
         data = link_c_span(unit, address, data, fixups, externals, fields,
-                           bindings={"_handle_noop": (1, target)})
+                           bindings={symbol: (1, target)})
         return unit, address, data, fields
     return unit, address, data, {}
 
@@ -20918,7 +20950,7 @@ def remaining_data():
         (0xA7FEE, 2), (0xA80D3, 1), (0xA80D9, 3), (0xA80E5, 3),
         (0xA854A, 2), (0xA8555, 3), (0xA914E, 2), (0xA9251, 3),
         (0xA92C5, 3), (0xAA06D, 3), (0xAB095, 7), (0xAB0E0, 80),
-        (0xAB15C, 32), (0xAB184, 12), (0xABE63, 9), (0xAC8FD, 3), (0xAD239, 3),
+        (0xAB15C, 32), (0xAB184, 12), (0xABE4C, 4), (0xABE63, 1), (0xAC8FD, 3), (0xAD239, 3),
         (0xAD2A6, 2), (0xAD444, 12), (0xB4685, 3), (0xB48FA, 6),
         (0xB4902, 2), (0xB490D, 3), (0xB4936, 2), (0xB4968, 4), (0xB4982, 2),
         (0xB49B5, 3), (0xB49BC, 4), (0xB4A52, 6), (0xB4A59, 3),
@@ -20931,7 +20963,11 @@ def remaining_data():
     fields = (
         (0xA900C, 4, ((0x0, b'%s\n'),), ()),
         (0xA9DD8, 88, ((0x2, b'\x01\x01\x01 \x10\x18\x0c\x0c\x0c\x18\x18\x18    '),), ()),
-        (0xAD2BC, 228, ((0x5F, b'\x06'), (0x66, b'\x08'), (0x6D, b'\t'), (0x74, b'\n'), (0x7B, b'\r'), (0x82, b'\x0e'), (0x89, b'\xff'), (0xB0, b'x\xba\x01'), (0xB4, b'\xe8\x03\x10'), (0xB8, b'\x10'), (0xBA, b'\x04\x04'), (0xE1, b'\x02\n'),), ((0x0, 1, 0x72236), (0x90, 1, 0x72347), (0xAC, 1, 0x7266D),)),
+        (0xAD2BC, 144, ((0x5F, b'\x06'), (0x66, b'\x08'), (0x6D, b'\t'),
+                        (0x74, b'\n'), (0x7B, b'\r'), (0x82, b'\x0e'), (0x89, b'\xff')),
+         ((0, 1, 0x72236),)),
+        (0xAD354, 76, ((0x18, b'x\xba\x01'), (0x1C, b'\xe8\x03\x10'), (0x20, b'\x10'),
+                       (0x22, b'\x04\x04'), (0x49, b'\x02\n')), ((0x14, 1, 0x7266D),)),
         (0xAD51C, 4, ((0x1, b'\x0f'),), ()),
         (0xB4848, 56, ((0xC, b'\x1a'), (0x10, b'\x1a'), (0x14, b'\x1a'), (0x1C, b'\x1a'), (0x20, b'\x1a\xff'), (0x24, b'\x1a'), (0x28, b'\x1b'),), ((0x0, 1, 0x78A03), (0x4, 1, 0x78E27), (0x8, 3, 0x8C94), (0x2C, 1, 0x78EBE), (0x30, 1, 0x72965), (0x34, 1, 0x72965),)),
         (0xB49AA, 10, ((0x2, b'\x01'), (0x6, b'\x01'),), ()),
@@ -21566,8 +21602,8 @@ def parse_c_object(name, blob):
         raise ValueError(f"Expected one CODE section in {name}")
     segment, section = code_sections[0]
     fixups = read_fixups(blob)
-    # Both the string tables and the default MemCheck callback point out of _DATA.
-    target_section = 4 if name in STRING_TABLES or name == "mc_callbacks" else segment
+    # Both the string tables and the MemCheck callbacks point out of _DATA.
+    target_section = 4 if name in STRING_TABLES or name in MC_DATA_CALLBACKS else segment
     if any(fix.segment != target_section for fix in fixups):
         raise ValueError(f"Unexpected relocation section in {name}")
     return bytes(section["data"]), fixups, read_externals(blob), sections, publics
