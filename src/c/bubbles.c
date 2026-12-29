@@ -136,6 +136,12 @@ int BuildBubble(int x, int y, int z, int nSect) {
     return run;
 }
 
+/* The sector link is a dword, but only its signed low word is used.
+ * Watcom holds it in AX while it tests the sprite tag in EDX. This
+ * register contract emits no instructions. */
+extern short bubbleSector(short);
+#pragma aux bubbleSector = "" parm nomemory [ax] value [ax] modify exact [];
+
 void FuncBubble(int nMessage, int damage, int nRun) {
     short nBubble = RunData[(short)nRun].nVal;
     short nSeq, nSprite;
@@ -158,7 +164,7 @@ void FuncBubble(int nMessage, int damage, int nRun) {
                 return;
             }
             {
-                short nAbove = SectAbove[nSect];
+                short nAbove = bubbleSector((short)SectAbove[nSect]);
                 if ((int)sprite[nSprite].hitag > -1 && (int)nAbove != -1) {
                     BuildAnim(-1, 70, 0, sprite[nSprite].x, sprite[nSprite].y,
                               sector[nAbove].floorz, nAbove, 64, 0);

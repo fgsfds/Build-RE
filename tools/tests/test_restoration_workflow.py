@@ -36,6 +36,22 @@ class FocusedRestoration(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Expected one"):
             lookup("duplicate")
 
+    def test_public_lookup_indexes_complete_units_once_and_preserves_ambiguity(self):
+        with patch.object(restore.cr, "restored_debug", wraps=restore.cr.restored_debug) as debug:
+            index = restore.ContextIndex()
+            whole = index.resolve("bubbles")
+            self.assertIs(index.resolve("src/c/bubbles.c"), whole)
+            debug.assert_not_called()
+            self.assertIs(index.resolve("FuncBubble_"), whole)
+            self.assertIs(index.resolve("BuildBubble_"), whole)
+            self.assertIs(index.resolve("_hmiNETBIOSSendData"), index.resolve("netbios"))
+            self.assertIs(index.resolve("PushInput_"), index.resolve("input"))
+            # sprintf and vsprintf both export mem_putc_. A whole registration
+            # must not be hidden by a selected-public registration.
+            with self.assertRaisesRegex(ValueError, "got 2"):
+                index.resolve("mem_putc_")
+            self.assertEqual(debug.call_count, len(restore.cr.TARGETS))
+
     def test_probe_deduplicates_units_and_never_runs_the_whole_gate(self):
         index = restore.ContextIndex()
         with TemporaryDirectory() as tmp, patch.object(restore.cr, "select_nasm"), \

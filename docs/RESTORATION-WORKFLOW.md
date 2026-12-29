@@ -73,7 +73,10 @@ without the pilot for full coverage. Count startup and resume time together.
 Keep the full gate on frozen inputs. Check cheap independent pins first
 and never reuse a focused result as acceptance evidence.
 
-Select a unique registered name, C path, span or public. Check whole-unit
+Select a unique registered name, C path, span or public. Public lookups
+include whole modules and selected functions. The first public lookup
+indexes the three debug tables for that command. Use a module name for
+ambiguous entries such as `mem_putc_`. Check whole-unit
 versus function selection and defines per release. The offset and span
 describe the enclosing module. For a focused check use the
 [probe command](#match-and-iterate).

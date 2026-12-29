@@ -16,16 +16,34 @@ class ContextIndex:
         self.manifest = cr.load_manifest()
         self.spans = json.loads((cr.INPUTS / "source-spans.json").read_bytes())
         self.aliases = {}
+        self.publics = None
         for unit in self.manifest["units"]:
             names = {unit["name"], unit["source"], "src/c/" + unit["source"]}
             for release, *_ in cr.TARGETS:
                 names.add(cr.resolve_span_name(unit, release))
-                names.update(cr.resolve_functions_for_release(unit, release) or ())
             for name in names:
                 self.aliases.setdefault(name, []).append(unit)
 
+    def _public_index(self):
+        """Include whole-module publics without decoding debug data on path lookups."""
+        by_name = {}
+        for release, *_ in cr.TARGETS:
+            debug = cr.restored_debug(release)
+            for unit in self.manifest["units"]:
+                names = cr.resolve_functions_for_release(unit, release)
+                if names is None:
+                    span = cr.code_span(unit, release, self.spans[release])
+                    names = (name for _, name in cr.code_entries(debug, span["offset"], span["size"]))
+                for name in names:
+                    by_name.setdefault(name, {})[unit["name"]] = unit
+        return by_name
+
     def resolve(self, key):
-        matches = self.aliases.get(key, [])
+        matches = self.aliases.get(key)
+        if matches is None:
+            if self.publics is None:
+                self.publics = self._public_index()
+            matches = list(self.publics.get(key, {}).values())
         if len(matches) != 1:
             raise ValueError(f"Expected one registered C unit for {key!r}, got {len(matches)}")
         return matches[0]

@@ -9,26 +9,27 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 95,969 | 102,189 | 94,071 |
-| ASM to reconstruct | 335,778 | 333,810 | 332,517 |
+| Restored C | 96,384 | 102,604 | 94,486 |
+| ASM to reconstruct | 335,363 | 333,395 | 332,102 |
 | ASM to keep | 15,136 | 15,138 | 15,136 |
-| WMAKE / WLINK | 63,930 | 64,045 | 62,169 |
+| WMAKE / WLINK | 65,208 | 65,323 | 63,446 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **78.188% remains in assembly**
+Across all 1,339,744 instruction bytes, **78.095% remains in assembly**
 including inline code. The retained assembly total includes 840 inline bytes in
 each PowerSlave release and 842 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
-WMAKE / WLINK measures the overlapping share verified by the [twenty-one
+WMAKE / WLINK measures the overlapping share verified by the [twenty-three
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 2,412 for US retail, 2,413 for Exhumed
-and 2,302 for September. [CD audio](#cd-audio) has a separate program
-for each release. The event, map and stream programs each cover two profiles.
+The native relocation counts are 2,493 for US retail, 2,494 for Exhumed
+and 2,383 for September. [CD audio](#cd-audio) has a separate program
+for each release. The bubble, event, map and stream programs each cover
+two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings).
-Of the 190,144 bytes across the releases, 187,562 also count toward C.
+Of the 193,977 bytes across the releases, 191,395 also count toward C.
 The 2,582 remaining bytes comprise 639 bytes of HMI interrupt helpers,
 1,569 inline engine bytes, 366 inline map bytes, six bytes from Watcom
 stack allocations and the two-byte Exhumed video interrupt.
@@ -60,17 +61,17 @@ builds still use the assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) checks 110 units. Fifty-nine
-match as whole modules in every release. The retail input modules also match in full.
+The [C verifier](../tools/c_restoration.py) checks 110 units. In all three
+releases, 61 match as whole CODE modules. The retail input modules also match in full.
 Exhumed additionally matches the complete `prtf`, `sprintf`, `efgfmt`,
 `localtim` and `timeutil` units.
 Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 97,609 | 445,051 | 95,969 |
-| Exhumed EU retail | 103,831 | 449,309 | 102,189 |
-| September 24 modified | 95,711 | 439,915 | 94,071 |
+| PowerSlave US retail | 98,024 | 445,051 | 96,384 |
+| Exhumed EU retail | 104,246 | 449,309 | 102,604 |
+| September 24 modified | 96,126 | 439,915 | 94,486 |
 
 The verifier counts the union of the matched spans. In each release
 800 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -549,9 +550,14 @@ request and weapon state occupy offsets 56 and 58, respectively.
 help identify these fields. The DOS build excludes the port's extra
 camera and interpolation state.
 
-The [bubble constructor](../src/c/bubbles.c)
-now matches all three releases. Its sprite setup and the message handler
-draw on [PCExhumed bubbles.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/bubbles.cpp)
+All eight [bubble routines](../src/c/bubbles.c) match the complete CODE
+contribution in each release, including the 415-byte message handler.
+The signed low word of the sector link stays in AX while Watcom tests
+the sprite tag in EDX. The register declaration emits no instructions.
+The [isolated tests](../experiments/conventional/README.md#bubble-effects)
+check surface effects, slot reuse and the timer sequence.
+The constructor and handler draw on
+[PCExhumed bubbles.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/bubbles.cpp)
 under [GPL version 2](../licenses/GPL-2.0.txt).
 
 ## Sound

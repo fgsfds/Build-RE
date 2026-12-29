@@ -133,6 +133,26 @@ evtest_s.obj: evtest.c $(testhdr) makefile
 evsept.exe: runlis_s.obj switch_s.obj evtest_s.obj evsept.lnk clib3r.lib
     wlink @evsept.lnk
 
+bubblehdr = build95.h anims.h
+
+bubbles.obj: bubbles.c $(bubblehdr) makefile
+    $(cc) $*.c $(gameflags) /fo=$@
+
+bubtest.obj: bubtest.c $(bubblehdr) makefile
+    $(cc) $*.c $(gameflags) /fo=$@
+
+bubbles.exe: bubbles.obj bubtest.obj bubbles.lnk clib3r.lib
+    wlink @bubbles.lnk
+
+bubble_s.obj: bubbles.c $(bubblehdr) stdio.h makefile
+    $(cc) bubbles.c $(septflags) /fo=$@
+
+bubtes_s.obj: bubtest.c $(bubblehdr) makefile
+    $(cc) bubtest.c $(septflags) /fo=$@
+
+bubsept.exe: bubble_s.obj bubtes_s.obj bubsept.lnk clib3r.lib
+    wlink @bubsept.lnk
+
 packethdr = build95.h input.h net.h player.h record.h status.h string.h
 
 input.obj: input.c $(packethdr) makefile

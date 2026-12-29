@@ -72,15 +72,6 @@
         "exhumed-eu-retail": "bubbles_eu.s",
         "powerslave-1996-09-24-modified": "bubbles_early.s"
       },
-      "functions": [
-        "InitBubbles_",
-        "DestroyBubble_",
-        "GetBubbleSprite_",
-        "BuildBubble_",
-        "DoBubbleMachines_",
-        "BuildBubbleMachine_",
-        "DoBubbles_"
-      ],
       "per_release": true
     },
     {
