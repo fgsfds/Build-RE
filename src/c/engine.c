@@ -12,10 +12,10 @@
 #include "buildaux.h"
 #include "cache1d.h"
 
-extern int insertspritesect(int sectnum);
-extern int insertspritestat(int statnum);
-extern int deletespritesect(int spritenum);
-extern int deletespritestat(int spritenum);
+extern int insertspritesect(short sectnum);
+extern int insertspritestat(short statnum);
+extern int deletespritesect(short spritenum);
+extern int deletespritestat(short spritenum);
 extern void setverts(int a1, int a2, int a3, int a4, int a5, int a6);
 extern int outp(unsigned port, int val);
 extern int inp(unsigned port);
@@ -1453,4 +1453,217 @@ void printext(long x, long y, const unsigned char *buffer, short tilenum,
 
 long krecip(long value) {
     return krecipasm(value);
+}
+
+/* Rotation and sprite lists adapted from Fate-RE (0469d1ee). The two
+ * signed products share one right shift, with 14 fractional bits. */
+extern long dmulscale14(long, long, long, long);
+#pragma aux dmulscale14 = \
+    "imul ebx" \
+    "xchg esi, eax" \
+    "mov ebx, edx" \
+    "imul edi" \
+    "add eax, esi" \
+    "adc edx, ebx" \
+    "shrd eax, edx, 14" \
+    parm nomemory [eax][ebx][esi][edi] \
+    modify exact [eax ebx edx esi];
+
+void rotatepoint(long pivot_x, long pivot_y, long x, long y, short angle,
+                 long *out_x, long *out_y) {
+    long cosine = sintable[(angle + 2560) & 2047];
+    long sine = sintable[(angle + 2048) & 2047];
+
+    /* Each difference and negation wraps before the signed products. */
+    x = (long)((unsigned long)x - (unsigned long)pivot_x);
+    y = (long)((unsigned long)y - (unsigned long)pivot_y);
+    *out_x = dmulscale14(x, cosine, (long)(0UL - (unsigned long)y), sine)
+           + (unsigned long)pivot_x;
+    *out_y = dmulscale14(y, cosine, x, sine) + (unsigned long)pivot_y;
+}
+
+#define MAXSECTORS 1024
+#define MAXSTATUS 1024
+#define MAXSPRITES 4096
+
+extern short headspritesect[], prevspritesect[], nextspritesect[];
+extern short headspritestat[], prevspritestat[], nextspritestat[];
+
+void initspritelists(void) {
+    long i;
+
+    /* The extra sector and status head entries own the unused slots. */
+    for (i = 0; i < MAXSECTORS; i++)
+        headspritesect[i] = -1;
+    headspritesect[MAXSECTORS] = 0;
+    for (i = 0; i < MAXSPRITES; i++) {
+        prevspritesect[i] = i - 1;
+        nextspritesect[i] = i + 1;
+        sprite[i].sectnum = MAXSECTORS;
+    }
+    prevspritesect[0] = -1;
+    nextspritesect[MAXSPRITES - 1] = -1;
+
+    for (i = 0; i < MAXSTATUS; i++)
+        headspritestat[i] = -1;
+    headspritestat[MAXSTATUS] = 0;
+    for (i = 0; i < MAXSPRITES; i++) {
+        prevspritestat[i] = i - 1;
+        nextspritestat[i] = i + 1;
+        sprite[i].statnum = MAXSTATUS;
+    }
+    prevspritestat[0] = -1;
+    nextspritestat[MAXSPRITES - 1] = -1;
+}
+
+int insertspritesect(short sectnum) {
+    short slot;
+    if (((long)sectnum >= MAXSECTORS) || (headspritesect[MAXSECTORS] == -1))
+        return -1;
+    slot = headspritesect[MAXSECTORS];
+    headspritesect[MAXSECTORS] = nextspritesect[slot];
+    if (headspritesect[MAXSECTORS] >= 0)
+        prevspritesect[headspritesect[MAXSECTORS]] = -1;
+    prevspritesect[slot] = -1;
+    nextspritesect[slot] = headspritesect[sectnum];
+    if (headspritesect[sectnum] >= 0)
+        prevspritesect[headspritesect[sectnum]] = slot;
+    headspritesect[sectnum] = slot;
+    sprite[slot].sectnum = sectnum;
+    return slot;
+}
+
+int insertspritestat(short statnum) {
+    short slot;
+    if (((long)statnum >= MAXSTATUS) || (headspritestat[MAXSTATUS] == -1))
+        return -1;
+    slot = headspritestat[MAXSTATUS];
+    headspritestat[MAXSTATUS] = nextspritestat[slot];
+    if (headspritestat[MAXSTATUS] >= 0)
+        prevspritestat[headspritestat[MAXSTATUS]] = -1;
+    prevspritestat[slot] = -1;
+    nextspritestat[slot] = headspritestat[statnum];
+    if (headspritestat[statnum] >= 0)
+        prevspritestat[headspritestat[statnum]] = slot;
+    headspritestat[statnum] = slot;
+    sprite[slot].statnum = statnum;
+    return slot;
+}
+
+int deletespritesect(short slot) {
+    if ((long)sprite[slot].sectnum == MAXSECTORS)
+        return -1;
+
+    if (headspritesect[sprite[slot].sectnum] == slot)
+        headspritesect[sprite[slot].sectnum] = nextspritesect[slot];
+
+    if (prevspritesect[slot] >= 0)
+        nextspritesect[prevspritesect[slot]] = nextspritesect[slot];
+    if (nextspritesect[slot] >= 0)
+        prevspritesect[nextspritesect[slot]] = prevspritesect[slot];
+
+    if (headspritesect[MAXSECTORS] >= 0)
+        prevspritesect[headspritesect[MAXSECTORS]] = slot;
+    prevspritesect[slot] = -1;
+    nextspritesect[slot] = headspritesect[MAXSECTORS];
+    headspritesect[MAXSECTORS] = slot;
+
+    sprite[slot].sectnum = MAXSECTORS;
+    return 0;
+}
+
+int deletespritestat(short slot) {
+    if ((long)sprite[slot].statnum == MAXSTATUS)
+        return -1;
+
+    if (headspritestat[sprite[slot].statnum] == slot)
+        headspritestat[sprite[slot].statnum] = nextspritestat[slot];
+
+    if (prevspritestat[slot] >= 0)
+        nextspritestat[prevspritestat[slot]] = nextspritestat[slot];
+    if (nextspritestat[slot] >= 0)
+        prevspritestat[nextspritestat[slot]] = prevspritestat[slot];
+
+    if (headspritestat[MAXSTATUS] >= 0)
+        prevspritestat[headspritestat[MAXSTATUS]] = slot;
+    prevspritestat[slot] = -1;
+    nextspritestat[slot] = headspritestat[MAXSTATUS];
+    headspritestat[MAXSTATUS] = slot;
+
+    sprite[slot].statnum = MAXSTATUS;
+    return 0;
+}
+
+/* The aperture read replaces AL. The one-bit mask selects only those
+ * eight bits, so the upper register bits do not affect the color. */
+extern long readplane(long);
+#pragma aux readplane = "mov al, byte ptr [edi]" parm nomemory [edi] value [eax] modify exact [eax]
+
+/* Adapted from Deer-RE (7258d93), with the bit mask computed directly. */
+long readpixel16(long p) {
+    long mask = 1L << ((p & 7) ^ 7);
+    long color;
+
+    if (qsetmode == 480 && ydim16 <= 336 && p >= 640 * 336)
+        p -= 640 * 336;
+    else
+        p += pageoffset;
+    p >>= 3;
+
+    koutp(0x3ce, 4);
+    koutp(0x3cf, 0);
+    color = (readplane(p + 0xa0000) & mask) > 0;
+    koutp(0x3cf, 1);
+    color += ((readplane(p + 0xa0000) & mask) > 0) << 1;
+    koutp(0x3cf, 2);
+    color += ((readplane(p + 0xa0000) & mask) > 0) << 2;
+    koutp(0x3cf, 3);
+    color += ((readplane(p + 0xa0000) & mask) > 0) << 3;
+    return color;
+}
+
+/* PowerSlave uses option 5 for the four stereo banks. The planar paths
+ * clear all pages, even when only one bank is currently visible. */
+void clearallviews(unsigned long color) {
+    long i;
+
+    if (qsetmode != 200)
+        return;
+    color += color << 8;
+    color += color << 16;
+    if (stereofps) {
+        if (ooption0 == 5) {
+            for (i = 0; i < 4; i++) {
+                outpw(0x3d4, 0x35 + (i << 8));
+                clearbuf(0xa0000, 65536 >> 2, 0);
+            }
+        }
+        clearbuf(screen, 128000 >> 2, color);
+    } else {
+        if (vidoption == 0) {
+            outpw(0x3c4, 0x0f02);
+            clearbuf(0xa0000, 65536 >> 2, 0);
+        }
+        if ((int)vidoption == 1)
+            clearbuf(frameplace, (xdim * ydim) >> 2, 0);
+        if ((int)vidoption == 2) {
+            for (i = 0; i < 4; i++) {
+                koutp(0x3cd, i);
+                clearbuf(0xa0000, 64000 >> 2, 0);
+            }
+        }
+        if ((int)vidoption == 3) {
+            for (i = 0; i < 4; i++) {
+                outpw(0x3ce, 9 + (i << 12));
+                clearbuf(0xa0000, 64000 >> 2, 0);
+            }
+        }
+        if ((int)vidoption == 4) {
+            for (i = 0; i < 4; i++) {
+                outpw(0x3d4, 0x35 + (i << 8));
+                clearbuf(0xa0000, 64000 >> 2, 0);
+            }
+        }
+    }
+    faketimerhandler();
 }

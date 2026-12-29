@@ -7,7 +7,6 @@ from c_restoration import (
 )
 from check_cache_link import check_cache
 from wlink_coverage import verify_module
-from wlink_coverage import verify_module
 from wlink_program import check_alignment, check_archive, check_program, ordered_modules, read_test_image
 from wlink_verification import compare_object, contributions, require, verify_object
 
@@ -69,7 +68,7 @@ def check(stage, *, european=False):
         # then covers the complete object in WCC order, including all calls.
         code, size = link_code_section(blob, unit, release, info, spans[release], debug)
         calls, records = compare_object(image, symbols, parts, code, blob)
-        require((len(unit["functions"]), size, calls, records) == (47, 10458, 65, 357),
+        require((len(unit["functions"]), size, calls, records) == (55, 12109, 66, 444),
                 "Unexpected engine coverage")
         print(f"{release} engine: {size} bytes, {calls} calls, {records} WLINK LE relocations MATCH")
 

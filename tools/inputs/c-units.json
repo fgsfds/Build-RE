@@ -1006,8 +1006,17 @@
         "transmaskvline_",
         "transmaskwallscan_",
         "printext_",
-        "krecip_"
-      ]
+        "krecip_",
+        "rotatepoint_",
+        "initspritelists_",
+        "insertspritesect_",
+        "insertspritestat_",
+        "deletespritesect_",
+        "deletespritestat_",
+        "readpixel16_",
+        "clearallviews_"
+      ],
+      "shared_returns": 13
     },
     {
       "name": "queen",

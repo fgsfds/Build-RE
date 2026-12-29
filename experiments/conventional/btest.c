@@ -25,6 +25,9 @@ extern int nextsectorneighborz(short, long, short, short);
 extern void dragpoint(short, long, long);
 extern int setsprite(short, long, long, long);
 extern int deletesprite(short);
+extern void initspritelists(void);
+extern void rotatepoint(long, long, long, long, short, long *, long *);
+extern void clearallviews(unsigned long);
 extern long clippoly4(long, long, long, long);
 extern int clipinsidebox(long, long, short, long);
 extern void addclipline(long, long, long, long, short);
@@ -40,6 +43,9 @@ extern void printext256(long, long, short, short, const char *, unsigned char);
 sectortype sector[2];
 walltype wall[8];
 spritetype sprite[4096];
+short headspritesect[1025], prevspritesect[4096], nextspritesect[4096];
+short headspritestat[1025], prevspritestat[4096], nextspritestat[4096];
+unsigned char vidoption;
 short numsectors, numwalls, clipnum, clipobjectval[1];
 long rx1[16], ry1[16], rx2[16], ry2[16];
 long clipx1[1], clipy1[1], clipx2[1], clipy2[1];
@@ -73,28 +79,38 @@ static long angleWidth, aspectRatio;
 void makeradarang(long width) { angleWidth = width; }
 void setaspect(long aspect) { aspectRatio = aspect; }
 
-/* One free sprite slot, shared by the sector and status callbacks. */
-int insertspritesect(int sectorNumber) {
-    if (sprite[0].sectnum != 1024) return -1;
-    sprite[0].sectnum = sectorNumber;
+static int sprite_lists(void) {
+    int i;
+
+    initspritelists();
+    for (i = 0; i < 1024; i++)
+        if (headspritesect[i] != -1 || headspritestat[i] != -1) return 70;
+    if (headspritesect[1024] || headspritestat[1024]) return 71;
+    if (deletesprite(0) != -1 || insertsprite(1024, 1024) != -1) return 72;
+    for (i = 0; i < 4096; i++)
+        if (insertsprite(1, 8) != i) return 73;
+    if (insertsprite(1, 8) != -1 || headspritesect[1024] != -1 ||
+        headspritestat[1024] != -1 || headspritesect[1] != 4095 || headspritestat[8] != 4095)
+        return 74;
+    if (deletesprite(13) || nextspritesect[14] != 12 || prevspritesect[12] != 14 ||
+        nextspritestat[14] != 12 || prevspritestat[12] != 14) return 75;
+    if (insertsprite(0, 7) != 13 || headspritesect[0] != 13 || headspritestat[7] != 13)
+        return 76;
+    if (deletesprite(4095) || headspritesect[1] != 4094 || headspritestat[8] != 4094 ||
+        prevspritesect[4094] != -1 || prevspritestat[4094] != -1) return 77;
     return 0;
 }
 
-int insertspritestat(int status) {
-    if (sprite[0].statnum != 1024) return -1;
-    sprite[0].statnum = status;
-    return 0;
-}
+static int rotation(void) {
+    long x, y;
 
-int deletespritesect(int slot) {
-    if (slot || sprite[0].sectnum == 1024) return -1;
-    sprite[0].sectnum = 1024;
-    return 0;
-}
-
-int deletespritestat(int slot) {
-    if (slot || sprite[0].statnum == 1024) return -1;
-    sprite[0].statnum = 1024;
+    sintable[1536] = -16384;
+    rotatepoint(7, -3, 10, 2, -512, &x, &y);
+    if (x != 12 || y != -6) return 78;
+    /* The negative product sum rounds down only after addition. */
+    sintable[256] = sintable[768] = 11585;
+    rotatepoint(7, -3, 10, 2, 256, &x, &y);
+    if (x != 5 || y != 2) return 79;
     return 0;
 }
 
@@ -134,8 +150,7 @@ static int geometry(void) {
     addclipline(10, -11, 12, -13, 7);
     if (clipnum != 1 || clipobjectval[0] != 7 || clipy2[0] != -13) return 3;
     if (!clipinsidebox(127, 64, 1, 5) || clipinsidebox(30, 64, 1, 5)) return 4;
-    for (i = 0; i < 4096; i++) sprite[i].statnum = 1024;
-    sprite[0].sectnum = 1024;
+    initspritelists();
     if (insertsprite(0, 8) || changespritestat(0, 1) || sprite[0].statnum != 1) return 5;
     if (setsprite(0, 160, 40, 123) || sprite[0].sectnum != 1 || sprite[0].z != 123) return 6;
     if (setsprite(0, 300, 50, 0) != -1 || sprite[0].sectnum != 1) return 7;
@@ -210,6 +225,7 @@ static int display(void) {
     angleWidth = 0;
     setview(1, 0, 12, 6);
     if (angleWidth || startumost[1] || startdmost[12] != 7 || startdmost[13]) return 44;
+    clearallviews(9);
     clearview(3);
     if (timer || pixels[0]) return 21;
     qsetmode = 200;
@@ -223,6 +239,13 @@ static int display(void) {
     smalltextfont[8 * 'B'] = 0x48;
     printext256(9, 0, 21, 22, "B", 1);
     if (pixels[8] != 21 || pixels[9] != 22 || pixels[11] != 21 || pixels[121] != 22) return 25;
+
+    vidoption = 1;
+    clearallviews(9);
+    if (timer != 2) return 80;
+    for (i = 0; i < sizeof(pixels); i++)
+        if (pixels[i]) return 81;
+    vidoption = 0;
     return 0;
 }
 
@@ -414,7 +437,6 @@ static int masked_wall(void) {
 }
 
 extern void printext(long, long, const unsigned char *, short, unsigned char);
-unsigned char vidoption;
 long chainsiz, numpages;
 
 static int tile_text(void) {
@@ -464,6 +486,8 @@ int main(void) {
     if (animateoffs(0, 0) != 1 || getangle(1, -1) != 1792) return 33;
     getmousevalues(&dx, &dy, &buttons);
     if (dx || dy || buttons) return 34;
+    if ((result = sprite_lists()) != 0) return result;
+    if ((result = rotation()) != 0) return result;
     if ((result = geometry()) != 0) return result;
     if ((result = clipquad()) != 0) return result;
     if ((result = tiles()) != 0) return result;

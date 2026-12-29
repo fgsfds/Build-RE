@@ -25,6 +25,7 @@ if str(TOOLS) not in sys.path:
 from build_powerslave import TARGETS, assemble, assemble_spans, select_nasm
 import audio_random_data
 import c_inline
+import c_shared_returns
 from c_inline import has_inline_asm
 from c_literals import module_at, ordered_literals, resolve_literal
 from c_storage import callback_targets, data_targets, verify_storage, verify_table
@@ -753,6 +754,12 @@ def link_code_functions(obj_bytes, unit, release, target_info, release_spans, de
         raise ValueError(f"{tables['span_name']}: assembled reference size or SHA-256 mismatch")
 
     fixups = [f for f in read_fixups(obj_bytes) if f.segment == code_idx]
+    returns = {}
+    if "shared_returns" in unit:
+        returns = c_shared_returns.verify(
+            ROOT / "src" / tables["span_name"], tables["bindings"], ref_code,
+            ref_pubs, code, got_pubs, fixups, selected_fns, unit["shared_returns"],
+        )
     matched = bytearray()
     for fn in selected_fns:
         if fn not in ref_pub_map or fn not in got_pub_map:
@@ -792,7 +799,7 @@ def link_code_functions(obj_bytes, unit, release, target_info, release_spans, de
                 raise ValueError(
                     f"{unit['name']} ({release}) {fn}: size {len(got_slice)} != expected {len(ref_slice)}"
                 )
-        if got_slice != ref_slice:
+        if not c_shared_returns.compare(got_slice, ref_slice, returns.get(fn, ())):
             diff_off = next(i for i, (a, b) in enumerate(zip(got_slice, ref_slice)) if a != b)
             raise ValueError(
                 f"{unit['name']} ({release}) {fn}: byte mismatch at +{diff_off:#x} "

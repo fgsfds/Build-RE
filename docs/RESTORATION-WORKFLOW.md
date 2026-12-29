@@ -88,6 +88,13 @@ validation. Use a per-release function selection when some publics match
 elsewhere. Omitted releases retain their original assembly and earn no C
 credit for that unit.
 
+For a partial GNU assembly module with compiler-shared returns, compare
+the plugin's `omf-returns` evidence with the actual function boundaries.
+Only set `shared_returns` to a positive count when the
+[dual assembly check](C-RESTORATION-PROGRESS.md#shared-engine-returns)
+covers the entire compiled object, every branch and both owning functions.
+Do not mask changed branch operands or add jump targets to placement data.
+
 For an isolated fixed-profile family use the plugin's `references/probes.md`.
 Start with a control and up to 15 spread variants. Use `omf-review` on
 standalone CODE+BSS objects or `diff` for a single pair. Add

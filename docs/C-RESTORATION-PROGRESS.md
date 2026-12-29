@@ -9,30 +9,30 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 108,443 | 115,367 | 107,656 |
-| ASM to reconstruct | 323,329 | 320,613 | 318,957 |
-| ASM to keep | 15,111 | 15,157 | 15,111 |
-| WMAKE / WLINK | 83,263 | 84,271 | 83,520 |
+| Restored C | 110,036 | 116,960 | 109,249 |
+| ASM to reconstruct | 321,678 | 318,962 | 317,306 |
+| ASM to keep | 15,169 | 15,215 | 15,169 |
+| WMAKE / WLINK | 84,914 | 85,922 | 85,171 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **75.259% remains in assembly**
-including inline code. The retained assembly total includes 815 inline bytes in
-each PowerSlave release and 861 in Exhumed.
+Across all 1,339,744 instruction bytes, **74.902% remains in assembly**
+including inline code. The retained assembly total includes 873 inline bytes in
+each PowerSlave release and 919 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
 WMAKE / WLINK measures the overlapping share verified by the [thirty-three
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 3,070 for US retail, 3,095 for Exhumed
-and 3,066 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
+The native relocation counts are 3,157 for US retail, 3,182 for Exhumed
+and 3,153 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
 each have a separate program for every release. The bubble, calendar,
 engine, event, map, object, stream and text programs each cover two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings).
-Of the 251,054 bytes across the releases, 238,552 also count toward C.
-The 12,502 remaining bytes comprise 9,951 bytes of retained Build
+Of the 256,007 bytes across the releases, 243,331 also count toward C.
+The 12,676 remaining bytes comprise 9,951 bytes of retained Build
 rasterizer assembly, 639 bytes of HMI interrupt helpers,
-1,494 inline engine bytes, 366 inline map bytes, 44 bytes of DOS clock access,
+1,668 inline engine bytes, 366 inline map bytes, 44 bytes of DOS clock access,
 six bytes from Watcom stack allocations and the two-byte Exhumed video
 interrupt.
 The test drivers and precompiled runtime receive no credit. The complete
@@ -74,9 +74,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 110,210 | 445,051 | 108,443 |
-| Exhumed EU retail | 117,180 | 449,309 | 115,367 |
-| September 24 modified | 109,423 | 439,915 | 107,656 |
+| PowerSlave US retail | 111,861 | 445,051 | 110,036 |
+| Exhumed EU retail | 118,831 | 449,309 | 116,960 |
+| September 24 modified | 111,074 | 439,915 | 109,249 |
 
 The verifier counts the union of the matched spans. In each release
 952 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -527,6 +527,38 @@ under [BUILDLIC.TXT](../BUILDLIC.TXT). Lot7P uses a different ray crossing
 test. [PowerSlaveEX](https://github.com/svkaiser/PowerslaveEX) implements
 the console game with its own collision system.
 
+### Shared engine returns
+
+The [sprite lists and rotation](https://github.com/fgsfds/Fate-RE/tree/0469d1eebf97b7ba834a68067f9d66738e719351/src/engine)
+adapt Fate's complete-function variants. The sector and status arrays
+each have a free-list head at index 1024. Both use PowerSlave's 43-byte
+sprite. [Deer's planar reader](https://github.com/fgsfds/Deer-RE/blob/7258d93ae6fc1aadf2d365bdbf64a8419ff59380/src/build/engine.c#L2591)
+computes the same mask through a table. PowerSlave shifts a one-bit
+mask and uses option 5 for four stereo banks in `clearallviews`.
+
+| Procedures | C | Inline | Native LE records |
+| --- | ---: | ---: | ---: |
+| `initspritelists`, sector and status insertion and deletion | 951 | 0 | 70 |
+| `rotatepoint` | 116 | 30 | 2 |
+| `readpixel16` | 198 | 13 | 3 |
+| `clearallviews` | 328 | 15 | 12 |
+| Total per release | 1,593 | 58 | 87 |
+
+Watcom shares a stack release, three register pops and `RET 12` between
+`rotatepoint` and `clipinsideboxline`. Twelve more branches enter the
+last five pops and return of `transmaskvline`. These assembler-local jumps
+have no OMF or LE fixups. Their displacements depend on which other
+functions the compiler includes.
+
+The [return check](../tools/c_shared_returns.py) assembles the complete
+symbolic module in original order, then in compiler order with the remaining
+procedures last. The original assembly must still match its full hash.
+All compiler bytes outside OMF fixups must equal the second assembly.
+Each shared jump must enter the same instruction in the same selected
+procedure with the same complete stack cleanup. Both the branch and exit
+must be free of fixups. All other bytes, including resolved OMF fields,
+still face the original comparison. Neither assembly is a WLINK input.
+
 ### Port library and intrinsics
 
 The [Deer-RE port routines](https://github.com/fgsfds/Deer-RE/tree/5dfb6e060e42494631285ffcd43c36fa3b0e6654/src/runtime)
@@ -538,9 +570,9 @@ through EAX and EBX. Exhumed calls the intrinsics directly. The
 register declarations emit no instructions. The two [WLIB profiles](../experiments/conventional/README.md)
 contribute 33 and 29 bytes respectively, with no LE records.
 
-The engine uses the `outpw` intrinsic for 108 word writes per release.
-That moves 216 bytes from handwritten inline assembly to compiler output
-without changing the machine code. `plotpixel` still calls the library.
+The engine emits 112 word writes per release through the `outpw`
+intrinsic. Eight further word writes are inside measured inline helpers.
+`plotpixel` still calls the library.
 For byte writes the intrinsic narrows some inputs to AL, changing the
 instruction stream. Keep those explicit helpers. Hardware paths receive
 static checks only.
@@ -1081,7 +1113,7 @@ range into the verified function. It counts shared instructions once.
 
 | Module | Measured instructions per release | Bytes |
 | --- | --- | ---: |
-| [engine.c](../src/c/engine.c) | Six absolute values, DOS mouse calls, print screen, VGA mode, plane and palette writes, pixel access, fills, scaling, stereo copies, fixed-point division, square root, reciprocal, shade scaling and tile marking | 498 |
+| [engine.c](../src/c/engine.c) | Six absolute values, DOS mouse calls, print screen, VGA mode, plane and palette writes, pixel access, fills, scaling, stereo copies, fixed-point division, square root, reciprocal, shade scaling, tile marking and two rotation products | 556 |
 | [gtctm.c](../src/c/gtctm.c) | DOS date and time interrupts and register packing | 44 EU only |
 | [cdaudio.c](../src/c/cdaudio.c) | Video mode reset on a missing MSCDEX driver | 2 EU only |
 | [light.c](../src/c/light.c) | Five absolute values in `TintPalette` | 30 |
