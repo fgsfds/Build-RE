@@ -107,16 +107,18 @@ class RuntimeTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     qc.require_runtime_editions(changed)
 
-    def test_only_out_is_inline(self):
+    def test_port_writes_use_intrinsics(self):
         for source, offset, opcode in (("write_port_byte", 10, b"\xee"), ("write_port_word", 7, b"\x66\xef")):
             item = entry(source)
-            self.assertEqual(item["inline_ranges"], [[offset, len(opcode)]])
+            self.assertEqual(build_c.inline_assembly_ranges(item), [])
             self.assertEqual(qc.PORT_WRITERS[source][1][offset:offset + len(opcode)], opcode)
-            self.assertEqual(build_c.c_byte_kinds(item).count(3), len(opcode))
+            self.assertEqual(build_c.c_byte_kinds(item).count(1), item["size"])
             src = (build_c.ROOT / item["source"]).read_bytes()
             build_c.validate_inline_assembly(item, src)
             with self.assertRaises(ValueError):
-                build_c.validate_inline_assembly(item, src.replace(b'"out ', b'"nop" "out '))
+                build_c.validate_inline_assembly(item, src.replace(b"intrinsic(outp", b"intrinsic(inp"))
+            with self.assertRaises(ValueError):
+                build_c.validate_inline_assembly(item, src + b'\n#pragma aux write = "out dx,al"')
             with self.assertRaises(ValueError):
                 build_c.c_byte_kinds(dict(item, inline_ranges=[[offset-1, len(opcode)]]))
 

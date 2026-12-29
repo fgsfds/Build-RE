@@ -54,19 +54,19 @@ class PortReaderTests(unittest.TestCase):
     def test_exact_source_form_and_inline_ranges(self):
         for source in SOURCES:
             e=REPLACEMENTS[source];data=Path(e['source']).read_bytes();validate_inline_assembly(e,data);kinds=c_byte_kinds(e)
-            self.assertEqual((kinds.count(1),kinds.count(2),kinds.count(3)),(5,0,e['size']-5))
+            self.assertEqual((kinds.count(1),kinds.count(2),kinds.count(3)),(e['size'],0,0))
             for key,value in [('inline_ranges',[]),('inline_ranges',[[3,1]]),('inline_ranges',[[3.0,e['size']-5]]),('inline_ranges',[[2,e['size']-5]]),('profile','watcom-9.5b-frame'),('data_ranges',[[0,1]]),('size',e['size']-1),('symbol','other_'),('headers',['other.h'])]:
                 with self.subTest(key=key,value=value),self.assertRaises(ValueError):c_byte_kinds(dict(e,**{key:value}))
-            for bad in (data.replace(b'"sub eax,eax"',b'"xor eax,eax"'),data.replace(b'"in ',b'"out '),data+b'\n'+CALLBACK_INLINE_PRAGMA.encode(),data+b'\n#pragma aux payload = 0x31 0xc0'):
+            for bad in (data.replace(b'intrinsic(inp',b'intrinsic(outp'),data+b'\n#pragma aux read = "in al,dx"',data+b'\n'+CALLBACK_INLINE_PRAGMA.encode(),data+b'\n#pragma aux payload = 0x31 0xc0'):
                 with self.assertRaises(ValueError):validate_inline_assembly(e,bad)
     def test_only_compiler_bytes_earn_c_credit_and_joins_count_once(self):
         for source in SOURCES:
             size=len(fragment(source));pieces=[dict(assembly=0,start=0,offset=0,size=4),dict(assembly=0,start=4,offset=4,size=size-4)]
             m=dict(assemblies=[dict(source=source)],images=[dict(version='unit',program='test',size=size,sha256='unit',pieces=pieces+pieces)])
             r=c_attribution(m,{source:fragment(source)})
-            self.assertEqual((r['c_code_bytes'],r['c_data_bytes'],r['inline_assembly_instruction_bytes'],r['c_total_bytes']),(5,0,size-5,5))
+            self.assertEqual((r['c_code_bytes'],r['c_data_bytes'],r['inline_assembly_instruction_bytes'],r['c_total_bytes']),(size,0,0,size))
         m=json.loads(Path('tools/game_build_manifest.json').read_text());r=c_attribution(m,{s:fragment(s) for s in SOURCES})
-        self.assertEqual((r['c_code_bytes'],r['c_data_bytes'],r['inline_assembly_instruction_bytes']),(40,0,28))
+        self.assertEqual((r['c_code_bytes'],r['c_data_bytes'],r['inline_assembly_instruction_bytes']),(68,0,0))
         self.assertEqual(c_attribution(m,{})['inline_assembly_instruction_bytes'],0)
     def fixture(self):
         # Synthetic CODE placements isolate validation, including a boundary-
@@ -134,5 +134,5 @@ class PortReaderTests(unittest.TestCase):
         with patch('qualify_c.PORT_READER_CODE_ANCHORS',{key:pins for key in keys}),patch.dict('qualify_c.TARGETS',{key:hashlib.sha256(blob).hexdigest() for key in keys}),patch('qualify_c.parse',return_value=(SimpleNamespace(code_size=8192),[[],[]],0)),patch('qualify_c.json.loads',return_value=manifest),patch('qualify_c.MAP_LOAD_LAYOUT',{key:(0,0,0,0x40c4) for key in keys}),patch('qualify_c.ENGINE_HELPER_LAYOUTS',rows),patch.object(Path,'read_bytes',return_value=blob):
             results=qualify('unused',{source:fragment(source) for source in SOURCES})
         self.assertEqual(len(results),8)
-        for r in results:self.assertEqual((r['c_instruction_bytes'],r['inline_assembly_instruction_bytes'],r['le_physical_fixup_records']),(5,r['size']-5,0))
+        for r in results:self.assertEqual((r['c_instruction_bytes'],r['inline_assembly_instruction_bytes'],r['le_physical_fixup_records']),(r['size'],0,0))
 if __name__=='__main__':unittest.main()

@@ -19,16 +19,22 @@ class NativeEngine(unittest.TestCase):
         required = {b.symbol for _, units in native.UNITS.values() for stem in units.values()
                     if stem in omf.ENGINE_MODULES for b in omf.ENGINE_MODULES[stem][1]
                     if getattr(b, "kind", "abs32") == "abs32"}
+        audio = [omf.GAME_AUDIO[name] for name in omf.DMA_PAIR] + [omf.AUDIO_SERVICES["load_sample_file"]]
+        required.update(b.symbol for _, bindings, _, _ in audio for b in bindings if b.kind == "abs32")
         self.assertEqual(set(expected), required)
         self.assertEqual(expected["_lot7p_effect_remap"], 0x3060)
         self.assertEqual(native.STATE["_lot7p_effect_remap"], 4096)
         self.assertEqual(expected["_lot7p_sine"], 0x8060)
         self.assertEqual(expected["_lot7p_walls"], 0x61c08)
         self.assertEqual(expected["_lot7p_sectors"], 0x81c08)
-        self.assertEqual(expected["_lot7p_sector_count"], 0x8ad4a)
+        self.assertEqual(expected["_lot7p_sector_count"], 0x8ad58)
+        self.assertEqual(expected["_lot7p_audio_dma_cursor"], 0x89c08)
+        self.assertEqual(expected["_lot7p_audio_dma_end"], 0x89c0c)
+        self.assertEqual(expected["_lot7p_sample_cache"], 0x89c10)
+        self.assertEqual(expected["_lot7p_dsp_base_port"], 0x8ad4c)
         self.assertEqual(expected["_lot7p_tile_file_offset"], 0x5c408)
-        self.assertEqual(expected["_lot7p_real_mode_registers"], 0x89cb0)
-        self.assertEqual(expected["_lot7p_network_regs"], 0x89ce2)
+        self.assertEqual(expected["_lot7p_real_mode_registers"], 0x89cbc)
+        self.assertEqual(expected["_lot7p_network_regs"], 0x89cee)
         self.assertEqual(native.STATE["_lot7p_slot_to_node"], 17 * 2)
         self.assertFalse(any(tag in (0xa1, 0x9d) for tag, _ in records))
         omf.check_legacy_flat_records(module(records), records, native.STATE_HEADERS)
@@ -98,6 +104,14 @@ class NativeEngine(unittest.TestCase):
         for owner in native.ENGINE_CALLEES:
             with self.assertRaises(ValueError):
                 native.engine_callees(symbols | {owner: {}})
+
+    def test_dma_pair_must_remain_adjacent(self):
+        first, second = "lot7p_begin_audio_dma_", "lot7p_program_audio_dma_"
+        native.check_audio_publics("audio_dma", {first: 2000, second: 2078})
+        for wrong in ({second: 2078}, {first: 2000}, {first: 2000, second: 2080},
+                      {first: 2000, second: 2078, "extra_": 2281}):
+            with self.assertRaises(ValueError):
+                native.check_audio_publics("audio_dma", wrong)
 
     def test_sector_search_calls_the_linked_point_query(self):
         fragment = omf.EngineExitFragment(*omf.ENGINE_MODULES["sector_and_input"])

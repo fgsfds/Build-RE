@@ -688,6 +688,75 @@ def extract_audio_service(blob, stem, symbol, bindings):
     return AUDIO_SERVICE_SWITCHES.get(stem, Mixed32Fragment)(code, operands)
 
 
+# The game drives the DSP directly. The first DMA entry computes the
+# page-bounded length, then falls through to the second public.
+DMA_PAIR = ("begin_audio_dma", "program_audio_dma")
+GAME_AUDIO = {
+    "begin_audio_dma": ("lot7p_begin_audio_dma_", tuple(
+        Mixed32Binding("abs32", site, "_lot7p_" + label.lower(), label, "src/game/audio_interrupt.asm")
+        for site, label in ((1, "AUDIO_DMA_CURSOR"), (6, "AUDIO_DMA_CURSOR"), (14, "AUDIO_DMA_END"),
+                            (20, "AUDIO_DMA_CURSOR"), (28, "AUDIO_DMA_END"), (40, "AUDIO_DMA_END"),
+                            (46, "AUDIO_DMA_CURSOR"), (54, "AUDIO_DMA_CURSOR"), (74, "AUDIO_DMA_CURSOR"))),
+        "4a70f8b62235bcad7e8ba9c50c231f001d3179a8cff35cd9584dd8dfc08a5be0", 78),
+    "program_audio_dma": ("lot7p_program_audio_dma_", tuple(
+        Mixed32Binding("abs32", site, "_lot7p_dsp_base_port", "DSP_BASE_PORT", "src/game/initialize_audio.asm")
+        for site in (137, 160, 183)),
+        "4a89a92b657e70cffaf94d7b9706e4be162875028f939f291dc41aeb80f563c3", 203),
+    "shutdown_audio": ("lot7p_shutdown_audio_", (
+        *audio_service_operands(
+            (5, "abs32", "_lot7p_audio_device", "AUDIO_DEVICE", "initialize_audio"),
+            (22, "abs32", "_lot7p_dsp_base_port", "DSP_BASE_PORT", "initialize_audio"),
+            (41, "abs32", "_lot7p_audio_dos_segment", "AUDIO_DOS_SEGMENT", "engine_data"),
+            (58, "abs32", "_lot7p_audio_dos_selector", "AUDIO_DOS_SELECTOR", "initialize_audio"),
+            (67, "abs32", "_lot7p_audio_dos_segment", "AUDIO_DOS_SEGMENT", "engine_data"),
+            (76, "abs32", "_lot7p_saved_pic_mask", "SAVED_PIC_MASK", "initialize_audio"),
+            (92, "rel32", "lot7p_disable_interrupts_", "DISABLE_INTERRUPTS", "runtime_entry")),
+        Mixed32Binding("abs32", 99, "_lot7p_saved_audio_vector", "SAVED_AUDIO_VECTOR_SELECTOR",
+                       "src/game/initialize_audio.asm", 4),
+        *audio_service_operands(
+            (105, "abs32", "_lot7p_saved_audio_vector", "SAVED_AUDIO_VECTOR_OFFSET", "initialize_audio"),
+            (115, "rel32", "lot7p_runtime_set_interrupt_vector_", "SET_INTERRUPT_VECTOR", "runtime_entry"),
+            (120, "rel32", "lot7p_enable_interrupts_", "ENABLE_INTERRUPTS", "runtime_entry"))),
+        "72a317a42af469214d1236a7ade4a82594afbe4b44ff5ba43fe9cd5ef8b9277b", 128),
+}
+GAME_AUDIO_HEADERS = {stem: "dsp.h" for stem in (*DMA_PAIR, "shutdown_audio")}
+
+
+def game_audio_sources(stem):
+    header = GAME_AUDIO_HEADERS.get(stem)
+    return ((b"C:\\" + header.encode("ascii"),) if header else ()) + (b"C:\\LEAF.C",)
+
+
+def game_audio_records(stem, code):
+    """Validate both sides of the fall-through even when asked for one span."""
+    group = DMA_PAIR if stem in DMA_PAIR else (stem,)
+    exports, operands = [], []
+    base = 0
+    for name in group:
+        public, fields, digest, size = GAME_AUDIO[name]
+        if sha256(code[base:base+size]).hexdigest() != digest:
+            raise ValueError("Wrong game audio body or object addend")
+        if base:
+            exports.append((public, base))
+        operands.extend(replace(b, offset=b.offset + base) for b in fields)
+        base += size
+    if len(code) != base:
+        raise ValueError("Unexpected bytes after game audio code")
+    cuts = {"begin_audio_dma": (175,), "shutdown_audio": (119,)}
+    return framed_external_records(GAME_AUDIO[group[0]][0], code, operands, None, game_audio_sources(stem),
+                                   cuts.get(group[0], ()), attributes=0x29, exports=exports)
+
+
+def extract_game_audio(blob, stem, symbol, bindings):
+    public, operands, _, size = GAME_AUDIO[stem]
+    records = read_legacy_flat_records(blob, game_audio_sources(stem))
+    code = b"".join(d[5:] for t, d in records if t == 0xa1 and d[:1] == b"\1")
+    if symbol != public or bindings != operands or records != game_audio_records(stem, code):
+        raise ValueError("Wrong game audio object, entry or operands")
+    offset = GAME_AUDIO[DMA_PAIR[0]][3] if stem == DMA_PAIR[1] else 0
+    return Mixed32Fragment(code[offset:offset + size], operands)
+
+
 class Fx11Fragment(SwitchTableFragment):
     internal_targets=((0, 60), (4, 60), (8, 126), (12, 188), (16, 188), (20, 95), (24, 60), (28, 157), (56, 0))
 
@@ -3460,7 +3529,7 @@ def pinned_mixed_bindings(records):
                                                 and type(item.get("symbol_addend", 0)) is int for item in records):
         return None
     for _, bindings, _, _ in (*PITCH_UNITS.values(), *DMA_PORT_UNITS.values(), *FX_DISPATCH_UNITS.values(),
-                                *AUDIO_SERVICES.values()):
+                                *AUDIO_SERVICES.values(), *GAME_AUDIO.values()):
         if records == declared_external_operands(bindings):
             return bindings
     for bindings in MATH_OPERANDS | SUPPORT_OPERANDS | PROLOGUE_OPERANDS | SPACEWARE_OPERANDS | MOUSE_OPERANDS:
@@ -8392,6 +8461,9 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    for stem, (public, operands, _, _) in GAME_AUDIO.items():
+        if symbol == public or bindings == operands:
+            return extract_game_audio(blob, stem, symbol, bindings)
     for stem, (public, operands, _, _) in AUDIO_SERVICES.items():
         if symbol == public or bindings == operands:
             return extract_audio_service(blob, stem, symbol, bindings)

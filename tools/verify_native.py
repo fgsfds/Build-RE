@@ -68,6 +68,9 @@ STATE = {
     "_lot7p_animation_goals": 512 * 4,
     "_lot7p_walls": 4096 * 32,
     "_lot7p_sectors": 1024 * 32,
+    "_lot7p_audio_dma_cursor": 4,
+    "_lot7p_audio_dma_end": 4,
+    "_lot7p_sample_cache": 4,
     "_lot7p_total_tile_bytes": 4,
     "_lot7p_forward_axis": 4,
     "_lot7p_strafe_axis": 4,
@@ -112,6 +115,7 @@ STATE = {
     "_lot7p_setup": 6,
     "_lot7p_status_heads": 1025 * 2,
     "_lot7p_sector_heads": 1025 * 2,
+    "_lot7p_dsp_base_port": 2,
     "_lot7p_network_ready": 2,
     "_lot7p_first_node": 2,
     "_lot7p_node_head": 2,
@@ -139,7 +143,7 @@ def state_symbols(offset=0):
 def state_records():
     definitions = [named_record(name) + pack("<IB", offset, 0) for name, offset in state_symbols().items()]
     # The compiler splits PUBDEFs by encoded name and record size.
-    cuts = (0, 8, 17, 25, 33, 41, 50, 58, 66, 74, 82, 91, len(definitions))
+    cuts = (0, 8, 17, 25, 33, 41, 49, 57, 65, 73, 81, 89, 97, len(definitions))
     publics = [(0x91, b"\1\5" + b"".join(definitions[i:j])) for i, j in zip(cuts, cuts[1:])]
     return flat_records(0, 0x29, STATE_HEADERS, publics, bss_size=sum(STATE.values()))
 
@@ -773,6 +777,19 @@ class AssembledSpan(LinkedSpan):
                 and original == self.assembly.bind(defines))
 
 
+GAME_AUDIO_EXPORTS = {
+    "audio_dma": {"lot7p_begin_audio_dma_": 0, "lot7p_program_audio_dma_": 78},
+    "load_sample_file": {"lot7p_load_sample_file_": 0},
+}
+
+
+def check_audio_publics(stem, symbols):
+    offsets = GAME_AUDIO_EXPORTS[stem]
+    first = symbols.get(next(iter(offsets)))
+    if first is None or symbols != {public: first + offset for public, offset in offsets.items()}:
+        raise ValueError("Wrong game audio publics or DMA fall-through")
+
+
 ENGINE_CALLEES = {
     "strtail": ("lot7p_strlen_",), "malloc": ("lot7p_allocate_memory_",),
     "artcache": ("lot7p_reset_tile_cache_", "lot7p_allocate_tile_"),
@@ -948,8 +965,10 @@ def verify(directory, compiled):
                 first = symbols[name].get("lot7p_format_exponent_")
                 if first is None or symbols[name] != {k: first+v for k, v in FIELD_PUBLICS.items()}:
                     raise ValueError("Displaced exponent or mantissa entry")
-            elif type(fresh) in (EngineFragment, EngineExitFragment):
-                if symbols[name] != {k: start+v for k, v in ENGINE_EXPORTS[stem].items()}:
+            elif stem in GAME_AUDIO_EXPORTS or type(fresh) in (EngineFragment, EngineExitFragment):
+                if stem in GAME_AUDIO_EXPORTS:
+                    check_audio_publics(stem, symbols[name])
+                elif symbols[name] != {k: start+v for k, v in ENGINE_EXPORTS[stem].items()}:
                     raise ValueError("Displaced engine public")
                 callees = engine_callees(symbols)
                 operands, writes = engine_targets(fresh, start, symbols["engstate"], callees, symbols[name])

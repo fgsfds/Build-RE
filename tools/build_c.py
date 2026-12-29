@@ -11,6 +11,7 @@ import subprocess
 
 from omf_leaf import (PITCH_UNITS, DMA_PORT_UNITS, FX_DISPATCH_UNITS,
                       AUDIO_SERVICES, AUDIO_SERVICE_HEADERS, AUDIO_SERVICE_SWITCHES,
+                      DMA_PAIR, GAME_AUDIO, GAME_AUDIO_HEADERS,
                       GF1_NOTE_INIT, GF1_SCALE_NOTE, GF1_NOTE_LOOPS, GF1_MODULES, GF1_HEADERS,
                       GF1_BEND, GF1_CALC_VIBRATO, GF1_VIBRATO_TICK, GF1_CALC_FC, GF1_STOP_NOTE_VOICE,
                       GF1_VOICE_STATUS, GF1_NOTE_STATUS, GF1_WAIT_NOTE_VOICE, GF1_STOP_NOTE,
@@ -317,6 +318,21 @@ def dos_entry(stem):
     return result
 
 
+def game_audio_entry(stem):
+    public, operands, digest, size = GAME_AUDIO[stem]
+    source = "audio_dma" if stem in DMA_PAIR else stem
+    entry = dict(source=f"src/c/{source}.c", symbol=public, size=size, sha256=digest,
+                 profile="watcom-9.5b-default", mixed32=declared_external_operands(operands))
+    if stem in GAME_AUDIO_HEADERS:
+        entry["headers"] = ["src/c/" + GAME_AUDIO_HEADERS[stem]]
+        entry["inline_ranges"] = {
+            "begin_audio_dma": [],
+            "program_audio_dma": [[132, 21], [155, 21], [178, 21]],
+            "shutdown_audio": [[17, 21], [51, 13]],
+        }[stem]
+    return entry
+
+
 def audio_service_entry(stem):
     public, operands, digest, size = AUDIO_SERVICES[stem]
     profile = "watcom-9.5b-default" if stem == "load_sample_file" else "watcom-9.5b-audiolib"
@@ -436,6 +452,25 @@ def gf1_entry(public):
         if public == GF1_STOP:
             entry["inline_ranges"][1:1] = [[135, 1], [150, 1]]  # DS around the event callback
     return entry
+
+
+PORT_INTRINSICS = {
+    "src/c/read_port_byte.c": ("inp", 8,
+        "c2fea8efd05d30a531673734e1bbf8b5af3c162cfae6bbad9160aab020bb54fc"),
+    "src/c/read_port_word.c": ("inpw", 9,
+        "2cfcf08c43044e1ff2f75d7ca28b346b5358a798452febc17a997033f4c9730b"),
+    "src/c/write_port_byte.c": ("outp", 14,
+        "1c5067f15c8a9792efb6f49e65d66e066970c8964034e869f5f840811c848d75"),
+    "src/c/write_port_word.c": ("outpw", 11,
+        "e45a282e4dfcbaf8c82000743d3f3941b66539f8142fee03a5cc10d0ff848da6"),
+}
+
+
+def port_entry(stem):
+    source = f"src/c/{stem}.c"
+    _, size, digest = PORT_INTRINSICS[source]
+    return dict(source=source, symbol=f"lot7p_{stem}_",
+                profile="watcom-9.5b-386", size=size, sha256=digest)
 
 
 REPLACEMENTS = {
@@ -2152,6 +2187,9 @@ REPLACEMENTS = {
     "src/game/stop_music_device.asm": audio_service_entry("stop_music_device"),
     "src/game/configure_music_callbacks_0.asm": audio_service_entry("configure_music_callbacks_0"),
     "src/game/load_sample_file.asm": audio_service_entry("load_sample_file"),
+    "src/game/begin_audio_dma.asm": game_audio_entry("begin_audio_dma"),
+    "src/game/program_audio_dma.asm": game_audio_entry("program_audio_dma"),
+    "src/game/shutdown_audio.asm": game_audio_entry("shutdown_audio"),
     "src/game/detect_fx_device.asm": fx_dispatch_entry("detect_fx_device"),
     "src/game/fx_operation_00.asm": fx_dispatch_entry("fx_operation_00"),
     "src/game/fx_operation_02.asm": fx_dispatch_entry("fx_operation_02"),
@@ -2311,32 +2349,8 @@ REPLACEMENTS = {
             }
         ]
     },
-    "src/game/read_port_byte.asm": {
-        "source": "src/c/read_port_byte.c",
-        "symbol": "lot7p_read_port_byte_",
-        "size": 8,
-        "sha256": "c2fea8efd05d30a531673734e1bbf8b5af3c162cfae6bbad9160aab020bb54fc",
-        "profile": "watcom-9.5b-386",
-        "inline_ranges": [
-            [
-                3,
-                3
-            ]
-        ]
-    },
-    "src/game/voice_support_35c58.asm": {
-        "source": "src/c/read_port_word.c",
-        "symbol": "lot7p_read_port_word_",
-        "size": 9,
-        "sha256": "2cfcf08c43044e1ff2f75d7ca28b346b5358a798452febc17a997033f4c9730b",
-        "profile": "watcom-9.5b-386",
-        "inline_ranges": [
-            [
-                3,
-                4
-            ]
-        ]
-    },
+    "src/game/read_port_byte.asm": port_entry("read_port_byte"),
+    "src/game/voice_support_35c58.asm": port_entry("read_port_word"),
     "src/game/set_voice_callback.asm": {
         "source": "src/c/set_voice_callback.c",
         "symbol": "lot7p_set_voice_callback_",
@@ -5062,32 +5076,8 @@ REPLACEMENTS = {
             }
         ]
     },
-    "src/game/write_port_byte.asm": {
-        "source": "src/c/write_port_byte.c",
-        "symbol": "lot7p_write_port_byte_",
-        "profile": "watcom-9.5b-386",
-        "size": 14,
-        "sha256": "1c5067f15c8a9792efb6f49e65d66e066970c8964034e869f5f840811c848d75",
-        "inline_ranges": [
-            [
-                10,
-                1
-            ]
-        ]
-    },
-    "src/game/write_port_word.asm": {
-        "source": "src/c/write_port_word.c",
-        "symbol": "lot7p_write_port_word_",
-        "profile": "watcom-9.5b-386",
-        "size": 11,
-        "sha256": "e45a282e4dfcbaf8c82000743d3f3941b66539f8142fee03a5cc10d0ff848da6",
-        "inline_ranges": [
-            [
-                7,
-                2
-            ]
-        ]
-    },
+    "src/game/write_port_byte.asm": port_entry("write_port_byte"),
+    "src/game/write_port_word.asm": port_entry("write_port_word"),
     "src/game/voice_support_3608c.asm": voice_entry(VOICE_IDLE_PUBLIC),
     "src/game/voice_operation_30a2c.asm": voice_entry(VOICE_READ_PUBLIC),
     "src/game/voice_operation_309f0.asm": voice_entry(VOICE_WRITE_PUBLIC),
@@ -5263,46 +5253,16 @@ INLINE_ASSEMBLY_FORMS={source:dict(symbol=public,size=40,
     sha256='8f640d557a0710f0abf9231f2422eb5da925409b2c33a12599b9aae98645e3c2',
     profile='watcom-9.5b-386-frame',inline_ranges=[[15,7]],directives=[CALLBACK_INLINE_PRAGMA])
     for source,public in CALLBACK_INLINE_PUBLICS.items()}
-INLINE_ASSEMBLY_FORMS.update({'src/c/read_port_byte.c': {'symbol': 'lot7p_read_port_byte_', 'size': 8, 'sha256': 'c2fea8efd05d30a531673734e1bbf8b5af3c162cfae6bbad9160aab020bb54fc', 'profile': 'watcom-9.5b-386', 'inline_ranges': [[3, 3]], 'directives': ['#pragma aux lot7p_port_in = "sub eax,eax" "in al,dx" parm [edx] value [eax] modify exact [eax]']}, 'src/c/read_port_word.c': {'symbol': 'lot7p_read_port_word_', 'size': 9, 'sha256': '2cfcf08c43044e1ff2f75d7ca28b346b5358a798452febc17a997033f4c9730b', 'profile': 'watcom-9.5b-386', 'inline_ranges': [[3, 4]], 'directives': ['#pragma aux lot7p_port_in = "sub eax,eax" "in ax,dx" parm [edx] value [eax] modify exact [eax]']}})
-
-INLINE_ASSEMBLY_FORMS.update({
-    "src/c/write_port_byte.c": {
-        "symbol": "lot7p_write_port_byte_",
-        "profile": "watcom-9.5b-386",
-        "size": 14,
-        "sha256": "1c5067f15c8a9792efb6f49e65d66e066970c8964034e869f5f840811c848d75",
-        "inline_ranges": [
-            [
-                10,
-                1
-            ]
-        ],
-        "directives": [
-            "#pragma aux lot7p_port_out_byte = \"out dx,al\" parm [edx] [al] modify exact []"
-        ]
-    },
-    "src/c/write_port_word.c": {
-        "symbol": "lot7p_write_port_word_",
-        "profile": "watcom-9.5b-386",
-        "size": 11,
-        "sha256": "e45a282e4dfcbaf8c82000743d3f3941b66539f8142fee03a5cc10d0ff848da6",
-        "inline_ranges": [
-            [
-                7,
-                2
-            ]
-        ],
-        "directives": [
-            "#pragma aux lot7p_port_out_word = \"out dx,ax\" parm [edx] [eax] modify exact []"
-        ]
-    }
-})
 
 
 def inline_form_key(entry):
     # Multiple public functions can share the same directives while
     # owning distinct spans and instruction ranges.
     source = entry.get("source")
+    if source == "src/c/audio_dma.c":
+        if entry.get("symbol") not in (GAME_AUDIO[name][0] for name in DMA_PAIR):
+            raise ValueError("Unsupported DMA public for shared object")
+        return source, entry["symbol"]
     if source == "src/c/pitch.c":
         if entry.get("symbol") not in (unit[0] for unit in PITCH_UNITS.values()):
             raise ValueError("Unsupported pitch public for shared object")
@@ -5340,6 +5300,18 @@ def voice_inline_forms():
 
 
 INLINE_ASSEMBLY_FORMS.update(voice_inline_forms())
+DSP_WRITE = ('#pragma aux dsp_write = "mov ah,al" "mov dx,lot7p_dsp_base_port" "add dx,12"     '
+             '"again:" "in al,dx" "test al,80h" "jnz again" "mov al,ah" "out dx,al"     '
+             'parm [eax] modify exact [eax edx]')
+for _stem in DMA_PAIR:
+    _form = game_audio_entry(_stem)
+    INLINE_ASSEMBLY_FORMS[inline_form_key(_form)] = dict(_form, directives=[DSP_WRITE])
+_form = game_audio_entry("shutdown_audio")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux release_dos = "mov ax,101h" "mov dx,lot7p_audio_dos_selector" "int 31h" modify exact [eax edx]',
+    DSP_WRITE,
+])
+
 for _stem in PITCH_UNITS:
     _form = audiolib_entry(_stem)
     INLINE_ASSEMBLY_FORMS[inline_form_key(_form)] = dict(_form, directives=[
@@ -5683,6 +5655,10 @@ for _stem, _directives in DOS_INLINE_DIRECTIVES.items():
 
 def inline_assembly_ranges(entry):
     """Accept only source/object/range combinations qualified as inline forms."""
+    if entry.get("source") in PORT_INTRINSICS:
+        if type(entry.get("size")) is not int or entry != port_entry(Path(entry["source"]).stem):
+            raise ValueError("Unexpected port intrinsic attribution")
+        return []
     ranges=entry.get('inline_ranges',[]);form=INLINE_ASSEMBLY_FORMS.get(inline_form_key(entry))
     if form is None:
         if ranges!=[]:raise ValueError('Unqualified inline assembly attribution')
@@ -5735,6 +5711,10 @@ def validate_inline_assembly(entry,source,headers=()):
     form = INLINE_ASSEMBLY_FORMS.get(inline_form_key(entry))
     allowed = form['directives'] if form else []
     contents='\n'.join(inline_source_text(data) for data in [source,*headers])
+    if entry["source"] in PORT_INTRINSICS:
+        intrinsic = PORT_INTRINSICS[entry["source"]][0]
+        if f"#pragma intrinsic({intrinsic})" not in contents.splitlines():
+            raise ValueError("Missing port I/O intrinsic")
     space=r'[ \t\f\v]'
     directive=space+r'*(?:#|%:)'+space+r'*'
     macros=set(re.findall(r'^'+directive+r'define'+space+r'+([A-Za-z_]\w*)',contents,re.M))

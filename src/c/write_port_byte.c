@@ -1,7 +1,7 @@
 typedef char port_model[(sizeof(unsigned) == 4 && sizeof(unsigned char) == 1) ? 1 : -1];
 
-void lot7p_port_out_byte(unsigned, unsigned char);
-#pragma aux lot7p_port_out_byte = "out dx,al" parm [edx] [al] modify exact []
+extern unsigned outp(unsigned, unsigned);
+#pragma intrinsic(outp)
 
 /* Preserve the incoming EDX value until the port is also in EBX.
    Staging the byte in ECX leaves the high 24 bits of EAX intact. */
@@ -15,5 +15,5 @@ void lot7p_write_port_byte(unsigned, unsigned);
 void lot7p_write_port_byte(unsigned port, unsigned value)
 {
     value = lot7p_port_args(port, value);
-    lot7p_port_out_byte(port, (unsigned char)lot7p_byte_arg(value));
+    outp(port, lot7p_byte_arg(value));
 }

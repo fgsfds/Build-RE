@@ -204,6 +204,25 @@ both open calls. The text reader discards CR and ends the current chunk
 at Ctrl-Z. It performs no seek to undo read-ahead. The raw-mode helper
 changes the descriptor flags before either device IOCTL.
 
+## Game audio and port I/O
+
+Use Watcom's byte and word I/O intrinsics, as in
+[Deer-RE](https://github.com/fgsfds/Deer-RE/tree/5dfb6e060e42494631285ffcd43c36fa3b0e6654/src/runtime).
+The compiler generates the complete four wrappers. The byte writer
+stages its arguments in EBX and ECX to preserve the high bytes of EAX.
+
+Link the sample loader to the four handle services and the cache pointer
+in engine BSS. Keep the two channel 1 DMA entries in one object. The
+setup and IRQ routines both call the first entry. It falls through at
+byte 78 to the routine that the IRQ also calls directly. Check the
+175-byte first CODE record across that public boundary.
+
+The DSP polling sequence saves the command in AH across reads of AL.
+Count all three writes in DMA setup, the one in shutdown and the DPMI
+release in shutdown as inline assembly. The saved vector's selector is
+four bytes into the same far pointer as its offset. Check the setup
+stores and the runtime vector service before accepting the shutdown call.
+
 ## AudioLib lists
 
 `LLMAN.OBJ` comes from `audio_list.c` with the 9.5b AudioLib profile.

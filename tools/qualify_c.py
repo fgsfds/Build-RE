@@ -14,7 +14,7 @@ from pathlib import Path
 from build_c import REPLACEMENTS, compile_replacements, bind_replacement, Rel32Fragment, Abs32Fragment, Mixed32Fragment
 from le import parse as parse_le
 from omf_leaf import (Abs32Binding, Mixed32Binding, FADE_TICK_TEMPLATE, FORMAT_PARSER_MODULE_TEMPLATE,
-                      FX_DISPATCH_UNITS, AUDIO_SERVICES, AUDIO_SERVICE_SWITCHES)
+                      FX_DISPATCH_UNITS, AUDIO_SERVICES, AUDIO_SERVICE_SWITCHES, DMA_PAIR, GAME_AUDIO)
 from verify import (ART_RUNTIME_OFFSETS, COMMUNICATIONS_COPY_OFFSETS, ENGINE_DATA_LAYOUT,
                     ENGINE_HELPER_LAYOUTS, IPX_INIT_LAYOUT, RESTORE_DS_OFFSETS,
                     MAIN_RESOURCES, MAP_LOAD_LAYOUT, RESOURCE_SYMBOLS, RUNTIME_GLOBALS, TARGETS,
@@ -423,8 +423,8 @@ RUNTIME_GETTERS = {
     "shared_library_2dda3": (2, "lot7p_temp_name_seed_", 2044, 2000, 0),
 }
 PORT_WRITERS = {
-    "write_port_byte": (3, bytes.fromhex("535189c389d189c288c8ee595bc3"), [10, 1]),
-    "write_port_word": (4, bytes.fromhex("5389d389c289d866ef5bc3"), [7, 2]),
+    "write_port_byte": (3, bytes.fromhex("535189c389d189c288c8ee595bc3")),
+    "write_port_word": (4, bytes.fromhex("5389d389c289d866ef5bc3")),
 }
 
 
@@ -1860,10 +1860,9 @@ def runtime_helper_targets(fragment, row, edition, start, version, name, defines
             complete_placement(image, manifest, unit, size) != data_at + start):
         raise ValueError(f"Wrong runtime helper location for {source}")
     if source in PORT_WRITERS:
-        _, template, span = PORT_WRITERS[source]
+        _, template = PORT_WRITERS[source]
         entry = REPLACEMENTS[unit]
-        if (fragment != template or entry["inline_ranges"] != [span] or
-                c_byte_kinds(entry).count(1) != size - span[1]):
+        if fragment != template or c_byte_kinds(entry).count(1) != size:
             raise ValueError("Port output instructions or inline attribution differ")
         return {}, []
 
@@ -3012,7 +3011,7 @@ def qualify_port_reader(fragment,row,edition,start,version,name,blob):
     entry=REPLACEMENTS['src/game/'+row['source']+'.asm'];size=PORT_READER_SIZES[row['source']]
     kinds=c_byte_kinds(entry)
     if (type(fragment) is not bytes or fragment!=PORT_READER_TEMPLATES[entry['symbol']] or len(fragment)!=size or
-            inline_assembly_ranges(entry)!=[[3,size-5]] or kinds.count(1)!=5 or kinds.count(3)!=size-5):
+            inline_assembly_ranges(entry) or kinds.count(1)!=size):
         raise ValueError('Wrong complete port reader or inline attribution')
     manifest=game_manifest()
     starts=port_reader_context(blob,manifest,version,name)
@@ -6957,7 +6956,8 @@ def environment_lookup_targets(blob,manifest,version,name):
     return {'ENVIRONMENT_VECTOR':vector,'STRING_LENGTH':strings-data_at+124,'COMPARE_STRING_PREFIX':prefix-data_at}
 
 
-def audiolib_targets(fragment, unit, row, edition, start, defines, blob, pages, data_at, addresses, entries):
+def audiolib_targets(fragment, unit, row, edition, start, defines, blob, pages, data_at, addresses, entries,
+                     deltas=None):
     """Verify typed operands against independently located CODE and DATA owners."""
     _, bindings, digest, _ = unit
     if fragment.bindings != bindings or hashlib.sha256(fragment.data).hexdigest() != digest:
@@ -6967,6 +6967,9 @@ def audiolib_targets(fragment, unit, row, edition, start, defines, blob, pages, 
     for binding in bindings:
         key, offset = binding.define, binding.offset
         record = dict(offset=offset, symbol=binding.symbol, target_source=binding.target_source)
+        if binding.symbol_addend:
+            record.update(symbol_addend=binding.symbol_addend,
+                          symbol_offset=addresses[key][1] - binding.symbol_addend)
         if binding.kind == "rel32":
             target = entries[key]
             direct_transfer(blob, pages, data_at, start + offset - 1, b"\xe8", target)
@@ -6976,7 +6979,9 @@ def audiolib_targets(fragment, unit, row, edition, start, defines, blob, pages, 
             obj, target, width = addresses[key]
             expected[offset] = (obj, target, width)
             delta = target - start if obj == 1 else None
-            if key == "FX_CONFIGURATION_VALUE":
+            if deltas and key in deltas:
+                delta = deltas[key]
+            elif key == "FX_CONFIGURATION_VALUE":
                 delta = 0x11ec  # Mix rate is a BSS displacement from MAP_VERSION.
             elif key == "AUDIO_SAMPLE_CACHE":
                 delta = -1560
@@ -7048,6 +7053,85 @@ AUDIO_SERVICE_ENTRIES = {
     "READ_HANDLE": ("read_handle", 208, 0, "5156575589e5"),
     "CLOSE_HANDLE": ("close_handle", 51, 0, "535289c26689"),
 }
+
+
+def game_audio_targets(fragment, row, edition, start, version, name, defines, blob):
+    """Anchor the DSP driver to setup, IRQ and original runtime entries."""
+    from build_c import game_audio_entry
+
+    key = version, name
+    stem = row["source"]
+    unit = GAME_AUDIO[stem]
+    if (type(fragment) is not Mixed32Fragment or len(fragment) != unit[3]
+            or REPLACEMENTS[f"src/game/{stem}.asm"] != game_audio_entry(stem)):
+        raise ValueError("Wrong game audio object or entry")
+    manifest, image = pinned_image(blob, key)
+    layout, pages, data_at = parse(blob)
+    page = layout.code_pages * 4096
+    stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
+    anchor = MAP_LOAD_LAYOUT[key][6]
+    addresses, deltas, entries = {}, {}, {}
+
+    def placed(owner, size):
+        return complete_placement(image, manifest, f"src/game/{owner}.asm", size) - data_at
+
+    def state(label, delta, length, operand, opcode):
+        target = anchor + delta
+        if not stored <= target <= layout.data_size - length or target % min(length, 4):
+            raise ValueError("Audio field outside aligned BSS")
+        data_reference(blob, pages, data_at, operand, bytes.fromhex(opcode), target, 4)
+        addresses[label] = (2, target, 4)
+        deltas[label] = delta
+
+    setup = placed("initialize_audio", 478)
+    irq = placed("audio_interrupt", 165)
+    if placed(stem, unit[3]) != start:
+        raise ValueError("Displaced game audio routine")
+    if stem in DMA_PAIR:
+        begin = placed("begin_audio_dma", 78)
+        program = placed("program_audio_dma", 203)
+        if begin + 78 != program or program + 203 != irq:
+            raise ValueError("Missing DMA fall-through or IRQ boundary")
+        for caller, target in ((setup + 440, begin), (irq + 113, begin), (irq + 84, program)):
+            direct_transfer(blob, pages, data_at, caller, b"\xe8", target)
+        state("AUDIO_DMA_CURSOR", -1588, 4, irq + 16, "a1")
+        state("AUDIO_DMA_END", -1572, 4, irq + 40, "3b05")
+        state("DSP_BASE_PORT", 4276, 2, setup + 140, "668915")
+        data_reference(blob, pages, data_at, irq + 148, b"\x66\xa1", anchor + 4276, 4)
+    elif stem == "shutdown_audio":
+        if start != setup + 478:
+            raise ValueError("Wrong DSP shutdown boundary")
+        if name == "LAART000.DAT":
+            length, offset = (53068, 44656) if version == "retail-1.00" else (52849, 44414)
+            direct_transfer(blob, pages, data_at, placed("campaign_game_logic", length) + offset, b"\xe8", start)
+        state("AUDIO_DEVICE", 4239, 1, setup + 6, "803d")
+        state("DSP_BASE_PORT", 4276, 2, setup + 140, "668915")
+        state("AUDIO_DOS_SELECTOR", 4274, 2, setup + 47, "668915")
+        state("SAVED_PIC_MASK", 4270, 2, setup + 278, "66a3")
+        state("SAVED_AUDIO_VECTOR_SELECTOR", 76, 2, setup + 310, "668915")
+        state("SAVED_AUDIO_VECTOR_OFFSET", 72, 4, setup + 315, "a3")
+        segment = placed("engine_data", 976) - page + 406
+        if (not 0 <= segment <= min(stored, 65536) - 2 or segment % 2
+                or not blob.startswith(b"\xff\xff", data_at + page + segment)):
+            raise ValueError("Wrong initial DOS buffer segment")
+        require_no_intersecting_fixups(pages, page + segment, 2)
+        data_reference(blob, pages, data_at, setup + 20, b"\x66\x83\x3d", segment, 2)
+        data_reference(blob, pages, data_at, setup + 53, b"\x66\xa3", segment, 2)
+        addresses["AUDIO_DOS_SEGMENT"] = (2, segment, 2)
+        runtime = placed("runtime_entry", 690)
+        vector = runtime_vector_service_target(blob, version, name)
+        if (vector != runtime + 643 or not blob.startswith(b"\xfa\xc3", data_at + runtime + 641)
+                or not blob.startswith(b"\xfb\xc3", data_at + runtime + 688)):
+            raise ValueError("Incorrect interrupt services")
+        for site in (runtime + 641, runtime + 688):
+            require_no_intersecting_fixups(pages, site, 2)
+        entries.update(DISABLE_INTERRUPTS=runtime + 641, SET_INTERRUPT_VECTOR=vector,
+                       ENABLE_INTERRUPTS=runtime + 688)
+    else:
+        raise ValueError("Unsupported game audio entry")
+
+    return audiolib_targets(fragment, unit, row, edition, start, defines, blob, pages, data_at,
+                            addresses, entries, deltas)
 
 
 def audio_service_targets(fragment, row, edition, start, version, name, defines, blob):
@@ -7342,6 +7426,8 @@ def pitch_targets(fragment, row, edition, start, version, name, defines, blob):
 
 def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve mixed absolute and self-relative references against each image."""
+    if row.get("source") in GAME_AUDIO:
+        return game_audio_targets(fragment, row, edition, start, version, name, defines, blob)
     if row.get("source") in AUDIO_SERVICES:
         return audio_service_targets(fragment, row, edition, start, version, name, defines, blob)
     if row.get("source") in FX_DISPATCH_UNITS:
@@ -11270,15 +11356,16 @@ def _qualify(reference, replacements):
         if row['source']=='fx_operation_04':require_fx04_editions(row)
         if row['source']=='fx_operation_05':require_fx05_editions(row)
         if row['source']=='fx_operation_11':require_fx11_editions(row)
-        if row["source"] in FX_DISPATCH_UNITS or row["source"] in AUDIO_SERVICES:
+        if row["source"] in (*FX_DISPATCH_UNITS, *AUDIO_SERVICES, *GAME_AUDIO):
             keys = [(ed["version"], ed["name"]) for ed in row["editions"]]
-            units = AUDIO_SERVICES if row["source"] in AUDIO_SERVICES else FX_DISPATCH_UNITS
+            units = next(group for group in (AUDIO_SERVICES, FX_DISPATCH_UNITS, GAME_AUDIO)
+                         if row["source"] in group)
             size = units[row["source"]][3]
             if (len(keys) != 4 or set(keys) != set(DOS_ORDER) or row["size"] != size
                     or any(ed.get("size", size) != size for ed in row["editions"])):
                 raise ValueError("Audio dispatch requires four complete editions")
         physical_audit = dos_service or runtime_helper or voice_memory or row["source"] in (
-            *FX_DISPATCH_UNITS, *AUDIO_SERVICES,
+            *FX_DISPATCH_UNITS, *AUDIO_SERVICES, *GAME_AUDIO,
             "build_pitch_table", "pitch_scale", "dma_program_transfer", "dma_current_address", "dma_remaining_count",
             "music_runtime_error_message", "initialize_runtime_callbacks", "shared_library_2dc8e",
             "shared_library_2dc62", "voice_support_35be8", "voice_support_35bfb", "available_stack_bytes",
@@ -11380,18 +11467,13 @@ def _qualify(reference, replacements):
                                            for offset, target in sorted(expected_fixups.items())]))
             if physical_audit:
                 results[-1]['le_physical_fixup_records']=physical_fixups
-            if dos_service or voice_memory:
+            if (dos_service or voice_memory or row["source"] in GAME_AUDIO
+                    or row["source"] in PORT_WRITERS or row["source"] in PORT_READER_SIZES):
                 inline = sum(n for _, n in REPLACEMENTS[assembly].get("inline_ranges", []))
-                results[-1].update(inline_assembly_instruction_bytes=inline, c_instruction_bytes=len(code)-inline)
-            if row['source'] in PORT_WRITERS:
-                inline = PORT_WRITERS[row['source']][2][1]
                 results[-1].update(inline_assembly_instruction_bytes=inline, c_instruction_bytes=len(code)-inline)
             if row['source'] in CALLBACK_SETTER_SOURCES:
                 results[-1]['inline_assembly_instruction_bytes']=7
                 results[-1]['c_instruction_bytes']=33
-            if row['source'] in PORT_READER_SIZES:
-                results[-1]['inline_assembly_instruction_bytes']=len(code)-5
-                results[-1]['c_instruction_bytes']=5
             if row["source"] in ("shared_library_2e0d3", "shared_library_2e0f5"):
                 manifest, image = pinned_image(blob, (version, name))
                 _, pages, data_at = parse(blob)
