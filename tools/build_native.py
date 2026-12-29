@@ -88,7 +88,7 @@ UNITS = {
         "dosmem": "dos_memory_and_interrupt", "ipxnodes": "ipx_nodes", "rstvec": "restore_serial_vectors",
         "loadtile": "load_tile", "artinit": "initialize_art", "atlas": "draw_atlas_text",
         "drawnum": "draw_number", "tilecopy": "tile_copy", "readmap": "load_map_file",
-        "sndload": "load_sample_file", "snddma": "audio_dma",
+        "sndload": "load_sample_file", "snddma": "audio_dma", "sndmix": "mix_audio_samples",
     }),
     "w95-frame": ("-3r -mf -s -ot -or -of+", {
         "half": "voice_support_35a80", "midi": "music_operation_316c4",
@@ -132,7 +132,7 @@ UNITS = {
     }),
 }
 HEADERS = ("sigtostr.h", "utostr.h", "heapreg.h", "dpmireg.h", "dosheap.h", "dosregs.h", "doswrite.h", "floatfmt.h", "fmtstate.h", "formatcb.h", "scanctx.h", "maptypes.h", "animlist.h",
-           "artio.h", "dsp.h", "mapio.h", "netnodes.h", "vectors.h",
+           "artio.h", "dsp.h", "gameaud.h", "mapio.h", "netnodes.h", "vectors.h",
            "stream.h", "strglob.h", "engtabs.h", "palettes.h", "sprlist.h", "tileart.h", "voiceio.h", "voiceirq.h", "gfslots.h", "gf1irq.h", "gf1xfer.h", "gf1card.h", "gfvoice.h", "gf1note.h")
 ASSEMBLY = {
     "dosgtime": ("get_dos_date", "get_dos_time"),

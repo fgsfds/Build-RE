@@ -208,7 +208,7 @@ changes the descriptor flags before either device IOCTL.
 
 Use Watcom's byte and word I/O intrinsics, as in
 [Deer-RE](https://github.com/fgsfds/Deer-RE/tree/5dfb6e060e42494631285ffcd43c36fa3b0e6654/src/runtime).
-The compiler generates the complete four wrappers. The byte writer
+The compiler generates all four wrappers. The byte writer
 stages its arguments in EBX and ECX to preserve the high bytes of EAX.
 
 Link the sample loader to the four handle services and the cache pointer
@@ -218,10 +218,22 @@ byte 78 to the routine that the IRQ also calls directly. Check the
 175-byte first CODE record across that public boundary.
 
 The DSP polling sequence saves the command in AH across reads of AL.
-Count all three writes in DMA setup, the one in shutdown and the DPMI
-release in shutdown as inline assembly. The saved vector's selector is
-four bytes into the same far pointer as its offset. Check the setup
+Count the three DSP writes in each of initialization and DMA programming
+and the single write in shutdown. Also count both DPMI blocks, the cache
+fill, reset, PIC mask and two-byte mixer load. The saved vector's selector
+is four bytes into the same far pointer as its offset. Check the setup
 stores and the runtime vector service before accepting the shutdown call.
+
+The initializer follows the effect palette routine and ends at shutdown.
+No direct call or LE pointer to its entry was found in the four images.
+Verify both boundaries, the IRQ address and its calls to the mixer and
+DMA setup. The IRQ jumps to the PIC acknowledgement 588 bytes into the
+communications handlers. Its shared return already belongs to that unit.
+
+Link the mixer with the loader's cache and the four channel tables.
+The reverse parameter order in [gameaud.h](../src/c/gameaud.h) preserves
+the EAX/EDX interface and lets Watcom push the count directly. Verify
+the initial and refill calls before accepting a change to this ABI.
 
 ## AudioLib lists
 

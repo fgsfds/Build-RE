@@ -1257,9 +1257,13 @@ def gf1_driver_fields(blob, pages, layout, data_at, key, manifest, placed, used,
 
 
 def gf1_getds(blob, pages, data_at, layout, image, manifest, binding):
+    return interrupt_getds(blob, pages, data_at, layout, image, manifest, binding, "FUNCTION_25848")
+
+
+def interrupt_getds(blob, pages, data_at, layout, image, manifest, binding, label):
     """Watcom's interrupt prologue reloads DS using the CODE copy saved at startup."""
     entry = layout.entry
-    if (binding.offset != 11 or binding.symbol != "__GETDS" or binding.define != "FUNCTION_25848"
+    if (binding.offset != 11 or binding.symbol != "__GETDS" or binding.define != label
             or binding.target_source != "src/game/runtime_entry.asm"
             or complete_placement(image, manifest, binding.target_source, 690) != data_at + entry):
         raise ValueError("Unexpected interrupt DS helper or owner")
@@ -6972,7 +6976,8 @@ def audiolib_targets(fragment, unit, row, edition, start, defines, blob, pages, 
                           symbol_offset=addresses[key][1] - binding.symbol_addend)
         if binding.kind == "rel32":
             target = entries[key]
-            direct_transfer(blob, pages, data_at, start + offset - 1, b"\xe8", target)
+            opcode = b"\xe9" if key == "ACKNOWLEDGE_AUDIO_INTERRUPT" else b"\xe8"
+            direct_transfer(blob, pages, data_at, start + offset - 1, opcode, target)
             calls[key] = target - start
             relative.append(dict(record, code_offset=target))
         else:
@@ -7087,29 +7092,66 @@ def game_audio_targets(fragment, row, edition, start, version, name, defines, bl
     irq = placed("audio_interrupt", 165)
     if placed(stem, unit[3]) != start:
         raise ValueError("Displaced game audio routine")
-    if stem in DMA_PAIR:
+
+    if stem in (*DMA_PAIR, "audio_interrupt"):
         begin = placed("begin_audio_dma", 78)
         program = placed("program_audio_dma", 203)
         if begin + 78 != program or program + 203 != irq:
             raise ValueError("Missing DMA fall-through or IRQ boundary")
         for caller, target in ((setup + 440, begin), (irq + 113, begin), (irq + 84, program)):
             direct_transfer(blob, pages, data_at, caller, b"\xe8", target)
-        state("AUDIO_DMA_CURSOR", -1588, 4, irq + 16, "a1")
-        state("AUDIO_DMA_END", -1572, 4, irq + 40, "3b05")
         state("DSP_BASE_PORT", 4276, 2, setup + 140, "668915")
-        data_reference(blob, pages, data_at, irq + 148, b"\x66\xa1", anchor + 4276, 4)
-    elif stem == "shutdown_audio":
-        if start != setup + 478:
-            raise ValueError("Wrong DSP shutdown boundary")
+        if stem in DMA_PAIR:
+            state("AUDIO_DMA_CURSOR", -1588, 4, irq + 16, "a1")
+            state("AUDIO_DMA_END", -1572, 4, irq + 40, "3b05")
+            data_reference(blob, pages, data_at, irq + 148, b"\x66\xa1", anchor + 4276, 4)
+        else:
+            state("AUDIO_DMA_CURSOR", -1588, 4, begin + 1, "a3")
+            state("AUDIO_DMA_END", -1572, 4, begin + 14, "8915")
+            state("AUDIO_CURRENT_BUFFER", -1584, 4, setup + 388, "a3")
+            state("AUDIO_BUFFER_XOR", -1580, 4, setup + 411, "a3")
+            check_handler_address(blob, pages, data_at, setup + 332, b"\x8c\xc9\xbb", irq)
+            selector = interrupt_getds(blob, pages, data_at, layout, image, manifest,
+                                       fragment.bindings[0], "LOAD_DATA_SELECTOR")
+            ack = placed("acknowledge_audio_interrupt", 16)
+            if (ack != placed("communications_interrupts", 604) + 588
+                    or not blob.startswith(bytes.fromhex("ba2000000089d0ee0fa90fa1071f61cf"), data_at + ack)):
+                raise ValueError("Wrong shared audio PIC acknowledgement")
+            require_no_intersecting_fixups(pages, ack, 16)
+            entries.update(LOAD_DATA_SELECTOR=selector, PROGRAM_AUDIO_DMA=program, BEGIN_AUDIO_DMA=begin,
+                           MIX_AUDIO_SAMPLES=placed("mix_audio_samples", 147),
+                           READ_PORT_BYTE=placed("read_port_byte", 8), ACKNOWLEDGE_AUDIO_INTERRUPT=ack)
+    elif stem in ("shutdown_audio", "initialize_audio"):
+        stop = placed("shutdown_audio", 128)
+        if stop != setup + 478 or setup != placed("setup_effect_palette", 308) + 308:
+            raise ValueError("Wrong DSP setup or shutdown boundary")
         if name == "LAART000.DAT":
             length, offset = (53068, 44656) if version == "retail-1.00" else (52849, 44414)
-            direct_transfer(blob, pages, data_at, placed("campaign_game_logic", length) + offset, b"\xe8", start)
-        state("AUDIO_DEVICE", 4239, 1, setup + 6, "803d")
-        state("DSP_BASE_PORT", 4276, 2, setup + 140, "668915")
-        state("AUDIO_DOS_SELECTOR", 4274, 2, setup + 47, "668915")
-        state("SAVED_PIC_MASK", 4270, 2, setup + 278, "66a3")
-        state("SAVED_AUDIO_VECTOR_SELECTOR", 76, 2, setup + 310, "668915")
-        state("SAVED_AUDIO_VECTOR_OFFSET", 72, 4, setup + 315, "a3")
+            direct_transfer(blob, pages, data_at, placed("campaign_game_logic", length) + offset, b"\xe8", stop)
+        # Verify each component against the other side of install/restore.
+        if stem == "shutdown_audio":
+            state("AUDIO_DEVICE", 4239, 1, setup + 6, "803d")
+            state("DSP_BASE_PORT", 4276, 2, setup + 140, "668915")
+            state("AUDIO_DOS_SELECTOR", 4274, 2, setup + 47, "668915")
+            state("SAVED_PIC_MASK", 4270, 2, setup + 278, "66a3")
+            state("SAVED_AUDIO_VECTOR_SELECTOR", 76, 2, setup + 310, "668915")
+            state("SAVED_AUDIO_VECTOR_OFFSET", 72, 4, setup + 315, "a3")
+        else:
+            state("AUDIO_DEVICE", 4239, 1, stop + 5, "803d")
+            state("DSP_BASE_PORT", 4276, 2, stop + 22, "668b15")
+            state("AUDIO_DOS_SELECTOR", 4274, 2, stop + 58, "668b15")
+            state("SAVED_PIC_MASK", 4270, 2, stop + 76, "668b1d")
+            state("SAVED_AUDIO_VECTOR_SELECTOR", 76, 2, stop + 99, "668b0d")
+            state("SAVED_AUDIO_VECTOR_OFFSET", 72, 4, stop + 105, "8b1d")
+            state("AUDIO_DMA_BASE", -1592, 4, setup + 383, "a1")
+            state("AUDIO_CURRENT_BUFFER", -1584, 4, irq + 104, "a1")
+            state("AUDIO_BUFFER_XOR", -1580, 4, irq + 119, "a1")
+            check_handler_address(blob, pages, data_at, setup + 332, b"\x8c\xc9\xbb", irq)
+            addresses["AUDIO_INTERRUPT_ENTRY"] = (1, irq, 4)
+            entries.update(ALLOCATE_MEMORY=placed("allocate_memory", 107),
+                           GET_INTERRUPT_VECTOR=placed("get_interrupt_vector", 55),
+                           BEGIN_AUDIO_DMA=placed("begin_audio_dma", 78),
+                           MIX_AUDIO_SAMPLES=placed("mix_audio_samples", 147))
         segment = placed("engine_data", 976) - page + 406
         if (not 0 <= segment <= min(stored, 65536) - 2 or segment % 2
                 or not blob.startswith(b"\xff\xff", data_at + page + segment)):
@@ -7127,8 +7169,22 @@ def game_audio_targets(fragment, row, edition, start, version, name, defines, bl
             require_no_intersecting_fixups(pages, site, 2)
         entries.update(DISABLE_INTERRUPTS=runtime + 641, SET_INTERRUPT_VECTOR=vector,
                        ENABLE_INTERRUPTS=runtime + 688)
+    elif stem == "mix_audio_samples":
+        if start != irq + 165:
+            raise ValueError("Wrong audio IRQ/mixer boundary")
+        for caller in (setup + 425, setup + 466, irq + 139):
+            direct_transfer(blob, pages, data_at, caller, b"\xe8", start)
     else:
         raise ValueError("Unsupported game audio entry")
+
+    if stem in ("initialize_audio", "mix_audio_samples"):
+        channels = placed("start_sample_channel", 479)
+        state("AUDIO_SAMPLE_CACHE", -1560, 4, placed("load_sample_file", 73) + 40, "8b15")
+        state("CHANNEL_POSITIONS", -882068, 16, channels + 61, "833c95")
+        state("CHANNEL_STEPS", -887204, 16, channels + 435, "891485")
+        state("CHANNEL_ENDS", -887220, 16, channels + 457, "891485")
+        if stem == "mix_audio_samples":
+            state("CHANNEL_VOLUME_TABLES", -887188, 4096, channels + 370, "8998")
 
     return audiolib_targets(fragment, unit, row, edition, start, defines, blob, pages, data_at,
                             addresses, entries, deltas)

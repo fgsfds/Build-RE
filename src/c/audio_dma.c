@@ -1,12 +1,8 @@
+#include "gameaud.h"
 #include "dsp.h"
-
-typedef char dma_model[(sizeof(unsigned) == 4 && sizeof(unsigned short) == 2) ? 1 : -1];
 
 extern unsigned cursor_page(unsigned);
 #pragma aux cursor_page = parm [edx] value [edx] modify exact []
-
-extern volatile unsigned lot7p_audio_dma_cursor, lot7p_audio_dma_end;
-extern void lot7p_program_audio_dma(int, unsigned);
 
 /* Limit the first transfer to the rest of the current 64 KiB DMA page.
    The interrupt handler continues from the saved cursor and end. The

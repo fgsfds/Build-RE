@@ -1,6 +1,5 @@
 /* The DSP write port also reports the busy bit. Save AL in AH across
    the polling loop. The IN and OUT use the same wrapped 16-bit port. */
-extern volatile unsigned short lot7p_dsp_base_port;
 extern unsigned outp(unsigned, unsigned);
 #pragma intrinsic(outp)
 

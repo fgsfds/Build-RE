@@ -81,7 +81,9 @@ short lot7p_slot_to_node[17], lot7p_next_slot[16], lot7p_node_to_slot[100];
 unsigned char *lot7p_node_request, *lot7p_node_reply;
 unsigned char lot7p_node_names[16][50], lot7p_network_addresses[16][12], lot7p_node_addresses[16][6];
 
-/* Shared by the game sample loader and both DMA entry points. */
-unsigned char *volatile lot7p_sample_cache;
+/* Shared game sample loader, mixer and DMA state. */
+unsigned char *lot7p_sample_cache;
 volatile unsigned lot7p_audio_dma_cursor, lot7p_audio_dma_end;
 volatile unsigned short lot7p_dsp_base_port;
+volatile int lot7p_channel_positions[4], lot7p_channel_steps[4], lot7p_channel_ends[4];
+int lot7p_channel_volume_tables[4][256];

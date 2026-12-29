@@ -323,13 +323,16 @@ def game_audio_entry(stem):
     source = "audio_dma" if stem in DMA_PAIR else stem
     entry = dict(source=f"src/c/{source}.c", symbol=public, size=size, sha256=digest,
                  profile="watcom-9.5b-default", mixed32=declared_external_operands(operands))
-    if stem in GAME_AUDIO_HEADERS:
-        entry["headers"] = ["src/c/" + GAME_AUDIO_HEADERS[stem]]
-        entry["inline_ranges"] = {
-            "begin_audio_dma": [],
-            "program_audio_dma": [[132, 21], [155, 21], [178, 21]],
-            "shutdown_audio": [[17, 21], [51, 13]],
-        }[stem]
+    entry["headers"] = ["src/c/" + header for header in GAME_AUDIO_HEADERS[stem]]
+    ranges = {
+        "begin_audio_dma": [],
+        "program_audio_dma": [[132, 21], [155, 21], [178, 21]],
+        "shutdown_audio": [[17, 21], [51, 13]],
+        "initialize_audio": [[32, 19], [117, 2], [144, 48], [197, 21], [223, 21], [249, 21], [275, 11]],
+        "mix_audio_samples": [[64, 2]],
+    }
+    if stem in ranges:
+        entry["inline_ranges"] = ranges[stem]
     return entry
 
 
@@ -2187,6 +2190,9 @@ REPLACEMENTS = {
     "src/game/stop_music_device.asm": audio_service_entry("stop_music_device"),
     "src/game/configure_music_callbacks_0.asm": audio_service_entry("configure_music_callbacks_0"),
     "src/game/load_sample_file.asm": audio_service_entry("load_sample_file"),
+    "src/game/initialize_audio.asm": game_audio_entry("initialize_audio"),
+    "src/game/audio_interrupt.asm": game_audio_entry("audio_interrupt"),
+    "src/game/mix_audio_samples.asm": game_audio_entry("mix_audio_samples"),
     "src/game/begin_audio_dma.asm": game_audio_entry("begin_audio_dma"),
     "src/game/program_audio_dma.asm": game_audio_entry("program_audio_dma"),
     "src/game/shutdown_audio.asm": game_audio_entry("shutdown_audio"),
@@ -5312,6 +5318,24 @@ INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     DSP_WRITE,
 ])
 
+_form = game_audio_entry("initialize_audio")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux get_dos_segment = "mov ax,100h" "int 31h" "jnc ready" "mov ax,0ffffh"'
+    '     "ready:" "mov lot7p_audio_dos_selector,dx" parm [ebx] value [eax] modify exact [eax edx ebx]',
+    '#pragma aux fill_cache = "rep stosd" parm [edi] [ecx] [eax] modify exact [edi ecx]',
+    '#pragma aux reset_dsp = "mov al,1" "mov dx,lot7p_dsp_base_port" "add dx,6"'
+    '     "out dx,al" "in al,dx" "in al,dx" "in al,dx" "in al,dx" "xor al,al" "out dx,al"'
+    '     "add dx,4" "mov cx,100" "poll:" "in al,dx" "cmp al,0aah" "je ready" "loop poll"'
+    '     "mov ax,1" "jmp done" "ready:" "xor ax,ax" "done:" modify exact [eax ecx edx]',
+    '#pragma aux pic_enable = "in al,dx" "mov lot7p_saved_pic_mask,ax" "xor ah,ah" "and al,7fh"'
+    '     parm [edx] value [eax] modify exact [eax edx]',
+    DSP_WRITE,
+])
+_form = game_audio_entry("mix_audio_samples")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux mix_octet = "mov bl,[ebx]" parm [ebx] value [ebx] modify exact [ebx]',
+])
+
 for _stem in PITCH_UNITS:
     _form = audiolib_entry(_stem)
     INLINE_ASSEMBLY_FORMS[inline_form_key(_form)] = dict(_form, directives=[
@@ -5720,7 +5744,7 @@ def validate_inline_assembly(entry,source,headers=()):
     macros=set(re.findall(r'^'+directive+r'define'+space+r'+([A-Za-z_]\w*)',contents,re.M))
     register=r'(?:e[abcd]x|e?[sd]i|e[bs]p|[abcd][xlh]|[cdefgs]s|8087)'
     group=r'\[\s*(?:'+register+r'(?:\s+'+register+r')*)?\s*\]'
-    contract=(r'(?:(?:parm(?:\s+(?:caller|routine))?(?:\s+nomemory)?\s*(?:'+group+r'\s*)+)|'
+    contract=(r'(?:(?:parm(?:\s+(?:caller|routine|reverse))?(?:\s+nomemory)?\s*(?:'+group+r'\s*)+)|'
               r'(?:value\s*'+group+r'\s*)|(?:modify(?:\s+exact)?(?:\s+nomemory)?\s*'+group+r'\s*))+')
     handwritten=[]
     # These exact no-return declarations are external tail calls. Their
@@ -5750,6 +5774,7 @@ def validate_inline_assembly(entry,source,headers=()):
              "src/c/draw_atlas_text.c": "lot7p_return_text",
              "src/c/draw_number.c": "lot7p_return_text",
              "src/c/communications_interrupts.c": "lot7p_interrupt_return",
+             "src/c/audio_interrupt.c": "lot7p_acknowledge_audio_interrupt",
              "src/c/report_profile.c": "lot7p_return_six",
              "src/c/initialize_art.c": "lot7p_return_five",
              "src/c/load_palette.c": "lot7p_return_five",

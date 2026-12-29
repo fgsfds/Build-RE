@@ -25,6 +25,10 @@ ALIASES = {"absolute": "absolute_integer", "empty_callback": "runtime_noop",
 # Watcom emits the engine globals in this BSS order. Sizes follow the C
 # declarations. WLINK aligns subsequent empty segments to four bytes.
 STATE = {
+    "_lot7p_channel_steps": 4 * 4,
+    "_lot7p_channel_volume_tables": 4 * 256 * 4,
+    "_lot7p_channel_positions": 4 * 4,
+    "_lot7p_channel_ends": 4 * 4,
     "_lot7p_last_tile": 260 * 4,
     "_lot7p_first_tile": 260 * 4,
     "_lot7p_node_names": 16 * 50,
@@ -143,7 +147,7 @@ def state_symbols(offset=0):
 def state_records():
     definitions = [named_record(name) + pack("<IB", offset, 0) for name, offset in state_symbols().items()]
     # The compiler splits PUBDEFs by encoded name and record size.
-    cuts = (0, 8, 17, 25, 33, 41, 49, 57, 65, 73, 81, 89, 97, len(definitions))
+    cuts = (0, 8, 16, 24, 32, 40, 48, 56, 64, 72, 81, 89, 97, len(definitions))
     publics = [(0x91, b"\1\5" + b"".join(definitions[i:j])) for i, j in zip(cuts, cuts[1:])]
     return flat_records(0, 0x29, STATE_HEADERS, publics, bss_size=sum(STATE.values()))
 
@@ -780,6 +784,7 @@ class AssembledSpan(LinkedSpan):
 GAME_AUDIO_EXPORTS = {
     "audio_dma": {"lot7p_begin_audio_dma_": 0, "lot7p_program_audio_dma_": 78},
     "load_sample_file": {"lot7p_load_sample_file_": 0},
+    "mix_audio_samples": {"lot7p_mix_audio_samples_": 0},
 }
 
 

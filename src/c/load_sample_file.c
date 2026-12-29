@@ -1,7 +1,7 @@
 #include "artio.h"
 
 typedef char sample_model[(sizeof(int) == 4 && sizeof(void *) == 4) ? 1 : -1];
-extern unsigned char *volatile lot7p_sample_cache;
+extern unsigned char *lot7p_sample_cache;
 extern unsigned long lot7p_seek_handle(int, unsigned long, int);
 #pragma aux lot7p_seek_handle parm [eax] [edx] [ebx] value [eax] modify exact [eax ebx edx]
 

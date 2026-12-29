@@ -688,10 +688,64 @@ def extract_audio_service(blob, stem, symbol, bindings):
     return AUDIO_SERVICE_SWITCHES.get(stem, Mixed32Fragment)(code, operands)
 
 
+def game_audio_operands(*rows):
+    """Keep public fields and far-pointer components in FIXUPP order."""
+    fields = []
+    for kind, symbol, label, owner, *sites in rows:
+        addend = 4 if label == "SAVED_AUDIO_VECTOR_SELECTOR" else 0
+        fields.extend(Mixed32Binding(kind, site, symbol, label, f"src/game/{owner}.asm", addend)
+                      for site in sites)
+    return tuple(sorted(fields, key=lambda field: field.offset))
+
+
 # The game drives the DSP directly. The first DMA entry computes the
 # page-bounded length, then falls through to the second public.
 DMA_PAIR = ("begin_audio_dma", "program_audio_dma")
 GAME_AUDIO = {
+    "initialize_audio": ("lot7p_initialize_audio_", game_audio_operands(
+        ("abs32", "_lot7p_audio_device", "AUDIO_DEVICE", "shutdown_audio", 6, 122),
+        ("abs32", "_lot7p_audio_dos_segment", "AUDIO_DOS_SEGMENT", "engine_data", 20, 53),
+        ("abs32", "_lot7p_audio_dos_selector", "AUDIO_DOS_SELECTOR", "shutdown_audio", 47),
+        ("abs32", "_lot7p_audio_dma_base", "AUDIO_DMA_BASE", "initialize_audio", 82, 383),
+        ("rel32", "lot7p_allocate_memory_", "ALLOCATE_MEMORY", "allocate_memory", 92),
+        ("abs32", "_lot7p_sample_cache", "AUDIO_SAMPLE_CACHE", "load_sample_file", 99),
+        ("abs32", "_lot7p_dsp_base_port", "DSP_BASE_PORT", "shutdown_audio", 140, 149, 202, 228, 254),
+        ("abs32", "_lot7p_saved_pic_mask", "SAVED_PIC_MASK", "shutdown_audio", 278),
+        ("rel32", "lot7p_get_interrupt_vector_", "GET_INTERRUPT_VECTOR", "get_interrupt_vector", 303),
+        ("abs32", "_lot7p_saved_audio_vector", "SAVED_AUDIO_VECTOR_SELECTOR", "shutdown_audio", 310),
+        ("abs32", "_lot7p_saved_audio_vector", "SAVED_AUDIO_VECTOR_OFFSET", "shutdown_audio", 315),
+        ("rel32", "lot7p_disable_interrupts_", "DISABLE_INTERRUPTS", "runtime_entry", 320),
+        ("abs32", "lot7p_audio_interrupt_", "AUDIO_INTERRUPT_ENTRY", "audio_interrupt", 332),
+        ("rel32", "lot7p_runtime_set_interrupt_vector_", "SET_INTERRUPT_VECTOR", "runtime_entry", 337),
+        ("rel32", "lot7p_enable_interrupts_", "ENABLE_INTERRUPTS", "runtime_entry", 342),
+        ("abs32", "_lot7p_channel_positions", "CHANNEL_POSITIONS", "start_sample_channel", 356),
+        ("abs32", "_lot7p_channel_steps", "CHANNEL_STEPS", "start_sample_channel", 365),
+        ("abs32", "_lot7p_channel_ends", "CHANNEL_ENDS", "start_sample_channel", 372),
+        ("abs32", "_lot7p_audio_current_buffer", "AUDIO_CURRENT_BUFFER", "audio_interrupt", 388, 393, 404, 416, 431, 452, 457),
+        ("abs32", "_lot7p_audio_buffer_xor", "AUDIO_BUFFER_XOR", "audio_interrupt", 411, 446),
+        ("rel32", "lot7p_mix_audio_samples_", "MIX_AUDIO_SAMPLES", "mix_audio_samples", 426, 467),
+        ("rel32", "lot7p_begin_audio_dma_", "BEGIN_AUDIO_DMA", "begin_audio_dma", 441)),
+        "99c240c9b41336db7ee8e76b1262d809aa5277c9460f44e680f4c2a5e61658fe", 478),
+    "audio_interrupt": ("lot7p_audio_interrupt_", game_audio_operands(
+        ("rel32", "__GETDS", "LOAD_DATA_SELECTOR", "runtime_entry", 11),
+        ("abs32", "_lot7p_audio_dma_cursor", "AUDIO_DMA_CURSOR", "begin_audio_dma", 16, 29, 34, 48, 75, 80, 92),
+        ("abs32", "_lot7p_audio_dma_end", "AUDIO_DMA_END", "begin_audio_dma", 40, 56, 69),
+        ("rel32", "lot7p_program_audio_dma_", "PROGRAM_AUDIO_DMA", "program_audio_dma", 85),
+        ("abs32", "_lot7p_audio_current_buffer", "AUDIO_CURRENT_BUFFER", "initialize_audio", 104, 125, 130),
+        ("rel32", "lot7p_begin_audio_dma_", "BEGIN_AUDIO_DMA", "begin_audio_dma", 114),
+        ("abs32", "_lot7p_audio_buffer_xor", "AUDIO_BUFFER_XOR", "initialize_audio", 119),
+        ("rel32", "lot7p_mix_audio_samples_", "MIX_AUDIO_SAMPLES", "mix_audio_samples", 140),
+        ("abs32", "_lot7p_dsp_base_port", "DSP_BASE_PORT", "initialize_audio", 148),
+        ("rel32", "lot7p_read_port_byte_", "READ_PORT_BYTE", "read_port_byte", 156),
+        ("rel32", "lot7p_acknowledge_audio_interrupt_", "ACKNOWLEDGE_AUDIO_INTERRUPT", "acknowledge_audio_interrupt", 161)),
+        "5e885e7847b7bea472c9654c245a17e94d4c02a7dbe9c7d2702c3b2a66c4f436", 165),
+    "mix_audio_samples": ("lot7p_mix_audio_samples_", game_audio_operands(
+        ("abs32", "_lot7p_channel_positions", "CHANNEL_POSITIONS", "start_sample_channel", 35, 92),
+        ("abs32", "_lot7p_channel_ends", "CHANNEL_ENDS", "start_sample_channel", 50),
+        ("abs32", "_lot7p_sample_cache", "AUDIO_SAMPLE_CACHE", "load_sample_file", 58),
+        ("abs32", "_lot7p_channel_volume_tables", "CHANNEL_VOLUME_TABLES", "start_sample_channel", 80),
+        ("abs32", "_lot7p_channel_steps", "CHANNEL_STEPS", "start_sample_channel", 86)),
+        "30fa80c59adc833803c4b27d218c818d57393ea94da304d3067b9a44288b78eb", 147),
     "begin_audio_dma": ("lot7p_begin_audio_dma_", tuple(
         Mixed32Binding("abs32", site, "_lot7p_" + label.lower(), label, "src/game/audio_interrupt.asm")
         for site, label in ((1, "AUDIO_DMA_CURSOR"), (6, "AUDIO_DMA_CURSOR"), (14, "AUDIO_DMA_END"),
@@ -719,12 +773,14 @@ GAME_AUDIO = {
             (120, "rel32", "lot7p_enable_interrupts_", "ENABLE_INTERRUPTS", "runtime_entry"))),
         "72a317a42af469214d1236a7ade4a82594afbe4b44ff5ba43fe9cd5ef8b9277b", 128),
 }
-GAME_AUDIO_HEADERS = {stem: "dsp.h" for stem in (*DMA_PAIR, "shutdown_audio")}
+GAME_AUDIO_HEADERS = {
+    stem: ("gameaud.h", "dsp.h") if stem in (*DMA_PAIR, "initialize_audio", "shutdown_audio") else ("gameaud.h",)
+    for stem in GAME_AUDIO
+}
 
 
 def game_audio_sources(stem):
-    header = GAME_AUDIO_HEADERS.get(stem)
-    return ((b"C:\\" + header.encode("ascii"),) if header else ()) + (b"C:\\LEAF.C",)
+    return tuple(b"C:\\" + name.encode("ascii") for name in reversed(GAME_AUDIO_HEADERS[stem])) + (b"C:\\LEAF.C",)
 
 
 def game_audio_records(stem, code):
@@ -742,7 +798,8 @@ def game_audio_records(stem, code):
         base += size
     if len(code) != base:
         raise ValueError("Unexpected bytes after game audio code")
-    cuts = {"begin_audio_dma": (175,), "shutdown_audio": (119,)}
+    cuts = {"begin_audio_dma": (175,), "shutdown_audio": (119,),
+            "initialize_audio": (187, 346), "audio_interrupt": (152,)}
     return framed_external_records(GAME_AUDIO[group[0]][0], code, operands, None, game_audio_sources(stem),
                                    cuts.get(group[0], ()), attributes=0x29, exports=exports)
 

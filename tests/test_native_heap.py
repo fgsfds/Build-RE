@@ -38,8 +38,9 @@ class NativeHeap(unittest.TestCase):
                          (0, 0, 40, 0, 0xffffffff, 0, 0, 0, 40, 40))
         self.assertEqual(native.ENGINE_BASE, 12100)
         engine = native.state_symbols(native.ENGINE_BASE)
-        self.assertEqual(engine["_lot7p_last_tile"], 12100)
-        self.assertEqual(engine["_lot7p_packet_checksum_table"], 15268)
+        self.assertEqual(engine["_lot7p_channel_steps"], 12100)
+        self.assertEqual(engine["_lot7p_last_tile"], 16244)
+        self.assertEqual(engine["_lot7p_packet_checksum_table"], 19412)
         records = native.heap_state_records()
         omf.check_legacy_flat_records(module(records), records, ())
         for i, (kind, body) in enumerate(records):
