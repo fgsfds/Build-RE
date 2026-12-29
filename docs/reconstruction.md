@@ -150,12 +150,18 @@ entry points and CRT imports before a native link can establish LE placement.
 ### Native core link
 
 The [core makefile](../experiments/conventional/core/makefile) builds
-28 C and ten assembly modules. WMAKE uses WCC386, WASM and WLINK 10.5,
+33 C and ten assembly modules. WMAKE uses WCC386, WASM, WLIB and WLINK 10.5,
 with DOS/4G settings from the matching linker configuration. The WASM
 wrappers from [Deer-RE](https://github.com/fgsfds/Deer-RE/tree/f92aad47fa2489e12c03c1bb4b8cfbe80e80130b/src/conventional)
 share the NASM build's instruction includes. Both response files use the
 original relative order. Retail places `__stos` after `rtchr`. The update
 places it before `rtmemcpy`. All imports resolve within these objects.
+
+`wmake audio` builds a five-member library using only the restored sources.
+The linker selects `pitch`, `ll_man`, `dpmi`, `dma` and `debugio` in that
+physical order. WLIB prepends each input, so the makefile supplies the
+reverse order. DPMI owns 40 bytes of uninitialized register storage.
+WLINK resolves its interrupt calls against `rtint` and `rtintx`.
 
 The two test images use `strpbrk_` as a link-only entry. **Do not run them.**
 They lack startup and the original stack segment, so WLINK warns about the
@@ -176,9 +182,14 @@ $core = './experiments/conventional/core'
 python -B "$core/verify.py" work/core-a work/core-b --rekit $rekit
 ```
 
-The post-build check compares whole objects to the exact build, resolves
+The post-build check validates the physical archive order and compares
+each member with the compiled object, excluding only WLIB's validated
+timestamp comment. It compares whole objects to the exact build, resolves
 local and public symbols from the maps, and compares every contributed
 byte, relative call and ordered LE record against the linked images.
+The first page has 117 seven-byte records. WLINK emits the last 44
+before the first 73. The verifier predicts the 512-byte block order
+from the linked addresses without the game permutation inventory.
 It also requires identical image hashes across clean builds. After a
 verified source or recipe change use `--write` on that check to refresh
 the [native report](../experiments/conventional/core/verified.json)

@@ -32,6 +32,7 @@ foreach ($tool in $tools.PSObject.Properties) {
 $inputs = @(
     Get-ChildItem -Path "$root/src/runtime/*" -File -Include '*.c', '*.h', '*.inc'
     Get-Item -LiteralPath "$root/src/math/mactmath.c"
+    Get-ChildItem -Path "$root/src/audio/*" -File -Include 'al_lock.h', 'pitch.c', 'll_man.c', 'dpmi.c', 'dma.c', 'debugio.c'
     Get-ChildItem -Path "$PSScriptRoot/*" -File -Include 'makefile', '*.asm', '*.inc', '*.lnk', 'build.bat'
 )
 foreach ($inputFile in $inputs) {

@@ -7,6 +7,11 @@ name retail.exe
 option map=retail.map
 
 file gferror.obj
+file audio.lib(pitch)
+file audio.lib(ll_man)
+file audio.lib(dpmi)
+file audio.lib(dma)
+file audio.lib(debugio)
 file mactmath.obj
 file crtupper.obj
 file ltoa.obj

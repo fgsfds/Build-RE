@@ -5686,6 +5686,10 @@
           "DPMI_UnlockMemory_": [
             1,
             543892
+          ],
+          "@segment:_BSS": [
+            3,
+            2557924
           ]
         },
         "instruction_ranges": [
@@ -5720,7 +5724,7 @@
         ],
         "inline_assembly": {
           "sources": {
-            "src/audio/dpmi.c": "afeebc1e1bb8dbe505a9c0ebd9d08f6eadc6f9bb53840e9b17eef91fdb004155",
+            "src/audio/dpmi.c": "6b4f9e56fa2e7f4dcf65e7978fd6d19fcc7cbc423a5823c71d7945ed0861de13",
             "src/runtime/dosregs.h": "1c4f4547ade57bd937cf6d216fcc71ea14475bb4747c0828abf5261dfb705b64"
           },
           "declarations": {
@@ -5734,7 +5738,13 @@
               "declaration": "src/audio/dpmi.c:store_selector"
             }
           ]
-        }
+        },
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ]
       },
       "update": {
         "omf": {
@@ -5787,6 +5797,10 @@
           "DPMI_UnlockMemory_": [
             1,
             532820
+          ],
+          "@segment:_BSS": [
+            3,
+            3153652
           ]
         },
         "instruction_ranges": [
@@ -5821,7 +5835,7 @@
         ],
         "inline_assembly": {
           "sources": {
-            "src/audio/dpmi.c": "afeebc1e1bb8dbe505a9c0ebd9d08f6eadc6f9bb53840e9b17eef91fdb004155",
+            "src/audio/dpmi.c": "6b4f9e56fa2e7f4dcf65e7978fd6d19fcc7cbc423a5823c71d7945ed0861de13",
             "src/runtime/dosregs.h": "1c4f4547ade57bd937cf6d216fcc71ea14475bb4747c0828abf5261dfb705b64"
           },
           "declarations": {
@@ -5835,7 +5849,13 @@
               "declaration": "src/audio/dpmi.c:store_selector"
             }
           ]
-        }
+        },
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ]
       }
     }
   },

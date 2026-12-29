@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 from hashlib import sha256
+from itertools import groupby
 import json
 from pathlib import Path, PureWindowsPath
 import re
@@ -12,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'tools'))
 import build_crt
 import core_link
 from c_restoration import registrations
+from le import PAGE, order_page
 from link_omf import INPUTS, link_section
 from restoration_build import ROOT, load_units, staged_sources
 from restore import doctor
@@ -22,14 +24,34 @@ def check(ok, message):
         raise ValueError(message)
 
 
-def read_map(text, names):
+def check_archive(stage, names, omf):
+    """The compiled objects must be the actual library members, in order."""
+    records = list(omf.members((stage / 'audio.lib').read_bytes()))
+    check(len(records) == len(names), 'Unexpected WLIB member count')
+    for name, (info, blob) in zip(names, records):
+        check(info['name'] == 'C:\\' + name + '.c', 'Wrong WLIB member or order at ' + name)
+        stamp = omf.wlib_stamp(blob)
+        check(stamp is not None, 'Missing validated WLIB time comment for ' + name)
+        # WLIB 10.5 adds one 11-byte COMENT immediately before MODEND.
+        # Only the comparison ignores it. The on-disk member stays intact.
+        pos, _ = stamp
+        check(blob[:pos-6] + blob[pos+5:] == (stage / (name + '.obj')).read_bytes(),
+              'WLIB member differs from compiled object ' + name)
+
+
+def read_map(text, names, providers=None):
     """Read the contribution of each object, including zero-length boundaries."""
     public, segments = text.split('Module Segments')
     modules = {}
     symbols = Counter()
     for line in public.split('Memory Map')[1].splitlines():
         if line.startswith('Module: '):
-            name = line.split()[1].split('.obj(')[0]
+            match = re.fullmatch(r'Module: (\S+)\(([^()]+)\)', line)
+            check(match, 'Unexpected map module ' + line)
+            provider, source = match.groups()
+            name = PureWindowsPath(source).stem
+            expected = providers.get(name) if providers is not None else name + '.obj'
+            check(provider == expected, 'Wrong provider for ' + name)
             check(name not in modules, 'Repeated map module ' + name)
             modules[name] = []
         elif re.match(r'^\w{4}:', line):
@@ -88,14 +110,26 @@ def resolve(modules, layout, symbols):
     return exports, local
 
 
+def native_order(records):
+    """Predict records for this link from map addresses, without any game permutations."""
+    result = []
+    for (obj, page), group in groupby(sorted(records), key=lambda r: (r[0], r[1] // PAGE)):
+        rows = [(kind, flags, site % PAGE, target, offset)
+                for _, site, kind, flags, target, offset in group]
+        result.extend((obj, page * PAGE + site, kind, flags, target, offset)
+                      for kind, flags, site, target, offset in order_page(rows, None, page))
+    return result
+
+
 def verify_image(stage, image, controls, reloc):
-    names = core_link.object_names(image)
+    providers = core_link.providers(image)
+    names = list(providers)
     modules = {}
     for name in names:
         module = build_crt.inspect_module((stage / (name + '.obj')).read_bytes())
         check(module == controls[name], 'Native object differs for ' + name)
         modules[name] = module
-    layout, symbols = read_map((stage / (image + '.map')).read_text(), names)
+    layout, symbols = read_map((stage / (image + '.map')).read_text(), names, providers)
     exports, private = resolve(modules, layout, symbols)
     blob = (stage / (image + '.exe')).read_bytes()
     info = reloc.le_summary(blob)
@@ -104,7 +138,7 @@ def verify_image(stage, image, controls, reloc):
     check(list(unpack_from('<2I', blob, info['header_offset'] + 0x18)) == exports['strpbrk_'],
           'Unexpected link-only entry')
     expected, occupied = [], {1: set(), 2: set()}
-    calls = 0
+    calls = bss = 0
     for name, (module, _, _) in modules.items():
         sections, _, _, operands = module
         bindings = {**exports, **private[name]}
@@ -119,7 +153,7 @@ def verify_image(stage, image, controls, reloc):
             if not size:
                 continue
             check((i == 1 and cls == 'CODE' and obj == 1) or
-                  (i != 1 and cls == 'DATA' and obj == 2), 'Unexpected segment owner')
+                  (i != 1 and cls in ('DATA', 'BSS') and obj == 2), 'Unexpected segment owner')
             check(occupied[obj].isdisjoint(range(offset, offset + size)), 'Overlapping segments')
             occupied[obj].update(range(offset, offset + size))
             if i == 1:
@@ -131,12 +165,16 @@ def verify_image(stage, image, controls, reloc):
                 expected.extend((obj, site - base, *record) for site, record in sites.items())
             else:
                 data = sections[i]['data']
+                if cls == 'BSS':
+                    check(not any(data), 'Initialized BSS in ' + name)
+                    bss += size
             check(data == payloads[obj][offset:offset+size], f'{image} differs at {name}:{seg}')
     actual = [(r['object'], r['object_offset'], r['source_type'], r['flags'],
                r['target']['object'], r['target']['offset']) for r in reloc.extract(blob, 'le')]
-    check(actual == sorted(expected) and info['records'] == len(expected), 'Ordered LE records differ')
+    check(actual == native_order(expected) and info['records'] == len(expected), 'Ordered LE records differ')
     return dict(sha256=info['sha256'], modules=len(names), code_bytes=len(occupied[1]),
-                data_bytes=len(occupied[2]), relative_calls=calls, le_records=len(expected))
+                data_bytes=len(occupied[2]) - bss, bss_bytes=bss,
+                relative_calls=calls, le_records=len(expected))
 
 
 def verify(stages, build, rekit):
@@ -144,6 +182,7 @@ def verify(stages, build, rekit):
     check(rekit.name == 'rekit.py' and rekit.is_file(), 'Supply a trusted matching-decomp rekit.py')
     sys.path.insert(0, str(rekit.parent))
     import reloc
+    import reloc_omf
     doctor(build)
     paths, flags = core_link.inputs({u['name']: u for u in registrations()}, staged_sources(load_units()))
     manifest = json.loads((INPUTS / 'omf/layout.json').read_bytes())
@@ -155,13 +194,15 @@ def verify(stages, build, rekit):
             path = INPUTS / 'omf' / manifest['inputs'][digest]['file']
             check(sha256(path.read_bytes()).hexdigest() == digest, 'Assembly control changed')
         else:
-            path = build / (name + '.obj')
+            path = build / (core_link.unit_name(name) + '.obj')
         controls[name] = build_crt.inspect_module(path.read_bytes())
     results = []
     for stage in stages:
         check((stage / 'result.txt').read_text().strip() == 'PASS', 'Incomplete WMAKE run')
-        check(not re.search(r'\b(?:wcc386|wasm|wlink)\b', (stage / 'repeat.log').read_text(), re.I),
+        check(not re.search(r'\b(?:wcc386|wasm|wlib|wlink)\b', (stage / 'repeat.log').read_text(), re.I),
               'Unchanged inputs triggered a rebuild')
+        members = [name for name, source in core_link.providers('retail').items() if source == 'audio.lib']
+        check_archive(stage, members, reloc_omf)
         for path in paths:
             if path.name not in ('tools.json', 'build.ps1'):
                 check((stage / path.name).read_bytes() == path.read_bytes(), 'Stale source ' + path.name)

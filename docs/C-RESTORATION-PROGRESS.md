@@ -20,7 +20,7 @@ The [README](../README.md#restoration) shows progress bars.
 | Of which Watcom runtime ASM | 2,437 (0.378%) | 2,437 (0.384%) |
 | Of which retained inline ASM | 260 (0.040%) | 260 (0.041%) |
 | Precompiled CODE | 260,679 (40.382%) | 260,679 (41.075%) |
-| WMAKE / WLINK instructions (overlapping) | 4,476 (0.693%) | 4,476 (0.705%) |
+| WMAKE / WLINK instructions (overlapping) | 6,716 (1.040%) | 6,716 (1.058%) |
 | ASM as a share of source-owned instructions | 84.871% | 84.432% |
 | Excluded table and padding bytes in audited sections | 7,200 | 7,035 |
 | Active placements | 177 | 178 |

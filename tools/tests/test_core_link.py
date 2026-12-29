@@ -2,6 +2,8 @@
 from pathlib import Path
 import runpy
 import sys
+import tempfile
+from types import SimpleNamespace
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -54,3 +56,43 @@ class LinkTests(unittest.TestCase):
         digest = core_link.input_digest(paths, flags)
         self.assertNotEqual(digest, core_link.input_digest(paths, {'rtbits': '/mf /r'}))
         self.assertNotEqual(digest, core_link.input_digest([core_link.CORE / 'update.lnk'], flags))
+
+    def test_library_member_order_and_direct_provider_are_distinct(self):
+        inputs = core_link.link_inputs('file first.obj\nfile audio.lib(next)')
+        self.assertEqual(list(inputs.items()), [('first', 'first.obj'), ('next', 'audio.lib')])
+        self.assertEqual(core_link.unit_name('ll_man'), 'llman')
+        archived = MAP.replace('next.obj(', 'audio.lib(')
+        verify['read_map'](archived, list(inputs), inputs)
+        with self.assertRaisesRegex(ValueError, 'Wrong provider'):
+            verify['read_map'](MAP, list(inputs), inputs)
+        for text in ('file next.obj\nfile audio.lib(next)', 'file audio.lib()', 'file unknown.lib(x)'):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                core_link.link_inputs(text)
+
+    def test_archive_content_and_order_checked_beyond_map_names(self):
+        payload = b'head' + bytes(11) + b'end'
+        member = ({'name': r'C:\next.c'}, payload)
+        omf = SimpleNamespace(members=lambda blob: [member], wlib_stamp=lambda blob: (10, 1))
+        with tempfile.TemporaryDirectory() as temp:
+            stage = Path(temp)
+            (stage / 'audio.lib').write_bytes(payload)
+            (stage / 'next.obj').write_bytes(b'headend')
+            verify['check_archive'](stage, ['next'], omf)
+            for names in ([], ['first'], ['next', 'extra']):
+                with self.assertRaises(ValueError):
+                    verify['check_archive'](stage, names, omf)
+            (stage / 'next.obj').write_bytes(b'headeNd')
+            with self.assertRaisesRegex(ValueError, 'differs'):
+                verify['check_archive'](stage, ['next'], omf)
+            omf.wlib_stamp = lambda blob: None
+            with self.assertRaisesRegex(ValueError, 'time comment'):
+                verify['check_archive'](stage, ['next'], omf)
+
+    def test_native_order_restarts_blocks_on_each_page(self):
+        # At seven bytes each, 73 records occupy 511 bytes. The linker
+        # writes record 74 first and starts a fresh block on page two.
+        rows = [(1, 4 * i, 7, 0, 2, i) for i in range(74)]
+        tail = [(1, 4096, 7, 0, 2, 9), (2, 0, 7, 0, 1, 7)]
+        self.assertEqual(verify['native_order'](tail + rows), rows[-1:] + rows[:-1] + tail)
+        rows[0] = (1, 0, 7, 16, 2, 0x10000)
+        self.assertEqual(verify['native_order'](rows), rows[72:] + rows[:72])

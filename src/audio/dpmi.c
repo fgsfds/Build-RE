@@ -7,8 +7,10 @@
 #define FP_OFF(p) ((unsigned)(p))
 #include "dosregs.h"
 
-extern Registers Regs;
-extern SegmentRegisters SegRegs;
+/* The original DPMI translation unit owns this 40-byte BSS block.
+ * Its selector record precedes the integer registers in the object. */
+static Registers Regs;
+static SegmentRegisters SegRegs;
 extern int int386(int,Registers *,Registers *);
 #pragma aux int386 modify exact [eax ebx edx];
 extern int int386x(int,Registers *,Registers *,SegmentRegisters *);
