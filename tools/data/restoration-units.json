@@ -23996,5 +23996,775 @@
         }
       }
     }
+  },
+  {
+    "name": "gus",
+    "source": "audio/gus",
+    "flags": "/d2 /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "13b3ef90e9fafa9042290ef0c8d9fb8147a61058f3d764b04830e72593670c39",
+          "section": 1
+        },
+        "address": 605634,
+        "section": 1,
+        "bindings": {
+          "__CHK": [
+            1,
+            607802
+          ],
+          "@segment:_TEXT": [
+            1,
+            540098
+          ],
+          "_GUS_ErrorCode": [
+            3,
+            72452
+          ],
+          "GUS_ErrorString_": [
+            1,
+            540098
+          ],
+          "@segment:CONST": [
+            3,
+            20904
+          ],
+          "_GUS_AuxError": [
+            3,
+            72448
+          ],
+          "gf1_error_str_": [
+            1,
+            464828
+          ],
+          "strerror_": [
+            1,
+            607983
+          ],
+          "int386_": [
+            1,
+            601670
+          ],
+          "_GUS_Installed": [
+            3,
+            72444
+          ],
+          "GetUltraCfg_": [
+            1,
+            485088
+          ],
+          "_HoldBufferAllocated": [
+            3,
+            72440
+          ],
+          "D32DosMemAlloc_": [
+            1,
+            540330
+          ],
+          "_GUS_HoldBuffer": [
+            3,
+            2557904
+          ],
+          "gf1_load_os_": [
+            1,
+            489720
+          ],
+          "gf1_mem_avail_": [
+            1,
+            487100
+          ],
+          "_GUS_TotalMemory": [
+            3,
+            2557916
+          ],
+          "_GUS_MemConfig": [
+            3,
+            2557912
+          ],
+          "gf1_unload_os_": [
+            1,
+            489956
+          ],
+          "_GUSWAVE_Installed": [
+            3,
+            70264
+          ],
+          "GUSWAVE_KillAllVoices_": [
+            1,
+            534308
+          ],
+          "_GUSWAVE_Voices": [
+            3,
+            2542752
+          ],
+          "gf1_free_": [
+            1,
+            486872
+          ],
+          "GUS_Shutdown_": [
+            1,
+            540719
+          ],
+          "@segment:_BSS": [
+            3,
+            2557904
+          ],
+          "@segment:_DATA": [
+            3,
+            72440
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            29
+          ],
+          [
+            76,
+            738
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 2,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ]
+      },
+      "update": {
+        "omf": {
+          "sha256": "13b3ef90e9fafa9042290ef0c8d9fb8147a61058f3d764b04830e72593670c39",
+          "section": 1
+        },
+        "address": 594562,
+        "section": 1,
+        "bindings": {
+          "__CHK": [
+            1,
+            596730
+          ],
+          "@segment:_TEXT": [
+            1,
+            529026
+          ],
+          "_GUS_ErrorCode": [
+            3,
+            72612
+          ],
+          "GUS_ErrorString_": [
+            1,
+            529026
+          ],
+          "@segment:CONST": [
+            3,
+            20940
+          ],
+          "_GUS_AuxError": [
+            3,
+            72608
+          ],
+          "gf1_error_str_": [
+            1,
+            453756
+          ],
+          "strerror_": [
+            1,
+            596911
+          ],
+          "int386_": [
+            1,
+            590584
+          ],
+          "_GUS_Installed": [
+            3,
+            72604
+          ],
+          "GetUltraCfg_": [
+            1,
+            474016
+          ],
+          "_HoldBufferAllocated": [
+            3,
+            72600
+          ],
+          "D32DosMemAlloc_": [
+            1,
+            529258
+          ],
+          "_GUS_HoldBuffer": [
+            3,
+            3153632
+          ],
+          "gf1_load_os_": [
+            1,
+            478648
+          ],
+          "gf1_mem_avail_": [
+            1,
+            476028
+          ],
+          "_GUS_TotalMemory": [
+            3,
+            3153644
+          ],
+          "_GUS_MemConfig": [
+            3,
+            3153640
+          ],
+          "gf1_unload_os_": [
+            1,
+            478884
+          ],
+          "_GUSWAVE_Installed": [
+            3,
+            70424
+          ],
+          "GUSWAVE_KillAllVoices_": [
+            1,
+            523236
+          ],
+          "_GUSWAVE_Voices": [
+            3,
+            3138480
+          ],
+          "gf1_free_": [
+            1,
+            475800
+          ],
+          "GUS_Shutdown_": [
+            1,
+            529647
+          ],
+          "@segment:_BSS": [
+            3,
+            3153632
+          ],
+          "@segment:_DATA": [
+            3,
+            72600
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            29
+          ],
+          [
+            76,
+            738
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 2,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "gusmidi",
+    "source": "audio/gusmidi",
+    "flags": "/d2 /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "be8b25b948732370b11c719312fbadd331d272aa20ae2ae3d12bac31c2675fdf",
+          "section": 1
+        },
+        "address": 603558,
+        "section": 1,
+        "bindings": {
+          "__CHK": [
+            1,
+            607802
+          ],
+          "_PatchMap": [
+            3,
+            2543232
+          ],
+          "_ProgramName": [
+            3,
+            2555520
+          ],
+          "@segment:CONST": [
+            3,
+            20852
+          ],
+          "getenv_": [
+            1,
+            606886
+          ],
+          "_GUS_ErrorCode": [
+            3,
+            72452
+          ],
+          "_InstrumentDirectory": [
+            3,
+            2557824
+          ],
+          "strcpy_": [
+            1,
+            599909
+          ],
+          "strcat_": [
+            1,
+            600476
+          ],
+          "_ConfigDirectory": [
+            3,
+            72349
+          ],
+          "fopen_": [
+            1,
+            601457
+          ],
+          "fgets_": [
+            1,
+            607498
+          ],
+          "sscanf_": [
+            1,
+            607950
+          ],
+          "fclose_": [
+            1,
+            600073
+          ],
+          "_GUS_MemConfig": [
+            3,
+            2557912
+          ],
+          "_PatchLoaded": [
+            3,
+            2542976
+          ],
+          "_Patch": [
+            3,
+            2548352
+          ],
+          "gf1_unload_patch_": [
+            1,
+            482828
+          ],
+          "_PatchWaves": [
+            3,
+            2547328
+          ],
+          "USRHOOKS_FreeMem_": [
+            1,
+            303664
+          ],
+          "gf1_get_patch_info_": [
+            1,
+            481424
+          ],
+          "_GUS_AuxError": [
+            3,
+            72448
+          ],
+          "USRHOOKS_GetMem_": [
+            1,
+            303632
+          ],
+          "_GUS_HoldBuffer": [
+            3,
+            2557904
+          ],
+          "gf1_load_patch_": [
+            1,
+            481656
+          ],
+          "gf1_midi_change_program_": [
+            1,
+            474920
+          ],
+          "gf1_midi_note_on_": [
+            1,
+            470340
+          ],
+          "gf1_midi_note_off_": [
+            1,
+            472012
+          ],
+          "gf1_midi_parameter_": [
+            1,
+            464104
+          ],
+          "gf1_midi_pitch_bend_": [
+            1,
+            463872
+          ],
+          "GUSMIDI_UnloadPatch_": [
+            1,
+            538550
+          ],
+          "_GUSMIDI_Volume": [
+            3,
+            72429
+          ],
+          "gf1_midi_synth_volume_": [
+            1,
+            467660
+          ],
+          "_GUSMIDI_Installed": [
+            3,
+            72433
+          ],
+          "GUSMIDI_Shutdown_": [
+            1,
+            540047
+          ],
+          "GUS_Init_": [
+            1,
+            540433
+          ],
+          "GUSMIDI_SetVolume_": [
+            1,
+            539590
+          ],
+          "_ConfigFileName": [
+            3,
+            72336
+          ],
+          "GUS_GetPatchMap_": [
+            1,
+            538022
+          ],
+          "gf1_mem_avail_": [
+            1,
+            487100
+          ],
+          "GUSMIDI_LoadPatch_": [
+            1,
+            538732
+          ],
+          "GUSMIDI_ReleasePatches_": [
+            1,
+            539521
+          ],
+          "GUS_Shutdown_": [
+            1,
+            540719
+          ],
+          "@segment:_BSS": [
+            3,
+            2542976
+          ],
+          "@segment:_DATA": [
+            3,
+            72336
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            2076
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 2,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/audio/al_intr.h": "20d0ec860e76db2e2e93bea4370ff0baf270f121c0a5974567740fe180b9af40",
+            "src/audio/gusmidi.c": "15897385dd0f959ed2f2b38109ac7859b0403ad52d53c69d3ce4a1d0da6d3687",
+            "src/audio/al_i386.h": "7e463e08c1adb1d33466ed773b6f157fe881dc7ac76458c785bd1fde5fe20c7f",
+            "src/audio/gf1abi.h": "ebcec405d81806a032493e610c3e1192b56ad3052870bc975c27b864a151b078",
+            "src/audio/gusmidi.h": "d9d84c96524509ff350683671f8fd271def528bd9a08b48980d288802bfb4906"
+          },
+          "declarations": {
+            "src/audio/al_intr.h:DisableInterrupts": "8b470eec2cad8385e393b5f8c5f57166dfc4eb59c5262dcca4a976734ca56860",
+            "src/audio/al_intr.h:RestoreInterrupts": "3d8b05c76210bb482f0c8ea4684efa2ba2ac2d23ad6adbe7adc22594c1e6c484"
+          },
+          "code_sha256": "600782bf6f9776f3a200e91277880dd5783392d567eb58f5b62db3f5e5830656",
+          "ranges": [
+            {
+              "offset": 593,
+              "bytes": "9c58fa",
+              "declaration": "src/audio/al_intr.h:DisableInterrupts"
+            },
+            {
+              "offset": 689,
+              "bytes": "509d",
+              "declaration": "src/audio/al_intr.h:RestoreInterrupts"
+            }
+          ]
+        }
+      },
+      "update": {
+        "omf": {
+          "sha256": "be8b25b948732370b11c719312fbadd331d272aa20ae2ae3d12bac31c2675fdf",
+          "section": 1
+        },
+        "address": 592486,
+        "section": 1,
+        "bindings": {
+          "__CHK": [
+            1,
+            596730
+          ],
+          "_PatchMap": [
+            3,
+            3138960
+          ],
+          "_ProgramName": [
+            3,
+            3151248
+          ],
+          "@segment:CONST": [
+            3,
+            20888
+          ],
+          "getenv_": [
+            1,
+            595814
+          ],
+          "_GUS_ErrorCode": [
+            3,
+            72612
+          ],
+          "_InstrumentDirectory": [
+            3,
+            3153552
+          ],
+          "strcpy_": [
+            1,
+            588837
+          ],
+          "strcat_": [
+            1,
+            589404
+          ],
+          "_ConfigDirectory": [
+            3,
+            72509
+          ],
+          "fopen_": [
+            1,
+            590371
+          ],
+          "fgets_": [
+            1,
+            596426
+          ],
+          "sscanf_": [
+            1,
+            596878
+          ],
+          "fclose_": [
+            1,
+            589001
+          ],
+          "_GUS_MemConfig": [
+            3,
+            3153640
+          ],
+          "_PatchLoaded": [
+            3,
+            3138704
+          ],
+          "_Patch": [
+            3,
+            3144080
+          ],
+          "gf1_unload_patch_": [
+            1,
+            471756
+          ],
+          "_PatchWaves": [
+            3,
+            3143056
+          ],
+          "USRHOOKS_FreeMem_": [
+            1,
+            292592
+          ],
+          "gf1_get_patch_info_": [
+            1,
+            470352
+          ],
+          "_GUS_AuxError": [
+            3,
+            72608
+          ],
+          "USRHOOKS_GetMem_": [
+            1,
+            292560
+          ],
+          "_GUS_HoldBuffer": [
+            3,
+            3153632
+          ],
+          "gf1_load_patch_": [
+            1,
+            470584
+          ],
+          "gf1_midi_change_program_": [
+            1,
+            463848
+          ],
+          "gf1_midi_note_on_": [
+            1,
+            459268
+          ],
+          "gf1_midi_note_off_": [
+            1,
+            460940
+          ],
+          "gf1_midi_parameter_": [
+            1,
+            453032
+          ],
+          "gf1_midi_pitch_bend_": [
+            1,
+            452800
+          ],
+          "GUSMIDI_UnloadPatch_": [
+            1,
+            527478
+          ],
+          "_GUSMIDI_Volume": [
+            3,
+            72589
+          ],
+          "gf1_midi_synth_volume_": [
+            1,
+            456588
+          ],
+          "_GUSMIDI_Installed": [
+            3,
+            72593
+          ],
+          "GUSMIDI_Shutdown_": [
+            1,
+            528975
+          ],
+          "GUS_Init_": [
+            1,
+            529361
+          ],
+          "GUSMIDI_SetVolume_": [
+            1,
+            528518
+          ],
+          "_ConfigFileName": [
+            3,
+            72496
+          ],
+          "GUS_GetPatchMap_": [
+            1,
+            526950
+          ],
+          "gf1_mem_avail_": [
+            1,
+            476028
+          ],
+          "GUSMIDI_LoadPatch_": [
+            1,
+            527660
+          ],
+          "GUSMIDI_ReleasePatches_": [
+            1,
+            528449
+          ],
+          "GUS_Shutdown_": [
+            1,
+            529647
+          ],
+          "@segment:_BSS": [
+            3,
+            3138704
+          ],
+          "@segment:_DATA": [
+            3,
+            72496
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            2076
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 2,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/audio/al_intr.h": "20d0ec860e76db2e2e93bea4370ff0baf270f121c0a5974567740fe180b9af40",
+            "src/audio/gusmidi.c": "15897385dd0f959ed2f2b38109ac7859b0403ad52d53c69d3ce4a1d0da6d3687",
+            "src/audio/al_i386.h": "7e463e08c1adb1d33466ed773b6f157fe881dc7ac76458c785bd1fde5fe20c7f",
+            "src/audio/gf1abi.h": "ebcec405d81806a032493e610c3e1192b56ad3052870bc975c27b864a151b078",
+            "src/audio/gusmidi.h": "d9d84c96524509ff350683671f8fd271def528bd9a08b48980d288802bfb4906"
+          },
+          "declarations": {
+            "src/audio/al_intr.h:DisableInterrupts": "8b470eec2cad8385e393b5f8c5f57166dfc4eb59c5262dcca4a976734ca56860",
+            "src/audio/al_intr.h:RestoreInterrupts": "3d8b05c76210bb482f0c8ea4684efa2ba2ac2d23ad6adbe7adc22594c1e6c484"
+          },
+          "code_sha256": "600782bf6f9776f3a200e91277880dd5783392d567eb58f5b62db3f5e5830656",
+          "ranges": [
+            {
+              "offset": 593,
+              "bytes": "9c58fa",
+              "declaration": "src/audio/al_intr.h:DisableInterrupts"
+            },
+            {
+              "offset": 689,
+              "bytes": "509d",
+              "declaration": "src/audio/al_intr.h:RestoreInterrupts"
+            }
+          ]
+        }
+      }
+    }
   }
 ]

@@ -1,6 +1,7 @@
 # AudioLib source attribution
 
-The GPL implementations of `pitch.c`, `sndsrc.c`, `fx_man.c`, `music.c` and `irq.c`
+The GPL implementations of `pitch.c`, `sndsrc.c`, `fx_man.c`, `music.c`,
+`irq.c`, `gus.c` and `gusmidi.c`
 and the AudioLib device and dispatch headers come from
 [Deer-RE’s AudioLib 1.1 sources](https://github.com/fgsfds/Deer-RE/tree/e76de06fa3f7fe843dc22d96234d06680244b874/src/audio)
 and the [Apogee version reconstruction](https://github.com/gamesrc-ver-recreation/audiolib/tree/c363124d376d373441a21b3304eb44d32c0a69f7/SOURCE).
@@ -31,6 +32,20 @@ real-mode handler is built in DOS memory at runtime. Its two unaligned
 operands are packed fields. These six bytes are outside the executable
 CODE section. The callback register image preserves two padding bytes
 ahead of the far pointer. All eight BSS symbols retain their offsets.
+
+The Gravis drivers use the original stack checks and full-width comparisons
+with Watcom 10.5. The register contract in `al_i386.h` emits no instructions.
+The five interrupt-control bytes in `al_intr.h` count as inline assembly.
+`ultracfg.c` and `gus.c` share the eight-byte configuration record. A missing
+ULTRASND leaves the output untouched. Initialization still reads the IRQ byte.
+
+The shutdown and playback modules disagree about voice packing. In the
+original playback object, `GUSWAVE_InitVoices_` stores handles at offsets
+24 and 132. The shutdown object reads and clears offsets 21 and 126.
+The union in `_guswave.h` preserves both views of the same 216 bytes.
+In both releases the MIDI loaded flags immediately follow the two-pointer
+voice pool. The lookup for an unused mapping reads the high byte of the
+pool's end pointer, which is zero at the original DOS addresses.
 
 `ll_man.c`, `dma.c` and `debugio.c` adapt the GPL Apogee sources from
 [LameDuke reconstruction](https://github.com/missingno7/lameduke_recon/tree/c5e398ba1df143079191ee95f732b01f1dc3414e/src/audiolib).
