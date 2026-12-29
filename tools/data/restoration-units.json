@@ -24043,6 +24043,424 @@
     }
   },
   {
+    "name": "netsync",
+    "source": "game/netsync",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_player_state",
+        "address": 76112,
+        "section": 1,
+        "bindings": {
+          "_connecthead": [
+            3,
+            2494992
+          ],
+          "_syncvaltottail": [
+            3,
+            934692
+          ],
+          "_syncvalhead": [
+            3,
+            307744
+          ],
+          "_connectpoint2": [
+            3,
+            2494728
+          ],
+          "_syncstat": [
+            3,
+            956454
+          ],
+          "_syncval": [
+            3,
+            303584
+          ],
+          "_sync_lost": [
+            3,
+            300
+          ],
+          "printext256_": [
+            1,
+            394917
+          ],
+          "_sync_help": [
+            3,
+            336
+          ],
+          "_syncstate": [
+            3,
+            42521
+          ],
+          "_missed_packet": [
+            3,
+            372
+          ],
+          "_packet_help": [
+            3,
+            396
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            339
+          ]
+        ]
+      },
+      "update": {
+        "source": "game_player_state",
+        "address": 76112,
+        "section": 1,
+        "bindings": {
+          "_connecthead": [
+            3,
+            3090720
+          ],
+          "_syncvaltottail": [
+            3,
+            1183012
+          ],
+          "_syncvalhead": [
+            3,
+            555584
+          ],
+          "_connectpoint2": [
+            3,
+            3090456
+          ],
+          "_syncstat": [
+            3,
+            1204775
+          ],
+          "_syncval": [
+            3,
+            551488
+          ],
+          "_sync_lost": [
+            3,
+            300
+          ],
+          "printext256_": [
+            1,
+            383845
+          ],
+          "_sync_help": [
+            3,
+            336
+          ],
+          "_syncstate": [
+            3,
+            42673
+          ],
+          "_missed_packet": [
+            3,
+            372
+          ],
+          "_packet_help": [
+            3,
+            396
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            339
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "name": "quotes",
+    "source": "game/quotes",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_view_display",
+        "address": 89232,
+        "section": 1,
+        "bindings": {
+          "_screen_size": [
+            3,
+            955211
+          ],
+          "_quotebot": [
+            3,
+            140620
+          ],
+          "_quotebotgoal": [
+            3,
+            140616
+          ],
+          "_myconnectindex": [
+            3,
+            2494998
+          ],
+          "_ps": [
+            3,
+            741120
+          ],
+          "_lifetime": [
+            3,
+            93152
+          ],
+          "_messages": [
+            3,
+            92640
+          ],
+          "game_text_": [
+            1,
+            576
+          ],
+          "_screenpeek": [
+            3,
+            953542
+          ],
+          "_coop": [
+            3,
+            955207
+          ],
+          "_multimode": [
+            3,
+            956383
+          ],
+          "_connecthead": [
+            3,
+            2494992
+          ],
+          "_connectpoint2": [
+            3,
+            2494728
+          ],
+          "_fta_quotes": [
+            3,
+            757344
+          ],
+          "_fta_on": [
+            3,
+            955183
+          ],
+          "_text_changed": [
+            3,
+            956461
+          ],
+          "_status_changed": [
+            3,
+            956463
+          ],
+          "_ydim": [
+            3,
+            2380980
+          ],
+          "_xdim": [
+            3,
+            2380984
+          ],
+          "setview_": [
+            1,
+            398019
+          ],
+          "flushperms_": [
+            1,
+            398989
+          ],
+          "_palette": [
+            3,
+            1837220
+          ],
+          "palto_": [
+            1,
+            222496
+          ],
+          "KB_FlushKeyboardQueue_": [
+            1,
+            585596
+          ],
+          "clearview_": [
+            1,
+            419733
+          ],
+          "rotatesprite_": [
+            1,
+            399006
+          ],
+          "nextpage_": [
+            1,
+            345424
+          ],
+          "_totalclock": [
+            3,
+            2380972
+          ],
+          "KB_KeyWaiting_": [
+            1,
+            585436
+          ],
+          "getpackets_": [
+            1,
+            2048
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            499
+          ],
+          [
+            512,
+            103
+          ],
+          [
+            624,
+            229
+          ]
+        ]
+      },
+      "update": {
+        "source": "game_view_display",
+        "address": 89168,
+        "section": 1,
+        "bindings": {
+          "_screen_size": [
+            3,
+            1203531
+          ],
+          "_quotebot": [
+            3,
+            190412
+          ],
+          "_quotebotgoal": [
+            3,
+            190408
+          ],
+          "_myconnectindex": [
+            3,
+            3090726
+          ],
+          "_ps": [
+            3,
+            988960
+          ],
+          "_lifetime": [
+            3,
+            93392
+          ],
+          "_messages": [
+            3,
+            92800
+          ],
+          "game_text_": [
+            1,
+            576
+          ],
+          "_screenpeek": [
+            3,
+            1201862
+          ],
+          "_coop": [
+            3,
+            1203527
+          ],
+          "_multimode": [
+            3,
+            1204703
+          ],
+          "_connecthead": [
+            3,
+            3090720
+          ],
+          "_connectpoint2": [
+            3,
+            3090456
+          ],
+          "_fta_quotes": [
+            3,
+            1005184
+          ],
+          "_fta_on": [
+            3,
+            1203503
+          ],
+          "_text_changed": [
+            3,
+            1204781
+          ],
+          "_status_changed": [
+            3,
+            1204783
+          ],
+          "_ydim": [
+            3,
+            2976708
+          ],
+          "_xdim": [
+            3,
+            2976712
+          ],
+          "setview_": [
+            1,
+            386947
+          ],
+          "flushperms_": [
+            1,
+            387917
+          ],
+          "_palette": [
+            3,
+            2432948
+          ],
+          "palto_": [
+            1,
+            211536
+          ],
+          "KB_FlushKeyboardQueue_": [
+            1,
+            574524
+          ],
+          "clearview_": [
+            1,
+            408661
+          ],
+          "rotatesprite_": [
+            1,
+            387934
+          ],
+          "nextpage_": [
+            1,
+            334352
+          ],
+          "_totalclock": [
+            3,
+            2976700
+          ],
+          "KB_KeyWaiting_": [
+            1,
+            574364
+          ],
+          "getpackets_": [
+            1,
+            2048
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            499
+          ],
+          [
+            512,
+            103
+          ],
+          [
+            624,
+            229
+          ]
+        ]
+      }
+    }
+  },
+  {
     "name": "pdebug",
     "source": "game/pdebug",
     "flags": "/4r /s /ot /bt=dos",

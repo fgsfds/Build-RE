@@ -5563,7 +5563,7 @@
     {
       "source": "game_player_state",
       "address": 76112,
-      "size": 560,
+      "size": 339,
       "bindings": {
         "START_ADDRESS": "0x12950",
         "CONNECTHEAD": "0x261210",
@@ -5577,7 +5577,8 @@
         "LINK_ADDRESS_9": "0x1c0bce",
         "LINK_ADDRESS_10": "0x1c0bb2",
         "LINK_ADDRESS_11": "0x1c0bb5",
-        "LINK_ADDRESS_12": "0x5aa80"
+        "LINK_ADDRESS_12": "0x5aa80",
+        "PART": 1
       },
       "relocations": [
         [
@@ -5761,37 +5762,60 @@
           0,
           3,
           396
-        ],
+        ]
+      ]
+    },
+    {
+      "source": "game_player_state",
+      "address": 76451,
+      "size": 221,
+      "bindings": {
+        "START_ADDRESS": "0x12aa3",
+        "CONNECTHEAD": "0x261210",
+        "LINK_ADDRESS_2": "0xe4324",
+        "LINK_ADDRESS_3": "0x4b220",
+        "CONNECTPOINT2": "0x261108",
+        "LINK_ADDRESS_5": "0xe9826",
+        "LINK_ADDRESS_6": "0x4a1e0",
+        "LINK_ADDRESS_7": "0x706a5",
+        "LINK_ADDRESS_8": "0xa619",
+        "LINK_ADDRESS_9": "0x1c0bce",
+        "LINK_ADDRESS_10": "0x1c0bb2",
+        "LINK_ADDRESS_11": "0x1c0bb5",
+        "LINK_ADDRESS_12": "0x5aa80",
+        "PART": 2
+      },
+      "relocations": [
         [
-          362,
+          23,
           7,
           16,
           3,
           1838030
         ],
         [
-          376,
+          37,
           7,
           16,
           3,
           1838002
         ],
         [
-          473,
+          134,
           7,
           16,
           3,
           1838005
         ],
         [
-          496,
+          157,
           7,
           16,
           3,
           1838005
         ],
         [
-          519,
+          180,
           7,
           16,
           3,
@@ -8797,7 +8821,7 @@
     {
       "source": "game_view_display",
       "address": 89232,
-      "size": 864,
+      "size": 853,
       "bindings": {
         "START_ADDRESS": "0x15c90",
         "LINK_ADDRESS_1": "0xe934b",
@@ -8830,7 +8854,8 @@
         "LINK_ADDRESS_28": "0x7169e",
         "LINK_ADDRESS_29": "0x64550",
         "TOTALCLOCK": "0x2454ac",
-        "LINK_ADDRESS_31": "0x9eedc"
+        "LINK_ADDRESS_31": "0x9eedc",
+        "PART": 1
       },
       "relocations": [
         [
@@ -9100,6 +9125,47 @@
           2380972
         ]
       ]
+    },
+    {
+      "source": "game_view_display",
+      "address": 90085,
+      "size": 11,
+      "bindings": {
+        "START_ADDRESS": "0x15fe5",
+        "LINK_ADDRESS_1": "0xe934b",
+        "LINK_ADDRESS_2": "0x2254c",
+        "LINK_ADDRESS_3": "0x22548",
+        "MYCONNECTINDEX": "0x261216",
+        "LINK_ADDRESS_5": "0xb52a2",
+        "LINK_ADDRESS_6": "0x16be0",
+        "LINK_ADDRESS_7": "0x169e0",
+        "LINK_ADDRESS_8": "0xe8cc6",
+        "LINK_ADDRESS_9": "0xb522c",
+        "LINK_ADDRESS_10": "0xe9347",
+        "LINK_ADDRESS_11": "0xe97df",
+        "CONNECTHEAD": "0x261210",
+        "CONNECTPOINT2": "0x261108",
+        "LINK_ADDRESS_14": "0xb522e",
+        "LINK_ADDRESS_15": "0xb8e60",
+        "LINK_ADDRESS_16": "0xe932f",
+        "LINK_ADDRESS_17": "0xe982d",
+        "LINK_ADDRESS_18": "0xe982f",
+        "YDIM": "0x2454b4",
+        "XDIM": "0x2454b8",
+        "SETVIEW": "0x712c3",
+        "LINK_ADDRESS_22": "0x7168d",
+        "PALETTE": "0x1c08a4",
+        "LINK_ADDRESS_24": "0xb52e5",
+        "LINK_ADDRESS_25": "0x46520",
+        "LINK_ADDRESS_26": "0x9ef7c",
+        "LINK_ADDRESS_27": "0x76795",
+        "LINK_ADDRESS_28": "0x7169e",
+        "LINK_ADDRESS_29": "0x64550",
+        "TOTALCLOCK": "0x2454ac",
+        "LINK_ADDRESS_31": "0x9eedc",
+        "PART": 2
+      },
+      "relocations": []
     },
     {
       "source": "game_sound_dispatch",
@@ -104475,7 +104541,7 @@
     {
       "source": "game_player_state",
       "address": 76112,
-      "size": 560,
+      "size": 339,
       "bindings": {
         "START_ADDRESS": "0x12950",
         "CONNECTHEAD": "0x2f2920",
@@ -104489,7 +104555,8 @@
         "LINK_ADDRESS_9": "0x2522de",
         "LINK_ADDRESS_10": "0x2522c2",
         "LINK_ADDRESS_11": "0x2522c5",
-        "LINK_ADDRESS_12": "0x57f40"
+        "LINK_ADDRESS_12": "0x57f40",
+        "PART": 1
       },
       "relocations": [
         [
@@ -104673,37 +104740,60 @@
           0,
           3,
           396
-        ],
+        ]
+      ]
+    },
+    {
+      "source": "game_player_state",
+      "address": 76451,
+      "size": 221,
+      "bindings": {
+        "START_ADDRESS": "0x12aa3",
+        "CONNECTHEAD": "0x2f2920",
+        "LINK_ADDRESS_2": "0x120d24",
+        "LINK_ADDRESS_3": "0x87a40",
+        "CONNECTPOINT2": "0x2f2818",
+        "LINK_ADDRESS_5": "0x126227",
+        "LINK_ADDRESS_6": "0x86a40",
+        "LINK_ADDRESS_7": "0x6db65",
+        "LINK_ADDRESS_8": "0xa6b1",
+        "LINK_ADDRESS_9": "0x2522de",
+        "LINK_ADDRESS_10": "0x2522c2",
+        "LINK_ADDRESS_11": "0x2522c5",
+        "LINK_ADDRESS_12": "0x57f40",
+        "PART": 2
+      },
+      "relocations": [
         [
-          362,
+          23,
           7,
           16,
           3,
           2433758
         ],
         [
-          376,
+          37,
           7,
           16,
           3,
           2433730
         ],
         [
-          473,
+          134,
           7,
           16,
           3,
           2433733
         ],
         [
-          496,
+          157,
           7,
           16,
           3,
           2433733
         ],
         [
-          519,
+          180,
           7,
           16,
           3,
@@ -107692,7 +107782,7 @@
     {
       "source": "game_view_display",
       "address": 89168,
-      "size": 864,
+      "size": 853,
       "bindings": {
         "START_ADDRESS": "0x15c50",
         "LINK_ADDRESS_1": "0x125d4b",
@@ -107725,7 +107815,8 @@
         "LINK_ADDRESS_28": "0x6eb5e",
         "LINK_ADDRESS_29": "0x61a10",
         "TOTALCLOCK": "0x2d6bbc",
-        "LINK_ADDRESS_31": "0x9c39c"
+        "LINK_ADDRESS_31": "0x9c39c",
+        "PART": 1
       },
       "relocations": [
         [
@@ -107995,6 +108086,47 @@
           2976700
         ]
       ]
+    },
+    {
+      "source": "game_view_display",
+      "address": 90021,
+      "size": 11,
+      "bindings": {
+        "START_ADDRESS": "0x15fa5",
+        "LINK_ADDRESS_1": "0x125d4b",
+        "LINK_ADDRESS_2": "0x2e7cc",
+        "LINK_ADDRESS_3": "0x2e7c8",
+        "MYCONNECTINDEX": "0x2f2926",
+        "LINK_ADDRESS_5": "0xf1ac2",
+        "LINK_ADDRESS_6": "0x16cd0",
+        "LINK_ADDRESS_7": "0x16a80",
+        "LINK_ADDRESS_8": "0x1256c6",
+        "LINK_ADDRESS_9": "0xf1a4c",
+        "LINK_ADDRESS_10": "0x125d47",
+        "LINK_ADDRESS_11": "0x1261df",
+        "CONNECTHEAD": "0x2f2920",
+        "CONNECTPOINT2": "0x2f2818",
+        "LINK_ADDRESS_14": "0xf1a4e",
+        "LINK_ADDRESS_15": "0xf5680",
+        "LINK_ADDRESS_16": "0x125d2f",
+        "LINK_ADDRESS_17": "0x12622d",
+        "LINK_ADDRESS_18": "0x12622f",
+        "YDIM": "0x2d6bc4",
+        "XDIM": "0x2d6bc8",
+        "SETVIEW": "0x6e783",
+        "LINK_ADDRESS_22": "0x6eb4d",
+        "PALETTE": "0x251fb4",
+        "LINK_ADDRESS_24": "0xf1b05",
+        "LINK_ADDRESS_25": "0x43a50",
+        "LINK_ADDRESS_26": "0x9c43c",
+        "LINK_ADDRESS_27": "0x73c55",
+        "LINK_ADDRESS_28": "0x6eb5e",
+        "LINK_ADDRESS_29": "0x61a10",
+        "TOTALCLOCK": "0x2d6bbc",
+        "LINK_ADDRESS_31": "0x9c39c",
+        "PART": 2
+      },
+      "relocations": []
     },
     {
       "source": "game_sound_dispatch",

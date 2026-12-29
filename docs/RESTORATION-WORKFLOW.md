@@ -98,7 +98,7 @@ against the current objects. It exercises the two layouts, page decoder,
 shared call targets and allocation paths with synthetic data.
 
 For HUD or display changes, probe
-`drawtile hudtiles hudammo hudammou hudindic display strfmt ltoa rtstrlen strcpy crtupper` together and run
+`drawtile hudtiles hudammo hudammou hudindic display quotes netsync keyboard strfmt ltoa rtstrlen strcpy crtupper` together and run
 `python -B tools/check_hud.py --dependencies work/analysis-deps`.
 It checks the sprite arguments, palette lookup, scaling, inventory
 and weapon counters with the compiled formatting adapter. The layout
@@ -106,8 +106,10 @@ cases also check redraw masks and the four scaled edges of each patch.
 The indicator cases cover signed decimal widths, all icon masks and
 score bars with sparse player lists through the compiled small-font renderer.
 The display checks cover large and small fonts, the four-message queue,
-timer state and exit packets. Only in-memory callbacks simulate polling,
-sending and timer scheduling.
+timer state, exit packets, quote priority and sync diagnostics. Both the
+keypress and 2,400-tick timeout take the shared return in the quote renderer.
+The keyboard queue runs as compiled. In-memory callbacks supply input and
+observe rendering, packet processing and timer scheduling.
 
 The snapshot always contains full bindings, relocations and OMF placements.
 Without the plugin use `--details` for that depth. Compile related units

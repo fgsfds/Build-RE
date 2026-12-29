@@ -272,6 +272,13 @@ release independently.
 - [Deer-RE AudioLib](https://github.com/fgsfds/Deer-RE/tree/e76de06fa3f7fe843dc22d96234d06680244b874/src/audio) uses an `AUDIO_WF.LIB` with SHA-256 `47d3f7d479eea7b68cc98a3d54fec35522f35f078b4a54b0ad86e00c06dc1a9a` containing all 67 EPB inputs from that archive. Its 1.1 profile is a better starting point for PITCH and SNDSRC. [Declaration ordering](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/BSS_LAYOUT.md) also matters on 10.5. Adding or removing one prototype before the SNDSRC globals changes the BSS order while preserving CODE. Verify the actual linked layout for each version.
 - [Literal padding](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/CONST_RESIDUE.md) can vary even when all string offsets match. Compare the whole pool, its consumers and each referenced offset. The [link controls](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/LINK2_REPORT.md) also distinguish per-contribution alignment from global order and stack size. Recheck those properties with EPB's own OMF records before changing WLINK options.
 - Same revision, `source/GAME.C` coords: blob `154460e100c45c464a88ba229bd80a1261070783`. Eleven rows, x=250 and multiplayer guard match EPB better than Redneck's seven-row version. `AM` means ammo_amount[GROW_WEAPON=11] in the donor, not aim_mode. Donor player stride911 differs from EPB1014; never import that layout wholesale. Short-color prototype trial emits777 versus713; current EPB caller ABI remains authoritative.
+- [Duke 3D GAME.C](https://github.com/videogamepreservation/dukenukem3d/blob/ef609159bd352985a0c63734a11241d86c873fe5/source/GAME.C)
+  (GPL-2.0-or-later) supplied the starting point for
+  [quotes.c](../src/game/quotes.c) and [netsync.c](../src/game/netsync.c).
+  EPB uses four chat slots, a packed 1,014-byte player record and one
+  transition screen. Keeping the three display routines together lets
+  Watcom share their epilogue. The two network help messages have identical
+  text at distinct addresses. Each release retains its own bindings.
 - The earlier Duke AWE32.C omits InitMPU and starts lBankSizes at zero.
   EPB uses the [AudioLib 1.1 adaptation](../src/audio/SOURCE.md) with
   InitMPU and a starting value of 4050.

@@ -1,6 +1,10 @@
 ; Player state and sprite classification.
 bits 32
 org START_ADDRESS
+%ifndef PART
+%define PART 0
+%endif
+%if PART = 0 || PART = 1
 
     push ebx
     push ecx
@@ -100,9 +104,11 @@ loc_014e:
     pop ecx
     pop ebx
     ret
-    lea eax, [dword eax + 0]
-    lea edx, [dword edx + 0]
-    nop
+%endif
+%if PART = 0 || PART = 2
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [dword eax + 0]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [dword edx + 0]
+    db 0x90    ; alignment: nop
     push edx
     movsx edx, ax
     imul edx, edx, 0x2c
@@ -163,5 +169,6 @@ loc_021d:
 loc_0222:
     pop edx
     ret
-    lea eax, [dword eax + 0]
-    lea edx, [dword edx + 0]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [dword eax + 0]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [dword edx + 0]
+%endif

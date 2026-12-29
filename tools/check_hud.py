@@ -1,4 +1,4 @@
-"""Optional CPU checks of the linked HUD and display routines on synthetic data."""
+"""Optional CPU checks of linked HUD, display and sync routines on synthetic data."""
 import argparse
 import json
 from pathlib import Path
@@ -156,6 +156,142 @@ def check_timer_and_peers(cpu, test, symbols, regs, word, handle):
                 'Peer order, clock or escape')
 
 
+def check_quotes(cpu, test, symbols, regs, word):
+    from unicorn import UC_HOOK_CODE
+
+    read, write = cpu.mem_read, cpu.mem_write
+    player = symbols['_ps'] + 1014
+    text = symbols['_text_changed']
+    status = symbols['_status_changed']
+    for active, timer, old, new, accepted in (
+            (0, 5, 9, 26, False), (2, 2, 13, 98, False), (1, 1, 115, 2, False),
+            (1, 100, 116, 24, False), (1, 0, 115, 26, True), (1, 2, 115, 116, True),
+            (1, 2, 116, 115, True), (1, 8, 26, 26, True), (1, 8, 44, 44, True)):
+        write(symbols['_fta_on'], struct.pack('<i', active))
+        write(player + 812, struct.pack('<hh', timer, old))
+        write(text, b'\0')
+        write(status, b'\0')
+        test('FTA', (new, player), [])
+        changed = bytes([accepted and (old != new or new == 26)])
+        expected = (100, new) if accepted else (timer, old)
+        require(read(player + 812, 4) == struct.pack('<hh', *expected)
+                and read(text, 1) == read(status, 1) == changed, 'Quote priority or redraw')
+
+    def glyph(y, flags):
+        return (158 << 16, y << 16, 32768, 0, 1025, 0, 0, flags, 0, 0, 639, 479)
+
+    write(symbols['_myconnectindex'], struct.pack('<h', 1))
+    write(symbols['_screenpeek'], struct.pack('<h', 0))
+    write(symbols['_tile_width'] + 2 * 1025, struct.pack('<h', 10))
+    write(symbols['_multimode'], struct.pack('<i', 2))
+    write(symbols['_screen_size'], struct.pack('<i', 1))
+    write(symbols['_coop'], bytes(4))
+    write(symbols['_quotebot'], struct.pack('<i', 193))
+    write(symbols['_quotebotgoal'], struct.pack('<i', 196))
+    write(player + 930, b'\x10')
+    write(symbols['_lifetime'], struct.pack('<4h', 5, 3, 2, 0))
+    for i in range(4):
+        write(symbols['_messages'] + 128 * i, b'A\0')
+    chat = [glyph(155, 26), glyph(147, 27), glyph(139, 59)]
+    for peer, y in ((3, 8), (4, 16), (8, 16), (9, 24), (12, 24), (13, 32)):
+        write(symbols['_connecthead'], struct.pack('<h', 0))
+        write(symbols['_connectpoint2'], struct.pack('<h', peer))
+        write(symbols['_connectpoint2'] + 2 * peer, struct.pack('<h', -1))
+        for quote in (10, 115, 116):
+            write(symbols['_fta_quotes'] + 64 * quote, b'A\0')
+            for timer, flags in ((5, 26), (4, 27), (2, 59), (1, None)):
+                write(symbols['_ps'] + 812, struct.pack('<hh', timer, quote))
+                extra = [] if not flags else [glyph(y if quote == 10 else 127, flags)]
+                test('operatefta', (), chat + extra)
+                require(word(symbols['_quotebot']) == 155 and word(symbols['_quotebotgoal']) == 147,
+                        'Typing offset or bottom limit')
+
+    # Keep the actual queue flush, key check and shared return. Inject a
+    # key into the empty queue on a chosen tick, or let the time run out.
+    log = []
+    clock = symbols['_totalclock']
+    head, tail = symbols['_Keyhead'], symbols['_Keytail']
+
+    def record(cpu, address, size, name):
+        if name == 'KB_KeyWaiting':
+            require(word(head) == word(tail) == 0, 'Queue was not flushed')
+            if word(clock) == key:
+                write(tail, struct.pack('<I', 1))
+        elif name == 'palto':
+            a, d, b, c = map(cpu.reg_read, regs)
+            require((a | d | b) & 255 == 0, 'Fade colour')
+            log.append(c)
+        elif name == 'setview':
+            log.append(tuple(map(cpu.reg_read, regs)))
+        else:
+            if name == 'clearview':
+                require(cpu.reg_read(regs[0]) == 0, 'Clear colour')
+            log.append(name)
+
+    for name in ('setview', 'flushperms', 'palto', 'clearview', 'nextpage', 'KB_KeyWaiting'):
+        address = symbols[name + '_']
+        if name != 'KB_KeyWaiting':
+            write(address, b'\xc3')
+        cpu.hook_add(UC_HOOK_CODE, record, name, address, address)
+    for key in (0, 4, None):
+        log.clear()
+        write(tail, struct.pack('<I', 7))
+        write(player + 997, bytes(4))
+        test('showtwoscreens', (), [(0, 0, 65536, 0, 2500, 0, 0, 90, 0, 0, 639, 479)])
+        require(log == [(0, 0, 639, 479), 'flushperms', *range(0, 64, 7), 'clearview',
+                        'nextpage', *range(63, 0, -7)]
+                and word(player + 997) == symbols['_palette']
+                and word(clock) == (2400 if key is None else key), 'Screen sequence or timeout')
+
+
+def check_sync(cpu, test, symbols, regs, word):
+    from unicorn import UC_HOOK_CODE
+    from unicorn.x86_const import UC_X86_REG_ESP
+
+    write, read = cpu.mem_write, cpu.mem_read
+    tail, heads = symbols['_syncvaltottail'], symbols['_syncvalhead']
+    peers, samples = symbols['_connectpoint2'], symbols['_syncval']
+    status, missed = symbols['_syncstat'], symbols['_syncstate']
+    warnings = []
+
+    def record(cpu, address, size, data):
+        x, y, colour, bg = map(cpu.reg_read, regs)
+        stack = cpu.reg_read(UC_X86_REG_ESP)
+        require((x, colour, bg, word(stack + 8)) == (4, 31, 0, 0), 'Warning format')
+        warnings.append((y, word(stack + 4)))
+
+    address = symbols['printext256_']
+    write(address, b'\xc2\x08\0')
+    cpu.hook_add(UC_HOOK_CODE, record, None, address, address)
+    lost = [(130, symbols['_sync_lost']), (138, symbols['_sync_help'])]
+    packet = [(160, symbols['_missed_packet']), (138, symbols['_packet_help'])]
+
+    def sync(index, bad, messages):
+        warnings.clear()
+        test('checksync', (), [])
+        require(word(tail) == index and read(status, 1) == bytes([bad])
+                and warnings == messages, 'Sync tail, flags or diagnostic text')
+
+    # The head player is slot 1. A disagreement just before wrap remains
+    # visible after the matching sample at zero, until more data arrives.
+    write(symbols['_connecthead'], struct.pack('<h', 1))
+    write(peers, struct.pack('<hh', -1, 0))
+    write(heads, struct.pack('<II', 1, 2))
+    write(tail, b'\xff' * 4)
+    write(samples + 255, b'\x19')
+    write(samples + 511, b'\x20')
+    write(missed, b'\1')
+    sync(1, 1, lost + packet)
+    write(missed, b'\0')
+    sync(1, 1, lost)
+    write(heads, struct.pack('<I', 2))
+    sync(2, 0, [])
+    write(peers + 2, struct.pack('<h', -1))
+    write(status, b'\1')
+    write(missed, b'\1')
+    sync(2, 0, packet)
+
+
 def check(target, objects, sections, rows, build, manifest):
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE
     from unicorn import x86_const as x86
@@ -244,7 +380,9 @@ def check(target, objects, sections, rows, build, manifest):
             cpu.reg_write(r, v & 0xffffffff)
         for i, r in enumerate(saved):
             cpu.reg_write(r, 0x57210 + i)
-        cpu.emu_start(symbols[name + '_'], end, count=30000)
+        # The full timeout runs 2,401 real keyboard polls plus 2,400 packet calls.
+        budget = 50000 if name == 'showtwoscreens' else 30000
+        cpu.emu_start(symbols[name + '_'], end, count=budget)
         require(reg(x86.UC_X86_REG_ES) == 0x18, 'ES was not restored by ' + name)
         require(reg(UC_X86_REG_EIP) == end and reg(UC_X86_REG_ESP) == stack + 4 * max(1, len(args) - 3)
                 and all(reg(r) == 0x57210 + i for i, r in enumerate(saved)), 'ABI ' + name)
@@ -417,6 +555,8 @@ def check(target, objects, sections, rows, build, manifest):
         test('draw_frag_bar', (), bars, tuple(points), tuple(captions))
     check_display(test, symbols, read, write, arena + 0x400)
     check_timer_and_peers(cpu, test, symbols, regs, word, arena + 0x500)
+    check_quotes(cpu, test, symbols, regs, word)
+    check_sync(cpu, test, symbols, regs, word)
     return calls
 
 
@@ -431,6 +571,7 @@ def main():
     layout = json.loads((INPUTS / 'runtime-layout.json').read_bytes())
     manifest = json.loads((INPUTS / 'omf/layout.json').read_bytes())
     sources = {'game/drawtile', 'game/hudtiles', 'game/hudammo', 'game/hudindic',
+               'game/quotes', 'game/netsync', 'game/keyboard',
                'game/display', 'runtime/strfmt', 'runtime/ltoa', 'runtime/rtstrlen',
                'runtime/strcpy', 'runtime/crtupper'}
     for target, info in versions.items():
