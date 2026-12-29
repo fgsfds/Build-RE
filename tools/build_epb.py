@@ -135,7 +135,7 @@ def initialized_tail(span, payload_size):
 
 
 def build(nasm, scratch, target, version, sections, zero_fill, order, manifest, compiled=None,
-          runtime_data=()):
+          source_data=()):
     objects = version["objects"]
     update = target == "update"
     data_offset = (objects[2][3] - 1) * PAGE
@@ -145,7 +145,7 @@ def build(nasm, scratch, target, version, sections, zero_fill, order, manifest, 
         *game_data_spans(nasm, scratch, data_offset, update),
         *(Span("zero fill", offset, bytes(size)) for offset, size in zero_fill),
         *runtime_spans(nasm, scratch, objects, sections, compiled),
-        *runtime_data,
+        *source_data,
         *(Span("inter-object padding", (first - 1) * PAGE + size, bytes(count * PAGE - size))
           for size, _, _, first, count, _ in objects[:-1]),
         *link_inputs(manifest, objects, target, compiled),
@@ -214,11 +214,11 @@ def main():
             try:
                 compiled = replacements(target, runtime[target], version["objects"], args.c_build, manifest)
                 build_raster.bind(raster, manifest, target, version["objects"], compiled)
-                build_audio.bind(audio_modules, manifest, target, version["objects"], compiled)
+                _, audio_data = build_audio.bind(audio_modules, manifest, target, version["objects"], compiled)
                 _, runtime_data = build_crt.bind(runtime_modules, manifest, target, version["objects"], compiled)
                 outputs[target] = build(
                     nasm, Path(directory), target, version, runtime[target],
-                    zero_fill[target], order[target], manifest, compiled, runtime_data,
+                    zero_fill[target], order[target], manifest, compiled, (*runtime_data, audio_data),
                 )
             except (OSError, ValueError, subprocess.CalledProcessError) as error:
                 parser.exit(1, f"{target}: {error}\n")

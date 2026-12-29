@@ -46,12 +46,12 @@ def exercise(modules, manifest, version, target):
     cpu = Uc(UC_ARCH_X86, UC_MODE_32)
     objects = version['objects']
     names, replacements = {}, {}
-    keys = build_audio.bind(modules, manifest, target, objects, replacements)
+    keys, _ = build_audio.bind(modules, manifest, target, objects, replacements)
     for size, base, *_ in objects:
         cpu.mem_map(base, (size + 4095) & ~4095)
     for row in manifest['targets'][target]:
         key = omf_key(row)
-        if key not in keys:
+        if keys.get(key) not in build_audio.MIXERS:
             continue
         member = keys[key]
         base = row['address']

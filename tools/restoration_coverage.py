@@ -68,7 +68,7 @@ def listing_counts(text, size, *, tasm=False, fill_alignment=False, emulator=Fal
             category = 'data_or_padding'
         if tasm:
             # NASM lists the expanded rr macro as one register instruction.
-            # These TIMES forms in the rasterizer and mixers are padding.
+            # These TIMES forms in the rasterizer and audio modules are padding.
             if opcode == 'db' and code.startswith('db (op_%1)') and end-address == 2:
                 category = 'assembly'
             elif opcode == 'times' and code.endswith((' nop', ' xchg ebx, ebx')):
@@ -129,14 +129,21 @@ def raster_audit(nasm, scratch, manifest, versions):
     return keys, parts
 
 
+def audio_counts(name, listing, size):
+    if name in build_audio.GRAVIS:
+        # Exclude initialized storage and the empty initializer boundaries.
+        listing = listing[listing.rindex('segment _TEXT'):]
+    return listing_counts(listing, size, tasm=True)
+
+
 def audio_audit(nasm, scratch, manifest, versions):
     modules = build_audio.assemble(nasm, scratch)
-    keys = {target: build_audio.bind(modules, manifest, target, version['objects'], {})
+    keys = {target: build_audio.bind(modules, manifest, target, version['objects'], {})[0]
             for target, version in versions.items()}
     counts = {}
     for name, (blob, listing) in modules.items():
         code = read_object(blob)[0][1]['data']
-        counts[name] = listing_counts(listing.read_text(), len(code), tasm=True)
+        counts[name] = audio_counts(name, listing.read_text(), len(code))
     return keys, counts
 
 

@@ -9,21 +9,21 @@ The [README](../README.md#restoration) shows progress bars.
 
 | Measure | Retail 1.0 | Update |
 | --- | ---: | ---: |
-| Measured CODE bytes | 642,992 | 632,106 |
-| Restored C instructions | 89,029 (13.846%) | 89,182 (14.109%) |
-| Standalone ASM | 339,219 (52.756%) | 328,178 (51.918%) |
-| Audited inline ASM | 1,771 (0.275%) | 1,773 (0.280%) |
+| Measured CODE bytes | 642,948 | 632,062 |
+| Restored C instructions | 89,029 (13.847%) | 89,182 (14.110%) |
+| Standalone ASM | 339,493 (52.803%) | 328,452 (51.965%) |
+| Audited inline ASM | 1,771 (0.275%) | 1,773 (0.281%) |
 | Unaudited mixed sections charged to ASM | 0 (0.000%) | 0 (0.000%) |
-| Total ASM | 340,990 (53.032%) | 329,951 (52.199%) |
-| ASM to reconstruct | 316,649 (49.246%) | 305,610 (48.348%) |
-| ASM to keep | 24,341 (3.786%) | 24,341 (3.851%) |
+| Total ASM | 341,264 (53.078%) | 330,225 (52.246%) |
+| ASM to reconstruct | 316,649 (49.250%) | 305,610 (48.351%) |
+| ASM to keep | 24,615 (3.828%) | 24,615 (3.894%) |
 | Of which Watcom runtime ASM | 16,179 (2.516%) | 16,179 (2.560%) |
-| Of which standalone AudioLib ASM | 2,005 (0.312%) | 2,005 (0.317%) |
+| Of which standalone AudioLib ASM | 2,279 (0.354%) | 2,279 (0.361%) |
 | Of which retained inline ASM | 411 (0.064%) | 411 (0.065%) |
-| Precompiled CODE | 212,973 (33.122%) | 212,973 (33.693%) |
+| Precompiled CODE | 212,655 (33.075%) | 212,655 (33.645%) |
 | WMAKE / WLINK instructions (overlapping) | 9,043 (1.406%) | 9,043 (1.431%) |
-| ASM as a share of source-owned instructions | 79.296% | 78.722% |
-| Excluded table and padding bytes in audited sections | 9,734 | 9,577 |
+| ASM as a share of source-owned instructions | 79.310% | 78.736% |
+| Excluded table and padding bytes in audited sections | 9,778 | 9,621 |
 | Active placements | 200 | 201 |
 | Replaced historical sections | 157 | 158 |
 | Placements with audited inline ASM | 64 | 65 |
@@ -31,7 +31,7 @@ The [README](../README.md#restoration) shows progress bars.
 
 | Precompiled input | Retail CODE bytes | Update CODE bytes |
 | --- | ---: | ---: |
-| `Redneck-Rampage-RE/AUDIO_WF.LIB` | 75,118 | 75,118 |
+| `Redneck-Rampage-RE/AUDIO_WF.LIB` | 74,800 | 74,800 |
 | `Redneck-Rampage-RE/BUILD.LIB` | 119,771 | 119,771 |
 | `Redneck-Rampage-RE/mact/MACT386.LIB` | 13,256 | 13,256 |
 | `watcom-startup.obj` | 743 | 743 |
