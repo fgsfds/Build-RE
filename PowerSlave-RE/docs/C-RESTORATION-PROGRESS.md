@@ -9,32 +9,32 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 136,896 | 143,836 | 136,109 |
-| ASM to reconstruct | 294,347 | 291,615 | 289,975 |
+| Restored C | 137,935 | 144,875 | 137,148 |
+| ASM to reconstruct | 293,308 | 290,576 | 288,936 |
 | ASM to keep | 15,640 | 15,686 | 15,640 |
-| WMAKE / WLINK | 114,883 | 115,907 | 115,140 |
+| WMAKE / WLINK | 116,202 | 117,226 | 116,458 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **68.887% remains in assembly**
+Across all 1,339,744 instruction bytes, **68.654% remains in assembly**
 including inline code. The retained assembly total includes 1,344 inline bytes in
 each PowerSlave release and 1,390 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
-WMAKE / WLINK measures the overlapping share verified by the [thirty-six
+WMAKE / WLINK measures the overlapping share verified by the [thirty-eight
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 4,715 for US retail, 4,740 for Exhumed
-and 4,711 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
-each have a separate program for every release. The bubble, calendar,
+The native relocation counts are 4,815 for US retail, 4,840 for Exhumed
+and 4,811 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
+each have a separate program for every release. The actor, bubble, calendar,
 engine, event, file, map, object, stream and text programs each cover two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings)
 and the XMIDI driver in the [audio tests](#miles-audio-tracing).
-Of the 345,930 bytes across the releases, 331,841 also count toward C.
-The 14,089 remaining bytes comprise 9,951 bytes of retained Build
+Of the 349,886 bytes across the releases, 335,743 also count toward C.
+The 14,143 remaining bytes comprise 9,951 bytes of retained Build
 rasterizer assembly, 639 bytes of HMI interrupt helpers,
 2,868 inline engine bytes, 366 inline map bytes, 213 bytes of DOS file services,
-44 bytes of DOS clock access,
+54 inline bytes from the fish bite check, 44 bytes of DOS clock access,
 six bytes from Watcom stack allocations and the two-byte Exhumed video
 interrupt.
 The test drivers and precompiled runtime receive no credit. The complete
@@ -76,9 +76,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 139,204 | 445,051 | 136,896 |
-| Exhumed EU retail | 146,190 | 449,309 | 143,836 |
-| September 24 modified | 138,417 | 439,915 | 136,109 |
+| PowerSlave US retail | 140,243 | 445,051 | 137,935 |
+| Exhumed EU retail | 147,229 | 449,309 | 144,875 |
+| September 24 modified | 139,456 | 439,915 | 137,148 |
 
 The verifier counts the union of the matched spans. In each release
 964 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -1037,6 +1037,23 @@ flushes at most 101. The port accesses have static verification only.
 In September, `TweakChecksum` returns after 26 bytes. Three alignment
 bytes and four [dispatch pointers](HISTORICAL-PORT-REVIEW.md#lameduke)
 precede `SendSerialMove`. Those 19 bytes earn no instruction credit.
+
+## Enemy spawning
+
+The [mummy](../src/c/mummy.c) and [fish](../src/c/fish.c) constructors
+match 518 and 521 instruction bytes in every release, with 43 and 42
+absolute references respectively. The [actor records](../src/c/actors.h)
+occupy 16 bytes each. A full mummy pool leaves the counter at 150.
+The fish allocator increments its counter before testing the old index
+against 128. Both paths return -1 on failure.
+
+Both constructors preserve a map sprite's position and angle or allocate
+a sprite for a new enemy. Each sprite receives a private run list and
+a second record for the game clock. The [native tests](../experiments/conventional/README.md#enemy-spawning)
+also check the fish bite range, blood animation and cleanup order.
+The two retail register declarations emit no instructions. The existing
+three absolute-value helpers still contribute 18 inline bytes per release.
+The remaining enemy behavior continues to use assembly.
 
 ## Weapons
 

@@ -1,0 +1,6 @@
+system dos4g
+name actsept.exe
+option map=actsept.map,verbose
+option nodefaultlibs
+file mummy_s.obj,fish_s.obj,acttes_s.obj
+library clib3r.lib

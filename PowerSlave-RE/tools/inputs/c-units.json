@@ -1181,8 +1181,10 @@
         "powerslave-1996-09-24-modified": "mummy_early.s"
       },
       "functions": [
-        "InitMummy_"
-      ]
+        "InitMummy_",
+        "BuildMummy_"
+      ],
+      "per_release": true
     },
     {
       "name": "rex",
@@ -1235,8 +1237,9 @@
       "functions": [
         "InitFishes_",
         "BuildBlood_",
-        "FishBitesEnemy_",
-        "DestroyFish_"
+        "BuildFish_",
+        "DestroyFish_",
+        "FishBitesEnemy_"
       ],
       "per_release": true
     },

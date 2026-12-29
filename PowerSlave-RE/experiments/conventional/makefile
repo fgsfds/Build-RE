@@ -140,6 +140,32 @@ evtest_s.obj: evtest.c $(testhdr) makefile
 evsept.exe: runlis_s.obj switch_s.obj evtest_s.obj evsept.lnk clib3r.lib
     wlink @evsept.lnk
 
+actorhdr = actors.h build95.h anims.h sequence.h makefile
+
+mummy.obj: mummy.c actors.h build95.h makefile
+    $(cc) $*.c $(gameflags) /fo=$@
+
+fish.obj: fish.c $(actorhdr) buildaux.h
+    $(cc) $*.c $(gameflags) /fo=$@
+
+acttest.obj: acttest.c $(actorhdr)
+    $(cc) $*.c $(gameflags) /fo=$@
+
+actors.exe: mummy.obj fish.obj acttest.obj actors.lnk clib3r.lib
+    wlink @actors.lnk
+
+mummy_s.obj: mummy.c actors.h build95.h makefile
+    $(cc) mummy.c $(septflags) /fo=$@
+
+fish_s.obj: fish.c $(actorhdr) buildaux.h
+    $(cc) fish.c $(septflags) /fo=$@
+
+acttes_s.obj: acttest.c $(actorhdr)
+    $(cc) acttest.c $(septflags) /fo=$@
+
+actsept.exe: mummy_s.obj fish_s.obj acttes_s.obj actsept.lnk clib3r.lib
+    wlink @actsept.lnk
+
 bubblehdr = build95.h anims.h
 
 bubbles.obj: bubbles.c $(bubblehdr) makefile

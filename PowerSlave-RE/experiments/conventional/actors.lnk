@@ -1,0 +1,6 @@
+system dos4g
+name actors.exe
+option map=actors.map,verbose
+option nodefaultlibs
+file mummy.obj,fish.obj,acttest.obj
+library clib3r.lib

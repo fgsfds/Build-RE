@@ -900,53 +900,53 @@
   "fish_u": {
     "ranges": [
       [
-        194,
-        200
+        715,
+        721
       ],
       [
-        219,
-        225
+        740,
+        746
       ],
       [
-        244,
-        250
+        765,
+        771
       ]
     ],
-    "sha256": "d36249723a7ac655e5b59fb56a443cbd41cac26b30df05c4f73fd7f6c3a86a2d"
+    "sha256": "dccd37a7657fa1a386cc357c67c26e4ee2680ed58df5695f1812f75c11d60de8"
   },
   "fish_e": {
     "ranges": [
       [
-        194,
-        200
+        715,
+        721
       ],
       [
-        219,
-        225
+        740,
+        746
       ],
       [
-        244,
-        250
+        765,
+        771
       ]
     ],
-    "sha256": "d36249723a7ac655e5b59fb56a443cbd41cac26b30df05c4f73fd7f6c3a86a2d"
+    "sha256": "dccd37a7657fa1a386cc357c67c26e4ee2680ed58df5695f1812f75c11d60de8"
   },
   "fish_s": {
     "ranges": [
       [
-        193,
-        199
+        714,
+        720
       ],
       [
-        218,
-        224
+        739,
+        745
       ],
       [
-        243,
-        249
+        764,
+        770
       ]
     ],
-    "sha256": "084930e65a8498ffd53c78064ac6773e37daf51ab60479b4e6b0c019bef426cd"
+    "sha256": "18dfcac54e66d280c2d3cc8e7a10e11d047aaad54cc3ca0feeafc6ae13b49fbd"
   },
   "mathutil": {
     "ranges": [
