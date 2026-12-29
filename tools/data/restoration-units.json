@@ -25850,5 +25850,1599 @@
         }
       }
     }
+  },
+  {
+    "name": "control",
+    "source": "mact/control",
+    "flags": "/omaxnet /zp4 /5r /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "2c046c087b2c6825fa77f5b8a5c0643fea7a2fc2148cf8c231d0f4dc90a5e129",
+          "section": 1
+        },
+        "address": 653232,
+        "section": 1,
+        "bindings": {
+          "MOUSE_GetDelta_": [
+            1,
+            570744
+          ],
+          "_CONTROL_MouseSensitivity": [
+            3,
+            81888
+          ],
+          "MOUSE_GetButtons_": [
+            1,
+            570804
+          ],
+          "_CONTROL_NumButtons": [
+            3,
+            81920
+          ],
+          "MOUSE_Init_": [
+            1,
+            570848
+          ],
+          "_Joy_mask": [
+            3,
+            78150
+          ],
+          "JoyStick_Vals_": [
+            2,
+            128
+          ],
+          "_Joy_x2": [
+            3,
+            78142
+          ],
+          "_CONTROL_JoyXAxis": [
+            3,
+            81892
+          ],
+          "_Joy_y2": [
+            3,
+            78146
+          ],
+          "_CONTROL_JoyYAxis": [
+            3,
+            81896
+          ],
+          "_CONTROL_RudderEnabled": [
+            3,
+            81864
+          ],
+          "_CONTROL_ThrottleEnabled": [
+            3,
+            81912
+          ],
+          "_CONTROL_HatEnabled": [
+            3,
+            81908
+          ],
+          "_Joy_x1": [
+            3,
+            78134
+          ],
+          "_Joy_y1": [
+            3,
+            78138
+          ],
+          "_CONTROL_JoyXAxis2": [
+            3,
+            81900
+          ],
+          "_CONTROL_JoyYAxis2": [
+            3,
+            81904
+          ],
+          "_JoyDefs": [
+            3,
+            2893856
+          ],
+          "CONTROL_GetJoyAbs_": [
+            1,
+            587856
+          ],
+          "CONTROL_FilterJoyDelta_": [
+            1,
+            587996
+          ],
+          "@segment:_TEXT": [
+            1,
+            587696
+          ],
+          "_CONTROL_FlightStickMode": [
+            3,
+            81916
+          ],
+          "CONTROL_SetJoyScale_": [
+            1,
+            588456
+          ],
+          "memset_": [
+            1,
+            604928
+          ],
+          "CONTROL_GetUserInput_": [
+            1,
+            592040
+          ],
+          "_CONTROL_JoystickPort": [
+            3,
+            81880
+          ],
+          "CONTROL_ClearUserInput_": [
+            1,
+            592448
+          ],
+          "CONTROL_SetupJoy_": [
+            1,
+            588600
+          ],
+          "_CONTROL_JoysPresent": [
+            3,
+            2894368
+          ],
+          "_CONTROL_ExternalEnabled": [
+            3,
+            81872
+          ],
+          "@segment:CONST": [
+            3,
+            28768
+          ],
+          "CheckParm_": [
+            1,
+            572176
+          ],
+          "printf_": [
+            1,
+            599940
+          ],
+          "__argv": [
+            3,
+            82016
+          ],
+          "atol_": [
+            1,
+            600708
+          ],
+          "_CONTROL_External": [
+            3,
+            2894388
+          ],
+          "CONTROL_MapButton_": [
+            1,
+            590544
+          ],
+          "_CONTROL_NumAxes": [
+            3,
+            81924
+          ],
+          "CONTROL_MapAnalogAxis_": [
+            1,
+            590612
+          ],
+          "CONTROL_MapDigitalAxis_": [
+            1,
+            590716
+          ],
+          "int386_": [
+            1,
+            601670
+          ],
+          "_CONTROL_Axes": [
+            3,
+            2892888
+          ],
+          "@segment:_DATA": [
+            3,
+            81864
+          ],
+          "Error_": [
+            1,
+            572076
+          ],
+          "CONTROL_CheckRange_": [
+            1,
+            589944
+          ],
+          "_CONTROL_Flags": [
+            3,
+            2893344
+          ],
+          "_CONTROL_KeyMapping": [
+            3,
+            2894240
+          ],
+          "_KB_KeyDown": [
+            3,
+            2892672
+          ],
+          "_CONTROL_AxesMap": [
+            3,
+            2892936
+          ],
+          "_CONTROL_DeviceButtonMapping": [
+            3,
+            2892960
+          ],
+          "_CONTROL_AxesScale": [
+            3,
+            2892864
+          ],
+          "_CONTROL_LastAxes": [
+            3,
+            2892816
+          ],
+          "_GetTime": [
+            3,
+            2894392
+          ],
+          "_CONTROL_MouseEnabled": [
+            3,
+            81868
+          ],
+          "_CONTROL_JoystickEnabled": [
+            3,
+            81876
+          ],
+          "CONTROL_JoyButtons_": [
+            1,
+            588280
+          ],
+          "_CONTROL_DoubleClickSpeed": [
+            3,
+            2894404
+          ],
+          "_CONTROL_DeviceButtonState": [
+            3,
+            2893088
+          ],
+          "_CONTROL_ButtonClickedState": [
+            3,
+            2893952
+          ],
+          "_CONTROL_ButtonClicked": [
+            3,
+            2894080
+          ],
+          "_CONTROL_ButtonClickedCount": [
+            3,
+            2894208
+          ],
+          "_CONTROL_ButtonClickedTime": [
+            3,
+            2893216
+          ],
+          "CONTROL_GetMouseDelta_": [
+            1,
+            587696
+          ],
+          "CONTROL_GetJoyDelta_": [
+            1,
+            588172
+          ],
+          "CONTROL_PollExternalControl_": [
+            1,
+            589812
+          ],
+          "CONTROL_DigitizeAxis_": [
+            1,
+            591216
+          ],
+          "CONTROL_ApplyAxis_": [
+            1,
+            591400
+          ],
+          "CONTROL_GetDeviceButtons_": [
+            1,
+            590936
+          ],
+          "CONTROL_PollDevices_": [
+            1,
+            591500
+          ],
+          "_ticrate": [
+            3,
+            2894400
+          ],
+          "_CONTROL_UserInputDelay": [
+            3,
+            81884
+          ],
+          "_CONTROL_UserInputCleared": [
+            3,
+            2894376
+          ],
+          "_CONTROL_ButtonState2": [
+            3,
+            2894424
+          ],
+          "_CONTROL_ButtonState1": [
+            3,
+            2894420
+          ],
+          "ServiceEvents_": [
+            1,
+            570600
+          ],
+          "CONTROL_ButtonFunctionState_": [
+            1,
+            591952
+          ],
+          "CONTROL_AxisFunctionState_": [
+            1,
+            591856
+          ],
+          "_CONTROL_ButtonHeldState1": [
+            3,
+            2894408
+          ],
+          "_CONTROL_ButtonHeldState2": [
+            3,
+            2894412
+          ],
+          "CONTROL_KeyboardFunctionPressed_": [
+            1,
+            590060
+          ],
+          "CONTROL_SetFlag_": [
+            1,
+            589972
+          ],
+          "_CONTROL_Started": [
+            3,
+            2894396
+          ],
+          "CONTROL_GetTime_": [
+            1,
+            589924
+          ],
+          "_CONTROL_MousePresent": [
+            3,
+            2894416
+          ],
+          "CONTROL_StartJoy_": [
+            1,
+            589344
+          ],
+          "CONTROL_ExternalStartup_": [
+            1,
+            589460
+          ],
+          "CONTROL_ExternalSetup_": [
+            1,
+            589604
+          ],
+          "MOUSE_Shutdown_": [
+            1,
+            570896
+          ],
+          "@segment:_BSS": [
+            3,
+            2892816
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            109
+          ],
+          [
+            112,
+            11
+          ],
+          [
+            124,
+            11
+          ],
+          [
+            136,
+            5
+          ],
+          [
+            144,
+            15
+          ],
+          [
+            160,
+            137
+          ],
+          [
+            300,
+            175
+          ],
+          [
+            476,
+            89
+          ],
+          [
+            584,
+            174
+          ],
+          [
+            760,
+            885
+          ],
+          [
+            1648,
+            103
+          ],
+          [
+            1752,
+            475
+          ],
+          [
+            2228,
+            46
+          ],
+          [
+            2276,
+            169
+          ],
+          [
+            2448,
+            54
+          ],
+          [
+            2504,
+            91
+          ],
+          [
+            2596,
+            22
+          ],
+          [
+            2620,
+            74
+          ],
+          [
+            2696,
+            151
+          ],
+          [
+            2848,
+            67
+          ],
+          [
+            2916,
+            62
+          ],
+          [
+            2980,
+            37
+          ],
+          [
+            3020,
+            74
+          ],
+          [
+            3096,
+            23
+          ],
+          [
+            3120,
+            398
+          ],
+          [
+            3520,
+            115
+          ],
+          [
+            3636,
+            43
+          ],
+          [
+            3704,
+            98
+          ],
+          [
+            3804,
+            353
+          ],
+          [
+            4160,
+            93
+          ],
+          [
+            4256,
+            85
+          ],
+          [
+            4344,
+            377
+          ],
+          [
+            4752,
+            373
+          ],
+          [
+            5128,
+            89
+          ],
+          [
+            5220,
+            246
+          ],
+          [
+            5468,
+            34
+          ],
+          [
+            5504,
+            113
+          ],
+          [
+            5664,
+            623
+          ],
+          [
+            6288,
+            41
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 2,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/mact/mactmath.h": "01679976053536cd2a41d463e9429a9eb25f40b0c50920a87be8b079f2005447",
+            "src/mact/control.c": "583e9c7985a1bd825114464b28f646810422c0762c543577728cd3dc2d366007",
+            "src/mact/mactcrt.h": "1d800e9b7cde98c343bc5afcbdbab44247f44eae5de5ef28570c4257482f128b",
+            "src/runtime/dosregs.h": "1c4f4547ade57bd937cf6d216fcc71ea14475bb4747c0828abf5261dfb705b64",
+            "src/mact/types.h": "04416ea95d32f8a2180daa533cae398d447fbcc71517cffce62dffb0d3d5083b",
+            "src/mact/keyboard.h": "516aaf0caaafe8d3e76749e53de6540ed7108fc1aa637cc970a37383c7e4a038",
+            "src/mact/mouse.h": "de086f7b6a3178044078e8743adcfe7ee30178fa5c5401f9804822bec33d936c",
+            "src/mact/control.h": "4065a79f2b3931260eecde061420429b7bc352b49a25f7768d09d691c855ed10",
+            "src/mact/util_lib.h": "85f530b8db333f76900ea5f8449ea1c078181e06175c047c202d325035db855c"
+          },
+          "declarations": {
+            "src/mact/mactmath.h:FixedMulShift": "971d1f86a3f99dde7a6057e95332c07ae5270b8f03a08d4d098f357387431cda"
+          },
+          "code_sha256": "16a35b85829b5dd9eb25129b8f1390db6d90e25e80f0fe497726a826abf2e8e0",
+          "ranges": [
+            {
+              "offset": 98,
+              "bytes": "f7eb0fadd0",
+              "declaration": "src/mact/mactmath.h:FixedMulShift"
+            },
+            {
+              "offset": 3667,
+              "bytes": "f7eb0fadd0",
+              "declaration": "src/mact/mactmath.h:FixedMulShift"
+            },
+            {
+              "offset": 4052,
+              "bytes": "f7eb0fadd0",
+              "declaration": "src/mact/mactmath.h:FixedMulShift"
+            }
+          ]
+        }
+      },
+      "update": {
+        "omf": {
+          "sha256": "2c046c087b2c6825fa77f5b8a5c0643fea7a2fc2148cf8c231d0f4dc90a5e129",
+          "section": 1
+        },
+        "address": 642160,
+        "section": 1,
+        "bindings": {
+          "MOUSE_GetDelta_": [
+            1,
+            559672
+          ],
+          "_CONTROL_MouseSensitivity": [
+            3,
+            82048
+          ],
+          "MOUSE_GetButtons_": [
+            1,
+            559732
+          ],
+          "_CONTROL_NumButtons": [
+            3,
+            82080
+          ],
+          "MOUSE_Init_": [
+            1,
+            559776
+          ],
+          "_Joy_mask": [
+            3,
+            78310
+          ],
+          "JoyStick_Vals_": [
+            2,
+            128
+          ],
+          "_Joy_x2": [
+            3,
+            78302
+          ],
+          "_CONTROL_JoyXAxis": [
+            3,
+            82052
+          ],
+          "_Joy_y2": [
+            3,
+            78306
+          ],
+          "_CONTROL_JoyYAxis": [
+            3,
+            82056
+          ],
+          "_CONTROL_RudderEnabled": [
+            3,
+            82024
+          ],
+          "_CONTROL_ThrottleEnabled": [
+            3,
+            82072
+          ],
+          "_CONTROL_HatEnabled": [
+            3,
+            82068
+          ],
+          "_Joy_x1": [
+            3,
+            78294
+          ],
+          "_Joy_y1": [
+            3,
+            78298
+          ],
+          "_CONTROL_JoyXAxis2": [
+            3,
+            82060
+          ],
+          "_CONTROL_JoyYAxis2": [
+            3,
+            82064
+          ],
+          "_JoyDefs": [
+            3,
+            3489584
+          ],
+          "CONTROL_GetJoyAbs_": [
+            1,
+            576784
+          ],
+          "CONTROL_FilterJoyDelta_": [
+            1,
+            576924
+          ],
+          "@segment:_TEXT": [
+            1,
+            576624
+          ],
+          "_CONTROL_FlightStickMode": [
+            3,
+            82076
+          ],
+          "CONTROL_SetJoyScale_": [
+            1,
+            577384
+          ],
+          "memset_": [
+            1,
+            593856
+          ],
+          "CONTROL_GetUserInput_": [
+            1,
+            580968
+          ],
+          "_CONTROL_JoystickPort": [
+            3,
+            82040
+          ],
+          "CONTROL_ClearUserInput_": [
+            1,
+            581376
+          ],
+          "CONTROL_SetupJoy_": [
+            1,
+            577528
+          ],
+          "_CONTROL_JoysPresent": [
+            3,
+            3490096
+          ],
+          "_CONTROL_ExternalEnabled": [
+            3,
+            82032
+          ],
+          "@segment:CONST": [
+            3,
+            28804
+          ],
+          "CheckParm_": [
+            1,
+            561104
+          ],
+          "printf_": [
+            1,
+            588868
+          ],
+          "__argv": [
+            3,
+            82176
+          ],
+          "atol_": [
+            1,
+            589800
+          ],
+          "_CONTROL_External": [
+            3,
+            3490116
+          ],
+          "CONTROL_MapButton_": [
+            1,
+            579472
+          ],
+          "_CONTROL_NumAxes": [
+            3,
+            82084
+          ],
+          "CONTROL_MapAnalogAxis_": [
+            1,
+            579540
+          ],
+          "CONTROL_MapDigitalAxis_": [
+            1,
+            579644
+          ],
+          "int386_": [
+            1,
+            590584
+          ],
+          "_CONTROL_Axes": [
+            3,
+            3488616
+          ],
+          "@segment:_DATA": [
+            3,
+            82024
+          ],
+          "Error_": [
+            1,
+            561004
+          ],
+          "CONTROL_CheckRange_": [
+            1,
+            578872
+          ],
+          "_CONTROL_Flags": [
+            3,
+            3489072
+          ],
+          "_CONTROL_KeyMapping": [
+            3,
+            3489968
+          ],
+          "_KB_KeyDown": [
+            3,
+            3488400
+          ],
+          "_CONTROL_AxesMap": [
+            3,
+            3488664
+          ],
+          "_CONTROL_DeviceButtonMapping": [
+            3,
+            3488688
+          ],
+          "_CONTROL_AxesScale": [
+            3,
+            3488592
+          ],
+          "_CONTROL_LastAxes": [
+            3,
+            3488544
+          ],
+          "_GetTime": [
+            3,
+            3490120
+          ],
+          "_CONTROL_MouseEnabled": [
+            3,
+            82028
+          ],
+          "_CONTROL_JoystickEnabled": [
+            3,
+            82036
+          ],
+          "CONTROL_JoyButtons_": [
+            1,
+            577208
+          ],
+          "_CONTROL_DoubleClickSpeed": [
+            3,
+            3490132
+          ],
+          "_CONTROL_DeviceButtonState": [
+            3,
+            3488816
+          ],
+          "_CONTROL_ButtonClickedState": [
+            3,
+            3489680
+          ],
+          "_CONTROL_ButtonClicked": [
+            3,
+            3489808
+          ],
+          "_CONTROL_ButtonClickedCount": [
+            3,
+            3489936
+          ],
+          "_CONTROL_ButtonClickedTime": [
+            3,
+            3488944
+          ],
+          "CONTROL_GetMouseDelta_": [
+            1,
+            576624
+          ],
+          "CONTROL_GetJoyDelta_": [
+            1,
+            577100
+          ],
+          "CONTROL_PollExternalControl_": [
+            1,
+            578740
+          ],
+          "CONTROL_DigitizeAxis_": [
+            1,
+            580144
+          ],
+          "CONTROL_ApplyAxis_": [
+            1,
+            580328
+          ],
+          "CONTROL_GetDeviceButtons_": [
+            1,
+            579864
+          ],
+          "CONTROL_PollDevices_": [
+            1,
+            580428
+          ],
+          "_ticrate": [
+            3,
+            3490128
+          ],
+          "_CONTROL_UserInputDelay": [
+            3,
+            82044
+          ],
+          "_CONTROL_UserInputCleared": [
+            3,
+            3490104
+          ],
+          "_CONTROL_ButtonState2": [
+            3,
+            3490152
+          ],
+          "_CONTROL_ButtonState1": [
+            3,
+            3490148
+          ],
+          "ServiceEvents_": [
+            1,
+            559528
+          ],
+          "CONTROL_ButtonFunctionState_": [
+            1,
+            580880
+          ],
+          "CONTROL_AxisFunctionState_": [
+            1,
+            580784
+          ],
+          "_CONTROL_ButtonHeldState1": [
+            3,
+            3490136
+          ],
+          "_CONTROL_ButtonHeldState2": [
+            3,
+            3490140
+          ],
+          "CONTROL_KeyboardFunctionPressed_": [
+            1,
+            578988
+          ],
+          "CONTROL_SetFlag_": [
+            1,
+            578900
+          ],
+          "_CONTROL_Started": [
+            3,
+            3490124
+          ],
+          "CONTROL_GetTime_": [
+            1,
+            578852
+          ],
+          "_CONTROL_MousePresent": [
+            3,
+            3490144
+          ],
+          "CONTROL_StartJoy_": [
+            1,
+            578272
+          ],
+          "CONTROL_ExternalStartup_": [
+            1,
+            578388
+          ],
+          "CONTROL_ExternalSetup_": [
+            1,
+            578532
+          ],
+          "MOUSE_Shutdown_": [
+            1,
+            559824
+          ],
+          "@segment:_BSS": [
+            3,
+            3488544
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            109
+          ],
+          [
+            112,
+            11
+          ],
+          [
+            124,
+            11
+          ],
+          [
+            136,
+            5
+          ],
+          [
+            144,
+            15
+          ],
+          [
+            160,
+            137
+          ],
+          [
+            300,
+            175
+          ],
+          [
+            476,
+            89
+          ],
+          [
+            584,
+            174
+          ],
+          [
+            760,
+            885
+          ],
+          [
+            1648,
+            103
+          ],
+          [
+            1752,
+            475
+          ],
+          [
+            2228,
+            46
+          ],
+          [
+            2276,
+            169
+          ],
+          [
+            2448,
+            54
+          ],
+          [
+            2504,
+            91
+          ],
+          [
+            2596,
+            22
+          ],
+          [
+            2620,
+            74
+          ],
+          [
+            2696,
+            151
+          ],
+          [
+            2848,
+            67
+          ],
+          [
+            2916,
+            62
+          ],
+          [
+            2980,
+            37
+          ],
+          [
+            3020,
+            74
+          ],
+          [
+            3096,
+            23
+          ],
+          [
+            3120,
+            398
+          ],
+          [
+            3520,
+            115
+          ],
+          [
+            3636,
+            43
+          ],
+          [
+            3704,
+            98
+          ],
+          [
+            3804,
+            353
+          ],
+          [
+            4160,
+            93
+          ],
+          [
+            4256,
+            85
+          ],
+          [
+            4344,
+            377
+          ],
+          [
+            4752,
+            373
+          ],
+          [
+            5128,
+            89
+          ],
+          [
+            5220,
+            246
+          ],
+          [
+            5468,
+            34
+          ],
+          [
+            5504,
+            113
+          ],
+          [
+            5664,
+            623
+          ],
+          [
+            6288,
+            41
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 2,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/mact/mactmath.h": "01679976053536cd2a41d463e9429a9eb25f40b0c50920a87be8b079f2005447",
+            "src/mact/control.c": "583e9c7985a1bd825114464b28f646810422c0762c543577728cd3dc2d366007",
+            "src/mact/mactcrt.h": "1d800e9b7cde98c343bc5afcbdbab44247f44eae5de5ef28570c4257482f128b",
+            "src/runtime/dosregs.h": "1c4f4547ade57bd937cf6d216fcc71ea14475bb4747c0828abf5261dfb705b64",
+            "src/mact/types.h": "04416ea95d32f8a2180daa533cae398d447fbcc71517cffce62dffb0d3d5083b",
+            "src/mact/keyboard.h": "516aaf0caaafe8d3e76749e53de6540ed7108fc1aa637cc970a37383c7e4a038",
+            "src/mact/mouse.h": "de086f7b6a3178044078e8743adcfe7ee30178fa5c5401f9804822bec33d936c",
+            "src/mact/control.h": "4065a79f2b3931260eecde061420429b7bc352b49a25f7768d09d691c855ed10",
+            "src/mact/util_lib.h": "85f530b8db333f76900ea5f8449ea1c078181e06175c047c202d325035db855c"
+          },
+          "declarations": {
+            "src/mact/mactmath.h:FixedMulShift": "971d1f86a3f99dde7a6057e95332c07ae5270b8f03a08d4d098f357387431cda"
+          },
+          "code_sha256": "16a35b85829b5dd9eb25129b8f1390db6d90e25e80f0fe497726a826abf2e8e0",
+          "ranges": [
+            {
+              "offset": 98,
+              "bytes": "f7eb0fadd0",
+              "declaration": "src/mact/mactmath.h:FixedMulShift"
+            },
+            {
+              "offset": 3667,
+              "bytes": "f7eb0fadd0",
+              "declaration": "src/mact/mactmath.h:FixedMulShift"
+            },
+            {
+              "offset": 4052,
+              "bytes": "f7eb0fadd0",
+              "declaration": "src/mact/mactmath.h:FixedMulShift"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "zone",
+    "source": "mact/zone",
+    "flags": "/omaxnet /zp4 /5r /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "1d2d19f85ec63e23da9969930d9b394753e137662383913d19e7e694debdb1e9",
+          "section": 1
+        },
+        "address": 630000,
+        "section": 1,
+        "bindings": {
+          "@segment:CONST": [
+            3,
+            22772
+          ],
+          "Error_": [
+            1,
+            572076
+          ],
+          "_MemoryZone": [
+            3,
+            78152
+          ],
+          "SafeMalloc_": [
+            1,
+            572916
+          ],
+          "malloc_": [
+            1,
+            604404
+          ],
+          "Z_AvailHeap_": [
+            1,
+            566300
+          ],
+          "Z_ClearZone_": [
+            1,
+            564536
+          ],
+          "Z_GetZonePtr_": [
+            1,
+            564464
+          ],
+          "SafeFree_": [
+            1,
+            572996
+          ],
+          "free_": [
+            1,
+            604631
+          ],
+          "Z_SetZonePtr_": [
+            1,
+            564500
+          ],
+          "Z_GetFreeZone_": [
+            1,
+            564744
+          ],
+          "Z_AllocateZone_": [
+            1,
+            564684
+          ],
+          "Z_PurgeZone_": [
+            1,
+            565368
+          ],
+          "Z_FreeZone_": [
+            1,
+            564800
+          ],
+          "Z_AddFreeBlock_": [
+            1,
+            565016
+          ],
+          "Z_FreeBlock_": [
+            1,
+            565140
+          ],
+          "Z_FindFreeBlock_": [
+            1,
+            565504
+          ],
+          "Z_Malloc_": [
+            1,
+            565604
+          ],
+          "Z_Free_": [
+            1,
+            565224
+          ],
+          "memset_": [
+            1,
+            604928
+          ],
+          "_MemInfo": [
+            3,
+            2561328
+          ],
+          "int386x_": [
+            1,
+            601699
+          ],
+          "DBG_DbgString_": [
+            1,
+            561936
+          ],
+          "@segment:_BSS": [
+            3,
+            2561328
+          ],
+          "@segment:_DATA": [
+            3,
+            78152
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            34
+          ],
+          [
+            36,
+            34
+          ],
+          [
+            72,
+            261
+          ],
+          [
+            336,
+            69
+          ],
+          [
+            408,
+            30
+          ],
+          [
+            440,
+            111
+          ],
+          [
+            552,
+            122
+          ],
+          [
+            676,
+            82
+          ],
+          [
+            760,
+            141
+          ],
+          [
+            904,
+            89
+          ],
+          [
+            996,
+            41
+          ],
+          [
+            1040,
+            97
+          ],
+          [
+            1140,
+            353
+          ],
+          [
+            1496,
+            185
+          ],
+          [
+            1684,
+            67
+          ],
+          [
+            1752,
+            34
+          ],
+          [
+            1788,
+            47
+          ],
+          [
+            1836,
+            81
+          ],
+          [
+            1920,
+            275
+          ],
+          [
+            2196,
+            171
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 2,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ]
+      },
+      "update": {
+        "omf": {
+          "sha256": "1d2d19f85ec63e23da9969930d9b394753e137662383913d19e7e694debdb1e9",
+          "section": 1
+        },
+        "address": 618928,
+        "section": 1,
+        "bindings": {
+          "@segment:CONST": [
+            3,
+            22808
+          ],
+          "Error_": [
+            1,
+            561004
+          ],
+          "_MemoryZone": [
+            3,
+            78312
+          ],
+          "SafeMalloc_": [
+            1,
+            561844
+          ],
+          "malloc_": [
+            1,
+            593345
+          ],
+          "Z_AvailHeap_": [
+            1,
+            555228
+          ],
+          "Z_ClearZone_": [
+            1,
+            553464
+          ],
+          "Z_GetZonePtr_": [
+            1,
+            553392
+          ],
+          "SafeFree_": [
+            1,
+            561924
+          ],
+          "free_": [
+            1,
+            593572
+          ],
+          "Z_SetZonePtr_": [
+            1,
+            553428
+          ],
+          "Z_GetFreeZone_": [
+            1,
+            553672
+          ],
+          "Z_AllocateZone_": [
+            1,
+            553612
+          ],
+          "Z_PurgeZone_": [
+            1,
+            554296
+          ],
+          "Z_FreeZone_": [
+            1,
+            553728
+          ],
+          "Z_AddFreeBlock_": [
+            1,
+            553944
+          ],
+          "Z_FreeBlock_": [
+            1,
+            554068
+          ],
+          "Z_FindFreeBlock_": [
+            1,
+            554432
+          ],
+          "Z_Malloc_": [
+            1,
+            554532
+          ],
+          "Z_Free_": [
+            1,
+            554152
+          ],
+          "memset_": [
+            1,
+            593856
+          ],
+          "_MemInfo": [
+            3,
+            3157056
+          ],
+          "int386x_": [
+            1,
+            590613
+          ],
+          "DBG_DbgString_": [
+            1,
+            550864
+          ],
+          "@segment:_BSS": [
+            3,
+            3157056
+          ],
+          "@segment:_DATA": [
+            3,
+            78312
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            34
+          ],
+          [
+            36,
+            34
+          ],
+          [
+            72,
+            261
+          ],
+          [
+            336,
+            69
+          ],
+          [
+            408,
+            30
+          ],
+          [
+            440,
+            111
+          ],
+          [
+            552,
+            122
+          ],
+          [
+            676,
+            82
+          ],
+          [
+            760,
+            141
+          ],
+          [
+            904,
+            89
+          ],
+          [
+            996,
+            41
+          ],
+          [
+            1040,
+            97
+          ],
+          [
+            1140,
+            353
+          ],
+          [
+            1496,
+            185
+          ],
+          [
+            1684,
+            67
+          ],
+          [
+            1752,
+            34
+          ],
+          [
+            1788,
+            47
+          ],
+          [
+            1836,
+            81
+          ],
+          [
+            1920,
+            275
+          ],
+          [
+            2196,
+            171
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 2,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ]
+      }
+    }
   }
 ]
