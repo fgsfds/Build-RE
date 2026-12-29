@@ -1,7 +1,14 @@
 ; Dispatch game world and actor updates.
 bits 32
 org START_ADDRESS
+; PART=0 retains the complete oracle. The first routine still branches
+; to the epilogue of movefx in the preceding actor unit.
+%ifndef PART
+%define PART 0
+%endif
 
+; movefallers
+%if PART = 0 || PART = 1
     push ebx
     push ecx
     push edx
@@ -252,8 +259,12 @@ loc_034a:
 loc_0362:
     mov eax, dword [esp + 4]
     jmp near loc_000f
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xc9    ; mov ecx, ecx
+    db 0x8d, 0x40, 0x00    ; alignment: lea eax, [eax]
+    db 0x8b, 0xc9    ; alignment: mov ecx, ecx
+%endif
+
+; movestandables and bounce
+%if PART = 0 || PART = 2
     push ebx
     push ecx
     push edx
@@ -2399,7 +2410,7 @@ loc_2255:
     pop ecx
     pop ebx
     ret
-    nop
+    db 0x90    ; alignment: nop
     push ebx
     push ecx
     push edx
@@ -2563,4 +2574,9 @@ loc_2417:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+%endif
+
+; trailing alignment
+%if PART = 0 || PART = 3
+    db 0x8d, 0x40, 0x00    ; alignment: lea eax, [eax]
+%endif

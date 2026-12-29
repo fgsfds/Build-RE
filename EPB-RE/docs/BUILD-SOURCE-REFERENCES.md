@@ -297,6 +297,15 @@ release independently.
   Watcom shares the return from `movedummyplayers` with `moveplayers`.
   The [boundary test](../tools/tests/test_actor_helpers.py) reassembles
   each original block separately and pins the ordered loader records.
+  The same Duke source supplied `movestandables` and `bounce` in
+  [stand.c](../src/game/stand.c). EPB keeps the last laser segment at
+  its spawned width and only reduces the height of a burning box.
+  Side bolts use a saved phase bit. A state-7 crane releasing a player
+  uses a valid prior player index for the grunt before finding the rider.
+  The [CPU check](../tools/check_stand.py) seeds those native stack slots
+  and calls `bounce` directly. No direct caller of `bounce` was found in
+  either release. Six [Build arithmetic helpers](../src/game/actmath.h)
+  from `PRAGMAS.H` contribute 88 retained assembly bytes in each image.
 - The earlier Duke AWE32.C omits InitMPU and starts lBankSizes at zero.
   EPB uses the [AudioLib 1.1 adaptation](../src/audio/SOURCE.md) with
   InitMPU and a starting value of 4050.

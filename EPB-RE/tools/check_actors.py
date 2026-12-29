@@ -1,86 +1,28 @@
 """Exercise linked actor helpers on synthetic records, with scripted engine calls."""
 import argparse
-from collections import deque
 import json
 from pathlib import Path
-import struct
 import sys
 
 from c_restoration import registrations
-from check_game import link, require
+from check_game import require, scripted_game
 from link_omf import INPUTS
 
 
 def check(target, objects, sections, rows, build):
-    from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE
-    from unicorn.x86_const import (UC_X86_REG_EAX, UC_X86_REG_EDX, UC_X86_REG_EBX,
-                                   UC_X86_REG_ECX, UC_X86_REG_ESP, UC_X86_REG_EIP,
-                                   UC_X86_REG_EBP, UC_X86_REG_ESI, UC_X86_REG_EDI)
-
-    cpu = Uc(UC_ARCH_X86, UC_MODE_32)
-    cpu.mem_map(0x10000, 0x600000)
-    stack, end = 0x580000, 0x5f0000
-    sym = link(cpu, rows, target, sections, objects, build, None)
+    stubs = {
+        'movesprite': 5, 'krand': 0, 'EGS': 13, 'getflorzofslope': 3,
+        'setinterpolation': 1, 'stopinterpolation': 1, 'rotatepoint': 7,
+        'dragpoint': 3, 'findplayer': 2, 'updatesector': 3, 'cansee': 8,
+        'check_fta_sounds': 1, 'changespritestat': 2, 'deletesprite': 1,
+        'setsprite': 4, 'execute': 3, 'findotherplayer': 2, 'getangle': 2,
+        'getincangle': 2, 'makeitfall': 1, 'spawn': 2, 'ldist': 2, 'dist': 2,
+        'FX_SetReverb': 1, 'FX_SetReverbDelay': 1, 'FX_VoiceAvailable': 1,
+        'stopenvsound': 2, 'sound': 1, 'play_xyz': 5,
+    }
+    sym, put, get, expect, call, _, calls = scripted_game(
+        target, objects, sections, rows, build, stubs)
     require(sym['badguy_'] == sym['sprite_actor_'], 'Actor classifier address')
-    regs = (UC_X86_REG_EAX, UC_X86_REG_EDX, UC_X86_REG_EBX, UC_X86_REG_ECX)
-    saved = (UC_X86_REG_ESI, UC_X86_REG_EDI, UC_X86_REG_EBP)
-    reg = cpu.reg_read
-    expected = deque()
-    calls = 0
-
-    def put(addr, fmt, *values):
-        cpu.mem_write(addr, struct.pack('<' + fmt, *values))
-
-    def get(addr, fmt):
-        return struct.unpack('<' + fmt, cpu.mem_read(addr, struct.calcsize('<' + fmt)))
-
-    def expect(name, *args, result=0, effect=None):
-        expected.append((name, args, result, effect))
-
-    def external(cpu, address, size, stub):
-        name, argc = stub
-        require(expected, 'Unexpected call to ' + name)
-        wanted, args, result, effect = expected.popleft()
-        actual = tuple(reg(r) for r in regs[:argc])
-        if argc > 4:
-            actual += get(reg(UC_X86_REG_ESP) + 4, 'I' * (argc - 4))
-        require(name == wanted and len(args) == argc and
-                all(a is None or (a & 0xffffffff) == v for a, v in zip(args, actual)),
-                f'Expected {wanted}{args}, got {name}{actual}')
-        if effect:
-            effect(*actual)
-        cpu.reg_write(UC_X86_REG_EAX, result & 0xffffffff)
-
-    # Watcom passes the first four arguments in registers and the callee
-    # removes any remaining arguments from the stack.
-    for name, argc in {'movesprite': 5, 'krand': 0, 'EGS': 13, 'getflorzofslope': 3,
-                       'setinterpolation': 1, 'stopinterpolation': 1, 'rotatepoint': 7,
-                       'dragpoint': 3, 'findplayer': 2, 'updatesector': 3, 'cansee': 8,
-                       'check_fta_sounds': 1, 'changespritestat': 2, 'deletesprite': 1,
-                       'setsprite': 4, 'execute': 3, 'findotherplayer': 2, 'getangle': 2,
-                       'getincangle': 2, 'makeitfall': 1, 'spawn': 2, 'ldist': 2, 'dist': 2,
-                       'FX_SetReverb': 1, 'FX_SetReverbDelay': 1, 'FX_VoiceAvailable': 1,
-                       'stopenvsound': 2, 'sound': 1, 'play_xyz': 5}.items():
-        addr = sym[name + '_']
-        cpu.mem_write(addr, b'\xc3' if argc <= 4 else struct.pack('<BH', 0xc2, 4 * (argc - 4)))
-        cpu.hook_add(UC_HOOK_CODE, external, (name, argc), addr, addr)
-
-    def call(name, *args):
-        nonlocal calls
-        for i, r in enumerate(regs):
-            cpu.reg_write(r, (args[i] if i < len(args) else 0xbad00000 + i) & 0xffffffff)
-        markers = (0xa1147521, 0xc771da3e, 0x1918f55d)
-        for r, marker in zip(saved, markers):
-            cpu.reg_write(r, marker)
-        put(stack, 'II', end, 0x13572468)
-        cpu.reg_write(UC_X86_REG_ESP, stack)
-        cpu.emu_start(sym[name + '_'], end, count=50000)
-        require(reg(UC_X86_REG_EIP) == end and reg(UC_X86_REG_ESP) == stack + 4 and
-                get(stack + 4, 'I') == (0x13572468,) and tuple(map(reg, saved)) == markers,
-                'Bad return from ' + name)
-        require(not expected, f'Missing calls in {name}: {expected}')
-        calls += 1
-        return reg(UC_X86_REG_EAX) & 0xffff
 
     # Offsets come from the two original images, independently of the C headers.
     actor = sym['_sprite'] + 44 * 3
@@ -371,7 +313,7 @@ def check(target, objects, sections, rows, build):
         require(call('play_sprite_sound', sound, 3) == 0xffff, 'Rejected sample')
     expect('play_xyz', 449, 3, 130, 141, 18920, result=43)
     require(call('play_sprite_sound', 449, 3) == 43, 'Last valid sample')
-    return calls
+    return len(calls)
 
 
 def main():

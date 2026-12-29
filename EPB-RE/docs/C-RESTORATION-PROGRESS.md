@@ -5,29 +5,29 @@ The [README](../README.md#restoration) shows progress bars.
 
 <!-- code-attribution:start -->
 
-225 registered C units across both releases.
+226 registered C units across both releases.
 
 | Measure | Retail 1.0 | Update |
 | --- | ---: | ---: |
-| Measured CODE bytes | 642,477 | 631,588 |
-| Restored C instructions | 110,074 (17.133%) | 110,208 (17.449%) |
-| Standalone ASM | 320,509 (49.886%) | 309,500 (49.003%) |
-| Audited inline ASM | 1,982 (0.308%) | 1,968 (0.312%) |
+| Measured CODE bytes | 642,468 | 631,579 |
+| Restored C instructions | 118,414 (18.431%) | 118,548 (18.770%) |
+| Standalone ASM | 312,072 (48.574%) | 301,063 (47.668%) |
+| Audited inline ASM | 2,070 (0.322%) | 2,056 (0.326%) |
 | Unaudited mixed sections charged to ASM | 0 (0.000%) | 0 (0.000%) |
-| Total ASM | 322,491 (50.195%) | 311,468 (49.315%) |
-| ASM to reconstruct | 297,712 (46.338%) | 286,705 (45.394%) |
-| ASM to keep | 24,779 (3.857%) | 24,763 (3.921%) |
+| Total ASM | 314,142 (48.896%) | 303,119 (47.994%) |
+| ASM to reconstruct | 289,275 (45.026%) | 278,268 (44.059%) |
+| ASM to keep | 24,867 (3.871%) | 24,851 (3.935%) |
 | Of which Watcom runtime ASM | 16,179 (2.518%) | 16,179 (2.562%) |
 | Of which standalone AudioLib ASM | 2,279 (0.355%) | 2,279 (0.361%) |
-| Of which retained inline ASM | 575 (0.089%) | 559 (0.089%) |
-| Precompiled CODE | 209,912 (32.672%) | 209,912 (33.236%) |
+| Of which retained inline ASM | 663 (0.103%) | 647 (0.102%) |
+| Precompiled CODE | 209,912 (32.673%) | 209,912 (33.236%) |
 | WMAKE / WLINK instructions (overlapping) | 17,476 (2.720%) | 17,476 (2.767%) |
-| ASM as a share of source-owned instructions | 74.553% | 73.864% |
-| Excluded table and padding bytes in audited sections | 10,228 | 10,074 |
-| Active placements | 219 | 220 |
+| ASM as a share of source-owned instructions | 72.625% | 71.886% |
+| Excluded table and padding bytes in audited sections | 10,237 | 10,083 |
+| Active placements | 220 | 221 |
 | Replaced historical sections | 164 | 165 |
-| Placements with audited inline ASM | 68 | 69 |
-| Compiled CODE definitions | 967 | 968 |
+| Placements with audited inline ASM | 69 | 70 |
+| Compiled CODE definitions | 969 | 970 |
 
 | Precompiled input | Retail CODE bytes | Update CODE bytes |
 | --- | ---: | ---: |

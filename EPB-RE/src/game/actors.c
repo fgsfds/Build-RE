@@ -35,9 +35,7 @@ source as it is released.
  * Watcom evaluates the stacked arguments right to left before preparing
  * the four register arguments. The order of the krand calls is observable.
  * Unsigned operations preserve the 32-bit wrap of coordinates and impulses. */
-#include "player.h"
-#include "world.h"
-#include "sndstate.h"
+#include "actors.h"
 
 #define MAXSTATUS 1024
 
@@ -46,71 +44,31 @@ source as it is released.
 #define RESPAWN 9
 #define HEAVYHBOMB 26
 #define APLAYER 532
-#define WOODENHORSE 904
 #define HYDRENT 981
-#define HORSEONSIDE 1026
-#define RUBBERCAN 1062
-#define OOZFILTER 1079
-#define NUKEBARREL 1227
-#define NUKEBARRELDENTED 1228
-#define NUKEBARRELLEAKED 1229
-#define CANWITHSOMETHING 1232
 #define MONEY 1233
-#define EXPLODINGBARREL 1238
-#define FIREBARREL 1240
-#define SEENINE 1247
-#define FIREVASE 1390
 #define FREEZEBLAST 1641
 #define SHRINKSPARK 1646
-#define RADIUSEXPLOSION 1670
-#define EXPLOSION2 1890
 #define COMMANDER 1920
 #define RECON 1960
 #define JIBS2 2250
-#define TRIPBOMB 2566
-#define RPG 2605
 #define MAIL 4410
 #define PAPER 4460
-#define CANWITHSOMETHING2 4580
-#define CANWITHSOMETHING3 4581
-#define CANWITHSOMETHING4 4582
 
-#pragma pack(push, 1)
-struct weaponhit {
-    unsigned char cgg;
-    short picnum, ang, extra, owner, movflag;
-    short tempang, actorstayput, dispicnum, timetosleep;
-    long floorz, ceilingz, lastvx, lastvy, bposx, bposy, bposz;
-    long temp_data[6];
-};
-#pragma pack(pop)
-typedef char hit_size[sizeof(struct weaponhit) == 71 ? 1 : -1];
-
-extern struct weaponhit hittype[];
-extern short sintable[], headspritestat[], nextspritestat[];
 extern short spriteq[], spriteqloc, spriteqamount;
-extern long msx[], msy[];
 extern short numcyclers, cyclers[][6];
 extern char god;
 extern long coop, ffire;
 
 extern int movesprite(short, long, long, long, unsigned long);
-extern short EGS(short sector_id, long x, long y, long z, short tile, signed char shade,
-                 signed char xrepeat, signed char yrepeat, short angle, short speed, long zvel,
-                 short owner, signed char status);
-extern int krand(void);
 extern long getflorzofslope(short, long, long);
 extern void setinterpolation(long *);
 extern void stopinterpolation(long *);
 extern void rotatepoint(long, long, long, long, long, long *, long *);
 extern void dragpoint(short, long, long);
-extern short findplayer(spritetype *, long *);
 extern void updatesector(long, long, short *);
 extern int cansee(long, long, long, short, long, long, long, short);
 extern int changespritestat(short, short);
 extern void check_fta_sounds(short);
-extern int deletesprite(short);
-extern int setsprite(short, long, long, long);
 
 /* These callers test AX at the sprite_actor entry. On its false path,
  * the zero actor flag is still in AH when AL is cleared. */
@@ -119,15 +77,11 @@ extern short badguy(spritetype *);
 extern short otherp, max_player_health;
 extern long multimode;
 extern short findotherplayer(short, long *);
-extern void execute(short, short, long);
-extern int getangle(long, long);
 extern short getincangle(short, short);
-extern void makeitfall(short);
 
 extern long SoundToggle, AmbienceToggle, NumVoices;
-extern short screenpeek, global_random, connecthead, connectpoint2[], myconnectindex;
+extern short screenpeek, connecthead, connectpoint2[], myconnectindex;
 extern unsigned char soundm[NUM_SOUNDS], soundpr[NUM_SOUNDS], numenvsnds;
-extern short spawn(short, short);
 extern long ldist(spritetype *, spritetype *);
 extern long dist(spritetype *, spritetype *);
 extern void FX_SetReverb(int);

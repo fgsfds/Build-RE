@@ -4,39 +4,39 @@
   "sample_format": "C totals count both releases. Preserve zero-credit checkpoints; derive interval duration and gain from adjacent timestamps/totals. Detailed build evidence is in Git history, the registry and scratch reports.",
   "current_targets": {
     "retail-1.0": {
-      "assembly": 320509,
-      "data_or_padding": 10228,
-      "c": 110074,
-      "authored_inline_assembly": 1982,
+      "assembly": 312072,
+      "data_or_padding": 10237,
+      "c": 118414,
+      "authored_inline_assembly": 2070,
       "opaque_code": 209912,
       "c_from_omf": 87993,
-      "source_owned_instruction_bytes": 432565,
-      "code_and_opaque_bytes": 642477,
-      "assembly_percent_of_source_owned": 74.553189,
-      "assembly_percent_of_code_and_opaque": 50.194949,
-      "opaque_percent": 32.672298
+      "source_owned_instruction_bytes": 432556,
+      "code_and_opaque_bytes": 642468,
+      "assembly_percent_of_source_owned": 72.624585,
+      "assembly_percent_of_code_and_opaque": 48.896132,
+      "opaque_percent": 32.672756
     },
     "update": {
-      "assembly": 309500,
-      "data_or_padding": 10074,
-      "c": 110208,
-      "authored_inline_assembly": 1968,
+      "assembly": 301063,
+      "data_or_padding": 10083,
+      "c": 118548,
+      "authored_inline_assembly": 2056,
       "opaque_code": 209912,
       "c_from_omf": 88020,
-      "source_owned_instruction_bytes": 421676,
-      "code_and_opaque_bytes": 631588,
-      "assembly_percent_of_source_owned": 73.864294,
-      "assembly_percent_of_code_and_opaque": 49.31506,
-      "opaque_percent": 33.23559
+      "source_owned_instruction_bytes": 421667,
+      "code_and_opaque_bytes": 631579,
+      "assembly_percent_of_source_owned": 71.885872,
+      "assembly_percent_of_code_and_opaque": 47.993838,
+      "opaque_percent": 33.236064
     }
   },
   "last_estimate": {
-    "rolling_whole_code_projection_active_days": 11.9,
+    "rolling_whole_code_projection_active_days": 6.6,
     "eta_window_intervals": 3,
-    "eta_anchor_utc": "2026-12-29T09:35:49+00:00",
-    "eta_window_seconds": 16983.0,
+    "eta_anchor_utc": "2026-12-29T09:58:14+00:00",
+    "eta_window_seconds": 17609.0,
     "eta_window_excluded_pause_seconds": 0,
-    "eta_window_c_bytes_both_releases": 17468
+    "eta_window_c_bytes_both_releases": 31808
   },
   "eta_limit": "Use three recent completed intervals, including zero-credit research checkpoints. If that window has zero C gain, expand backward through the most recent positive conversion interval. Subtract documented goal pause overlap. Research, integration, exact verification and publication overhead count as active time. Latest zero-throughput intervals have no finite estimate; rolling linear estimates are uncertain and hardware/ABI assembly may be irreducible.",
   "pauses": [
@@ -226,6 +226,7 @@
     {"observed_utc": "2026-12-29T09:35:49+00:00","kind": "research_checkpoint","c_bytes_both_releases": 202814},
     {"observed_utc": "2026-12-29T09:58:14+00:00","kind": "production_conversion","c_bytes_both_releases": 205154},
     {"observed_utc": "2026-12-29T10:12:19+00:00","kind": "production_conversion","c_bytes_both_releases": 206960},
-    {"observed_utc": "2026-12-29T14:18:52+00:00","kind": "production_conversion","c_bytes_both_releases": 220282}
+    {"observed_utc": "2026-12-29T14:18:52+00:00","kind": "production_conversion","c_bytes_both_releases": 220282},
+    {"observed_utc": "2026-12-29T14:51:43+00:00","kind": "production_conversion","c_bytes_both_releases": 236962}
   ]
 }

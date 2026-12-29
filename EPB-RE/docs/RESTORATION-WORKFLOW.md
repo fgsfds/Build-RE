@@ -97,12 +97,13 @@ For [animation library](../src/mact/ANIMLIB.md) changes, probe
 against the current objects. It exercises the two layouts, page decoder,
 shared call targets and allocation paths with synthetic data.
 
-For actor changes, build the classifier and sprite sound wrapper with the
-actor unit. Include the other users of the shared records when probing.
+For actor changes, probe both actor units with the classifier, sprite
+sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors sprclass sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors stand sprclass sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
 ```
 
 The [actor check](../tools/check_actors.py) runs all 17 routines at both
@@ -111,6 +112,15 @@ spawn order, movement, damage, player state, lighting and ambient sounds.
 The [assembly test](../tools/tests/test_actor_helpers.py) checks the
 original 4,592-byte and 2,176-byte blocks against their combined placement,
 including the shared return and the final 15 bytes of alignment.
+
+The [standable check](../tools/check_stand.py) exercises `movestandables`
+and `bounce` in both releases. It supplies two different stack values
+for each of the side bolt and crane paths, then repeats the cases with
+a preceding sprite that changes the value. It also checks the tripwire,
+explosion, touch plate and slope calculations. The
+[boundary test](../tools/tests/test_standables.py) rejoins the three
+parts of the original 9,312-byte block, verifies the order of its 233
+loader records and checks each retained Build helper against the NASM code.
 
 For HUD or display changes, probe
 `drawtile hudtiles hudammo hudammou hudindic display quotes netsync session clouds keyboard strfmt ltoa rtstrlen strcpy crtupper` together and run
