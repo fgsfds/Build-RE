@@ -391,6 +391,40 @@ static int masked_wall(void) {
     return 0;
 }
 
+extern void printext(long, long, const unsigned char *, short, unsigned char);
+unsigned char vidoption;
+long chainsiz, numpages;
+
+static int tile_text(void) {
+    static const unsigned char text[] = { 0x11, 0x72, 0 };
+    int i, j;
+    chainnumpages = numpages = 1;
+    vidoption = 0;
+    xdim = 16;
+    ylookup[0] = 0;
+    frameplace = (long)pixels;
+    gotpic[0] = 1;
+    waloff[4] = (long)arena;
+    for (i = 0; i < 8; i++) {
+        for (j = 0; j < 8; j++) {
+            arena[512 + 64 * i + 8 + j] = i + 8 * j;
+            arena[1024 + 64 * i + 56 + j] = 64 + i + 8 * j;
+        }
+    }
+    arena[512 + 8] = arena[1024 + 7 * 64 + 63] = 255;
+    pixels[0] = pixels[127] = 200;
+    printext(0, 0, text, 4, 255);
+    if (gotpic[0] != (1 | 16) || pixels[0] != 200 || pixels[127] != 200 ||
+        pixels[1] != 1 || pixels[8] != 64) return 65;
+    printext(0, 0, text, 4, 201);
+    if (pixels[0] != 201 || pixels[127] != 201) return 66;
+    for (i = 1; i < 127; i++) {
+        j = (i & 7) + (i / 16) * 8 + ((i & 8) ? 64 : 0);
+        if (pixels[i] != j) return 67;
+    }
+    return 0;
+}
+
 int main(void) {
     short dx = 1, dy = 2, buttons = 3;
     int result;
@@ -416,6 +450,7 @@ int main(void) {
     if ((result = tables()) != 0) return result;
     if ((result = masked_column()) != 0) return result;
     if ((result = masked_wall()) != 0) return result;
+    if ((result = tile_text()) != 0) return result;
     puts("Build geometry, tiles and display passed");
     return 0;
 }

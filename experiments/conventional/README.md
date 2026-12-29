@@ -14,9 +14,9 @@ the default for all three releases.
 | [Recording and saves](replay.lnk) | 1,716 | 101 |
 | [RGB lookup](color.lnk) | 821 | 17 |
 | [HMI drivers and configuration](hmi.lnk) | 16,170 | 425 |
-| [Build routines](engine.lnk), excluding cache | 9,685 | 326 |
+| [Build routines](engine.lnk), excluding cache | 10,386 | 351 |
 | [Sequence renderer](frames.lnk), excluding angle routines | 1,770 | 112 |
-| Shared subtotal | 33,088 | 1,144 |
+| Shared subtotal | 33,789 | 1,169 |
 | [Retail bubbles](bubbles.lnk) | 1,278 | 81 |
 | [September bubbles](bubsept.lnk) | 1,277 | 81 |
 | [Retail events](events.lnk) | 4,586 | 283 |
@@ -33,9 +33,9 @@ the default for all three releases.
 | [September CD audio](cdsept.lnk) | 3,884 | 185 |
 | [Retail map](automap.lnk) | 2,133 | 71 |
 | [September map](mapsept.lnk) | 2,172 | 71 |
-| **US retail** | **66,208** | **2,558** |
-| **Exhumed retail** | **66,323** | **2,559** |
-| **September release** | **64,446** | **2,448** |
+| **US retail** | **66,909** | **2,583** |
+| **Exhumed retail** | **67,024** | **2,584** |
+| **September release** | **65,147** | **2,473** |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -165,9 +165,9 @@ With all arrays in one unit, Watcom 10 placed `cachelock` before
 `filehandle` despite reordering the declarations. Linking [the file slots](../../src/c/grpslot.c)
 first restores the original public offsets within the cache storage.
 
-The [engine checker](../../tools/check_engine_link.py) verifies all 45
+The [engine checker](../../tools/check_engine_link.py) verifies all 46
 entries in the current [engine object](../../src/c/engine.c), including
-64 calls and 326 absolute references. WLINK links the complete object
+65 calls and 351 absolute references. WLINK links the complete object
 with the actual cache and the [test driver](btest.c). Each routine also
 matches at its original offset in the larger DOS engine. The driver supplies
 test arrays, a sprite slot, tile loads and a timer. It checks square roots
@@ -176,6 +176,10 @@ sectors, permanent tiles, cache invalidation, transparency, clipping and
 both font widths in a linear buffer. The viewport test checks the bounds
 of every column and observes the angle-table and aspect requests. VGA
 register writes and BIOS calls receive static verification only.
+
+The tile font test draws two synthetic glyphs from different rows
+and columns into a 16 by 8 buffer. It checks the tile-use mask,
+transparent endpoints, replacement color and all interior pixels.
 
 The [masked column](../../docs/C-RESTORATION-PROGRESS.md#masked-wall-columns)
 test checks empty clips, both paths through the reciprocal table, both
@@ -432,7 +436,7 @@ consume no precompiled code.
 | Image | CODE bytes | Source object bytes | Test driver | Runtime and layout |
 | --- | ---: | ---: | ---: | ---: |
 | `cache.exe` | 12,243 | 1,951 | 245 | 10,047 |
-| `engine.exe` | 26,756 | 11,636 | 4,499 | 10,621 |
+| `engine.exe` | 27,892 | 12,337 | 4,922 | 10,633 |
 | `bubbles.exe` | 9,107 | 1,278 | 1,778 | 6,051 |
 | `bubsept.exe` | 12,147 | 1,277 | 1,764 | 9,106 |
 | `events.exe` | 14,380 | 5,125 | 3,024 | 6,231 |
@@ -469,7 +473,7 @@ timestamps and record checksums can vary.
 | --- | ---: | --- |
 | `numerics.exe` | 28,188 | `8b79fc38eb2adb4a63b58b53a7717709ee3780379320db20dcf5cccf228e3c5d` |
 | `cache.exe` | 26,778 | `b3af743c577992975cc0732267dc7205eceafa4898b7b86f0117a4bf72c161ed` |
-| `engine.exe` | 48,388 | `590e5bd9fd2195779714381603dd05dcc5b572dc0804b88c52cad86b96ac9d6f` |
+| `engine.exe` | 48,900 | `e88aaf676434d50f28c1774506a736d0445e1c5082b1826e3761700d08c75d88` |
 | `bubbles.exe` | 28,230 | `e329100a9d65b6668323c5536eb226336eca3a0515df70cc631b3942515ae91c` |
 | `bubsept.exe` | 28,274 | `7624c241138236c8f5f4e8cc9808b9d448b60e2cda9eccaf876b5826bd20bcd4` |
 | `events.exe` | 35,038 | `3cd0d38c7c801a435e4562cc4b3d7cbe9938a1b97132f54805233360e08f907e` |

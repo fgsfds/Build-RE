@@ -928,7 +928,8 @@
         "setbrightness_",
         "clippoly4_",
         "transmaskvline_",
-        "transmaskwallscan_"
+        "transmaskwallscan_",
+        "printext_"
       ]
     },
     {

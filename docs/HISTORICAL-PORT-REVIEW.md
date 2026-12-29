@@ -133,6 +133,14 @@ Declaring the marker argument as a short selects the original word
 load and sign extension. A long gives the right length but changes that
 instruction pair.
 
+The [tile font](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/engine/ENGINE.C#L3281)
+retains its eight-pixel glyphs, 64-pixel column stride and transparent
+color. PowerSlave selects linear or planar addressing from the page
+count and uses a scan-line table. A single expression for the glyph
+address gave the correct size but six different register bytes in
+the earlier planar setup. Promoting the glyph to a long and adding its
+row offset separately matched all 701 bytes in each release.
+
 Three techniques transfer to the remaining work.
 
 - **Shared returns.** Compare the branch target and the containing

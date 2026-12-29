@@ -1376,3 +1376,76 @@ void transmaskwallscan(long x1, long x2) {
     }
     faketimerhandler();
 }
+
+extern unsigned char vidoption;
+extern long chainsiz, numpages;
+
+/* Each glyph is 8 by 8 in a column-major tile with 64-pixel columns.
+ * The low nibble selects its column group, the high nibble its row. */
+void printext(long x, long y, const unsigned char *buffer, short tilenum,
+              unsigned char invisiblecol) {
+    long p, startp, bufplc;
+    const unsigned char *ptr;
+    unsigned char plane, dat;
+    short stride, col, row, i;
+    long dapage, pagestart;
+    long glyph;
+
+    if (!waloff[tilenum]) loadtile(tilenum);
+    setgotpic(tilenum);
+    bufplc = waloff[tilenum];
+
+    if (chainnumpages >= 2) pagestart = 0xa0000;
+    for (dapage = 0; dapage < numpages; dapage++) {
+        if (chainnumpages >= 2) {
+            startp = ylookup[y] + (x >> 2) + pagestart;
+            plane = x & 3;
+            stride = ylookup[1];
+        } else {
+            startp = ylookup[y] + x + frameplace;
+            stride = xdim;
+            if ((int)vidoption == 2) koutp(0x3cd, dapage + (dapage << 4));
+            if ((int)vidoption == 3) koutpw(0x3ce, 9 + (dapage << 12));
+            if ((int)vidoption == 4) koutpw(0x3d4, 0x35 + (dapage << 8));
+        }
+
+        i = 0;
+        while (buffer[i] != 0) {
+            glyph = buffer[i];
+            ptr = (const unsigned char *)(bufplc + ((glyph & 15) << 9));
+            ptr += (glyph >> 4) << 3;
+            for (col = 0; (int)col < 8; col++) {
+                p = startp;
+                if (chainnumpages >= 2) koutpw(0x3c4, 2 + (256 << (plane & 3)));
+                if ((int)invisiblecol == 255) {
+                    for (row = 0; (int)row < 8; row++) {
+                        dat = *ptr;
+                        if ((int)dat != 255) drawpixel(p, (long)dat);
+                        p += stride;
+                        ptr++;
+                    }
+                } else {
+                    for (row = 0; (int)row < 8; row++) {
+                        dat = *ptr;
+                        if ((int)dat == 255) dat = invisiblecol;
+                        drawpixel(p, dat);
+                        p += stride;
+                        ptr++;
+                    }
+                }
+                if (chainnumpages >= 2) {
+                    plane++;
+                    if ((long)(plane & 3) == 0) startp++;
+                } else {
+                    startp++;
+                }
+                ptr += 64 - 8;
+            }
+            i++;
+        }
+        if (chainnumpages >= 2) pagestart += chainsiz;
+    }
+    if ((int)vidoption == 2) koutp(0x3cd, page + (page << 4));
+    if ((int)vidoption == 3) koutpw(0x3ce, 9 + (page << 12));
+    if ((int)vidoption == 4) koutpw(0x3d4, 0x35 + (page << 8));
+}
