@@ -25524,5 +25524,331 @@
         }
       }
     }
+  },
+  {
+    "name": "sndclose",
+    "source": "game/sndclose",
+    "flags": "/4r /s /ot /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_final_session_handlers",
+        "address": 369104,
+        "section": 1,
+        "bindings": {
+          "_music_device": [
+            3,
+            1209812
+          ],
+          "_mute_network_music": [
+            3,
+            32340
+          ],
+          "_numplayers": [
+            3,
+            2494996
+          ],
+          "MUSIC_Shutdown_": [
+            1,
+            507630
+          ],
+          "_MUSIC_ErrorCode": [
+            3,
+            69884
+          ],
+          "MUSIC_ErrorString_": [
+            1,
+            507222
+          ],
+          "Error_": [
+            1,
+            572076
+          ]
+        }
+      },
+      "update": {
+        "source": "game_final_session_handlers",
+        "address": 358032,
+        "section": 1,
+        "bindings": {
+          "_music_device": [
+            3,
+            1805540
+          ],
+          "_mute_network_music": [
+            3,
+            32380
+          ],
+          "_numplayers": [
+            3,
+            3090724
+          ],
+          "MUSIC_Shutdown_": [
+            1,
+            496558
+          ],
+          "_MUSIC_ErrorCode": [
+            3,
+            70044
+          ],
+          "MUSIC_ErrorString_": [
+            1,
+            496150
+          ],
+          "Error_": [
+            1,
+            561004
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "sndalloc",
+    "source": "game/sndalloc",
+    "flags": "/4r /s /ot /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_final_session_handlers",
+        "address": 369168,
+        "section": 1,
+        "bindings": {
+          "malloc_": [
+            1,
+            604404
+          ]
+        }
+      },
+      "update": {
+        "source": "game_final_session_handlers",
+        "address": 358096,
+        "section": 1,
+        "bindings": {
+          "malloc_": [
+            1,
+            593345
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "sndfree",
+    "source": "game/sndfree",
+    "flags": "/4r /s /ot /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_final_session_handlers",
+        "address": 369200,
+        "section": 1,
+        "bindings": {
+          "free_": [
+            1,
+            604631
+          ]
+        }
+      },
+      "update": {
+        "source": "game_final_session_handlers",
+        "address": 358128,
+        "section": 1,
+        "bindings": {
+          "free_": [
+            1,
+            593572
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "sndfile",
+    "source": "game/sndfile",
+    "flags": "/4r /s /ot /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_final_session_handlers",
+        "address": 369312,
+        "section": 1,
+        "bindings": {
+          "_music_enabled": [
+            3,
+            1209252
+          ],
+          "_music_device": [
+            3,
+            1209812
+          ],
+          "_mute_network_music": [
+            3,
+            32340
+          ],
+          "_numplayers": [
+            3,
+            2494996
+          ],
+          "kopen4load_": [
+            1,
+            436270
+          ],
+          "kfilelength_": [
+            1,
+            436964
+          ],
+          "kclose_": [
+            1,
+            437029
+          ],
+          "_music_buffer": [
+            3,
+            846112
+          ],
+          "kread_": [
+            1,
+            436576
+          ],
+          "MUSIC_PlaySong_": [
+            1,
+            507884
+          ]
+        }
+      },
+      "update": {
+        "source": "game_final_session_handlers",
+        "address": 358240,
+        "section": 1,
+        "bindings": {
+          "_music_enabled": [
+            3,
+            1804980
+          ],
+          "_music_device": [
+            3,
+            1805540
+          ],
+          "_mute_network_music": [
+            3,
+            32380
+          ],
+          "_numplayers": [
+            3,
+            3090724
+          ],
+          "kopen4load_": [
+            1,
+            425198
+          ],
+          "kfilelength_": [
+            1,
+            425892
+          ],
+          "kclose_": [
+            1,
+            425957
+          ],
+          "_music_buffer": [
+            3,
+            1094432
+          ],
+          "kread_": [
+            1,
+            425504
+          ],
+          "MUSIC_PlaySong_": [
+            1,
+            496812
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "sndpos",
+    "source": "game/sndpos",
+    "flags": "/4r /s /ot /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_final_session_handlers",
+        "address": 371872,
+        "section": 1,
+        "bindings": {
+          "_sprite": [
+            3,
+            1837988
+          ],
+          "play_xyz_": [
+            1,
+            304144
+          ]
+        }
+      },
+      "update": {
+        "source": "game_final_session_handlers",
+        "address": 360800,
+        "section": 1,
+        "bindings": {
+          "_sprite": [
+            3,
+            2433716
+          ],
+          "play_xyz_": [
+            1,
+            293072
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "sndstop",
+    "source": "game/sndstop",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_final_session_handlers",
+        "address": 371936,
+        "section": 1,
+        "bindings": {
+          "_sample_state": [
+            3,
+            947664
+          ],
+          "_sample_voices": [
+            3,
+            730064
+          ],
+          "FX_StopSound_": [
+            1,
+            543352
+          ],
+          "release_sound_": [
+            1,
+            307456
+          ]
+        }
+      },
+      "update": {
+        "source": "game_final_session_handlers",
+        "address": 360864,
+        "section": 1,
+        "bindings": {
+          "_sample_state": [
+            3,
+            1195984
+          ],
+          "_sample_voices": [
+            3,
+            948680
+          ],
+          "FX_StopSound_": [
+            1,
+            532280
+          ],
+          "release_sound_": [
+            1,
+            296384
+          ]
+        }
+      }
+    }
   }
 ]

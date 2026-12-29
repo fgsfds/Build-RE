@@ -2,7 +2,22 @@
 bits 32
 org START_ADDRESS
 
+%ifndef PART
+%define PART 0
+%endif
+%ifndef ORIGINAL_START_ADDRESS
+%define ORIGINAL_START_ADDRESS START_ADDRESS
+%endif
+; PART 0 keeps the contiguous control. Cross-part calls still use its labels.
+
 %if GAME_UPDATE
+%if PART = 1
+%define loc_274c (ORIGINAL_START_ADDRESS + 0x274c)
+%define loc_278c (ORIGINAL_START_ADDRESS + 0x278c)
+%define loc_2bac (ORIGINAL_START_ADDRESS + 0x2bac)
+%define loc_2d2c (ORIGINAL_START_ADDRESS + 0x2d2c)
+%endif
+%if PART = 0 || PART = 1
     db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
     db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
     push ebx
@@ -1918,6 +1933,8 @@ loc_1c72:
     pop ebx
     ret
     nop
+%endif
+%if PART = 0 || PART = 2
     cmp dword [0x1b8ce4], 0xd
     je short loc_1cb4
     cmp byte [0x7e7c], 0
@@ -1935,8 +1952,12 @@ loc_1c98:
     add esp, 4
 loc_1cb4:
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    nop
+%endif
+%if PART = 0 || PART = 3
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment after return
+    db 0x90    ; alignment after return
+%endif
+%if PART = 0 || PART = 4
     push ebx
     mov ebx, eax
     mov eax, edx
@@ -1948,13 +1969,25 @@ loc_1cb4:
     dec eax
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    nop
+%endif
+%if PART = 0 || PART = 5
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment after return
+    db 0x90    ; alignment after return
+%endif
+%if PART = 0 || PART = 6
     call 0xa0ea4
     xor eax, eax
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xd2    ; mov edx, edx
+%endif
+%if PART = 0 || PART = 7
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment after return
+    db 0x8b, 0xd2    ; alignment after return
+%endif
+%if PART = 8
+%define loc_252c (ORIGINAL_START_ADDRESS + 0x252c)
+%endif
+%if PART = 0 || PART = 8
+; The 32-byte stack copy is indexed modulo 17, including the saved EBP slot.
     push ebx
     push ecx
     push edx
@@ -1993,7 +2026,11 @@ loc_1cb4:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+%endif
+%if PART = 0 || PART = 9
+    db 0x8d, 0x40, 0x00    ; alignment after return
+%endif
+%if PART = 0 || PART = 10
     push ebx
     push ecx
     push edx
@@ -2036,8 +2073,15 @@ loc_1dc0:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xd2    ; mov edx, edx
+%endif
+%if PART = 0 || PART = 11
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment after return
+    db 0x8b, 0xd2    ; alignment after return
+%endif
+%if PART = 12
+%define loc_278c (ORIGINAL_START_ADDRESS + 0x278c)
+%endif
+%if PART = 0 || PART = 12
 loc_1dcc:
     push ebx
     push ecx
@@ -2803,6 +2847,11 @@ loc_273f:
     pop ebx
     ret
     db 0x8d, 0x44, 0x20, 0x00    ; lea eax, [eax]
+%endif
+%if PART = 13
+%define loc_1ebc (ORIGINAL_START_ADDRESS + 0x1ebc)
+%endif
+%if PART = 0 || PART = 13
 loc_274c:
     push ebx
     push ecx
@@ -2830,7 +2879,14 @@ loc_2760:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+%endif
+%if PART = 0 || PART = 14
+    db 0x8d, 0x40, 0x00    ; alignment after return
+%endif
+%if PART = 15
+%define loc_2bac (ORIGINAL_START_ADDRESS + 0x2bac)
+%endif
+%if PART = 0 || PART = 15
 loc_278c:
     push ebx
     push ecx
@@ -2855,7 +2911,15 @@ loc_27c7:
     pop ecx
     pop ebx
     ret
-    nop
+%endif
+%if PART = 0 || PART = 16
+    db 0x90    ; alignment after return
+%endif
+%if PART = 17
+%define loc_1dcc (ORIGINAL_START_ADDRESS + 0x1dcc)
+%define loc_278c (ORIGINAL_START_ADDRESS + 0x278c)
+%endif
+%if PART = 0 || PART = 17
     push ebx
     push ecx
     push esi
@@ -4574,7 +4638,15 @@ loc_3c9b:
     pop ecx
     pop ebx
     ret
+%endif
 %else
+%if PART = 1
+%define loc_2748 (ORIGINAL_START_ADDRESS + 0x2748)
+%define loc_2788 (ORIGINAL_START_ADDRESS + 0x2788)
+%define loc_2ba8 (ORIGINAL_START_ADDRESS + 0x2ba8)
+%define loc_2d28 (ORIGINAL_START_ADDRESS + 0x2d28)
+%endif
+%if PART = 0 || PART = 1
     db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
     db 0x8b, 0xd2    ; mov edx, edx
     push ebx
@@ -6489,6 +6561,8 @@ loc_1c6e:
     pop ebx
     ret
     nop
+%endif
+%if PART = 0 || PART = 2
     cmp dword [0x1275d4], 0xd
     je short loc_1cb0
     cmp byte [0x7e54], 0
@@ -6506,8 +6580,12 @@ loc_1c94:
     add esp, 4
 loc_1cb0:
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    nop
+%endif
+%if PART = 0 || PART = 3
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment after return
+    db 0x90    ; alignment after return
+%endif
+%if PART = 0 || PART = 4
     push ebx
     mov ebx, eax
     mov eax, edx
@@ -6519,13 +6597,25 @@ loc_1cb0:
     dec eax
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    nop
+%endif
+%if PART = 0 || PART = 5
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment after return
+    db 0x90    ; alignment after return
+%endif
+%if PART = 0 || PART = 6
     call 0xa39d7
     xor eax, eax
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xd2    ; mov edx, edx
+%endif
+%if PART = 0 || PART = 7
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment after return
+    db 0x8b, 0xd2    ; alignment after return
+%endif
+%if PART = 8
+%define loc_2528 (ORIGINAL_START_ADDRESS + 0x2528)
+%endif
+%if PART = 0 || PART = 8
+; The 32-byte stack copy is indexed modulo 17, including the saved EBP slot.
     push ebx
     push ecx
     push edx
@@ -6564,7 +6654,11 @@ loc_1cb0:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+%endif
+%if PART = 0 || PART = 9
+    db 0x8d, 0x40, 0x00    ; alignment after return
+%endif
+%if PART = 0 || PART = 10
     push ebx
     push ecx
     push edx
@@ -6607,8 +6701,15 @@ loc_1dbc:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xd2    ; mov edx, edx
+%endif
+%if PART = 0 || PART = 11
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment after return
+    db 0x8b, 0xd2    ; alignment after return
+%endif
+%if PART = 12
+%define loc_2788 (ORIGINAL_START_ADDRESS + 0x2788)
+%endif
+%if PART = 0 || PART = 12
 loc_1dc8:
     push ebx
     push ecx
@@ -7374,6 +7475,11 @@ loc_273b:
     pop ebx
     ret
     db 0x8d, 0x44, 0x20, 0x00    ; lea eax, [eax]
+%endif
+%if PART = 13
+%define loc_1eb8 (ORIGINAL_START_ADDRESS + 0x1eb8)
+%endif
+%if PART = 0 || PART = 13
 loc_2748:
     push ebx
     push ecx
@@ -7401,7 +7507,14 @@ loc_275c:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+%endif
+%if PART = 0 || PART = 14
+    db 0x8d, 0x40, 0x00    ; alignment after return
+%endif
+%if PART = 15
+%define loc_2ba8 (ORIGINAL_START_ADDRESS + 0x2ba8)
+%endif
+%if PART = 0 || PART = 15
 loc_2788:
     push ebx
     push ecx
@@ -7426,7 +7539,15 @@ loc_27c3:
     pop ecx
     pop ebx
     ret
-    nop
+%endif
+%if PART = 0 || PART = 16
+    db 0x90    ; alignment after return
+%endif
+%if PART = 17
+%define loc_1dc8 (ORIGINAL_START_ADDRESS + 0x1dc8)
+%define loc_2788 (ORIGINAL_START_ADDRESS + 0x2788)
+%endif
+%if PART = 0 || PART = 17
     push ebx
     push ecx
     push esi
@@ -9145,4 +9266,5 @@ loc_3c97:
     pop ecx
     pop ebx
     ret
+%endif
 %endif
