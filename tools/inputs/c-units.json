@@ -1021,9 +1021,16 @@
         "squarerotatetile_",
         "clipmove_",
         "getceilzofslope_",
-        "getflorzofslope_"
+        "getflorzofslope_",
+        "setviewtotile_",
+        "setviewback_",
+        "loadtile_",
+        "loadboard_",
+        "saveboard_",
+        "cansee_",
+        "loadpalette_"
       ],
-      "shared_returns": 23
+      "shared_returns": 35
     },
     {
       "name": "queen",

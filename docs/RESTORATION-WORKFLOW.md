@@ -203,7 +203,7 @@ the specified build directory.
 
 After changing a unit with Watcom inline helpers or its local headers,
 regenerate the [inline measurements](C-RESTORATION-PROGRESS.md#inline-assembly).
-Use matching-decomp with `marker-branches --allow-widening` and a Python
+Use matching-decomp 2.5.262 or later with `marker-branches --allow-widening` and a Python
 environment with Capstone 5.
 Resolve `$scripts` as in [Matching-decomp](#matching-decomp).
 

@@ -72,6 +72,21 @@ class SharedReturns(unittest.TestCase):
             with self.subTest(offset=offset), self.assertRaises(ValueError):
                 check(source, ref, bad)
 
+    def test_signed_range_exits_preserve_condition_and_boundaries(self):
+        for condition, opcode in (("jl", 0x8c), ("jge", 0x8d), ("jle", 0x8e)):
+            with self.subTest(condition=condition):
+                source = SOURCE.replace("jmp common", condition + " common\n    pop ebx\n    ret")
+                prefix = bytes((0x0f, opcode))
+                ref = REF[:6] + prefix + pack("<i", -11) + OWNER[1:]
+                raw = OBJ[:4] + prefix + pack("<i", -9) + OWNER[1:]
+                proof = check(source, ref, raw)
+                self.assertEqual(proof["caller_"], [(1, raw[4:10])])
+                for byte in (5, 6, 10):
+                    changed = bytearray(raw)
+                    changed[byte] ^= 1
+                    with self.assertRaises(ValueError):
+                        check(source, ref, changed)
+
     def test_rejects_relocated_branches_and_returns(self):
         for offset in (0, 1, 4, 5):
             with self.subTest(offset=offset), self.assertRaisesRegex(ValueError, "overlaps"):

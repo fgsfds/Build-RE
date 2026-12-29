@@ -68,7 +68,7 @@ def check(stage, *, european=False):
         # then covers the complete object in WCC order, including all calls.
         code, size = link_code_section(blob, unit, release, info, spans[release], debug)
         calls, records = compare_object(image, symbols, parts, code, blob)
-        require((len(unit["functions"]), size, calls, records) == (62, 14154, 71, 516),
+        require((len(unit["functions"]), size, calls, records) == (69, 16845, 128, 680),
                 "Unexpected engine coverage")
         print(f"{release} engine: {size} bytes, {calls} calls, {records} WLINK LE relocations MATCH")
 

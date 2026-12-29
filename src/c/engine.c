@@ -1482,6 +1482,7 @@ void rotatepoint(long pivot_x, long pivot_y, long x, long y, short angle,
     *out_y = dmulscale14(y, cosine, x, sine) + (unsigned long)pivot_y;
 }
 
+#define MAXWALLS 8192
 #define MAXSECTORS 1024
 #define MAXSTATUS 1024
 #define MAXSPRITES 4096
@@ -1955,4 +1956,283 @@ long getflorzofslope(short sectnum, long x, long y) {
     return (unsigned long)sector[sectnum].floorz +
         dmulscale23(dx, (unsigned long)y - wall[first].y,
                     0UL - dy, (unsigned long)x - wall[first].x);
+}
+
+/* The viewport save/restore pair follows Fate-RE src/engine
+ * (0469d1ee) and Deer-RE src/build/engine.c (0d0c5f4). This version saves the VGA page layout too.
+ * Its copy counts are bytes wordcopy though the column bounds are shorts. */
+extern long setviewcnt, bakxsiz[16], bakysiz[16];
+extern long bakwindowx1[16], bakwindowy1[16], bakwindowx2[16], bakwindowy2[16];
+extern long bakvidoption[16], bakchainnumpages[16], bakframeplace[16];
+extern short bakumost[], bakdmost[];
+extern void setvlinebpl(long pitch);
+extern void copybufbyte(const void *, void *, long);
+#pragma aux copybufbyte = \
+    "test cl,1" "jz wordcopy" "movsb" "wordcopy: shr ecx,2" "jnc dwordcopy" "movsw" \
+    "dwordcopy: rep movsd" parm [esi][edi][ecx] modify exact [ecx esi edi]
+
+void setviewtotile(short tile, long xsiz, long ysiz) {
+    long i, j;
+
+    tilesizx[tile] = xsiz;
+    tilesizy[tile] = ysiz;
+    bakxsiz[setviewcnt] = xsiz;
+    bakysiz[setviewcnt] = ysiz;
+    bakchainnumpages[setviewcnt] = chainnumpages;
+    chainnumpages = 0;
+    bakvidoption[setviewcnt] = vidoption;
+    vidoption = 1;
+    bakframeplace[setviewcnt] = frameplace;
+    frameplace = waloff[tile];
+    bakwindowx1[setviewcnt] = windowx1;
+    bakwindowy1[setviewcnt] = windowy1;
+    bakwindowx2[setviewcnt] = windowx2;
+    bakwindowy2[setviewcnt] = windowy2;
+    copybufbyte(&startumost[windowx1], &bakumost[windowx1], windowx2 - windowx1 + 1);
+    copybufbyte(&startdmost[windowx1], &bakdmost[windowx1], windowx2 - windowx1 + 1);
+    setview(0, 0, ysiz - 1, xsiz - 1);
+    j = 0;
+    for (i = 0; i <= xsiz; i++) {
+        ylookup[i] = j;
+        j += ysiz;
+    }
+    setvlinebpl(ylookup[1]);
+    setviewcnt++;
+}
+
+void setviewback(void) {
+    long i, j, rows, pitch;
+
+    if (setviewcnt <= 0) return;
+    setviewcnt--;
+    setview(bakwindowx1[setviewcnt], bakwindowy1[setviewcnt],
+            bakwindowx2[setviewcnt], bakwindowy2[setviewcnt]);
+    copybufbyte(&bakumost[windowx1], &startumost[windowx1], windowx2 - windowx1 + 1);
+    copybufbyte(&bakdmost[windowx1], &startdmost[windowx1], windowx2 - windowx1 + 1);
+    chainnumpages = bakchainnumpages[setviewcnt];
+    vidoption = bakvidoption[setviewcnt];
+    frameplace = bakframeplace[setviewcnt];
+    j = 0;
+    if (setviewcnt == 0) {
+        rows = bakxsiz[0];
+        pitch = chainnumpages >= 2 ? xdim >> 2 : xdim;
+    } else {
+        rows = bakxsiz[setviewcnt - 1] > bakxsiz[setviewcnt]
+             ? bakxsiz[setviewcnt - 1] : bakxsiz[setviewcnt];
+        pitch = bakysiz[setviewcnt - 1];
+    }
+    for (i = 0; i <= rows; i++) {
+        ylookup[i] = j;
+        j += pitch;
+    }
+    setvlinebpl(pitch);
+}
+
+/* Adapted from the Build tile loader in Deer-RE src/build/engine.c.
+ * Locking here selects one of two shared flags for the cache allocator. */
+extern long artfil, artfilnum, artfilplc, tilefileoffs[];
+extern char artfilename[];
+extern unsigned char tilefilenum[], loadtilelockmode, zerochar, onechar;
+
+void loadtile(short tile) {
+    long file, size;
+
+    if (tile < 0 || (long)tile >= 4096) return;
+    size = tilesizx[tile] * tilesizy[tile];
+    if (size <= 0) return;
+    file = tilefilenum[tile];
+    if (file != artfilnum) {
+        if (artfil != -1) kclose(artfil);
+        artfilnum = file;
+        artfilplc = 0;
+        artfilename[7] = file % 10 + '0';
+        artfilename[6] = file / 10 % 10 + '0';
+        artfilename[5] = file / 100 % 10 + '0';
+        artfil = kopen4load(artfilename, 0);
+        faketimerhandler();
+    }
+    if (waloff[tile] == 0) {
+        if (!loadtilelockmode) allocache(&waloff[tile], size, &zerochar);
+        else allocache(&waloff[tile], size, &onechar);
+    }
+    if (artfilplc != tilefileoffs[tile]) {
+        klseek(artfil, tilefileoffs[tile] - artfilplc, 1);
+        faketimerhandler();
+    }
+    kread(artfil, (void *)waloff[tile], size);
+    faketimerhandler();
+    artfilplc = tilefileoffs[tile] + size;
+}
+
+/* Adapted from Deer-RE src/build/engine.c. Version 6 writes 37-byte
+ * sectors, 32-byte walls and 43-byte sprites in status-list order.
+ * Like the DOS engine, loadboard expects a trusted, well-formed map. */
+extern long mapversion;
+extern unsigned char show2dsector[], show2dsprite[], show2dwall[];
+extern int open(const char *, int, ...);
+extern int write(int, const void *, unsigned);
+extern int close(int);
+
+int loadboard(const char *filename, long *x, long *y, long *z,
+              short *angle, short *sectnum) {
+    short file, i, count;
+
+    if ((file = kopen4load(filename, 0)) == -1) {
+        mapversion = 6;
+        return -1;
+    }
+    kread(file, &mapversion, 4);
+    if (mapversion != 6) return -1;
+    initspritelists();
+    clearbuf((long)show2dsector, MAXSECTORS >> 5, 0);
+    clearbuf((long)show2dsprite, MAXSPRITES >> 5, 0);
+    clearbuf((long)show2dwall, MAXWALLS >> 5, 0);
+
+    kread(file, x, 4);
+    kread(file, y, 4);
+    kread(file, z, 4);
+    kread(file, angle, 2);
+    kread(file, sectnum, 2);
+    kread(file, &numsectors, 2);
+    kread(file, sector, sizeof(sectortype) * numsectors);
+    kread(file, &numwalls, 2);
+    kread(file, wall, sizeof(walltype) * numwalls);
+    kread(file, &count, 2);
+    kread(file, sprite, sizeof(spritetype) * count);
+    for (i = 0; i < count; i++)
+        insertsprite(sprite[i].sectnum, sprite[i].statnum);
+    updatesector(*x, *y, sectnum);
+    kclose(file);
+    return 0;
+}
+
+int saveboard(const char *filename, long *x, long *y, long *z,
+              short *angle, short *sectnum) {
+    short file, i, status, count;
+
+    /* O_BINARY | O_TRUNC | O_CREAT | O_WRONLY, S_IWRITE */
+    if ((file = open(filename, 0x261, 0x80)) == -1) return -1;
+    write(file, &mapversion, 4);
+    write(file, x, 4);
+    write(file, y, 4);
+    write(file, z, 4);
+    write(file, angle, 2);
+    write(file, sectnum, 2);
+    write(file, &numsectors, 2);
+    write(file, sector, sizeof(sectortype) * numsectors);
+    write(file, &numwalls, 2);
+    write(file, wall, sizeof(walltype) * numwalls);
+    count = 0;
+    for (status = 0; (long)status < MAXSTATUS; status++) {
+        i = headspritestat[status];
+        while (i != -1) {
+            count++;
+            i = nextspritestat[i];
+        }
+    }
+    write(file, &count, 2);
+    for (status = 0; (long)status < MAXSTATUS; status++) {
+        i = headspritestat[status];
+        while (i != -1) {
+            write(file, &sprite[i], sizeof(spritetype));
+            i = nextspritestat[i];
+        }
+    }
+    close(file);
+    return 0;
+}
+
+extern long lintersect(long, long, long, long, long, long, long, long, long, long,
+                       long *, long *, long *);
+
+/* Earlier Build tests the finite segment against each wall. A hit must
+ * lie strictly inside both sectors, using their flat height fields. */
+long cansee(long x1, long y1, long z1, short sect1,
+            long x2, long y2, long z2, short sect2) {
+    sectortype *sec, *other;
+    walltype *wal, *end;
+    long i, count, next, x, y, z, current, total;
+
+    if (x1 == x2 && y1 == y2 && sect1 == sect2) return 1;
+    clipsectorlist[0] = sect1;
+    total = 1;
+    for (current = 0; current < total; current++) {
+        sec = &sector[clipsectorlist[current]];
+        for (count = sec->wallnum, wal = &wall[sec->wallptr]; count > 0; count--, wal++) {
+            end = &wall[wal->point2];
+            if (lintersect(x1, y1, z1, x2, y2, z2, wal->x, wal->y, end->x, end->y,
+                           &x, &y, &z)) {
+                next = wal->nextsector;
+                if (next < 0) return 0;
+                if (z <= sec->ceilingz || z >= sec->floorz) return 0;
+                other = &sector[next];
+                if (z <= other->ceilingz || z >= other->floorz) return 0;
+                for (i = total - 1; i >= 0; i--) {
+                    if (clipsectorlist[i] == next) break;
+                }
+                if (i < 0) clipsectorlist[total++] = next;
+            }
+        }
+        if (clipsectorlist[current] == sect2) return 1;
+    }
+    return 0;
+}
+
+/* Compare Lot7P-RE src/c/load_palette.c (6e4d469). An odd number of
+ * 128-byte blocks includes 255 blocks for the upper triangle without
+ * its diagonal. A failed open still sets the loaded flag. */
+extern unsigned char paletteloaded, *transluc, *globalpalwritten;
+extern void *_nmalloc(unsigned);
+extern void fixtransluscence(long);
+extern void setpalookupaddress(unsigned char *);
+
+void loadpalette(void) {
+    long i, j, file;
+
+    if (paletteloaded) return;
+    file = kopen4load("palette.dat", 0);
+    if (file != -1) {
+        numpalookups = (long)((unsigned long)kfilelength(file) - 768) >> 7;
+        if ((long)(numpalookups & 1) > 0) {
+            numpalookups = (numpalookups - 255) >> 1;
+            if (!translucloaded) {
+                transluc = _nmalloc(65536);
+                if (transluc) {
+                    fixtransluscence((long)transluc);
+                    translucloaded = 1;
+                } else if (cachesize >= 0x40000) {
+                    cachesize -= 65536;
+                    initcache(pic, cachesize);
+                    transluc = (unsigned char *)(pic + (unsigned long)cachesize);
+                    fixtransluscence((long)transluc);
+                    translucloaded = 1;
+                }
+            }
+        } else {
+            numpalookups >>= 1;
+        }
+
+        kread(file, palette, 768);
+        palookup[0] = _nmalloc((unsigned)numpalookups << 8);
+        if (!palookup[0]) {
+            cachesize -= (unsigned)numpalookups << 8;
+            initcache(pic, cachesize);
+            palookup[0] = (unsigned char *)(pic + (unsigned long)cachesize);
+        }
+        globalpal = 0;
+        globalpalwritten = palookup[0];
+        setpalookupaddress(globalpalwritten);
+        kread(file, palookup[globalpal], (unsigned)numpalookups << 8);
+        if ((long)translucloaded == 1) {
+            for (i = 0; i < 255; i++) {
+                kread(file, &transluc[(i << 8) + i + 1], 255 - i);
+                for (j = i + 1; j < 256; j++)
+                    transluc[(j << 8) + i] = transluc[(i << 8) + j];
+            }
+            for (i = 0; i < 256; i++)
+                transluc[(i << 8) + i] = i;
+        }
+        kclose(file);
+    }
+    paletteloaded = 1;
 }

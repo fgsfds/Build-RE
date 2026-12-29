@@ -78,8 +78,8 @@ long windowx1, windowx2, windowy1, windowy2, wx1, wx2, wy1, wy2;
 long xdimen, ydimen, halfxdimen, viewoffset;
 short startumost[16], startdmost[16];
 
-static unsigned char arena[0x40010], pixels[16 * 8], loaded[8];
-static int timer, calls;
+static unsigned char arena[0x40010], pixels[16 * 8];
+static int timer;
 
 /* Supply only the collision inputs. clipmove and raytrace do the tracing
  * and projection. This test wall leaves the projected point inside. */
@@ -193,10 +193,60 @@ static int rotation(void) {
     return 0;
 }
 
-void loadtile(short tile) {
-    if (tile < 0 || tile >= 8 || waloff[tile]) exit(51);
-    waloff[tile] = (long)&loaded[tile];
-    loaded[calls++] = (unsigned char)tile;
+extern void loadtile(short);
+extern unsigned char *cachelock[];
+long artfil, artfilnum, artfilplc, tilefileoffs[8];
+unsigned char tilefilenum[8], loadtilelockmode, zerochar, onechar;
+char artfilename[13] = "tiles000.art";
+
+/* Claim each fixture exclusively inside the disposable test directory. */
+static int fixture(const char *name, const void *data, unsigned size) {
+    int file = open(name, 0x621, 0x180);
+    int written;
+    if (file < 0) return -1;
+    written = write(file, data, size);
+    return close(file) || written != size;
+}
+
+static int tile_file(void) {
+    static const unsigned char tiles[] = {3, 0, 41, 42, 43, 4, 5};
+    int i;
+
+    if (initgroupfile("absent.grp") != -1 ||
+        fixture("tiles123.art", tiles, sizeof(tiles))) return 95;
+    artfil = artfilnum = -1;
+    onechar = 1;
+    loadtile(-1);
+    loadtile(4096);
+    loadtile(3);
+    if (timer || artfil != -1 || waloff[3]) return 96;
+    for (i = 0; i < 6; ++i) {
+        if (i == 1 || i == 2) continue;
+        tilefilenum[i] = 123;
+        tilesizx[i] = tilesizy[i] = 1;
+    }
+    tilefileoffs[3] = 0;
+    tilefileoffs[0] = 1;
+    tilefileoffs[4] = 5;
+    tilefileoffs[5] = 6;
+    sector[0].ceilingpicnum = 3;
+    wall[1].picnum = 4;
+    sprite[0].picnum = 5;
+    precache();
+    precache();
+    if (artfil < 0 || artfilnum != 123 || artfilplc != 7 || timer != 6 ||
+        waloff[3] != pic || waloff[0] != pic + 1 || waloff[4] != pic + 2 ||
+        waloff[5] != pic + 3 || cachelock[3] != &zerochar ||
+        arena[0] != 3 || arena[1] || arena[2] != 4 || arena[3] != 5) return 18;
+
+    /* An explicit reload seeks backwards without allocating again. */
+    arena[1] = 9;
+    loadtile(0);
+    if (artfilplc != 2 || timer != 8 || arena[1] || waloff[0] != pic + 1) return 97;
+    kclose(artfil);
+    artfil = artfilnum = -1;
+    timer = 0;
+    return remove("tiles123.art") ? 98 : 0;
 }
 
 void faketimerhandler(void) { timer++; }
@@ -261,6 +311,7 @@ static int tiles(void) {
     unsigned char *src, *dst;
     unsigned char lock = 0;
     long block = 0;
+    int result;
     pic = (long)arena;
     cachesize = sizeof(arena);
     picanm[1] = -1;
@@ -279,12 +330,8 @@ static int tiles(void) {
     if (dst[0] != 16) return 16;
     copytilepiece(1, 0, 0, 2, 1, 2, -1, 0);
     if (dst[0] != 14 || dst[2] != 13) return 17;
-    sector[0].ceilingpicnum = 3;
-    wall[1].picnum = 4;
-    sprite[0].picnum = 5;
-    precache();
-    precache();
-    if (calls != 4 || loaded[0] != 3 || loaded[1] || loaded[2] != 4 || loaded[3] != 5) return 18;
+    result = tile_file();
+    if (result) return result;
     if (deletesprite(0) || sprite[0].statnum != 1024 || sprite[0].sectnum != 1024) return 19;
     return 0;
 }
@@ -501,6 +548,7 @@ void transmaskvline2(long x) {
 }
 
 static int masked_wall(void) {
+    static const unsigned char tile[64] = {6, 5, 4, 3};
     int ticks = timer;
     translucloaded = 0;
     transmaskwallscan(1, 3);
@@ -523,9 +571,16 @@ static int masked_wall(void) {
     tilesizx[6] = 8;
     tilesizy[6] = 8;
     waloff[6] = 0;
-    calls = 0;
+    if (fixture("tiles007.art", tile, sizeof(tile))) return 99;
+    tilefilenum[6] = 7;
+    loadtilelockmode = 1;
     transmaskwallscan(0, 2);
-    if (pairs != 1 || timer != ticks + 1 || calls != 1 || loaded[0] != 6) return 63;
+    if (pairs != 1 || timer != ticks + 3 || !waloff[6] || artfilnum != 7 ||
+        artfilplc != 64 || cachelock[4] != &onechar ||
+        *(unsigned char *)waloff[6] != 6) return 63;
+    kclose(artfil);
+    artfil = artfilnum = -1;
+    if (remove("tiles007.art")) return 100;
     if (globalyscale != -3 || globalzd != 12) return 64;
     return 0;
 }
@@ -563,6 +618,167 @@ static int tile_text(void) {
     return 0;
 }
 
+extern int loadboard(const char *, long *, long *, long *, short *, short *);
+extern int saveboard(const char *, long *, long *, long *, short *, short *);
+extern long cansee(long, long, long, short, long, long, long, short);
+extern long filelength(int);
+long mapversion;
+unsigned char show2dsector[128], show2dsprite[512], show2dwall[1024];
+
+/* Until the general intersection routine is linked, supply only this
+ * fixture's horizontal, level ray and its vertical portal at x = 128. */
+static int intersections;
+
+long lintersect(long x1, long y1, long z1, long x2, long y2, long z2,
+                long ax, long ay, long bx, long by, long *x, long *y, long *z) {
+    if (y1 != 50 || y2 != y1 || z1 != z2 || x1 != 40 || x2 != 180) exit(101);
+    if (ax != 128 || bx != ax || (ay < y1) == (by < y1)) return 0;
+    *x = ax;
+    *y = y1;
+    *z = z1;
+    intersections++;
+    return 1;
+}
+
+static int visibility(void) {
+    wall[4].x = 128;
+    wall[4].y = 0;
+    sector[1].ceilingz = 1200;
+    sector[1].floorz = 3800;
+    if (!cansee(40, 50, 1, 0, 40, 50, 2, 0) || intersections) return 102;
+    if (!cansee(40, 50, 2000, 0, 180, 50, 2000, 1) || intersections != 2 ||
+        clipsectorlist[0] != 0 || clipsectorlist[1] != 1) return 103;
+    if (cansee(40, 50, 1200, 0, 180, 50, 1200, 1) ||
+        cansee(40, 50, 3800, 0, 180, 50, 3800, 1)) return 104;
+    sector[1].ceilingz = 0;
+    sector[1].floorz = 4096;
+    if (cansee(40, 50, 1000, 0, 180, 50, 1000, 1) ||
+        cansee(40, 50, 4000, 0, 180, 50, 4000, 1)) return 105;
+    wall[1].nextsector = -1;
+    if (cansee(40, 50, 2000, 0, 180, 50, 2000, 1)) return 106;
+    wall[1].nextsector = 1;
+    return 0;
+}
+
+static int boards(void) {
+    long x = 180, y = 50, z = 2048;
+    short angle = 370, s = 0;
+    int file;
+
+    if (loadboard("none.map", &x, &y, &z, &angle, &s) != -1 || mapversion != 6) return 107;
+    initspritelists();
+    if (insertsprite(1, 8) != 0 || insertsprite(0, 3) != 1) return 108;
+    sprite[0].picnum = 17;
+    sprite[1].picnum = 18;
+    file = open("pair.map", 0x621, 0x180);
+    if (file < 0 || close(file) || saveboard("pair.map", &x, &y, &z, &angle, &s)) return 109;
+    file = open("pair.map", 0x200);
+    if (file < 0 || filelength(file) != 26 + 2 * 37 + 8 * 32 + 2 * 43 || close(file))
+        return 110;
+    x = y = z = 0;
+    numsectors = numwalls = angle = 0;
+    sector[1].floorz = wall[7].nextsector = -1;
+    sprite[0].picnum = sprite[1].picnum = 0;
+    show2dsector[127] = show2dsprite[511] = show2dwall[1023] = 255;
+    if (loadboard("pair.map", &x, &y, &z, &angle, &s) || remove("pair.map")) return 111;
+    if (x != 180 || y != 50 || z != 2048 || angle != 370 || s != 1 ||
+        numsectors != 2 || numwalls != 8 || sector[1].floorz != 4096 ||
+        wall[7].nextsector || show2dsector[127] || show2dsprite[511] || show2dwall[1023])
+        return 112;
+    /* Status 3 was serialized first. Both intrusive lists must be rebuilt. */
+    if (sprite[0].picnum != 18 || sprite[1].picnum != 17 || headspritestat[3] != 0 ||
+        headspritestat[8] != 1 || headspritesect[0] != 0 || headspritesect[1] != 1 ||
+        headspritestat[1024] != 2 || headspritesect[1024] != 2) return 113;
+    return 0;
+}
+
+extern void setviewtotile(short, long, long);
+extern void setviewback(void);
+long setviewcnt, bakxsiz[16], bakysiz[16];
+long bakwindowx1[16], bakwindowy1[16], bakwindowx2[16], bakwindowy2[16];
+long bakvidoption[16], bakchainnumpages[16], bakframeplace[16];
+short bakumost[16], bakdmost[16];
+
+static int tile_views(void) {
+    int i;
+    chainnumpages = 2;
+    vidoption = 7;
+    setview(2, 1, 12, 6);
+    startumost[2] = 5;
+    startdmost[3] = 3;
+    startumost[9] = 4;
+    waloff[7] = (long)arena;
+    setviewtotile(7, 6, 5);
+    if (setviewcnt != 1 || chainnumpages || vidoption != 1 || frameplace != waloff[7] ||
+        tilesizx[7] != 6 || tilesizy[7] != 5 || windowx2 != 4 || windowy2 != 5) return 114;
+    for (i = 0; i <= 6; ++i) if (ylookup[i] != 5 * i) return 115;
+    setviewback();
+    /* Eleven copied bytes retain the first bounds but not column nine. */
+    if (setviewcnt || vidoption != 7 || chainnumpages != 2 || frameplace != (long)pixels ||
+        windowx1 != 2 || windowy1 != 1 || windowx2 != 12 || windowy2 != 6 ||
+        startumost[2] != 5 || startdmost[3] != 3 || startumost[9] != 1 || ylookup[6] != 24)
+        return 116;
+    chainnumpages = 1;
+    vidoption = 0;
+    setviewtotile(7, 4, 6);
+    setviewtotile(2, 7, 4);
+    setviewback();
+    if (setviewcnt != 1 || frameplace != waloff[7] || windowx2 != 5 || ylookup[7] != 42)
+        return 117;
+    setviewback();
+    setviewback();
+    if (setviewcnt || frameplace != (long)pixels || chainnumpages != 1 || ylookup[4] != 64)
+        return 118;
+    return 0;
+}
+
+extern void loadpalette(void);
+extern void _nfree(void *);
+unsigned char paletteloaded, *transluc, *globalpalwritten;
+
+static int palettes(void) {
+    static unsigned char data[768 + 512 + 255 * 128];
+    int i, j, k;
+
+    translucloaded = 0;
+    loadpalette();
+    if (!paletteloaded || translucloaded) return 119;
+    paletteloaded = 0;
+    data[0] = 12;
+    data[767] = 37;
+    data[768] = 123;
+    data[1279] = 143;
+    if (fixture("palette.dat", data, 1280)) return 120;
+    loadpalette();
+    if (remove("palette.dat") || numpalookups != 2 || translucloaded ||
+        !palookup[0] || palookup[0][0] != 123 || palookup[0][511] != 143) return 121;
+    _nfree(palookup[0]);
+    palookup[0] = 0;
+    for (k = 1280; k < sizeof(data); ++k) data[k] = k * 13 + (k >> 8);
+    if (fixture("palette.dat", data, sizeof(data))) return 122;
+    /* File availability alone must not bypass the loaded guard. */
+    loadpalette();
+    if (palookup[0]) return 123;
+    paletteloaded = 0;
+    globalpal = 3;
+    loadpalette();
+    if (remove("palette.dat") || !paletteloaded || !translucloaded || numpalookups != 2 ||
+        !transluc || globalpal || !palookup[0] || globalpalwritten != palookup[0] ||
+        palette[0] != 12 || palette[767] != 37) return 124;
+    k = 1280;
+    for (i = 0; i < 256; ++i) {
+        if (transluc[257 * i] != i) return 125;
+        for (j = i + 1; j < 256; ++j) {
+            if (transluc[256 * i + j] != data[k] || transluc[256 * j + i] != data[k])
+                return 126;
+            ++k;
+        }
+    }
+    _nfree(palookup[0]);
+    _nfree(transluc);
+    return 0;
+}
+
 int main(void) {
     short dx = 1, dy = 2, buttons = 3;
     int result;
@@ -593,12 +809,16 @@ int main(void) {
     if ((result = clipquad()) != 0) return result;
     if ((result = tiles()) != 0) return result;
     if ((result = display()) != 0) return result;
+    if ((result = tile_views()) != 0) return result;
     if ((result = trace()) != 0) return result;
     if ((result = tables()) != 0) return result;
     if ((result = raster_tests(blend)) != 0) return result;
     if ((result = masked_column()) != 0) return result;
     if ((result = masked_wall()) != 0) return result;
     if ((result = tile_text()) != 0) return result;
+    if ((result = visibility()) != 0) return result;
+    if ((result = boards()) != 0) return result;
+    if ((result = palettes()) != 0) return result;
     puts("Build geometry, tiles, display and rasterizer passed");
     return 0;
 }

@@ -14,8 +14,11 @@ import tempfile
 from gnu_assembly import assemble_gnu, select_tools
 
 
-BRANCH = re.compile(r"^ +\{disp32\} (jmp|je|jne) (\w+)$", re.M)
-OPCODE = {"jmp": b"\xe9", "je": b"\x0f\x84", "jne": b"\x0f\x85"}
+BRANCH = re.compile(r"^ +\{disp32\} (jmp|je|jne|jl|jge|jle) (\w+)$", re.M)
+OPCODE = {
+    "jmp": b"\xe9", "je": b"\x0f\x84", "jne": b"\x0f\x85",
+    "jl": b"\x0f\x8c", "jge": b"\x0f\x8d", "jle": b"\x0f\x8e",
+}
 # Optional local stack release, saved registers and a near return.
 RETURN = re.compile(rb"(?:\x83\xc4(.))?([\x58-\x5b\x5d-\x5f]+)(?:\xc3|\xc2(..))", re.S)
 
