@@ -12,6 +12,7 @@ import struct
 import subprocess
 import tempfile
 
+import animlib_layout as animlib
 import memcheck_layout
 from standalone_alignment import Alignment, link_align, watcom_align
 from link_enginera import verify_span
@@ -9821,6 +9822,8 @@ CODE_LAYOUT = (
 
 ALIGNMENTS = {row.name: row for row in CODE_LAYOUT if isinstance(row, Alignment)}
 CODE = tuple(row.span() if isinstance(row, Alignment) else row for row in CODE_LAYOUT)
+ANIMLIB_SPANS = {n: (a, size, refs) for n, a, size, refs in CODE if n in animlib.ENTRIES}
+ANIMLIB_UNITS = tuple(n for n in animlib.ENTRIES if n != animlib.DECODER)
 
 # Watcom OMF external names mapped to the original LE object address.  The
 # linker still checks every relocation site against the per-span fixup table.
@@ -15539,31 +15542,25 @@ C_SYMBOL_BINDINGS = {
     },
     "check_anim_started": {
         "_anim_started": (3, 0x9df8),
-        "_anim_error_format": (3, 0x3a00),
-        "_anim_error": (1, 0x4a77c),
+        "Error_": (1, 0x4a77c),
     },
     "find_page": {
-        "_find_page_name": (3, 0x3a2c),
         "check_anim_started_": (1, 0x1f510),
         "_anim": (3, 0x9df4),
     },
     "load_page": {
-        "_load_page_name": (3, 0x3a38),
         "check_anim_started_": (1, 0x1f510),
         "_anim": (3, 0x9df4),
-        "_anim_source_name": (3, 0x3a44),
-        "debug_copy_": (1, 0x4e9ab),
+        "mc_checked_copy_": (1, 0x4e9ab),
     },
     "play_run_skip_dump": {
     },
     "render_frame": {
-        "_render_frame_name": (3, 0x3a50),
         "check_anim_started_": (1, 0x1f510),
         "_anim": (3, 0x9df4),
         "play_run_skip_dump_": (1, 0x1f62c),
     },
     "draw_frame": {
-        "_draw_frame_name": (3, 0x3a5c),
         "check_anim_started_": (1, 0x1f510),
         "_anim": (3, 0x9df4),
         "find_page_": (1, 0x1f530),
@@ -15573,25 +15570,21 @@ C_SYMBOL_BINDINGS = {
     "anim_load": {
         "_anim_started": (3, 0x9df8),
         "_anim": (3, 0x9df4),
-        "_anim_source_name": (3, 0x3a44),
-        "debug_copy_": (1, 0x4e9ab),
+        "mc_checked_copy_": (1, 0x4e9ab),
     },
     "anim_free": {
         "_anim_started": (3, 0x9df8),
     },
     "anim_num_frames": {
-        "_num_frames_name": (3, 0x3a68),
         "check_anim_started_": (1, 0x1f510),
         "_anim": (3, 0x9df4),
     },
     "anim_draw_frame": {
-        "_draw_anim_name": (3, 0x3a74),
         "check_anim_started_": (1, 0x1f510),
         "_anim": (3, 0x9df4),
         "draw_frame_": (1, 0x1f750),
     },
     "anim_get_palette": {
-        "_get_palette_name": (3, 0x3a80),
         "check_anim_started_": (1, 0x1f510),
         "_anim": (3, 0x9df4),
     },
@@ -17716,17 +17709,17 @@ C_COMPILE_OPTIONS = {
     "made_noise": ("/of+", "/5r", "/otexan", "/zp1"),
     "wake_up": ("/of+", "/5r", "/otexan", "/zp1"),
     "set_fog": ("/of+", "/5r", "/otexan", "/zp1"),
-    "check_anim_started": ("/of+", "/5r", "/otexan", "/zp1"),
-    "find_page": ("/of+", "/5r", "/otexan", "/zp1"),
-    "load_page": ("/of+", "/5r", "/otexan", "/zp1"),
+    "check_anim_started": ("/of+", "/5r", "/otxan", "/zp1"),
+    "find_page": ("/of+", "/5r", "/otxan", "/zp1"),
+    "load_page": ("/of+", "/5r", "/otxan", "/zp1"),
     "play_run_skip_dump": ("/of+", "/5r", "/otexan", "/zp1"),
-    "render_frame": ("/of+", "/5r", "/otexan", "/zp1"),
-    "draw_frame": ("/of+", "/5r", "/otexan", "/zp1"),
-    "anim_load": ("/of+", "/5r", "/otexan", "/zp1"),
-    "anim_free": ("/of+", "/5r", "/otexan", "/zp1"),
-    "anim_num_frames": ("/of+", "/5r", "/otexan", "/zp1"),
-    "anim_draw_frame": ("/of+", "/5r", "/otexan", "/zp1"),
-    "anim_get_palette": ("/of+", "/5r", "/otexan", "/zp1"),
+    "render_frame": ("/of+", "/5r", "/otxan", "/zp1"),
+    "draw_frame": ("/of+", "/5r", "/otxan", "/zp1"),
+    "anim_load": ("/of+", "/5r", "/otxan", "/zp1"),
+    "anim_free": ("/of+", "/5r", "/otxan", "/zp1"),
+    "anim_num_frames": ("/of+", "/5r", "/otxan", "/zp1"),
+    "anim_draw_frame": ("/of+", "/5r", "/otxan", "/zp1"),
+    "anim_get_palette": ("/of+", "/5r", "/otxan", "/zp1"),
 
     "reset_player_sprites": ("/of+", "/5r", "/otexan", "/zp1"),
 
@@ -17966,7 +17959,11 @@ MMULTI_STATE = ("packet_bss", "packet_defaults", "packet_text")
 MMULTI_HEADERS = (("mmulti.h", "MMULTI.H"), ("dpmireg.h", "DPMIREG.H"))
 MMULTI_DELIMITERS = b"\\-/\0"
 
+ANIMLIB_INCLUDES = (("play_run_skip_dump.c", "SKIPDUMP.C"),)
 C_COMPILE_INCLUDE_FILES = {
+    animlib.OWNER: ANIMLIB_INCLUDES,
+    **{name: ((animlib.OWNER + ".c", "ANIMLIB.C"),) + ANIMLIB_INCLUDES
+       for name in ANIMLIB_UNITS if name != animlib.OWNER},
     **{name: MMULTI_HEADERS for name in (*MMULTI_UNITS, *MMULTI_STATE)},
     "setupslopevlin": (("slopeset.h", "slopeset.h"),),
     "setupslopevlin2": (("slopeset.h", "slopeset.h"),),
@@ -20821,7 +20818,7 @@ def game_object_defaults():
 
 def remaining_data():
     zero_ranges = (
-        (0xA53C2, 2), (0xA5616, 2), (0xA5B9B, 1), (0xA5FBB, 1),
+        (0xA3A8B, 1), (0xA53C2, 2), (0xA5616, 2), (0xA5B9B, 1), (0xA5FBB, 1),
         (0xA6152, 2), (0xA620F, 1), (0xA67A3, 1), (0xA6EF1, 3),
         (0xA713B, 1), (0xA72AE, 2), (0xA7791, 3), (0xA7B25, 3),
         (0xA7FEE, 2), (0xA80D3, 1), (0xA80D9, 3), (0xA80E5, 3),
@@ -20839,7 +20836,8 @@ def remaining_data():
     # Isolated initialized fields within otherwise zero-filled blocks.
     fields = (
         (0xA900C, 4, ((0x0, b'%s\n'),), ()),
-        (0xA9DD8, 88, ((0x2, b'\x01\x01\x01 \x10\x18\x0c\x0c\x0c\x18\x18\x18    '),), ()),
+        (0xA9DD8, 28, ((0x2, b'\x01\x01\x01 \x10\x18\x0c\x0c\x0c\x18\x18\x18    '),), ()),
+        (0xA9DFC, 52, (), ()),
         (0xAD2BC, 144, ((0x5F, b'\x06'), (0x66, b'\x08'), (0x6D, b'\t'),
                         (0x74, b'\n'), (0x7B, b'\r'), (0x82, b'\x0e'), (0x89, b'\xff')),
          ((0, 1, 0x72236),)),
@@ -20934,6 +20932,7 @@ def data_spans(c_payloads):
     for unit in BSS_UNITS:
         game_bss_size(c_payloads[unit], unit)
     return (*static_data_spans(), config_text_span(c_payloads["config_text"]),
+            *animlib.data_spans(c_payloads[animlib.OWNER]),
             *(span for name in STRING_TABLES for span in string_table_spans(name, c_payloads[name])),
             *(game_state_span(name, c_payloads[name]) for name in GAME_STATE_LAYOUTS))
 
@@ -21136,12 +21135,6 @@ def static_data_spans():
     )
     level_entry_strings = b"".join(message + bytes(4 - len(message) % 4)
                                     for message in level_entry_messages)
-    bridge_messages = (
-        b"ANIMLIB_%s: Anim has not been initialized\n", b"findpage", b"loadpage",
-        b"animlib.c", b"renderframe", b"drawframe", b"NumFrames", b"DrawFrame",
-        b"GetPalette", b"dpmi.c",
-    )
-    bridge_strings = b"".join(message + bytes(4 - len(message) % 4) for message in bridge_messages)
     diagnostic_messages = (
         b"rrgh.c", b" 0] PLR X       : %05d", b" 1] PLR Y       : %05d",
         b" 2] PLR ANG     : %05d", b" 3] UPDTE STSBR : %05d", b" 4] PLR HORIZ   : %05d",
@@ -21319,7 +21312,7 @@ def static_data_spans():
             ("player_input_strings", 0xA3204, player_input_strings, {}),
             ("audio_level_strings", 0xA32F0, audio_level_strings, {}),
             ("level_entry_strings", 0xA3474, level_entry_strings, {}),
-            ("engine_bridge_strings", 0xA3A00, bridge_strings, {}),
+            ("dpmi_source_name", 0xA3A8C, b"dpmi.c\0\0", {}),
             ("default_binding_strings", 0xA3584, default_strings, {}),
             ("default_binding_pointers", 0xA99F0, default_pointers, default_fixups),
             ("diagnostic_strings", 0xA3DB4, diagnostic_strings, {}),
@@ -21368,7 +21361,7 @@ def shared_c_objects(sources, flags, includes):
         for name, _, _ in group[1:]:
             if name not in selected or flags[name] != flags[owner]:
                 continue
-            files = includes[name]
+            files = includes.get(name, ())
             if not files or files[0][0] != owner + ".c" or files[1:] != includes[owner]:
                 continue
             text = selected[name].read_text(encoding="ascii").strip()
@@ -21473,8 +21466,11 @@ def _compile_batch(sources, compiler, runner, dosbox, flags, includes):
 
 def parse_c_object(name, blob):
     packed = name in MC_TEXT_TABLES
-    groups = [] if packed else None
-    sections, publics = read_object(blob, track_data=name in C_DATA_UNITS, groups=groups)
+    groups = [] if packed or name in ANIMLIB_UNITS else None
+    sections, publics = read_object(blob, track_data=name in C_DATA_UNITS or name in ANIMLIB_UNITS,
+                                    groups=groups)
+    if name in ANIMLIB_UNITS and groups != [("DGROUP", (2, 3, 4, 5)), ("FLAT", ())]:
+        raise ValueError("Unexpected animation data groups")
     if packed:
         if len(sections) != 5 or groups != [("DGROUP", (2, 3, 4)), ("FLAT", ())]:
             raise ValueError(f"Unexpected {name} data groups")
@@ -21523,6 +21519,8 @@ def link_c_span(name, address, payload, omf_fixups, externals, expected_fixups, 
                 symbol = externals[index] if index < len(externals) else index
                 raise ValueError(f"Unbound C external {symbol} in {name}")
             target_object, target_offset = bindings[externals[index]]
+        elif name in ANIMLIB_UNITS and fix.target == (0, 2):
+            target_object, target_offset = 3, animlib.LITERALS - OBJECTS[2].base
         elif fix.target[0] == 0:
             if fix.target[1] != fix.segment:
                 raise ValueError(f"Unsupported C target segment in {name}")
@@ -22015,6 +22013,7 @@ def split_read_setup_data(code, omf_fixups, externals, sections, publics):
 # Adjacent procedures in each original Watcom unit share calls or a return.
 # Keep the individual RDH entries addressable for focused checks.
 SHARED_C_GROUPS = (
+    animlib.GROUP,
     (("mc_is_checking", "mc_is_checking_", 0),
      ("mc_slow_active", "mc_slow_active_", 55)),
     (("mc_has_environment", "mc_has_environment_", 0),
@@ -22560,6 +22559,8 @@ def linked_c_payload(name, address, fixups, compiled):
     elif name == "get_packets":
         code, omf_fixups = split_packet_receiver_context(
             code, omf_fixups, externals, sections, publics)
+    if name in ANIMLIB_UNITS:
+        code, omf_fixups = animlib.split(name, compiled, ANIMLIB_SPANS, ALIGNMENTS)
     if name in SHARED_C_REFS:
         code, omf_fixups = split_shared_c_context(
             name, code, omf_fixups, externals, sections, publics)
@@ -22598,6 +22599,17 @@ def verify(image, nasm, output, generated_fixups=None, *, collect=None,
     remaining = [path for path in c_sources if path.stem not in provided]
     c_payloads = compile_c_spans(remaining, c_compiler, c_runner, dosbox)
     c_payloads.update({n: parse_c_object(n, blob) for n, blob in provided.items()})
+    if animlib.OWNER in c_payloads:
+        # The native link still compiles the decoder on its own. Both paths
+        # must agree before using the full module's literals and alignment.
+        whole = c_payloads[animlib.OWNER]
+        if any(c_payloads[n] != whole for n in ANIMLIB_UNITS):
+            raise ValueError("Divergent animation objects")
+        start = animlib.ENTRIES[animlib.DECODER]
+        decoder = c_payloads[animlib.DECODER]
+        end = start + ANIMLIB_SPANS[animlib.DECODER][1]
+        if decoder[1] or decoder[0] != whole[0][start:end]:
+            raise ValueError("Standalone and embedded animation decoders differ")
     for name, address, size, fixups in selected:
         if any(not address <= site < address + size for site in fixups):
             raise ValueError(f"Relocation outside registered span {name}")
@@ -22605,6 +22617,9 @@ def verify(image, nasm, output, generated_fixups=None, *, collect=None,
         assembly = ROOT / "src" / f"{name}.asm"
         if name in ALIGNMENTS:
             payload = ALIGNMENTS[name].generate(address, fixups, source, assembly)
+            if animlib.BASE <= address < animlib.BASE + animlib.SIZE:
+                offset = address - animlib.BASE
+                payload = c_payloads[animlib.OWNER][0][offset:offset + size]
         elif source.exists():
             if assembly.exists():
                 raise ValueError(f"Ambiguous C and assembly sources for {name}")

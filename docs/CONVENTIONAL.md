@@ -374,6 +374,22 @@ code and its relocations contribute to the bars.
 use the configuration block. The [slider](../src/bar.c) and text entry share
 MACT's 128-byte key array. Compare the scan array, last scan and both
 keyboard queue entries with the keyboard object's own bindings and exports.
+
+The [animation object](../src/check_anim_started.c) combines the eleven
+Deer entries using the packed stream reads from
+[EPB's ANIMLIB.C](https://github.com/fgsfds/EPB-RE/blob/013d060742af3aeb8e4a4005a58d3c8727b99659/src/mact/animlib.c).
+Deer calls MemCheck at the four original copy sites. The caller supplies
+the animation state. The 1,043-byte contribution contains 1,027 instruction
+bytes and 16 bytes of alignment. Its 139-byte literal pool ends just before
+the alignment byte at `0xa3a8b`. The pointer and started flag occupy eight
+bytes at `0xa9df4`.
+
+The exact build checks all 18 calls and 31 address operands with automatic
+inlining disabled. WLINK still uses [the decoder](../src/play_run_skip_dump.c)
+alone until the checked copy is available there. Both compilations must
+produce the same 132 bytes. Only the standalone placement counts toward
+native code coverage.
+
 The [sector animation setter](../src/set_animation.c) registers each
 coordinate with [the interpolation routine](../src/set_interpolation.c).
 It shares the count and pointer array with [the lookup](../src/get_animation_goal.c).

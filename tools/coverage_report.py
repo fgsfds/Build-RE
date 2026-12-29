@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
+import animlib_layout
 from link_enginera import MODULES
 from rdh import Image, OBJECTS, ROOT
 from verify_control import (CODE, CONFIG_TEXT_ADDRESS, CONFIG_TEXT_SIZE, GAME_STATE_LAYOUTS,
@@ -17,6 +18,8 @@ def object_spans(manifest):
             continue
         yield 1, address, size
     yield 3, CONFIG_TEXT_ADDRESS, CONFIG_TEXT_SIZE
+    for _, address, size in animlib_layout.DATA:
+        yield 3, address, size
     for address, size, _ in GAME_STATE_LAYOUTS.values():
         yield 3, address, size
     for _, layout in STRING_TABLES.values():

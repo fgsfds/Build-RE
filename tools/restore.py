@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 
+import animlib_layout
 import code_attribution
 import conventional
 import engine11
@@ -312,9 +313,14 @@ def focused(args):
             for span in control.string_table_spans(unit, compiled):
                 engine.verify_span(image, *span)
     totals = []
+    checked_animation = set()
     for name in names:
         address, size, fields = REGISTERED[name]
         compiled = control.parse_c_object(name, raw[name])
+        if name in control.ANIMLIB_UNITS and raw[name] not in checked_animation:
+            checked_animation.add(raw[name])
+            for span in animlib_layout.data_spans(compiled):
+                engine.verify_span(image, *span)
         code = control.linked_c_payload(name, address, fields, compiled)
         if len(code) != size:
             raise ValueError(f"Wrong compiled length for {name}: {len(code)}, expected {size}")
