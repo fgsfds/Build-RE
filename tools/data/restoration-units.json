@@ -20500,5 +20500,410 @@
         }
       }
     }
+  },
+  {
+    "name": "llman",
+    "source": "audio/ll_man",
+    "flags": "/omaxnet /zp4 /5r /s /bt=dos /mf /r",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "bd1f38305b6bb44805fc9e3e626ec842a23bd51a3a67add98c9177d2a26bc261",
+          "section": 1
+        },
+        "address": 597456,
+        "section": 1,
+        "bindings": {
+          "LL_LockEnd_": [
+            1,
+            532052
+          ],
+          "LL_AddNode_": [
+            1,
+            531920
+          ],
+          "DPMI_UnlockMemoryRegion_": [
+            1,
+            543888
+          ],
+          "DPMI_LockMemoryRegion_": [
+            1,
+            543796
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            38
+          ],
+          [
+            40,
+            90
+          ],
+          [
+            132,
+            1
+          ],
+          [
+            136,
+            18
+          ],
+          [
+            156,
+            29
+          ]
+        ]
+      },
+      "update": {
+        "omf": {
+          "sha256": "bd1f38305b6bb44805fc9e3e626ec842a23bd51a3a67add98c9177d2a26bc261",
+          "section": 1
+        },
+        "address": 586384,
+        "section": 1,
+        "bindings": {
+          "LL_LockEnd_": [
+            1,
+            520980
+          ],
+          "LL_AddNode_": [
+            1,
+            520848
+          ],
+          "DPMI_UnlockMemoryRegion_": [
+            1,
+            532816
+          ],
+          "DPMI_LockMemoryRegion_": [
+            1,
+            532724
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            38
+          ],
+          [
+            40,
+            90
+          ],
+          [
+            132,
+            1
+          ],
+          [
+            136,
+            18
+          ],
+          [
+            156,
+            29
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "name": "dma",
+    "source": "audio/dma",
+    "flags": "/omaxnet /zp4 /5r /s /bt=dos /mf /r",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "dfae1037ff0468a57778a7722165aa1b7aa6d33837e8437449c4ad7527696407",
+          "section": 1
+        },
+        "address": 609520,
+        "section": 1,
+        "bindings": {
+          "@segment:_TEXT": [
+            1,
+            543984
+          ],
+          "_DMA_ErrorCode": [
+            3,
+            72468
+          ],
+          "@segment:CONST": [
+            3,
+            21320
+          ],
+          "_DMA_PortInfo": [
+            1,
+            543984
+          ],
+          "DMA_VerifyChannel_": [
+            1,
+            544328
+          ],
+          "_DMA_Text": [
+            3,
+            21320
+          ],
+          "@segment:_DATA": [
+            3,
+            72468
+          ]
+        },
+        "instruction_ranges": [
+          [
+            272,
+            71
+          ],
+          [
+            344,
+            55
+          ],
+          [
+            416,
+            262
+          ],
+          [
+            680,
+            50
+          ],
+          [
+            732,
+            91
+          ],
+          [
+            824,
+            107
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 6,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ]
+      },
+      "update": {
+        "omf": {
+          "sha256": "dfae1037ff0468a57778a7722165aa1b7aa6d33837e8437449c4ad7527696407",
+          "section": 1
+        },
+        "address": 598448,
+        "section": 1,
+        "bindings": {
+          "@segment:_TEXT": [
+            1,
+            532912
+          ],
+          "_DMA_ErrorCode": [
+            3,
+            72628
+          ],
+          "@segment:CONST": [
+            3,
+            21356
+          ],
+          "_DMA_PortInfo": [
+            1,
+            532912
+          ],
+          "DMA_VerifyChannel_": [
+            1,
+            533256
+          ],
+          "_DMA_Text": [
+            3,
+            21356
+          ],
+          "@segment:_DATA": [
+            3,
+            72628
+          ]
+        },
+        "instruction_ranges": [
+          [
+            272,
+            71
+          ],
+          [
+            344,
+            55
+          ],
+          [
+            416,
+            262
+          ],
+          [
+            680,
+            50
+          ],
+          [
+            732,
+            91
+          ],
+          [
+            824,
+            107
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 6,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "debugio",
+    "source": "audio/debugio",
+    "flags": "/omaxnet /zp4 /5r /s /bt=dos /mf /r",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "34ee9a68ac4141287237015510f910d24abf30188d6b6aa1f5e96f6077ef96bb",
+          "section": 1
+        },
+        "address": 610464,
+        "section": 1,
+        "bindings": {
+          "_disp_offset": [
+            3,
+            72472
+          ],
+          "DB_PutChar_": [
+            1,
+            544948
+          ],
+          "myutoa_": [
+            1,
+            545264
+          ],
+          "myitoa_": [
+            1,
+            545252
+          ],
+          "DB_PrintString_": [
+            1,
+            545164
+          ],
+          "@segment:_DATA": [
+            3,
+            72472
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            17
+          ],
+          [
+            20,
+            214
+          ],
+          [
+            236,
+            98
+          ],
+          [
+            336,
+            30
+          ],
+          [
+            368,
+            73
+          ],
+          [
+            444,
+            51
+          ],
+          [
+            496,
+            265
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ]
+      },
+      "update": {
+        "omf": {
+          "sha256": "34ee9a68ac4141287237015510f910d24abf30188d6b6aa1f5e96f6077ef96bb",
+          "section": 1
+        },
+        "address": 599392,
+        "section": 1,
+        "bindings": {
+          "_disp_offset": [
+            3,
+            72632
+          ],
+          "DB_PutChar_": [
+            1,
+            533876
+          ],
+          "myutoa_": [
+            1,
+            534192
+          ],
+          "myitoa_": [
+            1,
+            534180
+          ],
+          "DB_PrintString_": [
+            1,
+            534092
+          ],
+          "@segment:_DATA": [
+            3,
+            72632
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            17
+          ],
+          [
+            20,
+            214
+          ],
+          [
+            236,
+            98
+          ],
+          [
+            336,
+            30
+          ],
+          [
+            368,
+            73
+          ],
+          [
+            444,
+            51
+          ],
+          [
+            496,
+            265
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ]
+      }
+    }
   }
 ]

@@ -1,5 +1,25 @@
 # AudioLib source attribution
 
+`ll_man.c`, `dma.c` and `debugio.c` adapt the GPL Apogee sources from
+[LameDuke reconstruction](https://github.com/missingno7/lameduke_recon/tree/c5e398ba1df143079191ee95f732b01f1dc3414e/src/audiolib).
+The license notices are preserved. See [COPYING](COPYING).
+
+| Source at the inspected revision | Git blob |
+| --- | --- |
+| [`ll_man.c`](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/audiolib/ll_man.c) | `06b99a0ade9fe3f9ad75b02aa47a9ff7f3ef6a4a` |
+| [`dma.c`](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/audiolib/dma.c) | `4e8c24a14eb7ac7ba16dfabfe5689315fdc27653` |
+| [`dma.h`](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/audiolib/dma.h) | `e1f60647306d85633b6216ded8dd4d311adcf5c7` |
+| [`debugio.c`](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/audiolib/debugio.c) | `db46556c30e84614ed1d45cd3f83b0f55550ace0` |
+
+EPB uses its own intrinsic and ABI declarations. The enums from `dma.h`
+are local to `dma.c`. Both releases use the same 100-byte message pool.
+The named `DMA_Text` binding uses the original CONST base. Its four
+references retain their offsets of 0, 16, 48 and 76. The three bytes
+between the final two strings are opaque padding. The 256-byte port
+table and two 16-byte jump tables are excluded from instruction credit.
+The formatter preserves the original promoted-byte calls. No source
+from the separately licensed Build engine is included in these modules.
+
 `task_man.c` and `ts_task.h` adapt the GPL Apogee scheduler and the
 3D Realms task and linked-list sources. The original notices remain in
 `task_man.c`. The audio build (`audtask`, with `AUDIO_TIMER`) uses user
