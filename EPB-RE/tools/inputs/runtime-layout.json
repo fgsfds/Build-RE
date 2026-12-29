@@ -37990,7 +37990,7 @@
     {
       "source": "game_world_sprite_dispatch",
       "address": 183424,
-      "size": 3920,
+      "size": 3919,
       "bindings": {
         "START_ADDRESS": "0x2cc80",
         "LINK_ADDRESS_1": "0x2454d4",
@@ -38049,7 +38049,8 @@
         "LINK_ADDRESS_54": "0x28740",
         "LINK_ADDRESS_55": "0x53640",
         "SPRITE": "0x1c0ba4",
-        "LINK_ADDRESS_57": "0x1c0ba8"
+        "LINK_ADDRESS_57": "0x1c0ba8",
+        "PART": "1"
       },
       "relocations": [
         [
@@ -39565,6 +39566,16 @@
           1838012
         ]
       ]
+    },
+    {
+      "source": "game_world_sprite_dispatch",
+      "address": 187343,
+      "size": 1,
+      "bindings": {
+        "START_ADDRESS": "0x2dbcf",
+        "PART": "2"
+      },
+      "relocations": []
     },
     {
       "source": "game_world_variant_handlers",
@@ -137839,7 +137850,7 @@
     {
       "source": "game_world_sprite_dispatch",
       "address": 184800,
-      "size": 3920,
+      "size": 3919,
       "bindings": {
         "START_ADDRESS": "0x2d1e0",
         "LINK_ADDRESS_1": "0x2d6be4",
@@ -137898,7 +137909,8 @@
         "LINK_ADDRESS_54": "0x28b10",
         "LINK_ADDRESS_55": "0x509f0",
         "SPRITE": "0x2522b4",
-        "LINK_ADDRESS_57": "0x2522b8"
+        "LINK_ADDRESS_57": "0x2522b8",
+        "PART": "1"
       },
       "relocations": [
         [
@@ -139414,6 +139426,16 @@
           2433740
         ]
       ]
+    },
+    {
+      "source": "game_world_sprite_dispatch",
+      "address": 188719,
+      "size": 1,
+      "bindings": {
+        "START_ADDRESS": "0x2e12f",
+        "PART": "2"
+      },
+      "relocations": []
     },
     {
       "source": "game_world_variant_handlers",

@@ -24608,7 +24608,7 @@
         "inline_assembly": {
           "sources": {
             "src/game/session.c": "d342eae3a83e44f4aba59bbbe2b059b46e9bfa1c38fbdfaffcdc590473e30c61",
-            "src/game/player.h": "49ab14e5bd2395fff8c0e6b539a88577c0641edc2511f82eef1193c4cb4d3778",
+            "src/game/player.h": "072a9d59897e736b12f4e07d7e127744e7ec7834b1704aec01af5e92005ae08c",
             "src/game/hudabi.h": "c81fd4aa91a17e0826326268acec93511f4b00b3a13386a3afac8394e15bc16d"
           },
           "declarations": {
@@ -24767,7 +24767,7 @@
         "inline_assembly": {
           "sources": {
             "src/game/session.c": "d342eae3a83e44f4aba59bbbe2b059b46e9bfa1c38fbdfaffcdc590473e30c61",
-            "src/game/player.h": "49ab14e5bd2395fff8c0e6b539a88577c0641edc2511f82eef1193c4cb4d3778",
+            "src/game/player.h": "072a9d59897e736b12f4e07d7e127744e7ec7834b1704aec01af5e92005ae08c",
             "src/game/hudabi.h": "c81fd4aa91a17e0826326268acec93511f4b00b3a13386a3afac8394e15bc16d"
           },
           "declarations": {
@@ -25882,15 +25882,16 @@
         ],
         "inline_assembly": {
           "sources": {
-            "src/game/actmath.h": "392897d8f43fdacd1fccbe817d828dbbb56f214233a35d15bc9448ef73f89c15",
+            "src/game/actabs.h": "050b9082de0ebd22716f99869b284ee5bc8cf6c04623fd2f2417633041537187",
+            "src/game/actmath.h": "d745c61007bc4de84134b449979c7e83f58e05ea42ee014f4795f227d3941437",
             "src/game/actors.h": "b243b025e4899763e11204bf3d0bb5801c9fac7ffd5c1ea8da7c1b076063406c",
-            "src/game/player.h": "49ab14e5bd2395fff8c0e6b539a88577c0641edc2511f82eef1193c4cb4d3778",
+            "src/game/player.h": "072a9d59897e736b12f4e07d7e127744e7ec7834b1704aec01af5e92005ae08c",
             "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
             "src/game/stand.c": "48e915beac28b2f4afe64b0380d26349b2e2b002e6341db0383543761f0ace91",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23"
           },
           "declarations": {
-            "src/game/actmath.h:klabs": "c050c3f77bbb406d798a090b09b6c67470727c2bc57b08fd9ea3b64641e8b7b8",
+            "src/game/actabs.h:klabs": "c050c3f77bbb406d798a090b09b6c67470727c2bc57b08fd9ea3b64641e8b7b8",
             "src/game/actmath.h:mulscale10": "8b18cc88f8e9b65350bbd778c2181c80fbf1a85acc727a3726e256c95a7f2198",
             "src/game/actmath.h:mulscale14": "4b447352dc1e5939664b52aeb3942537cebaeb817487812422a03855ff3b5a55",
             "src/game/actmath.h:mulscale16": "2c2a48d52931a54513283673bcadcf85602fa1a8456c834dc834e4e71f25b6c7",
@@ -25902,12 +25903,12 @@
             {
               "offset": 5945,
               "bytes": "85c07902f7d8",
-              "declaration": "src/game/actmath.h:klabs"
+              "declaration": "src/game/actabs.h:klabs"
             },
             {
               "offset": 6871,
               "bytes": "85c07902f7d8",
-              "declaration": "src/game/actmath.h:klabs"
+              "declaration": "src/game/actabs.h:klabs"
             },
             {
               "offset": 7971,
@@ -25932,7 +25933,7 @@
             {
               "offset": 8269,
               "bytes": "85c07902f7d8",
-              "declaration": "src/game/actmath.h:klabs"
+              "declaration": "src/game/actabs.h:klabs"
             },
             {
               "offset": 8286,
@@ -26148,15 +26149,16 @@
         ],
         "inline_assembly": {
           "sources": {
-            "src/game/actmath.h": "392897d8f43fdacd1fccbe817d828dbbb56f214233a35d15bc9448ef73f89c15",
+            "src/game/actabs.h": "050b9082de0ebd22716f99869b284ee5bc8cf6c04623fd2f2417633041537187",
+            "src/game/actmath.h": "d745c61007bc4de84134b449979c7e83f58e05ea42ee014f4795f227d3941437",
             "src/game/actors.h": "b243b025e4899763e11204bf3d0bb5801c9fac7ffd5c1ea8da7c1b076063406c",
-            "src/game/player.h": "49ab14e5bd2395fff8c0e6b539a88577c0641edc2511f82eef1193c4cb4d3778",
+            "src/game/player.h": "072a9d59897e736b12f4e07d7e127744e7ec7834b1704aec01af5e92005ae08c",
             "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
             "src/game/stand.c": "48e915beac28b2f4afe64b0380d26349b2e2b002e6341db0383543761f0ace91",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23"
           },
           "declarations": {
-            "src/game/actmath.h:klabs": "c050c3f77bbb406d798a090b09b6c67470727c2bc57b08fd9ea3b64641e8b7b8",
+            "src/game/actabs.h:klabs": "c050c3f77bbb406d798a090b09b6c67470727c2bc57b08fd9ea3b64641e8b7b8",
             "src/game/actmath.h:mulscale10": "8b18cc88f8e9b65350bbd778c2181c80fbf1a85acc727a3726e256c95a7f2198",
             "src/game/actmath.h:mulscale14": "4b447352dc1e5939664b52aeb3942537cebaeb817487812422a03855ff3b5a55",
             "src/game/actmath.h:mulscale16": "2c2a48d52931a54513283673bcadcf85602fa1a8456c834dc834e4e71f25b6c7",
@@ -26168,12 +26170,12 @@
             {
               "offset": 5945,
               "bytes": "85c07902f7d8",
-              "declaration": "src/game/actmath.h:klabs"
+              "declaration": "src/game/actabs.h:klabs"
             },
             {
               "offset": 6871,
               "bytes": "85c07902f7d8",
-              "declaration": "src/game/actmath.h:klabs"
+              "declaration": "src/game/actabs.h:klabs"
             },
             {
               "offset": 7971,
@@ -26198,7 +26200,7 @@
             {
               "offset": 8269,
               "bytes": "85c07902f7d8",
-              "declaration": "src/game/actmath.h:klabs"
+              "declaration": "src/game/actabs.h:klabs"
             },
             {
               "offset": 8286,
@@ -26224,6 +26226,277 @@
               "offset": 8378,
               "bytes": "f7ea89c389f089d6f7ef01d811f20facd008",
               "declaration": "src/game/actmath.h:dmulscale8"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "source": "game/transprt",
+    "name": "transprt",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_world_sprite_dispatch",
+        "address": 183424,
+        "section": 1,
+        "bindings": {
+          "movetransports_": [
+            1,
+            117888
+          ],
+          "_headspritestat": [
+            3,
+            2380994
+          ],
+          "_sprite": [
+            3,
+            1837988
+          ],
+          "_sector": [
+            3,
+            2327972
+          ],
+          "_nextspritestat": [
+            3,
+            1767332
+          ],
+          "_hittype": [
+            3,
+            322008
+          ],
+          "_headspritesect": [
+            3,
+            2383044
+          ],
+          "_nextspritesect": [
+            3,
+            1820836
+          ],
+          "_ps": [
+            3,
+            741120
+          ],
+          "spawn_": [
+            1,
+            37664
+          ],
+          "_connecthead": [
+            3,
+            2494992
+          ],
+          "_connectpoint2": [
+            3,
+            2494728
+          ],
+          "changespritesect_": [
+            1,
+            371959
+          ],
+          "_sync": [
+            3,
+            918112
+          ],
+          "_screenpeek": [
+            3,
+            953542
+          ],
+          "FX_StopAllSounds_": [
+            1,
+            543380
+          ],
+          "clearsoundlocks_": [
+            1,
+            307840
+          ],
+          "krand_": [
+            1,
+            395167
+          ],
+          "setsprite_": [
+            1,
+            370726
+          ],
+          "setpal_": [
+            1,
+            228608
+          ],
+          "ssp_": [
+            1,
+            100160
+          ],
+          "checkcursectnums_": [
+            1,
+            276032
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            3919
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/game/actabs.h": "050b9082de0ebd22716f99869b284ee5bc8cf6c04623fd2f2417633041537187",
+            "src/game/actors.h": "b243b025e4899763e11204bf3d0bb5801c9fac7ffd5c1ea8da7c1b076063406c",
+            "src/game/player.h": "072a9d59897e736b12f4e07d7e127744e7ec7834b1704aec01af5e92005ae08c",
+            "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
+            "src/game/transprt.c": "1ff6c8d5de9a84c113af71913b4bbe563b3fc427d6e7c4548b759834c7d35a14",
+            "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23"
+          },
+          "declarations": {
+            "src/game/actabs.h:klabs": "c050c3f77bbb406d798a090b09b6c67470727c2bc57b08fd9ea3b64641e8b7b8"
+          },
+          "code_sha256": "799c892d6dbd4fe7b10a3e3e26cacef7753715a0e49cb4a4fbfe3bb495df9251",
+          "ranges": [
+            {
+              "offset": 875,
+              "bytes": "85c07902f7d8",
+              "declaration": "src/game/actabs.h:klabs"
+            },
+            {
+              "offset": 2256,
+              "bytes": "85c07902f7d8",
+              "declaration": "src/game/actabs.h:klabs"
+            },
+            {
+              "offset": 2410,
+              "bytes": "85c07902f7d8",
+              "declaration": "src/game/actabs.h:klabs"
+            }
+          ]
+        }
+      },
+      "update": {
+        "source": "game_world_sprite_dispatch",
+        "address": 184800,
+        "section": 1,
+        "bindings": {
+          "movetransports_": [
+            1,
+            119264
+          ],
+          "_headspritestat": [
+            3,
+            2976722
+          ],
+          "_sprite": [
+            3,
+            2433716
+          ],
+          "_sector": [
+            3,
+            2923700
+          ],
+          "_nextspritestat": [
+            3,
+            2363060
+          ],
+          "_hittype": [
+            3,
+            569528
+          ],
+          "_headspritesect": [
+            3,
+            2978772
+          ],
+          "_nextspritesect": [
+            3,
+            2416564
+          ],
+          "_ps": [
+            3,
+            988960
+          ],
+          "spawn_": [
+            1,
+            38528
+          ],
+          "_connecthead": [
+            3,
+            3090720
+          ],
+          "_connectpoint2": [
+            3,
+            3090456
+          ],
+          "changespritesect_": [
+            1,
+            360887
+          ],
+          "_sync": [
+            3,
+            1166432
+          ],
+          "_screenpeek": [
+            3,
+            1201862
+          ],
+          "FX_StopAllSounds_": [
+            1,
+            532308
+          ],
+          "clearsoundlocks_": [
+            1,
+            296768
+          ],
+          "krand_": [
+            1,
+            384095
+          ],
+          "setsprite_": [
+            1,
+            359654
+          ],
+          "setpal_": [
+            1,
+            217648
+          ],
+          "ssp_": [
+            1,
+            101136
+          ],
+          "checkcursectnums_": [
+            1,
+            264688
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            3919
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/game/actabs.h": "050b9082de0ebd22716f99869b284ee5bc8cf6c04623fd2f2417633041537187",
+            "src/game/actors.h": "b243b025e4899763e11204bf3d0bb5801c9fac7ffd5c1ea8da7c1b076063406c",
+            "src/game/player.h": "072a9d59897e736b12f4e07d7e127744e7ec7834b1704aec01af5e92005ae08c",
+            "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
+            "src/game/transprt.c": "1ff6c8d5de9a84c113af71913b4bbe563b3fc427d6e7c4548b759834c7d35a14",
+            "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23"
+          },
+          "declarations": {
+            "src/game/actabs.h:klabs": "c050c3f77bbb406d798a090b09b6c67470727c2bc57b08fd9ea3b64641e8b7b8"
+          },
+          "code_sha256": "799c892d6dbd4fe7b10a3e3e26cacef7753715a0e49cb4a4fbfe3bb495df9251",
+          "ranges": [
+            {
+              "offset": 875,
+              "bytes": "85c07902f7d8",
+              "declaration": "src/game/actabs.h:klabs"
+            },
+            {
+              "offset": 2256,
+              "bytes": "85c07902f7d8",
+              "declaration": "src/game/actabs.h:klabs"
+            },
+            {
+              "offset": 2410,
+              "bytes": "85c07902f7d8",
+              "declaration": "src/game/actabs.h:klabs"
             }
           ]
         }

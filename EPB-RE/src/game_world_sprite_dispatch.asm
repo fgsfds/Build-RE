@@ -2,6 +2,13 @@
 bits 32
 org START_ADDRESS
 
+; PART=0 retains the full transporter and alignment oracle.
+%ifndef PART
+%define PART 0
+%endif
+
+%if PART = 0 || PART = 1
+
     push ebx
     push ecx
     push edx
@@ -959,4 +966,8 @@ loc_0f45:
     pop ecx
     pop ebx
     ret
-    nop
+%endif
+
+%if PART = 0 || PART = 2
+    db 0x90    ; alignment: nop
+%endif

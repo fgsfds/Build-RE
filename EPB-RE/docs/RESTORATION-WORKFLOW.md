@@ -97,13 +97,14 @@ For [animation library](../src/mact/ANIMLIB.md) changes, probe
 against the current objects. It exercises the two layouts, page decoder,
 shared call targets and allocation paths with synthetic data.
 
-For actor changes, probe both actor units with the classifier, sprite
+For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors stand sprclass sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors stand transprt sprclass sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_transport.py --dependencies work/analysis-deps --build work/actprobe
 ```
 
 The [actor check](../tools/check_actors.py) runs all 17 routines at both
@@ -121,6 +122,12 @@ explosion, touch plate and slope calculations. The
 [boundary test](../tools/tests/test_standables.py) rejoins the three
 parts of the original 9,312-byte block, verifies the order of its 233
 loader records and checks each retained Build helper against the NASM code.
+
+The [transporter check](../tools/check_transport.py) covers player and
+projectile transfers, multiplayer frag credit, jetpack controls, water
+boundaries and the sprite links that Build rewrites during transfer.
+The [assembly test](../tools/tests/test_transport.py) restores the original
+3,920-byte span and checks its loader records and three `klabs` sites.
 
 For HUD or display changes, probe
 `drawtile hudtiles hudammo hudammou hudindic display quotes netsync session clouds keyboard strfmt ltoa rtstrlen strcpy crtupper` together and run

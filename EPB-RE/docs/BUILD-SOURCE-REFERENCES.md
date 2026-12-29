@@ -306,6 +306,12 @@ release independently.
   and calls `bounce` directly. No direct caller of `bounce` was found in
   either release. Six [Build arithmetic helpers](../src/game/actmath.h)
   from `PRAGMAS.H` contribute 88 retained assembly bytes in each image.
+  Duke's `movetransports` supplied [transprt.c](../src/game/transprt.c).
+  EPB floor pads change a player's sector and angle while preserving XYZ.
+  Other sprites use the offset between the two gates. The three distance
+  checks share Build's [absolute value helper](../src/game/actabs.h) with
+  `stand.c`. The [player record](../src/game/player.h) exposes the measured
+  jump, jetpack, hold and vertical velocity fields without changing its size.
 - The earlier Duke AWE32.C omits InitMPU and starts lBankSizes at zero.
   EPB uses the [AudioLib 1.1 adaptation](../src/audio/SOURCE.md) with
   InitMPU and a starting value of 4050.

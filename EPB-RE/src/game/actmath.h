@@ -6,12 +6,10 @@
 #ifndef EPB_GAME_ACTMATH_H
 #define EPB_GAME_ACTMATH_H
 
-/* Retain Build's default integer promotions and register conventions.
- * klabs preserves the bit pattern of INT_MIN. Multiplication uses the
- * signed 64-bit intermediate. divscale17 retains native divide faults. */
-extern int klabs();
-#pragma aux klabs = "test eax, eax" "jns skipnegate" "neg eax" "skipnegate:" parm nomemory [eax];
+#include "actabs.h"
 
+/* Build uses signed 64-bit intermediate products.
+ * divscale17 retains native divide faults. */
 extern int mulscale10();
 #pragma aux mulscale10 = "imul edx" "shrd eax, edx, 10" \
     parm nomemory [eax] [edx] modify exact [eax edx];

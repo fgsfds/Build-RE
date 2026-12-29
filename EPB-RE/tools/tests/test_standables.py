@@ -78,9 +78,14 @@ class StandableTests(unittest.TestCase):
                     data = bytes.fromhex(span['bytes'])
                     self.assertEqual(chunks[1][pos:pos + len(data)], data)
                 kept = retained_counts(place, {'authored_inline_assembly': 88})
-                self.assertEqual(kept, {'src/game/actmath.h:' + name: count for name, count in (
-                    ('klabs', 18), ('mulscale10', 12), ('mulscale14', 12),
-                    ('mulscale16', 18), ('divscale17', 10), ('dmulscale8', 18))})
+                self.assertEqual(kept, {
+                    'src/game/actabs.h:klabs': 18,
+                    'src/game/actmath.h:mulscale10': 12,
+                    'src/game/actmath.h:mulscale14': 12,
+                    'src/game/actmath.h:mulscale16': 18,
+                    'src/game/actmath.h:divscale17': 10,
+                    'src/game/actmath.h:dmulscale8': 18,
+                })
                 self.assertEqual(instruction_count(place, len(chunks[1])) - sum(kept.values()),
                                  8340)
 
