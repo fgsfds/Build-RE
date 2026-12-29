@@ -24,8 +24,8 @@ CRT = tuple('''
     remove minreal heapen sbrk386 __stos tell unlnk
 '''.split())
 IMAGES = {
-    CLIB105: (11392, 1523, 'ac90a8807acb5567cb5a2c882c70785d817ed8003e94ed9c8a16b79de1210e45'),
-    LEGACY: (10832, 1522, '3de5ba0ed98dd80d32635ad240c9864f63911e05f92ccaf4a3e5bb8b3263df55'),
+    CLIB105: (11392, 1582, '6d0dfcc85f2d6336ce1e53ea75fdbc84fd0940b4caad97c88a96618868a97842'),
+    LEGACY: (10832, 1581, 'a9dd651e830adafef8db3b58c46b9bdac5520ad7faa20ae4584b779c832de035'),
 }
 OBJECTS = ('lvlstub', 'boards', 'brdsp')
 # Demo position, segment length, absolute fields, calls and public offsets.
@@ -52,6 +52,15 @@ GAME = {
     'actcomm': (0x14897, 697, 41, 10, {'update_actor_common_': 0}),
     **PATROLS,
     'actmove': (0x196b2, 326, 12, 6, {'move_actor_': 0}),
+    'panreg': (0x11f94, 73, 7, 2, {'register_pan_sector_': 0}),
+    'advance': (0x123d6, 203, 16, 1, {'advance_sequences_': 0}),
+}
+# The startup link also contains the complete sprite creation object.
+SPRITES = {
+    'sprmake': (0x10f4e, 595, 40, 6, {
+        'append_sprite_event_': 0, 'remove_listed_sprite_': 81, 'lookup_record_value_': 165,
+        'lookup_type_index_': 231, 'spawn_sprite_at_position_': 293,
+    }),
 }
 ENGINE = {
     'inside': (0x4c88f, 189, 6, 0, {'inside_': 0}),
@@ -65,8 +74,8 @@ SUPPORT = {
     'randcrt': (0x602ca, 58, 1, 2, {'initrandnext_': 0, 'rand_': 6, 'srand_': 42}),
     'intabs': (0x6032c, 7, 0, 0, {'abs_': 0}),
 }
-CODE = GAME | ENGINE | SUPPORT
-STATE = '0b2495860633299a223b460dfd38b0931adef375efcc61137ffffbd34cb2985d'
+CODE = GAME | SPRITES | ENGINE | SUPPORT
+STATE = '753b4526d5f18af7e4ba3f805dce4aff0b5f598818d34be9b00b11d2caa9a778'
 # Initialized size, public count and trial and demo offsets in LE object two.
 STORAGE = {
     'actstate': (2431, 13, 0x5c, 0x225d),
@@ -77,6 +86,7 @@ STORAGE = {
     'acttext': (48, 2, 0x1b64, 0x3e0),
     'loadtext': (270, 13, 0x1b94, 0x410),
     'hlttext': (190, 13, 0x1ca4, 0x51e),
+    'sprdefs': (4112, 22, 0x1d64, 0x2bdc),
 }
 # Exact instruction operands distinguish equal diagnostics with different owners.
 MESSAGE_SITES = {
@@ -89,6 +99,20 @@ MESSAGE_SITES = {
     'savboard': {217: '_save_error', 486: '_discard_error'},
     'gamup': {1097: '_mod_extension'},
     'statadj': {20: '_invalid_difficulty_message'},
+    'panreg': {28: '_pan_overflow'},
+    'sprmake': {28: '_sprite_event_overflow_text', 213: '_record_icon_error', 275: '_record_type_error'},
+}
+# Each pair also resolves to the same entry or data base in the demo.
+ALIASES = {
+    'update_periodic_sequences_': 'advance_sequences_',
+    'sequence_remove_sprite_': 'remove_listed_sprite_',
+    'find_sprite_type_': 'lookup_type_index_',
+    'report_sprite_event_error_': 'report_game_error_',
+    'format_sprite_event_error_': 'sprintf_',
+    '_sprite_visibility': '_show2dsprite',
+    '_sprite_event_error_buffer': '_error_buffer',
+    '_held_sprite_type': '_button_latch_disabled',
+    '_holding_sprite': '_map_mode',
 }
 # Only two adjacent hooks precede the puzzle and encounter in the demo.
 RANGES = [(0x1dae8, 2, 0), (0x1e41d, 815, 55), (dispatch.BASE, dispatch.SIZE, 34)]
@@ -156,7 +180,7 @@ def check_loading(stage, rekit, path, args, demo, start):
                    *([] if demo else [stage / 'scrhost.obj']), *args, '--all-code', '--min-literal-bytes', '7',
                    *(arg for unit in STORAGE for arg in ('--with-data', '2', stage / (unit + '.obj'))))
     if not demo:
-        check_map(proof, (35, 148, 217))
+        check_map(proof, (39, 173, 231))
     objects = proof['inputs'][:-len(STORAGE)]
     entries = {}
     for obj, (unit, (size, count, trial, original)) in zip(
@@ -203,7 +227,7 @@ def check_loading(stage, rekit, path, args, demo, start):
     if not demo:
         host, = harness['placements']
         require(host['wlink']['supported'] and host['address'] == cursor and
-                harness['segment']['size'] == 494, 'Unexpected script harness')
+                harness['segment']['size'] == 448, 'Unexpected script harness')
         for public in harness['publics']:
             entries[public['name']] = cursor + public['offset']
     uses = Counter()
@@ -211,6 +235,13 @@ def check_loading(stage, rekit, path, args, demo, start):
         check_fields(pos, demo, entries, uses)
     require(len(absolute_entries) == 2 and absolute_entries == {entries['abs_'], entries['labs_']},
             'The short absolute-value helpers must bind to distinct entry points')
+    for name, target in ALIASES.items():
+        require(uses[name] and entries[name] == entries[target], f'Split provider for {name}')
+    if not demo:
+        aliases = proof['wlink_map']['aliases']
+        require(len(aliases) == len(ALIASES) and
+                {a['alias']: a['target']['symbol'] for a in aliases if a['verified']} == ALIASES,
+                'Changed script aliases')
     by_unit = dict(zip(CODE, positions, strict=True))
 
     for unit, sites in MESSAGE_SITES.items():
@@ -224,6 +255,17 @@ def check_loading(stage, rekit, path, args, demo, start):
     def calls_from(unit):
         return Counter(b['target']['external'] for b in by_unit[unit]['bindings'] if b['relative'])
 
+    require(calls_from('gamup')['update_periodic_sequences_'] == 1 and
+            calls_from('advance') == Counter(sequence_remove_sprite_=1) and
+            calls_from('prjhit')['sequence_remove_sprite_'] == 1 and
+            calls_from('numboard')['find_sprite_type_'] == 1 and
+            calls_from('numboard')['spawn_sprite_at_position_'] == 1 and
+            calls_from('floupd')['spawn_sprite_at_position_'] == 1,
+            'Changed sprite creation, lookup or removal calls')
+    require(calls_from('panreg') == Counter(sprintf_=1, report_game_error_=1) and
+            calls_from('sprmake') == Counter(format_sprite_event_error_=1, report_sprite_event_error_=1,
+                                             deletesprite_=1, report_game_error_=2, insertsprite_=1),
+            'Changed pan or template callbacks')
     dispatch_calls = calls_from('actdisp')
     require(dispatch_calls['update_actor_common_'] == 11 and
             calls_from('actcomm') == Counter(start_sequence_=1, ksqrt_=1, getangle_=1,
@@ -244,6 +286,19 @@ def check_loading(stage, rekit, path, args, demo, start):
         return sorted(b['addend'] for pos in positions for b in pos['bindings']
                       if b['target'].get('external') == symbol)
 
+    def members(unit, name):
+        return [b['addend'] for b in by_unit[unit]['bindings'] if b['target'].get('external') == name]
+
+    # The inactive board actor reads the same final tile as the sequence step.
+    require(members('boardact', '_object_sequence_definitions') == [4] and
+            members('advance', '_object_sequence_definitions') == [2, 4, 6] and
+            members('advance', '_sprite') == [38, 14, 14, 39, 38, 14, 38] and
+            offsets('_active_sequence_sprites') == [0] * 3 and offsets('_active_sequence_count') == [0] * 4,
+            'Unexpected sequence fields')
+    require(offsets('_listed_sprites') == [0] * 3 and offsets('_moving_sprite_count') == [0] * 4 and
+            offsets('_pan_sectors') == [0] and offsets('_pan_sector_count') == [0] * 3 and
+            offsets('_sprite_templates') == [0, 2, 3, 4, 5, 6, 7, 8, 9, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 29],
+            'Unexpected pan, template or sprite fields')
     require(Counter(offsets('_actor_tiles')) == {0: 3, 2: 3, 4: 6, 6: 2, 8: 2, 10: 25, 12: 1, 9018: 6},
             'Unexpected tile row or actor health field')
     require(offsets('_actor_destinations') == sorted([0, 4, 8, 12] * 4) and
@@ -255,7 +310,8 @@ def check_loading(stage, rekit, path, args, demo, start):
 
 
 def check_image(stage, rekit, path, *, demo=False):
-    args = [] if demo else ['--wlink-map', stage / 'scripts.map', '--require-clean-map']
+    args = [] if demo else ['--wlink-map', stage / 'scripts.map', '--wlink-aliases', stage / 'scripts.rsp',
+                            '--require-clean-map']
     first, end = (0x1dae8, 0x1e91a) if demo else (0x10010, 0x1050f)
     proof = report(rekit, 'omf-candidates', path, *(stage / (u + '.obj') for u in OBJECTS),
                    *args, '--all-code', '--min-literal-bytes', '1', '--target-range',
@@ -289,7 +345,7 @@ def check_image(stage, rekit, path, *, demo=False):
     check_switch(pos, entries, demo, uses)
     require(cursor + dispatch.SIZE == end, 'Unexpected script block end')
     expected = {
-        'updatesector_': 11, 'inside_': 3, 'krand_': 1, 'report_game_error_': 8,
+        'updatesector_': 11, 'inside_': 3, 'krand_': 1, 'report_game_error_': 11,
         'restore_board_actor_sprites_': 1, 'check_teleport_terminals_': 1,
         'update_float_sprites_': 1, 'update_projectiles_': 1, 'apply_projectile_hit_': 1,
         'dispatch_actor_update_': 1, 'save_level_and_load_board_': 1,
@@ -303,7 +359,7 @@ def check_image(stage, rekit, path, *, demo=False):
     return dict(code=sum(size for _, size, _ in RANGES), scripts=sum(map(len, SCRIPT_UNITS.values())),
                 absolute=sum(count for _, _, count in RANGES),
                 relative=33 + sum(row[3] for row in GAME.values()),
-                initialized=sum(row[0] for row in STORAGE.values()),
+                initialized=sum(row[0] for row in STORAGE.values()), aliases=len(ALIASES),
                 message_sites=sum(len(sites) for sites in MESSAGE_SITES.values()))
 
 
@@ -318,8 +374,8 @@ def check_crt(stage, rekit, runtime, path, demo=False):
         expected = {'strcat': (51, 0, 0), 'seterrno': (52, 0, 3), 'nfree': (130, 8, 1)}
         if demo:
             expected = {'seterrno': expected['seterrno']}
-    args = [] if demo else ['--wlink-map', stage / 'scripts.map', '--require-clean-map',
-                            '--require-all-members']
+    args = [] if demo else ['--wlink-map', stage / 'scripts.map', '--wlink-aliases', stage / 'scripts.rsp',
+                            '--require-clean-map', '--require-all-members']
     scan = report(rekit, 'omf-candidates', path, stage / 'lib386/dos/clib3r.lib',
                   '--segment', '_TEXT', '--members', ordinals, *args)
     lib, = scan['inputs']
@@ -357,7 +413,7 @@ def verify(stage, rekit, reference=None, controls=None):
     info = report(rekit, 'le-summary', path)
     require(info['sha256'] == digest and not info['issues'] and
             (info['header_offset'], info['objects'], info['pages'], info['records'],
-             info['unique_sites'], info['cross_page_sites']) == (header, 2, 11, records, records, 0),
+             info['unique_sites'], info['cross_page_sites']) == (header, 2, 12, records, records, 0),
             'Unexpected script executable or LE layout')
     result = dict(sha256=digest, records=info['records'], trial=check_image(stage, rekit, path),
                   runtime=check_crt(stage, rekit, runtime, path))

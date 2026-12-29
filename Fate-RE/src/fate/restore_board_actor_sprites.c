@@ -2,6 +2,7 @@
 #include "bgeom.h"
 #include "bsprite.h"
 #include "acttempl.h"
+#include "objseq.h"
 
 /* Rebuild sprites from saved actors and sprite templates. The six stack
  * slots retain short and byte views of the original four-byte values. */
@@ -28,7 +29,7 @@ typedef struct {
 
 typedef char restore_frame_size[(sizeof(RestoreFrame) == 24) ? 1 : -1];
 
-extern short tilesizy[], inactive_actor_tiles[];
+extern short tilesizy[];
 extern long sprite_old_positions[];
 extern unsigned char show2dsprite[];
 extern char error_buffer[];
@@ -164,7 +165,7 @@ next:
     in_eax(0);
     in_al(actor_kind[ecx_value()]);
     if (eax_value() == 3) {
-        /* The signed high byte selects a 120-byte record. */
+        /* The signed high byte selects the final tile of a sequence. */
         in_eax(saved_actor_lotag[ecx_value()]);
         in_eax(eax_value() >> 8);
         in_edx(ax_value());
@@ -174,7 +175,8 @@ next:
         in_ecx(0);
         in_ebx(ebx_value() - edx_value());
         frame.cstat = ecx_value();
-        in_di(*(const short *)((unsigned long)inactive_actor_tiles + ebx_value() * 8UL));
+        in_di(((const ObjectSequenceDefinition *)
+               ((unsigned long)object_sequence_definitions + ebx_value() * 8UL))->final);
     } else {
         /* There are nine tile words per actor. A raw mode above eight
          * may reach the following actor or the adjacent health field.

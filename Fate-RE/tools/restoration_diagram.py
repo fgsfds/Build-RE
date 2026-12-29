@@ -33,7 +33,7 @@ LINKED = (
     ('Multiplayer gameplay and input', 493 + 3958 + 9760, 836),
     ('Playback, spawn, teleport, ripples and RNG', 2910 + 58, 136 + 1),
     ('Level scripts, gameplay and patrols', 2 + 815 + 462 + 737 + 935 + 308 + 941 + 433 + 334 + 582 + 1245 + 647 + 697 +
-     11274 + 326 + 7, 55 + 34 + 46 + 81 + 23 + 61 + 23 + 24 + 41 + 113 + 31 + 41 + 707 + 12),
+     11274 + 326 + 73 + 203 + 7, 55 + 34 + 46 + 81 + 23 + 61 + 23 + 24 + 41 + 113 + 31 + 41 + 707 + 12 + 7 + 16),
     ('Stream and DOS file services', 7331, 54),
     # The stream trial already covers memset, toupper, both fill functions and _fmemmove.
     ('String and memory functions', 1554 + 55 - 24 - 14 - 163 - 98, 10),
@@ -150,7 +150,8 @@ def trial_details(total):
         'and status use shared game state. The dispatcher calls the common actor',
         'routine at 11 sites. Both share tile rows, health and sprite indices.',
         'The dispatcher calls seven complete patrols. All seven call the same',
-        'movement routine. The trial distinguishes',
+        'movement routine. Board restoration and sequence advancement share a sequence table.',
+        'Sector panning and sprite events share the game error handler. The trial distinguishes',
         'the identical abs and labs bodies by their call targets. Temporary callbacks',
         'for boards 3 and 4 are excluded.',
         'The startup link uses 42 source-built runtime members. The 27 in the state',

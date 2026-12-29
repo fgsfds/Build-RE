@@ -11,7 +11,7 @@ from verify_c_leaf import bind_leaf_details, verify_leaf_relocations
 from verify_remove_listed_sprite import bind as bind_remove, verify as verify_remove
 
 ADDRESS, SIZE = 0x123d6, 203
-DATA = {'_sequence_sprites': 0x2040a0, '_object_sequences': 0x6807c,
+DATA = {'_sprite': 0x2040a0, '_object_sequence_definitions': 0x6807c,
         '_active_sequence_count': 0x7dee0, '_active_sequence_sprites': 0x67a3c}
 FUNCTIONS = {'sequence_remove_sprite_': 0x10f9f}
 

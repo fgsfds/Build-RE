@@ -101,6 +101,31 @@ def check_source_revision(prior, update):
             raise ValueError(f'Changed {kind} content in source revision')
 
 
+def check_sequence_binding(prior, update):
+    """Move the board tile operand to the shared sequence base without C credit."""
+    shared = 'src/fate/objseq.h'
+    headers = update.get('source_headers', {})
+    unchanged = ('object', 'symbol', 'raw_offset', 'bytes', 'inline_bytes', 'inline_offsets')
+    if (prior.get('object') != 'boardact.obj' or update.get('target_sha256') != TARGET_SHA256
+            or any(update.get(k) != prior[k] for k in unchanged)
+            or update.get('before_source_sha256') != prior['source_sha256']
+            or not update.get('source_sha256') or update['source_sha256'] == prior['source_sha256']
+            or not headers.get(shared) or headers != {**prior['source_headers'], shared: headers[shared]}
+            or 'transferred_ranges' in update or 'transferred' in update
+            or update.get('site') != 213 or update.get('before') != ['_inactive_actor_tiles', 0x68080, 0]
+            or update.get('after') != ['_object_sequence_definitions', 0x6807c, 4]):
+        raise ValueError('Invalid board sequence binding')
+    for kind, size in (('ordinary', 737), ('marker', 739)):
+        record = update.get(kind, {})
+        if (update.get(f'prior_{kind}_sha256') != prior[f'{kind}_object_sha256']
+                or not record.get('baseline_sha256') or not record.get('updated_sha256')
+                or record['updated_sha256'] != update.get(f'{kind}_object_sha256')
+                or record.get('code_bytes') != size or record.get('fixups') != 54
+                or not record.get('baseline_resolved')
+                or record['baseline_resolved'] != record.get('updated_resolved')):
+            raise ValueError(f'Changed {kind} board sequence binding')
+
+
 def check_absorbed_slices(previous, owners):
     """A whole routine can retire a measured slice without losing its C bytes."""
     if previous.keys() != owners.keys():
@@ -659,17 +684,18 @@ def read_attribution_audit():
     check_absorbed_slices(previous, owners)
     source_heads = {}
     source_transfers = {}
+    revisions = {'header_revision': check_header_revision, 'source_revision': check_source_revision,
+                 'sequence_binding': check_sequence_binding}
     for entry in audit.get('additional_transfers', []):
         evidence = (ROOT / entry['evidence']).read_bytes()
         if not text_sha_matches(evidence, entry['sha256']):
             raise ValueError('Additional transfer evidence digest differs')
         transfer = json.loads(evidence)
-        if transfer.get('kind') in ('header_revision', 'source_revision'):
+        if transfer.get('kind') in revisions:
             source = entry['source']
             if not source_transfers.get(source):
                 raise ValueError('Missing baseline for measured revision')
-            check = check_source_revision if transfer['kind'] == 'source_revision' else check_header_revision
-            check(source_transfers[source][-1], transfer)
+            revisions[transfer['kind']](source_transfers[source][-1], transfer)
             source_transfers[source].append(transfer)
             source_heads[source] = transfer['source_sha256']
             header_heads[source] = transfer.get('source_headers', {})

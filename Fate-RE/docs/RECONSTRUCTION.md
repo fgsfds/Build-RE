@@ -74,7 +74,15 @@ and [crusher diagnostics](../src/fate/crusher_runtime_strings.c) keep
 identical messages at separate addresses. The [input and pan table](../src/fate/audio_pan_defaults.c)
 retains unaligned input words and the original two intermediate pan values.
 Six string providers supply the [native script link](../experiments/conventional/README.md#linked-level-scripts).
-WLINK places them with 14 verified references from eight CODE objects.
+WLINK places them with 18 verified references from ten CODE objects.
+
+[Sequence advancement](../src/fate/advance_sequences.c) reads the end,
+final tile and successor from the [initializer's record type](../src/fate/objseq.h).
+[Inactive board actors](../src/fate/restore_board_actor_sprites.c) read
+the same final tile. At object offset 213, the operand refers to
+`_object_sequence_definitions + 4`. The [ordinary and marker evidence](../tools/data/watcom-board-sequence-binding.json)
+preserves all 54 fixups and the two inline bytes. Both versions resolve
+the field to DS offset `0x68080`.
 
 The [exit hooks](../src/runtime/exit_hooks.c) point to one empty return.
 The [FPU callback](../src/runtime/crt_startup_defaults.c) and the

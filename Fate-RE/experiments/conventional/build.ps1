@@ -738,6 +738,7 @@ if ($Target -eq 'scripts') {
     $orderedUnits = 'lvlstub', 'boards', 'brdsp', 'boardact', 'numboard', 'adjpstat',
                    'prjhit', 'floupd', 'telterm', 'savboard', 'gamup', 'actdisp', 'actcomm',
                    'ptrl23', 'ptrl24', 'ptrl25', 'ptrl15', 'ptrl14', 'ptrl13', 'ptrl16', 'actmove',
+                   'panreg', 'advance', 'sprmake', 'sprdefs',
                    'inside', 'updsect', 'krand', 'ksqrt', 'getangle', 'statadj', 'randcrt', 'intabs',
                    'actstate', 'termdata', 'modtext', 'seqtexts', 'chgtext', 'acttext',
                    'loadtext', 'hlttext', 'scrhost'
@@ -779,6 +780,17 @@ if ($Target -eq 'scripts') {
         'src/fate/adjust_status_value.c' = 'statadj.c'
         'src/engine/ksqrt.c' = 'ksqrt.c'
         'src/runtime/random.c' = 'randcrt.c'
+        'src/fate/pan_sector_registration.c' = 'panreg.c'
+        'src/fate/advance_sequences.c' = 'advance.c'
+        'src/fate/objseq.h' = 'objseq.h'
+        'src/fate/sprite_creation.c' = 'sprmake.c'
+        'src/fate/append_sprite_event.c' = 'event.c'
+        'src/fate/lookup_record_value.c' = 'lookup.c'
+        'src/fate/lookup_type_index.c' = 'type.c'
+        'src/fate/record_lookups.c' = 'reclook.c'
+        'src/fate/spawn_template_sprite.c' = 'spawn.c'
+        'src/fate/sprtmpl.h' = 'sprtmpl.h'
+        'src/fate/interaction_sprite_templates.c' = 'sprdefs.c'
         'src/fate/terminal_and_inventory_defaults.c' = 'termdata.c'
         'src/fate/terminal.h' = 'terminal.h'
         'src/fate/levmods.h' = 'levmods.h'

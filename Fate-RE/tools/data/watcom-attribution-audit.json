@@ -1105,6 +1105,11 @@
       "source": "src/runtime/software_float_truncate.c",
       "evidence": "tools/data/watcom-truncate-linkage-revision.json",
       "sha256": "ff126bb1994c3ca43382b0b934edb9a87e58b32b4836a1ea0e36115588616be8"
+    },
+    {
+      "source": "src/fate/restore_board_actor_sprites.c",
+      "evidence": "tools/data/watcom-board-sequence-binding.json",
+      "sha256": "a7aa4df3851e41d35f7cd33c533cac824654e3e843b232ecd18787ae0e0419ed"
     }
   ],
   "standalone_transfers": [

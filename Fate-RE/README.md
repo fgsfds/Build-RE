@@ -15,7 +15,7 @@ AI performed the entire restoration. The original game and engine are the work o
 | Restored C | **91.261%** | `█████████████████████▉░░` |
 | ASM to reconstruct | **0.016%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 | ASM to keep | **7.425%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **89.397%** | `█████████████████████▌░░` |
+| WMAKE / WLINK | **89.463%** | `█████████████████████▌░░` |
 | Precompiled libraries | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <details>
@@ -73,13 +73,13 @@ Precompiled libraries supply 0 CODE bytes (0%).
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built 370,673 distinct CODE bytes (89.397%).
-WLINK placed 370,673 of those bytes (89.397% of demo CODE)
+WMAKE built 370,949 distinct CODE bytes (89.463%).
+WLINK placed 370,949 of those bytes (89.463% of demo CODE)
 in isolated DOS/4G executables with native LE relocations.
 The table counts each demo byte once, even when several trials use it.
 
-The linked ranges contain **20,109 of 22,549 unique LE relocation
-sites in demo CODE (89.179%)**. This measures the
+The linked ranges contain **20,132 of 22,549 unique LE relocation
+sites in demo CODE (89.281%)**. This measures the
 subsystems tested with WLINK. The full executable still uses Python to
 place the objects and emit all 23,359 LE records. Cross-page records
 count once per site. The 801 sites outside CODE are excluded.
@@ -107,7 +107,7 @@ count once per site. The 801 sites outside CODE are excluded.
 | HMI drivers, timers and sampled audio | WLINK | 14,188 | 476 |
 | Multiplayer gameplay and input | WLINK | 14,211 | 836 |
 | Playback, spawn, teleport, ripples and RNG | WLINK | 2,968 | 137 |
-| Level scripts, gameplay and patrols | WLINK | 19,745 | 1,292 |
+| Level scripts, gameplay and patrols | WLINK | 20,021 | 1,315 |
 | Stream and DOS file services | WLINK | 7,331 | 54 |
 | String and memory functions | WLINK | 1,310 | 10 |
 | x87 emulator, startup and hooks | WLINK | 13,771 | 443 |
@@ -156,7 +156,8 @@ projectiles, floating sprites, teleporters, board save and restore, loading
 and status use shared game state. The dispatcher calls the common actor
 routine at 11 sites. Both share tile rows, health and sprite indices.
 The dispatcher calls seven complete patrols. All seven call the same
-movement routine. The trial distinguishes
+movement routine. Board restoration and sequence advancement share a sequence table.
+Sector panning and sprite events share the game error handler. The trial distinguishes
 the identical abs and labs bodies by their call targets. Temporary callbacks
 for boards 3 and 4 are excluded.
 The startup link uses 42 source-built runtime members. The 27 in the state

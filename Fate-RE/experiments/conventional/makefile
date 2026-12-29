@@ -368,7 +368,7 @@ lvlstub.obj : lvlstub.c
 boards.obj : boards.c board5.c board7.c bsprite.h bgeom.h boardids.h boardini.h
     $(CC) boards.c $(CFLAGS) /zm /dFATE_DOS_SHORT_NAMES /fo=$@
 brdsp.obj : brdsp.c boardids.h boardini.h
-boardact.obj : boardact.c gamerr.c boardids.h boardini.h bgeom.h bsprite.h acttempl.h copybuf.h
+boardact.obj : boardact.c gamerr.c boardids.h boardini.h bgeom.h bsprite.h acttempl.h copybuf.h objseq.h
     $(CC) boardact.c /4r /s /or /bt=dos /dFATE_DOS_SHORT_NAMES /fo=$@
 numboard.obj : numboard.c boardids.h boardini.h bgeom.h bsprite.h
 adjpstat.obj : adjpstat.c bsprite.h
@@ -406,6 +406,8 @@ ptrl16.obj : patrol.c
     $(PATROL) /dPROFILE=1 /dMODE=6 /fo=$@
 actmove.obj : actmove.c
 intabs.obj : intabs.c
+panreg.obj : panreg.c
+advance.obj : advance.c bsprite.h objseq.h
 termdata.obj : termdata.c terminal.h
 modtext.obj : modtext.c levmods.h
 seqtexts.obj : seqtexts.c
@@ -413,12 +415,13 @@ chgtext.obj : chgtext.c
 acttext.obj : acttext.c
 loadtext.obj : loadtext.c
 hlttext.obj : hlttext.c
-scrhost.obj : scrhost.c boardids.h boardini.h bgeom.h bsprite.h
+scrhost.obj : scrhost.c boardids.h boardini.h bgeom.h bsprite.h objseq.h
     $(CC) scrhost.c $(HOSTFLAGS) /fo=$@
 
 scripts.exe : lvlstub.obj boards.obj brdsp.obj boardact.obj numboard.obj adjpstat.obj &
               prjhit.obj floupd.obj telterm.obj savboard.obj gamup.obj actdisp.obj actcomm.obj &
               ptrl23.obj ptrl24.obj ptrl25.obj ptrl15.obj ptrl14.obj ptrl13.obj ptrl16.obj actmove.obj &
+              panreg.obj advance.obj sprmake.obj sprdefs.obj &
               inside.obj updsect.obj krand.obj ksqrt.obj getangle.obj statadj.obj randcrt.obj intabs.obj &
               actstate.obj termdata.obj modtext.obj seqtexts.obj chgtext.obj acttext.obj &
               loadtext.obj hlttext.obj scrhost.obj scripts.rsp

@@ -957,7 +957,7 @@ The `scripts` target links [two empty hooks](../../src/fate/empty_game_hooks.c),
 [dispatcher](../../src/fate/level_script_dispatch.c) in that
 [order](scripts.rsp). WCC386 normally folds identical empty functions.
 With `/zm`, it emits individual CODE segments in reverse source order.
-Both compilers keep all 21 empty returns distinct. Board 5 and board 7
+Both links keep all 21 empty returns distinct. Board 5 and board 7
 share the Build sprite layout and a single sound service declaration.
 
 The [harness](scrhost.c) supplies separate callbacks for boards 3 and 4
@@ -968,7 +968,7 @@ places these contributions next to each other in the trial.
 
 Next come three complete compiler outputs. The [737-byte actor restore
 and error handler](../../src/fate/restore_board_actor_sprites.c) share
-one translation unit without `/or`. The [935-byte numbered board
+one translation unit with `/4r /s /or`. The [935-byte numbered board
 loader](../../src/fate/numbered_board_loader.c) calls both entries. The
 [308-byte status display](../../src/fate/adjust_player_status.c) compiles
 as one function in place of seven separately placed ranges. Its sprite
@@ -1001,6 +1001,21 @@ Together the patrols and movement occupy 11,600 consecutive bytes
 with 719 absolute references and 188 calls. The harness still supplies
 line of sight, routing and the earlier profile modes.
 
+The [sequence step](../../src/fate/advance_sequences.c) reads fields at
+offsets 2, 4 and 6 of each [120-byte record](../../src/fate/objseq.h).
+Board restoration reads the same final tile at offset 4. The game loop
+calls the step, which shares [sprite removal](../../src/fate/record_lookups.c)
+with projectile updates. The numbered loader and floating sprites call
+the same [template constructor](../../src/fate/spawn_template_sprite.c).
+The 595-byte creation object is already counted in the startup link.
+
+[Sector pan registration](../../src/fate/pan_sector_registration.c)
+uses the count at offset 14 in the [4,112-byte interaction object](../../src/fate/interaction_sprite_templates.c).
+It shares the error buffer and reporting code with sprite events. The
+sequence step and pan registration add 276 bytes and 23 absolute sites.
+Nine aliases in the [response file](scripts.rsp) must agree with the map,
+the linked operands and the demo addresses.
+
 WLINK also resolves `inside`, `updatesector`, `krand`, `ksqrt`, `getangle`,
 status adjustment and the runtime random generator. Earlier trials
 cover those helpers. The checker verifies the 2,431-byte
@@ -1012,17 +1027,17 @@ Six C objects provide 1,132 bytes of [level modification](../../src/fate/level_m
 [actor](../../src/fate/restore_actor_message.c), [board](../../src/fate/board_loader_messages.c)
 and [health](../../src/fate/player_health_messages.c) strings. WLINK adds two
 bytes of alignment before the health strings. The demo places them directly
-after the board strings. Check the 14 instruction operands against their
+after the board strings. Check the 18 instruction operands against their
 own public addresses in both layouts. The two board errors and the two
-transition errors each share text but have distinct addresses. The eight
-initialized objects occupy 7,427 bytes. Data and repeated functions are
+transition errors each share text but have distinct addresses. The nine
+initialized objects occupy 11,539 bytes. Data and repeated functions are
 excluded from the CODE total.
 
 The source-built [abs](../../src/runtime/integer_abs.c) and CLIB3R
 `labs` have identical seven-byte bodies. The checker distinguishes them
 by their map entries and all ten and 36 calls respectively, then checks
 the same targets in the demo. Only the seven bytes from `abs` contribute
-to the trial total of 19,745 distinct bytes.
+to the trial total of 20,021 distinct bytes.
 
 ```powershell
 $a = .\experiments\conventional\build.ps1 -Watcom $watcom -Target scripts
@@ -1034,15 +1049,15 @@ The stage selects the board script rules with `SCRLINK=1` so DOS WMAKE
 can omit unrelated targets. Inside the stage run `wmake scripts SCRLINK=1`.
 To check the historical link, add `-Watcom100a $kit` to both commands.
 Both paths use WCC386 10.5. The [projectile comparison](../../docs/HISTORICAL-LINKING.md#projectile-compiler-control)
-explains why. Each pair of fresh stages reproduced all 38 objects and
-the linked image. The 21 game objects contribute 19,738 bytes, 1,292
-absolute references and 337 relative calls. WLINK selects the same 58
+explains why. Each pair of fresh stages reproduced all 42 objects and
+the linked image. The 23 game objects contribute 20,014 bytes, 1,315
+absolute references and 340 relative calls. WLINK selects the same 58
 CLIB3R members by name and order in both trials.
 
 | Linker and runtime | LE records | Unique sites | Cross-page sites |
 | --- | ---: | ---: | ---: |
-| WLINK 10.0 and CLIB3R 10.0a | 1,522 | 1,522 | 0 |
-| WLINK 10.5 and CLIB3R 10.5 | 1,523 | 1,523 | 0 |
+| WLINK 10.0 and CLIB3R 10.0a | 1,581 | 1,581 | 0 |
+| WLINK 10.5 and CLIB3R 10.5 | 1,582 | 1,582 | 0 |
 
 The [runtime comparison](../../docs/HISTORICAL-LINKING.md#runtime-members-in-the-board-link)
 traces the difference in site counts to two library members.

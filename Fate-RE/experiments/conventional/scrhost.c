@@ -3,11 +3,12 @@
 #include "boardids.h"
 #include "bsprite.h"
 #include "bgeom.h"
+#include "objseq.h"
 
 signed char current_level, actor_enabled[ACTOR_SLOTS];
 unsigned char actor_board[ACTOR_SLOTS], actor_kind[ACTOR_SLOTS], actor_mode[ACTOR_SLOTS];
 short actor_sprite_index[ACTOR_SLOTS], actor_sector[ACTOR_SLOTS], saved_actor_lotag[ACTOR_SLOTS];
-short sprite_actor_index[4096], inactive_actor_tiles[ACTOR_SLOTS];
+short sprite_actor_index[4096];
 ActorTileStore actor_tiles;
 long actor_z_offset[ACTOR_SLOTS], sprite_old_positions[4096 * 3];
 SavedActorPosition startup_saved_actor_positions[ACTOR_SLOTS];
@@ -17,8 +18,7 @@ struct { long x, y; } board5_targets[4];
 short board7_reset, board7_present, board7_previous_present, board7_trigger_sectors[8];
 long board7_key_consumed;
 short right_icon;
-short trigger_count;
-struct { short sprite, target; } sprite_events[512];
+struct { short sprite, target; } sprite_events[101];
 
 long randomseed;
 short numsectors, headspritesect[1025], nextspritesect[4096], tilesizy[4096], sintable[2048];
@@ -32,7 +32,6 @@ long player_x[16], player_y[16], player_z[16];
 short frame_previous_sector[16], frame_old_angle[16];
 long frame_player_horizon[16], frame_player_height[16], board_state_62edc[16];
 long frame_old_x[16], frame_old_y[16], frame_old_z[16], frame_old_horizon[16], frame_old_height[16];
-short holding_sprite, held_sprite_type, held_sprite, map_x, map_scale_or_y;
 short turnspritelist[4096], activation_sprite_count, turnspritecnt, activation_sprite_index[4096];
 unsigned char activation_counter[16];
 char board_filename[128], error_buffer[256], level_names[32][20];
@@ -41,8 +40,10 @@ long status_right_tenths[16], presentation_height, presentation_width;
 short viewed_player, status_minimum_width;
 char status_message_buffer[256];
 
-short projectile_count, projectile_list[4096], moving_sprite_count, active_sequence_count;
-short float_sprite_count, float_sprite_list[512], close_hit_tile, displayed_weapon;
+short projectile_list[512], float_sprite_list[512], listed_sprites[1024], pan_sectors[64];
+short active_sequence_count, active_sequence_sprites[512];
+/* The high byte of lotag selects the sequence. */
+ObjectSequenceDefinition object_sequence_definitions[256];
 long ticks_per_step, player_hit_x[16], player_hit_y[16];
 short player_hit_timer[16];
 unsigned char player_mode[16];
@@ -75,7 +76,6 @@ static volatile int last_call;
 void update_board_3_script(void) { last_call = 3; }
 void update_board_4_script(void) { last_call = 4; }
 void start_sequence(int slot) { last_call = 5; }
-void sequence_remove_sprite(int slot) { last_call = 6; }
 void play_sound(int sound, long x, long y, int repeat) { last_call = 7; }
 void activate_sector(int sector) { last_call = 9; }
 void route_actor_toward_target(short actor, long x, long y, short sector) { last_call = 10; }
@@ -90,12 +90,6 @@ int insertsprite(int sector, int stat) { last_call = 13; return -1; }
 int load_build_map(const char *path, long *x, long *y, long *z, short *angle, short *sector)
 {
     last_call = 14;
-    return -1;
-}
-int find_sprite_type(short tile) { last_call = 15; return -1; }
-short spawn_sprite_at_position(short tile, const void *position, short sector)
-{
-    last_call = 16;
     return -1;
 }
 void move_sprite(int sprite_id, long x, long y, int z, int ceil, int floor, int clip)
@@ -125,7 +119,6 @@ int save_build_map(const char *path, const long *x, const long *y, const long *z
 int select_item(int item) { last_call = 26; return 0; }
 void refresh_inventory(void) { last_call = 27; }
 void update_sector_events(void) { last_call = 28; }
-void update_periodic_sequences(void) { last_call = 29; }
 void update_proximity_sprites(void) { last_call = 30; }
 void update_moving_sprite_physics(void) { last_call = 31; }
 void update_sector_panning(void) { last_call = 32; }

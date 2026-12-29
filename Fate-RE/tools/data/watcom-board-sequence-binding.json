@@ -1,0 +1,67 @@
+{
+  "kind": "sequence_binding",
+  "method": "Both boardact compilations reference the final tile in a shared 120-byte sequence record. Resolve the dword at +213 to its DS offset, name that external DS, then hash CODE followed by compact JSON lists of externals, publics, locals and ordered OMF fixup tuples. Only the external at index 12 and its addend changed. Both public ranges and all inline markers agree.",
+  "object": "boardact.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "before_source_sha256": "9ed3a9e5e7588499f3384da8c087f7f7bb8497a722eed39bb154a8537e8ae84c",
+  "source_sha256": "af3c391ed8eebf037786dcd2095659b4d08ac955fed5c4bd6d9490016bed6920",
+  "source_headers": {
+    "src/engine/bgeom.h": "10fdb196571ccf555e66c0a790a79658ee31c4719e78ec2e1f56ae9977667c44",
+    "src/engine/bsprite.h": "9ae15444f41dc2fa3e98a378fdcef62beed451587458cd015fd9fa1869134813",
+    "src/fate/acttempl.h": "37947236578c9a6ea174eabf432ed032e81996b8c6a51c0d3fde8fdb7c11fcc1",
+    "src/fate/boardids.h": "a1584fc13e38644c28a715f49f346a1c2bcf9cf8b150f94798e7b10102214bed",
+    "src/fate/boardini.h": "5dd70e4044084b07abaac4c90b2c65e4e2d7688b8a9a7e749d3ae63b1a31cb22",
+    "src/fate/copybuf.h": "18fbd5bcd3bbf820bd7984ca09730c4ea2805206423a609a3dfdfc3a5e7c4d43",
+    "src/fate/game_error.c": "5b008af575c97dd170001049305f842c6000d62168ef4e5cd8eadb0ddc1a53fc",
+    "src/fate/objseq.h": "6f420ae479b045da797ea9c4493321deba6b2ad79375ed18c6b3bd74439443d5"
+  },
+  "baseline_report_sha256": "e1323c45975980ca8720cb1d043981bcfe24f8c6eb9611e9da27543a71d5ee4c",
+  "updated_report_sha256": "e8e21b182c4fe94effe0065e3698f9f77cd75968c52c89bc769250a62a846e90",
+  "baseline_inventory_sha256": "e655c56ecb837a5404d4716040997d7fcbbcf5665a0980e3e62188c5991edf05",
+  "inventory_sha256": "1a36a673047e3b2056acb4c772725cd4b718d7796c619868f6a6b304959b527e",
+  "symbol": "restore_board_actor_sprites_",
+  "raw_offset": 310601,
+  "bytes": 698,
+  "inline_bytes": 2,
+  "inline_offsets": [
+    [
+      619,
+      621
+    ]
+  ],
+  "site": 213,
+  "before": [
+    "_inactive_actor_tiles",
+    426112,
+    0
+  ],
+  "after": [
+    "_object_sequence_definitions",
+    426108,
+    4
+  ],
+  "prior_ordinary_sha256": "ac6f8b8e7d9ec5e33d756f2680477a8239ea300a19de4f6b0d04979672a0ff9c",
+  "ordinary": {
+    "baseline_sha256": "5fe955dad9044e2db723f8b507ca05088a3dd19ca38fcbe8a951c2cfc76b6718",
+    "updated_sha256": "b772e031f528f56bda773a39bbfb25261d7ee0556ae2ef0c229f244b35832e0a",
+    "baseline_content": "80eb21585d1d44423aaf7bd6888e5d4249cba7d6db53de32588ff4a0201ccaa2",
+    "updated_content": "e9a3fa56c9c004a5d307a9ff4fe2241eede99d3702218b89d77c476a1a0b5e89",
+    "baseline_resolved": "cc907b35301e23b8705d7d784078656012782070d4cf90a82348ee965c14c4e1",
+    "updated_resolved": "cc907b35301e23b8705d7d784078656012782070d4cf90a82348ee965c14c4e1",
+    "code_bytes": 737,
+    "fixups": 54
+  },
+  "ordinary_object_sha256": "b772e031f528f56bda773a39bbfb25261d7ee0556ae2ef0c229f244b35832e0a",
+  "prior_marker_sha256": "8197c7b602c4ee0f36007ccd8df14d633ed47be9f13939d22b42a8b51fb7db96",
+  "marker": {
+    "baseline_sha256": "8197c7b602c4ee0f36007ccd8df14d633ed47be9f13939d22b42a8b51fb7db96",
+    "updated_sha256": "5ea634bb8a751bb61628ff016f26b79d8c724bda0955ea1eb7978df4006a40f5",
+    "baseline_content": "1b88b5f75c4c4619e2adc02ee7e56335841d94c6d01d8e2b6277380fc3ac7c62",
+    "updated_content": "b3accaaa9c2d05daa6a7dd1f4b412ac96b30ebd8e5b7acf71de40d41b6df2423",
+    "baseline_resolved": "c1ba7eff1c02a134c7893577dcd7efac7becdf2c55a64bf59ff40726a619c820",
+    "updated_resolved": "c1ba7eff1c02a134c7893577dcd7efac7becdf2c55a64bf59ff40726a619c820",
+    "code_bytes": 739,
+    "fixups": 54
+  },
+  "marker_object_sha256": "5ea634bb8a751bb61628ff016f26b79d8c724bda0955ea1eb7978df4006a40f5"
+}

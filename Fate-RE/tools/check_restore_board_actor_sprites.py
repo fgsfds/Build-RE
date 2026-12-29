@@ -12,7 +12,7 @@ from unicorn.x86_const import (
 
 from check_start_hook import image
 from le_fixups import read_le_fixups
-from verify_c_leaf import bind_leaf_details, verify_leaf_relocations
+from verify_c_leaf import bind_leaf_details, parsed_leaf_object, verify_leaf_relocations
 
 ENTRY, SIZE, BASE = 0x26749, 698, 0x80000
 SYMBOL = 'restore_board_actor_sprites_'
@@ -23,7 +23,7 @@ OFFSETS = {
     '_sprite': 0x2040a0, '_actor_kind': 0x7f0a0, '_actor_board': 0x7eac1,
     '_actor_mode': 0x7f67f, '_actor_enabled': 0x7ecb6, '_current_level': 0x7f87e,
     '_actor_sprite_index': 0x7dab8, '_sprite_actor_index': 0x709dc, '_saved_actor_lotag': 0x7d6ce,
-    '_tilesizy': 0x1f4020, '_restored_actor_tiles': 0x7abc0, '_inactive_actor_tiles': 0x68080,
+    '_tilesizy': 0x1f4020, '_restored_actor_tiles': 0x7abc0, '_object_sequence_definitions': 0x6807c,
     '_actor_tiles': 0x7abc0,
     '_startup_saved_actor_positions': 0x772c4, '_sector': 0x27c3a0,
     '_saved_actor_x': 0x772c4, '_saved_actor_y': 0x772c8, '_saved_actor_z': 0x772cc,
@@ -84,7 +84,7 @@ def exercise(body, actor, kind, actor_board, sector, *, mode=2, tile=ACTOR_TILE,
     write('_actor_mode', '<B', mode, actor)
     write('_saved_actor_lotag', '<h', lotag, 2 * actor)
     write('_restored_actor_tiles', '<h', tile, 18 * actor + 2 * mode)
-    write('_inactive_actor_tiles', '<h', INACTIVE_TILE, (lotag >> 8) * 120)
+    write('_object_sequence_definitions', '<h', INACTIVE_TILE, (lotag >> 8) * 120 + 4)
     write('_tilesizy', '<h', 12, 2 * tile)
     write('_actor_z_offset', '<i', 190, 4 * actor)
     write('_restored_sector_floor', '<i', 10000, 40 * SECTOR)
@@ -205,6 +205,11 @@ def exercise(body, actor, kind, actor_board, sector, *, mode=2, tile=ACTOR_TILE,
 
 
 def check(executable, obj):
+    segments, _, names, _, fixes = parsed_leaf_object(obj)
+    fields = [(fix.offset, fix.width, fix.displacement) for fix in fixes
+              if fix.target[0] == 2 and names[fix.target[1]] == '_object_sequence_definitions']
+    if fields != [(213, 4, 0)] or unpack('<I', segments[1]['data'][213:217])[0] != 4:
+        raise ValueError('Inactive board actor must use the final tile of a sequence')
     code, refs = bind_leaf_details(obj, SYMBOL, OFFSETS, address=ENTRY, functions=CALLBACKS)
     raw = ENTRY + 0x25600
     assert len(refs) == 45 and len(code) == SIZE and code == executable[raw:raw + SIZE]
