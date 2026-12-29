@@ -212,6 +212,25 @@ class InlineAuditTests(unittest.TestCase):
         self.assertEqual(coverage.runtime_c_counts({}, p, parts, 'missing', False),
                          {'c': 11, 'data_or_padding': 1})
 
+    def test_retained_helpers_require_audited_bytes_in_both_placement_kinds(self):
+        runtime = deepcopy(self.p)
+        del runtime['omf']
+        runtime.update(source='oracle', address=65536)
+        with patch.object(coverage, 'RETAINED_INLINE', {'src/unit.c:store'}):
+            for p in (runtime, self.p):
+                counts = coverage.omf_counts(p, 12, True, self.verify())
+                self.assertEqual(coverage.retained_counts(p, counts), {'src/unit.c:store': 7})
+                self.assertEqual(coverage.retained_counts(p, {'inline_or_mixed_upper_bound': 11}), {})
+                with self.assertRaisesRegex(ValueError, 'inline attribution'):
+                    coverage.retained_counts(p, {'authored_inline_assembly': 6})
+
+    def test_retained_helpers_accumulate_expansions_without_other_assembly(self):
+        spans = [{'declaration': name, 'bytes': data}
+                 for name, data in [('scale', 'f7eaf7f9'), ('other', '90'), ('scale', 'f7eaf7f9')]]
+        with patch.object(coverage, 'RETAINED_INLINE', {'scale'}):
+            self.assertEqual(coverage.retained_counts({'inline_assembly': {'ranges': spans}},
+                                                      {'authored_inline_assembly': 9}), {'scale': 8})
+
     def test_coverage_reads_the_selected_build_directory(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -249,6 +268,21 @@ class InlineAuditTests(unittest.TestCase):
                     patch('omf_fixups.read_externals', return_value=self.module[2]), \
                     patch('omf_fixups.read_fixups', return_value=self.module[3]):
                 result = coverage.audit(build)['targets']['update']
+                # One OMF replacement and one NASM-backed replacement share
+                # an audited helper. Both expansions belong in the subtotal.
+                section = {'source': 'oracle', 'address': 65548, 'size': 12}
+                (tools/'inputs/runtime-layout.json').write_text(json.dumps({'update': [section]}))
+                placement = dict(self.p, source='oracle', address=65548)
+                del placement['omf']
+                runtime = dict(unit, targets={'update': placement})
+                listing = {'assembly': 11, 'data_or_padding': 1}
+                with patch.object(coverage, 'registrations', return_value=[unit, runtime]), \
+                        patch.object(coverage, 'RETAINED_INLINE', {'src/unit.c:store'}), \
+                        patch.object(coverage.build_epb, 'assemble_sections', return_value=[(section, listing)]):
+                    combined = coverage.audit(build)
+                self.assertEqual(combined['breakdown']['update']['retained_inline'], {'src/unit.c:store': 14})
+                self.assertEqual(combined['targets']['update']['c'], 8)
+                self.assertEqual(combined['targets']['update']['authored_inline_assembly'], 14)
             self.assertEqual(result['c'], 4)
             self.assertEqual(result['authored_inline_assembly'], 7)
             self.assertEqual(result['source_owned_instruction_bytes'], 11)

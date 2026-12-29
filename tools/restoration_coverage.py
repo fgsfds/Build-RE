@@ -102,6 +102,23 @@ def omf_counts(placement, size, inline=False, audited_inline_bytes=None):
     return result
 
 
+def retained_counts(placement, attributed):
+    """Split out retained helpers only after a complete inline audit."""
+    kept = Counter()
+    audited = attributed.get('authored_inline_assembly', 0)
+    if not audited:
+        return kept
+    total = 0
+    for span in placement['inline_assembly']['ranges']:
+        size = len(bytes.fromhex(span['bytes']))
+        total += size
+        if span['declaration'] in RETAINED_INLINE:
+            kept[span['declaration']] += size
+    if total != audited:
+        raise ValueError('Retained helper audit differs from inline attribution')
+    return kept
+
+
 def runtime_c_counts(row, placement, parts, build, inline):
     """Audit complete runtime CODE; preserve the NASM instruction/data totals."""
     if 'inline_assembly' in placement:
@@ -201,7 +218,9 @@ def audit(build=None):
                     row,placement=replacement
                     sources=dependencies(ROOT/'src'/(row['source']+'.c'), staged)
                     inline=any(has_inline((ROOT/path).read_text()) for path in sources)
-                    counts.update(runtime_c_counts(row,placement,parts,build,inline))
+                    attributed=runtime_c_counts(row,placement,parts,build,inline)
+                    retained_inline.update(retained_counts(placement, attributed))
+                    counts.update(attributed)
                     key = (target, section['source'], section['address'])
                     listings[key] = (section['size'], parts.get('assembly', 0))
                 else:
@@ -245,11 +264,8 @@ def audit(build=None):
                             blob=(build/(unit['name']+'.obj')).read_bytes()
                             compiled=(*read_object(blob,include_locals=True), read_externals(blob), read_fixups(blob))
                             audited=validate_inline_audit(unit,placement,compiled,row['size'],staged=staged)
-                            for span in placement['inline_assembly']['ranges']:
-                                name = span['declaration']
-                                if name in RETAINED_INLINE:
-                                    retained_inline[name] += len(bytes.fromhex(span['bytes']))
                         attributed=omf_counts(placement,row['size'],inline,audited)
+                        retained_inline.update(retained_counts(placement, attributed))
                         counts.update(attributed)
                         omf_c_bytes+=attributed['c']
                     else:

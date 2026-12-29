@@ -15,11 +15,11 @@ The [README](../README.md#restoration) shows progress bars.
 | Audited inline ASM | 1,962 (0.305%) | 1,948 (0.308%) |
 | Unaudited mixed sections charged to ASM | 0 (0.000%) | 0 (0.000%) |
 | Total ASM | 334,881 (52.098%) | 323,858 (51.251%) |
-| ASM to reconstruct | 310,266 (48.268%) | 299,243 (47.356%) |
-| ASM to keep | 24,615 (3.829%) | 24,615 (3.895%) |
+| ASM to reconstruct | 310,122 (48.246%) | 299,115 (47.335%) |
+| ASM to keep | 24,759 (3.852%) | 24,743 (3.916%) |
 | Of which Watcom runtime ASM | 16,179 (2.517%) | 16,179 (2.560%) |
 | Of which standalone AudioLib ASM | 2,279 (0.355%) | 2,279 (0.361%) |
-| Of which retained inline ASM | 411 (0.064%) | 411 (0.065%) |
+| Of which retained inline ASM | 555 (0.086%) | 539 (0.085%) |
 | Precompiled CODE | 210,984 (32.823%) | 210,984 (33.388%) |
 | WMAKE / WLINK instructions (overlapping) | 16,621 (2.586%) | 16,621 (2.630%) |
 | ASM as a share of source-owned instructions | 77.552% | 76.940% |
