@@ -1,4 +1,4 @@
-/* Standalone Build tests. Only the engine and cache objects are production C.
+/* Standalone Build tests. The engine, cache and port modules are production C.
  * The arrays and callbacks below provide a small map and a linear display. */
 #include "build95.h"
 #include "cache1d.h"
@@ -11,6 +11,7 @@ extern int close(int);
 extern int remove(const char *);
 extern long raytrace(long, long, long *, long *);
 extern void loadtables(void);
+extern long krecip(long value);
 extern int ksqrt(int value);
 extern void resettiming(void);
 extern unsigned long krand(void);
@@ -257,6 +258,10 @@ static int tables(void) {
     if (remove("tables.dat") || !tablesloaded || sqrtCalls != 1) return 42;
     if (reciptable[0] != 0x7fffffff || reciptable[1] != 0x40000000 ||
         reciptable[1023] != 0x40000000 / 1023) return 43;
+    /* The 386 masks the zero exponent's shift count to 24. */
+    if (krecip(0) != 127 || krecip(1) != 0x40000000 ||
+        krecip(-1) != -0x40000000 || krecip(1023) != reciptable[1023] ||
+        krecip(1024) != 1048576 || krecip(-4096) != -262144) return 68;
     if (sintable[0] != 17 || radarang[0] != 23 || radarang[319] != 31 ||
         radarang[320] != 16384) return 44;
     if (textfont[0] != 5 || smalltextfont[0] != 7 || britable[15][63] != 9) return 45;

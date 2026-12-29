@@ -9,29 +9,29 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 100,098 | 104,857 | 98,106 |
-| ASM to reconstruct | 331,523 | 331,016 | 328,356 |
-| ASM to keep | 15,262 | 15,264 | 15,262 |
-| WMAKE / WLINK | 68,715 | 68,864 | 66,953 |
+| Restored C | 100,354 | 105,109 | 98,362 |
+| ASM to reconstruct | 331,418 | 330,915 | 328,251 |
+| ASM to keep | 15,111 | 15,113 | 15,111 |
+| WMAKE / WLINK | 68,820 | 68,965 | 67,058 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **77.379% remains in assembly**
-including inline code. The retained assembly total includes 966 inline bytes in
-each PowerSlave release and 968 in Exhumed.
+Across all 1,339,744 instruction bytes, **77.322% remains in assembly**
+including inline code. The retained assembly total includes 815 inline bytes in
+each PowerSlave release and 817 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
-WMAKE / WLINK measures the overlapping share verified by the [twenty-five
+WMAKE / WLINK measures the overlapping share verified by the [twenty-six
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 2,614 for US retail, 2,615 for Exhumed
-and 2,504 for September. [CD audio](#cd-audio) has a separate program
-for each release. The bubble, calendar, event, map and stream programs
+The native relocation counts are 2,620 for US retail, 2,621 for Exhumed
+and 2,510 for September. [CD audio](#cd-audio) has a separate program
+for each release. The bubble, calendar, engine, event, map and stream programs
 each cover two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings).
-Of the 204,532 bytes across the releases, 201,572 also count toward C.
-The 2,960 remaining bytes comprise 639 bytes of HMI interrupt helpers,
-1,947 inline engine bytes, 366 inline map bytes, six bytes from Watcom
+Of the 204,843 bytes across the releases, 202,336 also count toward C.
+The 2,507 remaining bytes comprise 639 bytes of HMI interrupt helpers,
+1,494 inline engine bytes, 366 inline map bytes, six bytes from Watcom
 stack allocations and the two-byte Exhumed video interrupt.
 The test drivers and precompiled runtime receive no credit. The complete
 builds still use the assembly versions.
@@ -61,16 +61,16 @@ builds still use the assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) checks 110 units. In all three
-releases, 64 match as whole CODE modules. The retail input modules also match in full.
+The [C verifier](../tools/c_restoration.py) checks 113 units. In all three
+releases, 67 match as whole CODE modules. The retail input modules also match in full.
 Exhumed additionally matches the complete `prtf` and `efgfmt` units.
 Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 101,864 | 445,051 | 100,098 |
-| Exhumed EU retail | 106,625 | 449,309 | 104,857 |
-| September 24 modified | 99,872 | 439,915 | 98,106 |
+| PowerSlave US retail | 101,969 | 445,051 | 100,354 |
+| Exhumed EU retail | 106,726 | 449,309 | 105,109 |
+| September 24 modified | 99,977 | 439,915 | 98,362 |
 
 The verifier counts the union of the matched spans. In each release
 800 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -438,12 +438,30 @@ under [BUILDLIC.TXT](../BUILDLIC.TXT). Lot7P uses a different ray crossing
 test. [PowerSlaveEX](https://github.com/svkaiser/PowerslaveEX) implements
 the console game with its own collision system.
 
+### Port library and intrinsics
+
+The [Deer-RE port routines](https://github.com/fgsfds/Deer-RE/tree/5dfb6e060e42494631285ffcd43c36fa3b0e6654/src/runtime)
+suggested using Watcom's own intrinsics. [inp](../src/c/inp.c),
+[outp](../src/c/outp.c) and [outpw](../src/c/outpw.c) match three full
+runtime modules with the existing `/5r` runtime flags. Both PowerSlave
+builds pass the byte output through EBX and ECX, and the word output
+through EAX and EBX. Exhumed calls the intrinsics directly. The
+register declarations emit no instructions. The two [WLIB profiles](../experiments/conventional/README.md)
+contribute 33 and 29 bytes respectively, with no LE records.
+
+The engine uses the `outpw` intrinsic for 108 word writes per release.
+That moves 216 bytes from handwritten inline assembly to compiler output
+without changing the machine code. `plotpixel` still calls the library.
+For byte writes the intrinsic narrows some inputs to AL, changing the
+instruction stream. Keep those explicit helpers. Hardware paths receive
+static checks only.
+
 ### Tile storage and display
 
 Five more [engine routines](../src/c/engine.c) account for 1,255 CODE
-bytes and 49 LE records per release. Of those bytes, 1,247 come from C.
-The [inline audit](#inline-assembly) identifies two port writes, one pixel
-store and a repeated dword fill totaling eight bytes.
+bytes and 49 LE records per release. Of those bytes, 1,251 come from C.
+The [inline audit](#inline-assembly) identifies a pixel store and a repeated
+dword fill totaling four bytes.
 
 - `allocatepermanenttile` preserves 256 KiB for the normal cache and
   reserves space at the top. It adapts [Lot7P's tile cache](https://github.com/fgsfds/Lot7P-RE/blob/91864cf5f17b7d96b3b86407b5037f476a3382a4/src/c/tile_cache.c).
@@ -463,7 +481,7 @@ and [Deer's Build code](https://github.com/fgsfds/Deer-RE/blob/0d0c5f4e61ce031d7
 The DOS code uses word writes for paired registers and retains the
 split-screen and full-height clear paths. `setview` clips columns against
 the viewport and recalculates the angle table only when its width changes.
-These four entries contain 666 compiler-generated bytes and 146 bytes of
+These four entries contain 680 compiler-generated bytes and 132 bytes of
 inline Build helpers. All 44 relocation records match in each release.
 
 ### Timing, square root and Mode X
@@ -478,7 +496,7 @@ checks both lookup paths and negative input.
 | --- | ---: | ---: | --- |
 | `showengineinfo` | 122 | 0 | The [volatile clock](https://github.com/gamesrc-ver-recreation/build/blob/88ffca1bdb8d93c731f6d02e62ae5119393bc73b/BUILD.H) is read again for the frame rate. |
 | `ksqrt` | 7 | 47 | Build's register helper selects and scales an unsigned word from the square-root table. |
-| `setxmode` | 1,316 | 212 | The global dimensions select four width sequences and eleven supported heights. The VGA instructions receive static checks only. |
+| `setxmode` | 1,500 | 28 | The global dimensions select four width sequences and eleven supported heights. The VGA instructions receive static checks only. |
 
 ### Clipping, stereo and table loading
 
@@ -510,6 +528,14 @@ Together they add 999 bytes and 46 native LE records per release.
   are inline port writes. The driver links this code without programming
   the display.
 
+### Reciprocal lookup
+
+The public `krecip` wrapper reuses the masked column's Build helper.
+Of 72 bytes and six LE sites, 65 bytes are inline arithmetic and seven
+are compiler output. The driver checks both signs, the 1,023 to 1,024
+boundary and zero. Zero yields 127 because the 386 uses only five bits
+of the shift count.
+
 ### Masked wall columns
 
 The [masked column](../src/c/engine.c) matches 549 bytes and 41 LE
@@ -521,16 +547,16 @@ uses the restored reciprocal table and checks all six arguments at
 each rasterizer boundary. The rasterizers themselves remain assembly.
 
 The wall scanner matches 451 bytes and 24 LE sites. The tile marker
-accounts for 18 inline bytes, and two VGA port writes account for three.
-The remaining 430 bytes count as C. Both retail and September use the
+accounts for 18 inline bytes and a VGA byte write accounts for one.
+The remaining 432 bytes count as C. Both retail and September use the
 short tile parameter. Watcom promotes it to EAX for the marker. The
 caller dispatches pairs first and any remaining column individually.
 
 ## Tile font
 
 The [tile renderer](../src/c/engine.c) matches 701 bytes per release.
-The tile marker, VGA writes and pixel stores account for 34 inline
-bytes, leaving 667 C bytes. Each release has 25 relocation sites.
+The tile marker, VGA writes and pixel stores account for 24 inline
+bytes, leaving 677 C bytes. Each release has 25 relocation sites.
 In Exhumed the four-byte page-count operand at function offset 588
 starts at page offset 4095. The loader records it on both pages.
 The [standalone test](../experiments/conventional/btest.c) covers
@@ -890,7 +916,7 @@ range into the verified function. It counts shared instructions once.
 
 | Module | Measured instructions per release | Bytes |
 | --- | --- | ---: |
-| [engine.c](../src/c/engine.c) | Six absolute values, DOS mouse calls, print screen, VGA mode, plane and palette writes, pixel access, fills, scaling, stereo copies, fixed-point division, square root, reciprocal, shade scaling and tile marking | 649 |
+| [engine.c](../src/c/engine.c) | Six absolute values, DOS mouse calls, print screen, VGA mode, plane and palette writes, pixel access, fills, scaling, stereo copies, fixed-point division, square root, reciprocal, shade scaling and tile marking | 498 |
 | [cdaudio.c](../src/c/cdaudio.c) | Video mode reset on a missing MSCDEX driver | 2 EU only |
 | [light.c](../src/c/light.c) | Five absolute values in `TintPalette` | 30 |
 | [fish.c](../src/c/fish.c) | Three absolute values in `FishBitesEnemy` | 18 |

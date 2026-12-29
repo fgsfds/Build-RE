@@ -100,8 +100,10 @@ engine.obj: engine.c build95.h buildaux.h cache1d.h makefile
 btest.obj: btest.c build95.h cache1d.h makefile
     $(cc) $*.c $(gameflags) /fo=$@
 
-engine.exe: engine.obj grpslot.obj cache1d.obj btest.obj engine.lnk clib3r.lib
-    wlink @engine.lnk
+engine.exe: engine.obj grpslot.obj cache1d.obj btest.obj engine.lnk rtport.lib clib3r.lib
+engine_e.exe: engine.obj grpslot.obj cache1d.obj btest.obj engine_e.lnk rtport_e.lib clib3r.lib
+engine.exe engine_e.exe:
+    wlink @$*.lnk
 
 eventhdr = build95.h player.h channel.h sound.h
 switchhdr = $(eventhdr) status.h switch.h stdarg.h
@@ -345,3 +347,22 @@ rtcal_e.lib: asctim_e.obj gmtime_e.obj localt_e.obj timeut_e.obj makefile
 
 calend_e.exe: timetest.obj rtcal_e.lib calend_e.lnk clib3r.lib
     wlink @calend_e.lnk
+
+inp.obj outp.obj outpw.obj: makefile
+    $(cc) $*.c $(rtflags) /fo=$@
+
+inp.obj: inp.c
+outp.obj: outp.c
+outpw.obj: outpw.c
+
+outp_e.obj: outp.c makefile
+    $(cc) outp.c $(rtflags_e) /fo=$@
+
+outpw_e.obj: outpw.c makefile
+    $(cc) outpw.c $(rtflags_e) /fo=$@
+
+rtport.lib: inp.obj outp.obj outpw.obj makefile
+    wlib -q -n $@ +inp.obj +outp.obj +outpw.obj
+
+rtport_e.lib: inp.obj outp_e.obj outpw_e.obj makefile
+    wlib -q -n $@ +inp.obj +outp_e.obj +outpw_e.obj

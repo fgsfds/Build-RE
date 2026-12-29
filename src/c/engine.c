@@ -462,19 +462,20 @@ void printscreeninterrupt(void) {
 }
 
 /* Chain mode selects the VGA plane from the low two bits of x.
- * Plotting calls the library outpw. Reading uses Build's inline koutpw. */
+ * Plotting calls the port library. Reading uses the Watcom intrinsic. */
 extern long ylookup[], chainplace, frameplace, chainnumpages;
-extern int outpw(unsigned int port, int value);
+extern int port_word(unsigned port, int value);
+#pragma aux port_word "outpw_";
 extern void drawpixel(long where, long color);
 extern unsigned char readpixel(long where);
-extern void koutpw(int port, int value);
+extern unsigned outpw(unsigned port, unsigned value);
 #pragma aux drawpixel = "mov byte ptr [edi], al" parm [edi][eax] modify exact
 #pragma aux readpixel = "mov al, byte ptr [edi]" parm nomemory [edi] modify exact [eax]
-#pragma aux koutpw = "out dx,ax" parm [edx][eax] modify exact
+#pragma intrinsic(outpw);
 
 void plotpixel(long x, long y, unsigned char color) {
     if (chainnumpages >= 2) {
-        outpw(0x3c4, 2 + (256 << (x & 3)));
+        port_word(0x3c4, 2 + (256 << (x & 3)));
         drawpixel(ylookup[y] + (x >> 2) + chainplace, (long)color);
     } else {
         drawpixel(ylookup[y] + x + frameplace, (long)color);
@@ -483,7 +484,7 @@ void plotpixel(long x, long y, unsigned char color) {
 
 unsigned char getpixel(long x, long y) {
     if (chainnumpages >= 2) {
-        koutpw(0x3ce, 4 + ((x & 3) << 8));
+        outpw(0x3ce, 4 + ((x & 3) << 8));
         return readpixel(ylookup[y] + (x >> 2) + chainplace);
     }
     return readpixel(ylookup[y] + x + frameplace);
@@ -633,7 +634,7 @@ void printext256(long xpos, long ypos, short fg, short bg, const char *msg, unsi
                     y = (unsigned long)row + ypos;
                     x = (unsigned long)cursor + col - offset;
                     if (chainnumpages >= 2) {
-                        koutpw(0x3c4, 2 + (256 << (x & 3)));
+                        outpw(0x3c4, 2 + (256 << (x & 3)));
                         drawpixel(ylookup[y] + (x >> 2) + chainplace, color);
                     } else {
                         drawpixel(ylookup[y] + x + frameplace, color);
@@ -660,7 +661,7 @@ void clearview(unsigned long color) {
     if (stereofps) {
         clearbuf(screen, 32000, color);
     } else if (chainnumpages >= 2) {
-        koutpw(0x3c4, 0xf02);
+        outpw(0x3c4, 0xf02);
         clearbuf(chainplace, (xdim * ydim) >> 4, color);
     } else {
         clearbuf(frameplace, (xdim * ydim) >> 2, color);
@@ -691,9 +692,9 @@ void qsetmode640350(void) {
         setvmode(0x10);
         pageoffset = 0;
         ydim16 = 350;
-        koutpw(0x3d4, 12 + ((pageoffset >> 11) << 8));
-        koutpw(0x3ce, 0x0f00);
-        koutpw(0x3ce, 0x0f01);
+        outpw(0x3d4, 12 + ((pageoffset >> 11) << 8));
+        outpw(0x3ce, 0x0f00);
+        outpw(0x3ce, 0x0f01);
         fillscreen16(0, 0, 640 * 350);
     }
     qsetmode = 350;
@@ -707,15 +708,15 @@ void qsetmode640480(void) {
             stereofps = 1;
         }
         setvmode(0x12);
-        koutpw(0x3d4, 24 + (79 << 8));
+        outpw(0x3d4, 24 + (79 << 8));
         koutp(0x3d4, 7);
         koutp(0x3d5, (kinp(0x3d5) & 0xef) | 0x10);
         koutp(0x3d4, 9);
         koutp(0x3d5, kinp(0x3d5) & 0xbf);
         pageoffset = 640 * 144;
-        koutpw(0x3d4, 12 + ((pageoffset >> 11) << 8));
-        koutpw(0x3ce, 0x0f00);
-        koutpw(0x3ce, 0x0f01);
+        outpw(0x3d4, 12 + ((pageoffset >> 11) << 8));
+        outpw(0x3ce, 0x0f00);
+        outpw(0x3ce, 0x0f01);
         fillscreen16(0, 8, 640 * 144);
         fillscreen16(80 * 144, 0, 640 * 336);
         pageoffset = 640 * 144;
@@ -828,146 +829,146 @@ int setxmode(long width, long height) {
 
     koutp(0x3d4, 0x11);
     koutp(0x3d5, kinp(0x3d5) & 0x7f);
-    koutpw(0x03d4, 0x0014);
-    koutpw(0x03d4, 0xe317);
-    koutpw(0x03c4, 0x0604);
+    outpw(0x03d4, 0x0014);
+    outpw(0x03d4, 0xe317);
+    outpw(0x03c4, 0x0604);
 
     switch (xdim) {
         case 256:
-            koutpw(0x03c4, 0x0100);
+            outpw(0x03c4, 0x0100);
             koutp(0x03c2, kinp(0x03cc) & 0xf3);
-            koutpw(0x03c4, 0x0300);
-            koutpw(0x03d4, 0x5f00);
-            koutpw(0x03d4, 0x8203);
-            koutpw(0x03d4, 0x4e04);
-            koutpw(0x03d4, 0x9605);
+            outpw(0x03c4, 0x0300);
+            outpw(0x03d4, 0x5f00);
+            outpw(0x03d4, 0x8203);
+            outpw(0x03d4, 0x4e04);
+            outpw(0x03d4, 0x9605);
             break;
         case 320:
-            koutpw(0x03c4, 0x0100);
+            outpw(0x03c4, 0x0100);
             koutp(0x03c2, kinp(0x03cc) & 0xf3);
-            koutpw(0x03c4, 0x0300);
-            koutpw(0x03d4, 0x5f00);
-            koutpw(0x03d4, 0x8203);
-            koutpw(0x03d4, 0x5404);
-            koutpw(0x03d4, 0x8005);
+            outpw(0x03c4, 0x0300);
+            outpw(0x03d4, 0x5f00);
+            outpw(0x03d4, 0x8203);
+            outpw(0x03d4, 0x5404);
+            outpw(0x03d4, 0x8005);
             break;
         case 360:
-            koutpw(0x03c4, 0x0100);
+            outpw(0x03c4, 0x0100);
             koutp(0x03c2, (kinp(0x03cc) & 0xf3) | 0x04);
-            koutpw(0x03c4, 0x0300);
-            koutpw(0x03d4, 0x6b00);
-            koutpw(0x03d4, 0x8e03);
-            koutpw(0x03d4, 0x5e04);
-            koutpw(0x03d4, 0x8a05);
+            outpw(0x03c4, 0x0300);
+            outpw(0x03d4, 0x6b00);
+            outpw(0x03d4, 0x8e03);
+            outpw(0x03d4, 0x5e04);
+            outpw(0x03d4, 0x8a05);
             break;
         case 400:
-            koutpw(0x03c4, 0x0100);
+            outpw(0x03c4, 0x0100);
             koutp(0x03c2, (kinp(0x03cc) & 0xf3) | 0x04);
-            koutpw(0x03c4, 0x0300);
-            koutpw(0x03d4, 0x7400);
-            koutpw(0x03d4, 0x9203);
-            koutpw(0x03d4, 0x6504);
-            koutpw(0x03d4, 0x6c04);
-            koutpw(0x03d4, 0x8105);
+            outpw(0x03c4, 0x0300);
+            outpw(0x03d4, 0x7400);
+            outpw(0x03d4, 0x9203);
+            outpw(0x03d4, 0x6504);
+            outpw(0x03d4, 0x6c04);
+            outpw(0x03d4, 0x8105);
             break;
         default:
             return -1;
     }
-    koutpw(0x03d4, (((xdim >> 2) - 1) << 8) + 0x01);
-    koutpw(0x03d4, ((xdim >> 2) << 8) + 0x02);
-    koutpw(0x03d4, ((xdim >> 3) << 8) + 0x13);
+    outpw(0x03d4, (((xdim >> 2) - 1) << 8) + 0x01);
+    outpw(0x03d4, ((xdim >> 2) << 8) + 0x02);
+    outpw(0x03d4, ((xdim >> 3) << 8) + 0x13);
 
     switch (ydim) {
         case 300:
-            koutpw(0x03c4, 0x0100);
+            outpw(0x03c4, 0x0100);
             koutp(0x03c2, (kinp(0x03cc) & 0x3f) | 0x80);
-            koutpw(0x03c4, 0x0300);
-            koutpw(0x03d4, 0x4606);
-            koutpw(0x03d4, 0x1f07);
-            koutpw(0x03d4, 0x4009);
-            koutpw(0x03d4, 0x3110);
-            koutpw(0x03d4, 0x8011);
-            koutpw(0x03d4, 0x2b12);
-            koutpw(0x03d4, 0x2f15);
-            koutpw(0x03d4, 0x4416);
+            outpw(0x03c4, 0x0300);
+            outpw(0x03d4, 0x4606);
+            outpw(0x03d4, 0x1f07);
+            outpw(0x03d4, 0x4009);
+            outpw(0x03d4, 0x3110);
+            outpw(0x03d4, 0x8011);
+            outpw(0x03d4, 0x2b12);
+            outpw(0x03d4, 0x2f15);
+            outpw(0x03d4, 0x4416);
             break;
         case 350:
-            koutpw(0x03c4, 0x0100);
+            outpw(0x03c4, 0x0100);
             koutp(0x03c2, (kinp(0x03cc) & 0x3f) | 0x80);
-            koutpw(0x03c4, 0x0300);
-            koutpw(0x03d4, 0x7c06);
-            koutpw(0x03d4, 0x1f07);
-            koutpw(0x03d4, 0x4009);
-            koutpw(0x03d4, 0x6210);
-            koutpw(0x03d4, 0x8011);
-            koutpw(0x03d4, 0x5d12);
-            koutpw(0x03d4, 0x5d15);
-            koutpw(0x03d4, 0x7a16);
+            outpw(0x03c4, 0x0300);
+            outpw(0x03d4, 0x7c06);
+            outpw(0x03d4, 0x1f07);
+            outpw(0x03d4, 0x4009);
+            outpw(0x03d4, 0x6210);
+            outpw(0x03d4, 0x8011);
+            outpw(0x03d4, 0x5d12);
+            outpw(0x03d4, 0x5d15);
+            outpw(0x03d4, 0x7a16);
             break;
         case 360:
-            koutpw(0x03c4, 0x0100);
+            outpw(0x03c4, 0x0100);
             koutp(0x03c2, (kinp(0x03cc) & 0x3f) | 0x40);
-            koutpw(0x03c4, 0x0300);
-            koutpw(0x03d4, 0xbf06);
-            koutpw(0x03d4, 0x1f07);
-            koutpw(0x03d4, 0x4009);
-            koutpw(0x03d4, 0x8810);
-            koutpw(0x03d4, 0x8511);
-            koutpw(0x03d4, 0x6712);
-            koutpw(0x03d4, 0x6d15);
-            koutpw(0x03d4, 0xba16);
+            outpw(0x03c4, 0x0300);
+            outpw(0x03d4, 0xbf06);
+            outpw(0x03d4, 0x1f07);
+            outpw(0x03d4, 0x4009);
+            outpw(0x03d4, 0x8810);
+            outpw(0x03d4, 0x8511);
+            outpw(0x03d4, 0x6712);
+            outpw(0x03d4, 0x6d15);
+            outpw(0x03d4, 0xba16);
             break;
         case 400: case 200:
-            koutpw(0x03c4, 0x0100);
+            outpw(0x03c4, 0x0100);
             koutp(0x03c2, (kinp(0x03cc) & 0x3f) | 0x40);
-            koutpw(0x03c4, 0x0300);
-            koutpw(0x03d4, 0xbf06);
-            koutpw(0x03d4, 0x1f07);
-            koutpw(0x03d4, 0x4009);
-            koutpw(0x03d4, 0x9c10);
-            koutpw(0x03d4, 0x8e11);
-            koutpw(0x03d4, 0x8f12);
-            koutpw(0x03d4, 0x9615);
-            koutpw(0x03d4, 0xb916);
+            outpw(0x03c4, 0x0300);
+            outpw(0x03d4, 0xbf06);
+            outpw(0x03d4, 0x1f07);
+            outpw(0x03d4, 0x4009);
+            outpw(0x03d4, 0x9c10);
+            outpw(0x03d4, 0x8e11);
+            outpw(0x03d4, 0x8f12);
+            outpw(0x03d4, 0x9615);
+            outpw(0x03d4, 0xb916);
             break;
         case 480: case 240:
-            koutpw(0x03c4, 0x0100);
+            outpw(0x03c4, 0x0100);
             koutp(0x03c2, (kinp(0x03cc) & 0x3f) | 0xc0);
-            koutpw(0x03c4, 0x0300);
-            koutpw(0x03d4, 0x0d06);
-            koutpw(0x03d4, 0x3e07);
-            koutpw(0x03d4, 0x4009);
-            koutpw(0x03d4, 0xea10);
-            koutpw(0x03d4, 0xac11);
-            koutpw(0x03d4, 0xdf12);
-            koutpw(0x03d4, 0xe715);
-            koutpw(0x03d4, 0x0616);
+            outpw(0x03c4, 0x0300);
+            outpw(0x03d4, 0x0d06);
+            outpw(0x03d4, 0x3e07);
+            outpw(0x03d4, 0x4009);
+            outpw(0x03d4, 0xea10);
+            outpw(0x03d4, 0xac11);
+            outpw(0x03d4, 0xdf12);
+            outpw(0x03d4, 0xe715);
+            outpw(0x03d4, 0x0616);
             break;
         case 512: case 256:
-            koutpw(0x03c4, 0x0100);
+            outpw(0x03c4, 0x0100);
             koutp(0x03c2, (kinp(0x03cc) & 0x3f) | 0xc0);
-            koutpw(0x03c4, 0x0300);
-            koutpw(0x03d4, 0x2306);
-            koutpw(0x03d4, 0xb207);
-            koutpw(0x03d4, 0x6009);
-            koutpw(0x03d4, 0x0a10);
-            koutpw(0x03d4, 0xac11);
-            koutpw(0x03d4, 0xff12);
-            koutpw(0x03d4, 0x0715);
-            koutpw(0x03d4, 0x1a16);
+            outpw(0x03c4, 0x0300);
+            outpw(0x03d4, 0x2306);
+            outpw(0x03d4, 0xb207);
+            outpw(0x03d4, 0x6009);
+            outpw(0x03d4, 0x0a10);
+            outpw(0x03d4, 0xac11);
+            outpw(0x03d4, 0xff12);
+            outpw(0x03d4, 0x0715);
+            outpw(0x03d4, 0x1a16);
             break;
         case 540: case 270:
-            koutpw(0x03c4, 0x0100);
+            outpw(0x03c4, 0x0100);
             koutp(0x03c2, (kinp(0x03cc) & 0x3f) | 0xc0);
-            koutpw(0x03c4, 0x0300);
-            koutpw(0x03d4, 0x3006);
-            koutpw(0x03d4, 0xf007);
-            koutpw(0x03d4, 0x6009);
-            koutpw(0x03d4, 0x2010);
-            koutpw(0x03d4, 0xa911);
-            koutpw(0x03d4, 0x1b12);
-            koutpw(0x03d4, 0x1f15);
-            koutpw(0x03d4, 0x2f16);
+            outpw(0x03c4, 0x0300);
+            outpw(0x03d4, 0x3006);
+            outpw(0x03d4, 0xf007);
+            outpw(0x03d4, 0x6009);
+            outpw(0x03d4, 0x2010);
+            outpw(0x03d4, 0xa911);
+            outpw(0x03d4, 0x1b12);
+            outpw(0x03d4, 0x1f15);
+            outpw(0x03d4, 0x2f16);
             break;
     }
     switch (ydim) {
@@ -1251,7 +1252,7 @@ extern long krecipasm(long value);
     "jns done" \
     "neg eax" \
     "done:" \
-    parm [eax] modify exact [eax ecx edx]
+    parm [eax] modify exact [eax ebx ecx edx]
 
 extern long mulscale24(long a, long b);
 #pragma aux mulscale24 = "imul ebx" "shrd eax,edx,24" \
@@ -1348,7 +1349,7 @@ void transmaskwallscan(long x1, long x2) {
         startx = x1;
         do {
             koutp(0x3c5, 1 << plane);
-            koutpw(0x3ce, 4 + (((short)plane & 3) << 8));
+            outpw(0x3ce, 4 + (((short)plane & 3) << 8));
             x = startx;
             while (startumost[x + windowx1] > startdmost[x + windowx1] && x <= x2) x += 4;
             while (x <= x2 - 4) {
@@ -1405,8 +1406,8 @@ void printext(long x, long y, const unsigned char *buffer, short tilenum,
             startp = ylookup[y] + x + frameplace;
             stride = xdim;
             if ((int)vidoption == 2) koutp(0x3cd, dapage + (dapage << 4));
-            if ((int)vidoption == 3) koutpw(0x3ce, 9 + (dapage << 12));
-            if ((int)vidoption == 4) koutpw(0x3d4, 0x35 + (dapage << 8));
+            if ((int)vidoption == 3) outpw(0x3ce, 9 + (dapage << 12));
+            if ((int)vidoption == 4) outpw(0x3d4, 0x35 + (dapage << 8));
         }
 
         i = 0;
@@ -1416,7 +1417,7 @@ void printext(long x, long y, const unsigned char *buffer, short tilenum,
             ptr += (glyph >> 4) << 3;
             for (col = 0; (int)col < 8; col++) {
                 p = startp;
-                if (chainnumpages >= 2) koutpw(0x3c4, 2 + (256 << (plane & 3)));
+                if (chainnumpages >= 2) outpw(0x3c4, 2 + (256 << (plane & 3)));
                 if ((int)invisiblecol == 255) {
                     for (row = 0; (int)row < 8; row++) {
                         dat = *ptr;
@@ -1446,6 +1447,10 @@ void printext(long x, long y, const unsigned char *buffer, short tilenum,
         if (chainnumpages >= 2) pagestart += chainsiz;
     }
     if ((int)vidoption == 2) koutp(0x3cd, page + (page << 4));
-    if ((int)vidoption == 3) koutpw(0x3ce, 9 + (page << 12));
-    if ((int)vidoption == 4) koutpw(0x3d4, 0x35 + (page << 8));
+    if ((int)vidoption == 3) outpw(0x3ce, 9 + (page << 12));
+    if ((int)vidoption == 4) outpw(0x3d4, 0x35 + (page << 8));
+}
+
+long krecip(long value) {
+    return krecipasm(value);
 }

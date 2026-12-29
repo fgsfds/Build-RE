@@ -1,6 +1,6 @@
 # Conventional Watcom build
 
-The [makefile](makefile) builds twenty-five DOS/4G targets.
+The [makefile](makefile) builds twenty-six DOS/4G targets.
 WCC386 and Turbo Assembler produce relocatable OMF objects. WLINK uses ordered
 response files to place them and emit the LE fixups. The build uses
 only source, the historical tools and the vendor runtime for the
@@ -14,9 +14,11 @@ the default for all three releases.
 | [Recording and saves](replay.lnk) | 1,716 | 101 |
 | [RGB lookup](color.lnk) | 821 | 17 |
 | [HMI drivers and configuration](hmi.lnk) | 16,170 | 425 |
-| [Build routines](engine.lnk), excluding cache | 10,386 | 351 |
+| [Build routines](engine.lnk), excluding cache and ports | 10,458 | 357 |
 | [Sequence renderer](frames.lnk), excluding angle routines | 1,770 | 112 |
-| Shared subtotal | 33,789 | 1,169 |
+| Shared subtotal | 33,861 | 1,175 |
+| [PowerSlave ports](engine.lnk) | 33 | 0 |
+| [Exhumed ports](engine_e.lnk) | 29 | 0 |
 | [Retail bubbles](bubbles.lnk) | 1,278 | 81 |
 | [September bubbles](bubsept.lnk) | 1,277 | 81 |
 | [Retail events](events.lnk) | 4,586 | 283 |
@@ -35,9 +37,9 @@ the default for all three releases.
 | [September CD audio](cdsept.lnk) | 3,884 | 185 |
 | [Retail map](automap.lnk) | 2,133 | 71 |
 | [September map](mapsept.lnk) | 2,172 | 71 |
-| **US retail** | **68,715** | **2,614** |
-| **Exhumed retail** | **68,864** | **2,615** |
-| **September release** | **66,953** | **2,504** |
+| **US retail** | **68,820** | **2,620** |
+| **Exhumed retail** | **68,965** | **2,621** |
+| **September release** | **67,058** | **2,510** |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -54,7 +56,7 @@ files listed in [tools.json](tools.json) by basename, except for
 | --- | --- | --- |
 | `numerics.exe` | `random.c`, `trigdat.c`, `trigdat.h`, `ctstate.c`, `control.h`, `crc.c`, `crc.h`, `abs.c`, `crc16.c` | [numbers.lnk](numbers.lnk) |
 | `cache.exe` | `grpslot.c`, `grpslot.h`, `cache1d.c`, `cache1d.h` | [cache.lnk](cache.lnk), [ctest.c](ctest.c), Watcom 10.0 GA `LIB386\DOS\clib3r.lib` |
-| `engine.exe` | Cache sources and headers above plus `engine.c`, `build95.h`, `buildaux.h` | [engine.lnk](engine.lnk), [btest.c](btest.c), `clib3r.lib` |
+| `engine.exe`, `engine_e.exe` | Cache sources and headers above plus `engine.c`, `build95.h`, `buildaux.h`, `inp.c`, `outp.c`, `outpw.c` | [engine.lnk](engine.lnk), [engine_e.lnk](engine_e.lnk), [btest.c](btest.c), `clib3r.lib` |
 | `bubbles.exe` and `bubsept.exe` | `bubbles.c`, `build95.h`, `anims.h` | [bubbles.lnk](bubbles.lnk), [bubsept.lnk](bubsept.lnk), [bubtest.c](bubtest.c), `H\stdio.h`, `clib3r.lib` |
 | `events.exe` and `evsept.exe` | `runlist.c`, `runlist.h`, `channel.h`, `switch.c`, `switch.h`, `sound.h`, `build95.h`, `player.h`, `status.h` | [events.lnk](events.lnk), [evsept.lnk](evsept.lnk), [evtest.c](evtest.c), `H\stdarg.h`, `clib3r.lib` |
 | `packets.exe` | `input.c`, `net.c`, `record.c`, `input.h`, `net.h`, `player.h`, `status.h`, `record.h`, `save.h`, `build95.h` | [packets.lnk](packets.lnk), [pkttest.c](pkttest.c), `H\string.h`, `H\stdio.h`, `clib3r.lib` |
@@ -71,7 +73,7 @@ files listed in [tools.json](tools.json) by basename, except for
 | `hmi.exe` | `ipx.c`, `ipx_mono.c`, `vinit.c`, `vdata.c`, `profile.c`, `netbios.c`, `netnow.c`, `hmiini.h`, `hminet.h`, `hmiregs.h`, `hmisos.h` | [hmi.lnk](hmi.lnk), [hmitest.c](hmitest.c), [netasm.asm](netasm.asm), `H\dos.h`, `H\i86.h`, `H\stdio.h`, `clib3r.lib`, Turbo Assembler 3.1 `TASM.EXE` |
 
 Copy the [verified vendor library](../../docs/RUNTIME-CONST-ALIGNMENT.md#archived-declarations-and-complete-contents)
-as `clib3r.lib` for the twenty-four runnable targets. Copy their Watcom 10.0 GA
+as `clib3r.lib` for the twenty-five runnable targets. Copy their Watcom 10.0 GA
 headers and the HMI assembler by basename. Mount the isolated directory as drive
 C in [DOSBox Staging](../../docs/RESTORATION-WORKFLOW.md#compiler-environment).
 Run the desired WMAKE command after setting the environment.
@@ -83,6 +85,7 @@ set PATH=C:\;Z:\
 wmake -h numerics.exe
 wmake -h cache.exe
 wmake -h engine.exe
+wmake -h engine_e.exe
 wmake -h bubbles.exe
 wmake -h bubsept.exe
 wmake -h events.exe
@@ -123,6 +126,7 @@ $fresh = [guid]::NewGuid().ToString('N')
 python -B tools/check_conventional.py --build "work/num-$fresh" --watcom $watcom --dosbox $dosbox
 python -B tools/check_cache_link.py --build "work/cache-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_engine_link.py --build "work/engine-$fresh" --watcom $watcom --dosbox $dosbox --run-test
+python -B tools/check_engine_link.py --build "work/engine-e-$fresh" --watcom $watcom --dosbox $dosbox --run-test --target engine_e
 python -B tools/check_bubbles_link.py --build "work/bubbles-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_bubbles_link.py --target bubsept --build "work/bubsept-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_events_link.py --build "work/events-$fresh" --watcom $watcom --dosbox $dosbox --run-test
@@ -172,10 +176,10 @@ With all arrays in one unit, Watcom 10 placed `cachelock` before
 `filehandle` despite reordering the declarations. Linking [the file slots](../../src/c/grpslot.c)
 first restores the original public offsets within the cache storage.
 
-The [engine checker](../../tools/check_engine_link.py) verifies all 46
+The [engine checker](../../tools/check_engine_link.py) verifies all 47
 entries in the current [engine object](../../src/c/engine.c), including
-65 calls and 351 absolute references. WLINK links the complete object
-with the actual cache and the [test driver](btest.c). Each routine also
+65 calls and 357 absolute references. WLINK links the complete object
+with the cache, a port library and the [test driver](btest.c). Each routine also
 matches at its original offset in the larger DOS engine. The driver supplies
 test arrays, a sprite slot, tile loads and a timer. It checks square roots
 with two table entries and three signed inputs. It also checks connected
@@ -183,6 +187,14 @@ sectors, permanent tiles, cache invalidation, transparency, clipping and
 both font widths in a linear buffer. The viewport test checks the bounds
 of every column and observes the angle-table and aspect requests. VGA
 register writes and BIOS calls receive static verification only.
+
+WLIB builds `rtport.lib` or `rtport_e.lib` from the three
+[port modules](../../docs/C-RESTORATION-PROGRESS.md#port-library-and-intrinsics).
+Both maps extract `outp`, `inp` and `outpw` in that order before the
+vendor runtime. The test checks `krecip` against the generated table.
+In these two links the operand at cache offset 1,812 starts at 12,286
+and crosses the 12,288 boundary. The checker verifies 135 records for
+134 sites. The shared subtotal counts the standalone cache link once.
 
 The tile font test draws two synthetic glyphs from different rows
 and columns into a 16 by 8 buffer. It checks the tile-use mask,
@@ -447,7 +459,7 @@ They are test dependencies only.
 
 ## Runtime and layout
 
-The twenty-four standalone tests link Watcom's `clib3r.lib` conventionally.
+The twenty-five standalone tests link Watcom's `clib3r.lib` conventionally.
 The CRT supplies `_cstart_` and a 4 KiB stack. Only the matching instructions
 in the first table receive credit. The [full builds](../../docs/C-RESTORATION-PROGRESS.md#measured-coverage)
 consume no precompiled code.
@@ -455,7 +467,8 @@ consume no precompiled code.
 | Image | CODE bytes | Source object bytes | Test driver | Runtime and layout |
 | --- | ---: | ---: | ---: | ---: |
 | `cache.exe` | 12,243 | 1,951 | 245 | 10,047 |
-| `engine.exe` | 27,892 | 12,337 | 4,922 | 10,633 |
+| `engine.exe` | 28,052 | 12,442 | 5,025 | 10,585 |
+| `engine_e.exe` | 28,052 | 12,438 | 5,025 | 10,589 |
 | `bubbles.exe` | 9,107 | 1,278 | 1,778 | 6,051 |
 | `bubsept.exe` | 12,147 | 1,277 | 1,764 | 9,106 |
 | `events.exe` | 14,380 | 5,125 | 3,024 | 6,231 |
@@ -484,7 +497,7 @@ contributions with the map, checks symbolic call destinations and validates
 the LE sites, classes, widths, targets and signed addends. Compact DGROUP
 placements can shorten the stored target field to 16 bits. The relocated
 operand is still 32 bits. The C verifier independently checks each release's
-original field widths and addresses. All twenty-five targets use two LE objects.
+original field widths and addresses. All twenty-six targets use two LE objects.
 The full releases require three, including the real-mode handler.
 
 Independent fresh builds reproduced these complete files. OMF dependency
@@ -494,7 +507,8 @@ timestamps and record checksums can vary.
 | --- | ---: | --- |
 | `numerics.exe` | 28,188 | `8b79fc38eb2adb4a63b58b53a7717709ee3780379320db20dcf5cccf228e3c5d` |
 | `cache.exe` | 26,778 | `b3af743c577992975cc0732267dc7205eceafa4898b7b86f0117a4bf72c161ed` |
-| `engine.exe` | 48,900 | `e88aaf676434d50f28c1774506a736d0445e1c5082b1826e3761700d08c75d88` |
+| `engine.exe` | 48,900 | `ed4ae767d2f4c2715118734f2cf71516f6242d06e1a7212ee4f7ee1e59e48bdf` |
+| `engine_e.exe` | 48,900 | `61fc697a268ac4eb347e7410fc99088e1aee3cd9e1616e68a575560766cd4911` |
 | `bubbles.exe` | 28,230 | `e329100a9d65b6668323c5536eb226336eca3a0515df70cc631b3942515ae91c` |
 | `bubsept.exe` | 28,274 | `7624c241138236c8f5f4e8cc9808b9d448b60e2cda9eccaf876b5826bd20bcd4` |
 | `events.exe` | 35,038 | `3cd0d38c7c801a435e4562cc4b3d7cbe9938a1b97132f54805233360e08f907e` |

@@ -119,42 +119,6 @@ def marker_options(name):
     return {"unique_ends": True}
 
 
-WORD_OUT = '#pragma aux koutpw = "out dx,ax" parm [edx][eax] modify exact'
-WORD_PROBE = WORD_OUT.replace('"out dx,ax"', '"in ax,dx"')
-
-
-def word_port_sites(ordinary, diagnostic, decode):
-    """Find complete word OUTs using a same-width probe. Never run the probe."""
-    from omf_fixups import read_externals, read_fixups
-
-    def layout(blob):
-        locals_ = []
-        sections, publics = read_object(blob, local_publics=locals_)
-        code, = [s for s in sections if s and s["cls"] == "CODE"]
-        data = bytes(code.pop("data"))
-        local_indices = set()
-        externals = read_externals(blob, local_indices=local_indices)
-        return data, (sections, publics, locals_, externals, local_indices, read_fixups(blob))
-
-    code, original = layout(ordinary)
-    probe, measured = layout(diagnostic)
-    if original != measured or len(code) != len(probe):
-        raise ValueError("Word port probe changed OMF layout or fixups")
-    ranges = []
-    end = 0
-    for start, size, *_ in decode(code, 0):
-        if start != end or not 0 < size <= len(code) - start:
-            raise ValueError("Incomplete word port probe")
-        end = start + size
-        if code[start:end] != probe[start:end]:
-            if code[start:end] != b"\x66\xef" or probe[start:end] != b"\x66\xed":
-                raise ValueError("Word port probe changed another instruction")
-            ranges.append([start, end])
-    if not ranges or end != len(code):
-        raise ValueError("Incomplete word port probe")
-    return ranges
-
-
 def diagnostic_sources(name, source, instrument):
     """Mark each helper once, keeping every copy a complete translation unit."""
     # Three marker bytes change the padding after WAD_AddFile. Use a
@@ -169,33 +133,19 @@ def diagnostic_sources(name, source, instrument):
     # short JE in qsetmode640350. Keep its exact encoding in both checks.
     left, sep, rest = source.partition("#pragma aux setvmode ")
     right = sep + rest
-    # Extra bytes at each word write also change setxmode's branch layout.
-    # Leave that one helper untouched in both marker passes. The third
-    # copy substitutes an equal-width IN only in its aux declaration.
-    if WORD_PROBE in source:
-        raise ValueError("Ambiguous word port definition")
-    before, word, after = left.partition(WORD_OUT)
-    first, a = instrument(before, unique_ends=True)
-    tail, b = instrument(after, unique_ends=True) if word else ("", 0)
-    second, c = instrument(right, unique_ends=True)
-    if not (a + b) or not c or a + b + c + bool(word) != count:
+    first, a = instrument(left, **marker_options(name))
+    second, b = instrument(right, **marker_options(name))
+    if not sep or not (a and b) or a + b != count:
         raise ValueError("Incomplete engine helper partition")
-    copies = [first + word + tail + right, left + second]
-    if word:
-        if source.count(WORD_OUT) != 1:
-            raise ValueError("Ambiguous word port definition")
-        copies.append(source.replace(WORD_OUT, WORD_PROBE))
-    return copies
+    return [first + right, left + second]
 
 
 def refresh(cr, scripts, build_dir, watcom, dosbox):
     """Compile matched/marked pairs together. Never execute a marked object."""
     sys.path.insert(0, str(scripts.resolve()))
-    from capstone import Cs, CS_ARCH_X86, CS_MODE_32
     from mark_watcom_aux import instrument
     from marker_branches import review_branches
 
-    decode = Cs(CS_ARCH_X86, CS_MODE_32).disasm_lite
     manifest = cr.load_manifest()
     units, pairs = [], []
     with TemporaryDirectory() as temp:
@@ -217,7 +167,7 @@ def refresh(cr, scripts, build_dir, watcom, dosbox):
                 shadow = dict(unit, name=name, source=name + ".c")
                 (scratch / shadow["source"]).write_text(marked, encoding="ascii")
                 units.append(shadow)
-                shadows.append((name, path.name == "engine.c" and WORD_PROBE in marked))
+                shadows.append(name)
             pairs.append((unit, shadows, source))
         objects = cr.compile_units(units, build_dir, watcom, dosbox, manifest, source_dir=scratch)
     result = {}
@@ -225,7 +175,7 @@ def refresh(cr, scripts, build_dir, watcom, dosbox):
         for release, stem, define in cr.compile_targets_for_unit(unit):
             ordinary = objects[unit["name"], release].read_bytes()
             if not has_inline_asm(source, define):
-                for name, _ in shadows:
+                for name in shadows:
                     marked = objects[name, release].read_bytes()
                     if (code_layout(ordinary) != code_layout(marked)
                             or cr.read_fixups(ordinary) != cr.read_fixups(marked)
@@ -234,11 +184,8 @@ def refresh(cr, scripts, build_dir, watcom, dosbox):
                 continue
             ranges = []
             checks = set()
-            for name, word_probe in shadows:
+            for name in shadows:
                 marked = objects[name, release].read_bytes()
-                if word_probe:
-                    ranges.extend(word_port_sites(ordinary, marked, decode))
-                    continue
                 review = review_branches(ordinary, marked, show_inline=True,
                                          **marker_options(unit["source"]))
                 if review["mismatches"] or review["inline"]["split_prefixes"]:

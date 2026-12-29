@@ -954,7 +954,8 @@
         "clippoly4_",
         "transmaskvline_",
         "transmaskwallscan_",
-        "printext_"
+        "printext_",
+        "krecip_"
       ]
     },
     {
@@ -1594,6 +1595,34 @@
       "source": "abs.c",
       "flags": "/4r /s /or /bt=dos",
       "span": "abs.s"
+    },
+    {
+      "name": "inp",
+      "source": "inp.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": "inp.s"
+    },
+    {
+      "name": "outp",
+      "source": "outp.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "outp.s",
+        "exhumed-eu-retail": "outp_eu.s",
+        "powerslave-1996-09-24-modified": "outp.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "outpw",
+      "source": "outpw.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "outpw.s",
+        "exhumed-eu-retail": "outpw_eu.s",
+        "powerslave-1996-09-24-modified": "outpw.s"
+      },
+      "per_release": true
     },
     {
       "name": "chktty",

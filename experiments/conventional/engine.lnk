@@ -3,4 +3,4 @@ name engine.exe
 option map=engine.map,verbose
 option nodefaultlibs
 file engine.obj,grpslot.obj,cache1d.obj,btest.obj
-library clib3r.lib
+library rtport.lib,clib3r.lib

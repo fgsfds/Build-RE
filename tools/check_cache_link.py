@@ -7,7 +7,7 @@ from c_restoration import (
 from remaining_state_data import DECLARATIONS, fields
 from wlink_program import check_program, read_test_image
 from wlink_verification import (
-    compare_object, contributions, local_symbols, object_parts, require, verify_object,
+    compare_object, contributions, local_symbols, native_records, object_parts, require, verify_object,
 )
 
 
@@ -56,7 +56,10 @@ def check_cache(stage, image, text, symbols):
         code, size = link_code_section(blob, unit, release, {"loader": loader_records(release)},
                                        spans[release], debug)
         calls, records = compare_object(image, symbols, cache, code, blob)
-        require((size, calls, records) == (1951, 30, 134), "Unexpected cache coverage")
+        # A displaced operand can cross a page in the engine program.
+        # compare_object checks both records, but it is still one site.
+        sites = {row[0] for row in native_records(image, cache["_TEXT"][1], size)}
+        require((size, calls, len(sites)) == (1951, 30, 134), "Unexpected cache coverage")
         print(f"{release}: {size} bytes, {calls} calls, {records} WLINK LE relocations MATCH")
 
 
