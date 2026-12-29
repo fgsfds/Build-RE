@@ -24,8 +24,8 @@ CRT = tuple('''
     remove minreal heapen sbrk386 __stos tell unlnk
 '''.split())
 IMAGES = {
-    CLIB105: (11392, 1523, '4f2278e91b9dfe33d2ac9fa323cea89b99fe5ca8065b7780da7a840374cd3f2c'),
-    LEGACY: (10832, 1522, '3e7b279907a27ac83c3af683b07fcf3c96e2b857ccbd12486ade539931d4bb89'),
+    CLIB105: (11392, 1523, 'ac90a8807acb5567cb5a2c882c70785d817ed8003e94ed9c8a16b79de1210e45'),
+    LEGACY: (10832, 1522, '3de5ba0ed98dd80d32635ad240c9864f63911e05f92ccaf4a3e5bb8b3263df55'),
 }
 OBJECTS = ('lvlstub', 'boards', 'brdsp')
 # Demo position, segment length, absolute fields, calls and public offsets.
@@ -66,9 +66,30 @@ SUPPORT = {
     'intabs': (0x6032c, 7, 0, 0, {'abs_': 0}),
 }
 CODE = GAME | ENGINE | SUPPORT
-STATE = '604033e38a7250fd009122318cbbe454be09acffad7e1c5371f7c43b7a5064a9'
+STATE = '0b2495860633299a223b460dfd38b0931adef375efcc61137ffffbd34cb2985d'
 # Initialized size, public count and trial and demo offsets in LE object two.
-STORAGE = {'actstate': (2431, 13, 0x5c, 0x225d), 'termdata': (3864, 11, 0x9dc, 0x3e04)}
+STORAGE = {
+    'actstate': (2431, 13, 0x5c, 0x225d),
+    'termdata': (3864, 11, 0x9dc, 0x3e04),
+    'modtext': (160, 13, 0x18f4, 0x58),
+    'seqtexts': (384, 10, 0x1994, 0x108),
+    'chgtext': (80, 3, 0x1b14, 0x288),
+    'acttext': (48, 2, 0x1b64, 0x3e0),
+    'loadtext': (270, 13, 0x1b94, 0x410),
+    'hlttext': (190, 13, 0x1ca4, 0x51e),
+}
+# Exact instruction operands distinguish equal diagnostics with different owners.
+MESSAGE_SITES = {
+    'boardact': {120: '_restore_actor_sector_error', 716: '_error_newline'},
+    'numboard': {100: '_numbered_extension', 173: '_custom_start_missing_numbered_board',
+                 247: '_default_start_missing_numbered_board'},
+    'adjpstat': {119: '_status_depletion_sound', 197: '_active_status_format', 217: '_depleted_status_message'},
+    'floupd': {383: '_float_sprite_overflow'},
+    'telterm': {318: '_terminal_table_error'},
+    'savboard': {217: '_save_error', 486: '_discard_error'},
+    'gamup': {1097: '_mod_extension'},
+    'statadj': {20: '_invalid_difficulty_message'},
+}
 # Only two adjacent hooks precede the puzzle and encounter in the demo.
 RANGES = [(0x1dae8, 2, 0), (0x1e41d, 815, 55), (dispatch.BASE, dispatch.SIZE, 34)]
 RANGES.extend(row[:3] for row in GAME.values())
@@ -135,7 +156,7 @@ def check_loading(stage, rekit, path, args, demo, start):
                    *([] if demo else [stage / 'scrhost.obj']), *args, '--all-code', '--min-literal-bytes', '7',
                    *(arg for unit in STORAGE for arg in ('--with-data', '2', stage / (unit + '.obj'))))
     if not demo:
-        check_map(proof, (29, 94, 217))
+        check_map(proof, (35, 148, 217))
     objects = proof['inputs'][:-len(STORAGE)]
     entries = {}
     for obj, (unit, (size, count, trial, original)) in zip(
@@ -149,6 +170,7 @@ def check_loading(stage, rekit, path, args, demo, start):
             name = public['name']
             require(name not in entries, f'Duplicate initialized public {name}')
             entries[name] = data['offset'] + public['offset']
+    message_addresses = {name: entries[name] for sites in MESSAGE_SITES.values() for name in sites.values()}
     cursor = start
     absolute_entries = set()
     positions = []
@@ -190,6 +212,14 @@ def check_loading(stage, rekit, path, args, demo, start):
     require(len(absolute_entries) == 2 and absolute_entries == {entries['abs_'], entries['labs_']},
             'The short absolute-value helpers must bind to distinct entry points')
     by_unit = dict(zip(CODE, positions, strict=True))
+
+    for unit, sites in MESSAGE_SITES.items():
+        fields = {b['site']: b for b in by_unit[unit]['bindings']}
+        for site, name in sites.items():
+            field = fields[site]
+            require(uses[name] == 1 and field['target'].get('external') == name and
+                    not field['relative'] and not field['addend'] and field['offset'] == message_addresses[name],
+                    f'Wrong message in {unit} at {site}')
 
     def calls_from(unit):
         return Counter(b['target']['external'] for b in by_unit[unit]['bindings'] if b['relative'])
@@ -272,7 +302,9 @@ def check_image(stage, rekit, path, *, demo=False):
     require(all(uses[key] == value for key, value in expected.items()), 'Changed board bindings')
     return dict(code=sum(size for _, size, _ in RANGES), scripts=sum(map(len, SCRIPT_UNITS.values())),
                 absolute=sum(count for _, _, count in RANGES),
-                relative=33 + sum(row[3] for row in GAME.values()))
+                relative=33 + sum(row[3] for row in GAME.values()),
+                initialized=sum(row[0] for row in STORAGE.values()),
+                message_sites=sum(len(sites) for sites in MESSAGE_SITES.values()))
 
 
 def check_crt(stage, rekit, runtime, path, demo=False):
@@ -325,7 +357,7 @@ def verify(stage, rekit, reference=None, controls=None):
     info = report(rekit, 'le-summary', path)
     require(info['sha256'] == digest and not info['issues'] and
             (info['header_offset'], info['objects'], info['pages'], info['records'],
-             info['unique_sites'], info['cross_page_sites']) == (header, 2, 10, records, records, 0),
+             info['unique_sites'], info['cross_page_sites']) == (header, 2, 11, records, records, 0),
             'Unexpected script executable or LE layout')
     result = dict(sha256=digest, records=info['records'], trial=check_image(stage, rekit, path),
                   runtime=check_crt(stage, rekit, runtime, path))

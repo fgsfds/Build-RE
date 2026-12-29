@@ -487,7 +487,9 @@ def targeted(args, names):
         import verify_menu_records
         import verify_plain_data
         import verify_runtime_tables
-        for verifier in (verify_hmi_state, verify_menu_records, verify_plain_data, verify_runtime_tables):
+        import verify_startup_data
+        for verifier in (verify_hmi_state, verify_menu_records, verify_plain_data,
+                         verify_runtime_tables, verify_startup_data):
             for name in sorted(set(verifier.UNITS).intersection(names)):
                 assert_fresh(args.build, {name})
                 parts = verifier.verify(name, exe, (args.build / (name + '.obj')).read_bytes())

@@ -46,7 +46,7 @@ All three profiles build every matched byte from source.
 The [optional comparison](docs/EXACT-BUILD.md#watcom-105-without-precompiled-code) selects library CODE only in place of standalone assembly.
 
 **Initialized DATA** is tracked separately. [C objects and assembly](docs/RECONSTRUCTION.md)
-supply 91,636 and 3,889 bytes respectively. GRAPH.LIB supplies
+supply 94,713 and 812 bytes respectively. GRAPH.LIB supplies
 9,406 bytes of font data outside CODE. The DOS/4G stub is also a separate binary input.
 
 **[Mixed (10.5 + 10.0a)](docs/EXACT-BUILD.md#optional-watcom-100a-modules)**

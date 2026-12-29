@@ -739,7 +739,8 @@ if ($Target -eq 'scripts') {
                    'prjhit', 'floupd', 'telterm', 'savboard', 'gamup', 'actdisp', 'actcomm',
                    'ptrl23', 'ptrl24', 'ptrl25', 'ptrl15', 'ptrl14', 'ptrl13', 'ptrl16', 'actmove',
                    'inside', 'updsect', 'krand', 'ksqrt', 'getangle', 'statadj', 'randcrt', 'intabs',
-                   'actstate', 'termdata', 'scrhost'
+                   'actstate', 'termdata', 'modtext', 'seqtexts', 'chgtext', 'acttext',
+                   'loadtext', 'hlttext', 'scrhost'
     $sources = @{
         'src/fate/empty_game_hooks.c' = 'lvlstub.c'
         'src/fate/level_scripts.c' = 'boards.c'
@@ -780,6 +781,13 @@ if ($Target -eq 'scripts') {
         'src/runtime/random.c' = 'randcrt.c'
         'src/fate/terminal_and_inventory_defaults.c' = 'termdata.c'
         'src/fate/terminal.h' = 'terminal.h'
+        'src/fate/levmods.h' = 'levmods.h'
+        'src/fate/level_modification_strings.c' = 'modtext.c'
+        'src/fate/sequence_messages.c' = 'seqtexts.c'
+        'src/fate/level_board_transition_messages.c' = 'chgtext.c'
+        'src/fate/restore_actor_message.c' = 'acttext.c'
+        'src/fate/board_loader_messages.c' = 'loadtext.c'
+        'src/fate/player_health_messages.c' = 'hlttext.c'
         'experiments/conventional/scrhost.c' = 'scrhost.c'
         'experiments/conventional/scripts.rsp' = 'scripts.rsp'
     }
@@ -1468,6 +1476,7 @@ if ($Watcom95) {
     $makeTarget += ' CC95=bin95\wcc386'
 }
 if ($Target -eq 'startup') { $makeTarget += ' RTPROC=1' }
+if ($Target -eq 'scripts') { $makeTarget += ' SCRLINK=1' }
 if ($legacyLink -and $Target -eq 'menus') { $makeTarget += ' CRT100=1' }
 if ($legacyLink -and $Target -eq 'frontend') { $makeTarget += ' GRAPH100=1' }
 if ($legacyLink -and ($runtimeStartup -or $Target -in 'updates', 'startup')) {

@@ -52,8 +52,8 @@ from reconstructed operands.
 - [Precompiled libraries](BINARY-DEPENDENCIES.md#complete-library-matches) supply
   0 bytes (0.000% of CODE) in the default build.
 - [Source DATA inventory](../tools/data/matching-initialized.json) covers
-  95,525 stored bytes. C objects supply 91,636 bytes
-  and assembled blocks supply 3,889 bytes.
+  95,525 stored bytes. C objects supply 94,713 bytes
+  and assembled blocks supply 812 bytes.
 - [Watcom font dependency](../tools/data/matching-graphics-font-dependency.json) supplies
   9,406 stored bytes from the pinned `GRAPH.LIB`.
 <!-- restoration-coverage:end -->
@@ -64,6 +64,31 @@ The [linked menu check](../experiments/conventional/check_menus.py)
 locates the eight zeroed shutdown flags using references from both
 CODE objects. The archive state has 20 possible byte matches before
 the verifier checks the consumers of all five fields.
+
+The [startup data check](../tools/verify_startup_data.py) covers 21 C
+objects with 3,077 stored bytes and 210 public definitions. It checks
+755 incoming loader references, including ten bytes inside the
+[PCX header](../src/engine/video_state_defaults.c) and the segment word of
+the far environment pointer. The [board loader](../src/fate/board_loader_messages.c)
+and [crusher diagnostics](../src/fate/crusher_runtime_strings.c) keep
+identical messages at separate addresses. The [input and pan table](../src/fate/audio_pan_defaults.c)
+retains unaligned input words and the original two intermediate pan values.
+Six string providers supply the [native script link](../experiments/conventional/README.md#linked-level-scripts).
+WLINK places them with 14 verified references from eight CODE objects.
+
+The [exit hooks](../src/runtime/exit_hooks.c) point to one empty return.
+The [FPU callback](../src/runtime/crt_startup_defaults.c) and the
+[two bitmap operations](../src/runtime/graphics_bitmap_defaults.c) use
+three further CODE entries. The checker resolves all six pointer fields
+from Watcom fixups, then compares the stored offsets and the addresses
+after loading. The [DOS EXEC selectors](../src/runtime/exec_defaults.c)
+are separate from the graphics selectors.
+
+The only assembled DATA consists of the two 384-byte real-mode handlers
+for [serial](../src/network/realcom.asm) and [IPX](../src/network/ipx_receive_callback.asm)
+and [44 alignment bytes](../src/runtime/remaining_initialized_data.asm).
+These stored bytes and the C objects above do not contribute to the
+CODE percentages.
 
 The largest groups of initialized C data are
 56,008 bytes of board navigation layouts, 4,112 bytes of [interaction state

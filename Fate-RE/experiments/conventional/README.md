@@ -1005,8 +1005,18 @@ WLINK also resolves `inside`, `updatesector`, `krand`, `ksqrt`, `getangle`,
 status adjustment and the runtime random generator. Earlier trials
 cover those helpers. The checker verifies the 2,431-byte
 [actor state](../../src/fate/actor_initial_state.c) and 3,864 bytes of
-terminal data, including field offsets used by the code. Neither
-the data nor the repeated functions add to CODE coverage.
+terminal data, including field offsets used by the code.
+
+Six C objects provide 1,132 bytes of [level modification](../../src/fate/level_modification_strings.c),
+[sequence](../../src/fate/sequence_messages.c), [transition](../../src/fate/level_board_transition_messages.c),
+[actor](../../src/fate/restore_actor_message.c), [board](../../src/fate/board_loader_messages.c)
+and [health](../../src/fate/player_health_messages.c) strings. WLINK adds two
+bytes of alignment before the health strings. The demo places them directly
+after the board strings. Check the 14 instruction operands against their
+own public addresses in both layouts. The two board errors and the two
+transition errors each share text but have distinct addresses. The eight
+initialized objects occupy 7,427 bytes. Data and repeated functions are
+excluded from the CODE total.
 
 The source-built [abs](../../src/runtime/integer_abs.c) and CLIB3R
 `labs` have identical seven-byte bodies. The checker distinguishes them
@@ -1020,9 +1030,11 @@ $b = .\experiments\conventional\build.ps1 -Watcom $watcom -Target scripts
 python experiments/conventional/check_scripts.py $a $rekit --repeat $b --reference work/reference.exe --controls work/exact
 ```
 
+The stage selects the board script rules with `SCRLINK=1` so DOS WMAKE
+can omit unrelated targets. Inside the stage run `wmake scripts SCRLINK=1`.
 To check the historical link, add `-Watcom100a $kit` to both commands.
 Both paths use WCC386 10.5. The [projectile comparison](../../docs/HISTORICAL-LINKING.md#projectile-compiler-control)
-explains why. Each pair of fresh stages reproduced all 32 objects and
+explains why. Each pair of fresh stages reproduced all 38 objects and
 the linked image. The 21 game objects contribute 19,738 bytes, 1,292
 absolute references and 337 relative calls. WLINK selects the same 58
 CLIB3R members by name and order in both trials.

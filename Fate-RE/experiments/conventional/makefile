@@ -136,8 +136,9 @@ startup.exe : gamecore.lib ksqrt.obj sprdefs.obj gchost.obj rtproc.lib rtbase.li
 startup.exe : .SYMBOLIC
     wmake startup.exe RTPROC=1 CC105=$(CC105)
 
-# DOS WMAKE has limited space for rules. The historical GRAPH stage
-# needs no board, navigation, string or stream subsystem targets.
+# DOS WMAKE runs out of rule space if the board scripts, streams and
+# GRAPH providers are all visible. Parse only the requested subsystem.
+!ifndef SCRLINK
 !ifndef GRAPH100
 paths : paths.exe routes.exe .SYMBOLIC
 
@@ -351,6 +352,7 @@ streams.exe : openflag.obj rtdoopen.obj rtclose.obj rtfread.obj rtfclose.obj rtt
     $(LD) @write.rsp @streams.rsp
 
 !endif
+!endif
 
 # Small model keeps the caller's selectors. Loop optimization uses the
 # ascending word-copy path and backward byte loop in the same function.
@@ -360,6 +362,7 @@ rtfmove.obj : rtfmove.c
 # Level hooks have distinct entry points even when they share a body.
 scripts : scripts.exe .SYMBOLIC
 
+!ifdef SCRLINK
 lvlstub.obj : lvlstub.c
     $(CC) lvlstub.c $(CFLAGS) /zm /fo=$@
 boards.obj : boards.c board5.c board7.c bsprite.h bgeom.h boardids.h boardini.h
@@ -404,6 +407,12 @@ ptrl16.obj : patrol.c
 actmove.obj : actmove.c
 intabs.obj : intabs.c
 termdata.obj : termdata.c terminal.h
+modtext.obj : modtext.c levmods.h
+seqtexts.obj : seqtexts.c
+chgtext.obj : chgtext.c
+acttext.obj : acttext.c
+loadtext.obj : loadtext.c
+hlttext.obj : hlttext.c
 scrhost.obj : scrhost.c boardids.h boardini.h bgeom.h bsprite.h
     $(CC) scrhost.c $(HOSTFLAGS) /fo=$@
 
@@ -411,8 +420,13 @@ scripts.exe : lvlstub.obj boards.obj brdsp.obj boardact.obj numboard.obj adjpsta
               prjhit.obj floupd.obj telterm.obj savboard.obj gamup.obj actdisp.obj actcomm.obj &
               ptrl23.obj ptrl24.obj ptrl25.obj ptrl15.obj ptrl14.obj ptrl13.obj ptrl16.obj actmove.obj &
               inside.obj updsect.obj krand.obj ksqrt.obj getangle.obj statadj.obj randcrt.obj intabs.obj &
-              actstate.obj termdata.obj scrhost.obj scripts.rsp
+              actstate.obj termdata.obj modtext.obj seqtexts.obj chgtext.obj acttext.obj &
+              loadtext.obj hlttext.obj scrhost.obj scripts.rsp
     $(LD) @scripts.rsp
+!else
+scripts.exe : .SYMBOLIC
+    wmake scripts.exe SCRLINK=1
+!endif
 
 # Board updates, input and slot transfers. Both directions use the same
 # record declarations and the same storage for the initialized fields.

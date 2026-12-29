@@ -35,21 +35,17 @@ long frame_old_x[16], frame_old_y[16], frame_old_z[16], frame_old_horizon[16], f
 short holding_sprite, held_sprite_type, held_sprite, map_x, map_scale_or_y;
 short turnspritelist[4096], activation_sprite_count, turnspritecnt, activation_sprite_index[4096];
 unsigned char activation_counter[16];
-char board_filename[128], error_buffer[256], restore_actor_sector_error[128], error_newline[2];
-char numbered_extension[8], custom_start_missing_numbered_board[64];
-char default_start_missing_numbered_board[64], level_names[32][20];
+char board_filename[128], error_buffer[256], level_names[32][20];
 
 long status_right_tenths[16], presentation_height, presentation_width;
 short viewed_player, status_minimum_width;
-char depleted_status_message[64], active_status_format[32];
-char status_message_buffer[256], status_depletion_sound[16];
+char status_message_buffer[256];
 
 short projectile_count, projectile_list[4096], moving_sprite_count, active_sequence_count;
 short float_sprite_count, float_sprite_list[512], close_hit_tile, displayed_weapon;
 long ticks_per_step, player_hit_x[16], player_hit_y[16];
 short player_hit_timer[16];
 unsigned char player_mode[16];
-char float_sprite_overflow[80], terminal_table_error[80], save_error[80], discard_error[80];
 long *restore_addresses[512], restore_values[512];
 
 unsigned char terminal_special_case, inventory_override_request, modified_levels[26];
@@ -62,7 +58,6 @@ short saved_effect_count, saved_status_flag, saved_item_enabled[8], saved_item_s
 short saved_item_alternate_stock[8], level_icons[26][3];
 struct { short sector_id, active; } level_sector_ids[26][32];
 struct { long x, y; } level_sector_x[26][32];
-char mod_extension[8];
 
 unsigned char previous_mode[ACTOR_SLOTS], actor_engaged[ACTOR_SLOTS], actor_has_fired[ACTOR_SLOTS];
 unsigned char actor_recovery_counter[ACTOR_SLOTS], actor_profile[ACTOR_SLOTS];
@@ -75,7 +70,6 @@ long actor_x[ACTOR_SLOTS], actor_y[ACTOR_SLOTS];
 
 unsigned short sqrtable[4096];
 short difficulty_divisor;
-char invalid_difficulty_message[80];
 
 static volatile int last_call;
 void update_board_3_script(void) { last_call = 3; }

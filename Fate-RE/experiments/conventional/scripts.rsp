@@ -8,4 +8,6 @@ file prjhit.obj,floupd.obj,telterm.obj,savboard.obj,gamup.obj,actdisp.obj,actcom
 file ptrl23.obj,ptrl24.obj,ptrl25.obj,ptrl15.obj,ptrl14.obj,ptrl13.obj,ptrl16.obj,actmove.obj
 file inside.obj,updsect.obj,krand.obj,ksqrt.obj,getangle.obj
 file statadj.obj,randcrt.obj,intabs.obj
-file actstate.obj,termdata.obj,scrhost.obj
+file actstate.obj,termdata.obj
+file modtext.obj,seqtexts.obj,chgtext.obj,acttext.obj,loadtext.obj,hlttext.obj
+file scrhost.obj

@@ -46,29 +46,9 @@ def build(nasm, destination, incremental=False):
             raise ValueError('Conflicting assembly output: '+binary)
         units[binary] = source
     # Executable instructions stored in original DATA, excluded from CODE totals.
-    units['level_modification_strings.bin'] = 'fate/level_modification_strings.asm'
-    units['crusher_runtime_strings.bin'] = 'fate/crusher_runtime_strings.asm'
-    units['crushed_sprite_strings.bin'] = 'fate/crushed_sprite_strings.asm'
-    units['network_startup_messages.bin'] = 'fate/network_startup_messages.asm'
     units['ipx_receive_callback.bin'] = 'network/ipx_receive_callback.asm'
-    units['video_state_defaults.bin'] = 'engine/video_state_defaults.asm'
-    units['audio_pan_defaults.bin'] = 'fate/audio_pan_defaults.asm'
     units['remaining_initialized_data.bin'] = 'runtime/remaining_initialized_data.asm'
-    units['crt_startup_defaults.bin'] = 'runtime/crt_startup_defaults.asm'
-    units['gameplay_mod_extension.bin'] = 'fate/gameplay_mod_extension.asm'
-    units['level_board_transition_messages.bin'] = 'fate/level_board_transition_messages.asm'
-    units['fate_error_newline.bin'] = 'fate/fate_error_newline.asm'
-    units['numbered_board_messages.bin'] = 'fate/numbered_board_messages.asm'
-    units['board_setup_messages.bin'] = 'fate/board_setup_messages.asm'
-    units['player_health_messages.bin'] = 'fate/player_health_messages.asm'
-    units['board_loader_messages.bin'] = 'fate/board_loader_messages.asm'
-    units['restore_actor_message.bin'] = 'fate/restore_actor_message.asm'
-    units['navigation_puzzle_defaults.bin'] = 'fate/navigation_puzzle_defaults.asm'
-    units['sprite_navigation_messages.bin'] = 'fate/sprite_navigation_messages.asm'
-    units['sprite_path_messages.bin'] = 'fate/sprite_path_messages.asm'
     units['realcom.bin'] = 'network/realcom.asm'
-    units['exit_hooks.bin'] = 'runtime/exit_hooks.asm'
-    units['graphics_bitmap_defaults.bin'] = 'runtime/graphics_bitmap_defaults.asm'
     version = subprocess.run([str(nasm), '-v'], check=True, capture_output=True,
                              text=True).stdout.strip()
     rows, reused = [], 0
