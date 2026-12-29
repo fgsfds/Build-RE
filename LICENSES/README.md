@@ -60,6 +60,19 @@ read, used the shared descriptors, and made the length adjustment wrap
 at 32 bits. [EPB's port declarations and arithmetic](https://github.com/fgsfds/EPB-RE/blob/e6f0e8fc3304e80f2119339dda911c621316aea6/src/audio/dma.c)
 provided a comparison.
 
+## Apogee sound-effect manager
+
+[Device detection](../src/c/detect_fx_device.c), [initialization](../src/c/fx_operation_00.c),
+[callback setup](../src/c/fx_operation_02.c), [pitch](../src/c/fx_operation_06.c),
+[VOC playback](../src/c/fx_operation_07.c) and [3D VOC playback](../src/c/fx_operation_08.c)
+adapt the corresponding routines in [LameDuke FX_MAN.C](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/audiolib/fx_man.c).
+The 2026-12-29 changes restore Lot7P's eight device numbers, driver
+signatures, error paths and unsigned distance arithmetic.
+Copyright (C) 1994 James R. Dose. All Rights Reserved.
+Copyright (C) 1994-1995 Apogee Software, Ltd.
+These files retain the [GPL version 2](GPL-2.0.txt) or later terms
+and warranty disclaimer.
+
 ## Apogee audio lists
 
 [`src/c/audio_list.c`](../src/c/audio_list.c) adapts `LL_AddNode` and

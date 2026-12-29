@@ -18,47 +18,6 @@ also differs. Callee contracts remain unqualified. Next: period call-result and
 argument-lifetime policy before more hints. Evidence:
 `work/sample-loader-research/EVIDENCE.JSON`.
 
-## Sound-effect playback dispatcher 07 — 248 bytes (`fx_operation_07`)
-
-Preserve seven arguments and `RET 12`; backend calls consume three, four, six
-or seven arguments. `watcom-9.5b-386` reaches the native size but chooses different
-argument homes, LEA instead of selector SHL, and a memory push instead of the
-native EBP load/push. Register constraints add a spill and grow the span to 280
-bytes. An EBP parameter constraint fails with E1122; its partial object is invalid.
-Next: period argument-lifetime and selector-scaling policy before further hints.
-Evidence: `work/fx07-research/EVIDENCE.JSON`.
-
-## Sound-effect playback dispatcher 08 — 280 bytes (`fx_operation_08`)
-
-Preserve six arguments, `RET 8`, and wrapping `255 - value`. Pinned 9.5b 386
-and 486/time trials emit 284/288 placed bytes; both use selector LEA instead of
-SHL. The inverse is computed before the bounds check with different argument
-homes. The 386 form uses four locals versus native eight; an ECX argument
-constraint retains four locals and grows the span. Next: source/control-flow and
-argument-lifetime evidence, rather than more target flags. Evidence:
-`work/fx08-research/EVIDENCE.JSON`.
-
-## Sound-effect callback dispatch — 116 bytes (`fx_operation_02`)
-
-The four backend entries are six-byte callback setters preserving all registers;
-the incoming EAX callback must remain explicit. `watcom-9.5b-386` emits 108–132
-placed bytes. Modeling the preserved EDX result adds saves/copies or moves zeroing
-into each case; a plain result local spills to the stack. Matching size alone
-does not recover the native common zero and separate returns. Next: period
-result-lifetime policy before further source variants. Evidence:
-`work/fx02-research/EVIDENCE.JSON`.
-
-## Sound-effect dispatcher 06 — 132 bytes (`fx_operation_06`)
-
-Both backend calls consume the incoming EAX handle and EDX value. Preserve the
-second case's comparison of the original handle with -1, independent of the
-returned result. `watcom-9.5b-386` reproduces the prefix but emits an extra
-EAX-to-EDX result copy after that call, shifting the remaining table targets;
-the placed span is 136 bytes. EAX return identities retain the copy; a case-local
-result removes it but adds a separate epilogue and inverts the branch. Next:
-establish backend clobbers and result-lifetime policy
-before more variants. Evidence: `work/fx06-research/EVIDENCE.JSON`.
-
 ## Timer frequency limiter — 36 bytes (`limit_timer_frequency`)
 
 9.5b 486/time reproduces the layout except four register MOV encodings; 9.01

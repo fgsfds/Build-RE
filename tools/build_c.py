@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 import subprocess
 
-from omf_leaf import (PITCH_UNITS, DMA_PORT_UNITS,
+from omf_leaf import (PITCH_UNITS, DMA_PORT_UNITS, FX_DISPATCH_UNITS,
                       GF1_NOTE_INIT, GF1_SCALE_NOTE, GF1_NOTE_LOOPS, GF1_MODULES, GF1_HEADERS,
                       GF1_BEND, GF1_CALC_VIBRATO, GF1_VIBRATO_TICK, GF1_CALC_FC, GF1_STOP_NOTE_VOICE,
                       GF1_VOICE_STATUS, GF1_NOTE_STATUS, GF1_WAIT_NOTE_VOICE, GF1_STOP_NOTE,
@@ -314,6 +314,13 @@ def dos_entry(stem):
     if ranges:
         result["inline_ranges"] = [list(span) for span in ranges]
     return result
+
+
+def fx_dispatch_entry(stem):
+    public, bindings, digest, size = FX_DISPATCH_UNITS[stem]
+    return dict(source=f"src/c/{stem}.c", symbol=public, size=size, sha256=digest,
+                profile="watcom-9.5b-audiolib", mixed32=declared_external_operands(bindings),
+                entry_offset=32, data_ranges=[[0, 32]])
 
 
 def audiolib_entry(stem):
@@ -2127,6 +2134,12 @@ REPLACEMENTS = {
             }
         ]
     },
+    "src/game/detect_fx_device.asm": fx_dispatch_entry("detect_fx_device"),
+    "src/game/fx_operation_00.asm": fx_dispatch_entry("fx_operation_00"),
+    "src/game/fx_operation_02.asm": fx_dispatch_entry("fx_operation_02"),
+    "src/game/fx_operation_06.asm": fx_dispatch_entry("fx_operation_06"),
+    "src/game/fx_operation_07.asm": fx_dispatch_entry("fx_operation_07"),
+    "src/game/fx_operation_08.asm": fx_dispatch_entry("fx_operation_08"),
     "src/game/fx_operation_05.asm": {
         "source": "src/c/fx_operation_05.c",
         "symbol": "lot7p_fx_operation_05_",

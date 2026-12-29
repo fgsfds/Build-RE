@@ -170,7 +170,7 @@ compiler or source. Retain copyright/license notices when adapting code; see
 | Source | Useful area |
 | --- | --- |
 | [Duke 3D Apogee audiolib](https://github.com/icculus/duke3d/tree/f5145b2a745853fede7635d1a1704e69578809ea/source/audiolib) | DMA, lists, tasks, pitch and music |
-| [LameDuke AudioLib](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/AUDIOLIB.md) | Pitch initialization, DMA port I/O, linked lists and compiler identification per library |
+| [LameDuke AudioLib](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/AUDIOLIB.md) | FX device management and playback, pitch initialization, DMA ports, linked lists and compiler identification |
 | [Build engine](https://github.com/icculus/buildengine/blob/f3dce0a10bff90e1ed5cf8ec186b3731237a86da/engine.c) | `animateoffs` and engine algorithms |
 | [LSPGDX sectors](https://gitlab.com/m210/LSPGDX/-/blob/b77dd5ef07713e6dd6e83cb49eccb234dcb88fc1/core/src/ru/m210projects/LSP/Sectors.java) | Gameplay tag names |
 | [LSPGroup archive parser](https://github.com/atsb/NuBuildGDX/blob/main/src/ru/m210projects/LSP/Types/LSPGroup.java) | Resource/map offset tables |
@@ -178,6 +178,16 @@ compiler or source. Retain copyright/license notices when adapting code; see
 | [Watcom formatter source](https://github.com/open-watcom/open-watcom-v2/blob/b97dd4e41d5565caf7a114202961235caa070836/bld/clib/streamio/c/prtf.c) | Formatter structure and variadic flow |
 | [Open Watcom code generator](https://github.com/open-watcom/open-watcom-v2/tree/dc1725f92cab73f92deec27a8d18c70bd3c96cfc/bld/cg/intel) | Descendant allocation/alignment/LEA policy |
 | [Watcom 11.0c guide](https://openwatcom.org/ftp/archive/11.0c/docs/cuserguide.pdf#page=280) | Auxiliary declarations; verify effects on the actual older compiler |
+
+The FX manager uses eight-entry switch tables before its public entry
+points. Check the eight case relocations and the indexed jump separately.
+The interface installs its callback at offset 939 through a relocated
+pointer. Each driver stores it in a different slot. Detection passes six
+Sound Blaster settings by value and the driver pops 24 bytes. The ordinary
+VOC and 3D VOC dispatchers pop 12 and 8 bytes respectively. Preserving
+the live arguments across the pushes reproduces Watcom's choice of EBP.
+For UltraSound pitch changes, test the incoming handle for `-1` and return
+the driver's status unchanged. See [FX source credits](../LICENSES/README.md#apogee-sound-effect-manager).
 
 For pitch conversion, [compare the whole module](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/TRADE_METHODS.md)
 and its constant segment. Watcom 10.0 can reproduce the instructions with

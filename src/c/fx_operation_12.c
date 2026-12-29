@@ -1,6 +1,7 @@
 /* Preserve backend shutdown results, error mapping and the default zero return. */
 typedef char fx_model[(sizeof(int)==4) ? 1 : -1];
-extern volatile int lot7p_fx_device,lot7p_fx_error;
+extern volatile int lot7p_fx_device;
+extern int lot7p_fx_error;
 extern int lot7p_fx12_backend0(void);
 #pragma aux lot7p_fx12_backend0 value [eax] modify exact [eax]
 extern int lot7p_fx12_backend5(void);

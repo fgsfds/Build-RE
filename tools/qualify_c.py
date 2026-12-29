@@ -13,7 +13,7 @@ from pathlib import Path
 
 from build_c import REPLACEMENTS, compile_replacements, bind_replacement, Rel32Fragment, Abs32Fragment, Mixed32Fragment
 from le import parse as parse_le
-from omf_leaf import Abs32Binding, Mixed32Binding, FADE_TICK_TEMPLATE, FORMAT_PARSER_MODULE_TEMPLATE
+from omf_leaf import Abs32Binding, Mixed32Binding, FADE_TICK_TEMPLATE, FORMAT_PARSER_MODULE_TEMPLATE, FX_DISPATCH_UNITS
 from verify import (ART_RUNTIME_OFFSETS, COMMUNICATIONS_COPY_OFFSETS, ENGINE_DATA_LAYOUT,
                     ENGINE_HELPER_LAYOUTS, IPX_INIT_LAYOUT, RESTORE_DS_OFFSETS,
                     MAIN_RESOURCES, MAP_LOAD_LAYOUT, RESOURCE_SYMBOLS, RUNTIME_GLOBALS, TARGETS,
@@ -6975,16 +6975,160 @@ def audiolib_targets(fragment, unit, row, edition, start, defines, blob, pages, 
             obj, target, width = addresses[key]
             expected[offset] = (obj, target, width)
             delta = target - start if obj == 1 else None
-            if obj == 2:
+            if key == "FX_CONFIGURATION_VALUE":
+                delta = 0x11ec  # Mix rate is a BSS displacement from MAP_VERSION.
+            elif obj == 2:
                 values[key] = target
             field = dict(symbol=key, target=obj, width=width, delta=delta, sites=[])
             fields.setdefault(key, field)["sites"].append(offset)
             absolute.append(dict(record, target_object=obj, target_offset=target, record_width=width))
 
-    if (edition.get("fields", row["fields"]) != list(fields.values()) or edition["values"] != values
+    layout_fields = list(fields.values())
+    if row["source"] in FX_DISPATCH_UNITS:
+        # The independent layout describes the jump base just before the
+        # error field. All eight destinations follow the external operands.
+        source = f"src/game/{row['source']}.asm"
+        for site, delta in fragment.internal_targets:
+            expected[site] = (1, start + delta, 4)
+            absolute.append(dict(offset=site, symbol="CODE_BASE", target_source=source, internal=True,
+                                 target_object=1, target_offset=start+delta, record_width=4))
+            if site < 32:
+                label = f"TABLE_TARGET_{site // 4}"
+                index = len(layout_fields)
+            else:
+                label = ("FX_DETECTION_TABLE" if row["source"] == "detect_fx_device"
+                         else row["source"].upper() + "_TABLE")
+                index = len(fields) - 1
+            layout_fields.insert(index, dict(symbol=label, target=1, width=4, delta=delta, sites=[site]))
+
+    if (edition.get("fields", row["fields"]) != layout_fields or edition["values"] != values
             or edition["calls"] != calls or defines != dict(calls, CODE_BASE=start)):
         raise ValueError("AudioLib operands disagree with the original layout")
     defines.update({key: addresses[key][1] for key in fields})
+    return expected, absolute, relative
+
+
+# Entry offsets within independently placed driver modules. Four callback
+# setters consist of a direct store and RET. The other drivers have distinct
+# prologues and the two VOC calls also discard stacked arguments.
+FX_DRIVER_ENTRIES = {
+    "FUNCTION_275D8": ("26954", 4608, 3204, bytes.fromhex("535152565755")),
+    "FUNCTION_277D0": ("26954", 4608, 3708, bytes.fromhex("5351833d")),
+    "FUNCTION_278D4": ("26954", 4608, 3968, bytes.fromhex("535152565783")),
+    "FUNCTION_27860": ("26954", 4608, 3852, bytes.fromhex("535189c389d1")),
+    "FUNCTION_28654": ("query_27ba0", 3187, 2740, bytes.fromhex("535152833d")),
+    "FUNCTION_28468": ("query_27ba0", 3187, 2248, bytes.fromhex("5389c3833d")),
+    "FUNCTION_28F6C": ("query_28d40", 1249, 556, bytes.fromhex("53515289c383")),
+    "FUNCTION_2A50A": ("dispatch_29ebd", 3683, 1613, bytes.fromhex("56575583ec0c")),
+    "FUNCTION_2B14C": ("dispatch_2ad20", 1198, 1068, bytes.fromhex("515256578b15")),
+    "FUNCTION_28C60": ("query_28820", 1297, 1088, bytes.fromhex("53515257558b")),
+    "FUNCTION_2B448": ("query_2b1d0", 832, 632, bytes.fromhex("535152565755")),
+    "FUNCTION_2A218": ("dispatch_29ebd", 3683, 859, bytes.fromhex("56575589c683")),
+    "FUNCTION_2A504": ("dispatch_29ebd", 3683, 1607, b"\xa3"),
+    "FUNCTION_2B144": ("dispatch_2ad20", 1198, 1060, b"\xa3"),
+    "FUNCTION_28C58": ("query_28820", 1297, 1080, b"\xa3"),
+    "FUNCTION_2B440": ("query_2b1d0", 832, 624, b"\xa3"),
+    "FUNCTION_29B20": ("dispatch_29795", 1344, 907, bytes.fromhex("535156575583")),
+    "FUNCTION_2AAC8": ("dispatch_29ebd", 3683, 3083, bytes.fromhex("53575589d3e8")),
+    "FUNCTION_2A090": ("dispatch_29ebd", 3683, 467, bytes.fromhex("5589e5565783")),
+    "FUNCTION_2AED4": ("dispatch_2ad20", 1198, 436, bytes.fromhex("56575583ec08")),
+    "FUNCTION_28A9C": ("query_28820", 1297, 636, bytes.fromhex("56575589c689")),
+    "FUNCTION_2B398": ("query_2b1d0", 832, 456, bytes.fromhex("5156575589c1")),
+}
+
+
+def fx_dispatch_targets(fragment, row, edition, start, version, name, defines, blob):
+    from build_c import fx_dispatch_entry
+    from omf_leaf import FX_DISPATCH_TYPES, FX_DISPATCH_UNITS
+
+    stem = row["source"]
+    key = version, name
+    unit = FX_DISPATCH_UNITS[stem]
+    source = f"src/game/{stem}.asm"
+    if (type(fragment) is not FX_DISPATCH_TYPES[stem] or len(fragment) != unit[3]
+            or REPLACEMENTS[source] != fx_dispatch_entry(stem)):
+        raise ValueError("Wrong FX dispatcher, public or jump table")
+    manifest, image = pinned_image(blob, key)
+    layout, pages, data_at = parse(blob)
+
+    def placed(owner, size):
+        return complete_placement(image, manifest, f"src/game/{owner}.asm", size) - data_at
+
+    if placed(stem, len(fragment)) != start:
+        raise ValueError("Displaced FX dispatcher")
+    # The hardware initializer, selector and dispatchers occupy consecutive
+    # contributions. Pitch and non-spatial VOC have no direct caller here.
+    cursor = placed("fx_error_message", 236) + 236
+    for owner, size in (("detect_fx_device", 460), ("fx_operation_00", 256), ("fx_operation_01", 136),
+                        ("fx_operation_02", 116), ("fx_operation_03", 100), ("fx_operation_04", 80),
+                        ("fx_operation_05", 140), ("fx_operation_06", 132), ("fx_operation_07", 248),
+                        ("fx_operation_08", 280), ("fx_operation_09", 156)):
+        if placed(owner, size) != cursor:
+            raise ValueError("Wrong FX driver manager boundaries")
+        cursor += size
+    callers = {"fx_operation_02": 1047, "fx_operation_08": 1325,
+               "detect_fx_device": 1355, "fx_operation_00": 1429}
+    if stem in callers:
+        size = (2210, 2439, 2054, 2262)[DOS_ORDER.index(key)]
+        caller = placed("early_video_interface", size)
+        call = caller + callers[stem] + (size == 2054)
+        if stem == "fx_operation_02":
+            # The interface installs its own callback at driver startup.
+            at = data_at + call
+            if blob[at-5:at] != b"\xb8" + struct.pack("<I", caller + 939):
+                raise ValueError("Wrong FX startup callback")
+            require_canonical_page_fixups(pages, call - 4, 4, {0: (1, caller + 939, 2)})
+        direct_transfer(blob, pages, data_at, call, b"\xe8", start + 32)
+
+    page = layout.code_pages * 4096
+    state = placed("runtime_initialized_state", 864) - page
+    device = state + 44
+    stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
+    if (device % 4 or not 0 <= device <= min(stored, layout.data_size, 0x10000) - 8
+            or blob[data_at+page+device:data_at+page+device+8] != struct.pack("<ii", -1, 0)):
+        raise ValueError("Wrong FX device or error slot")
+    require_no_intersecting_fixups(pages, page + device, 8)
+    addresses = {"FX_DEVICE": (2, device, 2), "FX_ERROR": (2, device + 4, 2)}
+    if stem == "fx_operation_00":
+        rate = MAP_LOAD_LAYOUT[key][6] + 0x11ec
+        if rate % 4 or not stored <= rate <= layout.data_size - 4:
+            raise ValueError("FX mix rate outside aligned BSS")
+        data_reference(blob, pages, data_at, start + 51, b"\x89\x0d", rate, 4)
+        data_reference(blob, pages, data_at, start + 94, b"\x8b\x15", rate, 4)
+        addresses["FX_CONFIGURATION_VALUE"] = (2, rate, 4)
+
+    cleanup = {"FUNCTION_277D0": (0x8d, 24), "FUNCTION_2A090": (0x185, 12),
+               "FUNCTION_2A218": (0x97, 8), "FUNCTION_2AED4": (0x136, 8)}
+    entries = {}
+    for binding in unit[1]:
+        if binding.kind != "rel32":
+            continue
+        function = binding.define
+        owner, size, offset, prologue = FX_DRIVER_ENTRIES[function]
+        target = placed("audio_backend_" + owner, size) + offset
+        first = data_at + target
+        if (binding.target_source != f"src/game/audio_backend_{owner}.asm"
+                or blob[first:first+len(prologue)] != prologue):
+            raise ValueError("Wrong FX driver entry")
+        if stem == "fx_operation_02":
+            driver = placed("sound_driver_data", 2044) - page
+            slot = {"FUNCTION_2A504": driver + 64, "FUNCTION_2B144": driver + 88,
+                    "FUNCTION_28C58": state + 792, "FUNCTION_2B440": driver + 100}[function]
+            data_reference(blob, pages, data_at, target + 1, b"\xa3", slot, 2)
+            if blob[first+5] != 0xc3 or blob[data_at+page+slot:data_at+page+slot+4] != bytes(4):
+                raise ValueError("Incorrect FX callback store or initial pointer")
+            require_no_intersecting_fixups(pages, page + slot, 4)
+        if function in cleanup:
+            ret, count = cleanup[function]
+            if blob[first+ret:first+ret+3] != b"\xc2" + struct.pack("<H", count):
+                raise ValueError("Wrong FX driver argument cleanup")
+            require_no_intersecting_fixups(pages, target + ret, 3)
+        entries[function] = target
+
+    expected, absolute, relative = audiolib_targets(fragment, unit, row, edition, start, defines,
+                                                    blob, pages, data_at, addresses, entries)
+    for target, binding in zip(relative, (b for b in unit[1] if b.kind == "rel32")):
+        target["interior_offset"] = FX_DRIVER_ENTRIES[binding.define][2]
     return expected, absolute, relative
 
 
@@ -7057,6 +7201,8 @@ def pitch_targets(fragment, row, edition, start, version, name, defines, blob):
 
 def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve mixed absolute and self-relative references against each image."""
+    if row.get("source") in FX_DISPATCH_UNITS:
+        return fx_dispatch_targets(fragment, row, edition, start, version, name, defines, blob)
     if row.get("source") in ("dma_program_transfer", "dma_current_address", "dma_remaining_count"):
         return dma_port_targets(fragment, row, edition, start, version, name, defines, blob)
     if row.get("source") in ("build_pitch_table", "pitch_scale"):
@@ -10981,7 +11127,14 @@ def _qualify(reference, replacements):
         if row['source']=='fx_operation_04':require_fx04_editions(row)
         if row['source']=='fx_operation_05':require_fx05_editions(row)
         if row['source']=='fx_operation_11':require_fx11_editions(row)
+        if row["source"] in FX_DISPATCH_UNITS:
+            keys = [(ed["version"], ed["name"]) for ed in row["editions"]]
+            size = FX_DISPATCH_UNITS[row["source"]][3]
+            if (len(keys) != 4 or set(keys) != set(DOS_ORDER) or row["size"] != size
+                    or any(ed.get("size", size) != size for ed in row["editions"])):
+                raise ValueError("FX dispatch requires four complete editions")
         physical_audit = dos_service or runtime_helper or voice_memory or row["source"] in (
+            *FX_DISPATCH_UNITS,
             "build_pitch_table", "pitch_scale", "dma_program_transfer", "dma_current_address", "dma_remaining_count",
             "music_runtime_error_message", "initialize_runtime_callbacks", "shared_library_2dc8e",
             "shared_library_2dc62", "voice_support_35be8", "voice_support_35bfb", "available_stack_bytes",

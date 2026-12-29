@@ -1,6 +1,7 @@
 /* Preserve native register arguments, backend errors and complete device dispatch. */
 typedef char fx_model[(sizeof(int)==4) ? 1 : -1];
-extern volatile int lot7p_fx_device,lot7p_fx_error;
+extern volatile int lot7p_fx_device;
+extern int lot7p_fx_error;
 extern int lot7p_fx05_backend0(int,int,int,int);
 #pragma aux lot7p_fx05_backend0 parm [eax] [edx] [ebx] [ecx] value [eax] modify exact [eax ebx ecx edx]
 extern int lot7p_fx05_backend2(int,int);

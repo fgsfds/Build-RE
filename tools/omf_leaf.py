@@ -476,6 +476,107 @@ class SwitchTableFragment(Mixed32Fragment):
         return bytes(code)
 
 
+# AudioLib switch tables use 32-bit destinations within the same CODE
+# contribution. The ninth internal fixup addresses the table itself.
+class DetectFxFragment(SwitchTableFragment):
+    internal_targets = tuple((4*i, t) for i, t in enumerate((74, 191, 253, 272, 272, 303, 362, 253))) + ((70, 0),)
+
+
+class Fx00Fragment(SwitchTableFragment):
+    internal_targets = tuple((4*i, t) for i, t in enumerate((72, 72, 168, 231, 231, 136, 72, 199))) + ((68, 0),)
+
+
+class Fx02Fragment(SwitchTableFragment):
+    internal_targets = tuple((4*i, t) for i, t in enumerate((55, 55, 75, 95, 95, 65, 55, 85))) + ((51, 0),)
+
+
+class Fx06Fragment(SwitchTableFragment):
+    internal_targets = tuple((4*i, t) for i, t in enumerate((57, 57, 129, 113, 113, 88, 57, 129))) + ((53, 0),)
+
+
+class Fx07Fragment(SwitchTableFragment):
+    internal_targets = tuple((4*i, t) for i, t in enumerate((72, 72, 156, 226, 226, 118, 72, 191))) + ((68, 0),)
+
+
+class Fx08Fragment(SwitchTableFragment):
+    internal_targets = tuple((4*i, t) for i, t in enumerate((90, 90, 178, 256, 256, 133, 90, 218))) + ((86, 0),)
+
+
+FX_DISPATCH_TYPES = {
+    "detect_fx_device": DetectFxFragment, "fx_operation_00": Fx00Fragment, "fx_operation_02": Fx02Fragment,
+    "fx_operation_06": Fx06Fragment, "fx_operation_07": Fx07Fragment, "fx_operation_08": Fx08Fragment,
+}
+
+
+def fx_dispatch_bindings(number, device, errors, calls):
+    state = "src/game/runtime_initialized_state.asm"
+    operands = [Mixed32Binding("abs32", device, "_lot7p_fx_device", "FX_DEVICE", state)]
+    operands.extend(Mixed32Binding("abs32", offset, "_lot7p_fx_error", "FX_ERROR", state)
+                    for offset in errors)
+    if number == "00":
+        operands.extend(Mixed32Binding("abs32", offset, "_lot7p_fx_mix_rate", "FX_CONFIGURATION_VALUE",
+                                       "src/game/fx_operation_00.asm") for offset in (51, 94))
+    for offset, index, function, owner in calls:
+        driver = f"fx{number}_backend{index}" if number else index
+        operands.append(Mixed32Binding("rel32", offset, f"lot7p_{driver}_", f"FUNCTION_{function}",
+                                       f"src/game/audio_backend_{owner}.asm"))
+    return tuple(sorted(operands, key=lambda field: field.offset))
+
+
+FX_DISPATCH_UNITS = {
+    "detect_fx_device": ("lot7p_detect_fx_device_", fx_dispatch_bindings(None, 41, (97, 148, 212, 324, 378, 445), (
+        (77, "blaster_get_env", "275D8", "26954"), (123, "blaster_configure", "277D0", "26954"),
+        (128, "blaster_init", "278D4", "26954"), (176, "blaster_info", "27860", "26954"),
+        (192, "pas_init", "28654", "query_27ba0"), (238, "pas_info", "28468", "query_27ba0"),
+        (304, "fx00_backend5", "2B14C", "dispatch_2ad20"), (368, "sound_source_init", "28F6C", "query_28d40"))),
+        "a708d6646e704a948462028960374f612d60816ddc2d9f0b86f3b191abc20081", 460),
+    "fx_operation_00": ("lot7p_fx_operation_00_", fx_dispatch_bindings("00", 43, (125, 157, 179, 220, 243), (
+        (101, 0, "2A50A", "dispatch_29ebd"), (137, 5, "2B14C", "dispatch_2ad20"),
+        (169, 2, "28C60", "query_28820"), (200, 7, "2B448", "query_2b1d0"))),
+        "f798c660ef4c68ce9521627ddb463157ef47f4ebbb8549c9fc5b9dbe22a26fda", 256),
+    "fx_operation_02": ("lot7p_fx_operation_02_", fx_dispatch_bindings("02", 36, (97,), (
+        (56, 0, "2A504", "dispatch_29ebd"), (66, 5, "2B144", "dispatch_2ad20"),
+        (76, 2, "28C58", "query_28820"), (86, 7, "2B440", "query_2b1d0"))),
+        "d21aa6a006e16462d0a222f28bf171669d5a9687c0a7fbff1256c2632f3297df", 116),
+    "fx_operation_06": ("lot7p_fx_operation_06_", fx_dispatch_bindings("06", 38, (81, 102, 125), (
+        (60, 0, "29B20", "dispatch_29795"), (91, 5, "2AAC8", "dispatch_29ebd"))),
+        "3dcfc6bf082918c44ab0639e385924c6c7ae1398998fad2600c58a82e0c80d49", 132),
+    "fx_operation_07": ("lot7p_fx_operation_07_", fx_dispatch_bindings("07", 49, (99, 146, 181, 216, 228), (
+        (84, 0, "2A090", "dispatch_29ebd"), (125, 5, "2AED4", "dispatch_2ad20"),
+        (161, 2, "28A9C", "query_28820"), (196, 7, "2B398", "query_2b1d0"))),
+        "d09ceefdcf6544d425cb77d70deb81166f7d8b1cbecce16c384b5a25cca6003c", 248),
+    "fx_operation_08": ("lot7p_fx_operation_08_", fx_dispatch_bindings("08", 50, (120, 165, 205, 243, 258), (
+        (95, 0, "2A218", "dispatch_29ebd"), (140, 5, "2AED4", "dispatch_2ad20"),
+        (185, 2, "28A9C", "query_28820"), (223, 7, "2B398", "query_2b1d0"))),
+        "ff3896cc825ad17443d4c3cad2d023b7b0dfd94ed4db8cd8751d3ad0bbde12b7", 280),
+}
+
+
+def fx_dispatch_records(stem, code):
+    public, operands, _, size = FX_DISPATCH_UNITS[stem]
+    cuts = {"detect_fx_device": (173, 345), "fx_operation_00": (173,),
+            "fx_operation_07": (174,), "fx_operation_08": (172,)}
+    exports = ()
+    if stem != "detect_fx_device":
+        # The next public requests the original alignment. Check its
+        # complete return sequence, then exclude it from the matched span.
+        exports = ((f"lot7p_fx{stem[-2:]}_end_", size),)
+        code += b"\x31\xc0\xc3"
+    return framed_external_records(public, code, operands, None, (b"C:\\LEAF.C",),
+                                   cuts.get(stem, ()), entry_offset=32,
+                                   internal=FX_DISPATCH_TYPES[stem].internal_targets, exports=exports)
+
+
+def extract_fx_dispatch(blob, stem, symbol, bindings):
+    public, operands, digest, size = FX_DISPATCH_UNITS[stem]
+    records = read_legacy_flat_records(blob, (b"C:\\LEAF.C",))
+    code = b"".join(d[5:] for t, d in records if t == 0xa1 and d[:1] == b"\1")[:size]
+    if (symbol != public or bindings != operands or sha256(code).hexdigest() != digest
+            or records != fx_dispatch_records(stem, code)):
+        raise ValueError("Incorrect AudioLib device dispatch object")
+    return FX_DISPATCH_TYPES[stem](code, bindings)
+
+
 class Fx11Fragment(SwitchTableFragment):
     internal_targets=((0, 60), (4, 60), (8, 126), (12, 188), (16, 188), (20, 95), (24, 60), (28, 157), (56, 0))
 
@@ -3247,7 +3348,7 @@ def pinned_mixed_bindings(records):
     if not isinstance(records, list) or not all(isinstance(item, dict) and type(item.get("offset")) is int
                                                 and type(item.get("symbol_addend", 0)) is int for item in records):
         return None
-    for _, bindings, _, _ in (*PITCH_UNITS.values(), *DMA_PORT_UNITS.values()):
+    for _, bindings, _, _ in (*PITCH_UNITS.values(), *DMA_PORT_UNITS.values(), *FX_DISPATCH_UNITS.values()):
         if records == declared_external_operands(bindings):
             return bindings
     for bindings in MATH_OPERANDS | SUPPORT_OPERANDS | PROLOGUE_OPERANDS | SPACEWARE_OPERANDS | MOUSE_OPERANDS:
@@ -8179,6 +8280,9 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    for stem, (public, operands, _, _) in FX_DISPATCH_UNITS.items():
+        if symbol == public or bindings == operands:
+            return extract_fx_dispatch(blob, stem, symbol, bindings)
     if any(symbol == public or bindings == operands for public, operands, _, _ in DMA_PORT_UNITS.values()):
         return extract_dma_port(blob, symbol, bindings)
     if symbol in (PITCH_PUBLIC, PITCH_SCALE_PUBLIC) or bindings in (PITCH_BINDINGS, PITCH_SCALE_BINDINGS):
