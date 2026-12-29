@@ -21613,5 +21613,1707 @@
         }
       }
     }
+  },
+  {
+    "name": "fx_man",
+    "source": "audio/fx_man",
+    "flags": "/omaxnet /zp4 /5r /s /bt=dos /mf /r",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "0ecee389b35d1c6af4027f0fe32fb7b0afaf515144b762410699c4f662b571fe",
+          "section": 1
+        },
+        "address": 606448,
+        "section": 1,
+        "bindings": {
+          "@segment:_TEXT": [
+            1,
+            540912
+          ],
+          "_FX_ErrorCode": [
+            3,
+            72460
+          ],
+          "@segment:CONST": [
+            3,
+            21132
+          ],
+          "BLASTER_ErrorString_": [
+            1,
+            545980
+          ],
+          "_FX_SoundDevice": [
+            3,
+            72456
+          ],
+          "PAS_ErrorString_": [
+            1,
+            500960
+          ],
+          "SOUNDSCAPE_ErrorString_": [
+            1,
+            495452
+          ],
+          "GUSWAVE_ErrorString_": [
+            1,
+            533244
+          ],
+          "SS_ErrorString_": [
+            1,
+            493444
+          ],
+          "MV_ErrorString_": [
+            1,
+            511097
+          ],
+          "USER_CheckParameter_": [
+            1,
+            491856
+          ],
+          "BLASTER_Init_": [
+            1,
+            551944
+          ],
+          "BLASTER_GetCardInfo_": [
+            1,
+            550640
+          ],
+          "PAS_Init_": [
+            1,
+            505260
+          ],
+          "PAS_GetCardInfo_": [
+            1,
+            504100
+          ],
+          "SOUNDSCAPE_GetCardInfo_": [
+            1,
+            497036
+          ],
+          "GUSWAVE_Init_": [
+            1,
+            537880
+          ],
+          "SS_Init_": [
+            1,
+            494436
+          ],
+          "SS_Shutdown_": [
+            1,
+            494656
+          ],
+          "BLASTER_GetEnv_": [
+            1,
+            550044
+          ],
+          "BLASTER_SetCardSettings_": [
+            1,
+            550432
+          ],
+          "_FX_Installed": [
+            3,
+            72464
+          ],
+          "FX_Shutdown_": [
+            1,
+            542232
+          ],
+          "LL_LockMemory_": [
+            1,
+            532076
+          ],
+          "_FX_MixRate": [
+            3,
+            2557920
+          ],
+          "MV_Init_": [
+            1,
+            519759
+          ],
+          "LL_UnlockMemory_": [
+            1,
+            532056
+          ],
+          "MV_Shutdown_": [
+            1,
+            520668
+          ],
+          "MV_SetCallBack_": [
+            1,
+            519495
+          ],
+          "BLASTER_CardHasMixer_": [
+            1,
+            549580
+          ],
+          "BLASTER_SetVoiceVolume_": [
+            1,
+            549072
+          ],
+          "PAS_SetPCMVolume_": [
+            1,
+            503628
+          ],
+          "MV_SetVolume_": [
+            1,
+            519277
+          ],
+          "GUSWAVE_SetVolume_": [
+            1,
+            534828
+          ],
+          "MV_GetVolume_": [
+            1,
+            519489
+          ],
+          "GUSWAVE_GetVolume_": [
+            1,
+            534964
+          ],
+          "BLASTER_GetVoiceVolume_": [
+            1,
+            548908
+          ],
+          "PAS_GetPCMVolume_": [
+            1,
+            503740
+          ],
+          "MV_SetReverseStereo_": [
+            1,
+            519501
+          ],
+          "MV_GetReverseStereo_": [
+            1,
+            519507
+          ],
+          "MV_SetReverb_": [
+            1,
+            515369
+          ],
+          "MV_SetFastReverb_": [
+            1,
+            515432
+          ],
+          "MV_GetMaxReverbDelay_": [
+            1,
+            515474
+          ],
+          "MV_GetReverbDelay_": [
+            1,
+            515483
+          ],
+          "MV_SetReverbDelay_": [
+            1,
+            515507
+          ],
+          "MV_VoiceAvailable_": [
+            1,
+            514409
+          ],
+          "MV_SetPan_": [
+            1,
+            515199
+          ],
+          "MV_SetPitch_": [
+            1,
+            514529
+          ],
+          "MV_SetFrequency_": [
+            1,
+            514638
+          ],
+          "MV_PlayVOC_": [
+            1,
+            518645
+          ],
+          "MV_PlayLoopedVOC_": [
+            1,
+            518683
+          ],
+          "MV_PlayWAV_": [
+            1,
+            517630
+          ],
+          "MV_PlayLoopedWAV_": [
+            1,
+            517838
+          ],
+          "MV_PlayVOC3D_": [
+            1,
+            518479
+          ],
+          "MV_PlayWAV3D_": [
+            1,
+            517669
+          ],
+          "MV_PlayRaw_": [
+            1,
+            517327
+          ],
+          "MV_PlayLoopedRaw_": [
+            1,
+            517368
+          ],
+          "MV_Pan3D_": [
+            1,
+            515262
+          ],
+          "MV_VoicePlaying_": [
+            1,
+            513925
+          ],
+          "MV_VoicesPlaying_": [
+            1,
+            514135
+          ],
+          "MV_Kill_": [
+            1,
+            514022
+          ],
+          "MV_KillAllVoices_": [
+            1,
+            513966
+          ],
+          "MV_StartDemandFeedPlayback_": [
+            1,
+            517048
+          ],
+          "MV_StartRecording_": [
+            1,
+            516735
+          ],
+          "MV_StopRecord_": [
+            1,
+            516994
+          ],
+          "@segment:_DATA": [
+            3,
+            72456
+          ],
+          "@segment:_BSS": [
+            3,
+            2557920
+          ],
+          "_FX_Text": [
+            3,
+            21132
+          ]
+        },
+        "instruction_ranges": [
+          [
+            84,
+            205
+          ],
+          [
+            340,
+            419
+          ],
+          [
+            760,
+            101
+          ],
+          [
+            864,
+            157
+          ],
+          [
+            1072,
+            200
+          ],
+          [
+            1320,
+            103
+          ],
+          [
+            1472,
+            53
+          ],
+          [
+            1576,
+            77
+          ],
+          [
+            1704,
+            65
+          ],
+          [
+            1772,
+            5
+          ],
+          [
+            1780,
+            5
+          ],
+          [
+            1788,
+            5
+          ],
+          [
+            1796,
+            5
+          ],
+          [
+            1804,
+            5
+          ],
+          [
+            1812,
+            5
+          ],
+          [
+            1820,
+            5
+          ],
+          [
+            1828,
+            30
+          ],
+          [
+            1860,
+            30
+          ],
+          [
+            1892,
+            30
+          ],
+          [
+            1924,
+            115
+          ],
+          [
+            2040,
+            115
+          ],
+          [
+            2156,
+            159
+          ],
+          [
+            2316,
+            73
+          ],
+          [
+            2392,
+            29
+          ],
+          [
+            2424,
+            5
+          ],
+          [
+            2432,
+            5
+          ],
+          [
+            2440,
+            114
+          ],
+          [
+            2556,
+            66
+          ],
+          [
+            2624,
+            24
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 6,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ]
+      },
+      "update": {
+        "omf": {
+          "sha256": "0ecee389b35d1c6af4027f0fe32fb7b0afaf515144b762410699c4f662b571fe",
+          "section": 1
+        },
+        "address": 595376,
+        "section": 1,
+        "bindings": {
+          "@segment:_TEXT": [
+            1,
+            529840
+          ],
+          "_FX_ErrorCode": [
+            3,
+            72620
+          ],
+          "@segment:CONST": [
+            3,
+            21168
+          ],
+          "BLASTER_ErrorString_": [
+            1,
+            534908
+          ],
+          "_FX_SoundDevice": [
+            3,
+            72616
+          ],
+          "PAS_ErrorString_": [
+            1,
+            489888
+          ],
+          "SOUNDSCAPE_ErrorString_": [
+            1,
+            484380
+          ],
+          "GUSWAVE_ErrorString_": [
+            1,
+            522172
+          ],
+          "SS_ErrorString_": [
+            1,
+            482372
+          ],
+          "MV_ErrorString_": [
+            1,
+            500025
+          ],
+          "USER_CheckParameter_": [
+            1,
+            480784
+          ],
+          "BLASTER_Init_": [
+            1,
+            540872
+          ],
+          "BLASTER_GetCardInfo_": [
+            1,
+            539568
+          ],
+          "PAS_Init_": [
+            1,
+            494188
+          ],
+          "PAS_GetCardInfo_": [
+            1,
+            493028
+          ],
+          "SOUNDSCAPE_GetCardInfo_": [
+            1,
+            485964
+          ],
+          "GUSWAVE_Init_": [
+            1,
+            526808
+          ],
+          "SS_Init_": [
+            1,
+            483364
+          ],
+          "SS_Shutdown_": [
+            1,
+            483584
+          ],
+          "BLASTER_GetEnv_": [
+            1,
+            538972
+          ],
+          "BLASTER_SetCardSettings_": [
+            1,
+            539360
+          ],
+          "_FX_Installed": [
+            3,
+            72624
+          ],
+          "FX_Shutdown_": [
+            1,
+            531160
+          ],
+          "LL_LockMemory_": [
+            1,
+            521004
+          ],
+          "_FX_MixRate": [
+            3,
+            3153648
+          ],
+          "MV_Init_": [
+            1,
+            508687
+          ],
+          "LL_UnlockMemory_": [
+            1,
+            520984
+          ],
+          "MV_Shutdown_": [
+            1,
+            509596
+          ],
+          "MV_SetCallBack_": [
+            1,
+            508423
+          ],
+          "BLASTER_CardHasMixer_": [
+            1,
+            538508
+          ],
+          "BLASTER_SetVoiceVolume_": [
+            1,
+            538000
+          ],
+          "PAS_SetPCMVolume_": [
+            1,
+            492556
+          ],
+          "MV_SetVolume_": [
+            1,
+            508205
+          ],
+          "GUSWAVE_SetVolume_": [
+            1,
+            523756
+          ],
+          "MV_GetVolume_": [
+            1,
+            508417
+          ],
+          "GUSWAVE_GetVolume_": [
+            1,
+            523892
+          ],
+          "BLASTER_GetVoiceVolume_": [
+            1,
+            537836
+          ],
+          "PAS_GetPCMVolume_": [
+            1,
+            492668
+          ],
+          "MV_SetReverseStereo_": [
+            1,
+            508429
+          ],
+          "MV_GetReverseStereo_": [
+            1,
+            508435
+          ],
+          "MV_SetReverb_": [
+            1,
+            504297
+          ],
+          "MV_SetFastReverb_": [
+            1,
+            504360
+          ],
+          "MV_GetMaxReverbDelay_": [
+            1,
+            504402
+          ],
+          "MV_GetReverbDelay_": [
+            1,
+            504411
+          ],
+          "MV_SetReverbDelay_": [
+            1,
+            504435
+          ],
+          "MV_VoiceAvailable_": [
+            1,
+            503337
+          ],
+          "MV_SetPan_": [
+            1,
+            504127
+          ],
+          "MV_SetPitch_": [
+            1,
+            503457
+          ],
+          "MV_SetFrequency_": [
+            1,
+            503566
+          ],
+          "MV_PlayVOC_": [
+            1,
+            507573
+          ],
+          "MV_PlayLoopedVOC_": [
+            1,
+            507611
+          ],
+          "MV_PlayWAV_": [
+            1,
+            506558
+          ],
+          "MV_PlayLoopedWAV_": [
+            1,
+            506766
+          ],
+          "MV_PlayVOC3D_": [
+            1,
+            507407
+          ],
+          "MV_PlayWAV3D_": [
+            1,
+            506597
+          ],
+          "MV_PlayRaw_": [
+            1,
+            506255
+          ],
+          "MV_PlayLoopedRaw_": [
+            1,
+            506296
+          ],
+          "MV_Pan3D_": [
+            1,
+            504190
+          ],
+          "MV_VoicePlaying_": [
+            1,
+            502853
+          ],
+          "MV_VoicesPlaying_": [
+            1,
+            503063
+          ],
+          "MV_Kill_": [
+            1,
+            502950
+          ],
+          "MV_KillAllVoices_": [
+            1,
+            502894
+          ],
+          "MV_StartDemandFeedPlayback_": [
+            1,
+            505976
+          ],
+          "MV_StartRecording_": [
+            1,
+            505663
+          ],
+          "MV_StopRecord_": [
+            1,
+            505922
+          ],
+          "@segment:_DATA": [
+            3,
+            72616
+          ],
+          "@segment:_BSS": [
+            3,
+            3153648
+          ],
+          "_FX_Text": [
+            3,
+            21168
+          ]
+        },
+        "instruction_ranges": [
+          [
+            84,
+            205
+          ],
+          [
+            340,
+            419
+          ],
+          [
+            760,
+            101
+          ],
+          [
+            864,
+            157
+          ],
+          [
+            1072,
+            200
+          ],
+          [
+            1320,
+            103
+          ],
+          [
+            1472,
+            53
+          ],
+          [
+            1576,
+            77
+          ],
+          [
+            1704,
+            65
+          ],
+          [
+            1772,
+            5
+          ],
+          [
+            1780,
+            5
+          ],
+          [
+            1788,
+            5
+          ],
+          [
+            1796,
+            5
+          ],
+          [
+            1804,
+            5
+          ],
+          [
+            1812,
+            5
+          ],
+          [
+            1820,
+            5
+          ],
+          [
+            1828,
+            30
+          ],
+          [
+            1860,
+            30
+          ],
+          [
+            1892,
+            30
+          ],
+          [
+            1924,
+            115
+          ],
+          [
+            2040,
+            115
+          ],
+          [
+            2156,
+            159
+          ],
+          [
+            2316,
+            73
+          ],
+          [
+            2392,
+            29
+          ],
+          [
+            2424,
+            5
+          ],
+          [
+            2432,
+            5
+          ],
+          [
+            2440,
+            114
+          ],
+          [
+            2556,
+            66
+          ],
+          [
+            2624,
+            24
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 6,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "music",
+    "source": "audio/music",
+    "flags": "/omaxne /zp4 /5r /s /bt=dos /mf /r /zu",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "d9d4f46efbd5741a36c1ddde247e5dedef90d138e6c8104b4fbca7f7a40d3daf",
+          "section": 1
+        },
+        "address": 572674,
+        "section": 1,
+        "bindings": {
+          "@segment:_TEXT": [
+            1,
+            507138
+          ],
+          "_MUSIC_ErrorCode": [
+            3,
+            69884
+          ],
+          "@segment:CONST": [
+            3,
+            18900
+          ],
+          "_MUSIC_SoundDevice": [
+            3,
+            69880
+          ],
+          "BLASTER_ErrorString_": [
+            1,
+            545980
+          ],
+          "PAS_ErrorString_": [
+            1,
+            500960
+          ],
+          "SOUNDSCAPE_ErrorString_": [
+            1,
+            495452
+          ],
+          "AWE32_ErrorString_": [
+            1,
+            552848
+          ],
+          "GUS_ErrorString_": [
+            1,
+            540098
+          ],
+          "USER_CheckParameter_": [
+            1,
+            491856
+          ],
+          "LL_LockMemory_": [
+            1,
+            532076
+          ],
+          "_MIDI_PatchMap": [
+            3,
+            2542236
+          ],
+          "_MUSIC_MidiFunctions": [
+            3,
+            2505064
+          ],
+          "MUSIC_InitFM_": [
+            1,
+            508113
+          ],
+          "MUSIC_InitMidi_": [
+            1,
+            508298
+          ],
+          "MUSIC_InitAWE32_": [
+            1,
+            507984
+          ],
+          "MUSIC_InitGUS_": [
+            1,
+            508494
+          ],
+          "LL_UnlockMemory_": [
+            1,
+            532056
+          ],
+          "MIDI_StopSong_": [
+            1,
+            526564
+          ],
+          "_MUSIC_FadeTask": [
+            3,
+            69888
+          ],
+          "TS_Terminate_": [
+            1,
+            492972
+          ],
+          "AL_Shutdown_": [
+            1,
+            560316
+          ],
+          "BLASTER_RestoreMidiVolume_": [
+            1,
+            549932
+          ],
+          "MPU_Reset_": [
+            1,
+            522612
+          ],
+          "BLASTER_ShutdownWaveBlaster_": [
+            1,
+            551900
+          ],
+          "AWE32_Shutdown_": [
+            1,
+            555060
+          ],
+          "PAS_RestoreMusicVolume_": [
+            1,
+            504668
+          ],
+          "GUSMIDI_Shutdown_": [
+            1,
+            540047
+          ],
+          "AL_SetMaxMidiChannel_": [
+            1,
+            560628
+          ],
+          "MIDI_SetVolume_": [
+            1,
+            526296
+          ],
+          "MIDI_SetUserChannelVolume_": [
+            1,
+            525964
+          ],
+          "MIDI_ResetUserChannelVolume_": [
+            1,
+            526020
+          ],
+          "MIDI_GetVolume_": [
+            1,
+            526424
+          ],
+          "MIDI_SetLoopFlag_": [
+            1,
+            526492
+          ],
+          "MIDI_SongPlaying_": [
+            1,
+            526548
+          ],
+          "MIDI_ContinueSong_": [
+            1,
+            526500
+          ],
+          "MIDI_PauseSong_": [
+            1,
+            526520
+          ],
+          "MIDI_PlaySong_": [
+            1,
+            526696
+          ],
+          "MIDI_SetContext_": [
+            1,
+            526468
+          ],
+          "MIDI_GetContext_": [
+            1,
+            526484
+          ],
+          "MIDI_SetSongTick_": [
+            1,
+            528224
+          ],
+          "MIDI_SetSongTime_": [
+            1,
+            528352
+          ],
+          "MIDI_SetSongPosition_": [
+            1,
+            528524
+          ],
+          "MIDI_GetSongPosition_": [
+            1,
+            528708
+          ],
+          "MIDI_GetSongLength_": [
+            1,
+            528808
+          ],
+          "AWE32_Init_": [
+            1,
+            554440
+          ],
+          "AWE32_NoteOff_": [
+            1,
+            552928
+          ],
+          "AWE32_NoteOn_": [
+            1,
+            553016
+          ],
+          "AWE32_PolyAftertouch_": [
+            1,
+            553104
+          ],
+          "AWE32_ControlChange_": [
+            1,
+            553204
+          ],
+          "AWE32_ProgramChange_": [
+            1,
+            553352
+          ],
+          "AWE32_ChannelAftertouch_": [
+            1,
+            553160
+          ],
+          "AWE32_PitchBend_": [
+            1,
+            553396
+          ],
+          "BLASTER_CardHasMixer_": [
+            1,
+            549580
+          ],
+          "BLASTER_SaveMidiVolume_": [
+            1,
+            549816
+          ],
+          "BLASTER_SetMidiVolume_": [
+            1,
+            549408
+          ],
+          "BLASTER_GetMidiVolume_": [
+            1,
+            549244
+          ],
+          "MIDI_SetMidiFuncs_": [
+            1,
+            526556
+          ],
+          "AL_DetectFM_": [
+            1,
+            560088
+          ],
+          "AL_Init_": [
+            1,
+            560636
+          ],
+          "AL_NoteOff_": [
+            1,
+            558888
+          ],
+          "AL_NoteOn_": [
+            1,
+            559212
+          ],
+          "AL_ControlChange_": [
+            1,
+            559500
+          ],
+          "AL_ProgramChange_": [
+            1,
+            559924
+          ],
+          "AL_SetPitchBend_": [
+            1,
+            559956
+          ],
+          "PAS_SaveMusicVolume_": [
+            1,
+            504420
+          ],
+          "PAS_SetFMVolume_": [
+            1,
+            503876
+          ],
+          "PAS_GetFMVolume_": [
+            1,
+            503984
+          ],
+          "BLASTER_SetupWaveBlaster_": [
+            1,
+            551832
+          ],
+          "SOUNDSCAPE_GetMIDIPort_": [
+            1,
+            499840
+          ],
+          "MPU_Init_": [
+            1,
+            522748
+          ],
+          "MPU_NoteOff_": [
+            1,
+            522424
+          ],
+          "MPU_NoteOn_": [
+            1,
+            522444
+          ],
+          "MPU_PolyAftertouch_": [
+            1,
+            522464
+          ],
+          "MPU_ControlChange_": [
+            1,
+            522484
+          ],
+          "MPU_ProgramChange_": [
+            1,
+            522508
+          ],
+          "MPU_ChannelAftertouch_": [
+            1,
+            522524
+          ],
+          "MPU_PitchBend_": [
+            1,
+            522540
+          ],
+          "GUSMIDI_Init_": [
+            1,
+            539747
+          ],
+          "GUSMIDI_NoteOff_": [
+            1,
+            539368
+          ],
+          "GUSMIDI_NoteOn_": [
+            1,
+            539226
+          ],
+          "GUSMIDI_ControlChange_": [
+            1,
+            539417
+          ],
+          "GUSMIDI_ProgramChange_": [
+            1,
+            539120
+          ],
+          "GUSMIDI_PitchBend_": [
+            1,
+            539469
+          ],
+          "GUSMIDI_SetVolume_": [
+            1,
+            539590
+          ],
+          "GUSMIDI_GetVolume_": [
+            1,
+            539703
+          ],
+          "_MUSIC_FadeRate": [
+            3,
+            2505056
+          ],
+          "_MUSIC_CurrentFadeVolume": [
+            3,
+            2505060
+          ],
+          "_MUSIC_FadeLength": [
+            3,
+            2505108
+          ],
+          "_MUSIC_EndingFadeVolume": [
+            3,
+            2505048
+          ],
+          "_MUSIC_LastFadeVolume": [
+            3,
+            2505052
+          ],
+          "MUSIC_FadeRoutine_": [
+            1,
+            508595
+          ],
+          "TS_ScheduleTask_": [
+            1,
+            492708
+          ],
+          "TS_Dispatch_": [
+            1,
+            493084
+          ],
+          "MIDI_RerouteMidiChannel_": [
+            1,
+            525716
+          ],
+          "AL_RegisterTimbreBank_": [
+            1,
+            561180
+          ],
+          "@segment:_DATA": [
+            3,
+            69880
+          ],
+          "@segment:_BSS": [
+            3,
+            2505048
+          ]
+        },
+        "instruction_ranges": [
+          [
+            84,
+            365
+          ],
+          [
+            492,
+            1358
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 2,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ]
+      },
+      "update": {
+        "omf": {
+          "sha256": "d9d4f46efbd5741a36c1ddde247e5dedef90d138e6c8104b4fbca7f7a40d3daf",
+          "section": 1
+        },
+        "address": 561602,
+        "section": 1,
+        "bindings": {
+          "@segment:_TEXT": [
+            1,
+            496066
+          ],
+          "_MUSIC_ErrorCode": [
+            3,
+            70044
+          ],
+          "@segment:CONST": [
+            3,
+            18936
+          ],
+          "_MUSIC_SoundDevice": [
+            3,
+            70040
+          ],
+          "BLASTER_ErrorString_": [
+            1,
+            534908
+          ],
+          "PAS_ErrorString_": [
+            1,
+            489888
+          ],
+          "SOUNDSCAPE_ErrorString_": [
+            1,
+            484380
+          ],
+          "AWE32_ErrorString_": [
+            1,
+            541776
+          ],
+          "GUS_ErrorString_": [
+            1,
+            529026
+          ],
+          "USER_CheckParameter_": [
+            1,
+            480784
+          ],
+          "LL_LockMemory_": [
+            1,
+            521004
+          ],
+          "_MIDI_PatchMap": [
+            3,
+            3137964
+          ],
+          "_MUSIC_MidiFunctions": [
+            3,
+            3100792
+          ],
+          "MUSIC_InitFM_": [
+            1,
+            497041
+          ],
+          "MUSIC_InitMidi_": [
+            1,
+            497226
+          ],
+          "MUSIC_InitAWE32_": [
+            1,
+            496912
+          ],
+          "MUSIC_InitGUS_": [
+            1,
+            497422
+          ],
+          "LL_UnlockMemory_": [
+            1,
+            520984
+          ],
+          "MIDI_StopSong_": [
+            1,
+            515492
+          ],
+          "_MUSIC_FadeTask": [
+            3,
+            70048
+          ],
+          "TS_Terminate_": [
+            1,
+            481900
+          ],
+          "AL_Shutdown_": [
+            1,
+            549244
+          ],
+          "BLASTER_RestoreMidiVolume_": [
+            1,
+            538860
+          ],
+          "MPU_Reset_": [
+            1,
+            511540
+          ],
+          "BLASTER_ShutdownWaveBlaster_": [
+            1,
+            540828
+          ],
+          "AWE32_Shutdown_": [
+            1,
+            543988
+          ],
+          "PAS_RestoreMusicVolume_": [
+            1,
+            493596
+          ],
+          "GUSMIDI_Shutdown_": [
+            1,
+            528975
+          ],
+          "AL_SetMaxMidiChannel_": [
+            1,
+            549556
+          ],
+          "MIDI_SetVolume_": [
+            1,
+            515224
+          ],
+          "MIDI_SetUserChannelVolume_": [
+            1,
+            514892
+          ],
+          "MIDI_ResetUserChannelVolume_": [
+            1,
+            514948
+          ],
+          "MIDI_GetVolume_": [
+            1,
+            515352
+          ],
+          "MIDI_SetLoopFlag_": [
+            1,
+            515420
+          ],
+          "MIDI_SongPlaying_": [
+            1,
+            515476
+          ],
+          "MIDI_ContinueSong_": [
+            1,
+            515428
+          ],
+          "MIDI_PauseSong_": [
+            1,
+            515448
+          ],
+          "MIDI_PlaySong_": [
+            1,
+            515624
+          ],
+          "MIDI_SetContext_": [
+            1,
+            515396
+          ],
+          "MIDI_GetContext_": [
+            1,
+            515412
+          ],
+          "MIDI_SetSongTick_": [
+            1,
+            517152
+          ],
+          "MIDI_SetSongTime_": [
+            1,
+            517280
+          ],
+          "MIDI_SetSongPosition_": [
+            1,
+            517452
+          ],
+          "MIDI_GetSongPosition_": [
+            1,
+            517636
+          ],
+          "MIDI_GetSongLength_": [
+            1,
+            517736
+          ],
+          "AWE32_Init_": [
+            1,
+            543368
+          ],
+          "AWE32_NoteOff_": [
+            1,
+            541856
+          ],
+          "AWE32_NoteOn_": [
+            1,
+            541944
+          ],
+          "AWE32_PolyAftertouch_": [
+            1,
+            542032
+          ],
+          "AWE32_ControlChange_": [
+            1,
+            542132
+          ],
+          "AWE32_ProgramChange_": [
+            1,
+            542280
+          ],
+          "AWE32_ChannelAftertouch_": [
+            1,
+            542088
+          ],
+          "AWE32_PitchBend_": [
+            1,
+            542324
+          ],
+          "BLASTER_CardHasMixer_": [
+            1,
+            538508
+          ],
+          "BLASTER_SaveMidiVolume_": [
+            1,
+            538744
+          ],
+          "BLASTER_SetMidiVolume_": [
+            1,
+            538336
+          ],
+          "BLASTER_GetMidiVolume_": [
+            1,
+            538172
+          ],
+          "MIDI_SetMidiFuncs_": [
+            1,
+            515484
+          ],
+          "AL_DetectFM_": [
+            1,
+            549016
+          ],
+          "AL_Init_": [
+            1,
+            549564
+          ],
+          "AL_NoteOff_": [
+            1,
+            547816
+          ],
+          "AL_NoteOn_": [
+            1,
+            548140
+          ],
+          "AL_ControlChange_": [
+            1,
+            548428
+          ],
+          "AL_ProgramChange_": [
+            1,
+            548852
+          ],
+          "AL_SetPitchBend_": [
+            1,
+            548884
+          ],
+          "PAS_SaveMusicVolume_": [
+            1,
+            493348
+          ],
+          "PAS_SetFMVolume_": [
+            1,
+            492804
+          ],
+          "PAS_GetFMVolume_": [
+            1,
+            492912
+          ],
+          "BLASTER_SetupWaveBlaster_": [
+            1,
+            540760
+          ],
+          "SOUNDSCAPE_GetMIDIPort_": [
+            1,
+            488768
+          ],
+          "MPU_Init_": [
+            1,
+            511676
+          ],
+          "MPU_NoteOff_": [
+            1,
+            511352
+          ],
+          "MPU_NoteOn_": [
+            1,
+            511372
+          ],
+          "MPU_PolyAftertouch_": [
+            1,
+            511392
+          ],
+          "MPU_ControlChange_": [
+            1,
+            511412
+          ],
+          "MPU_ProgramChange_": [
+            1,
+            511436
+          ],
+          "MPU_ChannelAftertouch_": [
+            1,
+            511452
+          ],
+          "MPU_PitchBend_": [
+            1,
+            511468
+          ],
+          "GUSMIDI_Init_": [
+            1,
+            528675
+          ],
+          "GUSMIDI_NoteOff_": [
+            1,
+            528296
+          ],
+          "GUSMIDI_NoteOn_": [
+            1,
+            528154
+          ],
+          "GUSMIDI_ControlChange_": [
+            1,
+            528345
+          ],
+          "GUSMIDI_ProgramChange_": [
+            1,
+            528048
+          ],
+          "GUSMIDI_PitchBend_": [
+            1,
+            528397
+          ],
+          "GUSMIDI_SetVolume_": [
+            1,
+            528518
+          ],
+          "GUSMIDI_GetVolume_": [
+            1,
+            528631
+          ],
+          "_MUSIC_FadeRate": [
+            3,
+            3100784
+          ],
+          "_MUSIC_CurrentFadeVolume": [
+            3,
+            3100788
+          ],
+          "_MUSIC_FadeLength": [
+            3,
+            3100836
+          ],
+          "_MUSIC_EndingFadeVolume": [
+            3,
+            3100776
+          ],
+          "_MUSIC_LastFadeVolume": [
+            3,
+            3100780
+          ],
+          "MUSIC_FadeRoutine_": [
+            1,
+            497523
+          ],
+          "TS_ScheduleTask_": [
+            1,
+            481636
+          ],
+          "TS_Dispatch_": [
+            1,
+            482012
+          ],
+          "MIDI_RerouteMidiChannel_": [
+            1,
+            514644
+          ],
+          "AL_RegisterTimbreBank_": [
+            1,
+            550108
+          ],
+          "@segment:_DATA": [
+            3,
+            70040
+          ],
+          "@segment:_BSS": [
+            3,
+            3100776
+          ]
+        },
+        "instruction_ranges": [
+          [
+            84,
+            365
+          ],
+          [
+            492,
+            1358
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 2,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ]
+      }
+    }
   }
 ]

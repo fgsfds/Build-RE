@@ -1,6 +1,7 @@
 # AudioLib source attribution
 
-The GPL implementations of `pitch.c` and `sndsrc.c` come from
+The GPL implementations of `pitch.c`, `sndsrc.c`, `fx_man.c` and `music.c`
+and the AudioLib device and dispatch headers come from
 [Deer-RE’s AudioLib 1.1 sources](https://github.com/fgsfds/Deer-RE/tree/e76de06fa3f7fe843dc22d96234d06680244b874/src/audio)
 and the [Apogee version reconstruction](https://github.com/gamesrc-ver-recreation/audiolib/tree/c363124d376d373441a21b3304eb44d32c0a69f7/SOURCE).
 The Sound Source declarations use the corresponding `sndsrc.h`. See
@@ -13,6 +14,15 @@ stack counter. Both drivers use [al_lock.h](al_lock.h) for DPMI.
 The Sound Source text record retains all nine string offsets and opaque
 padding. The seven uninitialized globals retain their individual names,
 offsets and 28-byte extent.
+
+`fx_man.c` preserves the six original string offsets in a 187-byte CONST
+record. Seven references target that record at the original segment base.
+The volume dispatch table includes four direct entries into two other
+drivers. The instruction count excludes all 93 FX and 31 music dispatch
+entries and the alignment before them. `music.c` keeps the last fade
+volume and the target volume distinct. Defining the target near the fade
+callback reproduces its offset at the start of the 64-byte BSS section.
+The build checks all six symbols, including the callback table.
 
 `ll_man.c`, `dma.c` and `debugio.c` adapt the GPL Apogee sources from
 [LameDuke reconstruction](https://github.com/missingno7/lameduke_recon/tree/c5e398ba1df143079191ee95f732b01f1dc3414e/src/audiolib).
