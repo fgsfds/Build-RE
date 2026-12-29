@@ -1,7 +1,7 @@
 {
   "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
   "routines": 7495,
-  "unique_code_bytes": 397478,
+  "unique_code_bytes": 397480,
   "le_pointers": 22193,
   "non_routine_code_spans": [
     {
@@ -175,9 +175,19 @@
       "le_pointers": 6
     },
     {
+      "kind": "compiler alignment",
+      "object": "vpclear.obj",
+      "object_sha256": "9791f9e2478aff3998d57e09b3e89374034ce53cde61c85dac2201513d71511c",
+      "raw_offset": "0x82688",
+      "sha256": "12c0cfa778b88a4292b39b4764612a6e7bf9ef8b3e1ba92526f50155f9716cf6",
+      "loaded_address": "0x5d088",
+      "bytes": 2,
+      "le_pointers": 0
+    },
+    {
       "kind": "compiler-generated jump table",
-      "object": "pagefill.obj",
-      "object_sha256": "0fbe56d718a877149ecb6b620bb068d72672d86153f2222b7f1c4de8fd9884bd",
+      "object": "vpclear.obj",
+      "object_sha256": "9791f9e2478aff3998d57e09b3e89374034ce53cde61c85dac2201513d71511c",
       "raw_offset": "0x8268a",
       "sha256": "f6c7455f98e9eee8d26fb865c21422bfddc55650cbc391f2112ef5c5f874157b",
       "loaded_address": "0x5d08a",
@@ -58053,18 +58063,18 @@
     },
     {
       "symbol": "clearview_",
-      "object": "viewfill.obj",
-      "object_sha256": "d2c4a599a80d85b58646eba2331ae413f290232cd6e07fb2beaf2466b2c55ad9",
-      "sha256": "e0bcd8a99525b492899db98a799ca33791c3c5074cce6be853857db4677c0467",
+      "object": "vpclear.obj",
+      "object_sha256": "9791f9e2478aff3998d57e09b3e89374034ce53cde61c85dac2201513d71511c",
       "raw_offset": "0x82399",
+      "sha256": "e0bcd8a99525b492899db98a799ca33791c3c5074cce6be853857db4677c0467",
       "loaded_address": "0x5cd99",
       "bytes": 751,
       "le_pointers": 33
     },
     {
       "symbol": "clearallviews_",
-      "object": "pagefill.obj",
-      "object_sha256": "0fbe56d718a877149ecb6b620bb068d72672d86153f2222b7f1c4de8fd9884bd",
+      "object": "vpclear.obj",
+      "object_sha256": "9791f9e2478aff3998d57e09b3e89374034ce53cde61c85dac2201513d71511c",
       "raw_offset": "0x826aa",
       "sha256": "852bb7506b1e8e217748e81a1392ebd2a9a37e9f962a705d5a12a55c20bea93f",
       "loaded_address": "0x5d0aa",

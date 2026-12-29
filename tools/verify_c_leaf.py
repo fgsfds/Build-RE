@@ -662,7 +662,6 @@ DATA_OFFSETS.update({
 LEAVES['grouscan_tile_geometry_'] = (0x8491e, 330)
 LEAVES['florscan_'] = (0x6d50c, 1658)
 LEAVES['hline_'] = (0x6fdf3, 565)
-LEAVES['clearview_'] = (0x82399, 751)
 LEAVES['prepwall_'] = (0x6cb1e, 919)
 LEAVES['transmaskwallscan_'] = (0x6f3d1, 440)
 LEAVES['completemirror_'] = (0x82f1e, 1192)
@@ -22684,6 +22683,10 @@ for _name, _split in _video.CONTROLS.items():
     CONTROL_LEAVES[_split] = (_raw, _length)
     LEAF_CODE_SLICES.setdefault(_split, (_name, 0, _length, _length))
 
+
+# The contiguous switch group places the viewport and page clears.
+CONTROL_LEAVES['split_clearview_'] = (0x82399, 751)
+LEAF_CODE_SLICES['split_clearview_'] = ('clearview_', 0, 751, 751)
 
 CONTROL_LEAVES['slope_line_control_'] = LEAVES['drawline256_']
 LEAF_CODE_SLICES['slope_line_control_'] = ('drawline256_', 0, 1123, 1123)

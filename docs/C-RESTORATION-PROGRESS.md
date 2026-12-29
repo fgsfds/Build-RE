@@ -2101,14 +2101,14 @@ The [heap field accessors](../src/runtime/heap_region_fields.c) establish native
 | CODE attribution (bundled Watcom 10.5) | Bytes | Percent |
 | --- | ---: | ---: |
 | Compiler-generated instructions | 378,382 | 91.256% |
-| Compiler tables and alignment | 5,379 | 1.297% |
+| Compiler tables and alignment | 5,381 | 1.298% |
 | Inline assembly in C objects | 13,717 | 3.308% |
-| Standalone assembly, tables and alignment | 17,161 | 4.139% |
+| Standalone assembly, tables and alignment | 17,159 | 4.138% |
 | Precompiled libraries | 0 | 0.000% |
 | Unattributed code | 0 | 0.000% |
 | **Total CODE** | **414,639** | **100.000%** |
 
-**Remaining assembly is 30,878 bytes (7.447% of CODE).**
+**Remaining assembly is 30,876 bytes (7.446% of CODE).**
 This combines standalone and inline assembly from source. Precompiled libraries count separately.
 
 The audit accounts for every CODE byte, including tables and alignment.
@@ -2478,24 +2478,32 @@ before jumping to the six-register return in `transmaskvline`.
 
 ### Viewport and display clearing
 
-Both builds use one function each for [clearview](../src/engine/clear_viewport.c)
-and [clearallviews](../src/engine/clear_display_pages.c). Watcom emits the
-32-byte switch and its nine CODE references, including the dispatch operand.
-The two functions also have 44 DATA references and seven relative transfers.
+The [viewport group](../src/engine/view_clear_unit.c) places 1,198
+consecutive bytes. Watcom aligns the eight-way switch after
+[clearview](../src/engine/clear_viewport.c) with a two-byte MOV EAX,EAX.
+The 32-byte table has eight CODE references and the dispatch in
+[clearallviews](../src/engine/clear_display_pages.c) has the ninth.
+The two functions have 44 DATA references and seven relative transfers.
 
-| Function | Bytes | Previous C | New C | Inline | Previously unresolved |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| clearview | 751 | 407 | 503 | 248 | 0 |
-| clearallviews | 413 | 268 | 333 | 80 | 26 |
+| Function | Bytes | C instructions | Inline |
+| --- | ---: | ---: | ---: |
+| clearview | 751 | 507 | 244 |
+| clearallviews | 413 | 342 | 71 |
 
-The whole functions add 161 net compiler bytes. They use Build's original
-61-byte `clearbufbyte` helper five times. The earlier split implementations
-expressed 29 bytes of each invocation in C. Those 145 bytes now count as
-inline assembly. The [viewport](../tools/check_clearview.py) and
-[page](../tools/check_clearallviews.py) tests keep both earlier C objects
-as regression inputs. Each test compares 13 cases against the executable,
-the split C and two placements of the new function. The earlier VGA marker
-now follows the correct short jump without changing its ordinary object.
+The compiler needs the two preceding viewport setup functions to
+reproduce the switch alignment. With just the two clears it emits a
+single NOP. The [binder](../tools/bind_view_clear.py) keeps the original
+placements of `setview` and `setaspect` in their separate object.
+Only the two alignment bytes move from standalone assembly to compiler
+alignment. All 315 inline bytes, including five uses of Build's 61-byte
+`clearbufbyte`, retain their measured offsets.
+
+The [group check](../tools/check_view_clear_unit.py) compares all four
+publics and 117 ordered operands with the three separate objects. It
+runs both clears at two addresses and rejects changed padding, operands
+and table entries. The [viewport](../tools/check_clearview.py) and
+[page](../tools/check_clearallviews.py) tests also compare the split C
+implementations against the executable in 13 cases each.
 
 ### Sprite waypoint selection
 

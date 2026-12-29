@@ -71,7 +71,8 @@ The [caller check](../tools/capstone_callers.py) substitutes the published
 pragmas in 30 complete Watcom objects. In the 10.5 build, the
 [video unit](../src/engine/video_unit.c) supplies the two wall clears
 alongside the art loader and screen capture. The 10.0a build checks those
-two clears in its separate wall object. The check compares OMF content
+two clears in its separate wall object. Five other fills belong to the
+[viewport group](../src/engine/view_clear_unit.c). The check compares OMF content
 including labels, DATA and ordered fields. A second compilation replaces only the
 instruction bodies with same-length markers and checks every changed
 byte against the linked placements. For the two BIOS mode callers and

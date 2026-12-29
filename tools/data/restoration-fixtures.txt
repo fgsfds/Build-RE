@@ -90,6 +90,7 @@ check_environment_copy {exe} {build}/setenvp.obj | setenvp
 check_spawn_process {exe} | spve split2 makepath cenvarg spl rtstrlen rtstric
 check_sprite_sequence_state {exe} {build}/sprseq.obj | sprseq
 check_editor_video {exe} {build} | editor16 stereo
+check_view_clear_unit {exe} {build} | vpclear setview viewfill pagefill
 check_clearallviews {exe} {build}/clrviews.obj {build}/pagefill.obj | clrviews pagefill
 check_clearview {exe} {build}/clrview.obj {build}/viewfill.obj | clrview viewfill
 check_hline {exe} {build}/hline.obj | hline

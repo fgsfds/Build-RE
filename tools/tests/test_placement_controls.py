@@ -10,6 +10,34 @@ from verify_c_suite import OBJECT_NAMES
 
 
 class PlacementControls(unittest.TestCase):
+    def test_viewport_group_owns_only_the_clears_and_their_switch_prefix(self):
+        import bind_view_clear as clear
+        from restoration_registry import switch_groups
+        from verify_assembly_suite import NON_ROUTINE_UNITS, padding_slices
+        groups = switch_groups()
+        self.assertNotIn('pagefill.obj', groups)
+        bind, base, size, parts, counts = groups['vpclear.obj']
+        self.assertIs(bind, clear.bind)
+        self.assertEqual((base, size, counts), (0x5cd99, 1198, (44, 9, 7)))
+        self.assertEqual([(base+a, base+b, name or kind, refs)
+                          for a, b, name, kind, refs in parts], [
+            (0x5cd99, 0x5d088, 'clearview_', 33),
+            (0x5d088, 0x5d08a, 'compiler alignment', 0),
+            (0x5d08a, 0x5d0aa, 'compiler-generated jump table', 8),
+            (0x5d0aa, 0x5d247, 'clearallviews_', 12),
+        ])
+        self.assertEqual(OBJECT_NAMES['setview_'], 'setview')
+        self.assertEqual(OBJECT_NAMES['setaspect_'], 'setview')
+        self.assertEqual(OBJECT_NAMES['split_clearview_'], 'viewfill')
+        self.assertEqual(CONTROL_LEAVES['split_clearview_'], (base+0x25600, 751))
+        self.assertFalse({'clearview_', 'clearallviews_'} & LEAVES.keys())
+        self.assertFalse(any(address < base+size and address+n > base
+                             for _, _, _, address, n, _ in NON_ROUTINE_UNITS))
+        padding = dict(padding_slices())
+        self.assertEqual(len(padding), 47)
+        self.assertEqual(padding['code_padding_5ff05'], (0, 255))
+        self.assertEqual(padding['code_padding_74f65'], (244, 255))
+
     def test_slot_routines_replace_every_split_transfer_once(self):
         self.assertEqual(len(set(SAVE_CONTROLS)), 55)
         phases = sorted(CONTROL_LEAVES[name] for name in SAVE_CONTROLS)
@@ -31,7 +59,7 @@ class PlacementControls(unittest.TestCase):
     def test_comparison_inputs_are_verified_but_never_placed(self):
         from video_unit import CONTROLS
         self.assertEqual(len(CONTROLS), 33)
-        self.assertEqual(len(CONTROL_LEAVES), 713)
+        self.assertEqual(len(CONTROL_LEAVES), 714)
         self.assertEqual(CONTROL_LEAVES['sprite_route_setup_control_'], (0x429ee, 1032))
         self.assertEqual(OBJECT_NAMES['sprite_route_setup_control_'], 'routedsp')
         self.assertLessEqual(set(CONTROLS.values()), CONTROL_LEAVES.keys())

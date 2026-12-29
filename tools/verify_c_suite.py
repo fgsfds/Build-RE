@@ -147,7 +147,7 @@ OBJECT_NAMES.update(dict.fromkeys(KEY_BINDINGS, 'keyunit'))
 OBJECT_NAMES['__setenvp_'] = 'setenvp'
 OBJECT_NAMES.update(dict.fromkeys(('owallmost_', 'wallmost_'), 'wallproj'))
 OBJECT_NAMES['hline_'] = 'hline'
-OBJECT_NAMES['clearview_'] = 'viewfill'
+OBJECT_NAMES['split_clearview_'] = 'viewfill'
 OBJECT_NAMES['sprite_route_setup_control_'] = 'routedsp'
 OBJECT_NAMES.update(dict.fromkeys(('ceilscan_', 'florscan_'), 'planes'))
 OBJECT_NAMES['prepwall_'] = 'prepwall'
@@ -3926,7 +3926,6 @@ GROUPS = {
     'grougeom': (330, ('grouscan_tile_geometry_',)),
     'setenvp': (212, ('__setenvp_',)),
     'hline': (565, ('hline_',)),
-    'viewfill': (751, ('clearview_',)),
     'prepwall': (919, ('prepwall_',)),
     'rooms': (1088, ('drawrooms_',)),
     'wallcols': (6219, ('wallscan_', 'maskwallscan_')),

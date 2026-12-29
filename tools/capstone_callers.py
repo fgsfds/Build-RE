@@ -88,8 +88,8 @@ SITES = {
 C_PREFIX = {'divscale4': 8}
 OLDER = {'mapview': 'map100', 'sprbody': 'spr100', 'wallbnch': 'wall100', 'setdisp': 'mode100'}
 # The DOS filename identifies the declaration. The 10.5 build includes
-# wallbnch.c in the video unit to generate its shared return.
-BUNDLED = {'wallbnch': 'videoun'}
+# wallbnch.c in the video unit and pagefill.c in the clear unit.
+BUNDLED = {'wallbnch': 'videoun', 'pagefill': 'vpclear'}
 # Body and diagnostic replacement. Marked objects are never linked or run.
 BODIES = {
     'int5': (b'\xcd\x05', b'\xcc\xf6'),

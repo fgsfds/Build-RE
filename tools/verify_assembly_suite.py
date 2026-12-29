@@ -584,7 +584,6 @@ ROUTINES = [
      {24: 0x306aa4, 36: 0x306aa8}),
 ]
 NON_ROUTINE_UNITS = [
-    ('code_padding_5d088', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x5d088, 2, {}),
     ('code_padding_5ff05', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x5ff05, 3, {}),
     ('code_padding_60321', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x60321, 1, {}),
     ('code_padding_6439b', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x6439b, 1, {}),
@@ -719,55 +718,19 @@ NON_ROUTINE_KINDS.update({
     for symbol, *_ in NON_ROUTINE_UNITS if symbol.startswith('code_padding_')
 })
 
+def padding_slices():
+    """The flat padding file follows the order of its remaining CODE gaps."""
+    sizes = [(name, size) for name, _, binary, _, size, _ in NON_ROUTINE_UNITS
+             if binary == 'remaining_code_padding.bin']
+    total = sum(size for _, size in sizes)
+    offset = 0
+    for name, size in sizes:
+        yield name, (offset, total)
+        offset += size
+
+
 GROUP_SLICES = {
-    'code_padding_5d088': (0, 257),
-    'code_padding_5ff05': (2, 257),
-    'code_padding_60321': (5, 257),
-    'code_padding_6439b': (6, 257),
-    'code_padding_64cfb': (7, 257),
-    'code_padding_67571': (8, 257),
-    'code_padding_67a41': (9, 257),
-    'code_padding_67afa': (12, 257),
-    'code_padding_6a391': (14, 257),
-    'code_padding_6a605': (15, 257),
-    'code_padding_6a8e7': (16, 257),
-    'code_padding_6ad8d': (17, 257),
-    'code_padding_6bdb7': (18, 257),
-    'code_padding_6dcfa': (19, 257),
-    'code_padding_6e78d': (21, 257),
-    'code_padding_73fe8': (22, 257),
-    'code_padding_7408d': (30, 257),
-    'code_padding_740dc': (33, 257),
-    'code_padding_74104': (37, 257),
-    'code_padding_74142': (49, 257),
-    'code_padding_742cc': (63, 257),
-    'code_padding_742ef': (67, 257),
-    'code_padding_7430a': (68, 257),
-    'code_padding_74316': (74, 257),
-    'code_padding_74336': (84, 257),
-    'code_padding_74367': (94, 257),
-    'code_padding_74397': (103, 257),
-    'code_padding_743ce': (112, 257),
-    'code_padding_7444f': (114, 257),
-    'code_padding_744cf': (115, 257),
-    'code_padding_7450c': (116, 257),
-    'code_padding_7465b': (120, 257),
-    'code_padding_748d7': (125, 257),
-    'code_padding_7490e': (134, 257),
-    'code_padding_74948': (136, 257),
-    'code_padding_7497e': (144, 257),
-    'code_padding_749bc': (146, 257),
-    'code_padding_749ee': (150, 257),
-    'code_padding_74a45': (152, 257),
-    'code_padding_74a74': (163, 257),
-    'code_padding_74bb1': (175, 257),
-    'code_padding_74be4': (190, 257),
-    'code_padding_74d12': (202, 257),
-    'code_padding_74d43': (216, 257),
-    'code_padding_74e6e': (229, 257),
-    'code_padding_74eb7': (231, 257),
-    'code_padding_74f1a': (240, 257),
-    'code_padding_74f65': (246, 257),
+    **dict(padding_slices()),
     'raster_alignment_75075': (0, 49),
     'raster_alignment_75112': (11, 49),
     'raster_alignment_7522f': (25, 49),

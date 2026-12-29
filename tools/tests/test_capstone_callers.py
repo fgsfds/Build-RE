@@ -41,6 +41,13 @@ class Ownership(unittest.TestCase):
             with self.assertRaises(ValueError):
                 list(callers.partition([div], self.image, {pos-callers.RAW_BIAS: 1}))
 
+    def test_page_clears_require_the_grouped_switch_owner(self):
+        for raw in (0x82700, 0x82714, 0x827e3, 0x8280d, 0x82836):
+            placed, = callers.partition([row(raw, 2, 'vpclear')], self.image, {})
+            self.assertEqual(placed['historical_helper'], 'clearbuf')
+            with self.assertRaises(ValueError):
+                list(callers.partition([row(raw, 2, 'pagefill')], self.image, {}))
+
     def test_wall_clears_follow_the_placed_public(self):
         for raw in (0x6b07f, 0x6b6bb):
             for owner in ('videoun', 'wall100'):

@@ -1,9 +1,6 @@
 ; Alignment and zero fill between reconstructed CODE spans.
 BITS 32
 
-code_padding_5d088:
-    db 0x8b, 0xc0  ; MOV EAX, EAX
-
 code_padding_5ff05:
     times 3 db 0
 

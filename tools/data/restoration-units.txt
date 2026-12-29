@@ -355,6 +355,7 @@ engine/clearview clrview
 engine/clearallviews clrviews
 engine/clear_viewport viewfill
 engine/clear_display_pages pagefill
+engine/view_clear_unit vpclear
 engine/prepwall prepwall
 engine/transmaskwallscan transwal
 engine/wallfront walfrnt
