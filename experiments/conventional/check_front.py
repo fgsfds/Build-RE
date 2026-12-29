@@ -7,6 +7,7 @@ import re
 
 import check_front_tail
 import check_graph_bits
+import check_graph_dos
 import check_graph_math
 import check_runtime_format
 import check_runtime_graphics
@@ -149,12 +150,14 @@ def verify(stage, rekit, reference, controls=None, *, crt=None, startup_control=
     require(key in IMAGES, 'Unknown CLIB3R')
     header, records, digest, graph, data_base = IMAGES[key]
     require(sha256((stage / 'lib386/dos/graph.lib').read_bytes()).hexdigest() == graph, 'Unknown GRAPH')
-    selected = re.findall(r'^Module: (?:.*[\\/])?(rtgraph|graph)\.lib\(([^)]+)\)',
+    selected = re.findall(r'^Module: (?:.*[\\/])?(rtgraph|rtdos|graph)\.lib\(([^)]+)\)',
                           (stage / 'front.map').read_text('ascii'), re.I | re.M)
     require(tuple(name for _, name in selected) == GRAPH, 'Unexpected graphics providers')
     source = tuple(name for lib, name in selected if lib.lower() == 'rtgraph')
     require(source == (check_runtime_graphics.PROVIDERS if key == LEGACY else ()),
             'Wrong source-built graphics providers')
+    dos = tuple(name for lib, name in selected if lib.lower() == 'rtdos')
+    require(dos == (check_graph_dos.PROVIDERS if key == LEGACY else ()), 'Wrong graphics DOS providers')
     require(not graph_control or key == LEGACY, '--compare-graph needs a 10.0a stage')
     require(not watcom95 or key == LEGACY, '--watcom95 needs a 10.0a GRAPH stage')
     paired = raster_tail or (stage / 'frontail.exe').exists()
@@ -200,8 +203,9 @@ def verify(stage, rekit, reference, controls=None, *, crt=None, startup_control=
                                      crt=crt, control=heap_control)
     formatting = check_runtime_format.verify(stage, rekit, reference, controls, key, digest,
                                              crt=crt, control=format_control)
-    graphics = None
+    graphics = graph_dos = None
     if key == LEGACY:
+        graph_dos = check_graph_dos.verify(stage, rekit, reference, image, controls)
         graphics = check_runtime_graphics.verify(stage, rekit, reference, controls, digest,
                                                  control=graph_control, watcom95=watcom95)
     tail = None
@@ -212,7 +216,8 @@ def verify(stage, rekit, reference, controls=None, *, crt=None, startup_control=
                 code=sum(x[0] for x in UNITS.values()), publics=sum(x[1] for x in UNITS.values()),
                 absolute=sum(x[2] for x in UNITS.values()), relative=sum(x[3] for x in UNITS.values()),
                 runtime_members=len(CRT), startup=startup, heap=heap, formatting=formatting,
-                graphics_members=len(GRAPH), graphics=graphics, raster_tail=tail, internal=len(fields),
+                graphics_members=len(GRAPH), graphics=graphics, graph_dos=graph_dos,
+                raster_tail=tail, internal=len(fields),
                 linked=linked, demo=original)
 
 
@@ -239,7 +244,7 @@ if __name__ == '__main__':
         require(not args.stage.samefile(args.repeat), 'Choose a second stage')
         runtime = check_runtime_startup.MEMBERS + check_runtime_heap.MEMBERS + check_runtime_format.MEMBERS
         if results['graphics']:
-            runtime += check_runtime_graphics.MEMBERS
+            runtime += check_runtime_graphics.MEMBERS + check_graph_dos.MEMBERS
         extra = ()
         if results['raster_tail']:
             extra = ('graster', 'rasdata', *(name for name, _ in check_graph_math.MEMBERS),
@@ -258,5 +263,6 @@ if __name__ == '__main__':
             results['arithmetic_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rmath.lib')
             results['bitmap_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtbits.lib')
         if results['graphics']:
+            results['dos_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtdos.lib')
             results['graphics_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtgraph.lib')
     print(json.dumps(results, indent=2))

@@ -107,7 +107,7 @@ TEXT_ARCHIVE = ('open_text_archive_', 'close_text_archive_', 'select_item_')
 CONFIG_REMOVERS = ('remove_configuration_key_', 'remove_configuration_section_')
 VESA_BIOS = ('free_video_dos_memory_', 'get_vesa_mode_info_', 'query_vesa_mode_', 'map_video_memory_')
 VESA_PAGE = ('set_vesa_dac_width_', 'select_vesa_draw_page_')
-RUNTIME_HELPERS = ('graphics_stack_limit_', 'min_')
+RUNTIME_HELPERS = ('min_',)
 RANDOM_NUMBER = ('initrandnext_', 'rand_', 'srand_')
 ERROR_SETTERS = ('set_permission_denied_', 'set_errno_', 'set_bad_address_',
                  'bad_file_descriptor_', 'set_runtime_error_', 'call_stream_hook_')
@@ -282,6 +282,7 @@ OBJECT_NAMES.update({symbol: 'vesabios' for symbol in VESA_BIOS})
 OBJECT_NAMES.update({symbol: 'vesapage' for symbol in VESA_PAGE})
 OBJECT_NAMES['labs_'] = 'labs'
 OBJECT_NAMES.update({symbol: 'rtleaf' for symbol in RUNTIME_HELPERS})
+OBJECT_NAMES['graphics_stack_limit_'] = 'grstack'
 OBJECT_NAMES['tell_'] = 'rttell'
 OBJECT_NAMES.update({symbol: 'randcrt' for symbol in RANDOM_NUMBER})
 OBJECT_NAMES.update({symbol: 'errno' for symbol in ERROR_SETTERS})
@@ -697,11 +698,9 @@ OBJECT_NAMES.update({name: 'inpcurs' for name in (
 )})
 PLANAR_PIXEL_ADDRESSES = ('address_planar_pixel_320_', 'address_planar_pixel_640_', 'address_two_plane_pixel_')
 OBJECT_NAMES.update(dict.fromkeys(PLANAR_PIXEL_ADDRESSES, 'plan320'))
-GRAPHICS_DOS_BUFFER = (
-    'free_graphics_dos_buffer_', 'allocate_graphics_dos_buffer_', 'initialize_graphics_memory_windows_',
-)
-OBJECT_NAMES.update(dict.fromkeys(GRAPHICS_DOS_BUFFER, 'gfxdos'))
-BIOS_PALETTE_UPLOAD = ('upload_bios_palette_', 'call_graphics_real_mode_interrupt_')
+OBJECT_NAMES['initialize_graphics_memory_windows_'] = 'gfxdos'
+BIOS_PALETTE_UPLOAD = ('upload_bios_palette_', 'allocate_graphics_dos_buffer_',
+                       'free_graphics_dos_buffer_', 'call_graphics_real_mode_interrupt_')
 OBJECT_NAMES.update(dict.fromkeys(BIOS_PALETTE_UPLOAD, 'upal'))
 PORT_IO = ('inp_', 'outpw_', 'outp_')
 OBJECT_NAMES.update(dict.fromkeys(PORT_IO, 'portio'))
@@ -3770,8 +3769,8 @@ GROUPS = {
     'plndraw': (99, PLANAR_DRAWING),
     'vgapix': (290, VGA_PIXEL_ADDRESS),
     'plan320': (190, PLANAR_PIXEL_ADDRESSES),
-    'gfxdos': (340, GRAPHICS_DOS_BUFFER),
-    'upal': (344, BIOS_PALETTE_UPLOAD),
+    'gfxdos': (151, ('initialize_graphics_memory_windows_',)),
+    'upal': (533, BIOS_PALETTE_UPLOAD),
     'portio': (33, PORT_IO),
     **DESCRIPTOR_UNITS,
     'rtread': (275, ('read_',)),
@@ -3992,7 +3991,8 @@ GROUPS = {
     'vesabios': (751, VESA_BIOS),
     'mvspr': (311, ('move_sprite_',)),
     'floupd': (433, ('update_float_sprites_', 'spawn_float_sprite_')),
-    'rtleaf': (13, RUNTIME_HELPERS),
+    'rtleaf': (7, RUNTIME_HELPERS),
+    'grstack': (6, ('graphics_stack_limit_',)),
     'labs': (7, ('labs_',)),
     'rttell': (17, ('tell_',)),
     'randcrt': (58, RANDOM_NUMBER),

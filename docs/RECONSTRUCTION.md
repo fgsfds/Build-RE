@@ -464,7 +464,7 @@ The [service check](../tools/check_dos_services.py) binds twelve compiled
 routines and verifies their bytes and LE targets before emulation. It
 checks descriptor errors, the extender boundaries at 2 and 8, selector
 restoration and graphics buffer contents on success and failure. It
-checks all five [memory windows](../src/runtime/graphics_dos_buffer.c)
+checks all five [memory windows](../src/runtime/graphics_memory_windows.c)
 with the low-memory flag clear and set. The [configuration copy](../src/runtime/get_video_configuration.c)
 test starts ES at a different base from DS and checks all eleven words,
 the destination pointer, both guard bytes and the saved registers.

@@ -518,6 +518,13 @@ if ($Target -eq 'frontend') {
         'experiments/conventional/frtunits.rsp' = 'frtunits.rsp'
         'experiments/conventional/front.lst' = 'front.lst'
         'experiments/conventional/rtgraph.lst' = 'rtgraph.lst'
+        'src/runtime/graphics_stack_limit.c' = 'grstack.c'
+        'src/runtime/graphics_memory_windows.c' = 'gfxdos.c'
+        'src/runtime/upload_bios_palette.c' = 'upal.c'
+        'experiments/conventional/gstklowr.c' = 'gstklowr.c'
+        'experiments/conventional/seginitr.c' = 'seginitr.c'
+        'experiments/conventional/fast256r.c' = 'fast256r.c'
+        'experiments/conventional/rtdos.lst' = 'rtdos.lst'
     }
 }
 if ($Target -eq 'native') {
@@ -1363,7 +1370,10 @@ if ($isolated) {
         if ($Target -eq 'frontend') {
             $members += 'setupdat', 'animdefs', 'ksqrt', 'getangle', 'mouse', 'vgapal', 'rtfmove', 'fronthst', 'grownear', 'sbrk386'
             $members += 'fmtsp', 'printfmt', 'prtf'
-            if ($legacyLink) { $members += @(Read-ArchiveMembers 'rtgraph') }
+            if ($legacyLink) {
+                $members += @(Read-ArchiveMembers 'rtgraph')
+                $members += @(Read-ArchiveMembers 'rtdos')
+            }
             if ($graphicsTail) {
                 $members += @(Read-ArchiveMembers 'rtbits')
                 $members += @(Read-ArchiveMembers 'rmath')
@@ -1563,7 +1573,7 @@ $required = switch ($Target) {
     'syncplay' { 'syncplay.exe', 'syncplay.map', 'netlink.lib'; $objects }
     'hmi' { 'hmi.exe', 'hmi.map', 'hmi.lib', 'pcm.lib', 'rtstart.lib'; $objects }
     'menus' { 'menus.exe', 'menus.map', 'menus.lib', 'hooks.lib', 'lib386/dos/emu387.lib', 'lib386/math387r.lib', 'rtstart.lib', 'rtasm.lib', 'rtentry.lib'; $objects }
-    'frontend' { 'front.exe', 'front.map', 'front.lib', 'rtstart.lib', 'rtheap.lib', 'rtprint.lib'; if ($legacyLink) { 'rtgraph.lib' }; $objects }
+    'frontend' { 'front.exe', 'front.map', 'front.lib', 'rtstart.lib', 'rtheap.lib', 'rtprint.lib'; if ($legacyLink) { 'rtgraph.lib', 'rtdos.lib' }; $objects }
     'gamecore' { 'gamecore.lib'; $objects }
     'startup' { 'startup.exe', 'startup.map', 'control/startup.exe', 'control/startup.map', 'gamecore.lib', 'rtproc.lib', 'rtbase.lib', 'rtstate.lib', 'ksqrt.obj', 'sprdefs.obj', 'gchost.obj'; $objects }
     'movement' { 'movement.lib', 'moveunit.obj' }

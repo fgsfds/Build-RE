@@ -1566,9 +1566,11 @@ The source-built runtime libraries have their own coverage rows.
 ## Source-built graphics
 
 The historical front end sets `GRAPH100=1`. WLIB builds `rtgraph.lib`
-from 33 complete C objects. By default the bundled WCC386 compiles all 33. WLINK
-searches it before the original `GRAPH.LIB`, which supplies the other
-26 members. The bundled front end keeps all 59 providers from 10.5.
+from 33 complete C objects and [rtdos.lib](rtdos.lst) from three more.
+By default the bundled WCC386 compiles all 36. WLINK searches both
+before the 10.0a `GRAPH.LIB`, which supplies the other 23 members in
+`front.exe`. The paired link below reduces that number to 15.
+The bundled front end keeps all 59 providers from 10.5.
 That version calls `_SetRows_`, an extra entry absent from the matching
 10.0a text-row object. Keep the 10.5 image as a separate control.
 
@@ -1666,6 +1668,16 @@ both CRT archives and the original library search. The historical
 [link comparison](../../docs/HISTORICAL-LINKING.md#source-built-graphics)
 records the provider and executable checks.
 
+The [DOS services check](check_graph_dos.py) verifies all six public
+entries and 27 ordered fields in three more complete objects. The table
+gives the physical order of [rtdos.lib](rtdos.lst).
+
+| WLIB order | 10.0a GRAPH ordinal | CODE | Absolute CODE fields | Relative fields |
+| --- | ---: | ---: | ---: | ---: |
+| [gstklowr](../../src/runtime/graphics_stack_limit.c) | 74 | 6 | 1 | 0 |
+| [seginitr](../../src/runtime/graphics_memory_windows.c) | 68 | 151 | 16 | 0 |
+| [fast256r](../../src/runtime/upload_bios_palette.c) | 62 | 533 | 5 | 5 |
+
 ### Graphics and raster alignment
 
 With 10.0a, add `-Tasm` pointing to the same TASM 3.1 as for `render`.
@@ -1689,7 +1701,8 @@ the same sources as the numeric trial. Their private helpers remain
 local. The [arithmetic check](check_graph_math.py) verifies all 798
 bytes, 17 public code entries, eight relative fields and the two
 uninitialized marker words. WLINK selects these six members alongside
-the 33 C members in [rtgraph.lib](rtgraph.lst). The numeric trial
+the 36 C members in [rtgraph.lib](rtgraph.lst) and [rtdos.lib](rtdos.lst).
+The numeric trial
 already counts the last 292 bytes.
 
 The paired link also uses [rtbits.lib](rtbits.lst) for two historical

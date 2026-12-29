@@ -2,6 +2,7 @@
 import re
 
 import check_graph_bits
+import check_graph_dos
 import check_graph_math
 from check_raster import RASTER, check_raster_fields
 from verify import report, require
@@ -15,7 +16,7 @@ BSS_END = {0x4d21, 0x4d9e, 0x4dd2}
 def ordered_summary(stage, rekit, image):
     # Only known stage inputs are read. The map establishes their encounter order.
     files = ['setupdat.obj', 'front.lib', 'animdefs.obj', 'ksqrt.obj', 'getangle.obj', 'mouse.obj',
-             'vgapal.obj', 'rtfmove.obj', 'fronthst.obj', 'rtgraph.lib', 'rtstart.lib', 'rtheap.lib',
+             'vgapal.obj', 'rtfmove.obj', 'fronthst.obj', 'rtgraph.lib', 'rtdos.lib', 'rtstart.lib', 'rtheap.lib',
              'rtprint.lib', 'lib386/dos/graph.lib', 'lib386/dos/clib3r.lib']
     expected = 2189, 2187, 17, 2043
     if image.name == 'frontail.exe':
@@ -74,6 +75,7 @@ def verify(stage, rekit, reference, front_le):
             ['system dos4g', 'name frontail.exe', 'option verbose', 'option map=frontail.map',
              '@frtunits.rsp', 'file rasdata.obj,graster.obj'], 'Unexpected raster link inputs')
     le = ordered_summary(stage, rekit, image)
+    check_graph_dos.check_link(stage, rekit, image)
     require(not le['issues'] and le['sha256'] == IMAGE and
             (le['header_offset'], le['objects'], le['pages'], le['records'], le['unique_sites'],
              le['cross_page_sites']) == (10832, 2, 18, 2556, 2554, 2), 'Unexpected graphics tail image')

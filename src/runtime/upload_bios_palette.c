@@ -1,3 +1,7 @@
+/* GRAPH fast256: palette conversion, DOS buffer services and the
+ * real-mode interrupt bridge share one packed transfer format. */
+extern unsigned char dos_extender_type;
+
 /* The empty pragmas bind the loop's live registers across the DOS buffer
  * calls. FS holds the selector, ECX advances through 32-bit colors and
  * SI keeps the signed count used by the loop and the interrupt. */
@@ -23,19 +27,28 @@ extern unsigned char red_in_dl(void);
 #pragma aux red_in_dl = value [dl] modify exact [];
 extern short palette_upload_first_index(void);
 #pragma aux palette_upload_first_index = value [di] modify exact [];
-#pragma pack(push,1)
+/* The real-mode segment precedes the protected-mode offset and
+ * selector. The BIOS transfer uses those last six bytes as a far pointer. */
+
+#pragma pack(push, 1)
 struct graphics_dos_buffer {
     short segment;
-    unsigned char __far *pixels;
+    union {
+        unsigned char __far *pixels;
+        struct {
+            unsigned long offset;
+            unsigned short selector;
+        } linear;
+    } address;
 };
 #pragma pack(pop)
-extern int allocate_graphics_dos_buffer(int bytes, struct graphics_dos_buffer *buffer);
-#pragma aux allocate_graphics_dos_buffer modify exact [eax edx];
+
+/* Both the allocation result and the public map result are in AX.
+ * The normal Watcom convention preserves EDX in the release routine. */
+extern short allocate_graphics_dos_buffer(int bytes, struct graphics_dos_buffer *buffer);
 extern void free_graphics_dos_buffer(const struct graphics_dos_buffer *buffer);
-#pragma aux free_graphics_dos_buffer modify exact [eax edx];
 extern int call_graphics_real_mode_interrupt(int interrupt_number, short ax, short bx,
                                              short cx, short dx, int es, short di);
-#pragma aux call_graphics_real_mode_interrupt modify exact [eax edx ebx ecx];
 
 /* Bind the two halves of the far pointer and start the index at zero. */
 extern unsigned long upload_buffer_offset(unsigned char __far *buffer, unsigned first);
@@ -49,7 +62,7 @@ extern short palette_upload_index_in_di(short index);
 extern int palette_upload_success(int success);
 #pragma aux palette_upload_success = "" parm [eax] value [eax] modify exact [];
 
-int upload_bios_palette(const unsigned long *colors, int count)
+short upload_bios_palette(const unsigned long *colors, int count)
 {
     struct graphics_dos_buffer buffer;
     volatile struct {
@@ -61,16 +74,16 @@ int upload_bios_palette(const unsigned long *colors, int count)
     unsigned long green;
     unsigned long color;
     int n;
-    int allocated;
+    short allocated;
 
     set_palette_source(colors);
     keep_palette_count(count);
     n = count_in_eax((short)count);
     allocated = allocate_graphics_dos_buffer(n * 3, &buffer);
-    if (!(short)allocated)
+    if (!allocated)
         return allocated;
 
-    palette_frame.base = upload_buffer_offset(buffer.pixels, 0);
+    palette_frame.base = upload_buffer_offset(buffer.address.pixels, 0);
     for (i = palette_upload_first_index(); i < saved_palette_upload_count();
          i = palette_upload_index_in_di(i + 1)) {
         /* The BIOS expects packed RGB triples. The low byte stays in DL
@@ -91,7 +104,113 @@ int upload_bios_palette(const unsigned long *colors, int count)
     return palette_upload_success(1);
 }
 
-extern unsigned char dos_extender_type;
+/* DOS and DPMI replace AX, keeping the upper word of EAX. */
+typedef union { unsigned long value; unsigned short ax; } GraphicsRequest;
+
+/* Copy the paragraph count to EBX before setting AX. DPMI returns
+ * the real-mode segment and selector as two separate words. */
+extern int paragraphs_in_ebx(int);
+#pragma aux paragraphs_in_ebx = "" parm [ebx] value [ebx] modify exact [];
+
+extern unsigned long dpmi_allocate_paragraphs(unsigned long request, int paragraphs);
+#pragma aux dpmi_allocate_paragraphs = "int 31h" "jnc dpmi_result" "sub ax,ax" "sub dx,dx" "dpmi_result:" parm [eax] [ebx] value [eax] modify exact [eax ebx edx];
+
+/* Keep the shifted segment in the upper half of EAX. Copying the
+ * returned DX selector to AX completes the packed value. */
+extern void high_segment_in_eax(unsigned long);
+#pragma aux high_segment_in_eax = "" parm [eax] modify exact [];
+extern unsigned short allocation_selector(void);
+#pragma aux allocation_selector = "" value [dx] modify exact [];
+extern unsigned long packed_allocation(unsigned short);
+#pragma aux packed_allocation = "" parm [ax] value [eax] modify exact [];
+
+extern unsigned short dos_allocate_paragraphs(unsigned long request, int paragraphs);
+#pragma aux dos_allocate_paragraphs = "int 21h" "jnc dos_segment" "sub ax,ax" "dos_segment:" parm [eax] [ebx] value [ax] modify exact [eax ebx];
+
+extern unsigned long packed_in_edx(unsigned long value);
+#pragma aux packed_in_edx = "" parm [edx] value [edx] modify exact [];
+extern short success_in_ax(short success);
+#pragma aux success_in_ax = "" parm [ax] value [ax] modify exact [];
+
+extern unsigned short selector_in_ax(unsigned short selector);
+#pragma aux selector_in_ax = "" parm [ax] value [ax] modify exact [];
+
+short allocate_graphics_dos_buffer(int bytes, struct graphics_dos_buffer *buffer)
+{
+    int paragraphs, count;
+    unsigned long block;
+    unsigned short segment, real_segment, selector;
+    unsigned long address;
+    GraphicsRequest request;
+
+    paragraphs = (bytes + 15) / 16;
+    if (dos_extender_type == 1) {
+        count = paragraphs_in_ebx(paragraphs);
+        request.value = paragraphs;
+        request.ax = 0x100;
+        high_segment_in_eax(dpmi_allocate_paragraphs(request.value, count) << 16);
+        block = packed_allocation(allocation_selector());
+        if (!block)
+            goto failed;
+        buffer->address.linear.offset = 0;
+        selector = selector_in_ax(block);
+        real_segment = packed_in_edx(block) >> 16;
+        buffer->address.linear.selector = selector;
+        buffer->segment = real_segment;
+        return 1;
+    }
+
+    if (dos_extender_type < 2 || dos_extender_type > 8)
+        goto failed;
+    count = paragraphs_in_ebx(paragraphs);
+    request.value = paragraphs;
+    request.ax = 0x25c0;
+    segment = dos_allocate_paragraphs(request.value, count);
+    if (!segment)
+        return segment;
+    buffer->segment = segment;
+    address = segment;
+    /* Publish the DOS selector before updating the linear offset. */
+    *(volatile unsigned short *)&buffer->address.linear.selector = 0x34;
+    buffer->address.linear.offset = address << 4;
+    return success_in_ax(1);
+
+failed:
+    return 0;
+}
+
+/* Preserve the graphics runtime's DPMI and DOS register setup. */
+extern void dpmi_free_graphics_buffer(unsigned long request, unsigned short selector);
+#pragma aux dpmi_free_graphics_buffer = "int 31h" parm [eax] [dx] modify exact [eax ebx ecx edx];
+extern void dos_free_graphics_buffer(unsigned long request, unsigned short segment);
+#pragma aux dos_free_graphics_buffer = "int 21h" parm [eax] [cx] modify exact [eax ebx ecx edx];
+
+extern unsigned short selector_in_dx(unsigned short);
+#pragma aux selector_in_dx = "" parm [dx] value [dx] modify exact [];
+extern unsigned short selector_to_bx(unsigned short);
+#pragma aux selector_to_bx = "" parm [bx] value [bx] modify exact [];
+extern unsigned long offset_in_eax(unsigned long);
+#pragma aux offset_in_eax = "" parm [eax] value [eax] modify exact [];
+extern unsigned short segment_in_cx(unsigned short);
+#pragma aux segment_in_cx = "" parm [cx] value [cx] modify exact [];
+
+/* Bind the selector to DX and BX before the DPMI interrupt. */
+void free_graphics_dos_buffer(const struct graphics_dos_buffer *buffer)
+{
+    GraphicsRequest request;
+    if (dos_extender_type == 1) {
+        unsigned short selector = selector_in_dx(buffer->address.linear.selector);
+        request.value = offset_in_eax(buffer->address.linear.offset);
+        selector_to_bx(selector);
+        request.ax = 0x101;
+        dpmi_free_graphics_buffer(request.value, selector);
+    } else {
+        unsigned short segment = segment_in_cx(buffer->segment);
+        request.value = (unsigned long)buffer;
+        request.ax = 0x25c1;
+        dos_free_graphics_buffer(request.value, segment);
+    }
+}
 
 #pragma pack(push,1)
 struct dpmi_registers {

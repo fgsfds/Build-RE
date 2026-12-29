@@ -524,13 +524,27 @@ frontail : front.exe frontail.exe .SYMBOLIC
 
 # GRAPH 10.5 imports _SetRows_ from its own setrowsr.
 !ifdef GRAPH100
-GRAPHDEP = rtgraph.lib
-GRAPHLIB = library rtgraph.lib
+GRAPHDEP = rtgraph.lib rtdos.lib
+GRAPHLIB = library rtdos.lib library rtgraph.lib
 
 GRCOMMON = /s /ms /r /bt=dos /fpc /zp1 /zl /zld
 GRAPHBASE = $(GRCOMMON) /nt=graph_text
 GRAPHFLAGS = /3r $(GRAPHBASE)
 GRCONV = /4r $(GRCOMMON) /nt=math_text /or
+
+GRDOS = /4r $(GRAPHBASE) /ors
+
+gstklowr.obj : gstklowr.c grstack.c
+    $(CC105) gstklowr.c $(GRDOS) /nm=gstklowr /fo=$@
+
+seginitr.obj : seginitr.c gfxdos.c
+    $(CC105) seginitr.c $(GRDOS) /nm=seginitr /fo=$@
+
+fast256r.obj : fast256r.c upal.c
+    $(CC105) fast256r.c $(GRDOS) /nm=fast256r /fo=$@
+
+rtdos.lib : gstklowr.obj seginitr.obj fast256r.obj rtdos.lst
+    $(AR) $@ /n /b @rtdos.lst
 
 svgainfo.obj : svgainfo.c
     $(CC105) svgainfo.c $(GRAPHFLAGS) /orls /nm=svgainfor /fo=$@

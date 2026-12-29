@@ -1680,9 +1680,9 @@ These earlier PCX fragments are retained as compiler controls only.
 
 [Legacy screen capture geometry](../src/engine/capture_legacy_geometry.c) supplied the coordinate move and width constant from C. Seven standalone assembly bytes transferred.
 
-[Graphics DOS buffer release](../src/runtime/graphics_dos_buffer.c) now passes the selector through compiler-generated register moves. Two inline bytes moved to C, confirmed by marker comparison.
+[Graphics DOS buffer release](../src/runtime/upload_bios_palette.c) now passes the selector through compiler-generated register moves. Two inline bytes moved to C, confirmed by marker comparison.
 
-[Graphics DOS buffer allocation](../src/runtime/graphics_dos_buffer.c) now passes the paragraph count through compiler-generated register moves. Four inline bytes moved to C, as confirmed by marker comparison.
+[Graphics DOS buffer allocation](../src/runtime/upload_bios_palette.c) now passes the paragraph count through compiler-generated register moves. Four inline bytes moved to C, as confirmed by marker comparison.
 
 [Stream formatting](../src/runtime/format_stream.c) now loads the buffer pointer in C, and [heap release](../src/runtime/near_heap_release.c) calculates the backing address in C. Six inline bytes moved to compiler-generated C. The ordinary objects and marker comparisons confirm both transfers.
 
@@ -3030,7 +3030,7 @@ The [keyboard interrupt](../src/fate/keyboard_interrupt.c) has 334 compiler
 bytes and two inline port reads. Watcom generates the PIC acknowledgement
 and both keyboard strobes. The [transfer](../tools/data/watcom-keyboard-data-ports-transfer.json)
 counts only these three writes. The character argument in
-[fputc](../src/runtime/stdio_write_character.c) and the [DPMI result](../src/runtime/graphics_dos_buffer.c)
+[fputc](../src/runtime/stdio_write_character.c) and the [DPMI result](../src/runtime/upload_bios_palette.c)
 account for another eight compiler bytes.
 
 The stream writer now compiles [all 164 bytes](../tools/data/watcom-stream-cr-capacity-transfer.json)

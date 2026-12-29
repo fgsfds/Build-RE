@@ -182,13 +182,11 @@ CALLS = (
         (0x0ea, '_rotr_b', 109, 132),
         (0x156, '_rotr_b', 131),
     )),
-    ('graphics/62', 'gfxdos.obj', 'graphlib/c/fast256.c', (
+    ('graphics/62', 'upal.obj', 'graphlib/c/fast256.c', (
         (0x0c1, 'DPMIAllocDOSMemory', 235),
         (0x108, 'PharlapAlloc', 244),
         (0x14c, 'DPMIFreeDOSMemory', 263),
         (0x159, 'PharlapFree', 265),
-    )),
-    ('graphics/62', 'upal.obj', 'graphlib/c/fast256.c', (
         (0x1bc, 'DPMIRealModeInterrupt', 286),
         (0x201, 'PharlapRMI', 294),
     )),

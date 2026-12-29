@@ -61304,7 +61304,7 @@
     {
       "symbol": "min_",
       "object": "rtleaf.obj",
-      "object_sha256": "13ca897f32aa44599963d3ff7651992788e4904131bf9a45636cdf89e8157f21",
+      "object_sha256": "8e5e3eb3be1dc2309126d6c3570e26aae014d65df92948fccc6dae1d0b183c15",
       "sha256": "c96db0b9fb055cf9525879513f6fd0c35cc8a92fca07f3bb0cfc30fbdda12411",
       "raw_offset": "0x88801",
       "loaded_address": "0x63201",
@@ -72203,8 +72203,8 @@
     },
     {
       "symbol": "graphics_stack_limit_",
-      "object": "rtleaf.obj",
-      "object_sha256": "13ca897f32aa44599963d3ff7651992788e4904131bf9a45636cdf89e8157f21",
+      "object": "grstack.obj",
+      "object_sha256": "fdb6d430e392cce677d743bc08f25d836d6fafe7ff2e1d8d36c2387c4f71da97",
       "sha256": "c45c237734891792439e0b7a314793f75f7fa06212d57b5932034a9b446869d4",
       "raw_offset": "0x97186",
       "loaded_address": "0x71b86",
@@ -72214,7 +72214,7 @@
     {
       "symbol": "initialize_graphics_memory_windows_",
       "object": "gfxdos.obj",
-      "object_sha256": "81593ba6bfad7d2c847d1f7844286263f7cee7770243f7103882c9b3e037f367",
+      "object_sha256": "469f12ede69d5a12aabf7fdd18b3a80f32d898ccbcc0a3a54904c06137d9cb57",
       "sha256": "dedddbe3f4fce9cc5b38f605516e8626277f018d7b2b969e1a63012278e37e99",
       "raw_offset": "0x9718c",
       "loaded_address": "0x71b8c",
@@ -74514,7 +74514,7 @@
     {
       "symbol": "upload_bios_palette_",
       "object": "upal.obj",
-      "object_sha256": "51cd983927522f06c6c738c466af8e0b3285b06b10938c08cdbfe8732330ab2d",
+      "object_sha256": "2a556db05ac60860d11eaa04cf8829792e709615b7a57c8368eddd0cdfdc478b",
       "sha256": "b3431f4eddcbd29b0deea31e6fb8bbaacf29f703fa850483a406770240617521",
       "raw_offset": "0x982bd",
       "loaded_address": "0x72cbd",
@@ -74523,8 +74523,8 @@
     },
     {
       "symbol": "allocate_graphics_dos_buffer_",
-      "object": "gfxdos.obj",
-      "object_sha256": "81593ba6bfad7d2c847d1f7844286263f7cee7770243f7103882c9b3e037f367",
+      "object": "upal.obj",
+      "object_sha256": "2a556db05ac60860d11eaa04cf8829792e709615b7a57c8368eddd0cdfdc478b",
       "sha256": "c270917f183132535e6f50c19091774d1b0707934fff94786fe161c8d71f864b",
       "raw_offset": "0x98363",
       "loaded_address": "0x72d63",
@@ -74533,8 +74533,8 @@
     },
     {
       "symbol": "free_graphics_dos_buffer_",
-      "object": "gfxdos.obj",
-      "object_sha256": "81593ba6bfad7d2c847d1f7844286263f7cee7770243f7103882c9b3e037f367",
+      "object": "upal.obj",
+      "object_sha256": "2a556db05ac60860d11eaa04cf8829792e709615b7a57c8368eddd0cdfdc478b",
       "sha256": "5741ae223febbfa0ff942b73a5a4dfb6bfb9f9568beb79c450c8ba7d9a4c07fc",
       "raw_offset": "0x983f4",
       "loaded_address": "0x72df4",
@@ -74544,7 +74544,7 @@
     {
       "symbol": "call_graphics_real_mode_interrupt_",
       "object": "upal.obj",
-      "object_sha256": "51cd983927522f06c6c738c466af8e0b3285b06b10938c08cdbfe8732330ab2d",
+      "object_sha256": "2a556db05ac60860d11eaa04cf8829792e709615b7a57c8368eddd0cdfdc478b",
       "sha256": "205c41504cce2e6e47ee67c3a1c77cef58af84c117f5cd9efb7cf755a66ade8e",
       "raw_offset": "0x98420",
       "loaded_address": "0x72e20",

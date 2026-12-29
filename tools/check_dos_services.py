@@ -20,8 +20,8 @@ OBJECTS = {
     'rtlseek': ('lseek_',),
     'd_getvec': ('_dos_getvect_',),
     'd_setvec': ('_dos_setvect_',),
-    'gfxdos': ('allocate_graphics_dos_buffer_', 'free_graphics_dos_buffer_',
-               'initialize_graphics_memory_windows_'),
+    'upal': ('allocate_graphics_dos_buffer_', 'free_graphics_dos_buffer_'),
+    'gfxdos': ('initialize_graphics_memory_windows_',),
     'gfxconf': ('get_video_configuration_',),
     'hook387': ('__hook387', '__unhook387'),
 }

@@ -16,6 +16,7 @@ import check_runtime_format
 import check_runtime_process
 import check_runtime_state
 import check_graph_bits
+import check_graph_dos
 import check_graph_math
 import check_runtime_graphics
 import check_runtime_heap
@@ -112,6 +113,7 @@ def trials():
     yield check_runtime_graphics.RANGES
     yield check_graph_math.RANGES
     yield check_graph_bits.RANGES
+    yield check_graph_dos.RANGES
     # The stream, update and menu trials already own 436 of these 474 bytes.
     yield check_runtime_state.RANGES
     yield check_numeric.RANGES

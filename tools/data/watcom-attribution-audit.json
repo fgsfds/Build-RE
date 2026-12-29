@@ -1868,6 +1868,10 @@
     {
       "evidence": "tools/data/watcom-graphics-set-mode-transfer.json",
       "sha256": "53b4e93cfa93501d2f8f106aa8168285c83a45ff97fe830f36861104ce96117f"
+    },
+    {
+      "evidence": "tools/data/watcom-graphics-dos-units-transfer.json",
+      "sha256": "c5834e58a75fb4f82da3ff9ef2b678cd583675e76caabf0bb172046bcdb220c0"
     }
   ],
   "retained_inline_transfers": [

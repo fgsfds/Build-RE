@@ -65,6 +65,7 @@ fate/sprite_collision_move mvspr
 fate/float_sprite_update floupd /4r /s /or /bt=dos /dFATE_DOS_SHORT_NAMES
 runtime/labs labs /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=labs
 runtime/library_helpers rtleaf
+runtime/graphics_stack_limit grstack /4r /s /or /os /ms /r /bt=dos
 runtime/tell_descriptor rttell
 runtime/random randcrt /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=rand
 runtime/crt_argument_noop crtnop
@@ -188,7 +189,7 @@ runtime/graphics_set_mode setmode /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld 
 runtime/graphics_planar_drawing plndraw /4r /s /or /os /bt=dos
 runtime/graphics_vga_address vgapix /4r /s /or /os /bt=dos
 runtime/graphics_planar_320 plan320 /4r /s /or /os /bt=dos
-runtime/graphics_dos_buffer gfxdos /4r /s /or /os /bt=dos
+runtime/graphics_memory_windows gfxdos /4r /s /or /os /ms /r /bt=dos
 runtime/upload_bios_palette upal /4r /s /or /os /ms /r /bt=dos
 runtime/port_word_io portio
 runtime/hook387 hook387 /4r /ms /r /s /or /fpc /zl /zld /nm=hook387 /bt=dos

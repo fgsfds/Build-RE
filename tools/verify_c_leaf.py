@@ -2884,9 +2884,6 @@ SMALL_MODEL_DATA_REFERENCES = {
         238: ('_file_creation_mask', b'\x33\x05'),
         423: ('_default_file_mode', b'\x81\x3d'),
     },
-    'call_graphics_real_mode_interrupt_': {
-        16: ('_dos_extender_type', b'\x80\x3d'),
-    },
     'getenv_': {10: ('_environment_vector', b'\x8b\x35')},
     'program_hercules_graphics_': {
         7: ('_bios_data_offset', b'\xa1'),
@@ -3431,6 +3428,14 @@ RUNTIME_MEMBERS = (
      'ed1fec9a39d9d75c80d3e75999d747cf8f1704a6bd21490e76712e1d592dcf6f'),
     (('_no_support_loaded_',),
      '90d3d444a144e213533d97195267340a2d507ef3fe4df1f152275ef23d067035'),
+    # Complete small-model GRAPH stack, window and palette units.
+    (('graphics_stack_limit_',),
+     'dffde30c0c7f19ca36610ce1540dab2d1b27e22c8b44a0edb35c2eef3ee7552a'),
+    (('initialize_graphics_memory_windows_',),
+     '9afa40283fec8ca6896135b5215cff062bd8c25d91e7d46d6f9980a759407192'),
+    (('upload_bios_palette_', 'allocate_graphics_dos_buffer_',
+      'free_graphics_dos_buffer_', 'call_graphics_real_mode_interrupt_'),
+     '51c80e66adf10a177f607bd97847ea863bb5131e777ea9edfa360c979e02fae1'),
     # Packed display routines. Pin the surviving small-model fields and the whole GRAPH member.
     (('set_video_mode_', 'resolve_video_mode_', 'set_vga_graphics_mode_', 'set_hercules_mode_',
       'set_planar_graphics_mode_', 'reset_video_state_', 'reset_text_display_'),

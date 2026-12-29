@@ -1107,13 +1107,26 @@ uses the restored monitor probe. Both members read the same BIOS offset
 and selector. WLINK resolves both references to the private table and
 the word immediately after it.
 
-The selected CODE totals 12,122 bytes with 467 absolute and 140 relative
+The 33 members in `rtgraph.lib` total 12,122 CODE bytes with 467 absolute and 140 relative
 fields. The 989 initialized bytes include 156 callback pointers, the
 64-byte VGA lookup, four private EGA intensities and 74 mode bytes. Each
 object agrees with the historical member on all initialized segments and
 ordered fixups. The raw object streams differ in declaration record
 boundaries. This evidence identifies the linked code and leaves the
 original compiler version open.
+
+[Three additional members](../experiments/conventional/rtdos.lst) supply
+690 CODE bytes, 22 absolute references and five calls. The six-byte
+stack query has only two literal bytes. The [DOS check](../experiments/conventional/check_graph_dos.py)
+uses the line-buffer call target, the stack-bound field and the WLINK map
+to distinguish it from unrelated loads. The selector setup occupies the
+next 151 bytes. The last member places palette upload, allocation,
+release and the real-mode interrupt at offsets 0, 166, 311 and 355.
+The packed segment, offset and selector share one declaration. Returning
+the allocation result in AX and letting Watcom preserve EDX on release
+reproduce all four routines in one compilation. WLINK resolves the three
+internal calls and both calls to `memset`. The two front-end images retain
+their original hashes and LE record order.
 
 The optional [raster link](../experiments/conventional/README.md#graphics-and-raster-alignment)
 replaces six more GRAPH members using [rmath.lib](../experiments/conventional/rmath.lst).
@@ -1181,7 +1194,7 @@ compare both original members, all 28 original entries, nine newly
 visible cross-object symbols, 43 absolute fields, three calls and both
 initial SS callbacks. In the linked trial, 1,952 pixel transfers exercise
 all four operations with separate DS, ES and SS. The paired build now
-replaces 41 of 59 GRAPH members. The other 18 remain trial dependencies.
+replaces 44 of 59 GRAPH members. The other 15 remain trial dependencies.
 
 ### WLINK 10.0 record order
 
