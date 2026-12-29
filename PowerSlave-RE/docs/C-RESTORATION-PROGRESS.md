@@ -9,13 +9,13 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 145,200 | 152,140 | 144,405 |
-| ASM to reconstruct | 286,043 | 283,311 | 281,679 |
+| Restored C | 145,388 | 152,328 | 144,593 |
+| ASM to reconstruct | 285,855 | 283,123 | 281,491 |
 | ASM to keep | 15,640 | 15,686 | 15,640 |
 | WMAKE / WLINK | 125,219 | 126,243 | 125,466 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **67.028% remains in assembly**
+Across all 1,339,744 instruction bytes, **66.986% remains in assembly**
 including inline code. The retained assembly total includes 1,344 inline bytes in
 each PowerSlave release and 1,390 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
@@ -77,9 +77,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 147,508 | 445,051 | 145,200 |
-| Exhumed EU retail | 154,494 | 449,309 | 152,140 |
-| September 24 modified | 146,713 | 439,915 | 144,405 |
+| PowerSlave US retail | 147,696 | 445,051 | 145,388 |
+| Exhumed EU retail | 154,682 | 449,309 | 152,328 |
+| September 24 modified | 146,901 | 439,915 | 144,593 |
 
 The verifier counts the union of the matched spans. In each release
 964 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -976,6 +976,32 @@ The [three native programs](../experiments/conventional/README.md#cd-audio)
 verify every instruction, call and relocation in each CD object. The
 isolated driver tests the track limits and offline paths without accessing
 a CD drive.
+
+## Map cinematics
+
+Four [cinema routines](../src/c/paul.c) match 188 instruction bytes and
+five absolute relocations per release. The [scene tables](TIMEZONE-SCENE-DATA.md)
+use one-based levels. `CheckBeforeScene` (61 bytes) records each scene after
+playing it. Level 20 goes straight to the final sequence.
+
+`showmap` (76 bytes) fades the screen and checks the requested level before
+drawing the map. Level 11 is special. Its scene plays only if the map
+returns 11, even when the player initially selected another destination.
+`DoAfterCinemaScene` (20 bytes) shares the map routine's return instruction
+for empty entries and tail-jumps to the cinema for other entries.
+`CheckForEscape` (31 bytes) reads a key only when one is waiting and tests
+the signed low byte for 27.
+
+The optional [behavior check](../tools/check_cinema.py) runs the four
+verified functions in isolation with Unicorn 2.1.4. It uses the restored
+scene tables and substitutes calls to the display, cinema and keyboard.
+Each release covers 40 map paths, all 20 post-level lookups and all 256
+key bytes with and without pending input. Run it after the C build,
+using the object path from that build.
+
+```powershell
+python -B tools/check_cinema.py work/c-build/PAUL.OBJ
+```
 
 ## Input and packet handling
 

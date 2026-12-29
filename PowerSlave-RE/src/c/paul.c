@@ -1,4 +1,5 @@
 #include "build95.h"
+#include "keyboard.h"
 
 extern void *memset(void *dst, int c, unsigned int n);
 extern void *fopen(const char *path, const char *mode);
@@ -53,7 +54,14 @@ extern short nHeight;
 extern int line;
 extern short nScreenHeight;
 extern short nScreenWidth;
-extern short nAfterScene[];
+extern short nBeforeScene[], nAfterScene[];
+extern short overscanindex;
+
+extern void DoLastLevelCinema(void);
+extern void FadeOut(short cd);
+extern void EraseScreen(short color);
+extern void GrabPalette(void);
+extern short DrawTheMap(short from, short to, short state);
 
 void ClearCinemaSeen(void) {
     memset(nCinemaSeen, 0, 0x3c);
@@ -157,6 +165,42 @@ void ReadyCinemaText(short nVal) {
     ComputeCinemaText((short)line);
 }
 
+/* Map levels are one-based. Level 20 has its own cinema sequence. */
+void CheckBeforeScene(short level) {
+    int scene;
+    if ((int)level == 20) {
+        DoLastLevelCinema();
+        return;
+    }
+    scene = nBeforeScene[level - 1];
+    if (scene && !nCinemaSeen[scene]) {
+        GoToTheCinema(scene);
+        nCinemaSeen[scene] = 1;
+    }
+}
+
+short showmap(short from, short to, short state) {
+    short level;
+    FadeOut(0);
+    EraseScreen(overscanindex);
+    GrabPalette();
+    BlackOut();
+    /* Defer level 11 until the map returns the chosen destination. */
+    if ((int)to != 11)
+        CheckBeforeScene(to);
+    level = DrawTheMap(from, to, state);
+    if ((int)level == 11)
+        CheckBeforeScene(level);
+    return level;
+}
+
+void DoAfterCinemaScene(short nLevel) {
+    short scene = nAfterScene[nLevel - 1];
+    if (scene) {
+        GoToTheCinema(scene);
+    }
+}
+
 void DoFailedFinalScene(void) {
     setview(0, 0, nScreenWidth - 1, nScreenHeight - 1);
     if (CDplaying()) {
@@ -167,8 +211,8 @@ void DoFailedFinalScene(void) {
     GoToTheCinema(nAfterScene[20]);
 }
 
-void DoAfterCinemaScene(short nLevel) {
-    if (nAfterScene[nLevel]) {
-        GoToTheCinema(nAfterScene[nLevel]);
-    }
+int CheckForEscape(void) {
+    if (KB_KeyWaiting() && (int)(signed char)KB_Getch() == 27)
+        return 1;
+    return 0;
 }

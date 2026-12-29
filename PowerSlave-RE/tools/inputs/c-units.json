@@ -749,7 +749,11 @@
           "CinemaFadeIn_",
           "ComputeCinemaText_",
           "ReadyCinemaText_",
-          "DoFailedFinalScene_"
+          "CheckBeforeScene_",
+          "showmap_",
+          "DoAfterCinemaScene_",
+          "DoFailedFinalScene_",
+          "CheckForEscape_"
         ],
         "exhumed-eu-retail": [
           "ClearCinemaSeen_",
@@ -763,7 +767,11 @@
           "CinemaFadeIn_",
           "ComputeCinemaText_",
           "ReadyCinemaText_",
-          "DoFailedFinalScene_"
+          "CheckBeforeScene_",
+          "showmap_",
+          "DoAfterCinemaScene_",
+          "DoFailedFinalScene_",
+          "CheckForEscape_"
         ],
         "powerslave-1996-09-24-modified": [
           "ClearCinemaSeen_",
@@ -776,7 +784,11 @@
           "StartCinemaFadeIn_",
           "CinemaFadeIn_",
           "ComputeCinemaText_",
-          "ReadyCinemaText_"
+          "ReadyCinemaText_",
+          "CheckBeforeScene_",
+          "showmap_",
+          "DoAfterCinemaScene_",
+          "CheckForEscape_"
         ]
       }
     },
