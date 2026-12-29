@@ -18,6 +18,60 @@ def extract(stem):
 
 
 class MathRuntime(unittest.TestCase):
+    def test_math387_assembly_excludes_limits_and_c_wrappers(self):
+        from restoration_coverage import KEEP
+
+        groups = omf.MATH387_TEXT
+        self.assertEqual({m: sum(n for _, n in spans) for m, spans in groups.items()},
+                         {"dosinite": 597, "pow387": 344, "exp387": 200})
+        sizes = {"floating_power_stack": 16, "floating_exp_stack": 12}
+        retained = 0
+        for spans in groups.values():
+            for stem, size in spans:
+                path = f"src/game/{stem}.asm"
+                if stem in sizes:
+                    self.assertEqual(build_c.REPLACEMENTS[path]["size"], sizes[stem])
+                    self.assertNotIn(path, KEEP)
+                elif stem == "runtime_exp_limits":
+                    self.assertNotIn(path, KEEP)
+                else:
+                    self.assertNotIn(path, build_c.REPLACEMENTS)
+                    self.assertIn(path, KEEP)
+                    retained += size
+        self.assertEqual(retained, 1097)
+
+    def test_math387_checks_calls_code_data_and_unrelocated_tail(self):
+        from hashlib import sha256
+
+        # The limit address spans two LE pages and points back into CODE.
+        # The device type belongs to DATA.
+        base, start, target = 23, 4089, 317
+        body = b"\xe8" + bytes(12) + b"\xc3"
+        digest = sha256(body).hexdigest()
+        blob = bytearray(base + start) + body
+        blob[-13:-9] = (target-start-5).to_bytes(4, "little", signed=True)
+        blob[-9:-5] = (start+8).to_bytes(4, "little")
+        blob[-5:-1] = (120).to_bytes(4, "little")
+        pages = [[(4094, 1, start+8, 4)], [(-2, 1, start+8, 4), (2, 2, 120, 2)]]
+
+        def check(raw, records):
+            qc.check_math387_text(raw, records, base, start, len(body), digest,
+                                  {1: target}, {5: (1, start+8, 4), 9: (2, 120, 2)})
+
+        check(blob, pages)
+        for pos in range(len(body)):
+            bad = blob.copy()
+            bad[base+start+pos] ^= 1
+            with self.assertRaises(ValueError, msg=pos):
+                check(bad, pages)
+        for p, items in enumerate(pages):
+            for i, (off, obj, addr, width) in enumerate(items):
+                for wrong in ([], [items[i]] * 2, [(off, 3-obj, addr, width)], [(off, obj, addr, 6-width)]):
+                    changed = deepcopy(pages)
+                    changed[p][i:i+1] = wrong
+                    with self.assertRaises(ValueError):
+                        check(blob, changed)
+
     def test_small_model_members_and_support_externals(self):
         self.assertEqual(set(omf.MATH_UNITS) | set(omf.NUMERIC_LEAVES), set(qc.MATH_INCOMING))
         for stem, (code, bindings) in omf.MATH_UNITS.items():

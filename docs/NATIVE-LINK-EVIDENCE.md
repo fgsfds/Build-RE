@@ -155,6 +155,24 @@ For general format, `-om` emits the logarithm on the x87 stack. Check the
 cast's call to `__CHP` and the FPU setup jump to `__init_80x87`. Both
 assembly helpers use the same sources under NASM and WASM.
 
+Three assembly members match complete `_TEXT` contributions from
+`32/02/MATH387R.WPK` on the [9.5b media](TOOLCHAIN-RECOVERY.md#watcom-95b)
+before Patch B. Use this library for comparison only. For each image,
+check the destinations and LE records before clearing the four-byte OMF
+fields and comparing the member hashes in `omf_leaf.py`.
+
+- [DOSINITE](https://github.com/open-watcom/open-watcom-v2/blob/29a0323978834da7599500a1ed208fa4303f2ea5/bld/clib/fpu/a/dosinite.asm)
+  spans 597 bytes with four calls and 36 absolute fields. It owns 73
+  bytes of DATA for saved system registers, interrupt state and flags.
+- [POW387](https://github.com/open-watcom/open-watcom-v2/blob/29a0323978834da7599500a1ed208fa4303f2ea5/bld/mathlib/a/pow87.asm)
+  spans 344 bytes. Its two calls reach the error dispatcher and
+  `__@DEXP`, two bytes past the exponential's `mov al,4` entry.
+- [EXP387](https://github.com/open-watcom/open-watcom-v2/blob/29a0323978834da7599500a1ed208fa4303f2ea5/bld/mathlib/a/exp87.asm)
+  spans 200 bytes with one call and three absolute fields. Its first
+  16 bytes hold two range limits. The 16-byte power and 12-byte exponential
+  stack wrappers already compile from C. The three members therefore
+  contribute 1,097 bytes of retained assembly per game image.
+
 Watcom 9.01's x87 modules require `__init_387_emulator` and `__8087` in
 the native link. Some also reference `_fltused_`. Include them when the
 actual runtime dependencies are available from source. Preserve all public

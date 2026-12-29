@@ -29,6 +29,13 @@ KEEP = {
     "src/game/voice_support_35c03.asm", "src/game/voice_support_35c22.asm",
     "src/game/heap_allocate.asm", "src/game/heap_release.asm",
     "src/game/truncate_floating_integer.asm", "src/game/probe_fpu_generation.asm",
+    # MATH387R. The two stack wrappers compile separately from C.
+    "src/game/initialize_fpu_runtime.asm", "src/game/install_fpu_handler.asm",
+    "src/game/build_fpu_interrupt_gate.asm", "src/game/install_fpu_vector.asm",
+    "src/game/configure_machine_fpu.asm", "src/game/shutdown_fpu_runtime.asm",
+    "src/game/restore_fpu_vector.asm", "src/game/update_fpu_machine_flags.asm",
+    "src/game/floating_power.asm", "src/game/floating_integer_power.asm",
+    "src/game/floating_exp_entry.asm", "src/game/floating_exponential.asm",
     # Watcom AMODF386 and I64TS386. The CS-relative power table is data.
     "src/game/runtime_decimal_digits.asm", "src/game/split_floating_fraction.asm",
     "src/game/runtime_output_and_digits.asm", "src/game/get_decimal_power_table.asm",

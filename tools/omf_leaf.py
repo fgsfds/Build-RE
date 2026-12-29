@@ -1417,6 +1417,25 @@ def check_heap_module(code):
         raise ValueError("Wrong Watcom near heap block manager")
 
 
+# Checked against whole _TEXT contributions in the original MATH387R.LIB.
+# The exp limit constants and both stack wrappers are part of the proof,
+# but only instructions from the assembly bodies belong in KEEP.
+MATH387_TEXT = {
+    "dosinite": (("initialize_fpu_runtime", 49), ("install_fpu_handler", 200),
+                 ("build_fpu_interrupt_gate", 27), ("install_fpu_vector", 76),
+                 ("configure_machine_fpu", 32), ("shutdown_fpu_runtime", 122),
+                 ("restore_fpu_vector", 58), ("update_fpu_machine_flags", 33)),
+    "pow387": (("floating_power", 293), ("floating_integer_power", 35), ("floating_power_stack", 16)),
+    "exp387": (("runtime_exp_limits", 16), ("floating_exp_entry", 8),
+               ("floating_exponential", 164), ("floating_exp_stack", 12)),
+}
+MATH387_HASHES = {
+    "dosinite": "dcf723963def2981b4b39ea1c66ee4634fc81f924dd5ee09a6baed9a400a2c4c",
+    "pow387": "cb9c140091c442da43dee52cefa5ed57de91b4208230c1803d6db88fccb6029e",
+    "exp387": "e7cee3de05be5f74153a7f99d3b7a6d1df06ec29b897a00085aaeed315fe9f4a",
+}
+
+
 def check_x87_member(module, code):
     if module not in X87_ASSEMBLY or code != X87_ASSEMBLY[module]:
         raise ValueError("Wrong x87 truncation, generation test or control-word restoration")

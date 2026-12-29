@@ -429,10 +429,12 @@ bytes for that edition before computing percentages. The combined audit and
 console totals count the shared launcher once across all five distinct files.
 
 C counts only compiler instructions from the accepted build. Retained
-assembly covers Watcom's fill, comparison, heap block manager, x87 setup
-and decimal conversion routines, the interrupt slots, five self-modifying
-renderer and patch units, and qualified inline blocks. See `restoration_coverage.KEEP` and the
-[decimal conversion evidence](../LICENSES/README.md#decimal-conversion). All other identified assembly,
+assembly covers Watcom's fill, comparison, heap block manager, [x87 setup, power and
+exponential](NATIVE-LINK-EVIDENCE.md#formatting-and-x87) routines, decimal
+conversion, the interrupt slots, five self-modifying renderer and patch units,
+and qualified inline blocks. See `restoration_coverage.KEEP` and the
+[decimal conversion evidence](../LICENSES/README.md#decimal-conversion).
+All other identified assembly,
 including launcher code, is a reconstruction candidate. Precompiled
 instructions stay in the denominator and earn no source credit. The current
 source build uses none. WMAKE / WLINK measures the overlapping share built

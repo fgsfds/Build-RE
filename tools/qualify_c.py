@@ -10475,6 +10475,63 @@ SUPPORT_STARTS = {
 }
 
 
+def check_math387_text(blob, pages, data_at, start, size, digest, calls, fields):
+    """Undo only verified external calls and absolute OMF operands."""
+    raw = bytearray(blob[data_at+start:data_at+start+size])
+    if len(raw) != size:
+        raise ValueError("Truncated MATH387R contribution")
+    require_canonical_page_fixups(pages, start, size, fields)
+    for site, target in calls.items():
+        direct_transfer(blob, pages, data_at, start + site - 1, b"\xe8", target)
+        raw[site:site+4] = bytes(4)
+    for site, (_, target, _) in fields.items():
+        if raw[site:site+4] != target.to_bytes(4, "little"):
+            raise ValueError("Misdirected MATH387R operand")
+        # Segment offsets are in FIXUPP, leaving zero in LEDATA.
+        raw[site:site+4] = bytes(4)
+    if hashlib.sha256(raw).hexdigest() != digest:
+        raise ValueError("Wrong MATH387R body or companion")
+
+
+def check_math387(blob, pages, data_at, pos, slot, size, check, control, kind):
+    from omf_leaf import MATH387_HASHES, MATH387_TEXT
+
+    def verify(name, start, calls, fields):
+        cursor = start
+        for stem, length in MATH387_TEXT[name]:
+            if pos(stem, length) != cursor:
+                raise ValueError("Incorrect MATH387R member boundary")
+            cursor += length
+        check_math387_text(blob, pages, data_at, start, cursor-start, MATH387_HASHES[name], calls, fields)
+
+    # DOSINITE owns 64 bytes for system registers and the old IDT entry,
+    # then a far vector, the machine status word and an installed flag.
+    table = slot("runtime_voice_music_fpu_data", size, 212, bytes(73))
+    state = slot("runtime_initialized_state", 864, 80, b"\0\0\0\0\x20\0\0\0")
+    extender = slot("sound_driver_data", 2044, 2034, bytes(2))
+    hook = pos("install_emulation_exception", 209)
+    unhook = pos("restore_emulation_exception", 87)
+    int7 = pos("fpu_emulator_dispatch", 2909)
+    level3 = pos("fpu_emulator_exception_entry", 36)
+    fields = {149: (1, int7, 4), 251: (1, int7, 4), 316: (1, level3, 4), 332: (1, int7, 4)}
+    for address, sites in (
+            (control, (32,)), (kind, (51,)), (table+72, (58, 386, 497)),
+            (table+70, (66, 73, 449, 553, 583)), (table+68, (292, 521)), (table+64, (286, 514)),
+            (table, (356, 368, 375, 568, 589)), (extender+1, (97, 404)),
+            (extender, (131, 166, 206, 298, 398, 530)), (state+6, (111,)),
+            (state, (195, 434)), (state+4, (216, 466))):
+        fields.update({site: (2, address, 2) for site in sites})
+    verify("dosinite", check - 597, {223: hook, 235: hook, 473: unhook, 482: unhook}, fields)
+
+    # EXP387 follows the 123-byte 8087 probe. __@DEXP skips MOV AL,4
+    # and shares the body with IF@EXP / IF@DEXP.
+    exp = check + 123
+    verify("exp387", exp, {64: pos("math_error_stack_entry", 120)},
+           {35: (1, exp, 4), 77: (1, exp+8, 4), 98: (2, kind, 2)})
+    verify("pow387", pos("floating_power", 293),
+           {35: pos("power_error_dispatch", 119), 264: exp+26}, {})
+
+
 def fpu_startup_targets(blob, manifest, image, layout, pages, data_at, start):
     from omf_leaf import check_x87_member
 
@@ -10499,6 +10556,7 @@ def fpu_startup_targets(blob, manifest, image, layout, pages, data_at, start):
     control = slot("runtime_voice_music_fpu_data", size, size-236, b"\x7f\x12")
     kind = slot("runtime_file_and_opl_data", 2372, 128, b"\0\0")
     disabled = slot("sound_driver_data", 2044, 2032, b"\0")
+    check_math387(blob, pages, data_at, pos, slot, size, start, control, kind)
     # The two function pointers initially point to one RET. The hardware
     # branch installs the private save/restore entries at +0 and +5.
     save = control + 132
