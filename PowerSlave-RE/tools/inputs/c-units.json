@@ -1119,8 +1119,10 @@
         "powerslave-1996-09-24-modified": "roach_early.s"
       },
       "functions": [
-        "InitRoachs_"
-      ]
+        "InitRoachs_",
+        "BuildRoach_"
+      ],
+      "per_release": true
     },
     {
       "name": "rat",
@@ -1176,8 +1178,10 @@
         "powerslave-1996-09-24-modified": "anubis_early.s"
       },
       "functions": [
-        "InitAnubis_"
-      ]
+        "InitAnubis_",
+        "BuildAnubis_"
+      ],
+      "per_release": true
     },
     {
       "name": "mummy",
@@ -1204,8 +1208,10 @@
         "powerslave-1996-09-24-modified": "rex_early.s"
       },
       "functions": [
-        "InitRexs_"
-      ]
+        "InitRexs_",
+        "BuildRex_"
+      ],
+      "per_release": true
     },
     {
       "name": "scorp",
@@ -1217,7 +1223,8 @@
         "powerslave-1996-09-24-modified": "scorp_early.s"
       },
       "functions": [
-        "InitScorp_"
+        "InitScorp_",
+        "BuildScorp_"
       ]
     },
     {
@@ -1261,8 +1268,10 @@
         "powerslave-1996-09-24-modified": "lion_early.s"
       },
       "functions": [
-        "InitLion_"
-      ]
+        "InitLion_",
+        "BuildLion_"
+      ],
+      "per_release": true
     },
     {
       "name": "set",
@@ -1274,8 +1283,10 @@
         "powerslave-1996-09-24-modified": "set_early.s"
       },
       "functions": [
-        "InitSets_"
-      ]
+        "InitSets_",
+        "BuildSet_"
+      ],
+      "per_release": true
     },
     {
       "name": "cache1d",

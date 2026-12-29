@@ -140,6 +140,50 @@ evtest_s.obj: evtest.c $(testhdr) makefile
 evsept.exe: runlis_s.obj switch_s.obj evtest_s.obj evsept.lnk clib3r.lib
     wlink @evsept.lnk
 
+spawnhdr = spawns.h actors.h build95.h makefile
+
+anubis.obj: anubis.c $(spawnhdr)
+    $(cc) $*.c $(gameflags) /fo=$@
+
+lion.obj: lion.c $(spawnhdr)
+    $(cc) $*.c $(gameflags) /fo=$@
+
+rex.obj: rex.c $(spawnhdr)
+    $(cc) $*.c $(gameflags) /fo=$@
+
+set.obj: set.c $(spawnhdr)
+    $(cc) $*.c $(gameflags) /fo=$@
+
+scorp.obj: scorp.c $(spawnhdr)
+    $(cc) $*.c $(gameflags) /fo=$@
+
+roach.obj: roach.c $(spawnhdr)
+    $(cc) $*.c $(gameflags) /fo=$@
+
+spawntst.obj: spawntst.c $(spawnhdr)
+    $(cc) $*.c $(gameflags) /fo=$@
+
+spawns.exe: anubis.obj lion.obj rex.obj set.obj scorp.obj roach.obj spawntst.obj spawns.lnk clib3r.lib
+    wlink @spawns.lnk
+
+anubis_s.obj: anubis.c $(spawnhdr)
+    $(cc) anubis.c $(septflags) /fo=$@
+
+lion_s.obj: lion.c $(spawnhdr)
+    $(cc) lion.c $(septflags) /fo=$@
+
+rex_s.obj: rex.c $(spawnhdr)
+    $(cc) rex.c $(septflags) /fo=$@
+
+set_s.obj: set.c $(spawnhdr)
+    $(cc) set.c $(septflags) /fo=$@
+
+roach_s.obj: roach.c $(spawnhdr)
+    $(cc) roach.c $(septflags) /fo=$@
+
+spwnsept.exe: anubis_s.obj lion_s.obj rex_s.obj set_s.obj scorp.obj roach_s.obj spawntst.obj spwnsept.lnk clib3r.lib
+    wlink @spwnsept.lnk
+
 flyhdr = flying.h build95.h makefile
 
 wasp.obj: wasp.c $(flyhdr)

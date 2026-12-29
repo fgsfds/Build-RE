@@ -9,28 +9,29 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 138,255 | 145,195 | 137,468 |
-| ASM to reconstruct | 292,988 | 290,256 | 288,616 |
+| Restored C | 141,572 | 148,512 | 140,783 |
+| ASM to reconstruct | 289,671 | 286,939 | 285,301 |
 | ASM to keep | 15,640 | 15,686 | 15,640 |
-| WMAKE / WLINK | 116,680 | 117,704 | 116,936 |
+| WMAKE / WLINK | 120,102 | 121,126 | 120,356 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **68.582% remains in assembly**
+Across all 1,339,744 instruction bytes, **67.840% remains in assembly**
 including inline code. The retained assembly total includes 1,344 inline bytes in
 each PowerSlave release and 1,390 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
-WMAKE / WLINK measures the overlapping share verified by the [thirty-nine
+WMAKE / WLINK measures the overlapping share verified by the [forty-one
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 4,846 for US retail, 4,871 for Exhumed
-and 4,842 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
+The native relocation counts are 5,117 for US retail, 5,142 for Exhumed
+and 5,113 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
 each have a separate program for every release. The actor, bubble, calendar,
-engine, event, file, map, object, stream and text programs each cover two profiles.
+engine, event, file, map, object, spawn, stream and text programs each cover
+two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings)
 and the XMIDI driver in the [audio tests](#miles-audio-tracing).
-Of the 351,320 bytes across the releases, 337,177 also count toward C.
+Of the 361,584 bytes across the releases, 347,441 also count toward C.
 The 14,143 remaining bytes comprise 9,951 bytes of retained Build
 rasterizer assembly, 639 bytes of HMI interrupt helpers,
 2,868 inline engine bytes, 366 inline map bytes, 213 bytes of DOS file services,
@@ -76,9 +77,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 140,563 | 445,051 | 138,255 |
-| Exhumed EU retail | 147,549 | 449,309 | 145,195 |
-| September 24 modified | 139,776 | 439,915 | 137,468 |
+| PowerSlave US retail | 143,880 | 445,051 | 141,572 |
+| Exhumed EU retail | 150,866 | 449,309 | 148,512 |
+| September 24 modified | 143,091 | 439,915 | 140,783 |
 
 The verifier counts the union of the matched spans. In each release
 964 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -1037,6 +1038,32 @@ flushes at most 101. The port accesses have static verification only.
 In September, `TweakChecksum` returns after 26 bytes. Three alignment
 bytes and four [dispatch pointers](HISTORICAL-PORT-REVIEW.md#lameduke)
 precede `SendSerialMove`. Those 19 bytes earn no instruction credit.
+
+## Enemy pools
+
+These six constructors allocate slots from the high end of their
+[actor pools](../src/c/spawns.h). A failed allocation returns -1 and
+leaves the counter negative. New sprites use the caller's coordinates.
+Map sprites take their X, Y and angle after the status change and stand
+on the current sector floor.
+
+| Constructor | Slots | Retail C bytes | September C bytes | Absolute references |
+| --- | ---: | ---: | ---: | ---: |
+| [BuildAnubis](../src/c/anubis.c) | 80 | 590 | 590 | 46 |
+| [BuildLion](../src/c/lion.c) | 40 | 538 | 538 | 43 |
+| [BuildRex](../src/c/rex.c) | 50 | 529 | 529 | 42 |
+| [BuildSet](../src/c/set.c) | 10 | 553 | 553 | 44 |
+| [BuildScorp](../src/c/scorp.c) | 5 | 543 | 543 | 44 |
+| [BuildRoach](../src/c/roach.c) | 100 | 564 | 562 | 43 |
+| Total | 285 | 3,317 | 3,315 | 262 |
+
+The [C verifier](../tools/c_restoration.py) checks the complete return,
+including the stack argument size in `RET 8` or `RET 12`. The jump tables
+after `BuildLion`, `BuildRex` and `BuildScorp` belong to the following
+functions. Their 30 pointers and four padding bytes receive no C credit.
+The [native tests](../experiments/conventional/README.md#enemy-pools)
+also cover the six existing initializers, worth 105 bytes and nine LE
+records. Enemy updates still use the original assembly.
 
 ## Enemy flight
 

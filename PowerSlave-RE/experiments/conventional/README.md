@@ -1,6 +1,6 @@
 # Conventional Watcom build
 
-The [makefile](makefile) builds thirty-nine DOS/4G targets.
+The [makefile](makefile) builds forty-one DOS/4G targets.
 WCC386 and Turbo Assembler produce relocatable OMF objects. WLINK uses ordered
 response files to place them and emit the LE fixups. The build uses
 only source, the historical tools and the vendor runtime for the
@@ -23,6 +23,8 @@ the default for all three releases.
 | Shared subtotal | 75,116 | 3,120 |
 | [PowerSlave ports](engine.lnk) | 33 | 0 |
 | [Exhumed ports](engine_e.lnk) | 29 | 0 |
+| [Retail enemy pools](spawns.lnk) | 3,422 | 271 |
+| [September enemy pools](spwnsept.lnk) | 3,420 | 271 |
 | [Retail enemy spawning](actors.lnk) | 1,319 | 100 |
 | [September enemy spawning](actsept.lnk) | 1,318 | 100 |
 | [Retail bubbles](bubbles.lnk) | 1,278 | 81 |
@@ -51,9 +53,9 @@ the default for all three releases.
 | [September CD audio](cdsept.lnk) | 3,884 | 185 |
 | [Retail map](automap.lnk) | 2,133 | 71 |
 | [September map](mapsept.lnk) | 2,172 | 71 |
-| **US retail** | **116,680** | **4,846** |
-| **Exhumed retail** | **117,704** | **4,871** |
-| **September release** | **116,936** | **4,842** |
+| **US retail** | **120,102** | **5,117** |
+| **Exhumed retail** | **121,126** | **5,142** |
+| **September release** | **120,356** | **5,113** |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -71,6 +73,7 @@ files listed in [tools.json](tools.json) by basename, except for
 | `numerics.exe` | `random.c`, `trigdat.c`, `trigdat.h`, `ctstate.c`, `control.h`, `crc.c`, `crc.h`, `abs.c`, `crc16.c` | [numbers.lnk](numbers.lnk) |
 | `cache.exe` | `grpslot.c`, `grpslot.h`, `cache1d.c`, `cache1d.h` | [cache.lnk](cache.lnk), [ctest.c](ctest.c), Watcom 10.0 GA `LIB386\DOS\clib3r.lib` |
 | `engine.exe`, `engine_e.exe` | Cache sources and headers above plus `engine.c`, `build95.h`, `buildaux.h`, `engvideo.h`, `inp.c`, `outp.c`, `outpw.c` | [engine.lnk](engine.lnk), [engine_e.lnk](engine_e.lnk), [raster.asm](raster.asm), [rasttest.c](rasttest.c), [btest.c](btest.c), `H\dos.h`, `H\i86.h`, `clib3r.lib`, Turbo Assembler 3.1 `TASM.EXE` |
+| `spawns.exe` and `spwnsept.exe` | `anubis.c`, `lion.c`, `rex.c`, `set.c`, `scorp.c`, `roach.c`, `spawns.h`, `actors.h`, `build95.h` | [spawns.lnk](spawns.lnk), [spwnsept.lnk](spwnsept.lnk), [spawntst.c](spawntst.c), `clib3r.lib` |
 | `flying.exe` | `wasp.c`, `queen.c`, `flying.h`, `build95.h` | [flying.lnk](flying.lnk), [flytest.c](flytest.c), `clib3r.lib` |
 | `actors.exe` and `actsept.exe` | `mummy.c`, `fish.c`, `actors.h`, `build95.h`, `buildaux.h`, `anims.h`, `sequence.h` | [actors.lnk](actors.lnk), [actsept.lnk](actsept.lnk), [acttest.c](acttest.c), `clib3r.lib` |
 | `bubbles.exe` and `bubsept.exe` | `bubbles.c`, `build95.h`, `anims.h` | [bubbles.lnk](bubbles.lnk), [bubsept.lnk](bubsept.lnk), [bubtest.c](bubtest.c), `H\stdio.h`, `clib3r.lib` |
@@ -94,7 +97,7 @@ files listed in [tools.json](tools.json) by basename, except for
 | `ailtrace.exe` | `aildebug.c`, `ailss.c`, `ailxmidi.c`, `aildefs.h`, `ailss.h`, `ailxmidi.h` | [ailtrace.lnk](ailtrace.lnk), [atrtest.c](atrtest.c), `H\stdio.h`, `H\stdlib.h`, `H\string.h`, `H\time.h`, `clib3r.lib` |
 
 Copy the [verified vendor library](../../docs/RUNTIME-CONST-ALIGNMENT.md#archived-declarations-and-complete-contents)
-as `clib3r.lib` for the thirty-eight runnable targets. Copy their Watcom 10.0 GA
+as `clib3r.lib` for the forty runnable targets. Copy their Watcom 10.0 GA
 headers and the assembler for the engine and HMI targets by basename. Mount the isolated directory as drive
 C in [DOSBox Staging](../../docs/RESTORATION-WORKFLOW.md#compiler-environment).
 Run the desired WMAKE command after setting the environment.
@@ -107,6 +110,8 @@ wmake -h numerics.exe
 wmake -h cache.exe
 wmake -h engine.exe
 wmake -h engine_e.exe
+wmake -h spawns.exe
+wmake -h spwnsept.exe
 wmake -h flying.exe
 wmake -h actors.exe
 wmake -h actsept.exe
@@ -161,6 +166,8 @@ python -B tools/check_conventional.py --build "work/num-$fresh" --watcom $watcom
 python -B tools/check_cache_link.py --build "work/cache-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_engine_link.py --build "work/engine-$fresh" --watcom $watcom --dosbox $dosbox --tasm $tasm --run-test
 python -B tools/check_engine_link.py --build "work/engine-e-$fresh" --watcom $watcom --dosbox $dosbox --tasm $tasm --run-test --target engine_e
+python -B tools/check_spawns_link.py --build "work/spawns-$fresh" --watcom $watcom --dosbox $dosbox --run-test
+python -B tools/check_spawns_link.py --target spwnsept --build "work/spwnsept-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_flying_link.py --build "work/flying-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_actors_link.py --build "work/actors-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_actors_link.py --target actsept --build "work/actsept-$fresh" --watcom $watcom --dosbox $dosbox --run-test
@@ -496,6 +503,22 @@ channel allocation, movement speeds and drip delay. September exercises
 a two-wall fire trap, an arrow trap and the minimum trigger interval.
 Retail checks the screen explosion and all 30 spark requests.
 
+### Enemy pools
+
+The [checker](../../tools/check_spawns_link.py) verifies six constructors
+and their initializers, including 42 calls and 271 native LE records per
+release. It checks the original pool extents, including the lion's run
+handles and the Rex, Set and scorpion channels. It also checks that each
+linked array fits inside the driver's BSS without overlapping another
+public symbol. The September roach constructor is two bytes shorter.
+
+The [test](spawntst.c) fills every slot in all six pools. It alternates
+new and existing sprites, checks position and palette selection and
+verifies the order and arguments of both run-list registrations. It
+also checks the five Anubis drum actions, both roach modes, the three
+channel arrays and two failed allocations per pool. The driver supplies
+the map, sprites and engine callbacks.
+
 ### Enemy flight
 
 The [checker](../../tools/check_flying_link.py) matches two wasp and
@@ -701,7 +724,7 @@ The tests pin the complete new files, including padding. Keep the
 
 ## Runtime and layout
 
-The thirty-eight standalone tests link Watcom's `clib3r.lib` conventionally.
+The forty standalone tests link Watcom's `clib3r.lib` conventionally.
 The CRT supplies `_cstart_` and a 4 KiB stack. Only the matching instructions
 in the first table receive credit. The [full builds](../../docs/C-RESTORATION-PROGRESS.md#measured-coverage)
 consume no precompiled code.
@@ -711,6 +734,8 @@ consume no precompiled code.
 | `cache.exe` | 12,243 | 1,951 | 245 | 10,047 |
 | `engine.exe` | 49,049 | 24,508 | 12,893 | 11,648 |
 | `engine_e.exe` | 49,049 | 24,504 | 12,893 | 11,652 |
+| `spawns.exe` | 13,107 | 3,422 | 3,633 | 6,052 |
+| `spwnsept.exe` | 13,107 | 3,420 | 3,633 | 6,054 |
 | `flying.exe` | 7,891 | 478 | 1,357 | 6,056 |
 | `actors.exe` | 10,707 | 1,319 | 3,328 | 6,060 |
 | `actsept.exe` | 10,707 | 1,318 | 3,330 | 6,059 |
@@ -752,7 +777,7 @@ contributions with the map, checks symbolic call destinations and validates
 the LE sites, classes, widths, targets and signed addends. Compact DGROUP
 placements can shorten the stored target field to 16 bits. The relocated
 operand is still 32 bits. The C verifier independently checks each release's
-original field widths and addresses. All thirty-nine targets use two LE objects.
+original field widths and addresses. All forty-one targets use two LE objects.
 The full releases require three, including the real-mode handler.
 
 Independent fresh builds reproduced these complete files. OMF dependency
@@ -764,6 +789,8 @@ timestamps and record checksums can vary.
 | `cache.exe` | 26,778 | `b3af743c577992975cc0732267dc7205eceafa4898b7b86f0117a4bf72c161ed` |
 | `engine.exe` | 77,784 | `10dffc18152f05fd78a36eea9bc42b853ef4462ebcb90e0a01f44c54813e6fd4` |
 | `engine_e.exe` | 77,784 | `b130b09640f25a87c115a6a105cd9a0f4c03ca73928e705743588413a8c0eee3` |
+| `spawns.exe` | 36,130 | `e4c269ae880cf48dea9266f239e283a881716bb496e3f4dfcd880176244cbf8a` |
+| `spwnsept.exe` | 36,130 | `8ccb365dc68b3409defad3b07cb3618cb12b6e97a6145365ec28361276103159` |
 | `flying.exe` | 23,214 | `f9fa5df96a3581a743c4765d5fb9e134c7d665acc25070c3464795bca2c9e264` |
 | `actors.exe` | 29,822 | `570f42e7debbbe20a69cd1d309a2f49737a33f7100c8cc0b045e2ef538df3020` |
 | `actsept.exe` | 29,830 | `ce61ffd931dfff9a9278eb81152974ef1b64e7addb4b8a260631ddc8e81b8e13` |

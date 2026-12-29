@@ -1,0 +1,6 @@
+system dos4g
+name spwnsept.exe
+option map=spwnsept.map,verbose
+option nodefaultlibs
+file anubis_s.obj,lion_s.obj,rex_s.obj,set_s.obj,scorp.obj,roach_s.obj,spawntst.obj
+library clib3r.lib

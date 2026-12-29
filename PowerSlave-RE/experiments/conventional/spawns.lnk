@@ -1,0 +1,6 @@
+system dos4g
+name spawns.exe
+option map=spawns.map,verbose
+option nodefaultlibs
+file anubis.obj,lion.obj,rex.obj,set.obj,scorp.obj,roach.obj,spawntst.obj
+library clib3r.lib

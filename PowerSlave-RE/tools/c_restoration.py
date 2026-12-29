@@ -692,8 +692,22 @@ def _following_dispatch_start(tables, code, publics, start, end):
         stop = before["offset"]
         if table - stop != -stop % 4:
             return end
-    if stop <= start or code[stop - 1] != 0xc3:
+    if stop <= start:
         return end
+    if code[stop - 1] != 0xc3:
+        # Watcom also uses RET imm16 when the callee pops stack arguments.
+        # Require complete DWORD slots and keep all three bytes in the exact
+        # function comparison. Neither data nor a fixup may supply the RET.
+        ret = stop - 3
+        if ret < start or code[ret] != 0xc2:
+            return end
+        cleanup = unpack_from("<H", code, ret + 1)[0]
+        if not cleanup or cleanup % 4:
+            return end
+        if any(ret < site + 4 and site < stop for site in desc):
+            return end
+        if any(r["offset"] < stop and ret < r["offset"] + r["size"] for r in ranges):
+            return end
 
     base = span["offset"]
     limit = _next_boundary(publics, end, len(code))

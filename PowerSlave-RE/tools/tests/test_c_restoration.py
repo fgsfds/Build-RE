@@ -684,9 +684,9 @@ class CRestorationTests(unittest.TestCase):
         base = 0x10003
 
         def check(*, body=b"\xc3", padding=b"\x8d\x40\0", opcode=b"\x2e\xff\x24\x85",
-                  target=20, table=4, loader=True, mutate=None, marked=True, bound=22):
+                  target=20, table=4, loader=True, mutate=None, marked=True, bound=22, prior=b"\xc3"):
             obj = build_synthetic_obj(body, publics=(("prior_", 0),))
-            code = (b"\xc3" + padding + pack("<II", base + target, base + 21)
+            code = (prior + padding + pack("<II", base + target, base + 21)
                     + opcode + pack("<I", base + table) + b"\xc3\xc3\xc3")
             debug = FakeDebug([(base + off, 1, 0, 0, name) for off, name in
                                ((0, b"prior_"), (12, b"switch_"), (bound, b"after_"))])
@@ -697,7 +697,7 @@ class CRestorationTests(unittest.TestCase):
             span = dict(source="demo.s", offset=base, size=len(code),
                         sha256=sha256(code).hexdigest(), relocations=rows)
             if marked:
-                span["data_ranges"] = [dict(offset=1, size=3, kind="alignment"),
+                span["data_ranges"] = [dict(offset=len(prior), size=len(padding), kind="alignment"),
                                        dict(offset=4, size=8, kind="dispatch_targets")]
             info = {"references": {"demo.s": code}}
             if loader:
@@ -709,6 +709,16 @@ class CRestorationTests(unittest.TestCase):
 
         for index in (0x85, 0x95):
             self.assertEqual(check(opcode=b"\x2e\xff\x24" + bytes([index])), ((b"\xc3", 1), [(base, 1)]))
+        for args in (8, 12):
+            ret = b"\xc2" + pack("<H", args)
+            self.assertEqual(check(body=ret, prior=ret, padding=b"\x90"), ((ret, 3), [(base, 3)]))
+        for body, prior in ((b"\xc2\x08\0", b"\xc2\x0c\0"),
+                            (b"\xc2\x0c", b"\xc2\x0c\0"),
+                            (b"\xc2\x06\0", b"\xc2\x06\0"),
+                            (b"\xc2\0\0", b"\xc2\0\0"),
+                            (b"\xca\x08\0", b"\xca\x08\0")):
+            with self.subTest(body=body, prior=prior), self.assertRaises(ValueError):
+                check(body=body, prior=prior, padding=b"\x90")
         for bad in (dict(loader=False), dict(marked=False), dict(body=b"\x90"),
                     dict(body=b"\xc3\x90"), dict(padding=b"\x8d\x40\x01"),
                     dict(target=0), dict(target=22), dict(bound=20), dict(table=8),
