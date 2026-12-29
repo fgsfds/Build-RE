@@ -11,6 +11,7 @@ from restoration_build import ROOT, DEFAULT_FLAGS, dependencies
 CORE = ROOT / 'experiments/conventional/core'
 REPORT = CORE / 'verified.json'
 IMAGES = {'retail-1.0': 'retail', 'update': 'update'}
+BUILD_MEMBERS = ('engine', 'cache1d', 'mmulti')
 
 
 def link_inputs(text):
@@ -68,6 +69,14 @@ def inputs(rows, staged):
             flags[name] = unit.get('flags', DEFAULT_FLAGS)
             source = ROOT / 'src' / (unit['source'] + '.c')
             paths.update(ROOT / path for path in dependencies(source, staged))
+    # These independently built members share the WMAKE stage but have
+    # no WLINK provider or instruction credit in either executable.
+    for name in BUILD_MEMBERS:
+        if name == 'engine':
+            source = CORE.parent / 'engine' / 'engine.c'
+        else:
+            source = ROOT / 'src' / (rows[name]['source'] + '.c')
+        paths.update(ROOT / path for path in dependencies(source, staged))
     return paths, flags
 
 

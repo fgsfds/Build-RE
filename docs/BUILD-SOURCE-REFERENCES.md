@@ -27,6 +27,31 @@ In CACHE1D, `initgroupfile` returns through the epilogue of `suckcache`.
 Trace the shared return when checking instruction ranges. The engine match
 remains a research result pending the C and inline audits.
 
+### Local Build library
+
+The [WMAKE stage](reconstruction.md#native-core-link) builds the three
+members above without a Watcom header tree or reference objects. The
+[engine trial](../experiments/conventional/engine/engine.c) selects the
+November paths in `ENGINE.C`, `BUILD.H`, `PRAGMAS.H` and `VES2.H` from
+the pinned gamesrc revision. Each adapted file retains Ken Silverman's
+notice and the [Build license](../BUILDLIC.TXT) applies.
+
+Keep both operands of Watcom's `:>` operator parenthesized in
+[builddos.h](../experiments/conventional/engine/builddos.h). Otherwise
+`VBE_callESDI` loses both selector fixups. Matching-decomp's 10.5 BSS
+model placed the first 57 Build globals at phase 6 modulo 25. The
+`outpw` declaration and two ABI checks before those globals restore
+all 285 BSS offsets. This applies the [declaration-order approach](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/BSS_LAYOUT.md)
+with the page size measured for 10.5.
+
+The trial includes the 148 [arithmetic reviews](../tools/shared_engine_safety.py)
+and a compiler intrinsic for the 15 word-port writes. In this revision
+the mirror fill argument is `-1L`. Source-level capacity, pointer and
+arithmetic contracts and the remaining authored instructions still need
+review. Production keeps the pinned engine object.
+
+### Comparing the upstream sources
+
 To recheck all three, place the pinned upstream files under
 `work/build-source` with their original bytes. The script checks the Git
 blob IDs, runs one hidden compiler batch, then compares each module with
@@ -169,6 +194,8 @@ release independently.
 - [Deer-RE AudioLib](https://github.com/fgsfds/Deer-RE/tree/e76de06fa3f7fe843dc22d96234d06680244b874/src/audio) uses an `AUDIO_WF.LIB` with SHA-256 `47d3f7d479eea7b68cc98a3d54fec35522f35f078b4a54b0ad86e00c06dc1a9a` containing all 67 EPB inputs from that archive. Its 1.1 profile is a better starting point for PITCH and SNDSRC. [Declaration ordering](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/BSS_LAYOUT.md) also matters on 10.5. Adding or removing one prototype before the SNDSRC globals changes the BSS order while preserving CODE. Verify the actual linked layout for each version.
 - [Literal padding](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/CONST_RESIDUE.md) can vary even when all string offsets match. Compare the whole pool, its consumers and each referenced offset. The [link controls](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/LINK2_REPORT.md) also distinguish per-contribution alignment from global order and stack size. Recheck those properties with EPB's own OMF records before changing WLINK options.
 - Same revision, `source/GAME.C` coords: blob `154460e100c45c464a88ba229bd80a1261070783`. Eleven rows, x=250 and multiplayer guard match EPB better than Redneck's seven-row version. `AM` means ammo_amount[GROW_WEAPON=11] in the donor, not aim_mode. Donor player stride911 differs from EPB1014; never import that layout wholesale. Short-color prototype trial emits777 versus713; current EPB caller ABI remains authoritative.
-- AWE32.C is only a lead: donor comments out InitMPU and initializes lBankSizes with0; EPB has the entry and starts with4050. Audit segment context and find the correct revision first.
+- The earlier Duke AWE32.C omits InitMPU and starts lBankSizes at zero.
+  EPB uses the [AudioLib 1.1 adaptation](../src/audio/SOURCE.md) with
+  InitMPU and a starting value of 4050.
 
 Other starting points: [Blood-RE](https://github.com/NBlood/Blood-RE) and [commercial Duke sources](https://github.com/commercial-game-sources/duke_nukem_3d). They are references, not build dependencies. No unverified revision is treated as an EPB match.

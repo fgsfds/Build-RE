@@ -150,7 +150,7 @@ def compare(obj, original_sha=ORIGINAL, expected_sections=(1, 2, 4)):
         for row in rows:
             old = link_section(row, original, version['objects'])
             new = link_section(row, compiled, version['objects'])
-            if old != new:
+            if old[0] != new[0] or tuple(old[1].items()) != tuple(new[1].items()):
                 raise ValueError('Linked bytes or LE tuples differ: ' + target)
             targets[target].append(dict(section=row['section'], address=row['address'],
                                         bytes=len(new[0]), le_sites=len(new[1]),

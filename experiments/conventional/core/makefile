@@ -6,6 +6,7 @@ LIBRARIAN = wlib
 AUDIO = /omaxnet /zp4 /5r /s /bt=dos /mf /r
 AUDIO_OBJECTS = pitch.obj ll_man.obj dpmi.obj dma.obj debugio.obj
 BASE = /4r /s /or /bt=dos
+BUILD_OBJECTS = engine.obj cache1d.obj mmulti.obj
 SMALL = $(BASE) /ms /r
 RUNTIME = /4r /s /or /ms /r /zp1 /5r /bt=dos
 
@@ -22,7 +23,19 @@ OBJECTS = $(PLAIN) $(PACKED) $(ASM) gferror.obj mactmath.obj rtnan.obj &
           rtdrive.obj rtnicmp.obj itoa.obj rtdebug.obj $(GAME) &
           gf1detct.obj rttty.obj rtenable.obj
 
-all : retail.exe update.exe .SYMBOLIC
+all : retail.exe update.exe build.lib .SYMBOLIC
+
+# Independently qualified Build library. The link trials still lack the
+# complete driver and game interfaces, so neither response file pulls it in.
+buildlib : build.lib .SYMBOLIC
+build.lib : $(BUILD_OBJECTS)
+    $(LIBRARIAN) -q -n $@ +mmulti.obj +cache1d.obj +engine.obj
+
+engine.obj : engine.c build.h builddos.h dosregs.h pragmas.h ves2.h
+cache1d.obj : cache1d.c
+mmulti.obj : mmulti.c mmulti.h
+$(BUILD_OBJECTS) : makefile
+    $(CC) $*.c $(BASE) /fo=$@
 
 retail.exe : retail.lnk $(OBJECTS) audio.lib
     $(LD) @retail.lnk

@@ -149,7 +149,7 @@ entry points and CRT imports before a native link can establish LE placement.
 
 ### Native core link
 
-The [core makefile](../experiments/conventional/core/makefile) builds
+The [core makefile](../experiments/conventional/core/makefile) links
 46 C and ten assembly modules. WMAKE uses WCC386, WASM, WLIB and WLINK 10.5,
 with DOS/4G settings from the matching linker configuration. The WASM
 wrappers from [Deer-RE](https://github.com/fgsfds/Deer-RE/tree/f92aad47fa2489e12c03c1bb4b8cfbe80e80130b/src/conventional)
@@ -168,6 +168,13 @@ The linker selects `pitch`, `ll_man`, `dpmi`, `dma` and `debugio` in that
 physical order. WLIB prepends each input, so the makefile supplies the
 reverse order. DPMI owns 40 bytes of uninitialized register storage.
 WLINK resolves its interrupt calls against `rtint` and `rtintx`.
+
+`wmake buildlib` independently compiles the [Build engine trial](BUILD-SOURCE-REFERENCES.md#local-build-library),
+cache and network sources. The default stage also produces this archive.
+The verifier checks each member against its pinned EPB object, including
+the private definitions, literal data, BSS and ordered LE records at both
+historical placements. Neither link trial pulls in `build.lib`. It earns
+no additional WLINK coverage.
 
 The two test images use `strpbrk_` as a link-only entry. **Do not run them.**
 They lack startup and the original stack segment, so WLINK warns about the

@@ -1,5 +1,5 @@
 {
-  "inputs_sha256": "ca1a3e79987d598131503dff30cd1603e96c448ce56ac351fce7055ab28a16d8",
+  "inputs_sha256": "e64cd5658f3318f48e3fd396b31a6f3a5a5dd18dc5bc9410105af75a4b805a49",
   "images": {
     "retail": {
       "sha256": "d147479f1e574654622e77c21c3c5809f83eeebb6009fe1beaa7ba3f0e26a8bd",
@@ -18,6 +18,35 @@
       "bss_bytes": 40,
       "relative_calls": 41,
       "le_records": 134
+    }
+  },
+  "build_library": {
+    "engine": {
+      "revision": 19961112,
+      "code_bytes": 119771,
+      "omf_fixups": 6367,
+      "le_sites": {
+        "retail-1.0": 5788,
+        "update": 5788
+      }
+    },
+    "cache1d": {
+      "revision": 19961207,
+      "code_bytes": 5518,
+      "omf_fixups": 367,
+      "le_sites": {
+        "retail-1.0": 292,
+        "update": 292
+      }
+    },
+    "mmulti": {
+      "revision": 19960904,
+      "code_bytes": 2320,
+      "omf_fixups": 172,
+      "le_sites": {
+        "retail-1.0": 155,
+        "update": 155
+      }
     }
   }
 }

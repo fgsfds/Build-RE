@@ -12,6 +12,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'tools'))
 import build_crt
 import core_link
+import qualify_shared_engine
 from c_restoration import registrations
 from le import PAGE, order_page
 from link_omf import INPUTS, link_section
@@ -24,9 +25,9 @@ def check(ok, message):
         raise ValueError(message)
 
 
-def check_archive(stage, names, omf):
+def check_archive(stage, names, omf, archive='audio.lib'):
     """The compiled objects must be the actual library members, in order."""
-    records = list(omf.members((stage / 'audio.lib').read_bytes()))
+    records = list(omf.members((stage / archive).read_bytes()))
     check(len(records) == len(names), 'Unexpected WLIB member count')
     for name, (info, blob) in zip(names, records):
         check(info['name'] == 'C:\\' + name + '.c', 'Wrong WLIB member or order at ' + name)
@@ -37,6 +38,20 @@ def check_archive(stage, names, omf):
         pos, _ = stamp
         check(blob[:pos-6] + blob[pos+5:] == (stage / (name + '.obj')).read_bytes(),
               'WLIB member differs from compiled object ' + name)
+
+
+def check_build_library(stage, omf):
+    """Qualify each complete OMF contribution separately from WLINK coverage."""
+    check_archive(stage, core_link.BUILD_MEMBERS, omf, 'build.lib')
+    result = {}
+    for name in core_link.BUILD_MEMBERS:
+        revision, sha, sections = qualify_shared_engine.BUILD_MODULES[name]
+        proof = qualify_shared_engine.compare(stage / (name + '.obj'), sha, sections)
+        result[name] = dict(revision=revision, code_bytes=proof['sections'][0]['bytes'],
+                            omf_fixups=proof['omf_fixups'],
+                            le_sites={k: sum(r['le_sites'] for r in rows)
+                                      for k, rows in proof['targets'].items()})
+    return result
 
 
 def read_map(text, names, providers=None):
@@ -197,12 +212,14 @@ def verify(stages, build, rekit):
             path = build / (core_link.unit_name(name) + '.obj')
         controls[name] = build_crt.inspect_module(path.read_bytes())
     results = []
+    libraries = []
     for stage in stages:
         check((stage / 'result.txt').read_text().strip() == 'PASS', 'Incomplete WMAKE run')
         check(not re.search(r'\b(?:wcc386|wasm|wlib|wlink)\b', (stage / 'repeat.log').read_text(), re.I),
               'Unchanged inputs triggered a rebuild')
         members = [name for name, source in core_link.providers('retail').items() if source == 'audio.lib']
         check_archive(stage, members, reloc_omf)
+        libraries.append(check_build_library(stage, reloc_omf))
         for path in paths:
             if path.name not in ('tools.json', 'build.ps1'):
                 check((stage / path.name).read_bytes() == path.read_bytes(), 'Stale source ' + path.name)
@@ -210,7 +227,9 @@ def verify(stages, build, rekit):
             check(sha256((stage / 'binw' / name).read_bytes()).hexdigest() == pin, 'Tool changed ' + name)
         results.append({tag: verify_image(stage, tag, controls, reloc) for tag in core_link.IMAGES.values()})
     check(results[0] == results[1], 'Clean images differ')
-    return dict(inputs_sha256=core_link.input_digest(paths, flags), images=results[0])
+    check(libraries[0] == libraries[1], 'Clean Build library contributions differ')
+    return dict(inputs_sha256=core_link.input_digest(paths, flags), images=results[0],
+                build_library=libraries[0])
 
 
 if __name__ == '__main__':

@@ -33,6 +33,8 @@ $inputs = @(
     Get-ChildItem -Path "$root/src/runtime/*" -File -Include '*.c', '*.h', '*.inc'
     Get-Item -LiteralPath "$root/src/math/mactmath.c"
     Get-Item -LiteralPath "$root/src/game/tilea.c", "$root/src/game/tileb.c"
+    Get-Item -LiteralPath "$root/src/build/cache1d.c", "$root/src/build/mmulti.c", "$root/src/build/mmulti.h"
+    Get-ChildItem -Path "$PSScriptRoot/../engine/*" -File -Include '*.c', '*.h'
     Get-Item -LiteralPath "$root/src/audio/gf1detct.c", "$root/src/audio/gf1drv.h"
     Get-ChildItem -Path "$root/src/audio/*" -File -Include 'al_lock.h', 'pitch.c', 'll_man.c', 'dpmi.c', 'dma.c', 'debugio.c'
     Get-ChildItem -Path "$PSScriptRoot/*" -File -Include 'makefile', '*.asm', '*.inc', '*.lnk', 'build.bat'

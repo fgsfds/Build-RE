@@ -5,6 +5,7 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import core_link
@@ -100,6 +101,41 @@ class LinkTests(unittest.TestCase):
             omf.wlib_stamp = lambda blob: None
             with self.assertRaisesRegex(ValueError, 'time comment'):
                 verify['check_archive'](stage, ['next'], omf)
+
+    def test_build_members_have_source_evidence_without_link_credit(self):
+        from c_restoration import registrations
+        from restoration_build import load_units, staged_sources
+
+        paths, _ = core_link.inputs({u['name']: u for u in registrations()},
+                                    staged_sources(load_units()))
+        names = {p.name for p in paths}
+        self.assertTrue({'engine.c', 'build.h', 'builddos.h', 'pragmas.h',
+                         'ves2.h', 'dosregs.h', 'cache1d.c', 'mmulti.c', 'mmulti.h'} <= names)
+        for image in core_link.IMAGES.values():
+            self.assertTrue(set(core_link.BUILD_MEMBERS).isdisjoint(core_link.object_names(image)))
+
+    def test_build_archive_and_every_member_require_independent_checks(self):
+        members = core_link.BUILD_MEMBERS
+        payload = b'head' + bytes(11) + b'end'
+        records = [({'name': 'C:\\' + name + '.c'}, payload) for name in members]
+        omf = SimpleNamespace(members=lambda blob: records, wlib_stamp=lambda blob: (10, 1))
+        with tempfile.TemporaryDirectory() as temp:
+            stage = Path(temp)
+            (stage / 'build.lib').write_bytes(payload)
+            for name in members:
+                (stage / (name + '.obj')).write_bytes(b'headend')
+            with patch.object(verify['qualify_shared_engine'], 'compare') as compare:
+                compare.return_value = dict(sections=[dict(bytes=10)], omf_fixups=7,
+                    targets={'retail-1.0': [dict(le_sites=2)], 'update': [dict(le_sites=3)]})
+                info = verify['check_build_library'](stage, omf)
+                self.assertEqual(tuple(info), members)
+                for name, call in zip(members, compare.call_args_list, strict=True):
+                    _, sha, sections = verify['qualify_shared_engine'].BUILD_MODULES[name]
+                    self.assertEqual(call.args, (stage / (name + '.obj'), sha, sections))
+                self.assertEqual(info['engine']['le_sites']['update'], 3)
+                records.reverse()
+                with self.assertRaisesRegex(ValueError, 'Wrong WLIB member'):
+                    verify['check_build_library'](stage, omf)
 
     def test_native_order_restarts_blocks_on_each_page(self):
         # At seven bytes each, 73 records occupy 511 bytes. The linker
