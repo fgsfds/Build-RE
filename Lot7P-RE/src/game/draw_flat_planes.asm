@@ -523,9 +523,4 @@ draw_flat_floor:
 .restore_profile_index:
     mov dword [PROFILE_INDEX], 0x1
 .return:
-    add esp, 0x10
-    pop ebp
-    pop edi
-    pop esi
-    pop ecx
-    ret
+%include "nudgeend.inc"

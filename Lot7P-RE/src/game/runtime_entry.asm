@@ -219,8 +219,7 @@ startup:
     pop edx
     retf
 
-    cli
-    ret
+%include "intoff.inc"
 
 .set_interrupt_vector:
     push edx
@@ -247,5 +246,4 @@ startup:
     pop edx
     ret
 
-    sti
-    ret
+%include "inton.inc"

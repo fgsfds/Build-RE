@@ -81,9 +81,8 @@ shared opener. The native build resolves the same call through
 `openfd` and `sopen`. Resolve map, tile and archive callers through
 `openfd` and keep the tile allocation entry distinct from cache reset.
 
-The WLINK register restores include two aliases. Map loading uses
-the eight-byte argument cleanup and atlas text uses the four-byte
-one. The IPX and VESA exits discard 4 and 40 bytes of locals before
+Map loading and clip tracing share the eight-byte argument cleanup
+in WLINK. Atlas text uses the four-byte cleanup. The IPX and VESA exits discard 4 and 40 bytes of locals before
 the six- and five-register restores. These shared link helpers earn
 no additional coverage. Verify the two separate 50-byte DPMI images
 and the extra node slot in the engine BSS.
@@ -551,6 +550,15 @@ restores together. Lot7P jumps from the end of the ART initializer to the
 serial installer's exit. Check both return paths and both animation entry
 points against callers in each game.
 
+The native window module calls its own angle builder and the separate
+tile loader. Verify all 320 angle and clip entries. The wall projector
+uses a 256-entry sector stack and 4,096 scan slots. Check these against
+the 512-byte gap before the framebuffer copy state and the 16,384-byte
+stride between left and right screen coordinates. Both projector exits
+discard 36 bytes before the palette restore. The collision nudge exits
+on a signed positive determinant through the plane renderer's 16-byte
+cleanup. Use the no-alias profile for both clip tracing entries.
+
 The text renderers use the last six bytes of the wall column drawer.
 The palette remapper uses the five-register exit at +1131 in the wall
 visibility module. The map grid and line drawer share the box test's
@@ -618,6 +626,13 @@ stores exist in the file. Count the four direct interrupt instructions
 and all UART port instructions as assembly. Check the four serial queue
 calls and the separate IPX call against the two exports in
 `ipx_and_serial_send`.
+
+In WLINK the IPX sender is at +0 and the serial queue entry at +617 in
+the same object. The join and leave helpers share the broadcast call.
+Match the serial and IPX pointers separately from the 64-entry packet
+history in engine BSS. The original runtime has CLI/RET and STI/RET
+at +641 and +688. Assemble the same includes in the native register
+restore module. The gates and shared exits receive no separate credit.
 
 ## Map, palette and display
 

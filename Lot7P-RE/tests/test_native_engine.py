@@ -24,27 +24,27 @@ class NativeEngine(unittest.TestCase):
         required.update(b.symbol for _, bindings, _, _ in audio for b in bindings if b.kind == "abs32")
         self.assertEqual(set(expected), required)
         self.assertEqual(expected["_lot7p_channel_steps"], 0)
-        self.assertEqual(expected["_lot7p_channel_lengths"], 16)
-        self.assertEqual(expected["_lot7p_channel_volume_tables"], 32)
-        self.assertEqual(expected["_lot7p_channel_positions"], 4128)
-        self.assertEqual(expected["_lot7p_channel_ends"], 4144)
-        self.assertEqual(expected["_lot7p_effect_remap"], 0x40a0)
+        self.assertEqual(expected["_lot7p_channel_lengths"], 12336)
+        self.assertEqual(expected["_lot7p_channel_volume_tables"], 16)
+        self.assertEqual(expected["_lot7p_channel_positions"], 4112)
+        self.assertEqual(expected["_lot7p_channel_ends"], 4128)
+        self.assertEqual(expected["_lot7p_effect_remap"], 0x2b420)
         self.assertEqual(native.STATE["_lot7p_effect_remap"], 4096)
-        self.assertEqual(expected["_lot7p_sine"], 0x90a0)
-        self.assertEqual(expected["_lot7p_walls"], 0x62c48)
-        self.assertEqual(expected["_lot7p_sectors"], 0x82c48)
-        self.assertEqual(expected["_lot7p_sector_count"], 0x8bdd4)
-        self.assertEqual(expected["_lot7p_audio_dma_cursor"], 0x8ac88)
-        self.assertEqual(expected["_lot7p_audio_dma_end"], 0x8ac8c)
-        self.assertEqual(expected["_lot7p_sample_cache"], 0x8ac48)
-        self.assertEqual(expected["_lot7p_midi_active_tracks"], 0x8ac4c)
-        self.assertEqual(expected["_lot7p_midi_tracks"], 0x8ac50)
-        self.assertEqual(expected["_lot7p_channel_names"], 0x8ac54)
-        self.assertEqual(expected["_lot7p_audio_device"], 0x8bde9)
-        self.assertEqual(expected["_lot7p_dsp_base_port"], 0x8bdc8)
-        self.assertEqual(expected["_lot7p_tile_file_offset"], 0x5d448)
-        self.assertEqual(expected["_lot7p_real_mode_registers"], 0x8ad38)
-        self.assertEqual(expected["_lot7p_network_regs"], 0x8ad6a)
+        self.assertEqual(expected["_lot7p_sine"], 0x30420)
+        self.assertEqual(expected["_lot7p_walls"], 0x89fc8)
+        self.assertEqual(expected["_lot7p_sectors"], 0xa9fc8)
+        self.assertEqual(expected["_lot7p_sector_count"], 0xb31ba)
+        self.assertEqual(expected["_lot7p_audio_dma_cursor"], 0xb2008)
+        self.assertEqual(expected["_lot7p_audio_dma_end"], 0xb200c)
+        self.assertEqual(expected["_lot7p_sample_cache"], 0xb1fd0)
+        self.assertEqual(expected["_lot7p_midi_active_tracks"], 0xb1fc8)
+        self.assertEqual(expected["_lot7p_midi_tracks"], 0xb1fcc)
+        self.assertEqual(expected["_lot7p_channel_names"], 0xb1fd4)
+        self.assertEqual(expected["_lot7p_audio_device"], 0xb31cd)
+        self.assertEqual(expected["_lot7p_dsp_base_port"], 0xb31a6)
+        self.assertEqual(expected["_lot7p_tile_file_offset"], 0x847c8)
+        self.assertEqual(expected["_lot7p_real_mode_registers"], 0xb2114)
+        self.assertEqual(expected["_lot7p_network_regs"], 0xb2146)
         self.assertEqual(native.STATE["_lot7p_slot_to_node"], 17 * 2)
         self.assertFalse(any(tag in (0xa1, 0x9d) for tag, _ in records))
         omf.check_legacy_flat_records(module(records), records, native.STATE_HEADERS)
@@ -55,13 +55,52 @@ class NativeEngine(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     omf.check_legacy_flat_records(module(changed), records, native.STATE_HEADERS)
 
+    def test_packet_and_geometry_storage(self):
+        offsets = native.state_symbols()
+        for public, offset, width in (
+                ("clip_x1", 0x1030, 512 * 4), ("sector_stack", 0x27540, 256 * 2),
+                ("view_angles", 0x27740, 320 * 2), ("scan_left", 0xb040, 4096 * 4),
+                ("scan_right", 0x23040, 4096 * 4), ("scan_count", 0xb31a8, 2),
+                ("packet_offsets", 0x28ae0, 64 * 4), ("packet_sequence", 0xb205c, 4),
+                ("send_tail", 0xb20d0, 4), ("serial_stop", 0xb31ce, 1)):
+            name = "_lot7p_" + public
+            self.assertEqual((offsets[name], native.STATE[name]), (offset, width))
+
+    def test_packet_and_geometry_relocation_bounds(self):
+        # Check the ordered loader writes at a second, nonzero BSS base.
+        for stem, absolute, relative in (
+                ("ipx_and_serial_send", 66, 4), ("send_game_packet", 24, 9),
+                ("control_packets", 16, 7), ("serial_shutdown", 17, 4),
+                ("clip_trace", 27, 2), ("project_wall_span", 64, 2), ("view_window", 32, 6)):
+            with self.subTest(stem=stem):
+                fragment = omf.engine_type(stem)(*omf.ENGINE_MODULES[stem])
+                fields = [b for b in fragment.bindings if b.kind == "abs32"]
+                calls = {b.symbol: 0x3000 + i * 16 for i, b in enumerate(fragment.bindings)
+                         if b.kind == "rel32" and b.define != "LOCAL_PUBLIC"}
+                local = {k: 0x1000 + v for k, v in omf.ENGINE_EXPORTS[stem].items()}
+                state = native.state_symbols(0x9000)
+                refs, writes = native.engine_targets(fragment, 0x1000, state, calls, local)
+                self.assertEqual((len(writes), len(refs) - len(writes)), (absolute, relative))
+                self.assertEqual(writes, [
+                    (0x1000 + f.offset, state[f.symbol] +
+                     int.from_bytes(fragment.data[f.offset:f.offset+4], "little"))
+                    for f in fields])
+                outside = bytearray(fragment.data)
+                pack_into("<I", outside, fields[0].offset, native.STATE[fields[0].symbol])
+                with self.assertRaises(ValueError):
+                    native.engine_targets(replace(fragment, data=bytes(outside)), 0x1000, state, calls, local)
+                with self.assertRaises(ValueError):
+                    native.engine_targets(fragment, 0x1000, state, {}, local)
+
     def test_display_exits_and_palette_calls_keep_their_owners(self):
         returns = native.ASSEMBLY_SPANS["restregs"]
-        self.assertEqual(returns, (None, 35, {
+        self.assertEqual(returns, (None, 52, {
             "lot7p_return_six_": 0, "lot7p_return_five_": 1,
             "lot7p_return_screen_text_": 7, "lot7p_return_palette_": 13, "lot7p_return_grid_": 19,
             "lot7p_return_map_": 7, "lot7p_return_text_": 19,
             "lot7p_return_node_": 25, "lot7p_return_vesa_": 30,
+            "lot7p_disable_interrupts_": 35, "lot7p_enable_interrupts_": 37,
+            "lot7p_return_trace_": 7, "lot7p_return_nudge_": 39, "lot7p_return_span_": 47,
         }))
         symbols = {"restregs": {k: 0x200 + v for k, v in returns[2].items()},
                    "sampret": {"lot7p_channel_return_": 0x280}, "sndload": {"lot7p_load_sample_file_": 0x2b0},
@@ -77,7 +116,11 @@ class NativeEngine(unittest.TestCase):
                    "strcpy": {"lot7p_string_copy_": 0xd80}, "loadtile": {"lot7p_load_tile_": 0xe00},
                    "atlas": {"lot7p_draw_atlas_text_": 0xe40},
                    "sprites": {"lot7p_reset_sprites_": 0xf00, "lot7p_link_sprite_": 0xf80},
-                   "vgaline": {"lot7p_draw_vga_line_": 0x900}}
+                   "vgaline": {"lot7p_draw_vga_line_": 0x900},
+                   "netqueue": {"lot7p_send_ipx_": 0x2000, "lot7p_queue_serial_byte_": 0x2269},
+                   "sendpkt": {"lot7p_send_game_packet_": 0x2400}, "crc": {"lot7p_packet_checksum_": 0x2600},
+                   "ipxnodes": {"lot7p_register_node_": 0x2800, "lot7p_unregister_node_": 0x2a41},
+                   "inbyte": {"lot7p_read_port_byte_": 0x2c00}, "rstvec": {"lot7p_restore_serial_vectors_": 0x2d00}}
         targets = native.engine_callees(symbols)
         state = native.state_symbols()
         for stem, calls in (
@@ -91,6 +134,15 @@ class NativeEngine(unittest.TestCase):
                 ("set_vesa_mode", {22: 0xa00, 53: 0xb40, 73: 0xa00, 168: 0xb40, 193: 0x21e, 268: 0x21e}),
                 ("dos_memory_and_interrupt", {32: 0xb00, 90: 0xa00, 106: 0xa00, 245: 0xb40}),
                 ("restore_serial_vectors", {63: 0xb40, 111: 0xb00}),
+                ("ipx_and_serial_send", {116: 0xc80, 235: 0xc80, 361: 0xc80, 607: 0xc00}),
+                ("send_game_packet", {103: 0x2269, 126: 0x2269, 138: 0x2600, 149: 0x2269,
+                                      161: 0x2269, 199: 0x223, 215: 0x2c00, 289: 0x225, 388: 0x2000}),
+                ("control_packets", {73: 0x2400, 131: 0x2800, 227: 0x2400, 283: 0x2800,
+                                     301: 0x2800, 319: 0x2a41, 352: 0x2400}),
+                ("serial_shutdown", {51: 0x2c00, 197: 0x223, 258: 0x225, 263: 0x2d00}),
+                ("clip_trace", {262: 0x227, 934: 0x207}),
+                ("project_wall_span", {468: 0x22f, 1024: 0x22f}),
+                ("view_window", {187: 0x200, 306: 0x1000, 463: 0xe00, 491: 0xe00, 535: 0xe00, 593: 0xe00}),
                 ("ipx_nodes", {39: 0x219, 314: 0xc00, 341: 0xc80, 430: 0xc00, 468: 0xc80, 499: 0xc80,
                                533: 0xc00, 563: 0xc80, 573: 0x219}),
                 ("load_tile", {24: 0x201, 37: 0x201, 95: 0xd20, 204: 0xd00, 222: 0x650, 241: 0xd60,

@@ -74,6 +74,7 @@ UNITS = {
         "outbyte": "write_port_byte", "outword": "write_port_word", "inword": "read_port_word",
     }),
     "w95-audio": ("-5r -mf -s -omaxnet", {"llman": "audio_list", "miditrk": "midi_tracks"}),
+    "w95-clip": ("-4r -mf -s -oa", {"cliptest": "clip_trace"}),
     "w95-engine": ("-4r -mf -s", {
         "tileoff": "tile_animation_offset", "crc": "packet_checksum",
         "inside": "point_in_sector", "adjacent": "neighbor_height",
@@ -86,6 +87,9 @@ UNITS = {
         "vgamodes": "vga_modes", "remap": "remap_palette", "effect": "setup_effect_palette",
         "retrace": "measure_retrace", "vidcopy": "copy_display_buffer", "vesa": "set_vesa_mode",
         "dosmem": "dos_memory_and_interrupt", "ipxnodes": "ipx_nodes", "rstvec": "restore_serial_vectors",
+        "netqueue": "ipx_and_serial_send", "sendpkt": "send_game_packet",
+        "controls": "control_packets", "stopcom": "serial_shutdown",
+        "window": "view_window", "span": "project_wall_span",
         "loadtile": "load_tile", "artinit": "initialize_art", "atlas": "draw_atlas_text",
         "drawnum": "draw_number", "tilecopy": "tile_copy", "readmap": "load_map_file",
         "sndchan": "start_sample_channel", "sndload": "load_sample_file",
@@ -136,7 +140,7 @@ UNITS = {
     }),
 }
 HEADERS = ("sigtostr.h", "utostr.h", "heapreg.h", "dpmireg.h", "dosheap.h", "dosregs.h", "doswrite.h", "floatfmt.h", "fmtstate.h", "formatcb.h", "scanctx.h", "maptypes.h", "animlist.h",
-           "artio.h", "dsp.h", "gameaud.h", "mapio.h", "netnodes.h", "vectors.h",
+           "artio.h", "dsp.h", "gameaud.h", "mapio.h", "netnodes.h", "vectors.h", "serial.h", "ipxbuf.h",
            "stream.h", "strglob.h", "engtabs.h", "palettes.h", "sprlist.h", "tileart.h", "voiceio.h", "voiceirq.h", "gfslots.h", "gf1irq.h", "gf1xfer.h", "gf1card.h", "gf1drv.h", "gfvoice.h", "gf1note.h")
 ASSEMBLY = {
     "dosgtime": ("get_dos_date", "get_dos_time"),
@@ -151,7 +155,9 @@ ASSEMBLY = {
                  "interrupt_stubs", "interrupt_breakpoint"),
     "restregs": ("lot7p_return_six_", "lot7p_return_five_",
                  "lot7p_return_screen_text_", "lot7p_return_palette_", "lot7p_return_grid_",
-                 "lot7p_return_map_", "lot7p_return_text_", "lot7p_return_node_", "lot7p_return_vesa_"),
+                 "lot7p_return_map_", "lot7p_return_text_", "lot7p_return_node_", "lot7p_return_vesa_",
+                 "lot7p_disable_interrupts_", "lot7p_enable_interrupts_", "lot7p_return_trace_",
+                 "lot7p_return_nudge_", "lot7p_return_span_"),
     "wallret": ("lot7p_return_wall_",), "sampret": ("lot7p_channel_return_",),
     "gfports": ("lot7p_voice_io_delay_", "lot7p_rebase_voice_ports_"),
     "gfenter": ("lot7p_try_enter_voice_",),
@@ -161,7 +167,7 @@ MODULE_INCLUDES = {
     "dosgtime": ("dosdate", "dostime"),
     "idigits": ("digits",), "ldigits": ("digits",),
     "int386xa": ("intcall", "intregs", "intrcall", "intrregs", "intslot"),
-    "restregs": ("restregs", "textret", "palret", "gridret"),
+    "restregs": ("restregs", "textret", "palret", "gridret", "intoff", "inton", "nudgeend"),
     "memalloc": ("alloc386", "free386"),
     "gfports": ("gfdelay", "gfports"),
     "amodf": ("modf386", "zbuf386"), "intdec": ("i64ts386", "powers"),
@@ -217,18 +223,32 @@ def stage(directory, config):
         parts = [f"{part}.inc" for part in MODULE_INCLUDES.get(module, (module,))]
         for include in parts:
             (directory / include).write_bytes((ROOT / "src/game" / include).read_bytes())
-        aliases = {"textret.inc": "lot7p_return_map_:\n", "gridret.inc": "lot7p_return_text_:\n"}
-        includes = "\n".join(aliases.get(part, "") + "include " + part for part in parts)
+        includes = "\n".join("include " + part for part in parts)
         if module == "restregs":
-            # These entry points discard locals before reaching the same
-            # pop sequences. This linker-only module earns no byte credit.
-            includes += """
+            # Share the exact register restores and interrupt gates. The
+            # original callers own these bytes. The trial takes no credit.
+            includes = """include restregs.inc
+lot7p_return_map_:
+lot7p_return_trace_:
+    include textret.inc
+    include palret.inc
+lot7p_return_text_:
+    include gridret.inc
 lot7p_return_node_:
     add esp, 4
     jmp short lot7p_return_six_
 lot7p_return_vesa_:
     add esp, 28h
-    jmp short lot7p_return_five_"""
+    jmp short lot7p_return_five_
+lot7p_disable_interrupts_:
+    include intoff.inc
+lot7p_enable_interrupts_:
+    include inton.inc
+lot7p_return_nudge_:
+    include nudgeend.inc
+lot7p_return_span_:
+    add esp, 24h
+    jmp short lot7p_return_palette_"""
         # WLINK can place these exits together. The exact game jumps from
         # the EBP restore at the end of initialize_art to the serial exit.
         prefix = {"idigits": "_lot7p_integer_digits:\n", "ldigits": "_lot7p_long_digits:\n",
@@ -240,10 +260,12 @@ lot7p_return_vesa_:
                         "gfleave": "extrn _lot7p_voice_critical_depth:word\n"
                                    "extrn _lot7p_voice_pending_flags:word\n"
                                    "extrn lot7p_process_interrupt_:near\n"}.get(module, "")
+        # A single PUBLIC line can exceed the DOS assembler's line buffer.
+        exports = "\n".join(f"public {name}" for name in publics)
         text(directory / f"{module}.asm", f""".386
 {floating}.model flat
 {declarations}_TEXT segment para public use32 'CODE'
-public {", ".join(publics)}
+{exports}
 {prefix}{includes}
 _TEXT ends
 end

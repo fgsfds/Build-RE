@@ -9,6 +9,8 @@
 #include "palettes.h"
 #include "mapio.h"
 #include "netnodes.h"
+#include "serial.h"
+#include "ipxbuf.h"
 #include "vectors.h"
 
 long lot7p_animation_tick;
@@ -80,6 +82,35 @@ short lot7p_network_ready, lot7p_node_head, lot7p_first_node;
 short lot7p_slot_to_node[17], lot7p_next_slot[16], lot7p_node_to_slot[100];
 unsigned char *lot7p_node_request, *lot7p_node_reply;
 unsigned char lot7p_node_names[16][50], lot7p_network_addresses[16][12], lot7p_node_addresses[16][6];
+
+/* The serial transmit ring and the IPX descriptor are allocated in DOS
+   memory. Only the pointers and the retransmit history live in BSS. */
+volatile unsigned char *lot7p_send_buffer, *lot7p_send_descriptor;
+volatile unsigned char *lot7p_serial_status, *lot7p_control_byte;
+volatile short *lot7p_send_head, *lot7p_send_tail, *lot7p_uart;
+unsigned char *lot7p_send_header, *lot7p_send_payload;
+long lot7p_packet_offsets[64], lot7p_packet_sequence;
+short lot7p_local_node, lot7p_local_slot;
+unsigned char lot7p_network_mode;
+volatile unsigned char lot7p_serial_stop;
+
+/* The 320-column view tables and 512-line collision workspace have
+   independent lifetimes. Each projected wall occupies one scan slot. */
+short lot7p_view_angles[320];
+long lot7p_initial_upper[320], lot7p_initial_lower[320];
+long lot7p_view_left, lot7p_view_top, lot7p_view_right, lot7p_view_bottom;
+long lot7p_view_left_copy, lot7p_view_width, lot7p_view_frame_offset;
+long lot7p_width_ratio, lot7p_inverse_width_ratio;
+long lot7p_view_x, lot7p_view_y, lot7p_view_sin, lot7p_view_cos;
+short lot7p_sector_stack[256], lot7p_sector_stack_count;
+unsigned char lot7p_visited_sectors[1024];
+short lot7p_scan_count, lot7p_scan_wall[4096], lot7p_scan_sector[4096];
+long lot7p_scan_left[4096], lot7p_scan_right[4096];
+long lot7p_scan_left_depth[4096], lot7p_scan_right_depth[4096];
+long lot7p_scan_left_x[4096], lot7p_scan_right_x[4096];
+long lot7p_scan_left_z[4096], lot7p_scan_right_z[4096];
+short lot7p_clip_count;
+long lot7p_clip_x1[512], lot7p_clip_x2[512], lot7p_clip_y1[512], lot7p_clip_y2[512];
 
 /* Shared game sample loader, mixer and DMA state. */
 volatile unsigned char lot7p_audio_device;
