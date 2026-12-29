@@ -1,0 +1,75 @@
+{
+  "bytes": 268,
+  "previous_inline": 6,
+  "transferred_ranges": [
+    [
+      95,
+      96
+    ],
+    [
+      191,
+      192
+    ],
+    [
+      249,
+      250
+    ]
+  ],
+  "inline_bytes": 3,
+  "inline_offsets": [
+    [
+      13,
+      14
+    ],
+    [
+      60,
+      61
+    ],
+    [
+      149,
+      150
+    ]
+  ],
+  "before_source_sha256": "886717104b8fd5b0a52bb16486fc9fed46a63474c8013bee10f1ef1c0e1d06ca",
+  "source_sha256": "328444ce9c8c8809b28978c2987fc4fd6cfb89fa517185be04a6f66fdaf05da8",
+  "baseline_ordinary_sha256": "662e2cd2fceb5c014d35299457cafc0e0003851a3805b9a287bc212639734543",
+  "ordinary_object_sha256": "011bd242a3a2499bcfd65c4cfd322730b1715c1e0622c04e0bab0d648d82a5e0",
+  "marker_object_sha256": "3473a4513090f46b0ac1e494edfcc3533e4fe0bb450801325cbbe3365c6a574e",
+  "baseline_marker_sha256": "9be0c506fbdd0918ee7e3c99794625f550829c2c41a3af2a4da540e0e62e2441",
+  "method": "The Watcom output intrinsic writes the second resend byte, the receive counter and the queued byte. The two ESC1 cases retain their different pointer registers.",
+  "object": "startcom.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "aaafb3b635c833c841780f02ae8c45fa14c08f2edbf51416de1e33196fe758be",
+  "inventory_sha256": "63b8a86ae231537ff22dfa450cc2c4b1a89d5f50a220f216a866e70b9ba6b916",
+  "baseline_report_sha256": "a0c5a52ed3152f5fcabd346903677ad0de0c4c0e8de2ddb8590f6d0b1ff3ab09",
+  "updated_report_sha256": "b5ca9afa4bd4269b815400fa4ced7a78d702f28d43456e3d81000cd76b7bf652",
+  "publics": [
+    {
+      "symbol": "startcom_",
+      "offset": 0,
+      "raw_offset": 423503,
+      "bytes": 268,
+      "previous_inline": 6,
+      "inline_bytes": 3,
+      "inline_offsets": [
+        [
+          13,
+          14
+        ],
+        [
+          60,
+          61
+        ],
+        [
+          149,
+          150
+        ]
+      ]
+    }
+  ],
+  "source_headers": {
+    "src/network/serport.h": "136fc70b2ffc92d10af75fdb2efeafd5153a0aefd550e6e3ba76b9926085195e"
+  },
+  "symbol": "startcom_",
+  "raw_offset": 423503
+}

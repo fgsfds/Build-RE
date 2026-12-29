@@ -1,0 +1,138 @@
+{
+  "bytes": 7950,
+  "previous_inline": 109,
+  "transferred_ranges": [
+    [
+      7942,
+      7945
+    ]
+  ],
+  "inline_bytes": 106,
+  "inline_offsets": [
+    [
+      345,
+      351
+    ],
+    [
+      462,
+      468
+    ],
+    [
+      899,
+      905
+    ],
+    [
+      1068,
+      1074
+    ],
+    [
+      1135,
+      1137
+    ],
+    [
+      1940,
+      1946
+    ],
+    [
+      2057,
+      2063
+    ],
+    [
+      2495,
+      2501
+    ],
+    [
+      2664,
+      2670
+    ],
+    [
+      2731,
+      2733
+    ],
+    [
+      3889,
+      3895
+    ],
+    [
+      5119,
+      5125
+    ],
+    [
+      5600,
+      5615
+    ],
+    [
+      6491,
+      6497
+    ],
+    [
+      7041,
+      7056
+    ],
+    [
+      7242,
+      7248
+    ]
+  ],
+  "before_source_sha256": "73db74405fc883a1fbd327123089b17f2a62e87e4bf141b5f905260825eaef71",
+  "source_sha256": "116b3bd5e3ba204836692fde4526db609c95922043a8f81270af39ca6fd173d1",
+  "baseline_object": "wallbnch.obj",
+  "baseline_ordinary_sha256": "fa911be65907b7ef940cbf31de88970e86cda4c4176a64a565c7b81ae1ef7274",
+  "ordinary_object_sha256": "072410639e526d13b003c383b4a94a73d93db8dbc1a407b70f9a98023e200691",
+  "marker_object_sha256": "68e1806e02052e387bc10cd50548d2b15057311d609e67c13d058fe174fbbacd",
+  "baseline_marker_sha256": "61f1ab04fed6aac1fb742793ff06f265f10a529b8baad3d1a45fc6046f263c1e",
+  "method": "Watcom 10.5 releases the 92-byte frame before branching to the six pops and RET in transmaskvline. Compare the isolated wall object with all 19 grouped procedures, including the decoded exit and 622 absolute and 33 relative wall operands.",
+  "object": "videoun.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "303b902df48203d3d997030b1da1235a8c7e5b4d7c5ff7331b255f68bb9ae698",
+  "inventory_sha256": "9e10da57e002f9354fc93329ac80c217a1126ffa520e4a71a0c2e8df698ad6ff",
+  "baseline_report_sha256": "8b4ac19a86ea3d4a3dcddfbdcca8cfb74b09cea393c29a1d2e160639f96a7305",
+  "updated_report_sha256": "ed4b0d63907295e52098276d614118dffda6a673f81838b6389408c66454a0db",
+  "source_headers": {
+    "src/engine/bgeom.h": "10fdb196571ccf555e66c0a790a79658ee31c4719e78ec2e1f56ae9977667c44",
+    "src/engine/bufbyte.h": "c78a118daee606803d8d041e6680d80d8774908a47d7ff64d1dfc8f735aea0ea",
+    "src/engine/ceilhl.c": "d6426195e9dffbe5036f4c7cba795a42da75431cdf57ca9df52f184922da8727",
+    "src/engine/ceilscan.c": "234610e79832b8ca5469bd0740da303784f1a814e6fceb7e3c1f692df8edd6a9",
+    "src/engine/ceilspr.c": "4e44c55f6af9623c206d7fe884ec5f7f076b231a3655fa579942df3d49d6056b",
+    "src/engine/drawmaskwall.c": "488196e5a54b8219b8ea3a92dc6ce2e966243e46417b57daac995f9c198d731d",
+    "src/engine/fillpolygon.c": "d06403f0275f6cfcfeae3362fee9e318dbd3ece14898eaeea2db98cc5c733153",
+    "src/engine/load_art_files.c": "c017ac3895215377a87444f82c3fe7a885ad048d4f6ffc458c4c5223e90cbd45",
+    "src/engine/present_regions.c": "7b447e1adddbcb7f367860a83068ca81f433ce394af5cf9ece15cf14d6afe5f7",
+    "src/engine/rebuild_view_angle_table.c": "a1279fc3ae1a32f71f89f86afb1c432ac42dd2bee009dbc4b12511d0bd3f8b8d",
+    "src/engine/scale4.h": "758cf338d25c83eb6763efc30538ea5141c51eba1fb59995f8b5a15dfddcf03b",
+    "src/engine/screencapture.c": "e008d72de9f23dd985e03b5ccf2bbe68f9471ff184d5050b852f4b1f5742116b",
+    "src/engine/transcol.c": "95489a9c5d6b5faaf0f85dd0a55682b2f71d6e453f4d6d9fb1a103821994430c",
+    "src/engine/transmaskwallscan.c": "01bfffaa92ce3ee572d0b055a705abb3227706ec54b1655c009f2ffc26e581cc",
+    "src/engine/vgaport.h": "b22c3545c10bf4fbf0c18e7488108a9e651c6d85bd507135dd568dca274a21fd",
+    "src/engine/wall_bunch.c": "7394bddde394fc7a16815ec79b40e8c9e42522ceef992c4710d51977d593ae43",
+    "src/engine/wallfront.c": "cfe9499df2dbe60ef7985d5c1f6e642795dde6a7dcce82b6c440a0415217b8b2",
+    "src/fate/dpmiregs.h": "82464e589abf116cc8e2f3933e91e9414f9a3c72f029c4fafad196fea147d7cc",
+    "src/fate/initialize_vesa_mode.c": "c3a57891d3295f54dee2540129dcc8370991d98f9ace29c8117113da7b4d426b",
+    "src/fate/select_vesa_draw_page.c": "18073cebc6ac2bb0ec9e0308e6dbff1982f751b0c2bed52b0338e10de9d60d9b",
+    "src/fate/vesa.h": "662b8a7b9172ee9cbc3a01a1ef89318697bec5202b58e4510964f9085c26ab9e"
+  },
+  "before_source_headers": {
+    "src/engine/bgeom.h": "10fdb196571ccf555e66c0a790a79658ee31c4719e78ec2e1f56ae9977667c44",
+    "src/engine/bufbyte.h": "c78a118daee606803d8d041e6680d80d8774908a47d7ff64d1dfc8f735aea0ea",
+    "src/engine/ceilhl.c": "d6426195e9dffbe5036f4c7cba795a42da75431cdf57ca9df52f184922da8727",
+    "src/engine/ceilscan.c": "234610e79832b8ca5469bd0740da303784f1a814e6fceb7e3c1f692df8edd6a9",
+    "src/engine/ceilspr.c": "4e44c55f6af9623c206d7fe884ec5f7f076b231a3655fa579942df3d49d6056b",
+    "src/engine/drawmaskwall.c": "488196e5a54b8219b8ea3a92dc6ce2e966243e46417b57daac995f9c198d731d",
+    "src/engine/fillpolygon.c": "d06403f0275f6cfcfeae3362fee9e318dbd3ece14898eaeea2db98cc5c733153",
+    "src/engine/load_art_files.c": "c017ac3895215377a87444f82c3fe7a885ad048d4f6ffc458c4c5223e90cbd45",
+    "src/engine/present_regions.c": "7b447e1adddbcb7f367860a83068ca81f433ce394af5cf9ece15cf14d6afe5f7",
+    "src/engine/rebuild_view_angle_table.c": "a1279fc3ae1a32f71f89f86afb1c432ac42dd2bee009dbc4b12511d0bd3f8b8d",
+    "src/engine/scale4.h": "758cf338d25c83eb6763efc30538ea5141c51eba1fb59995f8b5a15dfddcf03b",
+    "src/engine/screencapture.c": "e008d72de9f23dd985e03b5ccf2bbe68f9471ff184d5050b852f4b1f5742116b",
+    "src/engine/transcol.c": "95489a9c5d6b5faaf0f85dd0a55682b2f71d6e453f4d6d9fb1a103821994430c",
+    "src/engine/transmaskwallscan.c": "01bfffaa92ce3ee572d0b055a705abb3227706ec54b1655c009f2ffc26e581cc",
+    "src/engine/vgaport.h": "b22c3545c10bf4fbf0c18e7488108a9e651c6d85bd507135dd568dca274a21fd",
+    "src/engine/wallfront.c": "cfe9499df2dbe60ef7985d5c1f6e642795dde6a7dcce82b6c440a0415217b8b2",
+    "src/fate/dpmiregs.h": "82464e589abf116cc8e2f3933e91e9414f9a3c72f029c4fafad196fea147d7cc",
+    "src/fate/initialize_vesa_mode.c": "c3a57891d3295f54dee2540129dcc8370991d98f9ace29c8117113da7b4d426b",
+    "src/fate/select_vesa_draw_page.c": "18073cebc6ac2bb0ec9e0308e6dbff1982f751b0c2bed52b0338e10de9d60d9b",
+    "src/fate/vesa.h": "662b8a7b9172ee9cbc3a01a1ef89318697bec5202b58e4510964f9085c26ab9e"
+  },
+  "symbol": "drawalls_",
+  "raw_offset": 437264
+}

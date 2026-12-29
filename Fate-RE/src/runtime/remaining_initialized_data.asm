@@ -1,0 +1,210 @@
+; Remaining initialized fields, diagnostics and stored zero regions.
+BITS 32
+
+game_flags:
+    times 3 db 0x01
+    db 0x00
+
+data_56:
+    times 2 db 0x00
+
+data_2cf:
+    db 0x00
+
+data_2d5:
+    times 3 db 0x00
+
+data_376:
+    times 2 db 0x00
+
+data_3df:
+    db 0x00
+
+data_40b:
+    db 0x00
+
+data_40e:
+    times 2 db 0x00
+
+data_483:
+    db 0x00
+
+data_4c9:
+    times 3 db 0x00
+
+data_501:
+    times 3 db 0x00
+    db 'updowndr.wav'
+    times 4 db 0x00
+    db 'death.wav'
+    db 0x00
+
+data_536:
+    times 2 db 0x00
+    db 'closdoor.wav'
+    times 4 db 0x00
+    db 'slime.wav'
+    db 0x00
+    db 'ouch.wav'
+    db 0x00
+    db 'water.wav'
+    db 0x00
+    db 'switch.wav'
+    db 0x00
+    db "(Player %ld's view)"
+    db 0x00
+    db 'OUT OF SYNC!'
+    db 0x00
+    db 'Missed Network packet!'
+    db 0x00
+    db 'warp.wav'
+    times 4 db 0x00
+    db 'Player 1 (Master)'
+    db 0x00
+    db 'Player %ld (Slave)'
+    times 4 db 0x00
+
+data_61b:
+    db 0x00
+
+data_1346:
+    times 2 db 0x00
+
+data_1359:
+    times 3 db 0x00
+
+data_1366:
+    times 2 db 0x00
+    db 'is_crushsector: invalid sector'
+    db 0x00
+    db 'clearcrushsector: out of range'
+    db 0x00
+    db 'ini_crushsectors: out of range'
+    db 0x00
+    db 'ini_crushsectors: exceeded limit'
+    db 0x00
+    db 'strt_crushsectors: out of range'
+    db 0x00
+    db 'strt_crushsectors: not initialized'
+    db 0x00
+    db 'getcsindx: out of range'
+    db 0x00
+    db 'getcsindx: not initialized'
+    db 0x00
+
+data_1690:
+    db 'op_crushsector: out of range'
+    db 0x00
+    db 'op_crushsector: not initialized'
+    db 0x00
+    db 'op_crushsector: invalid sector'
+    db 0x00
+    db 'op_crushsector: csindx not found'
+    times 4 db 0x00
+
+data_1747:
+    db 0x00
+
+data_18cb:
+    db 0x00
+
+data_191d:
+    db "Can't allocate conventional memory."
+    db 0x0a
+    times 3 db 0x00
+
+    ; Alignment around the HMI error strings in CONST.
+    dw 0
+    dw 0
+
+data_1e8b:
+    db 0x00
+
+data_1ec0:
+    db 'Not enough memory to allocate file structures'
+    db 0x0d
+    db 0x0a
+    db 0x00
+
+data_1efb:
+    db 0x00
+
+data_1f17:
+    db 0x00
+
+before_character_classes:
+    times 3 db 0
+after_character_classes:
+    times 3 db 0
+
+alignment_after_animation_defaults:
+    times 3 db 0x00
+alignment_after_text_archive_record:
+    times 2 db 0x00
+
+data_13bb0:
+    times 16 db 0x00
+
+data_13cd9:
+    times 3 db 0x00
+
+data_141a8:
+    times 4 db 0x00
+
+data_16ab0:
+    times 4 db 0x00
+
+; Dword alignment between the driver bridge and the mixer.
+data_16c06:
+    dw 0
+
+graphics_text_defaults:
+    db 0x01
+    times 11 db 0x00
+    db 0x01
+    db 0x07
+    db 0x01
+    db 0x00
+    db 0x01
+    times 13 db 0x00
+    db 0x03
+    db 0x00
+
+graphics_draw_defaults:
+    times 4 db 0x00
+    times 2 db 0xff
+    times 4 db 0x00
+    db 0x01
+    times 15 db 0x00
+    dd 0x1749c         ; DATA-relative pointer.
+    times 32 db 0x00
+
+graphics_segment_defaults:
+    db 0x34
+    db 0x00
+    db 0x1c
+    db 0x00
+    db 0x1c
+    db 0x00
+    db 0x1c
+    db 0x00
+    db 0x34
+    times 2 db 0x00
+    db 0x04
+    times 16 db 0x00
+    db 0x0c
+    db 0x00
+    dd 0x2891fc         ; DATA-relative pointer.
+    times 3 db 0x00
+
+data_173d8:
+    times 48 db 0x00
+
+data_17ec2:
+    dw 0
+
+data_199a6:
+    dw 0
+
+data_199a9:
+    times 3 db 0x00

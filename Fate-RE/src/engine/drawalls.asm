@@ -1,0 +1,944 @@
+; Render the planes and visible walls in a wall bunch.
+BITS 32
+
+sector equ 0x27c3a0
+wall equ 0x2310a0
+picanm equ 0x1ed3a0
+picsiz equ 0x1e5fe0
+pow2long equ 0x14031
+tilesizy equ 0x1f4020
+pow2char equ 0x14029
+dwall equ 0x1a63e0
+globalhoriz equ 0x286ae4
+globalpal equ 0x286adc
+globalpicnum equ 0x289144
+globalshade equ 0x286a88
+globalxpanning equ 0x286abc
+globalyscale equ 0x286ab4
+globalzd equ 0x286a8c
+globvis equ 0x286ab8
+lwall equ 0x199150
+swall equ 0x1a18e0
+uwall equ 0x19aa60
+globalorientation equ 0x286a84
+globalypanning equ 0x286ac0
+sintable equ 0x2300a0
+bunchfirst equ 0x1d7560
+bunchlast equ 0x1d9560
+scan_next equ 0x1d8560
+scan_sector equ 0x1dbde0
+scan_wall_index equ 0x1c2160
+xb2 equ 0x1c3160
+xb1 equ 0x1c5160
+upper_plane_edge equ 0x19e6e0
+lower_plane_edge equ 0x19f360
+upper_clip_edge equ 0x1a3e60
+lower_clip_edge equ 0x1a7ce0
+engine_286b8c equ 0x286b8c
+engine_286af4 equ 0x286af4
+engine_286aa0 equ 0x286aa0
+engine_289146 equ 0x289146
+engine_286b88 equ 0x286b88
+engine_286a85 equ 0x286a85
+engine_289150 equ 0x289150
+engine_2310ac equ 0x2310ac
+engine_27c3ac equ 0x27c3ac
+engine_2310ae equ 0x2310ae
+engine_2891da equ 0x2891da
+engine_286b08 equ 0x286b08
+engine_286b04 equ 0x286b04
+engine_289148 equ 0x289148
+engine_19ffdc equ 0x19ffdc
+engine_1dcde0 equ 0x1dcde0
+engine_286b14 equ 0x286b14
+engine_1a4adc equ 0x1a4adc
+engine_1a4ae0 equ 0x1a4ae0
+engine_19ffe0 equ 0x19ffe0
+engine_1ed1a0 equ 0x1ed1a0
+engine_27c3ae equ 0x27c3ae
+engine_140b1 equ 0x140b1
+engine_28914e equ 0x28914e
+engine_28912a equ 0x28912a
+engine_14187 equ 0x14187
+engine_2863cc equ 0x2863cc
+engine_289124 equ 0x289124
+engine_289128 equ 0x289128
+engine_289122 equ 0x289122
+engine_286a9c equ 0x286a9c
+engine_286ad8 equ 0x286ad8
+engine_289134 equ 0x289134
+engine_1d555c equ 0x1d555c
+engine_1db5df equ 0x1db5df
+engine_1d5560 equ 0x1d5560
+engine_28914c equ 0x28914c
+engine_19b6e0 equ 0x19b6e0
+engine_1a8960 equ 0x1a8960
+engine_1da560 equ 0x1da560
+engine_1db5e0 equ 0x1db5e0
+engine_1ecd20 equ 0x1ecd20
+wallmost equ 0x5e824
+grouscan equ 0x5f1f8
+ceilscan equ 0x478b5
+animateoffs equ 0x50758
+wallscan equ 0x48586
+florscan equ 0x47f0c
+prepwall equ 0x4751e
+scansector equ 0x44bd6
+transmaskvline_restore equ 0x4abbe
+
+; The remaining instructions retain their original virtual addresses.
+bunch_calculate_plane_bounds equ 0x45661
+bunch_test_plane_scan equ 0x456ac
+bunch_branch_0f9 equ 0x45709
+bunch_branch_133 equ 0x45743
+bunch_branch_16e equ 0x4577e
+bunch_branch_1d9 equ 0x457e9
+bunch_branch_2c1 equ 0x458d1
+bunch_branch_2fe equ 0x4590e
+bunch_branch_34b equ 0x4595b
+bunch_branch_35b equ 0x4596b
+bunch_branch_373 equ 0x45983
+bunch_branch_3a6 equ 0x459b6
+bunch_branch_3b5 equ 0x459c5
+bunch_branch_3c1 equ 0x459d1
+bunch_branch_3e2 equ 0x459f2
+bunch_branch_3ef equ 0x459ff
+bunch_branch_40a equ 0x45a1a
+bunch_branch_439 equ 0x45a49
+bunch_branch_44b equ 0x45a5b
+bunch_branch_476 equ 0x45a86
+bunch_branch_4f9 equ 0x45b09
+bunch_branch_4fb equ 0x45b0b
+bunch_branch_55c equ 0x45b6c
+bunch_branch_55f equ 0x45b6f
+bunch_branch_579 equ 0x45b89
+bunch_branch_57e equ 0x45b8e
+bunch_branch_58d equ 0x45b9d
+bunch_branch_599 equ 0x45ba9
+bunch_branch_63b equ 0x45c4b
+bunch_branch_63d equ 0x45c4d
+bunch_branch_6a5 equ 0x45cb5
+bunch_branch_6a8 equ 0x45cb8
+bunch_branch_6c4 equ 0x45cd4
+bunch_branch_6c9 equ 0x45cd9
+bunch_branch_6d3 equ 0x45ce3
+bunch_select_floor_renderer equ 0x45cec
+bunch_branch_734 equ 0x45d44
+bunch_branch_76e equ 0x45d7e
+bunch_branch_7a9 equ 0x45db9
+bunch_branch_814 equ 0x45e24
+bunch_branch_8fc equ 0x45f0c
+bunch_branch_939 equ 0x45f49
+bunch_branch_986 equ 0x45f96
+bunch_branch_996 equ 0x45fa6
+bunch_branch_9af equ 0x45fbf
+bunch_branch_9e2 equ 0x45ff2
+bunch_branch_9f1 equ 0x46001
+bunch_branch_9fd equ 0x4600d
+bunch_branch_a1e equ 0x4602e
+bunch_branch_a2b equ 0x4603b
+bunch_branch_a46 equ 0x46056
+bunch_branch_a75 equ 0x46085
+bunch_branch_a87 equ 0x46097
+bunch_branch_ab2 equ 0x460c2
+bunch_branch_b33 equ 0x46143
+bunch_branch_b35 equ 0x46145
+bunch_branch_b96 equ 0x461a6
+bunch_branch_b99 equ 0x461a9
+bunch_branch_bb3 equ 0x461c3
+bunch_branch_bb8 equ 0x461c8
+bunch_branch_bc7 equ 0x461d7
+bunch_branch_bd3 equ 0x461e3
+bunch_branch_c75 equ 0x46285
+bunch_branch_c77 equ 0x46287
+bunch_branch_cdf equ 0x462ef
+bunch_branch_ce2 equ 0x462f2
+bunch_branch_cfe equ 0x4630e
+bunch_branch_d03 equ 0x46313
+bunch_branch_d0d equ 0x4631d
+bunch_branch_d16 equ 0x46326
+bunch_process_wall equ 0x46336
+bunch_branch_d51 equ 0x46361
+bunch_branch_d64 equ 0x46374
+bunch_branch_d68 equ 0x46378
+bunch_branch_d70 equ 0x46380
+bunch_branch_e28 equ 0x46438
+bunch_branch_e5b equ 0x4646b
+bunch_branch_e85 equ 0x46495
+bunch_branch_e8b equ 0x4649b
+bunch_branch_f3c equ 0x4654c
+bunch_branch_fd4 equ 0x465e4
+bunch_branch_feb equ 0x465fb
+bunch_branch_102b equ 0x4663b
+bunch_branch_103f equ 0x4664f
+bunch_branch_1069 equ 0x46679
+bunch_branch_1093 equ 0x466a3
+bunch_branch_1094 equ 0x466a4
+bunch_branch_10bb equ 0x466cb
+bunch_branch_10f9 equ 0x46709
+bunch_branch_10fe equ 0x4670e
+bunch_branch_1125 equ 0x46735
+bunch_branch_112b equ 0x4673b
+bunch_branch_115a equ 0x4676a
+bunch_branch_117c equ 0x4678c
+bunch_branch_11ae equ 0x467be
+bunch_branch_11e7 equ 0x467f7
+bunch_branch_11e8 equ 0x467f8
+bunch_branch_1279 equ 0x46889
+bunch_branch_1297 equ 0x468a7
+bunch_branch_12b4 equ 0x468c4
+bunch_branch_12b8 equ 0x468c8
+bunch_branch_1318 equ 0x46928
+bunch_branch_140a equ 0x46a1a
+bunch_branch_1452 equ 0x46a62
+bunch_branch_1469 equ 0x46a79
+bunch_branch_14aa equ 0x46aba
+bunch_branch_14c7 equ 0x46ad7
+bunch_branch_14ec equ 0x46afc
+bunch_branch_1549 equ 0x46b59
+bunch_branch_154a equ 0x46b5a
+bunch_branch_1563 equ 0x46b73
+bunch_branch_157b equ 0x46b8b
+bunch_branch_15e0 equ 0x46bf0
+bunch_branch_15e6 equ 0x46bf6
+bunch_branch_15ed equ 0x46bfd
+bunch_branch_15fa equ 0x46c0a
+bunch_branch_161c equ 0x46c2c
+bunch_branch_164e equ 0x46c5e
+bunch_branch_168e equ 0x46c9e
+bunch_branch_168f equ 0x46c9f
+bunch_branch_1720 equ 0x46d30
+bunch_branch_1741 equ 0x46d51
+bunch_branch_175e equ 0x46d6e
+bunch_branch_1762 equ 0x46d72
+bunch_branch_17cc equ 0x46ddc
+bunch_branch_17e1 equ 0x46df1
+bunch_branch_18b2 equ 0x46ec2
+bunch_branch_1939 equ 0x46f49
+bunch_branch_1966 equ 0x46f76
+bunch_branch_19f0 equ 0x47000
+bunch_branch_1a07 equ 0x47017
+bunch_branch_1a47 equ 0x47057
+bunch_branch_1a64 equ 0x47074
+bunch_branch_1a89 equ 0x47099
+bunch_branch_1aea equ 0x470fa
+bunch_branch_1aeb equ 0x470fb
+bunch_branch_1b04 equ 0x47114
+bunch_branch_1b1c equ 0x4712c
+bunch_branch_1b81 equ 0x47191
+bunch_branch_1b87 equ 0x47197
+bunch_branch_1b8e equ 0x4719e
+bunch_branch_1b9b equ 0x471ab
+bunch_branch_1c55 equ 0x47265
+bunch_branch_1ced equ 0x472fd
+bunch_branch_1d04 equ 0x47314
+bunch_branch_1d44 equ 0x47354
+bunch_branch_1d58 equ 0x47368
+bunch_branch_1d82 equ 0x47392
+bunch_branch_1dac equ 0x473bc
+bunch_branch_1dad equ 0x473bd
+bunch_branch_1e18 equ 0x47428
+bunch_branch_1e8d equ 0x4749d
+bunch_branch_1e93 equ 0x474a3
+bunch_branch_1eb1 equ 0x474c1
+bunch_branch_1eb2 equ 0x474c2
+bunch_branch_1eb6 equ 0x474c6
+bunch_branch_1eea equ 0x474fa
+bunch_branch_1ef6 equ 0x47506
+bunch_branch_1f06 equ 0x47516
+
+section .bunch_45610 align=1 vstart=0x45610 follows=.text
+    push ebx
+    push ecx
+    push edx
+    push esi
+    push edi
+    push ebp
+    sub esp, 0x58
+    push eax
+
+section .bunch_4565f align=1 vstart=0x4565f follows=.bunch_45610
+    jmp short bunch_test_plane_scan
+
+section .bunch_456b2 align=1 vstart=0x456b2 follows=.bunch_4565f
+    jge short bunch_calculate_plane_bounds
+
+section .bunch_456c2 align=1 vstart=0x456c2 follows=.bunch_456b2
+    je near bunch_select_floor_renderer
+
+section .bunch_456da align=1 vstart=0x456da follows=.bunch_456c2
+    jne short bunch_branch_0f9
+
+section .bunch_45704 align=1 vstart=0x45704 follows=.bunch_456da
+    jmp near bunch_select_floor_renderer
+
+section .bunch_45716 align=1 vstart=0x45716 follows=.bunch_45704
+    jne short bunch_branch_133
+
+section .bunch_4573e align=1 vstart=0x4573e follows=.bunch_45716
+    jmp near bunch_select_floor_renderer
+
+section .bunch_45758 align=1 vstart=0x45758 follows=.bunch_4573e
+    je short bunch_branch_16e
+
+section .bunch_45769 align=1 vstart=0x45769 follows=.bunch_45758
+    imul ebx
+    shrd eax, edx, 0x10
+
+section .bunch_457cf align=1 vstart=0x457cf follows=.bunch_45769
+    je short bunch_branch_1d9
+
+section .bunch_457de align=1 vstart=0x457de follows=.bunch_457cf
+    imul ebx
+    shrd eax, edx, 4
+
+section .bunch_458bc align=1 vstart=0x458bc follows=.bunch_457de
+    je short bunch_branch_2c1
+
+section .bunch_45909 align=1 vstart=0x45909 follows=.bunch_458bc
+    jmp near bunch_branch_599
+
+section .bunch_4592d align=1 vstart=0x4592d follows=.bunch_45909
+    je short bunch_branch_34b
+
+section .bunch_45945 align=1 vstart=0x45945 follows=.bunch_4592d
+    je short bunch_branch_34b
+
+section .bunch_45955 align=1 vstart=0x45955 follows=.bunch_45945
+    jle near bunch_branch_476
+
+section .bunch_4595e align=1 vstart=0x4595e follows=.bunch_45955
+    jne short bunch_branch_35b
+
+section .bunch_45979 align=1 vstart=0x45979 follows=.bunch_4595e
+    jne short bunch_branch_3b5
+
+section .bunch_45981 align=1 vstart=0x45981 follows=.bunch_45979
+    jmp short bunch_branch_3a6
+
+section .bunch_45993 align=1 vstart=0x45993 follows=.bunch_45981
+    imul ebx
+    shrd eax, edx, 0x17
+
+section .bunch_459c1 align=1 vstart=0x459c1 follows=.bunch_45993
+    jle short bunch_branch_373
+    jmp short bunch_branch_3ef
+
+section .bunch_459cf align=1 vstart=0x459cf follows=.bunch_459c1
+    jmp short bunch_branch_3e2
+
+section .bunch_459fd align=1 vstart=0x459fd follows=.bunch_459cf
+    jle short bunch_branch_3c1
+
+section .bunch_45a10 align=1 vstart=0x45a10 follows=.bunch_459fd
+    jne short bunch_branch_44b
+
+section .bunch_45a18 align=1 vstart=0x45a18 follows=.bunch_45a10
+    jmp short bunch_branch_439
+
+section .bunch_45a3c align=1 vstart=0x45a3c follows=.bunch_45a18
+    imul ebx
+    shrd eax, edx, 0xe
+
+section .bunch_45a54 align=1 vstart=0x45a54 follows=.bunch_45a3c
+    jle short bunch_branch_40a
+    jmp near bunch_branch_58d
+
+section .bunch_45a7f align=1 vstart=0x45a7f follows=.bunch_45a54
+    rep stosd
+    jmp near bunch_branch_58d
+
+section .bunch_45a88 align=1 vstart=0x45a88 follows=.bunch_45a7f
+    jl near bunch_branch_58d
+
+section .bunch_45ae9 align=1 vstart=0x45ae9 follows=.bunch_45a88
+    jne short bunch_branch_4f9
+
+section .bunch_45b04 align=1 vstart=0x45b04 follows=.bunch_45ae9
+    jmp near bunch_branch_579
+
+section .bunch_45b19 align=1 vstart=0x45b19 follows=.bunch_45b04
+    jge short bunch_branch_55f
+
+section .bunch_45b43 align=1 vstart=0x45b43 follows=.bunch_45b19
+    je short bunch_branch_55c
+
+section .bunch_45b6d align=1 vstart=0x45b6d follows=.bunch_45b43
+    jmp short bunch_branch_4fb
+
+section .bunch_45b71 align=1 vstart=0x45b71 follows=.bunch_45b6d
+    jge short bunch_branch_57e
+
+section .bunch_45bb8 align=1 vstart=0x45bb8 follows=.bunch_45b71
+    jge near bunch_branch_2fe
+
+section .bunch_45bc0 align=1 vstart=0x45bc0 follows=.bunch_45bb8
+    jl near bunch_branch_6d3
+
+section .bunch_45c2c align=1 vstart=0x45c2c follows=.bunch_45bc0
+    jne short bunch_branch_63b
+
+section .bunch_45c46 align=1 vstart=0x45c46 follows=.bunch_45c2c
+    jmp near bunch_branch_6c4
+
+section .bunch_45c5f align=1 vstart=0x45c5f follows=.bunch_45c46
+    jg short bunch_branch_6a8
+
+section .bunch_45c89 align=1 vstart=0x45c89 follows=.bunch_45c5f
+    je short bunch_branch_6a5
+
+section .bunch_45cb6 align=1 vstart=0x45cb6 follows=.bunch_45c89
+    jmp short bunch_branch_63d
+
+section .bunch_45cba align=1 vstart=0x45cba follows=.bunch_45cb6
+    jg short bunch_branch_6c9
+
+section .bunch_45ce3 align=1 vstart=0x45ce3 follows=.bunch_45cba
+    mov eax, dword [esp + 0xc]
+    mov dword [globalhoriz], eax
+
+section .bunch_45cfa align=1 vstart=0x45cfa follows=.bunch_45ce3
+    je near bunch_branch_d16
+
+section .bunch_45d12 align=1 vstart=0x45d12 follows=.bunch_45cfa
+    jne short bunch_branch_734
+
+section .bunch_45d3f align=1 vstart=0x45d3f follows=.bunch_45d12
+    jmp near bunch_branch_d16
+
+section .bunch_45d51 align=1 vstart=0x45d51 follows=.bunch_45d3f
+    jne short bunch_branch_76e
+
+section .bunch_45d79 align=1 vstart=0x45d79 follows=.bunch_45d51
+    jmp near bunch_branch_d16
+
+section .bunch_45d93 align=1 vstart=0x45d93 follows=.bunch_45d79
+    je short bunch_branch_7a9
+
+section .bunch_45da4 align=1 vstart=0x45da4 follows=.bunch_45d93
+    imul ebx
+    shrd eax, edx, 0x10
+
+section .bunch_45e0a align=1 vstart=0x45e0a follows=.bunch_45da4
+    je short bunch_branch_814
+
+section .bunch_45e19 align=1 vstart=0x45e19 follows=.bunch_45e0a
+    imul ebx
+    shrd eax, edx, 4
+
+section .bunch_45ef7 align=1 vstart=0x45ef7 follows=.bunch_45e19
+    je short bunch_branch_8fc
+
+section .bunch_45f44 align=1 vstart=0x45f44 follows=.bunch_45ef7
+    jmp near bunch_branch_bd3
+
+section .bunch_45f68 align=1 vstart=0x45f68 follows=.bunch_45f44
+    je short bunch_branch_986
+
+section .bunch_45f80 align=1 vstart=0x45f80 follows=.bunch_45f68
+    je short bunch_branch_986
+
+section .bunch_45f90 align=1 vstart=0x45f90 follows=.bunch_45f80
+    jle near bunch_branch_ab2
+
+section .bunch_45f99 align=1 vstart=0x45f99 follows=.bunch_45f90
+    jne short bunch_branch_996
+
+section .bunch_45fb5 align=1 vstart=0x45fb5 follows=.bunch_45f99
+    jne short bunch_branch_9f1
+
+section .bunch_45fbd align=1 vstart=0x45fbd follows=.bunch_45fb5
+    jmp short bunch_branch_9e2
+
+section .bunch_45fcf align=1 vstart=0x45fcf follows=.bunch_45fbd
+    imul ebx
+    shrd eax, edx, 0x17
+
+section .bunch_45ffd align=1 vstart=0x45ffd follows=.bunch_45fcf
+    jle short bunch_branch_9af
+    jmp short bunch_branch_a2b
+
+section .bunch_4600b align=1 vstart=0x4600b follows=.bunch_45ffd
+    jmp short bunch_branch_a1e
+
+section .bunch_46039 align=1 vstart=0x46039 follows=.bunch_4600b
+    jle short bunch_branch_9fd
+
+section .bunch_4604c align=1 vstart=0x4604c follows=.bunch_46039
+    jne short bunch_branch_a87
+
+section .bunch_46054 align=1 vstart=0x46054 follows=.bunch_4604c
+    jmp short bunch_branch_a75
+
+section .bunch_46078 align=1 vstart=0x46078 follows=.bunch_46054
+    imul ebx
+    shrd eax, edx, 0xe
+
+section .bunch_46090 align=1 vstart=0x46090 follows=.bunch_46078
+    jle short bunch_branch_a46
+    jmp near bunch_branch_bc7
+
+section .bunch_460bb align=1 vstart=0x460bb follows=.bunch_46090
+    rep stosd
+    jmp near bunch_branch_bc7
+
+section .bunch_460c4 align=1 vstart=0x460c4 follows=.bunch_460bb
+    jl near bunch_branch_bc7
+
+section .bunch_46123 align=1 vstart=0x46123 follows=.bunch_460c4
+    jne short bunch_branch_b33
+
+section .bunch_4613e align=1 vstart=0x4613e follows=.bunch_46123
+    jmp near bunch_branch_bb3
+
+section .bunch_46153 align=1 vstart=0x46153 follows=.bunch_4613e
+    jge short bunch_branch_b99
+
+section .bunch_4617d align=1 vstart=0x4617d follows=.bunch_46153
+    je short bunch_branch_b96
+
+section .bunch_461a7 align=1 vstart=0x461a7 follows=.bunch_4617d
+    jmp short bunch_branch_b35
+
+section .bunch_461ab align=1 vstart=0x461ab follows=.bunch_461a7
+    jge short bunch_branch_bb8
+
+section .bunch_461f2 align=1 vstart=0x461f2 follows=.bunch_461ab
+    jge near bunch_branch_939
+
+section .bunch_461fa align=1 vstart=0x461fa follows=.bunch_461f2
+    jl near bunch_branch_d0d
+
+section .bunch_46266 align=1 vstart=0x46266 follows=.bunch_461fa
+    jne short bunch_branch_c75
+
+section .bunch_46280 align=1 vstart=0x46280 follows=.bunch_46266
+    jmp near bunch_branch_cfe
+
+section .bunch_46299 align=1 vstart=0x46299 follows=.bunch_46280
+    jg short bunch_branch_ce2
+
+section .bunch_462c3 align=1 vstart=0x462c3 follows=.bunch_46299
+    je short bunch_branch_cdf
+
+section .bunch_462f0 align=1 vstart=0x462f0 follows=.bunch_462c3
+    jmp short bunch_branch_c77
+
+section .bunch_462f4 align=1 vstart=0x462f4 follows=.bunch_462f0
+    jg short bunch_branch_d03
+
+section .bunch_4631d align=1 vstart=0x4631d follows=.bunch_462f4
+    mov eax, dword [esp + 0xc]
+    mov dword [globalhoriz], eax
+
+section .bunch_46331 align=1 vstart=0x46331 follows=.bunch_4631d
+    jmp near bunch_branch_1ef6
+
+section .bunch_4635b align=1 vstart=0x4635b follows=.bunch_46331
+    jl short bunch_branch_d70
+
+section .bunch_4635f align=1 vstart=0x4635f follows=.bunch_4635b
+    jmp short bunch_branch_d64
+
+section .bunch_46371 align=1 vstart=0x46371 follows=.bunch_4635f
+    jl short bunch_branch_d68
+
+section .bunch_46376 align=1 vstart=0x46376 follows=.bunch_46371
+    jl short bunch_branch_d51
+
+section .bunch_4637a align=1 vstart=0x4637a follows=.bunch_46376
+    jge near bunch_branch_1eea
+
+section .bunch_463df align=1 vstart=0x463df follows=.bunch_4637a
+    jne near bunch_branch_e8b
+
+section .bunch_463f0 align=1 vstart=0x463f0 follows=.bunch_463df
+    jl near bunch_branch_e8b
+
+section .bunch_463f8 align=1 vstart=0x463f8 follows=.bunch_463f0
+    jl near bunch_branch_e8b
+
+section .bunch_4640f align=1 vstart=0x4640f follows=.bunch_463f8
+    jl short bunch_branch_e28
+
+section .bunch_46436 align=1 vstart=0x46436 follows=.bunch_4640f
+    jmp short bunch_branch_e8b
+
+section .bunch_46441 align=1 vstart=0x46441 follows=.bunch_46436
+    jg short bunch_branch_e5b
+
+section .bunch_46469 align=1 vstart=0x46469 follows=.bunch_46441
+    jmp short bunch_branch_e85
+
+section .bunch_46470 align=1 vstart=0x46470 follows=.bunch_46469
+    jge short bunch_branch_e8b
+
+section .bunch_464a0 align=1 vstart=0x464a0 follows=.bunch_46470
+    jge near bunch_branch_10bb
+
+section .bunch_46532 align=1 vstart=0x46532 follows=.bunch_464a0
+    je short bunch_branch_f3c
+
+section .bunch_46541 align=1 vstart=0x46541 follows=.bunch_46532
+    imul ebx
+    shrd eax, edx, 4
+
+section .bunch_465c9 align=1 vstart=0x465c9 follows=.bunch_46541
+    jne short bunch_branch_fd4
+
+section .bunch_465e2 align=1 vstart=0x465e2 follows=.bunch_465c9
+    jmp short bunch_branch_feb
+
+section .bunch_46622 align=1 vstart=0x46622 follows=.bunch_465e2
+    je short bunch_branch_102b
+
+section .bunch_46640 align=1 vstart=0x46640 follows=.bunch_46622
+    jne short bunch_branch_103f
+
+section .bunch_46677 align=1 vstart=0x46677 follows=.bunch_46640
+    jmp short bunch_branch_1094
+
+section .bunch_4668a align=1 vstart=0x4668a follows=.bunch_46677
+    jg short bunch_branch_1093
+
+section .bunch_466a6 align=1 vstart=0x466a6 follows=.bunch_4668a
+    jle short bunch_branch_1069
+
+section .bunch_466c6 align=1 vstart=0x466c6 follows=.bunch_466a6
+    jmp near bunch_branch_1e18
+
+section .bunch_466d9 align=1 vstart=0x466d9 follows=.bunch_466c6
+    jne short bunch_branch_1125
+
+section .bunch_466eb align=1 vstart=0x466eb follows=.bunch_466d9
+    je short bunch_branch_10f9
+
+section .bunch_46707 align=1 vstart=0x46707 follows=.bunch_466eb
+    jmp short bunch_branch_10fe
+    mov byte [esp + 0x50], 1
+
+section .bunch_46713 align=1 vstart=0x46713 follows=.bunch_46707
+    je short bunch_branch_112b
+
+section .bunch_46733 align=1 vstart=0x46733 follows=.bunch_46713
+    jmp short bunch_branch_112b
+
+section .bunch_4674a align=1 vstart=0x4674a follows=.bunch_46733
+    je short bunch_branch_115a
+
+section .bunch_46775 align=1 vstart=0x46775 follows=.bunch_4674a
+    je short bunch_branch_117c
+
+section .bunch_46786 align=1 vstart=0x46786 follows=.bunch_46775
+    jne near bunch_branch_15fa
+
+section .bunch_4679a align=1 vstart=0x4679a follows=.bunch_46786
+    jg near bunch_branch_1279
+
+section .bunch_467b2 align=1 vstart=0x467b2 follows=.bunch_4679a
+    jne near bunch_branch_1279
+
+section .bunch_467bc align=1 vstart=0x467bc follows=.bunch_467b2
+    jmp short bunch_branch_11e8
+
+section .bunch_467d2 align=1 vstart=0x467d2 follows=.bunch_467bc
+    jg short bunch_branch_11e7
+
+section .bunch_467e2 align=1 vstart=0x467e2 follows=.bunch_467d2
+    jle short bunch_branch_11e7
+
+section .bunch_467ee align=1 vstart=0x467ee follows=.bunch_467e2
+    jle short bunch_branch_11e7
+
+section .bunch_467fa align=1 vstart=0x467fa follows=.bunch_467ee
+    jle short bunch_branch_11ae
+
+section .bunch_4680a align=1 vstart=0x4680a follows=.bunch_467fa
+    jge near bunch_branch_15fa
+
+section .bunch_46815 align=1 vstart=0x46815 follows=.bunch_4680a
+    jne near bunch_branch_15fa
+
+section .bunch_46836 align=1 vstart=0x46836 follows=.bunch_46815
+    jge near bunch_branch_15fa
+
+section .bunch_46884 align=1 vstart=0x46884 follows=.bunch_46836
+    jmp near bunch_branch_15e0
+
+section .bunch_468a5 align=1 vstart=0x468a5 follows=.bunch_46884
+    jmp short bunch_branch_12b8
+
+section .bunch_468bb align=1 vstart=0x468bb follows=.bunch_468a5
+    jle short bunch_branch_12b4
+
+section .bunch_468ce align=1 vstart=0x468ce follows=.bunch_468bb
+    jge short bunch_branch_1297
+
+section .bunch_468da align=1 vstart=0x468da follows=.bunch_468ce
+    jne short bunch_branch_1318
+
+section .bunch_468e7 align=1 vstart=0x468e7 follows=.bunch_468da
+    jl short bunch_branch_1318
+
+section .bunch_468eb align=1 vstart=0x468eb follows=.bunch_468e7
+    jl short bunch_branch_1318
+
+section .bunch_468fd align=1 vstart=0x468fd follows=.bunch_468eb
+    jl short bunch_branch_1318
+
+section .bunch_46a00 align=1 vstart=0x46a00 follows=.bunch_468fd
+    je short bunch_branch_140a
+
+section .bunch_46a0f align=1 vstart=0x46a0f follows=.bunch_46a00
+    imul ebx
+    shrd eax, edx, 4
+
+section .bunch_46a47 align=1 vstart=0x46a47 follows=.bunch_46a0f
+    jne short bunch_branch_1452
+
+section .bunch_46a60 align=1 vstart=0x46a60 follows=.bunch_46a47
+    jmp short bunch_branch_1469
+
+section .bunch_46aa0 align=1 vstart=0x46aa0 follows=.bunch_46a60
+    je short bunch_branch_14aa
+
+section .bunch_46abf align=1 vstart=0x46abf follows=.bunch_46aa0
+    jne short bunch_branch_14c7
+
+section .bunch_46afa align=1 vstart=0x46afa follows=.bunch_46abf
+    jmp short bunch_branch_154a
+
+section .bunch_46b0d align=1 vstart=0x46b0d follows=.bunch_46afa
+    jg short bunch_branch_1549
+
+section .bunch_46b39 align=1 vstart=0x46b39 follows=.bunch_46b0d
+    jge short bunch_branch_1549
+
+section .bunch_46b50 align=1 vstart=0x46b50 follows=.bunch_46b39
+    jle short bunch_branch_1549
+
+section .bunch_46b5c align=1 vstart=0x46b5c follows=.bunch_46b50
+    jle short bunch_branch_14ec
+
+section .bunch_46b6a align=1 vstart=0x46b6a follows=.bunch_46b5c
+    jge short bunch_branch_1563
+
+section .bunch_46b71 align=1 vstart=0x46b71 follows=.bunch_46b6a
+    je short bunch_branch_157b
+
+section .bunch_46b85 align=1 vstart=0x46b85 follows=.bunch_46b71
+    je near bunch_branch_15fa
+
+section .bunch_46ba6 align=1 vstart=0x46ba6 follows=.bunch_46b85
+    jge short bunch_branch_15fa
+
+section .bunch_46bf0 align=1 vstart=0x46bf0 follows=.bunch_46ba6
+    test cl, 1
+    je short bunch_branch_15e6
+    movsb
+    shr ecx, 2
+    jae short bunch_branch_15ed
+    movsw
+    rep movsd
+
+section .bunch_46c15 align=1 vstart=0x46c15 follows=.bunch_46bf0
+    je short bunch_branch_161c
+
+section .bunch_46c26 align=1 vstart=0x46c26 follows=.bunch_46c15
+    jne near bunch_branch_1b9b
+
+section .bunch_46c3a align=1 vstart=0x46c3a follows=.bunch_46c26
+    jl near bunch_branch_1720
+
+section .bunch_46c52 align=1 vstart=0x46c52 follows=.bunch_46c3a
+    jne near bunch_branch_1720
+
+section .bunch_46c5c align=1 vstart=0x46c5c follows=.bunch_46c52
+    jmp short bunch_branch_168f
+
+section .bunch_46c72 align=1 vstart=0x46c72 follows=.bunch_46c5c
+    jg short bunch_branch_168e
+
+section .bunch_46c7e align=1 vstart=0x46c7e follows=.bunch_46c72
+    jge short bunch_branch_168e
+
+section .bunch_46c95 align=1 vstart=0x46c95 follows=.bunch_46c7e
+    jle short bunch_branch_168e
+
+section .bunch_46ca1 align=1 vstart=0x46ca1 follows=.bunch_46c95
+    jle short bunch_branch_164e
+
+section .bunch_46cb1 align=1 vstart=0x46cb1 follows=.bunch_46ca1
+    jle near bunch_branch_1b9b
+
+section .bunch_46cbc align=1 vstart=0x46cbc follows=.bunch_46cb1
+    jne near bunch_branch_1b9b
+
+section .bunch_46cdd align=1 vstart=0x46cdd follows=.bunch_46cbc
+    jge near bunch_branch_1b9b
+
+section .bunch_46d2b align=1 vstart=0x46d2b follows=.bunch_46cdd
+    jmp near bunch_branch_1b81
+
+section .bunch_46d4f align=1 vstart=0x46d4f follows=.bunch_46d2b
+    jmp short bunch_branch_1762
+
+section .bunch_46d65 align=1 vstart=0x46d65 follows=.bunch_46d4f
+    jge short bunch_branch_175e
+
+section .bunch_46d78 align=1 vstart=0x46d78 follows=.bunch_46d65
+    jge short bunch_branch_1741
+
+section .bunch_46d84 align=1 vstart=0x46d84 follows=.bunch_46d78
+    jne short bunch_branch_17e1
+
+section .bunch_46d91 align=1 vstart=0x46d91 follows=.bunch_46d84
+    jl short bunch_branch_17e1
+
+section .bunch_46d95 align=1 vstart=0x46d95 follows=.bunch_46d91
+    jl short bunch_branch_17e1
+
+section .bunch_46da7 align=1 vstart=0x46da7 follows=.bunch_46d95
+    jg short bunch_branch_17e1
+
+section .bunch_46dcc align=1 vstart=0x46dcc follows=.bunch_46da7
+    jle short bunch_branch_17cc
+
+section .bunch_46e00 align=1 vstart=0x46e00 follows=.bunch_46dcc
+    jle near bunch_branch_18b2
+
+section .bunch_46ebd align=1 vstart=0x46ebd follows=.bunch_46e00
+    jmp near bunch_branch_1939
+
+section .bunch_46f5c align=1 vstart=0x46f5c follows=.bunch_46ebd
+    je short bunch_branch_1966
+
+section .bunch_46f6b align=1 vstart=0x46f6b follows=.bunch_46f5c
+    imul ebx
+    shrd eax, edx, 4
+
+section .bunch_46fe5 align=1 vstart=0x46fe5 follows=.bunch_46f6b
+    jne short bunch_branch_19f0
+
+section .bunch_46ffe align=1 vstart=0x46ffe follows=.bunch_46fe5
+    jmp short bunch_branch_1a07
+
+section .bunch_4703e align=1 vstart=0x4703e follows=.bunch_46ffe
+    je short bunch_branch_1a47
+
+section .bunch_4705c align=1 vstart=0x4705c follows=.bunch_4703e
+    jne short bunch_branch_1a64
+
+section .bunch_47097 align=1 vstart=0x47097 follows=.bunch_4705c
+    jmp short bunch_branch_1aeb
+
+section .bunch_470aa align=1 vstart=0x470aa follows=.bunch_47097
+    jg short bunch_branch_1aea
+
+section .bunch_470d6 align=1 vstart=0x470d6 follows=.bunch_470aa
+    jle short bunch_branch_1aea
+
+section .bunch_470f1 align=1 vstart=0x470f1 follows=.bunch_470d6
+    jle short bunch_branch_1aea
+
+section .bunch_470fd align=1 vstart=0x470fd follows=.bunch_470f1
+    jle short bunch_branch_1a89
+
+section .bunch_4710b align=1 vstart=0x4710b follows=.bunch_470fd
+    jle short bunch_branch_1b04
+
+section .bunch_47112 align=1 vstart=0x47112 follows=.bunch_4710b
+    je short bunch_branch_1b1c
+
+section .bunch_47126 align=1 vstart=0x47126 follows=.bunch_47112
+    je near bunch_branch_1b9b
+
+section .bunch_47147 align=1 vstart=0x47147 follows=.bunch_47126
+    jge short bunch_branch_1b9b
+
+section .bunch_47191 align=1 vstart=0x47191 follows=.bunch_47147
+    test cl, 1
+    je short bunch_branch_1b87
+    movsb
+    shr ecx, 2
+    jae short bunch_branch_1b8e
+    movsw
+    rep movsd
+
+section .bunch_471ba align=1 vstart=0x471ba follows=.bunch_47191
+    jle near bunch_branch_1e18
+
+section .bunch_4724b align=1 vstart=0x4724b follows=.bunch_471ba
+    je short bunch_branch_1c55
+
+section .bunch_4725a align=1 vstart=0x4725a follows=.bunch_4724b
+    imul ebx
+    shrd eax, edx, 4
+
+section .bunch_472e2 align=1 vstart=0x472e2 follows=.bunch_4725a
+    jne short bunch_branch_1ced
+
+section .bunch_472fb align=1 vstart=0x472fb follows=.bunch_472e2
+    jmp short bunch_branch_1d04
+
+section .bunch_4733b align=1 vstart=0x4733b follows=.bunch_472fb
+    je short bunch_branch_1d44
+
+section .bunch_47359 align=1 vstart=0x47359 follows=.bunch_4733b
+    jne short bunch_branch_1d58
+
+section .bunch_47390 align=1 vstart=0x47390 follows=.bunch_47359
+    jmp short bunch_branch_1dad
+
+section .bunch_473a3 align=1 vstart=0x473a3 follows=.bunch_47390
+    jg short bunch_branch_1dac
+
+section .bunch_473bf align=1 vstart=0x473bf follows=.bunch_473a3
+    jle short bunch_branch_1d82
+
+section .bunch_473e9 align=1 vstart=0x473e9 follows=.bunch_473bf
+    jne short bunch_branch_1e18
+
+section .bunch_473f6 align=1 vstart=0x473f6 follows=.bunch_473e9
+    jl short bunch_branch_1e18
+
+section .bunch_473fa align=1 vstart=0x473fa follows=.bunch_473f6
+    jl short bunch_branch_1e18
+
+section .bunch_47430 align=1 vstart=0x47430 follows=.bunch_473fa
+    jl near bunch_branch_1f06
+
+section .bunch_47459 align=1 vstart=0x47459 follows=.bunch_47430
+    jne near bunch_branch_1eea
+
+section .bunch_47464 align=1 vstart=0x47464 follows=.bunch_47459
+    jl near bunch_branch_1eea
+
+section .bunch_47479 align=1 vstart=0x47479 follows=.bunch_47464
+    jne near bunch_branch_1eea
+
+section .bunch_4748f align=1 vstart=0x4748f follows=.bunch_47479
+    jge short bunch_branch_1e8d
+
+section .bunch_4749b align=1 vstart=0x4749b follows=.bunch_4748f
+    jmp short bunch_branch_1eea
+
+section .bunch_474a1 align=1 vstart=0x474a1 follows=.bunch_4749b
+    jmp short bunch_branch_1eb2
+
+section .bunch_474b3 align=1 vstart=0x474b3 follows=.bunch_474a1
+    jge short bunch_branch_1eb1
+
+section .bunch_474bf align=1 vstart=0x474bf follows=.bunch_474b3
+    jmp short bunch_branch_1eb6
+
+section .bunch_474c4 align=1 vstart=0x474c4 follows=.bunch_474bf
+    jl short bunch_branch_1e93
+
+section .bunch_474c8 align=1 vstart=0x474c8 follows=.bunch_474c4
+    jne short bunch_branch_1eea
+
+section .bunch_47510 align=1 vstart=0x47510 follows=.bunch_474c8
+    jge near bunch_process_wall
+    add esp, 0x5c
+    jmp near transmaskvline_restore

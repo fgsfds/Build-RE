@@ -1,0 +1,26 @@
+; TASM 3.1 uses the register-destination encoding throughout GRMATH.
+.386P
+MATH_TEXT SEGMENT BYTE PUBLIC USE32 'CODE'
+    ASSUME CS:MATH_TEXT
+    EXTRN _GRF4UnderFlow:NEAR, _GRF4OverFlow:NEAR, _GRF4DivZero:NEAR
+    PUBLIC __FSS, __FSA, __FSM, __FSD
+
+rr macro op, dst, src
+    op dst, src
+endm
+
+; TASM shortens even NEAR PTR here. Keep the six-byte JNZ and the
+; five-byte accumulator form of ADC EAX,0 used by the original object.
+jnz32 macro target
+    db 0fh, 85h
+    dd target - ($ + 4)
+endm
+
+adc_zero32 macro
+    db 15h
+    dd 0
+endm
+
+    include grmath.inc
+MATH_TEXT ENDS
+END

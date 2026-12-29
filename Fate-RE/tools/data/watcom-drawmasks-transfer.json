@@ -1,0 +1,107 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "source_sha256": "1e02db4daf50be87fff7e490139c4b14a6e4609fcc3233bd64908982db3d184b",
+  "object_sha256": "0328045b650f356083c0656a72e48838363844e697e262948bfa751ffaab6a40",
+  "marker_object_sha256": "19bd21d174d11e6779498b1d789559544f4d7e81cb9cb2d5bb29abba85387049",
+  "symbol": "drawmasks_",
+  "raw_offset": 467594,
+  "bytes": 1289,
+  "compiler_bytes": 1179,
+  "inline_bytes": 110,
+  "inline_offsets": [
+    [
+      28,
+      29
+    ],
+    [
+      105,
+      120
+    ],
+    [
+      159,
+      174
+    ],
+    [
+      191,
+      195
+    ],
+    [
+      261,
+      276
+    ],
+    [
+      642,
+      657
+    ],
+    [
+      666,
+      681
+    ],
+    [
+      698,
+      713
+    ],
+    [
+      1123,
+      1138
+    ]
+  ],
+  "compiler_public": "drawmasks_",
+  "compiler_public_bytes": 1289,
+  "compiler_slice": [
+    0,
+    1289
+  ],
+  "previous_compiler_ranges": [
+    [
+      0,
+      28
+    ],
+    [
+      29,
+      105
+    ],
+    [
+      120,
+      159
+    ],
+    [
+      174,
+      191
+    ],
+    [
+      195,
+      261
+    ],
+    [
+      276,
+      359
+    ],
+    [
+      657,
+      662
+    ],
+    [
+      681,
+      690
+    ],
+    [
+      818,
+      867
+    ],
+    [
+      960,
+      982
+    ],
+    [
+      1172,
+      1228
+    ]
+  ],
+  "net_compiler_bytes": 729,
+  "previous_standalone_bytes": 789,
+  "le_pointers": 71,
+  "source_headers": {
+    "src/engine/bsprite.h": "9ae15444f41dc2fa3e98a378fdcef62beed451587458cd015fd9fa1869134813"
+  }
+}

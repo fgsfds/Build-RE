@@ -1,0 +1,5670 @@
+"""Verify every reconstructed C span and emit an auditable coverage inventory."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+from verify_c_leaf import SAVE_FIELD_LAYOUT, SAVE_BYTE_LAYOUT, SAVE_IO_ROUTINES, SAVE_DYNAMIC_LAYOUT, COMPILER_CONTEXT_OBJECTS, COMPILER_CONTEXT_PHASES
+from functools import lru_cache
+from verification_diagnostics import code_mismatch
+from restoration_registry import switch_groups
+from compare_exe import TARGET_SHA256
+from le_fixups import read_le_fixups
+from match_objects import read_object
+from graphics_device_data import CGA_CODE, CGA_PRIVATE, bind_cga_devices
+from verify_c_leaf import (LEAVES, CONTROL_LEAVES, EMPTY_LEVEL_SCRIPTS, DATA_OFFSETS, PROCESS_MEMBERS,
+                           NETWORK_PACKET_GROUP,
+                           GROUSCAN_SHADE_SHARED_LEAVES,
+                           CLIPPOLY_OPPOSITE_SHARED_LEAVES,
+                           CLIPPOLY_TOP_SHARED_LEAVES,
+                           AUTOMAP_ALIGNMENT_REUSED_LEAVES,
+                           AUTOMAP_SPRITE_MATERIAL_REUSED_LEAVES,
+                           AUTOMAP_REUSED_LEAVES,
+                           CODE_OFFSETS, FUNCTION_ADDRESSES, RADIX_ALPHABET,
+                           SPRITE_PATH_BOARDS, X87_POP_GROUPS, X87_D9_HANDLERS,
+                           X87_REGISTER_GROUPS, X87_EXTENDED_HANDLERS, X87_STATE_HANDLERS,
+                           PRESENTATION_PREFIX, PRESENTATION_ARRAY_BYTES, verify_leaf_relocations)
+from leaf_batch import production_binder
+
+OBJECT_NAMES = {'__InitRtns': 'crtinit', '__FiniRtns': 'crtfinal', 'free_': 'dosfree', 'netsend_': 'netsend', 'update_gameplay_': 'gamup', 'draw_status_panel_': 'statpan', 'checksum_gameplay_state_': 'gamesum', 'process_gameplay_frame_': 'procfram', 'dispatch_actor_update_': 'actdisp', 'update_actor_common_': 'actcomm', 'loadtables_': 'loadtabl', 'animation_prestep_': 'prestep', 'move_listed_sprite_': 'movelist', 'add_listed_sprite_': 'add', 'spawn_sprite_at_position_': 'sprmake', 'getpalookup_': 'pallook', 'lookup_type_index_': 'sprmake', 'transmaskvline_': 'transcol', 'lookup_record_value_': 'sprmake', 'stereoinit_': 'stereo', 'stereoblit_': 'stereo', 'remove_listed_sprite_': 'sprmake', 'clippoly4_': 'clippoly', 'clipinsideboxline_': 'clipline', 'clipinsidebox_': 'clbox',
+                'animateoffs_': 'animate', 'getmousevalues_': 'mouse', 'initialize_mouse_': 'mouse',
+                'spritewallfront_': 'sprfront', 'updatesector_': 'updsect',
+                'alignceilslope_': 'slopes', 'alignflorslope_': 'slopes',
+                'allocatepermanenttile_': 'loadart', 'allocache_': 'allocach',
+                'initcache_': 'initcach', 'kfilelength_': 'kfilelen',
+                'plotpixel_': 'pixels', 'getpixel_': 'pixels', 'clear2dscreen_': 'editor16',
+                'drawline256_': 'editor16', 'drawline16_': 'editor16',
+                'qsetmode640350_': 'editor16', 'qsetmode640480_': 'editor16',
+                'draw2dgrid_': 'editor16', 'uninitgroupfile_': 'uninitgr',
+                'kopen4load_': 'kopen4', 'initgroupfile_': 'initgr', 'reportandexit_': 'report'}
+OBJECT_NAMES.update({
+    'prepare_planar_write_': 'planwr',
+    'write_plane_tail_mask_': 'planpt',
+    'wait_vertical_retrace_': 'vgapal', 'write_vga_palette_': 'vgapal',
+})
+OBJECT_NAMES.update(dict.fromkeys((
+    'audio_start_control_stores_',
+    'audio_start_selector_stores_',
+    'audio_stop_control_stores_',
+    'audio_stop_selector_stores_',
+), 'astopcs'))
+OBJECT_NAMES['transmaskvline2_'] = 'transcol'
+OBJECT_NAMES['audio_start_control_stores_'] = 'astartc'
+# The cache/archive spans are checked from their jointly compiled prefix.
+OBJECT_NAMES.update({'ceilspritescan_': 'ceilspr',
+ 'ceilspritehline_': 'ceilspr',
+ 'advance_sequences_': 'advance',
+ 'addclipline_': 'clipadd',
+ 'append_sprite_event_': 'sprmake',
+ 'comhandler_': 'comhandl',
+ 'getanimationgoal_': 'anim',
+ 'setanimation_': 'anim',
+ 'dispatch_menu_': 'dispatch',
+ 'main_step_d_': 'dispatch',
+ 'game_loop_': 'frameprf',
+ 'init_object_sequences_': 'initseq',
+ 'main_load_selection_': 'frameprf',
+ 'main_run_': 'frameprf',
+ 'main_': 'startgrp',
+ 'main_prepare_callback_': 'startgrp',
+ 'setinterpolation_': 'interp',
+ 'stopinterpolation_': 'interp',
+ 'updateinterpolations_': 'interp',
+ 'dointerpolations_': 'intdraw',
+ 'restoreinterpolations_': 'intdraw',
+ 'doanimations_': 'animstep',
+ 'presentation_reset_': 'presinp',
+ 'presentation_input_': 'presinp'})
+from verify_cache_prefix import PUBLICS as CACHE_PUBLICS
+from verify_cache_unit import verify as verify_cache_unit
+from verify_network_defaults import verify as verify_network_defaults
+OBJECT_NAMES.update({symbol: 'cacheunt' for symbol, _ in CACHE_PUBLICS})
+
+AUDIO_LEVELS = ('get_audio_level_a_', 'set_audio_level_a_',
+                'get_audio_level_b_', 'set_audio_level_b_')
+PALETTE_FADE = (
+    'build_palette_fade_tables_', 'capture_fade_palette_', 'scale_fade_palette_', 'palette_is_dimmed_',
+    'start_fade_out_', 'palette_fade_out_entry_', 'start_fade_in_', 'palette_fade_in_entry_',
+    'run_palette_fade_', 'reset_palette_fade_', 'adjust_palette_red_', 'adjust_palette_green_',
+    'adjust_palette_blue_', 'update_palette_fade_', 'reset_palette_color_scales_',
+)
+FRAME_TIMING = ('print_frame_rate_', 'reset_frame_timing_')
+RASTER_SETUP = (
+    'setuptvlineasm_',
+    'setupvlineasm_',
+    'setupmvlineasm_',
+    'fixtransluscence_',
+    'setpalookupaddress_',
+    'setvlinebpl_',
+    'setuptvlineasm2_',
+    'setup_sprite_horizontal_masked_',
+    'msethlineshift_',
+    'tsethlineshift_',
+    'setup_sprite_horizontal_unrolled_',
+)
+SOUND_STOP = ('stop_sound_', 'stop_sprite_sound_')
+PLAYER_DISTANCE = ('player_within_512_xy_', 'player_within_4096_xy_')
+TEXT_ARCHIVE = ('open_text_archive_', 'close_text_archive_', 'select_item_')
+CONFIG_REMOVERS = ('remove_configuration_key_', 'remove_configuration_section_')
+VESA_BIOS = ('free_video_dos_memory_', 'get_vesa_mode_info_', 'query_vesa_mode_', 'map_video_memory_')
+VESA_PAGE = ('set_vesa_dac_width_', 'select_vesa_draw_page_')
+RUNTIME_HELPERS = ('min_',)
+RANDOM_NUMBER = ('initrandnext_', 'rand_', 'srand_')
+ERROR_SETTERS = ('set_permission_denied_', 'set_errno_', 'set_bad_address_',
+                 'bad_file_descriptor_', 'set_runtime_error_', 'call_stream_hook_')
+DEMO_MENU = ('initialize_demo_menu_', 'new_game_disabled_')
+MOUSE_MENU = ('empty_menu_hook_', 'disabled_menu_hook_', 'initialize_mouse_menus_', 'scale_mouse_',
+              'apply_mouse_button_binding_', 'run_mouse_sensitivity_menu_', 'run_mouse_button_menu_',
+              'run_mouse_settings_')
+LIMITS_MENU = ('initialize_control_limits_menu_', 'run_control_limits_menu_')
+KEY_BINDINGS = ('initialize_key_menu_', 'validate_key_binding_', 'reset_key_bindings_',
+                'confirm_reset_key_bindings_', 'run_key_binding_menu_', 'run_keyboard_settings_')
+OBJECT_NAMES.update({symbol: 'palfade' for symbol in PALETTE_FADE})
+OBJECT_NAMES['tolower_'] = 'asciilow'
+OBJECT_NAMES.update({'float_positive_zero_': 'fltedge', 'float_largest_finite_': 'fltedge'})
+OBJECT_NAMES.update({symbol: 'frmtime' for symbol in FRAME_TIMING})
+SCRIPT_UNITS = {'lvlstub': (1, 2), 'boards': tuple(range(5, 26))}
+for _unit, _numbers in SCRIPT_UNITS.items():
+    OBJECT_NAMES.update({f'update_board_{n}_script_': _unit for n in _numbers})
+OBJECT_NAMES.update({symbol: 'raspatch' for symbol in RASTER_SETUP})
+OBJECT_NAMES['krecip_'] = 'krecip'
+SPRITE_LISTS = ('initspritelists_', 'insertsprite_', 'insertspritesect_', 'insertspritestat_',
+                'deletesprite_', 'deletespritesect_', 'deletespritestat_',
+                'changespritesect_', 'changespritestat_')
+OBJECT_NAMES.update({symbol: 'sprlists' for symbol in SPRITE_LISTS})
+SPRITE_COLUMN_SETUP = ('setupspritevline_', 'msetupspritevline_', 'tsetupspritevline_')
+OBJECT_NAMES.update({symbol: 'sprsetup' for symbol in SPRITE_COLUMN_SETUP})
+OBJECT_NAMES['setup_sprite_horizontal_reverse_'] = 'revspan'
+OBJECT_NAMES['fputc_'] = 'rtfputc'
+OBJECT_NAMES['sectorofwall_'] = 'sectwall'
+OBJECT_NAMES['rebuild_view_angle_table_'] = 'viewang'
+OBJECT_NAMES['setview_'] = 'setview'
+OBJECT_NAMES['setaspect_'] = 'setview'
+OBJECT_NAMES['initksqrt_'] = 'sqrtinit'
+OBJECT_NAMES['pushmove_'] = 'pushmove'
+OBJECT_NAMES['copytilepiece_'] = 'tilecopy'
+OBJECT_NAMES['preparemirror_'] = 'prepmir'
+OBJECT_NAMES['load_art_files_'] = 'loadart'
+OBJECT_NAMES.update(dict.fromkeys(KEY_BINDINGS, 'keyunit'))
+OBJECT_NAMES['__setenvp_'] = 'setenvp'
+OBJECT_NAMES.update(dict.fromkeys(('owallmost_', 'wallmost_'), 'wallproj'))
+OBJECT_NAMES['hline_'] = 'hline'
+OBJECT_NAMES['split_clearview_'] = 'viewfill'
+OBJECT_NAMES['sprite_route_setup_control_'] = 'routedsp'
+OBJECT_NAMES.update(dict.fromkeys(('ceilscan_', 'florscan_'), 'planes'))
+OBJECT_NAMES['prepwall_'] = 'prepwall'
+OBJECT_NAMES['drawrooms_'] = 'rooms'
+OBJECT_NAMES['transmaskwallscan_'] = 'transwal'
+OBJECT_NAMES['completemirror_'] = 'cmpmir'
+OBJECT_NAMES['allocate_stream_'] = 'alstream'
+CHECK_8087 = ('__save_8087_', '__rest_8087_', '__init_8087_', '_fpreset_', '__chk8087_')
+OBJECT_NAMES.update(dict.fromkeys(CHECK_8087, 'chk8087'))
+OBJECT_NAMES['wallfront_geometry_'] = 'walfrnt'
+OBJECT_NAMES['wallfront_'] = 'walfrnt'
+OBJECT_NAMES['cansee_'] = 'vizporta'
+OBJECT_NAMES['draw_ega_text_'] = 'egatext'
+OBJECT_NAMES['rotatesprite_'] = 'rotspr'
+OBJECT_NAMES['getclosestcol_'] = 'palinit'
+OBJECT_NAMES['initialize_color_lookup_'] = 'palinit'
+OBJECT_NAMES['setxmode_'] = 'setxmode'
+OBJECT_NAMES['set_vga_vertical_timing_'] = 'vgavtime'
+OBJECT_NAMES['loadtile_'] = 'loadart'
+OBJECT_NAMES['setviewtotile_'] = 'viewtile'
+OBJECT_NAMES['setviewback_'] = 'viewback'
+OBJECT_NAMES['crt_argument_noop_'] = 'crtnop'
+OBJECT_NAMES['timer_vector_noop_'] = 'tvnoop'
+OBJECT_NAMES['audio_helper_region_end_'] = 'tvnoop'
+OBJECT_NAMES['DISCARD_STACK_CHECK_ARGUMENT'] = 'discstk'
+OBJECT_NAMES.update({symbol: 'gfxstep' for symbol in (
+    'step_up_80_', 'step_down_80_', 'step_up_40_', 'step_down_40_',
+)})
+OBJECT_NAMES.update({symbol: 'gfxbyte' for symbol in (
+    'step_byte_up_320_', 'step_byte_down_320_', 'step_byte_left_',
+    'step_byte_right_', 'step_byte_up_100_', 'step_byte_down_100_',
+)})
+OBJECT_NAMES['getzsofslope_'] = 'slphgt'
+OBJECT_NAMES['setbrightness_'] = 'setbrigh'
+OBJECT_NAMES['apply_projectile_hit_'] = 'prjhit'
+OBJECT_NAMES['move_actor_'] = 'actmove'
+OBJECT_NAMES['update_proximity_sprites_'] = 'proxupd'
+OBJECT_NAMES['update_sprite_sequence_state_'] = 'sprseq'
+OBJECT_NAMES['spawn_counted_player_effect_'] = 'peffspn'
+OBJECT_NAMES['check_teleport_terminals_'] = 'telterm'
+OBJECT_NAMES['save_build_map_'] = 'savemap'
+OBJECT_NAMES['load_build_map_'] = 'loadmap'
+OBJECT_NAMES['getceilzofslope_'] = 'slphgt'
+OBJECT_NAMES['getflorzofslope_'] = 'slphgt'
+OBJECT_NAMES['shutdown_video_engine_'] = 'vidshut'
+OBJECT_NAMES['readpixel16_'] = 'scrncap'
+OBJECT_NAMES['squarerotatetile_'] = 'tilerot'
+OBJECT_NAMES['rotatepoint_'] = 'rotpoint'
+OBJECT_NAMES['nextsectorneighborz_'] = 'neighz'
+OBJECT_NAMES['keepaway_'] = 'keepaway'
+OBJECT_NAMES['bunchfront_'] = 'bfront'
+OBJECT_NAMES.update(dict.fromkeys(('dragpoint_', 'lastwall_'), 'dragpt'))
+from verify_hmi_state import HMI_GROUPS
+for _object, (_, _publics) in HMI_GROUPS.items():
+    OBJECT_NAMES.update(dict.fromkeys(_publics, _object))
+OBJECT_NAMES['draw_menu_text_'] = 'menuunit'
+HMIMARK_ROUTINES = (
+    'audio_empty_range_stub_64cfc_',
+    'audio_backend_region_start_',
+    'audio_empty_range_stub_66b74_',
+    'audio_empty_range_stub_67005_',
+    'audio_input_region_start_',
+    'audio_input_region_end_',
+    'audio_output_region_start_',
+    'audio_output_region_end_',
+)
+OBJECT_NAMES.update(dict.fromkeys(HMIMARK_ROUTINES, 'hmimark'))
+OBJECT_NAMES['int386x_'] = OBJECT_NAMES['int386_'] = 'dosint'
+from pcm_byte_layout import (PUBLICS as PCM_INPUT, TABLES as PCM_TABLES,
+                             TABLE_SIZE as PCM_TABLE_SIZE, bind_pcm_dispatch, pcm_region)
+OBJECT_NAMES.update(dict.fromkeys(PCM_INPUT, 'pcminput'))
+OBJECT_NAMES['output_signed_8_'] = 'pcmaudio'
+OBJECT_NAMES['output_signed_16_'] = 'pcmaudio'
+OBJECT_NAMES['output_unsigned_8_'] = 'pcmaudio'
+OBJECT_NAMES['output_unsigned_16_'] = 'pcmaudio'
+OBJECT_NAMES['output_stereo_signed_8_'] = 'pcmaudio'
+OBJECT_NAMES['output_stereo_signed_16_'] = 'pcmaudio'
+OBJECT_NAMES['output_stereo_unsigned_8_'] = 'pcmaudio'
+OBJECT_NAMES['output_stereo_unsigned_16_'] = 'pcmaudio'
+OBJECT_NAMES['output_swapped_mono_signed_8_'] = 'pcmaudio'
+OBJECT_NAMES['output_swapped_mono_signed_16_'] = 'pcmaudio'
+OBJECT_NAMES['output_swapped_mono_unsigned_8_'] = 'pcmaudio'
+OBJECT_NAMES['output_swapped_mono_unsigned_16_'] = 'pcmaudio'
+OBJECT_NAMES['output_swapped_stereo_signed_8_'] = 'pcmaudio'
+OBJECT_NAMES['output_swapped_stereo_signed_16_'] = 'pcmaudio'
+OBJECT_NAMES['output_swapped_stereo_unsigned_8_'] = 'pcmaudio'
+OBJECT_NAMES['output_swapped_stereo_unsigned_16_'] = 'pcmaudio'
+OBJECT_NAMES['output_clipped_mono_signed_8_'] = 'pcmaudio'
+OBJECT_NAMES['output_clipped_mono_signed_16_'] = 'pcmaudio'
+OBJECT_NAMES['output_clipped_mono_unsigned_8_'] = 'pcmaudio'
+OBJECT_NAMES['output_clipped_mono_unsigned_16_'] = 'pcmaudio'
+OBJECT_NAMES['output_clipped_stereo_signed_8_'] = 'pcmaudio'
+OBJECT_NAMES['output_clipped_stereo_signed_16_'] = 'pcmaudio'
+OBJECT_NAMES['output_clipped_stereo_unsigned_8_'] = 'pcmaudio'
+OBJECT_NAMES['output_clipped_stereo_unsigned_16_'] = 'pcmaudio'
+OBJECT_NAMES['output_clipped_swapped_mono_signed_8_'] = 'pcmaudio'
+OBJECT_NAMES['output_clipped_swapped_mono_signed_16_'] = 'pcmaudio'
+OBJECT_NAMES['output_clipped_swapped_mono_unsigned_8_'] = 'pcmaudio'
+OBJECT_NAMES['output_clipped_swapped_mono_unsigned_16_'] = 'pcmaudio'
+OBJECT_NAMES['output_clipped_swapped_stereo_signed_8_'] = 'pcmaudio'
+OBJECT_NAMES['output_clipped_swapped_stereo_signed_16_'] = 'pcmaudio'
+OBJECT_NAMES['output_clipped_swapped_stereo_unsigned_8_'] = 'pcmaudio'
+OBJECT_NAMES['output_clipped_swapped_stereo_unsigned_16_'] = 'pcmaudio'
+TRANSLUCENCY_MODES = ('settransnormal_', 'settransreverse_')
+OBJECT_NAMES.update({symbol: 'transmod' for symbol in TRANSLUCENCY_MODES})
+OBJECT_NAMES.update({'register_pan_sector_': 'panreg'})
+OBJECT_NAMES.update({'menu_glyph_tile_': 'menuunit',
+                     'refresh_inventory_': 'pickup', 'load_palette_tables_': 'loadpal',
+                     'faketimerhandler_': 'faketick',
+                     'snapshot_input_': 'inpsnap', 'getoutputcirclesize_': 'outqueue',
+                     'broadcast_network_ready_': 'netready'})
+OBJECT_NAMES.update({symbol: 'itemsel' for symbol in TEXT_ARCHIVE})
+OBJECT_NAMES.update({symbol: 'plyrdist' for symbol in PLAYER_DISTANCE})
+CD_AUDIO = (
+    'simulate_real_mode_interrupt_', 'allocate_dos_memory_', 'detect_cd_drives_',
+    'prepare_cd_request_buffers_', 'send_cd_driver_request_', 'request_cd_device_status_',
+    'request_cd_device_control_', 'request_cd_disk_info_', 'read_cd_track_info_',
+    'read_cd_track_start_', 'initialize_cd_audio_', 'shutdown_cd_audio_',
+    'stop_cd_driver_playback_', 'play_cd_track_', 'resume_cd_driver_playback_',
+    'toggle_cd_pause_', 'stop_cd_music_', 'next_cd_track_', 'previous_cd_track_',
+    'reset_cd_disc_state_',
+)
+OBJECT_NAMES.update(dict.fromkeys(CD_AUDIO, 'cdaudio'))
+OBJECT_NAMES['dpmi_real_mode_interrupt_'] = 'dpmirm'
+OBJECT_NAMES['dpmi_real_mode_far_call_'] = 'dpmifar'
+OBJECT_NAMES.update({'run_exit_callbacks_': 'exitcb',
+                     'spawn_float_sprite_': 'floupd'})
+OBJECT_NAMES['move_sprite_'] = 'mvspr'
+OBJECT_NAMES['update_float_sprites_'] = 'floupd'
+OBJECT_NAMES.update({symbol: 'vesabios' for symbol in VESA_BIOS})
+OBJECT_NAMES.update({symbol: 'vesapage' for symbol in VESA_PAGE})
+OBJECT_NAMES['labs_'] = 'labs'
+OBJECT_NAMES.update({symbol: 'rtleaf' for symbol in RUNTIME_HELPERS})
+OBJECT_NAMES['graphics_stack_limit_'] = 'grstack'
+OBJECT_NAMES['tell_'] = 'rttell'
+OBJECT_NAMES.update({symbol: 'randcrt' for symbol in RANDOM_NUMBER})
+OBJECT_NAMES.update({symbol: 'errno' for symbol in ERROR_SETTERS})
+OBJECT_NAMES.update({'print_runtime_message_': 'rtprint', 'flatten_sprite_': 'flatsp',
+                     'crush_sprite_': 'flatsp'})
+OBJECT_NAMES.update({'setsprite_': 'sprpos',
+                     'report_game_error_': 'boardact'})
+OBJECT_NAMES['register_exit_callback_'] = 'exitreg'
+OBJECT_NAMES.update({symbol: 'demomenu' for symbol in DEMO_MENU})
+OBJECT_NAMES.update({symbol: 'mouseui' for symbol in MOUSE_MENU})
+OBJECT_NAMES.update({symbol: 'ctlmenu' for symbol in LIMITS_MENU})
+OBJECT_NAMES['initialize_board_sprite_state_'] = 'boardvp'
+OBJECT_NAMES['initialize_game_subsystems_'] = 'gameinit'
+OBJECT_NAMES['initialize_ripple_tables_'] = 'ripinit'
+OBJECT_NAMES['adjust_status_value_'] = 'statadj'
+OBJECT_NAMES['adjust_player_status_'] = 'adjpstat'
+VIDEO_SETTINGS = ('load_video_settings_', 'save_video_settings_')
+OBJECT_NAMES.update(dict.fromkeys(VIDEO_SETTINGS, 'vidcfg'))
+OBJECT_NAMES['dispatch_hit_event_'] = 'hitdisp'
+OBJECT_NAMES['draw_weapon_overlay_'] = 'weapover'
+OBJECT_NAMES['teleport_sprite_'] = 'telepspr'
+OBJECT_NAMES['restore_board_actor_sprites_'] = 'boardact'
+OBJECT_NAMES['update_projectiles_'] = 'prjhit'
+OBJECT_NAMES['apply_sprite_blast_'] = 'blast'
+OBJECT_NAMES['run_recorded_session_'] = 'playrec'
+OBJECT_NAMES['synchronize_network_players_'] = 'netrsync'
+OBJECT_NAMES['rotate_network_lead_player_'] = 'gamekeys'
+OBJECT_NAMES['finalize_board_state_'] = 'boardfin'
+OBJECT_NAMES['find_spawn_position_'] = 'spawnpos'
+OBJECT_NAMES['resolve_teleport_destination_'] = 'telepdst'
+OBJECT_NAMES['sectors_share_portal_'] = 'gamekeys'
+OBJECT_NAMES['draw_status_banner_'] = 'menuunit'
+OBJECT_NAMES['draw_small_tile_text_'] = 'menuunit'
+OBJECT_NAMES['preload_game_tiles_'] = 'gameinit'
+OBJECT_NAMES['initialize_game_menus_'] = 'menuunit'
+CONFIG_READERS = ('read_configuration_boolean_', 'read_configuration_integer_',
+                  'read_configuration_string_')
+CONFIGURATION = (
+    'open_configuration_', 'close_configuration_', 'find_configuration_section_',
+    'find_configuration_key_', 'parse_configuration_integer_', 'copy_configuration_value_',
+    'read_configuration_line_', 'replace_configuration_value_', 'write_configuration_value_',
+    *CONFIG_READERS, 'write_configuration_boolean_', *CONFIG_REMOVERS,
+    'append_configuration_section_', 'append_configuration_value_', 'append_configuration_integer_',
+    'parse_hexadecimal_', 'parse_hex_digits_',
+)
+OBJECT_NAMES.update(dict.fromkeys(CONFIGURATION, 'cfgunit'))
+OBJECT_NAMES['trim_and_uppercase_'] = 'menuunit'
+OBJECT_NAMES['reset_vesa_state_'] = 'vesares'
+GAME_CONFIG = ('load_game_configuration_', 'save_game_configuration_')
+OBJECT_NAMES.update({symbol: 'gamecfg' for symbol in GAME_CONFIG})
+GAME_TIMER = ('initialize_game_timer_', 'shutdown_game_timer_')
+ENGINE_HEAP = ('engine_malloc_', 'engine_free_')
+CRUSH_VIEW = ('schedule_crush_view_kick_', 'apply_crush_view_kick_')
+PRESENTATION = (
+    'advance_timer_clock_', *GAME_TIMER, 'read_audio_configuration_', 'load_sound_archive_',
+    'initialize_game_audio_', 'initialize_sound_slots_', 'shutdown_game_audio_',
+    'sound_callback_return_', 'sound_sample_done_', *SOUND_STOP,
+    'audio_source_attenuation_', 'audio_volume_', 'audio_pan_', 'audio_sprite_pan_',
+    'disabled_positioned_sound_', 'play_sound_', 'loop_finish_', 'dispatch_ticks_',
+    'dispatch_period_', 'dispatch_prepare_', 'dispatch_poll_',
+)
+OBJECT_NAMES.update(dict.fromkeys(PRESENTATION, 'presgrp'))
+OBJECT_NAMES.update({symbol: 'engheap' for symbol in ENGINE_HEAP})
+OBJECT_NAMES.update({symbol: 'crushvw' for symbol in CRUSH_VIEW})
+OBJECT_NAMES['request_menu_redraw_'] = 'menuunit'
+
+
+OBJECT_NAMES.update({'__get_errno_ptr_': 'erraddr', '__get_doserrno_ptr_': 'erraddr'})
+
+
+TEXT_OUTPUT = (
+    'OutputString_', '_outtext_', '_outmem_', '_scrolltextwindow_', '_gettextcursor_', '_settextcursor_',
+)
+OBJECT_NAMES.update(dict.fromkeys(TEXT_OUTPUT, 'outtext'))
+TEXT_MODES = (
+    '_settextrows_', 'TextModeRows_', 'GrModeRows_', 'Load_25_',
+    'Load_VGA_', 'Load_EGA_', 'Load_MCGA_', '_setvideomoderows_',
+)
+OBJECT_NAMES.update(dict.fromkeys(TEXT_MODES, 'setrows'))
+MONITOR_TYPES = ('_SysMonType_', 'DCCEmulate_', 'CheckMONO_', 'CheckCGA_', 'ChkCursorReg_')
+OBJECT_NAMES.update(dict.fromkeys(MONITOR_TYPES, 'sysmtype'))
+BIOS_MODES = ('_ValidMode_', '_SetMode_')
+OBJECT_NAMES.update(dict.fromkeys(BIOS_MODES, 'setmode'))
+VIDEO_MODES = (
+    'set_video_mode_', 'resolve_video_mode_',
+    'set_vga_graphics_mode_', 'set_hercules_mode_',
+    'set_planar_graphics_mode_', 'reset_video_state_', 'reset_text_display_',
+)
+OBJECT_NAMES.update(dict.fromkeys(VIDEO_MODES, 'vidmode'))
+GRAPH_CONFIG = ('_getvideoconfig_', '_CalcNumPages_', '_GetState_', '_InitState_', '_GrInit_')
+OBJECT_NAMES.update(dict.fromkeys(GRAPH_CONFIG, 'gfxconf'))
+OBJECT_NAMES['program_hercules_graphics_'] = 'hercprog'
+OBJECT_NAMES['sbrk_dpmi_allocation_slice_'] = 'heapall'
+
+OBJECT_NAMES['show_intro_'] = 'menuunit'
+OBJECT_NAMES['draw_intro_screen_'] = 'menuunit'
+OBJECT_NAMES['draw_animated_intro_'] = 'menuunit'
+OBJECT_NAMES['__fatal_runtime_error_'] = 'xmsg'
+OBJECT_NAMES['__exit_with_msg_'] = 'xmsg'
+OBJECT_NAMES['allocate_stream_buffer_'] = 'strmbuf'
+OBJECT_NAMES['fill_buffer_'] = 'rtfgetc'
+OBJECT_NAMES['refill_and_get_character_'] = 'rtfgetc'
+OBJECT_NAMES['fgetc_'] = 'rtfgetc'
+OBJECT_NAMES['initialize_standard_streams_'] = 'rtinitst'
+OBJECT_NAMES['flush_stream_'] = 'rtflush'
+OBJECT_NAMES['write_stream_descriptor_'] = 'dwrite'
+OBJECT_NAMES['u32_to_float_'] = 'u32float'
+OBJECT_NAMES['i32_to_float_'] = 'i32float'
+OBJECT_NAMES['truncate_float_'] = 'flttrunc'
+OBJECT_NAMES['truncate_float_zero_'] = 'flttrunc'
+OBJECT_NAMES['printscreeninterrupt_'] = 'editor16'
+OBJECT_NAMES['step_planar_left_'] = 'gfxplane'
+from planar_selector_placements import PLACEMENTS as PLANAR_SELECTORS
+OBJECT_NAMES.update({f'planar_selector_{raw:x}_': 'gfxplane' for raw, *_ in PLANAR_SELECTORS})
+OBJECT_NAMES['step_planar_right_'] = 'gfxplane'
+OBJECT_NAMES['scan_two_planes_left_'] = 'planar2'
+OBJECT_NAMES['scan_two_planes_right_'] = 'planar2'
+OBJECT_NAMES['get_audio_data_selector_'] = 'audcmds'
+OBJECT_NAMES['get_audio_code_selector_'] = 'audcmds'
+OBJECT_NAMES['truncate_magnitude_'] = 'flttrunc'
+OBJECT_NAMES['truncate_shift_left_'] = 'flttrunc'
+OBJECT_NAMES['truncate_limit_'] = 'flttrunc'
+OBJECT_NAMES['float_to_double_'] = 'fltwiden'
+CLOSE_STREAMS = ('close_nonstandard_streams_', 'close_streams_from_index_')
+OBJECT_NAMES.update(dict.fromkeys(CLOSE_STREAMS, 'rtclidx'))
+OBJECT_NAMES['fseek_'] = 'rtfseek'
+OBJECT_NAMES['__doopen_'] = 'rtdoopen'
+OBJECT_NAMES['div_'] = 'rtdiv'
+for _unit, (_entries, _) in PROCESS_MEMBERS.items():
+    OBJECT_NAMES.update(dict.fromkeys(_entries, _unit))
+OBJECT_NAMES['lseek_'] = 'rtlseek'
+OBJECT_NAMES['stackavail_'] = 'rtstack'
+OBJECT_NAMES['__CMain'] = 'rtcmain'
+
+OBJECT_NAMES['draw_view_border_'] = 'viewbdf'
+OBJECT_NAMES['draw_status_message_'] = 'sttext'
+
+WINDOW_COORDINATES = (
+    '_WtoPhysX_', '_WtoPhysY_', '_WtoScaleX_', '_WtoScaleY_', '_getwindowcoord_',
+    '_getviewcoord_w_', '_getviewcoord_w_87_', '_getviewcoord_wxy_',
+    '_getcurrentposition_w_', '_resetscalefactor_',
+)
+OBJECT_NAMES.update(dict.fromkeys(WINDOW_COORDINATES, 'windfunc'))
+
+OBJECT_NAMES['reset_graphics_aspect_settings_'] = 'gfxasp'
+OBJECT_NAMES['cosine_extended'] = 'cosine'
+OBJECT_NAMES['tangent_extended'] = 'tanext'
+OBJECT_NAMES['extend_single_store_'] = 'expstr'
+OBJECT_NAMES.update(dict.fromkeys(('partial_remainder_extended_store_', 'trig_reduce_extended_store_', 'polynomial_in_place_extended_store_'), 'expstr'))
+OBJECT_NAMES.update(dict.fromkeys(X87_D9_HANDLERS, 'fpud9reg'))
+OBJECT_NAMES.update(dict.fromkeys(X87_EXTENDED_HANDLERS, 'fpuxfer'))
+OBJECT_NAMES.update(dict.fromkeys(X87_STATE_HANDLERS, 'fpurstat'))
+for _unit, (_, _handlers) in X87_REGISTER_GROUPS.items():
+    OBJECT_NAMES.update({f'x87_target_{op}_': _unit for op, _ in _handlers})
+OBJECT_NAMES.update(dict.fromkeys((
+    'exp2_division_result_store_', 'exp2_product_store_',
+    'log2_multiply_result_store_', 'log2_lower_reduction_store_',
+    'log2_polynomial_input_store_', 'log2_final_result_store_',
+    'reduced_atan_division_store_', 'reduced_atan_ratio_store_',
+    'odd_polynomial_result_store_', 'trig_reduction_result_store_',
+), 'expstr'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'divide_extended_result_store_', 'multiply_extended_result_store_',
+    'add_extended_result_store_', 'add_extended_stack_result_store_',
+), 'expstr'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'extend_integer_exponent_store_', 'exp2_fraction_store_',
+    'partial_remainder_store_',
+), 'expstr'))
+OBJECT_NAMES['round_single_store_'] = 'rndsst'
+OBJECT_NAMES['round_double_overflow_mask_'] = 'rndsst'
+
+GRAPH_CURSOR = ('_CursorOn_', '_CursorOff_', 'TextCursor_', 'GraphCursor_')
+OBJECT_NAMES.update(dict.fromkeys(GRAPH_CURSOR, 'gcursor'))
+OBJECT_NAMES['setupslopevlin_'] = 'slpcfg'
+OBJECT_NAMES['setupslopevlin2_'] = 'slpcfg'
+
+
+AUDIO_SETTINGS = ('get_audio_flag_a_', 'get_audio_flag_b_', 'set_audio_flag_a_',
+                  'set_audio_flag_b_', *AUDIO_LEVELS)
+OBJECT_NAMES.update(dict.fromkeys(AUDIO_SETTINGS, 'audset'))
+
+OBJECT_NAMES['install_keyboard_interrupt_'] = 'gamekeys'
+OBJECT_NAMES['restore_keyboard_interrupt_'] = 'gamekeys'
+OBJECT_NAMES['keyboard_interrupt_'] = 'gamekeys'
+
+OBJECT_NAMES['_heapenable_'] = 'dosstate'
+OBJECT_NAMES['getpid_'] = 'pspsel'
+
+OBJECT_NAMES.update({'abs_': 'intabs',
+                     '__null_int23_exit_': 'rtirq', '_disable_': 'rtirq', '_enable_': 'rtirq'})
+OBJECT_NAMES['fpu_address_absolute_context_'] = 'absaddr'
+
+OBJECT_NAMES['strupr_'] = 'rtstrupr'
+
+
+OBJECT_NAMES['shutdown_serial_network_'] = 'serstop'
+OBJECT_NAMES['send_network_join_request_'] = 'joinnet'
+OBJECT_NAMES['set_network_socket_'] = 'ipxsock'
+OBJECT_NAMES['discard_level_and_load_board_'] = 'savboard'
+OBJECT_NAMES['save_level_and_load_board_'] = 'savboard'
+OBJECT_NAMES.update({'restore_level_modifications_': 'levrest', 'save_level_modifications_': 'levsave'})
+
+OBJECT_NAMES.update({'strncpy_': 'rtncpy', 'strncmp_': 'rtncmp', 'strcpy_': 'rtstrcpy'})
+STRCAT_INTRINSIC = ('strcat_prologue_', 'strcat_segment_enter_', 'strcat_scan_copy_',
+                    'strcat_copy_pair_', 'strcat_restore_dest_', 'strcat_segment_restore_',
+                    'strcat_epilogue_')
+OBJECT_NAMES.update(dict.fromkeys(STRCAT_INTRINSIC, 'catseg'))
+
+FORMATTED_OUTPUT = ('vsprintf_putc_', 'vsprintf_')
+OBJECT_NAMES.update(dict.fromkeys(FORMATTED_OUTPUT, 'printfmt'))
+OBJECT_NAMES['sprintf_putc_'] = 'fmtsp'
+OBJECT_NAMES['sprintf_'] = 'fmtsp'
+OBJECT_NAMES.update(dict.fromkeys(('file_putc_', '__fprtf_'), 'fprtf'))
+OBJECT_NAMES.update(dict.fromkeys(('utoa_', 'itoa_'), 'rtitoa'))
+OBJECT_NAMES.update(dict.fromkeys(('ultoa_', 'ltoa_'), 'rtltoa'))
+OBJECT_NAMES['stricmp_'] = 'rtstric'
+OBJECT_NAMES['strnicmp_'] = 'rtnicmp'
+OBJECT_NAMES['memmove_'] = 'rtmemmv'
+OBJECT_NAMES['memset_'] = 'rtmemst'
+DOS_OPEN = ('open_', 'sopen_', '__set_binary_')
+OBJECT_NAMES.update(dict.fromkeys(DOS_OPEN, 'rtopen'))
+OBJECT_NAMES['close_file_'] = 'rtclose'
+OBJECT_NAMES['__doclose_'] = 'rtdocls'
+OBJECT_NAMES['__MkTmpFile_'] = 'rttmp'
+OBJECT_NAMES.update({'_dos_getvect_': 'd_getvec', '_dos_setvect_': 'd_setvec'})
+OBJECT_NAMES['__open_flags_'] = 'openflag'
+NEAR_HEAP_BOOKKEEPING = ('unlink_near_heap_', 'free_space_at_break_', 'link_and_initialize_heap_')
+OBJECT_NAMES.update(dict.fromkeys(NEAR_HEAP_BOOKKEEPING, 'heapul'))
+OBJECT_NAMES['release_empty_heaps_'] = 'heapfree'
+NEAR_HEAP_RESIZE = (
+    'resize_dpmi_heap_', 'resize_heap_target_', 'resize_heap_result_',
+    'resize_use_whole_block_', 'resize_return_block_', 'resize_next_heap_',
+    'resize_check_heap_', 'resize_return_zero_', 'resize_restore_',
+)
+OBJECT_NAMES.update(dict.fromkeys(NEAR_HEAP_RESIZE, 'heaprsz'))
+NEAR_HEAP_ALLOCATE = (
+    'allocate_dpmi_heap_', 'allocate_dpmi_result_', 'allocate_dos_fallback_',
+    'allocate_dos_heap_', 'allocate_heap_failure_', 'discard_heap_request_',
+    'heap_release_restore_', 'round_allocation_size_', 'prepare_heap_split_', 'mark_allocated_heap_block_', 'scan_heap_free_block_', 'split_heap_block_', 'unlink_allocated_heap_block_', 'select_heap_free_cursor_', 'update_free_heap_counters_', 'insert_free_heap_block_', 'merge_previous_free_block_', 'estimate_heap_scan_load_', 'estimate_heap_scan_divide_', 'select_free_list_cursor_', 'scan_free_list_cursor_', 'merge_next_free_block_', 'inspect_released_block_', 'scan_physical_free_blocks_', 'find_free_insert_position_',
+)
+OBJECT_NAMES.update(dict.fromkeys(NEAR_HEAP_ALLOCATE, 'heapall'))
+DOS_ACCESS = ('access_',)
+OBJECT_NAMES.update(dict.fromkeys(DOS_ACCESS, 'dosacc'))
+TIMER_IRQ_MASK = ('mask_timer_irq_', 'unmask_timer_irq_', 'program_pit_')
+AUDIO_COMMAND_WRAPPERS = ('driver_command_5_', 'driver_command_0_', 'read_driver_parameters_', 'driver_command_3_', 'driver_secondary_command_1_', 'driver_configure_secondary_', 'driver_secondary_command_4_', 'driver_secondary_command_2_', 'driver_secondary_command_3_', 'allocate_dos_buffer_')
+WINDOWS_DRIVER_INTERRUPT = ('windows_driver_interrupt_', 'windows_driver_interrupt_stop_')
+GET_DRIVER_TABLES = ('get_driver_tables_',)
+QUERY_DRIVER_INFO = ('query_dpmi_memory_', 'query_windows_version_')
+SET_DRIVER_CALLBACK = ('set_driver_callback_',)
+RELEASE_DOS_SELECTOR = ('release_dos_selector_',)
+OBJECT_NAMES['fistp_m32int_'] = 'fpuimm'
+OBJECT_NAMES['fist_m32int_'] = 'fpuimm'
+OBJECT_NAMES['fild_m32int_'] = 'fpuimm'
+OBJECT_NAMES.update(dict.fromkeys((
+    'fadd_m32real_', 'fmul_m32real_', 'fsub_m32real_', 'fld_m32real_',
+    'fsubr_m32real_', 'fdiv_m32real_', 'fdivr_m32real_',
+), 'fpu1ar'))
+OBJECT_NAMES['fistp_m16int_'] = 'fpwm16c'
+OBJECT_NAMES['fist_m16int_'] = 'fpwm16c'
+OBJECT_NAMES['fild_m16int_'] = 'fpwm16c'
+OBJECT_NAMES['skip_bcd_load_'] = 'fpwmdsp'
+OBJECT_NAMES['load_integer_low_dword_'] = 'fpwm16c'
+OBJECT_NAMES['pop_without_bcd_store_'] = 'fpwmdsp'
+OBJECT_NAMES['store_integer_low_dword_'] = 'fpwmemc'
+OBJECT_NAMES.update(dict.fromkeys(RELEASE_DOS_SELECTOR, 'rds'))
+OBJECT_NAMES.update(dict.fromkeys(SET_DRIVER_CALLBACK, 'sdc'))
+OBJECT_NAMES.update(dict.fromkeys(QUERY_DRIVER_INFO, 'qwin'))
+OBJECT_NAMES.update(dict.fromkeys(GET_DRIVER_TABLES, 'gdt'))
+OBJECT_NAMES.update(dict.fromkeys(WINDOWS_DRIVER_INTERRUPT, 'windi'))
+OBJECT_NAMES.update(dict.fromkeys(AUDIO_COMMAND_WRAPPERS, 'audiocmd'))
+OBJECT_NAMES.update(dict.fromkeys(TIMER_IRQ_MASK, 'timerirq'))
+HEAP_REQUEST_ROUTINES = ('round_heap_request_',)
+OBJECT_NAMES['__nmemneed_'] = 'nmemneed'
+OBJECT_NAMES.update(dict.fromkeys(HEAP_REQUEST_ROUTINES, 'heaprnd'))
+OBJECT_NAMES.update({'__CommonInit_': 'rtcommon', '_no_support_loaded_': 'noefgfmt'})
+
+DOS_EXIT_WRAPPERS = ('exit_', '_exit_')
+OBJECT_NAMES.update(dict.fromkeys(DOS_EXIT_WRAPPERS, 'exitwrap'))
+
+from verify_c_leaf import HOOK_CALLBACKS
+OBJECT_NAMES.update(dict.fromkeys(HOOK_CALLBACKS, 'hook387'))
+EMULATOR_CALLBACKS = ('__init_387_emulator', '__fini_387_emulator')
+OBJECT_NAMES.update(dict.fromkeys(EMULATOR_CALLBACKS, 'ini387'))
+DOS_RUNTIME_TRANSFERS = (
+    'shutdown_all_streams_',
+    'fnop_', 'skip_register_operation_', 'skip_memory_operation_',
+)
+OBJECT_NAMES.update(dict.fromkeys(DOS_RUNTIME_TRANSFERS, 'rtthunk'))
+OBJECT_NAMES.update({
+    **{symbol: unit for unit, (_, names) in X87_POP_GROUPS.items() for symbol in names},
+    'fxam_': 'fpuentr', 'frndint_': 'fpuentr',
+    'f2xm1_': 'fpuentr',
+    'fsqrt_': 'fpuentr', 'fsin_': 'fpuentr', 'fcos_': 'fpuentr',
+    'fadd_sti_st0_': 'fpuentr',
+    'fmul_sti_st0_': 'fpuentr', 'fsubr_sti_st0_': 'fpuentr',
+    'fsub_sti_st0_': 'fpuentr', 'fdivr_sti_st0_': 'fpuentr',
+    'fdiv_sti_st0_': 'fpuentr',
+    'fchs_': 'fpuentr', 'fabs_': 'fpuentr', 'fnstsw_ax_': 'fpuentr',
+    'fnclex_': 'fpuentr',
+    'fnstsw_m16_': 'fpuwmem',
+    'fst_m32real_': 'fpustor',
+    'fstp_m32real_': 'fpustor',
+    'fst_m64real_': 'fpudstr',
+    'fstp_m64real_': 'fpudstr',
+    'fcom_m32real_': 'fcomsng',
+    'fcomp_m32real_': 'fcomsng',
+    'ficom_m32int_': 'fcomint',
+    'ficomp_m32int_': 'fcomint',
+    'ficom_m16int_': 'fcomwrd',
+    'ficomp_m16int_': 'fcomwrd',
+    'fiadd_m32int_': 'fpuari',
+    'fimul_m32int_': 'fpuari',
+    'fisub_m32int_': 'fpuari',
+    'fisubr_m32int_': 'fpuari',
+    'fidiv_m32int_': 'fpuari',
+    'fidivr_m32int_': 'fpuari',
+    'fiadd_m16int_': 'fpuwrd',
+    'fimul_m16int_': 'fpuwrd',
+    'fisub_m16int_': 'fpuwrd',
+    'fisubr_m16int_': 'fpuwrd',
+    'fidiv_m16int_': 'fpuwrd',
+    'fidivr_m16int_': 'fpuwrd',
+    'fcom_m64real_': 'fcomdbl',
+    'fcomp_m64real_': 'fcomdbl',
+    'fld_m64real_': 'fpudam',
+    'fadd_m64real_': 'fpudam',
+    'fmul_m64real_': 'fpudam',
+    'fsub_m64real_': 'fpudsv',
+    'fsubr_m64real_': 'fpudsv',
+    'fdiv_m64real_': 'fpudsv',
+    'fdivr_m64real_': 'fpudsv',
+    'fnstcw_': 'fpuentr',
+})
+
+SPRITE_PATH_OBJECTS = {name: f'path{index + 1:02}' for index, name in enumerate(SPRITE_PATH_BOARDS)}
+OBJECT_NAMES.update(SPRITE_PATH_OBJECTS)
+
+DESCRIPTOR_UNITS = {
+    'iomode': (106, ('get_io_mode_', 'set_io_mode_')),
+    'cldesc': (50, ('close_descriptor_',)),
+    'remove': (5, ('remove_',)),
+    'dosunlnk': (31, ('remove_file_dos_',)),
+    'isatty': (30, ('isatty_',)),
+    'rawread': (31, ('read_descriptor_raw_',)),
+    'conread': (29, ('read_console_character_',)),
+    'rtgetch': (29, ('getch_',)),
+    'rtflen': (61, ('filelength_',)),
+}
+for _unit, (_, _names) in DESCRIPTOR_UNITS.items():
+    OBJECT_NAMES.update(dict.fromkeys(_names, _unit))
+
+OBJECT_NAMES.update({
+    'flushall_': 'stdwrap', 'flush_matching_streams_': 'stdwrap',
+    'toupper_': 'asciiup', 'close_': 'clthunk', 'hex_digit_': 'rttmp',
+    '_fsopen_': 'rtdoopen', 'fopen_': 'rtdoopen', 'freopen_': 'rtclose',
+    'fclose_': 'rtfclose', '__shutdown_stream_': 'rtfclose',
+    'recycle_stream_': 'rtrecycl', 'free_recycled_streams_': 'rtrecycl',
+    'detect_terminal_': 'strmbuf', 'ftell_': 'rtflush',
+})
+OBJECT_NAMES['seek_within_buffer_'] = 'rtfseek'
+OBJECT_NAMES.update({'atoi_': 'rtatoi', 'strlen_': 'rtstrlen', 'memcpy_': 'rtmemcpy',
+                     '_fmemcpy_': 'rtfmemcp'})
+DOS_PATH_HELPERS = ('dos_find_close_', 'dos_find_next_', 'dos_find_first_')
+OBJECT_NAMES.update(dict.fromkeys(DOS_PATH_HELPERS, 'dospath'))
+OBJECT_NAMES['dos_search_status_'] = 'dossstat'
+OBJECT_NAMES['copy_dta_to_caller_'] = 'dosdta'
+OBJECT_NAMES['copy_caller_to_dta_'] = 'dosdta'
+OBJECT_NAMES.update(dict.fromkeys(('__Init_Argv_', '_SplitParms_'), 'initargv'))
+OBJECT_NAMES.update(dict.fromkeys(('dosret0_', 'translate_exec_result_'), 'doserrno'))
+FLOAT_INTEGER_CONVERSIONS = (
+    'float_to_i32_', 'float_to_u32_', 'float_to_i16_',
+    'float_to_u16_', 'float_to_i8_', 'float_to_u8_',
+)
+OBJECT_NAMES.update(dict.fromkeys(FLOAT_INTEGER_CONVERSIONS, 'fltint'))
+OBJECT_NAMES.update({'set_dos_errno_': 'doserrno', '__setbits_': 'delimmap',
+                     'strtok_': 'rttok', 'strchr_': 'rtstrchr', 'strstr_': 'strfind'})
+PLANAR_DRAWING = (
+    'begin_planar_drawing_', 'begin_interleaved_planar_drawing_',
+    'end_planar_drawing_', 'end_interleaved_planar_drawing_',
+)
+OBJECT_NAMES.update(dict.fromkeys(PLANAR_DRAWING, 'plndraw'))
+VGA_PIXEL_ADDRESS = (
+    'address_vga_byte_pixel_', 'address_vga_mono_pixel_',
+    'address_hercules_pixel_',
+)
+OBJECT_NAMES.update(dict.fromkeys(VGA_PIXEL_ADDRESS, 'vgapix'))
+OBJECT_NAMES.update(dict.fromkeys(CGA_CODE, 'grcga'))
+OBJECT_NAMES['input_action_keys_2_load_store_'] = 'inpacts'
+OBJECT_NAMES['input_cursor_turn_delta_prefix_'] = 'inpcurs'
+OBJECT_NAMES.update({name: 'inpcurs' for name in (
+    'input_cursor_keyboard_forward_choice_',
+    'input_cursor_keyboard_strafe_choice_',
+    'input_cursor_keyboard_turn_choice_',
+    'input_cursor_mouse_packet_loads_',
+    'input_cursor_forward_delta_',
+    'input_cursor_strafe_commit_',
+    'input_cursor_strafe_delta_adjust_',
+    'input_cursor_map_x_negate_',
+    'input_cursor_map_x_negate_strafe_',
+    'input_cursor_turn_delta_scale_',
+    'input_cursor_mouse_delta_store_',
+)})
+PLANAR_PIXEL_ADDRESSES = ('address_planar_pixel_320_', 'address_planar_pixel_640_', 'address_two_plane_pixel_')
+OBJECT_NAMES.update(dict.fromkeys(PLANAR_PIXEL_ADDRESSES, 'plan320'))
+OBJECT_NAMES['initialize_graphics_memory_windows_'] = 'gfxdos'
+BIOS_PALETTE_UPLOAD = ('upload_bios_palette_', 'allocate_graphics_dos_buffer_',
+                       'free_graphics_dos_buffer_', 'call_graphics_real_mode_interrupt_')
+OBJECT_NAMES.update(dict.fromkeys(BIOS_PALETTE_UPLOAD, 'upal'))
+PORT_IO = ('inp_', 'outpw_', 'outp_')
+OBJECT_NAMES.update(dict.fromkeys(PORT_IO, 'portio'))
+
+LEAVES.update({
+    'timer_module_noop_': (0x8612b, 21),
+    'timer_initialize_': (0x86140, 215),
+    'timer_shutdown_': (0x86217, 58),
+    'timer_register_callback_': (0x86251, 494),
+    'timer_set_frequency_': (0x8643f, 360),
+    'timer_remove_callback_': (0x865a7, 408),
+    'timer_get_frequency_': (0x8673f, 42),
+    'timer_set_divisor_': (0x86769, 53),
+    'timer_dispatch_callbacks_': (0x8679e, 160),
+    'default_timer_callback_': (0x8683e, 26),
+    'timer_tail_noop_': (0x86858, 21),
+})
+
+
+
+OBJECT_NAMES['receive_packets_'] = 'recvpkt'
+
+# Whole packet and driver unit. Direct jumps to the shared return already
+# have their final displacements in the compiler output.
+OBJECT_NAMES.update({symbol: 'netinitc' for symbol, _ in NETWORK_PACKET_GROUP})
+
+OBJECT_NAMES.update({'puzzle_tile_solution_': 'sectpuz',
+                     'puzzle_activate_walls_': 'puzact',
+                     'puzzle_key_effect_exit_': 'sectpuz'})
+
+OBJECT_NAMES.update(dict.fromkeys(('setgamemode_backend_guard_',
+                                  'setgamemode_stereo_join_'), 'setdisp'))
+OBJECT_NAMES['setgamemode_padded_width_'] = 'setdisp'
+OBJECT_NAMES['setgamemode_finish_return_'] = 'setdisp'
+OBJECT_NAMES['setgamemode_allocate_planar_'] = 'setdisp'
+OBJECT_NAMES['setgamemode_allocate_padded_'] = 'setdisp'
+OBJECT_NAMES['setgamemode_allocate_linear_'] = 'setdisp'
+OBJECT_NAMES['setgamemode_direct_frame_'] = 'setdisp'
+OBJECT_NAMES['setgamemode_allocate_stereo_'] = 'setdisp'
+OBJECT_NAMES['setgamemode_allocate_stereo_double_'] = 'setdisp'
+OBJECT_NAMES['setgamemode_backend_geometry_'] = 'setdisp'
+from bind_setgamemode_stereo import PHASES as STEREO_PHASES
+OBJECT_NAMES.update(dict.fromkeys(STEREO_PHASES, 'ststate'))
+OBJECT_NAMES.update(dict.fromkeys(('setgamemode_backend_dispatch_setup_',
+                                  'setgamemode_backend_dispatch_jump_'), 'vmoddsp'))
+OBJECT_NAMES['setgamemode_display_reset_'] = 'setdisp'
+OBJECT_NAMES['drawmaskwall_'] = 'maskdraw'
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_entry_frame_',
+    'drawsprite_entry_sprite_address_',
+    'drawsprite_entry_restore_index_',
+    'drawsprite_entry_save_sprite_',
+    'drawsprite_entry_projected_inputs_',
+), 'spentry'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_material_sample_tile_',
+    'drawsprite_material_save_inputs_',
+    'drawsprite_material_owner_sprite_',
+    'drawsprite_material_signed_tile_',
+    'drawsprite_material_sample_owner_',
+    'drawsprite_material_animation_flags_',
+    'drawsprite_material_save_owner_and_test_',
+    'drawsprite_material_animate_',
+    'drawsprite_material_width_',
+    'drawsprite_material_height_',
+    'drawsprite_material_owner_',
+    'drawsprite_material_x_repeat_',
+    'drawsprite_material_y_repeat_',
+    'drawsprite_material_sector_',
+    'drawsprite_material_color_',
+), 'spfull'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_projection_packed_offsets_',
+    'drawsprite_projection_signed_x_',
+    'drawsprite_projection_sprite_x_pointer_',
+    'drawsprite_projection_y_shift_',
+    'drawsprite_projection_sprite_x_sample_',
+    'drawsprite_projection_y_mask_',
+    'drawsprite_projection_x_offset_',
+    'drawsprite_projection_signed_y_',
+    'drawsprite_projection_y_offset_',
+    'drawsprite_projection_orientation_',
+    'drawsprite_projection_depth_',
+    'drawsprite_projection_projection_base_',
+    'drawsprite_projection_projection_divisor_',
+    'drawsprite_projection_projection_numerator_',
+    'drawsprite_projection_x_factor_',
+    'drawsprite_projection_x_scale_',
+    'drawsprite_projection_tile_dimensions_',
+    'drawsprite_projection_width_scale_',
+    'drawsprite_projection_tile_height_',
+    'drawsprite_projection_scaled_width_',
+    'drawsprite_projection_width_quotient_',
+    'drawsprite_projection_save_width_',
+    'drawsprite_projection_scaled_height_',
+    'drawsprite_projection_height_quotient_',
+    'drawsprite_projection_save_half_height_',
+    'drawsprite_projection_reread_width_',
+    'drawsprite_projection_width_guard_',
+    'drawsprite_projection_height_guard_',
+    'drawsprite_projection_center_',
+    'drawsprite_projection_odd_width_scale_',
+    'drawsprite_projection_odd_width_quotient_',
+    'drawsprite_projection_odd_width_adjust_',
+    'drawsprite_projection_offset_scale_',
+    'drawsprite_projection_scaled_x_offset_',
+    'drawsprite_projection_offset_quotient_',
+    'drawsprite_projection_offset_flags_',
+    'drawsprite_projection_offset_flip_',
+    'drawsprite_projection_subtract_offset_',
+    'drawsprite_projection_add_offset_',
+), 'spfinal'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_vertical_z_camera_difference_',
+    'drawsprite_vertical_z_scale_',
+    'drawsprite_vertical_z_delta_',
+    'drawsprite_vertical_projected_z_',
+    'drawsprite_vertical_y_repeat_inputs_',
+    'drawsprite_vertical_y_offset_',
+    'drawsprite_vertical_y_repeat_',
+    'drawsprite_vertical_y_repeat_product_',
+    'drawsprite_vertical_y_scale_',
+    'drawsprite_vertical_top_',
+    'drawsprite_vertical_center_top_',
+    'drawsprite_vertical_odd_height_repeat_',
+    'drawsprite_vertical_odd_height_scale_',
+    'drawsprite_vertical_odd_height_top_',
+    'drawsprite_vertical_endpoints_',
+    'drawsprite_vertical_first_and_last_columns_',
+    'drawsprite_vertical_last_visible_column_',
+    'drawsprite_vertical_column_range_',
+    'drawsprite_vertical_height_divide_inputs_',
+), 'spvfinal'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_sector_clip_ceiling_flags_',
+    'drawsprite_sector_clip_ceiling_plane_',
+    'drawsprite_sector_clip_ceiling_scale_',
+    'drawsprite_sector_clip_ceiling_delta_',
+    'drawsprite_sector_clip_project_ceiling_',
+    'drawsprite_sector_clip_default_ceiling_',
+    'drawsprite_sector_clip_floor_flags_',
+    'drawsprite_sector_clip_floor_flag_mask_',
+    'drawsprite_sector_clip_floor_plane_',
+    'drawsprite_sector_clip_floor_scale_',
+    'drawsprite_sector_clip_floor_delta_',
+    'drawsprite_sector_clip_project_floor_',
+    'drawsprite_sector_clip_default_floor_',
+    'drawsprite_sector_clip_clamp_rows_',
+), 'spclip'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_columns_clip_upper_edge_',
+    'drawsprite_columns_clip_upper_clamp_',
+    'drawsprite_columns_clip_upper_store_',
+    'drawsprite_columns_clip_lower_edge_',
+    'drawsprite_columns_clip_lower_clamp_',
+    'drawsprite_columns_clip_advance_',
+    'drawsprite_columns_clip_lower_store_',
+    'drawsprite_columns_clip_compare_',
+), 'spwindow'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_texture_first_column_',
+    'drawsprite_texture_left_divide_inputs_',
+    'drawsprite_texture_left_delta_',
+    'drawsprite_texture_left_step_',
+    'drawsprite_texture_left_delta_eax_',
+    'drawsprite_texture_right_divide_inputs_',
+    'drawsprite_texture_right_delta_',
+    'drawsprite_texture_mode_',
+    'drawsprite_texture_column_in_ebp_',
+    'drawsprite_texture_last_column_',
+    'drawsprite_texture_window_top_',
+    'drawsprite_texture_clipping_count_',
+), 'sptex'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_occlusion_first_overlap_',
+    'drawsprite_occlusion_last_overlap_',
+    'drawsprite_occlusion_depth_last_',
+    'drawsprite_occlusion_depth_first_',
+    'drawsprite_occlusion_facing_check_',
+    'drawsprite_occlusion_facing_depth_last_',
+    'drawsprite_occlusion_facing_depth_first_',
+    'drawsprite_occlusion_first_bound_',
+    'drawsprite_occlusion_wall_first_',
+    'drawsprite_occlusion_sprite_first_',
+    'drawsprite_occlusion_save_first_',
+    'drawsprite_occlusion_last_record_',
+    'drawsprite_occlusion_last_in_ebp_',
+    'drawsprite_occlusion_wall_last_load_',
+    'drawsprite_occlusion_last_compare_',
+    'drawsprite_occlusion_wall_last_',
+    'drawsprite_occlusion_sprite_last_',
+    'drawsprite_occlusion_finish_range_',
+), 'spoccl'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_occlusion_rows_upper_base_',
+    'drawsprite_occlusion_rows_upper_first_',
+    'drawsprite_occlusion_rows_upper_delta_',
+    'drawsprite_occlusion_rows_upper_offsets_',
+    'drawsprite_occlusion_rows_upper_read_',
+    'drawsprite_occlusion_rows_upper_cmp_',
+    'drawsprite_occlusion_rows_upper_write_',
+    'drawsprite_occlusion_rows_upper_next_',
+    'drawsprite_occlusion_rows_upper_continue_',
+    'drawsprite_occlusion_rows_lower_base_',
+    'drawsprite_occlusion_rows_lower_first_',
+    'drawsprite_occlusion_rows_lower_delta_',
+    'drawsprite_occlusion_rows_lower_offsets_',
+    'drawsprite_occlusion_rows_lower_read_',
+    'drawsprite_occlusion_rows_lower_cmp_',
+    'drawsprite_occlusion_rows_lower_write_',
+    'drawsprite_occlusion_rows_lower_next_',
+    'drawsprite_occlusion_rows_lower_continue_',
+    'drawsprite_occlusion_rows_next_record_',
+), 'spapply'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_clip_dispatch_clip_record_',
+    'drawsprite_clip_dispatch_clip_index_',
+    'drawsprite_clip_dispatch_scale_record_',
+    'drawsprite_clip_dispatch_scale_index_',
+    'drawsprite_clip_dispatch_upper_type_',
+    'drawsprite_clip_dispatch_lower_type_',
+    'drawsprite_clip_dispatch_solid_type_',
+    'drawsprite_clip_dispatch_non_empty_',
+    'drawsprite_clip_dispatch_partial_first_',
+    'drawsprite_clip_dispatch_partial_last_',
+    'drawsprite_clip_dispatch_fill_end_',
+    'drawsprite_clip_dispatch_fill_start_',
+    'drawsprite_clip_dispatch_fill_setup_',
+), 'spdsp'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_picking_end_column_visibility_',
+    'drawsprite_picking_scan_first_',
+    'drawsprite_picking_scan_last_',
+    'drawsprite_picking_scan_visibility_',
+    'drawsprite_picking_scan_advance_',
+    'drawsprite_picking_scan_more_',
+    'drawsprite_picking_scan_done_',
+    'drawsprite_picking_picking_gate_',
+    'drawsprite_picking_left_bound_',
+    'drawsprite_picking_right_bound_',
+    'drawsprite_picking_upper_bound_',
+    'drawsprite_picking_lower_bound_',
+    'drawsprite_picking_save_picking_result_',
+), 'sppick'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_raster_state_repeat_height_',
+    'drawsprite_raster_state_bottom_origin_',
+    'drawsprite_raster_state_clear_orientation_value_',
+    'drawsprite_raster_state_bottom_and_picture_',
+    'drawsprite_raster_state_invalid_picture_',
+    'drawsprite_raster_state_visibility_base_',
+    'drawsprite_raster_state_visibility_factor_',
+    'drawsprite_raster_state_store_adjusted_visibility_',
+    'drawsprite_raster_state_height_exponent_',
+    'drawsprite_raster_state_round_height_exponent_',
+), 'sprstate'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_y_scale_origin_inputs_',
+    'drawsprite_y_scale_origin_y_offset_',
+    'drawsprite_y_scale_origin_repeat_',
+    'drawsprite_y_scale_repeat_product_',
+    'drawsprite_y_scale_sprite_z_',
+    'drawsprite_y_scale_origin_units_',
+    'drawsprite_y_scale_adjust_origin_',
+    'drawsprite_y_scale_center_flag_',
+    'drawsprite_y_scale_origin_in_ebp_',
+    'drawsprite_y_scale_test_center_flag_',
+    'drawsprite_y_scale_center_offset_',
+    'drawsprite_y_scale_center_height_',
+    'drawsprite_y_scale_apply_center_',
+    'drawsprite_y_scale_test_center_height_',
+    'drawsprite_y_scale_odd_center_offset_',
+    'drawsprite_y_scale_apply_odd_center_',
+    'drawsprite_y_scale_projection_exponent_',
+    'drawsprite_y_scale_inputs_',
+    'drawsprite_y_scale_scale_',
+    'drawsprite_y_scale_vertical_flip_flag_',
+    'drawsprite_y_scale_flip_vertical_scale_',
+), 'spyscale'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_face_columns_last_column_',
+    'drawsprite_face_columns_first_and_step_',
+    'drawsprite_face_columns_column_to_eax_',
+    'drawsprite_face_columns_column_distance_',
+    'drawsprite_face_columns_column_offset_',
+    'drawsprite_face_columns_column_count_',
+    'drawsprite_face_columns_save_column_offset_',
+    'drawsprite_face_columns_texture_destination_',
+    'drawsprite_face_columns_texture_phase_',
+    'drawsprite_face_columns_texture_full_count_',
+    'drawsprite_face_columns_texture_pair_count_',
+    'drawsprite_face_columns_texture_pairs_',
+    'drawsprite_face_columns_texture_tail_',
+    'drawsprite_face_columns_depth_inputs_',
+    'drawsprite_face_columns_depth_fill_',
+    'drawsprite_face_columns_translucency_',
+    'drawsprite_face_columns_opaque_texture_',
+    'drawsprite_face_columns_opaque_clip_bounds_',
+    'drawsprite_face_columns_opaque_depth_',
+    'drawsprite_face_columns_opaque_last_',
+    'drawsprite_face_columns_opaque_first_',
+    'drawsprite_face_columns_opaque_call_',
+    'drawsprite_face_columns_translucent_call_',
+    'drawsprite_face_columns_mark_gate_',
+    'drawsprite_face_columns_mark_visible_',
+), 'spface'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_wall_basis_orientation_',
+    'drawsprite_wall_basis_x_flip_flag_',
+    'drawsprite_wall_basis_invert_x_',
+    'drawsprite_wall_basis_y_flip_flag_',
+    'drawsprite_wall_basis_y_flip_test_',
+    'drawsprite_wall_basis_invert_y_',
+    'drawsprite_wall_basis_tile_width_',
+    'drawsprite_wall_basis_reset_repeat_',
+    'drawsprite_wall_basis_store_width_',
+    'drawsprite_wall_basis_height_and_angle_',
+    'drawsprite_wall_basis_x_basis_',
+    'drawsprite_wall_basis_y_basis_',
+    'drawsprite_wall_basis_half_width_',
+    'drawsprite_wall_basis_camera_x_',
+    'drawsprite_wall_basis_center_offset_',
+    'drawsprite_wall_basis_x_delta_',
+    'drawsprite_wall_basis_offset_in_ebx_',
+    'drawsprite_wall_basis_x_in_esi_',
+    'drawsprite_wall_basis_x_basis_in_eax_',
+    'drawsprite_wall_basis_first_endpoint_x_',
+    'drawsprite_wall_basis_last_endpoint_x_',
+    'drawsprite_wall_basis_first_endpoint_y_',
+    'drawsprite_wall_basis_last_endpoint_y_',
+    'drawsprite_wall_basis_right_depth_inputs_',
+    'drawsprite_wall_basis_left_depth_gate_',
+    'drawsprite_wall_basis_right_depth_gate_',
+    'drawsprite_wall_basis_left_side_inputs_',
+    'drawsprite_wall_basis_right_side_inputs_',
+    'drawsprite_wall_basis_right_side_negate_',
+), 'spwbasis'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_wall_winding_load_endpoints_',
+    'drawsprite_wall_winding_right_side_in_ebp_',
+    'drawsprite_wall_winding_publish_right_side_',
+    'drawsprite_wall_winding_first_camera_y_',
+    'drawsprite_wall_winding_clear_swap_byte_',
+    'drawsprite_wall_winding_finish_rebase_',
+    'drawsprite_wall_winding_winding_inputs_',
+    'drawsprite_wall_winding_winding_test_',
+    'drawsprite_wall_winding_one_sided_test_',
+    'drawsprite_wall_winding_swap_endpoint_pairs_',
+), 'spwwind'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_wall_left_left_depth_',
+    'drawsprite_wall_left_left_side_',
+    'drawsprite_wall_left_left_edge_test_',
+    'drawsprite_wall_left_left_inside_',
+    'drawsprite_wall_left_left_nonzero_',
+    'drawsprite_wall_left_project_left_inputs_',
+    'drawsprite_wall_left_save_left_projection_',
+    'drawsprite_wall_left_increment_left_projection_',
+    'drawsprite_wall_left_load_left_projection_',
+    'drawsprite_wall_left_viewport_width_',
+    'drawsprite_wall_left_viewport_clamp_test_',
+    'drawsprite_wall_left_clamp_left_projection_',
+    'drawsprite_wall_left_remember_depth_',
+    'drawsprite_wall_left_other_edge_test_',
+    'drawsprite_wall_left_intercept_denominator_',
+    'drawsprite_wall_left_intercept_inputs_',
+    'drawsprite_wall_left_save_left_intersection_',
+), 'spwleft'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_wall_right_right_edge_gate_',
+    'drawsprite_wall_right_right_outside_',
+    'drawsprite_wall_right_right_nonzero_',
+    'drawsprite_wall_right_right_project_inputs_',
+    'drawsprite_wall_right_save_right_project_',
+    'drawsprite_wall_right_round_right_project_',
+    'drawsprite_wall_right_save_rounded_right_',
+    'drawsprite_wall_right_right_clamp_test_',
+    'drawsprite_wall_right_clamp_right_',
+    'drawsprite_wall_right_save_right_depth_',
+    'drawsprite_wall_right_opposite_edge_',
+    'drawsprite_wall_right_opposite_edge_compare_',
+    'drawsprite_wall_right_right_intercept_denominator_',
+    'drawsprite_wall_right_right_intercept_inputs_',
+    'drawsprite_wall_right_save_right_intercept_',
+    'drawsprite_wall_right_left_depth_gate_',
+    'drawsprite_wall_right_right_depth_gate_',
+    'drawsprite_wall_right_visible_width_',
+), 'spwright'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_wall_interpolate_initial_interpolation_',
+    'drawsprite_wall_interpolate_project_left_side_',
+    'drawsprite_wall_interpolate_half_view_width_',
+    'drawsprite_wall_interpolate_scaled_side_',
+    'drawsprite_wall_interpolate_left_column_delta_',
+    'drawsprite_wall_interpolate_subtract_left_projection_',
+    'drawsprite_wall_interpolate_numerator_and_depth_',
+    'drawsprite_wall_interpolate_steps_and_side_delta_',
+    'drawsprite_wall_interpolate_second_left_delta_',
+    'drawsprite_wall_interpolate_end_column_and_reciprocal_',
+    'drawsprite_wall_interpolate_store_reciprocal_',
+    'drawsprite_wall_interpolate_load_integer_',
+    'drawsprite_wall_interpolate_sign_carry_',
+    'drawsprite_wall_interpolate_store_float_',
+    'drawsprite_wall_interpolate_table_lookup_',
+    'drawsprite_wall_interpolate_table_shift_',
+    'drawsprite_wall_interpolate_sign_and_numerator_',
+), 'spwint'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_wall_column_loop_initial_sample_',
+    'drawsprite_wall_column_loop_first_group_end_',
+    'drawsprite_wall_column_loop_first_texture_store_',
+    'drawsprite_wall_column_loop_step_reciprocal_',
+    'drawsprite_wall_column_loop_reciprocal_argument_',
+    'drawsprite_wall_column_loop_store_numerator_',
+    'drawsprite_wall_column_loop_fourth_column_',
+    'drawsprite_wall_column_loop_second_column_',
+    'drawsprite_wall_column_loop_midpoint_',
+    'drawsprite_wall_column_loop_first_column_',
+    'drawsprite_wall_column_loop_third_column_inputs_',
+    'drawsprite_wall_column_loop_advance_four_',
+    'drawsprite_wall_column_loop_third_column_',
+    'drawsprite_wall_column_loop_loop_guard_',
+    'drawsprite_wall_column_loop_first_clamp_guard_',
+    'drawsprite_wall_column_loop_clamp_first_',
+    'drawsprite_wall_column_loop_last_clamp_guard_',
+    'drawsprite_wall_column_loop_clamp_last_',
+    'drawsprite_wall_column_loop_x_flip_bit_',
+    'drawsprite_wall_column_loop_mirror_predicate_',
+    'drawsprite_wall_column_loop_mirror_width_',
+    'drawsprite_wall_column_loop_mirror_first_',
+    'drawsprite_wall_column_loop_mirror_limit_',
+    'drawsprite_wall_column_loop_mirror_sample_',
+    'drawsprite_wall_column_loop_mirror_advance_',
+    'drawsprite_wall_column_loop_mirror_subtract_',
+    'drawsprite_wall_column_loop_mirror_store_',
+    'drawsprite_wall_column_loop_mirror_guard_',
+), 'spwcols'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_wall_vertical_publish_depths_',
+    'drawsprite_wall_vertical_first_projection_numerator_',
+    'drawsprite_wall_vertical_second_clip_depth_',
+    'drawsprite_wall_vertical_first_scale_ecx_',
+    'drawsprite_wall_vertical_first_scale_esi_',
+    'drawsprite_wall_vertical_second_projection_numerator_',
+    'drawsprite_wall_vertical_depth_step_',
+    'drawsprite_wall_vertical_depth_step_edi_',
+    'drawsprite_wall_vertical_origin_inputs_',
+    'drawsprite_wall_vertical_origin_sprite_ebp_',
+    'drawsprite_wall_vertical_origin_z_ebp_',
+    'drawsprite_wall_vertical_origin_units_',
+    'drawsprite_wall_vertical_origin_offset_',
+    'drawsprite_wall_vertical_bottom_ecx_',
+    'drawsprite_wall_vertical_scale_edx_',
+    'drawsprite_wall_vertical_normal_scale_',
+    'drawsprite_wall_vertical_flipped_scale_',
+), 'spwvert'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_wall_bands_ceiling_flags_',
+    'drawsprite_wall_bands_ceiling_compare_',
+    'drawsprite_wall_bands_ceiling_bound_',
+    'drawsprite_wall_bands_floor_flags_',
+    'drawsprite_wall_bands_floor_flag_mask_',
+    'drawsprite_wall_bands_floor_compare_',
+    'drawsprite_wall_bands_floor_bound_',
+    'drawsprite_wall_bands_ceiling_raster_call_',
+    'drawsprite_wall_bands_floor_raster_call_',
+    'drawsprite_wall_bands_first_depth_column_',
+    'drawsprite_wall_bands_reciprocal_sample_',
+    'drawsprite_wall_bands_store_depth_column_',
+    'drawsprite_wall_bands_depth_column_guard_',
+), 'spwband'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_wall_occlude_overlap_right_',
+    'drawsprite_wall_occlude_overlap_left_',
+    'drawsprite_wall_occlude_clip_min_',
+    'drawsprite_wall_occlude_load_far_',
+    'drawsprite_wall_occlude_select_far_',
+    'drawsprite_wall_occlude_compare_far_',
+    'drawsprite_wall_occlude_load_max_first_',
+    'drawsprite_wall_occlude_load_max_second_',
+    'drawsprite_wall_occlude_compare_max_',
+    'drawsprite_wall_occlude_select_max_last_',
+    'drawsprite_wall_occlude_select_max_first_',
+    'drawsprite_wall_occlude_load_near_',
+    'drawsprite_wall_occlude_select_near_',
+    'drawsprite_wall_occlude_compare_near_',
+    'drawsprite_wall_occlude_set_depth_sentinel_',
+    'drawsprite_wall_occlude_first_vertex_',
+    'drawsprite_wall_occlude_load_first_x_',
+    'drawsprite_wall_occlude_load_second_vertex_',
+    'drawsprite_wall_occlude_stage_first_x_',
+    'drawsprite_wall_occlude_load_first_y_',
+    'drawsprite_wall_occlude_scale_second_vertex_',
+    'drawsprite_wall_occlude_stage_first_y_',
+    'drawsprite_wall_occlude_stage_second_x_',
+    'drawsprite_wall_occlude_stage_second_y_',
+    'drawsprite_wall_occlude_first_cross_product_',
+    'drawsprite_wall_occlude_stage_first_cross_',
+    'drawsprite_wall_occlude_stage_first_vertex_x_',
+    'drawsprite_wall_occlude_finish_first_cross_',
+    'drawsprite_wall_occlude_second_cross_product_',
+    'drawsprite_wall_occlude_stage_second_sprite_x_',
+    'drawsprite_wall_occlude_multiply_second_y_',
+    'drawsprite_wall_occlude_finish_second_cross_',
+    'drawsprite_wall_occlude_compare_cross_sign_',
+    'drawsprite_wall_occlude_sum_cross_',
+), 'spwoccl'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_wall_cross_sprite_last_x_',
+    'drawsprite_wall_cross_sprite_first_x_',
+    'drawsprite_wall_cross_wall_first_y_',
+    'drawsprite_wall_cross_first_segment_terms_',
+    'drawsprite_wall_cross_sprite_y_pair_',
+    'drawsprite_wall_cross_first_wall_determinant_',
+    'drawsprite_wall_cross_sprite_y_difference_',
+    'drawsprite_wall_cross_wall_x_factor_',
+    'drawsprite_wall_cross_load_first_side_partial_',
+    'drawsprite_wall_cross_first_side_difference_',
+    'drawsprite_wall_cross_stage_first_side_',
+    'drawsprite_wall_cross_second_y_factor_',
+    'drawsprite_wall_cross_reload_sprite_first_x_',
+    'drawsprite_wall_cross_second_wall_x_',
+    'drawsprite_wall_cross_second_x_factor_',
+    'drawsprite_wall_cross_stage_second_product_',
+    'drawsprite_wall_cross_load_first_side_',
+    'drawsprite_wall_cross_second_side_difference_',
+    'drawsprite_wall_cross_compare_side_signs_',
+    'drawsprite_wall_cross_negate_combined_sides_',
+    'drawsprite_wall_cross_sprite_origin_x_term_',
+    'drawsprite_wall_cross_sprite_origin_y_term_',
+    'drawsprite_wall_cross_stage_sprite_owner_',
+    'drawsprite_wall_cross_compare_wall_owner_',
+    'drawsprite_wall_cross_camera_x_and_wall_x_',
+    'drawsprite_wall_cross_stage_first_side_edi_',
+    'drawsprite_wall_cross_wall_relative_x_',
+    'drawsprite_wall_cross_stage_first_side_ebx_',
+    'drawsprite_wall_cross_intersection_denominator_',
+    'drawsprite_wall_cross_save_relative_x_',
+    'drawsprite_wall_cross_prepare_divide_x_',
+    'drawsprite_wall_cross_reload_relative_x_',
+    'drawsprite_wall_cross_camera_y_',
+    'drawsprite_wall_cross_add_projected_x_',
+    'drawsprite_wall_cross_wall_relative_y_',
+    'drawsprite_wall_cross_save_relative_y_',
+    'drawsprite_wall_cross_prepare_divide_y_',
+    'drawsprite_wall_cross_reload_relative_y_',
+    'drawsprite_wall_cross_add_interpolated_y_',
+    'drawsprite_wall_cross_load_projected_ray_x_',
+    'drawsprite_wall_cross_prepare_xy_projection_',
+    'drawsprite_wall_cross_test_projected_depth_',
+    'drawsprite_wall_cross_read_interpolated_y_',
+    'drawsprite_wall_cross_prepare_horizontal_projection_',
+    'drawsprite_wall_cross_negate_horizontal_x_',
+    'drawsprite_wall_cross_load_half_width_',
+    'drawsprite_wall_cross_bias_projected_column_',
+    'drawsprite_wall_cross_test_projected_horizontal_',
+    'drawsprite_wall_cross_increment_clip_column_',
+    'drawsprite_wall_cross_test_clip_side_',
+    'drawsprite_wall_cross_compare_first_column_',
+    'drawsprite_wall_cross_save_first_column_',
+    'drawsprite_wall_cross_clamp_last_column_',
+    'drawsprite_wall_cross_near_intersection_sentinel_',
+    'drawsprite_wall_cross_far_intersection_sentinel_',
+), 'spwcross'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_wall_rows_check_visible_',
+    'drawsprite_wall_rows_clamp_first_',
+    'drawsprite_wall_rows_clamp_last_',
+    'drawsprite_wall_rows_load_clip_mode_',
+    'drawsprite_wall_rows_load_mode_index_',
+    'drawsprite_wall_rows_scale_mode_index_',
+    'drawsprite_wall_rows_compare_solid_bounds_',
+    'drawsprite_wall_rows_check_left_edge_',
+    'drawsprite_wall_rows_check_right_edge_',
+    'drawsprite_wall_rows_prepare_solid_fill_',
+    'drawsprite_wall_rows_count_at_least_four_',
+    'drawsprite_wall_rows_test_short_byte_tail_',
+    'drawsprite_wall_rows_short_word_count_',
+    'drawsprite_wall_rows_consume_byte_',
+    'drawsprite_wall_rows_consume_word_',
+    'drawsprite_wall_rows_save_fill_tail_',
+    'drawsprite_wall_rows_dword_count_',
+    'drawsprite_wall_rows_test_word_tail_',
+    'drawsprite_wall_rows_test_byte_tail_',
+    'drawsprite_wall_rows_upper_table_offset_',
+    'drawsprite_wall_rows_upper_clip_first_',
+    'drawsprite_wall_rows_upper_row_base_',
+    'drawsprite_wall_rows_lower_table_offset_',
+    'drawsprite_wall_rows_lower_clip_first_',
+    'drawsprite_wall_rows_stage_lower_row_base_',
+    'drawsprite_wall_rows_lower_row_base_',
+    'drawsprite_wall_rows_load_lower_clip_last_',
+    'drawsprite_wall_rows_next_lower_clip_column_',
+), 'spwrows'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_wall_pick_more_occluders_',
+    'drawsprite_wall_pick_pick_state_',
+    'drawsprite_wall_pick_left_edge_',
+    'drawsprite_wall_pick_right_edge_',
+    'drawsprite_wall_pick_row_offset_',
+    'drawsprite_wall_pick_pick_y_',
+    'drawsprite_wall_pick_upper_row_',
+    'drawsprite_wall_pick_lower_row_',
+    'drawsprite_wall_pick_save_pick_',
+    'drawsprite_wall_pick_translucency_flag_',
+    'drawsprite_wall_pick_push_texture_cols_',
+    'drawsprite_wall_pick_lower_rows_',
+    'drawsprite_wall_pick_upper_rows_',
+    'drawsprite_wall_pick_push_depth_cols_',
+    'drawsprite_wall_pick_right_column_',
+    'drawsprite_wall_pick_left_column_',
+    'drawsprite_wall_pick_opaque_call_',
+    'drawsprite_wall_pick_translucent_call_',
+), 'spwpick'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_floor_basis_floor_orientation_',
+    'drawsprite_floor_basis_side_clip_flag_',
+    'drawsprite_floor_basis_camera_above_',
+    'drawsprite_floor_basis_camera_side_bit_',
+    'drawsprite_floor_basis_floor_clip_from_above_',
+    'drawsprite_floor_basis_set_blocked_side_',
+    'drawsprite_floor_basis_normalize_blocked_side_',
+    'drawsprite_floor_basis_compare_blocked_side_',
+    'drawsprite_floor_basis_tile_sizes_',
+    'drawsprite_floor_basis_load_camera_x_',
+    'drawsprite_floor_basis_store_tile_height_',
+    'drawsprite_floor_basis_camera_relative_y_',
+    'drawsprite_floor_basis_camera_relative_x_',
+    'drawsprite_floor_basis_depth_rotation_inputs_',
+    'drawsprite_floor_basis_horizontal_rotation_inputs_',
+    'drawsprite_floor_basis_publish_horizontal_rotation_',
+), 'spfbasis'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_floor_angle_relative_angle_',
+    'drawsprite_floor_angle_quarter_turn_',
+    'drawsprite_floor_angle_cosine_',
+    'drawsprite_floor_angle_store_cosine_',
+    'drawsprite_floor_angle_sine_',
+    'drawsprite_floor_angle_store_sine_',
+    'drawsprite_floor_angle_half_width_',
+    'drawsprite_floor_angle_x_origin_',
+    'drawsprite_floor_angle_repeat_x_',
+    'drawsprite_floor_angle_scale_x_',
+    'drawsprite_floor_angle_zero_repeat_y_',
+    'drawsprite_floor_angle_load_height_',
+    'drawsprite_floor_angle_y_origin_',
+    'drawsprite_floor_angle_half_height_',
+    'drawsprite_floor_angle_repeat_y_',
+    'drawsprite_floor_angle_height_origin_',
+    'drawsprite_floor_angle_scale_y_',
+    'drawsprite_floor_angle_stage_pivot_depth_',
+    'drawsprite_floor_angle_stage_pivot_side_',
+    'drawsprite_floor_angle_apply_side_pivot_',
+), 'spfangle'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_floor_quad_width_repeat_',
+    'drawsprite_floor_quad_scale_tile_width_',
+    'drawsprite_floor_quad_load_sprite_',
+    'drawsprite_floor_quad_clear_y_repeat_',
+    'drawsprite_floor_quad_save_width_in_ebx_',
+    'drawsprite_floor_quad_load_y_repeat_',
+    'drawsprite_floor_quad_load_width_sine_',
+    'drawsprite_floor_quad_save_width_',
+    'drawsprite_floor_quad_publish_first_depth_',
+    'drawsprite_floor_quad_load_width_cosine_',
+    'drawsprite_floor_quad_horizontal_from_pivot_',
+    'drawsprite_floor_quad_stage_height_',
+    'drawsprite_floor_quad_save_near_side_',
+    'drawsprite_floor_quad_load_height_cosine_',
+    'drawsprite_floor_quad_stage_other_corners_',
+    'drawsprite_floor_quad_publish_far_corners_',
+), 'spfquad'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_floor_axis_height_ratio_inputs_',
+    'drawsprite_floor_axis_preserve_depth_delta_',
+    'drawsprite_floor_axis_test_eye_height_',
+    'drawsprite_floor_axis_mapping_flags_',
+    'drawsprite_floor_axis_broadcast_eye_height_',
+    'drawsprite_floor_axis_normal_second_corner_',
+    'drawsprite_floor_axis_normal_mapping_',
+    'drawsprite_floor_axis_select_flipped_corner_',
+    'drawsprite_floor_axis_select_flipped_end_',
+    'drawsprite_floor_axis_save_flipped_second_',
+    'drawsprite_floor_axis_publish_base_',
+    'drawsprite_floor_axis_stage_axis_indices_',
+    'drawsprite_floor_axis_read_end_depth_',
+    'drawsprite_floor_axis_depth_delta_and_start_side_',
+    'drawsprite_floor_axis_read_end_side_',
+    'drawsprite_floor_axis_finish_axis_deltas_',
+    'drawsprite_floor_axis_save_length_4f2c6_',
+    'drawsprite_floor_axis_load_x_guard_4f2c6_',
+    'drawsprite_floor_axis_test_x_guard_4f2c6_',
+    'drawsprite_floor_axis_check_x_guard_4f2c6_',
+    'drawsprite_floor_axis_load_y_guard_4f2c6_',
+    'drawsprite_floor_axis_test_y_guard_4f2c6_',
+    'drawsprite_floor_axis_check_y_guard_4f2c6_',
+    'drawsprite_floor_axis_read_x_axis_4f2c6_',
+    'drawsprite_floor_axis_set_denominator_4f2c6_',
+    'drawsprite_floor_axis_scale_x_axis_4f2c6_',
+    'drawsprite_floor_axis_write_column_x_',
+    'drawsprite_floor_axis_load_column_y_',
+    'drawsprite_floor_axis_scale_column_y_',
+    'drawsprite_floor_axis_load_mapping_start_',
+    'drawsprite_floor_axis_write_column_y_',
+    'drawsprite_floor_axis_row_end_side_',
+    'drawsprite_floor_axis_row_end_depth_',
+    'drawsprite_floor_axis_row_start_depth_',
+    'drawsprite_floor_axis_row_start_side_',
+    'drawsprite_floor_axis_stage_row_axis_',
+    'drawsprite_floor_axis_save_length_4f354_',
+    'drawsprite_floor_axis_load_x_guard_4f354_',
+    'drawsprite_floor_axis_test_x_guard_4f354_',
+    'drawsprite_floor_axis_check_x_guard_4f354_',
+    'drawsprite_floor_axis_load_y_guard_4f354_',
+    'drawsprite_floor_axis_test_y_guard_4f354_',
+    'drawsprite_floor_axis_check_y_guard_4f354_',
+    'drawsprite_floor_axis_read_x_axis_4f354_',
+    'drawsprite_floor_axis_set_denominator_4f354_',
+    'drawsprite_floor_axis_scale_x_axis_4f354_',
+    'drawsprite_floor_axis_write_row_x_',
+    'drawsprite_floor_axis_load_row_y_',
+    'drawsprite_floor_axis_scale_row_y_',
+    'drawsprite_floor_axis_write_row_y_',
+    'drawsprite_floor_axis_check_floor_back_face_',
+    'drawsprite_floor_axis_swap_corner_winding_',
+), 'spfaxis'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_floor_clip_four_input_vertices_',
+    'drawsprite_floor_clip_init_first_plane_',
+    'drawsprite_floor_clip_next_index_',
+    'drawsprite_floor_clip_loop_wrap_test_',
+    'drawsprite_floor_clip_wrap_index_',
+    'drawsprite_floor_clip_stage_relations_',
+    'drawsprite_floor_clip_read_next_left_relation_',
+    'drawsprite_floor_clip_test_visible_vertex_',
+    'drawsprite_floor_clip_scale_vertex_offsets_',
+    'drawsprite_floor_clip_emit_visible_vertex_',
+    'drawsprite_floor_clip_test_crossing_',
+    'drawsprite_floor_clip_fraction_numerator_',
+    'drawsprite_floor_clip_save_fraction_',
+    'drawsprite_floor_clip_stage_side_delta_',
+    'drawsprite_floor_clip_scale_side_delta_',
+    'drawsprite_floor_clip_emit_side_intersection_',
+    'drawsprite_floor_clip_load_height_end_',
+    'drawsprite_floor_clip_save_out_offset_',
+    'drawsprite_floor_clip_stage_height_delta_',
+    'drawsprite_floor_clip_emit_height_intersection_',
+    'drawsprite_floor_clip_stage_depth_delta_',
+    'drawsprite_floor_clip_scale_depth_delta_',
+    'drawsprite_floor_clip_emit_depth_intersection_',
+    'drawsprite_floor_clip_advance_plane_edge_',
+    'drawsprite_floor_clip_test_plane_end_',
+    'drawsprite_floor_clip_test_output_count_',
+), 'spfclip'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_floor_right_first_plane_coordinates_',
+    'drawsprite_floor_right_reset_output_count_',
+    'drawsprite_floor_right_first_right_relation_',
+    'drawsprite_floor_right_reset_edge_cursor_',
+    'drawsprite_floor_right_test_wrap_',
+    'drawsprite_floor_right_next_right_relation_',
+    'drawsprite_floor_right_scale_vertex_offsets_',
+    'drawsprite_floor_right_copy_visible_vertex_',
+    'drawsprite_floor_right_advance_visible_output_',
+    'drawsprite_floor_right_publish_visible_depth_',
+    'drawsprite_floor_right_stage_side_delta_',
+    'drawsprite_floor_right_emit_side_intersection_',
+    'drawsprite_floor_right_stage_height_delta_',
+    'drawsprite_floor_right_emit_height_intersection_',
+    'drawsprite_floor_right_stage_depth_delta_',
+    'drawsprite_floor_right_emit_depth_intersection_',
+    'drawsprite_floor_right_advance_crossing_output_',
+    'drawsprite_floor_right_publish_intersection_depth_',
+    'drawsprite_floor_right_test_plane_end_',
+    'drawsprite_floor_right_test_output_count_',
+), 'spfrght'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_floor_height_clip_start_top_plane_',
+    'drawsprite_floor_height_clip_top_end_point_',
+    'drawsprite_floor_height_clip_start_bottom_plane_',
+    'drawsprite_floor_height_clip_initial_bottom_relation_',
+    'drawsprite_floor_height_clip_wrap_bottom_index_',
+    'drawsprite_floor_height_clip_load_bottom_end_',
+    'drawsprite_floor_height_clip_bottom_end_depth_',
+    'drawsprite_floor_height_clip_bottom_end_height_',
+    'drawsprite_floor_height_clip_save_bottom_fraction_',
+    'drawsprite_floor_height_clip_stage_bottom_side_delta_',
+    'drawsprite_floor_height_clip_scale_bottom_side_delta_',
+    'drawsprite_floor_height_clip_emit_bottom_side_',
+    'drawsprite_floor_height_clip_load_bottom_height_end_',
+    'drawsprite_floor_height_clip_save_bottom_out_offset_',
+    'drawsprite_floor_height_clip_stage_bottom_height_delta_',
+    'drawsprite_floor_height_clip_emit_bottom_height_',
+    'drawsprite_floor_height_clip_stage_bottom_depth_delta_',
+    'drawsprite_floor_height_clip_scale_bottom_depth_delta_',
+    'drawsprite_floor_height_clip_stage_bottom_depth_output_',
+    'drawsprite_floor_height_clip_emit_bottom_depth_',
+), 'spfhclip'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_floor_project_initialize_extrema_',
+    'drawsprite_floor_project_stage_horizontal_projection_',
+    'drawsprite_floor_project_stage_vertical_projection_',
+    'drawsprite_floor_project_publish_vertical_projection_',
+    'drawsprite_floor_project_clip_x_minimum_',
+    'drawsprite_floor_project_clip_x_maximum_',
+    'drawsprite_floor_project_clip_y_minimum_',
+    'drawsprite_floor_project_clip_y_maximum_',
+    'drawsprite_floor_project_scale_left_index_',
+    'drawsprite_floor_project_track_projected_left_',
+    'drawsprite_floor_project_scale_right_index_',
+    'drawsprite_floor_project_track_projected_right_',
+), 'spfproj'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_floor_edge_first_vertex_',
+    'drawsprite_floor_edge_scale_vertex_indices_',
+    'drawsprite_floor_edge_test_edge_column_interval_',
+    'drawsprite_floor_edge_prepare_edge_slope_',
+    'drawsprite_floor_edge_preserve_slope_',
+    'drawsprite_floor_edge_stage_sample_delta_',
+    'drawsprite_floor_edge_save_slope_',
+    'drawsprite_floor_edge_subtract_base_x_',
+    'drawsprite_floor_edge_prepare_scanline_store_',
+    'drawsprite_floor_edge_test_sample_count_',
+    'drawsprite_floor_edge_test_upper_alignment_',
+    'drawsprite_floor_edge_unaligned_first_sample_',
+    'drawsprite_floor_edge_reserve_first_pair_',
+    'drawsprite_floor_edge_start_row_pair_',
+    'drawsprite_floor_edge_commit_row_pair_',
+    'drawsprite_floor_edge_advance_pair_pointer_',
+    'drawsprite_floor_edge_reserve_next_pair_',
+    'drawsprite_floor_edge_test_odd_tail_',
+    'drawsprite_floor_edge_store_tail_sample_',
+    'drawsprite_floor_edge_next_vertex_',
+    'drawsprite_floor_edge_test_last_vertex_',
+), 'spfedge'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_floor_lower_wrap_index_',
+    'drawsprite_floor_lower_scale_vertex_offsets_',
+    'drawsprite_floor_lower_test_column_interval_',
+    'drawsprite_floor_lower_stage_lower_slope_',
+    'drawsprite_floor_lower_subtract_start_y_',
+    'drawsprite_floor_lower_scale_slope_numerator_',
+    'drawsprite_floor_lower_stage_first_sample_',
+    'drawsprite_floor_lower_prepare_sample_run_',
+    'drawsprite_floor_lower_test_end_vertex_',
+), 'spflower'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_floor_window_round_left_edge_',
+    'drawsprite_floor_window_round_right_edge_',
+    'drawsprite_floor_window_first_column_',
+    'drawsprite_floor_window_last_column_',
+    'drawsprite_floor_window_clip_upper_row_',
+    'drawsprite_floor_window_clip_lower_row_',
+    'drawsprite_floor_window_write_lower_row_',
+    'drawsprite_floor_window_test_viewport_loop_',
+    'drawsprite_floor_window_read_occluder_count_',
+), 'spfwind'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_floor_occ_right_overlap_',
+    'drawsprite_floor_occ_left_overlap_',
+    'drawsprite_floor_occ_first_depth_pair_',
+    'drawsprite_floor_occ_remaining_depth_',
+    'drawsprite_floor_occ_load_wall_record_',
+    'drawsprite_floor_occ_wall_record_offset_',
+    'drawsprite_floor_occ_wall_first_x_',
+    'drawsprite_floor_occ_wall_first_y_',
+    'drawsprite_floor_occ_next_wall_segment_',
+    'drawsprite_floor_occ_save_wall_first_y_',
+    'drawsprite_floor_occ_stage_second_vertex_',
+    'drawsprite_floor_occ_load_point_and_y_',
+    'drawsprite_floor_occ_load_wall_second_x_',
+    'drawsprite_floor_occ_load_sprite_y_',
+    'drawsprite_floor_occ_wall_delta_x_',
+    'drawsprite_floor_occ_sprite_delta_y_',
+    'drawsprite_floor_occ_x_cross_product_',
+    'drawsprite_floor_occ_y_cross_product_',
+    'drawsprite_floor_occ_depth_record_offset_',
+    'drawsprite_floor_occ_reload_near_depth_',
+    'drawsprite_floor_occ_reload_far_depth_',
+    'drawsprite_floor_occ_front_wall_sentinel_',
+    'drawsprite_floor_occ_test_wall_sign_',
+    'drawsprite_floor_occ_load_sector_wall_',
+    'drawsprite_floor_occ_reload_sprite_',
+    'drawsprite_floor_occ_scale_sector_wall_',
+    'drawsprite_floor_occ_read_sprite_sector_',
+    'drawsprite_floor_occ_compare_wall_sector_',
+    'drawsprite_floor_occ_rec_for_first_bound_',
+    'drawsprite_floor_occ_first_bound_',
+    'drawsprite_floor_occ_compare_first_bound_',
+    'drawsprite_floor_occ_wall_first_to_eax_',
+    'drawsprite_floor_occ_sprite_first_to_eax_',
+    'drawsprite_floor_occ_store_first_bound_',
+    'drawsprite_floor_occ_rec_for_last_bound_',
+    'drawsprite_floor_occ_last_bound_',
+    'drawsprite_floor_occ_compare_last_bound_',
+    'drawsprite_floor_occ_wall_last_to_eax_',
+    'drawsprite_floor_occ_sprite_last_to_eax_',
+    'drawsprite_floor_occ_stage_dispatch_mode_',
+    'drawsprite_floor_occ_solid_interval_',
+    'drawsprite_floor_occ_solid_first_edge_',
+    'drawsprite_floor_occ_solid_last_edge_',
+    'drawsprite_floor_occ_prepare_solid_fill_',
+    'drawsprite_floor_occ_lower_row_addresses_',
+    'drawsprite_floor_occ_read_lower_row_',
+    'drawsprite_floor_occ_compare_lower_row_',
+    'drawsprite_floor_occ_write_lower_row_',
+), 'spfoccl'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'drawsprite_floor_material_left_pick_bound_',
+    'drawsprite_floor_material_right_pick_bound_',
+    'drawsprite_floor_material_publish_material_pick_',
+    'drawsprite_floor_material_set_orientation_',
+    'drawsprite_floor_material_normalize_picture_',
+    'drawsprite_floor_material_fallback_picture_',
+    'drawsprite_floor_material_check_cache_',
+    'drawsprite_floor_material_load_tile_',
+    'drawsprite_floor_material_tile_lock_',
+    'drawsprite_floor_material_mark_tile_',
+    'drawsprite_floor_material_publish_texture_',
+    'drawsprite_floor_material_seed_floor_visibility_',
+    'drawsprite_floor_material_test_sector_visibility_',
+    'drawsprite_floor_material_sector_visibility_factor_',
+    'drawsprite_floor_material_publish_sector_visibility_',
+    'drawsprite_floor_material_tile_index_',
+    'drawsprite_floor_material_packed_tile_bits_',
+    'drawsprite_floor_material_tile_height_shift_',
+    'drawsprite_floor_material_tile_width_mask_',
+    'drawsprite_floor_material_tile_height_mask_',
+    'drawsprite_floor_material_read_original_tile_width_',
+    'drawsprite_floor_material_save_floor_y_shift_',
+    'drawsprite_floor_material_test_nominal_floor_width_',
+    'drawsprite_floor_material_width_for_scale_',
+    'drawsprite_floor_material_floor_width_scale_shift_',
+    'drawsprite_floor_material_column_x_scale_inputs_',
+    'drawsprite_floor_material_publish_scaled_column_x_',
+    'drawsprite_floor_material_column_y_scale_input_',
+    'drawsprite_floor_material_publish_scaled_column_y_',
+    'drawsprite_floor_material_load_floor_origin_',
+    'drawsprite_floor_material_stage_origin_for_column_y_',
+    'drawsprite_floor_material_depth_in_ebx_',
+    'drawsprite_floor_material_stage_origin_for_column_x_',
+    'drawsprite_floor_material_stage_row_origin_',
+    'drawsprite_floor_material_publish_final_mapping_',
+    'drawsprite_floor_material_opaque_line_shift_',
+    'drawsprite_floor_material_translucent_line_shift_',
+    'drawsprite_floor_material_scanline_rasterizer_',
+    'drawsprite_floor_material_release_sprite_frame_',
+), 'spfmat'))
+OBJECT_NAMES['drawsprite_floor_material_reused_wall_pick_pick_state_'] = 'spwpick'
+OBJECT_NAMES['drawsprite_floor_material_reused_wall_pick_row_offset_'] = 'spwpick'
+OBJECT_NAMES['drawsprite_floor_material_reused_wall_pick_pick_y_'] = 'spwpick'
+OBJECT_NAMES['drawsprite_floor_material_reused_wall_pick_upper_row_'] = 'spwpick'
+OBJECT_NAMES['drawsprite_floor_material_reused_wall_pick_lower_row_'] = 'spwpick'
+OBJECT_NAMES['maskwallscan_'] = 'wallcols'
+OBJECT_NAMES['wallscan_'] = 'wallcols'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_load_mode_index_'] = 'spwrows'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_scale_mode_index_'] = 'spwrows'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_reused_mode_is_upper_'] = 'spdsp'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_reused_load_record_index_'] = 'spwoccl'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_reused_scale_record_index_'] = 'spwoccl'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_reused_clip_dispatch_lower_type_'] = 'spdsp'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_reused_clip_dispatch_solid_type_'] = 'spdsp'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_count_at_least_four_'] = 'spwrows'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_test_short_byte_tail_'] = 'spwrows'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_short_word_count_'] = 'spwrows'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_consume_byte_'] = 'spwrows'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_consume_word_'] = 'spwrows'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_save_fill_tail_'] = 'spwrows'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_dword_count_'] = 'spwrows'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_test_word_tail_'] = 'spwrows'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_test_byte_tail_'] = 'spwrows'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_upper_table_offset_'] = 'spwrows'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_upper_clip_first_'] = 'spwrows'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_upper_row_base_'] = 'spwrows'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_lower_table_offset_'] = 'spwrows'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_lower_clip_first_'] = 'spwrows'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_stage_lower_row_base_'] = 'spwrows'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_lower_row_base_'] = 'spwrows'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_load_lower_clip_last_'] = 'spwrows'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_reused_occlusion_rows_upper_first_'] = 'spapply'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_reused_occlusion_rows_upper_offsets_'] = 'spapply'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_reused_occlusion_rows_upper_read_'] = 'spapply'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_reused_occlusion_rows_upper_cmp_'] = 'spapply'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_reused_occlusion_rows_upper_write_'] = 'spapply'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_reused_occlusion_rows_upper_next_'] = 'spapply'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_reused_occlusion_rows_upper_continue_'] = 'spapply'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_reused_occlusion_rows_lower_first_'] = 'spapply'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_next_lower_clip_column_'] = 'spwrows'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_reused_occlusion_rows_lower_next_'] = 'spapply'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_rows_reused_occlusion_rows_next_record_'] = 'spapply'
+OBJECT_NAMES['drawsprite_floor_occ_reused_wall_pick_more_occluders_'] = 'spwpick'
+OBJECT_NAMES['drawsprite_floor_window_reused_floor_right_advance_crossing_output_'] = 'spfrght'
+OBJECT_NAMES['drawsprite_floor_lower_reused_floor_clip_next_index_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_lower_reused_floor_clip_loop_wrap_test_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_lower_reused_floor_edge_test_sample_count_'] = 'spfedge'
+OBJECT_NAMES['drawsprite_floor_lower_reused_floor_edge_test_upper_alignment_'] = 'spfedge'
+OBJECT_NAMES['drawsprite_floor_lower_reused_floor_edge_unaligned_first_sample_'] = 'spfedge'
+OBJECT_NAMES['drawsprite_floor_lower_reused_floor_edge_reserve_first_pair_'] = 'spfedge'
+OBJECT_NAMES['drawsprite_floor_lower_reused_floor_edge_start_row_pair_'] = 'spfedge'
+OBJECT_NAMES['drawsprite_floor_lower_reused_floor_edge_commit_row_pair_'] = 'spfedge'
+OBJECT_NAMES['drawsprite_floor_lower_reused_floor_edge_advance_pair_pointer_'] = 'spfedge'
+OBJECT_NAMES['drawsprite_floor_lower_reused_floor_edge_reserve_next_pair_'] = 'spfedge'
+OBJECT_NAMES['drawsprite_floor_lower_reused_floor_edge_test_odd_tail_'] = 'spfedge'
+OBJECT_NAMES['drawsprite_floor_lower_reused_floor_edge_store_tail_sample_'] = 'spfedge'
+OBJECT_NAMES['drawsprite_floor_lower_reused_floor_edge_next_vertex_'] = 'spfedge'
+OBJECT_NAMES['drawsprite_floor_edge_reused_floor_clip_next_index_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_edge_reused_floor_clip_loop_wrap_test_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_edge_reused_floor_height_clip_wrap_bottom_index_'] = 'spfhclip'
+OBJECT_NAMES['drawsprite_floor_project_reused_floor_clip_advance_plane_edge_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_project_reused_floor_clip_test_plane_end_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_right_reset_output_count_4f882_'] = 'spfrght'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_right_advance_crossing_output_4f9e7_'] = 'spfrght'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_clip_next_index_4f6f3_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_clip_loop_wrap_test_4f6f9_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_clip_wrap_index_4f6fd_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_clip_stage_relations_4f702_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_clip_test_visible_vertex_4f728_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_clip_scale_vertex_offsets_4f72c_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_clip_emit_visible_vertex_4f73e_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_clip_test_crossing_4f773_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_clip_fraction_numerator_4f77f_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_clip_save_fraction_4f78d_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_clip_stage_side_delta_4f79a_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_clip_scale_side_delta_4f7b4_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_clip_emit_side_intersection_4f7c2_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_clip_load_height_end_4f7d9_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_clip_save_out_offset_4f7dd_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_clip_stage_height_delta_4f7e1_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_clip_emit_height_intersection_4f7ff_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_clip_stage_depth_delta_4f815_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_clip_scale_depth_delta_4f829_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_clip_emit_depth_intersection_4f837_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_clip_advance_plane_edge_4f84e_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_clip_test_plane_end_4f84f_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_clip_test_output_count_4f857_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_right_test_wrap_4f893_'] = 'spfrght'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_right_reused_floor_clip_next_index_4f88d_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_right_scale_vertex_offsets_4f8cc_'] = 'spfrght'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_right_copy_visible_vertex_4f8de_'] = 'spfrght'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_right_advance_visible_output_4f90c_'] = 'spfrght'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_right_publish_visible_depth_4f90d_'] = 'spfrght'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_right_reused_floor_clip_test_visible_vertex_4f8c8_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_right_reused_floor_clip_test_crossing_4f913_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_right_reused_floor_clip_fraction_numerator_4f91f_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_right_test_plane_end_4f9ef_'] = 'spfrght'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_right_test_output_count_4f9f7_'] = 'spfrght'
+OBJECT_NAMES['drawsprite_floor_height_clip_reused_floor_right_reused_floor_clip_advance_plane_edge_4f9ee_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_right_reused_floor_clip_next_index_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_right_reused_floor_clip_wrap_index_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_right_reused_floor_clip_stage_relations_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_right_reused_floor_clip_test_visible_vertex_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_right_reused_floor_clip_test_crossing_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_right_reused_floor_clip_fraction_numerator_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_right_reused_floor_clip_save_fraction_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_right_reused_floor_clip_scale_side_delta_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_right_reused_floor_clip_load_height_end_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_right_reused_floor_clip_save_out_offset_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_right_reused_floor_clip_scale_depth_delta_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_floor_right_reused_floor_clip_advance_plane_edge_'] = 'spfclip'
+OBJECT_NAMES['drawsprite_wall_floor_basis_reused_wall_basis_x_flip_flag_'] = 'spwbasis'
+OBJECT_NAMES['drawsprite_wall_floor_basis_reused_wall_basis_invert_x_'] = 'spwbasis'
+OBJECT_NAMES['drawsprite_wall_floor_basis_reused_wall_basis_y_flip_flag_'] = 'spwbasis'
+OBJECT_NAMES['drawsprite_wall_floor_basis_reused_wall_basis_y_flip_test_'] = 'spwbasis'
+OBJECT_NAMES['drawsprite_wall_floor_basis_reused_wall_basis_invert_y_'] = 'spwbasis'
+OBJECT_NAMES['drawsprite_wall_rows_reused_mode_below_upper_'] = 'spdsp'
+OBJECT_NAMES['drawsprite_wall_rows_reused_mode_is_upper_'] = 'spdsp'
+OBJECT_NAMES['drawsprite_wall_rows_reused_clip_dispatch_lower_type_'] = 'spdsp'
+OBJECT_NAMES['drawsprite_wall_rows_reused_clip_dispatch_solid_type_'] = 'spdsp'
+OBJECT_NAMES['drawsprite_wall_rows_reused_clip_dispatch_fill_setup_'] = 'spdsp'
+OBJECT_NAMES['drawsprite_wall_rows_reused_occlusion_rows_upper_first_'] = 'spapply'
+OBJECT_NAMES['drawsprite_wall_rows_reused_occlusion_rows_upper_offsets_'] = 'spapply'
+OBJECT_NAMES['drawsprite_wall_rows_reused_occlusion_rows_upper_read_'] = 'spapply'
+OBJECT_NAMES['drawsprite_wall_rows_reused_occlusion_rows_upper_cmp_'] = 'spapply'
+OBJECT_NAMES['drawsprite_wall_rows_reused_occlusion_rows_upper_write_'] = 'spapply'
+OBJECT_NAMES['drawsprite_wall_rows_reused_occlusion_rows_upper_next_'] = 'spapply'
+OBJECT_NAMES['drawsprite_wall_rows_reused_occlusion_rows_upper_continue_'] = 'spapply'
+OBJECT_NAMES['drawsprite_wall_rows_reused_occlusion_rows_lower_first_'] = 'spapply'
+OBJECT_NAMES['drawsprite_wall_rows_reused_occlusion_rows_lower_offsets_'] = 'spapply'
+OBJECT_NAMES['drawsprite_wall_rows_reused_occlusion_rows_lower_read_'] = 'spapply'
+OBJECT_NAMES['drawsprite_wall_rows_reused_occlusion_rows_lower_cmp_'] = 'spapply'
+OBJECT_NAMES['drawsprite_wall_rows_reused_occlusion_rows_lower_write_'] = 'spapply'
+OBJECT_NAMES['drawsprite_wall_rows_reused_occlusion_rows_lower_next_'] = 'spapply'
+OBJECT_NAMES['drawsprite_wall_rows_reused_occlusion_rows_next_record_'] = 'spapply'
+OBJECT_NAMES['drawsprite_wall_rows_reused_load_record_index_'] = 'spwoccl'
+OBJECT_NAMES['drawsprite_wall_rows_reused_scale_record_index_'] = 'spwoccl'
+OBJECT_NAMES['drawsprite_wall_vertical_reused_y_scale_center_flag_'] = 'spyscale'
+OBJECT_NAMES['drawsprite_wall_vertical_reused_y_scale_test_center_flag_'] = 'spyscale'
+OBJECT_NAMES['drawsprite_wall_vertical_reused_y_scale_center_offset_'] = 'spyscale'
+OBJECT_NAMES['drawsprite_wall_vertical_reused_y_scale_center_height_'] = 'spyscale'
+OBJECT_NAMES['drawsprite_wall_vertical_reused_y_scale_apply_center_'] = 'spyscale'
+OBJECT_NAMES['drawsprite_wall_vertical_reused_y_scale_test_center_height_'] = 'spyscale'
+OBJECT_NAMES['drawsprite_wall_vertical_reused_y_scale_odd_center_offset_'] = 'spyscale'
+OBJECT_NAMES['drawsprite_wall_vertical_reused_y_scale_apply_odd_center_'] = 'spyscale'
+OBJECT_NAMES['drawsprite_wall_vertical_reused_raster_state_repeat_height_'] = 'sprstate'
+OBJECT_NAMES['drawsprite_wall_vertical_reused_raster_state_bottom_origin_'] = 'sprstate'
+OBJECT_NAMES['drawsprite_wall_vertical_reused_raster_state_clear_orientation_value_'] = 'sprstate'
+OBJECT_NAMES['drawsprite_wall_vertical_reused_raster_state_bottom_and_picture_'] = 'sprstate'
+OBJECT_NAMES['drawsprite_wall_vertical_reused_raster_state_invalid_picture_'] = 'sprstate'
+OBJECT_NAMES['drawsprite_wall_vertical_reused_raster_state_visibility_base_'] = 'sprstate'
+OBJECT_NAMES['drawsprite_wall_vertical_reused_raster_state_visibility_factor_'] = 'sprstate'
+OBJECT_NAMES['drawsprite_wall_vertical_reused_raster_state_store_adjusted_visibility_'] = 'sprstate'
+OBJECT_NAMES['drawsprite_wall_vertical_reused_raster_state_height_exponent_'] = 'sprstate'
+OBJECT_NAMES['drawsprite_wall_vertical_reused_raster_state_round_height_exponent_'] = 'sprstate'
+OBJECT_NAMES['drawsprite_wall_vertical_reused_y_scale_projection_exponent_'] = 'spyscale'
+OBJECT_NAMES['drawsprite_wall_vertical_reused_y_scale_inputs_'] = 'spyscale'
+OBJECT_NAMES['drawsprite_wall_vertical_reused_y_scale_vertical_flip_flag_'] = 'spyscale'
+OBJECT_NAMES['drawsprite_wall_bands_reused_wall_interpolate_store_reciprocal_'] = 'spwint'
+OBJECT_NAMES['drawsprite_wall_bands_reused_wall_interpolate_load_integer_'] = 'spwint'
+OBJECT_NAMES['drawsprite_wall_bands_reused_wall_interpolate_sign_carry_'] = 'spwint'
+OBJECT_NAMES['drawsprite_wall_bands_reused_wall_interpolate_store_float_'] = 'spwint'
+OBJECT_NAMES['drawsprite_wall_bands_reused_wall_interpolate_table_lookup_'] = 'spwint'
+OBJECT_NAMES['drawsprite_wall_bands_reused_wall_interpolate_table_shift_'] = 'spwint'
+OBJECT_NAMES['drawsprite_wall_bands_reused_texture_clipping_count_'] = 'sptex'
+OBJECT_NAMES['drawsprite_wall_loop_store_reciprocal_'] = 'spwint'
+OBJECT_NAMES['drawsprite_wall_loop_load_integer_'] = 'spwint'
+OBJECT_NAMES['drawsprite_wall_loop_sign_carry_'] = 'spwint'
+OBJECT_NAMES['drawsprite_wall_loop_store_float_'] = 'spwint'
+OBJECT_NAMES['drawsprite_wall_loop_table_lookup_'] = 'spwint'
+OBJECT_NAMES['drawsprite_wall_loop_table_shift_'] = 'spwint'
+OBJECT_NAMES['drawsprite_wall_loop_sign_and_numerator_'] = 'spwint'
+OBJECT_NAMES['drawsprite_clear_short_count_'] = 'mwtail'
+OBJECT_NAMES['drawsprite_clear_odd_byte_'] = 'mwtail'
+OBJECT_NAMES['drawsprite_clear_word_count_'] = 'mwtail'
+OBJECT_NAMES['drawsprite_clear_after_byte_'] = 'mwtail'
+OBJECT_NAMES['drawsprite_clear_after_word_'] = 'mwtail'
+OBJECT_NAMES['drawsprite_clear_split_count_'] = 'mwtail'
+OBJECT_NAMES['drawsprite_clear_tail_word_'] = 'mwtail'
+OBJECT_NAMES['drawsprite_clear_tail_byte_'] = 'mwtail'
+OBJECT_NAMES['drawmasks_'] = 'drawproj'
+OBJECT_NAMES['level_encounter_exit_'] = 'encexit'
+OBJECT_NAMES.update(dict.fromkeys(('encounter_entry_save_', 'encounter_initialize_',
+                                  'encounter_release_frame_', 'encounter_restore_return_'), 'encexit'))
+OBJECT_NAMES.update(dict.fromkeys(('encounter_latch_', 'encounter_latch_index_',
+                                  'encounter_latch_zero_', 'encounter_latch_tag_',
+                                  'encounter_update_second_actor_'), 'enclatch'))
+OBJECT_NAMES['drawalls_'] = 'wallbnch'
+OBJECT_NAMES['getzrange_'] = 'zrange'
+OBJECT_NAMES['clipmove_'] = 'cliplins'
+OBJECT_NAMES['getcliplines_'] = 'cliplins'
+OBJECT_NAMES.update(dict.fromkeys((
+    'hitscan_entry_clear_sector_',
+    'hitscan_entry_invalid_sector_',
+    'hitscan_entry_seed_sector_list_',
+    'hitscan_entry_select_sector_',
+    'hitscan_entry_ceiling_flags_',
+    'hitscan_entry_ceiling_slope_flag_',
+    'hitscan_entry_ceiling_limit_',
+    'hitscan_entry_first_ceiling_edge_',
+    'hitscan_entry_ceiling_edge_deltas_',
+    'hitscan_entry_ceiling_edge_dx_',
+    'hitscan_entry_ceiling_edge_squared_',
+    'hitscan_entry_ceiling_length_absolute_',
+    'hitscan_entry_ceiling_root_length_',
+    'hitscan_entry_ceiling_slope_dividend_',
+    'hitscan_entry_ceiling_edge_load_dx_',
+    'hitscan_entry_ceiling_edge_store_dx_scale_dy_',
+    'hitscan_entry_ceiling_ray_components_',
+    'hitscan_entry_ceiling_edge_origin_and_scale_',
+), 'hitsent'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'hitscan_floor_first_edge_',
+    'hitscan_floor_length_absolute_',
+    'hitscan_floor_root_length_',
+    'hitscan_floor_edge_load_dx_',
+    'hitscan_floor_edge_store_dx_scale_dy_',
+    'hitscan_floor_ray_components_',
+    'hitscan_floor_edge_origin_and_scale_',
+), 'hitsent'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'hitscan_plane_5126e_',
+    'hitscan_plane_51278_',
+    'hitscan_plane_5127f_',
+    'hitscan_plane_512a5_',
+    'hitscan_plane_51306_',
+    'hitscan_plane_51092_',
+    'hitscan_plane_51368_',
+    'hitscan_plane_510a2_',
+    'hitscan_plane_51378_',
+    'hitscan_plane_510b5_',
+    'hitscan_plane_5138b_',
+    'hitscan_plane_5138f_',
+    'hitscan_plane_5139c_',
+    'hitscan_plane_513a2_',
+    'hitscan_plane_51225_',
+), 'hitplane'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'hitscan_flat_51501_',
+), 'hitplane'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'hitscan_flat_510ed_',
+    'hitscan_flat_510f9_',
+    'hitscan_flat_51182_',
+    'hitscan_flat_511d2_',
+    'hitscan_flat_511de_',
+    'hitscan_flat_511f2_',
+    'hitscan_flat_51209_',
+    'hitscan_flat_513c3_',
+    'hitscan_flat_513cf_',
+    'hitscan_flat_5145c_',
+    'hitscan_flat_514ae_',
+    'hitscan_flat_514ba_',
+    'hitscan_flat_514ce_',
+    'hitscan_flat_514e5_',
+), 'hitsent'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'hitscan_flat_51157_',
+    'hitscan_flat_51162_',
+    'hitscan_flat_51437_',
+    'hitscan_flat_51170_',
+    'hitscan_flat_51445_',
+    'hitscan_flat_51107_',
+    'hitscan_flat_5110b_',
+    'hitscan_flat_51188_',
+    'hitscan_flat_5118c_',
+    'hitscan_flat_513dd_',
+    'hitscan_flat_513e1_',
+    'hitscan_flat_51464_',
+    'hitscan_flat_51468_',
+    'hitscan_flat_51113_',
+    'hitscan_flat_51194_',
+    'hitscan_flat_513e9_',
+    'hitscan_flat_51470_',
+    'hitscan_flat_51122_',
+    'hitscan_flat_5112a_',
+    'hitscan_flat_511a3_',
+    'hitscan_flat_511ab_',
+    'hitscan_flat_513f8_',
+    'hitscan_flat_51400_',
+    'hitscan_flat_5147f_',
+    'hitscan_flat_51487_',
+    'hitscan_flat_5114c_',
+    'hitscan_flat_51422_',
+    'hitscan_flat_511c0_',
+    'hitscan_flat_5149c_',
+    'hitscan_flat_511d4_',
+    'hitscan_flat_514b0_',
+    'hitscan_flat_511e3_',
+    'hitscan_flat_514bf_',
+    'hitscan_flat_511f4_',
+    'hitscan_flat_514d0_',
+    'hitscan_flat_5120b_',
+    'hitscan_flat_514e7_',
+), 'hitflat'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'hitscan_wall_51631_',
+    'hitscan_wall_5163f_',
+    'hitscan_wall_51653_',
+    'hitscan_wall_51666_',
+), 'hitsent'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'hitscan_wall_51668_',
+), 'hitflat'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'hitscan_wall_5154a_',
+    'hitscan_wall_51577_',
+    'hitscan_wall_51589_',
+    'hitscan_wall_51593_',
+    'hitscan_wall_5159d_',
+    'hitscan_wall_515a5_',
+    'hitscan_wall_515aa_',
+    'hitscan_wall_515b0_',
+    'hitscan_wall_51672_',
+    'hitscan_wall_5167f_',
+    'hitscan_wall_51690_',
+    'hitscan_wall_516fa_',
+    'hitscan_wall_51704_',
+    'hitscan_wall_51724_',
+    'hitscan_wall_5173a_',
+    'hitscan_wall_5174e_',
+    'hitscan_wall_515c2_',
+    'hitscan_wall_51623_',
+    'hitscan_wall_51633_',
+    'hitscan_wall_51644_',
+    'hitscan_wall_51655_',
+    'hitscan_wall_5170a_',
+    'hitscan_wall_51711_',
+    'hitscan_wall_5171b_',
+    'hitscan_wall_51720_',
+), 'hitwall'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'hitscan_sprite_face_51828_',
+), 'ntagsprt'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'hitscan_sprite_face_51960_',
+    'hitscan_sprite_face_5196e_',
+    'hitscan_sprite_face_51982_',
+    'hitscan_sprite_face_51995_',
+), 'hitsent'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'hitscan_sprite_face_51962_',
+    'hitscan_sprite_face_51973_',
+    'hitscan_sprite_face_51984_',
+), 'hitwall'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'hitscan_sprite_face_5175d_',
+    'hitscan_sprite_face_5176f_',
+    'hitscan_sprite_face_5178b_',
+    'hitscan_sprite_face_517c3_',
+    'hitscan_sprite_face_517f7_',
+    'hitscan_sprite_face_5180c_',
+    'hitscan_sprite_face_5181b_',
+    'hitscan_sprite_face_51824_',
+    'hitscan_sprite_face_51830_',
+    'hitscan_sprite_face_51846_',
+    'hitscan_sprite_face_51854_',
+    'hitscan_sprite_face_51864_',
+    'hitscan_sprite_face_5188a_',
+    'hitscan_sprite_face_5189a_',
+    'hitscan_sprite_face_51f35_',
+    'hitscan_sprite_face_51f84_',
+    'hitscan_sprite_face_51f90_',
+    'hitscan_sprite_face_51fa0_',
+    'hitscan_sprite_face_51fa4_',
+    'hitscan_sprite_face_518aa_',
+    'hitscan_sprite_face_518e1_',
+    'hitscan_sprite_face_518f0_',
+    'hitscan_sprite_face_5191e_',
+    'hitscan_sprite_face_5192f_',
+    'hitscan_sprite_face_51944_',
+    'hitscan_sprite_face_51997_',
+), 'hitsface'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'hitscan_sprite_wall_519d1_',
+    'hitscan_sprite_wall_51afd_',
+    'hitscan_sprite_wall_51b0b_',
+    'hitscan_sprite_wall_51b23_',
+    'hitscan_sprite_wall_51b36_',
+), 'hitsent'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'hitscan_sprite_wall_51b46_',
+), 'ntagsprt'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'hitscan_sprite_wall_519a6_',
+    'hitscan_sprite_wall_519d3_',
+    'hitscan_sprite_wall_519f2_',
+    'hitscan_sprite_wall_51a2b_',
+    'hitscan_sprite_wall_51a41_',
+    'hitscan_sprite_wall_51a65_',
+    'hitscan_sprite_wall_51a71_',
+    'hitscan_sprite_wall_51aed_',
+    'hitscan_sprite_wall_51aff_',
+    'hitscan_sprite_wall_51b10_',
+    'hitscan_sprite_wall_51b25_',
+    'hitscan_sprite_wall_51b38_',
+    'hitscan_sprite_wall_51b42_',
+    'hitscan_sprite_wall_51b4e_',
+    'hitscan_sprite_wall_51b63_',
+    'hitscan_sprite_wall_51b72_',
+    'hitscan_sprite_wall_51b89_',
+    'hitscan_sprite_wall_51baf_',
+    'hitscan_sprite_wall_51bbf_',
+    'hitscan_sprite_wall_51a9f_',
+    'hitscan_sprite_wall_51acb_',
+    'hitscan_sprite_wall_51ad7_',
+    'hitscan_sprite_wall_51ad8_',
+    'hitscan_sprite_wall_51adc_',
+    'hitscan_sprite_wall_51ae0_',
+), 'hitswall'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'hitscan_sprite_floor_51c7c_',
+    'hitscan_sprite_floor_51c8a_',
+    'hitscan_sprite_floor_51c9e_',
+    'hitscan_sprite_floor_51cb5_',
+    'hitscan_sprite_floor_51d07_',
+), 'hitsent'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'hitscan_sprite_floor_51cb7_',
+), 'hitswall'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'hitscan_sprite_floor_51bd4_',
+    'hitscan_sprite_floor_51be3_',
+    'hitscan_sprite_floor_51c01_',
+    'hitscan_sprite_floor_51c0b_',
+    'hitscan_sprite_floor_51c2a_',
+    'hitscan_sprite_floor_51c45_',
+    'hitscan_sprite_floor_51c60_',
+    'hitscan_sprite_floor_51c7e_',
+    'hitscan_sprite_floor_51c8f_',
+    'hitscan_sprite_floor_51ca0_',
+    'hitscan_sprite_floor_51cc1_',
+    'hitscan_sprite_floor_51cfc_',
+    'hitscan_sprite_floor_51d09_',
+    'hitscan_sprite_floor_51d14_',
+    'hitscan_sprite_floor_51d16_',
+    'hitscan_sprite_floor_51d5e_',
+    'hitscan_sprite_floor_51d78_',
+    'hitscan_sprite_floor_51da6_',
+    'hitscan_sprite_floor_51dd5_',
+    'hitscan_sprite_floor_51df0_',
+    'hitscan_sprite_floor_51e16_',
+    'hitscan_sprite_floor_51e38_',
+    'hitscan_sprite_floor_51e3a_',
+    'hitscan_sprite_floor_51e3e_',
+    'hitscan_sprite_floor_51e4b_',
+    'hitscan_sprite_floor_51e57_',
+    'hitscan_sprite_floor_51e5e_',
+    'hitscan_sprite_floor_51e7c_',
+    'hitscan_sprite_floor_51e84_',
+    'hitscan_sprite_floor_51e92_',
+    'hitscan_sprite_floor_51eb7_',
+    'hitscan_sprite_floor_51ebf_',
+    'hitscan_sprite_floor_51ecd_',
+    'hitscan_sprite_floor_51ef4_',
+    'hitscan_sprite_floor_51efc_',
+    'hitscan_sprite_floor_51f0a_',
+    'hitscan_sprite_floor_51f16_',
+    'hitscan_sprite_floor_51eb5_',
+    'hitscan_sprite_floor_51ef2_',
+    'hitscan_sprite_floor_51f2f_',
+    'hitscan_sprite_floor_51f31_',
+), 'hitsflor'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'hitscan_calls_515d7_',
+    'hitscan_calls_51603_',
+    'hitscan_calls_5160f_',
+    'hitscan_calls_51612_',
+    'hitscan_calls_51616_',
+), 'hitswall'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'hitscan_calls_51211_',
+    'hitscan_calls_514ed_',
+    'hitscan_calls_516e9_',
+    'hitscan_calls_516f1_',
+    'hitscan_calls_516f2_',
+    'hitscan_calls_51610_',
+    'hitscan_calls_51fb3_',
+), 'hitcalls'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'rotated_sprite_entry_573b5_',
+    'rotated_sprite_entry_573f9_',
+    'rotated_sprite_entry_57403_',
+    'rotated_sprite_entry_57441_',
+    'rotated_sprite_entry_57451_',
+    'rotated_sprite_entry_5745c_',
+    'rotated_sprite_entry_574a5_',
+), 'rotentry'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'rotated_sprite_basis_574d5_',
+    'rotated_sprite_basis_574e0_',
+    'rotated_sprite_basis_574e8_',
+    'rotated_sprite_basis_574fc_',
+    'rotated_sprite_basis_57504_',
+    'rotated_sprite_basis_5750e_',
+    'rotated_sprite_basis_57537_',
+    'rotated_sprite_basis_57547_',
+    'rotated_sprite_basis_5754b_',
+    'rotated_sprite_basis_57559_',
+    'rotated_sprite_basis_5756c_',
+    'rotated_sprite_basis_57585_',
+    'rotated_sprite_basis_57595_',
+    'rotated_sprite_basis_575a8_',
+    'rotated_sprite_basis_575bf_',
+    'rotated_sprite_basis_575c5_',
+    'rotated_sprite_basis_575cd_',
+    'rotated_sprite_basis_575f5_',
+    'rotated_sprite_basis_57649_',
+    'rotated_sprite_basis_57670_',
+    'rotated_sprite_basis_576a6_',
+    'rotated_sprite_basis_576d0_',
+    'rotated_sprite_basis_57700_',
+    'rotated_sprite_basis_57706_',
+    'rotated_sprite_basis_57728_',
+    'rotated_sprite_basis_5775e_',
+), 'rotbasis'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'rotated_sprite_scan_579d4_',
+    'rotated_sprite_scan_579ed_',
+), 'rotbasis'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'rotated_sprite_scan_577aa_',
+    'rotated_sprite_scan_577b0_',
+    'rotated_sprite_scan_577bf_',
+    'rotated_sprite_scan_577e8_',
+    'rotated_sprite_scan_577ec_',
+    'rotated_sprite_scan_577ff_',
+    'rotated_sprite_scan_57803_',
+    'rotated_sprite_scan_5780b_',
+    'rotated_sprite_scan_5783a_',
+    'rotated_sprite_scan_57840_',
+    'rotated_sprite_scan_57858_',
+    'rotated_sprite_scan_5786a_',
+    'rotated_sprite_scan_57882_',
+    'rotated_sprite_scan_5789f_',
+    'rotated_sprite_scan_578d6_',
+    'rotated_sprite_scan_578a7_',
+    'rotated_sprite_scan_578b4_',
+    'rotated_sprite_scan_578c3_',
+    'rotated_sprite_scan_578e9_',
+    'rotated_sprite_scan_578fb_',
+    'rotated_sprite_scan_57902_',
+    'rotated_sprite_scan_57915_',
+    'rotated_sprite_scan_5791c_',
+    'rotated_sprite_scan_57936_',
+    'rotated_sprite_scan_5794c_',
+    'rotated_sprite_scan_57966_',
+    'rotated_sprite_scan_57960_',
+    'rotated_sprite_scan_5797a_',
+    'rotated_sprite_scan_57980_',
+), 'rotscan'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'rotated_sprite_dispatch_579fd_',
+    'rotated_sprite_dispatch_57a12_',
+    'rotated_sprite_dispatch_57a29_',
+    'rotated_sprite_dispatch_57a2f_',
+    'rotated_sprite_dispatch_57a3f_',
+    'rotated_sprite_dispatch_57a68_',
+    'rotated_sprite_dispatch_57a6e_',
+    'rotated_sprite_dispatch_57a73_',
+    'rotated_sprite_dispatch_57a79_',
+    'rotated_sprite_dispatch_57a95_',
+    'rotated_sprite_dispatch_57aba_',
+    'rotated_sprite_dispatch_57ad0_',
+    'rotated_sprite_dispatch_57af6_',
+    'rotated_sprite_dispatch_57b02_',
+    'rotated_sprite_dispatch_57b12_',
+    'rotated_sprite_dispatch_57b1c_',
+    'rotated_sprite_dispatch_57b35_',
+    'rotated_sprite_dispatch_57b42_',
+    'rotated_sprite_dispatch_57b56_',
+    'rotated_sprite_dispatch_57b69_',
+    'rotated_sprite_dispatch_57b7a_',
+    'rotated_sprite_dispatch_57b8a_',
+    'rotated_sprite_dispatch_57b96_',
+    'rotated_sprite_dispatch_57ba0_',
+    'rotated_sprite_dispatch_57bb3_',
+), 'rotdisp'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'rotated_sprite_generic_585cf_',
+    'rotated_sprite_generic_585f0_',
+    'rotated_sprite_generic_585fd_',
+    'rotated_sprite_generic_58601_',
+    'rotated_sprite_generic_58609_',
+    'rotated_sprite_generic_58615_',
+    'rotated_sprite_generic_58648_',
+    'rotated_sprite_generic_5865b_',
+    'rotated_sprite_generic_58662_',
+    'rotated_sprite_generic_58675_',
+    'rotated_sprite_generic_5867c_',
+    'rotated_sprite_generic_58693_',
+    'rotated_sprite_generic_586a0_',
+    'rotated_sprite_generic_586b4_',
+    'rotated_sprite_generic_586c7_',
+    'rotated_sprite_generic_586fc_',
+    'rotated_sprite_generic_58723_',
+    'rotated_sprite_generic_58727_',
+    'rotated_sprite_generic_58791_',
+    'rotated_sprite_generic_5879d_',
+    'rotated_sprite_generic_587a1_',
+    'rotated_sprite_generic_587a3_',
+    'rotated_sprite_generic_588eb_',
+    'rotated_sprite_generic_588f7_',
+    'rotated_sprite_generic_588fb_',
+    'rotated_sprite_generic_588fd_',
+    'rotated_sprite_generic_587b7_',
+    'rotated_sprite_generic_587c3_',
+    'rotated_sprite_generic_587c7_',
+    'rotated_sprite_generic_587c9_',
+    'rotated_sprite_generic_5890e_',
+    'rotated_sprite_generic_5891a_',
+    'rotated_sprite_generic_5891e_',
+    'rotated_sprite_generic_58920_',
+    'rotated_sprite_generic_587dd_',
+    'rotated_sprite_generic_587fc_',
+    'rotated_sprite_generic_58815_',
+    'rotated_sprite_generic_58866_',
+), 'rotgedge'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'rotated_sprite_tail_58953_',
+    'rotated_sprite_tail_58988_',
+    'rotated_sprite_tail_589af_',
+    'rotated_sprite_tail_58a48_',
+    'rotated_sprite_tail_58a54_',
+    'rotated_sprite_tail_58a58_',
+    'rotated_sprite_tail_58a5a_',
+    'rotated_sprite_tail_58abd_',
+    'rotated_sprite_tail_58ac9_',
+    'rotated_sprite_tail_58acd_',
+    'rotated_sprite_tail_58acf_',
+    'rotated_sprite_tail_58a6e_',
+    'rotated_sprite_tail_58a7a_',
+    'rotated_sprite_tail_58a7e_',
+    'rotated_sprite_tail_58a80_',
+    'rotated_sprite_tail_58ae0_',
+    'rotated_sprite_tail_58aec_',
+    'rotated_sprite_tail_58af0_',
+    'rotated_sprite_tail_58af2_',
+), 'rotgedge'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'rotated_sprite_tail_5892f_',
+    'rotated_sprite_tail_58940_',
+    'rotated_sprite_tail_589b3_',
+    'rotated_sprite_tail_58767_',
+    'rotated_sprite_tail_588c1_',
+    'rotated_sprite_tail_589fb_',
+    'rotated_sprite_tail_58bbb_',
+    'rotated_sprite_tail_58a25_',
+    'rotated_sprite_tail_58a38_',
+    'rotated_sprite_tail_58a94_',
+    'rotated_sprite_tail_58aaa_',
+    'rotated_sprite_tail_58b01_',
+    'rotated_sprite_tail_58b15_',
+    'rotated_sprite_tail_58b28_',
+    'rotated_sprite_tail_58bee_',
+    'rotated_sprite_tail_58c10_',
+    'rotated_sprite_tail_58c31_',
+    'rotated_sprite_tail_58c40_',
+    'rotated_sprite_tail_58c44_',
+    'rotated_sprite_tail_58c4f_',
+    'rotated_sprite_tail_58c65_',
+), 'rotgtail'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'rotated_sprite_vertical_58fb7_',
+    'rotated_sprite_vertical_58fd8_',
+    'rotated_sprite_vertical_590f2_',
+    'rotated_sprite_vertical_590fe_',
+), 'rotdisp'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'rotated_sprite_vertical_58db7_',
+    'rotated_sprite_vertical_58dd2_',
+    'rotated_sprite_vertical_58de6_',
+    'rotated_sprite_vertical_58df8_',
+    'rotated_sprite_vertical_58e10_',
+    'rotated_sprite_vertical_58e28_',
+    'rotated_sprite_vertical_58e3e_',
+    'rotated_sprite_vertical_58e4e_',
+    'rotated_sprite_vertical_58e55_',
+    'rotated_sprite_vertical_58e63_',
+    'rotated_sprite_vertical_58eb2_',
+    'rotated_sprite_vertical_58ec1_',
+    'rotated_sprite_vertical_58ec5_',
+    'rotated_sprite_vertical_58ed8_',
+    'rotated_sprite_vertical_58edf_',
+    'rotated_sprite_vertical_58ef2_',
+    'rotated_sprite_vertical_58f13_',
+    'rotated_sprite_vertical_58f44_',
+    'rotated_sprite_vertical_58f75_',
+    'rotated_sprite_vertical_58ff7_',
+    'rotated_sprite_vertical_59019_',
+    'rotated_sprite_vertical_59035_',
+    'rotated_sprite_vertical_5909c_',
+    'rotated_sprite_vertical_590ac_',
+    'rotated_sprite_vertical_590bc_',
+    'rotated_sprite_vertical_590ca_',
+    'rotated_sprite_vertical_590d8_',
+    'rotated_sprite_vertical_5910e_',
+    'rotated_sprite_vertical_59117_',
+), 'rotvert'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'rotated_sprite_four_column_57bf5_',
+    'rotated_sprite_four_column_57c06_',
+    'rotated_sprite_four_column_57c0b_',
+    'rotated_sprite_four_column_57c14_',
+    'rotated_sprite_four_column_57c58_',
+    'rotated_sprite_four_column_57c67_',
+    'rotated_sprite_four_column_57c6b_',
+    'rotated_sprite_four_column_57c81_',
+    'rotated_sprite_four_column_57c88_',
+    'rotated_sprite_four_column_57c9b_',
+    'rotated_sprite_four_column_57d28_',
+    'rotated_sprite_four_column_57dc3_',
+    'rotated_sprite_four_column_57e0b_',
+    'rotated_sprite_four_column_581b0_',
+    'rotated_sprite_four_column_57e1b_',
+    'rotated_sprite_four_column_57e50_',
+    'rotated_sprite_four_column_581f5_',
+    'rotated_sprite_four_column_57e60_',
+    'rotated_sprite_four_column_57e97_',
+    'rotated_sprite_four_column_5823c_',
+    'rotated_sprite_four_column_57ea7_',
+    'rotated_sprite_four_column_57ee0_',
+    'rotated_sprite_four_column_58285_',
+    'rotated_sprite_four_column_57ef4_',
+    'rotated_sprite_four_column_57d3a_',
+    'rotated_sprite_four_column_57d42_',
+    'rotated_sprite_four_column_57d46_',
+    'rotated_sprite_four_column_57d48_',
+    'rotated_sprite_four_column_57d5a_',
+    'rotated_sprite_four_column_57d6a_',
+    'rotated_sprite_four_column_57d78_',
+    'rotated_sprite_four_column_57d91_',
+    'rotated_sprite_four_column_57da2_',
+    'rotated_sprite_four_column_57db5_',
+    'rotated_sprite_four_column_581c0_',
+    'rotated_sprite_four_column_58205_',
+    'rotated_sprite_four_column_5824c_',
+    'rotated_sprite_four_column_58299_',
+), 'rotfour'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'rotated_sprite_group_sweep_57f32_',
+    'rotated_sprite_group_sweep_582d7_',
+    'rotated_sprite_group_sweep_5805f_',
+    'rotated_sprite_group_sweep_58404_',
+    'rotated_sprite_group_sweep_5808b_',
+    'rotated_sprite_group_sweep_58430_',
+    'rotated_sprite_group_sweep_580a7_',
+    'rotated_sprite_group_sweep_5844c_',
+    'rotated_sprite_group_sweep_57f72_',
+    'rotated_sprite_group_sweep_58317_',
+    'rotated_sprite_group_sweep_580dc_',
+    'rotated_sprite_group_sweep_58481_',
+    'rotated_sprite_group_sweep_57fc1_',
+    'rotated_sprite_group_sweep_58366_',
+    'rotated_sprite_group_sweep_58116_',
+    'rotated_sprite_group_sweep_584bb_',
+    'rotated_sprite_group_sweep_58010_',
+    'rotated_sprite_group_sweep_583b5_',
+    'rotated_sprite_group_sweep_58152_',
+    'rotated_sprite_group_sweep_584f7_',
+    'rotated_sprite_group_sweep_57f36_',
+    'rotated_sprite_group_sweep_580b0_',
+    'rotated_sprite_group_sweep_580c9_',
+    'rotated_sprite_group_sweep_57f81_',
+    'rotated_sprite_group_sweep_580e9_',
+    'rotated_sprite_group_sweep_57fd0_',
+    'rotated_sprite_group_sweep_58123_',
+    'rotated_sprite_group_sweep_5801f_',
+    'rotated_sprite_group_sweep_58163_',
+    'rotated_sprite_group_sweep_58071_',
+    'rotated_sprite_group_sweep_582db_',
+    'rotated_sprite_group_sweep_58455_',
+    'rotated_sprite_group_sweep_5846e_',
+    'rotated_sprite_group_sweep_58326_',
+    'rotated_sprite_group_sweep_5848e_',
+    'rotated_sprite_group_sweep_58375_',
+    'rotated_sprite_group_sweep_584c8_',
+    'rotated_sprite_group_sweep_583c4_',
+    'rotated_sprite_group_sweep_58504_',
+    'rotated_sprite_group_sweep_58416_',
+), 'rotsweep'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'rotated_sprite_finish_58533_',
+    'rotated_sprite_finish_586c2_',
+    'rotated_sprite_finish_58810_',
+    'rotated_sprite_finish_5894e_',
+    'rotated_sprite_finish_58b23_',
+    'rotated_sprite_finish_58c9e_',
+    'rotated_sprite_finish_590e2_',
+    'rotated_sprite_finish_5853b_',
+    'rotated_sprite_finish_58c7c_',
+    'rotated_sprite_finish_58c90_',
+    'rotated_sprite_finish_58ca3_',
+    'rotated_sprite_finish_58cae_',
+    'rotated_sprite_finish_58cd2_',
+    'rotated_sprite_finish_58cdf_',
+    'rotated_sprite_finish_58d63_',
+    'rotated_sprite_finish_58d8f_',
+    'rotated_sprite_finish_58d7b_',
+    'rotated_sprite_finish_58da7_',
+    'rotated_sprite_finish_58d33_',
+    'rotated_sprite_finish_58d49_',
+    'rotated_sprite_finish_57654_',
+    'rotated_sprite_finish_57658_',
+    'rotated_sprite_finish_57660_',
+    'rotated_sprite_finish_57664_',
+    'rotated_sprite_finish_57682_',
+    'rotated_sprite_finish_5768a_',
+    'rotated_sprite_finish_57692_',
+    'rotated_sprite_finish_5769a_',
+    'rotated_sprite_finish_57710_',
+    'rotated_sprite_finish_5771c_',
+    'rotated_sprite_finish_5773a_',
+    'rotated_sprite_finish_57742_',
+    'rotated_sprite_finish_5774a_',
+    'rotated_sprite_finish_57752_',
+    'rotated_sprite_finish_5854c_',
+    'rotated_sprite_finish_58572_',
+    'rotated_sprite_finish_58580_',
+    'rotated_sprite_finish_5858f_',
+    'rotated_sprite_finish_5859e_',
+    'rotated_sprite_finish_585ac_',
+    'rotated_sprite_finish_585c2_',
+    'rotated_sprite_finish_5770c_',
+    'rotated_sprite_finish_57718_',
+    'rotated_sprite_finish_58c72_',
+    'rotated_sprite_finish_590e8_',
+    'rotated_sprite_finish_5875d_',
+    'rotated_sprite_finish_588b3_',
+    'rotated_sprite_finish_589ed_',
+    'rotated_sprite_finish_58bad_',
+    'rotated_sprite_finish_58d29_',
+), 'rotfin'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'automap_entry_59d37_',
+    'automap_entry_59d70_',
+    'automap_entry_59d87_',
+    'automap_entry_59da5_',
+    'automap_entry_59dad_',
+    'automap_entry_59db1_',
+    'automap_entry_59dc6_',
+    'automap_entry_59dd6_',
+    'automap_entry_59de4_',
+    'automap_entry_59e0b_',
+    'automap_entry_59e1f_',
+    'automap_entry_59e31_',
+    'automap_entry_59e45_',
+    'automap_entry_59e57_',
+    'automap_entry_59e5b_',
+    'automap_entry_59e6f_',
+    'automap_entry_59e8a_',
+    'automap_entry_59eaf_',
+), 'mapentry'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'automap_wall_59ef3_',
+    'automap_wall_59efa_',
+    'automap_wall_59f0c_',
+    'automap_wall_59f0f_',
+    'automap_wall_59f12_',
+    'automap_wall_59f14_',
+    'automap_wall_59f36_',
+    'automap_wall_59f59_',
+    'automap_wall_59f6f_',
+    'automap_wall_59f7d_',
+    'automap_wall_59f84_',
+    'automap_wall_59f96_',
+    'automap_wall_59fb5_',
+    'automap_wall_59fc7_',
+    'automap_wall_59fc9_',
+    'automap_wall_5a041_',
+    'automap_wall_5a05a_',
+    'automap_wall_5a068_',
+), 'mapwall'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'automap_sector_5a02a_',
+    'automap_sector_5a077_',
+    'automap_sector_5a081_',
+    'automap_sector_5a0a4_',
+    'automap_sector_5a0bc_',
+    'automap_sector_5a0d0_',
+    'automap_sector_5a0da_',
+    'automap_sector_5a0e1_',
+    'automap_sector_5a0eb_',
+    'automap_sector_5a0fc_',
+    'automap_sector_5a10b_',
+    'automap_sector_5a112_',
+    'automap_sector_5a119_',
+    'automap_sector_5a11d_',
+    'automap_sector_5a137_',
+    'automap_sector_5a151_',
+    'automap_sector_5a16d_',
+    'automap_sector_5a17a_',
+    'automap_sector_5a190_',
+    'automap_sector_5a199_',
+    'automap_sector_5a1cc_',
+    'automap_sector_5a1e4_',
+    'automap_sector_5a1f2_',
+    'automap_sector_5a201_',
+    'automap_sector_5a20d_',
+    'automap_sector_5a21e_',
+), 'mapsect'))
+OBJECT_NAMES['automap_mark_floor_tile_'] = OBJECT_NAMES['drawsprite_floor_material_mark_tile_']
+OBJECT_NAMES.update({name: OBJECT_NAMES[source] for name, source in AUTOMAP_REUSED_LEAVES.items()})
+OBJECT_NAMES.update(dict.fromkeys((
+    'automap_texture_5a223_',
+    'automap_texture_5a24a_',
+    'automap_texture_5a24c_',
+    'automap_texture_5a250_',
+    'automap_texture_5a268_',
+    'automap_texture_5a26a_',
+    'automap_texture_5a280_',
+    'automap_texture_5a297_',
+    'automap_texture_5a29c_',
+    'automap_texture_5a2ad_',
+), 'maptrans'))
+OBJECT_NAMES.update({
+    'grouscan_tile_geometry_': 'grougeom',
+    'automap_length_5a320_': 'grougeom',
+    'automap_length_5a4a7_': 'grougeom',
+    'automap_wall_length_zero_': 'owclip',
+})
+OBJECT_NAMES.update(dict.fromkeys((
+    'automap_raster_5a516_',
+    'automap_raster_5a55b_',
+    'automap_raster_5a567_',
+    'automap_raster_5a5a1_',
+    'automap_raster_5a5c5_',
+    'automap_raster_5a5c7_',
+    'automap_raster_5a615_',
+    'automap_raster_5a681_',
+    'automap_raster_5a617_',
+    'automap_raster_5a62c_',
+    'automap_raster_5a638_',
+    'automap_raster_5a662_',
+    'automap_raster_5a66e_',
+    'automap_raster_5a674_',
+    'automap_raster_5a67a_',
+    'automap_raster_5a683_',
+    'automap_raster_5a696_',
+    'automap_raster_5a6a3_',
+    'automap_raster_5a6b9_',
+    'automap_raster_5a6c9_',
+    'automap_raster_5a6d7_',
+    'automap_raster_5a6e3_',
+    'automap_raster_5a6f7_',
+    'automap_raster_5a70c_',
+    'automap_raster_5a71d_',
+), 'maprast'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'automap_sprite_5a733_',
+    'automap_sprite_5a747_',
+    'automap_sprite_5a75a_',
+    'automap_sprite_5a765_',
+    'automap_sprite_5a77a_',
+    'automap_sprite_5a77c_',
+    'automap_sprite_5a78f_',
+    'automap_sprite_5a799_',
+    'automap_sprite_5a7aa_',
+    'automap_sprite_5a7bc_',
+    'automap_sprite_5a7c7_',
+    'automap_sprite_5a7cb_',
+    'automap_sprite_5a7d2_',
+    'automap_sprite_5a7dd_',
+    'automap_sprite_5a7e4_',
+    'automap_sprite_5a7ea_',
+    'automap_sprite_5a7f3_',
+    'automap_sprite_5a80e_',
+    'automap_sprite_5a81c_',
+    'automap_sprite_5a825_',
+    'automap_sprite_5a82e_',
+    'automap_sprite_5a86b_',
+    'automap_sprite_5a87e_',
+    'automap_sprite_5a87c_',
+    'automap_sprite_5a88f_',
+    'automap_sprite_5a891_',
+), 'mapspr'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'automap_corner_5a8ca_',
+    'automap_corner_5a8ce_',
+    'automap_corner_5a8d2_',
+    'automap_corner_5a8d4_',
+    'automap_corner_5a8d8_',
+    'automap_corner_5a8da_',
+    'automap_corner_5a8dd_',
+    'automap_corner_5a8e9_',
+    'automap_corner_5a916_',
+    'automap_corner_5a932_',
+    'automap_corner_5a945_',
+    'automap_corner_5a95d_',
+    'automap_corner_5a985_',
+    'automap_corner_5a998_',
+    'automap_corner_5a9ad_',
+    'automap_corner_5a9ce_',
+    'automap_corner_5a9d8_',
+    'automap_corner_5aa03_',
+    'automap_corner_5aa07_',
+    'automap_corner_5aa33_',
+    'automap_corner_5aa35_',
+), 'mapcorn'))
+OBJECT_NAMES['automap_sprite_material_shared_5ae47_'] = 'gclport'
+OBJECT_NAMES.update({name: OBJECT_NAMES[source] for name, source in AUTOMAP_SPRITE_MATERIAL_REUSED_LEAVES.items()})
+OBJECT_NAMES.update(dict.fromkeys((
+    'automap_sprite_material_5ad39_',
+    'automap_sprite_material_5ad54_',
+    'automap_sprite_material_5ad70_',
+    'automap_sprite_material_5ad86_',
+    'automap_sprite_material_5adc2_',
+    'automap_sprite_material_5adda_',
+    'automap_sprite_material_5ade8_',
+    'automap_sprite_material_5adf2_',
+    'automap_sprite_material_5ae1b_',
+    'automap_sprite_material_5ae53_',
+    'automap_sprite_material_5ae5c_',
+    'automap_sprite_material_5ae63_',
+    'automap_sprite_material_5ae6c_',
+    'automap_sprite_material_5ae89_',
+    'automap_sprite_material_5ae8d_',
+    'automap_sprite_material_5ae87_',
+    'automap_sprite_material_5aeac_',
+    'automap_sprite_material_5aeb0_',
+    'automap_sprite_material_5aeb2_',
+    'automap_sprite_material_5aefa_',
+), 'mapspmat'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'automap_sprite_raster_5b147_',
+    'automap_sprite_raster_5b15d_',
+    'automap_sprite_raster_5b16d_',
+    'automap_sprite_raster_5b18c_',
+    'automap_sprite_raster_5b192_',
+    'automap_sprite_raster_5b19d_',
+    'automap_sprite_raster_5b19f_',
+    'automap_sprite_raster_5b1b4_',
+    'automap_sprite_raster_5b216_',
+    'automap_sprite_raster_5b21a_',
+    'automap_sprite_raster_5aeff_',
+    'automap_sprite_raster_5af0c_',
+    'automap_sprite_raster_5af10_',
+    'automap_sprite_raster_5af24_',
+    'automap_sprite_raster_5af26_',
+    'automap_sprite_raster_5af46_',
+    'automap_sprite_raster_5afff_',
+    'automap_sprite_raster_5af59_',
+    'automap_sprite_raster_5af5d_',
+    'automap_sprite_raster_5af68_',
+    'automap_sprite_raster_5b012_',
+    'automap_sprite_raster_5af80_',
+    'automap_sprite_raster_5b039_',
+    'automap_sprite_raster_5af98_',
+    'automap_sprite_raster_5b051_',
+    'automap_sprite_raster_5afb4_',
+    'automap_sprite_raster_5b06d_',
+    'automap_sprite_raster_5afbb_',
+    'automap_sprite_raster_5afc5_',
+    'automap_sprite_raster_5afda_',
+    'automap_sprite_raster_5b0cf_',
+    'automap_sprite_raster_5b121_',
+), 'mapsrast'))
+OBJECT_NAMES.update({name: OBJECT_NAMES[source] for name, source in AUTOMAP_ALIGNMENT_REUSED_LEAVES.items()})
+OBJECT_NAMES.update(dict.fromkeys((
+    'automap_wall_alignment_5a2e2_',
+    'automap_wall_alignment_5a2f0_',
+    'automap_wall_alignment_5a2f9_',
+    'automap_wall_alignment_5a2ff_',
+    'automap_wall_alignment_5a301_',
+    'automap_wall_alignment_5a36a_',
+    'automap_wall_alignment_5a374_',
+    'automap_wall_alignment_5a376_',
+    'automap_wall_alignment_5a3de_',
+    'automap_wall_alignment_5a3e2_',
+    'automap_wall_alignment_5a3e8_',
+    'automap_wall_alignment_5a3eb_',
+    'automap_wall_alignment_5a3ee_',
+    'automap_wall_alignment_5a3f4_',
+    'automap_wall_alignment_5a3f6_',
+    'automap_wall_alignment_5a412_',
+    'automap_wall_alignment_5a414_',
+    'automap_wall_alignment_5a436_',
+    'automap_wall_alignment_5a45f_',
+    'automap_wall_alignment_5a48f_',
+    'automap_wall_alignment_5a4e9_',
+    'automap_wall_alignment_5a4f6_',
+    'automap_wall_alignment_5a506_',
+), 'mapalign'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'automap_project_59f9d_',
+    'automap_project_5aab8_',
+    'automap_project_5ab7e_',
+    'automap_project_5ac4c_',
+    'automap_project_5accd_',
+    'automap_project_59fa0_',
+    'automap_project_5aabb_',
+    'automap_project_5ab81_',
+    'automap_project_5ac4f_',
+    'automap_project_5acd0_',
+    'automap_project_59fa4_',
+    'automap_project_5aabf_',
+    'automap_project_5ab85_',
+    'automap_project_5ac53_',
+    'automap_project_5acd4_',
+    'automap_project_59fa8_',
+    'automap_project_5aac3_',
+    'automap_project_5ab89_',
+    'automap_project_5ac57_',
+    'automap_project_5acd8_',
+    'automap_project_59fac_',
+    'automap_project_5aac7_',
+    'automap_project_5ab8d_',
+    'automap_project_5ac5b_',
+    'automap_project_5acdc_',
+    'automap_project_5aad0_',
+    'automap_project_5aae0_',
+    'automap_project_5aae4_',
+    'automap_project_5aaec_',
+    'automap_project_5aaee_',
+    'automap_project_5ab4c_',
+    'automap_project_5ab66_',
+    'automap_project_5ab6a_',
+    'automap_project_5ab7a_',
+    'automap_project_5ab96_',
+    'automap_project_5abba_',
+    'automap_project_5abbc_',
+    'automap_project_5aa7b_',
+    'automap_project_5ac08_',
+    'automap_project_5ac45_',
+    'automap_project_5acc6_',
+    'automap_project_5ac83_',
+    'automap_project_5ace5_',
+    'automap_project_5ac64_',
+    'automap_project_5ac85_',
+    'automap_project_5ac95_',
+    'automap_project_5ac99_',
+    'automap_project_5ace7_',
+), 'mapproj'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'clippoly_left_5b23a_',
+    'clippoly_left_5b296_',
+    'clippoly_left_5b2a6_',
+    'clippoly_left_5b2c3_',
+    'clippoly_left_5b2aa_',
+    'clippoly_left_5b2b1_',
+    'clippoly_left_5b2c7_',
+    'clippoly_left_5b2cd_',
+    'clippoly_left_5b2d4_',
+    'clippoly_left_5b395_',
+    'clippoly_left_5b2d8_',
+    'clippoly_left_5b304_',
+    'clippoly_left_5b310_',
+    'clippoly_left_5b340_',
+    'clippoly_left_5b35d_',
+    'clippoly_left_5b365_',
+    'clippoly_left_5b371_',
+    'clippoly_left_5b373_',
+    'clippoly_left_5b37f_',
+    'clippoly_left_5b399_',
+    'clippoly_left_5b3b0_',
+    'clippoly_left_5b3c2_',
+    'clippoly_left_5b3cb_',
+    'clippoly_left_5b3d3_',
+    'clippoly_left_5b3e2_',
+    'clippoly_left_5b3f5_',
+    'clippoly_left_5b3fd_',
+    'clippoly_left_5b406_',
+    'clippoly_left_5b40a_',
+    'clippoly_left_5b414_',
+    'clippoly_left_5b417_',
+    'clippoly_left_5b421_',
+    'clippoly_left_5b428_',
+    'clippoly_left_5b42f_',
+), 'clippass'))
+OBJECT_NAMES.update({name: OBJECT_NAMES[source] for name, source in CLIPPOLY_TOP_SHARED_LEAVES.items()})
+OBJECT_NAMES.update(dict.fromkeys((
+    'clippoly_top_5b5ce_',
+    'clippoly_top_5b5d8_',
+    'clippoly_top_5b5e8_',
+    'clippoly_top_5b605_',
+    'clippoly_top_5b5ec_',
+    'clippoly_top_5b5f3_',
+    'clippoly_top_5b609_',
+    'clippoly_top_5b616_',
+    'clippoly_top_5b61c_',
+    'clippoly_top_5b654_',
+    'clippoly_top_5b684_',
+    'clippoly_top_5b6a1_',
+    'clippoly_top_5b6a9_',
+    'clippoly_top_5b6b5_',
+    'clippoly_top_5b6b7_',
+    'clippoly_top_5b6c3_',
+    'clippoly_top_5b6dd_',
+    'clippoly_top_5b6f4_',
+    'clippoly_top_5b706_',
+    'clippoly_top_5b70f_',
+    'clippoly_top_5b717_',
+    'clippoly_top_5b726_',
+    'clippoly_top_5b739_',
+    'clippoly_top_5b741_',
+    'clippoly_top_5b74e_',
+    'clippoly_top_5b75b_',
+    'clippoly_top_5b765_',
+    'clippoly_top_5b6ff_',
+), 'cliptop'))
+OBJECT_NAMES.update({name: OBJECT_NAMES[source] for name, source in CLIPPOLY_OPPOSITE_SHARED_LEAVES.items()})
+OBJECT_NAMES.update(dict.fromkeys((
+    'clippoly_opposite_5b923_',
+    'clippoly_opposite_5b933_',
+    'clippoly_opposite_5b937_',
+    'clippoly_opposite_5b93e_',
+    'clippoly_opposite_5b963_',
+    'clippoly_opposite_5bca6_',
+    'clippoly_opposite_5b940_',
+    'clippoly_opposite_5b956_',
+    'clippoly_opposite_5b95d_',
+    'clippoly_opposite_5b965_',
+    'clippoly_opposite_5bca8_',
+    'clippoly_opposite_5b969_',
+    'clippoly_opposite_5bc76_',
+    'clippoly_opposite_5bc7a_',
+    'clippoly_opposite_5bc81_',
+    'clippoly_opposite_5bc83_',
+    'clippoly_opposite_5bc9f_',
+), 'clipopp'))
+OBJECT_NAMES['fillpolygon_'] = 'fillpoly'
+import editor_map as _editor
+for _pos, _public, *_ in _editor.placements():
+    OBJECT_NAMES[_editor.symbol(_pos)] = 'editor16' if _public == _editor.PUBLIC else 'edpixels'
+OBJECT_NAMES['scansector_'] = 'scanfull'
+OBJECT_NAMES.update(dict.fromkeys((
+    'grouscan_columns_5fd05_',
+    'grouscan_columns_5fd2f_',
+    'grouscan_columns_5fd63_',
+    'grouscan_columns_5fd81_',
+    'grouscan_columns_5fde7_',
+    'grouscan_columns_5fdaa_',
+    'grouscan_columns_5fdc8_',
+    'grouscan_columns_5fe10_',
+    'grouscan_columns_5fe2e_',
+    'grouscan_columns_5fdcc_',
+    'grouscan_columns_5fe32_',
+    'grouscan_columns_5fe4c_',
+    'grouscan_columns_5fe6e_',
+    'grouscan_columns_5fe73_',
+    'grouscan_columns_5febf_',
+), 'gcolrast'))
+OBJECT_NAMES.update({name: OBJECT_NAMES[source] for name, source in GROUSCAN_SHADE_SHARED_LEAVES.items()})
+OBJECT_NAMES.update(dict.fromkeys((
+    'grouscan_shades_5fb6a_',
+    'grouscan_shades_5fb74_',
+    'grouscan_shades_5fb92_',
+    'grouscan_shades_5fbae_',
+    'grouscan_shades_5fb96_',
+    'grouscan_shades_5fb98_',
+    'grouscan_shades_5fbb4_',
+    'grouscan_shades_5fb9b_',
+    'grouscan_shades_5fbb2_',
+    'grouscan_shades_5fbb5_',
+    'grouscan_shades_5fbc5_',
+    'grouscan_shades_5fbda_',
+    'grouscan_shades_5fc01_',
+    'grouscan_shades_5fc78_',
+    'grouscan_shades_5fc05_',
+    'grouscan_shades_5fc8a_',
+    'grouscan_shades_5fc86_',
+    'grouscan_shades_5fc4c_',
+    'grouscan_shades_5fccd_',
+    'grouscan_shades_5fc54_',
+    'grouscan_shades_5fcd5_',
+    'grouscan_shades_5fc5b_',
+    'grouscan_shades_5fc6f_',
+    'grouscan_shades_5fc72_',
+    'grouscan_shades_5fcdc_',
+), 'gcolshad'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'grouscan_axes_5f468_',
+    'grouscan_axes_5f4bb_',
+    'grouscan_axes_5f4d7_',
+    'grouscan_axes_5f501_',
+    'grouscan_axes_5f534_',
+    'grouscan_axes_5f563_',
+    'grouscan_axes_5f581_',
+    'grouscan_axes_5f5a2_',
+    'grouscan_axes_5f5c6_',
+    'grouscan_axes_5f5eb_',
+    'grouscan_axes_5f5f6_',
+    'grouscan_axes_5f619_',
+    'grouscan_axes_5f649_',
+    'grouscan_axes_5f673_',
+    'grouscan_axes_5f6c8_',
+    'grouscan_axes_5f6f0_',
+    'grouscan_axes_5f720_',
+    'grouscan_axes_5f74a_',
+    'grouscan_axes_5f66b_',
+    'grouscan_axes_5f6e8_',
+    'grouscan_axes_5f742_',
+    'grouscan_axes_5f609_',
+    'grouscan_axes_5f617_',
+), 'gaxes'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'grouscan_texture_5f74f_',
+    'grouscan_texture_5f7d1_',
+    'grouscan_texture_5f804_',
+    'grouscan_texture_5f758_',
+    'grouscan_texture_5f7af_',
+    'grouscan_texture_5f7b6_',
+    'grouscan_texture_5f7da_',
+    'grouscan_texture_5f80d_',
+    'grouscan_texture_5f835_',
+    'grouscan_texture_5f879_',
+    'grouscan_texture_5f88e_',
+    'grouscan_texture_5f89e_',
+    'grouscan_texture_5f8b0_',
+    'grouscan_texture_5f8c0_',
+    'grouscan_texture_5f8c5_',
+    'grouscan_texture_5f90a_',
+    'grouscan_texture_5f918_',
+    'grouscan_texture_5f93c_',
+    'grouscan_texture_5f94e_',
+    'grouscan_texture_5f950_',
+    'grouscan_texture_5f968_',
+    'grouscan_texture_5f974_',
+    'grouscan_texture_5f976_',
+    'grouscan_texture_5f988_',
+    'grouscan_texture_5f9b1_',
+), 'gtexmap'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'grouscan_startup_5f9d7_',
+    'grouscan_startup_5f9ff_',
+    'grouscan_startup_5fa12_',
+    'grouscan_startup_5fa17_',
+    'grouscan_startup_5fa26_',
+    'grouscan_startup_5fa37_',
+    'grouscan_startup_5faa1_',
+    'grouscan_startup_5faa9_',
+    'grouscan_startup_5fab3_',
+    'grouscan_startup_5fac5_',
+    'grouscan_startup_5fad3_',
+    'grouscan_startup_5fadc_',
+    'grouscan_startup_5faef_',
+    'grouscan_startup_5faf3_',
+    'grouscan_startup_5faf5_',
+    'grouscan_startup_5faf6_',
+    'grouscan_startup_5fb0a_',
+    'grouscan_startup_5fb2b_',
+    'grouscan_startup_5fb31_',
+    'grouscan_startup_5fb35_',
+    'grouscan_startup_5fb50_',
+    'grouscan_startup_5fb55_',
+    'grouscan_startup_5fb58_',
+    'grouscan_startup_5fb5a_',
+), 'grastini'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'grouscan_float_depth_5f5df_',
+    'grouscan_float_depth_5fc1a_',
+    'grouscan_float_depth_5fc22_',
+    'grouscan_float_depth_5fc9b_',
+    'grouscan_float_depth_5fca3_',
+    'grouscan_float_depth_5fd9a_',
+    'grouscan_float_depth_5fda2_',
+    'grouscan_float_depth_5fe00_',
+    'grouscan_float_depth_5fe08_',
+), 'gfloat'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'overhead_sector_3282a_',
+    'overhead_sector_32831_',
+    'overhead_sector_32841_',
+    'overhead_sector_3284d_',
+    'overhead_sector_3285c_',
+    'overhead_sector_32863_',
+), 'maptotal'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'map_overlay_portal_32849_',
+    'map_overlay_portal_32854_',
+    'map_overlay_portal_32866_',
+    'map_overlay_portal_32871_',
+    'map_overlay_portal_32884_',
+    'map_overlay_portal_328a9_',
+    'map_overlay_portal_328b6_',
+    'map_overlay_portal_328df_',
+    'map_overlay_portal_328f9_',
+    'map_overlay_portal_32905_',
+    'map_overlay_portal_32921_',
+    'map_overlay_portal_329e9_',
+), 'mapframe'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'map_overlay_floor_32944_',
+    'map_overlay_floor_32960_',
+    'map_overlay_floor_3297c_',
+    'map_overlay_floor_32995_',
+    'map_overlay_floor_329a7_',
+    'map_overlay_floor_329bb_',
+    'map_overlay_floor_329bd_',
+    'map_overlay_floor_329c0_',
+    'map_overlay_floor_329d7_',
+), 'mapfloor'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'map_overlay_projection_329f1_',
+    'map_overlay_projection_32a2d_',
+    'map_overlay_projection_32a65_',
+    'map_overlay_projection_32aa2_',
+    'map_overlay_projection_32abe_',
+    'map_overlay_projection_32ae0_',
+    'map_overlay_projection_32af6_',
+), 'mapprv2'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'map_overlay_sprite_32b33_',
+    'map_overlay_sprite_32b3b_',
+    'map_overlay_sprite_32b3f_',
+    'map_overlay_sprite_32b4d_',
+    'map_overlay_sprite_32b51_',
+    'map_overlay_sprite_32b64_',
+    'map_overlay_sprite_32b85_',
+    'map_overlay_sprite_32b92_',
+    'map_overlay_sprite_32bc1_',
+    'map_overlay_sprite_32be4_',
+    'map_overlay_sprite_32bec_',
+    'map_overlay_sprite_32bf9_',
+    'map_overlay_sprite_32c01_',
+    'map_overlay_sprite_32c30_',
+), 'ovmapspr'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'map_overlay_interpolation_32c3b_',
+    'map_overlay_interpolation_32c42_',
+    'map_overlay_interpolation_32c4d_',
+    'map_overlay_interpolation_32c54_',
+    'map_overlay_interpolation_32c58_',
+    'map_overlay_interpolation_32c5f_',
+    'map_overlay_interpolation_32c6d_',
+    'map_overlay_interpolation_32c7c_',
+    'map_overlay_interpolation_32c8d_',
+    'map_overlay_interpolation_32c9e_',
+    'map_overlay_interpolation_32cac_',
+    'map_overlay_interpolation_32cb5_',
+    'map_overlay_interpolation_32cd8_',
+    'map_overlay_interpolation_32cf8_',
+), 'ovinterp'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'map_overlay_facing_32d28_',
+    'map_overlay_facing_32d31_',
+    'map_overlay_facing_32d6f_',
+    'map_overlay_facing_32d9c_',
+    'map_overlay_facing_32dbb_',
+    'map_overlay_facing_32dd9_',
+    'map_overlay_facing_32df5_',
+    'map_overlay_facing_32e11_',
+    'map_overlay_facing_32e1f_',
+    'map_overlay_facing_32e37_',
+    'map_overlay_facing_32e55_',
+    'map_overlay_facing_32e77_',
+), 'ovfacing'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'map_overlay_arrow_32e8a_',
+    'map_overlay_arrow_32e92_',
+    'map_overlay_arrow_32e9f_',
+    'map_overlay_arrow_32f10_',
+    'map_overlay_arrow_32f34_',
+    'map_overlay_arrow_32f37_',
+    'map_overlay_arrow_32f47_',
+    'map_overlay_arrow_32f48_',
+    'map_overlay_arrow_32f4a_',
+    'map_overlay_arrow_32f4e_',
+), 'ovarrv3'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'map_overlay_billboard_32f53_',
+    'map_overlay_billboard_32f70_',
+    'map_overlay_billboard_32f92_',
+    'map_overlay_billboard_32fb9_',
+    'map_overlay_billboard_32fc8_',
+    'map_overlay_billboard_32fe4_',
+), 'ovbill'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'map_overlay_icon_32ff8_',
+    'map_overlay_icon_33002_',
+    'map_overlay_icon_3300b_',
+    'map_overlay_icon_33014_',
+    'map_overlay_icon_3301c_',
+    'map_overlay_icon_33020_',
+    'map_overlay_icon_33030_',
+    'map_overlay_icon_33046_',
+    'map_overlay_icon_33074_',
+), 'ovicon'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'map_overlay_wall_sprite_3307e_',
+    'map_overlay_wall_sprite_330b0_',
+    'map_overlay_wall_sprite_330c0_',
+    'map_overlay_wall_sprite_330c2_',
+    'map_overlay_wall_sprite_33127_',
+), 'ovwalls'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'map_overlay_wall_edge_3314e_',
+    'map_overlay_wall_edge_33157_',
+    'map_overlay_wall_edge_33166_',
+    'map_overlay_wall_edge_3317f_',
+    'map_overlay_wall_edge_33188_',
+    'map_overlay_wall_edge_33193_',
+    'map_overlay_wall_edge_331a4_',
+    'map_overlay_wall_edge_331ea_',
+    'map_overlay_wall_edge_3321b_',
+    'map_overlay_wall_edge_3325a_',
+    'map_overlay_wall_edge_33287_',
+    'map_overlay_wall_edge_33291_',
+), 'ovedges'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'map_overlay_floor_sprite_332c0_',
+    'map_overlay_floor_sprite_332db_',
+    'map_overlay_floor_sprite_33322_',
+    'map_overlay_floor_sprite_33332_',
+    'map_overlay_floor_sprite_33334_',
+    'map_overlay_floor_sprite_33390_',
+    'map_overlay_floor_sprite_333cb_',
+), 'ovfloor'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'map_overlay_floor_corner_333f5_',
+    'map_overlay_floor_corner_3341e_',
+    'map_overlay_floor_corner_33438_',
+    'map_overlay_floor_corner_33443_',
+    'map_overlay_floor_corner_33466_',
+    'map_overlay_floor_corner_3349f_',
+    'map_overlay_floor_corner_334b7_',
+    'map_overlay_floor_corner_3350f_',
+    'map_overlay_floor_corner_33540_',
+    'map_overlay_floor_corner_33561_',
+), 'ovcorn'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'map_overlay_floor_lines_3357d_',
+    'map_overlay_floor_lines_335b2_',
+    'map_overlay_floor_lines_335c3_',
+    'map_overlay_floor_lines_335f5_',
+    'map_overlay_floor_lines_33623_',
+    'map_overlay_floor_lines_33645_',
+    'map_overlay_floor_lines_33661_',
+), 'ovflproj'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'map_overlay_floor_draw_3368b_',
+    'map_overlay_floor_draw_336be_',
+    'map_overlay_floor_draw_336c9_',
+    'map_overlay_floor_draw_336da_',
+    'map_overlay_floor_draw_336f2_',
+    'map_overlay_floor_draw_336fb_',
+    'map_overlay_floor_draw_3370e_',
+    'map_overlay_floor_draw_33715_',
+    'map_overlay_floor_draw_33718_',
+    'map_overlay_floor_draw_33727_',
+    'map_overlay_floor_draw_3373b_',
+), 'ovfldr2'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'map_overlay_traversal_33752_',
+    'map_overlay_traversal_33772_',
+    'map_overlay_traversal_33785_',
+    'map_overlay_traversal_337cd_',
+    'map_overlay_traversal_337d8_',
+    'map_overlay_traversal_337f9_',
+    'map_overlay_traversal_3380d_',
+    'map_overlay_traversal_3381b_',
+    'map_overlay_traversal_33828_',
+), 'ovtrav'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'map_overlay_outer_wall_33790_',
+    'map_overlay_outer_wall_337ac_',
+    'map_overlay_outer_wall_338c8_',
+    'map_overlay_outer_wall_3394e_',
+    'map_overlay_outer_wall_33956_',
+), 'ovouter'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'map_overlay_basis_327a8_',
+    'map_overlay_basis_327fe_',
+    'map_overlay_basis_32818_',
+), 'ovbas'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'map_overlay_ebp_32844_',
+    'map_overlay_ebp_3286a_',
+    'map_overlay_ebp_32b38_',
+    'map_overlay_ebp_32bb8_',
+    'map_overlay_ebp_32e90_',
+    'map_overlay_ebp_33120_',
+    'map_overlay_ebp_3318f_',
+    'map_overlay_ebp_33258_',
+    'map_overlay_ebp_33387_',
+    'map_overlay_ebp_3343f_',
+    'map_overlay_ebp_334b3_',
+    'map_overlay_ebp_336ee_',
+    'map_overlay_ebp_33708_',
+    'map_overlay_ebp_33762_',
+    'map_overlay_ebp_337a7_',
+    'map_overlay_ebp_337c6_',
+    'map_overlay_ebp_33983_',
+    'map_overlay_ebp_3399c_',
+), 'ovebp'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'map_overlay_branch_32825_',
+    'map_overlay_branch_3286c_',
+    'map_overlay_branch_32b80_',
+    'map_overlay_branch_32b8d_',
+    'map_overlay_branch_32d23_',
+    'map_overlay_branch_32f8d_',
+    'map_overlay_branch_33079_',
+    'map_overlay_branch_332bb_',
+    'map_overlay_branch_33766_',
+    'map_overlay_branch_3378b_',
+    'map_overlay_branch_337c8_',
+    'map_overlay_branch_3383d_',
+), 'ovbran'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'map_overlay_branch_339a7_',
+), 'ovguard'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'inventory_panel_11631_',
+    'inventory_panel_1164b_',
+    'inventory_panel_11650_',
+    'inventory_panel_1166b_',
+    'inventory_panel_11673_',
+    'inventory_panel_1167a_',
+    'inventory_panel_1169a_',
+    'inventory_panel_1169f_',
+    'inventory_panel_116a6_',
+    'inventory_panel_116ba_',
+    'inventory_panel_116c6_',
+    'inventory_panel_116cb_',
+    'inventory_panel_116da_',
+    'inventory_panel_116eb_',
+    'inventory_panel_116ee_',
+    'inventory_panel_116f5_',
+    'inventory_panel_116fb_',
+    'inventory_panel_1172a_',
+    'inventory_panel_1172c_',
+    'inventory_panel_1173b_',
+    'inventory_panel_11743_',
+    'inventory_panel_1175c_',
+    'inventory_panel_11772_',
+    'inventory_panel_11776_',
+    'inventory_panel_11780_',
+    'inventory_panel_11785_',
+), 'invpan'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'inventory_scroll_1178f_',
+    'inventory_scroll_117a3_',
+    'inventory_scroll_117a5_',
+    'inventory_scroll_117af_',
+    'inventory_scroll_117b7_',
+    'inventory_scroll_117b9_',
+    'inventory_scroll_117c8_',
+    'inventory_scroll_117cf_',
+    'inventory_scroll_117d1_',
+    'inventory_scroll_117e4_',
+    'inventory_scroll_117eb_',
+    'inventory_scroll_117f9_',
+    'inventory_scroll_11804_',
+    'inventory_scroll_11808_',
+    'inventory_scroll_1180f_',
+    'inventory_scroll_11811_',
+    'inventory_scroll_11816_',
+    'inventory_scroll_1182b_',
+    'inventory_scroll_11831_',
+    'inventory_scroll_11853_',
+    'inventory_scroll_1185b_',
+    'inventory_scroll_1188b_',
+    'inventory_scroll_11897_',
+    'inventory_scroll_118ac_',
+    'inventory_scroll_118b8_',
+    'inventory_scroll_118d0_',
+    'inventory_scroll_118db_',
+    'inventory_scroll_118e0_',
+    'inventory_scroll_118e7_',
+    'inventory_scroll_118ec_',
+    'inventory_scroll_118ff_',
+    'inventory_scroll_11904_',
+), 'invscrl'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'inventory_grid_1190d_',
+    'inventory_grid_11922_',
+    'inventory_grid_11936_',
+    'inventory_grid_11949_',
+    'inventory_grid_11951_',
+    'inventory_grid_1195c_',
+    'inventory_grid_1197c_',
+    'inventory_grid_11998_',
+    'inventory_grid_119ba_',
+    'inventory_grid_119c6_',
+    'inventory_grid_119cf_',
+    'inventory_grid_119d9_',
+    'inventory_grid_119f2_',
+    'inventory_grid_119f9_',
+    'inventory_grid_11a11_',
+    'inventory_grid_11a20_',
+    'inventory_grid_11a2d_',
+    'inventory_grid_11a2e_',
+    'inventory_grid_11a36_',
+    'inventory_grid_11a3a_',
+    'inventory_grid_11a44_',
+    'inventory_grid_11a48_',
+    'inventory_grid_11a56_',
+    'inventory_grid_11a5b_',
+    'inventory_grid_11a62_',
+    'inventory_grid_11a69_',
+    'inventory_grid_11ab2_',
+    'inventory_grid_11af3_',
+    'inventory_grid_11b07_',
+    'inventory_grid_11b15_',
+    'inventory_grid_11b2a_',
+), 'invgrid'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'inventory_draw_11a6e_',
+    'inventory_draw_11a71_',
+    'inventory_draw_11a76_',
+    'inventory_draw_11a7e_',
+    'inventory_draw_11a8b_',
+    'inventory_draw_11a94_',
+    'inventory_draw_11a9b_',
+    'inventory_draw_11aa0_',
+    'inventory_draw_11aba_',
+    'inventory_draw_11abd_',
+    'inventory_draw_11abe_',
+    'inventory_draw_11ac3_',
+    'inventory_draw_11ac8_',
+    'inventory_draw_11acd_',
+    'inventory_draw_11cd0_',
+    'inventory_draw_11cd4_',
+    'inventory_draw_11cd8_',
+    'inventory_draw_11cd9_',
+    'inventory_draw_11cde_',
+    'inventory_draw_11ce3_',
+    'inventory_draw_11e16_',
+    'inventory_draw_11e1a_',
+    'inventory_draw_11e1f_',
+    'inventory_draw_11e23_',
+    'inventory_draw_11e24_',
+    'inventory_draw_11e29_',
+), 'invdraw'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'inventory_drop_11d20_',
+    'inventory_drop_11d42_',
+    'inventory_drop_11d73_',
+    'inventory_drop_11db0_',
+    'inventory_drop_11dc9_',
+    'inventory_drop_11dd9_',
+    'inventory_drop_11e05_',
+    'inventory_drop_11e0d_',
+), 'invdrop'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'inventory_pickup_11b38_',
+    'inventory_pickup_11b55_',
+    'inventory_pickup_11b6e_',
+    'inventory_pickup_11b7e_',
+    'inventory_pickup_11bb7_',
+    'inventory_pickup_11bbe_',
+    'inventory_pickup_11bc7_',
+    'inventory_pickup_11be0_',
+    'inventory_pickup_11bf0_',
+    'inventory_pickup_11bf9_',
+    'inventory_pickup_11c06_',
+    'inventory_pickup_11c10_',
+    'inventory_pickup_11c1e_',
+    'inventory_pickup_11c3d_',
+    'inventory_pickup_11c5b_',
+    'inventory_pickup_11c60_',
+    'inventory_pickup_11c69_',
+    'inventory_pickup_11ca7_',
+    'inventory_pickup_11cab_',
+    'inventory_pickup_11cb9_',
+    'inventory_pickup_11cbd_',
+), 'invpick'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'path_target_19c7d_',
+    'path_target_19c83_',
+    'path_target_19c98_',
+    'path_target_19c9c_',
+    'path_target_19cc6_',
+    'path_target_19cd2_',
+    'path_target_19cdf_',
+    'path_target_19ce9_',
+    'path_target_19cf5_',
+    'path_target_19cfc_',
+    'path_target_19d0b_',
+    'path_target_19d0d_',
+    'path_target_19d19_',
+    'path_target_19d1f_',
+    'path_target_19d35_',
+    'path_target_19d46_',
+    'path_target_19d49_',
+    'path_target_19d53_',
+    'path_target_19d64_',
+    'path_target_19d6b_',
+    'path_target_19d75_',
+    'path_target_19d92_',
+    'path_target_19ef3_',
+    'path_target_19ef8_',
+    'path_target_19f01_',
+    'path_target_19f0b_',
+    'path_target_19f15_',
+    'path_target_19f1f_',
+    'path_target_19f22_',
+    'path_target_19f2d_',
+    'path_target_19f33_',
+    'path_target_19f3c_',
+    'path_target_19f57_',
+    'path_target_19f61_',
+    'path_target_19f72_',
+    'path_target_19f93_',
+    'path_target_19f9c_',
+    'path_target_19f9f_',
+    'path_target_19fb1_',
+), 'pathtarg'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'path_target_197f8_',
+    'path_movement_19801_',
+    'path_target_19815_',
+    'path_target_19818_',
+    'path_target_1982f_',
+    'path_target_1983c_',
+    'path_movement_19849_',
+    'path_target_19855_',
+    'path_movement_1985b_',
+    'path_target_19866_',
+    'path_target_19868_',
+    'path_movement_1986c_',
+    'path_target_1986f_',
+    'path_movement_19872_',
+    'path_target_19887_',
+    'path_target_1988f_',
+    'path_target_198a3_',
+    'path_target_198a7_',
+    'path_target_198ab_',
+    'path_target_198b0_',
+    'path_target_198b9_',
+    'path_target_198c4_',
+    'path_target_198cd_',
+    'path_target_198db_',
+    'path_target_198df_',
+    'path_target_198ed_',
+    'path_movement_19902_',
+    'path_target_19907_',
+    'path_movement_1990c_',
+    'path_target_19910_',
+    'path_target_1991d_',
+    'path_target_19921_',
+    'path_target_1992f_',
+    'path_target_19937_',
+    'path_target_1993c_',
+    'path_target_1994a_',
+    'path_target_19985_',
+    'path_movement_19994_',
+    'path_movement_199a7_',
+    'path_target_199b5_',
+    'path_movement_199b7_',
+    'path_movement_199c4_',
+    'path_movement_199ce_',
+    'path_movement_199d0_',
+    'path_movement_199d4_',
+    'path_movement_199dc_',
+    'path_movement_199f1_',
+    'path_target_199f5_',
+    'path_movement_199f8_',
+    'path_target_19a04_',
+    'path_target_19a17_',
+    'path_movement_19a26_',
+    'path_target_19a39_',
+    'path_movement_19a49_',
+    'path_target_19a56_',
+    'path_target_19a62_',
+    'path_movement_19a66_',
+    'path_target_19a6e_',
+    'path_target_19a7e_',
+    'path_target_19a85_',
+    'path_target_19a8e_',
+    'path_target_19a94_',
+    'path_target_19aa2_',
+    'path_target_19aaf_',
+    'path_movement_19ab4_',
+    'path_target_19abc_',
+    'path_movement_19ac1_',
+    'path_movement_19ad0_',
+    'path_movement_19ad5_',
+    'path_movement_19ada_',
+    'path_target_19add_',
+    'path_target_19adf_',
+    'path_target_19ae2_',
+    'path_movement_19aea_',
+    'path_movement_19aed_',
+    'path_movement_19aef_',
+    'path_target_19af7_',
+    'path_target_19b11_',
+    'path_target_19b27_',
+    'path_target_19b2a_',
+    'path_movement_19b2d_',
+    'path_target_19b31_',
+    'path_movement_19b33_',
+    'path_target_19b3c_',
+    'path_target_19b44_',
+    'path_target_19b54_',
+    'path_movement_19b69_',
+    'path_movement_19b75_',
+    'path_movement_19b77_',
+    'path_movement_19b7d_',
+    'path_movement_19b84_',
+    'path_target_19b87_',
+    'path_movement_19b93_',
+    'path_movement_19b95_',
+    'path_movement_19b9d_',
+    'path_movement_19ba3_',
+    'path_movement_19bad_',
+    'path_movement_19beb_',
+    'path_target_19bb3_',
+    'path_movement_19bc8_',
+    'path_target_19bc9_',
+    'path_movement_19bcd_',
+    'path_target_19bd1_',
+    'path_movement_19bd2_',
+    'path_target_19bd6_',
+    'path_target_19c07_',
+    'path_target_19c5c_',
+    'path_target_19c63_',
+    'movement_compare_sector_tag_',
+), 'pathmove'))
+OBJECT_NAMES['waypoint_index_sign_extension_'] = 'ptidx'
+OBJECT_NAMES['waypoint_index_scale_'] = 'ptidx'
+OBJECT_NAMES['waypoint_sector_sign_extension_'] = 'ptidx'
+OBJECT_NAMES['waypoint_origin_sector_'] = 'ptidx'
+OBJECT_NAMES['movement_add_avoidance_offset_600_'] = 'mvoff'
+OBJECT_NAMES['movement_add_avoidance_offset_200_'] = 'mvoff'
+OBJECT_NAMES['movement_add_avoidance_offset_800_'] = 'mvoff'
+OBJECT_NAMES['movement_add_avoidance_offset_400_'] = 'mvoff'
+OBJECT_NAMES.update(dict.fromkeys((
+    'map_overlay_traversal_33842_',
+    'map_overlay_traversal_3387e_',
+    'map_overlay_traversal_338b6_',
+    'map_overlay_traversal_33916_',
+    'map_overlay_traversal_33938_',
+    'map_overlay_traversal_33979_',
+), 'mapprv2'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'map_overlay_traversal_3397e_',
+    'map_overlay_traversal_33986_',
+    'map_overlay_traversal_3398a_',
+    'map_overlay_traversal_33998_',
+    'map_overlay_traversal_339a0_',
+), 'ovmapspr'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'map_overlay_floor_draw_336c4_',
+    'map_overlay_floor_draw_336f6_',
+    'map_overlay_floor_draw_33722_',
+    'map_overlay_floor_draw_3374d_',
+), 'mapprv2'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'map_overlay_floor_sprite_33310_',
+    'map_overlay_floor_sprite_33320_',
+), 'ovwalls'))
+OBJECT_NAMES.update({
+    'clippoly_stitch_5b439_': 'clipjnl',
+    'clippoly_stitch_5b440_': 'clipjnl',
+    'clippoly_stitch_5b47c_': 'clipjnl',
+    'clippoly_stitch_5b482_': 'clipjnl',
+    'clippoly_stitch_5b48a_': 'clipjnl',
+    'clippoly_stitch_5b4a5_': 'clipjnl',
+    'clippoly_stitch_5b4cc_': 'clipjnl',
+    'clippoly_stitch_5b4f0_': 'clipjnl',
+    'clippoly_stitch_5b51e_': 'clipjnl',
+    'clippoly_stitch_5b53e_': 'clipjnl',
+    'clippoly_stitch_5b563_': 'clipjnl',
+    'clippoly_stitch_5b588_': 'clipjnl',
+    'clippoly_stitch_5b48c_': 'clipjnl',
+    'clippoly_stitch_5b48e_': 'clipjnl',
+    'clippoly_stitch_5b4a7_': 'clipjnl',
+    'clippoly_stitch_5b4b1_': 'clipjnl',
+    'clippoly_stitch_5b4aa_': 'clipjnl',
+    'clippoly_stitch_5b4b5_': 'clipjnl',
+    'clippoly_stitch_5b4ce_': 'clipjnl',
+    'clippoly_stitch_5b4f2_': 'clipjnl',
+    'clippoly_stitch_5b520_': 'clipjnl',
+    'clippoly_stitch_5b536_': 'clipjnl',
+    'clippoly_stitch_5b540_': 'clipjnl',
+    'clippoly_stitch_5b58c_': 'clipjnl',
+    'clippoly_stitch_5b542_': 'clipjnl',
+    'clippoly_stitch_5b565_': 'clipjnl',
+    'clippoly_stitch_5b58a_': 'clipjnl',
+    'clippoly_stitch_5b58e_': 'clipjnl',
+    'clippoly_stitch_5b592_': 'clipjnl',
+    'clippoly_stitch_5b5c4_': 'clipjnl',
+    'clippoly_stitch_5b5c5_': 'clipjnl',
+    'clippoly_stitch_5b5cd_': 'clipjnl',
+    'clippoly_stitch_5b77a_': 'clipjnt',
+    'clippoly_stitch_5b781_': 'clipjnt',
+    'clippoly_stitch_5b7bd_': 'clipjnt',
+    'clippoly_stitch_5b7c3_': 'clipjnt',
+    'clippoly_stitch_5b7cb_': 'clipjnt',
+    'clippoly_stitch_5b7e6_': 'clipjnt',
+    'clippoly_stitch_5b80d_': 'clipjnt',
+    'clippoly_stitch_5b831_': 'clipjnt',
+    'clippoly_stitch_5b85f_': 'clipjnt',
+    'clippoly_stitch_5b87f_': 'clipjnt',
+    'clippoly_stitch_5b8a4_': 'clipjnt',
+    'clippoly_stitch_5b8c9_': 'clipjnt',
+    'clippoly_stitch_5b7cd_': 'clipjnt',
+    'clippoly_stitch_5b7cf_': 'clipjnt',
+    'clippoly_stitch_5b7e8_': 'clipjnt',
+    'clippoly_stitch_5b7f2_': 'clipjnt',
+    'clippoly_stitch_5b7eb_': 'clipjnt',
+    'clippoly_stitch_5b7f6_': 'clipjnt',
+    'clippoly_stitch_5b80f_': 'clipjnt',
+    'clippoly_stitch_5b833_': 'clipjnt',
+    'clippoly_stitch_5b861_': 'clipjnt',
+    'clippoly_stitch_5b877_': 'clipjnt',
+    'clippoly_stitch_5b881_': 'clipjnt',
+    'clippoly_stitch_5b8cd_': 'clipjnt',
+    'clippoly_stitch_5b883_': 'clipjnt',
+    'clippoly_stitch_5b8a6_': 'clipjnt',
+    'clippoly_stitch_5b8cb_': 'clipjnt',
+    'clippoly_stitch_5b8cf_': 'clipjnt',
+    'clippoly_stitch_5b8d3_': 'clipjnt',
+    'clippoly_stitch_5b905_': 'clipjnt',
+    'clippoly_stitch_5b906_': 'clipjnt',
+    'clippoly_stitch_5b90e_': 'clipjnt',
+    'clippoly_stitch_5bac7_': 'clipjnr',
+    'clippoly_stitch_5bace_': 'clipjnr',
+    'clippoly_stitch_5bb0a_': 'clipjnr',
+    'clippoly_stitch_5bb10_': 'clipjnr',
+    'clippoly_stitch_5bb18_': 'clipjnr',
+    'clippoly_stitch_5bb33_': 'clipjnr',
+    'clippoly_stitch_5bb5a_': 'clipjnr',
+    'clippoly_stitch_5bb7e_': 'clipjnr',
+    'clippoly_stitch_5bbac_': 'clipjnr',
+    'clippoly_stitch_5bbcc_': 'clipjnr',
+    'clippoly_stitch_5bbf1_': 'clipjnr',
+    'clippoly_stitch_5bc16_': 'clipjnr',
+    'clippoly_stitch_5bb1a_': 'clipjnr',
+    'clippoly_stitch_5bb1c_': 'clipjnr',
+    'clippoly_stitch_5bb35_': 'clipjnr',
+    'clippoly_stitch_5bb3f_': 'clipjnr',
+    'clippoly_stitch_5bb38_': 'clipjnr',
+    'clippoly_stitch_5bb43_': 'clipjnr',
+    'clippoly_stitch_5bb5c_': 'clipjnr',
+    'clippoly_stitch_5bb80_': 'clipjnr',
+    'clippoly_stitch_5bbae_': 'clipjnr',
+    'clippoly_stitch_5bbc4_': 'clipjnr',
+    'clippoly_stitch_5bbce_': 'clipjnr',
+    'clippoly_stitch_5bc1a_': 'clipjnr',
+    'clippoly_stitch_5bbd0_': 'clipjnr',
+    'clippoly_stitch_5bbf3_': 'clipjnr',
+    'clippoly_stitch_5bc18_': 'clipjnr',
+    'clippoly_stitch_5bc1c_': 'clipjnr',
+    'clippoly_stitch_5bc20_': 'clipjnr',
+    'clippoly_stitch_5bc3d_': 'clipjnr',
+    'clippoly_stitch_5bc52_': 'clipjnr',
+    'clippoly_stitch_5bc53_': 'clipjnr',
+    'clippoly_stitch_5bc5b_': 'clipjnr',
+    'clippoly_stitch_5be0a_': 'clipjnb',
+    'clippoly_stitch_5be11_': 'clipjnb',
+    'clippoly_stitch_5be4d_': 'clipjnb',
+    'clippoly_stitch_5be53_': 'clipjnb',
+    'clippoly_stitch_5be5b_': 'clipjnb',
+    'clippoly_stitch_5be76_': 'clipjnb',
+    'clippoly_stitch_5be9d_': 'clipjnb',
+    'clippoly_stitch_5bec1_': 'clipjnb',
+    'clippoly_stitch_5beef_': 'clipjnb',
+    'clippoly_stitch_5bf0f_': 'clipjnb',
+    'clippoly_stitch_5bf34_': 'clipjnb',
+    'clippoly_stitch_5bf59_': 'clipjnb',
+    'clippoly_stitch_5be5d_': 'clipjnb',
+    'clippoly_stitch_5be5f_': 'clipjnb',
+    'clippoly_stitch_5be78_': 'clipjnb',
+    'clippoly_stitch_5be82_': 'clipjnb',
+    'clippoly_stitch_5be7b_': 'clipjnb',
+    'clippoly_stitch_5be86_': 'clipjnb',
+    'clippoly_stitch_5be9f_': 'clipjnb',
+    'clippoly_stitch_5bec3_': 'clipjnb',
+    'clippoly_stitch_5bef1_': 'clipjnb',
+    'clippoly_stitch_5bf07_': 'clipjnb',
+    'clippoly_stitch_5bf11_': 'clipjnb',
+    'clippoly_stitch_5bf5d_': 'clipjnb',
+    'clippoly_stitch_5bf13_': 'clipjnb',
+    'clippoly_stitch_5bf36_': 'clipjnb',
+    'clippoly_stitch_5bf5b_': 'clipjnb',
+    'clippoly_stitch_5bf5f_': 'clipjnb',
+    'clippoly_stitch_5bf63_': 'clipjnb',
+    'clippoly_stitch_5bf95_': 'clipjnb',
+    'clippoly_stitch_5bf96_': 'clipjnb',
+    'clippoly_stitch_5bf9e_': 'clipjnb',
+})
+
+
+COMPILER_GROUP_PUBLIC_LAYOUTS = {
+    'expstr': (
+        ('store_extended_value', 0), ('store_extended_value_ecx', 10),
+        ('store_extended_value_edi_', 20),
+        ('store_extended_value_ebx_esi_', 30),
+        ('store_extended_value_ebx_ecx_', 40),
+        ('store_extended_value_edi_ebx_', 50),
+        ('store_extended_value_esi_eax_', 60),
+        ('store_extended_value_eax_edx_', 70),
+    ),
+    'rndsst': (('round_single_store', 0), ('round_double_overflow_mask', 10)),
+    'rtthunk': (
+        ('shutdown_all_streams_', 0),
+        ('fnop_', 12), ('skip_register_operation_', 12), ('skip_memory_operation_', 12),
+    ),
+}
+COMPILER_GROUP_PUBLIC_LAYOUTS['editor16'] = _editor.GROUP
+COMPILER_GROUP_PUBLIC_LAYOUTS['edpixels'] = _editor.PRIMITIVES
+COMPILER_GROUP_PUBLIC_LAYOUTS['slpcfg'] = (('setupslopevlin_', 0), ('setupslopevlin2_', 69))
+
+GROUPS = {
+    'transcol': (1542, ('transmaskvline_', 'transmaskvline2_')),
+    'stdwrap': (52, ('flushall_', 'flush_matching_streams_')),
+    'asciiup': (14, ('toupper_',)),
+    'clthunk': (5, ('close_',)),
+    'rtfclose': (68, ('fclose_', '__shutdown_stream_')),
+    'rtrecycl': (87, ('recycle_stream_', 'free_recycled_streams_')),
+    'rtatoi': (87, ('atoi_',)),
+    'rtstrlen': (25, ('strlen_',)),
+    'rtmemcpy': (37, ('memcpy_',)),
+    'rtfmemcp': (40, ('_fmemcpy_',)),
+    'dospath': (60, DOS_PATH_HELPERS),
+    'doserrno': (114, ('dosret0_', 'translate_exec_result_', 'set_dos_errno_')),
+    'fltint': (60, FLOAT_INTEGER_CONVERSIONS),
+    'initargv': (422, ('__Init_Argv_', '_SplitParms_')),
+    'delimmap': (62, ('__setbits_',)),
+    'strfind': (194, ('strstr_',)),
+    'rttok': (149, ('strtok_',)),
+    'rtstrchr': (26, ('strchr_',)),
+    'grcga': (389, CGA_CODE),
+    'sysmtype': (654, MONITOR_TYPES),
+    'plndraw': (99, PLANAR_DRAWING),
+    'vgapix': (290, VGA_PIXEL_ADDRESS),
+    'plan320': (190, PLANAR_PIXEL_ADDRESSES),
+    'gfxdos': (151, ('initialize_graphics_memory_windows_',)),
+    'upal': (533, BIOS_PALETTE_UPLOAD),
+    'portio': (33, PORT_IO),
+    **DESCRIPTOR_UNITS,
+    'rtread': (275, ('read_',)),
+    'rtwrite': (465, ('write_',)),
+    'dwrite': (124, ('write_stream_descriptor_',)),
+    **{obj: (LEAVES[name][1], (name,)) for name, obj in SPRITE_PATH_OBJECTS.items()},
+    **{unit: (75 * len(names), names) for unit, (_, names) in X87_POP_GROUPS.items()},
+    **{unit: (sum(size for _, size in ops), tuple(f'x87_target_{op}_' for op, _ in ops))
+       for unit, (_, ops) in X87_REGISTER_GROUPS.items()},
+    'fpuentr': (284, ('fxam_', 'frndint_', 'fchs_', 'fabs_', 'fnstsw_ax_', 'fnclex_', 'fnstcw_', 'f2xm1_', 'fsqrt_', 'fsin_', 'fcos_', 'fadd_sti_st0_', 'fmul_sti_st0_', 'fsubr_sti_st0_', 'fsub_sti_st0_', 'fdivr_sti_st0_', 'fdiv_sti_st0_')),
+    'fpuwmem': (14, ('fnstsw_m16_',)),
+    'fpustor': (34, ('fst_m32real_', 'fstp_m32real_')),
+    'fpudstr': (42, ('fst_m64real_', 'fstp_m64real_')),
+    'fcomsng': (56, ('fcom_m32real_', 'fcomp_m32real_')),
+    'fcomint': (56, ('ficom_m32int_', 'ficomp_m32int_')),
+    'fcomwrd': (60, ('ficom_m16int_', 'ficomp_m16int_')),
+    'fpuari': (186, ('fiadd_m32int_', 'fimul_m32int_', 'fisub_m32int_',
+                     'fisubr_m32int_', 'fidiv_m32int_', 'fidivr_m32int_')),
+    'fpuwrd': (198, ('fiadd_m16int_', 'fimul_m16int_', 'fisub_m16int_',
+                     'fisubr_m16int_', 'fidiv_m16int_', 'fidivr_m16int_')),
+    'fcomdbl': (64, ('fcom_m64real_', 'fcomp_m64real_')),
+    'fpudam': (132, ('fadd_m64real_', 'fmul_m64real_', 'fld_m64real_')),
+    'fpudsv': (140, ('fsub_m64real_', 'fsubr_m64real_', 'fdiv_m64real_', 'fdivr_m64real_')),
+    'ini387': (10, EMULATOR_CALLBACKS),
+    'hook387': (291, HOOK_CALLBACKS),
+    'rtthunk': (17, DOS_RUNTIME_TRANSFERS),
+    'exitwrap': (46, DOS_EXIT_WRAPPERS),
+    'printfmt': (40, FORMATTED_OUTPUT),
+    'rtcommon': (11, ('__CommonInit_',)),
+    'noefgfmt': (18, ('_no_support_loaded_',)),
+    'fmtsp': (67, ('sprintf_putc_', 'sprintf_')),
+    'cenvarg': (412, PROCESS_MEMBERS['cenvarg'][0]),
+    'spl': (30, PROCESS_MEMBERS['spl'][0]),
+    'splp': (22, PROCESS_MEMBERS['splp'][0]),
+    'spve': (886, PROCESS_MEMBERS['spve'][0]),
+    'spvp': (14, PROCESS_MEMBERS['spvp'][0]),
+    'spvpe': (305, PROCESS_MEMBERS['spvpe'][0]),
+    'system': (105, PROCESS_MEMBERS['system'][0]),
+    'makepath': (221, PROCESS_MEMBERS['makepath'][0]),
+    'split2': (205, PROCESS_MEMBERS['split2'][0]),
+    'enterdb': (38, PROCESS_MEMBERS['enterdb'][0]),
+    'getenv': (90, PROCESS_MEMBERS['getenv'][0]),
+    'save8087': (1, PROCESS_MEMBERS['save8087'][0]),
+    'fprtf': (150, ('file_putc_', '__fprtf_')),
+    'rtitoa': (138, ('utoa_', 'itoa_')),
+    'rtltoa': (137, ('ultoa_', 'ltoa_')),
+    'rtstric': (57, ('stricmp_',)),
+    'rtnicmp': (87, ('strnicmp_',)),
+    'rtmemmv': (76, ('memmove_',)),
+    'rtmemst': (24, ('memset_',)),
+    'rtopen': (590, DOS_OPEN),
+    'rtclose': (140, ('close_file_', 'freopen_')),
+    'rtdocls': (137, ('__doclose_',)),
+    'rttmp': (117, ('hex_digit_', '__MkTmpFile_')),
+    'd_getvec': (52, ('_dos_getvect_',)),
+    'd_setvec': (43, ('_dos_setvect_',)),
+    'openflag': (180, ('__open_flags_',)),
+    'heapul': (257, NEAR_HEAP_BOOKKEEPING),
+    'heaprsz': (259, NEAR_HEAP_RESIZE),
+    'heapall': (594, NEAR_HEAP_ALLOCATE),
+    'dosacc': (59, DOS_ACCESS),
+    'timerirq': (158, TIMER_IRQ_MASK),
+    'audiocmd': (446, AUDIO_COMMAND_WRAPPERS),
+    'windi': (106, WINDOWS_DRIVER_INTERRUPT),
+    'gdt': (63, GET_DRIVER_TABLES),
+    'qwin': (72, QUERY_DRIVER_INFO),
+    'sdc': (54, SET_DRIVER_CALLBACK),
+    'rds': (46, RELEASE_DOS_SELECTOR),
+    'heaprnd': (119, HEAP_REQUEST_ROUTINES),
+    'nmemneed': (3, ('__nmemneed_',)),
+    'rtncpy': (37, ('strncpy_',)),
+    'rtncmp': (41, ('strncmp_',)),
+    'catseg': (51, STRCAT_INTRINSIC),
+    'rtstrcpy': (31, ('strcpy_',)),
+    'serstop': (123, ('shutdown_serial_network_',)),
+    'joinnet': (236, ('send_network_join_request_',)),
+    'ipxsock': (214, ('set_network_socket_',)),
+    'savboard': (582, ('save_level_and_load_board_', 'discard_level_and_load_board_')),
+    'levrest': (220, ('restore_level_modifications_',)),
+    'levsave': (206, ('save_level_modifications_',)),
+    'rtstrupr': (31, ('strupr_',)),
+    'intabs': (7, ('abs_',)),
+    'absaddr': (6, ('fpu_address_absolute_context_',)),
+    'cosine': (13, ('cosine_extended',)),
+    'tanext': (13, ('tangent_extended',)),
+    'expstr': (80, ('extend_single_store_',)),
+    'rndsst': (24, ('round_single_store_', 'round_double_overflow_mask_')),
+    'rtirq': (5, ('__null_int23_exit_', '_disable_', '_enable_')),
+    'dosstate': (16, ('_heapenable_',)),
+    'pspsel': (6, ('getpid_',)),
+    'gamekeys': (1078, ('rotate_network_lead_player_', 'install_keyboard_interrupt_',
+                        'restore_keyboard_interrupt_', 'keyboard_interrupt_', 'sectors_share_portal_')),
+    'loadslot': (5432, ('read_game_data_',)),
+    'saveslot': (5409, ('write_game_data_',)),
+    'gcursor': (343, GRAPH_CURSOR),
+    'slpcfg': (140, ('setupslopevlin_', 'setupslopevlin2_')),
+    'gfxasp': (96, ('reset_graphics_aspect_settings_',)),
+    'windfunc': (858, WINDOW_COORDINATES),
+    'viewbdf': (201, ('draw_view_border_',)),
+    'sttext': (197, ('draw_status_message_',)),
+    'xmsg': (34, ('__exit_with_msg_', '__fatal_runtime_error_')),
+    'strmbuf': (168, ('detect_terminal_', 'allocate_stream_buffer_')),
+    'rtfread': (458, ('fread_',)),
+    'rtfwrite': (487, ('fwrite_',)),
+    'rtfgetc': (355, ('fgetc_', 'refill_and_get_character_', 'fill_buffer_')),
+    'rtinitst': (120, ('initialize_standard_streams_',)),
+    'rtflush': (239, ('flush_stream_', 'ftell_')),
+    'rtclidx': (87, CLOSE_STREAMS),
+    'rtfseek': (318, ('seek_within_buffer_', 'fseek_')),
+    'rtdoopen': (237, ('__doopen_', '_fsopen_', 'fopen_')),
+    'rtdiv': (56, ('div_',)),
+    'rtlseek': (65, ('lseek_',)),
+    'rtstack': (9, ('stackavail_',)),
+    'rtcmain': (79, ('__CMain',)),
+    'crtinit': (75, ('__InitRtns',)),
+    'crtfinal': (79, ('__FiniRtns',)),
+    'outtext': (686, TEXT_OUTPUT),
+    'gfxconf': (695, GRAPH_CONFIG),
+    'vidmode': (1853, VIDEO_MODES),
+    'hercprog': (170, ('program_hercules_graphics_',)),
+    'setmode': (193, BIOS_MODES),
+    'setrows': (1383, TEXT_MODES),
+    'erraddr': (12, ('__get_errno_ptr_', '__get_doserrno_ptr_')),
+    'palfade': (1605, PALETTE_FADE),
+    'asciilow': (14, ('tolower_',)),
+    'fltedge': (14, ('float_positive_zero_', 'float_largest_finite_')),
+    'frmtime': (145, FRAME_TIMING),
+    'raspatch': (504, RASTER_SETUP),
+    'sprlists': (1152, SPRITE_LISTS),
+    'krecip': (60, ('krecip_',)),
+    'sprsetup': (138, SPRITE_COLUMN_SETUP),
+    'revspan': (87, ('setup_sprite_horizontal_reverse_',)),
+    'rtfputc': (164, ('fputc_',)),
+    'sectwall': (170, ('sectorofwall_',)),
+    'viewang': (123, ('rebuild_view_angle_table_',)),
+    'setview': (631, ('setview_', 'setaspect_')),
+    'sqrtinit': (144, ('initksqrt_',)),
+    'tilecopy': (336, ('copytilepiece_',)),
+    'prepmir': (712, ('preparemirror_',)),
+    'loadart': (1321, ('loadtile_', 'allocatepermanenttile_', 'load_art_files_')),
+    'wallproj': (3752, ('owallmost_', 'wallmost_')),
+    'planes': (3281, ('ceilscan_', 'florscan_')),
+    'grougeom': (330, ('grouscan_tile_geometry_',)),
+    'setenvp': (212, ('__setenvp_',)),
+    'hline': (565, ('hline_',)),
+    'prepwall': (919, ('prepwall_',)),
+    'rooms': (1088, ('drawrooms_',)),
+    'wallcols': (6219, ('wallscan_', 'maskwallscan_')),
+    'transwal': (440, ('transmaskwallscan_',)),
+    'cmpmir': (1192, ('completemirror_',)),
+    'chk8087': (132, CHECK_8087),
+    'pcminput': (8000, PCM_INPUT),
+    'walfrnt': (532, ()),
+    'vizporta': (482, ('cansee_',)),
+    'egatext': (690, ('draw_ega_text_',)),
+    'scrntxt': (519, ('draw_screen_text_',)),
+    'rotspr': (555, ('rotatesprite_',)),
+    'palookmk': (462, ('makepalookup_',)),
+    'cliplins': (4814, ('clipmove_', 'getcliplines_')),
+    'palinit': (968, ('initialize_color_lookup_', 'getclosestcol_')),
+    'setxmode': (1528, ('setxmode_',)),
+    'vgavtime': (403, ('set_vga_vertical_timing_',)),
+    'viewtile': (377, ('setviewtotile_',)),
+    'viewback': (309, ('setviewback_',)),
+    'setbrigh': (318, ('setbrightness_',)),
+    'prjhit': (941, ('apply_projectile_hit_', 'update_projectiles_')),
+    'actmove': (326, ('move_actor_',)),
+    'proxupd': (361, ('update_proximity_sprites_',)),
+    'sprseq': (477, ('update_sprite_sequence_state_',)),
+    'peffspn': (374, ('spawn_counted_player_effect_',)),
+    'telterm': (334, ('check_teleport_terminals_',)),
+    'savemap': (378, ('save_build_map_',)),
+    'loadmap': (401, ('load_build_map_',)),
+    'slphgt': (823, ('getceilzofslope_', 'getflorzofslope_', 'getzsofslope_')),
+    'vidshut': (236, ('shutdown_video_engine_',)),
+    'tilerot': (180, ('squarerotatetile_',)),
+    'rotpoint': (146, ('rotatepoint_',)),
+    'neighz': (208, ('nextsectorneighborz_',)),
+    'keepaway': (167, ('keepaway_',)),
+    'bfront': (154, ('bunchfront_',)),
+    'dragpt': (253, ('dragpoint_', 'lastwall_')),
+    **HMI_GROUPS,
+    'dosint': (52, ('int386x_', 'int386_')),
+    'pcmaudio': (2408, (
+        'output_signed_8_', 'output_signed_16_',
+        'output_unsigned_8_', 'output_unsigned_16_',
+        'output_stereo_signed_8_', 'output_stereo_signed_16_',
+        'output_stereo_unsigned_8_', 'output_stereo_unsigned_16_',
+        'output_swapped_mono_signed_8_', 'output_swapped_mono_signed_16_',
+        'output_swapped_mono_unsigned_8_', 'output_swapped_mono_unsigned_16_',
+        'output_swapped_stereo_signed_8_', 'output_swapped_stereo_signed_16_',
+        'output_swapped_stereo_unsigned_8_', 'output_swapped_stereo_unsigned_16_',
+        'output_clipped_mono_signed_8_', 'output_clipped_mono_signed_16_',
+        'output_clipped_mono_unsigned_8_', 'output_clipped_mono_unsigned_16_',
+        'output_clipped_stereo_signed_8_', 'output_clipped_stereo_signed_16_',
+        'output_clipped_stereo_unsigned_8_', 'output_clipped_stereo_unsigned_16_',
+        'output_clipped_swapped_mono_signed_8_', 'output_clipped_swapped_mono_signed_16_',
+        'output_clipped_swapped_mono_unsigned_8_', 'output_clipped_swapped_mono_unsigned_16_',
+        'output_clipped_swapped_stereo_signed_8_', 'output_clipped_swapped_stereo_signed_16_',
+        'output_clipped_swapped_stereo_unsigned_8_', 'output_clipped_swapped_stereo_unsigned_16_',
+    )),
+    'transmod': (254, TRANSLUCENCY_MODES),
+    'panreg': (73, ('register_pan_sector_',)),
+    'pickup': (2185, ('refresh_inventory_', 'interact_with_sector_sprites_')),
+    'loadpal': (281, ('load_palette_tables_',)),
+    'mouse': (90, ('initialize_mouse_', 'getmousevalues_')),
+    'faketick': (1347, ('faketimerhandler_',)),
+    'inpsnap': (129, ('snapshot_input_',)),
+    'outqueue': (58, ('getoutputcirclesize_',)),
+    'netready': (126, ('broadcast_network_ready_',)),
+    'itemsel': (334, TEXT_ARCHIVE),
+    'cdaudio': (2295, CD_AUDIO),
+    'dpmirm': (239, ('dpmi_real_mode_interrupt_',)),
+    'dpmifar': (292, ('dpmi_real_mode_far_call_',)),
+    'vesabios': (751, VESA_BIOS),
+    'mvspr': (311, ('move_sprite_',)),
+    'floupd': (433, ('update_float_sprites_', 'spawn_float_sprite_')),
+    'rtleaf': (7, RUNTIME_HELPERS),
+    'grstack': (6, ('graphics_stack_limit_',)),
+    'labs': (7, ('labs_',)),
+    'rttell': (17, ('tell_',)),
+    'randcrt': (58, RANDOM_NUMBER),
+    'errno': (59, ERROR_SETTERS),
+    'flatsp': (387, ('flatten_sprite_', 'crush_sprite_')),
+    'rtprint': (34, ('print_runtime_message_',)),
+    'exitcb': (55, ('run_exit_callbacks_',)),
+    'exitreg': (60, ('register_exit_callback_',)),
+    'plyrdist': (106, PLAYER_DISTANCE),
+    'sprpos': (98, ('setsprite_',)),
+    'cfgunit': (2836, CONFIGURATION),
+    'audset': (175, AUDIO_SETTINGS),
+    'demomenu': (42, DEMO_MENU),
+    'mouseui': (1316, MOUSE_MENU),
+    'ctlmenu': (279, LIMITS_MENU),
+    'keyunit': (889, KEY_BINDINGS),
+    'boardvp': (209, ('initialize_board_sprite_state_',)),
+    'gameinit': (514, ('preload_game_tiles_', 'initialize_game_subsystems_')),
+    'ripinit': (181, ('initialize_ripple_tables_',)),
+    'statadj': (203, ('adjust_status_value_',)),
+    'vidcfg': (376, VIDEO_SETTINGS),
+    'hitdisp': (132, ('dispatch_hit_event_',)),
+    'vesapage': (228, VESA_PAGE),
+    'weapover': (169, ('draw_weapon_overlay_',)),
+    'telepspr': (182, ('teleport_sprite_',)),
+    'boardact': (737, ('restore_board_actor_sprites_', 'report_game_error_')),
+    'blast': (532, ('apply_sprite_blast_',)),
+    'playrec': (475, ('run_recorded_session_',)),
+    'netrsync': (335, ('synchronize_network_players_',)),
+    'boardfin': (723, ('finalize_board_state_',)),
+    'spawnpos': (507, ('find_spawn_position_',)),
+    'telepdst': (501, ('resolve_teleport_destination_',)),
+    'vesares': (32, ('reset_vesa_state_',)),
+    'gamecfg': (532, GAME_CONFIG),
+    'engheap': (10, ENGINE_HEAP),
+    'crushvw': (109, CRUSH_VIEW),
+    'presinp': (191, ('presentation_reset_', 'presentation_input_')),
+    'presgrp': (3657, PRESENTATION),
+    'intdraw': (129, ('dointerpolations_', 'restoreinterpolations_')),
+    'interp': (200, ('setinterpolation_', 'stopinterpolation_', 'updateinterpolations_')),
+    'anim': (148, ('getanimationgoal_', 'setanimation_')),
+    'dispatch': (127, ('dispatch_menu_', 'main_step_d_')),
+    'frameprf': (700, ('main_run_', 'main_load_selection_', 'game_loop_')),
+    'startgrp': (272, ('main_prepare_callback_', 'main_')),
+    'ceilspr': (1157, ('ceilspritescan_', 'ceilspritehline_')),
+    'sprmake': (595, ('append_sprite_event_', 'remove_listed_sprite_', 'lookup_record_value_',
+                      'lookup_type_index_', 'spawn_sprite_at_position_')),
+    'slopes': (425, ('alignceilslope_', 'alignflorslope_')),
+    'vgapal': (50, ('wait_vertical_retrace_', 'write_vga_palette_')),
+    'editor16': (6596, ()),
+    'edpixels': (40, ()),
+}
+
+
+OBJECT_NAMES['fread_'] = 'rtfread'
+OBJECT_NAMES['fwrite_'] = 'rtfwrite'
+OBJECT_NAMES['read_'] = 'rtread'
+OBJECT_NAMES['write_'] = 'rtwrite'
+OBJECT_NAMES['interact_with_sector_sprites_'] = 'pickup'
+
+
+def verify_group_layout(blob, size, layout):
+    """Require one complete CODE group and exact public offsets, including tails."""
+    from match_objects import read_code_object
+    segments, publics = read_code_object(blob)
+    code_segments = [i for i, segment in enumerate(segments[1:], 1) if segment['cls'] == 'CODE']
+    if len(code_segments) != 1:
+        raise ValueError('Expected exactly one group CODE segment')
+    segment = code_segments[0]
+    if len(segments[segment]['data']) != size:
+        raise ValueError('Unexpected group CODE size')
+    expected = sorted((segment, offset, symbol) for symbol, offset in layout)
+    if sorted(publics) != expected:
+        raise ValueError('Group public names/offsets differ from original layout')
+    if any(item['data'] for i, item in enumerate(segments[1:], 1) if i != segment):
+        raise ValueError('Group must keep non-code data external')
+
+
+def verify_handler_segments(blob, handlers, group):
+    """Require one complete segment per handler and no unowned data."""
+    segments, publics = read_object(blob)
+    if tuple(name for _, _, name in publics) != tuple(handlers):
+        raise ValueError(f'{group} public order differs')
+    seen = set()
+    for seg, start, name in publics:
+        if (seg in seen or start or not 0 < seg < len(segments) or segments[seg]['cls'] != 'CODE'
+                or len(segments[seg]['data']) != handlers[name][1]):
+            raise ValueError(f'Invalid {group} segment for ' + name)
+        seen.add(seg)
+    if any(s and s['data'] and i not in seen for i, s in enumerate(segments)):
+        raise ValueError(f'{group} handler object has unowned bytes')
+    return segments, publics
+
+
+def verify_board_segments(blob, numbers):
+    """WLINK consumes /zm sections in physical order, opposite the PUBDEFs."""
+    expected = [f'update_board_{n}_script_' for n in numbers]
+    handlers = {name: LEAVES[name] for name in reversed(expected)}
+    segments, publics = verify_handler_segments(blob, handlers, 'Level script')
+    ordered = sorted(publics)
+    if [name for _, _, name in ordered] != expected:
+        raise ValueError('Level script segment order differs')
+    for seg, _, name in ordered:
+        if name in EMPTY_LEVEL_SCRIPTS and bytes(segments[seg]['data']) != b'\xc3':
+            raise ValueError('Empty script must return independently')
+
+
+def presentation_raw():
+    return LEAVES[PRESENTATION[0]][0] - PRESENTATION_PREFIX
+
+
+def verify_compiler_groups(exe, directory, names=None):
+    from verify_runtime_tables import UNITS as runtime_units, sections as runtime_sections
+    from verify_menu_records import WITH_CODE, code_constants
+    selected = lambda name: names is None or name in names
+    if selected('fpud9reg'):
+        verify_handler_segments((directory / 'fpud9reg.obj').read_bytes(), X87_D9_HANDLERS, 'D9')
+    if selected('fpuxfer'):
+        verify_handler_segments((directory / 'fpuxfer.obj').read_bytes(), X87_EXTENDED_HANDLERS, 'transfer')
+    if selected('fpurstat'):
+        verify_handler_segments((directory / 'fpurstat.obj').read_bytes(), X87_STATE_HANDLERS, 'state')
+    for name, (size, symbols) in GROUPS.items():
+        if not selected(name):
+            continue
+        # The compiler packs these functions into one segment. The executable
+        # can place the same functions apart, with other routines between them.
+        layout = []
+        offset = PRESENTATION_PREFIX if name == 'presgrp' else 0
+        if name in ('rtitoa', 'rtltoa'):
+            offset = len(RADIX_ALPHABET)
+            if LEAVES[symbols[1]][0] != sum(LEAVES[symbols[0]]):
+                raise ValueError(f'{name} must stay contiguous')
+        if name == 'vidcfg':
+            layout.append(('_video_mode_default', 0))
+            offset = 8
+        if name + '.obj' in PCM_TABLES:
+            direction, _ = PCM_TABLES[name + '.obj']
+            layout.append((f'_audio_{direction}_dispatch', 0))
+            offset = PCM_TABLE_SIZE
+        for symbol in symbols:
+            if name == 'presgrp' and LEAVES[symbol][0] != presentation_raw() + offset:
+                raise ValueError('Presentation group must stay contiguous')
+            # Intact units must match all public positions relative to their first symbol.
+            contiguous = name in GRAPH_STATE_UNITS or name in PROCESS_MEMBERS or name in HMI_GROUPS
+            contiguous = contiguous or name in DESCRIPTOR_UNITS or name in (
+                'hook387', 'xmsg', 'fprtf', 'initargv', 'chk8087', 'outtext', 'setrows', 'grcga', 'setmode', 'gfxbits', 'windfunc',
+                'gfxconf', 'gcursor',
+                'cfgunit', 'sprlists', 'sprmake', 'keyunit', 'itemsel', 'cdaudio', 'gameinit', 'frameprf',
+                'demomenu', 'mouseui', 'ctlmenu', 'rtfgetc', 'rtfseek', 'stdwrap', 'rtfclose',
+                'rtrecycl', 'errno', 'rtdoopen', 'rtclose', 'rttmp', 'strmbuf', 'rtflush')
+            if contiguous and LEAVES[symbol][0] != LEAVES[symbols[0]][0] + offset:
+                raise ValueError(f'{name} must stay contiguous')
+            layout.append((symbol, offset))
+            offset += (CONTROL_LEAVES.get(symbol) or LEAVES[symbol])[1]
+        if name in COMPILER_GROUP_PUBLIC_LAYOUTS:
+            verify_group_layout((directory/(name+'.obj')).read_bytes(), size, list(COMPILER_GROUP_PUBLIC_LAYOUTS[name]))
+            continue
+        if offset != size:
+            raise ValueError(f'Unexpected span sizes for {name}')
+        if name == 'grcga':
+            if layout != [(symbol, CGA_PRIVATE[symbol]) for symbol in CGA_CODE]:
+                raise ValueError('CGA driver function order differs')
+            bind_cga_devices((directory / 'grcga.obj').read_bytes())
+            continue
+        if name in WITH_CODE:
+            code_constants(name, (directory / (name + '.obj')).read_bytes(), layout)
+            continue
+        if name == 'keyunit':
+            from verify_key_bindings import sections
+            sections((directory/'keyunit.obj').read_bytes(), layout=layout)
+            continue
+        if name == 'gfxconf':
+            from verify_plain_data import configuration_tables
+            configuration_tables((directory / 'gfxconf.obj').read_bytes(), layout)
+            continue
+        if name == 'windfunc':
+            # LPUBDEFs are private. Pin their names and offsets with the full
+            # member, then enforce the corresponding order in the exact image.
+            from match_objects import read_code_object
+            from verify_c_leaf import check_runtime_member
+            blob = (directory / 'windfunc.obj').read_bytes()
+            check_runtime_member(blob, symbols[0])
+            parts, actual = read_code_object(blob)
+            scales = ('_YScale1', '_XScale1', '_YScale2', '_XScale2')
+            if (actual != [(1, off, sym) for sym, off in layout]
+                    or [(s['cls'], len(s['data'])) for s in parts[1:] if s['data']] != [('CODE', size), ('BSS', 16)]
+                    or any(DATA_OFFSETS[k] != DATA_OFFSETS[scales[0]] + 4*i for i, k in enumerate(scales))):
+                raise ValueError('Unexpected GRAPH coordinate layout')
+            continue
+        if name == 'erraddr':
+            # The two exported error slots belong to BSS, outside stored DATA.
+            from match_objects import read_code_object
+            from verify_c_leaf import check_runtime_member
+            blob = (directory / 'erraddr.obj').read_bytes()
+            check_runtime_member(blob, '__get_errno_ptr_')
+            parts, actual = read_code_object(blob)
+            expected = [(1, off, sym) for sym, off in layout] + [(5, 0, '__doserrno'), (5, 4, '_errno')]
+            if (actual != expected or len(parts[1]['data']) != size
+                    or parts[5]['cls'] != 'BSS' or len(parts[5]['data']) != 8
+                    or DATA_OFFSETS['_errno'] != DATA_OFFSETS['__doserrno'] + 4):
+                raise ValueError('Unexpected runtime error slots')
+            continue
+        if name in runtime_units:
+            runtime_sections(name, (directory / (name + '.obj')).read_bytes(), layout=layout)
+            continue
+        if name in ('hmindet', 'hmiimage'):
+            from verify_hmi_state import sections
+            sections(name, (directory / (name + '.obj')).read_bytes(), layout=layout)
+            continue
+        verify_group_layout((directory/(name+'.obj')).read_bytes(), size, layout)
+    for name,size,public in (('tvmodes',43,'tile_modes_context_'),('adjpstat',308,'adjust_player_status_')):
+        if selected(name):
+            verify_group_layout((directory/(name+'.obj')).read_bytes(),size,[(public,0)])
+    # The local insertion candidates are only present to preserve Watcom's shared tail.
+    if selected('bplanes'):
+        from bind_board_pulse_planes import verify_context
+        verify_context((directory/'bplanes.obj').read_bytes())
+    if selected('bpprims'):
+        from bind_board_pulse_primitives import verify_context
+        verify_context((directory/'bpprims.obj').read_bytes())
+    if selected('benvpuls'):
+        from bind_board_pulse_sections import verify_context
+        verify_context((directory/'benvpuls.obj').read_bytes())
+    if selected('pentfld'):
+        from bind_player_entry_fields import verify_context
+        verify_context((directory/'pentfld.obj').read_bytes())
+    if selected('pentinp'):
+        from bind_player_entry_input import verify_context
+        verify_context((directory/'pentinp.obj').read_bytes())
+    if selected('pactfld'):
+        from bind_player_activation_fields import verify_context
+        verify_context((directory/'pactfld.obj').read_bytes())
+    if selected('pactile'):
+        from bind_player_activation_tiles import verify_context
+        verify_context((directory/'pactile.obj').read_bytes())
+    if selected('pvtarg'):
+        from bind_player_vertical_target_fields import verify_context
+        verify_context((directory/'pvtarg.obj').read_bytes())
+    if selected('pvinput'):
+        from bind_player_vertical_input_fields import verify_context
+        verify_context((directory/'pvinput.obj').read_bytes())
+    if selected('pvwater'):
+        from bind_player_vertical_water_fields import verify_context
+        verify_context((directory/'pvwater.obj').read_bytes())
+    if selected('pposfld'):
+        from bind_player_pose_fields import verify_context
+        verify_context((directory/'pposfld.obj').read_bytes())
+    if selected('pusefld'):
+        from bind_player_use_fields import verify_context
+        verify_context((directory/'pusefld.obj').read_bytes())
+    if selected('rtimed'):
+        from bind_render_gameplay_timed import verify_context
+        verify_context((directory/'rtimed.obj').read_bytes())
+    if selected('rworld'):
+        from bind_render_gameplay_world import verify_context
+        verify_context((directory/'rworld.obj').read_bytes())
+    if selected('rselect'):
+        from bind_render_gameplay_selection import verify_context
+        verify_context((directory/'rselect.obj').read_bytes())
+    if selected('rangle'):
+        from bind_render_gameplay_angle import verify_context
+        verify_context((directory/'rangle.obj').read_bytes())
+    if selected('rangsum'):
+        from bind_render_camera_angle_sum import verify_context
+        verify_context((directory/'rangsum.obj').read_bytes())
+    if selected('rcamera'):
+        from bind_render_gameplay_coordinates import verify_context
+        verify_context((directory/'rcamera.obj').read_bytes())
+    if selected('rcamfld'):
+        from bind_render_camera_z_fields import verify_context
+        verify_context((directory/'rcamfld.obj').read_bytes())
+    if selected('rsetup'):
+        from bind_render_gameplay_setup import verify_context
+        verify_context((directory/'rsetup.obj').read_bytes())
+    if selected('rmid'):
+        from bind_render_gameplay_middle import verify_context
+        verify_context((directory/'rmid.obj').read_bytes())
+    if selected('rfinish'):
+        from bind_render_gameplay_finish import verify_context
+        verify_context((directory/'rfinish.obj').read_bytes())
+    if selected('closehit'):
+        from bind_render_gameplay_close_hit import verify_context
+        verify_context((directory/'closehit.obj').read_bytes())
+    if selected('vpcase'):
+        from bind_viewport_case_values import verify_context
+        verify_context((directory/'vpcase.obj').read_bytes())
+    if selected('vport'):
+        from bind_render_gameplay_viewport import verify_context
+        verify_context((directory/'vport.obj').read_bytes())
+    if selected('vwzfld'):
+        from bind_render_world_z_field import verify_context
+        verify_context((directory/'vwzfld.obj').read_bytes())
+    if selected('rlfinish'):
+        from bind_render_listener_finish import verify_context
+        verify_context((directory/'rlfinish.obj').read_bytes())
+    if selected('rlisten'):
+        from bind_render_listener_rank import verify_context
+        verify_context((directory/'rlisten.obj').read_bytes())
+    if selected('rsector'):
+        from bind_render_sector_visibility import verify_context
+        verify_context((directory/'rsector.obj').read_bytes())
+    if selected('rclip'):
+        from bind_render_overlay_clip import verify_context
+        verify_context((directory/'rclip.obj').read_bytes())
+    if selected('rweapon'):
+        from bind_render_gameplay_weapon import verify_context
+        verify_context((directory/'rweapon.obj').read_bytes())
+    if selected('rparam'):
+        from bind_render_player_parameter import verify_context
+        verify_context((directory/'rparam.obj').read_bytes())
+    if selected('rviewfld'):
+        from bind_render_gameplay_view_fields import verify_context
+        verify_context((directory/'rviewfld.obj').read_bytes())
+    if selected('rview'):
+        from bind_render_gameplay_view import verify_context
+        verify_context((directory/'rview.obj').read_bytes())
+    if selected('rhud'):
+        from bind_render_gameplay_hud import verify_context
+        verify_context((directory/'rhud.obj').read_bytes())
+    if selected('pptail'):
+        from bind_player_prefix_tail_fields import verify_context
+        verify_context((directory/'pptail.obj').read_bytes())
+    if selected('pprefix'):
+        from bind_player_prefix_fields import verify_context
+        verify_context((directory/'pprefix.obj').read_bytes())
+    if selected('phlane'):
+        from bind_player_horizontal_lane_fields import verify_context
+        verify_context((directory/'phlane.obj').read_bytes())
+    if selected('pweap'):
+        from bind_player_weapon_sections import verify_context
+        verify_context((directory/'pweap.obj').read_bytes())
+    if selected('pactiv'):
+        from bind_player_activation_sections import verify_context
+        verify_context((directory/'pactiv.obj').read_bytes())
+    if selected('puse'):
+        from bind_player_use_sections import verify_context
+        verify_context((directory/'puse.obj').read_bytes())
+    if selected('ppose'):
+        from bind_player_pose_sections import verify_context
+        verify_context((directory/'ppose.obj').read_bytes())
+    if selected('pzmove'):
+        from bind_player_z_sections import verify_context
+        verify_context((directory/'pzmove.obj').read_bytes())
+    if selected('pvert'):
+        from bind_player_vertical_sections import verify_context
+        verify_context((directory/'pvert.obj').read_bytes())
+    if selected('pmouse'):
+        from bind_player_mouse_sections import verify_context
+        verify_context((directory/'pmouse.obj').read_bytes())
+    if selected('pentry'):
+        from bind_player_entry_sections import verify_context
+        verify_context((directory/'pentry.obj').read_bytes())
+    if selected('pstrafe'):
+        from bind_player_strafe_sections import verify_context
+        verify_context((directory/'pstrafe.obj').read_bytes())
+    if selected('pgeom'):
+        from bind_player_geometry_sections import verify_context
+        verify_context((directory/'pgeom.obj').read_bytes())
+    if selected('pgfields'):
+        from bind_player_geometry_fields import verify_context
+        verify_context((directory/'pgfields.obj').read_bytes())
+    if selected('phoriz'):
+        from bind_player_horizontal_sections import verify_context
+        verify_context((directory/'phoriz.obj').read_bytes())
+    if selected('pmfields'):
+        from bind_player_motion_fields import verify_context
+        verify_context((directory/'pmfields.obj').read_bytes())
+    if selected('blatemov'):
+        from bind_board_late_sections import verify_context
+        verify_context((directory/'blatemov.obj').read_bytes())
+    if selected('blatefld'):
+        from bind_board_late_fields import verify_context
+        verify_context((directory/'blatefld.obj').read_bytes())
+    if selected('bhinge'):
+        from bind_board_hinge_sections import verify_context
+        verify_context((directory/'bhinge.obj').read_bytes())
+    if selected('bhgfield'):
+        from bind_board_hinge_fields import verify_context
+        verify_context((directory/'bhgfield.obj').read_bytes())
+    if selected('bmovsect'):
+        from bind_board_moving_sections import verify_context
+        verify_context((directory/'bmovsect.obj').read_bytes())
+    if selected('bmfields'):
+        from bind_board_moving_fields import verify_context
+        verify_context((directory/'bmfields.obj').read_bytes())
+    if selected('bpanctx'):
+        from bind_board_panning_sections import verify_context
+        verify_context((directory/'bpanctx.obj').read_bytes())
+    if selected('bteleprt'):
+        from bind_board_teleport_sections import verify_context
+        verify_context((directory/'bteleprt.obj').read_bytes())
+    if selected('benvmdl'):
+        from bind_board_environment_sections import verify_context
+        verify_context((directory/'benvmdl.obj').read_bytes())
+    if selected('pcminput'):
+        from pcm_byte_layout import verify_context
+        verify_context((directory/'pcminput.obj').read_bytes())
+    if selected('puframe'):
+        verify_group_layout((directory/'puframe.obj').read_bytes(), 61,
+                            [('stack_read_dx_', 0), ('stack_read_dy_', 5), ('stack_store_neighbor_', 10), ('stack_read_pass_', 15), ('stack_store_pass_cx_', 20), ('stack_store_pass_bx_', 25), ('stack_read_queue_index_', 30), ('stack_store_queue_index_', 36), ('stack_store_dx_', 41), ('stack_store_dy_', 46), ('stack_read_dy_bx_', 51), ('stack_read_dx_dx_', 56)])
+    if selected('pushmove'):
+        verify_group_layout((directory/'pushmove.obj').read_bytes(), 999, [('pushmove_', 0)])
+    for name, size, public in (('sectpuz', 933, 'update_level_sector_puzzle_'),
+                               ('puzact', 929, 'puzzle_activation_context_')):
+        if selected(name):
+            verify_group_layout((directory/(name+'.obj')).read_bytes(), size, [(public, 0)])
+    for _routine in SAVE_FIELD_LAYOUT['routines']:
+        if selected(_routine['object']):
+            _runs = _routine['runs']
+            verify_group_layout((directory/(_routine['object']+'.obj')).read_bytes(),
+                                sum(row['public_size'] for row in _runs),
+                                [(row['public'], row['public_start']) for row in _runs])
+    if selected('svbytes'):
+        verify_group_layout((directory/'svbytes.obj').read_bytes(),
+                            SAVE_BYTE_LAYOUT['object_size'], SAVE_BYTE_LAYOUT['public_layout'])
+    for _object in COMPILER_CONTEXT_OBJECTS:
+        if selected(_object['object']):
+            verify_group_layout((directory/(_object['object']+'.obj')).read_bytes(),
+                                _object['size'], [(row['public'],row['start']) for row in _object['contexts']])
+    if selected('ripflow'):
+        verify_group_layout((directory/'ripflow.obj').read_bytes(), 855,
+                            [('animate_ripple_texture_', 0)])
+    if selected('enclatch'):
+        verify_group_layout((directory/'enclatch.obj').read_bytes(), 1409, [('encounter_latch_context_', 160)])
+    for context in ENCOUNTER_SPAWN_LAYOUT['contexts']:
+        if selected(context['object']):
+            prefix = context.get('prefix', 160)
+            verify_group_layout((directory/(context['object']+'.obj')).read_bytes(), prefix+context['size'], [(context['public'], prefix)])
+    if selected('actorcfg'):
+        verify_group_layout((directory/'actorcfg.obj').read_bytes(), BOARD_ACTOR_LAYOUT['size'], [(p[2], p[1]) for p in BOARD_ACTOR_LAYOUT['publics']])
+    for layout in BOARD_ACTOR_CONFIGURATION_LAYOUTS:
+        context = layout['context']
+        if selected(context['object']):
+            verify_group_layout((directory/(context['object']+'.obj')).read_bytes(), context['size'], [(context['public'], 0)])
+    if selected('inpsel'):
+        context = INPUT_SELECTION_LAYOUT['context']
+        verify_group_layout((directory/'inpsel.obj').read_bytes(),context['size'],[(context['public'],0)])
+    if selected('inpcurs'):
+        context = INPUT_CURSOR_LAYOUT['context']
+        verify_group_layout((directory/'inpcurs.obj').read_bytes(),context['size'],[(context['public'],0)])
+    if selected('inpacts'):
+        context = INPUT_ACTIONS_LAYOUT['context']
+        verify_group_layout((directory/'inpacts.obj').read_bytes(),context['size'],[(context['public'],0)])
+    if selected('inpfifo'):
+        context = INPUT_FIFO_LAYOUT['context']
+        verify_group_layout((directory/'inpfifo.obj').read_bytes(),context['size'],[(context['public'],0)])
+    if selected('inpclamp'):
+        context = INPUT_CLAMP_LAYOUT['context']
+        verify_group_layout((directory/'inpclamp.obj').read_bytes(),context['size'],[(context['public'],0)])
+    if selected('encexit'):
+        verify_group_layout((directory/'encexit.obj').read_bytes(), 1385, [('encounter_exit_context_', 160)])
+    if selected('netinitc'):
+        verify_group_layout((directory/'netinitc.obj').read_bytes(), 4727, list(NETWORK_PACKET_GROUP))
+    if selected('recvpkt'):
+        verify_group_layout((directory/'recvpkt.obj').read_bytes(), 916, [('receive_packets_', 0)])
+    for unit, numbers in SCRIPT_UNITS.items():
+        if selected(unit):
+            verify_board_segments((directory / (unit + '.obj')).read_bytes(), numbers)
+    if selected('hmimark'):
+        verify_group_layout((directory/'hmimark.obj').read_bytes(), 1,
+                            [(symbol, 0) for symbol in HMIMARK_ROUTINES])
+    if selected('cacheunt'):
+        verify_cache_unit(exe, (directory/'cacheunt.obj').read_bytes())
+    if selected('netdefs'):
+        verify_network_defaults(exe, (directory/'netdefs.obj').read_bytes())
+
+
+OBJECT_NAMES['animate_ripple_texture_'] = 'ripflow'
+
+OBJECT_NAMES['read_game_data_'] = 'loadslot'
+OBJECT_NAMES['write_game_data_'] = 'saveslot'
+for _routine in SAVE_IO_ROUTINES:
+    for _run in _routine['runs']:
+        OBJECT_NAMES[_run['phase']] = _routine['object']
+
+for _phase in COMPILER_CONTEXT_PHASES:
+    OBJECT_NAMES[_phase['phase']] = _phase['object']
+
+OBJECT_NAMES['encounter_actor_load_'] = 'enclatch'
+OBJECT_NAMES['encounter_actor_condition_'] = 'enclatch'
+OBJECT_NAMES['encounter_actor_kind_'] = 'enclatch'
+OBJECT_NAMES['encounter_actor_kind_store_'] = 'enclatch'
+OBJECT_NAMES['encounter_actor_continue_'] = 'enclatch'
+OBJECT_NAMES['encounter_actor_reset_'] = 'actreset'
+
+from verify_c_leaf import ENCOUNTER_SPAWN_LAYOUT
+OBJECT_NAMES.update({p['symbol']: p['object'] for p in ENCOUNTER_SPAWN_LAYOUT['phases']})
+
+from verify_c_leaf import BOARD_ACTOR_LAYOUT, BOARD_ACTOR_CONFIGURATION_LAYOUTS
+from verify_c_leaf import INPUT_SELECTION_LAYOUT, INPUT_CURSOR_LAYOUT, INPUT_ACTIONS_LAYOUT, INPUT_FIFO_LAYOUT, INPUT_CLAMP_LAYOUT, INPUT_PLACEMENT_LAYOUTS
+for _input_layout in INPUT_PLACEMENT_LAYOUTS:
+    OBJECT_NAMES.update({p['symbol']:_input_layout['context']['object'] for p in _input_layout['phases']})
+from bind_input_selection import ATTRIBUTION_ALIASES as _INPUT_ATTRIBUTION_ALIASES
+OBJECT_NAMES.update({alias['symbol']: next(layout['context']['object'] for layout in INPUT_PLACEMENT_LAYOUTS
+                                           if layout['context']['public'] == alias['public'])
+                     for alias in _INPUT_ATTRIBUTION_ALIASES})
+OBJECT_NAMES['update_weapon_animation_'] = 'wanim'
+GROUPS['wanim'] = (1307, ('update_weapon_animation_',))
+OBJECT_NAMES['initialize_board_actors_'] = 'actinit'
+GROUPS['actinit'] = (32303, ('initialize_board_actors_',))
+OBJECT_NAMES.update({'menu_entries_heading_':'entdraw','menu_entries_title_':'entdraw','menu_entries_saved_regs_':'entdraw'})
+
+OBJECT_NAMES.update({
+    'menu_row_y_38c3a_': 'menurwy',
+    'menu_row_y_38c42_': 'menurwy',
+    'menu_row_y_38c49_': 'menurwy',
+    'menu_row_y_38c51_': 'menurwy',
+    'menu_row_y_38c62_': 'menurwy',
+    'menu_row_y_38c7e_': 'menurwy',
+    'menu_row_y_38c94_': 'menurwy',
+})
+
+OBJECT_NAMES.update({
+    'menu_plain_38d7e_': 'mnplain',
+    'menu_plain_38d85_': 'mnplain',
+    'menu_plain_38d8d_': 'mnplain',
+    'menu_plain_38d99_': 'mnplain',
+    'menu_plain_38dae_': 'mnplain',
+    'menu_plain_38ddb_': 'mnplain',
+    'menu_plain_38e0b_': 'mnplain',
+})
+
+OBJECT_NAMES.update({
+    'menu_plain_pause_step_': 'mnstep',
+})
+
+OBJECT_NAMES.update({
+    'menu_center_38db7_': 'mncenter',
+    'menu_center_38dc5_': 'mncenter',
+    'menu_center_38dc7_': 'mncenter',
+    'menu_center_38dcc_': 'mncenter',
+    'menu_center_38dcd_': 'mncenter',
+    'menu_center_38dd1_': 'mncenter',
+    'menu_center_38dd3_': 'mncenter',
+    'menu_center_38dd5_': 'mncenter',
+})
+
+OBJECT_NAMES.update({
+    'menu_slider_38eac_': 'mnslider',
+    'menu_slider_38eb9_': 'mnslider',
+    'menu_slider_38ed8_': 'mnslider',
+    'menu_slider_38ee4_': 'mnslider',
+    'menu_slider_38ef2_': 'mnslider',
+    'menu_slider_38eff_': 'mnslider',
+    'menu_slider_38f1d_': 'mnslider',
+    'menu_slider_38f28_': 'mnslider',
+    'menu_slider_38f2a_': 'mnslider',
+    'menu_slider_38f2c_': 'mnslider',
+    'menu_slider_38f2e_': 'mnslider',
+    'menu_slider_38f30_': 'mnslider',
+    'menu_slider_38f32_': 'mnslider',
+    'menu_slider_38f35_': 'mnslider',
+    'menu_slider_38f37_': 'mnslider',
+    'menu_slider_38f3c_': 'mnslider',
+    'menu_slider_38f43_': 'mnslider',
+    'menu_slider_38f6b_': 'mnslider',
+    'menu_slider_38f84_': 'mnslider',
+    'menu_slider_38f86_': 'mnslider',
+    'menu_slider_38f89_': 'mnslider',
+    'menu_slider_38f8b_': 'mnslider',
+    'menu_slider_38f93_': 'mnslider',
+    'menu_slider_38f9b_': 'mnslider',
+    'menu_slider_38fa8_': 'mnslider',
+})
+
+OBJECT_NAMES.update({
+    'menu_spacing_38f4b_': 'mnspace',
+    'menu_spacing_38f5b_': 'mnspace',
+    'menu_spacing_38f5e_': 'mnspace',
+    'menu_spacing_38f60_': 'mnspace',
+})
+
+OBJECT_NAMES.update({
+    'menu_toggle_38ff4_': 'mntoggle',
+    'menu_toggle_3900a_': 'mntoggle',
+    'menu_toggle_39010_': 'mntoggle',
+    'menu_toggle_39024_': 'mntoggle',
+    'menu_toggle_3902a_': 'mntoggle',
+    'menu_toggle_39031_': 'mntoggle',
+    'menu_toggle_39040_': 'mntoggle',
+    'menu_toggle_3904b_': 'mntoggle',
+    'menu_toggle_39051_': 'mntoggle',
+    'menu_toggle_3905d_': 'mntoggle',
+    'menu_toggle_39068_': 'mntoggle',
+    'menu_toggle_39074_': 'mntoggle',
+    'menu_toggle_39076_': 'mntoggle',
+    'menu_toggle_3907c_': 'mntoggle',
+    'menu_toggle_39083_': 'mntoggle',
+    'menu_toggle_39084_': 'mntoggle',
+    'menu_toggle_39088_': 'mntoggle',
+})
+
+OBJECT_NAMES.update({
+    'menu_right_38fb2_': 'mnright',
+})
+
+OBJECT_NAMES.update({
+    'menu_advance_39093_': 'mnrowadv',
+})
+
+OBJECT_NAMES.update({
+    'menu_height_38bd5_': 'mnhgtsum',
+    'menu_height_38bd7_': 'mnhgtsum',
+    'menu_height_38bdd_': 'mnhgtsum',
+    'menu_height_38bdf_': 'mnhgtsum',
+    'menu_height_38c08_': 'mnhgtsum',
+    'menu_height_38c15_': 'mnhgtsum',
+    'menu_height_38c1d_': 'mnhgtsum',
+})
+
+OBJECT_NAMES.update({
+    'menu_toggle_post_39038_': 'mntgrght',
+    'menu_toggle_post_39047_': 'mntgrght',
+    'menu_toggle_post_3904f_': 'mntgrght',
+    'menu_toggle_post_39056_': 'mntgrght',
+    'menu_toggle_post_39060_': 'mntgrght',
+    'menu_toggle_post_3906e_': 'mntgrght',
+    'menu_toggle_post_3907a_': 'mntgrght',
+    'menu_toggle_post_39086_': 'mntgrght',
+    'menu_toggle_post_3908f_': 'mntgrght',
+})
+
+OBJECT_NAMES.update({
+    'menu_height_add_38c06_': 'mnhgtadd',
+    'menu_height_add_38c0e_': 'mnhgtadd',
+})
+
+OBJECT_NAMES.update({
+    'menu_local52_38b2f_': 'mnframe',
+    'menu_local52_38c25_': 'mnframe',
+    'menu_local52_38c32_': 'mnframe',
+    'menu_local52_38c7a_': 'mnframe',
+    'menu_local52_38caf_': 'mnframe',
+    'menu_local52_38cbb_': 'mnframe',
+    'menu_local52_38d04_': 'mnframe',
+    'menu_local52_38d0e_': 'mnframe',
+    'menu_local52_38d17_': 'mnframe',
+    'menu_local52_38d2d_': 'mnframe',
+    'menu_local52_38d37_': 'mnframe',
+    'menu_local52_38d39_': 'mnframe',
+    'menu_local52_38d4b_': 'mnframe',
+    'menu_local52_38d5a_': 'mnframe',
+    'menu_local52_38d76_': 'mnframe',
+    'menu_local52_38d89_': 'mnframe',
+    'menu_local52_38de8_': 'mnframe',
+    'menu_local52_38e1f_': 'mnframe',
+    'menu_local52_38e2e_': 'mnframe',
+    'menu_local52_38e4a_': 'mnframe',
+    'menu_local52_38e52_': 'mnframe',
+    'menu_local52_38e5e_': 'mnframe',
+    'menu_local52_38e64_': 'mnframe',
+    'menu_local52_38e67_': 'mnframe',
+    'menu_local52_38e6e_': 'mnframe',
+    'menu_local52_38e82_': 'mnframe',
+    'menu_local52_38e89_': 'mnframe',
+    'menu_local52_38e93_': 'mnframe',
+    'menu_local52_38e99_': 'mnframe',
+    'menu_local52_38e9c_': 'mnframe',
+    'menu_local52_38ed4_': 'mnframe',
+    'menu_local52_38eee_': 'mnframe',
+    'menu_local52_38f0f_': 'mnframe',
+    'menu_local52_38f90_': 'mnframe',
+    'menu_local52_38fa0_': 'mnframe',
+    'menu_local52_38fec_': 'mnframe',
+    'menu_local52_39006_': 'mnframe',
+    'menu_local52_390a0_': 'mnframe',
+})
+
+OBJECT_NAMES.update(dict.fromkeys((name for name in CONTROL_LEAVES if name.startswith('board_env_trigger_')),'benvmdl'))
+
+OBJECT_NAMES.update(dict.fromkeys((name for name in CONTROL_LEAVES if name.startswith('board_pulse_')),'benvpuls'))
+
+OBJECT_NAMES.update(dict.fromkeys(('board_planes_142_',),'bplanes'))
+
+OBJECT_NAMES.update(dict.fromkeys(('board_primitive_139_', 'board_primitive_13e_', 'board_primitive_16f_', 'board_primitive_160_', 'board_primitive_164_', 'board_primitive_166_', 'board_primitive_16b_'),'bpprims'))
+
+OBJECT_NAMES.update({'board_pulse_fc_':'benvpuls','board_planes_158_':'bplanes'})
+
+OBJECT_NAMES.update(dict.fromkeys(('board_teleport_1a5_','board_teleport_1c4_'),'bteleprt'))
+
+OBJECT_NAMES.update(dict.fromkeys(('board_pan_25b_', 'board_pan_25f_', 'board_pan_26e_', 'board_pan_294_', 'board_pan_2b6_', 'board_pan_2c6_', 'board_pan_2d8_', 'board_pan_2dd_', 'board_pan_2de_', 'board_pan_2ef_', 'board_pan_321_', 'board_pan_332_', 'board_pan_33c_'),'bpanctx'))
+
+OBJECT_NAMES.update({'board_pulse_pan_26a_': 'benvpuls', 'board_pulse_pan_2b1_': 'benvpuls', 'board_planes_pan_275_': 'bplanes', 'board_planes_pan_27d_': 'bplanes', 'board_primitive_pan_285_': 'bpprims', 'board_primitive_pan_289_': 'bpprims', 'board_primitive_pan_28b_': 'bpprims', 'board_primitive_pan_290_': 'bpprims'})
+
+OBJECT_NAMES.update({'board_move_field_38c_': 'bmfields', 'board_move_field_390_': 'bmfields', 'board_move_field_392_': 'bmfields', 'board_move_field_44b_': 'bmfields', 'board_move_field_397_': 'bmfields', 'board_move_field_450_': 'bmfields', 'board_move_field_47d_': 'bmfields', 'board_move_field_490_': 'bmfields', 'board_move_field_498_': 'bmfields', 'board_move_field_4ce_': 'bmfields', 'board_move_field_567_': 'bmfields', 'board_move_field_4e3_': 'bmfields', 'board_move_field_55a_': 'bmfields', 'board_move_field_56b_': 'bmfields', 'board_pulse_move_371_': 'benvpuls', 'board_pulse_move_3c1_': 'benvpuls', 'board_pulse_move_3ef_': 'benvpuls', 'board_pulse_move_41d_': 'benvpuls', 'board_pulse_move_48b_': 'benvpuls', 'board_moving_35d_': 'bmovsect', 'board_moving_364_': 'bmovsect', 'board_moving_367_': 'bmovsect', 'board_moving_36e_': 'bmovsect', 'board_moving_375_': 'bmovsect', 'board_moving_37c_': 'bmovsect', 'board_moving_384_': 'bmovsect', 'board_moving_39b_': 'bmovsect', 'board_moving_3b2_': 'bmovsect', 'board_moving_3b6_': 'bmovsect', 'board_moving_3c6_': 'bmovsect', 'board_moving_3f4_': 'bmovsect', 'board_moving_407_': 'bmovsect', 'board_moving_410_': 'bmovsect', 'board_moving_422_': 'bmovsect', 'board_moving_43c_': 'bmovsect', 'board_moving_440_': 'bmovsect', 'board_moving_45a_': 'bmovsect', 'board_moving_482_': 'bmovsect', 'board_moving_49d_': 'bmovsect', 'board_moving_4b8_': 'bmovsect', 'board_moving_4c6_': 'bmovsect', 'board_moving_4d2_': 'bmovsect', 'board_moving_4dd_': 'bmovsect', 'board_moving_4e0_': 'bmovsect', 'board_moving_4e7_': 'bmovsect', 'board_moving_4f0_': 'bmovsect', 'board_moving_4f8_': 'bmovsect', 'board_moving_507_': 'bmovsect', 'board_moving_514_': 'bmovsect', 'board_moving_522_': 'bmovsect', 'board_moving_55f_': 'bmovsect', 'board_moving_578_': 'bmovsect'})
+
+OBJECT_NAMES.update({'board_hinge_field_5a7_': 'bhgfield', 'board_hinge_field_760_': 'bhgfield', 'board_hinge_field_77f_': 'bhgfield', 'board_hinge_field_8ec_': 'bhgfield', 'board_hinge_field_8a1_': 'bhgfield', 'board_hinge_field_5ab_': 'bhgfield', 'board_hinge_field_639_': 'bhgfield', 'board_hinge_field_862_': 'bhgfield', 'board_hinge_field_63d_': 'bhgfield', 'board_hinge_field_755_': 'bhgfield', 'board_hinge_field_866_': 'bhgfield', 'board_hinge_field_86d_': 'bhgfield', 'board_hinge_field_8f0_': 'bhgfield', 'board_move_hinge_5ad_': 'bmfields', 'board_move_hinge_727_': 'bmfields', 'board_move_hinge_878_': 'bmfields', 'board_move_hinge_885_': 'bmfields', 'board_move_hinge_889_': 'bmfields', 'board_move_hinge_8b0_': 'bmfields', 'board_move_hinge_8df_': 'bmfields', 'board_hinge_588_': 'bhinge', 'board_hinge_58f_': 'bhinge', 'board_hinge_5a0_': 'bhinge', 'board_hinge_5b9_': 'bhinge', 'board_hinge_5e7_': 'bhinge', 'board_hinge_5ec_': 'bhinge', 'board_hinge_5f6_': 'bhinge', 'board_hinge_607_': 'bhinge', 'board_hinge_648_': 'bhinge', 'board_hinge_64f_': 'bhinge', 'board_hinge_663_': 'bhinge', 'board_hinge_678_': 'bhinge', 'board_hinge_67c_': 'bhinge', 'board_hinge_68d_': 'bhinge', 'board_hinge_699_': 'bhinge', 'board_hinge_6a2_': 'bhinge', 'board_hinge_6b5_': 'bhinge', 'board_hinge_6c0_': 'bhinge', 'board_hinge_6ff_': 'bhinge', 'board_hinge_731_': 'bhinge', 'board_hinge_73f_': 'bhinge', 'board_hinge_74e_': 'bhinge', 'board_hinge_764_': 'bhinge', 'board_hinge_767_': 'bhinge', 'board_hinge_76f_': 'bhinge', 'board_hinge_785_': 'bhinge', 'board_hinge_793_': 'bhinge', 'board_hinge_79d_': 'bhinge', 'board_hinge_7a4_': 'bhinge', 'board_hinge_7ac_': 'bhinge', 'board_hinge_7b8_': 'bhinge', 'board_hinge_7cd_': 'bhinge', 'board_hinge_7d6_': 'bhinge', 'board_hinge_7e9_': 'bhinge', 'board_hinge_7eb_': 'bhinge', 'board_hinge_7ed_': 'bhinge', 'board_hinge_7f3_': 'bhinge', 'board_hinge_800_': 'bhinge', 'board_hinge_86b_': 'bhinge', 'board_hinge_87d_': 'bhinge', 'board_hinge_896_': 'bhinge', 'board_hinge_8a9_': 'bhinge', 'board_hinge_8b4_': 'bhinge', 'board_hinge_8da_': 'bhinge', 'board_hinge_8e3_': 'bhinge', 'board_hinge_8f5_': 'bhinge'})
+
+
+OBJECT_NAMES.update({'board_late_907_': 'blatemov', 'board_late_90e_': 'blatemov', 'board_late_91d_': 'blatemov', 'board_late_925_': 'blatemov', 'board_late_931_': 'blatemov', 'board_late_93e_': 'blatemov', 'board_late_941_': 'blatemov', 'board_late_94a_': 'blatemov', 'board_late_95c_': 'blatemov', 'board_late_964_': 'blatemov', 'board_late_96c_': 'blatemov', 'board_late_991_': 'blatemov', 'board_late_99d_': 'blatemov', 'board_late_99f_': 'blatemov', 'board_late_9aa_': 'blatemov', 'board_late_9ae_': 'blatemov', 'board_late_9be_': 'blatemov', 'board_late_9c5_': 'blatemov', 'board_late_9de_': 'blatemov', 'board_late_9e3_': 'blatemov', 'board_late_9ea_': 'blatemov', 'board_late_9f1_': 'blatemov', 'board_late_9f8_': 'blatemov', 'board_late_a17_': 'blatemov', 'board_late_a6d_': 'blatemov', 'board_late_a7e_': 'blatemov', 'board_late_a82_': 'blatemov', 'board_late_a85_': 'blatemov', 'board_late_a8d_': 'blatemov', 'board_late_a94_': 'blatemov', 'board_late_aba_': 'blatemov', 'board_late_adc_': 'blatemov', 'board_late_ae5_': 'blatemov', 'board_late_aef_': 'blatemov', 'board_late_b01_': 'blatemov', 'board_late_b1b_': 'blatemov', 'board_late_b23_': 'blatemov', 'board_late_b2b_': 'blatemov', 'board_late_b36_': 'blatemov', 'board_late_b39_': 'blatemov', 'board_late_b3e_': 'blatemov', 'board_late_b48_': 'blatemov', 'board_late_b55_': 'blatemov', 'board_late_b5e_': 'blatemov', 'board_late_b61_': 'blatemov', 'board_late_b6a_': 'blatemov', 'board_late_b72_': 'blatemov', 'board_late_c1d_': 'blatemov', 'board_late_c3b_': 'blatemov', 'board_late_c4c_': 'blatemov', 'board_late_c56_': 'blatemov', 'board_late_c5e_': 'blatemov', 'board_late_c75_': 'blatemov', 'board_late_c79_': 'blatemov', 'board_late_c85_': 'blatemov', 'board_late_c95_': 'blatemov', 'board_late_ca3_': 'blatemov', 'board_late_cca_': 'blatemov', 'board_late_ce9_': 'blatemov', 'board_late_cf5_': 'blatemov', 'board_late_cfa_': 'blatemov', 'board_late_d09_': 'blatemov', 'board_late_d12_': 'blatemov', 'board_late_d18_': 'blatemov', 'board_late_d1a_': 'blatemov', 'board_late_d2b_': 'blatemov', 'board_late_d3e_': 'blatemov', 'board_late_field_a0c_': 'blatefld', 'board_late_field_ae0_': 'blatefld', 'board_late_field_b17_': 'blatefld', 'board_late_field_c81_': 'blatefld', 'board_late_field_b56_': 'blatefld', 'board_late_field_c2b_': 'blatefld', 'board_late_field_b45_': 'blatefld', 'board_late_field_c9f_': 'blatefld', 'board_late_field_cb7_': 'blatefld', 'board_late_field_cd6_': 'blatefld', 'board_late_field_a00_': 'blatefld', 'board_late_reuse_9a5_': 'benvpuls', 'board_late_reuse_9ed_': 'benvpuls', 'board_late_reuse_a90_': 'benvpuls', 'board_late_reuse_a68_': 'benvpuls', 'board_late_reuse_ad7_': 'benvpuls', 'board_late_reuse_a9b_': 'bplanes', 'board_late_reuse_aa3_': 'bplanes', 'board_late_reuse_939_': 'bpprims', 'board_late_reuse_a08_': 'bpprims', 'board_late_reuse_aab_': 'bpprims', 'board_late_reuse_a0e_': 'bpprims', 'board_late_reuse_ab1_': 'bpprims', 'board_late_reuse_a13_': 'bpprims', 'board_late_reuse_ab6_': 'bpprims', 'board_late_reuse_aaf_': 'bpprims', 'board_late_reuse_92d_': 'bmfields', 'board_late_reuse_946_': 'bmfields', 'board_late_reuse_c18_': 'bmfields', 'board_late_reuse_c25_': 'bmfields', 'board_late_reuse_a71_': 'bhgfield', 'board_late_reuse_b13_': 'bhgfield', 'board_late_reuse_c52_': 'bhgfield'})
+
+
+OBJECT_NAMES.update({'player_horizontal_b2_': 'phoriz', 'player_horizontal_c8_': 'phoriz', 'player_horizontal_dd_': 'phoriz', 'player_horizontal_df_': 'phoriz', 'player_horizontal_e5_': 'phoriz', 'player_horizontal_f2_': 'phoriz', 'player_horizontal_fc_': 'phoriz', 'player_horizontal_106_': 'phoriz', 'player_horizontal_10a_': 'phoriz', 'player_horizontal_13d_': 'phoriz', 'player_horizontal_151_': 'phoriz', 'player_horizontal_157_': 'phoriz', 'player_horizontal_16e_': 'phoriz', 'player_horizontal_17b_': 'phoriz', 'player_horizontal_190_': 'phoriz', 'player_horizontal_1af_': 'phoriz', 'player_horizontal_1b4_': 'phoriz', 'player_horizontal_1bb_': 'phoriz', 'player_horizontal_1c0_': 'phoriz', 'player_horizontal_1c8_': 'phoriz', 'player_horizontal_1d8_': 'phoriz', 'player_horizontal_1e1_': 'phoriz', 'player_horizontal_1e3_': 'phoriz', 'player_horizontal_1e6_': 'phoriz', 'player_horizontal_1fe_': 'phoriz', 'player_horizontal_208_': 'phoriz', 'player_horizontal_227_': 'phoriz', 'player_horizontal_23e_': 'phoriz', 'player_horizontal_24a_': 'phoriz', 'player_horizontal_253_': 'phoriz', 'player_horizontal_25b_': 'phoriz', 'player_motion_field_d9_': 'pmfields', 'player_motion_field_170_': 'pmfields', 'player_motion_field_18c_': 'pmfields', 'player_motion_field_264_': 'pmfields', 'player_motion_field_ef_': 'pmfields', 'player_motion_field_154_': 'pmfields', 'player_motion_field_1b8_': 'pmfields', 'player_motion_field_258_': 'pmfields', 'player_motion_field_1c5_': 'pmfields', 'player_motion_field_104_': 'pmfields', 'player_motion_field_1f2_': 'pmfields', 'player_motion_field_243_': 'pmfields', 'player_motion_field_1d2_': 'pmfields', 'player_motion_field_168_': 'pmfields', 'player_motion_field_12d_': 'pmfields', 'player_motion_field_16b_': 'pmfields'})
+
+
+OBJECT_NAMES.update({'player_horizontal_21d_':'phoriz'})
+
+
+OBJECT_NAMES.update({'player_geometry_27d_': 'pgeom', 'player_geometry_280_': 'pgeom', 'player_geometry_282_': 'pgeom', 'player_geometry_28c_': 'pgeom', 'player_geometry_29a_': 'pgeom', 'player_geometry_2c3_': 'pgeom', 'player_geometry_2c8_': 'pgeom', 'player_geometry_2e8_': 'pgeom', 'player_geometry_2f9_': 'pgeom', 'player_geometry_305_': 'pgeom', 'player_geometry_field_26f_': 'pgfields', 'player_geometry_field_30f_': 'pgfields', 'player_geometry_field_273_': 'pgfields', 'player_geometry_field_276_': 'pgfields', 'player_geometry_field_2fe_': 'pgfields', 'player_geometry_field_2db_': 'pgfields', 'player_geometry_field_291_': 'pgfields', 'player_geometry_field_2b5_': 'pgfields', 'player_geometry_field_2ba_': 'pgfields', 'player_geometry_field_29f_': 'pgfields', 'player_geometry_field_2a2_': 'pgfields', 'player_geometry_field_2aa_': 'pgfields', 'player_geometry_field_2af_': 'pgfields', 'player_geometry_field_308_': 'pgfields', 'player_geometry_field_2ad_': 'pgfields', 'player_geometry_field_2bf_': 'pgfields', 'player_geometry_field_2c1_': 'pgfields', 'player_geometry_field_2a8_': 'pgfields', 'player_geometry_field_2e2_': 'pgfields', 'player_geometry_field_2ed_': 'pgfields', 'player_geometry_field_2f3_': 'pgfields', 'player_geometry_shared_26c_': 'pmfields'})
+
+
+OBJECT_NAMES.update({'player_entry_0_': 'pentry', 'player_entry_2a_': 'pentry', 'player_entry_79_': 'pentry', 'player_entry_8c_': 'pentry', 'player_entry_33_': 'pentry', 'player_entry_35_': 'pentry', 'player_entry_3a_': 'pentry', 'player_entry_41_': 'pentry', 'player_entry_49_': 'pentry', 'player_entry_69_': 'pentry', 'player_entry_174_': 'pentry', 'player_strafe_test_': 'pstrafe'})
+
+OBJECT_NAMES.update({'mouse_sample': 'pmouse', 'mouse_player': 'pmouse', 'mouse_angle_add': 'pmouse', 'mouse_scale_index': 'pmouse', 'mouse_wrap_status': 'pmouse', 'mouse_latch_exit': 'pmouse', 'mouse_check_down': 'pmouse', 'mouse_check_up': 'pmouse', 'mouse_read_up': 'pmouse', 'mouse_increase': 'pmouse'})
+
+OBJECT_NAMES['player_turn_phase'] = 'pturn'
+OBJECT_NAMES['player_vertical_pose_phase'] = 'pvpose'
+OBJECT_NAMES['player_interaction_phase'] = 'pactiv'
+
+OBJECT_NAMES['player_weapon_input'] = 'pweap'
+
+OBJECT_NAMES['player_entry_return_']='pentry'
+
+OBJECT_NAMES.update({'entry_copy_raw_player': 'pentfld', 'entry_compute_input_index': 'pentfld', 'entry_double_player_slot': 'pentfld', 'entry_load_deferred_word': 'pentfld'})
+
+OBJECT_NAMES.update({'entry_read_packed_buttons': 'pentinp', 'entry_store_input_home': 'pentinp'})
+
+OBJECT_NAMES.update({'deferred_clip_fields_player': 'pprefix', 'deferred_clip_fields_coordinate_offset': 'pprefix', 'deferred_clip_fields_read_y': 'pprefix', 'deferred_clip_fields_sector_pointer': 'pprefix', 'deferred_clip_fields_z_base': 'pprefix', 'deferred_clip_fields_read_x': 'pprefix', 'deferred_clip_fields_z_pointer': 'pprefix', 'deferred_clip_fields_save_z': 'pprefix', 'deferred_clip_fields_reload_z': 'pprefix', 'deferred_clip_fields_y_pointer': 'pprefix', 'deferred_clip_fields_x_pointer': 'pprefix', 'deferred_clip_fields_save_hit': 'pprefix', 'deferred_clip_fields_set_active': 'pprefix'})
+
+OBJECT_NAMES.update({'horizontal_lane_input_index': 'phlane', 'horizontal_lane_zero_x': 'phlane', 'horizontal_lane_cosine_product': 'phlane', 'horizontal_lane_angle_word': 'phlane', 'horizontal_lane_project_x': 'phlane', 'horizontal_lane_add_strafe': 'phlane', 'horizontal_lane_velocity_x': 'phlane', 'horizontal_lane_velocity_store_value': 'phlane', 'horizontal_lane_tagged_x': 'phlane'})
+
+OBJECT_NAMES.update({'entry_copy_forward_angle_player': 'pentry', 'mouse_check_up_mask': 'pmouse', 'mouse_check_up_predicate': 'pmouse', 'mouse_horizontal_run_predicate': 'pmouse'})
+
+OBJECT_NAMES.pop('mouse_check_up',None)
+
+OBJECT_NAMES.update({'prefix_tail_geometry_player':'pptail','prefix_tail_mouse_delta':'pptail','prefix_tail_lower_horizon':'pptail','prefix_tail_store_horizon':'pptail','player_motion_mouse_horizon_input':'pmfields'})
+
+OBJECT_NAMES.update({'gameplay_hud_toggle': 'rhud', 'gameplay_hud_inventory': 'rhud', 'gameplay_hud_status': 'rhud', 'gameplay_hud_text': 'rhud', 'gameplay_hud_cache_test': 'rhud', 'gameplay_hud_clip_right': 'rhud', 'gameplay_hud_push_right': 'rhud', 'gameplay_hud_clip_top': 'rhud', 'gameplay_hud_push_top': 'rhud', 'gameplay_hud_clip_left': 'rhud', 'gameplay_hud_push_left': 'rhud', 'gameplay_hud_tile': 'rhud', 'gameplay_hud_cache_clear': 'rhud'})
+
+OBJECT_NAMES.update({'gameplay_view_compare': 'rview', 'gameplay_view_local_sector': 'rview', 'gameplay_view_local_rooms': 'rview', 'gameplay_view_remote_sector': 'rview', 'gameplay_view_remote_angle': 'rview', 'gameplay_view_remote_horizon': 'rview', 'gameplay_view_remote_z': 'rview', 'gameplay_view_remote_xy': 'rview', 'gameplay_view_remote_rooms': 'rview', 'gameplay_view_remote_reload_xy': 'rview', 'gameplay_view_sprite_and_masks': 'rview', 'gameplay_hud_cache_bypass': 'rhud'})
+
+OBJECT_NAMES.update({'render_view_fields_world_horizon': 'rviewfld', 'render_view_fields_world_angle': 'rviewfld', 'render_view_fields_world_y': 'rviewfld', 'render_view_fields_world_x': 'rviewfld', 'render_view_fields_world_reload_y': 'rviewfld', 'render_view_fields_world_reload_x': 'rviewfld', 'render_view_fields_world_z': 'vwzfld', 'render_parameter_initial_player': 'rparam', 'render_parameter_focus_player': 'rparam', 'render_parameter_view_player': 'rparam', 'render_parameter_world_player': 'rparam', 'render_parameter_sector_player': 'rparam', 'render_parameter_map_player': 'rparam'})
+OBJECT_NAMES.update({'render_view_fields_read_horizon': 'rviewfld', 'render_view_fields_read_angle': 'rviewfld', 'render_view_fields_read_y': 'rviewfld', 'render_view_fields_read_x': 'rviewfld', 'render_view_fields_read_z': 'rviewfld', 'render_view_fields_reload_y': 'rviewfld', 'render_view_fields_reload_x': 'rviewfld'})
+
+OBJECT_NAMES.update({'viewport_common_inputs': 'vport', 'viewport_common_edges': 'vport', 'viewport_layout_compare': 'vport', 'viewport_quad_bound': 'vport', 'viewport_quad_dispatch_index': 'vport', 'viewport_grid_bound': 'vport', 'viewport_grid_geometry': 'vport', 'viewport_setview': 'vport'})
+
+OBJECT_NAMES.update({'viewport_case_quad_zero_half_right': 'vport', 'viewport_case_column_zero_left': 'vport', 'viewport_case_quad_one_right': 'vport', 'viewport_case_upper_row_top': 'vport', 'viewport_case_quad_two_left': 'vport', 'viewport_case_quad_three_right': 'vport', 'viewport_case_grid_zero_bounds': 'vport', 'viewport_case_grid_one_bounds': 'vport', 'viewport_case_grid_one_half_right': 'vport', 'viewport_case_grid_two_bounds': 'vport', 'viewport_case_grid_three_bounds': 'vport', 'viewport_case_grid_four_bounds': 'vport', 'viewport_case_grid_five_top': 'vport', 'viewport_case_grid_five_nine_left': 'vport', 'viewport_case_second_column_half_right': 'vport', 'viewport_case_grid_six_bounds': 'vport', 'viewport_case_grid_seven_bounds': 'vport', 'viewport_case_grid_seven_eleven_left': 'vport', 'viewport_case_grid_eight_bounds': 'vport', 'viewport_case_grid_nine_bottom': 'vport', 'viewport_case_grid_ten_bottom': 'vport', 'viewport_case_grid_ten_fourteen_right': 'vport', 'viewport_case_grid_eleven_bounds': 'vport', 'viewport_case_grid_twelve_top': 'vport', 'viewport_case_grid_twelve_horizontal': 'vport', 'viewport_case_grid_thirteen_bounds': 'vport', 'viewport_case_grid_fourteen_top': 'vport', 'viewport_case_grid_fifteen_bounds': 'vport', 'viewport_case_pool_top_origin': 'vpcase', 'viewport_case_pool_quad_two_bottom': 'vpcase', 'viewport_case_pool_last_column_bottom': 'vpcase', 'viewport_case_pool_grid_twelve_bottom': 'vpcase', 'viewport_case_pool_grid_thirteen_bottom': 'vpcase', 'viewport_case_pool_grid_fourteen_bottom': 'vpcase'})
+
+OBJECT_NAMES.update({'timed_entry_test': 'rtimed', 'timed_column_width': 'rtimed', 'timed_copy_init': 'rtimed', 'timed_copy_save_and_reload': 'rtimed', 'timed_copy_backedge': 'rtimed', 'timed_terminator_length_zero': 'rtimed', 'timed_terminator_length_test': 'rtimed', 'timed_terminate_partial': 'rtimed', 'timed_terminate_full_zero': 'rtimed', 'timed_lastline_numerator': 'rtimed', 'timed_lastline_quotient': 'rtimed', 'timed_line_sign_extend': 'rtimed', 'timed_mode_and_background': 'rtimed', 'timed_line_scale': 'rtimed', 'timed_push_buffer': 'rtimed', 'timed_line_y': 'rtimed', 'timed_line_x': 'rtimed', 'timed_line_foreground': 'rtimed', 'timed_draw_and_live_length': 'rtimed', 'timed_line_backedge': 'rtimed', 'timed_deadline_test': 'rtimed', 'timed_deadline_clear': 'rtimed'})
+OBJECT_NAMES.update({'world_split_next': 'rworld', 'world_split_predicate': 'rworld', 'world_tile_enable': 'rworld', 'world_cache_lock_write': 'rworld', 'world_allocate_and_tilt_test': 'rworld', 'world_setviewtotile_and_band_test': 'rworld', 'world_pre_overlay_gate': 'rworld', 'world_pre_overlay_left': 'rworld', 'world_pre_overlay_right': 'rworld', 'world_pre_overlay_range': 'rworld', 'world_pre_overlay_tilt': 'rworld', 'world_pre_overlay_center': 'rworld', 'world_room_sector': 'rworld', 'world_room_call': 'rworld', 'world_sprite_and_restore_gate': 'rworld', 'world_restore_and_clip_bottom': 'rworld', 'world_restore_push_bottom': 'rworld', 'world_restore_clip_right': 'rworld', 'world_restore_push_right': 'rworld', 'world_restore_clip_top': 'rworld', 'world_restore_push_top': 'rworld', 'world_restore_clip_left': 'rworld', 'world_restore_push_left': 'rworld', 'world_restore_blit_angle': 'rworld', 'world_restore_blit_and_unlock': 'rworld', 'world_post_overlay_gate': 'rworld', 'world_post_overlay_left': 'rworld', 'world_post_overlay_right': 'rworld', 'world_post_overlay_range': 'rworld', 'world_post_overlay_tilt': 'rworld', 'world_post_overlay_center': 'rworld', 'world_overlay_clip_bottom': 'rworld', 'world_overlay_clip_right': 'rworld', 'world_overlay_clip_top': 'rworld', 'world_overlay_listener': 'rworld', 'world_overlay_sector_and_left': 'rworld', 'world_overlay_sector_offset': 'rworld', 'world_overlay_sector_stride': 'rworld', 'world_overlay_floor_shade': 'rworld', 'world_overlay_x_and_draw': 'rworld'})
+OBJECT_NAMES.update({'selection_mode_test': 'rselect', 'selection_count_test': 'rselect', 'selection_network_test': 'rselect', 'selection_clear_loop': 'rselect', 'selection_focus_xy': 'rselect', 'selection_focus_rounds': 'rselect', 'selection_score_minimum': 'rselect', 'selection_score_first_player': 'rselect', 'selection_score_visible_test': 'rselect', 'selection_score_displacements': 'rselect', 'selection_score_weight_and_motion': 'rselect', 'selection_score_next_test': 'rselect', 'selection_age_loop': 'rselect', 'selection_winner_age_reset': 'rselect', 'selection_winner_mark_view': 'rselect', 'selection_all_set_flag': 'rselect', 'selection_all_first': 'rselect', 'selection_all_next': 'rselect', 'selection_split_first': 'rselect', 'selection_view_visible_test': 'rselect'})
+OBJECT_NAMES.update({'camera_angle_current': 'rangle', 'camera_angle_delta': 'rangle', 'camera_angle_previous_word': 'rangle', 'camera_mode_clear': 'rangle', 'camera_mode_read': 'rangle', 'camera_angle_store': 'rangle', 'camera_angle_sum_value': 'rangsum'})
+OBJECT_NAMES.update({'camera_x_inputs': 'rcamera', 'camera_x_y_stage': 'rcamera', 'camera_y_prior': 'rcamera', 'camera_y_z_stage': 'rcamera', 'camera_y_store': 'rcamera', 'camera_z_horizon': 'rcamera', 'camera_horizon_zoom': 'rcamera', 'camera_zoom_finish': 'rcamera', 'camera_prior_z_read': 'rcamfld', 'camera_z_delta_value': 'rcamfld'})
+OBJECT_NAMES.update({'clamp_temporary': 'rsetup', 'clamp_upper_cmp': 'rsetup', 'clamp_upper_value': 'rsetup', 'clamp_lower_value': 'rsetup', 'fraction_store': 'rsetup', 'interpolation_callbacks': 'rsetup'})
+OBJECT_NAMES.update({'render_ripple_request': 'rmid', 'render_listener_format': 'rmid', 'render_listener_length_scale': 'rmid', 'render_listener_screen_half': 'rmid', 'render_listener_draw': 'rmid'})
+OBJECT_NAMES.update({'render_gameplay_finish_body':'rfinish'})
+OBJECT_NAMES.update({'close_hit_active': 'closehit', 'close_hit_start': 'closehit', 'close_hit_sound_sample': 'closehit', 'close_hit_sound_arguments': 'closehit', 'close_hit_sound_frame': 'closehit', 'close_hit_clip_tile': 'closehit', 'close_hit_draw_angle': 'closehit', 'close_hit_draw_tile': 'closehit', 'close_hit_draw_y': 'closehit', 'close_hit_draw_elapsed': 'closehit', 'close_hit_advance_frame': 'closehit', 'close_hit_clear': 'closehit'})
+
+OBJECT_NAMES.update({'world_pre_overlay_clip_height': 'rclip', 'world_pre_overlay_clip_write_left': 'rclip', 'world_pre_overlay_clip_center_row': 'rclip', 'world_pre_overlay_clip_write_row': 'rclip', 'world_pre_overlay_clip_first_counter': 'rclip', 'world_pre_overlay_clip_read_row': 'rclip', 'world_pre_overlay_clip_signed_edges': 'rclip', 'world_pre_overlay_clip_pick_edge': 'rclip', 'world_pre_overlay_clip_read_left': 'rclip', 'world_pre_overlay_clip_advance': 'rclip', 'world_pre_overlay_clip_width': 'rclip', 'world_post_overlay_clip_limit': 'rclip', 'world_post_overlay_clip_write_limit': 'rclip', 'world_post_overlay_clip_write_left': 'rclip', 'world_post_overlay_clip_read_limit': 'rclip', 'world_post_overlay_clip_enter_test': 'rclip', 'world_post_overlay_clip_read_left': 'rclip', 'world_post_overlay_clip_advance': 'rclip', 'world_post_overlay_clip_width_and_branch': 'rclip', 'weapon_overlay_enabled': 'rweapon', 'weapon_overlay_x': 'rweapon', 'weapon_overlay_listener': 'rweapon', 'weapon_overlay_input': 'rweapon', 'weapon_overlay_sector_stride': 'rweapon', 'weapon_overlay_movement': 'rweapon', 'weapon_overlay_shade_and_tile': 'rweapon', 'weapon_overlay_call': 'rweapon'})
+
+OBJECT_NAMES.update({'world_pre_overlay_clip_height': 'rclip', 'world_pre_overlay_clip_write_left': 'rclip', 'world_pre_overlay_clip_center_row': 'rclip', 'world_pre_overlay_clip_write_row': 'rclip', 'world_pre_overlay_clip_first_counter': 'rclip', 'world_pre_overlay_clip_read_row': 'rclip', 'world_pre_overlay_clip_signed_edges': 'rclip', 'world_pre_overlay_clip_pick_edge': 'rclip', 'world_pre_overlay_clip_read_left': 'rclip', 'world_pre_overlay_clip_advance': 'rclip', 'world_pre_overlay_clip_store': 'rclip', 'world_pre_overlay_clip_width': 'rclip', 'world_post_overlay_clip_limit': 'rclip', 'world_post_overlay_clip_write_limit': 'rclip', 'world_post_overlay_clip_write_left': 'rclip', 'world_post_overlay_clip_read_limit': 'rclip', 'world_post_overlay_clip_enter_test': 'rclip', 'world_post_overlay_clip_read_left': 'rclip', 'world_post_overlay_clip_advance': 'rclip', 'world_post_overlay_clip_store': 'rclip', 'world_post_overlay_clip_width_and_branch': 'rclip', 'render_view_fields_read_horizon': 'rviewfld', 'render_view_fields_read_angle': 'rviewfld', 'render_view_fields_read_y': 'rviewfld', 'render_view_fields_read_x': 'rviewfld', 'render_view_fields_read_z': 'rviewfld', 'render_view_fields_reload_y': 'rviewfld', 'render_view_fields_reload_x': 'rviewfld', 'render_view_fields_world_horizon': 'rviewfld', 'render_view_fields_world_angle': 'rviewfld', 'render_view_fields_world_y': 'rviewfld', 'render_view_fields_world_x': 'rviewfld', 'render_view_fields_world_reload_y': 'rviewfld', 'render_view_fields_world_reload_x': 'rviewfld', 'render_view_fields_map_zoom': 'rviewfld', 'render_view_fields_map_angle_before': 'rviewfld', 'render_view_fields_map_y_before': 'rviewfld', 'render_view_fields_map_x_before': 'rviewfld', 'render_view_fields_map_angle_overlay': 'rviewfld', 'render_view_fields_map_y_overlay': 'rviewfld', 'render_view_fields_map_x_overlay': 'rviewfld', 'listener_rank_player_count': 'rlisten', 'listener_rank_guard': 'rlisten', 'listener_rank_traversal': 'rlisten', 'sector_visibility_lookup': 'rsector', 'sector_visibility_reread': 'rsector', 'sector_visibility_bit': 'rsector', 'sector_visibility_count': 'rsector', 'sector_visibility_finalize': 'rsector'})
+
+OBJECT_NAMES['sector_visibility_widen_byte']='rsector'
+
+OBJECT_NAMES.update({'listener_rank_player_count_exit': 'rlfinish', 'listener_rank_local_player_exit': 'rlfinish'})
+
+import held_projection as _held
+OBJECT_NAMES.update({name: unit for name, unit, _, _, _ in _held.SPANS})
+for _unit, (_public, _size, _, _) in _held.CONTEXTS.items():
+    GROUPS[_unit] = (_size, ())
+    COMPILER_GROUP_PUBLIC_LAYOUTS[_unit] = ((_public, 0),)
+
+OBJECT_NAMES['nextpage_clock_tail'] = 'nptail'
+GROUPS['nptail'] = (59, ())
+COMPILER_GROUP_PUBLIC_LAYOUTS['nptail'] = (('nextpage_clock_tail_', 0),)
+OBJECT_NAMES['nextpage_frame_tail'] = 'nptfrm'
+GROUPS['nptfrm'] = (26, ())
+COMPILER_GROUP_PUBLIC_LAYOUTS['nptfrm'] = (('nextpage_frame_tail_', 0),)
+OBJECT_NAMES.update({
+    'nextpage_redblue_shift_': 'nprb',
+    'nextpage_redblue_store_': 'nprb',
+    'nextpage_redblue_advance_': 'nprb',
+})
+GROUPS['nprb'] = (23, ())
+COMPILER_GROUP_PUBLIC_LAYOUTS['nprb'] = (
+    ('nextpage_redblue_load_', 0),
+    ('nextpage_redblue_shift_', 4),
+    ('nextpage_redblue_add_', 8),
+    ('nextpage_redblue_store_', 12),
+    ('nextpage_redblue_advance_', 19),
+)
+OBJECT_NAMES['initialize_video_mode_'] = 'vidscan'
+OBJECT_NAMES['load_numbered_board_'] = 'numboard'
+GROUPS['numboard'] = (935, ('load_numbered_board_',))
+# These standalone C checks retain their private RET. Neither adds CODE coverage.
+for _unit, _size, _public in (('numslot', 169, 'numbered_slot_'), ('ntagadd', 25, 'append_numbered_tag_')):
+    GROUPS[_unit] = (_size, ())
+    COMPILER_GROUP_PUBLIC_LAYOUTS[_unit] = ((_public, 0),)
+OBJECT_NAMES.update({name:'nanonly' for name in ('compare_nan_left_save_','compare_nan_left_gate_','compare_nan_right_exp_','compare_nan_right_gate_','compare_nan_right_payload_')})
+OBJECT_NAMES['sequence_start_before_move'] = 'startseq'
+OBJECT_NAMES['sequence_start_move_and_finish'] = 'startseq'
+GROUPS['startseq'] = (1017, ())
+COMPILER_GROUP_PUBLIC_LAYOUTS['startseq'] = (('start_sequence_', 0),)
+OBJECT_NAMES['sequence_start_move_inputs'] = 'seqmove'
+GROUPS['seqmove'] = (1030, ())
+COMPILER_GROUP_PUBLIC_LAYOUTS['seqmove'] = (('sequence_move_layout_', 0),)
+
+OBJECT_NAMES.update({
+    'initialize_vesa_mode_': 'vesainit',
+})
+
+
+_VLINEASM4_PATCH_NAMES = (
+    'vlineasm4_vinc_pair_0_', 'vlineasm4_vinc_pair_1_',
+    'vlineasm4_bufplce_pair_0_', 'vlineasm4_bufplce_pair_1_',
+    'vlineasm4_palookup_pair_0_', 'vlineasm4_palookup_pair_1_',
+)
+_MVLINEASM4_PATCH_NAMES = (
+    'mvlineasm4_bufplce_pair_0_', 'mvlineasm4_bufplce_pair_1_',
+    'mvlineasm4_palookup_pair_0_', 'mvlineasm4_palookup_pair_1_',
+)
+_raspatch_original_setup = RASTER_SETUP
+_raspatch_layout = []
+_raspatch_offset = 0
+for _symbol in _raspatch_original_setup:
+    _raspatch_layout.append((_symbol, _raspatch_offset))
+    _raspatch_offset += LEAVES[_symbol][1]
+if _raspatch_offset != 504:
+    raise ValueError('Unexpected original raster setup group size')
+for _symbol in _VLINEASM4_PATCH_NAMES:
+    _raspatch_layout.append((_symbol, _raspatch_offset))
+    _raspatch_offset += 23
+for _symbol in _MVLINEASM4_PATCH_NAMES:
+    _raspatch_layout.append((_symbol, _raspatch_offset))
+    _raspatch_offset += 23
+RASTER_SETUP = _raspatch_original_setup + _VLINEASM4_PATCH_NAMES + _MVLINEASM4_PATCH_NAMES
+GROUPS['raspatch'] = (_raspatch_offset, RASTER_SETUP)
+COMPILER_GROUP_PUBLIC_LAYOUTS['raspatch'] = tuple(_raspatch_layout)
+OBJECT_NAMES.update(dict.fromkeys(_VLINEASM4_PATCH_NAMES + _MVLINEASM4_PATCH_NAMES, 'raspatch'))
+OBJECT_NAMES.update(dict.fromkeys((
+    'hline_x_bits_stores_', 'hline_dimension_stores_', 'hline_mask_stores_',
+    'masked_hline_setup_stores_', 'translucent_hline_setup_stores_'), 'hldim'))
+GROUPS['hldim'] = (288, ('hline_x_bits_stores_', 'hline_dimension_stores_',
+                         'hline_mask_stores_', 'masked_hline_setup_stores_',
+                         'translucent_hline_setup_stores_'))
+COMPILER_GROUP_PUBLIC_LAYOUTS['hldim'] = (
+    ('hline_x_bits_stores_', 0),
+    ('hline_dimension_stores_', 16),
+    ('hline_mask_stores_', 121),
+    ('masked_hline_setup_stores_', 146),
+    ('translucent_hline_setup_stores_', 222),
+)
+
+FPU_ADDRESS_SYMBOLS = (
+    'address_eax_disp8_',
+    'address_ecx_disp8_',
+    'address_edx_disp8_',
+    'address_ebx_disp8_',
+    'address_esi_disp8_',
+    'address_edi_disp8_',
+    'address_eax_disp32_',
+    'address_ecx_disp32_',
+    'address_edx_disp32_',
+    'address_ebx_disp32_',
+    'address_esi_disp32_',
+    'address_edi_disp32_',
+    'address_eax_',
+    'address_ecx_',
+    'address_edx_',
+    'address_ebx_',
+    'address_esi_',
+    'address_edi_',
+    'address_esp_',
+    'address_esp_disp8_',
+    'address_ebp_disp8_',
+)
+OBJECT_NAMES.update(dict.fromkeys(FPU_ADDRESS_SYMBOLS, 'fpuaddr'))
+GROUPS['fpuaddr'] = (166, FPU_ADDRESS_SYMBOLS)
+OBJECT_NAMES['address_esp_disp32_'] = 'fpu32esp'
+GROUPS['fpu32esp'] = (11, ('address_esp_disp32_',))
+COMPILER_GROUP_PUBLIC_LAYOUTS['fpu32esp'] = (('address_esp_disp32_', 0),)
+OBJECT_NAMES['address_ebp_disp32_'] = 'fpu32ebp'
+GROUPS['fpu32ebp'] = (11, ('address_ebp_disp32_',))
+COMPILER_GROUP_PUBLIC_LAYOUTS['fpu32ebp'] = (('address_ebp_disp32_', 0),)
+COMPILER_GROUP_PUBLIC_LAYOUTS['fpuaddr'] = (
+    ('address_eax_disp8_', 0),
+    ('address_ecx_disp8_', 8),
+    ('address_edx_disp8_', 16),
+    ('address_ebx_disp8_', 24),
+    ('address_esi_disp8_', 32),
+    ('address_edi_disp8_', 40),
+    ('address_eax_disp32_', 48),
+    ('address_ecx_disp32_', 57),
+    ('address_edx_disp32_', 66),
+    ('address_ebx_disp32_', 75),
+    ('address_esi_disp32_', 84),
+    ('address_edi_disp32_', 93),
+    ('address_eax_', 102),
+    ('address_ecx_', 108),
+    ('address_edx_', 114),
+    ('address_ebx_', 120),
+    ('address_esi_', 126),
+    ('address_edi_', 132),
+    ('address_esp_', 138),
+    ('address_esp_disp8_', 146),
+    ('address_ebp_disp8_', 156),
+)
+
+
+OBJECT_NAMES['setuphlineasm4_'] = 'hset'
+GROUPS['hset'] = (50, ('setuphlineasm4_',))
+COMPILER_GROUP_PUBLIC_LAYOUTS['hset'] = (('setuphlineasm4_', 0),)
+
+OBJECT_NAMES['board_actor_disable_z_offset_store_'] = 'actdisab'
+OBJECT_NAMES['board_actor_clobber_actor103_x_'] = 'actclob'
+OBJECT_NAMES['board_actor_clobber_initialization_actor105_modes_'] = 'actclob'
+
+OBJECT_NAMES['mspritevline_pixel_stride_'] = 'msprpix'
+OBJECT_NAMES['spritevline_pixel_stride_'] = 'sprpix'
+OBJECT_NAMES['movement_reject_tag_store_'] = 'movrej'
+OBJECT_NAMES['movement_read_sprite_sector_'] = 'movsec'
+OBJECT_NAMES['movement_sign_extend_short_'] = 'movcwde'
+OBJECT_NAMES['movement_compare_sector_registers_'] = 'movcmp'
+OBJECT_NAMES['graphics_cursor_step_0_'] = 'gfxbyte'
+OBJECT_NAMES['graphics_cursor_step_1_'] = 'gfxbyte'
+OBJECT_NAMES['graphics_cursor_step_2_'] = 'gfxbyte'
+OBJECT_NAMES['graphics_cursor_step_3_'] = 'gfxbyte'
+OBJECT_NAMES['graphics_cursor_step_4_'] = 'gfxbyte'
+OBJECT_NAMES['graphics_cursor_step_5_'] = 'gfxbyte'
+OBJECT_NAMES['clippoly_successor_load_'] = 'clpstfr'
+OBJECT_NAMES['clippoly_successor_store_'] = 'clpstfr'
+
+import actor_profile_one as _actor_one
+import actor_profile_one_sidestep as _actor_sidestep
+for _symbol, _, _, _public, _ in _actor_one.placements():
+    OBJECT_NAMES[_symbol] = _actor_one.CONTEXTS[_public][0]
+OBJECT_NAMES[_actor_sidestep.SYMBOL] = 'act1sid'
+for _public, (_obj, _size, _, _) in _actor_one.CONTEXTS.items():
+    GROUPS[_obj] = (_size, ())
+    COMPILER_GROUP_PUBLIC_LAYOUTS[_obj] = ((_public, 0),)
+
+import actor_profile_one_ranged as _one_ranged
+import actor_profile_two_ranged as _two_ranged
+import actor_profile_two_movement as _movement
+import board_loader as _destination
+import board_setup as _setup
+import moving_sprite_motion as _physics
+import actor_projectile as _shot
+import page_presentation as _pages
+import sector_panning_layout as _panning
+import hitscan_layout as _hitscan
+import map_view_layout as _map_view
+import overlay_layout as _overlay
+import rotation_layout as _rotation
+import world_sprite_layout as _worldsprite
+import board_update_layout as _tagcode
+import clip_polygon_layout as _clip_poly
+import sprite_path_layout as _path_target
+import sprite_motion_layout as _path_motion
+import inventory_panel_layout as _panel_runs
+import input_collection_layout as _input_runs
+import actor_patrol_layout as _patrols
+for _patrol in _patrols.UNITS:
+    OBJECT_NAMES[_patrol.symbol] = _patrol.main
+    GROUPS[_patrol.main] = (_patrol.LENGTH, (_patrol.symbol,))
+
+import slope_flow as _slope_flow
+import frame_layout as _frame
+import menu_renderer as _menu_rows
+import player_projectile as _player_shot
+for _ranged in (_one_ranged, _two_ranged, _movement, _destination, _setup, _physics, _shot, _player_shot, _pages, _panning, _hitscan, _map_view, _overlay, _rotation, _worldsprite, _tagcode, _clip_poly, _path_target, _path_motion, _panel_runs, _input_runs, _slope_flow, _frame, _menu_rows):
+    _prefix = _ranged.SIZE if hasattr(_ranged, 'PREFIXES') else 0
+    for _unit, (_public, _size, _) in _ranged.PUBLICS.items():
+        _table = getattr(_ranged, 'TABLE_OFFSETS', {}).get(_unit, 0)
+        _start = getattr(_ranged, 'PUBLIC_OFFSETS', {}).get(_unit, _prefix + _table)
+        _prior = getattr(_ranged, 'PRECEDING', {}).get(_unit, ())
+        GROUPS[_unit] = (_start + _size, ())
+        COMPILER_GROUP_PUBLIC_LAYOUTS[_unit] = _prior + ((_public, _start),)
+    for _symbol, _unit, *_ in _ranged.placements():
+        OBJECT_NAMES[_symbol] = _unit
+
+import player_move_layout as _move_prefix
+GROUPS[_move_prefix.OWNER] = (953, ())
+COMPILER_GROUP_PUBLIC_LAYOUTS[_move_prefix.OWNER] = tuple(
+    (name, start) for name, (start, _, _) in _move_prefix.PUBLICS.items())
+for _symbol, *_ in _move_prefix.RUNS:
+    OBJECT_NAMES[_symbol] = _move_prefix.OWNER
+
+GROUPS[_hitscan.OWNER] = (_hitscan.GROUP_SIZE, ())
+for _offset, _symbol in _hitscan.FOLLOWING:
+    OBJECT_NAMES[_symbol] = _hitscan.OWNER
+    COMPILER_GROUP_PUBLIC_LAYOUTS[_hitscan.OWNER] += ((_symbol, _offset),)
+
+import sector_activation as _activation
+import inventory_panel_epilogue as _inventory_epilogue
+OBJECT_NAMES[_inventory_epilogue.SYMBOL] = _inventory_epilogue.OBJECT
+for _unit, (_public, _size, _) in _activation.PUBLICS.items():
+    GROUPS[_unit] = (_size, ())
+    COMPILER_GROUP_PUBLIC_LAYOUTS[_unit] = ((_public, 0),)
+for _symbol, _unit, *_ in _activation.placements():
+    OBJECT_NAMES[_symbol] = _unit
+
+
+OBJECT_NAMES['sopen_default_mode_'] = 'openflag'
+
+COMPILER_GROUP_PUBLIC_LAYOUTS['catseg'] = (('runtime_strcat_segmented_', 0),)
+
+# The scan estimate uses two slices of one compiler public.
+from heap_field_placements import ORIGINAL_SIZES as HEAP_FIELD_ORIGINAL_SIZES
+COMPILER_GROUP_PUBLIC_LAYOUTS['heapall'] = tuple(
+    (symbol, sum(HEAP_FIELD_ORIGINAL_SIZES.get(s, 21 if s == 'round_allocation_size_' else (CONTROL_LEAVES.get(s) or LEAVES[s])[1])
+                 for s in NEAR_HEAP_ALLOCATE[:i]))
+    for i, symbol in enumerate(NEAR_HEAP_ALLOCATE[:-8])
+) + (('estimate_heap_scan_', 427), ('select_free_list_cursor_', 443), ('scan_free_list_cursor_', 453), ('merge_next_free_block_', 476), ('inspect_released_block_', 507), ('scan_physical_free_blocks_', 532), ('find_free_insert_position_', 556),)
+
+
+COMPILER_GROUP_PUBLIC_LAYOUTS['sysmtype'] = tuple(zip(MONITOR_TYPES, (0, 211, 441, 570, 591), strict=True))
+
+COMPILER_GROUP_PUBLIC_LAYOUTS['gcursor'] = tuple(zip(GRAPH_CURSOR, (0, 46, 151, 188), strict=True))
+
+
+OBJECT_NAMES['_fmemmove_'] = 'rtfmove'
+GROUPS['nearmal'] = (227, ('near_allocate_',))
+OBJECT_NAMES['near_allocate_'] = 'nearmal'
+COMPILER_GROUP_PUBLIC_LAYOUTS['nearmal'] = (('near_allocate_', 0),)
+COMPILER_GROUP_PUBLIC_LAYOUTS['fmtsp'] = (('sprintf_putc_', 0), ('sprintf_', 19))
+COMPILER_GROUP_PUBLIC_LAYOUTS['printfmt'] = (('vsprintf_putc_', 0), ('vsprintf_', 19))
+
+from verify_c_leaf import PRTF_LAYOUT
+GROUPS['prtf'] = (2554, tuple(name for name, _ in PRTF_LAYOUT))
+OBJECT_NAMES.update(dict.fromkeys(GROUPS['prtf'][1], 'prtf'))
+COMPILER_GROUP_PUBLIC_LAYOUTS['prtf'] = PRTF_LAYOUT
+
+from verify_c_leaf import GRAPHICS_CLIPPING_LAYOUT
+GROUPS['gclrect'] = (713, tuple(name for name, _ in GRAPHICS_CLIPPING_LAYOUT))
+OBJECT_NAMES.update(dict.fromkeys(GROUPS['gclrect'][1], 'gclrect'))
+COMPILER_GROUP_PUBLIC_LAYOUTS['gclrect'] = GRAPHICS_CLIPPING_LAYOUT
+
+GROUPS['gspan'] = (251, ('_L1Fill_', '_L1ClipFill_'))
+OBJECT_NAMES.update(dict.fromkeys(GROUPS['gspan'][1], 'gspan'))
+COMPILER_GROUP_PUBLIC_LAYOUTS['gspan'] = (('_L1Fill_', 0), ('_L1ClipFill_', 182))
+
+GROUPS['gclipwr'] = (417, ('_L1SLine_', '_L1Line_', '_L0Line_'))
+OBJECT_NAMES.update(dict.fromkeys(GROUPS['gclipwr'][1], 'gclipwr'))
+COMPILER_GROUP_PUBLIC_LAYOUTS['gclipwr'] = (('_L1SLine_', 0), ('_L1Line_', 65), ('_L0Line_', 236))
+
+GROUPS['gfxbits'] = (152, (
+    'and_byte_run_', 'or_masked_byte_', 'or_byte_run_', 'xor_masked_byte_', 'xor_byte_run_',
+    'BitReplace', 'BitAnd', 'BitOr', 'BitXor'))
+OBJECT_NAMES.update(dict.fromkeys(GROUPS['gfxbits'][1], 'gfxbits'))
+
+from verify_c_leaf import (TEXT_POSITION_LAYOUT, TEXT_COLOR_LAYOUT, TEXT_WINDOW_LAYOUT,
+                           GRAPHICS_CLEAR_LAYOUT, DISPLAY_CURSOR_LAYOUT, LINE_KERNEL_LAYOUT)
+
+for _unit, (_size, _publics) in {
+    'txtpos': (202, TEXT_POSITION_LAYOUT),
+    'txtcolor': (134, TEXT_COLOR_LAYOUT),
+    'txtwind': (177, TEXT_WINDOW_LAYOUT),
+    'txtclear': (602, GRAPHICS_CLEAR_LAYOUT),
+    'txtcurs': (18, DISPLAY_CURSOR_LAYOUT),
+    'gkernel': (448, LINE_KERNEL_LAYOUT),
+}.items():
+    GROUPS[_unit] = (_size, tuple(name for name, _ in _publics))
+    OBJECT_NAMES.update(dict.fromkeys(GROUPS[_unit][1], _unit))
+    COMPILER_GROUP_PUBLIC_LAYOUTS[_unit] = _publics
+
+# These are complete members, including the two private palette routines.
+GRAPH_STATE_UNITS = {
+    'chsize': (31, ('_setcharsize_',)),
+    'txorient': (34, ('_settextorient_',)),
+    'txpath': (7, ('_settextpath_',)),
+    'chspace': (7, ('_setcharspacing_',)),
+    'txalign': (14, ('_settextalign_',)),
+    'gfxcolor': (67, ('_getcolor_', '_setcolor_', '_L2setcolor_')),
+    'bkgcolor': (115, ('_getbkcolor_', '_setbkcolor_')),
+    'gfxfill': (158, ('_getfillmask_', '_setfillmask_')),
+    'oldpal': (37, ('_CnvColour_',)),
+    'gfxblock': (73, ('_L1Block_',)),
+    'gsetclip': (115, ('_setclip_',)),
+    'gfxdev': (126, ('_GraphMode_', '_GrProlog_', '_GrEpilog_', '_InitDevice_', '_FiniDevice_',
+                    '_StartDevice_', '_ResetDevice_')),
+    'vpbits': (187, ('_imagesize_', '_L2imagesize_', '_RowLen_')),
+    'palrepl': (499, ('_remappalette_', '_RemapNum_', '_remapallpalette_', 'PutPalette_',
+                     'GetPalette_')),
+}
+GROUPS.update(GRAPH_STATE_UNITS)
+for _unit, (_, _symbols) in GRAPH_STATE_UNITS.items():
+    OBJECT_NAMES.update(dict.fromkeys(_symbols, _unit))
+
+GROUPS['txtscrl'] = (986, ('_ScrollWindow_', 'GrShift_', 'TxtShift_'))
+OBJECT_NAMES.update(dict.fromkeys(GROUPS['txtscrl'][1], 'txtscrl'))
+COMPILER_GROUP_PUBLIC_LAYOUTS['txtscrl'] = (('_ScrollWindow_', 0), ('GrShift_', 455), ('TxtShift_', 760))
+
+GROUPS['txtchr'] = (559, ('_PutChar_',))
+OBJECT_NAMES['_PutChar_'] = 'txtchr'
+COMPILER_GROUP_PUBLIC_LAYOUTS['txtchr'] = (('_PutChar_', 0),)
+
+GROUPS['svgainfo'] = (920, ('_SuperVGAType_',))
+OBJECT_NAMES['_SuperVGAType_'] = 'svgainfo'
+
+# Reused slices do not occupy additional space in the compiler object.
+COMPILER_GROUP_PUBLIC_LAYOUTS['heapul'] = tuple(
+    (symbol, sum(CONTROL_LEAVES[s][1] for s in GROUPS['heapul'][1][:i]))
+    for i, symbol in enumerate(GROUPS['heapul'][1])
+)
+
+# Shared port setup slices belong to the existing planar drawing object.
+COMPILER_GROUP_PUBLIC_LAYOUTS['plndraw'] = (
+    ('begin_planar_drawing_', 0), ('begin_interleaved_planar_drawing_', 37),
+    ('end_planar_drawing_', 50), ('end_interleaved_planar_drawing_', 86),
+)
+_PLANAR_PORT_REUSE = tuple(f'planar_controller_port_{i}_' for i in range(3))
+GROUPS['plndraw'] = (GROUPS['plndraw'][0], GROUPS['plndraw'][1] + _PLANAR_PORT_REUSE)
+OBJECT_NAMES.update(dict.fromkeys(_PLANAR_PORT_REUSE, 'plndraw'))
+
+_PACKED_READ_PARTS = tuple(f'{public}_{part}_' for public in ('read_mono_pixel', 'read_two_bit_pixel')
+                           for part in ('load', 'count', 'tail'))
+GROUPS['pkread'] = (30, _PACKED_READ_PARTS)
+OBJECT_NAMES.update(dict.fromkeys(_PACKED_READ_PARTS, 'pkread'))
+COMPILER_GROUP_PUBLIC_LAYOUTS['pkread'] = (('read_mono_pixel_', 0), ('read_two_bit_pixel_', 15))
+
+GROUPS['blitwrap'] = (38, ('blit_two_bit_', 'blit_two_bit_with_action_'))
+OBJECT_NAMES.update(dict.fromkeys(GROUPS['blitwrap'][1], 'blitwrap'))
+COMPILER_GROUP_PUBLIC_LAYOUTS['blitwrap'] = (('blit_two_bit_', 0), ('blit_two_bit_with_action_', 14))
+
+
+GROUPS['bitcopy'] = (25, ('replace_byte_run_copy_c_0', 'replace_byte_run_copy_c_1', 'replace_byte_run_copy_c_2'))
+OBJECT_NAMES.update(dict.fromkeys(GROUPS['bitcopy'][1], 'bitcopy'))
+COMPILER_GROUP_PUBLIC_LAYOUTS['bitcopy'] = (('replace_byte_run_', 0),)
+
+OBJECT_NAMES['capture_even_planes_'] = 'cape'
+
+GROUPS['capfour'] = (25, ('capture_four_planes_part_0_', 'capture_four_planes_part_1_', 'capture_four_planes_part_2_', 'capture_four_planes_part_3_'))
+OBJECT_NAMES.update(dict.fromkeys(GROUPS['capfour'][1], 'capfour'))
+COMPILER_GROUP_PUBLIC_LAYOUTS['capfour'] = (('capture_four_planes_', 0),)
+
+OBJECT_NAMES['prepare_planar_capture_'] = 'capprep'
+OBJECT_NAMES['capture_plane_'] = 'capplane'
+OBJECT_NAMES.update({f'capture_plane_part_{i}_': 'capplane' for i in range(4)})
+OBJECT_NAMES['draw_pattern_whole_'] = 'patwhole'
+OBJECT_NAMES.update({f'pattern_whole_part_{i}_': 'patwhole' for i in range(6)})
+OBJECT_NAMES['prepare_pattern_tail_'] = 'pattail'
+OBJECT_NAMES.update({f'pattern_tail_part_{i}_': 'pattail' for i in range(5)})
+OBJECT_NAMES.update({'step_cga_up_': 'cgaup', 'step_cga_up_alternate_': 'cgaup'})
+OBJECT_NAMES.update({f'cga_step_{v}_{i}_': 'cgaup' for v in ('up', 'alt') for i in range(2)})
+OBJECT_NAMES['prepare_planar_whole_'] = 'planwhol'
+OBJECT_NAMES.update({f'planar_whole_part_{i}_': 'planwhol' for i in range(2)})
+OBJECT_NAMES['finish_planar_span_'] = 'planfin'
+OBJECT_NAMES.update({f'planar_finish_part_{i}_': 'planfin' for i in range(2)})
+OBJECT_NAMES['capture_interleaved_planes_'] = 'capinter'
+OBJECT_NAMES.update({f'capture_interleaved_part_{i}_': 'capinter' for i in range(4)})
+
+OBJECT_NAMES['select_crtc_bank_'] = 'crtcsel'
+OBJECT_NAMES.update({f'crtc_bank_part_{i}_': 'crtcsel' for i in range(3)})
+
+OBJECT_NAMES['fill_dwords_'] = 'filldw'
+OBJECT_NAMES.update({f'fill_dwords_part_{i}_': 'filldw' for i in range(18)})
+
+OBJECT_NAMES['fill_bytes_'] = 'fillby'
+OBJECT_NAMES.update({f'fill_bytes_part_{i}_': 'fillby' for i in range(8)})
+
+GROUPS['sbrk386'] = (385, ())
+COMPILER_GROUP_PUBLIC_LAYOUTS['sbrk386'] = (('sbrk_', 0), ('__brk_', 191))
+OBJECT_NAMES.update(dict.fromkeys(('sbrk_', 'sbrk_prefix_', 'sbrk_suffix_', '__brk_'), 'sbrk386'))
+
+# The standalone compiler group has the complete 10.0a member layout.
+# The exact profile also checks earlier register transfers independently.
+import heap_growth_unit as _grow
+from verify_c_leaf import GROWNEAR_NATIVE
+GROUPS['grownear'] = (_grow.SIZE, ())
+COMPILER_GROUP_PUBLIC_LAYOUTS['grownear'] = _grow.LAYOUT
+OBJECT_NAMES.update(dict.fromkeys((*GROWNEAR_NATIVE, *dict(_grow.LAYOUT)), 'grownear'))
+OBJECT_NAMES.update({name: OBJECT_NAMES[owner] for name, _, _, owner in _grow.RETAIN})
+
+
+GROUPS['stkbound'] = (39, ('stack_check_bounds_', 'stack_check_selector_'))
+OBJECT_NAMES.update(dict.fromkeys(GROUPS['stkbound'][1], 'stkbound'))
+COMPILER_GROUP_PUBLIC_LAYOUTS['stkbound'] = (('check_stack_space_', 0),)
+
+GROUPS['ovrflow'] = (18, ('stack_overflow_report_',))
+OBJECT_NAMES['stack_overflow_report_'] = 'ovrflow'
+COMPILER_GROUP_PUBLIC_LAYOUTS['ovrflow'] = (('report_stack_overflow_', 0),)
+
+
+
+
+# The narrowing helper contributes independently verified native instructions.
+OBJECT_NAMES['double_float_exponent_test_'] = 'dblflt'
+OBJECT_NAMES['double_float_save_ebx_'] = 'dblflt'
+OBJECT_NAMES['double_float_restore_ebx_'] = 'dblflt'
+OBJECT_NAMES['double_float_shift_low_'] = 'dblflt'
+OBJECT_NAMES['double_float_shift_low_again_'] = 'dblflt'
+OBJECT_NAMES['x87_explicit_bit_'] = 'x87class'
+OBJECT_NAMES['round_single_overflow_store_'] = 'rndsst'
+OBJECT_NAMES['round_single_mask_setup_'] = 'rndmodel'
+OBJECT_NAMES['round_single_increment_'] = 'rndmodel'
+OBJECT_NAMES['pack_single_mask_setup_'] = 'rndmodel'
+OBJECT_NAMES.update(dict.fromkeys(('pack_integer_high_', 'pack_integer_negate_',
+                                   'pack_integer_indefinite_'), 'pkint'))
+OBJECT_NAMES.update(dict.fromkeys(('pack_single_round_add_', 'pack_single_round_overflow_'), 'pksngl'))
+OBJECT_NAMES.update(dict.fromkeys(('pack_double_mask_', 'pack_double_round_add_',
+    'pack_double_round_overflow_', 'pack_double_normal_limit_', 'pack_double_range_limit_',
+    'pack_double_underflow_limit_', 'pack_double_special_limit_'), 'pkdbl'))
+OBJECT_NAMES.update(dict.fromkeys(('round_integer_store_one_', 'round_integer_clear_low_'), 'rndint'))
+OBJECT_NAMES.update(dict.fromkeys(('round_low_load_', 'round_low_clear_', 'round_low_add_',
+    'round_high_load_', 'round_high_clear_', 'round_high_add_'), 'rndmore'))
+OBJECT_NAMES['double_float_round_add_'] = 'dblflt'
+OBJECT_NAMES['double_float_overflow_test_'] = 'dblflt'
+OBJECT_NAMES['double_float_underflow_test_'] = 'dblflt'
+OBJECT_NAMES.update(dict.fromkeys(('floor_save_', 'floor_save_ecx_', 'floor_save_edx_',
+                                  'floor_restore_edx_', 'floor_negate_', 'floor_return_'), 'flrext'))
+OBJECT_NAMES['floor_overflow_'] = 'flrext'
+OBJECT_NAMES.update(dict.fromkeys(('narrow_rebase_', 'narrow_merge_high_', 'narrow_result_',
+                                   'narrow_infinity_', 'narrow_merge_infinity_'), 'narfld'))
+
+OBJECT_NAMES.update(dict.fromkeys(('round_double_mask_setup_', 'round_double_increment_'), 'rnddbl'))
+
+OBJECT_NAMES['clear_extended_zero_'] = 'clrnum'
+
+OBJECT_NAMES['set_extended_indefinite_'] = 'setindef'
+
+OBJECT_NAMES.update(dict.fromkeys(('extended_exponent_', 'extended_high_', 'extended_low_'), 'extfld'))
+
+from extended_field_placements import placements as extended_field_placements
+OBJECT_NAMES.update({f'extended_{field}_at_{raw:x}_': 'extfld'
+                     for raw, field, _ in extended_field_placements()})
+
+from verify_c_leaf import X87_ADDRESS_PLACEMENTS
+for _raw, _, _ in X87_ADDRESS_PLACEMENTS:
+    OBJECT_NAMES[f'x87_address_{_raw:x}_'] = 'slotaddr'
+
+from verify_c_leaf import X87_DOUBLE_STORE_SLICES
+for _symbol, _, _, _ in X87_DOUBLE_STORE_SLICES:
+    OBJECT_NAMES[_symbol] = 'expstr'
+
+from verify_c_leaf import WORD_OP_SITES
+from fpu_word_compare_placements import SPECIAL_CX, BOUNDARY_DX
+for _kind, _sites in (('special_cx', SPECIAL_CX), ('boundary_dx', BOUNDARY_DX)):
+    OBJECT_NAMES.update({f'fpu_word_compare_{_kind}_{raw:x}_': 'wordops' for raw in _sites})
+for _raw, _ in WORD_OP_SITES:
+    OBJECT_NAMES[f'word_op_{_raw:x}_'] = 'wordops'
+
+from verify_c_leaf import EXPONENT_BIAS_SITES
+for _raw, _ in EXPONENT_BIAS_SITES:
+    OBJECT_NAMES[f'exponent_bias_{_raw:x}_'] = 'expbias'
+
+from verify_c_leaf import EXTENDED_SIGN_SITES
+for _raw, _ in EXTENDED_SIGN_SITES:
+    OBJECT_NAMES[f'extended_sign_{_raw:x}_'] = 'extsign'
+
+from verify_c_leaf import EXTENDED_BIT_SITES
+for _raw, _ in EXTENDED_BIT_SITES:
+    OBJECT_NAMES[f'extended_bits_{_raw:x}_'] = 'extbits'
+
+from verify_c_leaf import FP_IMMEDIATE_SITES
+for _raw, _ in FP_IMMEDIATE_SITES:
+    OBJECT_NAMES[f'fp_immediate_{_raw:x}_'] = 'immops'
+
+from extended_more_field_placements import LOADS as MORE_FIELD_LOADS
+for _public, _object, _size, _hash, _sites in MORE_FIELD_LOADS:
+    for _raw in _sites:
+        OBJECT_NAMES[f'more_field_{_raw:x}_'] = _object
+
+from extended_store_placements import STORES as EXTENDED_STORES
+for _public, _object, _lo, _hi, _extent, _hash, _sites in EXTENDED_STORES:
+    for _raw in _sites:
+        OBJECT_NAMES[f'extended_store_{_raw:x}_'] = _object
+
+from verify_c_leaf import _X87_EXTRA_ADDRESSES
+for _raw, _ in _X87_EXTRA_ADDRESSES:
+    OBJECT_NAMES[f'x87_extra_address_{_raw:x}_'] = 'slotaddr'
+
+GROUPS['cmpext'] = (208, ('compare_extended_unordered_',))
+OBJECT_NAMES['compare_extended_unordered_'] = 'cmpext'
+COMPILER_GROUP_PUBLIC_LAYOUTS['cmpext'] = (('compare_extended_model_', 0),)
+
+from verify_c_leaf import _EXTENDED_COMPARE_FIELDS
+GROUPS['cmpfld'] = (22, tuple(row[0] for row in _EXTENDED_COMPARE_FIELDS))
+for _symbol, *_ in _EXTENDED_COMPARE_FIELDS:
+    OBJECT_NAMES[_symbol] = 'cmpfld'
+COMPILER_GROUP_PUBLIC_LAYOUTS['cmpfld'] = (('left_sign_word_', 0), ('right_sign_word_', 4),
+                                           ('left_nan_low_', 8), ('merge_magnitudes_', 11))
+
+from verify_c_leaf import _EXTENDED_COMPARE_EQUALITIES
+GROUPS['cmpfld'] = (44, tuple(row[0] for row in _EXTENDED_COMPARE_FIELDS + _EXTENDED_COMPARE_EQUALITIES))
+for _symbol, *_ in _EXTENDED_COMPARE_EQUALITIES:
+    OBJECT_NAMES[_symbol] = 'cmpfld'
+COMPILER_GROUP_PUBLIC_LAYOUTS['cmpfld'] += (('same_exponent_', 22), ('same_high_', 35), ('same_low_', 40))
+
+from verify_c_leaf import _EXTENDED_HIGH_BIT_SITES
+for _raw in _EXTENDED_HIGH_BIT_SITES:
+    OBJECT_NAMES[f'extended_high_bit_{_raw:x}_'] = 'pkdbl'
+
+OBJECT_NAMES['extend_double_exponent_limit_'] = 'pkdbl'
+OBJECT_NAMES['extend_integer_save_'] = 'extint'
+for _raw in (0x8f1a2, 0x8f1a3, 0x8f1ab, 0x8f1d5):
+    OBJECT_NAMES[f'extend_integer_frame_{_raw:x}_'] = 'extint'
+for _raw in (0x8f39e, 0x8f39f, 0x8f3e0, 0x8f3e1, 0x8f3e2):
+    OBJECT_NAMES[f'extend_single_frame_{_raw:x}_'] = 'extsgl'
+
+OBJECT_NAMES['floor_sign_byte_'] = 'flrexp'
+
+for _symbol in ('pack_signed_width_limit_', 'pack_unsigned_width_limit_', 'pack_integer_sign_byte_'):
+    OBJECT_NAMES[_symbol] = 'flrexp'
+
+OBJECT_NAMES['round_allocation_tail_'] = 'heapall'
+OBJECT_NAMES.update(dict.fromkeys(('heap_request_add_seven_', 'heap_request_align_'), 'heapmod'))
+
+from verify_c_leaf import HEAP_FIELD_NATIVE, HEAP_FIELD_RETAINED
+OBJECT_NAMES.update(dict.fromkeys(HEAP_FIELD_NATIVE, 'heapfld'))
+OBJECT_NAMES.update(dict.fromkeys(HEAP_FIELD_RETAINED, 'heapall'))
+OBJECT_NAMES['present_regions_'] = 'presregs'
+OBJECT_NAMES['screencapture_'] = 'scrncap'
+GROUPS['scrncap'] = (1532, ('readpixel16_', 'screencapture_'))
+GROUPS['presext'] = (8, ())
+COMPILER_GROUP_PUBLIC_LAYOUTS['presext'] = (
+    ('presentation_extent_edx_', 0), ('presentation_extent_ebx_', 4))
+from verify_c_leaf import RENDER_NATIVE_SLICES
+OBJECT_NAMES.update({symbol: obj for symbol, _, _, _, _, _, obj in RENDER_NATIVE_SLICES})
+
+
+for _i in range(4):
+    OBJECT_NAMES[f'nextpage_planar_width_{_i}_'] = 'planpair'
+    OBJECT_NAMES[f'nextpage_planar_count_{_i}_'] = 'planpair'
+
+
+for _i in range(4):
+    for _kind in ('high_pair', 'shift', 'low_pair'):
+        OBJECT_NAMES[f'nextpage_planar_{_kind}_{_i}_'] = 'planpack'
+
+
+for _i in range(4):
+    OBJECT_NAMES[f'nextpage_planar_step_shift_{_i}_'] = 'planpack'
+for _i in range(4):
+    OBJECT_NAMES[f'nextpage_planar_step_shift_second_{_i}_'] = 'planstep'
+for _i in range(4):
+    OBJECT_NAMES[f'nextpage_planar_step_advance_source_{_i}_'] = 'planstep'
+for _i in range(4):
+    OBJECT_NAMES[f'nextpage_planar_step_advance_dest_{_i}_'] = 'planstep'
+for _i in range(4):
+    OBJECT_NAMES[f'nextpage_planar_step_decrement_{_i}_'] = 'planstep'
+for _i in range(4):
+    OBJECT_NAMES[f'nextpage_planar_step_advance_single_source_{_i}_'] = 'planstep'
+for _i in range(4):
+    OBJECT_NAMES[f'nextpage_planar_step_advance_single_dest_{_i}_'] = 'planstep'
+
+
+for _i in range(4):
+    for _kind, _object in (
+            ('high_a0', 'planpack'),
+            ('high_b0', 'nppairs'),
+            ('high_a1', 'planpack'),
+            ('high_b1', 'nppairs'),
+            ('low_a0', 'planpack'),
+            ('low_b0', 'nppairs'),
+            ('low_a1', 'planpack'),
+            ('low_b1', 'nppairs'),
+            ('store_first', 'nppairs'),
+            ('store_second', 'nppairs'),
+):
+        OBJECT_NAMES[f'nextpage_planar_part_{_kind}_{_i}_'] = _object
+
+
+for _i in range(4):
+    OBJECT_NAMES[f'presentation_queue_offset_{_i}_'] = 'pqoffset'
+
+for _i in range(5):
+    OBJECT_NAMES[f'presentation_queue_flag_{_i}_'] = 'pqflags'
+
+for _i in range(5):
+    OBJECT_NAMES[f'presentation_byte_value_{_i}_'] = 'pbyteval'
+
+OBJECT_NAMES['pixel_alignment_mask_'] = 'pixalign'
+OBJECT_NAMES['pixel_alignment_previous_'] = 'pixalign'
+
+
+for _n in (1, 2, 4, 8):
+    OBJECT_NAMES[f'presentation_plane_mask_{_n}_'] = 'plnmask'
+
+OBJECT_NAMES.update(dict.fromkeys(('free_scan_allocation_count_',), 'heapfld'))
+
+OBJECT_NAMES['save_interrupt_register_block_'] = 'regsav'
+OBJECT_NAMES['load_interrupt_register_block_'] = 'regsav'
+OBJECT_NAMES['sqrt_special_exponent_compare_'] = 'pksngl'
+
+
+
+OBJECT_NAMES.update(dict.fromkeys(('extended_special_exponent_', 'extended_denormal_exponent_'), 'expbits'))
+
+from verify_c_leaf import FP_WORD_SITES
+OBJECT_NAMES.update({symbol: obj for symbol, raw, obj in FP_WORD_SITES})
+
+from verify_c_leaf import FP_CONSTANT_SITES
+OBJECT_NAMES.update(dict.fromkeys((symbol for symbol, raw in FP_CONSTANT_SITES), 'fpconst'))
+
+from x87_top_placements import TOP_TABLE_OFFSETS, CLEAR_TABLE_OFFSETS, EMPTY_TABLE_OFFSETS
+for _kind, _offsets in (('top', TOP_TABLE_OFFSETS), ('clear', CLEAR_TABLE_OFFSETS), ('empty', EMPTY_TABLE_OFFSETS)):
+    OBJECT_NAMES.update({f'x87_table_{_kind}_{raw:x}_': 'x87top' for raw in _offsets})
+from x87_top_placements import CLEAR_TAG_OFFSETS, SET_TAG_OFFSETS
+for _kind, _offsets in (('clear', CLEAR_TAG_OFFSETS), ('set', SET_TAG_OFFSETS)):
+    OBJECT_NAMES.update({f'x87_tag_{_kind}_{raw:x}_': 'x87top' for raw in _offsets})
+from x87_top_placements import RAW_OFFSETS as X87_TOP_OFFSETS
+OBJECT_NAMES.update({f'x87_top_merge_{raw:x}_': 'x87top' for raw in X87_TOP_OFFSETS})
+OBJECT_NAMES.update(dict.fromkeys(('lock_region_word_loads_', 'unlock_region_word_loads_'), 'dpmiword'))
+
+from x87_top_placements import STATUS_STORE_DX_OFFSETS, TAG_MERGE_AX_OFFSETS
+for _kind, _offsets in (('status_store_dx', STATUS_STORE_DX_OFFSETS), ('tag_merge_ax', TAG_MERGE_AX_OFFSETS)):
+    OBJECT_NAMES.update({f'x87_{_kind}_{raw:x}_': 'x87top' for raw in _offsets})
+from x87_top_placements import TOP_INDEX_OFFSETS
+OBJECT_NAMES.update({f'x87_top_index_{raw:x}_': 'x87top' for raw in TOP_INDEX_OFFSETS})
+from x87_top_placements import STATUS_DX_OFFSETS
+OBJECT_NAMES.update({f'x87_status_dx_{raw:x}_': 'x87top' for raw in STATUS_DX_OFFSETS})
+
+OBJECT_NAMES['signed_integer_pack_flags_'] = 'flrexp'
+OBJECT_NAMES.update({f'timer_vector_number_{raw:x}_': 'tvnoop'
+                     for raw in (0x8a3fe, 0x8a413, 0x8a4fa)})
+from graphics_port_placements import PORTS as GRAPHICS_PORTS
+OBJECT_NAMES.update({f'graphics_port_{raw:x}_': 'gfxports'
+                     for _, _, sites in GRAPHICS_PORTS for raw in sites})
+from planar_constant_placements import PLACEMENTS as PLANAR_CONSTANTS
+OBJECT_NAMES.update({f'planar_constant_{raw:x}_': 'gfxpcnst' for raw, _ in PLANAR_CONSTANTS})
+from planar_scan_setup_placements import placements as scan_setup_placements
+OBJECT_NAMES.update({f'scan_setup_{raw:x}_': 'planset' for raw, *_ in scan_setup_placements()})
+
+from planar_step_placements import PLACEMENTS as PLANAR_STEP
+OBJECT_NAMES.update({f'planar_step_down_{raw:x}_': 'gfxplane' for raw, *_ in PLANAR_STEP})
+
+OBJECT_NAMES['planar_step_up_tail_'] = 'gfxplane'
+
+import video_unit as _video
+COMPILER_GROUP_PUBLIC_LAYOUTS['walfrnt'] = (('wallfront_', 0), ('wallfront_geometry_', 5))
+GROUPS[_video.COLUMN_UNIT] = (_video.COLUMN_SIZE, _video.COLUMN_PUBLICS)
+OBJECT_NAMES['draw_screen_text_'] = 'scrntxt'
+OBJECT_NAMES['makepalookup_'] = 'palookmk'
+GROUPS[_video.MOVE_UNIT] = (_video.MOVE_SIZE, _video.MOVE_PUBLICS)
+GROUPS[_video.UNIT] = (_video.SIZE, _video.PUBLICS)
+GROUPS[_video.SLOPE_UNIT] = (_video.SLOPE_SIZE, _video.SLOPE_PUBLICS)
+for _name, _split in _video.CONTROLS.items():
+    OBJECT_NAMES[_split] = OBJECT_NAMES.pop(_name)
+OBJECT_NAMES.update(dict.fromkeys(_video.PUBLICS, _video.UNIT))
+OBJECT_NAMES['slope_line_control_'] = _video.SLOPE_UNIT
+OBJECT_NAMES['getzsofslope_'] = _video.SLOPE_UNIT
+OBJECT_NAMES.update(dict.fromkeys(_video.MOVE_PUBLICS, _video.MOVE_UNIT))
+OBJECT_NAMES.update(dict.fromkeys(_video.COLUMN_PUBLICS[2:], _video.COLUMN_UNIT))
+
+# Complete read-only segments. These preserve the same public order under
+# both compilers and can be checked without any routine or address binding.
+CODE_TABLES = {
+    'fpufrac': ('x87', 5, 0x69de3, 128, ((0, '_x87_integer_fraction_masks'),)),
+    'fpuctbl': ('x87', 6, 0x67a4e, 172, ((0, '_x87_state_slots'), (80, '_x87_tag_masks'),
+                                         (160, '_x87_status_high_bytes'))),
+    'packcols': ('graphics', 5, 0x71f5f, 4, ((0, '_packed_span_colors'),)),
+    'gfplanes': ('graphics', 5, 0x7221b, 4, ((0, '_planar_color_pairs'),)),
+    'bmpmasks': ('graphics', 1, 0x73b48, 24, ((0, '_bitmap_edge_masks'),)),
+}
+
+
+def verify_code_table(name, blob, exe, pointers):
+    from omf_fixups import read_fixups
+    _, segment, address, size, layout = CODE_TABLES[name]
+    segments, publics = read_object(blob)
+    if publics != [(segment, start, symbol) for start, symbol in layout]:
+        raise ValueError('CODE table public layout differs: ' + name)
+    for start, symbol in layout:
+        if symbol in CODE_OFFSETS and address + start != 0x10000 + CODE_OFFSETS[symbol]:
+            raise ValueError('CODE table symbol address differs: ' + symbol)
+    if (segment >= len(segments) or not segments[segment] or segments[segment]['name'] != '_TEXT'
+            or segments[segment]['cls'].upper() != 'CODE' or read_fixups(blob)
+            or any(s and s['data'] for i, s in enumerate(segments) if i != segment)):
+        raise ValueError('Unexpected table segment or fixups: ' + name)
+    table = bytes(segments[segment]['data'])
+    raw = address + 0x25600
+    if len(table) != size or table != exe[raw:raw+size]:
+        raise ValueError('CODE table differs: ' + name)
+    verify_leaf_relocations(table, {}, pointers, address)
+    return table
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('executable', type=Path)
+    parser.add_argument('directory', type=Path)
+    parser.add_argument('--output', type=Path)
+    args = parser.parse_args()
+    exe = args.executable.read_bytes()
+    if hashlib.sha256(exe).hexdigest() != TARGET_SHA256:
+        parser.error('Unknown FATE.EXE')
+    pointers = read_le_fixups(exe)['pointers']
+    verify_compiler_groups(exe, args.directory)
+    rows, covered = [], set()
+    read_blob = lru_cache(maxsize=None)(lambda name: (args.directory/name).read_bytes())
+    bind = production_binder(DATA_OFFSETS, FUNCTION_ADDRESSES, CODE_OFFSETS)
+    checks = {**LEAVES, **CONTROL_LEAVES}
+    if len(checks) != len(LEAVES) + len(CONTROL_LEAVES):
+        raise ValueError('Comparison control also contributes to CODE')
+    for symbol, (offset, size) in sorted(checks.items(), key=lambda item: item[1][0]):
+        filename = OBJECT_NAMES.get(symbol, symbol[:-1])+'.obj'
+        blob = read_blob(filename)
+        code_bindings = {}
+        code, bindings = bind(blob, symbol, offset-0x25600, code_bindings)
+        if code != exe[offset:offset+size]:
+            raise ValueError(code_mismatch(symbol, code, exe[offset:offset+size], offset-0x25600))
+        verify_leaf_relocations(code, bindings, pointers, offset-0x25600,
+                                code_bindings=code_bindings)
+        if symbol in CONTROL_LEAVES:
+            continue
+        sites = set(range(offset, offset+size))
+        if covered & sites:
+            raise ValueError('Overlapping coverage spans')
+        covered.update(sites)
+        rows.append(dict(symbol=symbol, object=filename,
+                         object_sha256=hashlib.sha256(blob).hexdigest(),
+                         sha256=hashlib.sha256(code).hexdigest(),
+                         raw_offset=hex(offset), loaded_address=hex(offset-0x25600),
+                         bytes=size, le_pointers=len(bindings)))
+    # Generated CODE tables precede these functions but are not extra routines.
+    non_routine = []
+    for filename, (binder, base, size, parts, counts) in switch_groups().items():
+        blob = (args.directory/filename).read_bytes()
+        code, data_bindings, code_bindings, calls = binder(blob)
+        offset = base+0x25600
+        if len(code) != size or code != exe[offset:offset+size]:
+            raise ValueError('Generated-table compiler group differs: '+filename)
+        if (len(data_bindings), len(code_bindings), len(calls)) != counts:
+            raise ValueError('Unexpected group binding inventory: '+filename)
+        bindings = data_bindings | code_bindings
+        verify_leaf_relocations(code, bindings, pointers, base, code_bindings=code_bindings)
+        if parts[0][0] != 0 or parts[-1][1] != size or any(
+                left[1] != right[0] for left, right in zip(parts, parts[1:])):
+            raise ValueError('Compiler group spans do not cover the group: '+filename)
+        sites = set(range(offset, offset+size))
+        if covered & sites:
+            raise ValueError('Overlapping compiler group coverage: '+filename)
+        covered.update(sites)
+        digest = hashlib.sha256(blob).hexdigest()
+        for start, end, symbol, kind, expected_le in parts:
+            le_count = sum(start <= site < end for site in bindings)
+            if le_count != expected_le:
+                raise ValueError(f'Compiler group relocation count differs at {filename}+{start:#x}')
+            row = dict(object=filename, object_sha256=digest, raw_offset=hex(offset + start),
+                       sha256=hashlib.sha256(code[start:end]).hexdigest(),
+                       loaded_address=hex(base + start), bytes=end - start, le_pointers=le_count)
+            if symbol is None:
+                non_routine.append(dict(kind=kind, **row))
+            else:
+                rows.append(dict(symbol=symbol, **row))
+    for filename, (direction, _) in PCM_TABLES.items():
+        address, _ = pcm_region(direction)
+        blob = read_blob(filename)
+        table, codes = bind_pcm_dispatch(filename, blob)
+        raw = address + 0x25600
+        sites = set(range(raw, raw + len(table)))
+        if covered & sites or table != exe[raw:raw+len(table)]:
+            raise ValueError('Overlapping or changed PCM dispatch: ' + filename)
+        verify_leaf_relocations(table, codes, pointers, address, code_bindings=codes)
+        covered.update(sites)
+        non_routine.append(dict(kind='compiler-placed PCM dispatch', object=filename,
+            object_sha256=hashlib.sha256(blob).hexdigest(), raw_offset=hex(raw),
+            loaded_address=hex(address), bytes=len(table),
+            sha256=hashlib.sha256(table).hexdigest(), le_pointers=len(codes)))
+
+    # Bind the near x87 handler pointers through their OMF relocations.
+    from bind_x87_dispatch import verify_dispatch_tables
+    dispatch_blob = read_blob('fpudisp.obj')
+    for start, address, table, count in verify_dispatch_tables(dispatch_blob, exe, pointers):
+        raw = address + 0x25600
+        size = len(table)
+        sites = set(range(raw, raw+size))
+        if covered & sites:
+            raise ValueError('Overlapping x87 dispatch')
+        covered.update(sites)
+        non_routine.append(dict(kind='compiler-placed x87 dispatch', object='fpudisp.obj',
+            object_sha256=hashlib.sha256(dispatch_blob).hexdigest(), table_offset=start,
+            raw_offset=hex(raw), loaded_address=hex(address), bytes=size,
+            sha256=hashlib.sha256(table).hexdigest(), le_pointers=count))
+
+    # Polynomial constants and the term-selection table share a CODE segment.
+    poly_blob = read_blob('fpupoly.obj')
+    poly_segments, poly_publics = read_object(poly_blob)
+    if poly_publics != [(6, 0, '_sine_coefficients'), (6, 90, '_cosine_coefficients'),
+                        (6, 180, '_exp2_factors'), (6, 220, '_log_denominator'),
+                        (6, 250, '_log_numerator'), (6, 290, '_trig_coefficient_skip')]:
+        raise ValueError('Polynomial constants public layout differs')
+    poly_segment = poly_segments[6]
+    if (poly_segment['cls'].upper() != 'CODE' or len(poly_segment['data']) != 308
+            or any(item and item['data'] for i, item in enumerate(poly_segments) if i != 6)):
+        raise ValueError('Polynomial constants have unexpected segments')
+    from omf_fixups import read_fixups
+    if read_fixups(poly_blob):
+        raise ValueError('Polynomial constants contain unexpected fixups')
+    for label, start, address, size in (
+            ('sine', 0, 0x6a606, 90), ('cosine', 90, 0x6a660, 90),
+            ('exp2', 180, 0x6a8e8, 40), ('log_denominator', 220, 0x6a392, 30),
+            ('log_numerator', 250, 0x6a3b0, 40), ('term_selection', 290, 0x6a6ba, 18)):
+        table = bytes(poly_segment['data'][start:start+size])
+        raw = address + 0x25600
+        if len(table) != size or table != exe[raw:raw+size]:
+            raise ValueError('Polynomial constant differs: '+label)
+        verify_leaf_relocations(table, {}, pointers, address)
+        sites = set(range(raw, raw+size))
+        if covered & sites:
+            raise ValueError('Overlapping polynomial constant')
+        covered.update(sites)
+        non_routine.append(dict(kind='compiler-placed polynomial constant', object='fpupoly.obj',
+            object_sha256=hashlib.sha256(poly_blob).hexdigest(), object_code_segment=6,
+            object_code_offset=start, raw_offset=hex(raw), loaded_address=hex(address),
+            bytes=size, sha256=hashlib.sha256(table).hexdigest(), le_pointers=0))
+
+    # Extended-precision constants are packed ten-byte values in CODE.
+    extended_blob = read_blob('fpuconst.obj')
+    extended_segments, extended_publics = read_object(extended_blob)
+    if extended_publics != [(6, 0, '_x87_positive_zero'), (6, 10, '_atan_coefficients')]:
+        raise ValueError('Extended constants public layout differs')
+    extended_segment = extended_segments[6]
+    if (extended_segment['cls'].upper() != 'CODE' or len(extended_segment['data']) != 100
+            or any(item and item['data'] for i, item in enumerate(extended_segments) if i != 6)):
+        raise ValueError('Extended constants have unexpected segments')
+    from omf_fixups import read_fixups
+    if read_fixups(extended_blob):
+        raise ValueError('Extended constants contain unexpected fixups')
+    for label, start, address, size in (
+            ('positive_zero', 0, 0x67a44, 10), ('atan_coefficients', 10, 0x69f96, 90)):
+        table = bytes(extended_segment['data'][start:start+size])
+        raw = address + 0x25600
+        if len(table) != size or table != exe[raw:raw+size]:
+            raise ValueError('Extended constant differs: '+label)
+        verify_leaf_relocations(table, {}, pointers, address)
+        sites = set(range(raw, raw+size))
+        if covered & sites:
+            raise ValueError('Overlapping extended constant')
+        covered.update(sites)
+        non_routine.append(dict(kind='compiler-placed extended constant', object='fpuconst.obj',
+            object_sha256=hashlib.sha256(extended_blob).hexdigest(), object_code_segment=6,
+            object_code_offset=start, raw_offset=hex(raw), loaded_address=hex(address),
+            bytes=size, sha256=hashlib.sha256(table).hexdigest(), le_pointers=0))
+
+    for name, (family, segment, address, size, _) in CODE_TABLES.items():
+        obj = name + '.obj'
+        blob = read_blob(obj)
+        table = verify_code_table(name, blob, exe, pointers)
+        raw = address + 0x25600
+        sites = set(range(raw, raw+size))
+        if covered & sites:
+            raise ValueError('Overlapping CODE table: ' + name)
+        covered.update(sites)
+        non_routine.append(dict(kind=f'compiler-placed {family} table', object=obj,
+            object_sha256=hashlib.sha256(blob).hexdigest(), object_code_segment=segment,
+            object_code_offset=0, raw_offset=hex(raw), loaded_address=hex(address),
+            bytes=size, sha256=hashlib.sha256(table).hexdigest(), le_pointers=0))
+
+    # These initializers precede the first function in each CODE segment.
+    for filename, public, raw_base, arrays in (
+            ('rtitoa.obj', 'utoa_', LEAVES['utoa_'][0] - len(RADIX_ALPHABET),
+             (('radix', len(RADIX_ALPHABET)),)),
+            ('rtltoa.obj', 'ultoa_', LEAVES['ultoa_'][0] - len(RADIX_ALPHABET),
+             (('radix', len(RADIX_ALPHABET)),)),
+            ('vidcfg.obj', VIDEO_SETTINGS[0], LEAVES[VIDEO_SETTINGS[0]][0] - 8,
+             (('video mode default', 8),)),
+            ('encspawn.obj', 'encounter_spawn_context_', 0x1de8e + 0x25600,
+             (('encounter spawn_positions', 128), ('encounter spawn_counts', 32))),
+            ('presgrp.obj', PRESENTATION[0], presentation_raw(),
+             (('slide durations', PRESENTATION_ARRAY_BYTES), ('slide pictures', PRESENTATION_ARRAY_BYTES)))):
+        blob = read_blob(filename)
+        segments, publics = read_object(blob)
+        size = sum(length for _, length in arrays)
+        if (len(segments) <= 1 or not segments[1] or segments[1]['cls'].upper() != 'CODE'
+                or (1, size, public) not in publics or len(segments[1]['data']) < size
+                or any(f.segment == 1 and f.offset < size for f in read_fixups(blob))):
+            raise ValueError('Unexpected compiler initializer layout in ' + filename)
+        start = 0
+        for label, length in arrays:
+            raw = raw_base + start
+            address = raw - 0x25600
+            table = bytes(segments[1]['data'][start:start + length])
+            if label == 'radix' and table != RADIX_ALPHABET:
+                raise ValueError('Radix alphabet differs in ' + filename)
+            if table != exe[raw:raw+length] or covered.intersection(range(raw, raw+length)):
+                raise ValueError('Overlapping or changed compiler initializer ' + label)
+            verify_leaf_relocations(table, {}, pointers, address)
+            covered.update(range(raw, raw+length))
+            non_routine.append(dict(
+                kind=f'compiler-generated {label} table', object=filename,
+                object_sha256=hashlib.sha256(blob).hexdigest(),
+                object_code_segment=1, object_code_offset=start,
+                sha256=hashlib.sha256(table).hexdigest(),
+                raw_offset=hex(raw), loaded_address=hex(address), bytes=length, le_pointers=0))
+            start += length
+    rows.sort(key=lambda row: int(row['raw_offset'], 16))
+    result = dict(target_sha256=TARGET_SHA256, routines=len(rows), unique_code_bytes=len(covered),
+                  le_pointers=sum(row['le_pointers'] for row in rows+non_routine),
+                  non_routine_code_spans=non_routine,
+                  complete_modules=0, complete_executable=False,
+                  note='Isolated spans/compiler groups, including generated jump-table prefixes; no complete original modules.', spans=rows)
+    if args.output:
+        args.output.write_text(json.dumps(result, indent=2)+'\n', encoding='utf-8')
+    print(f"PASS: {result['routines']} routines, {len(covered)} unique bytes, {result['le_pointers']} LE targets")
+
+

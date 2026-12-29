@@ -1,0 +1,622 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "source_sha256": "39e2b5e2c29d2c5d029b7f96b9d8cddc3d7a41f663e997444691bf04d077a63e",
+  "objects": {
+    "grsvga.obj": {
+      "object_sha256": "a725d0dd8f0595e05d526a2a0e0d75d46fc0ac77441084738179f1071f144108",
+      "marker_object_sha256": "3fb971a2cf75ee12d23a33546e44109e161bb18d46887941ebedd3c39a57e6c6"
+    }
+  },
+  "baseline_inventory_sha256": "7366d6c8facf0c047429102414f7fa1d1f8036aa8166bd5fb62ccbf3bf7657e3",
+  "inventory_sha256": "b822ca5d5632e3415fce1f563406968aa8f2789fb6fd1fe10874aa0fae8593d8",
+  "previous_standalone_bytes": 449,
+  "previous_inline_transferred": 12,
+  "net_compiler_bytes": 461,
+  "member_sha256": "f4447265579d86e2ae211d0e92d6e4e179358c5cd4b4c93715020534818e562b",
+  "member_code_bytes": 1779,
+  "member_code_sha256": "08d216a26f8e5b97312b48ad2357f39a83d0b3e58c82244dc49750f510018102",
+  "member_fixups": 85,
+  "bios_header_sha256": "92f3e39c3680af69295faead2557940909205c6b8f8e25e414ba5980d4a9d738",
+  "transfers": [
+    {
+      "symbol": "SuperVGASetMode_",
+      "object": "grsvga.obj",
+      "raw_offset": 613748,
+      "bytes": 914,
+      "compiler_bytes": 812,
+      "inline_bytes": 102,
+      "inline_offsets": [
+        [
+          183,
+          189
+        ],
+        [
+          249,
+          255
+        ],
+        [
+          266,
+          272
+        ],
+        [
+          359,
+          365
+        ],
+        [
+          376,
+          382
+        ],
+        [
+          425,
+          431
+        ],
+        [
+          442,
+          448
+        ],
+        [
+          510,
+          516
+        ],
+        [
+          527,
+          533
+        ],
+        [
+          565,
+          571
+        ],
+        [
+          590,
+          596
+        ],
+        [
+          630,
+          636
+        ],
+        [
+          647,
+          653
+        ],
+        [
+          720,
+          726
+        ],
+        [
+          737,
+          743
+        ],
+        [
+          839,
+          845
+        ],
+        [
+          856,
+          862
+        ]
+      ],
+      "compiler_public": "SuperVGASetMode_",
+      "compiler_public_bytes": 914,
+      "compiler_slice": [
+        0,
+        914
+      ],
+      "previous_standalone_ranges": [
+        [
+          0,
+          1
+        ],
+        [
+          5,
+          22
+        ],
+        [
+          25,
+          33
+        ],
+        [
+          38,
+          46
+        ],
+        [
+          49,
+          57
+        ],
+        [
+          61,
+          67
+        ],
+        [
+          70,
+          72
+        ],
+        [
+          79,
+          87
+        ],
+        [
+          91,
+          104
+        ],
+        [
+          107,
+          144
+        ],
+        [
+          146,
+          172
+        ],
+        [
+          177,
+          179
+        ],
+        [
+          193,
+          195
+        ],
+        [
+          200,
+          207
+        ],
+        [
+          221,
+          227
+        ],
+        [
+          236,
+          243
+        ],
+        [
+          255,
+          260
+        ],
+        [
+          282,
+          288
+        ],
+        [
+          293,
+          309
+        ],
+        [
+          314,
+          319
+        ],
+        [
+          320,
+          353
+        ],
+        [
+          394,
+          400
+        ],
+        [
+          405,
+          419
+        ],
+        [
+          460,
+          466
+        ],
+        [
+          471,
+          484
+        ],
+        [
+          495,
+          502
+        ],
+        [
+          541,
+          554
+        ],
+        [
+          575,
+          577
+        ],
+        [
+          582,
+          584
+        ],
+        [
+          588,
+          590
+        ],
+        [
+          600,
+          606
+        ],
+        [
+          611,
+          624
+        ],
+        [
+          661,
+          669
+        ],
+        [
+          674,
+          677
+        ],
+        [
+          682,
+          685
+        ],
+        [
+          690,
+          693
+        ],
+        [
+          698,
+          703
+        ],
+        [
+          705,
+          714
+        ],
+        [
+          751,
+          801
+        ],
+        [
+          802,
+          831
+        ],
+        [
+          874,
+          880
+        ],
+        [
+          885,
+          888
+        ],
+        [
+          893,
+          898
+        ],
+        [
+          901,
+          902
+        ],
+        [
+          911,
+          914
+        ]
+      ],
+      "previous_inline_ranges": [
+        [
+          183,
+          189
+        ],
+        [
+          249,
+          255
+        ],
+        [
+          266,
+          272
+        ],
+        [
+          359,
+          365
+        ],
+        [
+          376,
+          382
+        ],
+        [
+          425,
+          431
+        ],
+        [
+          442,
+          448
+        ],
+        [
+          510,
+          516
+        ],
+        [
+          527,
+          533
+        ],
+        [
+          565,
+          571
+        ],
+        [
+          590,
+          596
+        ],
+        [
+          630,
+          636
+        ],
+        [
+          647,
+          653
+        ],
+        [
+          720,
+          726
+        ],
+        [
+          737,
+          743
+        ],
+        [
+          839,
+          845
+        ],
+        [
+          856,
+          862
+        ]
+      ],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": [],
+      "retired_sources": {
+        "src/runtime/graphics_vbe_retry.c": "00227fc98e41670ce855863d2d595ac7f0d94ab73e13b44edf40da989f899d97"
+      },
+      "prior_render_owners": {
+        "graphics_immediate_98819_": "_SuperVGAType_",
+        "native_register_98826_": "_SuperVGAType_"
+      }
+    },
+    {
+      "symbol": "_SuperVGAInit_",
+      "object": "grsvga.obj",
+      "raw_offset": 614686,
+      "bytes": 496,
+      "compiler_bytes": 496,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "_SuperVGAInit_",
+      "compiler_public_bytes": 496,
+      "compiler_slice": [
+        0,
+        496
+      ],
+      "previous_standalone_ranges": [
+        [
+          11,
+          13
+        ],
+        [
+          18,
+          24
+        ],
+        [
+          54,
+          60
+        ]
+      ],
+      "previous_inline_ranges": [],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": []
+    },
+    {
+      "symbol": "_NoOp_",
+      "object": "grsvga.obj",
+      "raw_offset": 615182,
+      "bytes": 1,
+      "compiler_bytes": 1,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "_NoOp_",
+      "compiler_public_bytes": 1,
+      "compiler_slice": [
+        0,
+        1
+      ],
+      "previous_standalone_ranges": [],
+      "previous_inline_ranges": [],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": []
+    },
+    {
+      "symbol": "_SVGAReset16_",
+      "object": "grsvga.obj",
+      "raw_offset": 615183,
+      "bytes": 5,
+      "compiler_bytes": 5,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "_SVGAReset16_",
+      "compiler_public_bytes": 5,
+      "compiler_slice": [
+        0,
+        5
+      ],
+      "previous_standalone_ranges": [],
+      "previous_inline_ranges": [],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": []
+    },
+    {
+      "symbol": "_SVGAReset_",
+      "object": "grsvga.obj",
+      "raw_offset": 615188,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "_SVGAReset_",
+      "compiler_public_bytes": 2,
+      "compiler_slice": [
+        0,
+        2
+      ],
+      "previous_standalone_ranges": [],
+      "previous_inline_ranges": [],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": []
+    },
+    {
+      "symbol": "_SetPage_",
+      "object": "grsvga.obj",
+      "raw_offset": 615190,
+      "bytes": 21,
+      "compiler_bytes": 21,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "_SetPage_",
+      "compiler_public_bytes": 21,
+      "compiler_slice": [
+        0,
+        21
+      ],
+      "previous_standalone_ranges": [],
+      "previous_inline_ranges": [],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": []
+    },
+    {
+      "symbol": "_Setup100_",
+      "object": "grsvga.obj",
+      "raw_offset": 615211,
+      "bytes": 82,
+      "compiler_bytes": 82,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "_Setup100_",
+      "compiler_public_bytes": 82,
+      "compiler_slice": [
+        0,
+        82
+      ],
+      "previous_standalone_ranges": [],
+      "previous_inline_ranges": [],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": []
+    },
+    {
+      "symbol": "_Setup128_",
+      "object": "grsvga.obj",
+      "raw_offset": 615293,
+      "bytes": 96,
+      "compiler_bytes": 96,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "_Setup128_",
+      "compiler_public_bytes": 96,
+      "compiler_slice": [
+        0,
+        96
+      ],
+      "previous_standalone_ranges": [],
+      "previous_inline_ranges": [
+        [
+          17,
+          20
+        ],
+        [
+          23,
+          32
+        ]
+      ],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": [
+        [
+          17,
+          20
+        ],
+        [
+          23,
+          32
+        ]
+      ]
+    },
+    {
+      "symbol": "_Setup640_",
+      "object": "grsvga.obj",
+      "raw_offset": 615389,
+      "bytes": 70,
+      "compiler_bytes": 70,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "_Setup640_",
+      "compiler_public_bytes": 70,
+      "compiler_slice": [
+        0,
+        70
+      ],
+      "previous_standalone_ranges": [],
+      "previous_inline_ranges": [],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": []
+    },
+    {
+      "symbol": "_Setup800_",
+      "object": "grsvga.obj",
+      "raw_offset": 615459,
+      "bytes": 11,
+      "compiler_bytes": 11,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "_Setup800_",
+      "compiler_public_bytes": 11,
+      "compiler_slice": [
+        0,
+        11
+      ],
+      "previous_standalone_ranges": [],
+      "previous_inline_ranges": [],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": []
+    },
+    {
+      "symbol": "_Setup1024_",
+      "object": "grsvga.obj",
+      "raw_offset": 615470,
+      "bytes": 9,
+      "compiler_bytes": 9,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "_Setup1024_",
+      "compiler_public_bytes": 9,
+      "compiler_slice": [
+        0,
+        9
+      ],
+      "previous_standalone_ranges": [],
+      "previous_inline_ranges": [],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": []
+    }
+  ],
+  "member_data_bytes": 580,
+  "member_data_sha256": "829af7c87d031f0cbf15385b08912d4b9e958e42409808952b4fad334a34d933",
+  "member_data_fixups": 112,
+  "retained_sources": {
+    "src/runtime/graphics_vga_address.c": {
+      "object": "vgapix.obj",
+      "before_source_sha256": "b245300ba07dc518003e3d88cb4a152bddfe4ec599ddfe56474f4f47423dd80a",
+      "source_sha256": "cb55a50196809878427af4e78e71c6290a0757786bc432a634218c44688b8ec6",
+      "retained": [
+        "address_vga_byte_pixel_",
+        "address_vga_mono_pixel_",
+        "address_cga_mono_pixel_",
+        "address_hercules_pixel_"
+      ],
+      "ordinary": {
+        "baseline_sha256": "1cbcf6a006792c1b69b40eb32c59c86370465202d23bbd06bddb06650bdc3bd2",
+        "object_sha256": "2eb4c8085b2aa349f26ffa66b58d675fdb9f3324c6101d4f6cbf167ee362dc76",
+        "baseline_content_sha256": "ae34ba083e42010e7f83e14493e8c4762f3e9caf5740c4749877832cde71412a",
+        "content_sha256": "ae34ba083e42010e7f83e14493e8c4762f3e9caf5740c4749877832cde71412a",
+        "code_bytes": 416,
+        "fixups": 30,
+        "prior_object_sha256": "54e8104d81a911109b3e68e1f2efc04cfdf2912bce8aace44ca28564cf203644"
+      },
+      "marker": {
+        "baseline_sha256": "86ad035500acce3736e2677de09ab18f0ae5bec8add9ead6e3d6aacab682d77d",
+        "object_sha256": "0c1fc50d928f2f6cf28874e491ccbdcef9aa38f95fe62ee344938bf331880fff",
+        "baseline_content_sha256": "1470f99ef86ba924dbd6ffa38becdc884f6b38a2e5eafbbb0165f45f90beadd7",
+        "content_sha256": "1470f99ef86ba924dbd6ffa38becdc884f6b38a2e5eafbbb0165f45f90beadd7",
+        "code_bytes": 430,
+        "fixups": 30,
+        "prior_object_sha256": "65e2792dd4f71ccb3d9026ddd5080291940865555abf4df9db7920b774b5ff4c"
+      }
+    }
+  }
+}

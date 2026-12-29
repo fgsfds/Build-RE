@@ -1,0 +1,67 @@
+{
+  "bytes": 164,
+  "previous_inline": 7,
+  "transferred_ranges": [
+    [
+      5,
+      7
+    ]
+  ],
+  "inline_bytes": 5,
+  "inline_offsets": [
+    [
+      4,
+      5
+    ],
+    [
+      90,
+      93
+    ],
+    [
+      158,
+      159
+    ]
+  ],
+  "before_source_sha256": "5174e502873c66adb6ad3041a909c5251213e0f856ae1395ada9c11110df28c1",
+  "source_sha256": "a14f3b2352e879b92d06fe61ab00e489431ddd862b2377df164e8657f3a18b89",
+  "baseline_ordinary_sha256": "edeeae38b7d24800e5b44cab97210c0be7cf8826bb7b61af8cccaff5b296d61f",
+  "ordinary_object_sha256": "fad8500181d2492ecb24a420a5df22c59badcd54b62f1ed2913c9da3d7ceee02",
+  "marker_object_sha256": "0f224684c22b9a5db95e753e1364bb510fd2e9278a008ae46888da40a19ebe64",
+  "baseline_marker_sha256": "ac8d6bdb49d344f4d090a05aa515183155365d897d33cef2cba9be2a262c0f73",
+  "method": "After saving EBP the compiler puts the pending character in EBX. Both stream write paths preserve that value until the final byte store.",
+  "object": "rtfputc.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "98283ab23d7825af5e7388cd4d55f49bce33495802e7e4d0c4d8945b344e6192",
+  "inventory_sha256": "aaafb3b635c833c841780f02ae8c45fa14c08f2edbf51416de1e33196fe758be",
+  "baseline_report_sha256": "9737e2c396cc1010584179ffa3bda405525f4d819536f71374b2c813bb1ae69f",
+  "updated_report_sha256": "a0c5a52ed3152f5fcabd346903677ad0de0c4c0e8de2ddb8590f6d0b1ff3ab09",
+  "publics": [
+    {
+      "symbol": "fputc_",
+      "offset": 0,
+      "raw_offset": 565847,
+      "bytes": 164,
+      "previous_inline": 7,
+      "inline_bytes": 5,
+      "inline_offsets": [
+        [
+          4,
+          5
+        ],
+        [
+          90,
+          93
+        ],
+        [
+          158,
+          159
+        ]
+      ]
+    }
+  ],
+  "source_headers": {
+    "src/runtime/rtstream.h": "f66e164bb507a92c8d7eb3dead85f2fa6238974e5331e34d7d120049ed125b21"
+  },
+  "symbol": "fputc_",
+  "raw_offset": 565847
+}

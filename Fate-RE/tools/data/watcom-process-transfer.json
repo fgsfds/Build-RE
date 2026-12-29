@@ -1,0 +1,622 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "outputs": {
+    "cenvarg.obj": {
+      "source": "src/runtime/spawn_environment.c",
+      "source_sha256": "ed5204aad8b1cf1c70676a08f6b75a75ba226dd433ac4dc25ea7a016749337cd",
+      "ordinary_content_sha256": "d193e0855cb2043c3178682fa412be311651cf6ba59a6cfc38e2d8d8e9481fc4",
+      "marker_content_sha256": "d193e0855cb2043c3178682fa412be311651cf6ba59a6cfc38e2d8d8e9481fc4"
+    },
+    "spl.obj": {
+      "source": "src/runtime/spawnl.c",
+      "source_sha256": "a9212c9e14b019437ae8a21a5defa2702d4421ecb18b6b57e714d6e37608f724",
+      "ordinary_content_sha256": "63f74f761a8d6b6b3a2b3143a22a55212b4986981d96072372325ba4902ac32c",
+      "marker_content_sha256": "63f74f761a8d6b6b3a2b3143a22a55212b4986981d96072372325ba4902ac32c"
+    },
+    "splp.obj": {
+      "source": "src/runtime/spawnlp.c",
+      "source_sha256": "efb4a0e2ed6573a790c182e45ccf128f5a2672703e2bbcd6915dd1a7ea4ae9df",
+      "ordinary_content_sha256": "34940e33a2a41ffe808265bacca7b8dccbe9b6d2ce78f9481aeb9b2df32f842c",
+      "marker_content_sha256": "34940e33a2a41ffe808265bacca7b8dccbe9b6d2ce78f9481aeb9b2df32f842c"
+    },
+    "spve.obj": {
+      "source": "src/runtime/spawn_process.c",
+      "source_sha256": "998a503f99f594a964678895d96915eff708c51e025078ee5ca3eb095ad8deac",
+      "ordinary_content_sha256": "1fb5c0f0db3eb8498eb16dc98e234aad9079591dfffd59911369ebbad911f175",
+      "marker_content_sha256": "b5b16b8eafb971907f798e2721362283292b7cd0ceefa75ad7c3c6eb8f7e1e57"
+    },
+    "spvp.obj": {
+      "source": "src/runtime/spawnvp.c",
+      "source_sha256": "97f47bc4591fbd9f9f5bfe2e57580255f29592f7dca67a2cb4106976b4b1c5ea",
+      "ordinary_content_sha256": "8851f9a4ea5dc1464fd572af3a8d0e5c938bec179bcfd677e2136441f5fa37a1",
+      "marker_content_sha256": "8851f9a4ea5dc1464fd572af3a8d0e5c938bec179bcfd677e2136441f5fa37a1"
+    },
+    "spvpe.obj": {
+      "source": "src/runtime/spawn_search.c",
+      "source_sha256": "bace20426de0cad7e328fea51577d9b89812b35745a8814fba6b3bcdcd96c513",
+      "ordinary_content_sha256": "c2b73963e2d0108cd0377e9ae2708c58421d70cf22520e473c9579912a9c595f",
+      "marker_content_sha256": "c2b73963e2d0108cd0377e9ae2708c58421d70cf22520e473c9579912a9c595f"
+    },
+    "system.obj": {
+      "source": "src/runtime/run_dos_system.c",
+      "source_sha256": "71edc1abedb2b6e45a7525c94170b05e8bf49369c2c560769127179f87dd834b",
+      "ordinary_content_sha256": "ac99dcb4c3e8c3ab859f733cf3d8d100bfd38333b2989ff52ca08d01546b5b06",
+      "marker_content_sha256": "ac99dcb4c3e8c3ab859f733cf3d8d100bfd38333b2989ff52ca08d01546b5b06"
+    },
+    "makepath.obj": {
+      "source": "src/runtime/make_path.c",
+      "source_sha256": "ee3660c7ca43389a171be70820a4a1059e2500f58a05b17bdbf92083def54a1f",
+      "ordinary_content_sha256": "7ab4ad31819547fd8880fa0ff673ef29991c208ce9351f1e16b15fc62af56ded",
+      "marker_content_sha256": "7ab4ad31819547fd8880fa0ff673ef29991c208ce9351f1e16b15fc62af56ded"
+    },
+    "split2.obj": {
+      "source": "src/runtime/spawn_path.c",
+      "source_sha256": "4278bec0ce76c8120068c3cb278e3be24478b092495d14eff52109c29b752078",
+      "ordinary_content_sha256": "93ff598a16cbbd29ca0bb11674472803a5dc5fde2e82f89b846e9cbc2d9663a0",
+      "marker_content_sha256": "93ff598a16cbbd29ca0bb11674472803a5dc5fde2e82f89b846e9cbc2d9663a0"
+    },
+    "enterdb.obj": {
+      "source": "src/runtime/notify_debugger.c",
+      "source_sha256": "3fd7fea326c0b12a405f6f60ed4c44f259bdbd41c297258712ca073579e998a7",
+      "ordinary_content_sha256": "8191b3f9e465c5d2b493a569ae7f22781d29ff31fa1e26891a49c93912152526",
+      "marker_content_sha256": "3314a41d1ada993c8832624b160f8028f97e077df3bc13430c38950af6e79b29"
+    },
+    "getenv.obj": {
+      "source": "src/runtime/environment_lookup.c",
+      "source_sha256": "02186d874d8897fea26de0f8087384a93f95a3b4c234491b9232ce3056deba80",
+      "ordinary_content_sha256": "7663a2759c57e5b4efc39f1949a08c96da41533b2a48e9505bc9c96e0a5bcfe1",
+      "marker_content_sha256": "7663a2759c57e5b4efc39f1949a08c96da41533b2a48e9505bc9c96e0a5bcfe1"
+    },
+    "save8087.obj": {
+      "source": "src/runtime/spawn_defaults.c",
+      "source_sha256": "5b3bc6dd60cfcb52f91533066f0649bd9b19abb7c4d57a34b881322a39f04ac6",
+      "ordinary_content_sha256": "eb830e1725c5f2500bcb903b2c4d52ac8a66aa99a7839170ded0691cae2e6189",
+      "marker_content_sha256": "eb830e1725c5f2500bcb903b2c4d52ac8a66aa99a7839170ded0691cae2e6189"
+    },
+    "dospath.obj": {
+      "source": "src/runtime/dos_path_helpers.c",
+      "source_sha256": "fd7ce4da6babc4a19b85c5643fe62b02403ac55faedb6bd05b14254e1d4a9ea2",
+      "ordinary_content_sha256": "a2950eb876d9c654de4e16e4d3b7bfd90b6e107f79ab8a1893c06714e4371c27",
+      "marker_content_sha256": "55b95556992453735af0e607f5c638c7448d90fbe03b04c8eb8eb4cd431129c7"
+    }
+  },
+  "method": "Match identical executable spans across the DOS process, environment, path and callback members. Preserve the three DOS search entries in the shortened helper object. Count only the reduction in measured inline instructions.",
+  "baseline_inventory_sha256": "3673e4dc656538aa6db9c2405ec44be252aaa2b6a64ddc8ad080823748c6e026",
+  "inventory_sha256": "51c6c87feb04a7b0dcadff6f897eb56bcb31615a95740f20c2cd26e4caaf209e",
+  "baseline_report_sha256": "884ba58ca0df562734eb767a3f1fb72d260eb2ef9ff3d3c1cfc7bc4f7bd2e871",
+  "updated_report_sha256": "e358a31c888dad8447208cfa79be3fe70a652a3909fc4165b71b28785a257dbd",
+  "bytes": 2389,
+  "previous_inline": 202,
+  "inline_bytes": 47,
+  "recovered_bytes": 155,
+  "inputs": {
+    "rtgetenv.obj": {
+      "source": "src/runtime/environment_lookup.c",
+      "source_sha256": "d6338b4d7a9742221c1645ce4f63c68cc1fafdf0e7e9a9886c7928482e536758",
+      "ordinary_content_sha256": "607f6880c314109e39250c2427909986ebf71660fee33bc373dc1b284e27b518",
+      "marker_content_sha256": "607f6880c314109e39250c2427909986ebf71660fee33bc373dc1b284e27b518",
+      "publics": [
+        {
+          "previous_symbol": "getenv_",
+          "symbol": "getenv_",
+          "unit": "getenv.obj",
+          "raw_offset": 562613,
+          "bytes": 90,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "rtshell.obj": {
+      "source": "src/runtime/select_shell_switch.c",
+      "source_sha256": "0a5c7725743139da41fa2ca16f6bc294f65be3934aad263d55da9db5904e4010",
+      "ordinary_content_sha256": "d90016247a7886fe24b503ca15c574745f8ca4855616aa87bf07c5e74838cc72",
+      "marker_content_sha256": "f30df496d0ad107773e7d498ad48e63a593776e7df9f68d82da5508cf58968b4",
+      "publics": [
+        {
+          "previous_symbol": "select_shell_switch_",
+          "symbol": "__Slash_C_",
+          "unit": "spve.obj",
+          "raw_offset": 562703,
+          "bytes": 38,
+          "previous_inline_offsets": [
+            [
+              12,
+              24
+            ]
+          ],
+          "inline_offsets": [
+            [
+              12,
+              24
+            ]
+          ],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "rtexepr.obj": {
+      "source": "src/runtime/probe_executable.c",
+      "source_sha256": "336d61c618b1250cd8cf8ea9066bf5bd0e4177efb65781745d524571c6f9c43b",
+      "ordinary_content_sha256": "b6712fee17dc2aed7ae191e803cbb52f2ef222460e694b383d8d39a0601fdce1",
+      "marker_content_sha256": "b6712fee17dc2aed7ae191e803cbb52f2ef222460e694b383d8d39a0601fdce1",
+      "publics": [
+        {
+          "previous_symbol": "probe_executable_",
+          "symbol": "file_exists_",
+          "unit": "spve.obj",
+          "raw_offset": 562741,
+          "bytes": 31,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "rtprep.obj": {
+      "source": "src/runtime/prepare_spawn.c",
+      "source_sha256": "4261c514f87df08044737f30df8c3c15ce88e8cf737cbfe6fc24d61a5ba9e46c",
+      "ordinary_content_sha256": "d1031af28a781b5a7cde71e3f1aabfc158299b9f524d8a80d584f16ab989ab79",
+      "marker_content_sha256": "d1031af28a781b5a7cde71e3f1aabfc158299b9f524d8a80d584f16ab989ab79",
+      "publics": [
+        {
+          "previous_symbol": "prepare_spawn_",
+          "symbol": "x_dospawn_",
+          "unit": "spve.obj",
+          "raw_offset": 562772,
+          "bytes": 51,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "spawnve.obj": {
+      "source": "src/runtime/spawn_process.c",
+      "source_sha256": "b49d9db4213bfbebbf8507a468ff67f12a1c78a7678623e50e1a94c02b6518cf",
+      "ordinary_content_sha256": "0f5877ba6a2cbac486976b4166655a8ce278fe10e7093b7e67ed5467e8868fc9",
+      "marker_content_sha256": "24c389dcdaa30e3f53e3ccb275f8de924fdb0ade4c1912dc9ed0239b926d49c8",
+      "publics": [
+        {
+          "previous_symbol": "spawnve_",
+          "symbol": "spawnve_",
+          "unit": "spve.obj",
+          "raw_offset": 562823,
+          "bytes": 766,
+          "previous_inline_offsets": [
+            [
+              0,
+              24
+            ],
+            [
+              141,
+              143
+            ],
+            [
+              252,
+              254
+            ],
+            [
+              483,
+              485
+            ],
+            [
+              551,
+              553
+            ],
+            [
+              654,
+              659
+            ],
+            [
+              663,
+              666
+            ],
+            [
+              674,
+              675
+            ],
+            [
+              713,
+              716
+            ],
+            [
+              755,
+              765
+            ]
+          ],
+          "inline_offsets": [
+            [
+              141,
+              143
+            ],
+            [
+              252,
+              254
+            ]
+          ],
+          "recovered_bytes": 50
+        }
+      ],
+      "ordinary_object_sha256": "343986b943b546f1d3fa65517e901224baa0c54d304697adfe493756f16557cf",
+      "marker_object_sha256": "ec8fdcb33e6950c02f25287dcc93fb99b7cce51962b19e73d37dcd6c93f14417"
+    },
+    "rtspawnl.obj": {
+      "source": "src/runtime/spawnlp.c",
+      "source_sha256": "04a5d00de53e9e8a85de032397c4203c5de3e119461e5f26b1d9eb778457422e",
+      "ordinary_content_sha256": "bb2527669c946211143e49e8e720a76dcd861d80c6202d7c8bea35ba402564ed",
+      "marker_content_sha256": "bb2527669c946211143e49e8e720a76dcd861d80c6202d7c8bea35ba402564ed",
+      "publics": [
+        {
+          "previous_symbol": "spawnlp_",
+          "symbol": "spawnlp_",
+          "unit": "splp.obj",
+          "raw_offset": 563589,
+          "bytes": 22,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "pathpart.obj": {
+      "source": "src/runtime/copy_path_part.c",
+      "source_sha256": "f472e386754d234a835931b392c817b9d0420cbf3e5d0fb7527b92f61b04d8dc",
+      "ordinary_content_sha256": "24c7190a672b42561655f2789b27c3093603e78570ac697b3ec93c083f35dd9d",
+      "marker_content_sha256": "24c7190a672b42561655f2789b27c3093603e78570ac697b3ec93c083f35dd9d",
+      "publics": [
+        {
+          "previous_symbol": "copy_path_part_",
+          "symbol": "pcopy_",
+          "unit": "split2.obj",
+          "raw_offset": 577118,
+          "bytes": 68,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "pathutil.obj": {
+      "source": "src/runtime/spawn_path.c",
+      "source_sha256": "e22c400f24caaf0264d172504c86228e3669f440f3980625e9fc788c398efbe1",
+      "ordinary_content_sha256": "1baf829d3042b54c90da8e89b4fc96bf00e3d49b9f90b0adae6c07314c76f60a",
+      "marker_content_sha256": "c47b1287c7b21c0324bfb270692b1b6ac623bfb4a476e8ff3cbed2d3e768538e",
+      "publics": [
+        {
+          "previous_symbol": "split_path_",
+          "symbol": "_splitpath2_",
+          "unit": "split2.obj",
+          "raw_offset": 577186,
+          "bytes": 137,
+          "previous_inline_offsets": [
+            [
+              2,
+              5
+            ],
+            [
+              52,
+              56
+            ],
+            [
+              82,
+              84
+            ],
+            [
+              103,
+              107
+            ],
+            [
+              122,
+              126
+            ],
+            [
+              131,
+              132
+            ]
+          ],
+          "inline_offsets": [],
+          "recovered_bytes": 18
+        },
+        {
+          "previous_symbol": "path_noop_",
+          "symbol": "_do_nothing_",
+          "unit": "save8087.obj",
+          "raw_offset": 577323,
+          "bytes": 1,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "make_path_",
+          "symbol": "_makepath_",
+          "unit": "makepath.obj",
+          "raw_offset": 577342,
+          "bytes": 203,
+          "previous_inline_offsets": [
+            [
+              5,
+              11
+            ],
+            [
+              45,
+              52
+            ],
+            [
+              59,
+              61
+            ],
+            [
+              76,
+              79
+            ],
+            [
+              106,
+              112
+            ],
+            [
+              117,
+              120
+            ],
+            [
+              136,
+              143
+            ],
+            [
+              153,
+              156
+            ],
+            [
+              166,
+              168
+            ],
+            [
+              181,
+              183
+            ]
+          ],
+          "inline_offsets": [],
+          "recovered_bytes": 41
+        }
+      ]
+    },
+    "dospath.obj": {
+      "source": "src/runtime/dos_path_helpers.c",
+      "source_sha256": "691aa137ddcef9bf71aeb334bc19d508d6ebddd13b0339f064dba6cc0ec22616",
+      "ordinary_content_sha256": "f58fd32e95c36d02ae90758e4cf54b3a552e4acfb4e802b282861b996384dd69",
+      "marker_content_sha256": "c07caff5957e7fc35cc280c3070b3b9692d632e586d6431b3c8921083a9bc087",
+      "publics": [
+        {
+          "previous_symbol": "dos_find_first_",
+          "symbol": "dos_find_first_",
+          "unit": "dospath.obj",
+          "raw_offset": 576370,
+          "bytes": 29,
+          "previous_inline_offsets": [
+            [
+              1,
+              15
+            ]
+          ],
+          "inline_offsets": [
+            [
+              1,
+              15
+            ]
+          ],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "dos_find_next_",
+          "symbol": "dos_find_next_",
+          "unit": "dospath.obj",
+          "raw_offset": 576399,
+          "bytes": 28,
+          "previous_inline_offsets": [
+            [
+              3,
+              7
+            ],
+            [
+              12,
+              16
+            ]
+          ],
+          "inline_offsets": [
+            [
+              3,
+              7
+            ],
+            [
+              12,
+              16
+            ]
+          ],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "dos_find_close_",
+          "symbol": "dos_find_close_",
+          "unit": "dospath.obj",
+          "raw_offset": 576427,
+          "bytes": 3,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "copy_c_string_",
+          "symbol": "stpcpy_",
+          "unit": "cenvarg.obj",
+          "raw_offset": 576500,
+          "bytes": 15,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "normalize_separator_",
+          "symbol": "pickup_",
+          "unit": "makepath.obj",
+          "raw_offset": 577324,
+          "bytes": 18,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "spenv.obj": {
+      "source": "src/runtime/spawn_environment.c",
+      "source_sha256": "04978fb972ba4009a9631f336c02369dd7a516178a64c870078d03aed463821f",
+      "ordinary_content_sha256": "357895e40cfdb11f1ddef461a0b1d80accc84ab3c22b7e9b6101d832128f9caf",
+      "marker_content_sha256": "287ed5fee91d9a4c807ac3a1556ab75c1263ff232ccaeebc3dd48361cb95bc85",
+      "publics": [
+        {
+          "previous_symbol": "build_child_environment_",
+          "symbol": "__cenvarg_",
+          "unit": "cenvarg.obj",
+          "raw_offset": 576515,
+          "bytes": 312,
+          "previous_inline_offsets": [
+            [
+              0,
+              6
+            ],
+            [
+              306,
+              309
+            ]
+          ],
+          "inline_offsets": [],
+          "recovered_bytes": 9
+        }
+      ]
+    },
+    "rtdostl.obj": {
+      "source": "src/runtime/build_command_tail.c",
+      "source_sha256": "67fb06a0adda0626a857b6c370dbefe48dfdef982f2cf75f6495f4d61efa9322",
+      "ordinary_content_sha256": "4082aab7b5e2f2a83883df473d92f63297495b77f07ed832b60058cbefae2383",
+      "marker_content_sha256": "4082aab7b5e2f2a83883df473d92f63297495b77f07ed832b60058cbefae2383",
+      "publics": [
+        {
+          "previous_symbol": "build_command_tail_",
+          "symbol": "__ccmdline_",
+          "unit": "cenvarg.obj",
+          "raw_offset": 576827,
+          "bytes": 85,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "rtspawn.obj": {
+      "source": "src/runtime/spawn_wrappers.c",
+      "source_sha256": "f3a13a1b305fd683debd0b80b0f42fa212d6830ba43187d7492b74a75a39d1fe",
+      "ordinary_content_sha256": "3dd2ed00bbccb11bdec4d91cb59113e78f161ff79e1f64ef645eb23f14d196d4",
+      "marker_content_sha256": "3dd2ed00bbccb11bdec4d91cb59113e78f161ff79e1f64ef645eb23f14d196d4",
+      "publics": [
+        {
+          "previous_symbol": "spawn_with_arguments_",
+          "symbol": "spawnl_",
+          "unit": "spl.obj",
+          "raw_offset": 577557,
+          "bytes": 30,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "spawn_with_path_search_",
+          "symbol": "spawnvp_",
+          "unit": "spvp.obj",
+          "raw_offset": 577587,
+          "bytes": 14,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "spsearch.obj": {
+      "source": "src/runtime/spawn_search.c",
+      "source_sha256": "485226df534621340b5a015150a304dc30a192960e2523a39c83b9c82ea8d9f9",
+      "ordinary_content_sha256": "acf775741beb296b0d05d89fc49d26ed0751e41f185b970f34f383585f91d816",
+      "marker_content_sha256": "13eb74522b42d8250d5fe00cfcc79f587bcb259c75db5d70921e9625ee986402",
+      "publics": [
+        {
+          "previous_symbol": "search_and_spawn_",
+          "symbol": "spawnvpe_",
+          "unit": "spvpe.obj",
+          "raw_offset": 605601,
+          "bytes": 305,
+          "previous_inline_offsets": [
+            [
+              0,
+              23
+            ],
+            [
+              295,
+              304
+            ]
+          ],
+          "inline_offsets": [],
+          "recovered_bytes": 32
+        }
+      ]
+    },
+    "rtdbg.obj": {
+      "source": "src/runtime/notify_debugger.c",
+      "source_sha256": "2fa3e72b44ad9d8f91826a478a75be139bfd89e68eb4e545f676f4ff2d0c3c0f",
+      "ordinary_content_sha256": "effc50b41d2c21db43c3975eac55c2e63f774f6e34f6f73327ef1c6b87f7a1e6",
+      "marker_content_sha256": "2ba604e9632e8176838cf841243770d0dbdeeea5e730e93b74cee65cf6454b5e",
+      "publics": [
+        {
+          "previous_symbol": "notify_debugger_",
+          "symbol": "__EnterWVIDEO_",
+          "unit": "enterdb.obj",
+          "raw_offset": 605906,
+          "bytes": 38,
+          "previous_inline_offsets": [
+            [
+              15,
+              26
+            ],
+            [
+              31,
+              34
+            ]
+          ],
+          "inline_offsets": [
+            [
+              17,
+              26
+            ]
+          ],
+          "recovered_bytes": 5
+        }
+      ]
+    },
+    "rtsystem.obj": {
+      "source": "src/runtime/run_dos_system.c",
+      "source_sha256": "048d958f5ec7b67b2ea8ad622140149084fb08347cd4128743793ca4c7b4a4e2",
+      "ordinary_content_sha256": "7afd3229a1b0f2843ad8276c3644f7f92136cd343f33092780d4e9b0c9a16163",
+      "marker_content_sha256": "7afd3229a1b0f2843ad8276c3644f7f92136cd343f33092780d4e9b0c9a16163",
+      "publics": [
+        {
+          "previous_symbol": "system_",
+          "symbol": "system_",
+          "unit": "system.obj",
+          "raw_offset": 546906,
+          "bytes": 105,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        }
+      ]
+    }
+  }
+}

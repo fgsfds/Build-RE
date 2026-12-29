@@ -1,0 +1,51 @@
+{
+  "object": "stdrows.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "before_source_sha256": "6a2ae3bc02f5ea7307eae0dcbc6fbbcb2d907656a6f390469bd0337f18e63619",
+  "source_sha256": "de97983e2e5fd223f41b91ac12507ca56c4d4b77c4857f681d826595a5733b3e",
+  "before_ordinary_object_sha256": "b3d230244806f6a88d399b4790e906700f236101e2c0c282e5d87697e354b61e",
+  "ordinary_object_sha256": "b9df93d0a81e33d4167e13d2d59e1c7ad8ed6926924c55b7c6fc7154142720cb",
+  "before_marker_object_sha256": "f20739d80bd41d564bf629f5d121adabf2cdc850013c82fa4a9375288edba72b",
+  "marker_object_sha256": "144f1550cb23ee9097aeda250a22791cde5ac6b3e16ccb32a82d2ac59fd4cb27",
+  "baseline_report_sha256": "9737e2c396cc1010584179ffa3bda405525f4d819536f71374b2c813bb1ae69f",
+  "updated_report_sha256": "a0c5a52ed3152f5fcabd346903677ad0de0c4c0e8de2ddb8590f6d0b1ff3ab09",
+  "method": "Pass the selected fill byte in both AL and AH. Watcom copies AL to AH before the word stores. Compare the retained Hercules public after the monitor routine moved to its own object.",
+  "recovered_bytes": 2,
+  "publics": [
+    {
+      "symbol": "program_hercules_graphics_",
+      "raw_offset": "0x957e9",
+      "bytes": 170,
+      "previous_inline_offsets": [
+        [
+          91,
+          108
+        ],
+        [
+          137,
+          140
+        ]
+      ],
+      "transferred_ranges": [
+        [
+          95,
+          97
+        ]
+      ],
+      "inline_offsets": [
+        [
+          91,
+          95
+        ],
+        [
+          97,
+          108
+        ],
+        [
+          137,
+          140
+        ]
+      ]
+    }
+  ]
+}

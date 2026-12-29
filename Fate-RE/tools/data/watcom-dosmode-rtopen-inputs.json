@@ -1,0 +1,25 @@
+{
+  "method": "For each object in name order, hash checked OMF records with dependency timestamps normalized. The group SHA-256 covers ASCII lines containing the object name, a space, its SHA-256 and LF. Every measured routine row also matches.",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "046b98a416e5d1c46360e7fe3fa1eeed60a097d1fd978ed380f30d9dff61dd94",
+  "inventory_sha256": "303b902df48203d3d997030b1da1235a8c7e5b4d7c5ff7331b255f68bb9ae698",
+  "baseline_report_sha256": "68a95abed6aee13ff53c79fbef6840cfb6706857c11c0f54702bfcfeb1fda1a1",
+  "updated_report_sha256": "8b4ac19a86ea3d4a3dcddfbdcca8cfb74b09cea393c29a1d2e160639f96a7305",
+  "before_inputs": {
+    "src/runtime/open_file.c": "adf239f945db488a452cc28bf948d558e7ce819d866c090bce4b8983c8c7546f",
+    "src/runtime/dosmode.h": "c2c1dc11a99ea0e294a337a3a4cacf16bb55f2112935f9fb259a2d5408fadeb8"
+  },
+  "inputs": {
+    "src/runtime/open_file.c": "adf239f945db488a452cc28bf948d558e7ce819d866c090bce4b8983c8c7546f",
+    "src/runtime/dosmode.h": "22137f6251ef6648543dfcd5f3a739b4e3377f0457e405f445015f72dd31f19d"
+  },
+  "objects": [
+    "rtopen.obj"
+  ],
+  "measured_publics": 3,
+  "measured_bytes": 590,
+  "baseline_ordinary_content_sha256": "8b038e7623b77e7ea10ccb74fce510676c9e9a231765cde79fe13c0f0426c494",
+  "ordinary_content_sha256": "8b038e7623b77e7ea10ccb74fce510676c9e9a231765cde79fe13c0f0426c494",
+  "baseline_marker_content_sha256": "9e2ca323cdf294f284eef206b977a9d207d60119c65ab7a5e04ebadc6d6234c2",
+  "marker_content_sha256": "9e2ca323cdf294f284eef206b977a9d207d60119c65ab7a5e04ebadc6d6234c2"
+}

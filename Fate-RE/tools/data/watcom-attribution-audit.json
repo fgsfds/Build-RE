@@ -1,0 +1,1938 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "build_inventory_sha256": "17c958e9fdbcbd94b0f91b2041d8d9cbed5d245a5d9ddc7c8e82abd91cd2338e",
+  "report_sha256": "2ef9833a32595e42c5e99ceb81511fd7801ee649c5e8499ff4e7ef2e2976d382",
+  "method": "Fresh Watcom 10.5 marker comparison with distinct-end retry, checked segment overrides and packed banked switch. Counts use verified placements only. Older transfer records document individual changes.",
+  "code_bytes": 414639,
+  "compiler_instructions": 378403,
+  "compiler_tables_and_alignment": 5381,
+  "inline_assembly": 13712,
+  "standalone_assembly": 17143,
+  "watcom100a_inline_delta": 1367,
+  "preserved_assembly": 30789,
+  "unattributed": 0,
+  "measured_routines": 7481,
+  "unresolved_routines": 0,
+  "reviewed_transfer_sha256": "009f4005843cd57a51d538b9336722f29ee78d51d112015884e561da07aa78c9",
+  "presentation_extent_evidence_sha256": "d1f8f788c9c37eca1f37e21962d4a194315c1cc8d61a00e55d89da91b5115d32",
+  "render_native_evidence_sha256": "73db38afd0cb07e85aefc7bf9a9bf3486856492361d10e7c3bf18962cb6e3a97",
+  "dac_transfer_sha256": "e7e26621e1b099dacf9007d5a2a8801cfd6653a72f60a735b9d4456e9db1cbfc",
+  "text_attribute_transfer_sha256": "1045afc8439c9b9098aaa1eb945ae7a4ca96aa0c31895dbf11bfe75426ff957a",
+  "text_service_transfer_sha256": "cc56a89b166b32a4b20e945dba4421c990ee4a2a71c387a7af7e65034adfb370",
+  "text_or_transfer_sha256": "90165a579c495fdc6aeb588cbef85efb7150146ef94685747207ebde6c3b2986",
+  "additional_transfers": [
+    {
+      "source": "src/runtime/upload_bios_palette.c",
+      "evidence": "tools/data/watcom-dpmi-zero-transfer.json",
+      "sha256": "a76e9bb4640b01d8cfff0ac69605f9740d4f056b412bb167b052746386484daa"
+    },
+    {
+      "source": "src/runtime/graphics_mono_detection.c",
+      "evidence": "tools/data/watcom-mono-mask-transfer.json",
+      "sha256": "9d5ce78305e411b51de633d3bb07d65fb0a1e2fe7418d9d530987bd8d4ad9fff"
+    },
+    {
+      "source": "src/runtime/graphics_clip_helpers.c",
+      "evidence": "tools/data/watcom-clip-absolute-transfer.json",
+      "sha256": "52520269eb34371c79a6bacab21b827e927db4e2cbac5f0b442ec0ac2bb6b86a"
+    },
+    {
+      "source": "src/runtime/graphics_clip_helpers.c",
+      "evidence": "tools/data/watcom-clip-register-transfer.json",
+      "sha256": "058f0efcbc9b28ea8aa888ba53f99e0b7d47326a7d61be6c4c988779a1276ee9"
+    },
+    {
+      "source": "src/runtime/graphics_clip_helpers.c",
+      "evidence": "tools/data/watcom-clip-position-transfer.json",
+      "sha256": "de56d14b24bcd4e91575cbf4d43f90c75a241d7b632e9187cfaf662e7b9c5929"
+    },
+    {
+      "source": "src/runtime/graphics_clip_helpers.c",
+      "evidence": "tools/data/watcom-clip-division-transfer.json",
+      "sha256": "3d38c6feef3f9cb1fc3833684022841f10c55f5c28d968d4cd53b3c52bb0bb9d"
+    },
+    {
+      "source": "src/runtime/graphics_cga_up.c",
+      "evidence": "tools/data/watcom-cga-up-transfer.json",
+      "sha256": "b0a6e0d378767206c7e26c8c84ecc6e9603b98f465324f96d2a4aac40e7d7c55"
+    },
+    {
+      "source": "src/runtime/graphics_capture_even.c",
+      "evidence": "tools/data/watcom-capture-even-transfer.json",
+      "sha256": "f21a7d6072c690cd24e9684c704ed0407df71de23537fde495b2552f59b5f434"
+    },
+    {
+      "source": "src/runtime/graphics_capture_interleaved.c",
+      "evidence": "tools/data/watcom-capture-pair-transfer.json",
+      "sha256": "807bc1b4cd0b11f9cdfd64cb6a9139f0c320c0dd377353061cba4c331eccbe45"
+    },
+    {
+      "source": "src/runtime/graphics_capture_plane.c",
+      "evidence": "tools/data/watcom-plane-capture-native-transfer.json",
+      "sha256": "76bdf7acbfd0209c37e324f7ac5dd5b20ac1610ed1cf69f34afde264c54d4bf6"
+    },
+    {
+      "source": "src/runtime/graphics_pattern_tail.c",
+      "evidence": "tools/data/watcom-pattern-tail-native-transfer.json",
+      "sha256": "ef54160c852b7cc4ab01c3386c4c363938ebe1ac2584a681b3cffab4694bcbec"
+    },
+    {
+      "source": "src/runtime/format_stream.c",
+      "evidence": "tools/data/watcom-stream-buffer-native-transfer.json",
+      "sha256": "1f24db3ab69fc7cf247753811d31f6eb9bdb8f87fa82adea8569db33bf4b4b5f"
+    },
+    {
+      "source": "src/runtime/format_stream.c",
+      "evidence": "tools/data/watcom-stream-format-transfer.json",
+      "sha256": "e2135b1700df866f9a629a0356fcf97f63f1f5bf88188235ccb022d537c7b667"
+    },
+    {
+      "source": "src/runtime/near_heap_release.c",
+      "evidence": "tools/data/watcom-heap-backing-native-transfer.json",
+      "sha256": "2562384424a7ab90b206be3dba03473a4ddf62bfc793a4e4c1886202ec036b0f"
+    },
+    {
+      "source": "src/runtime/graphics_dos_buffer.c",
+      "evidence": "tools/data/watcom-dos-buffer-native-transfer.json",
+      "sha256": "2f485a7433bd11f22895ca301007c2f06cfd9abf4195bfe065a6967703c50aa5"
+    },
+    {
+      "source": "src/runtime/graphics_dos_buffer.c",
+      "evidence": "tools/data/watcom-dos-buffer-free-native-transfer.json",
+      "sha256": "8ca2acead46fefbf8d5dc8658f0c03ea483e9c922ffc01074a4f115be0631650"
+    },
+    {
+      "source": "src/runtime/bitmap_row_bytes.c",
+      "evidence": "tools/data/watcom-bitmap-increment-transfer.json",
+      "sha256": "4a140a90dba363e73a19571561bc1ded30422ad7a7c75db04eea658554e7612d"
+    },
+    {
+      "source": "src/runtime/format_value.c",
+      "evidence": "tools/data/watcom-format-type-transfer.json",
+      "sha256": "de354d40b91f3f82da1c069a0b119e99a393360a8413aea860b8aa29b5ad9edd"
+    },
+    {
+      "source": "src/runtime/format_numeric.c",
+      "evidence": "tools/data/watcom-hex-radix-transfer.json",
+      "sha256": "6ed4ffdfc957e70d5919bdf50aacf8b9a3f28f93a8352260a0b4ae9a20908cd6"
+    },
+    {
+      "source": "src/runtime/graphics_clip_helpers.c",
+      "evidence": "tools/data/watcom-cursor-product-transfer.json",
+      "sha256": "de7bc8ccd48ba6b31fb424f815f31ae11b556965d6964c2b4598adc8f647f3db"
+    },
+    {
+      "source": "src/runtime/replace_graphics_palette.c",
+      "evidence": "tools/data/watcom-palette-services-transfer.json",
+      "sha256": "a78e28e33f778a40265893c3bd23c5e18e702c1c373bfdf70e52f0d0c3aa0bc9"
+    },
+    {
+      "source": "src/runtime/replace_graphics_palette.c",
+      "evidence": "tools/data/watcom-palette-register-copy-transfer.json",
+      "sha256": "598a18251c7a0188d90c30d22c0f4390616ae8ed7c8609caee54a831d6743fab"
+    },
+    {
+      "source": "src/runtime/set_standard_text_rows.c",
+      "evidence": "tools/data/watcom-text-adapter-transfer.json",
+      "sha256": "bf872366f9ccd0856425b6bdc8712ff2e5a6c8d9330aa6bf2ad5cd0a049e190b"
+    },
+    {
+      "source": "src/runtime/set_standard_text_rows.c",
+      "evidence": "tools/data/watcom-text-bios-arguments-transfer.json",
+      "sha256": "ee48d3938a54ec2fa3e36f907dd158e3cc29c9b90e150cc6a910de854c9c6224"
+    },
+    {
+      "source": "src/runtime/set_standard_text_rows.c",
+      "evidence": "tools/data/watcom-display-bios-arguments-transfer.json",
+      "sha256": "8737fa285f2085842530ab5e2319265d7b8f27b442d66515dc062b1752ac10bb"
+    },
+    {
+      "source": "src/runtime/set_standard_text_rows.c",
+      "evidence": "tools/data/watcom-display-register-transfer.json",
+      "sha256": "d1fed9cc080d0a24d911e0723d11d794fceaaddf169ef617dde1930826da7fc8"
+    },
+    {
+      "source": "src/runtime/set_standard_text_rows.c",
+      "evidence": "tools/data/watcom-display-combination-transfer.json",
+      "sha256": "069fd5aa79f7a44f7edd5587b13fa3e7966f9544139a6c328bf43500bd9e4f70"
+    },
+    {
+      "source": "src/runtime/timer_irq_mask.c",
+      "evidence": "tools/data/watcom-timer-pic-transfer.json",
+      "sha256": "19a04fd9556f87a427daaaa9eae625da907045e6cfd64ebce5ef4b7b4677d889"
+    },
+    {
+      "source": "src/runtime/timer_irq_mask.c",
+      "evidence": "tools/data/watcom-timer-command-transfer.json",
+      "sha256": "3bbccb9e72c45eef73111c01501e9e6dcf6c0e7713f1592b5708a07132c0d6b4"
+    },
+    {
+      "source": "src/runtime/graphics_clip_helpers.c",
+      "evidence": "tools/data/watcom-cursor-mask-transfer.json",
+      "sha256": "79ab0c53dc4cece59107f3355a9e3b0609f309ecfec686da69e2690a9f170b7b"
+    },
+    {
+      "source": "src/runtime/graphics_clip_helpers.c",
+      "evidence": "tools/data/watcom-cursor-scan-transfer.json",
+      "sha256": "fdd0f18020ccd56a3642e785985bad30d3e3b377305f4a6faac6b98e3744f094"
+    },
+    {
+      "source": "src/runtime/graphics_clip_helpers.c",
+      "evidence": "tools/data/watcom-cursor-increment-transfer.json",
+      "sha256": "d7fa3a09321ce3886d48ab9c1c0421e6a36df6b857fbcd9830b0fb710503425c"
+    },
+    {
+      "source": "src/runtime/graphics_clip_helpers.c",
+      "evidence": "tools/data/watcom-cursor-color-high-transfer.json",
+      "sha256": "104fbbf77bd6c0027811ffbe374670b260f1adf7209738a7d10f8ff41c612b21"
+    },
+    {
+      "source": "src/runtime/graphics_mono_detection.c",
+      "evidence": "tools/data/watcom-mono-feature-high-transfer.json",
+      "sha256": "1cb6ca92bb800be99e453ba54943503985546109f4e610fcafcff4731b37675b"
+    },
+    {
+      "source": "src/runtime/timer_irq_mask.c",
+      "evidence": "tools/data/watcom-timer-port-transfer.json",
+      "sha256": "e8cde7eef4fa339bcc79ea8313a0e4b6febbb243362c4b5fd3fe0a512c243002"
+    },
+    {
+      "source": "src/runtime/graphics_vga_address.c",
+      "evidence": "tools/data/watcom-vga-column-transfer.json",
+      "sha256": "492921409f42aaae10fd63d86c4b46bd048cc9bf51723832f5baa850e01fcc8a"
+    },
+    {
+      "source": "src/runtime/graphics_vga_address.c",
+      "evidence": "tools/data/watcom-vga-cga-bank-transfer.json",
+      "sha256": "06f5e1f10556abc90efeeb9121ae8e75e18ffc384a6b6e9d52348a8261a8339a"
+    },
+    {
+      "source": "src/runtime/graphics_vga_address.c",
+      "evidence": "tools/data/watcom-vga-cga-low-bits-transfer.json",
+      "sha256": "3960bc128abb664c735cb1cdc20152dc8477456ce7b12d4c457b5cb7761bb991"
+    },
+    {
+      "source": "src/runtime/graphics_vga_address.c",
+      "evidence": "tools/data/watcom-vga-mono-low-bits-transfer.json",
+      "sha256": "c4f18ebf85753545231f44afb5b078b280f67dd0b8bb5a765b5f93cce372b509"
+    },
+    {
+      "source": "src/runtime/graphics_vga_address.c",
+      "evidence": "tools/data/watcom-vga-mono-high-transfer.json",
+      "sha256": "0038e2c71e8e23c9c8fd20781722ee94db717d9d42b2edf4925b3dc261839c40"
+    },
+    {
+      "source": "src/runtime/graphics_vga_address.c",
+      "evidence": "tools/data/watcom-cga-mono-high-transfer.json",
+      "sha256": "4af43f97e29d602228525baffe3aac983b020c32ecb9368ec642a17b8af2806f"
+    },
+    {
+      "source": "src/runtime/graphics_vga_address.c",
+      "evidence": "tools/data/watcom-vga-mono-shift-transfer.json",
+      "sha256": "77da86c1b47cf6db9da83d6c49288b18f4c8f7feddcc48482e3f0ac7022d3056"
+    },
+    {
+      "source": "src/runtime/graphics_cga_up.c",
+      "evidence": "tools/data/watcom-cga-clear-bank-transfer.json",
+      "sha256": "284fdc025701683fd8491bf08cc244f86b9a4f53d6d75239f31bf8255b3b85cb"
+    },
+    {
+      "source": "src/runtime/graphics_planar_scan.c",
+      "evidence": "tools/data/watcom-planar-scan-count-transfer.json",
+      "sha256": "839902d85217d97847c75a2f7baa1ac0083ed598188e6847af706aa884fb7104"
+    },
+    {
+      "source": "src/runtime/graphics_planar_finish.c",
+      "evidence": "tools/data/watcom-planar-mask-constants-transfer.json",
+      "sha256": "3364d1a2e55828d9e007ff75479970a5aa8ef7b0793b2f61d3b8fb44fb5a1d1d"
+    },
+    {
+      "source": "src/runtime/graphics_planar_whole.c",
+      "evidence": "tools/data/watcom-whole-mask-constants-transfer.json",
+      "sha256": "e9ac18dd2a32466a20c4be453e4033a48fdf8dd5cc2c9a01d17804d2a987b847"
+    },
+    {
+      "source": "src/runtime/graphics_pattern_tail.c",
+      "evidence": "tools/data/watcom-tail-mask-constants-transfer.json",
+      "sha256": "278c63b428f9503f6a6c4c0f15d026b8d8d4d90f971b27a07b9de004021261ce"
+    },
+    {
+      "source": "src/runtime/graphics_pattern_tail.c",
+      "evidence": "tools/data/watcom-pattail-index-transfer.json",
+      "sha256": "2d6ea33d4d70f805bd79e53ea5af169a146fd87268eb53bdcba2f719244f42fc"
+    },
+    {
+      "source": "src/runtime/graphics_pattern_whole.c",
+      "evidence": "tools/data/watcom-patwhole-index-transfer.json",
+      "sha256": "a3af83ab11a8a83e9af70eb378b7ba5f4068d666389385f122a9471d1ca0218a"
+    },
+    {
+      "source": "src/runtime/near_heap_allocate.c",
+      "evidence": "tools/data/watcom-heap-allocate-function-transfer.json",
+      "sha256": "02731038796ba2ea95ec5969f44c044cd3ebec301c87d9022a37b3a0dede5df2"
+    },
+    {
+      "source": "src/runtime/near_heap_release.c",
+      "evidence": "tools/data/watcom-heap-release-function-transfer.json",
+      "sha256": "a155673c52502ace7f0da8f7a4ffbadc3315ca636fcbdebb00f3114d0f38ae6f"
+    },
+    {
+      "source": "src/runtime/near_heap_resize.c",
+      "evidence": "tools/data/watcom-heap-resize-function-transfer.json",
+      "sha256": "2d7c2f60c4cfa8b09f27d25da0ef4bbcc052be54b724b6a73348bd1aaeec40f3"
+    },
+    {
+      "source": "src/runtime/near_heap_allocate.c",
+      "evidence": "tools/data/watcom-heap-segment-index-transfer.json",
+      "sha256": "b19b0b00b8e70e1597ace3d42215c58ec94a6109be420bc63f1e393307920023"
+    },
+    {
+      "source": "src/runtime/graphics_planar_device.c",
+      "evidence": "tools/data/watcom-planar-step-inline-transfer.json",
+      "sha256": "ef3fb7d0fd0f6c2f0ffc54513774cb4c4318ad7d549f567e4ea0d31cf9f8a218"
+    },
+    {
+      "source": "src/runtime/graphics_planar_device.c",
+      "evidence": "tools/data/watcom-planar-up-inline-transfer.json",
+      "sha256": "99f862f3e6bd3de86738c6ca38be57df617d83a8448d75bbf2aecbdcfa77444e"
+    },
+    {
+      "source": "src/engine/rotatesprite.c",
+      "evidence": "tools/data/watcom-rotatesprite-inline-transfer.json",
+      "sha256": "7e506694b6e9a9aaddc5bed7505bbc4f47828b9cf12eab45f3d844cead0e5f8a"
+    },
+    {
+      "source": "src/runtime/set_standard_text_rows.c",
+      "evidence": "tools/data/watcom-display-probes-transfer.json",
+      "sha256": "7ecc9197eb310ba09cb5a6b869279fd51c1e6778674ed5c3ccc97c08cb3952ed"
+    },
+    {
+      "source": "src/runtime/set_standard_text_rows.c",
+      "evidence": "tools/data/watcom-text-hercules-transfer.json",
+      "sha256": "778a7e40f11e040566bb53903098c06f13f75dceaa56942c5867907e49a937d4"
+    },
+    {
+      "source": "src/runtime/replace_graphics_palette.c",
+      "evidence": "tools/data/watcom-palette-channels-transfer.json",
+      "sha256": "4af6755660bcefbbdc5a3070af15e254ff91bf9cff2970e6eef3bd3c5be0ed09"
+    },
+    {
+      "source": "src/runtime/audio_input_pcm.c",
+      "evidence": "tools/data/watcom-pcm-source-step-transfer.json",
+      "sha256": "3dce54032cbb5b0bd03aee5140304f81d19609abe287f77ae7bf49b123a6c004"
+    },
+    {
+      "source": "src/engine/grouscan_entry.c",
+      "evidence": "tools/data/watcom-slope-scan-fields-transfer.json",
+      "sha256": "9aeb63e452d393a6e1ec345dd389f2e3dcc35f060a73673558049d27ab7b18a3"
+    },
+    {
+      "source": "src/runtime/upload_bios_palette.c",
+      "evidence": "tools/data/watcom-palette-upload-transfer.json",
+      "sha256": "a7a1a136a54f00113396bde6506979e9c8148dc52e4e6cbb00cefe0a4b5142a4"
+    },
+    {
+      "source": "src/runtime/fpu_single_compare.c",
+      "evidence": "tools/data/watcom-x87-fcomsng-transfer.json",
+      "sha256": "fd796c5effb8b6b3ee3d556e7f6a8d740d13fb43424d9e6e063d212b6e91482e"
+    },
+    {
+      "source": "src/runtime/fpu_double_compare.c",
+      "evidence": "tools/data/watcom-x87-fcomdbl-transfer.json",
+      "sha256": "67a6343722fa8980e0afb472c56f255cc5fa4fc460e2a21a09b27db12553ebdc"
+    },
+    {
+      "source": "src/runtime/fpu_double_add_mul.c",
+      "evidence": "tools/data/watcom-x87-fpudam-transfer.json",
+      "sha256": "72231b1e08bc7f32eb93816bca776be55a870eb7bba2f35569c2fc6e2f1dd7e0"
+    },
+    {
+      "source": "src/runtime/fpu_double_sub_div.c",
+      "evidence": "tools/data/watcom-x87-fpudsv-transfer.json",
+      "sha256": "1f04311c74061092482bae04dbc98c768057e9a56928e0e301f80c2e4cac6f0f"
+    },
+    {
+      "source": "src/runtime/fpu_integer_compare.c",
+      "evidence": "tools/data/watcom-x87-fcomint-transfer.json",
+      "sha256": "c97d6d004365d07b5694f09b4048cdeefb0620a32bba223fe7cfc3b29e1c2e8c"
+    },
+    {
+      "source": "src/runtime/fpu_integer_arithmetic.c",
+      "evidence": "tools/data/watcom-x87-fpuari-transfer.json",
+      "sha256": "d7aafe0ef93977fac037afb2ac844786f126f2d7c0df9b555f7da180189b5171"
+    },
+    {
+      "source": "src/runtime/fpu_single_arithmetic.c",
+      "evidence": "tools/data/watcom-x87-fpu1ar-transfer.json",
+      "sha256": "e4ea61c0cc0e49bfa6649099e7b4b7ba523a58d2a1a21a323ec0750b21ff00b7"
+    },
+    {
+      "source": "src/runtime/fpu_word_integer_arithmetic.c",
+      "evidence": "tools/data/watcom-x87-fpuwrd-transfer.json",
+      "sha256": "21c823b3f4c277d8f8c6166a9200331f7a63e716879d32624e928529979c40e0"
+    },
+    {
+      "source": "src/runtime/fpu_word_integer_compare.c",
+      "evidence": "tools/data/watcom-x87-fcomwrd-transfer.json",
+      "sha256": "3a0250ec0c71bfd0095ccc7242b56b57c7b78589d71829eb8ca7546bd0144df6"
+    },
+    {
+      "source": "src/runtime/fpu_register_handlers.c",
+      "evidence": "tools/data/watcom-x87-fpuentr-transfer.json",
+      "sha256": "d793a2d2c077840df70e36eaa8a0245f3156fea1c257ac228ef783ff30a556e2"
+    },
+    {
+      "source": "src/runtime/fpu_compare_sti.c",
+      "evidence": "tools/data/watcom-x87-fcomsti-transfer.json",
+      "sha256": "b08de9d708065aae3613c228c1b3404b66b84451fcbc3c7ea3879cb7eae2de07"
+    },
+    {
+      "source": "src/runtime/fpu_unordered_compare_sti.c",
+      "evidence": "tools/data/watcom-x87-fucmsti-transfer.json",
+      "sha256": "1545238eeb9b927955a6c984d37657b9057d8eeecbf7f20c22e37077e474b448"
+    },
+    {
+      "source": "src/runtime/fpu_compare_pop_sti.c",
+      "evidence": "tools/data/watcom-x87-fcpsti-transfer.json",
+      "sha256": "e0e0cb4c42897f91cbc5e58f61c60c688bcc17577fff1210613478b38c2eaaff"
+    },
+    {
+      "source": "src/runtime/fpu_unordered_compare_pop_sti.c",
+      "evidence": "tools/data/watcom-x87-fucpsti-transfer.json",
+      "sha256": "048fbe2ef0ec81297ea4b1f1572624dc51ac44d5098b9fd9ee61bc6b73368e22"
+    },
+    {
+      "source": "src/runtime/fpu_single_stores.c",
+      "evidence": "tools/data/watcom-x87-fpustor-transfer.json",
+      "sha256": "7ff347b25bfcea0c5062d83e7438ac37544cd947b81229b6094917acaeca2cfe"
+    },
+    {
+      "source": "src/runtime/fpu_double_stores.c",
+      "evidence": "tools/data/watcom-x87-fpudstr-transfer.json",
+      "sha256": "ffd0fd5913cd4407068d658a5b399c8f731c63b95fd4196360168e417a03d896"
+    },
+    {
+      "source": "src/runtime/fpu_word_memory_restore.c",
+      "evidence": "tools/data/watcom-x87-fpwmemc-transfer.json",
+      "sha256": "0488698a1ab4d8dd91c4057b6ee16ff2899df2004c05bc9409fe0c7690e24c6f"
+    },
+    {
+      "source": "src/runtime/fpu_word_memory_m16_restore.c",
+      "evidence": "tools/data/watcom-x87-fpwm16c-transfer.json",
+      "sha256": "e655fc1616fdd32d07337977cf0b5a418808c002e091ddcec6ff899c38435077"
+    },
+    {
+      "source": "src/runtime/fpu_integer_memory.c",
+      "evidence": "tools/data/watcom-x87-fpuimm-transfer.json",
+      "sha256": "adbe38e544da2022097c9cb0176a6f3a8eb29c2bbeed671f8597fbadf24c39e3"
+    },
+    {
+      "source": "src/engine/setxmode.c",
+      "evidence": "tools/data/watcom-vga-mode-x-transfer.json",
+      "sha256": "6baa4c6f4420da15b3021f95bc7f493085ac1fdc4a738f03b19583aa253f6e1a"
+    },
+    {
+      "source": "src/engine/set_vga_vertical_timing.c",
+      "evidence": "tools/data/watcom-vga-timing-transfer.json",
+      "sha256": "53284ebe30d346c556088a0383689d6250063cfb788807755fcd4567d77cf956"
+    },
+    {
+      "source": "src/engine/initialize_video_scanline.c",
+      "evidence": "tools/data/watcom-vga-scanline-transfer.json",
+      "sha256": "cd7e1a0aa15e1e688feb054cb7a1cf3ae2aeb81d419c10fe7b0aa0d5a9cc9830"
+    },
+    {
+      "source": "src/engine/screencapture.c",
+      "evidence": "tools/data/watcom-vga-capture-transfer.json",
+      "sha256": "7f64507034c026361e1f34ce564fd6c78aab43bb24887f7ff93095abf6af60e8"
+    },
+    {
+      "source": "src/runtime/graphics_vga_register_probe.c",
+      "evidence": "tools/data/watcom-vga-registers-transfer.json",
+      "sha256": "63e9c99448bd95fb7cd16c80c41fba0a521078aa54a7a5fd3d1b5f3c11b743d2"
+    },
+    {
+      "source": "src/runtime/graphics_planar_drawing.c",
+      "evidence": "tools/data/watcom-vga-planar-transfer.json",
+      "sha256": "aa615702a10a7f9fb86d77f16dd3c2bcee8c3a1d1a590852238370cfd4a70aa5"
+    },
+    {
+      "source": "src/engine/stereo.c",
+      "evidence": "tools/data/watcom-stereo-ports-transfer.json",
+      "sha256": "a1ee1acb7499a7c72513e92748498fca1ea68f87dcb9b7f4988eb584011c715f"
+    },
+    {
+      "source": "src/engine/clear_display_pages.c",
+      "evidence": "tools/data/watcom-clear-display-ports-transfer.json",
+      "sha256": "d530be45636053a275fd432f3ec9d8d7b6d3d64920e00d0637bef8a2777c9865"
+    },
+    {
+      "source": "src/engine/clear_viewport.c",
+      "evidence": "tools/data/watcom-viewport-ports-transfer.json",
+      "sha256": "90f520d00c62f5a17446accaf5f48247b92cee285f7edc5d99c09be87b1c530a"
+    },
+    {
+      "source": "src/engine/draw_ega_text.c",
+      "evidence": "tools/data/watcom-ega-ports-transfer.json",
+      "sha256": "4c941ee755aa2ed86d346ded9f25c995238176acadb36ec80133990d3fb7b7b0"
+    },
+    {
+      "source": "src/engine/nextpage.c",
+      "evidence": "tools/data/watcom-page-ports-transfer.json",
+      "sha256": "7b08777bd9cd2d377207307d0a38b078dae8c7d3a939550ab405e6a553348b38"
+    },
+    {
+      "source": "src/engine/editor16.c",
+      "evidence": "tools/data/watcom-editor-ports-transfer.json",
+      "sha256": "1be57c391167f350387c0e60200ef85c7139702d5a2cc0470bdebb5e3ce76b24"
+    },
+    {
+      "source": "src/runtime/fpu_double_add_mul.c",
+      "evidence": "tools/data/watcom-push-double-transfer.json",
+      "sha256": "5e3c85a67cb669e89ebe4a6ce521f584f30b5fbfbd7d31b9e1e5087d18017594"
+    },
+    {
+      "source": "src/runtime/fpu_single_arithmetic.c",
+      "evidence": "tools/data/watcom-push-single-transfer.json",
+      "sha256": "13840701dc07d4f8c06ebbd32b3cbf842d63ee6adf736f59656bae7da24f0155"
+    },
+    {
+      "source": "src/runtime/fpu_integer_memory.c",
+      "evidence": "tools/data/watcom-push-integer-transfer.json",
+      "sha256": "ba475bf0eeaacd6f561c784f3b5442edeb03b4228ed1ebbddac9db23f476e1c2"
+    },
+    {
+      "source": "src/runtime/fpu_word_memory_m16_restore.c",
+      "evidence": "tools/data/watcom-push-word-transfer.json",
+      "sha256": "1f7bcffa59cfbf6ea732d67b58ddec2ffdf6c9b6ee8042743c0b3b06517b5a4c"
+    },
+    {
+      "source": "src/runtime/fpu_double_add_mul.c",
+      "evidence": "tools/data/watcom-operand-fpudam-transfer.json",
+      "sha256": "5d0c246cbf80828548aaab38838f0628b7469235843628ac8016f98cccd65831"
+    },
+    {
+      "source": "src/runtime/fpu_integer_memory.c",
+      "evidence": "tools/data/watcom-operand-fpuimm-transfer.json",
+      "sha256": "88a4b0b1f2e5407f33728b42ca0791e0874ecc15f3c71746154fb29279d22f54"
+    },
+    {
+      "source": "src/runtime/fpu_single_arithmetic.c",
+      "evidence": "tools/data/watcom-operand-fpu1ar-transfer.json",
+      "sha256": "2527a0d7c0c926c0509c611642d0a3e3fc2b7e8ec74aac706b1404d15c27f666"
+    },
+    {
+      "source": "src/runtime/fpu_word_memory_m16_restore.c",
+      "evidence": "tools/data/watcom-operand-fpwm16c-transfer.json",
+      "sha256": "10c7152d9a5c7812bea296ceaeea7762bc43ffc5f4939069fb61461468cbcfd6"
+    },
+    {
+      "source": "src/runtime/fpu_double_sub_div.c",
+      "evidence": "tools/data/watcom-operand-fpudsv-transfer.json",
+      "sha256": "cc7edb10f5edbb3660cfc962787c0786dbbe1644916a05fd98b1c5eb1e71cbf5"
+    },
+    {
+      "source": "src/runtime/fpu_double_compare.c",
+      "evidence": "tools/data/watcom-operand-fcomdbl-transfer.json",
+      "sha256": "b99167a4d063656d48f7bba8e8f318e825518eeafa9472ebf15966322a806540"
+    },
+    {
+      "source": "src/runtime/fpu_single_compare.c",
+      "evidence": "tools/data/watcom-operand-fcomsng-transfer.json",
+      "sha256": "021191e34fd342d892b572da91609103eaff1a33d2155f91c3d973060ab2223c"
+    },
+    {
+      "source": "src/runtime/fpu_integer_compare.c",
+      "evidence": "tools/data/watcom-operand-fcomint-transfer.json",
+      "sha256": "59e5a8efcf50836b74c4611d49251b6ad00b7798788eaf8ee9c4b0757f6537d8"
+    },
+    {
+      "source": "src/runtime/fpu_integer_arithmetic.c",
+      "evidence": "tools/data/watcom-operand-fpuari-transfer.json",
+      "sha256": "ffcefeb5a507f25d9afc6ce851b6db48f3d101d044db7571b4d0ebe82e26cad2"
+    },
+    {
+      "source": "src/runtime/fpu_word_integer_arithmetic.c",
+      "evidence": "tools/data/watcom-operand-fpuwrd-transfer.json",
+      "sha256": "07b5aa93242847b216c9cb941cc5c2fda3a1f8e74fda710f53e48ae6d1f15558"
+    },
+    {
+      "source": "src/runtime/fpu_word_integer_compare.c",
+      "evidence": "tools/data/watcom-operand-fcomwrd-transfer.json",
+      "sha256": "51e82aea169c410a149ec875189e5e14219e7dae9412fc47c5c234cdf9b516fc"
+    },
+    {
+      "source": "src/runtime/fpu_register_handlers.c",
+      "evidence": "tools/data/watcom-operand-fpuentr-transfer.json",
+      "sha256": "f272db2165cc7831b79f3df6f2f01bf6c43d35ec028d3fca1d0a0d06c9687516"
+    },
+    {
+      "source": "src/runtime/fpu_compare_sti.c",
+      "evidence": "tools/data/watcom-operand-fcomsti-transfer.json",
+      "sha256": "aa3575052aab7deac3eb5d557a0466ffca4c43e125f692cb1589b54f7030b30a"
+    },
+    {
+      "source": "src/runtime/fpu_unordered_compare_sti.c",
+      "evidence": "tools/data/watcom-operand-fucmsti-transfer.json",
+      "sha256": "d6143753ba3a022641ab9637b50dc6980f69f0d834acfd15411f0aee93c32e0c"
+    },
+    {
+      "source": "src/runtime/fpu_compare_pop_sti.c",
+      "evidence": "tools/data/watcom-operand-fcpsti-transfer.json",
+      "sha256": "2365aabf2236eb02abf8192105915b6c190a23ec5350b7fa0029b37cd76fa66b"
+    },
+    {
+      "source": "src/runtime/fpu_unordered_compare_pop_sti.c",
+      "evidence": "tools/data/watcom-operand-fucpsti-transfer.json",
+      "sha256": "e190364f4b87e3851a91494c82ff8d2eef9a123ba2560b23601f38a224f35147"
+    },
+    {
+      "source": "src/runtime/fpu_single_stores.c",
+      "evidence": "tools/data/watcom-operand-fpustor-transfer.json",
+      "sha256": "7552c732a74bca11374537d35ee6daf6cc9a9547506a934791ad9e647ab19b71"
+    },
+    {
+      "source": "src/runtime/fpu_double_stores.c",
+      "evidence": "tools/data/watcom-operand-fpudstr-transfer.json",
+      "sha256": "ab84c9a5c4142157615658305cfcec2122b259c6fa022c9ce60f2bcbbd1dbc13"
+    },
+    {
+      "source": "src/runtime/fpu_word_memory_restore.c",
+      "evidence": "tools/data/watcom-operand-fpwmemc-transfer.json",
+      "sha256": "26e7e3b2b830a1633eee297b0d7cf16d11310714be5a77e48e38e7266f187b5d"
+    },
+    {
+      "source": "src/runtime/fpu_double_add_mul.c",
+      "evidence": "tools/data/watcom-frame-header-fpudam-transfer.json",
+      "sha256": "5cb443a3d59ddbbd63b8013c5cebe8ab48e47ff73572891af765518f032c165d"
+    },
+    {
+      "source": "src/runtime/fpu_integer_memory.c",
+      "evidence": "tools/data/watcom-frame-header-fpuimm-transfer.json",
+      "sha256": "e0c064ada2edb7aad17caa4491c8ad860730a6c16ec1e7bf479e398dc106f921"
+    },
+    {
+      "source": "src/runtime/fpu_single_arithmetic.c",
+      "evidence": "tools/data/watcom-indexed-fpu1ar-transfer.json",
+      "sha256": "35096b9080845cb2cb57976ea84eb6335ac9a22f28ac3ebeac7df8be9fc38774"
+    },
+    {
+      "source": "src/runtime/fpu_word_memory_m16_restore.c",
+      "evidence": "tools/data/watcom-frame-header-fpwm16c-transfer.json",
+      "sha256": "765f8fff283c72f397e230060f33b3ed6f6197c2f3ea338a18630660ee9d4c0d"
+    },
+    {
+      "source": "src/runtime/fpu_double_sub_div.c",
+      "evidence": "tools/data/watcom-indexed-fpudsv-transfer.json",
+      "sha256": "144d46f8bba5f217cec483c44ccdedb84923b013e32cc89e0f45867c80eebd24"
+    },
+    {
+      "source": "src/runtime/fpu_double_compare.c",
+      "evidence": "tools/data/watcom-frame-header-fcomdbl-transfer.json",
+      "sha256": "67adae3b6f0260594e1e8787af596892ca79a0bce9c47dfba8170165af099320"
+    },
+    {
+      "source": "src/runtime/fpu_single_compare.c",
+      "evidence": "tools/data/watcom-frame-header-fcomsng-transfer.json",
+      "sha256": "0274357753a20b7ddca6aa6998cffc1dfcb7c1812967a0244679b231b7d69cd0"
+    },
+    {
+      "source": "src/runtime/fpu_integer_compare.c",
+      "evidence": "tools/data/watcom-frame-header-fcomint-transfer.json",
+      "sha256": "82ff9ecac85c2b0fb2e94105ee9179fb97508e456807288f17c31615ba579092"
+    },
+    {
+      "source": "src/runtime/fpu_integer_arithmetic.c",
+      "evidence": "tools/data/watcom-indexed-fpuari-transfer.json",
+      "sha256": "75de335880c1b81f045008bdae1526d74d17344830365342efc44a1379462bfb"
+    },
+    {
+      "source": "src/runtime/fpu_word_integer_arithmetic.c",
+      "evidence": "tools/data/watcom-indexed-fpuwrd-transfer.json",
+      "sha256": "1fc0e2aa7512226c5e937dcfe12a7a53f49906cdeadb1ece260f32c7442f2c3b"
+    },
+    {
+      "source": "src/runtime/fpu_word_integer_compare.c",
+      "evidence": "tools/data/watcom-frame-header-fcomwrd-transfer.json",
+      "sha256": "62e9fffbc78f1fae66aa85acce6061c139dac09abed53e38880cc94f26561f6f"
+    },
+    {
+      "source": "src/runtime/fpu_register_handlers.c",
+      "evidence": "tools/data/watcom-indexed-fpuentr-transfer.json",
+      "sha256": "e45c6eb9462fd682ea6cff642ccc44e509c2d29f3b6cf39698bd93daa31679c4"
+    },
+    {
+      "source": "src/runtime/fpu_compare_sti.c",
+      "evidence": "tools/data/watcom-frame-header-fcomsti-transfer.json",
+      "sha256": "3cb7679af1406bc6e25c35355329e8023c6777cef6543884843b9320fcc8647c"
+    },
+    {
+      "source": "src/runtime/fpu_unordered_compare_sti.c",
+      "evidence": "tools/data/watcom-frame-header-fucmsti-transfer.json",
+      "sha256": "87cbcdf4d9a3acaa5af99720794e7b9be0098c482f93b7e9a66bc52d3e415baa"
+    },
+    {
+      "source": "src/runtime/fpu_compare_pop_sti.c",
+      "evidence": "tools/data/watcom-frame-header-fcpsti-transfer.json",
+      "sha256": "d25992974753c1cb228547633e6f2c55c905abfd7422ceaa863e158a4ff0c855"
+    },
+    {
+      "source": "src/runtime/fpu_unordered_compare_pop_sti.c",
+      "evidence": "tools/data/watcom-frame-header-fucpsti-transfer.json",
+      "sha256": "661728aa6713e18b029dbe3df2755c7ecd8989d81ae08d7bbedd41f5d7ae11b3"
+    },
+    {
+      "source": "src/runtime/fpu_single_stores.c",
+      "evidence": "tools/data/watcom-frame-header-fpustor-transfer.json",
+      "sha256": "b4a928a5621c0c91dfc43f4a147badb36475df19edfd10421fcd995d1fdfcede"
+    },
+    {
+      "source": "src/runtime/fpu_double_stores.c",
+      "evidence": "tools/data/watcom-frame-header-fpudstr-transfer.json",
+      "sha256": "ff0ba3f8e83afbde8fc2192c968790de63b86d1ce2e24760a4c843feb3906361"
+    },
+    {
+      "source": "src/runtime/fpu_word_memory_restore.c",
+      "evidence": "tools/data/watcom-frame-header-fpwmemc-transfer.json",
+      "sha256": "cfba475fb16a54da113ebd78edf8fdda037c278ac708954570c1f9c17144402a"
+    },
+    {
+      "source": "src/engine/draw_ega_text.c",
+      "evidence": "tools/data/watcom-ega-loop-transfer.json",
+      "sha256": "642d6b52d33ad5948b858a4044a7dbcaa55053462aec6fbecf67948aeed897e4"
+    },
+    {
+      "source": "src/runtime/graphics_move_rows.c",
+      "evidence": "tools/data/watcom-row-stack-transfer.json",
+      "sha256": "8fc9a60edb0a43df554754b1da5aac56c4f6304c3808be91c61bee021b4ba23c"
+    },
+    {
+      "source": "src/fate/update_sector_panning.c",
+      "evidence": "tools/data/watcom-sector-panning-transfer.json",
+      "sha256": "a9d1e1b9b2509570a7b4ee084146e9c3dbbdce4a9438f3a795a6ae47043966ec"
+    },
+    {
+      "source": "src/engine/set_vga_vertical_timing.c",
+      "evidence": "tools/data/watcom-render-vgavtime-revision.json",
+      "sha256": "f0567978cf7486124c9cd2ff070ef0a1c4390c9596b6951d55fb2555b401f06b"
+    },
+    {
+      "source": "src/engine/stereo.c",
+      "evidence": "tools/data/watcom-render-stereo-revision.json",
+      "sha256": "43721b494c5ce232e75db8bab5375e075644df304be5b4703a8cf1bd392339ed"
+    },
+    {
+      "source": "src/engine/nextpage.c",
+      "evidence": "tools/data/watcom-render-pgshow-revision.json",
+      "sha256": "0cdad6cddf42f3306ea893eb9346d0c1b4f8bc454777a115b9d782dede8332f5"
+    },
+    {
+      "source": "src/engine/nextpage.c",
+      "evidence": "tools/data/watcom-planar-ports-transfer.json",
+      "sha256": "897d550feb04d3631c843ec555b8cb9a2737e81d4b613816b3a0f0a79f3acc81"
+    },
+    {
+      "source": "src/engine/set_vga_vertical_timing.c",
+      "evidence": "tools/data/watcom-crtc-indices-transfer.json",
+      "sha256": "3cd9e556a191b02bd105b1ac16086716a36fc2cdb14368e6b47fc2db64f836ae"
+    },
+    {
+      "source": "src/engine/completemirror.c",
+      "evidence": "tools/data/watcom-mirror-planes-transfer.json",
+      "sha256": "d174837e4e55056ddd74ff1699418614d8d7f002dace293b8f79077f1e7435ee"
+    },
+    {
+      "source": "src/fate/install_keyboard_interrupt.c",
+      "evidence": "tools/data/watcom-keyboard-selector-transfer.json",
+      "sha256": "052a3c5a81572687eaf3ed820e4d1223a1f5f9111fec026bce260dd81512b4c1"
+    },
+    {
+      "source": "src/runtime/audio_driver_init.c",
+      "evidence": "tools/data/watcom-driver-init-transfer.json",
+      "sha256": "9f72a61ec9fa76cb8032c8e31cc5c3a8c3e61b907958d9619ec5d1fbe3206afb"
+    },
+    {
+      "source": "src/runtime/audio_driver_image.c",
+      "evidence": "tools/data/watcom-driver-image-transfer.json",
+      "sha256": "286f8cce260ebdb512a98900f60359fe3341666488ed5bcae512a55c26d7413a"
+    },
+    {
+      "source": "src/engine/initialize_video_scanline.c",
+      "evidence": "tools/data/watcom-video-vidscan-revision.json",
+      "sha256": "861edb7ffd2356975796b9a0a33ed9919ac91cb77335f7fc30a9cc336f9ebc57"
+    },
+    {
+      "source": "src/engine/stereo.c",
+      "evidence": "tools/data/watcom-video-stereo-revision.json",
+      "sha256": "75bf4df8c840343430330f4c7ade3d89346b0f3375e7f3788a6dade193e849ee"
+    },
+    {
+      "source": "src/engine/clear_viewport.c",
+      "evidence": "tools/data/watcom-video-viewfill-revision.json",
+      "sha256": "713fbdc228c452ae7cba26693e074713a5db474d46c4b2215927392af63dda5f"
+    },
+    {
+      "source": "src/engine/clear_display_pages.c",
+      "evidence": "tools/data/watcom-video-pagefill-revision.json",
+      "sha256": "1fc4ff0c8f27703e3c316c1202b9557fbdb6d8f28bf23462f1bb87a43f005b61"
+    },
+    {
+      "source": "src/engine/setxmode.c",
+      "evidence": "tools/data/watcom-video-setxmode-revision.json",
+      "sha256": "7b267fb752c38936fb6a3c8734bdabb630e7eae71e72736f6f8c330e9d0fc077"
+    },
+    {
+      "source": "src/engine/pixels.c",
+      "evidence": "tools/data/watcom-pixel-read-transfer.json",
+      "sha256": "071c251de31a0fa2c15791e35f971814414d3dc4d0ccf4ef4a58be07bfe90d3b"
+    },
+    {
+      "source": "src/runtime/read_descriptor_raw.c",
+      "evidence": "tools/data/watcom-raw-read-transfer.json",
+      "sha256": "110de0ef4e3f3980c6e5b2e1e933f555e3312497e38e4cb967afb294e19f3038"
+    },
+    {
+      "source": "src/runtime/dos_stream_write.c",
+      "evidence": "tools/data/watcom-raw-write-transfer.json",
+      "sha256": "ed501a1605bb97ea281787be0b7b758a87bc7dfd1b2bfef372aac2bd4bd4baaf"
+    },
+    {
+      "source": "src/runtime/near_malloc.c",
+      "evidence": "tools/data/watcom-near-malloc-transfer.json",
+      "sha256": "47131008d632c0f8b87a975ae329bfdd37c3384a680964886012590269243e88"
+    },
+    {
+      "source": "src/runtime/dos_free.c",
+      "evidence": "tools/data/watcom-near-free-transfer.json",
+      "sha256": "2d34dd5ee489d64cbeb88e3481ddbac353fef2b6c36d2c730666fa664c4701dc"
+    },
+    {
+      "source": "src/runtime/format_value.c",
+      "evidence": "tools/data/watcom-fmtconv-radix-revision.json",
+      "sha256": "8c6ef111c3ae6e9508f0839c42c8310a1b56314037cd28e13c6e9832d124c9b8"
+    },
+    {
+      "source": "src/runtime/format_numeric.c",
+      "evidence": "tools/data/watcom-numfmt-radix-revision.json",
+      "sha256": "997d77139a02b5ed62895b11d2d24522d7cd86df6d0dc040509a5891872892e0"
+    },
+    {
+      "source": "src/runtime/spawn_process.c",
+      "evidence": "tools/data/watcom-spawn-launch-transfer.json",
+      "sha256": "e6474f7ad738742a7ba3359bc655f88be976ca3a050798f28098c6468e318993"
+    },
+    {
+      "source": "src/runtime/graphics_pattern_whole.c",
+      "evidence": "tools/data/watcom-patwhole-offset-transfer.json",
+      "sha256": "2034886415038974596bd876f44108dfbd959b93a43b633e8f2fb863f58cfc60"
+    },
+    {
+      "source": "src/runtime/graphics_mono_detection.c",
+      "evidence": "tools/data/watcom-mono-input-transfer.json",
+      "sha256": "862dcd209317151d459b37143dce495b714cd51c87d4e30d4b63bf36fbb0c50f"
+    },
+    {
+      "source": "src/runtime/port_word_io.c",
+      "evidence": "tools/data/watcom-port-intrinsics-transfer.json",
+      "sha256": "f3f71f2507eb417e113177e92b9889dc03cb3c83104ea5b323e0913560c6fd78"
+    },
+    {
+      "source": "src/fate/serial_shutdown.c",
+      "evidence": "tools/data/watcom-uart-shutdown-transfer.json",
+      "sha256": "b35bccc774959a7e67a6da2e7f40d4f3fd90dba1572cb9c88a5b226c3077eb73"
+    },
+    {
+      "source": "src/engine/set_vga_vertical_timing.c",
+      "evidence": "tools/data/watcom-crtc-blanking-transfer.json",
+      "sha256": "0a5e3e7b35cd45800e142e0c75bc3b0cb8095e830461679a2e1fcccc0a75a943"
+    },
+    {
+      "source": "src/engine/setbrightness.c",
+      "evidence": "tools/data/watcom-rgb-dac-transfer.json",
+      "sha256": "56c5af793e9fa8477a1c3773f197ebda86b85d10bbc5f3896a22d594b7d73669"
+    },
+    {
+      "source": "src/engine/screencapture.c",
+      "evidence": "tools/data/watcom-capture-plane-reads-transfer.json",
+      "sha256": "2d52896dbd60d68739b32a931707e55c1ca1bfc0d74b3c8db6b792c4519c65d2"
+    },
+    {
+      "source": "src/engine/video_unit.c",
+      "evidence": "tools/data/watcom-video-ports-transfer.json",
+      "sha256": "3e008205fac355ac5da939d4c866fa655ecce927558affe93025e4c37035e4b1"
+    },
+    {
+      "source": "src/runtime/dos_interrupt_vectors.c",
+      "evidence": "tools/data/watcom-get-vector-offset-transfer.json",
+      "sha256": "4d04432af02914a5bc602b1b52b8f2272bca7f272e075408fe724e9b63977f5d"
+    },
+    {
+      "source": "src/runtime/set_interrupt_vector.c",
+      "evidence": "tools/data/watcom-set-vector-service-transfer.json",
+      "sha256": "3ce5ad3131ce0a4128227599154cdf0267239390056f2f793256e9926fea898f"
+    },
+    {
+      "source": "src/runtime/seek_dos_descriptor.c",
+      "evidence": "tools/data/watcom-seek-service-transfer.json",
+      "sha256": "c1e01dddfa69d4bcc2195efb04a81cda05c66fa300b694bad6b1927e47397e3d"
+    },
+    {
+      "source": "src/runtime/close_descriptor.c",
+      "evidence": "tools/data/watcom-close-service-transfer.json",
+      "sha256": "d3017b0b93146d01ebeb48e70954aed6a21235858b2df71d15adb6fd33179921"
+    },
+    {
+      "source": "src/runtime/detect_dos_device.c",
+      "evidence": "tools/data/watcom-device-query-service-transfer.json",
+      "sha256": "a3cb35f1128d2b5587fbac27057062d92f63fa1c3abeda8b300beceb71ed434c"
+    },
+    {
+      "source": "src/runtime/hook387.c",
+      "evidence": "tools/data/watcom-emulator-services-transfer.json",
+      "sha256": "af589f62e716a89c9825cd40a232506db4a0a72f55d5f44dd0fe3b0af832d536"
+    },
+    {
+      "source": "src/runtime/remove_dos_file.c",
+      "evidence": "tools/data/watcom-remove-file-service-transfer.json",
+      "sha256": "f01e929a268de7c2418747087112fd96fe18f07768bc4f4c32fa40e80a670058"
+    },
+    {
+      "source": "src/runtime/graphics_dos_buffer.c",
+      "evidence": "tools/data/watcom-graphics-dos-services-transfer.json",
+      "sha256": "270277e5c31378abf403d71ad58410d6d0e35815eff09ae0933b612fbb862776"
+    },
+    {
+      "source": "src/runtime/upload_bios_palette.c",
+      "evidence": "tools/data/watcom-graphics-interrupt-services-transfer.json",
+      "sha256": "afd67e089cd3213a93cc367deb0c2ac111a48880c6a51e5bf1b35632ec3ad470"
+    },
+    {
+      "source": "src/runtime/stdio_write_character.c",
+      "evidence": "tools/data/watcom-stream-character-transfer.json",
+      "sha256": "7992e6a5dc6713bf55fdd28bc5446d7cf489febd710b4dc5e805027f8ff49e63"
+    },
+    {
+      "source": "src/runtime/graphics_dos_buffer.c",
+      "evidence": "tools/data/watcom-graphics-block-packing-transfer.json",
+      "sha256": "038bf9243a7cfd2195c5d66b0fddf035468824fc652e909627f0589ee9daa3a0"
+    },
+    {
+      "source": "src/engine/pixels.c",
+      "evidence": "tools/data/watcom-pixel-write-transfer.json",
+      "sha256": "aa6e7bf33d41e2d303f070c9ca63e34e53c40d1cb5839a76b8dd1fc72ef153f9"
+    },
+    {
+      "source": "src/engine/editor16.c",
+      "evidence": "tools/data/watcom-editor-pixel-write-transfer.json",
+      "sha256": "c9559cc0f3ecbbfcae37ba0a9ca4c682de7ab3828efeb6b6f1c4cc0a6a8d4284"
+    },
+    {
+      "source": "src/fate/keyboard_interrupt.c",
+      "evidence": "tools/data/watcom-keyboard-data-ports-transfer.json",
+      "sha256": "66e6622756adb02f784de54450668c4d79ba6ea1ce5027e2457aaa152b858156"
+    },
+    {
+      "source": "src/fate/install_keyboard_interrupt.c",
+      "evidence": "tools/data/watcom-keyboard-vector-input-revision.json",
+      "sha256": "59f2ef477018720beea5d246859806d56b5257f42d8d24ff406f16fc572854d6"
+    },
+    {
+      "source": "src/network/startcom.c",
+      "evidence": "tools/data/watcom-serial-start-transfer.json",
+      "sha256": "c835cc27a49101651bff9b417d764200b7ba658cdbeda1344529c665a439b369"
+    },
+    {
+      "source": "src/network/comhandler.c",
+      "evidence": "tools/data/watcom-serial-output-transfer.json",
+      "sha256": "d6dd948e4eb4eb222d323ec7cdcd25b739823cf074e06592682da78e2d8dedb4"
+    },
+    {
+      "source": "src/engine/initialize_video_scanline.c",
+      "evidence": "tools/data/watcom-video-message-copy-transfer.json",
+      "sha256": "0edbbe9b9b7ddfea2a3c4fe8d1ed9085bd32ea179f9a5e6e7811561df40b74b3"
+    },
+    {
+      "source": "src/runtime/software_u32_float.c",
+      "evidence": "tools/data/watcom-unsigned-float-rotate-transfer.json",
+      "sha256": "1980aeae9f0e06af9c1bfd7c752c7d720338861d60d5d9742e8a061e3fd14f9f"
+    },
+    {
+      "source": "src/runtime/dos_access.c",
+      "evidence": "tools/data/watcom-access-mode-check-transfer.json",
+      "sha256": "35e15ae1660aa9fb1d688a73bc0170cf02fe04154309f109fcce85706f2ead95"
+    },
+    {
+      "source": "src/runtime/software_float_truncate.c",
+      "evidence": "tools/data/watcom-truncate-exponent-transfer.json",
+      "sha256": "1a7c94aaded1d4e8307cb6fefb06e08f45906d48b94e147395c6509370d4ad5f"
+    },
+    {
+      "source": "src/engine/screencapture.c",
+      "evidence": "tools/data/watcom-capture-data-port-transfer.json",
+      "sha256": "ad7dd40a2143105ca73f6da0fcba6089610362f380fbafd639d4648a81a6be25"
+    },
+    {
+      "source": "src/engine/video_unit.c",
+      "evidence": "tools/data/watcom-video-read-port-transfer.json",
+      "sha256": "5ce204db31dc119fe261e41205b708da52f7cb8eb10d5e5be3f060dc3e5fb069"
+    },
+    {
+      "source": "src/engine/stereo.c",
+      "evidence": "tools/data/watcom-stereo-frame-copy-transfer.json",
+      "sha256": "8bb996cd31bef3d51e724c10ccb20ea135d34b49f3739ed666486b09211861f0"
+    },
+    {
+      "source": "src/engine/nextpage.c",
+      "evidence": "tools/data/watcom-page-frame-copy-transfer.json",
+      "sha256": "3c8c1de1e971baa0f00f874e4740737fcda24ca8eaab1b91bf91c9ad38eb7667"
+    },
+    {
+      "source": "src/cache/cacheunit.c",
+      "evidence": "tools/data/watcom-cache-eviction-transfer.json",
+      "sha256": "53d822b35bb1eecf4908cbd950fd77784af03b2ee0623b18ae20ea75232e0463"
+    },
+    {
+      "source": "src/runtime/dos_access.c",
+      "evidence": "tools/data/watcom-access-save-transfer.json",
+      "sha256": "8f7e3793e5b0e8fdd03822d1c709ff6bf57a4f1ca205d45d6f31898b90802f99"
+    },
+    {
+      "source": "src/engine/editor16.c",
+      "evidence": "tools/data/watcom-editor-latch-store-transfer.json",
+      "sha256": "12da9c9391cf5424b4e23cdf9c1d281303e417c697da3f9e31dfe434ad6cf265"
+    },
+    {
+      "source": "src/runtime/fill_memory.c",
+      "evidence": "tools/data/watcom-fill-preservation-transfer.json",
+      "sha256": "7bb99fd3b5ade785f5ec3a7be43d8e2897ac04398b13d235afa4f1111aad961d"
+    },
+    {
+      "source": "src/runtime/software_u32_float.c",
+      "evidence": "tools/data/watcom-unsigned-float-save-transfer.json",
+      "sha256": "142cc35016fb9a4e1c88c31966a16da0dfc23bafc1192643d46ce8ba1b923417"
+    },
+    {
+      "source": "src/runtime/dos_free.c",
+      "evidence": "tools/data/watcom-heap-release-capacity-transfer.json",
+      "sha256": "df2aa56fedafb7ade314de0b1f90ebbcbb090a3acf68e32d26b7981accd77e93"
+    },
+    {
+      "source": "src/runtime/stdio_write_character.c",
+      "evidence": "tools/data/watcom-stream-cr-capacity-transfer.json",
+      "sha256": "013d25cf6ae6b82d39c3a9e039b3ce4e1958d5f249710a5ab24083f2550333a4"
+    },
+    {
+      "source": "src/fate/run_recorded_session.c",
+      "evidence": "tools/data/watcom-playback-clock-transfer.json",
+      "sha256": "67e4a485f92dbe3e4f1310dfeb1a4ee241a5aded41cc13f39ef31c4c053aff20"
+    },
+    {
+      "source": "src/runtime/dos_access.c",
+      "evidence": "tools/data/watcom-access-return-transfer.json",
+      "sha256": "478bf234ec4418312d1a2c0169e2b9db3d1aa45ad502bb8aa6f60ce5a8da8463"
+    },
+    {
+      "source": "src/runtime/dos_interrupt_vectors.c",
+      "evidence": "tools/data/watcom-vector-selector-transfer.json",
+      "sha256": "311613aef8176d02006eb845f21cbe663892ea24a11bd897b952401acd071736"
+    },
+    {
+      "source": "src/runtime/move_memory.c",
+      "evidence": "tools/data/watcom-memmove-selectors-transfer.json",
+      "sha256": "f09bca694e30391d18097808d232a05c27664e1f8be46084b84f137ff0b8397f"
+    },
+    {
+      "source": "src/runtime/get_video_configuration.c",
+      "evidence": "tools/data/watcom-configuration-selector-transfer.json",
+      "sha256": "11f1de1d1105db00903f311bd5228c9e37094fe28010ae13cd0e67fa158ed054"
+    },
+    {
+      "source": "src/runtime/graphics_dos_buffer.c",
+      "evidence": "tools/data/watcom-window-selectors-transfer.json",
+      "sha256": "14cf93ea7a404bd45e82b1fb5922acda3202020633b13dde8f500b1378406f25"
+    },
+    {
+      "source": "src/runtime/upload_bios_palette.c",
+      "evidence": "tools/data/watcom-palette-selectors-transfer.json",
+      "sha256": "98d7867c758c604628b08c8fc7333009136433c3f02d27e777f98bc5dfc169b1"
+    },
+    {
+      "source": "src/engine/set_vga_vertical_timing.c",
+      "evidence": "tools/data/watcom-crtc-setup-transfer.json",
+      "sha256": "eb9ae2fd877721c24bd24fbab61eef3e9b1baeb29ae470a86717e584590c9e87"
+    },
+    {
+      "source": "src/network/startcom.c",
+      "evidence": "tools/data/watcom-serial-transmit-transfer.json",
+      "sha256": "3cebb0b8fe999367f6479df5e5ac564e20c8fac42d31562ab5703055ec02d205"
+    },
+    {
+      "source": "src/network/comhandler.c",
+      "evidence": "tools/data/watcom-serial-interrupt-transfer.json",
+      "sha256": "62c9a67c1d4737c7a02b9468b0f920db19bfb49d86c92c3683f2eb4cdfad0a35"
+    },
+    {
+      "source": "src/fate/network_initialize.c",
+      "evidence": "tools/data/watcom-serial-setup-transfer.json",
+      "sha256": "a3b575eee7be94ba50b1752e26059884962025f11aeffd64ec460c66b715ee20"
+    },
+    {
+      "source": "src/runtime/close_descriptor.c",
+      "evidence": "tools/data/watcom-dosmode-cldesc-inputs.json",
+      "sha256": "48aa4ab6ae88c7cf832448064264c4398ab5c7f4c707cb8cc86e183a9c59175d"
+    },
+    {
+      "source": "src/engine/video_unit.c",
+      "evidence": "tools/data/watcom-wall-return-transfer.json",
+      "sha256": "c34b08db11d2f05b144039e767a9605ceeb6799e94fe8525e90a9c0c7c4c2d3c"
+    },
+    {
+      "source": "src/engine/slope_height.c",
+      "evidence": "tools/data/watcom-slope-return-transfer.json",
+      "sha256": "6d0d108b5af53360021af2bf3d55a738983e50c8fa4901b4b443639ef07c739a"
+    },
+    {
+      "source": "src/network/simulateint.c",
+      "evidence": "tools/data/watcom-network-selector-transfer.json",
+      "sha256": "786be4945c68bd79c0eba2c0c65f0f5b1de127ad40dc353f7944de6e12e6d386"
+    },
+    {
+      "source": "src/fate/restore_board_actor_sprites.c",
+      "evidence": "tools/data/watcom-board-actor-arguments-transfer.json",
+      "sha256": "0640ce2951eecd8ad7c8b969f55074a45e6ad49fdf0be8c1c9c7e3a9b0ff295c"
+    },
+    {
+      "source": "src/runtime/software_float_truncate.c",
+      "evidence": "tools/data/watcom-truncate-linkage-revision.json",
+      "sha256": "ff126bb1994c3ca43382b0b934edb9a87e58b32b4836a1ea0e36115588616be8"
+    }
+  ],
+  "standalone_transfers": [
+    {
+      "source": "src/fate/write_vga_palette.c",
+      "evidence": "tools/data/watcom-vga-palette-transfer.json",
+      "sha256": "b0ee354c421c430b38e08ceaf9700b6f37dfd455e478d45afe22cea2aec8341c"
+    },
+    {
+      "source": "src/runtime/graphics_planar_write_prepare.c",
+      "evidence": "tools/data/watcom-planar-write-transfer.json",
+      "sha256": "f398a31e3a8d46c98bf9c2198dc6b51804bbc975c9b3d92b7e80c07ec88f9dad"
+    },
+    {
+      "source": "src/runtime/graphics_planar_tail.c",
+      "evidence": "tools/data/watcom-planar-tail-transfer.json",
+      "sha256": "3a5c5d665148119f6759692c8b40fbbeb16ee9063990cbc9ec058994d14b2392"
+    },
+    {
+      "source": "src/runtime/graphics_capture_prepare.c",
+      "evidence": "tools/data/watcom-scan-left-port-transfer.json",
+      "sha256": "9b5809a5b8c39f5001092e9b989ac7b02442b8008875c7a0383f699d1a8d9bce"
+    },
+    {
+      "source": "src/runtime/graphics_capture_prepare.c",
+      "evidence": "tools/data/watcom-scan-right-port-transfer.json",
+      "sha256": "406d2bcfedfb36b598d9b79171064d96befce6ca8b24f5b4b397bb89ef23038b"
+    },
+    {
+      "source": "src/runtime/graphics_byte_steps.c",
+      "evidence": "tools/data/watcom-graphics-cursor-step-0-transfer.json",
+      "sha256": "39f74a3378bcb2304d72b859ad04a0a164d8324ab138923f10f20ca122f18521"
+    },
+    {
+      "source": "src/runtime/graphics_byte_steps.c",
+      "evidence": "tools/data/watcom-graphics-cursor-step-1-transfer.json",
+      "sha256": "56d2693affa0373ef949a7cf2636dcc40a558d0107d8b1fdd59790198f063179"
+    },
+    {
+      "source": "src/runtime/graphics_byte_steps.c",
+      "evidence": "tools/data/watcom-graphics-cursor-step-2-transfer.json",
+      "sha256": "5527113e602dbb9d655b1cb5ce11764753bd70fc45a73287440054f28f62d76d"
+    },
+    {
+      "source": "src/runtime/graphics_byte_steps.c",
+      "evidence": "tools/data/watcom-graphics-cursor-step-3-transfer.json",
+      "sha256": "009d4a84de3c78e74245bfd0dc9a7c2c8d25450c7a4cc030fb5b2bbe1b0b669d"
+    },
+    {
+      "source": "src/runtime/graphics_byte_steps.c",
+      "evidence": "tools/data/watcom-graphics-cursor-step-4-transfer.json",
+      "sha256": "5d04328c2412f47f56ea55aabccdfc5a0962b197c8d76730e3177cfff3c45aad"
+    },
+    {
+      "source": "src/runtime/graphics_byte_steps.c",
+      "evidence": "tools/data/watcom-graphics-cursor-step-5-transfer.json",
+      "sha256": "5b627dd078186bbc66e050e1c77afee60de68f8840edfadb2b17f5524e6251bf"
+    },
+    {
+      "source": "src/engine/nextpage_planar_pair_count.c",
+      "evidence": "tools/data/watcom-nextpage-planar-width-0-transfer.json",
+      "sha256": "7e561c52617bd107050fa9dd6ae6eb64c141b6f3a2ee69cb8e6feff59c27942f"
+    },
+    {
+      "source": "src/engine/nextpage_planar_pair_count.c",
+      "evidence": "tools/data/watcom-nextpage-planar-width-1-transfer.json",
+      "sha256": "ed511af7fbcb31b325471c6d2b7bcdf03cf2318d0a7bb1b0af7f5223c861872c"
+    },
+    {
+      "source": "src/engine/nextpage_planar_pair_count.c",
+      "evidence": "tools/data/watcom-nextpage-planar-width-2-transfer.json",
+      "sha256": "d8fc2fb7cc0cbdbcd0d46552f54cc3008c48ff77213ebf69c804633571920349"
+    },
+    {
+      "source": "src/engine/nextpage_planar_pair_count.c",
+      "evidence": "tools/data/watcom-nextpage-planar-width-3-transfer.json",
+      "sha256": "cfa3f6f981b6cfed0b49894ba6e42712d2e73fe333f30674aad27e3c2c555633"
+    },
+    {
+      "source": "src/engine/nextpage_planar_pair_count.c",
+      "evidence": "tools/data/watcom-nextpage-planar-count-0-transfer.json",
+      "sha256": "cc78f0ed8071f5f0a4adcdeeec92e88b2c59e1627ef6c203290bafe1536a2de8"
+    },
+    {
+      "source": "src/engine/nextpage_planar_pair_count.c",
+      "evidence": "tools/data/watcom-nextpage-planar-count-1-transfer.json",
+      "sha256": "94ec4277a96d5d2a116c042763094fba5eb1b6de0241a8e1ebf618b03b3d4540"
+    },
+    {
+      "source": "src/engine/nextpage_planar_pair_count.c",
+      "evidence": "tools/data/watcom-nextpage-planar-count-2-transfer.json",
+      "sha256": "c90b4d66d075d2e32a7fb30c8c4e59393e68fa66a92798c322ca82c44fc58b61"
+    },
+    {
+      "source": "src/engine/nextpage_planar_pair_count.c",
+      "evidence": "tools/data/watcom-nextpage-planar-count-3-transfer.json",
+      "sha256": "ab46b2c29be69180c708a3b4c97f1a520dcc465d9d6aaaa6a6375acf4e8700ec"
+    },
+    {
+      "source": "src/engine/nextpage_planar_pack.c",
+      "evidence": "tools/data/watcom-nextpage-pack-high-pair-0-transfer.json",
+      "sha256": "fbce6c998aae6af5578e5a1e3d54b4f307d2ca9089558563a3db5d9412dd6f72"
+    },
+    {
+      "source": "src/engine/nextpage_planar_pack.c",
+      "evidence": "tools/data/watcom-nextpage-pack-shift-0-transfer.json",
+      "sha256": "a1a7d9dc0197a8e53cb1c27e3ce8eb76a4cd90a3ba69daa3790313c10a443289"
+    },
+    {
+      "source": "src/engine/nextpage_planar_pack.c",
+      "evidence": "tools/data/watcom-nextpage-pack-low-pair-0-transfer.json",
+      "sha256": "c314c6468e9821827b22d71b3a09ccfb20c41e2d4da91919a6bce30670b44853"
+    },
+    {
+      "source": "src/engine/nextpage_planar_pack.c",
+      "evidence": "tools/data/watcom-nextpage-pack-high-pair-1-transfer.json",
+      "sha256": "6089201462e5060064b1e34a1b9ad0e1d68b6a9d1884222ca29e4b33d3dc0d3b"
+    },
+    {
+      "source": "src/engine/nextpage_planar_pack.c",
+      "evidence": "tools/data/watcom-nextpage-pack-shift-1-transfer.json",
+      "sha256": "e61ddbec108743e15f0fa69f18928284516f83c509dec15771ad53de5c79ee74"
+    },
+    {
+      "source": "src/engine/nextpage_planar_pack.c",
+      "evidence": "tools/data/watcom-nextpage-pack-low-pair-1-transfer.json",
+      "sha256": "dfa289971d5006b6b9d8e58f9c3d7df35233d8836b05b13ca3b6475b1e92fe58"
+    },
+    {
+      "source": "src/engine/nextpage_planar_pack.c",
+      "evidence": "tools/data/watcom-nextpage-pack-high-pair-2-transfer.json",
+      "sha256": "99e1b4fffa687ff3f5cf779fe67802b9650f012f5ff30eafe2f4317a813220ae"
+    },
+    {
+      "source": "src/engine/nextpage_planar_pack.c",
+      "evidence": "tools/data/watcom-nextpage-pack-shift-2-transfer.json",
+      "sha256": "41722420af05266330a9721e55f4c0b5ab8b50df7b6986b1d1a602c9ae1e5931"
+    },
+    {
+      "source": "src/engine/nextpage_planar_pack.c",
+      "evidence": "tools/data/watcom-nextpage-pack-low-pair-2-transfer.json",
+      "sha256": "5b0b7d621dbc54fdf41eb157f200057553cc460408f964a2d84147558ea074f8"
+    },
+    {
+      "source": "src/engine/nextpage_planar_pack.c",
+      "evidence": "tools/data/watcom-nextpage-pack-high-pair-3-transfer.json",
+      "sha256": "3005d3a79ad470265625f39c59cface7184b737a5ef7246adef37bea1cb1cc14"
+    },
+    {
+      "source": "src/engine/nextpage_planar_pack.c",
+      "evidence": "tools/data/watcom-nextpage-pack-shift-3-transfer.json",
+      "sha256": "85795be163514ffe242251b16e372b54d20aaf1e23862966fe5df44f2fc399eb"
+    },
+    {
+      "source": "src/engine/nextpage_planar_pack.c",
+      "evidence": "tools/data/watcom-nextpage-pack-low-pair-3-transfer.json",
+      "sha256": "2829a9eadcdeace62437e506dfada107b1d54ed894eba752cfec139393041ccb"
+    },
+    {
+      "source": "src/engine/nextpage_planar_pack.c",
+      "evidence": "tools/data/watcom-nextpage-step-shift-0-transfer.json",
+      "sha256": "e5830d143a7edc2c0c30e721c2b54beb3f37a09def61939bbcd0cef6d8f3172e"
+    },
+    {
+      "source": "src/engine/nextpage_planar_pack.c",
+      "evidence": "tools/data/watcom-nextpage-step-shift-1-transfer.json",
+      "sha256": "3a976722540e680e25d882905a830452e89e54fe28e77bae13fb32fc0b5a0f64"
+    },
+    {
+      "source": "src/engine/nextpage_planar_pack.c",
+      "evidence": "tools/data/watcom-nextpage-step-shift-2-transfer.json",
+      "sha256": "dc780d4fb9f20265a2e5c35e47c40ff22f08ea18a0ab3ccb2c052c052192569d"
+    },
+    {
+      "source": "src/engine/nextpage_planar_pack.c",
+      "evidence": "tools/data/watcom-nextpage-step-shift-3-transfer.json",
+      "sha256": "136751f73da4364de0dcd06232c81aa53202ac43cde847027a43a1745f7894e8"
+    },
+    {
+      "source": "src/engine/nextpage_planar_step.c",
+      "evidence": "tools/data/watcom-nextpage-step-shift-second-0-transfer.json",
+      "sha256": "cdc0d8087849b2c8f3d212b350cf06b78600422678be14a1d92ff71cc91ef480"
+    },
+    {
+      "source": "src/engine/nextpage_planar_step.c",
+      "evidence": "tools/data/watcom-nextpage-step-shift-second-1-transfer.json",
+      "sha256": "e4cfa080acbe15e5cc009439e4366f4aa02cda642f2886b44ef1c982c7132107"
+    },
+    {
+      "source": "src/engine/nextpage_planar_step.c",
+      "evidence": "tools/data/watcom-nextpage-step-shift-second-2-transfer.json",
+      "sha256": "5a983f9c81ff2fa03c7df70a310f7c769637b4c797f9b3ece8b537ae024010ab"
+    },
+    {
+      "source": "src/engine/nextpage_planar_step.c",
+      "evidence": "tools/data/watcom-nextpage-step-shift-second-3-transfer.json",
+      "sha256": "2ccbad7406b979ea5f645b09efbfac4c6589c90a910622848716db3d223fd880"
+    },
+    {
+      "source": "src/engine/nextpage_planar_step.c",
+      "evidence": "tools/data/watcom-nextpage-step-advance-source-0-transfer.json",
+      "sha256": "baccce02b4391a29e5f26caebfdb68cf8e03ca1030886c18fa5eca9000b61e62"
+    },
+    {
+      "source": "src/engine/nextpage_planar_step.c",
+      "evidence": "tools/data/watcom-nextpage-step-advance-source-1-transfer.json",
+      "sha256": "4344fd95072173b629fa555bd88f425cb7e04ba30a1112e4e9aa1a3a459e6c15"
+    },
+    {
+      "source": "src/engine/nextpage_planar_step.c",
+      "evidence": "tools/data/watcom-nextpage-step-advance-source-2-transfer.json",
+      "sha256": "a2942be8157f60e252aed03b2076608612c50f0b5d281e5c51a80aeb4f6e5752"
+    },
+    {
+      "source": "src/engine/nextpage_planar_step.c",
+      "evidence": "tools/data/watcom-nextpage-step-advance-source-3-transfer.json",
+      "sha256": "eaf340ae96e1b9e7913e1dd0b5fd040f90f2b5319513e263e3894deb7b03f8c3"
+    },
+    {
+      "source": "src/engine/nextpage_planar_step.c",
+      "evidence": "tools/data/watcom-nextpage-step-advance-dest-0-transfer.json",
+      "sha256": "28cafeaa1dc71f81f05535bf6f024567b12d7969ec3ee7f443040913107fa0bd"
+    },
+    {
+      "source": "src/engine/nextpage_planar_step.c",
+      "evidence": "tools/data/watcom-nextpage-step-advance-dest-1-transfer.json",
+      "sha256": "0f6bf0a2dd3da589432b91386ceb9a94402bb51f186452f3a3136e14401502b7"
+    },
+    {
+      "source": "src/engine/nextpage_planar_step.c",
+      "evidence": "tools/data/watcom-nextpage-step-advance-dest-2-transfer.json",
+      "sha256": "e3cce1a6d8dc0ea23c770ac835f8f8ec7b5fc6cd95a7638f05ead4591cc559c4"
+    },
+    {
+      "source": "src/engine/nextpage_planar_step.c",
+      "evidence": "tools/data/watcom-nextpage-step-advance-dest-3-transfer.json",
+      "sha256": "6449e27cd8728f384116342ce45f598df0388a16bac268727ee17fac855b1fde"
+    },
+    {
+      "source": "src/engine/nextpage_planar_step.c",
+      "evidence": "tools/data/watcom-nextpage-step-decrement-0-transfer.json",
+      "sha256": "5b5cc51c5e8a2bf3ffacf91c403d089f7144a076a3965cb1576f0a03f8487e19"
+    },
+    {
+      "source": "src/engine/nextpage_planar_step.c",
+      "evidence": "tools/data/watcom-nextpage-step-decrement-1-transfer.json",
+      "sha256": "6a1a456d8fd409b07b3fe690abbf488ffb382d1525079ede3d454f539b26a5a8"
+    },
+    {
+      "source": "src/engine/nextpage_planar_step.c",
+      "evidence": "tools/data/watcom-nextpage-step-decrement-2-transfer.json",
+      "sha256": "04cb3e9d7aab2877dc11c57b3b2e425d1b683f2d1b0195f73b485b3e46412e15"
+    },
+    {
+      "source": "src/engine/nextpage_planar_step.c",
+      "evidence": "tools/data/watcom-nextpage-step-decrement-3-transfer.json",
+      "sha256": "57327589535bc442f0df1e2ae4a7d133f88386102aebe3d3ab41a5a194a9f814"
+    },
+    {
+      "source": "src/engine/nextpage_planar_step.c",
+      "evidence": "tools/data/watcom-nextpage-step-advance-single-source-0-transfer.json",
+      "sha256": "83d9004c66f43330f5adff751781a6a224d9b44bd3e07055a315b91f29e49584"
+    },
+    {
+      "source": "src/engine/nextpage_planar_step.c",
+      "evidence": "tools/data/watcom-nextpage-step-advance-single-source-1-transfer.json",
+      "sha256": "0dbd1ed123a7688344a0e0a5fcf15ea57e3bc328c2554007660d50dd296340e0"
+    },
+    {
+      "source": "src/engine/nextpage_planar_step.c",
+      "evidence": "tools/data/watcom-nextpage-step-advance-single-source-2-transfer.json",
+      "sha256": "db6941b7a998e4581fc6e154c8abad254c7762e7d6d13830cefca4e5cdacee20"
+    },
+    {
+      "source": "src/engine/nextpage_planar_step.c",
+      "evidence": "tools/data/watcom-nextpage-step-advance-single-source-3-transfer.json",
+      "sha256": "0e3cb156fab06040ed8e8c4e70da670e4d147468c03f47e464fa8d9a71e1bbfb"
+    },
+    {
+      "source": "src/engine/nextpage_planar_step.c",
+      "evidence": "tools/data/watcom-nextpage-step-advance-single-dest-0-transfer.json",
+      "sha256": "ec613ad043ddd1b97f761f29311443c58aaf96f7828592621c2494add3c2c3f0"
+    },
+    {
+      "source": "src/engine/nextpage_planar_step.c",
+      "evidence": "tools/data/watcom-nextpage-step-advance-single-dest-1-transfer.json",
+      "sha256": "77c2daa09763534bef349aedbefb6b40195990f4ea467ab3be4473e236b08c33"
+    },
+    {
+      "source": "src/engine/nextpage_planar_step.c",
+      "evidence": "tools/data/watcom-nextpage-step-advance-single-dest-2-transfer.json",
+      "sha256": "0aa3e5f32e3762d2610123bc4d8083c5cb2723bdbc14a9ba5e8d92f8548991b2"
+    },
+    {
+      "source": "src/engine/nextpage_planar_step.c",
+      "evidence": "tools/data/watcom-nextpage-step-advance-single-dest-3-transfer.json",
+      "sha256": "be55cc06e90f1f708292c84d6315079a8cd35d9c66e5841d8c092e73ebe61d11"
+    },
+    {
+      "source": "src/engine/nextpage_planar_pack.c",
+      "evidence": "tools/data/watcom-nextpage-interleaved-planpack-transfer.json",
+      "sha256": "d545875227a9a9521a01f0731e33a9f6ca203e6b87bf8f43a912d86d877fb842"
+    },
+    {
+      "source": "src/engine/nextpage_planar_pairs.c",
+      "evidence": "tools/data/watcom-nextpage-interleaved-nppairs-transfer.json",
+      "sha256": "8c89e1eefad8163c12a69e31095747c7a5300665afcf390c9c1cc10ba8e28c7e"
+    },
+    {
+      "source": "src/engine/presentation_queue_offset.c",
+      "evidence": "tools/data/watcom-presentation-queue-offset-transfer.json",
+      "sha256": "f62f5b6f797610ec35f1df4f51f369fe341823e2f49113d9f07effb523939c0a"
+    },
+    {
+      "source": "src/engine/presentation_queue_flag.c",
+      "evidence": "tools/data/watcom-presentation-queue-flag-transfer.json",
+      "sha256": "651de2d82b4ee9d3d552a522c685c01910305ac952c20637ce90c51085b8b0a7"
+    },
+    {
+      "source": "src/engine/presentation_byte_value.c",
+      "evidence": "tools/data/watcom-presentation-byte-value-transfer.json",
+      "sha256": "5688adfc124321ab0b517e88377fe53974a59a6dbca66d4b811d1581ac6c170c"
+    },
+    {
+      "source": "src/runtime/graphics_pixel_alignment.c",
+      "evidence": "tools/data/watcom-pixel-alignment-transfer.json",
+      "sha256": "f5e3ecca97707999d6d7ec4043aada9c75b9b8ce43e933e39d5412dd2de0b50e"
+    },
+    {
+      "source": "src/runtime/graphics_text_scroll_count.c",
+      "evidence": "tools/data/watcom-text-scroll-count-transfer.json",
+      "sha256": "df9003854c4762710b3ab4adc4b7a199ce195c82e47b699d88a14655efa8a0c1"
+    },
+    {
+      "source": "src/engine/presentation_plane_mask.c",
+      "evidence": "tools/data/watcom-presentation-plane-mask-transfer.json",
+      "sha256": "4440f345f66a0d10e3e9c16d27222221cd570f71a23b5c43ba95c6321bcaa0fb"
+    },
+    {
+      "source": "src/runtime/graphics_rom_scan_step.c",
+      "evidence": "tools/data/watcom-video-rom-scan-transfer.json",
+      "sha256": "02a4eb73009a2d334effc554b6bb1b33a49a10fa7a7a5fb8a144dc44f5042fb3"
+    },
+    {
+      "source": "src/runtime/graphics_adapter_results.c",
+      "evidence": "tools/data/watcom-adapter-results-transfer.json",
+      "sha256": "bcd28edfa9c1f11bd174be79d2dce5e4b59d1b32166a25a55762c579a7487136"
+    },
+    {
+      "source": "src/runtime/write_chunk_reset.c",
+      "evidence": "tools/data/watcom-write-chunk-reset-transfer.json",
+      "sha256": "647166bd2e31b88fa0d81d4184ac5131f8c5c6a8fb0e17e0afc3448b85d1f460"
+    },
+    {
+      "source": "src/runtime/write_cursor_updates.c",
+      "evidence": "tools/data/watcom-write-source-cursor-transfer.json",
+      "sha256": "d5e187576edccdcfe7e02805c7c8525fda5c64d492b7c1aca6f785f97d19ae9d"
+    },
+    {
+      "source": "src/runtime/write_chunk_prepare.c",
+      "evidence": "tools/data/watcom-write-chunk-prepare-transfer.json",
+      "sha256": "94c051964b42309edc8e2fd66d175d23ddf17d712142abc0a31ea716be83fe07"
+    },
+    {
+      "source": "src/runtime/write_tail_prepare.c",
+      "evidence": "tools/data/watcom-write-tail-prepare-transfer.json",
+      "sha256": "863a316986cbfcee04968b5f1968876060808b9177ddf91923cde070ad1a9f9f"
+    },
+    {
+      "source": "src/runtime/write_copy_prepare.c",
+      "evidence": "tools/data/watcom-write-copy-prepare-transfer.json",
+      "sha256": "11127207ef8b28d746f76ffa60a5d9d6dce49c5d621238eda8c239be60c8a3fa"
+    },
+    {
+      "source": "src/runtime/write_carriage_return.c",
+      "evidence": "tools/data/watcom-write-carriage-return-transfer.json",
+      "sha256": "067ce39017d193d7434b93bc4104fa2e129c276000870340f6ecd3a83b3acf86"
+    },
+    {
+      "source": "src/runtime/write_buffer_slots.c",
+      "evidence": "tools/data/watcom-write-buffer-slots-transfer.json",
+      "sha256": "b886d27106313c4166e8c80dea985d6afde634933a0fcc060b84b582582f9929"
+    },
+    {
+      "source": "src/runtime/read_chunk_slots.c",
+      "evidence": "tools/data/watcom-read-chunk-slots-transfer.json",
+      "sha256": "8461d4cee439860ddedc536b1a484963e1bd6621e720e0a0267db8a958c9ef21"
+    },
+    {
+      "source": "src/runtime/read_chunk_prepare.c",
+      "evidence": "tools/data/watcom-read-chunk-prepare-transfer.json",
+      "sha256": "08dd53a02284ea34846df1cd2df83f63f1a0a657480b21ce0bb2b9e7e7c4b4c6"
+    },
+    {
+      "source": "src/runtime/read_chunk_arguments.c",
+      "evidence": "tools/data/watcom-read-chunk-arguments-transfer.json",
+      "sha256": "1a329d56366c704ce70160c81eda354fb10de4c812464af1d79640a72a396aeb"
+    },
+    {
+      "source": "src/runtime/read_chunk_result.c",
+      "evidence": "tools/data/watcom-read-chunk-result-transfer.json",
+      "sha256": "0342225ea50309fad0b5e9d93fd9e083ad2a91cf928de8f9dbd4bed4790ae401"
+    },
+    {
+      "source": "src/runtime/heap_region_fields.c",
+      "evidence": "tools/data/watcom-free-heap-fields-transfer.json",
+      "sha256": "a0eaee743f8ce4f64e961d11734012ee3cc3af9d4bf529b46063794bcc0fc84a"
+    },
+    {
+      "source": "src/runtime/strcat_segmented.c",
+      "evidence": "tools/data/watcom-strcat-segment-transfer.json",
+      "sha256": "b4c45296187ea140e0a86998b3251006984c1b49d6ff09ca26e7c2f16060d3d2"
+    },
+    {
+      "source": "src/runtime/text_output_enabled.c",
+      "evidence": "tools/data/watcom-text-output-enabled-transfer.json",
+      "sha256": "c4a48b254b6b027e2ecfd8acbc30d0c9ea4dfc11693e353f572bdafd590a5353"
+    },
+    {
+      "source": "src/runtime/dpmi_region_words.c",
+      "evidence": "tools/data/watcom-dpmi-region-words-transfer.json",
+      "sha256": "5b4c18f3ac08805871a5cb8e8943e9a3abadfd4c667edbbd5ae154f30950d898"
+    },
+    {
+      "source": "src/runtime/x87_status_top_merge.c",
+      "evidence": "tools/data/watcom-x87-top-merge-transfer.json",
+      "sha256": "caf97ccde48a1ef4c8d9fc52795d52deef85c322a5f9b465e859d633150e337e"
+    },
+    {
+      "source": "src/runtime/open_access_frame.c",
+      "evidence": "tools/data/watcom-open-result-test-transfer.json",
+      "sha256": "49089a0f49ff06fc3a6f320d70bc3f5536807c0ca28575126c0aab170d23579b"
+    },
+    {
+      "source": "src/runtime/fpu_slot_addresses.c",
+      "evidence": "tools/data/watcom-x87-slot-esi-transfer.json",
+      "sha256": "3bf159f999772462947eeb64886409de99b35a450bfa25c1dae5adbf9722b40a"
+    },
+    {
+      "source": "src/runtime/integer_word_ops.c",
+      "evidence": "tools/data/watcom-fpu-word-compare-transfer.json",
+      "sha256": "83ba5f93b982ac38c79cee1d82099cedef165e0481d20fd7e9bc4f0dcff7116b"
+    },
+    {
+      "source": "src/runtime/dos_register_save.c",
+      "evidence": "tools/data/watcom-dos-register-save-transfer.json",
+      "sha256": "ca2cdc6cf8a6e8dca79362a7a5910919afdec8a2e69b304b125d285009fe0294"
+    },
+    {
+      "source": "src/runtime/graphics_planar_device.c",
+      "evidence": "tools/data/watcom-planar-selector-transfer.json",
+      "sha256": "3f48e1429147de94a0e1937dda97ed9e0d6dd7c73c5c7b9932e7fdb1f5144c36"
+    },
+    {
+      "source": "src/runtime/graphics_planar_constants.c",
+      "evidence": "tools/data/watcom-planar-constant-transfer.json",
+      "sha256": "0e21c08d0795c297f6fd1cd9d2852860320e82d62452ed4a904bcc8168399d11"
+    },
+    {
+      "source": "src/engine/transcol.c",
+      "evidence": "tools/data/watcom-translucent-column-pair-transfer.json",
+      "sha256": "c0734af3d81229dc36d4608beffd6a0aea9dc924be3fe56a1eccb8ca98ae5d8e"
+    },
+    {
+      "source": "src/fate/initialize_vesa_mode.c",
+      "evidence": "tools/data/watcom-vesa-mode-transfer.json",
+      "sha256": "70d27163bac09621d1dd735f78f6a42780606ebcfb05e17b1ff7f7d54df7cef6"
+    },
+    {
+      "source": "src/engine/initialize_video_scanline.c",
+      "evidence": "tools/data/watcom-video-initializer-transfer.json",
+      "sha256": "c45debfff89c1d21cf3463e87b3b06aaa251c60ae508cf793eb3a4d1c62b89e4"
+    },
+    {
+      "source": "src/fate/mouse_held_sprite.c",
+      "evidence": "tools/data/watcom-held-sprite-transfer.json",
+      "sha256": "df255f380d928dd60f1f638250800cb2c216d5f8befac7aa4f488124f410ab3f"
+    },
+    {
+      "source": "src/engine/drawmasks_projection.c",
+      "evidence": "tools/data/watcom-drawmasks-transfer.json",
+      "sha256": "80ee6a737ea34b3da9756f14ade9d0ce7ee7afe7de50bc88bd20cde0a645435c"
+    },
+    {
+      "source": "src/engine/present_regions.c",
+      "evidence": "tools/data/watcom-present-regions-transfer.json",
+      "sha256": "a39f94d7e4cefead4d7ffb2ce1a813f71eb19ba646e82cee438fff3aa1d29f00"
+    },
+    {
+      "source": "src/fate/keyboard_interrupt.c",
+      "evidence": "tools/data/watcom-keyboard-interrupt-transfer.json",
+      "sha256": "4309a942bac5d8bd1f9f277744fde8d409088c9516bec5593145f84ec7e594b9"
+    },
+    {
+      "source": "src/engine/screencapture.c",
+      "evidence": "tools/data/watcom-screencapture-transfer.json",
+      "sha256": "578be0700f767d4425d127df3350f1695ec13817eca2054d64d2991434ba4d36"
+    },
+    {
+      "source": "src/fate/actor_profile_one_mode_one.c",
+      "evidence": "tools/data/watcom-profile-one-close-transfer.json",
+      "sha256": "d0b84ee9508b4c87977b9e74d992c52efd430eb9d708949e468325065d5d0867"
+    },
+    {
+      "source": "src/engine/nextpage.c",
+      "evidence": "tools/data/watcom-nextpage-transfer.json",
+      "sha256": "383bf87e52cab526ea8e653546a12e3d8947696cdba10713ad56ae1474a40623"
+    },
+    {
+      "source": "src/engine/hitscan.c",
+      "evidence": "tools/data/watcom-hitscan-transfer.json",
+      "sha256": "c1e63cd141937a3d0fbd17b064a2d7a0f02b83691407270427175d95a4bcafac"
+    },
+    {
+      "source": "src/fate/menu_render.c",
+      "evidence": "tools/data/watcom-menu-render-transfer.json",
+      "sha256": "2daa5d7ce58d2326adc4769891fd7d7c5e95ad256cfd1066401f419398f35c51"
+    },
+    {
+      "source": "src/engine/drawmapview.c",
+      "evidence": "tools/data/watcom-drawmapview-transfer.json",
+      "sha256": "9269eb838a171910265837dcb3804cf79fbb130cc3fa7bb47d8c307fbb56146b"
+    },
+    {
+      "source": "src/fate/draw_map_overlays.c",
+      "evidence": "tools/data/watcom-overlays-transfer.json",
+      "sha256": "591e7401a12efb2ae9eb33263a57a8f27ba308e280909f90598fca1b88d55a64"
+    },
+    {
+      "source": "src/engine/rotated_sprite.c",
+      "evidence": "tools/data/watcom-rotation-transfer.json",
+      "sha256": "e9f021013204c8b5baaf12cba2b5b35697db722abe80e50406ad94d260b9a0ff"
+    },
+    {
+      "source": "src/fate/render_gameplay_frame.c",
+      "evidence": "tools/data/watcom-gameplay-frame-transfer.json",
+      "sha256": "9be7976a1212da7e82b10c04b31dac89233ea67e38bad70572bb543135c252f4"
+    },
+    {
+      "source": "src/fate/tagcode.c",
+      "evidence": "tools/data/watcom-tagcode-transfer.json",
+      "sha256": "ddbf9297d0dae176132e9cc13e65765460b9bbae4f779ddb5810882c155d8f89"
+    },
+    {
+      "source": "src/engine/world_sprite.c",
+      "evidence": "tools/data/watcom-world-sprite-transfer.json",
+      "sha256": "ec000edb3245083183a2c38ed39216c8c34e0f1b4e97f93c40661beacb5c5616",
+      "input_revisions": [
+        {
+          "evidence": "tools/data/watcom-render-sprite-inputs.json",
+          "sha256": "948a7c48035e4bdd7f3fbaba467f2dc65091f66fadb9ebd7bd05f205698c1986"
+        }
+      ]
+    },
+    {
+      "source": "src/fate/initialize_board_actors.c",
+      "evidence": "tools/data/watcom-board-actor-transfer.json",
+      "sha256": "2dc148cef76ae8316416e3cfeb54afdf6806c4e3dd020faaba2abc87c7d464da"
+    },
+    {
+      "source": "src/engine/clip_automap_polygon.c",
+      "evidence": "tools/data/watcom-clip-polygon-transfer.json",
+      "sha256": "d22ae22443b626dc931a84d98a1e690a8102344add173ce9574665a3c1bef251"
+    },
+    {
+      "source": "src/runtime/fpu_add_mul_pop.c",
+      "evidence": "tools/data/watcom-add-mul-pop-transfer.json",
+      "sha256": "97c4f0b30519fe8516bcdc6e89ad2c62b6dab2c2c0d3dd82162bbdbcdabb4deb"
+    },
+    {
+      "source": "src/runtime/fpu_sub_div_pop.c",
+      "evidence": "tools/data/watcom-sub-div-pop-transfer.json",
+      "sha256": "f4f37f7e5e088403b024d5489b84f2c26b3726361b43252dc0d8f7097b7b9e66"
+    },
+    {
+      "source": "src/engine/grouscan.c",
+      "evidence": "tools/data/watcom-slope-flow-transfer.json",
+      "sha256": "de86a08fdbef6e75101b7a0783c3d59f093abf994f75557679e7f3e62d8cf29a"
+    },
+    {
+      "source": "src/runtime/fpu_d9_register.c",
+      "evidence": "tools/data/watcom-d9-transfer.json",
+      "sha256": "6aceeab92efaf5a2f1cbfa4e5ce2e6fce40cbde5a95046d4f05a5e6cbeed2db2"
+    },
+    {
+      "source": "src/runtime/fpu_d8_register.c",
+      "evidence": "tools/data/watcom-fpud8reg-transfer.json",
+      "sha256": "9d449fc3970be13a72eb6c4cbff29548e058c7c7b7e639abf342f19ad69260e6"
+    },
+    {
+      "source": "src/runtime/fpu_dd_register.c",
+      "evidence": "tools/data/watcom-fpuddreg-transfer.json",
+      "sha256": "b6aee15c8341a9169f2bc0390807222bed96d91f21ce4557426c7d84135b6b38"
+    },
+    {
+      "source": "src/runtime/fpu_extended_transfer.c",
+      "evidence": "tools/data/watcom-fpuxfer-transfer.json",
+      "sha256": "3eb00749c3b1a04d60771b1cbd4710a0523315d5bdc9eb459e9a58d9bd45d8e0"
+    },
+    {
+      "source": "src/runtime/fpu_register_state.c",
+      "evidence": "tools/data/watcom-fpurstat-transfer.json",
+      "sha256": "ed9df9d9a2ddb413c957ebbf30de390302d831293f0c9bb8362a47a40b151013"
+    },
+    {
+      "source": "src/fate/tagcode.c",
+      "evidence": "tools/data/watcom-tagcode-consolidation.json",
+      "sha256": "be14f736e296b7155b62e36a2e0c9737621ed4a57074376ab1e6c71e381e478e"
+    },
+    {
+      "source": "src/engine/clip_automap_polygon.c",
+      "evidence": "tools/data/watcom-clip-polygon-consolidation.json",
+      "sha256": "e2e382ddcffbe27872a192253534e82a7e044c066b285a560d02e4217a60f41d"
+    },
+    {
+      "source": "src/fate/encounter_spawn.c",
+      "evidence": "tools/data/watcom-encounter-transfer.json",
+      "sha256": "1114b46b9b019e00ab5456496fd5f3d32ec9264d67e7d0ecb6506261d644e24e"
+    },
+    {
+      "source": "src/engine/video_unit.c",
+      "evidence": "tools/data/watcom-video-unit-transfer.json",
+      "sha256": "b762baca791bc2397144fbb9a7df34cee1e5cfdb4308caa5963910e90799400c"
+    },
+    {
+      "source": "src/engine/column_text.c",
+      "evidence": "tools/data/watcom-column-text-transfer.json",
+      "sha256": "bd556c54b0744ea9a7492432aeef5756a083d8ecafe54930110c5a498f2a0cec",
+      "input_revisions": [
+        {
+          "evidence": "tools/data/watcom-render-columns-inputs.json",
+          "sha256": "0a4fd00a129dfe90663e423738a260f5f42b78e608acd30c1eb59ddd59e52d9c"
+        }
+      ]
+    },
+    {
+      "source": "src/runtime/read_descriptor.c",
+      "evidence": "tools/data/watcom-read-descriptor-transfer.json",
+      "sha256": "9f31061f63dd42c34151b0c7b49635e01f34702310606103178b39cb65dbb763",
+      "input_revisions": [
+        {
+          "evidence": "tools/data/watcom-dosmode-rtread-inputs.json",
+          "sha256": "225b6f058157638f089b56eeebba859184c4ec570c7bb6f692e689ac70ea0701"
+        }
+      ]
+    },
+    {
+      "source": "src/runtime/write_descriptor.c",
+      "evidence": "tools/data/watcom-write-descriptor-transfer.json",
+      "sha256": "cb2a32ace2e3b70fb039a7cdb69a5ce37a9c3d26fb40840219d296331f306d94",
+      "input_revisions": [
+        {
+          "evidence": "tools/data/watcom-dosmode-rtwrite-inputs.json",
+          "sha256": "16f2e54c6ae3def6a96088e53f4b5ea1913ac50fdd88d4c2fce661fe9ab81bc0"
+        }
+      ]
+    },
+    {
+      "source": "src/runtime/open_file.c",
+      "evidence": "tools/data/watcom-open-descriptor-transfer.json",
+      "sha256": "653e65661237e17f86c2e2b73ecaad4888cc5cbe89e930a207669c15c52cae00",
+      "input_revisions": [
+        {
+          "evidence": "tools/data/watcom-dosmode-rtopen-inputs.json",
+          "sha256": "45f61e883645feeb9c1796346acc7fd5a72685f6f470e7762e13edaaa7b55e05"
+        }
+      ]
+    },
+    {
+      "source": "src/runtime/graphics_adapter.c",
+      "evidence": "tools/data/watcom-graphics-adapter-transfer.json",
+      "sha256": "22ac8192e4f9a3f9110d92dbbbe5789638a6c047fe0e6c2f2bd7c534b686b937",
+      "input_revisions": [
+        {
+          "evidence": "tools/data/watcom-graphics-adapter-inputs.json",
+          "sha256": "df03a5770fd8e4abebdacb8f70db540164a1db5efa824fab50ff206828f29ad5"
+        }
+      ]
+    },
+    {
+      "source": "src/runtime/graphics_text_output.c",
+      "evidence": "tools/data/watcom-graphics-text-output-transfer.json",
+      "sha256": "ec7eef5c503910c3ade5c1fc6bf87aebc610209fca5e2d3070cc6b7f10c16260"
+    },
+    {
+      "source": "src/runtime/graphics_text_modes.c",
+      "evidence": "tools/data/watcom-graphics-text-modes-transfer.json",
+      "sha256": "bc8383ab9dfdc1e5c6bf01565de9017e137f815beac0e2ccd031ab6056225c2a"
+    },
+    {
+      "source": "src/runtime/graphics_lines.c",
+      "evidence": "tools/data/watcom-graphics-lines-transfer.json",
+      "sha256": "8e2718172009c5bc983b53081d2c9caeb6adc122d9649b27e32a0dbfcf44a4d2"
+    },
+    {
+      "source": "src/runtime/graphics_extended_mode.c",
+      "evidence": "tools/data/watcom-graphics-extended-mode-transfer.json",
+      "sha256": "334281665ee2f7d5bafaaecae285e1798d1ce94d29d93af356189a91ded567d2"
+    },
+    {
+      "source": "src/runtime/graphics_span.c",
+      "evidence": "tools/data/watcom-graphics-span-transfer.json",
+      "sha256": "8f99f52eb7a2a4c96de78e370b01fe68beade5f0d1151ee05ffdb2d99d9f057e"
+    },
+    {
+      "source": "src/runtime/graphics_clipping.c",
+      "evidence": "tools/data/watcom-graphics-clipping-transfer.json",
+      "sha256": "a2bae7ca9a7dd0bd3543962c4c23c8ada6958dc023fd28ae039a71b74969bd0d"
+    },
+    {
+      "source": "src/runtime/draw_text_character.c",
+      "evidence": "tools/data/watcom-graphics-character-transfer.json",
+      "sha256": "840fa77dbc6c3f713ccb2c0730c7a7554ab57c32529cbe963298e1d0194b596b"
+    },
+    {
+      "source": "src/runtime/txtscrl.c",
+      "evidence": "tools/data/watcom-graphics-scroll-transfer.json",
+      "sha256": "1f1561be922fcff16346f9ff3c796c99f9f448c657b20e8bc2fd857978055109",
+      "input_revisions": [
+        {
+          "evidence": "tools/data/watcom-graphics-scroll-inputs.json",
+          "sha256": "fa6213f10531d0e69b7a1feabe26b48aae39cd43a454068a6261b8ea85023ea9"
+        }
+      ]
+    },
+    {
+      "source": "src/runtime/clear_screen.c",
+      "evidence": "tools/data/watcom-graphics-clear-transfer.json",
+      "sha256": "5b1cd197b5c958387a11cd991b8707cec8964f73211672a45de9190145ac53ff"
+    },
+    {
+      "source": "src/runtime/graphics_line_kernel.c",
+      "evidence": "tools/data/watcom-graphics-line-kernel-transfer.json",
+      "sha256": "991beafa44851affb81269404e621b64128e993f3e7d61dc1a406fbcfa6e765e"
+    },
+    {
+      "source": "src/runtime/graphics_cga.c",
+      "evidence": "tools/data/watcom-graphics-cga-transfer.json",
+      "sha256": "e8aef1176fc6dacb352648d9c48e4513dd1f7f123e4027b526203287b24a7a1b"
+    }
+  ],
+  "text_start_transfer_sha256": "3dc510d969ab9b6e9e4303a270862301002fa7dd39d5b6267b7cce1f2876978f",
+  "text_shift_transfer_sha256": "687fa07b500439d2a03c0172f6eb223e4dd23590e8aaa810698e7a960aaaf4b7",
+  "merged_units": [
+    {
+      "evidence": "tools/data/watcom-printf-transfer.json",
+      "sha256": "b5869bc413e96d2529c94cd2bc9ea6a901b10b8ab601a3f4e06232bb35eae3b9"
+    },
+    {
+      "evidence": "tools/data/watcom-process-transfer.json",
+      "sha256": "5954b1c5f3b1729077c2671e6ccce6977686210dc481cfc9a391cbb2f47f484c"
+    },
+    {
+      "evidence": "tools/data/watcom-graphics-state-transfer.json",
+      "sha256": "505670a7de997d7107dfe2f352713643dc44ec8e248a361b418c83bd8060082d"
+    },
+    {
+      "evidence": "tools/data/watcom-monitor-type-transfer.json",
+      "sha256": "b56364b38ffd1182764ae6b196781c814b8721a3ec97ace0821ce8b9493bbf76"
+    },
+    {
+      "evidence": "tools/data/watcom-graphics-set-mode-transfer.json",
+      "sha256": "53b4e93cfa93501d2f8f106aa8168285c83a45ff97fe830f36861104ce96117f"
+    },
+    {
+      "evidence": "tools/data/watcom-graphics-dos-units-transfer.json",
+      "sha256": "c5834e58a75fb4f82da3ff9ef2b678cd583675e76caabf0bb172046bcdb220c0"
+    },
+    {
+      "evidence": "tools/data/watcom-graphics-view-transfer.json",
+      "sha256": "848754f3a14d9a924dc24d4485424ece597cad453fc4523bd2d7326c57cbb1b7"
+    }
+  ],
+  "retained_inline_transfers": [
+    {
+      "source": "src/runtime/set_standard_text_rows.c",
+      "evidence": "tools/data/watcom-stdrows-inline-transfer.json",
+      "sha256": "2464a780993d91a9f902272c1c6d4b50f0b359708c576a2354a7cbc5c709f303"
+    },
+    {
+      "source": "src/runtime/set_video_mode.c",
+      "evidence": "tools/data/watcom-vidmode-inline-transfer.json",
+      "sha256": "97f842885c8a2af6156c8314e8abe9a754c89e8e40aa97d61fb21fb2a53cfc1a"
+    },
+    {
+      "source": "src/runtime/set_standard_text_rows.c",
+      "evidence": "tools/data/watcom-stdrows-equipment-ports-transfer.json",
+      "sha256": "f4bce05e28bb1c14ecba67ea5e6c2f7b59937b46d8d5df5643d758a628dab4d8"
+    },
+    {
+      "source": "src/runtime/graphics_clip_helpers.c",
+      "evidence": "tools/data/watcom-cursor-edges-transfer.json",
+      "sha256": "37ce639450989ed8e069a3c54ed9ef408cf789342142b1878f5ac01996a3b4f6"
+    },
+    {
+      "source": "src/runtime/set_video_mode.c",
+      "evidence": "tools/data/watcom-plane-mask-port-transfer.json",
+      "sha256": "ae4a5f48c118cd4f99b1b70c58c5627fb9b8dd95096710de2c98d810c394a62f"
+    },
+    {
+      "source": "src/runtime/replace_graphics_palette.c",
+      "evidence": "tools/data/watcom-palette-nibbles-transfer.json",
+      "sha256": "e268c96f3e04f3f61eb2504920c200add499c6c4838557f4d1b7f821c9948eef"
+    },
+    {
+      "source": "src/runtime/graphics_vga_address.c",
+      "evidence": "tools/data/watcom-pixel-width-transfer.json",
+      "sha256": "7dc65cf0c84ee825c971dfde9d1a9d6e12f2e82ec98f4de69146aa001a2ff0ae"
+    },
+    {
+      "source": "src/runtime/set_standard_text_rows.c",
+      "evidence": "tools/data/watcom-stdrows-fill-byte-transfer.json",
+      "sha256": "ccf427661cbefd55f5238cb37a0f0cca3b2be2a4c368152dbe5cb12d8246ccfb"
+    },
+    {
+      "source": "src/runtime/set_standard_text_rows.c",
+      "evidence": "tools/data/watcom-stdrows-far-fill-transfer.json",
+      "sha256": "9afa977a2b44efda85b7282155e018cfde35f026d5c1f726717ccfe8856db9ee"
+    },
+    {
+      "source": "src/runtime/set_standard_text_rows.c",
+      "evidence": "tools/data/watcom-hercules-selector-transfer.json",
+      "sha256": "dbf7dbfc8fbb3c85c24f747934bcc25a199eebf67c5485d585af4828836f89e5"
+    },
+    {
+      "source": "src/runtime/set_video_mode.c",
+      "evidence": "tools/data/watcom-pattern-copy-transfer.json",
+      "sha256": "ff912c8bf30dde6679ff4d7f2cda6fdcb1abbcb89ec759ee4fa6b2ebdf1b6373"
+    }
+  ]
+}

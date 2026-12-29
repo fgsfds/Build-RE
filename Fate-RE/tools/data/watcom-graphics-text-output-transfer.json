@@ -1,0 +1,209 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "source_sha256": "66e0eb6eb1c115627e23f6f322e53d0c0e4061cbf6d7005d88521201be84eb05",
+  "objects": {
+    "outtext.obj": {
+      "object_sha256": "474b72edcdb0f55af682f68b6a19e108a95d62a9f550747773db94242ef31d6d",
+      "marker_object_sha256": "53442aac683ee76d121dc4b7dfdccfb7a845b7d71075501317e0d71bd8a60a87"
+    }
+  },
+  "baseline_inventory_sha256": "7e56986f1268767dbba97c16b0b42c5eadbf436a05a20cb1b8780c095a3456c4",
+  "inventory_sha256": "a3af06aec9de64d94771b284becf98c8897bc3362f6a31529f59751ecbd0c491",
+  "previous_standalone_bytes": 131,
+  "net_compiler_bytes": 131,
+  "transfers": [
+    {
+      "symbol": "OutputString_",
+      "object": "outtext.obj",
+      "raw_offset": 605970,
+      "bytes": 412,
+      "compiler_bytes": 406,
+      "inline_bytes": 6,
+      "inline_offsets": [
+        [
+          401,
+          407
+        ]
+      ],
+      "compiler_public": "OutputString_",
+      "compiler_public_bytes": 412,
+      "compiler_slice": [
+        0,
+        412
+      ],
+      "previous_standalone_ranges": [
+        [
+          3,
+          7
+        ],
+        [
+          9,
+          14
+        ],
+        [
+          22,
+          47
+        ],
+        [
+          100,
+          117
+        ],
+        [
+          128,
+          133
+        ],
+        [
+          136,
+          153
+        ],
+        [
+          182,
+          190
+        ],
+        [
+          207,
+          213
+        ],
+        [
+          216,
+          227
+        ],
+        [
+          242,
+          264
+        ],
+        [
+          357,
+          367
+        ],
+        [
+          407,
+          408
+        ]
+      ],
+      "previous_inline_ranges": [
+        [
+          401,
+          407
+        ]
+      ],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": [],
+      "absorbs": [
+        "text_output_enabled_test_",
+        "text_window_length_test_"
+      ],
+      "retired_sources": {
+        "src/runtime/text_output_enabled.c": "9eef18d0413248f4a8b2b6d709d988da73914fa357b8a338eabe8bdd0c4afe65"
+      }
+    },
+    {
+      "symbol": "_outtext_",
+      "object": "outtext.obj",
+      "raw_offset": 606382,
+      "bytes": 61,
+      "compiler_bytes": 61,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "_outtext_",
+      "compiler_public_bytes": 61,
+      "compiler_slice": [
+        0,
+        61
+      ],
+      "previous_standalone_ranges": [],
+      "previous_inline_ranges": [],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": [],
+      "retired_sources": {
+        "src/runtime/output_text_string.c": "c7b100db9d4aa8d98d398ee6be474f80445566df2c3a82a724bda2bc952d76ad"
+      }
+    },
+    {
+      "symbol": "_outmem_",
+      "object": "outtext.obj",
+      "raw_offset": 606443,
+      "bytes": 32,
+      "compiler_bytes": 32,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "_outmem_",
+      "compiler_public_bytes": 32,
+      "compiler_slice": [
+        0,
+        32
+      ],
+      "previous_standalone_ranges": [],
+      "previous_inline_ranges": [],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": []
+    },
+    {
+      "symbol": "_scrolltextwindow_",
+      "object": "outtext.obj",
+      "raw_offset": 606475,
+      "bytes": 100,
+      "compiler_bytes": 100,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "_scrolltextwindow_",
+      "compiler_public_bytes": 100,
+      "compiler_slice": [
+        0,
+        100
+      ],
+      "previous_standalone_ranges": [],
+      "previous_inline_ranges": [],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": []
+    },
+    {
+      "symbol": "_gettextcursor_",
+      "object": "outtext.obj",
+      "raw_offset": 606575,
+      "bytes": 12,
+      "compiler_bytes": 12,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "_gettextcursor_",
+      "compiler_public_bytes": 12,
+      "compiler_slice": [
+        0,
+        12
+      ],
+      "previous_standalone_ranges": [],
+      "previous_inline_ranges": [],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": []
+    },
+    {
+      "symbol": "_settextcursor_",
+      "object": "outtext.obj",
+      "raw_offset": 606587,
+      "bytes": 69,
+      "compiler_bytes": 63,
+      "inline_bytes": 6,
+      "inline_offsets": [
+        [
+          56,
+          62
+        ]
+      ],
+      "compiler_public": "_settextcursor_",
+      "compiler_public_bytes": 69,
+      "compiler_slice": [
+        0,
+        69
+      ],
+      "previous_standalone_ranges": [],
+      "previous_inline_ranges": [
+        [
+          56,
+          62
+        ]
+      ],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": []
+    }
+  ]
+}

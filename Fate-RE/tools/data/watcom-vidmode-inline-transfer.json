@@ -1,0 +1,96 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "object": "vidmode.obj",
+  "before_source_sha256": "199e2ac8f46f03ef6afe6df41ceb14184b81bd7aa6e1cae3e4cd2ebc7a776d5b",
+  "source_sha256": "d0f773eab866f37a07042a88d06c911c653a3141279b77a5679f8786d2fba40d",
+  "before_ordinary_object_sha256": "e0e0a93b7591d343dbab7cb47be326191f39fc59d8e064f5653153f3290b53c2",
+  "ordinary_object_sha256": "d235e86a0293739ae290dfca6af8966aecd4bb829172ecd63b25692c65f86fd5",
+  "before_marker_object_sha256": "9bbf98ab8e671244fc03b70471a9e740edd3cb2a9cfa9e2888b8445ce4d2551e",
+  "marker_object_sha256": "cff2ba0ddf0690ad8eb88df5e71c2ff0e40cfacf3a4c73a8209add9e0560b383",
+  "baseline_report_sha256": "d1c48a66e244539cfb581a6ddeab77a155dec871da69425452a4e5dabda40210",
+  "updated_report_sha256": "ce90b530340a438e8fcb5f0ee7873b9450a4c57015f2325aec3867301caa65d8",
+  "method": "Whole instructions verified by review_watcom_transfer.transfer_ranges against both ordinary and marked objects.",
+  "recovered_bytes": 13,
+  "publics": [
+    {
+      "symbol": "reset_video_state_",
+      "raw_offset": "0x94509",
+      "bytes": 434,
+      "previous_inline_offsets": [
+        [
+          273,
+          281
+        ],
+        [
+          366,
+          370
+        ]
+      ],
+      "transferred_ranges": [
+        [
+          366,
+          370
+        ]
+      ],
+      "inline_offsets": [
+        [
+          273,
+          281
+        ]
+      ]
+    },
+    {
+      "symbol": "set_hercules_mode_",
+      "raw_offset": "0x95893",
+      "bytes": 105,
+      "previous_inline_offsets": [
+        [
+          11,
+          13
+        ]
+      ],
+      "transferred_ranges": [
+        [
+          11,
+          13
+        ]
+      ],
+      "inline_offsets": []
+    },
+    {
+      "symbol": "bios_mode_supported_",
+      "raw_offset": "0x97736",
+      "bytes": 74,
+      "previous_inline_offsets": [
+        [
+          3,
+          7
+        ],
+        [
+          15,
+          18
+        ],
+        [
+          36,
+          38
+        ]
+      ],
+      "transferred_ranges": [
+        [
+          3,
+          7
+        ],
+        [
+          15,
+          18
+        ]
+      ],
+      "inline_offsets": [
+        [
+          36,
+          38
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+# Normalize source and documentation line endings.
+*.md text eol=lf
+*.py text eol=lf
+*.asm text eol=lf
+*.c text eol=lf
+*.h text eol=lf
+tools/data/presentation-extent-attribution.json text eol=lf
+tools/data/render-native-attribution.json text eol=lf
+tools/data/watcom-dac-transfer.json text eol=lf
+tools/data/watcom-text-attribute-transfer.json text eol=lf
+tools/inputs/** -text
+tools/data/watcom-text-service-transfer.json text eol=lf
+tools/data/watcom-text-or-transfer.json text eol=lf
+tools/data/watcom-dpmi-zero-transfer.json text eol=lf
+tools/data/watcom-mono-mask-transfer.json text eol=lf
+tools/data/watcom-clip-absolute-transfer.json text eol=lf
+tools/data/watcom-clip-register-transfer.json text eol=lf
+tools/data/watcom-clip-position-transfer.json text eol=lf
+tools/data/watcom-clip-division-transfer.json text eol=lf
+tools/data/watcom-vga-palette-transfer.json text eol=lf
+tools/data/watcom-planar-write-transfer.json text eol=lf
+
+tools/data/watcom-planar-tail-transfer.json text eol=lf
+tools/data/watcom-scan-left-port-transfer.json text eol=lf
+tools/data/watcom-scan-right-port-transfer.json text eol=lf
+
+tools/data/watcom-cga-up-transfer.json text eol=lf
+
+tools/data/watcom-capture-even-transfer.json text eol=lf
+
+tools/data/watcom-capture-pair-transfer.json text eol=lf

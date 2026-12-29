@@ -1,0 +1,41 @@
+{
+  "bytes": 698,
+  "previous_inline": 5,
+  "transferred_ranges": [
+    [
+      142,
+      145
+    ]
+  ],
+  "inline_bytes": 2,
+  "inline_offsets": [
+    [
+      619,
+      621
+    ]
+  ],
+  "before_source_sha256": "94247c57574ad6ce7e211263e9eb50037c909be2fb0361e2893cd073b0909701",
+  "source_sha256": "9ed3a9e5e7588499f3384da8c087f7f7bb8497a722eed39bb154a8537e8ae84c",
+  "baseline_ordinary_sha256": "64e58d4d329081e1124e06d203e7cc791a3f64a66ea87d084307d806795e2ccc",
+  "ordinary_object_sha256": "ac6f8b8e7d9ec5e33d756f2680477a8239ea300a19de4f6b0d04979672a0ff9c",
+  "marker_object_sha256": "8197c7b602c4ee0f36007ccd8df14d633ed47be9f13939d22b42a8b51fb7db96",
+  "baseline_marker_sha256": "d6d9c55bfc52087aeb77ba8739e615dc7bf40ed7c28e52f97a2f2ab0d37635bd",
+  "method": "The variadic sprintf call uses caller cleanup. Watcom 10.5 with /or releases the five stack arguments after reloading the actor kind and before testing for kind 3. The entire object, including the adjacent error handler and ordered fixups, matches after timestamp normalization.",
+  "object": "boardact.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "3d67138c7121e325a144fa83b1b4097834cd3274257b136eb7d8731dc3d6afff",
+  "inventory_sha256": "ca4d1f386e5242b297e5ebc7d293502c3db96c9ac5d17321200675d70e6f5f94",
+  "baseline_report_sha256": "08c2c5c61047c54e1c750a274df7057113256f89365c1af05f35f4035fa6b8eb",
+  "updated_report_sha256": "0d4d2e4afa6be6ac08da597641c62b93a76c5b872a32141f9ca36f84c84ece37",
+  "symbol": "restore_board_actor_sprites_",
+  "raw_offset": 310601,
+  "source_headers": {
+    "src/engine/bgeom.h": "10fdb196571ccf555e66c0a790a79658ee31c4719e78ec2e1f56ae9977667c44",
+    "src/engine/bsprite.h": "9ae15444f41dc2fa3e98a378fdcef62beed451587458cd015fd9fa1869134813",
+    "src/fate/acttempl.h": "37947236578c9a6ea174eabf432ed032e81996b8c6a51c0d3fde8fdb7c11fcc1",
+    "src/fate/boardids.h": "a1584fc13e38644c28a715f49f346a1c2bcf9cf8b150f94798e7b10102214bed",
+    "src/fate/boardini.h": "5dd70e4044084b07abaac4c90b2c65e4e2d7688b8a9a7e749d3ae63b1a31cb22",
+    "src/fate/copybuf.h": "18fbd5bcd3bbf820bd7984ca09730c4ea2805206423a609a3dfdfc3a5e7c4d43",
+    "src/fate/game_error.c": "5b008af575c97dd170001049305f842c6000d62168ef4e5cd8eadb0ddc1a53fc"
+  }
+}

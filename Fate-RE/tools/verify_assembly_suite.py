@@ -1,0 +1,2171 @@
+"""Verify source-assembled bodies and reject overlap with accepted C spans."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+from compare_exe import TARGET_SHA256
+from le_fixups import read_le_fixups, pointer_range
+from verification_diagnostics import code_mismatch, relocation_mismatch
+
+INPUT_COLLECTOR_POINTERS = {
+    0x008: 0x83d03, 0x016: 0x93650, 0x01c: 0xe793c, 0x027: 0xe793c,
+    0x02d: 0x82265, 0x034: 0xe793e, 0x03f: 0xe793e, 0x047: 0xf70c8,
+    0x04d: 0xe793f, 0x057: 0xe793f, 0x05e: 0x82269, 0x068: 0xf70c8,
+    0x06e: 0xe7940, 0x079: 0xe7940, 0x080: 0x8226b, 0x08c: 0x8227b,
+    0x096: 0x8228b, 0x09f: 0xf70c8, 0x0a9: 0xe7941, 0x0b4: 0xe7941,
+    0x0bb: 0x8226d, 0x0c7: 0x8227d, 0x0d0: 0xf70c8, 0x0da: 0xe7942,
+    0x0e5: 0xe7942, 0x0ec: 0x8226f, 0x0f8: 0x8227f, 0x101: 0xf70c8,
+    0x10b: 0xe7943, 0x115: 0xe7943, 0x11c: 0x82271, 0x128: 0x82281,
+    0x131: 0xf70c8, 0x13b: 0xe7944, 0x146: 0xe7944, 0x14d: 0x82273,
+    0x159: 0x82283, 0x162: 0xf70c8, 0x16c: 0xe7945, 0x177: 0xe7945,
+    0x17e: 0x82275, 0x18a: 0x82285, 0x193: 0xf70c8, 0x19e: 0x93642,
+    0x1a4: 0xe793c, 0x1ae: 0x9363f, 0x1b4: 0xe793c, 0x1bc: 0xf70ec,
+    0x1ce: 0xf70ec, 0x1d5: 0x93640, 0x1db: 0xe793c, 0x1e7: 0xf70ec,
+    0x1f9: 0xf70ec, 0x205: 0x9363f, 0x20b: 0xe793c, 0x214: 0x93ba3,
+    0x221: 0xf70e4, 0x227: 0x93b9f, 0x234: 0xf70e4, 0x23b: 0x93640,
+    0x241: 0xe793c, 0x24a: 0x93ba3, 0x257: 0xf70e4, 0x261: 0x93b9f,
+    0x26e: 0xf70e4, 0x275: 0x93653, 0x27d: 0xe793c, 0x28a: 0xe793c,
+    0x291: 0x8203e, 0x298: 0x93649, 0x2a0: 0xe793c, 0x2ad: 0xe793c,
+    0x2b3: 0xe2f8c, 0x2bc: 0xfdee2, 0x2c1: 0xfdedc, 0x2c8: 0xfdeda,
+    0x2cf: 0xfdee2, 0x2d9: 0xfdedc, 0x2de: 0xfdeda, 0x2ea: 0x9363d,
+    0x2f0: 0xe793c, 0x2f9: 0x105290, 0x307: 0xf70e8, 0x319: 0xf70e8,
+    0x320: 0x9363e, 0x326: 0xe793c, 0x32e: 0xf70e8, 0x340: 0xf70e8,
+    0x347: 0x9364a, 0x34d: 0xe793c, 0x356: 0x93ba3, 0x361: 0xf70e4,
+    0x369: 0x93b9f, 0x376: 0xf70e4, 0x37d: 0x9364b, 0x383: 0xe793c,
+    0x38c: 0x93ba3, 0x399: 0xf70e4, 0x3a3: 0x93b9f, 0x3b0: 0xf70e4,
+    0x3b5: 0xf70ec, 0x3c7: 0xf70ec, 0x3cd: 0xf70ec, 0x3df: 0xf70ec,
+    0x3e5: 0xf70e4, 0x3f7: 0xf70e4, 0x3fd: 0xf70e4, 0x40f: 0xf70e4,
+    0x415: 0xf70e8, 0x427: 0xf70e8, 0x42d: 0xf70e8, 0x43f: 0xf70e8,
+    0x445: 0xf70e8, 0x45d: 0xf70e8, 0x474: 0xf70e4, 0x479: 0xfdef9,
+    0x492: 0xf70e4, 0x4ad: 0xf70ec, 0x4b2: 0xfdefa, 0x4cb: 0xf70ec,
+    0x4e6: 0x83be5, 0x4eb: 0xfdefb, 0x4f6: 0x82bfa, 0x504: 0x82bfa,
+    0x50f: 0x105290, 0x51f: 0xfdeda, 0x526: 0x10528e, 0x52d: 0x10528c,
+    0x536: 0xfdedc, 0x53d: 0x10528e, 0x549: 0x10528c, 0x565: 0x10528e,
+    0x580: 0x10528e, 0x587: 0x10528c, 0x5a3: 0x10528c, 0x5be: 0x10528c,
+    0x5c5: 0x10528e, 0x5cf: 0x82bf0, 0x5d6: 0x10528c, 0x5e0: 0x82bf2,
+    0x5e7: 0xfdee2, 0x5ff: 0x83be5, 0x60b: 0xfdee2, 0x622: 0xfdeda,
+    0x629: 0x82bf0, 0x630: 0x82bf2, 0x639: 0xfdedc, 0x640: 0x82bf0,
+    0x64a: 0x82bf2, 0x666: 0x82bf2, 0x681: 0x82bf2, 0x695: 0x82bf0,
+    0x6ab: 0x82bf0, 0x6ba: 0x82bf0, 0x6c6: 0xfdedc, 0x6cd: 0x82bf4,
+    0x6d9: 0x82bf4, 0x6f5: 0x82bf4, 0x710: 0x82bf4, 0x719: 0x82bfc,
+    0x723: 0xfdeda, 0x72a: 0xfdee2, 0x730: 0xfdedc, 0x73f: 0x105290,
+    0x747: 0x93655, 0x74d: 0xe793c, 0x75e: 0x92c34, 0x769: 0x92c34,
+    0x77b: 0x92c34, 0x781: 0xe2f8c, 0x789: 0x93642, 0x78f: 0xe793c,
+    0x79d: 0x92c35, 0x7a8: 0x92c35, 0x7b6: 0x92c35, 0x7bd: 0x92c35,
+    0x7c5: 0x105292, 0x7cc: 0x105294, 0x7d3: 0x105292, 0x7dc: 0x105296,
+    0x7e5: 0x105298, 0x7f0: 0x92c34, 0x7f7: 0xfdef2, 0x806: 0xe2f8c,
+    0x80f: 0xe2f8c, 0x821: 0xe2f8c, 0x836: 0xe2f8c, 0x83f: 0xe2f8c,
+    0x84f: 0xe2f8c, 0x85e: 0xfdef9, 0x87c: 0xfdef9, 0x897: 0xfdef9,
+    0x8a3: 0xfdefb, 0x8b1: 0xfdef2, 0x8ca: 0xfdefb, 0x8e7: 0xfdefa,
+    0x8ee: 0xfdefa, 0x8f4: 0xf70c8, 0x8fd: 0xfdefc, 0x903: 0x83d03,
+    0x90d: 0x9364c, 0x913: 0xe793c, 0x927: 0xfdefc, 0x933: 0xfdefc,
+    0x93a: 0x93645, 0x940: 0xe793c, 0x947: 0xfdefc, 0x952: 0x93646,
+    0x959: 0xfdefc, 0x95f: 0xe793c, 0x96e: 0x9364d, 0x975: 0xfdefc,
+    0x97b: 0xe793c, 0x98b: 0x9364e, 0x992: 0xfdefc, 0x998: 0xe793c,
+    0x9a8: 0x93641, 0x9af: 0xfdefc, 0x9b5: 0xe793c, 0x9c5: 0x93647,
+    0x9cc: 0xfdefc, 0x9d2: 0xe793c, 0x9e2: 0x93648, 0x9e9: 0xfdefc,
+    0x9ef: 0xe793c, 0x9ff: 0x93644, 0xa06: 0xfdefc, 0xa0c: 0xe793c,
+    0xa27: 0x93643, 0xa2e: 0xfdefc, 0xa34: 0xe793c, 0xa4e: 0x105290,
+    0xa59: 0xfdefc, 0xa62: 0x83cfc, 0xa75: 0xfdefc, 0xa80: 0x105290,
+    0xa8c: 0xfdefc, 0xa9b: 0x82bf6, 0xaab: 0xdac8f, 0xab9: 0x92c3b,
+    0xac0: 0x92c37, 0xace: 0x92c39, 0xadc: 0x92c3b, 0xae6: 0x93643,
+    0xaec: 0xe793c, 0xaf9: 0x92c37, 0xb00: 0x92c3b, 0xb09: 0x9364f,
+    0xb0f: 0xe793c, 0xb1e: 0x92c39, 0xb24: 0x92c3b, 0xb2d: 0x92c37,
+    0xb3b: 0x93643, 0xb44: 0x92c37, 0xb4a: 0xe793c, 0xb51: 0x92c39,
+    0xb5e: 0x92c39, 0xb65: 0x9364f, 0xb6d: 0xe793c, 0xb73: 0x105290,
+    0xb79: 0x83cfc, 0xb7f: 0xfdefc, 0xb8f: 0xf70c8, 0xb98: 0x83cfc,
+    0xb9f: 0xe7993, 0xba9: 0xe7993, 0xbb0: 0x83cfe, 0xbbb: 0x83cfe,
+    0xbc9: 0x83cfe, 0xbce: 0x2fc0a0, 0xbd5: 0x83cfe, 0xbe0: 0x83d03,
+    0xbe8: 0xff87b, 0xbee: 0xff878, 0xbf7: 0xff87b, 0xbfe: 0xff87b,
+    0xc03: 0xff87b, 0xc0c: 0xff87b,
+}
+GROUSCAN_PARTS = (
+    ('grouscan_asm_5f4b5', 0x5f4b5, 6),
+    ('grouscan_asm_5f4d1', 0x5f4d1, 6),
+    ('grouscan_asm_5f4fb', 0x5f4fb, 6),
+    ('grouscan_asm_5f525', 0x5f525, 15),
+    ('grouscan_asm_5f554', 0x5f554, 15),
+    ('grouscan_asm_5f59c', 0x5f59c, 6),
+    ('grouscan_asm_5f5c0', 0x5f5c0, 6),
+    ('grouscan_asm_5f5f4', 0x5f5f4, 2),
+    ('grouscan_asm_5f600', 0x5f600, 9),
+    ('grouscan_asm_5f63a', 0x5f63a, 15),
+    ('grouscan_asm_5f65c', 0x5f65c, 15),
+    ('grouscan_asm_5f66d', 0x5f66d, 6),
+    ('grouscan_asm_5f6b9', 0x5f6b9, 15),
+    ('grouscan_asm_5f6d9', 0x5f6d9, 15),
+    ('grouscan_asm_5f6ea', 0x5f6ea, 6),
+    ('grouscan_asm_5f711', 0x5f711, 15),
+    ('grouscan_asm_5f733', 0x5f733, 15),
+    ('grouscan_asm_5f744', 0x5f744, 6),
+    ('grouscan_asm_5f86a', 0x5f86a, 15),
+    ('grouscan_asm_5f888', 0x5f888, 6),
+    ('grouscan_asm_5f898', 0x5f898, 6),
+    ('grouscan_asm_5f8aa', 0x5f8aa, 6),
+    ('grouscan_asm_5f8ba', 0x5f8ba, 6),
+    ('grouscan_asm_5fa0c', 0x5fa0c, 6),
+    ('grouscan_asm_5fa20', 0x5fa20, 6),
+    ('grouscan_asm_5fa31', 0x5fa31, 6),
+    ('grouscan_asm_5fa9b', 0x5fa9b, 6),
+    ('grouscan_asm_5fb04', 0x5fb04, 6),
+    ('grouscan_asm_5fc20', 0x5fc20, 2),
+    ('grouscan_asm_5fc28', 0x5fc28, 2),
+    ('grouscan_asm_5fc4e', 0x5fc4e, 6),
+    ('grouscan_asm_5fca1', 0x5fca1, 2),
+    ('grouscan_asm_5fca9', 0x5fca9, 2),
+    ('grouscan_asm_5fccf', 0x5fccf, 6),
+    ('grouscan_asm_5fd29', 0x5fd29, 6),
+    ('grouscan_asm_5fda0', 0x5fda0, 2),
+    ('grouscan_asm_5fda8', 0x5fda8, 2),
+    ('grouscan_asm_5fe06', 0x5fe06, 2),
+    ('grouscan_asm_5fe0e', 0x5fe0e, 2),
+)
+GROUSCAN_POINTERS = {
+    0x019: 0x2fc3a0, 0x02b: 0x306ad4, 0x031: 0x306ad0, 0x03e: 0x306ad8,
+    0x04d: 0x306a84, 0x057: 0x309144, 0x060: 0x306a88, 0x06a: 0x306adc,
+    0x07d: 0x306ad4, 0x083: 0x306ad0, 0x090: 0x306ad8, 0x09f: 0x306a84,
+    0x0a9: 0x309144, 0x0b2: 0x306a88, 0x0bc: 0x306adc, 0x0d2: 0x309144,
+    0x0d9: 0x26d3a0, 0x0eb: 0x309144, 0x0f2: 0x309144, 0x0fc: 0x272020,
+    0x10a: 0x274020, 0x118: 0x27fca0, 0x128: 0x309144, 0x131: 0x278ca0,
+    0x13a: 0x278ca0, 0x147: 0x26cda0, 0x14d: 0x94029, 0x155: 0x26cda0,
+    0x15e: 0x2b10a0, 0x178: 0x2b10a0, 0x18c: 0x2b10a4, 0x19c: 0x306b20,
+    0x1a2: 0x306b20, 0x1a8: 0x306b20, 0x1ae: 0x306b23, 0x1bd: 0x25fa60,
+    0x1d4: 0x25fa60, 0x1e0: 0x306b20, 0x1e6: 0x306b20, 0x1ee: 0x306b20,
+    0x1f5: 0x306b20, 0x20e: 0x253160, 0x238: 0x306b04, 0x23d: 0x306af8,
+    0x24d: 0x306b04, 0x254: 0x306a78, 0x25b: 0x306ac8, 0x261: 0x306a78,
+    0x26c: 0x306a7c, 0x271: 0x306ad0, 0x279: 0x306a80, 0x27e: 0x306ad4,
+    0x287: 0x306b08, 0x28c: 0x306a50, 0x29a: 0x306b04, 0x2a3: 0x306ac8,
+    0x2ae: 0x306a50, 0x2b3: 0x306af8, 0x2c7: 0x306a4c, 0x2cd: 0x306af8,
+    0x2d2: 0x306ac8, 0x2e2: 0x306b14, 0x2e8: 0x306a58, 0x2f1: 0x306ae4,
+    0x2f6: 0x306a8c, 0x313: 0x306a4c, 0x31f: 0x306a58, 0x344: 0x306a60,
+    0x352: 0x306a78, 0x358: 0x306a7c, 0x36e: 0x306a70, 0x376: 0x306a84,
+    0x37c: 0x306a70, 0x39c: 0x2b10a0, 0x3c2: 0x2b10a4, 0x3e3: 0x306b20,
+    0x3e9: 0x306b20, 0x3ef: 0x306b20, 0x3f5: 0x306b23, 0x404: 0x25fa60,
+    0x41b: 0x25fa60, 0x425: 0x306a78, 0x430: 0x306a7c, 0x456: 0x306a78,
+    0x47c: 0x306a7c, 0x486: 0x306ad0, 0x49b: 0x306ad4, 0x4d9: 0x306a80,
+    0x4f9: 0x306a50, 0x4fe: 0x306a4c, 0x507: 0x306a58, 0x52d: 0x306a4c,
+    0x553: 0x306a58, 0x559: 0x306a84, 0x561: 0x306a78, 0x56a: 0x306a7c,
+    0x56f: 0x306a78, 0x57a: 0x306a7c, 0x581: 0x306a7c, 0x586: 0x306a80,
+    0x58f: 0x306a50, 0x594: 0x306a80, 0x59d: 0x306a50, 0x5a2: 0x306a4c,
+    0x5ad: 0x306a58, 0x5b3: 0x306a78, 0x5b8: 0x306a4c, 0x5c7: 0x306a58,
+    0x5cf: 0x306a4c, 0x5d5: 0x306a58, 0x5db: 0x306a84, 0x5e4: 0x306a80,
+    0x5ea: 0x306a4c, 0x5f0: 0x306a78, 0x5fc: 0x306a80, 0x602: 0x306a4c,
+    0x608: 0x306a78, 0x60e: 0x306a84, 0x616: 0x306a50, 0x61c: 0x306a58,
+    0x622: 0x306a7c, 0x62d: 0x306a50, 0x633: 0x306a58, 0x639: 0x306a7c,
+    0x647: 0x306ad8, 0x64d: 0x306ad0, 0x65d: 0x306ad4, 0x68c: 0x306a4c,
+    0x697: 0x306a4c, 0x69c: 0x306a78, 0x6a7: 0x306a78, 0x6ae: 0x306a58,
+    0x6b9: 0x306a58, 0x6be: 0x306a7c, 0x6c9: 0x306a7c, 0x6d0: 0x309144,
+    0x6d6: 0x265fe0, 0x6ec: 0x265fe0, 0x705: 0x306a84, 0x726: 0x306a80,
+    0x72b: 0x306a4c, 0x731: 0x306a78, 0x737: 0x306a50, 0x740: 0x306a58,
+    0x74c: 0x306a80, 0x752: 0x306a7c, 0x75f: 0x306a4c, 0x765: 0x306a78,
+    0x778: 0x306a50, 0x782: 0x306a58, 0x788: 0x306a7c, 0x797: 0x306a80,
+    0x7a2: 0x306a80, 0x7b3: 0x306a50, 0x7c0: 0x306a80, 0x7cb: 0x306a80,
+    0x7db: 0x306a50, 0x7e0: 0x306a8c, 0x7ea: 0x306aa4, 0x7f1: 0x306a9c,
+    0x7f7: 0x306aa4, 0x7fc: 0x306ab8, 0x810: 0x306ab8, 0x81b: 0x306ab8,
+    0x824: 0x306ab8, 0x830: 0x306b14, 0x835: 0x306ab8, 0x840: 0x306ab8,
+    0x845: 0x306adc, 0x84c: 0x283ca0, 0x857: 0x309144, 0x85f: 0x306bb4,
+    0x869: 0x265fe0, 0x870: 0x27fca0, 0x88d: 0x306a8c, 0x896: 0x306b00,
+    0x89f: 0x306a70, 0x8c2: 0x306af4, 0x8de: 0x21e6e0, 0x8e7: 0x21e6e0,
+    0x8ee: 0x21f360, 0x908: 0x306a8c, 0x914: 0x306a60, 0x922: 0x306a8c,
+    0x928: 0x306a8c, 0x959: 0x260a60, 0x97f: 0x21e6e0, 0x986: 0x223e60,
+    0x991: 0x227ce0, 0x9a6: 0x21e6e0, 0x9ad: 0x21f360, 0x9c9: 0x227ce0,
+    0x9ee: 0x260a60, 0x9ff: 0x260a60, 0xa13: 0x306a88, 0xa19: 0x306ab8,
+    0xa1e: 0x306b20, 0xa24: 0x306b20, 0xa2c: 0x306b20, 0xa33: 0x306b20,
+    0xa4c: 0x253160, 0xa94: 0x306a88, 0xa9a: 0x306ab8, 0xa9f: 0x306b20,
+    0xaa5: 0x306b20, 0xaad: 0x306b20, 0xab4: 0x306b20, 0xacd: 0x253160,
+    0xb0e: 0x306a4c, 0xb16: 0x306a48, 0xb1b: 0x306a58, 0xb24: 0x306a8c,
+    0xb29: 0x306a54, 0xb39: 0x306a60, 0xb47: 0x306aac, 0xb5b: 0x94003,
+    0xb71: 0x306ae8, 0xb7a: 0x94029, 0xb8a: 0x306aac, 0xb90: 0x306a50,
+    0xb99: 0x306a80, 0xb9e: 0x306b20, 0xba4: 0x306b20, 0xbac: 0x306b20,
+    0xbb3: 0x306b20, 0xbcc: 0x253160, 0xbda: 0x306ae8, 0xbe3: 0x306bb0,
+    0xbe9: 0x306b4c, 0xbf0: 0x306aac, 0xbf6: 0x306a50, 0xbff: 0x306a80,
+    0xc04: 0x306b20, 0xc0a: 0x306b20, 0xc12: 0x306b20, 0xc19: 0x306b20,
+    0xc32: 0x253160, 0xc3c: 0x306bb0, 0xc46: 0x306b74, 0xc50: 0x306ae8,
+    0xc80: 0x306a78, 0xc86: 0x306a4c, 0xc8c: 0x306a58, 0xc93: 0x306a7c,
+    0xc99: 0x306a60, 0xca0: 0x306a70, 0xca6: 0x306a4c, 0xcb2: 0x306a58,
+    0xcbe: 0x306a60,
+}
+SLOPEVLIN_POINTERS = {2: 3173180, 8: 3173164, 16: 479297, 22: 3173036, 34: 3173032, 40: 3173028, 48: 3172936, 54: 3172948, 82: 3173152, 87: 3173152, 113: 2437472, 123: 3173028, 129: 3172936, 134: 3173028, 142: 3172948, 154: 3173032, 163: 3173040, 232: 3173040, 250: 3173164, 256: 3173180}
+CSTART_POINTERS = {
+    0x070: 0x10003, 0x080: 0x94480, 0x086: 0x9446c, 0x090: 0x94478,
+    0x0a0: 0x944a3, 0x0a6: 0x944a4, 0x0c7: 0x94478, 0x0e0: 0x9446c,
+    0x102: 0x94194, 0x119: 0x94478, 0x14d: 0x94198, 0x168: 0x94478,
+    0x18e: 0x9449a, 0x194: 0x9449b, 0x19e: 0x601dd, 0x1a4: 0x9449d,
+    0x1ab: 0x944a1, 0x1b3: 0x94478, 0x1b9: 0x3092f4, 0x1ee: 0x944a1,
+    0x224: 0x94498, 0x22a: 0x9447c, 0x230: 0x94468, 0x236: 0x3092f4,
+    0x23c: 0x999e4, 0x244: 0x9449a, 0x26a: 0x3092f4, 0x274: 0x94470,
+    0x27a: 0x94474, 0x294: 0x5ff7c,
+}
+AUDIO_SERVICE_POINTERS = {
+    0xb5: 0x96c14,
+    0xc1: 0x96c10,
+    0xca: 0x96c14,
+    0xef: 0x96c1c,
+    0x104: 0x96c0c,
+    0x11d: 0x96c30,
+    0x134: 0x96c30,
+    0x148: 0x96c30,
+    0x15f: 0x96c3c,
+    0x16f: 0x96c40,
+    0x1a1: 0x96c3c,
+    0x1b1: 0x96c40,
+    0x1b7: 0x96c3c,
+    0x1c3: 0x96c40,
+    0x1cf: 0x96c30,
+    0x1dc: 0x96c30,
+    0x1e9: 0x96c30,
+    0x1f6: 0x96c30,
+    0x216: 0x96c24,
+    0x21f: 0x96c30,
+    0x22f: 0x96c30,
+    0x243: 0x96c28,
+    0x24a: 0x96c2c,
+    0x250: 0x96c30,
+    0x256: 0x96c30,
+    0x25e: 0x6bdb9,
+    0x265: 0x96c48,
+    0x26f: 0x96c20,
+    0x282: 0x96c48,
+    0x289: 0x96c18,
+    0x291: 0x96c0c,
+    0x2a5: 0x96c20,
+    0x33e: 0x96c1c,
+    0x35b: 0x96c1c,
+    0x371: 0x96c18,
+    0x38c: 0x96c1c,
+    0x3df: 0x96c38,
+    0x3e7: 0x6dcfd,
+    0x3ee: 0x96c48,
+    0x3fa: 0x96c14,
+    0x43d: 0x96c48,
+    0x45b: 0x96c48,
+    0x463: 0x96c48,
+}
+
+
+
+
+
+
+ROUTINES = [
+    ('square_root_extended', 'runtime/fpu_sqrt.asm', 'fpu_sqrt.bin', 0x6aae4, 204, {}),
+    ('evaluate_polynomial_in_place', 'runtime/fpu_sqrt.asm', 'fpu_sqrt.bin', 0x6abb0, 32, {}),
+    ('exp2_minus_one', 'runtime/fpu_exponential.asm', 'fpu_exponential.bin', 0x6a910, 468, {0x177: 0x6a8e8}),
+    ('trig_reduce_and_evaluate', 'runtime/fpu_trig.asm', 'fpu_trig.bin', 0x6a6cc, 503, {0xe2: 0x6a6ba, 0x121: 0x6a660, 0x153: 0x6a606}),
+    ('sine_extended', 'runtime/fpu_trig.asm', 'fpu_trig.bin', 0x6a8c3, 10, {}),
+    ('cosine_extended', 'runtime/fpu_trig.asm', 'fpu_trig.bin', 0x6a8cd, 13, {}),
+    ('tangent_extended', 'runtime/fpu_trig.asm', 'fpu_trig.bin', 0x6a8da, 13, {}),
+    ('log2_one_plus', 'runtime/fpu_logarithm.asm', 'fpu_logarithm.bin', 0x6a3d8, 25, {}),
+    ('log2_multiply', 'runtime/fpu_logarithm.asm', 'fpu_logarithm.bin', 0x6a3f1, 67, {}),
+    ('log2_extended', 'runtime/fpu_logarithm.asm', 'fpu_logarithm.bin', 0x6a434, 465, {0xd5: 0x6a3b0, 0xec: 0x6a392}),
+    ('dispatch_interrupt_registers', 'runtime/dos_interrupt_frames.asm', 'dos_interrupt_frames.bin', 0x67096, 56, {}),
+    ('load_interrupt_registers', 'runtime/dos_interrupt_frames.asm', 'dos_interrupt_frames.bin', 0x670ce, 37, {0x6: 0x67174}),
+    ('dispatch_interrupt_extended', 'runtime/dos_interrupt_frames.asm', 'dos_interrupt_frames.bin', 0x670f3, 77, {}),
+    ('load_interrupt_extended', 'runtime/dos_interrupt_frames.asm', 'dos_interrupt_frames.bin', 0x67140, 52, {0xb: 0x67174}),
+    ('service_audio_driver', 'runtime/audio_service.asm', 'audio_service.bin', 0x66b75, 1168, AUDIO_SERVICE_POINTERS),
+    ('start_real_mode_audio_service', 'runtime/audio_driver_commands.asm', 'audio_driver_commands.bin', 0x66a2c, 108, {0xd: 0x96ba0, 0x3a: 0x96ba0, 0x43: 0x96ba0}),
+    ('stop_real_mode_audio_service', 'runtime/audio_driver_commands.asm', 'audio_driver_commands.bin', 0x66a98, 77, {0xd: 0x96ba0, 0x3a: 0x96ba0}),
+    ('map_audio_physical_region', 'runtime/audio_driver_commands.asm', 'audio_driver_commands.bin', 0x66ae5, 54, {}),
+    ('free_audio_selector', 'runtime/audio_driver_commands.asm', 'audio_driver_commands.bin', 0x66b1b, 42, {}),
+    ('driver_command_11', 'runtime/audio_driver_commands.asm', 'audio_driver_commands.bin', 0x66b45, 38, {}),
+    ('copy_driver_record', 'runtime/audio_driver_commands.asm', 'audio_driver_commands.bin', 0x668f5, 74, {0x10: 0x96b10, 0x19: 0x96b60, 0x3b: 0x96b10}),
+    ('allocate_dos_paragraphs', 'runtime/audio_driver_commands.asm', 'audio_driver_commands.bin', 0x669bd, 65, {}),
+    ('probe_windows_driver_value', 'runtime/audio_driver_commands.asm', 'audio_driver_commands.bin', 0x66822, 42, {}),
+    ('read_driver_command_table', 'runtime/audio_driver_commands.asm', 'audio_driver_commands.bin', 0x666cb, 89, {}),
+    ('release_dos_buffer', 'runtime/dpmi_audio_buffer.asm', 'dpmi_audio_buffer.bin', 0x66580, 43, {}),
+    ('copy_far_driver_interface_raw', 'runtime/dpmi_audio_buffer.asm', 'dpmi_audio_buffer.bin', 0x665ab, 58, {}),
+    ('copy_far_driver_interface', 'runtime/audio_far_interface.asm', 'audio_far_interface.bin', 0x665e5, 92, {}),
+    ('read_driver_image', 'runtime/dos_segment_io.asm', 'dos_segment_io.bin', 0x6e666, 42, {}),
+    ('write_segment_buffer', 'runtime/dos_segment_io.asm', 'dos_segment_io.bin', 0x6e690, 7, {}),
+    ('allocate_driver_memory', 'runtime/dpmi_driver_memory.asm', 'dpmi_driver_memory.bin', 0x6640b, 172, {0x19: 0x96c00, 0x7d: 0x96c00, 0x8f: 0x96c00}),
+    ('release_driver_memory', 'runtime/dpmi_driver_memory.asm', 'dpmi_driver_memory.bin', 0x664b7, 54, {}),
+    ('get_driver_alias', 'runtime/dpmi_driver_memory.asm', 'dpmi_driver_memory.bin', 0x664ed, 93, {}),
+    ('lock_memory_region', 'runtime/dpmi_region.asm', 'dpmi_region.bin', 0x66391, 61, {}),
+    ('unlock_memory_region', 'runtime/dpmi_region.asm', 'dpmi_region.bin', 0x663ce, 61, {}),
+    ('reduced_arctangent', 'runtime/fpu_reduced_atan.asm', 'fpu_reduced_atan.bin', 0x6a0a6, 355, {0x10a: 0x69f96}),
+    ('evaluate_polynomial', 'runtime/fpu_polynomial.asm', 'fpu_polynomial.bin', 0x6abd0, 82, {}),
+    ('evaluate_odd_polynomial', 'runtime/fpu_polynomial.asm', 'fpu_polynomial.bin', 0x6ac22, 72, {}),
+    ('arctangent', 'runtime/fpu_atan.asm', 'fpu_atan.bin', 0x69ff0, 182, {}),
+    ('pack_integer_with_sign_flag', 'runtime/fpu_integer_floor.asm', 'fpu_integer_floor.bin', 0x69ace, 5, {}),
+    ('floor_extended_to_int32', 'runtime/fpu_integer_floor.asm', 'fpu_integer_floor.bin', 0x69ad3, 80, {}),
+    ('partial_remainder', 'runtime/fpu_remainder.asm', 'fpu_remainder.bin', 0x6a209, 102, {}),
+    ('reduce_significands', 'runtime/fpu_remainder.asm', 'fpu_remainder.bin', 0x6a26f, 123, {}),
+    ('dispatch_fnop', 'runtime/fpu_register_dispatch.asm', 'fpu_register_dispatch.bin', 0x68989, 8, {4: 0x68991}),
+    ('dispatch_sign_test', 'runtime/fpu_register_dispatch.asm', 'fpu_register_dispatch.bin', 0x68ac8, 8, {4: 0x68ad0}),
+    ('dispatch_constant', 'runtime/fpu_register_dispatch.asm', 'fpu_register_dispatch.bin', 0x68b49, 8, {4: 0x68b51}),
+    ('dispatch_d9_stack', 'runtime/fpu_register_dispatch.asm', 'fpu_register_dispatch.bin', 0x68d64, 8, {4: 0x68d6c}),
+    ('dispatch_d9_math', 'runtime/fpu_register_dispatch.asm', 'fpu_register_dispatch.bin', 0x68e6e, 8, {4: 0x68e76}),
+    ('dispatch_fucompp', 'runtime/fpu_register_dispatch.asm', 'fpu_register_dispatch.bin', 0x68f86, 8, {4: 0x68f8e}),
+    ('dispatch_fpu_control', 'runtime/fpu_register_dispatch.asm', 'fpu_register_dispatch.bin', 0x6900f, 8, {4: 0x69017}),
+    ('dispatch_fcompp', 'runtime/fpu_register_dispatch.asm', 'fpu_register_dispatch.bin', 0x69218, 8, {4: 0x69220}),
+    ('dispatch_fnstsw', 'runtime/fpu_register_dispatch.asm', 'fpu_register_dispatch.bin', 0x693cd, 8, {4: 0x693d5}),
+    ('fxtract', 'runtime/fpu_register_pop.asm', 'fpu_register_pop.bin', 0x6943e, 101, {0x8: 0x67a50, 0x10: 0x67a52, 0x24: 0x67a9e}),
+    ('fscale', 'runtime/fpu_register_pop.asm', 'fpu_register_pop.bin', 0x694e5, 113, {0x6: 0x67a4e}),
+    ('divide_extended', 'runtime/fpu_mul_div.asm', 'fpu_mul_div.bin', 0x697d3, 42, {}),
+    ('divide_significands', 'runtime/fpu_mul_div.asm', 'fpu_mul_div.bin', 0x697fd, 427, {}),
+    ('multiply_extended', 'runtime/fpu_mul_div.asm', 'fpu_mul_div.bin', 0x699a8, 42, {}),
+    ('multiply_significands', 'runtime/fpu_mul_div.asm', 'fpu_mul_div.bin', 0x699d2, 252, {}),
+    ('subtract_extended', 'runtime/fpu_add.asm', 'fpu_add.bin', 0x69566, 14, {}),
+    ('add_extended', 'runtime/fpu_add.asm', 'fpu_add.bin', 0x69574, 42, {}),
+    ('add_extended_stack', 'runtime/fpu_add.asm', 'fpu_add.bin', 0x6959e, 48, {}),
+    ('add_significands', 'runtime/fpu_add.asm', 'fpu_add.bin', 0x695ce, 364, {}),
+    ('compare_extended', 'runtime/fpu_compare.asm', 'fpu_compare.bin', 0x6973a, 153, {}),
+    ('classify_x87', 'runtime/fpu_classify.asm', 'fpu_classify.bin', 0x6a2ea, 167, {0x8: 0x67aa6, 0x45: 0x67aa0, 0x5c: 0x67aa4, 0x86: 0x67aa4}),
+    ('fiadd_m16int', 'runtime/fpu_word_memory.asm', 'fpu_word_memory.bin', 0x68766, 33, {}),
+    ('fimul_m16int', 'runtime/fpu_word_memory.asm', 'fpu_word_memory.bin', 0x68787, 33, {}),
+    ('ficom_m16int', 'runtime/fpu_word_memory.asm', 'fpu_word_memory.bin', 0x687a8, 30, {}),
+    ('ficomp_m16int', 'runtime/fpu_word_memory.asm', 'fpu_word_memory.bin', 0x687c6, 30, {}),
+    ('fisub_m16int', 'runtime/fpu_word_memory.asm', 'fpu_word_memory.bin', 0x687e4, 33, {}),
+    ('fisubr_m16int', 'runtime/fpu_word_memory.asm', 'fpu_word_memory.bin', 0x68805, 33, {}),
+    ('fidiv_m16int', 'runtime/fpu_word_memory.asm', 'fpu_word_memory.bin', 0x68826, 33, {}),
+    ('fidivr_m16int', 'runtime/fpu_word_memory.asm', 'fpu_word_memory.bin', 0x68847, 33, {}),
+    ('frstor', 'runtime/fpu_double_memory.asm', 'fpu_double_memory.bin', 0x686e6, 71, {0x3a: 0x67a4e}),
+    ('fnsave', 'runtime/fpu_double_memory.asm', 'fpu_double_memory.bin', 0x6872d, 43, {0x1e: 0x67a4e}),
+    ('fiadd_m32int', 'runtime/fpu_integer_memory.asm', 'fpu_integer_memory.bin', 0x6837b, 31, {}),
+    ('fimul_m32int', 'runtime/fpu_integer_memory.asm', 'fpu_integer_memory.bin', 0x6839a, 31, {}),
+    ('ficom_m32int', 'runtime/fpu_integer_memory.asm', 'fpu_integer_memory.bin', 0x683b9, 28, {}),
+    ('ficomp_m32int', 'runtime/fpu_integer_memory.asm', 'fpu_integer_memory.bin', 0x683d5, 28, {}),
+    ('fisub_m32int', 'runtime/fpu_integer_memory.asm', 'fpu_integer_memory.bin', 0x683f1, 31, {}),
+    ('fisubr_m32int', 'runtime/fpu_integer_memory.asm', 'fpu_integer_memory.bin', 0x68410, 31, {}),
+    ('fidiv_m32int', 'runtime/fpu_integer_memory.asm', 'fpu_integer_memory.bin', 0x6842f, 31, {}),
+    ('fidivr_m32int', 'runtime/fpu_integer_memory.asm', 'fpu_integer_memory.bin', 0x6844e, 31, {}),
+    ('extend_integer', 'runtime/fpu_extend_values.asm', 'fpu_extend_values.bin', 0x69b92, 70, {}),
+    ('extend_double', 'runtime/fpu_extend_values.asm', 'fpu_extend_values.bin', 0x69bd8, 128, {}),
+    ('pack_signed_integer', 'runtime/fpu_pack_integer.asm', 'fpu_pack_integer.bin', 0x69b23, 5, {}),
+    ('pack_unsigned_integer', 'runtime/fpu_pack_integer.asm', 'fpu_pack_integer.bin', 0x69b28, 106, {}),
+    ('round_to_integer', 'runtime/fpu_round_integer.asm', 'fpu_round_integer.bin', 0x69e63, 307, {0x45: 0x69de3, 0xa3: 0x69de3}),
+    ('pack_single', 'runtime/fpu_pack_real.asm', 'fpu_pack_real.bin', 0x69c58, 127, {}),
+    ('pack_double', 'runtime/fpu_pack_real.asm', 'fpu_pack_real.bin', 0x69cd7, 199, {}),
+    ('fst_m32real', 'runtime/fpu_single_memory.asm', 'fpu_single_memory.bin', 0x682d9, 17, {}),
+    ('fstp_m32real', 'runtime/fpu_single_memory.asm', 'fpu_single_memory.bin', 0x682ea, 17, {}),
+    ('fldenv', 'runtime/fpu_single_memory.asm', 'fpu_single_memory.bin', 0x682fb, 30, {}),
+    ('fldcw', 'runtime/fpu_single_memory.asm', 'fpu_single_memory.bin', 0x68319, 64, {0x15: 0x67e50, 0x27: 0x67fc0, 0x33: 0x67f84}),
+    ('fnstenv', 'runtime/fpu_single_memory.asm', 'fpu_single_memory.bin', 0x68359, 20, {}),
+    ('fnstcw', 'runtime/fpu_single_memory.asm', 'fpu_single_memory.bin', 0x6836d, 14, {}),
+    ('extend_single', 'runtime/fpu_extend_single.asm', 'fpu_extend_single.bin', 0x69d9e, 69, {}),
+    ('round_single_significand', 'runtime/fpu_state.asm', 'fpu_state.bin', 0x67f84, 60, {}),
+    ('round_double_significand', 'runtime/fpu_state.asm', 'fpu_state.bin', 0x67fc0, 50, {}),
+    ('update_flags_and_pop', 'runtime/fpu_state.asm', 'fpu_state.bin', 0x67ff2, 82,
+     {0xe: 0x67aee, 0x1b: 0x67a9e, 0x28: 0x67aa6, 0x35: 0x67a4e, 0x3d: 0x67a52}),
+    ('update_condition_flags', 'runtime/fpu_state.asm', 'fpu_state.bin', 0x68044, 28, {0xe: 0x67aee}),
+    ('signal_x87_exception', 'runtime/fpu_state.asm', 'fpu_state.bin', 0x68060, 78, {0x29: 0x944a5}),
+    ('address_eax', 'runtime/fpu_addressing.asm', 'fpu_addressing.bin', 0x680ae, 6, {}),
+    ('address_ecx', 'runtime/fpu_addressing.asm', 'fpu_addressing.bin', 0x680b4, 6, {}),
+    ('address_edx', 'runtime/fpu_addressing.asm', 'fpu_addressing.bin', 0x680ba, 6, {}),
+    ('address_ebx', 'runtime/fpu_addressing.asm', 'fpu_addressing.bin', 0x680c0, 6, {}),
+    ('address_esp', 'runtime/fpu_addressing.asm', 'fpu_addressing.bin', 0x680c6, 8, {}),
+    ('address_absolute', 'runtime/fpu_addressing.asm', 'fpu_addressing.bin', 0x680ce, 6, {}),
+    ('address_esi', 'runtime/fpu_addressing.asm', 'fpu_addressing.bin', 0x680d4, 6, {}),
+    ('address_edi', 'runtime/fpu_addressing.asm', 'fpu_addressing.bin', 0x680da, 6, {}),
+    ('address_esp_disp8', 'runtime/fpu_addressing.asm', 'fpu_addressing.bin', 0x68100, 10, {}),
+    ('address_ebp_disp8', 'runtime/fpu_addressing.asm', 'fpu_addressing.bin', 0x6810a, 10, {}),
+    ('address_esp_disp32', 'runtime/fpu_addressing.asm', 'fpu_addressing.bin', 0x68148, 11, {}),
+    ('address_ebp_disp32', 'runtime/fpu_addressing.asm', 'fpu_addressing.bin', 0x68153, 11, {}),
+    ('address_sib', 'runtime/fpu_addressing.asm', 'fpu_addressing.bin', 0x68170, 56, {0x17: 0x67b5c}),
+    ('skip_memory_operation', 'runtime/fpu_addressing.asm', 'fpu_addressing.bin', 0x681a8, 5, {}),
+    ('emulate_x87_instruction', 'runtime/fpu_decoder.asm', 'fpu_decoder.bin', 0x67e50, 308,
+     {0x4e: 0x67afc, 0x68: 0x97410, 0x82: 0x67bbc, 0xf3: 0x97410, 0x12f: 0x67cbc}),
+    ('extender_exception_entry', 'runtime/fpu_exception_entries.asm', 'fpu_exception_entries.bin', 0x67dbc, 33, {}),
+    ('alternate_exception_entry', 'runtime/fpu_exception_entries.asm', 'fpu_exception_entries.bin', 0x67de0, 74, {}),
+    ('emulator_exception_entry', 'runtime/fpu_exception_entries.asm', 'fpu_exception_entries.bin', 0x67e2c, 35, {}),
+    ('runtime_init', 'runtime/fpu_startup.asm', 'fpu_startup.bin', 0x6439c, 48, {0x1f: 0x97490}),
+    ('install_fpu_handler', 'runtime/fpu_startup.asm', 'fpu_startup.bin', 0x643cc, 203,
+     {0x2: 0x941a8, 0x9: 0x944f4, 0x12: 0x944f2, 0x19: 0x944f2, 0x31: 0x9449c,
+      0x40: 0x9419a, 0x54: 0x9449a, 0x67: 0x67e2c, 0x78: 0x9449a, 0x95: 0x94194,
+      0xa0: 0x9449a, 0xaa: 0x94198}),
+    ('build_interrupt_gate', 'runtime/fpu_startup.asm', 'fpu_startup.bin', 0x64497, 29, {2: 0x67e2c}),
+    ('install_extender_vector', 'runtime/fpu_startup.asm', 'fpu_startup.bin', 0x644b4, 77,
+     {0xa: 0x944ec, 0x11: 0x944f0, 0x17: 0x9449a, 0x29: 0x67dbc, 0x39: 0x67e2c}),
+    ('enable_extender_emulation', 'runtime/fpu_startup.asm', 'fpu_startup.bin', 0x64501, 32,
+     {4: 0x944ac, 0x10: 0x944ac, 0x17: 0x944ac}),
+    ('runtime_fini', 'runtime/fpu_startup.asm', 'fpu_startup.bin', 0x64521, 122,
+     {2: 0x944f4, 0xe: 0x9449a, 0x14: 0x9449c, 0x32: 0x94194, 0x41: 0x944f2,
+      0x52: 0x94198, 0x71: 0x944f4}),
+    ('restore_extender_vector', 'runtime/fpu_startup.asm', 'fpu_startup.bin', 0x6459b, 59,
+     {8: 0x944ec, 0x10: 0x944f0, 0x19: 0x9449a, 0x30: 0x944f2}),
+    ('restore_extender_emulation', 'runtime/fpu_startup.asm', 'fpu_startup.bin', 0x645d6, 33,
+     {4: 0x944ac, 0x13: 0x944f2, 0x19: 0x944ac}),
+    ('save_stack_selector', 'runtime/stack_checks.asm', 'stack_checks.bin', 0x67010, 8, {3: 0x96c50}),
+    ('check_stack', 'runtime/stack_checks.asm', 'stack_checks.bin', 0x67018, 16, {}),
+    ('check_stack_space', 'runtime/stack_checks.asm', 'stack_checks.bin', 0x6702b, 30,
+     {0xa: 0x9447c, 0x17: 0x96c50}),
+    ('report_stack_overflow', 'runtime/stack_checks.asm', 'stack_checks.bin', 0x67049, 15, {1: 0x96c52}),
+    ('replace_masked_byte', 'runtime/graphics_bitmap_bits.asm', 'graphics_bitmap_bits.bin', 0x73b60, 15, {}),
+    ('replace_byte_run', 'runtime/graphics_bitmap_bits.asm', 'graphics_bitmap_bits.bin', 0x73b6f, 26, {}),
+    ('and_masked_byte', 'runtime/graphics_bitmap_bits.asm', 'graphics_bitmap_bits.bin', 0x73b89, 12, {}),
+    ('blit_bitmap_bits', 'runtime/graphics_bitmap_bits.asm', 'graphics_bitmap_bits.bin', 0x73c2d, 157,
+     {7: 0x73b48, 61: 0x73b4f, 68: 0x999ac, 89: 0x999ac, 111: 0x999b0, 125: 0x73b4f, 140: 0x999ac}),
+    ('plot_xor', 'runtime/graphics_packed_pixels.asm', 'graphics_packed_pixels.bin', 0x71dc4, 5, {}),
+    ('plot_and', 'runtime/graphics_packed_pixels.asm', 'graphics_packed_pixels.bin', 0x71dc9, 9, {}),
+    ('plot_replace', 'runtime/graphics_packed_pixels.asm', 'graphics_packed_pixels.bin', 0x71dd2, 12, {}),
+    ('plot_or', 'runtime/graphics_packed_pixels.asm', 'graphics_packed_pixels.bin', 0x71dde, 5, {}),
+    ('shift_right_variable', 'runtime/graphics_packed_pixels.asm', 'graphics_packed_pixels.bin', 0x71de3, 9, {}),
+    ('shift_right_one', 'runtime/graphics_packed_pixels.asm', 'graphics_packed_pixels.bin', 0x71dec, 9, {}),
+    ('shift_left_variable', 'runtime/graphics_packed_pixels.asm', 'graphics_packed_pixels.bin', 0x71df5, 9, {}),
+    ('shift_left_one', 'runtime/graphics_packed_pixels.asm', 'graphics_packed_pixels.bin', 0x71dfe, 9, {}),
+    ('step_cga_up', 'runtime/graphics_packed_pixels.asm', 'graphics_packed_pixels.bin', 0x71e07, 32, {}),
+    ('step_cga_up_alternate', 'runtime/graphics_packed_pixels.asm', 'graphics_packed_pixels.bin', 0x71e27, 32, {}),
+    ('read_mono_pixel', 'runtime/graphics_packed_pixels.asm', 'graphics_packed_pixels.bin', 0x71e47, 15, {}),
+    ('read_two_bit_pixel', 'runtime/graphics_packed_pixels.asm', 'graphics_packed_pixels.bin', 0x71e56, 15, {}),
+    ('blit_two_bit_with_action', 'runtime/graphics_packed_pixels.asm', 'graphics_packed_pixels.bin', 0x71e65, 24, {}),
+    ('blit_two_bit', 'runtime/graphics_packed_pixels.asm', 'graphics_packed_pixels.bin', 0x71e7d, 14, {}),
+    ('select_bitmap_action', 'runtime/graphics_packed_pixels.asm', 'graphics_packed_pixels.bin', 0x71e9b, 16,
+     {4: 0x96c9f, 12: 0x71e8b}),
+    ('draw_mono_span', 'runtime/graphics_packed_spans.asm', 'graphics_packed_spans.bin', 0x71ebb, 16, {}),
+    ('draw_patterned_mono_span', 'runtime/graphics_packed_spans.asm', 'graphics_packed_spans.bin', 0x71ecb, 148,
+     {6: 0x96c95, 29: 0x96c9f, 37: 0x71eab, 93: 0x96c9f}),
+    ('draw_two_bit_span', 'runtime/graphics_packed_spans.asm', 'graphics_packed_spans.bin', 0x71f63, 27,
+     {7: 0x71f5f}),
+    ('draw_patterned_two_bit_span', 'runtime/graphics_packed_spans.asm', 'graphics_packed_spans.bin', 0x71f7e, 219,
+     {31: 0x71f5f, 47: 0x96c95, 76: 0x96c9f, 84: 0x71eab, 143: 0x96c9f}),
+    ('scan_packed_pixels_left', 'runtime/graphics_packed_spans.asm', 'graphics_packed_spans.bin', 0x72059, 44, {}),
+    ('scan_mono_pixels_right', 'runtime/graphics_packed_spans.asm', 'graphics_packed_spans.bin', 0x72085, 86, {}),
+    ('scan_two_bit_pixels_right', 'runtime/graphics_packed_spans.asm', 'graphics_packed_spans.bin', 0x720db, 91, {}),
+    ('plot_planar_pixel', 'runtime/graphics_planar_device.asm', 'graphics_planar_device.bin', 0x72241, 22, {}),
+    ('read_even_planes', 'runtime/graphics_planar_device.asm', 'graphics_planar_device.bin', 0x72257, 8, {}),
+    ('read_interleaved_planes', 'runtime/graphics_planar_device.asm', 'graphics_planar_device.bin', 0x7225f, 18, {}),
+    ('read_four_planes', 'runtime/graphics_planar_device.asm', 'graphics_planar_device.bin', 0x72271, 46, {}),
+    ('write_interleaved_planes', 'runtime/graphics_planar_write.asm', 'graphics_planar_write.bin', 0x7229f, 104, {}),
+    ('write_even_planes', 'runtime/graphics_planar_write.asm', 'graphics_planar_write.bin', 0x72307, 23, {}),
+    ('write_four_planes', 'runtime/graphics_planar_write.asm', 'graphics_planar_write.bin', 0x7231e, 22, {}),
+    ('prepare_planar_write', 'runtime/graphics_planar_write.asm', 'graphics_planar_write.bin', 0x72334, 33, {}),
+    ('write_plane', 'runtime/graphics_planar_write.asm', 'graphics_planar_write.bin', 0x72355, 96, {33: 0x96c9f}),
+    ('write_plane_head', 'runtime/graphics_planar_write.asm', 'graphics_planar_write.bin', 0x723b5, 86, {}),
+    ('write_plane_tail', 'runtime/graphics_planar_write.asm', 'graphics_planar_write.bin', 0x7240b, 23, {}),
+    ('capture_interleaved_planes', 'runtime/graphics_planar_capture.asm', 'graphics_planar_capture.bin', 0x72422, 60, {}),
+    ('capture_even_planes', 'runtime/graphics_planar_capture.asm', 'graphics_planar_capture.bin', 0x7245e, 24, {}),
+    ('capture_four_planes', 'runtime/graphics_planar_capture.asm', 'graphics_planar_capture.bin', 0x72476, 23, {}),
+    ('prepare_planar_capture', 'runtime/graphics_planar_capture.asm', 'graphics_planar_capture.bin', 0x7248d, 18, {}),
+    ('capture_plane', 'runtime/graphics_planar_capture.asm', 'graphics_planar_capture.bin', 0x7249f, 46, {}),
+    ('draw_planar_span', 'runtime/graphics_planar_capture.asm', 'graphics_planar_capture.bin', 0x724cd, 113, {1: 0x7221b, 68: 0x96c9f}),
+    ('draw_patterned_planar_span', 'runtime/graphics_planar_capture.asm', 'graphics_planar_capture.bin', 0x7253e, 185, {2: 0x7221b, 59: 0x96c95, 100: 0x96c95, 165: 0x96c95}),
+    ('scan_interleaved_left', 'runtime/graphics_planar_scan.asm', 'graphics_planar_scan.bin', 0x725f7, 75, {}),
+    ('scan_four_planes_left', 'runtime/graphics_planar_scan.asm', 'graphics_planar_scan.bin', 0x72646, 61, {}),
+    ('scan_interleaved_right', 'runtime/graphics_planar_scan.asm', 'graphics_planar_scan.bin', 0x72683, 114, {}),
+    ('scan_four_planes_right', 'runtime/graphics_planar_scan.asm', 'graphics_planar_scan.bin', 0x726f9, 107, {}),
+    ('and_byte_pixel', 'runtime/graphics_byte_device.asm', 'graphics_byte_device.bin', 0x72764, 5, {}),
+    ('replace_byte_pixel', 'runtime/graphics_byte_device.asm', 'graphics_byte_device.bin', 0x72769, 5, {}),
+    ('read_byte_pixel', 'runtime/graphics_byte_device.asm', 'graphics_byte_device.bin', 0x72784, 6, {}),
+    ('draw_byte_span', 'runtime/graphics_byte_device.asm', 'graphics_byte_device.bin', 0x7279a, 30,
+     {4: 0x96c9f, 20: 0x7278a}),
+    ('draw_patterned_byte_span', 'runtime/graphics_byte_device.asm', 'graphics_byte_device.bin', 0x727b8, 66,
+     {14: 0x96c9f, 22: 0x7278a, 30: 0x96c95}),
+    ('blit_byte_pixels', 'runtime/graphics_byte_device.asm', 'graphics_byte_device.bin', 0x727fa, 46,
+     {9: 0x96c9f, 25: 0x96c9f, 33: 0x7278a}),
+    ('copy_byte_pixels', 'runtime/graphics_byte_device.asm', 'graphics_byte_device.bin', 0x72828, 9, {}),
+    ('scan_byte_pixels_left', 'runtime/graphics_byte_device.asm', 'graphics_byte_device.bin', 0x72831, 35, {}),
+    ('scan_byte_pixels_right', 'runtime/graphics_byte_device.asm', 'graphics_byte_device.bin', 0x72854, 22, {}),
+    ('select_vbe_bank', 'runtime/graphics_byte_device.asm', 'graphics_byte_device.bin', 0x7286a, 45,
+     {3: 0x309249, 11: 0x309249, 21: 0x309248}),
+    ('select_sequencer_bank', 'runtime/graphics_byte_device.asm', 'graphics_byte_device.bin', 0x72897, 123,
+     {3: 0x309249, 11: 0x309249, 21: 0x309248, 85: 0x309249, 105: 0x309249}),
+    ('select_graphics_controller_bank', 'runtime/graphics_byte_device.asm', 'graphics_byte_device.bin', 0x72912, 36,
+     {3: 0x309249, 11: 0x309249}),
+    ('select_indexed_b2_bank', 'runtime/graphics_banked_device.asm', 'graphics_banked_device.bin', 0x72936, 45,
+     {3: 0x309249, 11: 0x309249}),
+    ('select_segment_bank_3cd_shift3', 'runtime/graphics_banked_device.asm', 'graphics_banked_device.bin', 0x72963, 35,
+     {3: 0x309249, 11: 0x309249}),
+    ('select_segment_bank_3cd', 'runtime/graphics_banked_device.asm', 'graphics_banked_device.bin', 0x72986, 35,
+     {3: 0x309249, 11: 0x309249}),
+    ('select_segment_bank_3df', 'runtime/graphics_banked_device.asm', 'graphics_banked_device.bin', 0x729a9, 35,
+     {3: 0x309249, 11: 0x309249}),
+    ('select_sequencer_0e_bank', 'runtime/graphics_banked_device.asm', 'graphics_banked_device.bin', 0x729cc, 38,
+     {3: 0x309249, 11: 0x309249}),
+    ('select_extended_10_bank', 'runtime/graphics_banked_device.asm', 'graphics_banked_device.bin', 0x729f2, 46,
+     {3: 0x309249, 11: 0x309249, 19: 0x309248}),
+    ('select_sequencer_06_bank', 'runtime/graphics_banked_device.asm', 'graphics_banked_device.bin', 0x72a20, 45,
+     {3: 0x309249, 11: 0x309249}),
+    ('select_crtc_35_bank', 'runtime/graphics_banked_device.asm', 'graphics_banked_device.bin', 0x72a4d, 51,
+     {3: 0x309249, 11: 0x309249, 20: 0x309248}),
+    ('step_banked_up_128', 'runtime/graphics_banked_device.asm', 'graphics_banked_device.bin', 0x72a8a, 25,
+     {11: 0x309249, 19: 0x3091e8}),
+    ('step_banked_down_128', 'runtime/graphics_banked_device.asm', 'graphics_banked_device.bin', 0x72aa3, 25,
+     {11: 0x309249, 19: 0x3091e8}),
+    ('step_banked_left', 'runtime/graphics_banked_device.asm', 'graphics_banked_device.bin', 0x72abc, 24,
+     {10: 0x309249, 18: 0x3091e8}),
+    ('step_banked_right', 'runtime/graphics_banked_device.asm', 'graphics_banked_device.bin', 0x72ad4, 24,
+     {10: 0x309249, 18: 0x3091e8}),
+    ('step_banked_up_640', 'runtime/graphics_banked_device.asm', 'graphics_banked_device.bin', 0x72aec, 25,
+     {11: 0x309249, 19: 0x3091e8}),
+    ('step_banked_down_640', 'runtime/graphics_banked_device.asm', 'graphics_banked_device.bin', 0x72b05, 25,
+     {11: 0x309249, 19: 0x3091e8}),
+    ('step_banked_up_800', 'runtime/graphics_banked_device.asm', 'graphics_banked_device.bin', 0x72b1e, 25,
+     {11: 0x309249, 19: 0x3091e8}),
+    ('step_banked_down_800', 'runtime/graphics_banked_device.asm', 'graphics_banked_device.bin', 0x72b37, 25,
+     {11: 0x309249, 19: 0x3091e8}),
+    ('step_banked_up_1024', 'runtime/graphics_banked_device.asm', 'graphics_banked_device.bin', 0x72b50, 25,
+     {11: 0x309249, 19: 0x3091e8}),
+    ('step_banked_down_1024', 'runtime/graphics_banked_device.asm', 'graphics_banked_device.bin', 0x72b69, 25,
+     {11: 0x309249, 19: 0x3091e8}),
+    ('draw_banked_span', 'runtime/graphics_banked_spans.asm', 'graphics_banked_spans.bin', 0x72b82, 49,
+     {31: 0x309249, 39: 0x3091e8}),
+    ('draw_patterned_banked_span', 'runtime/graphics_banked_spans.asm', 'graphics_banked_spans.bin', 0x72bb3, 56,
+     {36: 0x309249, 44: 0x3091e8}),
+    ('blit_banked_pixels', 'runtime/graphics_banked_spans.asm', 'graphics_banked_spans.bin', 0x72beb, 56,
+     {36: 0x309249, 44: 0x3091e8}),
+    ('capture_banked_pixels', 'runtime/graphics_banked_spans.asm', 'graphics_banked_spans.bin', 0x72c23, 54,
+     {34: 0x309249, 42: 0x3091e8}),
+    ('scan_banked_pixels_left', 'runtime/graphics_banked_spans.asm', 'graphics_banked_spans.bin', 0x72c59, 46,
+     {30: 0x309249, 38: 0x3091e8}),
+    ('scan_banked_pixels_right', 'runtime/graphics_banked_spans.asm', 'graphics_banked_spans.bin', 0x72c87, 54,
+     {38: 0x309249, 46: 0x3091e8}),
+    ('double_to_float', 'runtime/software_float_arithmetic.asm', 'software_float_arithmetic.bin', 0x73cca, 76, {}),
+    ('float_subtract', 'runtime/software_float_arithmetic.asm', 'software_float_arithmetic.bin', 0x73d16, 10, {}),
+    ('float_add', 'runtime/software_float_arithmetic.asm', 'software_float_arithmetic.bin', 0x73d20, 173, {}),
+    ('float_multiply', 'runtime/software_float_arithmetic.asm', 'software_float_arithmetic.bin', 0x73dcd, 119, {}),
+    ('float_divide', 'runtime/software_float_arithmetic.asm', 'software_float_arithmetic.bin', 0x73e44, 128, {}),
+    ('dos_exec', 'runtime/spawn_backend.asm', 'spawn_backend.bin', 0x67790, 206,
+     {0x13: 0x973e0, 0x1a: 0x973e4, 0x21: 0x973ec, 0x26: 0x973f2, 0x2c: 0x973f0,
+      0x32: 0x973f6, 0x37: 0x973f8, 0x3c: 0x973fc, 0x44: 0x973e6, 0x4b: 0x973ea,
+      0x57: 0x97404, 0x5d: 0x97400, 0x64: 0x97406, 0x6a: 0x973e0, 0x85: 0x94494,
+      0x97: 0x97404, 0x9d: 0x97400, 0xa4: 0x97406, 0xab: 0x94494}),
+    ('fill_byte_pattern', 'runtime/runtime_text_and_fill.asm', 'runtime_text_and_fill.bin', 0x62de0, 49, {}),
+    ('fill_dword_pattern', 'runtime/runtime_text_and_fill.asm', 'runtime_text_and_fill.bin', 0x62e17, 108, {}),
+    ('__MemAllocator', 'runtime/memallocator.asm', 'memallocator.bin', 0x64f9e, 168, {}),
+    ('__MemFree', 'runtime/memallocator.asm', 'memallocator.bin', 0x65046, 267, {}),
+    ('timer_irq', 'runtime/timer_hardware.asm', 'timer_hardware.bin', 0x64cfd, 114, {0x13: 0x96526, 0x2c: 0x96526, 0x34: 0x94516, 0x3b: 0x9451a, 0x42: 0x9450e, 0x50: 0x9651e, 0x56: 0x94508, 0x63: 0x94516, 0x6a: 0x96526}),
+    ('install_timer_vector', 'runtime/timer_hardware.asm', 'timer_hardware.bin', 0x64db5, 187, {0x11: 0x94508, 0x18: 0x9450c, 0x1f: 0x94512, 0x25: 0x96528, 0x3a: 0x9652c, 0x4f: 0x944fc, 0x56: 0x94500, 0x61: 0x64cfd, 0x77: 0x944fc, 0x7e: 0x94500, 0x8d: 0x64cfd}),
+    ('restore_timer_vector', 'runtime/timer_hardware.asm', 'timer_hardware.bin', 0x64ec8, 124, {0xe: 0x96528, 0x23: 0x9652c, 0x37: 0x94500, 0x3d: 0x944fc, 0x50: 0x94500, 0x56: 0x944fc}),
+    ('chain_original_timer', 'runtime/timer_hardware.asm', 'timer_hardware.bin', 0x64f44, 89, {0x2: 0x96528, 0x10: 0x96526, 0x18: 0x9651e, 0x25: 0x94516, 0x2a: 0x96522, 0x31: 0x9651e, 0x38: 0x944fc, 0x40: 0x94500, 0x49: 0x96522, 0x50: 0x9651e}),
+    ('strcpy_', 'runtime/dos_helpers.asm', 'dos_helpers.bin', 0x60333, 31, {}),
+    ('_cstart_', 'runtime/cstart.asm', 'cstart.bin', 0x5ff08, 716, CSTART_POINTERS),
+    ('draw_sprite_horizontal_unrolled_', 'engine/draw_sprite_horizontal_unrolled.asm', 'draw_sprite_horizontal_unrolled.bin', 0x75120, 271,
+     {17: 0x75220, 26: 0x75174}),
+    ('draw_sprite_horizontal_masked_', 'engine/draw_sprite_horizontal_masked.asm', 'draw_sprite_horizontal_masked.bin', 0x75250, 84,
+     {13: 0x75299}),
+    ('draw_sprite_horizontal_reverse_', 'engine/draw_sprite_horizontal_reverse.asm', 'draw_sprite_horizontal_reverse.bin', 0x75310, 159,
+     {}),
+    ('code_base_trap', 'engine/code_entry_helpers.asm', 'code_entry_helpers.bin', 0x10000, 16, {}),
+    ('slopevlin_', 'engine/grou_raster.asm', 'grou_raster.bin', 0x74f70, 261, SLOPEVLIN_POINTERS),
+    *((name, 'engine/grouscan.asm', 'grouscan.bin', address, size,
+       {site + 0x5f1f8 - address: target for site, target in GROUSCAN_POINTERS.items()
+        if address <= site + 0x5f1f8 < address + size})
+      for name, address, size in GROUSCAN_PARTS),
+    ('__init_80x87', 'runtime/ini87386.asm', 'ini87386.bin', 0x6ad8e, 39, {}),
+    ('__CHP', 'runtime/chp.asm', 'chp.bin', 0x60304, 29, {}),
+    ('setupslopevlin2_', 'engine/slope2set.asm', 'slope2set.bin', 0x74e70, 71, {2: 478940, 8: 478969, 14: 478948, 20: 478981, 26: 478925, 32: 478960, 38: 478992, 60: 478919, 66: 478954}),
+    ('slopevlin2_', 'engine/slope2.asm', 'slope2.bin', 0x74ec0, 90, {16: 3173028, 22: 3173032, 51: 3173036, 63: 3173040}),
+    ('sethlinesizes_', 'engine/hspan.asm', 'hspan.bin', 0x73ff0, 157, {1: 475604, 6: 475630, 11: 475410, 18: 475484, 23: 475524, 28: 475557, 33: 475607, 39: 475488, 45: 475528, 51: 475561, 57: 475698, 63: 475729, 69: 475763, 75: 475800, 81: 475491, 87: 475531, 93: 475564, 99: 475721, 105: 475755, 111: 475792, 117: 475826, 134: 475700, 140: 475731, 146: 475771, 152: 475802}),
+    ('hlineasm4_', 'engine/hspan.asm', 'hspan.bin', 0x74150, 380, {31: 3173028, 37: 3173032, 71: 3173028, 77: 3173032, 104: 3173028, 110: 3173032, 152: 3173028, 160: 475706, 165: 475737, 170: 475780, 175: 475808, 182: 3173032, 189: 475712, 194: 475743, 199: 475786, 204: 475814}),
+    ('strcat_', 'runtime/strcat.asm', 'strcat.bin', 0x60223, 55, {}),
+    ('mvlineasm4_', 'engine/mvcol4.asm', 'mvcol4.bin', 0x74660, 631, {2: 2199616, 8: 2199620, 13: 477066, 19: 477033, 24: 2199624, 30: 2199628, 35: 476998, 41: 476992, 46: 2199568, 52: 2199572, 57: 477076, 63: 477049, 68: 2199576, 74: 2199580, 79: 477013, 85: 477019, 90: 2199584, 96: 2199588, 105: 477060, 111: 477043, 116: 2199592, 122: 2199596, 127: 476986, 133: 476980, 141: 2199600, 147: 2199604, 153: 2199608, 159: 2199612, 171: 3173036, 326: 477152, 338: 3173036, 350: 2199600, 356: 2199604, 362: 2199608, 368: 2199612}),
+    ('vlineasm4_', 'engine/vcol4.asm', 'vcol4.bin', 0x74510, 331, {2: 2199584, 8: 2199588, 13: 476634, 19: 476646, 24: 2199592, 30: 2199596, 35: 476692, 41: 476686, 46: 2199616, 52: 2199620, 57: 476652, 63: 476640, 68: 2199624, 74: 2199628, 79: 476698, 85: 476680, 90: 2199568, 96: 2199572, 101: 476669, 107: 476658, 112: 2199576, 118: 2199580, 123: 476710, 129: 476704, 140: 3173296, 147: 476723, 153: 2199600, 159: 2199604, 165: 2199608, 171: 2199612, 307: 2199600, 313: 2199604, 319: 2199608, 325: 2199612}),
+    ('prevlineasm1_', 'engine/pvcol1.asm', 'pvcol1.bin', 0x74320, 22, {}),
+    ('vlineasm1_', 'engine/vcol1.asm', 'vcol1.bin', 0x74340, 39, {}),
+    ('mvlineasm1_', 'engine/mvcol1.asm', 'mvcol1.bin', 0x74370, 39, {}),
+    ('spritevline_', 'engine/sprcol.asm', 'sprcol.bin', 0x74910, 56, {}),
+    ('mspritevline_', 'engine/msprcol.asm', 'msprcol.bin', 0x74980, 60, {}),
+    ('tspritevline_', 'engine/tsprcol.asm', 'tsprcol.bin', 0x749f0, 85, {}),
+    ('tvlineasm2_', 'engine/tvline2.asm', 'tvline2.bin', 0x74d50, 286, {5: 478702, 10: 3173028, 15: 478708, 21: 478714, 27: 478723, 32: 3173032, 39: 478737, 44: 478642, 50: 478786, 60: 478810, 66: 478776, 71: 478666, 274: 3173028, 280: 3173032}),
+    ('__GETDS', 'runtime/getds.asm', 'getds.bin', 0x601d4, 9, {4: 0x601dd}),
+    ('tvlineasm1_', 'engine/tvline.asm', 'tvline.bin', 0x744d0, 60, {8: 0x744ef}),
+    ('mhline_', 'engine/mhline.asm', 'mhline.bin', 0x74a80, 80,
+     {1: 0x74b4a, 6: 0x74b63, 11: 0x74aec, 16: 0x306aac, 21: 0x74b24,
+      26: 0x74b75, 31: 0x74b7d, 36: 0x74b9d, 41: 0x74b00, 46: 0x306aa4,
+      51: 0x74b37, 56: 0x74b50, 61: 0x306aa8, 66: 0x74b44, 71: 0x74b5d}),
+    ('mhlineskipmodify_', 'engine/mhline.asm', 'mhline.bin', 0x74ad0, 225,
+     {22: 0x306aa4, 34: 0x306aa8}),
+    ('thline_', 'engine/thline.asm', 'thline.bin', 0x74bf0, 80,
+     {1: 0x74cb0, 6: 0x74cc9, 11: 0x74c5e, 16: 0x306aac, 21: 0x74cdf,
+      26: 0x74cf6, 31: 0x74c72, 36: 0x306aa4, 41: 0x74c9d, 46: 0x74cb6,
+      51: 0x306aa8, 56: 0x74caa, 61: 0x74cc3}),
+    ('thlineskipmodify_', 'engine/thline.asm', 'thline.bin', 0x74c40, 210,
+     {24: 0x306aa4, 36: 0x306aa8}),
+]
+NON_ROUTINE_UNITS = [
+    ('code_padding_5ff05', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x5ff05, 3, {}),
+    ('code_padding_60321', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x60321, 1, {}),
+    ('code_padding_6439b', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x6439b, 1, {}),
+    ('code_padding_64cfb', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x64cfb, 1, {}),
+    ('code_padding_67571', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x67571, 1, {}),
+    ('code_padding_67a41', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x67a41, 3, {}),
+    ('code_padding_67afa', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x67afa, 2, {}),
+    ('code_padding_6a391', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x6a391, 1, {}),
+    ('code_padding_6a605', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x6a605, 1, {}),
+    ('code_padding_6a8e7', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x6a8e7, 1, {}),
+    ('code_padding_6ad8d', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x6ad8d, 1, {}),
+    ('code_padding_6bdb7', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x6bdb7, 1, {}),
+    ('code_padding_6dcfa', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x6dcfa, 2, {}),
+    ('code_padding_6e78d', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x6e78d, 1, {}),
+    ('code_padding_73fe8', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x73fe8, 8, {}),
+    ('code_padding_7408d', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x7408d, 3, {}),
+    ('code_padding_740dc', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x740dc, 4, {}),
+    ('code_padding_74104', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x74104, 12, {}),
+    ('code_padding_74142', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x74142, 14, {}),
+    ('code_padding_742cc', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x742cc, 4, {}),
+    ('code_padding_742ef', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x742ef, 1, {}),
+    ('code_padding_7430a', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x7430a, 6, {}),
+    ('code_padding_74316', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x74316, 10, {}),
+    ('code_padding_74336', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x74336, 10, {}),
+    ('code_padding_74367', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x74367, 9, {}),
+    ('code_padding_74397', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x74397, 9, {}),
+    ('code_padding_743ce', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x743ce, 2, {}),
+    ('code_padding_7444f', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x7444f, 1, {}),
+    ('code_padding_744cf', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x744cf, 1, {}),
+    ('code_padding_7450c', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x7450c, 4, {}),
+    ('code_padding_7465b', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x7465b, 5, {}),
+    ('code_padding_748d7', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x748d7, 9, {}),
+    ('code_padding_7490e', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x7490e, 2, {}),
+    ('code_padding_74948', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x74948, 8, {}),
+    ('code_padding_7497e', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x7497e, 2, {}),
+    ('code_padding_749bc', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x749bc, 4, {}),
+    ('code_padding_749ee', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x749ee, 2, {}),
+    ('code_padding_74a45', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x74a45, 11, {}),
+    ('code_padding_74a74', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x74a74, 12, {}),
+    ('code_padding_74bb1', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x74bb1, 15, {}),
+    ('code_padding_74be4', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x74be4, 12, {}),
+    ('code_padding_74d12', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x74d12, 14, {}),
+    ('code_padding_74d43', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x74d43, 13, {}),
+    ('code_padding_74e6e', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x74e6e, 2, {}),
+    ('code_padding_74eb7', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x74eb7, 9, {}),
+    ('code_padding_74f1a', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x74f1a, 6, {}),
+    ('code_padding_74f65', 'runtime/remaining_code_padding.asm', 'remaining_code_padding.bin', 0x74f65, 11, {}),
+    ('raster_alignment_75075', 'engine/sprite_raster_alignment.asm', 'sprite_raster_alignment.bin', 0x75075, 11, {}),
+    ('raster_alignment_75112', 'engine/sprite_raster_alignment.asm', 'sprite_raster_alignment.bin', 0x75112, 14, {}),
+    ('raster_alignment_7522f', 'engine/sprite_raster_alignment.asm', 'sprite_raster_alignment.bin', 0x7522f, 1, {}),
+    ('raster_alignment_7524e', 'engine/sprite_raster_alignment.asm', 'sprite_raster_alignment.bin', 0x7524e, 2, {}),
+    ('raster_alignment_752a4', 'engine/sprite_raster_alignment.asm', 'sprite_raster_alignment.bin', 0x752a4, 12, {}),
+    ('raster_alignment_75307', 'engine/sprite_raster_alignment.asm', 'sprite_raster_alignment.bin', 0x75307, 9, {}),
+    ('retrace_alignment', 'fate/wait_vertical_retrace.asm', 'wait_vertical_retrace.bin', 0x40b81, 1, {}),
+    ('byte_pixel_action_table', 'runtime/graphics_byte_device.asm', 'graphics_byte_device.bin', 0x7278a, 16,
+     {0: 0x7276a, 4: 0x71dc5, 8: 0x72765, 12: 0x71ddf}),
+    ('bitmap_action_table', 'runtime/graphics_packed_pixels.asm', 'graphics_packed_pixels.bin', 0x71e8b, 16,
+     {0: 0x73bd1, 4: 0x73c16, 8: 0x73be8, 12: 0x73bff}),
+    ('pixel_action_table', 'runtime/graphics_packed_pixels.asm', 'graphics_packed_pixels.bin', 0x71eab, 16,
+     {0: 0x71dd3, 4: 0x71dc5, 8: 0x71dca, 12: 0x71ddf}),
+    ('interrupt_vector_thunks', 'runtime/dos_interrupt_frames.asm', 'dos_interrupt_frames.bin', 0x67174, 768, {}),
+    ('extender_entry_alignment', 'runtime/fpu_exception_entries.asm', 'fpu_exception_entries.bin', 0x67ddd, 3, {}),
+    ('alternate_entry_alignment', 'runtime/fpu_exception_entries.asm', 'fpu_exception_entries.bin', 0x67e2a, 2, {}),
+    ('emulator_entry_alignment', 'runtime/fpu_exception_entries.asm', 'fpu_exception_entries.bin', 0x67e4f, 1, {}),
+    ('stack_helper_separator', 'runtime/stack_checks.asm', 'stack_checks.bin', 0x6700f, 1, {}),
+    ('step_up_80_fragment_length', 'runtime/graphics_planar_device.asm', 'graphics_planar_device.bin', 0x7221f, 1, {}),
+    ('step_down_80_fragment_length', 'runtime/graphics_planar_device.asm', 'graphics_planar_device.bin', 0x72224, 1, {}),
+    ('step_up_40_fragment_length', 'runtime/graphics_planar_device.asm', 'graphics_planar_device.bin', 0x72229, 1, {}),
+    ('step_down_40_fragment_length', 'runtime/graphics_planar_device.asm', 'graphics_planar_device.bin', 0x7222e, 1, {}),
+    ('step_byte_up_320_fragment_length', 'runtime/graphics_byte_device.asm', 'graphics_byte_device.bin', 0x7276e, 1, {}),
+    ('step_byte_down_320_fragment_length', 'runtime/graphics_byte_device.asm', 'graphics_byte_device.bin', 0x72776, 1, {}),
+    ('step_byte_left_fragment_length', 'runtime/graphics_byte_device.asm', 'graphics_byte_device.bin', 0x7277e, 1, {}),
+    ('step_byte_right_fragment_length', 'runtime/graphics_byte_device.asm', 'graphics_byte_device.bin', 0x72781, 1, {}),
+    ('step_byte_up_100_fragment_length', 'runtime/graphics_banked_device.asm', 'graphics_banked_device.bin', 0x72a80, 1, {}),
+    ('step_byte_down_100_fragment_length', 'runtime/graphics_banked_device.asm', 'graphics_banked_device.bin', 0x72a85, 1, {}),
+    ('toupper_padding', 'runtime/runtime_text_and_fill.asm', 'runtime_text_and_fill.bin', 0x62ddc, 4, {}),
+    ('fill_alignment', 'runtime/runtime_text_and_fill.asm', 'runtime_text_and_fill.bin', 0x62e11, 6, {}),
+
+    ('getds_selector', 'runtime/getds_selector.asm', 'getds_selector.bin', 0x601dd, 3, {}),
+]
+NON_ROUTINE_KINDS = {'toupper_padding': 'zero padding before fill routines', 'fill_alignment': 'NOP padding between fill routines', 'getds_selector': 'initialized selector and alignment in CODE'}
+NON_ROUTINE_KINDS.update({name: 'length marker for C-replaced planar callback' for name in (
+    'step_up_80_fragment_length', 'step_down_80_fragment_length',
+    'step_up_40_fragment_length', 'step_down_40_fragment_length',
+)})
+NON_ROUTINE_KINDS.update({name: 'length marker for C-replaced byte callback' for name in (
+    'step_byte_up_320_fragment_length', 'step_byte_down_320_fragment_length',
+    'step_byte_left_fragment_length', 'step_byte_right_fragment_length',
+    'step_byte_up_100_fragment_length', 'step_byte_down_100_fragment_length',
+)})
+PUBLIC_ENTRIES = {
+    'step_banked_up_128': 0x72a8b,
+    'step_banked_down_128': 0x72aa4,
+    'step_banked_left': 0x72abd,
+    'step_banked_right': 0x72ad5,
+    'step_banked_up_640': 0x72aed,
+    'step_banked_down_640': 0x72b06,
+    'step_banked_up_800': 0x72b1f,
+    'step_banked_down_800': 0x72b38,
+    'step_banked_up_1024': 0x72b51,
+    'step_banked_down_1024': 0x72b6a,
+    'and_byte_pixel': 0x72765,
+    'replace_byte_pixel': 0x7276a,
+    'step_up_80': 0x72220,
+    'step_down_80': 0x72225,
+    'step_up_40': 0x7222a,
+    'step_down_40': 0x7222f,
+    'plot_planar_pixel': 0x72242,
+    'spritevline_': 0x7492c, 'mspritevline_': 0x749a0,
+    'plot_xor': 0x71dc5,
+    'plot_and': 0x71dca,
+    'plot_replace': 0x71dd3,
+    'plot_or': 0x71ddf,
+    'shift_right_variable': 0x71de4,
+    'shift_right_one': 0x71ded,
+    'shift_left_variable': 0x71df6,
+    'shift_left_one': 0x71dff,
+    'step_cga_up': 0x71e08,
+    'step_cga_up_alternate': 0x71e28,
+}
+NON_ROUTINE_KINDS['retrace_alignment'] = 'alignment before retrace routine'
+NON_ROUTINE_KINDS['raster_alignment_75075'] = 'alignment between raster routines'
+NON_ROUTINE_KINDS['raster_alignment_75112'] = 'alignment between raster routines'
+NON_ROUTINE_KINDS['raster_alignment_7522f'] = 'alignment between raster routines'
+NON_ROUTINE_KINDS['raster_alignment_7524e'] = 'alignment between raster routines'
+NON_ROUTINE_KINDS['raster_alignment_752a4'] = 'alignment between raster routines'
+NON_ROUTINE_KINDS['raster_alignment_75307'] = 'alignment between raster routines'
+NON_ROUTINE_KINDS['interrupt_vector_thunks'] = 'indexed interrupt instruction thunks'
+
+NON_ROUTINE_KINDS.update({
+    symbol: 'inter-routine alignment or zero fill'
+    for symbol, *_ in NON_ROUTINE_UNITS if symbol.startswith('code_padding_')
+})
+
+def padding_slices():
+    """The flat padding file follows the order of its remaining CODE gaps."""
+    sizes = [(name, size) for name, _, binary, _, size, _ in NON_ROUTINE_UNITS
+             if binary == 'remaining_code_padding.bin']
+    total = sum(size for _, size in sizes)
+    offset = 0
+    for name, size in sizes:
+        yield name, (offset, total)
+        offset += size
+
+
+GROUP_SLICES = {
+    **dict(padding_slices()),
+    'raster_alignment_75075': (0, 49),
+    'raster_alignment_75112': (11, 49),
+    'raster_alignment_7522f': (25, 49),
+    'raster_alignment_7524e': (26, 49),
+    'raster_alignment_752a4': (28, 49),
+    'raster_alignment_75307': (40, 49),
+    'retrace_alignment': (0, 24),
+    'draw_banked_span': (0, 315),
+    'draw_patterned_banked_span': (49, 315),
+    'blit_banked_pixels': (105, 315),
+    'capture_banked_pixels': (161, 315),
+    'scan_banked_pixels_left': (215, 315),
+    'scan_banked_pixels_right': (261, 315),
+    'select_indexed_b2_bank': (0, 588),
+    'select_segment_bank_3cd_shift3': (45, 588),
+    'select_segment_bank_3cd': (80, 588),
+    'select_segment_bank_3df': (115, 588),
+    'select_sequencer_0e_bank': (150, 588),
+    'select_extended_10_bank': (188, 588),
+    'select_sequencer_06_bank': (234, 588),
+    'select_crtc_35_bank': (279, 588),
+    'step_byte_up_100_fragment_length': (330, 588),
+    'step_byte_down_100_fragment_length': (335, 588),
+    'step_banked_up_128': (340, 588),
+    'step_banked_down_128': (365, 588),
+    'step_banked_left': (390, 588),
+    'step_banked_right': (414, 588),
+    'step_banked_up_640': (438, 588),
+    'step_banked_down_640': (463, 588),
+    'step_banked_up_800': (488, 588),
+    'step_banked_down_800': (513, 588),
+    'step_banked_up_1024': (538, 588),
+    'step_banked_down_1024': (563, 588),
+    'and_byte_pixel': (0, 466),
+    'replace_byte_pixel': (5, 466),
+    'step_byte_up_320_fragment_length': (10, 466),
+    'step_byte_down_320_fragment_length': (18, 466),
+    'step_byte_left_fragment_length': (26, 466),
+    'step_byte_right_fragment_length': (29, 466),
+    'read_byte_pixel': (32, 466),
+    'byte_pixel_action_table': (38, 466),
+    'draw_byte_span': (54, 466),
+    'draw_patterned_byte_span': (84, 466),
+    'blit_byte_pixels': (150, 466),
+    'copy_byte_pixels': (196, 466),
+    'scan_byte_pixels_left': (205, 466),
+    'scan_byte_pixels_right': (240, 466),
+    'select_vbe_bank': (262, 466),
+    'select_sequencer_bank': (307, 466),
+    'select_graphics_controller_bank': (430, 466),
+    'scan_interleaved_left': (0, 365),
+    'scan_four_planes_left': (79, 365),
+    'scan_interleaved_right': (140, 365),
+    'scan_four_planes_right': (258, 365),
+    'capture_interleaved_planes': (0, 469),
+    'capture_even_planes': (60, 469),
+    'capture_four_planes': (84, 469),
+    'prepare_planar_capture': (107, 469),
+    'capture_plane': (125, 469),
+    'draw_planar_span': (171, 469),
+    'draw_patterned_planar_span': (284, 469),
+    'write_interleaved_planes': (0, 387),
+    'write_even_planes': (104, 387),
+    'write_four_planes': (127, 387),
+    'prepare_planar_write': (149, 387),
+    'write_plane': (182, 387),
+    'write_plane_head': (278, 387),
+    'write_plane_tail': (364, 387),
+    'plot_planar_pixel': (267, 361),
+    'read_even_planes': (289, 361),
+    'read_interleaved_planes': (297, 361),
+    'read_four_planes': (315, 361),
+    'draw_mono_span': (0, 635),
+    'draw_patterned_mono_span': (16, 635),
+    'draw_two_bit_span': (168, 635),
+    'draw_patterned_two_bit_span': (195, 635),
+    'scan_packed_pixels_left': (414, 635),
+    'scan_mono_pixels_right': (458, 635),
+    'scan_two_bit_pixels_right': (544, 635),
+    'plot_xor': (0, 247),
+    'plot_and': (5, 247),
+    'plot_replace': (14, 247),
+    'plot_or': (26, 247),
+    'shift_right_variable': (31, 247),
+    'shift_right_one': (40, 247),
+    'shift_left_variable': (49, 247),
+    'shift_left_one': (58, 247),
+    'step_cga_up': (67, 247),
+    'step_cga_up_alternate': (99, 247),
+    'read_mono_pixel': (131, 247),
+    'read_two_bit_pixel': (146, 247),
+    'blit_two_bit_with_action': (161, 247),
+    'blit_two_bit': (185, 247),
+    'bitmap_action_table': (199, 247),
+    'select_bitmap_action': (215, 247),
+    'pixel_action_table': (231, 247),
+    'replace_masked_byte': (24, 234),
+    'replace_byte_run': (39, 234),
+    'and_masked_byte': (65, 234),
+    'blit_bitmap_bits': (77, 234),
+    'double_to_float': (0, 506),
+    'float_subtract': (76, 506),
+    'float_add': (86, 506),
+    'float_multiply': (259, 506),
+    'float_divide': (378, 506),
+    'square_root_extended': (0, 236),
+    'evaluate_polynomial_in_place': (204, 236),
+    'exp2_minus_one': (40, 508),
+    'exp2_factors': (0, 508),
+    'sine_coefficients': (0, 737),
+    'cosine_coefficients': (90, 737),
+    'trig_coefficient_skip': (180, 737),
+    'trig_reduce_and_evaluate': (198, 737),
+    'sine_extended': (701, 737),
+    'cosine_extended': (711, 737),
+    'tangent_extended': (724, 737),
+    'log_denominator': (0, 627),
+    'log_numerator': (30, 627),
+    'log2_one_plus': (70, 627),
+    'log2_multiply': (95, 627),
+    'log2_extended': (162, 627),
+    'dispatch_interrupt_registers': (62, 1052),
+    'load_interrupt_registers': (118, 1052),
+    'dispatch_interrupt_extended': (155, 1052),
+    'load_interrupt_extended': (232, 1052),
+    'interrupt_vector_thunks': (284, 1052),
+    'start_real_mode_audio_service': (1003, 1331),
+    'stop_real_mode_audio_service': (1111, 1331),
+    'map_audio_physical_region': (1188, 1331),
+    'free_audio_selector': (1242, 1331),
+    'driver_command_11': (1284, 1331),
+    'copy_driver_record': (692, 1331),
+    'allocate_dos_paragraphs': (892, 1331),
+    'probe_windows_driver_value': (481, 1331),
+    'read_driver_command_table': (138, 1331),
+    'release_dos_buffer': (0, 101),
+    'copy_far_driver_interface_raw': (43, 101),
+    'read_driver_image': (0, 49),
+    'write_segment_buffer': (42, 49),
+    'allocate_driver_memory': (0, 319),
+    'release_driver_memory': (172, 319),
+    'get_driver_alias': (226, 319),
+    'lock_memory_region': (0, 122),
+    'unlock_memory_region': (61, 122),
+    'evaluate_polynomial': (0, 154),
+    'evaluate_odd_polynomial': (82, 154),
+    'pack_integer_with_sign_flag': (0, 85),
+    'floor_extended_to_int32': (5, 85),
+    'partial_remainder': (0, 225),
+    'reduce_significands': (102, 225),
+    'fxtract': (0, 214),
+    'fscale': (101, 214),
+    'frstor': (0, 114),
+    'fnsave': (71, 114),
+    'dispatch_fnop': (0, 72),
+    'dispatch_sign_test': (8, 72),
+    'dispatch_constant': (16, 72),
+    'dispatch_d9_stack': (24, 72),
+    'dispatch_d9_math': (32, 72),
+    'dispatch_fucompp': (40, 72),
+    'dispatch_fpu_control': (48, 72),
+    'dispatch_fcompp': (56, 72),
+    'dispatch_fnstsw': (64, 72),
+    'divide_extended': (0, 763),
+    'divide_significands': (42, 763),
+    'multiply_extended': (469, 763),
+    'multiply_significands': (511, 763),
+    'subtract_extended': (0, 468),
+    'add_extended': (14, 468),
+    'add_extended_stack': (56, 468),
+    'add_significands': (104, 468),
+
+    'fiadd_m16int': (0, 542),
+    'fimul_m16int': (33, 542),
+    'ficom_m16int': (66, 542),
+    'ficomp_m16int': (96, 542),
+    'fisub_m16int': (126, 542),
+    'fisubr_m16int': (159, 542),
+    'fidiv_m16int': (192, 542),
+    'fidivr_m16int': (225, 542),
+    'fild_m16int': (258, 542),
+    'fist_m16int': (318, 542),
+    'fistp_m16int': (390, 542),
+
+    'fld_m64real': (345, 607),
+
+    'fiadd_m32int': (0, 396),
+    'fimul_m32int': (31, 396),
+    'ficom_m32int': (62, 396),
+    'ficomp_m32int': (90, 396),
+    'fisub_m32int': (118, 396),
+    'fisubr_m32int': (149, 396),
+    'fidiv_m32int': (180, 396),
+    'fidivr_m32int': (211, 396),
+    'fild_m32int': (242, 396),
+    'fist_m32int': (300, 396),
+    'extend_integer': (0, 198),
+    'extend_double': (70, 198),
+    'pack_signed_integer': (0, 111),
+    'pack_unsigned_integer': (5, 111),
+
+    'pack_single': (0, 326),
+    'pack_double': (127, 326),
+    'fadd_m32real': (0, 462),
+    'fmul_m32real': (31, 462),
+    'fcom_m32real': (62, 462),
+    'fcomp_m32real': (90, 462),
+    'fsub_m32real': (118, 462),
+    'fsubr_m32real': (149, 462),
+    'fdiv_m32real': (180, 462),
+    'fdivr_m32real': (211, 462),
+    'fld_m32real': (242, 462),
+    'fst_m32real': (300, 462),
+    'fstp_m32real': (317, 462),
+    'fldenv': (334, 462),
+    'fldcw': (364, 462),
+    'fnstenv': (428, 462),
+    'fnstcw': (448, 462),
+
+    'round_single_significand': (0, 298),
+    'round_double_significand': (60, 298),
+    'update_flags_and_pop': (110, 298),
+    'update_condition_flags': (192, 298),
+    'signal_x87_exception': (220, 298),
+
+    'address_eax': (0, 255),
+    'address_ecx': (6, 255),
+    'address_edx': (12, 255),
+    'address_ebx': (18, 255),
+    'address_esp': (24, 255),
+    'address_absolute': (32, 255),
+    'address_esi': (38, 255),
+    'address_edi': (44, 255),
+    'address_eax_disp8': (50, 255),
+    'address_ecx_disp8': (58, 255),
+    'address_edx_disp8': (66, 255),
+    'address_ebx_disp8': (74, 255),
+    'address_esp_disp8': (82, 255),
+    'address_ebp_disp8': (92, 255),
+    'address_esi_disp8': (102, 255),
+    'address_edi_disp8': (110, 255),
+    'address_eax_disp32': (118, 255),
+    'address_ecx_disp32': (127, 255),
+    'address_edx_disp32': (136, 255),
+    'address_ebx_disp32': (145, 255),
+    'address_esp_disp32': (154, 255),
+    'address_ebp_disp32': (165, 255),
+    'address_esi_disp32': (176, 255),
+    'address_edi_disp32': (185, 255),
+    'address_sib': (194, 255),
+    'skip_memory_operation': (250, 255),
+
+
+    'extender_exception_entry': (0, 148),
+    'extender_entry_alignment': (33, 148),
+    'alternate_exception_entry': (36, 148),
+    'alternate_entry_alignment': (110, 148),
+    'emulator_exception_entry': (112, 148),
+    'emulator_entry_alignment': (147, 148),
+
+
+    'runtime_init': (0, 603),
+    'install_fpu_handler': (48, 603),
+    'build_interrupt_gate': (251, 603),
+    'install_extender_vector': (280, 603),
+    'enable_extender_emulation': (357, 603),
+    'runtime_fini': (389, 603),
+    'restore_extender_vector': (511, 603),
+    'restore_extender_emulation': (570, 603),
+
+    'stack_helper_separator': (9, 82),
+    'step_up_80_fragment_length': (233, 361),
+    'step_down_80_fragment_length': (238, 361),
+    'step_up_40_fragment_length': (243, 361),
+    'step_down_40_fragment_length': (248, 361),
+    'save_stack_selector': (10, 82),
+    'check_stack': (18, 82),
+    'check_stack_space': (37, 82),
+    'report_stack_overflow': (67, 82),
+
+    'dos_exec': (397, 603),
+
+
+
+
+
+
+
+
+
+
+    'access_': (190, 399),
+
+    'toupper_padding': (14, 676),
+    'fill_byte_pattern': (18, 676),
+    'fill_alignment': (67, 676),
+    'fill_dword_pattern': (73, 676),
+
+
+
+
+
+
+
+    '__MemAllocator': (0, 435),
+    '__MemFree': (168, 435),
+
+
+
+    'timer_irq': (0, 673),
+    'install_timer_vector': (184, 673),
+    'restore_timer_vector': (459, 673),
+    'chain_original_timer': (583, 673),
+
+
+
+    'strcpy_': (17, 233),
+                'slopevlin_': (80, 341), 'sethlinesizes_': (0, 732), 'hlineasm4_': (352, 732), 'mhline_': (0, 305), 'mhlineskipmodify_': (80, 305),
+                'thline_': (0, 290), 'thlineskipmodify_': (80, 290)}
+
+# The slope renderer packs its NASM sections in part order.
+_group_size = sum(size for _, _, size in GROUSCAN_PARTS)
+_group_offset = 0
+for _name, _, _size in GROUSCAN_PARTS:
+    GROUP_SLICES[_name] = (_group_offset, _group_size)
+    _group_offset += _size
+
+DATA_POINTER_SITES = {
+
+
+    'load_video_settings': (18, 44, 83, 95, 125, 143, 148, 153, 158, 163, 168, 174,),
+    'draw_banked_span': (31, 39),
+    'draw_patterned_banked_span': (36, 44),
+    'blit_banked_pixels': (36, 44),
+    'capture_banked_pixels': (34, 42),
+    'scan_banked_pixels_left': (30, 38),
+    'scan_banked_pixels_right': (38, 46),
+    'select_indexed_b2_bank': (3, 11),
+    'select_segment_bank_3cd_shift3': (3, 11),
+    'select_segment_bank_3cd': (3, 11),
+    'select_segment_bank_3df': (3, 11),
+    'select_sequencer_0e_bank': (3, 11),
+    'select_extended_10_bank': (3, 11, 19),
+    'select_sequencer_06_bank': (3, 11),
+    'select_crtc_35_bank': (3, 11, 20),
+    'step_banked_up_128': (11, 19),
+    'step_banked_down_128': (11, 19),
+    'step_banked_left': (10, 18),
+    'step_banked_right': (10, 18),
+    'step_banked_up_640': (11, 19),
+    'step_banked_down_640': (11, 19),
+    'step_banked_up_800': (11, 19),
+    'step_banked_down_800': (11, 19),
+    'step_banked_up_1024': (11, 19),
+    'step_banked_down_1024': (11, 19),
+    'draw_byte_span': (4,),
+    'draw_patterned_byte_span': (14, 30),
+    'blit_byte_pixels': (9, 25),
+    'select_vbe_bank': (3, 11, 21),
+    'select_sequencer_bank': (3, 11, 21, 85, 105),
+    'select_graphics_controller_bank': (3, 11),
+    'draw_planar_span': (68,),
+    'draw_patterned_planar_span': (59, 100, 165),
+    'write_plane': (33,),
+    'draw_patterned_mono_span': (6, 29, 93),
+    'draw_patterned_two_bit_span': (47, 76, 143),
+    'select_bitmap_action': (4,),
+    'blit_bitmap_bits': (68, 89, 111, 140),
+    'service_audio_driver': tuple(site for site, target in AUDIO_SERVICE_POINTERS.items() if target >= 0x80000),
+    'start_real_mode_audio_service': (13, 58, 67),
+    'stop_real_mode_audio_service': (13, 58),
+    'copy_driver_record': (16, 25, 59),
+    'allocate_driver_memory': (25, 125, 143),
+    'signal_x87_exception': (0x29,),
+    'emulate_x87_instruction': (0x68, 0xf3),
+    'runtime_init': (0x1f,),
+    'install_fpu_handler': (2, 9, 0x12, 0x19, 0x31, 0x40, 0x54, 0x78, 0x95, 0xa0, 0xaa),
+    'install_extender_vector': (0xa, 0x11, 0x17),
+    'enable_extender_emulation': (4, 0x10, 0x17),
+    'runtime_fini': (2, 0xe, 0x14, 0x32, 0x41, 0x52, 0x71),
+    'restore_extender_vector': (8, 0x10, 0x19, 0x30),
+    'restore_extender_emulation': (4, 0x13, 0x19),
+    'save_stack_selector': (3,),
+    'check_stack_space': (0xa, 0x17),
+    'report_stack_overflow': (1,),
+    'dos_exec': (0x13, 0x1a, 0x21, 0x26, 0x2c, 0x32, 0x37, 0x3c, 0x44, 0x4b,
+                 0x57, 0x5d, 0x64, 0x6a, 0x85, 0x97, 0x9d, 0xa4, 0xab),
+
+
+
+
+
+
+    'set_sample_field_2c': (29,),
+    'get_sample_field_2c': (27,),
+    'get_sample_field_58': (27,),
+    'get_sample_field_30': (27,),
+    'set_sample_field_44': (29,),
+    'get_sample_field_44': (27,),
+    'set_sample_field_34': (29,),
+    'get_sample_field_34': (27,),
+    'get_sample_field_48': (27,),
+    'get_sample_identifier': (27,),
+    'find_sample_by_identifier': (27,),
+    'read_driver_field_54': (25,),
+    'sample_is_inactive': (27,),
+
+    'service_audio_driver_0': (16,),
+    'service_audio_driver_1': (16,),
+    'service_audio_driver_2': (16,),
+    'service_audio_driver_3': (16,),
+    'service_audio_driver_4': (16,),
+    'queue_audio_sample': (27,),
+    'request_sample_stop': (27,),
+    'request_all_samples_stop': (25,),
+    'read_driver_field_1c': (25,),
+
+
+
+
+
+
+    'timer_irq': (19, 44, 52, 59, 66, 80, 86, 99, 106),
+    'install_timer_vector': (17, 24, 31, 37, 58, 79, 86, 119, 126),
+    'restore_timer_vector': (14, 35, 55, 61, 80, 86),
+    'chain_original_timer': (2, 16, 24, 37, 42, 49, 56, 64, 73, 80),
+
+
+
+                      '_cstart_': CSTART_POINTERS.keys() - {0x070, 0x19e, 0x294},
+                      'slopevlin_': (2, 8, 22, 34, 40, 48, 54, 82, 87, 113, 123, 129, 134, 142, 154, 163, 232, 250, 256),
+                      **{name: tuple(site + 0x5f1f8 - address for site in GROUSCAN_POINTERS
+                                      if address <= site + 0x5f1f8 < address + size)
+                         for name, address, size in GROUSCAN_PARTS},
+                      'slopevlin2_': {16, 22, 51, 63}, 'hlineasm4_': {37, 71, 104, 77, 110, 182, 152, 31}, 'mvlineasm4_': {2, 8, 141, 147, 24, 153, 30, 159, 171, 46, 52, 68, 74, 338, 90, 350, 96, 356, 362, 368, 116, 122}, 'vlineasm4_': {2, 8, 140, 24, 153, 30, 159, 165, 171, 46, 307, 52, 313, 319, 68, 325, 74, 90, 96, 112, 118}, 'tvlineasm2_': {10, 32, 274, 280}, 'mhline_': {16, 46, 61}, 'mhlineskipmodify_': {22, 34},
+                      'thline_': {16, 36, 51}, 'thlineskipmodify_': {24, 36}}
+
+
+
+def verify_pointer_operands(code, expected, data_sites=()):
+    """Validate raw fields independently of the loaded-target comparison."""
+    if not set(data_sites).issubset(expected):
+        raise ValueError('Unbound assembly DATA pointer metadata')
+    for offset, target in expected.items():
+        base = 0x80000 if offset in data_sites else 0x10000
+        if (offset < 0 or offset + 4 > len(code)
+                or int.from_bytes(code[offset:offset+4], 'little') + base != target):
+            raise ValueError('Assembly pointer operand differs')
+
+
+def require_disjoint(ranges):
+    ordered = sorted(ranges)
+    if any(start < 0 or end <= start for start, end in ordered):
+        raise ValueError('Invalid code range')
+    if any(left[1] > right[0] for left, right in zip(ordered, ordered[1:])):
+        raise ValueError('Overlapping source coverage')
+
+
+def c_coverage_ranges(inventory):
+    """Return contiguous C coverage without hiding overlapping placements."""
+    ranges = sorted((int(row['raw_offset'], 16), int(row['raw_offset'], 16)+row['bytes'])
+                    for row in inventory['spans']+inventory.get('non_routine_code_spans', []))
+    require_disjoint(ranges)
+    merged = []
+    for start, end in ranges:
+        if merged and merged[-1][1] == start:
+            merged[-1] = (merged[-1][0], end)
+        else:
+            merged.append((start, end))
+    return merged
+
+
+def verify(exe, directory, c_inventory):
+    if hashlib.sha256(exe).hexdigest() != TARGET_SHA256:
+        raise ValueError('Unknown FATE.EXE')
+    if c_inventory['target_sha256'] != TARGET_SHA256:
+        raise ValueError('C inventory target differs')
+    c_ranges = c_coverage_ranges(c_inventory)
+    ranges = list(c_ranges)
+    pointers = read_le_fixups(exe)['pointers']
+    rows, constants = [], []
+    non_routines = {unit[0] for unit in NON_ROUTINE_UNITS}
+    for symbol, source, filename, address, size, expected in ROUTINES+NON_ROUTINE_UNITS:
+        code = (directory/filename).read_bytes()
+        if symbol in GROUP_SLICES:
+            start, total = GROUP_SLICES[symbol]
+            if len(code) != total:
+                raise ValueError('Assembly group size differs: '+filename)
+            code = code[start:start+size]
+        entry = PUBLIC_ENTRIES.get(symbol, address)
+        if not address <= entry < address+size:
+            raise ValueError('Public entry outside verified extent: '+symbol)
+        raw = address+0x25600
+        if any(start <= raw and raw+size <= end for start, end in c_ranges):
+            continue
+        if len(code) != size or code != exe[raw:raw+size]:
+            raise ValueError(code_mismatch(symbol, code, exe[raw:raw+size], address))
+        actual = pointer_range(pointers, address, size)
+        if actual != expected:
+            raise ValueError('Assembly LE pointers differ: '+symbol+'; '
+                             + relocation_mismatch(actual, expected))
+        verify_pointer_operands(code, expected, DATA_POINTER_SITES.get(symbol, ()))
+        ranges.append((raw, raw+size))
+        row = dict(symbol=symbol, source='src/'+source, binary=filename,
+                         sha256=hashlib.sha256(code).hexdigest(), bytes=size,
+                         raw_offset=hex(raw), loaded_address=hex(address),
+                         public_entry=hex(entry),
+                         binary_offset=GROUP_SLICES.get(symbol, (0,))[0],
+                         le_pointers=len(expected))
+        if symbol in non_routines:
+            row.pop('public_entry')
+            row['kind'] = NON_ROUTINE_KINDS.get(symbol, 'declared read-only tables in CODE')
+            if symbol == 'interrupt_vector_thunks':
+                row['content'] = 'instructions'
+            constants.append(row)
+        else:
+            rows.append(row)
+    require_disjoint(ranges)
+    return dict(target_sha256=TARGET_SHA256, routines=len(rows),
+                unique_code_bytes=sum(row['bytes'] for row in rows+constants),
+                le_pointers=sum(row['le_pointers'] for row in rows+constants),
+                non_routine_code_spans=constants,
+                format='NASM flat binaries', final_linked_placement_verified=False,
+                c_inventory_used_only_for_overlap_check=True, spans=rows)
+
+
+_original=next(row for row in ROUTINES if row[0]=='spritevline_')
+ROUTINES.remove(_original)
+_name,_source,_file,_base,_size,_fields=_original
+_offset,_group=GROUP_SLICES.pop(_name,(0,_size));_data=DATA_POINTER_SITES.pop(_name,())
+if (_base,_size,_fields,_data)!=(0x74910,56,{},()):
+    raise ValueError('Unexpected spritevline split context')
+for _a,_b in ((0,0x0e),(0x1c,_size)):
+    if any(site<bound<site+4 for site in _fields for bound in (_a,_b)):
+        raise ValueError('Spritevline split divides a fixup')
+    _symbol='spritevline_asm_'+format(_a,'x')
+    ROUTINES.append((_symbol,_source,_file,_base+_a,_b-_a,
+                     {site-_a:target for site,target in _fields.items() if _a<=site<_b}))
+    GROUP_SLICES[_symbol]=(_offset+_a,_group)
+    DATA_POINTER_SITES[_symbol]=tuple(site-_a for site in _data if _a<=site<_b)
+
+_original=next(row for row in ROUTINES if row[0]=='mspritevline_')
+ROUTINES.remove(_original)
+_name,_source,_file,_base,_size,_fields=_original
+_offset,_group=GROUP_SLICES.pop(_name,(0,_size));_data=DATA_POINTER_SITES.pop(_name,())
+if (_base,_size,_fields,_data)!=(0x74980,60,{},()):
+    raise ValueError('Unexpected mspritevline split context')
+for _a,_b in ((0,0x0e),(0x20,_size)):
+    if any(site<bound<site+4 for site in _fields for bound in (_a,_b)):
+        raise ValueError('Mspritevline split divides a fixup')
+    _symbol='mspritevline_asm_'+format(_a,'x')
+    ROUTINES.append((_symbol,_source,_file,_base+_a,_b-_a,
+                     {site-_a:target for site,target in _fields.items() if _a<=site<_b}))
+    GROUP_SLICES[_symbol]=(_offset+_a,_group)
+    DATA_POINTER_SITES[_symbol]=tuple(site-_a for site in _data if _a<=site<_b)
+
+_original_extend=next(row for row in ROUTINES if row[0]=='extend_single')
+ROUTINES.remove(_original_extend)
+_name,_source,_file,_base,_size,_fields=_original_extend
+_offset,_group=GROUP_SLICES.pop(_name,(0,_size));_data=DATA_POINTER_SITES.pop(_name,())
+if (_base,_size)!=(0x69d9e,69) or _fields or _data:
+    raise ValueError('Unexpected extend_single context')
+for _a,_b in ((0,0x39),(0x42,_size)):
+    _symbol='extend_single_'+format(_a,'x')
+    ROUTINES.append((_symbol,_source,_file,_base+_a,_b-_a,{}))
+    GROUP_SLICES[_symbol]=(_offset+_a,_group)
+    DATA_POINTER_SITES[_symbol]=()
+
+_original_round=next(row for row in ROUTINES if row[0]=='round_single_significand')
+ROUTINES.remove(_original_round)
+_name,_source,_file,_base,_size,_fields=_original_round
+_offset,_group=GROUP_SLICES.pop(_name,(0,_size));_data=DATA_POINTER_SITES.pop(_name,())
+if (_base,_size)!=(0x67f84,60) or _fields or _data:
+    raise ValueError('Unexpected round_single_significand context')
+for _a,_b in ((0,0x2e),(0x37,_size)):
+    _symbol='round_single_significand_'+format(_a,'x')
+    ROUTINES.append((_symbol,_source,_file,_base+_a,_b-_a,{}))
+    GROUP_SLICES[_symbol]=(_offset+_a,_group)
+    DATA_POINTER_SITES[_symbol]=()
+_address_absolute=next(row for row in ROUTINES if row[0]=='address_absolute')
+ROUTINES.remove(_address_absolute)
+
+_cosine_extended=next(row for row in ROUTINES if row[0]=='cosine_extended')
+if (_cosine_extended[3],_cosine_extended[4])!=(0x6a8cd,13):
+    raise ValueError('Unexpected cosine wrapper span')
+ROUTINES.remove(_cosine_extended)
+
+_tangent_extended=next(row for row in ROUTINES if row[0]=='tangent_extended')
+if (_tangent_extended[3],_tangent_extended[4])!=(0x6a8da,13):
+    raise ValueError('Unexpected tangent wrapper span')
+ROUTINES.remove(_tangent_extended)
+
+# Native C store helpers own these runs; retain each surrounding ASM slice.
+_native_c_store_c_fixups = {
+    'mhline_': {
+        0x00: {1: 0x74b4a, 6: 0x74b63, 11: 0x74aec, 16: 0x306aac,
+               21: 0x74b24, 26: 0x74b75, 31: 0x74b7d,
+               36: 0x74b9d, 41: 0x74b00, 46: 0x306aa4, 51: 0x74b37,
+               56: 0x74b50, 61: 0x306aa8, 66: 0x74b44, 71: 0x74b5d},
+    },
+    'thline_': {
+        0x00: {1: 0x74cb0, 6: 0x74cc9, 11: 0x74c5e, 16: 0x306aac,
+               21: 0x74cdf, 26: 0x74cf6, 31: 0x74c72, 36: 0x306aa4,
+               41: 0x74c9d, 46: 0x74cb6, 51: 0x306aa8, 56: 0x74caa,
+               61: 0x74cc3},
+    },
+    'sethlinesizes_': {
+        0x00: {1: 475604, 6: 475630, 11: 475410},
+        0x11: {18: 475484, 23: 475524, 28: 475557, 33: 475607,
+               39: 475488, 45: 475528, 51: 475561, 57: 475698,
+               63: 475729, 69: 475763, 75: 475800, 81: 475491,
+               87: 475531, 93: 475564, 99: 475721, 105: 475755,
+               111: 475792, 117: 475826},
+        0x84: {134: 475700, 140: 475731, 146: 475771, 152: 475802},
+    },
+}
+
+_native_c_store_data_sites = {
+    'mhline_': {0x00: {16, 46, 61}},
+    'thline_': {0x00: {16, 36, 51}},
+    'sethlinesizes_': {0x00: set(), 0x11: set(), 0x84: set()},
+}
+
+_native_c_store_splits = (
+    ('mhline_', (0x74a80, 80, 0, 305), ((0x00, 0x4b),)),
+    ('thline_', (0x74bf0, 80, 0, 290), ((0x00, 0x41),)),
+    ('partial_remainder', (0x6a209, 102, 0, 225), ((0x54, 0x5d),)),
+    ('partial_remainder_retained_0', (0x6a209, 0x54, 0, 225), ((0x29, 0x32),)),
+    ('trig_reduce_and_evaluate', (0x6a6cc, 503, 198, 737), ((0x42, 0x4b),)),
+    ('evaluate_polynomial_in_place', (0x6abb0, 32, 204, 236), ((0x14, 0x1d),)),
+    ('exp2_minus_one', (0x6a910, 468, 40, 508), ((0x168, 0x171), (0x1a3, 0x1ac))),
+    ('exp2_minus_one_retained_0', (0x6a910, 0x168, 40, 508), ((0x7f, 0x88),)),
+    ('log2_multiply', (0x6a3f1, 67, 95, 627), ((0x34, 0x3d),)),
+    ('log2_extended', (0x6a434, 465, 162, 627),
+     ((0x6d, 0x76), (0xc5, 0xce), (0x1c2, 0x1cb))),
+    ('reduced_arctangent', (0x6a0a6, 355, 0, 355), ((0x6c, 0x75), (0xf9, 0x102))),
+    ('evaluate_odd_polynomial', (0x6ac22, 72, 82, 154), ((0x3b, 0x44),)),
+    ('trig_reduce_and_evaluate_retained_4b', (0x6a717, 428, 273, 737),
+     ((0x19b, 0x1a4),)),
+    ('divide_extended', (0x697d3, 42, 0, 763), ((0x1e, 0x27),)),
+    ('multiply_extended', (0x699a8, 42, 469, 763), ((0x1e, 0x27),)),
+    ('add_extended', (0x69574, 42, 14, 468), ((0x1e, 0x27),)),
+    ('add_extended_stack', (0x6959e, 48, 56, 468), ((0x22, 0x2b),)),
+    ('extend_integer', (0x69b92, 70, 0, 198), ((0x3a, 0x43),)),
+    ('round_double_significand', (0x67fc0, 50, 60, 298), ((0x20, 0x2d),)),
+    ('compare_extended', (0x6973a, 153, 0, 153),
+     ((0x01, 0x06), (0x0b, 0x12), (0x18, 0x1c), (0x21, 0x28), (0x2a, 0x2e))),
+    ('sethlinesizes_', (0x73ff0, 157, 0, 732),
+     ((0x00, 0x0f), (0x11, 0x79), (0x84, 0x9c))),
+)
+for _owner, _expected, _cuts in _native_c_store_splits:
+    _original = next(row for row in ROUTINES if row[0] == _owner)
+    ROUTINES.remove(_original)
+    _name, _source, _file, _base, _size, _fields = _original
+    _offset, _group = GROUP_SLICES.pop(_name, (0, _size))
+    _data = DATA_POINTER_SITES.pop(_name, ())
+    if (_base, _size, _offset, _group) != _expected:
+        raise ValueError('Unexpected native C store owner span: ' + _owner)
+    _previous = 0
+    _retained = []
+    for _begin, _end in _cuts:
+        if not _previous <= _begin < _end < _size:
+            raise ValueError('Invalid native C store range: ' + _owner)
+        if any(site < edge < site + 4 for site in _fields for edge in (_begin, _end)):
+            raise ValueError('Native C store split bisects an LE pointer: ' + _owner)
+        _expected_c_fixups = _native_c_store_c_fixups.get(_owner, {}).get(_begin, {})
+        _actual_c_fixups = {site: target for site, target in _fields.items()
+                            if _begin <= site < _end}
+        if _actual_c_fixups != _expected_c_fixups:
+            raise ValueError('Unexpected C-owned LE fixup set: ' + _owner)
+        if any(site < edge < site + 4 for site in _data for edge in (_begin, _end)):
+            raise ValueError('Native C store split bisects a DATA pointer: ' + _owner)
+        _actual_c_data_sites = {site for site in _data if _begin <= site < _end}
+        _expected_data_sites = _native_c_store_data_sites.get(_owner, {}).get(
+            _begin, set(_expected_c_fixups))
+        if _actual_c_data_sites != _expected_data_sites:
+            raise ValueError('Unexpected C-owned DATA fixup set: ' + _owner)
+        if _previous < _begin:
+            _retained.append((_previous, _begin))
+        _previous = _end
+    if _previous < _size:
+        _retained.append((_previous, _size))
+    for _a, _b in _retained:
+        _symbol = _owner + '_retained_' + format(_a, 'x')
+        _pointers = {site - _a: target for site, target in _fields.items() if _a <= site < _b}
+        ROUTINES.append((_symbol, _source, _file, _base + _a, _b - _a, _pointers))
+        GROUP_SLICES[_symbol] = (_offset + _a, _group)
+        DATA_POINTER_SITES[_symbol] = tuple(site - _a for site in _data if _a <= site < _b)
+
+
+
+
+_original = next(row for row in ROUTINES if row[0] == 'vlineasm4_')
+ROUTINES.remove(_original)
+_name, _source, _file, _base, _size, _fields = _original
+_offset, _group = GROUP_SLICES.pop(_name, (0, _size))
+_data = DATA_POINTER_SITES.pop(_name, ())
+_vline_begin, _vline_end = 1, 133
+_vline_sites = {2, 8, 13, 19, 24, 30, 35, 41, 46, 52, 57, 63,
+                68, 74, 79, 85, 90, 96, 101, 107, 112, 118, 123, 129}
+if (_base, _size) != (0x74510, 331) or _fields.keys() & set(range(_vline_begin, _vline_end)) != _vline_sites:
+    raise ValueError('Unexpected vlineasm4 C patch boundary/fixups')
+for _a, _b in ((0, _vline_begin), (_vline_end, _size)):
+    _symbol = _name + '_retained_' + format(_a, 'x')
+    ROUTINES.append((_symbol, _source, _file, _base + _a, _b - _a,
+                     {site - _a: target for site, target in _fields.items() if _a <= site < _b}))
+    GROUP_SLICES[_symbol] = (_offset + _a, _group)
+    DATA_POINTER_SITES[_symbol] = tuple(site - _a for site in _data if _a <= site < _b)
+
+
+_original = next(row for row in ROUTINES if row[0] == 'mvlineasm4_')
+ROUTINES.remove(_original)
+_name, _source, _file, _base, _size, _fields = _original
+_offset, _group = GROUP_SLICES.pop(_name, (0, _size))
+_data = DATA_POINTER_SITES.pop(_name, ())
+_mvline_begin, _mvline_end = 1, 89
+_mvline_sites = {2, 8, 13, 19, 24, 30, 35, 41, 46, 52, 57, 63, 68, 74, 79, 85}
+if (_base, _size) != (0x74660, 631) or _fields.keys() & set(range(_mvline_begin, _mvline_end)) != _mvline_sites:
+    raise ValueError('Unexpected mvlineasm4 C patch boundary/fixups')
+for _a, _b in ((0, _mvline_begin), (_mvline_end, _size)):
+    _symbol = _name + '_retained_' + format(_a, 'x')
+    ROUTINES.append((_symbol, _source, _file, _base + _a, _b - _a,
+                     {site - _a: target for site, target in _fields.items() if _a <= site < _b}))
+    GROUP_SLICES[_symbol] = (_offset + _a, _group)
+    DATA_POINTER_SITES[_symbol] = tuple(site - _a for site in _data if _a <= site < _b)
+
+
+_original = next(row for row in ROUTINES if row[0] == 'start_real_mode_audio_service')
+ROUTINES.remove(_original)
+_name, _source, _file, _base, _size, _fields = _original
+_offset, _group = GROUP_SLICES.pop(_name)
+_data = DATA_POINTER_SITES.pop(_name)
+_audio_start_cuts = ((0x11, 0x1f), (0x23, 0x2d))
+if ((_base, _size, _offset, _group) != (0x66a2c, 108, 1003, 1331)
+        or _fields != {0x0d: 0x96ba0, 0x3a: 0x96ba0, 0x43: 0x96ba0}
+        or _data != (0x0d, 0x3a, 0x43)):
+    raise ValueError('Unexpected real-mode audio start owner/fixups')
+_cursor = 0
+for _a, _b in _audio_start_cuts:
+    if not _cursor < _a < _b < _size:
+        raise ValueError('Invalid real-mode audio start C slice')
+    if any(site < edge < site + 4 for site in _fields for edge in (_a, _b)):
+        raise ValueError('Real-mode audio start split bisects an LE fixup')
+    if any(_a <= site < _b for site in _fields) or any(_a <= site < _b for site in _data):
+        raise ValueError('Real-mode audio start C slice unexpectedly owns a fixup')
+    _symbol = _name + '_retained_' + format(_cursor, 'x')
+    ROUTINES.append((_symbol, _source, _file, _base + _cursor, _a - _cursor,
+                     {site - _cursor: target for site, target in _fields.items()
+                      if _cursor <= site < _a}))
+    GROUP_SLICES[_symbol] = (_offset + _cursor, _group)
+    DATA_POINTER_SITES[_symbol] = tuple(site - _cursor for site in _data
+                                        if _cursor <= site < _a)
+    _cursor = _b
+_symbol = _name + '_retained_' + format(_cursor, 'x')
+ROUTINES.append((_symbol, _source, _file, _base + _cursor, _size - _cursor,
+                 {site - _cursor: target for site, target in _fields.items()
+                  if _cursor <= site < _size}))
+GROUP_SLICES[_symbol] = (_offset + _cursor, _group)
+DATA_POINTER_SITES[_symbol] = tuple(site - _cursor for site in _data
+                                    if _cursor <= site < _size)
+
+
+_original = next(row for row in ROUTINES if row[0] == 'stop_real_mode_audio_service')
+ROUTINES.remove(_original)
+_name, _source, _file, _base, _size, _fields = _original
+_offset, _group = GROUP_SLICES.pop(_name)
+_data = DATA_POINTER_SITES.pop(_name)
+_audio_stop_cuts = ((0x11, 0x1f), (0x23, 0x2d))
+if ((_base, _size, _offset, _group) != (0x66a98, 77, 1111, 1331)
+        or _fields != {0x0d: 0x96ba0, 0x3a: 0x96ba0}
+        or _data != (0x0d, 0x3a)):
+    raise ValueError('Unexpected real-mode audio stop owner/fixups')
+_cursor = 0
+for _a, _b in _audio_stop_cuts:
+    if not _cursor < _a < _b < _size:
+        raise ValueError('Invalid real-mode audio stop C slice')
+    if any(site < edge < site + 4 for site in _fields for edge in (_a, _b)):
+        raise ValueError('Real-mode audio stop split bisects an LE fixup')
+    if any(_a <= site < _b for site in _fields) or any(_a <= site < _b for site in _data):
+        raise ValueError('Real-mode audio C slice unexpectedly owns a fixup')
+    _symbol = _name + '_retained_' + format(_cursor, 'x')
+    ROUTINES.append((_symbol, _source, _file, _base + _cursor, _a - _cursor,
+                     {site - _cursor: target for site, target in _fields.items()
+                      if _cursor <= site < _a}))
+    GROUP_SLICES[_symbol] = (_offset + _cursor, _group)
+    DATA_POINTER_SITES[_symbol] = tuple(site - _cursor for site in _data
+                                        if _cursor <= site < _a)
+    _cursor = _b
+_symbol = _name + '_retained_' + format(_cursor, 'x')
+ROUTINES.append((_symbol, _source, _file, _base + _cursor, _size - _cursor,
+                 {site - _cursor: target for site, target in _fields.items()
+                  if _cursor <= site < _size}))
+GROUP_SLICES[_symbol] = (_offset + _cursor, _group)
+DATA_POINTER_SITES[_symbol] = tuple(site - _cursor for site in _data
+                                    if _cursor <= site < _size)
+
+# Register-base address helpers are supplied by the matching C group.
+for _name in ('address_eax', 'address_ecx', 'address_edx', 'address_ebx',
+              'address_esi', 'address_edi', 'address_esp',
+              'address_esp_disp8', 'address_ebp_disp8', 'address_esp_disp32',
+              'address_ebp_disp32'):
+    _row = next(row for row in ROUTINES if row[0] == _name)
+    ROUTINES.remove(_row)
+    GROUP_SLICES.pop(_name, None)
+    DATA_POINTER_SITES.pop(_name, None)
+
+
+def _split_assembly_c_slices(symbol, c_slices, label, c_relocations=None):
+    """Split one flat NASM routine around exact C placements."""
+    row = next(row for row in ROUTINES if row[0] == symbol)
+    ROUTINES.remove(row)
+    _, source, binary, base, size, fields = row
+    binary_base, binary_size = GROUP_SLICES.pop(symbol, (0, size))
+    data_sites = set(DATA_POINTER_SITES.pop(symbol, ()))
+    c_relocations = c_relocations or {}
+    transferred = set()
+    cursor = 0
+
+    def keep(start, end, suffix):
+        if start >= end:
+            return
+        name = f'{symbol}_{label}_{suffix}'
+        pointers = {}
+        for site, target in fields.items():
+            if site < end and site + 4 > start:
+                if not start <= site or site + 4 > end:
+                    raise ValueError('C slice split crosses a relocation field')
+                pointers[site - start] = target
+        ROUTINES.append((name, source, binary, base + start, end - start, pointers))
+        GROUP_SLICES[name] = (binary_base + start, binary_size)
+        DATA_POINTER_SITES[name] = tuple(site - start for site in data_sites
+                                          if start <= site and site + 4 <= end)
+
+    for index, (start, end) in enumerate(c_slices):
+        if not 0 <= cursor <= start < end <= size:
+            raise ValueError('Invalid or overlapping C slice range')
+        keep(cursor, start, f'retained_{index}')
+        for site, target in fields.items():
+            if site < end and site + 4 > start:
+                if not start <= site or site + 4 > end or c_relocations.get(site) != target:
+                    raise ValueError(f'C slice overlaps unverified relocation {symbol} {site:#x} {target:#x}')
+                transferred.add(site)
+        if any(start <= site < end and site not in transferred for site in data_sites):
+            raise ValueError('C slice overlaps unverified assembly DATA pointer metadata')
+        name = f'{symbol}_{label}_c_{index}'
+        ROUTINES.append((name, source, binary, base + start, end - start, {}))
+        GROUP_SLICES[name] = (binary_base + start, binary_size)
+        DATA_POINTER_SITES[name] = ()
+        cursor = end
+    keep(cursor, size, 'retained_suffix')
+    if transferred != set(c_relocations):
+        raise ValueError('Unused C relocation authorization')
+
+
+# Reuse compiler-generated fragments while retaining their original flat bins.
+_split_assembly_c_slices('strcat_', ((0, 7), (7, 10), (10, 25), (31, 45), (47, 48), (48, 49), (49, 55)), 'intrinsic')
+_split_assembly_c_slices('strcpy_', ((0, 28),), 'copy')
+_split_assembly_c_slices('__MemFree', ((0xa, 0x23), (0x23, 0x42), (0x42, 0x68), (0x6a, 0x71), (0x71, 0x78), (0x85, 0x9d), (0x9d, 0xa7), (0xa7, 0xbe), (0xbe, 0xdd), (0xdd, 0xee), (0xee, 0x106)), 'update')
+_split_assembly_c_slices('__MemAllocator', ((10, 31), (0x1f, 0x33), (0x33, 0x4f), (0x53, 0x63), (0x63, 0x81), (0x81, 0x96), (0x96, 0x9e)), 'c')
+
+# Keep the original SS prefixes around the compiled selector stores.
+
+# The complete packed blit wrappers are supplied by C.
+for _symbol in ('blit_two_bit_', 'blit_two_bit_with_action_'):
+    from verify_c_leaf import LEAVES as _c_leaves
+    _raw, _size = _c_leaves[_symbol]
+    _row = next(row for row in ROUTINES if row[1] == 'runtime/graphics_packed_pixels.asm'
+                and row[3] == _raw - 0x25600 and row[4] == _size)
+    _split_assembly_c_slices(_row[0], ((0, _size),), 'blit_wrapper')
+
+# Both packed-pixel readers are now supplied by reordered C spans.
+for _raw in (0x97447, 0x97456):
+    _base = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[1] == 'runtime/graphics_packed_pixels.asm'
+                and row[3] == _base and row[4] == 15)
+    _split_assembly_c_slices(_row[0], ((0, 3), (3, 8), (8, 15)), 'packed_read')
+
+# Reuse the same VGA controller port setup in planar drawing and scans.
+for _source, _lo in (
+        ('runtime/graphics_planar_device.asm', 0x72277),
+        ('runtime/graphics_planar_scan.asm', 0x72648),
+        ('runtime/graphics_planar_scan.asm', 0x726fb)):
+    _row = next(row for row in ROUTINES if row[1] == _source
+                and row[3] <= _lo and _lo + 6 <= row[3] + row[4])
+    _split_assembly_c_slices(_row[0], ((_lo - _row[3], _lo + 6 - _row[3]),), 'controller_port')
+
+for _source, _lo, _hi, _label in (
+):
+    _row = next(row for row in ROUTINES if row[1] == _source
+                and row[3] <= _lo and _hi <= row[3] + row[4])
+    _split_assembly_c_slices(_row[0], ((_lo - _row[3], _hi - _row[3]),), _label)
+
+
+_split_assembly_c_slices('replace_byte_run', ((0, 3), (5, 11), (13, 26)), 'copy')
+
+_split_assembly_c_slices('capture_even_planes', ((0, 24),), 'capture')
+
+_split_assembly_c_slices('capture_four_planes', ((0, 11), (11, 16), (16, 18), (20, 23)), 'capture')
+
+_split_assembly_c_slices('prepare_planar_capture', ((0, 18),), 'prepare')
+_split_assembly_c_slices('scan_interleaved_left', ((2, 7),), 'controller_port')
+_split_assembly_c_slices('scan_interleaved_right', ((2, 7),), 'controller_port')
+_split_assembly_c_slices('prepare_planar_write', ((0, 33),), 'prepare')
+_split_assembly_c_slices('write_plane_tail', ((4, 23),), 'mask')
+_split_assembly_c_slices('capture_plane', ((0, 3), (7, 20), (22, 41), (43, 46)), 'plane')
+_split_assembly_c_slices('capture_interleaved_planes', ((0, 9), (9, 48), (52, 55), (57, 60)), 'interleaved')
+_split_assembly_c_slices('draw_planar_span', ((0x2e, 0x38), (0x3a, 0x40), (0x5a, 0x5d), (0x5d, 0x71)), 'finish')
+_split_assembly_c_slices('step_cga_up', ((1, 20), (22, 32)), 'step')
+_split_assembly_c_slices('step_cga_up_alternate', ((1, 20), (22, 32)), 'step')
+_split_assembly_c_slices('draw_patterned_planar_span',
+    ((0x54, 0x5e), (0x60, 0x69), (0x6b, 0x79), (0x79, 0x7a), (0x7c, 0x88), (0x88, 0x89),
+     (0x8b, 0x8e), (0x90, 0xaa), (0xac, 0xb0), (0xb0, 0xb7), (0xb7, 0xb9)),
+    'tail', {0x64: 0x96c95, 0xa5: 0x96c95})
+
+_split_assembly_c_slices('select_crtc_35_bank',
+    ((0x1f, 0x21), (0x21, 0x32), (0x32, 0x33)), 'crtc')
+
+_split_assembly_c_slices('fill_dword_pattern',
+    ((4, 6), (8, 10), (13, 14), (25, 30), (30, 31), (31, 37), (42, 48), (48, 49), (49, 52), (52, 55), (66, 74), (74, 77), (86, 88), (91, 92), (94, 96), (99, 100), (102, 104), (107, 108)), 'dword')
+
+_split_assembly_c_slices('fill_byte_pattern',
+    ((6, 8), (10, 12), (12, 13), (20, 23), (23, 28), (34, 36), (45, 48), (48, 49)), 'bytes')
+
+_row = next(row for row in ROUTINES if row[0] == 'check_stack_space')
+_split_assembly_c_slices(_row[0], ((6, 14), (0x14, 0x1b)), 'stack_bounds',
+                         {0xa: 0x9447c, 0x17: 0x96c50})
+
+_split_assembly_c_slices('report_stack_overflow', ((0, 15),), 'overflow_report', {1: 0x96c52})
+
+# Native C implements these individual operations in double_to_float.
+_split_assembly_c_slices('double_to_float',
+    ((1, 7), (0x11, 0x16), (0x1b, 0x21), (0x23, 0x29)), 'narrowing')
+
+_narrow_row = next(row for row in ROUTINES if row[1] == 'runtime/software_float_arithmetic.asm'
+                   and row[3] <= 0x73cf5 and 0x73d10 <= row[3] + row[4])
+_split_assembly_c_slices(_narrow_row[0],
+    tuple((0x73cca + lo - _narrow_row[3], 0x73cca + hi - _narrow_row[3])
+          for lo, hi in ((0x2b, 0x31), (0x39, 0x3b), (0x3b, 0x3d),
+                         (0x3f, 0x44), (0x44, 0x46))), 'narrow_fields')
+
+# Watcom saves and restores EBX in the narrowing helper.
+for _start, _end in ((0x73cca, 0x73ccb), (0x73cd5, 0x73cd7),
+                     (0x73cfb, 0x73cfd), (0x73d07, 0x73d09)):
+    _row = next(row for row in ROUTINES if row[1] == 'runtime/software_float_arithmetic.asm'
+                and row[3] <= _start and _end <= row[3] + row[4])
+    _split_assembly_c_slices(_row[0], ((_start - _row[3], _end - _row[3]),), 'save_ebx')
+
+_split_assembly_c_slices('floor_extended_to_int32',
+                         ((0, 1), (4, 5), (0x27, 0x2c), (0x35, 0x36),
+                          (0x41, 0x42), (0x4b, 0x4d), (0x4d, 0x50)), 'floor_model')
+
+_split_assembly_c_slices('classify_x87', ((0x7a, 0x7e),), 'explicit_bit')
+_split_assembly_c_slices('round_single_significand_0', ((0x23, 0x2e),), 'overflow_store')
+_split_assembly_c_slices('round_single_significand_0_overflow_store_retained_0',
+                         ((4, 12), (0x1a, 0x21)), 'round_model')
+_split_assembly_c_slices('pack_single', ((5, 13),), 'round_mask_setup')
+_single_row = next(row for row in ROUTINES if row[1] == 'runtime/fpu_pack_real.asm'
+                   and row[3] <= 0x69c79 and 0x69c85 <= row[3] + row[4])
+_split_assembly_c_slices(_single_row[0],
+    ((0x69c79 - _single_row[3], 0x69c7e - _single_row[3]),
+     (0x69c80 - _single_row[3], 0x69c85 - _single_row[3])), 'single_model')
+_split_assembly_c_slices('pack_double',
+    ((0x0c, 0x11), (0x1c, 0x21), (0x26, 0x2b), (0x3b, 0x40),
+     (0x63, 0x68), (0x6a, 0x6e), (0xb1, 0xb6)), 'double_model')
+_split_assembly_c_slices('round_to_integer',
+    ((0x39, 0x3b), (0x4b, 0x4d), (0x7e, 0x80), (0x90, 0x96), (0x96, 0x99),
+     (0xa9, 0xac), (0xe3, 0xe6), (0x117, 0x11e)), 'round_integer_model')
+_split_assembly_c_slices('pack_unsigned_integer',
+                         ((0x2c, 0x2f), (0x58, 0x5a), (0x5d, 0x62)), 'integer_model')
+
+_split_assembly_c_slices('round_double_significand_retained_0', ((4, 11), (0x14, 0x1a)), 'double_model')
+
+_split_assembly_c_slices('arctangent', ((0x29, 0x3c),), 'clear_extended')
+
+_split_assembly_c_slices('square_root_extended', ((0x1f, 0x36),), 'indefinite')
+
+_split_assembly_c_slices('square_root_extended_indefinite_retained_0', ((5, 9), (9, 12), (12, 14)), 'extended_fields')
+
+from extended_field_placements import LOAD_GROUPS, FIELD_SIZES
+for _raw, _fields in LOAD_GROUPS:
+    _start = _raw - 0x25600
+    _lengths = [FIELD_SIZES[field] for field in _fields]
+    _row = next((row for row in ROUTINES if row[1].startswith('runtime/fpu_')
+                and row[3] <= _start and _start + sum(_lengths) <= row[3] + row[4]), None)
+    if _row is None:
+        raise ValueError(f'No assembly owner for extended fields at {_raw:#x}')
+    _cuts = []
+    _pos = _start - _row[3]
+    for _length in _lengths:
+        _cuts.append((_pos, _pos + _length))
+        _pos += _length
+    _split_assembly_c_slices(_row[0], _cuts, 'field_reads')
+
+from verify_c_leaf import X87_ADDRESS_PLACEMENTS
+SPLIT_ENTRY_POINTS = {}
+_address_cuts = {}
+for _raw, _, _ in X87_ADDRESS_PLACEMENTS:
+    _start = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[1].startswith('runtime/fpu_')
+                and row[3] <= _start and _start + 4 <= row[3] + row[4])
+    _address_cuts.setdefault(_row[0], []).append((_start - _row[3], _start + 4 - _row[3]))
+for _name, _cuts in _address_cuts.items():
+    _row = next(row for row in ROUTINES if row[0] == _name)
+    SPLIT_ENTRY_POINTS.setdefault(_name, _row[3])
+    _split_assembly_c_slices(_name, sorted(_cuts), 'slot_address')
+    if min(start for start, _ in _cuts) == 0:
+        continue
+    _retained = f'{_name}_slot_address_retained_0'
+    _index = next(i for i, row in enumerate(ROUTINES) if row[0] == _retained)
+    ROUTINES[_index] = (_name, *ROUTINES[_index][1:])
+    GROUP_SLICES[_name] = GROUP_SLICES.pop(_retained)
+    DATA_POINTER_SITES[_name] = DATA_POINTER_SITES.pop(_retained)
+
+_row = next(row for row in ROUTINES if row[0] == 'extend_double')
+_split_assembly_c_slices('extend_double', tuple(
+    (start - 0x25600 - _row[3], start + size - 0x25600 - _row[3])
+    for start, size in ((0x8f248, 5), (0x8f252, 4))), 'extended_store')
+_retained = 'extend_double_extended_store_retained_0'
+_index = next(i for i, row in enumerate(ROUTINES) if row[0] == _retained)
+ROUTINES[_index] = ('extend_double', *ROUTINES[_index][1:])
+GROUP_SLICES['extend_double'] = GROUP_SLICES.pop(_retained)
+DATA_POINTER_SITES['extend_double'] = DATA_POINTER_SITES.pop(_retained)
+
+from verify_c_leaf import WORD_OP_SITES
+_word_cuts = {}
+for _raw, _ in WORD_OP_SITES:
+    _start = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[1].startswith(('runtime/fpu_', 'runtime/software_float'))
+                and row[3] <= _start and _start + 2 <= row[3] + row[4])
+    _word_cuts.setdefault(_row[0], []).append((_start - _row[3], _start + 2 - _row[3]))
+for _name, _cuts in _word_cuts.items():
+    _split_assembly_c_slices(_name, sorted(_cuts), 'word_op')
+    _retained = f'{_name}_word_op_retained_0'
+    _index = next(i for i, row in enumerate(ROUTINES) if row[0] == _retained)
+    ROUTINES[_index] = (_name, *ROUTINES[_index][1:])
+    GROUP_SLICES[_name] = GROUP_SLICES.pop(_retained)
+    DATA_POINTER_SITES[_name] = DATA_POINTER_SITES.pop(_retained)
+
+from verify_c_leaf import EXPONENT_BIAS_SITES
+for _raw, _ in EXPONENT_BIAS_SITES:
+    _start = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[1].startswith('runtime/fpu_')
+                and row[3] <= _start and _start + 5 <= row[3] + row[4])
+    _name = _row[0]
+    _split_assembly_c_slices(_name, ((_start - _row[3], _start + 5 - _row[3]),), 'exponent_bias')
+    if _start > _row[3]:
+        _retained = f'{_name}_exponent_bias_retained_0'
+        _index = next(i for i, row in enumerate(ROUTINES) if row[0] == _retained)
+        ROUTINES[_index] = (_name, *ROUTINES[_index][1:])
+        GROUP_SLICES[_name] = GROUP_SLICES.pop(_retained)
+        DATA_POINTER_SITES[_name] = DATA_POINTER_SITES.pop(_retained)
+
+from verify_c_leaf import EXTENDED_SIGN_SITES
+_sign_cuts = {}
+for _raw, _ in EXTENDED_SIGN_SITES:
+    _start = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[1].startswith('runtime/fpu_')
+                and row[3] <= _start and _start + 4 <= row[3] + row[4])
+    _sign_cuts.setdefault(_row[0], []).append((_start - _row[3], _start + 4 - _row[3]))
+for _name, _cuts in _sign_cuts.items():
+    _split_assembly_c_slices(_name, sorted(_cuts), 'extended_sign')
+    _retained = f'{_name}_extended_sign_retained_0'
+    _index = next(i for i, row in enumerate(ROUTINES) if row[0] == _retained)
+    ROUTINES[_index] = (_name, *ROUTINES[_index][1:])
+    GROUP_SLICES[_name] = GROUP_SLICES.pop(_retained)
+    DATA_POINTER_SITES[_name] = DATA_POINTER_SITES.pop(_retained)
+
+from verify_c_leaf import EXTENDED_BIT_SITES
+_bit_cuts = {}
+for _raw, _length in EXTENDED_BIT_SITES:
+    _start = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[1].startswith(('runtime/fpu_', 'runtime/software_float'))
+                and row[3] <= _start and _start + _length <= row[3] + row[4])
+    _bit_cuts.setdefault(_row[0], []).append((_start - _row[3], _start + _length - _row[3]))
+for _name, _cuts in _bit_cuts.items():
+    _split_assembly_c_slices(_name, sorted(_cuts), 'extended_bits')
+    if min(start for start, _ in _cuts) > 0:
+        _retained = f'{_name}_extended_bits_retained_0'
+        _index = next(i for i, row in enumerate(ROUTINES) if row[0] == _retained)
+        ROUTINES[_index] = (_name, *ROUTINES[_index][1:])
+        GROUP_SLICES[_name] = GROUP_SLICES.pop(_retained)
+        DATA_POINTER_SITES[_name] = DATA_POINTER_SITES.pop(_retained)
+
+from verify_c_leaf import FP_IMMEDIATE_SITES
+_immediate_cuts = {}
+for _raw, _length in FP_IMMEDIATE_SITES:
+    _start = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[1].startswith(('runtime/fpu_', 'runtime/software_float'))
+                and row[3] <= _start and _start + _length <= row[3] + row[4])
+    _immediate_cuts.setdefault(_row[0], []).append((_start - _row[3], _start + _length - _row[3]))
+for _name, _cuts in _immediate_cuts.items():
+    _split_assembly_c_slices(_name, sorted(_cuts), 'fp_immediate')
+    if min(start for start, _ in _cuts) > 0:
+        _retained = f'{_name}_fp_immediate_retained_0'
+        _index = next(i for i, row in enumerate(ROUTINES) if row[0] == _retained)
+        ROUTINES[_index] = (_name, *ROUTINES[_index][1:])
+        GROUP_SLICES[_name] = GROUP_SLICES.pop(_retained)
+        DATA_POINTER_SITES[_name] = DATA_POINTER_SITES.pop(_retained)
+
+from verify_c_leaf import MORE_FIELD_SITES
+_more_field_cuts = {}
+for _raw, _length in MORE_FIELD_SITES:
+    _start = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[1].startswith(('runtime/fpu_', 'runtime/software_float'))
+                and row[3] <= _start and _start + _length <= row[3] + row[4])
+    _more_field_cuts.setdefault(_row[0], []).append((_start - _row[3], _start + _length - _row[3]))
+for _name, _cuts in _more_field_cuts.items():
+    _split_assembly_c_slices(_name, sorted(_cuts), 'more_fields')
+    if min(start for start, _ in _cuts) > 0:
+        _retained = f'{_name}_more_fields_retained_0'
+        _index = next(i for i, row in enumerate(ROUTINES) if row[0] == _retained)
+        ROUTINES[_index] = (_name, *ROUTINES[_index][1:])
+        GROUP_SLICES[_name] = GROUP_SLICES.pop(_retained)
+        DATA_POINTER_SITES[_name] = DATA_POINTER_SITES.pop(_retained)
+
+from verify_c_leaf import EXTENDED_STORE_SITES
+_extended_store_cuts = {}
+for _raw, _length in EXTENDED_STORE_SITES:
+    _start = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[1].startswith(('runtime/fpu_', 'runtime/software_float'))
+                and row[3] <= _start and _start + _length <= row[3] + row[4])
+    _extended_store_cuts.setdefault(_row[0], []).append((_start - _row[3], _start + _length - _row[3]))
+for _name, _cuts in _extended_store_cuts.items():
+    _split_assembly_c_slices(_name, sorted(_cuts), 'extended_store')
+    if min(start for start, _ in _cuts) > 0:
+        _retained = f'{_name}_extended_store_retained_0'
+        _index = next(i for i, row in enumerate(ROUTINES) if row[0] == _retained)
+        ROUTINES[_index] = (_name, *ROUTINES[_index][1:])
+        GROUP_SLICES[_name] = GROUP_SLICES.pop(_retained)
+        DATA_POINTER_SITES[_name] = DATA_POINTER_SITES.pop(_retained)
+
+from verify_c_leaf import _X87_EXTRA_ADDRESSES
+for _raw, _ in _X87_EXTRA_ADDRESSES:
+    _address = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[3] <= _address and _address + 4 <= row[3] + row[4])
+    if _address == _row[3]:
+        SPLIT_ENTRY_POINTS[_row[0]] = _address
+    _split_assembly_c_slices(_row[0], ((_address - _row[3], _address + 4 - _row[3]),), f'slot_address_{_raw:x}')
+
+_row = next(row for row in ROUTINES if row[3] <= 0x697a5 and 0x697aa <= row[3] + row[4])
+_split_assembly_c_slices(_row[0], ((0x697a5 - _row[3], 0x697aa - _row[3]),), 'unordered_result')
+
+from verify_c_leaf import _EXTENDED_COMPARE_FIELDS
+for _symbol, _raw, *_ in _EXTENDED_COMPARE_FIELDS:
+    _address = _raw - 0x25600
+    _size = __import__('verify_c_leaf').LEAVES[_symbol][1]
+    _row = next(row for row in ROUTINES if row[3] <= _address and _address + _size <= row[3] + row[4])
+    if _address == _row[3]:
+        SPLIT_ENTRY_POINTS[_row[0]] = _address
+    _split_assembly_c_slices(_row[0], ((_address - _row[3], _address + _size - _row[3]),),
+                             f'compare_field_{_raw:x}')
+
+from verify_c_leaf import _EXTENDED_COMPARE_EQUALITIES
+for _symbol, _raw, _, _lo, _hi, _ in _EXTENDED_COMPARE_EQUALITIES:
+    _address = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[3] <= _address and _address + _hi - _lo <= row[3] + row[4])
+    if _address == _row[3]:
+        SPLIT_ENTRY_POINTS[_row[0]] = _address
+    _split_assembly_c_slices(_row[0], ((_address - _row[3], _address + _hi - _lo - _row[3]),),
+                             f'compare_equal_{_raw:x}')
+
+from verify_c_leaf import _EXTENDED_HIGH_BIT_SITES
+for _raw in _EXTENDED_HIGH_BIT_SITES:
+    _address = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[3] <= _address and _address + 5 <= row[3] + row[4])
+    if _address == _row[3]:
+        SPLIT_ENTRY_POINTS[_row[0]] = _address
+    _split_assembly_c_slices(_row[0], ((_address - _row[3], _address + 5 - _row[3]),),
+                             f'high_bit_{_raw:x}')
+
+_address = 0x8f1ec - 0x25600
+_row = next(row for row in ROUTINES if row[3] <= _address and _address + 5 <= row[3] + row[4])
+if _address == _row[3]:
+    SPLIT_ENTRY_POINTS[_row[0]] = _address
+_split_assembly_c_slices(_row[0], ((_address - _row[3], _address + 5 - _row[3]),),
+                         'binary64_exponent_limit')
+
+for _raw, _size in ((0x8f192, 1), (0x8f1a2, 1), (0x8f1a3, 1), (0x8f1ab, 1), (0x8f1d5, 3)):
+    _address = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[3] <= _address and _address + _size <= row[3] + row[4])
+    if _address == _row[3]:
+        SPLIT_ENTRY_POINTS[_row[0]] = _address
+    _split_assembly_c_slices(_row[0], ((_address - _row[3], _address + _size - _row[3]),),
+                             f'integer_frame_{_raw:x}')
+
+for _raw in (0x8f39e, 0x8f39f, 0x8f3e0, 0x8f3e1, 0x8f3e2):
+    _address = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[3] <= _address and _address + 1 <= row[3] + row[4])
+    if _address == _row[3]:
+        SPLIT_ENTRY_POINTS[_row[0]] = _address
+    _split_assembly_c_slices(_row[0], ((_address - _row[3], _address + 1 - _row[3]),),
+                             f'single_frame_{_raw:x}')
+
+# The signed floor conversion reads the high exponent byte into BH.
+_address = 0x8f0d4 - 0x25600
+_row = next(row for row in ROUTINES if row[3] <= _address and _address + 3 <= row[3] + row[4])
+if _address == _row[3]:
+    SPLIT_ENTRY_POINTS[_row[0]] = _address
+_split_assembly_c_slices(_row[0], ((_address - _row[3], _address + 3 - _row[3]),), 'sign_byte')
+
+# Width limits and sign extraction in integer packing.
+for _raw, _size in ((0x8f124, 2), (0x8f129, 2), (0x8f12b, 3)):
+    _address = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[3] <= _address and _address + _size <= row[3] + row[4])
+    if _address == _row[3]:
+        SPLIT_ENTRY_POINTS[_row[0]] = _address
+    _split_assembly_c_slices(_row[0], ((_address - _row[3], _address + _size - _row[3]),),
+                             f'integer_limit_{_raw:x}')
+
+from verify_c_leaf import RENDER_NATIVE_SLICES
+for _symbol, _raw, _public, _lo, _hi, _size, _object in RENDER_NATIVE_SLICES:
+    if _symbol == 'nextpage_signed_greater_':
+        continue  # This comparison now sits between two compiled page spans.
+    _address = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[3] <= _address and _address + _hi - _lo <= row[3] + row[4])
+    # Preserve the entry even when the first replacement lies inside the routine.
+    SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
+    _relocations = {}
+    if _public == 'select_crtc_bank_' and _lo in (2, 20):
+        _field = _address - _row[3] + (2 if _lo == 2 else 1)
+        _relocations[_field] = 0x309249
+    elif _public in ('action_in_ebx_', 'action_in_esi_'):
+        _relocations[_address - _row[3] + 3] = 0x96c9f
+    elif _public in ('drawing_is_replace_', 'pattern_is_opaque_'):
+        _relocations[_address - _row[3] + 2] = 0x96c9f if _public == 'drawing_is_replace_' else 0x96c95
+    elif _public == 'read_graphics_bank_':
+        _relocations[_address - _row[3] + 1] = 0x309249
+    elif _public in ('read_bank_shift_', 'bank_shift_is_sixteen_'):
+        _relocations[_address - _row[3] + 2] = 0x309248
+    _split_assembly_c_slices(_row[0], ((_address - _row[3], _address + _hi - _lo - _row[3]),),
+                             f'render_native_{_raw:x}', _relocations)
+
+# Reuse the verified C cursor steps in the two graphics renderers.
+_cursor_steps = {}
+for _raw in (630031, 630173, 631740, 631770, 631843, 631884):
+    _address = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[3] <= _address and _address + 6 <= row[3] + row[4])
+    _cursor_steps.setdefault(_row[0], []).append((_address - _row[3], _address + 6 - _row[3]))
+    SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
+for _symbol, _slices in _cursor_steps.items():
+    _split_assembly_c_slices(_symbol, tuple(sorted(_slices)), 'cursor_steps')
+
+
+
+# Packed-pixel alignment.
+_row = next(row for row in ROUTINES if row[3] <= 0x976eb - 0x25600 < row[3] + row[4])
+_start = 0x976eb - 0x25600 - _row[3]
+SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
+_split_assembly_c_slices(_row[0], ((_start, _start + 3), (_start + 5, _start + 6)), 'pixel_alignment')
+
+# Reuse the allocator's C field accessors in the free-list path.
+for _raw in (0x8a6be,):
+    _address = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[3] <= _address and _address + 3 <= row[3] + row[4])
+    _start = _address - _row[3]
+    SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
+    _split_assembly_c_slices(_row[0], ((_start, _start + 3),), 'free_heap_field_' + format(_raw, 'x'))
+
+_address = 0x9012f - 0x25600
+_row = next(row for row in ROUTINES if row[3] <= _address and _address + 5 <= row[3] + row[4])
+_start = _address - _row[3]
+SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
+_split_assembly_c_slices(_row[0], ((_start, _start + 5),), 'sqrt_special_exponent')
+
+
+
+# Native binary64 exponent assignments.
+for _raw in (0x8f1fa, 0x8f22f):
+    _address = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[3] <= _address and _address + 4 <= row[3] + row[4])
+    _start = _address - _row[3]
+    SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
+    _split_assembly_c_slices(_row[0], ((_start, _start + 4),), 'extended_exponent_' + format(_raw, 'x'))
+
+from verify_c_leaf import FP_WORD_SITES
+for _symbol, _raw, _object in FP_WORD_SITES:
+    _address = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[3] <= _address and _address + 4 <= row[3] + row[4])
+    _start = _address - _row[3]
+    SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
+    _split_assembly_c_slices(_row[0], ((_start, _start + 4),), 'fp_word_' + format(_raw, 'x'))
+
+from verify_c_leaf import FP_CONSTANT_SITES
+for _symbol, _raw in FP_CONSTANT_SITES:
+    _address = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[3] <= _address and _address + 5 <= row[3] + row[4])
+    _start = _address - _row[3]
+    SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
+    _split_assembly_c_slices(_row[0], ((_start, _start + 5),), 'fp_constant_' + format(_raw, 'x'))
+
+# Merge the selected x87 stack-top bits into the status word.
+from x87_top_placements import RAW_OFFSETS as X87_TOP_OFFSETS
+_top_groups = {}
+for _raw in X87_TOP_OFFSETS:
+    _address = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[3] <= _address and _address + 5 <= row[3] + row[4])
+    _top_groups.setdefault(_row[0], []).append((_address - _row[3], _address - _row[3] + 5))
+for _name, _ranges in _top_groups.items():
+    _row = next(row for row in ROUTINES if row[0] == _name)
+    SPLIT_ENTRY_POINTS.setdefault(_name, _row[3])
+    _split_assembly_c_slices(_name, tuple(sorted(_ranges)), 'x87_top')
+
+from x87_top_placements import CLEAR_TAG_OFFSETS, SET_TAG_OFFSETS
+for _raw in sorted(CLEAR_TAG_OFFSETS + SET_TAG_OFFSETS):
+    _address = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[3] <= _address and _address + 5 <= row[3] + row[4])
+    _start = _address - _row[3]
+    SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
+    _split_assembly_c_slices(_row[0], ((_start, _start + 5),), 'x87_tag')
+
+from x87_top_placements import TOP_TABLE_OFFSETS, CLEAR_TABLE_OFFSETS, EMPTY_TABLE_OFFSETS
+for _raw in sorted(TOP_TABLE_OFFSETS + CLEAR_TABLE_OFFSETS + EMPTY_TABLE_OFFSETS):
+    _address = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[3] <= _address and _address + 8 <= row[3] + row[4])
+    _start = _address - _row[3]
+    SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
+    _target = (0x67a52 if _raw in TOP_TABLE_OFFSETS else
+               0x67a9e if _raw in CLEAR_TABLE_OFFSETS else 0x67aa6)
+    _relocs = {_start + 4: _target} if _start + 4 in _row[5] else {}
+    _split_assembly_c_slices(_row[0], ((_start, _start + 8),), 'x87_table', _relocs)
+
+# DPMI region services load the same four stack words.
+_split_assembly_c_slices('lock_memory_region', ((12, 28),), 'dpmi_words')
+_split_assembly_c_slices('unlock_memory_region', ((12, 28),), 'dpmi_words')
+
+from x87_top_placements import STATUS_DX_OFFSETS
+for _raw in sorted(STATUS_DX_OFFSETS):
+    _address = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[3] <= _address and _address + 5 <= row[3] + row[4])
+    _start = _address - _row[3]
+    SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
+    _split_assembly_c_slices(_row[0], ((_start, _start + 5),), 'x87_status_dx')
+
+from x87_top_placements import TOP_INDEX_OFFSETS
+for _raw in TOP_INDEX_OFFSETS:
+    _address = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[3] <= _address and _address + 13 <= row[3] + row[4])
+    _start = _address - _row[3]
+    SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
+    _split_assembly_c_slices(_row[0], ((_start, _start + 13),), 'x87_top_index')
+
+from x87_top_placements import STATUS_STORE_DX_OFFSETS, TAG_MERGE_AX_OFFSETS
+for _raw in sorted(STATUS_STORE_DX_OFFSETS + TAG_MERGE_AX_OFFSETS):
+    _address = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[3] <= _address and _address + 5 <= row[3] + row[4])
+    _start = _address - _row[3]
+    SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
+    _split_assembly_c_slices(_row[0], ((_start, _start + 5),), 'x87_store_merge')
+
+from fpu_word_compare_placements import SPECIAL_CX, BOUNDARY_DX
+for _raw in sorted(SPECIAL_CX + BOUNDARY_DX):
+    _address = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[3] <= _address and _address + 5 <= row[3] + row[4])
+    _start = _address - _row[3]
+    SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
+    _split_assembly_c_slices(_row[0], ((_start, _start + 5),), 'fpu_word_compare')
+
+_address = 0x8c6aa - 0x25600
+_row = next(row for row in ROUTINES if row[3] <= _address and _address + 14 <= row[3] + row[4])
+_start = _address - _row[3]
+SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
+_split_assembly_c_slices(_row[0], ((_start, _start + 14),), 'interrupt_register_save')
+
+_address = 0x8c6df - 0x25600
+_row = next(row for row in ROUTINES if row[3] <= _address and _address + 17 <= row[3] + row[4])
+_start = _address - _row[3]
+SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
+_split_assembly_c_slices(_row[0], ((_start, _start + 17),), 'interrupt_register_load')
+
+from planar_selector_placements import PLACEMENTS as PLANAR_SELECTORS
+_selector_groups = {}
+for _raw, _size, *_ in PLANAR_SELECTORS:
+    _address = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[3] <= _address and _address + _size <= row[3] + row[4])
+    _selector_groups.setdefault(_row[0], []).append((_address - _row[3], _address - _row[3] + _size))
+for _symbol, _slices in _selector_groups.items():
+    _row = next(row for row in ROUTINES if row[0] == _symbol)
+    SPLIT_ENTRY_POINTS.setdefault(_symbol, _row[3])
+    _split_assembly_c_slices(_symbol, sorted(_slices), 'planar_selector')
+
+from planar_step_placements import PLACEMENTS as PLANAR_STEP
+# The length byte and the conditional branch remain in the assembly source.
+_planar_source = 'runtime/graphics_planar_device.asm'
+_planar_binary = 'graphics_planar_device.bin'
+NON_ROUTINE_UNITS.append(('step_interleaved_down_fragment_length', _planar_source,
+                          _planar_binary, 0x72209, 1, {}))
+GROUP_SLICES['step_interleaved_down_fragment_length'] = (0xd3, 361)
+ROUTINES.append(('step_interleaved_down', _planar_source, _planar_binary, 0x7220a, 17, {}))
+GROUP_SLICES['step_interleaved_down'] = (0xd4, 361)
+_split_assembly_c_slices('step_interleaved_down',
+    tuple((raw - 0x9780a, raw - 0x9780a + hi - lo) for raw, lo, hi in PLANAR_STEP),
+    'planar_step')
+
+NON_ROUTINE_UNITS.append(('step_interleaved_up_fragment_length', _planar_source,
+                          _planar_binary, 0x721f7, 1, {}))
+GROUP_SLICES['step_interleaved_up_fragment_length'] = (0xc1, 361)
+ROUTINES.append(('step_interleaved_up', _planar_source, _planar_binary, 0x721f8, 17, {}))
+GROUP_SLICES['step_interleaved_up'] = (0xc2, 361)
+_split_assembly_c_slices('step_interleaved_up', ((12, 16),), 'planar_step')
+
+# The signed packing flags are emitted by the C compiler.
+SPLIT_ENTRY_POINTS.setdefault('pack_integer_with_sign_flag', 0x8f0ce - 0x25600)
+_split_assembly_c_slices('pack_integer_with_sign_flag', ((1, 3),), 'signed_pack_flags')
+
+# The DPMI timer vector number is supplied by the C constant helper.
+for _raw in (0x8a3fe, 0x8a413, 0x8a4fa):
+    _address = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[3] <= _address and _address + 2 <= row[3] + row[4])
+    _start = _address - _row[3]
+    SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
+    _split_assembly_c_slices(_row[0], ((_start, _start + 2),), f'timer_vector_number_{_raw:x}')
+
+from graphics_port_placements import PORTS as GRAPHICS_PORTS
+for _, _, _sites in GRAPHICS_PORTS:
+    for _raw in _sites:
+        _address = _raw - 0x25600
+        _row = next(row for row in ROUTINES if row[3] <= _address and _address + 5 <= row[3] + row[4])
+        _start = _address - _row[3]
+        SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
+        _split_assembly_c_slices(_row[0], ((_start, _start + 5),), f'graphics_port_{_raw:x}')
+
+from planar_scan_setup_placements import placements as scan_setup_placements
+for _raw, _, _lo, _hi in scan_setup_placements():
+    _address = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[3] <= _address and _address + _hi - _lo <= row[3] + row[4])
+    _start = _address - _row[3]
+    SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
+    _split_assembly_c_slices(_row[0], ((_start, _start + _hi - _lo),), f'scan_setup_{_raw:x}')
+
+from planar_constant_placements import PLACEMENTS as PLANAR_CONSTANTS
+for _raw, _ in PLANAR_CONSTANTS:
+    _address = _raw - 0x25600
+    _row = next(row for row in ROUTINES if row[3] <= _address and _address + 2 <= row[3] + row[4])
+    _start = _address - _row[3]
+    SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
+    _split_assembly_c_slices(_row[0], ((_start, _start + 2),), f'planar_constant_{_raw:x}')
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('executable', type=Path)
+    parser.add_argument('directory', type=Path)
+    parser.add_argument('c_inventory', type=Path)
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args()
+    result = verify(args.executable.read_bytes(), args.directory,
+                    json.loads(args.c_inventory.read_text(encoding='utf-8')))
+    args.output.write_text(json.dumps(result, indent=2)+'\n', encoding='utf-8')
+    print(f"PASS: {result['routines']} assembly routines, {result['unique_code_bytes']} bytes, "
+          f"{result['le_pointers']} LE pointers; no overlap with C inventory")

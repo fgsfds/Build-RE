@@ -1,0 +1,79 @@
+{
+  "bytes": 344,
+  "previous_inline": 17,
+  "transferred_ranges": [
+    [
+      70,
+      73
+    ],
+    [
+      222,
+      224
+    ],
+    [
+      297,
+      300
+    ]
+  ],
+  "inline_bytes": 9,
+  "inline_offsets": [
+    [
+      259,
+      261
+    ],
+    [
+      324,
+      328
+    ],
+    [
+      332,
+      335
+    ]
+  ],
+  "before_source_sha256": "3de2f751f5ca17990297f883ed2ec1cba47491ac0842851eeeec6dbace294d05",
+  "source_sha256": "68a7daaa8057780dbf94c6775a6ec0bb6373740cabc1ea69decc4d173acd4bb0",
+  "baseline_ordinary_sha256": "74d2cdb11ac4354a78139110372c4e07899f786acaadb9f6bb0d203adc5a9c16",
+  "ordinary_object_sha256": "4d8013b8ad939351328f3b8887030752210793660d30bff3010b6a358892191b",
+  "marker_object_sha256": "02f83b96f2ffb663533e2922e379545768207e1345e27f7be3e5c80cfab4ce18",
+  "baseline_marker_sha256": "8b2e6ea4a88d4b928caaa7eef47cdbe61a233e3794775aa3cb943bc5303a6ee8",
+  "method": "Watcom copies FS to ES for the color stores and selects DS for the DPMI and DOS frames in ES and FS. The two public offsets here concatenate the measured routines. Their raw placements remain separate.",
+  "object": "upal.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "0f54b4d1aa72bbff8831845da1fb3e77c0caf038e39464f154b4096c009182df",
+  "inventory_sha256": "c902f40b833c6afd04da0161d732c9d3c1fec0f242768f30236a810ca7c085dc",
+  "baseline_report_sha256": "2ddd03105e7f19df947fff86b009dfae1bcb58447e242287b55989c2027c9b95",
+  "updated_report_sha256": "c5983677b9d7fe9cfe2a020ea0e59f3326a367cbea2e6b527f02a78795990ede",
+  "publics": [
+    {
+      "symbol": "upload_bios_palette_",
+      "offset": 0,
+      "raw_offset": 623293,
+      "bytes": 166,
+      "previous_inline": 3,
+      "inline_bytes": 0,
+      "inline_offsets": []
+    },
+    {
+      "symbol": "call_graphics_real_mode_interrupt_",
+      "offset": 166,
+      "raw_offset": 623648,
+      "bytes": 178,
+      "previous_inline": 14,
+      "inline_bytes": 9,
+      "inline_offsets": [
+        [
+          93,
+          95
+        ],
+        [
+          158,
+          162
+        ],
+        [
+          166,
+          169
+        ]
+      ]
+    }
+  ]
+}

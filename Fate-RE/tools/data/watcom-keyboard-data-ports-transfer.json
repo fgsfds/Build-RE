@@ -1,0 +1,73 @@
+{
+  "bytes": 336,
+  "previous_inline": 5,
+  "transferred_ranges": [
+    [
+      22,
+      23
+    ],
+    [
+      67,
+      68
+    ],
+    [
+      80,
+      81
+    ]
+  ],
+  "inline_bytes": 2,
+  "inline_offsets": [
+    [
+      38,
+      39
+    ],
+    [
+      49,
+      50
+    ]
+  ],
+  "before_source_sha256": "e3c62c0722ecf4c86f1a2717243fb63c76963e42bbfe5a781915667716545571",
+  "source_sha256": "ddb020967758af8593fe1b24a7932490aa234fb3f8acab1ad159af7e3c896e5c",
+  "baseline_ordinary_sha256": "f51166380b8c93a4642fef86b50ba70e615e845f4caebee4d8f7d635acaa18ab",
+  "ordinary_object_sha256": "9790c0642bf08063553c05676261b9fc426d1dd153ba214c5221ccfdde851c4a",
+  "marker_object_sha256": "665db7247e8527fa5e5032936512af420b768a9b66c804de8132caddebd7343d",
+  "baseline_marker_sha256": "5b36c5505dc32b5059d99e186a07cf4ee8b5cf306800cd45d4e123efb5057900",
+  "method": "The standalone pins identify the original handler restoration. Recheck the same handler in kbdirq, kbdunit and gamekeys by public bytes and all 37 ordered fixups resolved by name. Compare the live gamekeys markers to attribute three outp writes. The two reads remain inline.",
+  "object": "gamekeys.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "98283ab23d7825af5e7388cd4d55f49bce33495802e7e4d0c4d8945b344e6192",
+  "inventory_sha256": "aaafb3b635c833c841780f02ae8c45fa14c08f2edbf51416de1e33196fe758be",
+  "baseline_report_sha256": "9737e2c396cc1010584179ffa3bda405525f4d819536f71374b2c813bb1ae69f",
+  "updated_report_sha256": "a0c5a52ed3152f5fcabd346903677ad0de0c4c0e8de2ddb8590f6d0b1ff3ab09",
+  "publics": [
+    {
+      "symbol": "keyboard_interrupt_",
+      "offset": 0,
+      "raw_offset": 346238,
+      "bytes": 336,
+      "previous_inline": 5,
+      "inline_bytes": 2,
+      "inline_offsets": [
+        [
+          38,
+          39
+        ],
+        [
+          49,
+          50
+        ]
+      ]
+    }
+  ],
+  "symbol": "keyboard_interrupt_",
+  "raw_offset": 346238,
+  "baseline_object": "kbdirq.obj",
+  "comparison_object": "gamekeys.obj",
+  "comparison_baseline_ordinary_sha256": "1b846a158dd8cc1819fff633044cf7f273a277893830dcfa6d2a40fbfd1ea16d",
+  "comparison_baseline_marker_sha256": "6a9d83c9f0419206d3f3bfa721ad489cd29205ffc71d8033cde3eeca46be79ab",
+  "standalone_review_ordinary_sha256": "f86b65b977f7a4b12f350150a6c563d6e7d8776d28a5024d2bc5e3b82a548e8c",
+  "standalone_review_marker_sha256": "bed4b0b0dd5414847654364c1440cc68abaee612082808885c4c73b4a5d66f84",
+  "ordinary_public_sha256": "9a9aa4255fb266cae328cf0762affb70e432a818fd59de28e3c32010667a74ab",
+  "baseline_marker_public_sha256": "94324e2389f96b20052b4bb06654394fdec18d2e69fbadf8a90b9095bef17eb7",
+  "ordered_fixups": 37
+}

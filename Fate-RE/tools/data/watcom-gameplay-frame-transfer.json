@@ -1,0 +1,1867 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "source_sha256": "38b51a043ea99864f8dd7afb430a7fdf8e1e13a191e38f1321eee668b3f2602c",
+  "objects": {
+    "frcamera.obj": {
+      "object_sha256": "26bf7c2f5284e715ef0848b3550af5c0d8146da7fd3fd6438d19668f8a86021a",
+      "marker_object_sha256": "b99ee76d8aa59c66023e4ccb587430200ccb1e763daf7769bdb1a52dc2d3efd2"
+    },
+    "frselect.obj": {
+      "object_sha256": "9352e28ff5678bb6dccd152f764529be8b093a6278d0bff8f3362441b637c53f",
+      "marker_object_sha256": "203ee5d6574e1d2897f7989113163535194d7364e42c8ae2e779444618355d1c"
+    },
+    "frover.obj": {
+      "object_sha256": "72458a5ac8a269ac70163ab58745ee41ad6f5504dd20bcb5b61684062ba3948e",
+      "marker_object_sha256": "a6157c76dffcb28329ac55f6d99014655715f7e62bde104f4c362ab9c9a187b3"
+    },
+    "frviews.obj": {
+      "object_sha256": "66daf5cc1a057e8e7489268bb654687bace4e6edecdcd846cdb672d565263ac6",
+      "marker_object_sha256": "5a886e8fd5cbcb2f5ed1d9d7ec2037e52fabd85e62bb1ead38336281b0cc2e15"
+    },
+    "frcheck.obj": {
+      "object_sha256": "f73302abc9a0892c767cf9cebe8b536b431585604b4cfb4d8fab3242c058d9d8",
+      "marker_object_sha256": "772e79b9a8dbdda5d4f918e369b338c8b2da36dafafb2b27ce0b35b0013255ce"
+    }
+  },
+  "transfers": [
+    {
+      "symbol": "frame_pass_0000_",
+      "object": "frcamera.obj",
+      "raw_offset": 334477,
+      "bytes": 9,
+      "compiler_bytes": 9,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_camera_pass_",
+      "compiler_slice": [
+        0,
+        9
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_001c_",
+      "object": "frcamera.obj",
+      "raw_offset": 334505,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_camera_pass_",
+      "compiler_slice": [
+        28,
+        30
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_0024_",
+      "object": "frcamera.obj",
+      "raw_offset": 334513,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_camera_pass_",
+      "compiler_slice": [
+        36,
+        38
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_002b_",
+      "object": "frcamera.obj",
+      "raw_offset": 334520,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_camera_pass_",
+      "compiler_slice": [
+        43,
+        45
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_0059_",
+      "object": "frcamera.obj",
+      "raw_offset": 334566,
+      "bytes": 6,
+      "compiler_bytes": 0,
+      "inline_bytes": 6,
+      "inline_offsets": [
+        [
+          0,
+          6
+        ]
+      ],
+      "compiler_public": "render_camera_pass_",
+      "compiler_slice": [
+        89,
+        95
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_0082_",
+      "object": "frcamera.obj",
+      "raw_offset": 334607,
+      "bytes": 6,
+      "compiler_bytes": 0,
+      "inline_bytes": 6,
+      "inline_offsets": [
+        [
+          0,
+          6
+        ]
+      ],
+      "compiler_public": "render_camera_pass_",
+      "compiler_slice": [
+        130,
+        136
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_00ab_",
+      "object": "frcamera.obj",
+      "raw_offset": 334648,
+      "bytes": 6,
+      "compiler_bytes": 0,
+      "inline_bytes": 6,
+      "inline_offsets": [
+        [
+          0,
+          6
+        ]
+      ],
+      "compiler_public": "render_camera_pass_",
+      "compiler_slice": [
+        171,
+        177
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_00d4_",
+      "object": "frcamera.obj",
+      "raw_offset": 334689,
+      "bytes": 6,
+      "compiler_bytes": 0,
+      "inline_bytes": 6,
+      "inline_offsets": [
+        [
+          0,
+          6
+        ]
+      ],
+      "compiler_public": "render_camera_pass_",
+      "compiler_slice": [
+        212,
+        218
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_00fd_",
+      "object": "frcamera.obj",
+      "raw_offset": 334730,
+      "bytes": 6,
+      "compiler_bytes": 0,
+      "inline_bytes": 6,
+      "inline_offsets": [
+        [
+          0,
+          6
+        ]
+      ],
+      "compiler_public": "render_camera_pass_",
+      "compiler_slice": [
+        253,
+        259
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_0114_",
+      "object": "frcamera.obj",
+      "raw_offset": 334753,
+      "bytes": 4,
+      "compiler_bytes": 4,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_camera_pass_",
+      "compiler_slice": [
+        276,
+        280
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_0137_",
+      "object": "frcamera.obj",
+      "raw_offset": 334788,
+      "bytes": 6,
+      "compiler_bytes": 0,
+      "inline_bytes": 6,
+      "inline_offsets": [
+        [
+          0,
+          6
+        ]
+      ],
+      "compiler_public": "render_camera_pass_",
+      "compiler_slice": [
+        311,
+        317
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_0156_",
+      "object": "frover.obj",
+      "raw_offset": 334819,
+      "bytes": 6,
+      "compiler_bytes": 6,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        342,
+        348
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0166_",
+      "object": "frover.obj",
+      "raw_offset": 334835,
+      "bytes": 6,
+      "compiler_bytes": 6,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        358,
+        364
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0173_",
+      "object": "frover.obj",
+      "raw_offset": 334848,
+      "bytes": 22,
+      "compiler_bytes": 22,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        371,
+        393
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_01aa_",
+      "object": "frover.obj",
+      "raw_offset": 334903,
+      "bytes": 7,
+      "compiler_bytes": 7,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        426,
+        433
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_01bf_",
+      "object": "frselect.obj",
+      "raw_offset": 334924,
+      "bytes": 4,
+      "compiler_bytes": 4,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_selection_pass_",
+      "compiler_slice": [
+        450,
+        454
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_01ce_",
+      "object": "frselect.obj",
+      "raw_offset": 334939,
+      "bytes": 13,
+      "compiler_bytes": 13,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_selection_pass_",
+      "compiler_slice": [
+        465,
+        478
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_01e7_",
+      "object": "frselect.obj",
+      "raw_offset": 334964,
+      "bytes": 5,
+      "compiler_bytes": 5,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_selection_pass_",
+      "compiler_slice": [
+        490,
+        495
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_01f3_",
+      "object": "frselect.obj",
+      "raw_offset": 334976,
+      "bytes": 14,
+      "compiler_bytes": 14,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_selection_pass_",
+      "compiler_slice": [
+        502,
+        516
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_0213_",
+      "object": "frselect.obj",
+      "raw_offset": 335008,
+      "bytes": 19,
+      "compiler_bytes": 4,
+      "inline_bytes": 15,
+      "inline_offsets": [
+        [
+          4,
+          19
+        ]
+      ],
+      "compiler_public": "render_selection_pass_",
+      "compiler_slice": [
+        534,
+        553
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_02a8_",
+      "object": "frselect.obj",
+      "raw_offset": 335157,
+      "bytes": 10,
+      "compiler_bytes": 10,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_selection_pass_",
+      "compiler_slice": [
+        683,
+        693
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_02bc_",
+      "object": "frselect.obj",
+      "raw_offset": 335177,
+      "bytes": 6,
+      "compiler_bytes": 6,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_selection_pass_",
+      "compiler_slice": [
+        703,
+        709
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_02f2_",
+      "object": "frselect.obj",
+      "raw_offset": 335231,
+      "bytes": 8,
+      "compiler_bytes": 8,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_selection_pass_",
+      "compiler_slice": [
+        757,
+        765
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_0306_",
+      "object": "frselect.obj",
+      "raw_offset": 335251,
+      "bytes": 4,
+      "compiler_bytes": 4,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_selection_pass_",
+      "compiler_slice": [
+        777,
+        781
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_0310_",
+      "object": "frselect.obj",
+      "raw_offset": 335261,
+      "bytes": 13,
+      "compiler_bytes": 13,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_selection_pass_",
+      "compiler_slice": [
+        787,
+        800
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_0328_",
+      "object": "frselect.obj",
+      "raw_offset": 335285,
+      "bytes": 6,
+      "compiler_bytes": 6,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_selection_pass_",
+      "compiler_slice": [
+        811,
+        817
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_0343_",
+      "object": "frselect.obj",
+      "raw_offset": 335312,
+      "bytes": 4,
+      "compiler_bytes": 4,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_selection_pass_",
+      "compiler_slice": [
+        838,
+        842
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_0347_",
+      "object": "frover.obj",
+      "raw_offset": 335316,
+      "bytes": 5,
+      "compiler_bytes": 5,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        839,
+        844
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0353_",
+      "object": "frover.obj",
+      "raw_offset": 335328,
+      "bytes": 6,
+      "compiler_bytes": 6,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        851,
+        857
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0394_",
+      "object": "frviews.obj",
+      "raw_offset": 335393,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_viewport_pass_",
+      "compiler_slice": [
+        916,
+        918
+      ],
+      "compiler_public_bytes": 3373
+    },
+    {
+      "symbol": "frame_pass_039b_",
+      "object": "frviews.obj",
+      "raw_offset": 335400,
+      "bytes": 6,
+      "compiler_bytes": 6,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_viewport_pass_",
+      "compiler_slice": [
+        923,
+        929
+      ],
+      "compiler_public_bytes": 3373
+    },
+    {
+      "symbol": "frame_pass_03a5_",
+      "object": "frviews.obj",
+      "raw_offset": 335410,
+      "bytes": 7,
+      "compiler_bytes": 7,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_viewport_pass_",
+      "compiler_slice": [
+        933,
+        940
+      ],
+      "compiler_public_bytes": 3373
+    },
+    {
+      "symbol": "frame_pass_03b2_",
+      "object": "frviews.obj",
+      "raw_offset": 335423,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_viewport_pass_",
+      "compiler_slice": [
+        946,
+        948
+      ],
+      "compiler_public_bytes": 3373
+    },
+    {
+      "symbol": "frame_pass_03ba_",
+      "object": "frviews.obj",
+      "raw_offset": 335431,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_viewport_pass_",
+      "compiler_slice": [
+        954,
+        956
+      ],
+      "compiler_public_bytes": 3373
+    },
+    {
+      "symbol": "frame_pass_03c0_",
+      "object": "frviews.obj",
+      "raw_offset": 335437,
+      "bytes": 5,
+      "compiler_bytes": 5,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_viewport_pass_",
+      "compiler_slice": [
+        960,
+        965
+      ],
+      "compiler_public_bytes": 3373
+    },
+    {
+      "symbol": "frame_pass_03d0_",
+      "object": "frviews.obj",
+      "raw_offset": 335453,
+      "bytes": 5,
+      "compiler_bytes": 5,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_viewport_pass_",
+      "compiler_slice": [
+        976,
+        981
+      ],
+      "compiler_public_bytes": 3373
+    },
+    {
+      "symbol": "frame_pass_03da_",
+      "object": "frcheck.obj",
+      "raw_offset": 335463,
+      "bytes": 6,
+      "compiler_bytes": 6,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_grid_check_",
+      "compiler_slice": [
+        943,
+        949
+      ],
+      "compiler_public_bytes": 3337
+    },
+    {
+      "symbol": "frame_pass_043e_",
+      "object": "frviews.obj",
+      "raw_offset": 335563,
+      "bytes": 7,
+      "compiler_bytes": 7,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_viewport_pass_",
+      "compiler_slice": [
+        1086,
+        1093
+      ],
+      "compiler_public_bytes": 3373
+    },
+    {
+      "symbol": "frame_pass_044d_",
+      "object": "frviews.obj",
+      "raw_offset": 335578,
+      "bytes": 5,
+      "compiler_bytes": 5,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_viewport_pass_",
+      "compiler_slice": [
+        1101,
+        1106
+      ],
+      "compiler_public_bytes": 3373
+    },
+    {
+      "symbol": "frame_pass_045c_",
+      "object": "frviews.obj",
+      "raw_offset": 335593,
+      "bytes": 5,
+      "compiler_bytes": 5,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_viewport_pass_",
+      "compiler_slice": [
+        1116,
+        1121
+      ],
+      "compiler_public_bytes": 3373
+    },
+    {
+      "symbol": "frame_pass_0469_",
+      "object": "frviews.obj",
+      "raw_offset": 335606,
+      "bytes": 5,
+      "compiler_bytes": 5,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_viewport_pass_",
+      "compiler_slice": [
+        1129,
+        1134
+      ],
+      "compiler_public_bytes": 3373
+    },
+    {
+      "symbol": "frame_pass_047a_",
+      "object": "frviews.obj",
+      "raw_offset": 335623,
+      "bytes": 5,
+      "compiler_bytes": 5,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_viewport_pass_",
+      "compiler_slice": [
+        1146,
+        1151
+      ],
+      "compiler_public_bytes": 3373
+    },
+    {
+      "symbol": "frame_pass_0487_",
+      "object": "frviews.obj",
+      "raw_offset": 335636,
+      "bytes": 5,
+      "compiler_bytes": 5,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_viewport_pass_",
+      "compiler_slice": [
+        1159,
+        1164
+      ],
+      "compiler_public_bytes": 3373
+    },
+    {
+      "symbol": "frame_pass_0496_",
+      "object": "frviews.obj",
+      "raw_offset": 335651,
+      "bytes": 5,
+      "compiler_bytes": 5,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_viewport_pass_",
+      "compiler_slice": [
+        1174,
+        1179
+      ],
+      "compiler_public_bytes": 3373
+    },
+    {
+      "symbol": "frame_pass_04a3_",
+      "object": "frviews.obj",
+      "raw_offset": 335664,
+      "bytes": 5,
+      "compiler_bytes": 5,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_viewport_pass_",
+      "compiler_slice": [
+        1187,
+        1192
+      ],
+      "compiler_public_bytes": 3373
+    },
+    {
+      "symbol": "frame_pass_04b4_",
+      "object": "frviews.obj",
+      "raw_offset": 335681,
+      "bytes": 5,
+      "compiler_bytes": 5,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_viewport_pass_",
+      "compiler_slice": [
+        1204,
+        1209
+      ],
+      "compiler_public_bytes": 3373
+    },
+    {
+      "symbol": "frame_pass_04c1_",
+      "object": "frviews.obj",
+      "raw_offset": 335694,
+      "bytes": 5,
+      "compiler_bytes": 5,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_viewport_pass_",
+      "compiler_slice": [
+        1217,
+        1222
+      ],
+      "compiler_public_bytes": 3373
+    },
+    {
+      "symbol": "frame_pass_04ca_",
+      "object": "frviews.obj",
+      "raw_offset": 335703,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_viewport_pass_",
+      "compiler_slice": [
+        1226,
+        1228
+      ],
+      "compiler_public_bytes": 3373
+    },
+    {
+      "symbol": "frame_pass_04d4_",
+      "object": "frviews.obj",
+      "raw_offset": 335713,
+      "bytes": 5,
+      "compiler_bytes": 5,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_viewport_pass_",
+      "compiler_slice": [
+        1236,
+        1241
+      ],
+      "compiler_public_bytes": 3373
+    },
+    {
+      "symbol": "frame_pass_04e1_",
+      "object": "frviews.obj",
+      "raw_offset": 335726,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_viewport_pass_",
+      "compiler_slice": [
+        1249,
+        1251
+      ],
+      "compiler_public_bytes": 3373
+    },
+    {
+      "symbol": "frame_pass_04ef_",
+      "object": "frviews.obj",
+      "raw_offset": 335740,
+      "bytes": 5,
+      "compiler_bytes": 5,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_viewport_pass_",
+      "compiler_slice": [
+        1263,
+        1268
+      ],
+      "compiler_public_bytes": 3373
+    },
+    {
+      "symbol": "frame_pass_04fe_",
+      "object": "frviews.obj",
+      "raw_offset": 335755,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_viewport_pass_",
+      "compiler_slice": [
+        1278,
+        1280
+      ],
+      "compiler_public_bytes": 3373
+    },
+    {
+      "symbol": "frame_pass_0506_",
+      "object": "frviews.obj",
+      "raw_offset": 335763,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_viewport_pass_",
+      "compiler_slice": [
+        1286,
+        1288
+      ],
+      "compiler_public_bytes": 3373
+    },
+    {
+      "symbol": "frame_pass_0510_",
+      "object": "frviews.obj",
+      "raw_offset": 335773,
+      "bytes": 5,
+      "compiler_bytes": 5,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_viewport_pass_",
+      "compiler_slice": [
+        1296,
+        1301
+      ],
+      "compiler_public_bytes": 3373
+    },
+    {
+      "symbol": "frame_pass_051f_",
+      "object": "frselect.obj",
+      "raw_offset": 335788,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_selection_pass_",
+      "compiler_slice": [
+        1274,
+        1276
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_052c_",
+      "object": "frselect.obj",
+      "raw_offset": 335801,
+      "bytes": 1,
+      "compiler_bytes": 1,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_selection_pass_",
+      "compiler_slice": [
+        1287,
+        1288
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_0536_",
+      "object": "frselect.obj",
+      "raw_offset": 335811,
+      "bytes": 1,
+      "compiler_bytes": 1,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_selection_pass_",
+      "compiler_slice": [
+        1297,
+        1298
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_054c_",
+      "object": "frselect.obj",
+      "raw_offset": 335833,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_selection_pass_",
+      "compiler_slice": [
+        1319,
+        1321
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_055c_",
+      "object": "frselect.obj",
+      "raw_offset": 335849,
+      "bytes": 1,
+      "compiler_bytes": 1,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_selection_pass_",
+      "compiler_slice": [
+        1335,
+        1336
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_056b_",
+      "object": "frselect.obj",
+      "raw_offset": 335864,
+      "bytes": 1,
+      "compiler_bytes": 1,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_selection_pass_",
+      "compiler_slice": [
+        1350,
+        1351
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_0597_",
+      "object": "frselect.obj",
+      "raw_offset": 335908,
+      "bytes": 4,
+      "compiler_bytes": 4,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_selection_pass_",
+      "compiler_slice": [
+        1394,
+        1398
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_05a4_",
+      "object": "frselect.obj",
+      "raw_offset": 335921,
+      "bytes": 4,
+      "compiler_bytes": 4,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_selection_pass_",
+      "compiler_slice": [
+        1407,
+        1411
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_05aa_",
+      "object": "frover.obj",
+      "raw_offset": 335927,
+      "bytes": 11,
+      "compiler_bytes": 11,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        1450,
+        1461
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_05c6_",
+      "object": "frover.obj",
+      "raw_offset": 335955,
+      "bytes": 14,
+      "compiler_bytes": 14,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        1478,
+        1492
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_05da_",
+      "object": "frover.obj",
+      "raw_offset": 335975,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        1498,
+        1500
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_05f7_",
+      "object": "frover.obj",
+      "raw_offset": 336004,
+      "bytes": 49,
+      "compiler_bytes": 49,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        1527,
+        1576
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0639_",
+      "object": "frselect.obj",
+      "raw_offset": 336070,
+      "bytes": 79,
+      "compiler_bytes": 79,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_selection_pass_",
+      "compiler_slice": [
+        1556,
+        1635
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_0698_",
+      "object": "frover.obj",
+      "raw_offset": 336165,
+      "bytes": 6,
+      "compiler_bytes": 6,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        1688,
+        1694
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_06a5_",
+      "object": "frover.obj",
+      "raw_offset": 336178,
+      "bytes": 6,
+      "compiler_bytes": 6,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        1701,
+        1707
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_06b5_",
+      "object": "frover.obj",
+      "raw_offset": 336194,
+      "bytes": 6,
+      "compiler_bytes": 6,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        1717,
+        1723
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_06c5_",
+      "object": "frover.obj",
+      "raw_offset": 336210,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        1733,
+        1735
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_06c9_",
+      "object": "frover.obj",
+      "raw_offset": 336214,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        1737,
+        1739
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_06f9_",
+      "object": "frover.obj",
+      "raw_offset": 336262,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        1785,
+        1787
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0710_",
+      "object": "frover.obj",
+      "raw_offset": 336285,
+      "bytes": 4,
+      "compiler_bytes": 4,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        1808,
+        1812
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_072c_",
+      "object": "frover.obj",
+      "raw_offset": 336313,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        1836,
+        1838
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_073e_",
+      "object": "frover.obj",
+      "raw_offset": 336331,
+      "bytes": 1,
+      "compiler_bytes": 1,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        1854,
+        1855
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0748_",
+      "object": "frover.obj",
+      "raw_offset": 336341,
+      "bytes": 1,
+      "compiler_bytes": 1,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        1864,
+        1865
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0773_",
+      "object": "frover.obj",
+      "raw_offset": 336384,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        1907,
+        1909
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0795_",
+      "object": "frover.obj",
+      "raw_offset": 336418,
+      "bytes": 16,
+      "compiler_bytes": 16,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        1941,
+        1957
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_07ab_",
+      "object": "frover.obj",
+      "raw_offset": 336440,
+      "bytes": 21,
+      "compiler_bytes": 21,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        1963,
+        1984
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_07dc_",
+      "object": "frover.obj",
+      "raw_offset": 336489,
+      "bytes": 6,
+      "compiler_bytes": 6,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2012,
+        2018
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_07e9_",
+      "object": "frover.obj",
+      "raw_offset": 336502,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2025,
+        2027
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_07f5_",
+      "object": "frover.obj",
+      "raw_offset": 336514,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2037,
+        2039
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0801_",
+      "object": "frover.obj",
+      "raw_offset": 336526,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2049,
+        2051
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0805_",
+      "object": "frover.obj",
+      "raw_offset": 336530,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2053,
+        2055
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_084c_",
+      "object": "frover.obj",
+      "raw_offset": 336601,
+      "bytes": 1,
+      "compiler_bytes": 1,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2124,
+        2125
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0859_",
+      "object": "frover.obj",
+      "raw_offset": 336614,
+      "bytes": 1,
+      "compiler_bytes": 1,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2137,
+        2138
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0861_",
+      "object": "frover.obj",
+      "raw_offset": 336622,
+      "bytes": 1,
+      "compiler_bytes": 1,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2145,
+        2146
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0872_",
+      "object": "frover.obj",
+      "raw_offset": 336639,
+      "bytes": 1,
+      "compiler_bytes": 1,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2162,
+        2163
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0876_",
+      "object": "frover.obj",
+      "raw_offset": 336643,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2166,
+        2168
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_087a_",
+      "object": "frover.obj",
+      "raw_offset": 336647,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2170,
+        2172
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0884_",
+      "object": "frover.obj",
+      "raw_offset": 336657,
+      "bytes": 15,
+      "compiler_bytes": 15,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2180,
+        2195
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_08a5_",
+      "object": "frover.obj",
+      "raw_offset": 336690,
+      "bytes": 6,
+      "compiler_bytes": 6,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2213,
+        2219
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_08d8_",
+      "object": "frover.obj",
+      "raw_offset": 336741,
+      "bytes": 9,
+      "compiler_bytes": 9,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2264,
+        2273
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_092a_",
+      "object": "frover.obj",
+      "raw_offset": 336823,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2346,
+        2348
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_093d_",
+      "object": "frover.obj",
+      "raw_offset": 336842,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2365,
+        2367
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0961_",
+      "object": "frover.obj",
+      "raw_offset": 336878,
+      "bytes": 10,
+      "compiler_bytes": 10,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2401,
+        2411
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0979_",
+      "object": "frover.obj",
+      "raw_offset": 336902,
+      "bytes": 1,
+      "compiler_bytes": 1,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2425,
+        2426
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0a2d_",
+      "object": "frover.obj",
+      "raw_offset": 337082,
+      "bytes": 7,
+      "compiler_bytes": 7,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2605,
+        2612
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0ae0_",
+      "object": "frover.obj",
+      "raw_offset": 337261,
+      "bytes": 27,
+      "compiler_bytes": 27,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2784,
+        2811
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0aff_",
+      "object": "frselect.obj",
+      "raw_offset": 337292,
+      "bytes": 21,
+      "compiler_bytes": 17,
+      "inline_bytes": 4,
+      "inline_offsets": [
+        [
+          0,
+          4
+        ]
+      ],
+      "compiler_public": "render_selection_pass_",
+      "compiler_slice": [
+        2778,
+        2799
+      ],
+      "compiler_public_bytes": 3339
+    },
+    {
+      "symbol": "frame_pass_0b19_",
+      "object": "frover.obj",
+      "raw_offset": 337318,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2841,
+        2843
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0b1f_",
+      "object": "frover.obj",
+      "raw_offset": 337324,
+      "bytes": 5,
+      "compiler_bytes": 5,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2847,
+        2852
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0b28_",
+      "object": "frover.obj",
+      "raw_offset": 337333,
+      "bytes": 5,
+      "compiler_bytes": 5,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2856,
+        2861
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0b3a_",
+      "object": "frover.obj",
+      "raw_offset": 337351,
+      "bytes": 7,
+      "compiler_bytes": 7,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2874,
+        2881
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0b48_",
+      "object": "frover.obj",
+      "raw_offset": 337365,
+      "bytes": 6,
+      "compiler_bytes": 6,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2888,
+        2894
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0b53_",
+      "object": "frover.obj",
+      "raw_offset": 337376,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2899,
+        2901
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0b67_",
+      "object": "frover.obj",
+      "raw_offset": 337396,
+      "bytes": 7,
+      "compiler_bytes": 7,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2919,
+        2926
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0b7c_",
+      "object": "frover.obj",
+      "raw_offset": 337417,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2940,
+        2942
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0b82_",
+      "object": "frover.obj",
+      "raw_offset": 337423,
+      "bytes": 3,
+      "compiler_bytes": 3,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2946,
+        2949
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0b8e_",
+      "object": "frover.obj",
+      "raw_offset": 337435,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2958,
+        2960
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0b9c_",
+      "object": "frover.obj",
+      "raw_offset": 337449,
+      "bytes": 6,
+      "compiler_bytes": 6,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2972,
+        2978
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0bb0_",
+      "object": "frover.obj",
+      "raw_offset": 337469,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2992,
+        2994
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0bb4_",
+      "object": "frover.obj",
+      "raw_offset": 337473,
+      "bytes": 4,
+      "compiler_bytes": 4,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        2996,
+        3000
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0bbb_",
+      "object": "frover.obj",
+      "raw_offset": 337480,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        3003,
+        3005
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0bde_",
+      "object": "frover.obj",
+      "raw_offset": 337515,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        3038,
+        3040
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0bec_",
+      "object": "frover.obj",
+      "raw_offset": 337529,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        3052,
+        3054
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0bff_",
+      "object": "frover.obj",
+      "raw_offset": 337548,
+      "bytes": 2,
+      "compiler_bytes": 2,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_overlay_pass_",
+      "compiler_slice": [
+        3071,
+        3073
+      ],
+      "compiler_public_bytes": 3376
+    },
+    {
+      "symbol": "frame_pass_0d27_",
+      "object": "frselect.obj",
+      "raw_offset": 337844,
+      "bytes": 9,
+      "compiler_bytes": 9,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "render_selection_pass_",
+      "compiler_slice": [
+        3330,
+        3339
+      ],
+      "compiler_public_bytes": 3339
+    }
+  ],
+  "tables": [
+    {
+      "object": "frviews.obj",
+      "raw_offset": 334397,
+      "bytes": 16,
+      "le_pointers": 4
+    },
+    {
+      "object": "frviews.obj",
+      "raw_offset": 334413,
+      "bytes": 64,
+      "le_pointers": 16
+    }
+  ]
+}

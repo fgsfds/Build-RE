@@ -1,0 +1,12 @@
+library rtview.lib
+library rtvideo.lib
+library rtbits.lib
+library rmath.lib
+library rtdos.lib
+library rtgraph.lib
+system dos4g
+name frontail.exe
+option verbose
+option map=frontail.map
+@frtunits.rsp
+file rasdata.obj,graster.obj

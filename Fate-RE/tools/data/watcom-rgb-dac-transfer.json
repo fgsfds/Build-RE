@@ -1,0 +1,83 @@
+{
+  "bytes": 318,
+  "previous_inline": 6,
+  "transferred_ranges": [
+    [
+      303,
+      304
+    ]
+  ],
+  "inline_bytes": 5,
+  "inline_offsets": [
+    [
+      171,
+      172
+    ],
+    [
+      207,
+      208
+    ],
+    [
+      210,
+      211
+    ],
+    [
+      239,
+      240
+    ],
+    [
+      264,
+      265
+    ]
+  ],
+  "before_source_sha256": "098be32adbcaad7b4972df3ddb48a3b18276d524b68cc4f48ec340c7800967c9",
+  "source_sha256": "536481cfa9f735efe41a14123758ce86221dd703566a76296f19fa8aac4198ae",
+  "baseline_ordinary_sha256": "dc1bfc5eabb2d940a50a76951534090e93c21720f9c58ec547bf4524172ae535",
+  "ordinary_object_sha256": "824059116c721bb37e040b0f072367820104da4e595baf6b2f539f356db1c654",
+  "marker_object_sha256": "14942d12373ef0ab3366720b4209d67e8ccedb1a2b17ae65feb154d12e7b3b72",
+  "baseline_marker_sha256": "fa8c963ce2ce73bfa46c6e713703a0946d9fe4212237ceee4eb036dfc38b3b53",
+  "method": "Watcom outp emits the RGB component write. The port stays in EDX during the table lookup.",
+  "object": "setbrigh.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "bea131a4918ac3900889daf35359937aeaaa005195e4cf5e5e8ddd927727e660",
+  "inventory_sha256": "4bfd706705d265996203b4e3157c53da73b7bce92c974b280e9294b5679edc02",
+  "baseline_report_sha256": "c59d2a635e78cf7921054c36e26e6265d09c2263b771faf117c1b79ff6f4456a",
+  "updated_report_sha256": "3579b01f6468ed70aa9b2e007ee80ea0896eacb712893dba705512d97924e902",
+  "publics": [
+    {
+      "symbol": "setbrightness_",
+      "offset": 0,
+      "raw_offset": 520686,
+      "bytes": 318,
+      "previous_inline": 6,
+      "inline_bytes": 5,
+      "inline_offsets": [
+        [
+          171,
+          172
+        ],
+        [
+          207,
+          208
+        ],
+        [
+          210,
+          211
+        ],
+        [
+          239,
+          240
+        ],
+        [
+          264,
+          265
+        ]
+      ]
+    }
+  ],
+  "source_headers": {
+    "src/engine/vgaport.h": "b22c3545c10bf4fbf0c18e7488108a9e651c6d85bd507135dd568dca274a21fd"
+  },
+  "symbol": "setbrightness_",
+  "raw_offset": 520686
+}

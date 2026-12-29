@@ -1,0 +1,105 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "object": "vgapix.obj",
+  "before_source_sha256": "c63631b5cd0422fd19f5408096f699943157d7fa740249c7fb053f8a9cf7758c",
+  "source_sha256": "c4db0180946cc68bde90c8af614a54e797df9a00dc7cfc58225bd1c93395f876",
+  "source_headers": {
+    "src/runtime/pixregs.h": "a1812e43b2d3a77c7698661318c3dea080ed6dcd594eb9e8a3b0f646a9ab3282"
+  },
+  "before_ordinary_object_sha256": "a9b4978878a018ef61afd510ba4c416e8f044898298afe2509d447e36e158b5c",
+  "ordinary_object_sha256": "8025bc5dcea17e4a13d84746c66f746751685fe3bc73c3141a5bada2590ee19c",
+  "before_marker_object_sha256": "1364d994c33308593bab40a727bb1faad8dc356ed3b132ae2dbf2a78da85eacb",
+  "marker_object_sha256": "c1c9bc7fcf7070c81e5a1f5f1f74f9d2847bb1e1345a2b7af392b8cd7d7fe0f0",
+  "baseline_report_sha256": "bc83c6ade86bc4fe6caa70fdc7ada2876ae9e4210814aeccf77893684d1367d3",
+  "updated_report_sha256": "c59d2a635e78cf7921054c36e26e6265d09c2263b771faf117c1b79ff6f4456a",
+  "method": "First isolate the three VGA and Hercules procedures, verifying retained ordinary and marked CODE. Then compare both marker builds with review_watcom_transfer.transfer_ranges and verify unchanged ordinary CODE and fixups.",
+  "recovered_bytes": 19,
+  "publics": [
+    {
+      "symbol": "address_hercules_pixel_",
+      "raw_offset": "0x958fc",
+      "bytes": 128,
+      "previous_inline_offsets": [
+        [
+          24,
+          30
+        ],
+        [
+          90,
+          97
+        ],
+        [
+          112,
+          119
+        ]
+      ],
+      "transferred_ranges": [
+        [
+          24,
+          26
+        ],
+        [
+          29,
+          30
+        ],
+        [
+          93,
+          97
+        ],
+        [
+          115,
+          119
+        ]
+      ],
+      "inline_offsets": [
+        [
+          26,
+          29
+        ],
+        [
+          90,
+          93
+        ],
+        [
+          112,
+          115
+        ]
+      ]
+    },
+    {
+      "symbol": "address_vga_mono_pixel_",
+      "raw_offset": "0x95ca2",
+      "bytes": 102,
+      "previous_inline_offsets": [
+        [
+          66,
+          73
+        ],
+        [
+          87,
+          94
+        ]
+      ],
+      "transferred_ranges": [
+        [
+          69,
+          73
+        ],
+        [
+          90,
+          94
+        ]
+      ],
+      "inline_offsets": [
+        [
+          66,
+          69
+        ],
+        [
+          87,
+          90
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "bytes": 208,
+  "previous_inline": 6,
+  "transferred_ranges": [
+    [
+      193,
+      195
+    ]
+  ],
+  "inline_bytes": 4,
+  "inline_offsets": [
+    [
+      189,
+      193
+    ]
+  ],
+  "before_source_sha256": "020023cba8065ba9fb9d73b9e73c5c2a2fd04ffaabeba3927794e07a3103d6f2",
+  "source_sha256": "0542c606bfef61d588c768fd7bc7bb7f6ff5f7ffc98bfcb51cc9f9353cdce073",
+  "baseline_object": "netinitc.obj",
+  "baseline_ordinary_sha256": "8b724dbb07f217a6450837fbdcf4cdc7120d0d0d3ea94caf21f634209cc6a330",
+  "ordinary_object_sha256": "2f86de010a2b76f0aa8ec816069e53235db73281d08cb7c1ef1ad45a5fa6ea40",
+  "baseline_content_sha256": "23afa8d6d000842754b5b8e4331605fd51ec430fd066a71a3802bd1805bab538",
+  "content_sha256": "9a0d15b2a65cc5dc188ae5d4ff6f57394f6c5d5b6a27e8be17159f954e869bc6",
+  "marker_object_sha256": "5b6762ba630dc6d154123f6c7168a95123ec5bac41856e52e5b8b078ea9475d3",
+  "baseline_marker_sha256": "050e9b9f0773a7a0de28341572efa8c6e8e3d71e97cd217bf15001b5c8de786a",
+  "method": "Watcom 10.5 /ms passes the AX result in ES. Only MOV ES,AX transfers. CLD and MOV AX,DS stay inline. All 4,727 CODE bytes, 11 publics and 278 ordered targets are stable. Each FLAT frame becomes a target frame. Check the protected handler offset and selector separately.",
+  "object": "netinitc.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "15c4108ba3915e1124b58defe6c543b79a9206a9c2f3727059a5fec18c07b4d0",
+  "inventory_sha256": "3d67138c7121e325a144fa83b1b4097834cd3274257b136eb7d8731dc3d6afff",
+  "baseline_report_sha256": "77e5359071727354a6213d863037be2dbdee0ea7b07f274befc2d7dc183b2065",
+  "updated_report_sha256": "08c2c5c61047c54e1c750a274df7057113256f89365c1af05f35f4035fa6b8eb",
+  "source_headers": {
+    "src/network/convalloc32.c": "0e917f7ef10ea26edbb6acf6589e31e6115dbe5d9b00d3808d3893865ae7c142",
+    "src/network/getcrc.c": "4688fd6e96b16372994b748b0b36cee4518d9105159777b880ecd67a3f61a036",
+    "src/network/getpkt.c": "44a3225242d1b62894dc35605813ab1cff8195a728e0bc3728bee297aa23273d",
+    "src/network/initcrc.c": "c291051e5bcc7341cc2c658681f55805eb0e029258266188280bb6844ced33fb",
+    "src/network/installbicomhandlers.c": "6c695a216c248b5e94a4667851e806e62a69c00de2c32535cf17dd8149ea9480",
+    "src/network/netctrl.c": "a02b8356807429dd8893d8070a59a20d744251295a3b3057f623d3219fa8e7a0",
+    "src/network/netinitconnection.c": "0c6391be2dee8e5a6b5551feda2599f199e237ce46940de55a32f2ffc57ed46f",
+    "src/network/netpkt.h": "331a1fb6221e4e18e4b60ec81cf1514464d815a15908420c35d39fae7f9b6d1f",
+    "src/network/netregs.h": "cc7e42baa5cf18665d077907947810e55f9255823a3a7f6ce609e6e37de37896",
+    "src/network/netuninitconnection.c": "86040e162097ca262c56fbf780e88836e780c1447de56537ef06f46f08a3996d",
+    "src/network/sendpacket.c": "117d2098ff7774df8fe9a410663838c61fbe53c46b5a9316d9f558cb909dc75a",
+    "src/network/uninstallbicomhandlers.c": "62e78db84cd4605b6fc4ec78721878e54d1ff62e89f26d1f9ad5331ee4830aac"
+  },
+  "before_source_headers": {},
+  "symbol": "simulateint_",
+  "raw_offset": 427516
+}

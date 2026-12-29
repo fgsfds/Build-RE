@@ -1,0 +1,103 @@
+; Dispatch x87 signed 32-bit integer memory operations.
+BITS 32
+ORG 0x6837b
+
+extend_integer equ 0x69b92
+add_extended equ 0x69574
+multiply_extended equ 0x699a8
+compare_extended equ 0x6973a
+subtract_extended equ 0x69566
+divide_extended equ 0x697d3
+round_to_integer equ 0x69e63
+pack_integer equ 0x69b23
+update_flags equ 0x68044
+update_flags_pop equ 0x67ff2
+decode_next equ 0x67e50
+mark_empty_and_pop equ 0x68009
+previous_top equ 0x57a50
+top_bits equ 0x57a52
+tag_clear equ 0x57a9e
+
+fiadd_m32int:
+    mov eax, dword es:[esi]
+    lea edx, [ebp + 0x6c]
+    call extend_integer
+    lea eax, [edi + ebp + 0x1c]
+    lea edx, [ebp + 0x6c]
+    lea ebx, [edi + ebp + 0x1c]
+    call add_extended
+    jmp dword ds:[ebp + 0x76]
+
+fimul_m32int:
+    mov eax, dword es:[esi]
+    lea edx, [ebp + 0x6c]
+    call extend_integer
+    lea eax, [edi + ebp + 0x1c]
+    lea edx, [ebp + 0x6c]
+    lea ebx, [edi + ebp + 0x1c]
+    call multiply_extended
+    jmp dword ds:[ebp + 0x76]
+
+ficom_m32int:
+    mov eax, dword es:[esi]
+    lea edx, [ebp + 0x6c]
+    call extend_integer
+    lea eax, [edi + ebp + 0x1c]
+    lea edx, [ebp + 0x6c]
+    call compare_extended
+    jmp near update_flags
+
+ficomp_m32int:
+    mov eax, dword es:[esi]
+    lea edx, [ebp + 0x6c]
+    call extend_integer
+    lea eax, [edi + ebp + 0x1c]
+    lea edx, [ebp + 0x6c]
+    call compare_extended
+    jmp near update_flags_pop
+
+fisub_m32int:
+    mov eax, dword es:[esi]
+    lea edx, [ebp + 0x6c]
+    call extend_integer
+    lea eax, [edi + ebp + 0x1c]
+    lea edx, [ebp + 0x6c]
+    lea ebx, [edi + ebp + 0x1c]
+    call subtract_extended
+    jmp dword ds:[ebp + 0x76]
+
+fisubr_m32int:
+    mov eax, dword es:[esi]
+    lea edx, [ebp + 0x6c]
+    call extend_integer
+    lea eax, [ebp + 0x6c]
+    lea edx, [edi + ebp + 0x1c]
+    lea ebx, [edi + ebp + 0x1c]
+    call subtract_extended
+    jmp dword ds:[ebp + 0x76]
+
+fidiv_m32int:
+    mov eax, dword es:[esi]
+    lea edx, [ebp + 0x6c]
+    call extend_integer
+    lea eax, [edi + ebp + 0x1c]
+    lea edx, [ebp + 0x6c]
+    lea ebx, [edi + ebp + 0x1c]
+    call divide_extended
+    jmp dword ds:[ebp + 0x76]
+
+fidivr_m32int:
+    mov eax, dword es:[esi]
+    lea edx, [ebp + 0x6c]
+    call extend_integer
+    lea eax, [ebp + 0x6c]
+    lea edx, [edi + ebp + 0x1c]
+    lea ebx, [edi + ebp + 0x1c]
+    call divide_extended
+    jmp dword ds:[ebp + 0x76]
+
+    times 58 db 0 ; fild_m32int is supplied by fpu_integer_memory.c.
+
+    times 60 db 0 ; fist_m32int is supplied by C.
+
+    times 36 db 0 ; fistp_m32int is supplied by C.

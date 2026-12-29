@@ -1,0 +1,167 @@
+{
+  "bytes": 653,
+  "previous_inline": 19,
+  "transferred_ranges": [
+    [
+      225,
+      227
+    ],
+    [
+      539,
+      541
+    ],
+    [
+      598,
+      600
+    ],
+    [
+      629,
+      631
+    ]
+  ],
+  "inline_bytes": 11,
+  "inline_offsets": [
+    [
+      25,
+      32
+    ],
+    [
+      206,
+      207
+    ],
+    [
+      538,
+      539
+    ],
+    [
+      562,
+      564
+    ]
+  ],
+  "before_source_sha256": "73db74405fc883a1fbd327123089b17f2a62e87e4bf141b5f905260825eaef71",
+  "source_sha256": "73db74405fc883a1fbd327123089b17f2a62e87e4bf141b5f905260825eaef71",
+  "baseline_ordinary_sha256": "5f769e1290f258a13e1e934983c5229130dcc4ecc49f5c2a75bea7ea6a272b0f",
+  "ordinary_object_sha256": "6ca01146e0b7a2397fce67a1df56db7c238db0d2c960f1fe2a5db9a0ee7dded6",
+  "marker_object_sha256": "bca5a111506594f6302c7a7f1742058a4242a6ae17afe4a2dc34e410f72eecb7",
+  "baseline_marker_sha256": "e733077e914e1bdff820fb4e1db5950c3e7d24706efbd4b400b56bef00dbf193",
+  "method": "Concatenate the two changed publics in file order. Compare old and new markers against identical ordinary segments, symbols and fixups. Watcom outpw selects the plane and three volatile C loads read the aperture. The separate wall control has its own stack release and contributes no additional bytes.",
+  "object": "videoun.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "bea131a4918ac3900889daf35359937aeaaa005195e4cf5e5e8ddd927727e660",
+  "inventory_sha256": "4bfd706705d265996203b4e3157c53da73b7bce92c974b280e9294b5679edc02",
+  "baseline_report_sha256": "c59d2a635e78cf7921054c36e26e6265d09c2263b771faf117c1b79ff6f4456a",
+  "updated_report_sha256": "3579b01f6468ed70aa9b2e007ee80ea0896eacb712893dba705512d97924e902",
+  "publics": [
+    {
+      "symbol": "transmaskwallscan_",
+      "offset": 0,
+      "raw_offset": 455633,
+      "bytes": 440,
+      "previous_inline": 10,
+      "inline_bytes": 8,
+      "inline_offsets": [
+        [
+          25,
+          32
+        ],
+        [
+          206,
+          207
+        ]
+      ]
+    },
+    {
+      "symbol": "readpixel16_",
+      "offset": 440,
+      "raw_offset": 465043,
+      "bytes": 213,
+      "previous_inline": 9,
+      "inline_bytes": 3,
+      "inline_offsets": [
+        [
+          98,
+          99
+        ],
+        [
+          122,
+          124
+        ]
+      ]
+    }
+  ],
+  "source_headers": {
+    "src/engine/bgeom.h": "10fdb196571ccf555e66c0a790a79658ee31c4719e78ec2e1f56ae9977667c44",
+    "src/engine/bufbyte.h": "c78a118daee606803d8d041e6680d80d8774908a47d7ff64d1dfc8f735aea0ea",
+    "src/engine/ceilhl.c": "d6426195e9dffbe5036f4c7cba795a42da75431cdf57ca9df52f184922da8727",
+    "src/engine/ceilscan.c": "234610e79832b8ca5469bd0740da303784f1a814e6fceb7e3c1f692df8edd6a9",
+    "src/engine/ceilspr.c": "4e44c55f6af9623c206d7fe884ec5f7f076b231a3655fa579942df3d49d6056b",
+    "src/engine/drawmaskwall.c": "488196e5a54b8219b8ea3a92dc6ce2e966243e46417b57daac995f9c198d731d",
+    "src/engine/fillpolygon.c": "d06403f0275f6cfcfeae3362fee9e318dbd3ece14898eaeea2db98cc5c733153",
+    "src/engine/load_art_files.c": "c017ac3895215377a87444f82c3fe7a885ad048d4f6ffc458c4c5223e90cbd45",
+    "src/engine/present_regions.c": "7b447e1adddbcb7f367860a83068ca81f433ce394af5cf9ece15cf14d6afe5f7",
+    "src/engine/rebuild_view_angle_table.c": "a1279fc3ae1a32f71f89f86afb1c432ac42dd2bee009dbc4b12511d0bd3f8b8d",
+    "src/engine/scale4.h": "758cf338d25c83eb6763efc30538ea5141c51eba1fb59995f8b5a15dfddcf03b",
+    "src/engine/screencapture.c": "b57bcdda38bf437556af009059a774d5a394c482ed92fa966ac70313210d7abd",
+    "src/engine/transcol.c": "95489a9c5d6b5faaf0f85dd0a55682b2f71d6e453f4d6d9fb1a103821994430c",
+    "src/engine/transmaskwallscan.c": "01bfffaa92ce3ee572d0b055a705abb3227706ec54b1655c009f2ffc26e581cc",
+    "src/engine/vgaport.h": "b22c3545c10bf4fbf0c18e7488108a9e651c6d85bd507135dd568dca274a21fd",
+    "src/engine/wallfront.c": "cfe9499df2dbe60ef7985d5c1f6e642795dde6a7dcce82b6c440a0415217b8b2",
+    "src/fate/dpmiregs.h": "82464e589abf116cc8e2f3933e91e9414f9a3c72f029c4fafad196fea147d7cc",
+    "src/fate/initialize_vesa_mode.c": "c3a57891d3295f54dee2540129dcc8370991d98f9ace29c8117113da7b4d426b",
+    "src/fate/select_vesa_draw_page.c": "18073cebc6ac2bb0ec9e0308e6dbff1982f751b0c2bed52b0338e10de9d60d9b",
+    "src/fate/vesa.h": "662b8a7b9172ee9cbc3a01a1ef89318697bec5202b58e4510964f9085c26ab9e"
+  },
+  "before_source_headers": {
+    "src/engine/bgeom.h": "10fdb196571ccf555e66c0a790a79658ee31c4719e78ec2e1f56ae9977667c44",
+    "src/engine/bufbyte.h": "c78a118daee606803d8d041e6680d80d8774908a47d7ff64d1dfc8f735aea0ea",
+    "src/engine/ceilhl.c": "d6426195e9dffbe5036f4c7cba795a42da75431cdf57ca9df52f184922da8727",
+    "src/engine/ceilscan.c": "234610e79832b8ca5469bd0740da303784f1a814e6fceb7e3c1f692df8edd6a9",
+    "src/engine/ceilspr.c": "4e44c55f6af9623c206d7fe884ec5f7f076b231a3655fa579942df3d49d6056b",
+    "src/engine/drawmaskwall.c": "488196e5a54b8219b8ea3a92dc6ce2e966243e46417b57daac995f9c198d731d",
+    "src/engine/fillpolygon.c": "d06403f0275f6cfcfeae3362fee9e318dbd3ece14898eaeea2db98cc5c733153",
+    "src/engine/load_art_files.c": "c017ac3895215377a87444f82c3fe7a885ad048d4f6ffc458c4c5223e90cbd45",
+    "src/engine/present_regions.c": "7b447e1adddbcb7f367860a83068ca81f433ce394af5cf9ece15cf14d6afe5f7",
+    "src/engine/rebuild_view_angle_table.c": "a1279fc3ae1a32f71f89f86afb1c432ac42dd2bee009dbc4b12511d0bd3f8b8d",
+    "src/engine/scale4.h": "758cf338d25c83eb6763efc30538ea5141c51eba1fb59995f8b5a15dfddcf03b",
+    "src/engine/screencapture.c": "747e6fdde264f40b2598146cf6a73747fd45dc4e3c679e254e9fa9b6debd1bf6",
+    "src/engine/transcol.c": "95489a9c5d6b5faaf0f85dd0a55682b2f71d6e453f4d6d9fb1a103821994430c",
+    "src/engine/transmaskwallscan.c": "3109fc48c7b778cb395561b296869c5aeae72fbd53907cbb0c9bf26c91d7e691",
+    "src/engine/vgaport.h": "b22c3545c10bf4fbf0c18e7488108a9e651c6d85bd507135dd568dca274a21fd",
+    "src/engine/wallfront.c": "cfe9499df2dbe60ef7985d5c1f6e642795dde6a7dcce82b6c440a0415217b8b2",
+    "src/fate/dpmiregs.h": "82464e589abf116cc8e2f3933e91e9414f9a3c72f029c4fafad196fea147d7cc",
+    "src/fate/initialize_vesa_mode.c": "c3a57891d3295f54dee2540129dcc8370991d98f9ace29c8117113da7b4d426b",
+    "src/fate/select_vesa_draw_page.c": "18073cebc6ac2bb0ec9e0308e6dbff1982f751b0c2bed52b0338e10de9d60d9b",
+    "src/fate/vesa.h": "662b8a7b9172ee9cbc3a01a1ef89318697bec5202b58e4510964f9085c26ab9e"
+  },
+  "standalone_comparison": {
+    "object": "transwal.obj",
+    "symbol": "transmaskwallscan_",
+    "bytes": 440,
+    "previous_inline": 13,
+    "inline_bytes": 11,
+    "inline_offsets": [
+      [
+        25,
+        32
+      ],
+      [
+        206,
+        207
+      ],
+      [
+        341,
+        344
+      ]
+    ],
+    "before_sha256": "58269bb0880c929d3e157abebf019ff2a5091d72fe3da45b9e00c2a4274ba7b6",
+    "after_sha256": "e7ffb5732d61aaf3823f6213541d98a44eb2bad29ca131c7353bc711db69a86d",
+    "marker_sha256": "bdadfbf740fc4d8fadde40b88ed02c9cea323c187083033f3c5535240564270f",
+    "transferred_ranges": [
+      [
+        225,
+        227
+      ]
+    ],
+    "after_marker_sha256": "64787e7bd289490b979cadc0a6b03112f88160b75933bab412d8fe0c4a00cfd6"
+  }
+}

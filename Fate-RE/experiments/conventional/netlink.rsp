@@ -1,0 +1,7 @@
+system dos4g
+name netlink.exe
+option verbose
+option map=netlink.map
+file netlink.lib
+file engheap.obj,netstate.obj,nethost.obj
+@netalias.rsp

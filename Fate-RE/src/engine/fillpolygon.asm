@@ -1,0 +1,257 @@
+; Fill the projected polygon using opaque, masked or translucent spans.
+BITS 32
+
+chainplace equ 0x286b4c
+chainstat equ 0x14003
+frameplace equ 0x286b74
+row_offset equ 0x286bb0
+pow2char equ 0x14029
+rx1 equ 0x1cd160
+ry1 equ 0x1d1160
+globalshade equ 0x286a88
+transarea equ 0x14008
+asm1 equ 0x286aa4
+asm2 equ 0x286aa8
+globalbufplc equ 0x286a90
+globalx1 equ 0x286a80
+globaly2 equ 0x286a58
+presentation_width equ 0x287e90
+presentation_height equ 0x287e8c
+engine_1a8960 equ 0x1a8960
+engine_1e4d20 equ 0x1e4d20
+engine_1e2a60 equ 0x1e2a60
+engine_1c5160 equ 0x1c5160
+engine_286bac equ 0x286bac
+engine_286ad0 equ 0x286ad0
+engine_286ad4 equ 0x286ad4
+engine_2891d7 equ 0x2891d7
+setuphlineasm4 equ 0x74110
+hlineasm4 equ 0x74150
+mhline equ 0x74a80
+mhlineskipmodify equ 0x74ad0
+thline equ 0x74bf0
+thlineskipmodify equ 0x74c40
+faketimerhandler equ 0x31ec4
+transmaskvline_restore equ 0x4abbe
+
+section .fillpolygon_5bfb7 align=1 vstart=0x5bfb7 follows=.text
+fillpolygon_:
+; Retained branches use the original virtual targets across sections.
+.branch_023 equ 0x5bfda
+.branch_03b equ 0x5bff2
+.branch_04c equ 0x5c003
+.branch_054 equ 0x5c00b
+.branch_079 equ 0x5c030
+.branch_08e equ 0x5c045
+.branch_0a4 equ 0x5c05b
+.branch_0cb equ 0x5c082
+.branch_0dd equ 0x5c094
+.branch_168 equ 0x5c11f
+.branch_19a equ 0x5c151
+.branch_1a2 equ 0x5c159
+.branch_1cb equ 0x5c182
+.branch_1fb equ 0x5c1b2
+.branch_203 equ 0x5c1ba
+.branch_207 equ 0x5c1be
+.branch_298 equ 0x5c24f
+.branch_2a3 equ 0x5c25a
+.branch_2bd equ 0x5c274
+.branch_2dd equ 0x5c294
+.branch_2e5 equ 0x5c29c
+.branch_2f9 equ 0x5c2b0
+.branch_315 equ 0x5c2cc
+.branch_316 equ 0x5c2cd
+.branch_3f9 equ 0x5c3b0
+.branch_414 equ 0x5c3cb
+.branch_484 equ 0x5c43b
+.branch_491 equ 0x5c448
+.branch_49b equ 0x5c452
+.branch_4d7 equ 0x5c48e
+.branch_52f equ 0x5c4e6
+.branch_5c3 equ 0x5c57a
+.branch_633 equ 0x5c5ea
+.branch_689 equ 0x5c640
+.branch_6ff equ 0x5c6b6
+.branch_717 equ 0x5c6ce
+.branch_729 equ 0x5c6e0
+.branch_765 equ 0x5c71c
+.branch_785 equ 0x5c73c
+.branch_789 equ 0x5c740
+.branch_7cf equ 0x5c786
+
+    push ebx
+    push ecx
+    push edx
+    push esi
+    push edi
+    push ebp
+    sub esp, 0x58
+
+section .fillpolygon_5bfd8 align=1 vstart=0x5bfd8 follows=.fillpolygon_5bfb7
+    jmp short .branch_054
+
+section .fillpolygon_5bfee align=1 vstart=0x5bfee follows=.fillpolygon_5bfd8
+    jl short .branch_03b
+
+section .fillpolygon_5bfff align=1 vstart=0x5bfff follows=.fillpolygon_5bfee
+    jg short .branch_04c
+
+section .fillpolygon_5c011 align=1 vstart=0x5c011 follows=.fillpolygon_5bfff
+    jge short .branch_023
+
+section .fillpolygon_5c029 align=1 vstart=0x5c029 follows=.fillpolygon_5c011
+    jge short .branch_079
+
+section .fillpolygon_5c03c align=1 vstart=0x5c03c follows=.fillpolygon_5c029
+    jl short .branch_08e
+
+section .fillpolygon_5c059 align=1 vstart=0x5c059 follows=.fillpolygon_5c03c
+    jmp short .branch_0cb
+
+section .fillpolygon_5c088 align=1 vstart=0x5c088 follows=.fillpolygon_5c059
+    jle short .branch_0a4
+
+section .fillpolygon_5c08f align=1 vstart=0x5c08f follows=.fillpolygon_5c088
+    jmp near .branch_207
+
+section .fillpolygon_5c0be align=1 vstart=0x5c0be follows=.fillpolygon_5c08f
+    je near .branch_203
+
+section .fillpolygon_5c0ea align=1 vstart=0x5c0ea follows=.fillpolygon_5c0be
+    idiv ebx
+
+section .fillpolygon_5c0f0 align=1 vstart=0x5c0f0 follows=.fillpolygon_5c0ea
+    jle short .branch_1a2
+
+section .fillpolygon_5c109 align=1 vstart=0x5c109 follows=.fillpolygon_5c0f0
+    imul ebx
+    shrd eax, edx, 0x10
+
+section .fillpolygon_5c11d align=1 vstart=0x5c11d follows=.fillpolygon_5c109
+    jmp short .branch_19a
+
+section .fillpolygon_5c155 align=1 vstart=0x5c155 follows=.fillpolygon_5c11d
+    jg short .branch_168
+    jmp short .branch_203
+
+section .fillpolygon_5c16c align=1 vstart=0x5c16c follows=.fillpolygon_5c155
+    imul ebx
+    shrd eax, edx, 0x10
+
+section .fillpolygon_5c180 align=1 vstart=0x5c180 follows=.fillpolygon_5c16c
+    jmp short .branch_1fb
+
+section .fillpolygon_5c1b8 align=1 vstart=0x5c1b8 follows=.fillpolygon_5c180
+    jg short .branch_1cb
+
+section .fillpolygon_5c1c4 align=1 vstart=0x5c1c4 follows=.fillpolygon_5c1b8
+    jge near .branch_0dd
+
+section .fillpolygon_5c1d5 align=1 vstart=0x5c1d5 follows=.fillpolygon_5c1c4
+    imul ebx
+    shrd eax, edx, 0x10
+
+section .fillpolygon_5c1ee align=1 vstart=0x5c1ee follows=.fillpolygon_5c1d5
+    imul ebx
+    shrd eax, edx, 0x10
+
+section .fillpolygon_5c23a align=1 vstart=0x5c23a follows=.fillpolygon_5c1ee
+    je short .branch_298
+
+section .fillpolygon_5c24d align=1 vstart=0x5c24d follows=.fillpolygon_5c23a
+    jmp short .branch_2a3
+
+section .fillpolygon_5c26f align=1 vstart=0x5c26f follows=.fillpolygon_5c24d
+    jmp near .branch_7cf
+
+section .fillpolygon_5c28f align=1 vstart=0x5c28f follows=.fillpolygon_5c26f
+    jmp near .branch_789
+
+section .fillpolygon_5c29a align=1 vstart=0x5c29a follows=.fillpolygon_5c28f
+    jmp short .branch_316
+
+section .fillpolygon_5c2ac align=1 vstart=0x5c2ac follows=.fillpolygon_5c29a
+    jge short .branch_2f9
+
+section .fillpolygon_5c2c8 align=1 vstart=0x5c2c8 follows=.fillpolygon_5c2ac
+    jge short .branch_315
+
+section .fillpolygon_5c2d8 align=1 vstart=0x5c2d8 follows=.fillpolygon_5c2c8
+    jg short .branch_2e5
+
+section .fillpolygon_5c2e1 align=1 vstart=0x5c2e1 follows=.fillpolygon_5c2d8
+    mov dword [esp + 0x4c], eax
+
+section .fillpolygon_5c310 align=1 vstart=0x5c310 follows=.fillpolygon_5c2e1
+    jg near .branch_785
+
+section .fillpolygon_5c36f align=1 vstart=0x5c36f follows=.fillpolygon_5c310
+    jge near .branch_4d7
+
+section .fillpolygon_5c37c align=1 vstart=0x5c37c follows=.fillpolygon_5c36f
+    je near .branch_49b
+
+section .fillpolygon_5c3ac align=1 vstart=0x5c3ac follows=.fillpolygon_5c37c
+    jl short .branch_3f9
+
+section .fillpolygon_5c3d3 align=1 vstart=0x5c3d3 follows=.fillpolygon_5c3ac
+    jge short .branch_484
+
+section .fillpolygon_5c439 align=1 vstart=0x5c439 follows=.fillpolygon_5c3d3
+    jmp short .branch_414
+
+section .fillpolygon_5c44d align=1 vstart=0x5c44d follows=.fillpolygon_5c439
+    jmp near .branch_785
+
+section .fillpolygon_5c489 align=1 vstart=0x5c489 follows=.fillpolygon_5c44d
+    jmp near .branch_785
+
+section .fillpolygon_5c495 align=1 vstart=0x5c495 follows=.fillpolygon_5c489
+    je near .branch_729
+
+section .fillpolygon_5c4e0 align=1 vstart=0x5c4e0 follows=.fillpolygon_5c495
+    jge short .branch_52f
+
+section .fillpolygon_5c531 align=1 vstart=0x5c531 follows=.fillpolygon_5c4e0
+    jne near .branch_633
+
+section .fillpolygon_5c541 align=1 vstart=0x5c541 follows=.fillpolygon_5c531
+    jg short .branch_5c3
+
+section .fillpolygon_5c582 align=1 vstart=0x5c582 follows=.fillpolygon_5c541
+    jg near .branch_717
+
+section .fillpolygon_5c5e8 align=1 vstart=0x5c5e8 follows=.fillpolygon_5c582
+    jmp short .branch_5c3
+
+section .fillpolygon_5c5f9 align=1 vstart=0x5c5f9 follows=.fillpolygon_5c5e8
+    mov eax, esi
+    cmp eax, dword [esp + 0x40]
+    jg short .branch_689
+
+section .fillpolygon_5c648 align=1 vstart=0x5c648 follows=.fillpolygon_5c5f9
+    jg short .branch_6ff
+
+section .fillpolygon_5c68d align=1 vstart=0x5c68d follows=.fillpolygon_5c648
+    xor edx, edx
+
+section .fillpolygon_5c6b4 align=1 vstart=0x5c6b4 follows=.fillpolygon_5c68d
+    jmp short .branch_689
+
+section .fillpolygon_5c6db align=1 vstart=0x5c6db follows=.fillpolygon_5c6b4
+    jmp near .branch_491
+
+section .fillpolygon_5c702 align=1 vstart=0x5c702 follows=.fillpolygon_5c6db
+    jne short .branch_765
+
+section .fillpolygon_5c71a align=1 vstart=0x5c71a follows=.fillpolygon_5c702
+    jmp short .branch_785
+
+section .fillpolygon_5c746 align=1 vstart=0x5c746 follows=.fillpolygon_5c71a
+    jge near .branch_2dd
+
+section .fillpolygon_5c78e align=1 vstart=0x5c78e follows=.fillpolygon_5c746
+    jle near .branch_2bd
+    call faketimerhandler
+    add esp, 0x58
+    jmp near transmaskvline_restore

@@ -1,0 +1,113 @@
+#include "emupush.h"
+
+/* EDX carries the rounding mode in DX; the callee reads only that low word. */
+RegisterWord set_integer_rounding_control(void);
+#pragma aux set_integer_rounding_control = "db 3eh" \
+    "mov dx,word ptr [ebp]" "and dx,0c00h" value [edx] modify exact [edx];
+
+/* Other C units declare the assembler symbol with one argument. */
+extern void round_to_integer_with_control(RegisterWord address,
+                                          RegisterWord rounding_control);
+#pragma aux round_to_integer_with_control "round_to_integer" parm [eax] [edx] \
+    modify exact [eax ebx ecx edx];
+
+extern RegisterWord pack_signed_integer(RegisterWord address);
+#pragma aux pack_signed_integer "pack_signed_integer" parm [eax] value [eax] \
+    modify exact [eax];
+
+/* Preserve the original register-to-register MOV and CMP encodings.
+ * A signed value that cannot round-trip through AX stores 0x8000. */
+unsigned short checked_signed_word(RegisterWord packed);
+#pragma aux checked_signed_word = "db 8bh,0d0h" "cwde" \
+    "db 3bh,0c2h" "je in_range" "mov ax,8000h" "in_range:" \
+    parm [eax] value [ax] modify exact [eax edx];
+
+extern void mark_empty_and_pop(void);
+#pragma aux mark_empty_and_pop "mark_empty_and_pop" aborts modify exact [];
+
+void fistp_m16int(unsigned slot);
+#pragma aux fistp_m16int parm [edi] aborts modify exact [eax ebx ecx edx];
+void fistp_m16int(unsigned slot)
+{
+    RegisterWord address = x87_left(X87_SLOT(slot));
+    RegisterWord packed;
+    RegisterWord rounding_control;
+
+    rounding_control = set_integer_rounding_control();
+    round_to_integer_with_control(address, rounding_control);
+    address = X87_SLOT(slot);
+    packed = pack_signed_integer(address);
+    *(unsigned short *)x87_operand() = checked_signed_word(packed);
+    mark_empty_and_pop();
+}
+
+/* Reserve EAX through the save. Otherwise Watcom forms part of the
+ * rounding address before saving the original ten bytes. */
+void save_extended_integer_state(void);
+#pragma aux save_extended_integer_state = \
+    "lea ebx,[edi+ebp*1+1ch]" "push dword ptr [ebx]" \
+    "push dword ptr [ebx+4]" "push dword ptr [ebx+6]" \
+    modify exact [eax ebx];
+
+void restore_extended_integer_state(void);
+#pragma aux restore_extended_integer_state = \
+    "lea ebx,[edi+ebp*1+1ch]" "pop dword ptr [ebx+6]" \
+    "pop dword ptr [ebx+4]" "pop dword ptr [ebx]" \
+    modify exact [ebx];
+
+extern void dispatch_next_fpu_instruction(void);
+#pragma aux dispatch_next_fpu_instruction "decode_next" aborts modify exact [];
+
+void fist_m16int(unsigned slot);
+#pragma aux fist_m16int parm [edi] aborts modify exact [eax ebx ecx edx];
+void fist_m16int(unsigned slot)
+{
+    RegisterWord address, packed, rounding_control;
+
+    save_extended_integer_state();
+    address = x87_left(X87_SLOT(slot));
+    rounding_control = set_integer_rounding_control();
+    round_to_integer_with_control(address, rounding_control);
+    address = X87_SLOT(slot);
+    packed = pack_signed_integer(address);
+    *(unsigned short *)x87_operand() = checked_signed_word(packed);
+    restore_extended_integer_state();
+    dispatch_next_fpu_instruction();
+}
+
+extern void extend_integer_for_fild(RegisterWord value, RegisterWord destination);
+#pragma aux extend_integer_for_fild "extend_integer" parm [eax] [edx] \
+    modify exact [eax ebx ecx edx];
+
+void fild_m16int(RegisterWord top);
+#pragma aux fild_m16int parm [edi] aborts \
+    modify exact [eax ebx ecx edx edi];
+void fild_m16int(RegisterWord top)
+{
+    RegisterWord operand, destination;
+
+    X87_PUSH(top);
+    operand = X87_MEMORY_WORD;
+    destination = X87_SLOT(x87_top_slot(top));
+    extend_integer_for_fild(operand, destination);
+    dispatch_next_fpu_instruction();
+}
+
+extern void extend_unsigned_integer_for_fild(RegisterWord value,
+                                              RegisterWord destination);
+#pragma aux extend_unsigned_integer_for_fild "extend_unsigned_entry" \
+    parm [eax] [edx] modify exact [eax ebx ecx edx];
+
+void load_integer_low_dword(RegisterWord top);
+#pragma aux load_integer_low_dword parm [edi] aborts \
+    modify exact [eax ebx ecx edx edi];
+void load_integer_low_dword(RegisterWord top)
+{
+    RegisterWord operand, destination;
+
+    X87_PUSH(top);
+    operand = X87_MEMORY_LOW;
+    destination = X87_SLOT(x87_top_slot(top));
+    extend_unsigned_integer_for_fild(operand, destination);
+    dispatch_next_fpu_instruction();
+}

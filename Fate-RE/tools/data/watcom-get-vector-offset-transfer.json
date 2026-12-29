@@ -1,0 +1,48 @@
+{
+  "bytes": 52,
+  "previous_inline": 8,
+  "transferred_ranges": [
+    [
+      47,
+      49
+    ]
+  ],
+  "inline_bytes": 6,
+  "inline_offsets": [
+    [
+      41,
+      47
+    ]
+  ],
+  "before_source_sha256": "cd2a08c34852fca17628b5859f3bce5f4df20d56e92c506d7b5f61872116edf1",
+  "source_sha256": "4797ce2c3292c3a77bd2242ef169b5ae25ad966cdc034d2bc189a30801e89cca",
+  "baseline_ordinary_sha256": "5b1e3307ce157b6d26f9a3aed6d48d5c451f1a79c43187049afc778be84bd8a2",
+  "ordinary_object_sha256": "5b1e3307ce157b6d26f9a3aed6d48d5c451f1a79c43187049afc778be84bd8a2",
+  "marker_object_sha256": "2afc2d5b42fd11c3b90d0f816c09119318b2e0246cf2876f7757b20cc956f96c",
+  "baseline_marker_sha256": "0202c34cc99f804eb2f4c1fa5ded8aafc6280de44a140a877505909859844755",
+  "method": "The Watcom far return convention moves the vector offset from EBX to EAX after ES is restored.",
+  "object": "d_getvec.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "4bfd706705d265996203b4e3157c53da73b7bce92c974b280e9294b5679edc02",
+  "inventory_sha256": "98283ab23d7825af5e7388cd4d55f49bce33495802e7e4d0c4d8945b344e6192",
+  "baseline_report_sha256": "3579b01f6468ed70aa9b2e007ee80ea0896eacb712893dba705512d97924e902",
+  "updated_report_sha256": "9737e2c396cc1010584179ffa3bda405525f4d819536f71374b2c813bb1ae69f",
+  "publics": [
+    {
+      "symbol": "_dos_getvect_",
+      "offset": 0,
+      "raw_offset": 547240,
+      "bytes": 52,
+      "previous_inline": 8,
+      "inline_bytes": 6,
+      "inline_offsets": [
+        [
+          41,
+          47
+        ]
+      ]
+    }
+  ],
+  "symbol": "_dos_getvect_",
+  "raw_offset": 547240
+}

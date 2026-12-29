@@ -1,0 +1,60 @@
+{
+  "bytes": 43,
+  "previous_inline": 9,
+  "transferred_ranges": [
+    [
+      4,
+      5
+    ],
+    [
+      41,
+      42
+    ]
+  ],
+  "inline_bytes": 7,
+  "inline_offsets": [
+    [
+      0,
+      4
+    ],
+    [
+      5,
+      8
+    ]
+  ],
+  "before_source_sha256": "c4cda53330c1ad7dc394eb02b281c9c29df5912c7fa08c1c9515b5ba45eb4be5",
+  "source_sha256": "2b7ba40bdae94056b45b71893ce93a638d844cc1911954c7c95331b1b52878e3",
+  "baseline_ordinary_sha256": "e825fbef4f744bd57f1bd284f5833618cb4e419b39cd5b515e4b4b69c88934a6",
+  "ordinary_object_sha256": "ae553e9d5d5f58e944926548cc40073df4eee60eb470d5f6769ece060cc9c971",
+  "marker_object_sha256": "901af480dee509f35ac75118c85dc82f0ff4ae557e09472ce395ea7f41bfd952",
+  "baseline_marker_sha256": "a59306029ed7561c31b7fd0f6e712c86a1344c81875dc7581ac0f0d968773775",
+  "method": "Watcom saves ECX only in the nonzero path. The OMF object gains a local convert_nonzero_ at CODE+4 and exchanges the adjacent public and code records. Segments, exported names and offsets, external symbols and ordered fixups are identical.",
+  "object": "u32float.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "3a10ee78d401e00e0f2caf13372e40d9d886d5e5081e4dec432b448a6cee8622",
+  "inventory_sha256": "9b366d87e8043897cd51b57b8138c0f20daf96c03cbfc00f629b90a287a3c288",
+  "baseline_report_sha256": "acd18fd27527770be7b1c81c73dddd05e6fe9d64c1295a52ba0f81e3a23d1ceb",
+  "updated_report_sha256": "4004d67638d50b10f51fa5f9f0ad1d3b6a440ca9f4ea276c492d5c994a664c3e",
+  "publics": [
+    {
+      "symbol": "u32_to_float_",
+      "offset": 0,
+      "raw_offset": 628040,
+      "bytes": 43,
+      "previous_inline": 9,
+      "inline_bytes": 7,
+      "inline_offsets": [
+        [
+          0,
+          4
+        ],
+        [
+          5,
+          8
+        ]
+      ]
+    }
+  ],
+  "symbol": "u32_to_float_",
+  "raw_offset": 628040
+}

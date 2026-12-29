@@ -1,0 +1,5 @@
+system dos4g
+name front.exe
+option verbose
+option map=front.map
+@frtunits.rsp

@@ -1,0 +1,56 @@
+#define MENU_MARKER_TILE 0x824
+
+#include "menurec.h"
+
+extern short tilesizy[];
+extern long menu_font_zoom[];
+extern long presentation_width, presentation_height;
+extern void rotatesprite(long, long, long, short, short, signed char, unsigned char,
+                         unsigned char, long, long, long, long);
+#pragma aux rotatesprite modify exact [eax edx ebx ecx];
+
+/* The selected row and projected y survive the first renderer call. */
+extern long hold_marker_y(long);
+#pragma aux hold_marker_y = parm [edi] value [edi] modify exact [];
+extern long index_in_esi(long);
+#pragma aux index_in_esi = parm [esi] value [esi] modify exact [];
+
+void draw_menu_selection_marker(int selected, int ignored, MenuRecord **items);
+#pragma aux draw_menu_selection_marker parm routine [eax] [edx] [ebx] modify exact [eax edx ebx];
+void draw_menu_selection_marker(int selected, int ignored, MenuRecord **items)
+{
+    long index = index_in_esi((short)selected);
+    MenuRecord **row = items + index;
+    MenuRecord *entry = *row;
+    long y, height, right, bottom;
+    short type;
+
+    if (!entry->marker_scale)
+        return;
+
+    height = tilesizy[MENU_MARKER_TILE];
+    y = entry->y;
+    type = entry->kind;
+    y += height >> 1;
+    bottom = presentation_height;
+    y -= height >> 2;
+    right = presentation_width;
+    --bottom;
+    --right;
+
+    /* Both Watcom versions compare the packed word at its original width. */
+    if (type == (short)6) {
+        if (!entry->detail.preview.tile)
+            return;
+        rotatesprite(90 * 65536L, 100 * 65536L, entry->detail.preview.scale, 512,
+                     entry->detail.preview.tile, 0, 0, 0x44,
+                     0, 0, right, bottom);
+    } else {
+        y = hold_marker_y(y);
+        rotatesprite(32 * 65536L, (unsigned long)y << 16, menu_font_zoom[entry->marker_scale],
+                     0, MENU_MARKER_TILE + (short)menu_tile_frame, 0, 0, 2, 0, 0, right, bottom);
+        rotatesprite(288 * 65536L, (unsigned long)y << 16, menu_font_zoom[(*row)->marker_scale],
+                     0, MENU_MARKER_TILE + (short)menu_tile_frame, 0, 0, 2, 0, 0,
+                     presentation_width - 1, presentation_height - 1);
+    }
+}

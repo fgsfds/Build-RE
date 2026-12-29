@@ -1,0 +1,12 @@
+-+getenv.obj
+-+save8087.obj
+-+enterdb.obj
+-+split2.obj
+-+makepath.obj
+-+system.obj
+-+spvpe.obj
+-+spvp.obj
+-+spve.obj
+-+splp.obj
+-+spl.obj
+-+cenvarg.obj

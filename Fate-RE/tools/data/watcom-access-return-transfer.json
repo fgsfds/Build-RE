@@ -1,0 +1,100 @@
+{
+  "bytes": 59,
+  "previous_inline": 12,
+  "transferred_ranges": [
+    [
+      56,
+      59
+    ]
+  ],
+  "inline_bytes": 9,
+  "inline_offsets": [
+    [
+      10,
+      14
+    ],
+    [
+      24,
+      26
+    ],
+    [
+      28,
+      31
+    ]
+  ],
+  "before_source_sha256": "b4c56303b0d877a26d75bcea347e2c1c2bd75466312ac62fd5b5417ccd3b86a1",
+  "source_sha256": "ec7c82eafe090587c943273cf8939806823f96876ea7a6a6d9d5e2f2b78c92ba",
+  "baseline_ordinary_sha256": "3bd3d6f6be14e468ae80397ffac0dddb53477e5a809199193c21c2ceb4dbe11b",
+  "ordinary_object_sha256": "b9441faae59da9e604494e1d5b279d81317c31c88946fe0da1aedf7658c4c1db",
+  "marker_object_sha256": "c1c6b16e58c5d9f26134c6b44e9dc0abf4aa16189caa6f0ef31bda8ef675f601",
+  "baseline_marker_sha256": "b83175870684d25d4b87a18644bc973a3a41b0fc8c1620d4adb61aeee3050b71",
+  "method": "The two archive aliases both enter at offset zero. Only the branches at +12, +17 and +22 target +29, with no LE pointer to that internal block. One 59-byte access function lets Watcom restore ECX and EBX and return the result from dosret0.",
+  "object": "dosacc.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "0f54b4d1aa72bbff8831845da1fb3e77c0caf038e39464f154b4096c009182df",
+  "inventory_sha256": "c902f40b833c6afd04da0161d732c9d3c1fec0f242768f30236a810ca7c085dc",
+  "baseline_report_sha256": "2ddd03105e7f19df947fff86b009dfae1bcb58447e242287b55989c2027c9b95",
+  "updated_report_sha256": "c5983677b9d7fe9cfe2a020ea0e59f3326a367cbea2e6b527f02a78795990ede",
+  "publics": [
+    {
+      "symbol": "access_",
+      "offset": 0,
+      "raw_offset": 558896,
+      "bytes": 59,
+      "previous_inline": 12,
+      "inline_bytes": 9,
+      "inline_offsets": [
+        [
+          10,
+          14
+        ],
+        [
+          24,
+          26
+        ],
+        [
+          28,
+          31
+        ]
+      ]
+    }
+  ],
+  "symbol": "access_",
+  "raw_offset": 558896,
+  "previous_publics": [
+    {
+      "symbol": "access_",
+      "raw_offset": 558896,
+      "bytes": 29,
+      "inline_offsets": [
+        [
+          10,
+          14
+        ],
+        [
+          24,
+          26
+        ],
+        [
+          28,
+          29
+        ]
+      ]
+    },
+    {
+      "symbol": "access_translate_",
+      "raw_offset": 558925,
+      "bytes": 30,
+      "inline_offsets": [
+        [
+          0,
+          2
+        ],
+        [
+          27,
+          30
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "bytes": 29,
+  "previous_inline": 9,
+  "transferred_ranges": [
+    [
+      0,
+      2
+    ]
+  ],
+  "inline_bytes": 7,
+  "inline_offsets": [
+    [
+      10,
+      14
+    ],
+    [
+      24,
+      26
+    ],
+    [
+      28,
+      29
+    ]
+  ],
+  "before_source_sha256": "6c5a8e1c15fcf85ea5266516d5274976471ac4bc589aa9b10e86b0e215d8929c",
+  "source_sha256": "b4c56303b0d877a26d75bcea347e2c1c2bd75466312ac62fd5b5417ccd3b86a1",
+  "baseline_ordinary_sha256": "147d414baa1ff8ba1144d5ba5e7992f9bc10692b4ee27b2e1d6c6fafebbadb9b",
+  "ordinary_object_sha256": "3bd3d6f6be14e468ae80397ffac0dddb53477e5a809199193c21c2ceb4dbe11b",
+  "marker_object_sha256": "b83175870684d25d4b87a18644bc973a3a41b0fc8c1620d4adb61aeee3050b71",
+  "baseline_marker_sha256": "2d2cff1fd95be6b09475b75ca8919de0981ee9be44e3eaa803fb3ce9f2c033be",
+  "method": "The nonreturning handoff to access_translate lets Watcom save EBX and ECX in the entry prologue. The translation path restores the registers. Both ordinary public offsets and all fixups match.",
+  "object": "dosacc.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "d4efbd04ba6f698567a7bbd7c83d4f90e1985e204f609a05e6f6ad7f0d4a008c",
+  "inventory_sha256": "3a10ee78d401e00e0f2caf13372e40d9d886d5e5081e4dec432b448a6cee8622",
+  "baseline_report_sha256": "64914220f4170285f2326660c130e6ce3d70f601848e7f2da41bdf124d3beeaa",
+  "updated_report_sha256": "acd18fd27527770be7b1c81c73dddd05e6fe9d64c1295a52ba0f81e3a23d1ceb",
+  "publics": [
+    {
+      "symbol": "access_",
+      "offset": 0,
+      "raw_offset": 558896,
+      "bytes": 29,
+      "previous_inline": 9,
+      "inline_bytes": 7,
+      "inline_offsets": [
+        [
+          10,
+          14
+        ],
+        [
+          24,
+          26
+        ],
+        [
+          28,
+          29
+        ]
+      ]
+    }
+  ],
+  "symbol": "access_",
+  "raw_offset": 558896
+}

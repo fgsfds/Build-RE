@@ -1,0 +1,42 @@
+{
+  "bytes": 151,
+  "previous_inline": 4,
+  "transferred_ranges": [
+    [
+      8,
+      10
+    ],
+    [
+      40,
+      42
+    ]
+  ],
+  "inline_bytes": 0,
+  "inline_offsets": [],
+  "before_source_sha256": "9f718011e86e7d471bf0724eeec535273fcfb06c55f8ef102e0bc9f2013a52d9",
+  "source_sha256": "5dfbc9dc2b4eeaa8ff55aa18e52f2570d89fd51dd07e4d69b5be6ab65c7825e3",
+  "baseline_ordinary_sha256": "321e5d5864913466e7db62539263c477bf695b650bf4e4b935bf62f9f602801f",
+  "ordinary_object_sha256": "a9517239e74330a2cc68c899422b0316d2f9517b7c1e50157524ba0ca16c05a7",
+  "marker_object_sha256": "bd36728fa6082f87fccb6579990d1f090dea5fa9d71f6f1ef904c557b55f6bb3",
+  "baseline_marker_sha256": "2b09279fb877567164cf4b687838b9d329189db20a34ed800d33e27d985cd3b3",
+  "method": "Passing the near addresses as far pointers in DX:EAX supplies DS for the saved data selector and for the flat graphics windows.",
+  "object": "gfxdos.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "0f54b4d1aa72bbff8831845da1fb3e77c0caf038e39464f154b4096c009182df",
+  "inventory_sha256": "c902f40b833c6afd04da0161d732c9d3c1fec0f242768f30236a810ca7c085dc",
+  "baseline_report_sha256": "2ddd03105e7f19df947fff86b009dfae1bcb58447e242287b55989c2027c9b95",
+  "updated_report_sha256": "c5983677b9d7fe9cfe2a020ea0e59f3326a367cbea2e6b527f02a78795990ede",
+  "publics": [
+    {
+      "symbol": "initialize_graphics_memory_windows_",
+      "offset": 0,
+      "raw_offset": 618892,
+      "bytes": 151,
+      "previous_inline": 4,
+      "inline_bytes": 0,
+      "inline_offsets": []
+    }
+  ],
+  "symbol": "initialize_graphics_memory_windows_",
+  "raw_offset": 618892
+}

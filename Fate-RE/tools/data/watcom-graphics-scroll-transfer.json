@@ -1,0 +1,457 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "source_sha256": "2d0d3b185511f66c49864e1d51f2b37ae7d0249d22c9755b16c380a1e53873f4",
+  "before_source_sha256": "a414ffb710f9a486ff03135c276f5e469b32921da50a0797506172576e7fce3a",
+  "objects": {
+    "txtscrl.obj": {
+      "object_sha256": "7519bfc64db9f91a64daf2f072285468e35e7dd26536f4815abe7982c3284acf",
+      "marker_object_sha256": "71c9b8c24f83ac7e140cedc0bf46f93e952216b4c3e310b3598096fa00ad541f",
+      "baseline_sha256": "83af8b3542f414ff9013be3eda2492a98269bac0e044b861ec64c6c073388399",
+      "baseline_marker_sha256": "09ba2b11dbd34c165a4ab53e595da8cf53f1e013ad44311c3181b91954ddec47"
+    }
+  },
+  "baseline_inventory_sha256": "3e1d4ec87b397021ecdbea04d8df00bbb288c77eded909ad23b37e2b1042dfab",
+  "inventory_sha256": "94aaba930a819cbf1ce7f0ba1f8d76c97f394601e80d0a83d0a3cc1f56e6b349",
+  "previous_standalone_bytes": 90,
+  "previous_inline_transferred": 54,
+  "net_compiler_bytes": 139,
+  "member_sha256": "6273da8d6e840e4ccc6c8bee6effba693cd842a04efef7fb876de8ed524f25f3",
+  "member_code_bytes": 986,
+  "member_code_sha256": "c119e49676f4c2facf85ce740bd2a40b1dcb8de9f3a13165d4237f66c2682786",
+  "member_fixups": 54,
+  "transfers": [
+    {
+      "symbol": "_ScrollWindow_",
+      "object": "txtscrl.obj",
+      "raw_offset": 609231,
+      "bytes": 455,
+      "compiler_bytes": 455,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "_ScrollWindow_",
+      "compiler_public_bytes": 455,
+      "compiler_slice": [
+        0,
+        455
+      ],
+      "previous_standalone_ranges": [
+        [
+          19,
+          25
+        ],
+        [
+          43,
+          45
+        ],
+        [
+          142,
+          144
+        ],
+        [
+          182,
+          187
+        ],
+        [
+          218,
+          220
+        ],
+        [
+          323,
+          324
+        ],
+        [
+          327,
+          329
+        ],
+        [
+          449,
+          450
+        ]
+      ],
+      "previous_inline_ranges": [
+        [
+          68,
+          69
+        ],
+        [
+          78,
+          79
+        ],
+        [
+          107,
+          108
+        ],
+        [
+          118,
+          119
+        ],
+        [
+          144,
+          150
+        ],
+        [
+          194,
+          200
+        ],
+        [
+          234,
+          237
+        ],
+        [
+          253,
+          256
+        ],
+        [
+          259,
+          266
+        ],
+        [
+          272,
+          279
+        ],
+        [
+          288,
+          295
+        ],
+        [
+          301,
+          308
+        ],
+        [
+          343,
+          344
+        ],
+        [
+          350,
+          351
+        ],
+        [
+          373,
+          374
+        ],
+        [
+          381,
+          382
+        ]
+      ],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": [
+        [
+          68,
+          69
+        ],
+        [
+          78,
+          79
+        ],
+        [
+          107,
+          108
+        ],
+        [
+          118,
+          119
+        ],
+        [
+          144,
+          150
+        ],
+        [
+          194,
+          200
+        ],
+        [
+          234,
+          237
+        ],
+        [
+          253,
+          256
+        ],
+        [
+          259,
+          266
+        ],
+        [
+          272,
+          279
+        ],
+        [
+          288,
+          295
+        ],
+        [
+          301,
+          308
+        ],
+        [
+          343,
+          344
+        ],
+        [
+          350,
+          351
+        ],
+        [
+          373,
+          374
+        ],
+        [
+          381,
+          382
+        ]
+      ],
+      "absorbs": [
+        "text_scroll_count_"
+      ],
+      "retired_sources": {
+        "src/runtime/graphics_text_scroll_count.c": "d45ef272b77fbf4dec263ea1c2243ce540e9f86ca046603eb97315ff983cffd6"
+      }
+    },
+    {
+      "symbol": "GrShift_",
+      "object": "txtscrl.obj",
+      "raw_offset": 609686,
+      "bytes": 305,
+      "compiler_bytes": 300,
+      "inline_bytes": 5,
+      "inline_offsets": [
+        [
+          79,
+          84
+        ]
+      ],
+      "compiler_public": "GrShift_",
+      "compiler_public_bytes": 305,
+      "compiler_slice": [
+        0,
+        305
+      ],
+      "previous_standalone_ranges": [
+        [
+          27,
+          32
+        ],
+        [
+          79,
+          84
+        ],
+        [
+          146,
+          152
+        ],
+        [
+          156,
+          160
+        ],
+        [
+          163,
+          166
+        ],
+        [
+          168,
+          171
+        ],
+        [
+          188,
+          195
+        ],
+        [
+          208,
+          211
+        ],
+        [
+          218,
+          221
+        ],
+        [
+          224,
+          227
+        ],
+        [
+          232,
+          235
+        ],
+        [
+          249,
+          255
+        ],
+        [
+          279,
+          289
+        ]
+      ],
+      "previous_inline_ranges": [],
+      "standalone_to_inline_ranges": [
+        [
+          79,
+          84
+        ]
+      ],
+      "transferred_ranges": [],
+      "consolidates": {
+        "source": "src/runtime/graphics_move_rows.c",
+        "source_sha256": "c5c1dec668ef289d58b156c53cce5166e5d78eb99c218b7cd4a39a2d1abbff1d",
+        "symbol": "move_graphics_rows_",
+        "object": "growmov.obj",
+        "ordinary_object_sha256": "b23ee0745308c3814c79122eb303f1d4a0f2f7c0a9750ba16dd8734a94ad12fc",
+        "bytes": 303,
+        "compiler_placements": [
+          [
+            0,
+            0,
+            21
+          ],
+          [
+            22,
+            22,
+            5
+          ],
+          [
+            32,
+            30,
+            42
+          ],
+          [
+            74,
+            27,
+            5
+          ],
+          [
+            84,
+            81,
+            10
+          ],
+          [
+            94,
+            92,
+            16
+          ],
+          [
+            110,
+            111,
+            36
+          ],
+          [
+            152,
+            172,
+            4
+          ],
+          [
+            160,
+            169,
+            3
+          ],
+          [
+            171,
+            180,
+            7
+          ],
+          [
+            178,
+            195,
+            3
+          ],
+          [
+            181,
+            201,
+            7
+          ],
+          [
+            195,
+            187,
+            3
+          ],
+          [
+            200,
+            198,
+            3
+          ],
+          [
+            203,
+            208,
+            5
+          ],
+          [
+            211,
+            215,
+            7
+          ],
+          [
+            221,
+            169,
+            3
+          ],
+          [
+            229,
+            198,
+            3
+          ],
+          [
+            239,
+            259,
+            3
+          ],
+          [
+            242,
+            201,
+            7
+          ],
+          [
+            258,
+            240,
+            6
+          ],
+          [
+            264,
+            262,
+            15
+          ],
+          [
+            289,
+            287,
+            16
+          ]
+        ]
+      },
+      "retired_sources": {
+        "src/runtime/graphics_move_rows.c": "9e6530f532b9ee0812bfff8f281c483cad09faff65e563a81d1bf68ec031d21f"
+      },
+      "prior_render_owners": {
+        "native_register_987ab_": "_SuperVGAType_",
+        "native_register_9693b_": "Load_MCGA_"
+      }
+    },
+    {
+      "symbol": "TxtShift_",
+      "object": "txtscrl.obj",
+      "raw_offset": 609991,
+      "bytes": 226,
+      "compiler_bytes": 226,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "TxtShift_",
+      "compiler_public_bytes": 226,
+      "compiler_slice": [
+        0,
+        226
+      ],
+      "previous_standalone_ranges": [
+        [
+          167,
+          173
+        ],
+        [
+          224,
+          226
+        ]
+      ],
+      "previous_inline_ranges": [],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": [],
+      "retired_sources": {
+        "src/runtime/move_text_rows_frame.c": "80755e16bf5d620b947915b37e3bb1cdcc209e4b502b9e6f86923b1d190a1d0a"
+      }
+    }
+  ]
+}

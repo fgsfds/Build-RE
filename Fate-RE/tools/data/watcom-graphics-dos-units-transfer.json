@@ -1,0 +1,164 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "outputs": {
+    "gfxdos.obj": {
+      "source": "src/runtime/graphics_memory_windows.c",
+      "source_sha256": "44d363d2d90a39a658ca62d3ec24c38a3407e14935dfcb32c21283291c287c44",
+      "ordinary_content_sha256": "9afa40283fec8ca6896135b5215cff062bd8c25d91e7d46d6f9980a759407192",
+      "marker_content_sha256": "9afa40283fec8ca6896135b5215cff062bd8c25d91e7d46d6f9980a759407192"
+    },
+    "upal.obj": {
+      "source": "src/runtime/upload_bios_palette.c",
+      "source_sha256": "e1e06e152936c85a52eb57628ca5023288ea056fe7d77a4a2a6e3bb96d97dc6b",
+      "ordinary_content_sha256": "51c80e66adf10a177f607bd97847ea863bb5131e777ea9edfa360c979e02fae1",
+      "marker_content_sha256": "3ea317daae0474e643fc8dd642fb8b59d13f887effd8b53fdcc54594e5422cb5"
+    }
+  },
+  "inputs": {
+    "gfxdos.obj": {
+      "source": "src/runtime/graphics_dos_buffer.c",
+      "source_sha256": "5dfbc9dc2b4eeaa8ff55aa18e52f2570d89fd51dd07e4d69b5be6ab65c7825e3",
+      "ordinary_content_sha256": "b3850c0a8e606ef286e0568e6ab9db78e14c0686aa275c18f05ff2fe12e788ca",
+      "marker_content_sha256": "f2e73de16b0a9b8fe8d5859d4fe6b557166dce9e52781e4af8b1325d45a0bb96",
+      "ordinary_object_sha256": "a9517239e74330a2cc68c899422b0316d2f9517b7c1e50157524ba0ca16c05a7",
+      "marker_object_sha256": "bd36728fa6082f87fccb6579990d1f090dea5fa9d71f6f1ef904c557b55f6bb3",
+      "prior_ordinary_sha256": "a9517239e74330a2cc68c899422b0316d2f9517b7c1e50157524ba0ca16c05a7",
+      "prior_marker_sha256": "bd36728fa6082f87fccb6579990d1f090dea5fa9d71f6f1ef904c557b55f6bb3",
+      "publics": [
+        {
+          "previous_symbol": "initialize_graphics_memory_windows_",
+          "symbol": "initialize_graphics_memory_windows_",
+          "unit": "gfxdos.obj",
+          "raw_offset": 618892,
+          "bytes": 151,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "allocate_graphics_dos_buffer_",
+          "symbol": "allocate_graphics_dos_buffer_",
+          "unit": "upal.obj",
+          "raw_offset": 623459,
+          "bytes": 145,
+          "previous_inline_offsets": [
+            [
+              31,
+              41
+            ],
+            [
+              102,
+              109
+            ]
+          ],
+          "inline_offsets": [
+            [
+              31,
+              41
+            ],
+            [
+              102,
+              109
+            ]
+          ],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "free_graphics_dos_buffer_",
+          "symbol": "free_graphics_dos_buffer_",
+          "unit": "upal.obj",
+          "raw_offset": 623604,
+          "bytes": 44,
+          "previous_inline_offsets": [
+            [
+              25,
+              27
+            ],
+            [
+              38,
+              40
+            ]
+          ],
+          "inline_offsets": [
+            [
+              25,
+              27
+            ],
+            [
+              38,
+              40
+            ]
+          ],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "upal.obj": {
+      "source": "src/runtime/upload_bios_palette.c",
+      "source_sha256": "68a7daaa8057780dbf94c6775a6ec0bb6373740cabc1ea69decc4d173acd4bb0",
+      "ordinary_content_sha256": "f6fed4620799b50fb9f611ca3f9252d9bd36de0e97fa3e8b3bbcd6659f0443d0",
+      "marker_content_sha256": "bd9fbde5924339005b1ecbcfc1d04fb70d33d408fa24fc4adc6f396b39d2106d",
+      "ordinary_object_sha256": "4d8013b8ad939351328f3b8887030752210793660d30bff3010b6a358892191b",
+      "marker_object_sha256": "02f83b96f2ffb663533e2922e379545768207e1345e27f7be3e5c80cfab4ce18",
+      "prior_ordinary_sha256": "4d8013b8ad939351328f3b8887030752210793660d30bff3010b6a358892191b",
+      "prior_marker_sha256": "02f83b96f2ffb663533e2922e379545768207e1345e27f7be3e5c80cfab4ce18",
+      "publics": [
+        {
+          "previous_symbol": "upload_bios_palette_",
+          "symbol": "upload_bios_palette_",
+          "unit": "upal.obj",
+          "raw_offset": 623293,
+          "bytes": 166,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "call_graphics_real_mode_interrupt_",
+          "symbol": "call_graphics_real_mode_interrupt_",
+          "unit": "upal.obj",
+          "raw_offset": 623648,
+          "bytes": 178,
+          "previous_inline_offsets": [
+            [
+              93,
+              95
+            ],
+            [
+              158,
+              162
+            ],
+            [
+              166,
+              169
+            ]
+          ],
+          "inline_offsets": [
+            [
+              93,
+              95
+            ],
+            [
+              158,
+              162
+            ],
+            [
+              166,
+              169
+            ]
+          ],
+          "recovered_bytes": 0
+        }
+      ]
+    }
+  },
+  "method": "Group the five measured entries by their historical GRAPH members. Match each original span, symbol and inline range in both ordinary and marked builds. Only the object containing the two buffer services changes.",
+  "baseline_inventory_sha256": "670570344cde03c66f3a7cb4ffb0db95513f61ef84341230f8228859949dba09",
+  "inventory_sha256": "b0479ca95b8bb7a99600d1a5650f8f947224bf8524d60a50dfe560f6c1efdf9a",
+  "baseline_report_sha256": "aecbdafe337ab2e5cbd815b6705d34abb0b484e36608f1adf8b03eb4e28bcd14",
+  "updated_report_sha256": "52e988d4c55a4a83c729f6d9175dbf03cf2ffdbea6f66916df34ea62bbd4a947",
+  "bytes": 684,
+  "previous_inline": 30,
+  "inline_bytes": 30,
+  "recovered_bytes": 0
+}

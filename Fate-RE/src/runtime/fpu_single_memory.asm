@@ -1,0 +1,86 @@
+; x87 single-precision memory operations and environment loads/stores.
+BITS 32
+ORG 0x681ad
+
+decode_next equ 0x67e50
+round_single equ 0x67f84
+round_double equ 0x67fc0
+update_flags equ 0x68044
+update_flags_pop equ 0x67ff2
+mark_empty_and_pop equ 0x68009
+extend_single equ 0x69d9e
+pack_single equ 0x69c58
+add_extended equ 0x69574
+multiply_extended equ 0x699a8
+compare_extended equ 0x6973a
+subtract_extended equ 0x69566
+divide_extended equ 0x697d3
+previous_top equ 0x67a50 - 0x10000
+top_bits equ 0x67a52 - 0x10000
+tag_clear equ 0x67a9e - 0x10000
+
+    times 242 db 0 ; Single-precision arithmetic handlers are supplied by C.
+
+    times 58 db 0 ; fld_m32real is supplied by fpu_single_arithmetic.c.
+
+%macro store_operand 2
+%1:
+    lea eax, [edi + ebp + 0x1c]
+    call pack_single
+    mov es:[esi], eax
+    jmp near %2
+%endmacro
+
+store_operand fst_m32real, decode_next
+store_operand fstp_m32real, mark_empty_and_pop
+
+fldenv:
+    mov ecx, 7
+    push ds
+    push es
+    mov ax, es
+    mov dx, ds
+    db 0x66 ; Original operand-size prefix on the segment load.
+    mov es, edx
+    db 0x66
+    mov ds, eax
+    db 0x8b, 0xfd ; MOV EDI, EBP uses the register-destination opcode.
+    rep movsd
+    pop es
+    pop ds
+    jmp near decode_next
+
+fldcw:
+    mov ax, word es:[esi]
+    mov word ds:[byte ebp], ax
+    and ax, 0x300
+    cmp ax, 0x300
+    jne short .check_double
+    lea edx, [decode_next - 0x10000]
+    mov dword ds:[ebp + 0x76], edx
+    jmp short .dispatch
+.check_double:
+    cmp ax, 0x200
+    jne short .use_single
+    lea edx, [round_double - 0x10000]
+    mov dword ds:[ebp + 0x76], edx
+    jmp short .dispatch
+.use_single:
+    lea edx, [round_single - 0x10000]
+    mov dword ds:[ebp + 0x76], edx
+.dispatch:
+    jmp near decode_next
+
+fnstenv:
+    mov ecx, 7
+    db 0x8b, 0xdf ; MOV EBX, EDI
+    db 0x8b, 0xfe ; MOV EDI, ESI
+    db 0x8b, 0xf5 ; MOV ESI, EBP
+    rep movsd
+    db 0x8b, 0xfb ; MOV EDI, EBX
+    jmp near decode_next
+
+fnstcw:
+    mov ax, word ds:[byte ebp]
+    mov word es:[esi], ax
+    jmp near decode_next

@@ -1,0 +1,92 @@
+{
+  "bytes": 213,
+  "previous_inline": 3,
+  "transferred_ranges": [
+    [
+      98,
+      99
+    ]
+  ],
+  "inline_bytes": 2,
+  "inline_offsets": [
+    [
+      122,
+      124
+    ]
+  ],
+  "before_source_sha256": "73db74405fc883a1fbd327123089b17f2a62e87e4bf141b5f905260825eaef71",
+  "source_sha256": "73db74405fc883a1fbd327123089b17f2a62e87e4bf141b5f905260825eaef71",
+  "baseline_ordinary_sha256": "6ca01146e0b7a2397fce67a1df56db7c238db0d2c960f1fe2a5db9a0ee7dded6",
+  "ordinary_object_sha256": "150a7ea0a4993be4ca64368977cb54f789f9f2ba4c724483955be68d97ad3bfc",
+  "marker_object_sha256": "007712626d3c232753c9a0fa5b4e9186ecb37ebf517864f1bf745fede680ea3f",
+  "baseline_marker_sha256": "bca5a111506594f6302c7a7f1742058a4242a6ae17afe4a2dc34e410f72eecb7",
+  "method": "The outp intrinsic replaces the first data port write. Compare the full video unit with identical ordinary OMF records and measure the two remaining inline bytes of readpixel16 separately.",
+  "object": "videoun.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "456c3cd76e7dac9d116cb76175fcb080d4cd219f721773d71a76bde12b449bff",
+  "inventory_sha256": "d4efbd04ba6f698567a7bbd7c83d4f90e1985e204f609a05e6f6ad7f0d4a008c",
+  "baseline_report_sha256": "e88eea9740ce09297c1fa3095bf8fec0d106463fbb99c66b1223e58b40fc59c4",
+  "updated_report_sha256": "64914220f4170285f2326660c130e6ce3d70f601848e7f2da41bdf124d3beeaa",
+  "publics": [
+    {
+      "symbol": "readpixel16_",
+      "offset": 0,
+      "raw_offset": 465043,
+      "bytes": 213,
+      "previous_inline": 3,
+      "inline_bytes": 2,
+      "inline_offsets": [
+        [
+          122,
+          124
+        ]
+      ]
+    }
+  ],
+  "source_headers": {
+    "src/engine/bgeom.h": "10fdb196571ccf555e66c0a790a79658ee31c4719e78ec2e1f56ae9977667c44",
+    "src/engine/bufbyte.h": "c78a118daee606803d8d041e6680d80d8774908a47d7ff64d1dfc8f735aea0ea",
+    "src/engine/ceilhl.c": "d6426195e9dffbe5036f4c7cba795a42da75431cdf57ca9df52f184922da8727",
+    "src/engine/ceilscan.c": "234610e79832b8ca5469bd0740da303784f1a814e6fceb7e3c1f692df8edd6a9",
+    "src/engine/ceilspr.c": "4e44c55f6af9623c206d7fe884ec5f7f076b231a3655fa579942df3d49d6056b",
+    "src/engine/drawmaskwall.c": "488196e5a54b8219b8ea3a92dc6ce2e966243e46417b57daac995f9c198d731d",
+    "src/engine/fillpolygon.c": "d06403f0275f6cfcfeae3362fee9e318dbd3ece14898eaeea2db98cc5c733153",
+    "src/engine/load_art_files.c": "c017ac3895215377a87444f82c3fe7a885ad048d4f6ffc458c4c5223e90cbd45",
+    "src/engine/present_regions.c": "7b447e1adddbcb7f367860a83068ca81f433ce394af5cf9ece15cf14d6afe5f7",
+    "src/engine/rebuild_view_angle_table.c": "a1279fc3ae1a32f71f89f86afb1c432ac42dd2bee009dbc4b12511d0bd3f8b8d",
+    "src/engine/scale4.h": "758cf338d25c83eb6763efc30538ea5141c51eba1fb59995f8b5a15dfddcf03b",
+    "src/engine/screencapture.c": "e008d72de9f23dd985e03b5ccf2bbe68f9471ff184d5050b852f4b1f5742116b",
+    "src/engine/transcol.c": "95489a9c5d6b5faaf0f85dd0a55682b2f71d6e453f4d6d9fb1a103821994430c",
+    "src/engine/transmaskwallscan.c": "01bfffaa92ce3ee572d0b055a705abb3227706ec54b1655c009f2ffc26e581cc",
+    "src/engine/vgaport.h": "b22c3545c10bf4fbf0c18e7488108a9e651c6d85bd507135dd568dca274a21fd",
+    "src/engine/wallfront.c": "cfe9499df2dbe60ef7985d5c1f6e642795dde6a7dcce82b6c440a0415217b8b2",
+    "src/fate/dpmiregs.h": "82464e589abf116cc8e2f3933e91e9414f9a3c72f029c4fafad196fea147d7cc",
+    "src/fate/initialize_vesa_mode.c": "c3a57891d3295f54dee2540129dcc8370991d98f9ace29c8117113da7b4d426b",
+    "src/fate/select_vesa_draw_page.c": "18073cebc6ac2bb0ec9e0308e6dbff1982f751b0c2bed52b0338e10de9d60d9b",
+    "src/fate/vesa.h": "662b8a7b9172ee9cbc3a01a1ef89318697bec5202b58e4510964f9085c26ab9e"
+  },
+  "before_source_headers": {
+    "src/engine/bgeom.h": "10fdb196571ccf555e66c0a790a79658ee31c4719e78ec2e1f56ae9977667c44",
+    "src/engine/bufbyte.h": "c78a118daee606803d8d041e6680d80d8774908a47d7ff64d1dfc8f735aea0ea",
+    "src/engine/ceilhl.c": "d6426195e9dffbe5036f4c7cba795a42da75431cdf57ca9df52f184922da8727",
+    "src/engine/ceilscan.c": "234610e79832b8ca5469bd0740da303784f1a814e6fceb7e3c1f692df8edd6a9",
+    "src/engine/ceilspr.c": "4e44c55f6af9623c206d7fe884ec5f7f076b231a3655fa579942df3d49d6056b",
+    "src/engine/drawmaskwall.c": "488196e5a54b8219b8ea3a92dc6ce2e966243e46417b57daac995f9c198d731d",
+    "src/engine/fillpolygon.c": "d06403f0275f6cfcfeae3362fee9e318dbd3ece14898eaeea2db98cc5c733153",
+    "src/engine/load_art_files.c": "c017ac3895215377a87444f82c3fe7a885ad048d4f6ffc458c4c5223e90cbd45",
+    "src/engine/present_regions.c": "7b447e1adddbcb7f367860a83068ca81f433ce394af5cf9ece15cf14d6afe5f7",
+    "src/engine/rebuild_view_angle_table.c": "a1279fc3ae1a32f71f89f86afb1c432ac42dd2bee009dbc4b12511d0bd3f8b8d",
+    "src/engine/scale4.h": "758cf338d25c83eb6763efc30538ea5141c51eba1fb59995f8b5a15dfddcf03b",
+    "src/engine/screencapture.c": "b57bcdda38bf437556af009059a774d5a394c482ed92fa966ac70313210d7abd",
+    "src/engine/transcol.c": "95489a9c5d6b5faaf0f85dd0a55682b2f71d6e453f4d6d9fb1a103821994430c",
+    "src/engine/transmaskwallscan.c": "01bfffaa92ce3ee572d0b055a705abb3227706ec54b1655c009f2ffc26e581cc",
+    "src/engine/vgaport.h": "b22c3545c10bf4fbf0c18e7488108a9e651c6d85bd507135dd568dca274a21fd",
+    "src/engine/wallfront.c": "cfe9499df2dbe60ef7985d5c1f6e642795dde6a7dcce82b6c440a0415217b8b2",
+    "src/fate/dpmiregs.h": "82464e589abf116cc8e2f3933e91e9414f9a3c72f029c4fafad196fea147d7cc",
+    "src/fate/initialize_vesa_mode.c": "c3a57891d3295f54dee2540129dcc8370991d98f9ace29c8117113da7b4d426b",
+    "src/fate/select_vesa_draw_page.c": "18073cebc6ac2bb0ec9e0308e6dbff1982f751b0c2bed52b0338e10de9d60d9b",
+    "src/fate/vesa.h": "662b8a7b9172ee9cbc3a01a1ef89318697bec5202b58e4510964f9085c26ab9e"
+  },
+  "symbol": "readpixel16_",
+  "raw_offset": 465043
+}

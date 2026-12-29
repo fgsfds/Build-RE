@@ -1,0 +1,87 @@
+{
+  "revisions": {
+    "willtate/tekwar": "6fc2e2b6832dba70a2688254aa7608336182915f",
+    "willtate/whaven": "a2f1c658733d8f0e650bd7f2feed52a06cb5afa5"
+  },
+  "images": {
+    "fate": {
+      "file": "fate/demo-1996-10-18/FATE.EXE",
+      "sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+      "expected": {
+        "ranges": 51,
+        "code_bytes": 13366,
+        "fields": 712,
+        "bindings_sha256": "24af7dd2320a51573ab5f20c3bc9bd4fc3c9f7ac84b976c8f1348f9f04a541e0"
+      }
+    }
+  },
+  "publics": {
+    "shared/A.OBJ": [
+      "SPRITEVLINE_"
+    ],
+    "shared/CACHE1D.OBJ": [
+      "uninitgroupfile_",
+      "kclose_"
+    ],
+    "shared/ENGINE.OBJ": [
+      "showengineinfo_",
+      "resettiming_",
+      "clipinsidebox_",
+      "clipinsideboxline_",
+      "getangle_",
+      "copytilepiece_",
+      "animateoffs_",
+      "insertsprite_",
+      "deletesprite_",
+      "lastwall_",
+      "addclipline_",
+      "raytrace_",
+      "initmouse_",
+      "getmousevalues_",
+      "qsetmode640350_",
+      "qsetmode640480_",
+      "clear2dscreen_",
+      "setxmode_"
+    ],
+    "tekwar/MULTI.OBJ": [
+      "comoff_",
+      "convalloc32_"
+    ],
+    "tekwar/TEKGAME.OBJ": [
+      "getanimationgoal_",
+      "initkeys_",
+      "uninitkeys_"
+    ],
+    "whaven/MULTI.OBJ": [
+      "initmultiplayers_",
+      "uninitmultiplayers_",
+      "netoff_",
+      "neton_",
+      "comon_",
+      "comoff_",
+      "netsend_",
+      "comsend_",
+      "startcom_",
+      "comhandler_",
+      "netinitconnection_",
+      "netuninitconnection_",
+      "sendpacket_",
+      "getpacket_",
+      "initcrc_",
+      "getcrc_",
+      "convalloc32_",
+      "simulateint_",
+      "installbicomhandlers_",
+      "uninstallbicomhandlers_",
+      "processreservedmessage_",
+      "sendlogon_",
+      "sendlogoff_",
+      "getoutputcirclesize_",
+      "setsocket_"
+    ],
+    "whaven/WHASM.OBJ": [
+      "asmwaitvrt_",
+      "asmsetpalette_"
+    ]
+  }
+}

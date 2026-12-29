@@ -1,0 +1,166 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "source_sha256": "025ef57147a6f130e599c8e24e36e5a8409b6ee03d109431261d335324a1b46f",
+  "objects": {
+    "gkernel.obj": {
+      "object_sha256": "3c21d013cc6701448c0a91b0fc20cbf2896d1a7f2a3d7edac1780bc0e3816470",
+      "marker_object_sha256": "1c653ad55f993234b5bb96b383b02e85459ceb72d0c7fe8692339d30b9e49eab"
+    }
+  },
+  "retired_objects": {
+    "lnemit.obj": {
+      "object_sha256": "d0f6f72cf148a8916575964b845d35407ff65fcae733d5d2dd527cf1ae388443",
+      "marker_object_sha256": "73fb68d1d851179bcd6d77352e67fd06e46bc1129aa03b05462553449952c57c"
+    }
+  },
+  "baseline_inventory_sha256": "42c17fda3cee0016b0f766b7a7fe03ecde5efc977a5f27c98b7fc94b89496fe4",
+  "inventory_sha256": "6d93b2c79f9dbf06da391a2417a50d7a8e023eb621d62bab8ff650c6a64651d6",
+  "previous_standalone_bytes": 285,
+  "previous_inline_transferred": 0,
+  "net_compiler_bytes": 283,
+  "member_sha256": "479e0d93b3fce7154fc2b472936a8cecf67fc723848fbec657f2a84142965322",
+  "member_code_bytes": 448,
+  "member_code_sha256": "b1aa12be8a90d8d63d39cbede350852d1b4156368c348e2fb3426c2479dd15b4",
+  "member_fixups": 2,
+  "transfers": [
+    {
+      "symbol": "_L0DrawLine_",
+      "object": "gkernel.obj",
+      "raw_offset": 626568,
+      "bytes": 448,
+      "compiler_bytes": 446,
+      "inline_bytes": 2,
+      "inline_offsets": [
+        [
+          117,
+          119
+        ]
+      ],
+      "compiler_public": "_L0DrawLine_",
+      "compiler_public_bytes": 448,
+      "compiler_slice": [
+        0,
+        448
+      ],
+      "previous_standalone_ranges": [
+        [
+          7,
+          51
+        ],
+        [
+          56,
+          58
+        ],
+        [
+          63,
+          85
+        ],
+        [
+          88,
+          112
+        ],
+        [
+          117,
+          121
+        ],
+        [
+          124,
+          143
+        ],
+        [
+          155,
+          158
+        ],
+        [
+          165,
+          172
+        ],
+        [
+          175,
+          181
+        ],
+        [
+          184,
+          194
+        ],
+        [
+          212,
+          234
+        ],
+        [
+          238,
+          250
+        ],
+        [
+          253,
+          257
+        ],
+        [
+          260,
+          270
+        ],
+        [
+          288,
+          290
+        ],
+        [
+          298,
+          304
+        ],
+        [
+          307,
+          316
+        ],
+        [
+          329,
+          341
+        ],
+        [
+          344,
+          355
+        ],
+        [
+          358,
+          362
+        ],
+        [
+          365,
+          375
+        ],
+        [
+          393,
+          402
+        ],
+        [
+          406,
+          417
+        ],
+        [
+          419,
+          421
+        ],
+        [
+          424,
+          441
+        ],
+        [
+          445,
+          448
+        ]
+      ],
+      "previous_inline_ranges": [],
+      "standalone_to_inline_ranges": [
+        [
+          117,
+          119
+        ]
+      ],
+      "transferred_ranges": [],
+      "retired_sources": {
+        "src/runtime/graphics_line_emit.c": "11eb2a5fae4fac75797686f08ad779accde851b7f013f0f395deab5f75487608",
+        "src/runtime/graphics_line_kernel.asm": "d7a00f05b87f67f06005b1c3a032c4784ee354c84eab7619687180baecf4ee9d",
+        "src/runtime/graphics_move_rows.c": "9e6530f532b9ee0812bfff8f281c483cad09faff65e563a81d1bf68ec031d21f"
+      }
+    }
+  ]
+}

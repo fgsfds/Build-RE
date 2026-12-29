@@ -1,0 +1,42 @@
+{
+  "kind": "header_revision",
+  "object": "gamekeys.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "scope": [
+    "install_keyboard_interrupt_",
+    "restore_keyboard_interrupt_"
+  ],
+  "method": "The IRQ handler is another input to gamekeys.obj. Both ordinary and marker comparisons cover the two unchanged vector routines, including their ordered fixups. Handler writes are attributed separately.",
+  "before_source_sha256": "40abef7ce0a69aebb7e111f2d2c9b57346e9727308bceec54768e79f8a93e11f",
+  "source_sha256": "40abef7ce0a69aebb7e111f2d2c9b57346e9727308bceec54768e79f8a93e11f",
+  "before_source_headers": {
+    "src/fate/kbdvect.h": "02fba4303983a12d4eefa623936920f401689c4f0262e118a3f64643cb5599fc",
+    "src/fate/syncin.h": "9c2c1420f12e37d70e0964e7c57472d00159d73e5c27fd7493ca5e3b903e27cb",
+    "src/fate/game_input.c": "8b1c320e21d58a162852fcf09aadfd5dc0db6899d1b2b47460c2e53affa6a911",
+    "src/fate/rotate_network_lead_player.c": "dcf66a8192d3437943727f37a42bbdca00509e711670d3b9016fe480283579f6",
+    "src/fate/sectors_share_portal.c": "d8c7ccd08c75dbd2f0c6b982f508dc8d2e857865126c23e38ed7e392e4a62235",
+    "src/fate/restore_keyboard_interrupt.c": "ed235ac3d5f0a1d9517c8597d348d8c6288d67079e2445b8c4eb7b87ccb81564",
+    "src/fate/keyboard_interrupt.c": "e3c62c0722ecf4c86f1a2717243fb63c76963e42bbfe5a781915667716545571",
+    "src/engine/bgeom.h": "10fdb196571ccf555e66c0a790a79658ee31c4719e78ec2e1f56ae9977667c44"
+  },
+  "source_headers": {
+    "src/fate/kbdvect.h": "02fba4303983a12d4eefa623936920f401689c4f0262e118a3f64643cb5599fc",
+    "src/fate/syncin.h": "9c2c1420f12e37d70e0964e7c57472d00159d73e5c27fd7493ca5e3b903e27cb",
+    "src/fate/game_input.c": "8b1c320e21d58a162852fcf09aadfd5dc0db6899d1b2b47460c2e53affa6a911",
+    "src/fate/rotate_network_lead_player.c": "dcf66a8192d3437943727f37a42bbdca00509e711670d3b9016fe480283579f6",
+    "src/fate/sectors_share_portal.c": "d8c7ccd08c75dbd2f0c6b982f508dc8d2e857865126c23e38ed7e392e4a62235",
+    "src/fate/restore_keyboard_interrupt.c": "ed235ac3d5f0a1d9517c8597d348d8c6288d67079e2445b8c4eb7b87ccb81564",
+    "src/fate/keyboard_interrupt.c": "ddb020967758af8593fe1b24a7932490aa234fb3f8acab1ad159af7e3c896e5c",
+    "src/engine/bgeom.h": "10fdb196571ccf555e66c0a790a79658ee31c4719e78ec2e1f56ae9977667c44"
+  },
+  "baseline_marker_sha256": "6a9d83c9f0419206d3f3bfa721ad489cd29205ffc71d8033cde3eeca46be79ab",
+  "baseline_ordinary_sha256": "1b846a158dd8cc1819fff633044cf7f273a277893830dcfa6d2a40fbfd1ea16d",
+  "marker_object_sha256": "665db7247e8527fa5e5032936512af420b768a9b66c804de8132caddebd7343d",
+  "ordinary_object_sha256": "9790c0642bf08063553c05676261b9fc426d1dd153ba214c5221ccfdde851c4a",
+  "marker_comparison": "identical",
+  "ordinary_comparison": "identical",
+  "measured_publics": 2,
+  "measured_bytes": 128,
+  "baseline_report_sha256": "9737e2c396cc1010584179ffa3bda405525f4d819536f71374b2c813bb1ae69f",
+  "updated_report_sha256": "a0c5a52ed3152f5fcabd346903677ad0de0c4c0e8de2ddb8590f6d0b1ff3ab09"
+}

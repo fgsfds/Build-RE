@@ -1,0 +1,19 @@
+{
+  "method": "Both Watcom 10.5 objects are byte-identical before and after sharing the word-register BIOS declarations. The four marked interrupt sites and 20 ordered fixups are unchanged.",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "before_inputs": {
+    "src/runtime/graphics_adapter.c": "3dd8c8919b4a441bbd11248858619fbeede954568cc1695a7d7ea133fbffa269"
+  },
+  "inputs": {
+    "src/runtime/graphics_adapter.c": "82457148c3af2d32cf70656538db275b2e6798952829f26c0c59bbec74f63ef0"
+  },
+  "objects": [
+    "svgainfo.obj"
+  ],
+  "measured_publics": 1,
+  "measured_bytes": 920,
+  "baseline_ordinary_content_sha256": "56b07c405c523c0d194315949f590244b169ecb96378c93d2b143a123716afe2",
+  "ordinary_content_sha256": "56b07c405c523c0d194315949f590244b169ecb96378c93d2b143a123716afe2",
+  "baseline_marker_content_sha256": "41702c73858f61cc6a34f523bc6124f2e2a4bc1b38380359425b9b5fd172af1b",
+  "marker_content_sha256": "41702c73858f61cc6a34f523bc6124f2e2a4bc1b38380359425b9b5fd172af1b"
+}

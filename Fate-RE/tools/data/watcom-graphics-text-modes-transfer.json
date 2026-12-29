@@ -1,0 +1,668 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "source_sha256": "80635bbceda4d72686161c2c6d704b8f8acfeb96457978fdfa9c5b7bcc2020f1",
+  "objects": {
+    "setrows.obj": {
+      "object_sha256": "e79ba30f3f3eea959a14837a479f97f813368768adc66c98979c8fa8070130ba",
+      "marker_object_sha256": "88f0b016a7afe4ee75ad32af1449072637b9c1215810e974798dbbf0b542c3af"
+    }
+  },
+  "baseline_inventory_sha256": "58c394cfcfe894d4eddb095ae89876091f8b7ffd4ae0dc62915d815e4667034c",
+  "inventory_sha256": "ed814b93c16b1fe13991714df992b36c8a0f3ae32d39c2dffc162ba4210a5658",
+  "previous_standalone_bytes": 306,
+  "previous_inline_transferred": 22,
+  "net_compiler_bytes": 304,
+  "compiler_to_original_inline_bytes": 9,
+  "original_helpers": {
+    "source_sha256": "d937a79c7df6f67a3577a6ee024f9af5685dfdd266a6a4f0ea8d203b3a5025bc",
+    "charset_sha256": "c13411e29e0504b7c87eda84d5cb67182f768e8036fb0b65a1dfd5b23741fbde",
+    "bios_header_sha256": "92f3e39c3680af69295faead2557940909205c6b8f8e25e414ba5980d4a9d738",
+    "member_sha256": "9de5a04dffc16ce08839134e65039572ceefb36658f5252d75e14a01ed6b9649"
+  },
+  "retained_sources": {
+    "src/runtime/set_standard_text_rows.c": {
+      "object": "stdrows.obj",
+      "before_source_sha256": "6d5ed28fb7d2107fababcef5c84a7690d3fcb4499d7e129f79c04fa6dc40a31d",
+      "source_sha256": "df3e8945fa565443635e42ae00499af45c7aed3488f92d830a41f37b4e537423",
+      "retained": [
+        "initialize_text_pages_",
+        "read_graphics_mode_state_",
+        "initialize_graphics_once_",
+        "set_bios_cursor_visible_",
+        "hide_graphics_cursor_",
+        "apply_graphics_mode_state_",
+        "set_and_query_bios_mode_",
+        "detect_display_adapters_",
+        "detect_legacy_display_adapters_",
+        "program_hercules_graphics_",
+        "clear_text_region_"
+      ],
+      "ordinary": {
+        "baseline_sha256": "a769b4da026c0df5effcdba12795495a8ec5a5ef86473d25e77e6916524785b0",
+        "object_sha256": "565d5858d91e2da52c3454cd7b11abf59073f69d73280304a6d56d60c86c8aa2",
+        "baseline_content_sha256": "8bd846f5372661c6df230a1b9403f407223f5e8193b050763cc6bb7926bf3c9a",
+        "content_sha256": "8bd846f5372661c6df230a1b9403f407223f5e8193b050763cc6bb7926bf3c9a",
+        "code_bytes": 1712,
+        "fixups": 109,
+        "prior_object_sha256": "2e3663f37935c3ec0e6e2ff51aa5d29da57cad640b423d05a794c250f0e64335"
+      },
+      "marker": {
+        "baseline_sha256": "d63540bbba4b011a72a1b87ee1c13e5c8c5c4b8f8ff2e8b4728afa0ca534bd90",
+        "object_sha256": "dc5ec80e4dc85e54c5f231048938c6ebf961f6e7bb491cf9403e9f8bc3c962c9",
+        "baseline_content_sha256": "9625539dd3ebb0543bc311dd9816d1e93220151c0ef12544d94d06bda9819afa",
+        "content_sha256": "9625539dd3ebb0543bc311dd9816d1e93220151c0ef12544d94d06bda9819afa",
+        "code_bytes": 1756,
+        "fixups": 109,
+        "prior_object_sha256": "6e1c76f60aa7a7df999807b211a92e3eb9457afdf0841a4fd88f61efb495ed7e"
+      }
+    },
+    "src/runtime/set_video_mode.c": {
+      "object": "vidmode.obj",
+      "before_source_sha256": "3d929f87e2712c3816f658ef5ee5f67139b0bf8c5c6f7e5daf220de77d562375",
+      "source_sha256": "199e2ac8f46f03ef6afe6df41ceb14184b81bd7aa6e1cae3e4cd2ebc7a776d5b",
+      "retained": [
+        "set_video_mode_",
+        "resolve_video_mode_",
+        "detect_color_adapter_",
+        "probe_crtc_cursor_register_",
+        "set_cga_graphics_mode_",
+        "set_vga_graphics_mode_",
+        "set_hercules_mode_",
+        "set_planar_graphics_mode_",
+        "bios_mode_supported_",
+        "reset_video_state_",
+        "reset_text_display_"
+      ],
+      "ordinary": {
+        "baseline_sha256": "c44f4a71d0c66dd3638189ead5dbf424a4e0aadc241e4d9df31db24895abd7e3",
+        "object_sha256": "e0e0a93b7591d343dbab7cb47be326191f39fc59d8e064f5653153f3290b53c2",
+        "baseline_content_sha256": "c48aa685cc2f31dfb484da255e6f21e51f0c2674e3ac783f3a925f46796553a6",
+        "content_sha256": "c48aa685cc2f31dfb484da255e6f21e51f0c2674e3ac783f3a925f46796553a6",
+        "code_bytes": 2135,
+        "fixups": 134,
+        "prior_object_sha256": "c44f4a71d0c66dd3638189ead5dbf424a4e0aadc241e4d9df31db24895abd7e3"
+      },
+      "marker": {
+        "baseline_sha256": "22996ad12299e65ab62e2d4c2b81f96e34c22beda74c5feab8bac3b45eff5c08",
+        "object_sha256": "9bbf98ab8e671244fc03b70471a9e740edd3cb2a9cfa9e2888b8445ce4d2551e",
+        "baseline_content_sha256": "519703b47d4e1e17e8a8ab726923fc13adf357200fa6a3a0b165c555f102964b",
+        "content_sha256": "519703b47d4e1e17e8a8ab726923fc13adf357200fa6a3a0b165c555f102964b",
+        "code_bytes": 2161,
+        "fixups": 134,
+        "prior_object_sha256": "22996ad12299e65ab62e2d4c2b81f96e34c22beda74c5feab8bac3b45eff5c08"
+      }
+    }
+  },
+  "transfers": [
+    {
+      "symbol": "_settextrows_",
+      "object": "setrows.obj",
+      "raw_offset": 615479,
+      "bytes": 230,
+      "compiler_bytes": 224,
+      "inline_bytes": 6,
+      "inline_offsets": [
+        [
+          213,
+          219
+        ]
+      ],
+      "compiler_public": "_settextrows_",
+      "compiler_public_bytes": 230,
+      "compiler_slice": [
+        0,
+        230
+      ],
+      "previous_standalone_ranges": [],
+      "previous_inline_ranges": [
+        [
+          213,
+          219
+        ]
+      ],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": []
+    },
+    {
+      "symbol": "TextModeRows_",
+      "object": "setrows.obj",
+      "raw_offset": 615709,
+      "bytes": 324,
+      "compiler_bytes": 324,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "TextModeRows_",
+      "compiler_public_bytes": 324,
+      "compiler_slice": [
+        0,
+        324
+      ],
+      "previous_standalone_ranges": [
+        [
+          8,
+          43
+        ],
+        [
+          48,
+          50
+        ],
+        [
+          78,
+          83
+        ],
+        [
+          86,
+          116
+        ],
+        [
+          120,
+          131
+        ],
+        [
+          135,
+          139
+        ],
+        [
+          143,
+          147
+        ],
+        [
+          151,
+          153
+        ],
+        [
+          168,
+          170
+        ],
+        [
+          185,
+          193
+        ],
+        [
+          198,
+          200
+        ],
+        [
+          226,
+          228
+        ],
+        [
+          239,
+          244
+        ],
+        [
+          251,
+          253
+        ],
+        [
+          263,
+          265
+        ],
+        [
+          269,
+          273
+        ],
+        [
+          277,
+          281
+        ],
+        [
+          292,
+          297
+        ],
+        [
+          310,
+          312
+        ]
+      ],
+      "previous_inline_ranges": [],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": []
+    },
+    {
+      "symbol": "GrModeRows_",
+      "object": "setrows.obj",
+      "raw_offset": 616033,
+      "bytes": 238,
+      "compiler_bytes": 220,
+      "inline_bytes": 18,
+      "inline_offsets": [
+        [
+          166,
+          172
+        ],
+        [
+          182,
+          188
+        ],
+        [
+          217,
+          223
+        ]
+      ],
+      "compiler_public": "GrModeRows_",
+      "compiler_public_bytes": 238,
+      "compiler_slice": [
+        0,
+        238
+      ],
+      "previous_standalone_ranges": [
+        [
+          18,
+          30
+        ],
+        [
+          34,
+          41
+        ],
+        [
+          45,
+          49
+        ],
+        [
+          53,
+          65
+        ],
+        [
+          70,
+          72
+        ],
+        [
+          82,
+          130
+        ],
+        [
+          135,
+          137
+        ],
+        [
+          142,
+          144
+        ],
+        [
+          153,
+          155
+        ],
+        [
+          196,
+          200
+        ],
+        [
+          207,
+          209
+        ],
+        [
+          211,
+          213
+        ]
+      ],
+      "previous_inline_ranges": [
+        [
+          166,
+          176
+        ],
+        [
+          182,
+          188
+        ],
+        [
+          217,
+          223
+        ]
+      ],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": [
+        [
+          172,
+          176
+        ]
+      ]
+    },
+    {
+      "symbol": "Load_25_",
+      "object": "setrows.obj",
+      "raw_offset": 616271,
+      "bytes": 91,
+      "compiler_bytes": 73,
+      "inline_bytes": 18,
+      "inline_offsets": [
+        [
+          15,
+          21
+        ],
+        [
+          31,
+          37
+        ],
+        [
+          71,
+          77
+        ]
+      ],
+      "compiler_public": "Load_25_",
+      "compiler_public_bytes": 91,
+      "compiler_slice": [
+        0,
+        91
+      ],
+      "previous_standalone_ranges": [],
+      "previous_inline_ranges": [
+        [
+          15,
+          25
+        ],
+        [
+          31,
+          37
+        ],
+        [
+          71,
+          77
+        ]
+      ],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": [
+        [
+          21,
+          25
+        ]
+      ]
+    },
+    {
+      "symbol": "Load_VGA_",
+      "object": "setrows.obj",
+      "raw_offset": 616362,
+      "bytes": 116,
+      "compiler_bytes": 80,
+      "inline_bytes": 36,
+      "inline_offsets": [
+        [
+          16,
+          22
+        ],
+        [
+          33,
+          39
+        ],
+        [
+          49,
+          55
+        ],
+        [
+          66,
+          72
+        ],
+        [
+          80,
+          86
+        ],
+        [
+          97,
+          103
+        ]
+      ],
+      "compiler_public": "Load_VGA_",
+      "compiler_public_bytes": 116,
+      "compiler_slice": [
+        0,
+        116
+      ],
+      "previous_standalone_ranges": [],
+      "previous_inline_ranges": [
+        [
+          16,
+          22
+        ],
+        [
+          33,
+          43
+        ],
+        [
+          49,
+          55
+        ],
+        [
+          66,
+          72
+        ],
+        [
+          80,
+          86
+        ],
+        [
+          97,
+          103
+        ]
+      ],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": [
+        [
+          39,
+          43
+        ]
+      ]
+    },
+    {
+      "symbol": "Load_EGA_",
+      "object": "setrows.obj",
+      "raw_offset": 616478,
+      "bytes": 149,
+      "compiler_bytes": 119,
+      "inline_bytes": 30,
+      "inline_offsets": [
+        [
+          23,
+          29
+        ],
+        [
+          40,
+          46
+        ],
+        [
+          56,
+          62
+        ],
+        [
+          70,
+          76
+        ],
+        [
+          128,
+          134
+        ]
+      ],
+      "compiler_public": "Load_EGA_",
+      "compiler_public_bytes": 149,
+      "compiler_slice": [
+        0,
+        149
+      ],
+      "previous_standalone_ranges": [],
+      "previous_inline_ranges": [
+        [
+          23,
+          29
+        ],
+        [
+          40,
+          50
+        ],
+        [
+          56,
+          62
+        ],
+        [
+          70,
+          76
+        ],
+        [
+          115,
+          117
+        ],
+        [
+          128,
+          134
+        ]
+      ],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": [
+        [
+          46,
+          50
+        ],
+        [
+          115,
+          117
+        ]
+      ]
+    },
+    {
+      "symbol": "Load_MCGA_",
+      "object": "setrows.obj",
+      "raw_offset": 616627,
+      "bytes": 212,
+      "compiler_bytes": 152,
+      "inline_bytes": 60,
+      "inline_offsets": [
+        [
+          22,
+          28
+        ],
+        [
+          39,
+          45
+        ],
+        [
+          55,
+          85
+        ],
+        [
+          96,
+          102
+        ],
+        [
+          113,
+          119
+        ],
+        [
+          130,
+          136
+        ]
+      ],
+      "compiler_public": "Load_MCGA_",
+      "compiler_public_bytes": 212,
+      "compiler_slice": [
+        0,
+        212
+      ],
+      "previous_standalone_ranges": [
+        [
+          8,
+          9
+        ],
+        [
+          61,
+          62
+        ],
+        [
+          69,
+          80
+        ],
+        [
+          82,
+          88
+        ],
+        [
+          149,
+          177
+        ],
+        [
+          183,
+          212
+        ]
+      ],
+      "previous_inline_ranges": [
+        [
+          22,
+          28
+        ],
+        [
+          39,
+          49
+        ],
+        [
+          55,
+          61
+        ],
+        [
+          96,
+          102
+        ],
+        [
+          113,
+          119
+        ],
+        [
+          130,
+          136
+        ]
+      ],
+      "standalone_to_inline_ranges": [
+        [
+          61,
+          62
+        ],
+        [
+          69,
+          80
+        ],
+        [
+          82,
+          85
+        ]
+      ],
+      "transferred_ranges": [
+        [
+          45,
+          49
+        ]
+      ],
+      "compiler_to_original_inline_ranges": [
+        [
+          62,
+          69
+        ],
+        [
+          80,
+          82
+        ]
+      ],
+      "retired_sources": {
+        "src/runtime/graphics_legacy_bios.c": "2834d9813b458d7bb97834f46683e6d99afd55d1cbcfbd59d58bdd151929a6be"
+      },
+      "prior_slices": [
+        "other_font_video_segment_",
+        "graphics_byte_op_96903_"
+      ]
+    },
+    {
+      "symbol": "_setvideomoderows_",
+      "object": "setrows.obj",
+      "raw_offset": 616839,
+      "bytes": 23,
+      "compiler_bytes": 23,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "_setvideomoderows_",
+      "compiler_public_bytes": 23,
+      "compiler_slice": [
+        0,
+        23
+      ],
+      "previous_standalone_ranges": [],
+      "previous_inline_ranges": [],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": []
+    }
+  ]
+}

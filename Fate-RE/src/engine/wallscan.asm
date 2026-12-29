@@ -1,0 +1,496 @@
+; Render clipped, textured columns for an opaque wall span.
+BITS 32
+
+picsiz equ 0x1e5fe0
+pow2long equ 0x14031
+tilesizx equ 0x1f2020
+tilesizy equ 0x1f4020
+walock equ 0x1f8ca0
+waloff equ 0x1ffca0
+chainplace equ 0x286b4c
+chainstat equ 0x14003
+frameplace equ 0x286b74
+row_offset equ 0x286bb0
+palookup equ 0x203ca0
+pow2char equ 0x14029
+globalhoriz equ 0x286ae4
+globalpal equ 0x286adc
+globalpicnum equ 0x289144
+globalshade equ 0x286a88
+globalxpanning equ 0x286abc
+globalyscale equ 0x286ab4
+globalzd equ 0x286a8c
+globvis equ 0x286ab8
+viewoffset equ 0x286ae8
+gotpic equ 0x1ecda0
+projection_scale equ 0x286b00
+tile_y_shift equ 0x2891d6
+engine_286af4 equ 0x286af4
+engine_289146 equ 0x289146
+engine_19e6e0 equ 0x19e6e0
+engine_1a7ce0 equ 0x1a7ce0
+engine_199010 equ 0x199010
+engine_199040 equ 0x199040
+engine_199020 equ 0x199020
+engine_199030 equ 0x199030
+engine_19901c equ 0x19901c
+engine_199014 equ 0x199014
+engine_199018 equ 0x199018
+engine_199044 equ 0x199044
+engine_199034 equ 0x199034
+engine_199024 equ 0x199024
+engine_199048 equ 0x199048
+engine_199038 equ 0x199038
+engine_199028 equ 0x199028
+engine_19904c equ 0x19904c
+engine_19903c equ 0x19903c
+engine_19902c equ 0x19902c
+engine_286bb4 equ 0x286bb4
+loadtile equ 0x4bb0d
+setupvlineasm equ 0x742d0
+getpalookup equ 0x5fed7
+vlineasm1 equ 0x74340
+prevlineasm1 equ 0x74320
+vlineasm4 equ 0x74510
+faketimerhandler equ 0x31ec4
+
+; The remaining instructions retain their original virtual addresses.
+wall_branch_0a6 equ 0x4862c
+wall_branch_0c7 equ 0x4864d
+wall_branch_0dd equ 0x48663
+wall_branch_132 equ 0x486b8
+wall_branch_140 equ 0x486c6
+wall_branch_152 equ 0x486d8
+wall_branch_18c equ 0x48712
+wall_branch_1d5 equ 0x4875b
+wall_branch_1f1 equ 0x48777
+wall_branch_1f9 equ 0x4877f
+wall_branch_21f equ 0x487a5
+wall_branch_23b equ 0x487c1
+wall_branch_246 equ 0x487cc
+wall_branch_25a equ 0x487e0
+wall_branch_275 equ 0x487fb
+wall_branch_277 equ 0x487fd
+wall_branch_29a equ 0x48820
+wall_branch_29c equ 0x48822
+wall_branch_311 equ 0x48897
+wall_branch_31b equ 0x488a1
+wall_branch_335 equ 0x488bb
+wall_branch_33f equ 0x488c5
+wall_branch_3c1 equ 0x48947
+wall_branch_3d8 equ 0x4895e
+wall_branch_3f6 equ 0x4897c
+wall_branch_409 equ 0x4898f
+wall_branch_426 equ 0x489ac
+wall_branch_428 equ 0x489ae
+wall_branch_44b equ 0x489d1
+wall_branch_44d equ 0x489d3
+wall_branch_471 equ 0x489f7
+wall_branch_4a7 equ 0x48a2d
+wall_branch_4a9 equ 0x48a2f
+wall_branch_4b7 equ 0x48a3d
+wall_branch_4bd equ 0x48a43
+wall_branch_517 equ 0x48a9d
+wall_branch_51e equ 0x48aa4
+wall_branch_5d0 equ 0x48b56
+wall_branch_646 equ 0x48bcc
+wall_branch_654 equ 0x48bda
+wall_branch_661 equ 0x48be7
+wall_branch_674 equ 0x48bfa
+wall_branch_682 equ 0x48c08
+wall_branch_694 equ 0x48c1a
+wall_branch_696 equ 0x48c1c
+wall_branch_6a4 equ 0x48c2a
+wall_branch_6b8 equ 0x48c3e
+wall_branch_6c6 equ 0x48c4c
+wall_branch_6da equ 0x48c60
+wall_branch_719 equ 0x48c9f
+wall_branch_75e equ 0x48ce4
+wall_branch_7a1 equ 0x48d27
+wall_branch_7ec equ 0x48d72
+wall_branch_829 equ 0x48daf
+wall_branch_867 equ 0x48ded
+wall_branch_8a7 equ 0x48e2d
+wall_branch_8e7 equ 0x48e6d
+wall_branch_906 equ 0x48e8c
+wall_branch_94a equ 0x48ed0
+wall_branch_97c equ 0x48f02
+wall_branch_9ae equ 0x48f34
+wall_branch_9db equ 0x48f61
+wall_branch_9e0 equ 0x48f66
+wall_branch_9fc equ 0x48f82
+wall_branch_a17 equ 0x48f9d
+wall_branch_a32 equ 0x48fb8
+wall_branch_a34 equ 0x48fba
+wall_branch_a57 equ 0x48fdd
+wall_branch_a59 equ 0x48fdf
+wall_branch_ad6 equ 0x4905c
+wall_branch_ae0 equ 0x49066
+wall_branch_afa equ 0x49080
+wall_branch_b04 equ 0x4908a
+wall_branch_b8c equ 0x49112
+wall_branch_ba3 equ 0x49129
+wall_branch_bd2 equ 0x49158
+wall_branch_be7 equ 0x4916d
+wall_branch_bfc equ 0x49182
+wall_branch_c01 equ 0x49187
+
+section .wall_48588 align=1 vstart=0x48588 follows=.text
+    push ebp
+
+section .wall_485f1 align=1 vstart=0x485f1 follows=.wall_48588
+    jle near wall_branch_c01
+
+section .wall_485fc align=1 vstart=0x485fc follows=.wall_485f1
+    jle near wall_branch_c01
+
+section .wall_48617 align=1 vstart=0x48617 follows=.wall_485fc
+    jle short wall_branch_0a6
+
+section .wall_48626 align=1 vstart=0x48626 follows=.wall_48617
+    jg near wall_branch_c01
+
+section .wall_48639 align=1 vstart=0x48639 follows=.wall_48626
+    jge short wall_branch_0c7
+
+section .wall_48647 align=1 vstart=0x48647 follows=.wall_48639
+    jl near wall_branch_c01
+
+section .wall_4865c align=1 vstart=0x4865c follows=.wall_48647
+    jne short wall_branch_0dd
+
+section .wall_4866a align=1 vstart=0x4866a follows=.wall_4865c
+    je short wall_branch_140
+
+section .wall_4869e align=1 vstart=0x4869e follows=.wall_4866a
+    jge short wall_branch_132
+
+section .wall_486c3 align=1 vstart=0x486c3 follows=.wall_4869e
+    out dx, al
+    jmp short wall_branch_152
+
+section .wall_48709 align=1 vstart=0x48709 follows=.wall_486c3
+    je short wall_branch_18c
+
+section .wall_48740 align=1 vstart=0x48740 follows=.wall_48709
+    je short wall_branch_1d5
+
+section .wall_48793 align=1 vstart=0x48793 follows=.wall_48740
+    jle short wall_branch_21f
+
+section .wall_48799 align=1 vstart=0x48799 follows=.wall_48793
+    jg short wall_branch_21f
+
+section .wall_487a3 align=1 vstart=0x487a3 follows=.wall_48799
+    jmp short wall_branch_1f9
+
+section .wall_487ac align=1 vstart=0x487ac follows=.wall_487a3
+    je short wall_branch_246
+
+section .wall_487c7 align=1 vstart=0x487c7 follows=.wall_487ac
+    jmp near wall_branch_3d8
+
+section .wall_487de align=1 vstart=0x487de follows=.wall_487c7
+    jmp short wall_branch_23b
+    mov ebx, dword [esp + 0x3c]
+
+section .wall_487f5 align=1 vstart=0x487f5 follows=.wall_487de
+    jle short wall_branch_275
+
+section .wall_487f9 align=1 vstart=0x487f9 follows=.wall_487f5
+    jmp short wall_branch_277
+
+section .wall_487fe align=1 vstart=0x487fe follows=.wall_487f9
+    mov dword [esp], eax
+
+section .wall_48805 align=1 vstart=0x48805 follows=.wall_487fe
+    mov ebx, dword [esp + 0x40]
+
+section .wall_4881a align=1 vstart=0x4881a follows=.wall_48805
+    jge short wall_branch_29a
+
+section .wall_4881e align=1 vstart=0x4881e follows=.wall_4881a
+    jmp short wall_branch_29c
+
+section .wall_4882c align=1 vstart=0x4882c follows=.wall_4881e
+    jle near wall_branch_3c1
+    mov esi, dword [esp + 0x50]
+
+section .wall_48849 align=1 vstart=0x48849 follows=.wall_4882c
+    imul ebx
+    shrd eax, edx, 0x10
+
+section .wall_4887f align=1 vstart=0x4887f follows=.wall_48849
+    jl short wall_branch_31b
+
+section .wall_48886 align=1 vstart=0x48886 follows=.wall_4887f
+    jne short wall_branch_311
+
+section .wall_4888d align=1 vstart=0x4888d follows=.wall_48886
+    idiv ebx
+
+section .wall_48895 align=1 vstart=0x48895 follows=.wall_4888d
+    jmp short wall_branch_31b
+
+section .wall_488a6 align=1 vstart=0x488a6 follows=.wall_48895
+    jne short wall_branch_335
+    mov edx, dword [esp + 0x4c]
+
+section .wall_488b9 align=1 vstart=0x488b9 follows=.wall_488a6
+    jmp short wall_branch_33f
+
+section .wall_48932 align=1 vstart=0x48932 follows=.wall_488b9
+    sub ecx, eax
+
+section .wall_48940 align=1 vstart=0x48940 follows=.wall_48932
+    add edi, ebp
+
+section .wall_48966 align=1 vstart=0x48966 follows=.wall_48940
+    jg near wall_branch_9fc
+
+section .wall_48971 align=1 vstart=0x48971 follows=.wall_48966
+    jne near wall_branch_25a
+    jmp near wall_branch_9fc
+
+section .wall_4898a align=1 vstart=0x4898a follows=.wall_48971
+    jmp near wall_branch_51e
+
+section .wall_489a6 align=1 vstart=0x489a6 follows=.wall_4898a
+    jle short wall_branch_426
+
+section .wall_489aa align=1 vstart=0x489aa follows=.wall_489a6
+    jmp short wall_branch_428
+
+section .wall_489cb align=1 vstart=0x489cb follows=.wall_489aa
+    jge short wall_branch_44b
+
+section .wall_489cf align=1 vstart=0x489cf follows=.wall_489cb
+    jmp short wall_branch_44d
+
+section .wall_489e0 align=1 vstart=0x489e0 follows=.wall_489cf
+    jge short wall_branch_471
+
+section .wall_489f2 align=1 vstart=0x489f2 follows=.wall_489e0
+    jmp near wall_branch_517
+
+section .wall_48a13 align=1 vstart=0x48a13 follows=.wall_489f2
+    jl short wall_branch_4a9
+
+section .wall_48a1a align=1 vstart=0x48a1a follows=.wall_48a13
+    jne short wall_branch_4a7
+
+section .wall_48a27 align=1 vstart=0x48a27 follows=.wall_48a1a
+    idiv esi
+
+section .wall_48a2b align=1 vstart=0x48a2b follows=.wall_48a27
+    jmp short wall_branch_4a9
+
+section .wall_48a34 align=1 vstart=0x48a34 follows=.wall_48a2b
+    jne short wall_branch_4b7
+
+section .wall_48a3b align=1 vstart=0x48a3b follows=.wall_48a34
+    jmp short wall_branch_4bd
+
+section .wall_48aa6 align=1 vstart=0x48aa6 follows=.wall_48a3b
+    jge near wall_branch_409
+
+section .wall_48ab5 align=1 vstart=0x48ab5 follows=.wall_48aa6
+    je near wall_branch_9e0
+
+section .wall_48ad6 align=1 vstart=0x48ad6 follows=.wall_48ab5
+    imul ebx
+    shrd eax, edx, 0x10
+
+section .wall_48b13 align=1 vstart=0x48b13 follows=.wall_48ad6
+    imul ebx
+    shrd eax, edx, 0x10
+
+section .wall_48b36 align=1 vstart=0x48b36 follows=.wall_48b13
+    jne short wall_branch_5d0
+
+section .wall_48b43 align=1 vstart=0x48b43 follows=.wall_48b36
+    jne short wall_branch_5d0
+
+section .wall_48b54 align=1 vstart=0x48b54 follows=.wall_48b43
+    jmp short wall_branch_646
+
+section .wall_48b75 align=1 vstart=0x48b75 follows=.wall_48b54
+    imul ebx
+    shrd eax, edx, 0x10
+
+section .wall_48bb0 align=1 vstart=0x48bb0 follows=.wall_48b75
+    imul ebx
+    shrd eax, edx, 0x10
+
+section .wall_48bcc align=1 vstart=0x48bcc follows=.wall_48bb0
+    mov eax, dword [esp + 8]
+
+section .wall_48bd6 align=1 vstart=0x48bd6 follows=.wall_48bcc
+    jle short wall_branch_654
+
+section .wall_48bdd align=1 vstart=0x48bdd follows=.wall_48bd6
+    mov ebx, dword [esp + 4]
+    cmp eax, ebx
+    jg short wall_branch_661
+
+section .wall_48be9 align=1 vstart=0x48be9 follows=.wall_48bdd
+    jle short wall_branch_674
+
+section .wall_48bee align=1 vstart=0x48bee follows=.wall_48be9
+    mov esi, dword [esp + 4]
+
+section .wall_48bf4 align=1 vstart=0x48bf4 follows=.wall_48bee
+    jg short wall_branch_682
+
+section .wall_48bf8 align=1 vstart=0x48bf8 follows=.wall_48bf4
+    jmp short wall_branch_682
+    mov eax, dword [esp + 8]
+    mov ecx, dword [esp + 0xc]
+    cmp eax, ecx
+    jg short wall_branch_682
+
+section .wall_48c08 align=1 vstart=0x48c08 follows=.wall_48bf8
+    mov edi, dword [esp + 0x1c]
+
+section .wall_48c12 align=1 vstart=0x48c12 follows=.wall_48c08
+    cmp eax, edi
+    jge short wall_branch_694
+
+section .wall_48c18 align=1 vstart=0x48c18 follows=.wall_48c12
+    jmp short wall_branch_696
+    mov edx, edi
+
+section .wall_48c26 align=1 vstart=0x48c26 follows=.wall_48c18
+    jl short wall_branch_6a4
+
+section .wall_48c2c align=1 vstart=0x48c2c follows=.wall_48c26
+    jge short wall_branch_6b8
+
+section .wall_48c38 align=1 vstart=0x48c38 follows=.wall_48c2c
+    jl short wall_branch_6c6
+
+section .wall_48c3c align=1 vstart=0x48c3c follows=.wall_48c38
+    jmp short wall_branch_6c6
+
+section .wall_48c48 align=1 vstart=0x48c48 follows=.wall_48c3c
+    jl short wall_branch_6c6
+
+section .wall_48c56 align=1 vstart=0x48c56 follows=.wall_48c48
+    jne short wall_branch_6da
+
+section .wall_48c5a align=1 vstart=0x48c5a follows=.wall_48c56
+    jl near wall_branch_7ec
+
+section .wall_48c6b align=1 vstart=0x48c6b follows=.wall_48c5a
+    jne short wall_branch_719
+
+section .wall_48caa align=1 vstart=0x48caa follows=.wall_48c6b
+    jne short wall_branch_75e
+
+section .wall_48cef align=1 vstart=0x48cef follows=.wall_48caa
+    jne short wall_branch_7a1
+
+section .wall_48d32 align=1 vstart=0x48d32 follows=.wall_48cef
+    jne near wall_branch_9e0
+
+section .wall_48d6d align=1 vstart=0x48d6d follows=.wall_48d32
+    jmp near wall_branch_9db
+
+section .wall_48d77 align=1 vstart=0x48d77 follows=.wall_48d6d
+    jle short wall_branch_829
+
+section .wall_48db5 align=1 vstart=0x48db5 follows=.wall_48d77
+    jle short wall_branch_867
+
+section .wall_48df3 align=1 vstart=0x48df3 follows=.wall_48db5
+    jle short wall_branch_8a7
+
+section .wall_48e33 align=1 vstart=0x48e33 follows=.wall_48df3
+    jle short wall_branch_8e7
+
+section .wall_48e73 align=1 vstart=0x48e73 follows=.wall_48e33
+    jg short wall_branch_906
+
+section .wall_48ea7 align=1 vstart=0x48ea7 follows=.wall_48e73
+    jle short wall_branch_94a
+
+section .wall_48ed8 align=1 vstart=0x48ed8 follows=.wall_48ea7
+    jle short wall_branch_97c
+
+section .wall_48f0a align=1 vstart=0x48f0a follows=.wall_48ed8
+    jle short wall_branch_9ae
+
+section .wall_48f2e align=1 vstart=0x48f2e follows=.wall_48f0a
+    dec ecx
+
+section .wall_48f3c align=1 vstart=0x48f3c follows=.wall_48f2e
+    jle short wall_branch_9e0
+
+section .wall_48f60 align=1 vstart=0x48f60 follows=.wall_48f3c
+    dec ecx
+
+section .wall_48f92 align=1 vstart=0x48f92 follows=.wall_48f60
+    jge near wall_branch_3f6
+    jmp near wall_branch_ba3
+    mov ebx, dword [esp + 0x3c]
+
+section .wall_48fb2 align=1 vstart=0x48fb2 follows=.wall_48f92
+    jle short wall_branch_a32
+
+section .wall_48fb6 align=1 vstart=0x48fb6 follows=.wall_48fb2
+    jmp short wall_branch_a34
+
+section .wall_48fd7 align=1 vstart=0x48fd7 follows=.wall_48fb6
+    jge short wall_branch_a57
+
+section .wall_48fdb align=1 vstart=0x48fdb follows=.wall_48fd7
+    jmp short wall_branch_a59
+
+section .wall_48fe9 align=1 vstart=0x48fe9 follows=.wall_48fdb
+    jle near wall_branch_b8c
+
+section .wall_49009 align=1 vstart=0x49009 follows=.wall_48fe9
+    imul ebx
+    shrd eax, edx, 0x10
+
+section .wall_49040 align=1 vstart=0x49040 follows=.wall_49009
+    jl short wall_branch_ae0
+
+section .wall_49047 align=1 vstart=0x49047 follows=.wall_49040
+    jne short wall_branch_ad6
+
+section .wall_4904f align=1 vstart=0x4904f follows=.wall_49047
+    sar edx, 0x1f
+    idiv esi
+
+section .wall_4905a align=1 vstart=0x4905a follows=.wall_4904f
+    jmp short wall_branch_ae0
+
+section .wall_4906b align=1 vstart=0x4906b follows=.wall_4905a
+    jne short wall_branch_afa
+    mov edx, dword [esp + 0x4c]
+
+section .wall_4907e align=1 vstart=0x4907e follows=.wall_4906b
+    jmp short wall_branch_b04
+
+section .wall_490f9 align=1 vstart=0x490f9 follows=.wall_4907e
+    add edi, ebp
+
+section .wall_49131 align=1 vstart=0x49131 follows=.wall_490f9
+    jle near wall_branch_a17
+
+section .wall_4913e align=1 vstart=0x4913e follows=.wall_49131
+    je short wall_branch_be7
+
+section .wall_49151 align=1 vstart=0x49151 follows=.wall_4913e
+    jne short wall_branch_bd2
+    mov byte [esp + 0x60], 1
+
+section .wall_49168 align=1 vstart=0x49168 follows=.wall_49151
+    out dx, al
+
+section .wall_49172 align=1 vstart=0x49172 follows=.wall_49168
+    jne short wall_branch_bfc
+
+section .wall_4917c align=1 vstart=0x4917c follows=.wall_49172
+    jne near wall_branch_1f1

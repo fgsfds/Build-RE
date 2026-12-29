@@ -1,0 +1,121 @@
+; x87 word-integer operations and the emulator-specific DF memory entries.
+BITS 32
+ORG 0x68766
+
+extend_signed equ 0x69b92
+extend_unsigned_entry equ 0x69ba3
+pack_signed equ 0x69b23
+pack_unsigned equ 0x69b28
+add_extended equ 0x69574
+multiply_extended equ 0x699a8
+compare_extended equ 0x6973a
+subtract_extended equ 0x69566
+divide_extended equ 0x697d3
+update_flags equ 0x68044
+update_flags_pop equ 0x67ff2
+decode_next equ 0x67e50
+mark_empty_and_pop equ 0x68009
+round_to_integer equ 0x69e63
+previous_top equ 0x57a50
+top_bits equ 0x57a52
+tag_clear equ 0x57a9e
+
+fiadd_m16int:
+    mov ax, word es:[esi]
+    cwde
+    lea edx, [ebp + 0x6c]
+    call extend_signed
+    lea eax, [edi + ebp + 0x1c]
+    lea edx, [ebp + 0x6c]
+    lea ebx, [edi + ebp + 0x1c]
+    call add_extended
+    jmp dword ds:[ebp + 0x76]
+
+fimul_m16int:
+    mov ax, word es:[esi]
+    cwde
+    lea edx, [ebp + 0x6c]
+    call extend_signed
+    lea eax, [edi + ebp + 0x1c]
+    lea edx, [ebp + 0x6c]
+    lea ebx, [edi + ebp + 0x1c]
+    call multiply_extended
+    jmp dword ds:[ebp + 0x76]
+
+ficom_m16int:
+    mov ax, word es:[esi]
+    cwde
+    lea edx, [ebp + 0x6c]
+    call extend_signed
+    lea eax, [edi + ebp + 0x1c]
+    lea edx, [ebp + 0x6c]
+    call compare_extended
+    jmp near update_flags
+
+ficomp_m16int:
+    mov ax, word es:[esi]
+    cwde
+    lea edx, [ebp + 0x6c]
+    call extend_signed
+    lea eax, [edi + ebp + 0x1c]
+    lea edx, [ebp + 0x6c]
+    call compare_extended
+    jmp near update_flags_pop
+
+fisub_m16int:
+    mov ax, word es:[esi]
+    cwde
+    lea edx, [ebp + 0x6c]
+    call extend_signed
+    lea eax, [edi + ebp + 0x1c]
+    lea edx, [ebp + 0x6c]
+    lea ebx, [edi + ebp + 0x1c]
+    call subtract_extended
+    jmp dword ds:[ebp + 0x76]
+
+fisubr_m16int:
+    mov ax, word es:[esi]
+    cwde
+    lea edx, [ebp + 0x6c]
+    call extend_signed
+    lea eax, [ebp + 0x6c]
+    lea edx, [edi + ebp + 0x1c]
+    lea ebx, [edi + ebp + 0x1c]
+    call subtract_extended
+    jmp dword ds:[ebp + 0x76]
+
+fidiv_m16int:
+    mov ax, word es:[esi]
+    cwde
+    lea edx, [ebp + 0x6c]
+    call extend_signed
+    lea eax, [edi + ebp + 0x1c]
+    lea edx, [ebp + 0x6c]
+    lea ebx, [edi + ebp + 0x1c]
+    call divide_extended
+    jmp dword ds:[ebp + 0x76]
+
+fidivr_m16int:
+    mov ax, word es:[esi]
+    cwde
+    lea edx, [ebp + 0x6c]
+    call extend_signed
+    lea eax, [ebp + 0x6c]
+    lea edx, [edi + ebp + 0x1c]
+    lea ebx, [edi + ebp + 0x1c]
+    call divide_extended
+    jmp dword ds:[ebp + 0x76]
+
+times 60 db 0 ; fild_m16int is supplied by C.
+
+times 72 db 0 ; fist_m16int is supplied by C.
+
+times 48 db 0 ; fistp_m16int is supplied by C.
+
+times 5 db 0 ; skip_bcd_load is supplied by C.
+
+times 58 db 0 ; load_integer_low_dword is supplied by C.
+
+times 5 db 0 ; pop_without_bcd_store is supplied by C.
+
+    times 36 db 0 ; store_integer_low_dword is supplied by C.

@@ -1,0 +1,362 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "unit": "prtf.obj",
+  "source": "src/runtime/format_engine.c",
+  "source_sha256": "7caf1bea6ebe3246844130a3620cad7a9b863262c6b3179132822d787e2e4a7f",
+  "method": "Match the ten routines by executable span across eight prior C objects and one complete small-model member. Compare ordinary and marker builds. Empty register declarations emit no inline instruction bytes.",
+  "baseline_inventory_sha256": "5648e67856dbae6255487a77c095986faccf7cdc67d53206a8dea9ca85433b4d",
+  "inventory_sha256": "3673e4dc656538aa6db9c2405ec44be252aaa2b6a64ddc8ad080823748c6e026",
+  "baseline_report_sha256": "6e43dd3916201ed3d4737c2eb23f6b46d875dcffc2934e4c02d43d2f66be1b8a",
+  "updated_report_sha256": "884ba58ca0df562734eb767a3f1fb72d260eb2ef9ff3d3c1cfc7bc4f7bd2e871",
+  "ordinary_content_sha256": "de0ed3d6b0d00da41fb940af2eaedde1c56be1d323e31ac5056b07c0964cc364",
+  "marker_content_sha256": "de0ed3d6b0d00da41fb940af2eaedde1c56be1d323e31ac5056b07c0964cc364",
+  "bytes": 2554,
+  "previous_inline": 190,
+  "inline_bytes": 0,
+  "recovered_bytes": 190,
+  "inputs": {
+    "prtf.obj": {
+      "source": "src/runtime/format_engine.c",
+      "source_sha256": "ff6a39831bc8d19e197bcb334cef9869ac606aa47f2862646dde67bbc62fe1f8",
+      "ordinary_content_sha256": "58e0b33002c9490dc34bc5663adaf231d4e59d3af253b8d7bf82022a063fb80d",
+      "marker_content_sha256": "847249dd23d4e9623428110b82253f024188ed7db8fc48d960a69e7902839d94",
+      "publics": [
+        {
+          "previous_symbol": "format_engine_",
+          "symbol": "__prtf_",
+          "raw_offset": 560059,
+          "bytes": 641,
+          "previous_inline_offsets": [
+            [
+              0,
+              7
+            ],
+            [
+              35,
+              40
+            ],
+            [
+              99,
+              102
+            ],
+            [
+              106,
+              109
+            ],
+            [
+              193,
+              196
+            ],
+            [
+              200,
+              204
+            ],
+            [
+              252,
+              255
+            ],
+            [
+              310,
+              312
+            ],
+            [
+              499,
+              502
+            ],
+            [
+              532,
+              535
+            ],
+            [
+              563,
+              566
+            ],
+            [
+              633,
+              640
+            ]
+          ],
+          "inline_offsets": [],
+          "recovered_bytes": 46
+        }
+      ]
+    },
+    "fmtspc.obj": {
+      "source": "src/runtime/parse_format_specifier.c",
+      "source_sha256": "66e7a424bdec0ac4b1654b99ec7589f3bdcc29569e08d83cc7d5f546d422c5ac",
+      "ordinary_content_sha256": "98b5825abfba66017fb1362eecdf5cdf7e0e83ad9a17497c38e6ccf660625ed2",
+      "marker_content_sha256": "98b5825abfba66017fb1362eecdf5cdf7e0e83ad9a17497c38e6ccf660625ed2",
+      "publics": [
+        {
+          "previous_symbol": "parse_format_specifier_",
+          "symbol": "getprintspecs_",
+          "raw_offset": 560700,
+          "bytes": 307,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "fmtflags.obj": {
+      "source": "src/runtime/parse_format_flags.c",
+      "source_sha256": "4b9f77060f7ab18177837db72d60137457df6bf509390c20eb423504776e5867",
+      "ordinary_content_sha256": "f6d5f925c057b2eb5dc6a21e8289030f059824fe573160fdee4a33fd806ebc2f",
+      "marker_content_sha256": "f6d5f925c057b2eb5dc6a21e8289030f059824fe573160fdee4a33fd806ebc2f",
+      "publics": [
+        {
+          "previous_symbol": "parse_format_flags_",
+          "symbol": "evalflags_",
+          "raw_offset": 561007,
+          "bytes": 91,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "farstrln.obj": {
+      "source": "src/runtime/bounded_far_strlen.c",
+      "source_sha256": "b63c5055c5943a6315d7978407066426378284a938de4a6ea0a48dbf8bebdff1",
+      "ordinary_content_sha256": "f90849090453a27cf1e0f06835309052427d735635e1e7e7c3ab899858555dea",
+      "marker_content_sha256": "27d8e8b7bf3fd188e21505e98784ae9a0ab8a3e64e95f3c4867668ac13589fd2",
+      "publics": [
+        {
+          "previous_symbol": "bounded_far_strlen_",
+          "symbol": "far_strlen_",
+          "raw_offset": 561098,
+          "bytes": 36,
+          "previous_inline_offsets": [
+            [
+              12,
+              19
+            ]
+          ],
+          "inline_offsets": [],
+          "recovered_bytes": 7
+        },
+        {
+          "previous_symbol": "bounded_far_wcslen_",
+          "symbol": "far_other_strlen_",
+          "raw_offset": 561134,
+          "bytes": 35,
+          "previous_inline_offsets": [
+            [
+              12,
+              20
+            ]
+          ],
+          "inline_offsets": [],
+          "recovered_bytes": 8
+        }
+      ]
+    },
+    "numfmt.obj": {
+      "source": "src/runtime/format_numeric.c",
+      "source_sha256": "e595f36ba894129d6f31198e470445dfa88af5e864ceb17bff80e634d6929239",
+      "ordinary_content_sha256": "d4058b89cae4adc301563966375fc69700fe549d998796669e21f0f584c95652",
+      "marker_content_sha256": "8dd2689a619e3bc098a7f790752815ea1186af40314f56769fcb5d522112883d",
+      "publics": [
+        {
+          "previous_symbol": "format_padded_hex_",
+          "symbol": "fmt4hex_",
+          "raw_offset": 561169,
+          "bytes": 97,
+          "previous_inline_offsets": [
+            [
+              3,
+              12
+            ],
+            [
+              24,
+              29
+            ],
+            [
+              39,
+              43
+            ],
+            [
+              82,
+              85
+            ],
+            [
+              89,
+              93
+            ]
+          ],
+          "inline_offsets": [],
+          "recovered_bytes": 25
+        },
+        {
+          "previous_symbol": "format_fixed_point_",
+          "symbol": "FixedPoint_Format_",
+          "raw_offset": 561266,
+          "bytes": 219,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "rtfmtfp.obj": {
+      "source": "src/runtime/call_float_formatter.c",
+      "source_sha256": "bc310dde8ae7a3a5ac65bc03b236a3c1e431801b8c85c6bf29cdef10cce4827b",
+      "ordinary_content_sha256": "d83e37baa924436a49b6738800638fc74bb8ee9736f6c07b48ee09d3b16b8092",
+      "marker_content_sha256": "d83e37baa924436a49b6738800638fc74bb8ee9736f6c07b48ee09d3b16b8092",
+      "publics": [
+        {
+          "previous_symbol": "call_float_formatter_",
+          "symbol": "float_format_",
+          "raw_offset": 561485,
+          "bytes": 7,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "fmtconv.obj": {
+      "source": "src/runtime/format_value.c",
+      "source_sha256": "2abffb7c3ca17051ff4936179dcecd22375327f4b8beabd7dff118ea1aa8072a",
+      "ordinary_content_sha256": "3c7ad6a1c5d7dca22d8d5a8b53293a7349b07f8b063041e826df2c8c7fbd0443",
+      "marker_content_sha256": "fdb5bf692608443feb307e52f9b4f9cc5d67c1a01e8c39a88e2b236b88544dbe",
+      "publics": [
+        {
+          "previous_symbol": "convert_format_value_",
+          "symbol": "formstring_",
+          "raw_offset": 561492,
+          "bytes": 1097,
+          "previous_inline_offsets": [
+            [
+              0,
+              7
+            ],
+            [
+              19,
+              21
+            ],
+            [
+              27,
+              29
+            ],
+            [
+              92,
+              95
+            ],
+            [
+              109,
+              113
+            ],
+            [
+              115,
+              120
+            ],
+            [
+              122,
+              125
+            ],
+            [
+              341,
+              347
+            ],
+            [
+              367,
+              369
+            ],
+            [
+              409,
+              413
+            ],
+            [
+              418,
+              420
+            ],
+            [
+              439,
+              451
+            ],
+            [
+              477,
+              482
+            ],
+            [
+              527,
+              529
+            ],
+            [
+              531,
+              536
+            ],
+            [
+              557,
+              559
+            ],
+            [
+              575,
+              582
+            ],
+            [
+              611,
+              615
+            ],
+            [
+              625,
+              628
+            ],
+            [
+              639,
+              641
+            ],
+            [
+              656,
+              658
+            ],
+            [
+              770,
+              773
+            ],
+            [
+              949,
+              952
+            ],
+            [
+              1060,
+              1062
+            ],
+            [
+              1067,
+              1070
+            ],
+            [
+              1080,
+              1082
+            ],
+            [
+              1089,
+              1096
+            ]
+          ],
+          "inline_offsets": [],
+          "recovered_bytes": 104
+        }
+      ]
+    },
+    "rtstr.obj": {
+      "source": "src/runtime/uppercase_strings.c",
+      "source_sha256": "5d9fcaac694d32c515cc5944302b4809077315e5f513fa0397c0393ebe6dbe7f",
+      "ordinary_content_sha256": "67fe1ca923471a01294f78905ba63dcff902d688525a6363e7b4843ae28f5ebc",
+      "marker_content_sha256": "67fe1ca923471a01294f78905ba63dcff902d688525a6363e7b4843ae28f5ebc",
+      "publics": [
+        {
+          "previous_symbol": "uppercase_output_",
+          "symbol": "zupstr_",
+          "raw_offset": 562589,
+          "bytes": 24,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        }
+      ]
+    }
+  }
+}

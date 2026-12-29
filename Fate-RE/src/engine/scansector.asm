@@ -1,0 +1,329 @@
+; Collect visible wall scans and group them into wall bunches.
+BITS 32
+
+move_sprites equ 0x2040a0
+sector equ 0x27c3a0
+wall equ 0x2310a0
+pow2char equ 0x14029
+rx1 equ 0x1cd160
+ry1 equ 0x1d1160
+rx2 equ 0x1cb160
+ry2 equ 0x1cf160
+xdimen equ 0x140b5
+sector_wallnum equ 0x27c3a2
+wall_point2 equ 0x2310a8
+scan_wall equ 0x1c2160
+scan_sector equ 0x1dbde0
+xb2 equ 0x1c3160
+xb1 equ 0x1c5160
+yb1 equ 0x1c7160
+yb2 equ 0x1c9160
+bunchfirst equ 0x1d7560
+bunchlast equ 0x1d9560
+scan_next equ 0x1d8560
+scan_next_previous equ 0x1d855e
+scan_count equ 0x289130
+bunch_count equ 0x289132
+globalposx equ 0x286ad0
+globalposy equ 0x286ad4
+half_view_width equ 0x286b08
+engine_2891d8 equ 0x2891d8
+engine_1ec6a0 equ 0x1ec6a0
+engine_197b50 equ 0x197b50
+engine_289138 equ 0x289138
+engine_28891e equ 0x28891e
+engine_2891d9 equ 0x2891d9
+engine_287e84 equ 0x287e84
+engine_286ac8 equ 0x286ac8
+engine_286af8 equ 0x286af8
+engine_2710a0 equ 0x2710a0
+engine_2710be equ 0x2710be
+engine_1f9ca0 equ 0x1f9ca0
+engine_1ecd20 equ 0x1ecd20
+engine_231088 equ 0x231088
+drawrooms_return equ 0x44764
+
+section .scansector_44bd6 align=1 vstart=0x44bd6 follows=.text
+scansector_:
+; Retained branches use the original virtual targets across sections.
+.branch_03a equ 0x44c10
+.branch_04f equ 0x44c25
+.branch_07a equ 0x44c50
+.branch_09d equ 0x44c73
+.branch_0f5 equ 0x44ccb
+.branch_10d equ 0x44ce3
+.branch_114 equ 0x44cea
+.branch_12f equ 0x44d05
+.branch_13c equ 0x44d12
+.branch_1ce equ 0x44da4
+.branch_2bc equ 0x44e92
+.branch_2d8 equ 0x44eae
+.branch_324 equ 0x44efa
+.branch_330 equ 0x44f06
+.branch_38f equ 0x44f65
+.branch_409 equ 0x44fdf
+.branch_42a equ 0x45000
+.branch_43a equ 0x45010
+.branch_48e equ 0x45064
+.branch_506 equ 0x450dc
+.branch_527 equ 0x450fd
+.branch_534 equ 0x4510a
+.branch_579 equ 0x4514f
+.branch_5f6 equ 0x451cc
+.branch_634 equ 0x4520a
+.branch_648 equ 0x4521e
+.branch_666 equ 0x4523c
+.branch_69d equ 0x45273
+.branch_6cc equ 0x452a2
+.branch_6d0 equ 0x452a6
+.branch_6e7 equ 0x452bd
+.branch_6f2 equ 0x452c8
+.branch_707 equ 0x452dd
+.branch_71d equ 0x452f3
+
+    push ebx
+    push ecx
+    push edx
+    push esi
+    push edi
+    push ebp
+    sub esp, 0x34
+    push eax
+
+section .scansector_44be3 align=1 vstart=0x44be3 follows=.scansector_44bd6
+    jl near drawrooms_return
+
+section .scansector_44bf0 align=1 vstart=0x44bf0 follows=.scansector_44be3
+    je short .branch_03a
+
+section .scansector_44c4b align=1 vstart=0x44c4b follows=.scansector_44bf0
+    jmp near .branch_13c
+
+section .scansector_44c64 align=1 vstart=0x44c64 follows=.scansector_44c4b
+    je short .branch_09d
+
+section .scansector_44c6d align=1 vstart=0x44c6d follows=.scansector_44c64
+    je near .branch_12f
+
+section .scansector_44c77 align=1 vstart=0x44c77 follows=.scansector_44c6d
+    jbe near .branch_12f
+
+section .scansector_44c81 align=1 vstart=0x44c81 follows=.scansector_44c77
+    jbe near .branch_12f
+
+section .scansector_44c91 align=1 vstart=0x44c91 follows=.scansector_44c81
+    jge short .branch_12f
+
+section .scansector_44cb5 align=1 vstart=0x44cb5 follows=.scansector_44c91
+    jne short .branch_0f5
+
+section .scansector_44cc9 align=1 vstart=0x44cc9 follows=.scansector_44cb5
+    jle short .branch_12f
+
+section .scansector_44ce0 align=1 vstart=0x44ce0 follows=.scansector_44cc9
+    je short .branch_10d
+    movsb
+    shr ecx, 2
+    jae short .branch_114
+    movsw
+    rep movsd
+
+section .scansector_44d1d align=1 vstart=0x44d1d follows=.scansector_44ce0
+    jge near .branch_07a
+
+section .scansector_44d9f align=1 vstart=0x44d9f follows=.scansector_44d1d
+    jmp near .branch_648
+
+section .scansector_44ded align=1 vstart=0x44ded follows=.scansector_44d9f
+    jl near .branch_2bc
+
+section .scansector_44e02 align=1 vstart=0x44e02 follows=.scansector_44ded
+    jne near .branch_2bc
+
+section .scansector_44e2a align=1 vstart=0x44e2a follows=.scansector_44e02
+    jne short .branch_2bc
+
+section .scansector_44e4a align=1 vstart=0x44e4a follows=.scansector_44e2a
+    jae short .branch_2bc
+
+section .scansector_44e6e align=1 vstart=0x44e6e follows=.scansector_44e4a
+    imul ebx
+    shrd eax, edx, 5
+
+section .scansector_44e76 align=1 vstart=0x44e76 follows=.scansector_44e6e
+    jg short .branch_2bc
+
+section .scansector_44e9b align=1 vstart=0x44e9b follows=.scansector_44e76
+    je short .branch_2d8
+
+section .scansector_44eac align=1 vstart=0x44eac follows=.scansector_44e9b
+    je short .branch_324
+
+section .scansector_44ec2 align=1 vstart=0x44ec2 follows=.scansector_44eac
+    imul ebx
+    xchg esi, eax
+    mov ebx, edx
+    imul edi
+    add eax, esi
+    adc edx, ebx
+    shrd eax, edx, 6
+
+section .scansector_44ee7 align=1 vstart=0x44ee7 follows=.scansector_44ec2
+    imul ebx
+    xchg esi, eax
+    mov ebx, edx
+    imul edi
+    add eax, esi
+    adc edx, ebx
+    shrd eax, edx, 6
+    mov ebp, eax
+    jmp short .branch_330
+
+section .scansector_44f18 align=1 vstart=0x44f18 follows=.scansector_44ee7
+    neg esi
+    imul ebx
+    xchg esi, eax
+    mov ebx, edx
+    imul edi
+    add eax, esi
+    adc edx, ebx
+    shrd eax, edx, 6
+
+section .scansector_44f3f align=1 vstart=0x44f3f follows=.scansector_44f18
+    imul ebx
+    xchg esi, eax
+    mov ebx, edx
+    imul edi
+    add eax, esi
+    adc edx, ebx
+    shrd eax, edx, 6
+
+section .scansector_44f58 align=1 vstart=0x44f58 follows=.scansector_44f3f
+    jge short .branch_38f
+
+section .scansector_44f5f align=1 vstart=0x44f5f follows=.scansector_44f58
+    jl near .branch_5f6
+
+section .scansector_44f75 align=1 vstart=0x44f75 follows=.scansector_44f5f
+    imul ebx
+    xchg esi, eax
+    mov ebx, edx
+    imul edi
+    add eax, esi
+    adc edx, ebx
+
+section .scansector_44f82 align=1 vstart=0x44f82 follows=.scansector_44f75
+    jge near .branch_5f6
+
+section .scansector_44f92 align=1 vstart=0x44f92 follows=.scansector_44f82
+    jg near .branch_43a
+
+section .scansector_44f9a align=1 vstart=0x44f9a follows=.scansector_44f92
+    jl near .branch_5f6
+
+section .scansector_44fa2 align=1 vstart=0x44fa2 follows=.scansector_44f9a
+    je near .branch_5f6
+
+section .scansector_44fb2 align=1 vstart=0x44fb2 follows=.scansector_44fa2
+    imul ebx
+    idiv ecx
+
+section .scansector_44fd4 align=1 vstart=0x44fd4 follows=.scansector_44fb2
+    jl short .branch_409
+
+section .scansector_44ff5 align=1 vstart=0x44ff5 follows=.scansector_44fd4
+    jg short .branch_42a
+
+section .scansector_4500e align=1 vstart=0x4500e follows=.scansector_44ff5
+    jmp short .branch_48e
+
+section .scansector_4501c align=1 vstart=0x4501c follows=.scansector_4500e
+    jg near .branch_5f6
+
+section .scansector_4503e align=1 vstart=0x4503e follows=.scansector_4501c
+    je near .branch_5f6
+
+section .scansector_4504b align=1 vstart=0x4504b follows=.scansector_4503e
+    mov ecx, eax
+
+section .scansector_4504f align=1 vstart=0x4504f follows=.scansector_4504b
+    imul ebx
+    idiv ecx
+
+section .scansector_45078 align=1 vstart=0x45078 follows=.scansector_4504f
+    jl near .branch_5f6
+
+section .scansector_45088 align=1 vstart=0x45088 follows=.scansector_45078
+    jg near .branch_534
+
+section .scansector_45094 align=1 vstart=0x45094 follows=.scansector_45088
+    jg near .branch_5f6
+
+section .scansector_4509c align=1 vstart=0x4509c follows=.scansector_45094
+    je near .branch_5f6
+
+section .scansector_450ae align=1 vstart=0x450ae follows=.scansector_4509c
+    imul ebx
+    idiv ecx
+
+section .scansector_450d1 align=1 vstart=0x450d1 follows=.scansector_450ae
+    jl short .branch_506
+
+section .scansector_450f2 align=1 vstart=0x450f2 follows=.scansector_450d1
+    jg short .branch_527
+
+section .scansector_45108 align=1 vstart=0x45108 follows=.scansector_450f2
+    jmp short .branch_579
+
+section .scansector_45110 align=1 vstart=0x45110 follows=.scansector_45108
+    jl near .branch_5f6
+
+section .scansector_4512d align=1 vstart=0x4512d follows=.scansector_45110
+    je near .branch_5f6
+
+section .scansector_45141 align=1 vstart=0x45141 follows=.scansector_4512d
+    imul ebx
+    idiv ecx
+
+section .scansector_4516c align=1 vstart=0x4516c follows=.scansector_45141
+    jl short .branch_5f6
+
+section .scansector_4517a align=1 vstart=0x4517a follows=.scansector_4516c
+    jg short .branch_5f6
+
+section .scansector_451df align=1 vstart=0x451df follows=.scansector_4517a
+    jle short .branch_634
+
+section .scansector_451ef align=1 vstart=0x451ef follows=.scansector_451df
+    jge short .branch_634
+
+section .scansector_45227 align=1 vstart=0x45227 follows=.scansector_451ef
+    jl near .branch_1ce
+
+section .scansector_4523a align=1 vstart=0x4523a follows=.scansector_45227
+    jmp short .branch_6d0
+
+section .scansector_45261 align=1 vstart=0x45261 follows=.scansector_4523a
+    jne short .branch_69d
+
+section .scansector_45271 align=1 vstart=0x45271 follows=.scansector_45261
+    jl short .branch_6cc
+
+section .scansector_452b1 align=1 vstart=0x452b1 follows=.scansector_45271
+    jl short .branch_666
+
+section .scansector_452bb align=1 vstart=0x452bb follows=.scansector_452b1
+    jmp short .branch_71d
+
+section .scansector_452d7 align=1 vstart=0x452d7 follows=.scansector_452bb
+    jl short .branch_707
+
+section .scansector_452db align=1 vstart=0x452db follows=.scansector_452d7
+    jmp short .branch_6f2
+
+section .scansector_452fe align=1 vstart=0x452fe follows=.scansector_452db
+    jl short .branch_6e7
+
+section .scansector_45308 align=1 vstart=0x45308 follows=.scansector_452fe
+    jg near .branch_04f
+    jmp near drawrooms_return

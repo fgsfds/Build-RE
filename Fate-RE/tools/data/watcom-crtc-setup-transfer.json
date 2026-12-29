@@ -1,0 +1,110 @@
+{
+  "bytes": 403,
+  "previous_inline": 10,
+  "transferred_ranges": [
+    [
+      19,
+      20
+    ],
+    [
+      40,
+      41
+    ],
+    [
+      311,
+      312
+    ]
+  ],
+  "inline_bytes": 7,
+  "inline_offsets": [
+    [
+      25,
+      26
+    ],
+    [
+      188,
+      189
+    ],
+    [
+      194,
+      195
+    ],
+    [
+      223,
+      224
+    ],
+    [
+      283,
+      284
+    ],
+    [
+      292,
+      293
+    ],
+    [
+      391,
+      392
+    ]
+  ],
+  "before_source_sha256": "e1281f0d4d162814ba53a5d349bda50e4af4eb5e9ae15b22efb2954de92f6975",
+  "source_sha256": "fa0eac43c62bd43f4e023ca18a7e582c27953782971558be6af1a5a0c685eb9f",
+  "baseline_ordinary_sha256": "52949ae395bac477b35eadeecca643acc2e4d4204c3fcd8fe7f51add440ac4ba",
+  "ordinary_object_sha256": "f3fdffda795ff2726af7de829bce531a39d7d0aa7d6ad85ec3069136af192e1f",
+  "marker_object_sha256": "cccdda23e6031c3460ff58263ac519972c92a9148a8ec01e415551ed15f267a4",
+  "baseline_marker_sha256": "2f26f47ce26681e8d323a9af8b9a45da7bb9ec60790dd7eb42a0d1ee22f27b98",
+  "method": "Add the disjoint overflow fields in register order. With the same byte accumulator, Watcom emits OUT for the initial 11h write, index 6 and display end (12h) through outp and the existing full-register index constraint. Index 7 and the later 11h still use koutp.",
+  "object": "vgavtime.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "c902f40b833c6afd04da0161d732c9d3c1fec0f242768f30236a810ca7c085dc",
+  "inventory_sha256": "085ec124a39ce119ab57ec0426dd9ee79d39043c2aeb2ab40afd7048389a8073",
+  "baseline_report_sha256": "c5983677b9d7fe9cfe2a020ea0e59f3326a367cbea2e6b527f02a78795990ede",
+  "updated_report_sha256": "d7958da793fa304891801c4ec791bd3a61207a209ef86aa0a122fe2e8cc95d08",
+  "publics": [
+    {
+      "symbol": "set_vga_vertical_timing_",
+      "offset": 0,
+      "raw_offset": 520133,
+      "bytes": 403,
+      "previous_inline": 10,
+      "inline_bytes": 7,
+      "inline_offsets": [
+        [
+          25,
+          26
+        ],
+        [
+          188,
+          189
+        ],
+        [
+          194,
+          195
+        ],
+        [
+          223,
+          224
+        ],
+        [
+          283,
+          284
+        ],
+        [
+          292,
+          293
+        ],
+        [
+          391,
+          392
+        ]
+      ]
+    }
+  ],
+  "source_headers": {
+    "src/engine/vgaport.h": "b22c3545c10bf4fbf0c18e7488108a9e651c6d85bd507135dd568dca274a21fd"
+  },
+  "before_source_headers": {
+    "src/engine/vgaport.h": "b22c3545c10bf4fbf0c18e7488108a9e651c6d85bd507135dd568dca274a21fd"
+  },
+  "symbol": "set_vga_vertical_timing_",
+  "raw_offset": 520133
+}

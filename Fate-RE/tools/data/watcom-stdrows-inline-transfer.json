@@ -1,0 +1,180 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "object": "stdrows.obj",
+  "before_source_sha256": "384a90f6f1e4a431edb8d9408f15dfa7b264184c2281c15245a25e45a3ae4b0f",
+  "source_sha256": "bf83b95d88cd984125e8c49c536661af24e587680c1f7ecdcc14fcaaae35f566",
+  "before_ordinary_object_sha256": "d88a87066920b1419c65211a0bf5fca12546b800f54422babb1d2b4d6fe59ca8",
+  "ordinary_object_sha256": "9d317a2be989aa00c8ab562c2bd9c6959487bfeb80b612e446f21bb4db73b423",
+  "before_marker_object_sha256": "236cea14b9e26da78f4d4c3ba2a484845e22f9e96c3dc5acdf5d96c72c038d30",
+  "marker_object_sha256": "874a2d2411ab43ab0ae60374b8542c5f632a5c7ee5182024e27826da055a64f8",
+  "baseline_report_sha256": "d1c48a66e244539cfb581a6ddeab77a155dec871da69425452a4e5dabda40210",
+  "updated_report_sha256": "ce90b530340a438e8fcb5f0ee7873b9450a4c57015f2325aec3867301caa65d8",
+  "method": "Whole instructions verified by review_watcom_transfer.transfer_ranges against both ordinary and marked objects.",
+  "recovered_bytes": 30,
+  "publics": [
+    {
+      "symbol": "read_graphics_mode_state_",
+      "raw_offset": "0x9526d",
+      "bytes": 296,
+      "previous_inline_offsets": [
+        [
+          123,
+          133
+        ],
+        [
+          213,
+          219
+        ]
+      ],
+      "transferred_ranges": [
+        [
+          129,
+          133
+        ]
+      ],
+      "inline_offsets": [
+        [
+          123,
+          129
+        ],
+        [
+          213,
+          219
+        ]
+      ]
+    },
+    {
+      "symbol": "detect_display_adapters_",
+      "raw_offset": "0x9699e",
+      "bytes": 211,
+      "previous_inline_offsets": [
+        [
+          15,
+          23
+        ],
+        [
+          44,
+          60
+        ]
+      ],
+      "transferred_ranges": [
+        [
+          21,
+          23
+        ],
+        [
+          50,
+          60
+        ]
+      ],
+      "inline_offsets": [
+        [
+          15,
+          21
+        ],
+        [
+          44,
+          50
+        ]
+      ]
+    },
+    {
+      "symbol": "detect_legacy_display_adapters_",
+      "raw_offset": "0x96a71",
+      "bytes": 230,
+      "previous_inline_offsets": [
+        [
+          22,
+          30
+        ],
+        [
+          54,
+          68
+        ],
+        [
+          177,
+          183
+        ]
+      ],
+      "transferred_ranges": [
+        [
+          28,
+          30
+        ],
+        [
+          60,
+          68
+        ]
+      ],
+      "inline_offsets": [
+        [
+          22,
+          28
+        ],
+        [
+          54,
+          60
+        ],
+        [
+          177,
+          183
+        ]
+      ]
+    },
+    {
+      "symbol": "set_and_query_bios_mode_",
+      "raw_offset": "0x97780",
+      "bytes": 119,
+      "previous_inline_offsets": [
+        [
+          33,
+          42
+        ],
+        [
+          54,
+          58
+        ],
+        [
+          60,
+          64
+        ],
+        [
+          85,
+          91
+        ],
+        [
+          102,
+          112
+        ]
+      ],
+      "transferred_ranges": [
+        [
+          108,
+          112
+        ]
+      ],
+      "inline_offsets": [
+        [
+          33,
+          42
+        ],
+        [
+          54,
+          58
+        ],
+        [
+          60,
+          64
+        ],
+        [
+          85,
+          91
+        ],
+        [
+          102,
+          108
+        ]
+      ]
+    }
+  ]
+}

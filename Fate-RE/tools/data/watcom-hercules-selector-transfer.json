@@ -1,0 +1,34 @@
+{
+  "object": "stdrows.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "before_source_sha256": "5ed39c4eff8bbfbfbff020663e8c6ffcc765b1fda2a729d44c713583cca77e32",
+  "source_sha256": "ccc0b902d6e890ec9abf11bf7786c3cb182114335d8220632818eb5d68df7051",
+  "before_ordinary_object_sha256": "97dd6255df72b1f0a7c3d94ecf8ccb9476f4be72c0e259bac165d3d7d2fea082",
+  "ordinary_object_sha256": "bef66e96b6a1396186968e604465f42a7d285a839cbf739039c660fe7d7fde0d",
+  "before_marker_object_sha256": "8705d40b334708fd458ae2da17112512c3228505d120bd875d8042ff3eea5bca",
+  "marker_object_sha256": "90d0debb96d6ddec68ccd892c913566afb60ad6f4051fefbcebdb76b7cd5f610",
+  "baseline_report_sha256": "2ddd03105e7f19df947fff86b009dfae1bcb58447e242287b55989c2027c9b95",
+  "updated_report_sha256": "c5983677b9d7fe9cfe2a020ea0e59f3326a367cbea2e6b527f02a78795990ede",
+  "method": "Pass the BIOS column pointer from ES:EDX to FS:EDX. The last-row store uses FS while the mode, column and cursor stores retain ES.",
+  "recovered_bytes": 3,
+  "publics": [
+    {
+      "symbol": "program_hercules_graphics_",
+      "raw_offset": "0x957e9",
+      "bytes": 170,
+      "previous_inline_offsets": [
+        [
+          137,
+          140
+        ]
+      ],
+      "transferred_ranges": [
+        [
+          137,
+          140
+        ]
+      ],
+      "inline_offsets": []
+    }
+  ]
+}

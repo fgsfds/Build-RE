@@ -1,0 +1,117 @@
+{
+  "symbol": "spawnve_",
+  "object": "spawnve.obj",
+  "bytes": 766,
+  "previous_inline": 92,
+  "inline_bytes": 54,
+  "inline_offsets": [
+    [
+      0,
+      24
+    ],
+    [
+      141,
+      143
+    ],
+    [
+      252,
+      254
+    ],
+    [
+      483,
+      485
+    ],
+    [
+      551,
+      553
+    ],
+    [
+      654,
+      659
+    ],
+    [
+      663,
+      666
+    ],
+    [
+      674,
+      675
+    ],
+    [
+      713,
+      716
+    ],
+    [
+      755,
+      765
+    ]
+  ],
+  "before_sha256": "b55ddce92f7d8c94479fcda1262f5fe299f3d52e83ecd77d397717049c8ec015",
+  "after_sha256": "343986b943b546f1d3fa65517e901224baa0c54d304697adfe493756f16557cf",
+  "marker_sha256": "e0378e9a6f7b0fbfa9df2f7eb07348450625b1b3e34a7053d92e6c6499e23c61",
+  "transferred_ranges": [
+    [
+      60,
+      62
+    ],
+    [
+      65,
+      66
+    ],
+    [
+      72,
+      73
+    ],
+    [
+      178,
+      179
+    ],
+    [
+      188,
+      192
+    ],
+    [
+      334,
+      337
+    ],
+    [
+      427,
+      430
+    ],
+    [
+      446,
+      452
+    ],
+    [
+      497,
+      499
+    ],
+    [
+      504,
+      507
+    ],
+    [
+      558,
+      563
+    ],
+    [
+      609,
+      611
+    ],
+    [
+      693,
+      694
+    ],
+    [
+      704,
+      708
+    ]
+  ],
+  "after_marker_sha256": "ec8fdcb33e6950c02f25287dcc93fb99b7cce51962b19e73d37dcd6c93f14417",
+  "before_source_sha256": "f6c89ff230264053fdced3ea41ed1ed59de53dcdfa0f688ee016191d81078410",
+  "source_sha256": "b49d9db4213bfbebbf8507a468ff67f12a1c78a7678623e50e1a94c02b6518cf",
+  "raw_offset": "0x89687",
+  "linked_sha256": "5a3cf201b14483de31bef97d3cc1224d29dc787993deb8182fce9cbad20bb27d",
+  "omf_fixups": 47,
+  "le_pointers": 11
+}

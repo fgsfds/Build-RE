@@ -1,0 +1,224 @@
+{
+  "bytes": 1123,
+  "previous_inline": 88,
+  "transferred_ranges": [
+    [
+      1018,
+      1020
+    ],
+    [
+      1094,
+      1096
+    ]
+  ],
+  "inline_bytes": 84,
+  "inline_offsets": [
+    [
+      94,
+      98
+    ],
+    [
+      144,
+      148
+    ],
+    [
+      213,
+      217
+    ],
+    [
+      249,
+      253
+    ],
+    [
+      324,
+      328
+    ],
+    [
+      367,
+      371
+    ],
+    [
+      440,
+      444
+    ],
+    [
+      488,
+      492
+    ],
+    [
+      505,
+      511
+    ],
+    [
+      515,
+      521
+    ],
+    [
+      565,
+      575
+    ],
+    [
+      601,
+      607
+    ],
+    [
+      649,
+      650
+    ],
+    [
+      703,
+      704
+    ],
+    [
+      732,
+      734
+    ],
+    [
+      803,
+      805
+    ],
+    [
+      852,
+      862
+    ],
+    [
+      891,
+      897
+    ],
+    [
+      941,
+      942
+    ],
+    [
+      1006,
+      1007
+    ]
+  ],
+  "before_source_sha256": "88fc337b556961633f372365c43681b850211208b6ed936d435a524cc03581f5",
+  "source_sha256": "88fc337b556961633f372365c43681b850211208b6ed936d435a524cc03581f5",
+  "baseline_ordinary_sha256": "af8ec9e4f73f232aa14ce24473c58c6b49c7d850833c1bbb57b8eaa161bb9079",
+  "ordinary_object_sha256": "282fadeb8b3a6eba9a1e9145c2ac89a1c390952ba8db04a665ed16d6856c8ae0",
+  "marker_object_sha256": "dc44c66dcef92ad01ce9a2b717047df1e514198dab158b16ab48e235517305ea",
+  "baseline_marker_sha256": "af601037d0348d9b86557b34ad5d1877b95f821ec51ba45a4a02bd12d2db2ae1",
+  "method": "Volatile C byte stores replace the two steep line writes in the linear and planar loops of the complete editor object.",
+  "object": "editor16.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "98283ab23d7825af5e7388cd4d55f49bce33495802e7e4d0c4d8945b344e6192",
+  "inventory_sha256": "aaafb3b635c833c841780f02ae8c45fa14c08f2edbf51416de1e33196fe758be",
+  "baseline_report_sha256": "9737e2c396cc1010584179ffa3bda405525f4d819536f71374b2c813bb1ae69f",
+  "updated_report_sha256": "a0c5a52ed3152f5fcabd346903677ad0de0c4c0e8de2ddb8590f6d0b1ff3ab09",
+  "publics": [
+    {
+      "symbol": "drawline256_",
+      "offset": 0,
+      "raw_offset": 498283,
+      "bytes": 1123,
+      "previous_inline": 88,
+      "inline_bytes": 84,
+      "inline_offsets": [
+        [
+          94,
+          98
+        ],
+        [
+          144,
+          148
+        ],
+        [
+          213,
+          217
+        ],
+        [
+          249,
+          253
+        ],
+        [
+          324,
+          328
+        ],
+        [
+          367,
+          371
+        ],
+        [
+          440,
+          444
+        ],
+        [
+          488,
+          492
+        ],
+        [
+          505,
+          511
+        ],
+        [
+          515,
+          521
+        ],
+        [
+          565,
+          575
+        ],
+        [
+          601,
+          607
+        ],
+        [
+          649,
+          650
+        ],
+        [
+          703,
+          704
+        ],
+        [
+          732,
+          734
+        ],
+        [
+          803,
+          805
+        ],
+        [
+          852,
+          862
+        ],
+        [
+          891,
+          897
+        ],
+        [
+          941,
+          942
+        ],
+        [
+          1006,
+          1007
+        ]
+      ]
+    }
+  ],
+  "source_headers": {
+    "src/engine/clear2dscreen.c": "6debf81191723b1b5b3974ae383b3df11a762db17e9f5269f2abbca4de274f4d",
+    "src/engine/draw2dgrid.c": "15719e49bce456d6741f293cfabc4ef09ce41ab514dbd113fd3091bdcd02e739",
+    "src/engine/drawline16.c": "7a525e399029d32cff6a54f3f98ec630abfcbf2d4dab0c08880f5ac20c47e4e4",
+    "src/engine/drawline256.c": "5bbc14e729cdacd95f347f71591977e66c6910df64486607760463f7bae5bb1e",
+    "src/engine/lines.c": "e981373fbc5bba9227b3d61530b223229291e2f060f984a0adb7d4374c3c2322",
+    "src/engine/modes16.c": "1c96d8a2d77d11661e77cb8383b20bac7a2595877150f0393e80a5b8ad6d9a51",
+    "src/engine/pixstore.h": "149b54dee5baf4e0363708dbf28fed457bc4da97e12a2f81a1347146669aae68",
+    "src/engine/vgaport.h": "b22c3545c10bf4fbf0c18e7488108a9e651c6d85bd507135dd568dca274a21fd"
+  },
+  "before_source_headers": {
+    "src/engine/clear2dscreen.c": "6debf81191723b1b5b3974ae383b3df11a762db17e9f5269f2abbca4de274f4d",
+    "src/engine/draw2dgrid.c": "15719e49bce456d6741f293cfabc4ef09ce41ab514dbd113fd3091bdcd02e739",
+    "src/engine/drawline16.c": "7a525e399029d32cff6a54f3f98ec630abfcbf2d4dab0c08880f5ac20c47e4e4",
+    "src/engine/drawline256.c": "6d9d8307bf685bdf35407016ee0708076be1e135045e5fe3e12f3fcb24f169ae",
+    "src/engine/lines.c": "e981373fbc5bba9227b3d61530b223229291e2f060f984a0adb7d4374c3c2322",
+    "src/engine/modes16.c": "1c96d8a2d77d11661e77cb8383b20bac7a2595877150f0393e80a5b8ad6d9a51",
+    "src/engine/vgaport.h": "b22c3545c10bf4fbf0c18e7488108a9e651c6d85bd507135dd568dca274a21fd"
+  },
+  "symbol": "drawline256_",
+  "raw_offset": 498283,
+  "added_dependency": "src/engine/pixstore.h"
+}

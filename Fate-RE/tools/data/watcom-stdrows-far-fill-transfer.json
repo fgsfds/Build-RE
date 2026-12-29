@@ -1,0 +1,51 @@
+{
+  "object": "stdrows.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "before_source_sha256": "de97983e2e5fd223f41b91ac12507ca56c4d4b77c4857f681d826595a5733b3e",
+  "source_sha256": "5ed39c4eff8bbfbfbff020663e8c6ffcc765b1fda2a729d44c713583cca77e32",
+  "before_ordinary_object_sha256": "b9df93d0a81e33d4167e13d2d59e1c7ad8ed6926924c55b7c6fc7154142720cb",
+  "ordinary_object_sha256": "97dd6255df72b1f0a7c3d94ecf8ccb9476f4be72c0e259bac165d3d7d2fea082",
+  "before_marker_object_sha256": "144f1550cb23ee9097aeda250a22791cde5ac6b3e16ccb32a82d2ac59fd4cb27",
+  "marker_object_sha256": "8705d40b334708fd458ae2da17112512c3228505d120bd875d8042ff3eea5bca",
+  "baseline_report_sha256": "b5ca9afa4bd4269b815400fa4ced7a78d702f28d43456e3d81000cd76b7bf652",
+  "updated_report_sha256": "e88eea9740ce09297c1fa3095bf8fec0d106463fbb99c66b1223e58b40fc59c4",
+  "method": "Watcom emits the entire 32 KiB monochrome frame buffer clear using the far memset intrinsic. Keep the previously generated AL to AH copy in C. Only the BIOS selector save remains inline.",
+  "recovered_bytes": 15,
+  "publics": [
+    {
+      "symbol": "program_hercules_graphics_",
+      "raw_offset": "0x957e9",
+      "bytes": 170,
+      "previous_inline_offsets": [
+        [
+          91,
+          95
+        ],
+        [
+          97,
+          108
+        ],
+        [
+          137,
+          140
+        ]
+      ],
+      "transferred_ranges": [
+        [
+          91,
+          95
+        ],
+        [
+          97,
+          108
+        ]
+      ],
+      "inline_offsets": [
+        [
+          137,
+          140
+        ]
+      ]
+    }
+  ]
+}

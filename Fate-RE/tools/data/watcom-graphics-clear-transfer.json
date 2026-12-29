@@ -1,0 +1,220 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "source_sha256": "e8c3a72edc9040a4e98c3c02bd00d6153d1bbd96bb4786553b6adce090c5562b",
+  "objects": {
+    "txtclear.obj": {
+      "object_sha256": "e090aa291a9b022016498aa22b30b49aad507aae1662d408a9268d9bd8fae63f",
+      "marker_object_sha256": "e090aa291a9b022016498aa22b30b49aad507aae1662d408a9268d9bd8fae63f"
+    }
+  },
+  "retired_objects": {
+    "gettxtw.obj": {
+      "object_sha256": "48fe658f1a86ca0d56dce38099543d2b817646fde0c5cc72a7e3ea10a34cac2d",
+      "marker_object_sha256": "ea18831f8ee0547f503801c1d47fd2d7b50b1bc95f1195f9d96f4a9cd8f1b1a5"
+    }
+  },
+  "baseline_inventory_sha256": "94aaba930a819cbf1ce7f0ba1f8d76c97f394601e80d0a83d0a3cc1f56e6b349",
+  "inventory_sha256": "42c17fda3cee0016b0f766b7a7fe03ecde5efc977a5f27c98b7fc94b89496fe4",
+  "previous_standalone_bytes": 0,
+  "previous_inline_transferred": 21,
+  "net_compiler_bytes": 21,
+  "member_sha256": "a6ec778aecc34a6b21a369ca181cf16cd29e059fb46330ee1265bf9bc43ec667",
+  "member_code_bytes": 602,
+  "member_fixups": 50,
+  "retained_sources": {
+    "src/runtime/graphics_clip_helpers.c": {
+      "object": "gfxclip.obj",
+      "before_source_sha256": "4a8c5c16201a27ea648b792d389d69536da14b9717f1c85574c72ed3c184c565",
+      "source_sha256": "91045e7848f9f4e13439dbdb50061aab7769196c51afd7651e7692ea5262cdde",
+      "retained": [
+        "fill_graphics_rectangle_",
+        "show_graphics_cursor_",
+        "set_drawing_action_",
+        "set_graphics_clipping_",
+        "toggle_graphics_cursor_line_"
+      ],
+      "ordinary": {
+        "baseline_sha256": "c2432af1c19df6a92eb99ed76b43f38758140f8cebda06c5b30f56cffbb23e48",
+        "object_sha256": "a33e6c0ddb30e00396e29ea685704bb42ca18d6e89bb80952e9b7c7eed3bf955",
+        "baseline_content_sha256": "9abdc85af7310f32d589a54704d6c9a6614e717a34c390f1c7eb48a08747b257",
+        "content_sha256": "9abdc85af7310f32d589a54704d6c9a6614e717a34c390f1c7eb48a08747b257",
+        "code_bytes": 470,
+        "fixups": 42,
+        "prior_object_sha256": "c2432af1c19df6a92eb99ed76b43f38758140f8cebda06c5b30f56cffbb23e48"
+      },
+      "marker": {
+        "baseline_sha256": "7f9a9391730cbe68c61c5645cb9f14cad18285f8301e5ff47e7f16c553db4710",
+        "object_sha256": "411fdc4503dadb551513d105014722e18965ef9f0b62e59efa559ffdfdadc309",
+        "baseline_content_sha256": "35cab5a7313de0cbadb054df966dfce746197f24cec939b09004a716d3aa4c1c",
+        "content_sha256": "35cab5a7313de0cbadb054df966dfce746197f24cec939b09004a716d3aa4c1c",
+        "code_bytes": 472,
+        "fixups": 42,
+        "prior_object_sha256": "7f9a9391730cbe68c61c5645cb9f14cad18285f8301e5ff47e7f16c553db4710"
+      }
+    },
+    "src/runtime/set_standard_text_rows.c": {
+      "object": "stdrows.obj",
+      "before_source_sha256": "df3e8945fa565443635e42ae00499af45c7aed3488f92d830a41f37b4e537423",
+      "source_sha256": "384a90f6f1e4a431edb8d9408f15dfa7b264184c2281c15245a25e45a3ae4b0f",
+      "retained": [
+        "initialize_text_pages_",
+        "read_graphics_mode_state_",
+        "initialize_graphics_once_",
+        "set_bios_cursor_visible_",
+        "hide_graphics_cursor_",
+        "apply_graphics_mode_state_",
+        "set_and_query_bios_mode_",
+        "detect_display_adapters_",
+        "detect_legacy_display_adapters_",
+        "program_hercules_graphics_"
+      ],
+      "ordinary": {
+        "baseline_sha256": "565d5858d91e2da52c3454cd7b11abf59073f69d73280304a6d56d60c86c8aa2",
+        "object_sha256": "d88a87066920b1419c65211a0bf5fca12546b800f54422babb1d2b4d6fe59ca8",
+        "baseline_content_sha256": "855c7e4b13dd3daff556f444cbf5dd4aa9f6a3184ec0b3cfd3b740a8695f9b9c",
+        "content_sha256": "855c7e4b13dd3daff556f444cbf5dd4aa9f6a3184ec0b3cfd3b740a8695f9b9c",
+        "code_bytes": 1533,
+        "fixups": 98,
+        "prior_object_sha256": "565d5858d91e2da52c3454cd7b11abf59073f69d73280304a6d56d60c86c8aa2"
+      },
+      "marker": {
+        "baseline_sha256": "dc5ec80e4dc85e54c5f231048938c6ebf961f6e7bb491cf9403e9f8bc3c962c9",
+        "object_sha256": "236cea14b9e26da78f4d4c3ba2a484845e22f9e96c3dc5acdf5d96c72c038d30",
+        "baseline_content_sha256": "15ab94fcabed63637f47b28c030df6c668965af29e43f36d2a76806e17cfcf7a",
+        "content_sha256": "15ab94fcabed63637f47b28c030df6c668965af29e43f36d2a76806e17cfcf7a",
+        "code_bytes": 1571,
+        "fixups": 98,
+        "prior_object_sha256": "dc5ec80e4dc85e54c5f231048938c6ebf961f6e7bb491cf9403e9f8bc3c962c9"
+      }
+    }
+  },
+  "transfers": [
+    {
+      "symbol": "_L2clearscreen_",
+      "object": "txtclear.obj",
+      "raw_offset": 608611,
+      "bytes": 201,
+      "compiler_bytes": 201,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "_L2clearscreen_",
+      "compiler_public_bytes": 201,
+      "compiler_slice": [
+        0,
+        201
+      ],
+      "previous_symbol": "clear_graphics_display_",
+      "previous_object": "gettxtw.obj",
+      "previous_standalone_ranges": [],
+      "previous_inline_ranges": [
+        [
+          147,
+          153
+        ]
+      ],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": [
+        [
+          147,
+          153
+        ]
+      ]
+    },
+    {
+      "symbol": "_clearscreen_",
+      "object": "txtclear.obj",
+      "raw_offset": 608812,
+      "bytes": 128,
+      "compiler_bytes": 128,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "_clearscreen_",
+      "compiler_public_bytes": 128,
+      "compiler_slice": [
+        0,
+        128
+      ],
+      "previous_symbol": "clear_screen_",
+      "previous_object": "gettxtw.obj",
+      "previous_standalone_ranges": [],
+      "previous_inline_ranges": [],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": []
+    },
+    {
+      "symbol": "_GrClear_",
+      "object": "txtclear.obj",
+      "raw_offset": 608940,
+      "bytes": 94,
+      "compiler_bytes": 94,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "_GrClear_",
+      "compiler_public_bytes": 94,
+      "compiler_slice": [
+        0,
+        94
+      ],
+      "previous_symbol": "clear_graphics_region_",
+      "previous_object": "gfxclip.obj",
+      "previous_standalone_ranges": [],
+      "previous_inline_ranges": [],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": [],
+      "calls": {
+        "count": 9,
+        "before_frame": "FLAT",
+        "frame": "target",
+        "targets_sha256": "dd841c57738545b5425c94d1fa960394ca3733d8c276e49392267363b52405cb"
+      },
+      "public_sha256": "92929cd3552bf93b7a2a5dde5234d4b82c904a5ad4688f729bac3b51306f135f"
+    },
+    {
+      "symbol": "_TxtClear_",
+      "object": "txtclear.obj",
+      "raw_offset": 609034,
+      "bytes": 179,
+      "compiler_bytes": 179,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "_TxtClear_",
+      "compiler_public_bytes": 179,
+      "compiler_slice": [
+        0,
+        179
+      ],
+      "previous_symbol": "clear_text_region_",
+      "previous_object": "stdrows.obj",
+      "previous_standalone_ranges": [],
+      "previous_inline_ranges": [
+        [
+          133,
+          138
+        ],
+        [
+          142,
+          149
+        ],
+        [
+          164,
+          167
+        ]
+      ],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": [
+        [
+          133,
+          138
+        ],
+        [
+          142,
+          149
+        ],
+        [
+          164,
+          167
+        ]
+      ]
+    }
+  ]
+}

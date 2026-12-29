@@ -1,0 +1,263 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "source_sha256": "3dd8c8919b4a441bbd11248858619fbeede954568cc1695a7d7ea133fbffa269",
+  "objects": {
+    "svgainfo.obj": {
+      "object_sha256": "56b07c405c523c0d194315949f590244b169ecb96378c93d2b143a123716afe2",
+      "marker_object_sha256": "41702c73858f61cc6a34f523bc6124f2e2a4bc1b38380359425b9b5fd172af1b"
+    }
+  },
+  "baseline_inventory_sha256": "6f1e09205b48ef8a09d02826833bd18ea3295a543eaa9fbdc9e6c7fb3bb7f7cb",
+  "inventory_sha256": "7e56986f1268767dbba97c16b0b42c5eadbf436a05a20cb1b8780c095a3456c4",
+  "previous_standalone_bytes": 562,
+  "net_compiler_bytes": 562,
+  "transfers": [
+    {
+      "symbol": "_SuperVGAType_",
+      "object": "svgainfo.obj",
+      "raw_offset": 623826,
+      "bytes": 920,
+      "compiler_bytes": 896,
+      "inline_bytes": 24,
+      "inline_offsets": [
+        [
+          42,
+          48
+        ],
+        [
+          531,
+          537
+        ],
+        [
+          565,
+          571
+        ],
+        [
+          772,
+          778
+        ]
+      ],
+      "compiler_public": "_SuperVGAType_",
+      "compiler_public_bytes": 920,
+      "compiler_slice": [
+        0,
+        920
+      ],
+      "previous_standalone_ranges": [
+        [
+          5,
+          10
+        ],
+        [
+          18,
+          20
+        ],
+        [
+          26,
+          36
+        ],
+        [
+          48,
+          61
+        ],
+        [
+          66,
+          108
+        ],
+        [
+          113,
+          123
+        ],
+        [
+          128,
+          170
+        ],
+        [
+          175,
+          204
+        ],
+        [
+          208,
+          251
+        ],
+        [
+          256,
+          282
+        ],
+        [
+          287,
+          292
+        ],
+        [
+          313,
+          420
+        ],
+        [
+          425,
+          430
+        ],
+        [
+          451,
+          472
+        ],
+        [
+          477,
+          510
+        ],
+        [
+          515,
+          520
+        ],
+        [
+          542,
+          544
+        ],
+        [
+          549,
+          554
+        ],
+        [
+          577,
+          579
+        ],
+        [
+          584,
+          589
+        ],
+        [
+          594,
+          596
+        ],
+        [
+          602,
+          604
+        ],
+        [
+          610,
+          612
+        ],
+        [
+          640,
+          642
+        ],
+        [
+          647,
+          652
+        ],
+        [
+          701,
+          703
+        ],
+        [
+          708,
+          710
+        ],
+        [
+          719,
+          721
+        ],
+        [
+          733,
+          738
+        ],
+        [
+          743,
+          748
+        ],
+        [
+          753,
+          770
+        ],
+        [
+          778,
+          790
+        ],
+        [
+          795,
+          800
+        ],
+        [
+          805,
+          813
+        ],
+        [
+          816,
+          833
+        ],
+        [
+          837,
+          839
+        ],
+        [
+          844,
+          852
+        ],
+        [
+          856,
+          903
+        ],
+        [
+          908,
+          910
+        ],
+        [
+          912,
+          914
+        ],
+        [
+          919,
+          920
+        ]
+      ],
+      "previous_inline_ranges": [
+        [
+          42,
+          48
+        ],
+        [
+          531,
+          537
+        ],
+        [
+          565,
+          571
+        ],
+        [
+          772,
+          778
+        ]
+      ],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": [],
+      "absorbs": [
+        "rom_scan_cursor_",
+        "rom_scan_advance_",
+        "rom_scan_second_",
+        "adapter_result_code_7_",
+        "adapter_result_code_8_",
+        "adapter_result_code_10_",
+        "adapter_result_code_12_"
+      ],
+      "retired_sources": {
+        "src/runtime/graphics_rom_scan_step.c": "7d25652e043af937360f09df73370b54ed06faf0cc08b80949a8e62415dae1b0",
+        "src/runtime/graphics_adapter_results.c": "5ca123d072295c1002d205f82b49a624e4a4cb14c87ccc364607d57f1d3bab20",
+        "src/runtime/graphics_legacy_bios.c": "2834d9813b458d7bb97834f46683e6d99afd55d1cbcfbd59d58bdd151929a6be"
+      },
+      "consolidates": {
+        "source": "src/runtime/graphics_vga_register_probe.c",
+        "source_sha256": "2bdadb7b58a935140c32ce746ecfde8f80c961a6c8e18dc94ba5758a9294ebb7",
+        "object": "vgareg.obj",
+        "fragments": [
+          "vga_register_span_1_",
+          "vga_register_span_3_",
+          "vga_register_span_5_",
+          "vga_register_span_7_",
+          "vga_register_span_8_",
+          "vga_register_span_10_",
+          "vga_register_span_11_",
+          "vga_register_span_12_"
+        ]
+      }
+    }
+  ]
+}

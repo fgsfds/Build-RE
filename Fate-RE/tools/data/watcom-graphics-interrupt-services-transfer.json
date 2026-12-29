@@ -1,0 +1,84 @@
+{
+  "bytes": 178,
+  "previous_inline": 22,
+  "transferred_ranges": [
+    [
+      89,
+      93
+    ],
+    [
+      162,
+      166
+    ]
+  ],
+  "inline_bytes": 14,
+  "inline_offsets": [
+    [
+      56,
+      58
+    ],
+    [
+      93,
+      95
+    ],
+    [
+      131,
+      134
+    ],
+    [
+      158,
+      162
+    ],
+    [
+      166,
+      169
+    ]
+  ],
+  "before_source_sha256": "f68a515bcf2f5c8ec84a178399ce22a7f6fe923bd2ed73698df19937fe7a4b63",
+  "source_sha256": "3de2f751f5ca17990297f883ed2ec1cba47491ac0842851eeeec6dbace294d05",
+  "baseline_ordinary_sha256": "5d758918df890a209ed8bb6a929ef9f8a9cd82a80d0d9f56f36591ebc8c52ae6",
+  "ordinary_object_sha256": "74d2cdb11ac4354a78139110372c4e07899f786acaadb9f6bb0d203adc5a9c16",
+  "marker_object_sha256": "8b2e6ea4a88d4b928caaa7eef47cdbe61a233e3794775aa3cb943bc5303a6ee8",
+  "baseline_marker_sha256": "378d8f9c14cf45f35e182a0cb4527aa93f6975a1dfc5ee401b1c2cc14163a81b",
+  "method": "C sets only AX for service 0300h under DPMI and 2511h under DOS/4G after preparing the appropriate register frame.",
+  "object": "upal.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "4bfd706705d265996203b4e3157c53da73b7bce92c974b280e9294b5679edc02",
+  "inventory_sha256": "98283ab23d7825af5e7388cd4d55f49bce33495802e7e4d0c4d8945b344e6192",
+  "baseline_report_sha256": "3579b01f6468ed70aa9b2e007ee80ea0896eacb712893dba705512d97924e902",
+  "updated_report_sha256": "9737e2c396cc1010584179ffa3bda405525f4d819536f71374b2c813bb1ae69f",
+  "publics": [
+    {
+      "symbol": "call_graphics_real_mode_interrupt_",
+      "offset": 0,
+      "raw_offset": 623648,
+      "bytes": 178,
+      "previous_inline": 22,
+      "inline_bytes": 14,
+      "inline_offsets": [
+        [
+          56,
+          58
+        ],
+        [
+          93,
+          95
+        ],
+        [
+          131,
+          134
+        ],
+        [
+          158,
+          162
+        ],
+        [
+          166,
+          169
+        ]
+      ]
+    }
+  ],
+  "symbol": "call_graphics_real_mode_interrupt_",
+  "raw_offset": 623648
+}

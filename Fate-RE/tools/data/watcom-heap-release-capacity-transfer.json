@@ -1,0 +1,52 @@
+{
+  "bytes": 94,
+  "previous_inline": 8,
+  "transferred_ranges": [
+    [
+      3,
+      4
+    ],
+    [
+      62,
+      68
+    ],
+    [
+      89,
+      90
+    ]
+  ],
+  "inline_bytes": 0,
+  "inline_offsets": [],
+  "before_source_sha256": "272d665335874e0c3fc07152f6b3c0b0dda548058c66f5807b3f0b5387d7a374",
+  "source_sha256": "8ce982c43b0f5c914e3dc26120201e7a7ae68a949a46c7ad8b38b11054fa7bbb",
+  "baseline_ordinary_sha256": "85229e51c2acd85b6ccdcb4903f9340908c12f6825e03daea1bfd2bde16f5810",
+  "ordinary_object_sha256": "c6fddd0897590b3eae8a88db1b5f9b0dc87ef89f39ee051b3ef0fd6d60f89079",
+  "marker_object_sha256": "c7c723eebc6077acd6d3212ed93707ddac80d557a23ae44a984075d1473e453c",
+  "baseline_marker_sha256": "354583d22f4029a65568eaee9368812110688c32331ac20314444304882442f5",
+  "method": "Keep the release and index registers live while reading the heap size. Watcom holds the prior maximum in EBP and preserves it on entry and return. The complete 94-byte release wrapper now compiles from C.",
+  "object": "dosfree.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "9b366d87e8043897cd51b57b8138c0f20daf96c03cbfc00f629b90a287a3c288",
+  "inventory_sha256": "0f54b4d1aa72bbff8831845da1fb3e77c0caf038e39464f154b4096c009182df",
+  "baseline_report_sha256": "4004d67638d50b10f51fa5f9f0ad1d3b6a440ca9f4ea276c492d5c994a664c3e",
+  "updated_report_sha256": "2ddd03105e7f19df947fff86b009dfae1bcb58447e242287b55989c2027c9b95",
+  "publics": [
+    {
+      "symbol": "free_",
+      "offset": 0,
+      "raw_offset": 552202,
+      "bytes": 94,
+      "previous_inline": 8,
+      "inline_bytes": 0,
+      "inline_offsets": []
+    }
+  ],
+  "source_headers": {
+    "src/runtime/heapreg.h": "c70232b7f13cfde61825f539737f657cc4dd5db410f225a3e848db1eb82fc0f2"
+  },
+  "before_source_headers": {
+    "src/runtime/heapreg.h": "c70232b7f13cfde61825f539737f657cc4dd5db410f225a3e848db1eb82fc0f2"
+  },
+  "symbol": "free_",
+  "raw_offset": 552202
+}

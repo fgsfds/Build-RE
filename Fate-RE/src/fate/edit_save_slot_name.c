@@ -1,0 +1,77 @@
+/* Edit a 16-character save name. Both buffers include the terminator.
+ * The menu record must point to a terminated name when the editor opens. */
+#include "saverow.h"
+
+extern char save_slot_name_format[];
+extern unsigned char save_name_key_ascii[];
+extern unsigned char editing_save_slot_name;
+extern char *strcpy(char *, const char *);
+#pragma aux strcpy modify exact [eax edx];
+extern void *memset(void *, int, unsigned);
+#pragma aux memset modify exact [eax edx ebx];
+extern int sprintf(char *, const char *, ...);
+#pragma aux sprintf parm caller [] modify exact [eax];
+extern void trim_and_uppercase(char *);
+#pragma aux trim_and_uppercase modify exact [eax];
+
+extern int toupper(int);
+#pragma aux toupper modify exact [eax edx ebx ecx];
+
+/* Bind the first loaded row to EAX. The declaration emits no instructions. */
+extern MenuRecord *initial_row_in_eax(MenuRecord *);
+#pragma aux initial_row_in_eax = parm [eax] value [eax] modify exact [];
+
+extern int edit_save_slot_name(int, const char *);
+#pragma aux edit_save_slot_name parm [eax] [edx] modify exact [eax edx];
+
+int edit_save_slot_name(int background, const char *title)
+{
+    char original[17], edited[17];
+    char *buffer;
+    int length;
+    unsigned key;
+
+    strcpy(original, initial_row_in_eax(save_slot_menu_rows[editing_save_slot])->text.name);
+    strcpy(edited, original);
+    /* Preserve the original trim call before clearing the edit buffer. */
+    trim_and_uppercase(edited);
+    memset(edited, 0, 17);
+    sprintf(save_slot_menu_rows[editing_save_slot]->text.name, save_slot_name_format, edited);
+    buffer = edited;
+    length = 0;
+    presentation_reset();
+    for (;;) {
+        editing_save_slot_name = 1;
+        draw_menu_frame(editing_save_slot, 10, (short)background, title,
+                        save_slot_menu_rows);
+        editing_save_slot_name = 0;
+        key = presentation_input();
+        if (!key)
+            continue;
+        switch (key) {
+        case 1:  /* Escape */
+            strcpy(save_slot_menu_rows[editing_save_slot]->text.name, original);
+            return 0;
+        case 14:  /* Backspace */
+            if (length > 0) {
+                buffer[length] = 0;
+                buffer[length - 1] = 0;
+                --length;
+            }
+            break;
+        case 28:  /* Enter */
+            if (!buffer[0])
+                sprintf(save_slot_menu_rows[editing_save_slot]->text.name,
+                        save_slot_name_format, original);
+            return 1;
+        default:
+            if (save_name_key_ascii[key]) {
+                buffer[length++] = toupper(save_name_key_ascii[key]);
+                if (length >= 17)
+                    length = 16;
+                buffer[length] = 0;
+            }
+        }
+        sprintf(save_slot_menu_rows[editing_save_slot]->text.name, save_slot_name_format, edited);
+    }
+}

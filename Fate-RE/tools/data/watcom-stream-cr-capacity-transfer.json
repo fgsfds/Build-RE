@@ -1,0 +1,52 @@
+{
+  "bytes": 164,
+  "previous_inline": 5,
+  "transferred_ranges": [
+    [
+      4,
+      5
+    ],
+    [
+      90,
+      93
+    ],
+    [
+      158,
+      159
+    ]
+  ],
+  "inline_bytes": 0,
+  "inline_offsets": [],
+  "before_source_sha256": "a14f3b2352e879b92d06fe61ab00e489431ddd862b2377df164e8657f3a18b89",
+  "source_sha256": "07a2a8737447576d46c5805ba4742f94734b9dcce5636153c3f50dc5853e308d",
+  "baseline_ordinary_sha256": "fad8500181d2492ecb24a420a5df22c59badcd54b62f1ed2913c9da3d7ceee02",
+  "ordinary_object_sha256": "926e61e495546254184b8b4121ca3fb8ea92fdc7a3b97abd3caa63beec99ada0",
+  "marker_object_sha256": "d3fb738c5dc69cdf3827669d8cefc42e0fa94b923be9da7e7f2b4a9d13d2ed2a",
+  "baseline_marker_sha256": "0f224684c22b9a5db95e753e1364bb510fd2e9278a008ae46888da40a19ebe64",
+  "method": "The CR slot, pending character and next pointer stay live across the capacity load. Watcom saves EBP, reads the capacity into it and restores it on both success and error. All 164 bytes compile from C.",
+  "object": "rtfputc.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "9b366d87e8043897cd51b57b8138c0f20daf96c03cbfc00f629b90a287a3c288",
+  "inventory_sha256": "0f54b4d1aa72bbff8831845da1fb3e77c0caf038e39464f154b4096c009182df",
+  "baseline_report_sha256": "4004d67638d50b10f51fa5f9f0ad1d3b6a440ca9f4ea276c492d5c994a664c3e",
+  "updated_report_sha256": "2ddd03105e7f19df947fff86b009dfae1bcb58447e242287b55989c2027c9b95",
+  "publics": [
+    {
+      "symbol": "fputc_",
+      "offset": 0,
+      "raw_offset": 565847,
+      "bytes": 164,
+      "previous_inline": 5,
+      "inline_bytes": 0,
+      "inline_offsets": []
+    }
+  ],
+  "source_headers": {
+    "src/runtime/rtstream.h": "f66e164bb507a92c8d7eb3dead85f2fa6238974e5331e34d7d120049ed125b21"
+  },
+  "before_source_headers": {
+    "src/runtime/rtstream.h": "f66e164bb507a92c8d7eb3dead85f2fa6238974e5331e34d7d120049ed125b21"
+  },
+  "symbol": "fputc_",
+  "raw_offset": 565847
+}

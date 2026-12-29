@@ -1,0 +1,470 @@
+; Collect wall and sprite clip lines for movement.
+BITS 32
+
+clipnum equ 0x289136
+sqrtable equ 0x1dfa60
+clipsectnum equ 0x28912e
+clipsectorlist equ 0x195f50
+sector equ 0x27c3a0
+wall equ 0x2310a0
+editstatus equ 0x14185
+headspritesect equ 0x28891e
+sprite equ 0x2040a0
+tilesizy equ 0x1f4020
+picanm equ 0x1ed3a0
+sintable equ 0x2300a0
+tilesizx equ 0x1f2020
+rxi equ 0x1990b0
+ryi equ 0x199110
+nextspritesect equ 0x1f9ca0
+rintersect equ 0x5272c
+getflorzofslope equ 0x5df75
+getceilzofslope equ 0x5de70
+addclipline equ 0x53bed
+clipinsideboxline equ 0x4c1b2
+clipmove_return equ 0x52c82
+
+; The remaining instructions retain their original virtual addresses.
+getcliplines_branch_06c equ 0x52cf4
+getcliplines_branch_07e equ 0x52d06
+getcliplines_branch_092 equ 0x52d1a
+getcliplines_test_wall_sector equ 0x52d76
+getcliplines_process_wall equ 0x52dc1
+getcliplines_branch_173 equ 0x52dfb
+getcliplines_branch_189 equ 0x52e11
+getcliplines_branch_19f equ 0x52e27
+getcliplines_branch_1b5 equ 0x52e3d
+getcliplines_branch_1fb equ 0x52e83
+getcliplines_branch_207 equ 0x52e8f
+getcliplines_branch_224 equ 0x52eac
+getcliplines_branch_230 equ 0x52eb8
+getcliplines_branch_259 equ 0x52ee1
+getcliplines_branch_275 equ 0x52efd
+getcliplines_branch_295 equ 0x52f1d
+getcliplines_branch_30f equ 0x52f97
+getcliplines_branch_371 equ 0x52ff9
+getcliplines_branch_3da equ 0x53062
+getcliplines_branch_3f6 equ 0x5307e
+getcliplines_branch_44d equ 0x530d5
+getcliplines_branch_4ae equ 0x53136
+getcliplines_branch_4c5 equ 0x5314d
+getcliplines_branch_4fb equ 0x53183
+getcliplines_branch_509 equ 0x53191
+getcliplines_branch_51e equ 0x531a6
+getcliplines_branch_526 equ 0x531ae
+getcliplines_advance_wall equ 0x531d3
+getcliplines_test_wall equ 0x531df
+getcliplines_start_sprite_sectors equ 0x531f6
+getcliplines_get_sprite_head equ 0x53201
+getcliplines_process_sprite equ 0x53216
+getcliplines_branch_5b0 equ 0x53238
+getcliplines_branch_5cd equ 0x53255
+getcliplines_face_sprite equ 0x53283
+getcliplines_branch_664 equ 0x532ec
+getcliplines_branch_66b equ 0x532f3
+getcliplines_branch_6a1 equ 0x53329
+getcliplines_branch_6ec equ 0x53374
+getcliplines_branch_72b equ 0x533b3
+getcliplines_wall_sprite equ 0x533d7
+getcliplines_branch_77d equ 0x53405
+getcliplines_branch_784 equ 0x5340c
+getcliplines_branch_7ba equ 0x53442
+getcliplines_branch_816 equ 0x5349e
+getcliplines_branch_97f equ 0x53607
+getcliplines_branch_9b2 equ 0x5363a
+getcliplines_branch_a13 equ 0x5369b
+getcliplines_floor_sprite equ 0x536f7
+getcliplines_branch_ac8 equ 0x53750
+getcliplines_branch_b0a equ 0x53792
+getcliplines_branch_b17 equ 0x5379f
+getcliplines_branch_d4f equ 0x539d7
+getcliplines_branch_de5 equ 0x53a6d
+getcliplines_branch_dea equ 0x53a72
+getcliplines_branch_e90 equ 0x53b18
+getcliplines_add_sprite_clipline equ 0x53baa
+getcliplines_advance_sprite equ 0x53baf
+getcliplines_branch_f33 equ 0x53bbb
+getcliplines_test_sprite_sector equ 0x53bcf
+getcliplines_restore_stack equ 0x53be2
+
+section .getcliplines_52c88 align=1 vstart=0x52c88 follows=.text
+    push esi
+    push edi
+    push ebp
+    sub esp, 0x74
+    push eax
+    push edx
+    push ebx
+
+section .getcliplines_52ca4 align=1 vstart=0x52ca4 follows=.getcliplines_52c88
+    jl near getcliplines_restore_stack
+
+section .getcliplines_52cf0 align=1 vstart=0x52cf0 follows=.getcliplines_52ca4
+    jns short getcliplines_branch_06c
+
+section .getcliplines_52cf4 align=1 vstart=0x52cf4 follows=.getcliplines_52cf0
+    bsr ecx, eax
+
+section .getcliplines_52cfa align=1 vstart=0x52cfa follows=.getcliplines_52cf4
+    jge short getcliplines_branch_07e
+    movzx eax, word [nosplit eax*2 + sqrtable]
+    jmp short getcliplines_branch_092
+
+section .getcliplines_52d0e align=1 vstart=0x52d0e follows=.getcliplines_52cfa
+    movzx eax, word [nosplit eax*2 + sqrtable]
+    sar cl, 1
+
+section .getcliplines_52d83 align=1 vstart=0x52d83 follows=.getcliplines_52d0e
+    jle near getcliplines_start_sprite_sectors
+
+section .getcliplines_52dbc align=1 vstart=0x52dbc follows=.getcliplines_52d83
+    jmp near getcliplines_test_wall
+
+section .getcliplines_52df1 align=1 vstart=0x52df1 follows=.getcliplines_52dbc
+    jge short getcliplines_branch_173
+
+section .getcliplines_52df5 align=1 vstart=0x52df5 follows=.getcliplines_52df1
+    jl near getcliplines_advance_wall
+
+section .getcliplines_52e05 align=1 vstart=0x52e05 follows=.getcliplines_52df5
+    jle short getcliplines_branch_189
+
+section .getcliplines_52e0b align=1 vstart=0x52e0b follows=.getcliplines_52e05
+    jl near getcliplines_advance_wall
+
+section .getcliplines_52e1b align=1 vstart=0x52e1b follows=.getcliplines_52e0b
+    jge short getcliplines_branch_19f
+
+section .getcliplines_52e21 align=1 vstart=0x52e21 follows=.getcliplines_52e1b
+    jg near getcliplines_advance_wall
+
+section .getcliplines_52e31 align=1 vstart=0x52e31 follows=.getcliplines_52e21
+    jle short getcliplines_branch_1b5
+
+section .getcliplines_52e37 align=1 vstart=0x52e37 follows=.getcliplines_52e31
+    jl near getcliplines_advance_wall
+
+section .getcliplines_52e6d align=1 vstart=0x52e6d follows=.getcliplines_52e37
+    jl near getcliplines_advance_wall
+
+section .getcliplines_52e75 align=1 vstart=0x52e75 follows=.getcliplines_52e6d
+    jle short getcliplines_branch_1fb
+
+section .getcliplines_52e81 align=1 vstart=0x52e81 follows=.getcliplines_52e75
+    jmp short getcliplines_branch_207
+
+section .getcliplines_52e9c align=1 vstart=0x52e9c follows=.getcliplines_52e81
+    jle short getcliplines_branch_224
+
+section .getcliplines_52eaa align=1 vstart=0x52eaa follows=.getcliplines_52e9c
+    jmp short getcliplines_branch_230
+
+section .getcliplines_52ec7 align=1 vstart=0x52ec7 follows=.getcliplines_52eaa
+    jge near getcliplines_advance_wall
+
+section .getcliplines_52eda align=1 vstart=0x52eda follows=.getcliplines_52ec7
+    jge short getcliplines_branch_259
+
+section .getcliplines_52ee9 align=1 vstart=0x52ee9 follows=.getcliplines_52eda
+    jne short getcliplines_branch_275
+
+section .getcliplines_52ef6 align=1 vstart=0x52ef6 follows=.getcliplines_52ee9
+    je short getcliplines_branch_275
+
+section .getcliplines_52f09 align=1 vstart=0x52f09 follows=.getcliplines_52ef6
+    jne short getcliplines_branch_295
+
+section .getcliplines_52f16 align=1 vstart=0x52f16 follows=.getcliplines_52f09
+    je short getcliplines_branch_295
+
+section .getcliplines_52f3a align=1 vstart=0x52f3a follows=.getcliplines_52f16
+    jne near getcliplines_branch_3da
+
+section .getcliplines_52f85 align=1 vstart=0x52f85 follows=.getcliplines_52f3a
+    jne short getcliplines_branch_30f
+
+section .getcliplines_52fd1 align=1 vstart=0x52fd1 follows=.getcliplines_52f85
+    jge short getcliplines_branch_371
+
+section .getcliplines_52fe1 align=1 vstart=0x52fe1 follows=.getcliplines_52fd1
+    jne short getcliplines_branch_371
+
+section .getcliplines_52ff2 align=1 vstart=0x52ff2 follows=.getcliplines_52fe1
+    jg short getcliplines_branch_371
+
+section .getcliplines_52ffe align=1 vstart=0x52ffe follows=.getcliplines_52ff2
+    jne short getcliplines_branch_3da
+
+section .getcliplines_5303a align=1 vstart=0x5303a follows=.getcliplines_52ffe
+    jle short getcliplines_branch_3da
+
+section .getcliplines_5304a align=1 vstart=0x5304a follows=.getcliplines_5303a
+    jne short getcliplines_branch_3da
+
+section .getcliplines_5305b align=1 vstart=0x5305b follows=.getcliplines_5304a
+    jl short getcliplines_branch_3da
+
+section .getcliplines_53067 align=1 vstart=0x53067 follows=.getcliplines_5305b
+    je near getcliplines_branch_4fb
+
+section .getcliplines_5307a align=1 vstart=0x5307a follows=.getcliplines_53067
+    jge short getcliplines_branch_3f6
+
+section .getcliplines_530d1 align=1 vstart=0x530d1 follows=.getcliplines_5307a
+    jge short getcliplines_branch_44d
+
+section .getcliplines_5312c align=1 vstart=0x5312c follows=.getcliplines_530d1
+    jle short getcliplines_branch_4ae
+
+section .getcliplines_53143 align=1 vstart=0x53143 follows=.getcliplines_5312c
+    jge short getcliplines_branch_4c5
+
+section .getcliplines_53181 align=1 vstart=0x53181 follows=.getcliplines_53143
+    jmp short getcliplines_advance_wall
+
+section .getcliplines_5318f align=1 vstart=0x5318f follows=.getcliplines_53181
+    jmp short getcliplines_branch_51e
+
+section .getcliplines_5319d align=1 vstart=0x5319d follows=.getcliplines_5318f
+    je short getcliplines_branch_526
+
+section .getcliplines_531ac align=1 vstart=0x531ac follows=.getcliplines_5319d
+    jge short getcliplines_branch_509
+
+section .getcliplines_531b3 align=1 vstart=0x531b3 follows=.getcliplines_531ac
+    jge short getcliplines_advance_wall
+
+section .getcliplines_531e7 align=1 vstart=0x531e7 follows=.getcliplines_531b3
+    jl near getcliplines_process_wall
+
+section .getcliplines_531f1 align=1 vstart=0x531f1 follows=.getcliplines_531e7
+    jmp near getcliplines_test_wall_sector
+
+section .getcliplines_531fc align=1 vstart=0x531fc follows=.getcliplines_531f1
+    jmp near getcliplines_test_sprite_sector
+
+section .getcliplines_53211 align=1 vstart=0x53211 follows=.getcliplines_531fc
+    jmp near getcliplines_branch_f33
+
+section .getcliplines_5322f align=1 vstart=0x5322f follows=.getcliplines_53211
+    jne short getcliplines_branch_5b0
+
+section .getcliplines_53236 align=1 vstart=0x53236 follows=.getcliplines_5322f
+    jne short getcliplines_branch_5cd
+
+section .getcliplines_53244 align=1 vstart=0x53244 follows=.getcliplines_53236
+    jne near getcliplines_advance_sprite
+
+section .getcliplines_5324f align=1 vstart=0x5324f follows=.getcliplines_53244
+    je near getcliplines_advance_sprite
+
+section .getcliplines_5326d align=1 vstart=0x5326d follows=.getcliplines_5324f
+    jb short getcliplines_face_sprite
+    jbe near getcliplines_wall_sprite
+
+section .getcliplines_53278 align=1 vstart=0x53278 follows=.getcliplines_5326d
+    je near getcliplines_floor_sprite
+    jmp near getcliplines_advance_sprite
+
+section .getcliplines_53285 align=1 vstart=0x53285 follows=.getcliplines_53278
+    jne near getcliplines_advance_sprite
+
+section .getcliplines_53293 align=1 vstart=0x53293 follows=.getcliplines_53285
+    jl near getcliplines_advance_sprite
+
+section .getcliplines_5329d align=1 vstart=0x5329d follows=.getcliplines_53293
+    jg near getcliplines_advance_sprite
+
+section .getcliplines_532ab align=1 vstart=0x532ab follows=.getcliplines_5329d
+    jl near getcliplines_advance_sprite
+
+section .getcliplines_532b5 align=1 vstart=0x532b5 follows=.getcliplines_532ab
+    jg near getcliplines_advance_sprite
+
+section .getcliplines_532db align=1 vstart=0x532db follows=.getcliplines_532b5
+    je short getcliplines_branch_664
+
+section .getcliplines_532ea align=1 vstart=0x532ea follows=.getcliplines_532db
+    jmp short getcliplines_branch_66b
+
+section .getcliplines_53301 align=1 vstart=0x53301 follows=.getcliplines_532ea
+    je short getcliplines_branch_6a1
+
+section .getcliplines_5334c align=1 vstart=0x5334c follows=.getcliplines_53301
+    jge near getcliplines_advance_sprite
+
+section .getcliplines_53354 align=1 vstart=0x53354 follows=.getcliplines_5334c
+    jge near getcliplines_advance_sprite
+
+section .getcliplines_53370 align=1 vstart=0x53370 follows=.getcliplines_53354
+    jge short getcliplines_branch_6ec
+
+section .getcliplines_533af align=1 vstart=0x533af follows=.getcliplines_53370
+    jge short getcliplines_branch_72b
+
+section .getcliplines_533d2 align=1 vstart=0x533d2 follows=.getcliplines_533af
+    jmp near getcliplines_add_sprite_clipline
+
+section .getcliplines_533f4 align=1 vstart=0x533f4 follows=.getcliplines_533d2
+    je short getcliplines_branch_77d
+
+section .getcliplines_53403 align=1 vstart=0x53403 follows=.getcliplines_533f4
+    jmp short getcliplines_branch_784
+
+section .getcliplines_5341a align=1 vstart=0x5341a follows=.getcliplines_53403
+    je short getcliplines_branch_7ba
+
+section .getcliplines_53467 align=1 vstart=0x53467 follows=.getcliplines_5341a
+    jge near getcliplines_advance_sprite
+
+section .getcliplines_5346f align=1 vstart=0x5346f follows=.getcliplines_53467
+    jge near getcliplines_advance_sprite
+
+section .getcliplines_5349a align=1 vstart=0x5349a follows=.getcliplines_5346f
+    jle short getcliplines_branch_816
+
+section .getcliplines_534ec align=1 vstart=0x534ec follows=.getcliplines_5349a
+    imul ebx
+    shrd eax, edx, 0x10
+
+section .getcliplines_53502 align=1 vstart=0x53502 follows=.getcliplines_534ec
+    imul ebx
+    shrd eax, edx, 0x10
+
+section .getcliplines_53518 align=1 vstart=0x53518 follows=.getcliplines_53502
+    imul ebx
+    shrd eax, edx, 0x10
+
+section .getcliplines_53536 align=1 vstart=0x53536 follows=.getcliplines_53518
+    imul ebx
+    shrd eax, edx, 0x10
+
+section .getcliplines_53560 align=1 vstart=0x53560 follows=.getcliplines_53536
+    je near getcliplines_advance_sprite
+
+section .getcliplines_53584 align=1 vstart=0x53584 follows=.getcliplines_53560
+    imul ebx
+    shrd eax, edx, 0xe
+
+section .getcliplines_535ad align=1 vstart=0x535ad follows=.getcliplines_53584
+    imul ebx
+    shrd eax, edx, 0xe
+
+section .getcliplines_535db align=1 vstart=0x535db follows=.getcliplines_535ad
+    jl short getcliplines_branch_97f
+
+section .getcliplines_53605 align=1 vstart=0x53605 follows=.getcliplines_535db
+    jmp short getcliplines_branch_9b2
+
+section .getcliplines_5360c align=1 vstart=0x5360c follows=.getcliplines_53605
+    jne near getcliplines_advance_sprite
+
+section .getcliplines_5366d align=1 vstart=0x5366d follows=.getcliplines_5360c
+    jge short getcliplines_branch_a13
+
+section .getcliplines_53696 align=1 vstart=0x53696 follows=.getcliplines_5366d
+    jmp near getcliplines_add_sprite_clipline
+
+section .getcliplines_536c7 align=1 vstart=0x536c7 follows=.getcliplines_53696
+    jge near getcliplines_advance_sprite
+
+section .getcliplines_536f2 align=1 vstart=0x536f2 follows=.getcliplines_536c7
+    jmp near getcliplines_add_sprite_clipline
+
+section .getcliplines_5371c align=1 vstart=0x5371c follows=.getcliplines_536f2
+    jge near getcliplines_advance_sprite
+
+section .getcliplines_53724 align=1 vstart=0x53724 follows=.getcliplines_5371c
+    jge near getcliplines_advance_sprite
+
+section .getcliplines_53731 align=1 vstart=0x53731 follows=.getcliplines_53724
+    je short getcliplines_branch_ac8
+
+section .getcliplines_5374a align=1 vstart=0x5374a follows=.getcliplines_53731
+    je near getcliplines_advance_sprite
+
+section .getcliplines_5378e align=1 vstart=0x5378e follows=.getcliplines_5374a
+    jle short getcliplines_branch_b0a
+
+section .getcliplines_5379b align=1 vstart=0x5379b follows=.getcliplines_5378e
+    jle short getcliplines_branch_b17
+
+section .getcliplines_53819 align=1 vstart=0x53819 follows=.getcliplines_5379b
+    imul ebx
+    xchg esi, eax
+    mov ebx, edx
+    imul edi
+    add eax, esi
+    adc edx, ebx
+    shrd eax, edx, 0x10
+
+section .getcliplines_53846 align=1 vstart=0x53846 follows=.getcliplines_53819
+    imul ebx
+    xchg esi, eax
+    mov ebx, edx
+    imul edi
+    add eax, esi
+    adc edx, ebx
+    shrd eax, edx, 0x10
+
+section .getcliplines_5386c align=1 vstart=0x5386c follows=.getcliplines_53846
+    imul ebx
+    shrd eax, edx, 0x10
+
+section .getcliplines_53888 align=1 vstart=0x53888 follows=.getcliplines_5386c
+    imul ebx
+    shrd eax, edx, 0x10
+
+section .getcliplines_538a6 align=1 vstart=0x538a6 follows=.getcliplines_53888
+    imul ebx
+    shrd eax, edx, 0x10
+
+section .getcliplines_538cd align=1 vstart=0x538cd follows=.getcliplines_538a6
+    imul ebx
+    shrd eax, edx, 0x10
+
+section .getcliplines_5390e align=1 vstart=0x5390e follows=.getcliplines_538cd
+    imul ebx
+    shrd eax, edx, 0xe
+
+section .getcliplines_53933 align=1 vstart=0x53933 follows=.getcliplines_5390e
+    imul ebx
+    shrd eax, edx, 0xe
+
+section .getcliplines_53967 align=1 vstart=0x53967 follows=.getcliplines_53933
+    jge short getcliplines_branch_d4f
+
+section .getcliplines_53996 align=1 vstart=0x53996 follows=.getcliplines_53967
+    je near getcliplines_branch_dea
+
+section .getcliplines_539d2 align=1 vstart=0x539d2 follows=.getcliplines_53996
+    jmp near getcliplines_branch_de5
+
+section .getcliplines_53a01 align=1 vstart=0x53a01 follows=.getcliplines_539d2
+    jge short getcliplines_branch_dea
+
+section .getcliplines_53a31 align=1 vstart=0x53a31 follows=.getcliplines_53a01
+    je short getcliplines_branch_dea
+
+section .getcliplines_53aa8 align=1 vstart=0x53aa8 follows=.getcliplines_53a31
+    jge short getcliplines_branch_e90
+
+section .getcliplines_53ad7 align=1 vstart=0x53ad7 follows=.getcliplines_53aa8
+    je near getcliplines_advance_sprite
+
+section .getcliplines_53b13 align=1 vstart=0x53b13 follows=.getcliplines_53ad7
+    jmp near getcliplines_add_sprite_clipline
+
+section .getcliplines_53b3e align=1 vstart=0x53b3e follows=.getcliplines_53b13
+    jge short getcliplines_advance_sprite
+
+section .getcliplines_53b6e align=1 vstart=0x53b6e follows=.getcliplines_53b3e
+    je short getcliplines_advance_sprite
+
+section .getcliplines_53bc5 align=1 vstart=0x53bc5 follows=.getcliplines_53b6e
+    jge near getcliplines_process_sprite
+
+section .getcliplines_53bdc align=1 vstart=0x53bdc follows=.getcliplines_53bc5
+    jg near getcliplines_get_sprite_head
+    add esp, 0x80
+    jmp near clipmove_return

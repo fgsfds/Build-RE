@@ -1,0 +1,72 @@
+{
+  "bytes": 29,
+  "previous_inline": 19,
+  "transferred_ranges": [
+    [
+      14,
+      24
+    ]
+  ],
+  "inline_bytes": 9,
+  "inline_offsets": [
+    [
+      0,
+      2
+    ],
+    [
+      10,
+      14
+    ],
+    [
+      24,
+      26
+    ],
+    [
+      28,
+      29
+    ]
+  ],
+  "before_source_sha256": "584d0ad8afedcf0c9d14e310f34a66aceec4b862056e00196b5320433b6d3224",
+  "source_sha256": "6c5a8e1c15fcf85ea5266516d5274976471ac4bc589aa9b10e86b0e215d8929c",
+  "baseline_ordinary_sha256": "caeea2ecf65fefb0229c65d45f0f3b47a8a67c515e84090e3cbf93321c0df43f",
+  "ordinary_object_sha256": "147d414baa1ff8ba1144d5ba5e7992f9bc10692b4ee27b2e1d6c6fafebbadb9b",
+  "marker_object_sha256": "2d2cff1fd95be6b09475b75ca8919de0981ee9be44e3eaa803fb3ce9f2c033be",
+  "baseline_marker_sha256": "8d497382ccc3e1cc7cd160d6871c226c53b1b485ea507c7e16101e95c7658416",
+  "method": "The C condition tests write permission in BL and the DOS read-only attribute in CL. The carry branch still bypasses both tests on a DOS service error.",
+  "object": "dosacc.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "63b8a86ae231537ff22dfa450cc2c4b1a89d5f50a220f216a866e70b9ba6b916",
+  "inventory_sha256": "456c3cd76e7dac9d116cb76175fcb080d4cd219f721773d71a76bde12b449bff",
+  "baseline_report_sha256": "b5ca9afa4bd4269b815400fa4ced7a78d702f28d43456e3d81000cd76b7bf652",
+  "updated_report_sha256": "e88eea9740ce09297c1fa3095bf8fec0d106463fbb99c66b1223e58b40fc59c4",
+  "publics": [
+    {
+      "symbol": "access_",
+      "offset": 0,
+      "raw_offset": 558896,
+      "bytes": 29,
+      "previous_inline": 19,
+      "inline_bytes": 9,
+      "inline_offsets": [
+        [
+          0,
+          2
+        ],
+        [
+          10,
+          14
+        ],
+        [
+          24,
+          26
+        ],
+        [
+          28,
+          29
+        ]
+      ]
+    }
+  ],
+  "symbol": "access_",
+  "raw_offset": 558896
+}

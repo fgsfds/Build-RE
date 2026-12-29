@@ -1,0 +1,48 @@
+{
+  "bytes": 65,
+  "previous_inline": 17,
+  "transferred_ranges": [
+    [
+      13,
+      15
+    ]
+  ],
+  "inline_bytes": 15,
+  "inline_offsets": [
+    [
+      20,
+      35
+    ]
+  ],
+  "before_source_sha256": "14e162956e7c8ccb22d30011f81a6d099ef75ffe2077cf87777a7656d171a279",
+  "source_sha256": "b9a39ae2f6d50252e1fa88fe61f3cff9976fb688fec57b47bd2e09d444c39641",
+  "baseline_ordinary_sha256": "09a4ebd91148393c3b85b11e4a9162e85f28a7653e2e34190c01ee68e59bb7d1",
+  "ordinary_object_sha256": "5012f65cf2ecfb9c0830b5abae554889053496c5fc548e24bf1117a731fe82b3",
+  "marker_object_sha256": "0a3e572af3b1b8284935e2433c09e860a65a7b138cbde821aef2b1172bc74c65",
+  "baseline_marker_sha256": "61fc64dfb2f3012b35180f45b7cd47e79f5f78a25b7aaf0e24ebef6e1d3aa3ae",
+  "method": "A byte member of the C request selects AH=42h while preserving the origin in AL.",
+  "object": "rtlseek.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "4bfd706705d265996203b4e3157c53da73b7bce92c974b280e9294b5679edc02",
+  "inventory_sha256": "98283ab23d7825af5e7388cd4d55f49bce33495802e7e4d0c4d8945b344e6192",
+  "baseline_report_sha256": "3579b01f6468ed70aa9b2e007ee80ea0896eacb712893dba705512d97924e902",
+  "updated_report_sha256": "9737e2c396cc1010584179ffa3bda405525f4d819536f71374b2c813bb1ae69f",
+  "publics": [
+    {
+      "symbol": "lseek_",
+      "offset": 0,
+      "raw_offset": 551862,
+      "bytes": 65,
+      "previous_inline": 17,
+      "inline_bytes": 15,
+      "inline_offsets": [
+        [
+          20,
+          35
+        ]
+      ]
+    }
+  ],
+  "symbol": "lseek_",
+  "raw_offset": 551862
+}

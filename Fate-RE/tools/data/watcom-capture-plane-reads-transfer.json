@@ -1,0 +1,70 @@
+{
+  "bytes": 213,
+  "previous_inline": 9,
+  "transferred_ranges": [
+    [
+      99,
+      101
+    ],
+    [
+      158,
+      160
+    ],
+    [
+      189,
+      191
+    ]
+  ],
+  "inline_bytes": 3,
+  "inline_offsets": [
+    [
+      98,
+      99
+    ],
+    [
+      122,
+      124
+    ]
+  ],
+  "before_source_sha256": "747e6fdde264f40b2598146cf6a73747fd45dc4e3c679e254e9fa9b6debd1bf6",
+  "source_sha256": "b57bcdda38bf437556af009059a774d5a394c482ed92fa966ac70313210d7abd",
+  "baseline_ordinary_sha256": "6f0b8131d76e1674eb534a91b03b0d6a2946e588dbb4562dd120c94545198999",
+  "ordinary_object_sha256": "be6951f9ffbe065efaa96a311ccff90bd1819b5e1305f3fe76d27413ad6715bd",
+  "marker_object_sha256": "fee91aca16142fa3b9b9a0f443cb40f92027af5e87ccfd9f79fcd98c1187693d",
+  "baseline_marker_sha256": "5c02300ea34453306eb1779744e519f27b6ea7df3240aac2c80898cae78ee248",
+  "method": "Three volatile byte loads replace inline reads in the separate screen capture control. Only the corresponding linked video unit contributes to CODE coverage.",
+  "object": "scrncap.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "bea131a4918ac3900889daf35359937aeaaa005195e4cf5e5e8ddd927727e660",
+  "inventory_sha256": "4bfd706705d265996203b4e3157c53da73b7bce92c974b280e9294b5679edc02",
+  "baseline_report_sha256": "c59d2a635e78cf7921054c36e26e6265d09c2263b771faf117c1b79ff6f4456a",
+  "updated_report_sha256": "3579b01f6468ed70aa9b2e007ee80ea0896eacb712893dba705512d97924e902",
+  "publics": [
+    {
+      "symbol": "readpixel16_",
+      "offset": 0,
+      "raw_offset": 465043,
+      "bytes": 213,
+      "previous_inline": 9,
+      "inline_bytes": 3,
+      "inline_offsets": [
+        [
+          98,
+          99
+        ],
+        [
+          122,
+          124
+        ]
+      ]
+    }
+  ],
+  "source_headers": {
+    "src/engine/vgaport.h": "b22c3545c10bf4fbf0c18e7488108a9e651c6d85bd507135dd568dca274a21fd"
+  },
+  "before_source_headers": {
+    "src/engine/vgaport.h": "b22c3545c10bf4fbf0c18e7488108a9e651c6d85bd507135dd568dca274a21fd"
+  },
+  "symbol": "readpixel16_",
+  "raw_offset": 465043
+}

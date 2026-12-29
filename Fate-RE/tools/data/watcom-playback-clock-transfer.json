@@ -1,0 +1,59 @@
+{
+  "bytes": 475,
+  "previous_inline": 6,
+  "transferred_ranges": [
+    [
+      5,
+      6
+    ],
+    [
+      113,
+      115
+    ],
+    [
+      468,
+      469
+    ]
+  ],
+  "inline_bytes": 2,
+  "inline_offsets": [
+    [
+      459,
+      461
+    ]
+  ],
+  "before_source_sha256": "5a6686e911aad705967d770908e71273d5138f5d1c65e1532110893a4105cfad",
+  "source_sha256": "945cd1a06b26d97308f64ba1b2ea368c5bb0438d9524240f29ec02aa6b5f6d2d",
+  "baseline_ordinary_sha256": "8f6db18ba5e186843b15c38675f940fc7e55e4c164812cd9c6bff40a18be6cc8",
+  "ordinary_object_sha256": "373a3887d6fcc40c7e5a5198f82216cf252cb716c254af2500878e2606444fb5",
+  "marker_object_sha256": "93b683c36145d9f02048f598b824afa1f2e03bfbed44e58ccf55905daf50b372",
+  "baseline_marker_sha256": "4806a2f60c44574f790086497ca2c35c7ac694ffa2bf7102a3afbbbb13b5807a",
+  "method": "Watcom saves EBP and computes one zero for both clock stores independently of the frame index in EBX. The only remaining inline instruction is the BIOS interrupt.",
+  "object": "playrec.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "9b366d87e8043897cd51b57b8138c0f20daf96c03cbfc00f629b90a287a3c288",
+  "inventory_sha256": "0f54b4d1aa72bbff8831845da1fb3e77c0caf038e39464f154b4096c009182df",
+  "baseline_report_sha256": "4004d67638d50b10f51fa5f9f0ad1d3b6a440ca9f4ea276c492d5c994a664c3e",
+  "updated_report_sha256": "2ddd03105e7f19df947fff86b009dfae1bcb58447e242287b55989c2027c9b95",
+  "publics": [
+    {
+      "symbol": "run_recorded_session_",
+      "offset": 0,
+      "raw_offset": 342352,
+      "bytes": 475,
+      "previous_inline": 6,
+      "inline_bytes": 2,
+      "inline_offsets": [
+        [
+          459,
+          461
+        ]
+      ]
+    }
+  ],
+  "source_headers": {
+    "src/fate/syncin.h": "9c2c1420f12e37d70e0964e7c57472d00159d73e5c27fd7493ca5e3b903e27cb"
+  },
+  "symbol": "run_recorded_session_",
+  "raw_offset": 342352
+}

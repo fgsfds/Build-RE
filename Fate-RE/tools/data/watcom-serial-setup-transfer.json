@@ -1,0 +1,116 @@
+{
+  "bytes": 648,
+  "previous_inline": 11,
+  "transferred_ranges": [
+    [
+      340,
+      341
+    ],
+    [
+      413,
+      414
+    ],
+    [
+      494,
+      495
+    ]
+  ],
+  "inline_bytes": 8,
+  "inline_offsets": [
+    [
+      369,
+      370
+    ],
+    [
+      439,
+      440
+    ],
+    [
+      462,
+      463
+    ],
+    [
+      523,
+      524
+    ],
+    [
+      543,
+      544
+    ],
+    [
+      555,
+      556
+    ],
+    [
+      564,
+      565
+    ],
+    [
+      576,
+      577
+    ]
+  ],
+  "before_source_sha256": "386915a34d4cd1050c8c3333bf38d86fee19334b502a5403ca8a1f6efeb9702a",
+  "source_sha256": "386915a34d4cd1050c8c3333bf38d86fee19334b502a5403ca8a1f6efeb9702a",
+  "baseline_ordinary_sha256": "5d1546c0565bb52c0ccda37dc4a8a67b6b85cc2fb2c1fc153cee989c02d11d36",
+  "ordinary_object_sha256": "1cc2a5d9c33dcd271e43dd1affed29fee76c38134126e3afbc7971d00312575f",
+  "marker_object_sha256": "b854d4eb520c47cb75c171050232a68c889521532e9ecae07728254e5536d5b3",
+  "baseline_marker_sha256": "3884b6baac030bba106ff1ca8a9855b1fa4de04bf26c854074f7667e947c6ec1",
+  "method": "Port calculation and the full accumulator precede the intrinsic writes for 8N1, FIFO reset and UART interrupt masking in serialin.c. The mask in ECX survives the PIC read.",
+  "object": "initnet.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "085ec124a39ce119ab57ec0426dd9ee79d39043c2aeb2ab40afd7048389a8073",
+  "inventory_sha256": "07bde0d2ad139fdde2ed194603ef621f48b4c2565dfb9a6a54ecb4171fd5f16f",
+  "baseline_report_sha256": "d7958da793fa304891801c4ec791bd3a61207a209ef86aa0a122fe2e8cc95d08",
+  "updated_report_sha256": "e9a2620f611904d42bd017d9c29228a63dd1c7ff1b180371baec8354c114b293",
+  "publics": [
+    {
+      "symbol": "initialize_serial_network_",
+      "offset": 0,
+      "raw_offset": 421974,
+      "bytes": 648,
+      "previous_inline": 11,
+      "inline_bytes": 8,
+      "inline_offsets": [
+        [
+          369,
+          370
+        ],
+        [
+          439,
+          440
+        ],
+        [
+          462,
+          463
+        ],
+        [
+          523,
+          524
+        ],
+        [
+          543,
+          544
+        ],
+        [
+          555,
+          556
+        ],
+        [
+          564,
+          565
+        ],
+        [
+          576,
+          577
+        ]
+      ]
+    }
+  ],
+  "source_headers": {
+    "src/network/serialin.c": "8201a832ac88445bcb36b7459cb30f8ac8bc3c0b07aa3f1f26dda2a58bf4f6f6"
+  },
+  "before_serial_source_sha256": "baef18e27c8f577641a373ecd1b7a9b79f0fbdb206a61f1576a2382353d5f996",
+  "symbol": "initialize_serial_network_",
+  "raw_offset": 421974
+}

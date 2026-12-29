@@ -1,0 +1,38 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "object": "monodet.obj",
+  "before_source_sha256": "4264b7b149cc246a4eaff4940e2a914c9e2da35b665115d94c12e6f196aa15ef",
+  "source_sha256": "429461845d18eebb8af58102537943b3c68707294e0152235e82f63d770d0b01",
+  "before_ordinary_object_sha256": "2269b385c7be68815f721379d4f2570576a30ab0dbf12025c567699fd1c8fa0e",
+  "ordinary_object_sha256": "00bf87e950f4c3e7fd934fd4c6829733f9cfd8add12a7a434b101bdae9a0aaac",
+  "before_marker_object_sha256": "492311633d1e2026cd28a9e86ad54f9014715de86c6de62e165747426354d91d",
+  "marker_object_sha256": "61a6660fb82ebfb76b71e43034b1c4d94b529e50ab55df28f8afd50152a83bb9",
+  "baseline_report_sha256": "ccafdba6ab3814b451f372fbda68ab0f3a3b6f2d1cdb1e0efa43c3054d16b0ed",
+  "updated_report_sha256": "f79bd1d795abefc30b2ab15dbbb3cb579a61c348ee2042b2f01da1c4ff5b0804",
+  "method": "Complete ordinary OMF content compared with omf_identity. Whole instructions and both marker sets checked with review_watcom_transfer.transfer_ranges.",
+  "recovered_bytes": 9,
+  "bytes": 129,
+  "previous_inline": 14,
+  "inline_bytes": 5,
+  "transferred_ranges": [
+    [
+      27,
+      30
+    ],
+    [
+      46,
+      49
+    ],
+    [
+      69,
+      72
+    ]
+  ],
+  "inline_offsets": [
+    [
+      34,
+      39
+    ]
+  ],
+  "symbol": "detect_mono_adapter_"
+}

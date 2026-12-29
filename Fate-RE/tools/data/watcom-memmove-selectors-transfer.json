@@ -1,0 +1,116 @@
+{
+  "bytes": 76,
+  "previous_inline": 28,
+  "transferred_ranges": [
+    [
+      26,
+      28
+    ],
+    [
+      29,
+      31
+    ],
+    [
+      52,
+      54
+    ],
+    [
+      57,
+      59
+    ]
+  ],
+  "inline_bytes": 20,
+  "inline_offsets": [
+    [
+      28,
+      29
+    ],
+    [
+      31,
+      32
+    ],
+    [
+      36,
+      41
+    ],
+    [
+      43,
+      48
+    ],
+    [
+      56,
+      57
+    ],
+    [
+      59,
+      60
+    ],
+    [
+      63,
+      66
+    ],
+    [
+      69,
+      72
+    ]
+  ],
+  "before_source_sha256": "ed5c24a71b3719210fee1d4b84056be5e8c98032666f8c5791dda9b398c8d563",
+  "source_sha256": "cbf93198ccb1f9091bf72c3124c860c50261111f2edc82a81d8250b2fd9e8e95",
+  "baseline_ordinary_sha256": "4f09e7d60b93deb07e7370eb8141710095808958b5983779c6c0df720f066a03",
+  "ordinary_object_sha256": "4f09e7d60b93deb07e7370eb8141710095808958b5983779c6c0df720f066a03",
+  "marker_object_sha256": "fd558e2968d6f38c353a910e619a73fa72606396d92c0a537c50f0305fabb795",
+  "baseline_marker_sha256": "ce100e2a760093872d05094304b6a85c421ea7e47f9bd3248dca0d93e2d62018",
+  "method": "Both directions pass the destination in DX:EDI and then in ES:EDI. Watcom widens the near pointer and loads ES after the save. The REP operations, direction flag, tail carry and stack saves remain inline.",
+  "object": "rtmemmv.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "0f54b4d1aa72bbff8831845da1fb3e77c0caf038e39464f154b4096c009182df",
+  "inventory_sha256": "c902f40b833c6afd04da0161d732c9d3c1fec0f242768f30236a810ca7c085dc",
+  "baseline_report_sha256": "2ddd03105e7f19df947fff86b009dfae1bcb58447e242287b55989c2027c9b95",
+  "updated_report_sha256": "c5983677b9d7fe9cfe2a020ea0e59f3326a367cbea2e6b527f02a78795990ede",
+  "publics": [
+    {
+      "symbol": "memmove_",
+      "offset": 0,
+      "raw_offset": 557897,
+      "bytes": 76,
+      "previous_inline": 28,
+      "inline_bytes": 20,
+      "inline_offsets": [
+        [
+          28,
+          29
+        ],
+        [
+          31,
+          32
+        ],
+        [
+          36,
+          41
+        ],
+        [
+          43,
+          48
+        ],
+        [
+          56,
+          57
+        ],
+        [
+          59,
+          60
+        ],
+        [
+          63,
+          66
+        ],
+        [
+          69,
+          72
+        ]
+      ]
+    }
+  ],
+  "symbol": "memmove_",
+  "raw_offset": 557897
+}

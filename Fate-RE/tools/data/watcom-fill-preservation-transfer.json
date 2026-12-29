@@ -1,0 +1,42 @@
+{
+  "bytes": 24,
+  "previous_inline": 4,
+  "transferred_ranges": [
+    [
+      0,
+      2
+    ],
+    [
+      21,
+      23
+    ]
+  ],
+  "inline_bytes": 0,
+  "inline_offsets": [],
+  "before_source_sha256": "13124338a6c4dea14ba054cb68e3b2093509da40f3eeb44fc52fe041aaecf31a",
+  "source_sha256": "b2b91d0a32da97b62a70193ba8d612b09e1eb78e9e128cdb5a10f94ab084f3a0",
+  "baseline_ordinary_sha256": "4c7d7f3a381a6c13e9017069887a93eb8d1cc0e5100db37dea2f977689b0b1f8",
+  "ordinary_object_sha256": "9625c6338d4aae5d976d07e5b65781fc3277dc9fef119c387518b4dfa2e3821f",
+  "marker_object_sha256": "bd52554326670f3413086268b8d17a4911d6d9c8b3f4214e8b8f1a10a66143ca",
+  "baseline_marker_sha256": "824d3e50d1f07d00a652d963a261a274d362954b05e440857d956c274162f4da",
+  "method": "Watcom saves and restores EAX and ECX around __STOSB. The destination returns in EAX. All 24 bytes of the wrapper are compiler-generated. The external helper retains its own attribution.",
+  "object": "rtmemst.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "3a10ee78d401e00e0f2caf13372e40d9d886d5e5081e4dec432b448a6cee8622",
+  "inventory_sha256": "9b366d87e8043897cd51b57b8138c0f20daf96c03cbfc00f629b90a287a3c288",
+  "baseline_report_sha256": "acd18fd27527770be7b1c81c73dddd05e6fe9d64c1295a52ba0f81e3a23d1ceb",
+  "updated_report_sha256": "4004d67638d50b10f51fa5f9f0ad1d3b6a440ca9f4ea276c492d5c994a664c3e",
+  "publics": [
+    {
+      "symbol": "memset_",
+      "offset": 0,
+      "raw_offset": 551248,
+      "bytes": 24,
+      "previous_inline": 4,
+      "inline_bytes": 0,
+      "inline_offsets": []
+    }
+  ],
+  "symbol": "memset_",
+  "raw_offset": 551248
+}

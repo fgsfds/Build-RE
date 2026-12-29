@@ -1,0 +1,35 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "source_sha256": "9eef18d0413248f4a8b2b6d709d988da73914fa357b8a338eabe8bdd0c4afe65",
+  "object_sha256": "d5a64c03a91d293e385a29e4fc94bc2b2ef7d62945e033a5ec7bbe858e87508a",
+  "transfers": [
+    {
+      "symbol": "text_output_enabled_test_",
+      "raw_offset": 606103,
+      "bytes": 3,
+      "compiler_bytes": 3,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "text_output_enabled_",
+      "compiler_slice": [
+        0,
+        3
+      ],
+      "compiler_public_bytes": 9
+    },
+    {
+      "symbol": "text_window_length_test_",
+      "raw_offset": 605989,
+      "bytes": 3,
+      "compiler_bytes": 3,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "text_window_has_characters_",
+      "compiler_slice": [
+        0,
+        3
+      ],
+      "compiler_public_bytes": 9
+    }
+  ]
+}

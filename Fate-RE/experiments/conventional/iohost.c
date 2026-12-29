@@ -1,0 +1,10 @@
+/* Link-only state. This isolated image never opens a file. */
+#include "rtstream.h"
+
+StreamLink *open_streams, *recycled_streams;
+unsigned char static_streams[20 * 26];
+unsigned char dos_major_version;
+int (*stream_hook)(void);
+int pending_console_char;
+
+int main(void) { return 0; }

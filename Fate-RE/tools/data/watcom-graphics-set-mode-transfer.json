@@ -1,0 +1,160 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "outputs": {
+    "setmode.obj": {
+      "source": "src/runtime/graphics_set_mode.c",
+      "source_sha256": "413eec7eeb892ecd4bd647d4a1f2a98aaeabe87740b88ca2158236771946f572",
+      "ordinary_content_sha256": "f25baa8b906d5de5e475d0afbeb6268c9c78f6c1b06794060fd6fba5240b85ea",
+      "marker_content_sha256": "02d1efb9a5d685b2a0f6b77a4b7793e75289f7a21441bbb7934a4008b294bb19"
+    }
+  },
+  "method": "Compare ordinary and marked public slices and ordered symbolic fixups of every retained entry, following the renamed _SetMode_ target. Both moved routines keep their full placed bytes and marker ranges. The private mode masks and public no-clear word share the new member. The historical archive is comparison-only.",
+  "baseline_inventory_sha256": "3378db8c56dd2be0f5e72fd39bb4035c5d9eda6e9545e6cea075bf160ea6d24a",
+  "inventory_sha256": "e3f20a0789a85cf7c6153325f6151470c731bb7c4818343c44774086929d43db",
+  "baseline_report_sha256": "cd8e63cbfa9449af2e60b4079bcbf3c345835d4fcd22f9d7667cd8ee4e6e4c00",
+  "updated_report_sha256": "dda6d435f84b0a6266d98c50c34f75442b841d49de2adbfa35533e25840ca73b",
+  "bytes": 193,
+  "previous_inline": 14,
+  "inline_bytes": 14,
+  "recovered_bytes": 0,
+  "inputs": {
+    "vidmode.obj": {
+      "source": "src/runtime/set_video_mode.c",
+      "source_sha256": "0f4df10ddab92e9f912ee9c224939f2c0abae2a2b1326a7ba8ce28185b173f66",
+      "ordinary_object_sha256": "920405ee28d1f21980242f46605d4119fe9a120b1e7c3695d7d2cb3dfff859b7",
+      "ordinary_content_sha256": "c7eff41429439178f4f347c526eb7e28e204a110384a5b95e4734c59ca2fdea6",
+      "prior_ordinary_sha256": "920405ee28d1f21980242f46605d4119fe9a120b1e7c3695d7d2cb3dfff859b7",
+      "marker_object_sha256": "06cdff87b96386f648ce08aa4128e97fdde0040f88d8f97fc96cfb80368af302",
+      "marker_content_sha256": "58daca268585c6b9b347bdd6c36a9625d15b99220752eace3169c68d41a53fb6",
+      "prior_marker_sha256": "06cdff87b96386f648ce08aa4128e97fdde0040f88d8f97fc96cfb80368af302",
+      "publics": [
+        {
+          "previous_symbol": "bios_mode_supported_",
+          "symbol": "_ValidMode_",
+          "unit": "setmode.obj",
+          "raw_offset": 620342,
+          "bytes": 74,
+          "previous_inline_offsets": [
+            [
+              36,
+              38
+            ]
+          ],
+          "inline_offsets": [
+            [
+              36,
+              38
+            ]
+          ],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "stdrows.obj": {
+      "source": "src/runtime/set_standard_text_rows.c",
+      "source_sha256": "ccc0b902d6e890ec9abf11bf7786c3cb182114335d8220632818eb5d68df7051",
+      "ordinary_object_sha256": "bef66e96b6a1396186968e604465f42a7d285a839cbf739039c660fe7d7fde0d",
+      "ordinary_content_sha256": "bfe8e8adfa8b0b930e7882ed2d642c90dc6aa8a24343c45aa5cf8ad43aa09d00",
+      "prior_ordinary_sha256": "bef66e96b6a1396186968e604465f42a7d285a839cbf739039c660fe7d7fde0d",
+      "marker_object_sha256": "90d0debb96d6ddec68ccd892c913566afb60ad6f4051fefbcebdb76b7cd5f610",
+      "marker_content_sha256": "cc32e1e7a2e59fed3b0346842a57e65ece6207eb3f7bba9d15547fd8415c681a",
+      "prior_marker_sha256": "90d0debb96d6ddec68ccd892c913566afb60ad6f4051fefbcebdb76b7cd5f610",
+      "publics": [
+        {
+          "previous_symbol": "set_and_query_bios_mode_",
+          "symbol": "_SetMode_",
+          "unit": "setmode.obj",
+          "raw_offset": 620416,
+          "bytes": 119,
+          "previous_inline_offsets": [
+            [
+              85,
+              91
+            ],
+            [
+              102,
+              108
+            ]
+          ],
+          "inline_offsets": [
+            [
+              85,
+              91
+            ],
+            [
+              102,
+              108
+            ]
+          ],
+          "recovered_bytes": 0
+        }
+      ]
+    }
+  },
+  "retained_sources": {
+    "src/runtime/set_video_mode.c": {
+      "object": "vidmode.obj",
+      "before_source_sha256": "0f4df10ddab92e9f912ee9c224939f2c0abae2a2b1326a7ba8ce28185b173f66",
+      "source_sha256": "5f7d32dc71e287293ef775ce50dab0a58a984ef3f7b3f072c8c1b963bd59cdfc",
+      "retained": [
+        "set_video_mode_",
+        "resolve_video_mode_",
+        "set_vga_graphics_mode_",
+        "set_hercules_mode_",
+        "set_planar_graphics_mode_",
+        "reset_video_state_",
+        "reset_text_display_"
+      ],
+      "ordinary": {
+        "baseline_sha256": "920405ee28d1f21980242f46605d4119fe9a120b1e7c3695d7d2cb3dfff859b7",
+        "object_sha256": "6fe9ced4a87eb49e3a2dfdbc0ae6e862416a20fbcd7b25fccb639cf7d166505f",
+        "baseline_content_sha256": "8acedf86fe72d97436fc45cd87950dc619c9d1774b0adc11a30e4fd6e0d39c14",
+        "content_sha256": "8acedf86fe72d97436fc45cd87950dc619c9d1774b0adc11a30e4fd6e0d39c14",
+        "code_bytes": 1853,
+        "fixups": 124,
+        "prior_object_sha256": "920405ee28d1f21980242f46605d4119fe9a120b1e7c3695d7d2cb3dfff859b7"
+      },
+      "marker": {
+        "baseline_sha256": "06cdff87b96386f648ce08aa4128e97fdde0040f88d8f97fc96cfb80368af302",
+        "object_sha256": "8e5aee09f2184389f2b8ac37f0fce1f51655f580a0678fb44b42c94de679813f",
+        "baseline_content_sha256": "52e5181dca7f82f332e21539dd6b6b99a6f2f44131af18b3ca6f0247e3fbf126",
+        "content_sha256": "52e5181dca7f82f332e21539dd6b6b99a6f2f44131af18b3ca6f0247e3fbf126",
+        "code_bytes": 1863,
+        "fixups": 124,
+        "prior_object_sha256": "06cdff87b96386f648ce08aa4128e97fdde0040f88d8f97fc96cfb80368af302"
+      }
+    },
+    "src/runtime/set_standard_text_rows.c": {
+      "object": "stdrows.obj",
+      "before_source_sha256": "ccc0b902d6e890ec9abf11bf7786c3cb182114335d8220632818eb5d68df7051",
+      "source_sha256": "99ab6c7a78e2878dc9d1b168f06fe688e0b7bfbf7d1113b6d4fe994f33a592f8",
+      "retained": [
+        "initialize_text_pages_",
+        "read_graphics_mode_state_",
+        "initialize_graphics_once_",
+        "set_bios_cursor_visible_",
+        "hide_graphics_cursor_",
+        "apply_graphics_mode_state_",
+        "program_hercules_graphics_"
+      ],
+      "ordinary": {
+        "baseline_sha256": "bef66e96b6a1396186968e604465f42a7d285a839cbf739039c660fe7d7fde0d",
+        "object_sha256": "9090370b0f033911e0eb6b2b9bbd0a6b6f754f30898788174133ddbebbdd6296",
+        "baseline_content_sha256": "e9edb1f3992d9132cdb2cf6552f521b29acdbb0dde9b6d80d739558a30f6b01d",
+        "content_sha256": "e9edb1f3992d9132cdb2cf6552f521b29acdbb0dde9b6d80d739558a30f6b01d",
+        "code_bytes": 973,
+        "fixups": 81,
+        "prior_object_sha256": "bef66e96b6a1396186968e604465f42a7d285a839cbf739039c660fe7d7fde0d"
+      },
+      "marker": {
+        "baseline_sha256": "90d0debb96d6ddec68ccd892c913566afb60ad6f4051fefbcebdb76b7cd5f610",
+        "object_sha256": "c7e16b196e4ea08e5f7167ee60cc3107e75d3a9709dd9387974a43082484a84e",
+        "baseline_content_sha256": "b3d425a78e0cb33dbfb3bc2936b91c8f219e097b1ec02cfa3473626e17641131",
+        "content_sha256": "b3d425a78e0cb33dbfb3bc2936b91c8f219e097b1ec02cfa3473626e17641131",
+        "code_bytes": 979,
+        "fixups": 81,
+        "prior_object_sha256": "90d0debb96d6ddec68ccd892c913566afb60ad6f4051fefbcebdb76b7cd5f610"
+      }
+    }
+  }
+}

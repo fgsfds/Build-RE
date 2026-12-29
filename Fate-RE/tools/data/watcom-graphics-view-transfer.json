@@ -1,0 +1,197 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "outputs": {
+    "gcursor.obj": {
+      "source": "src/runtime/graphics_cursor.c",
+      "source_sha256": "1909fe250d9027deba796847d1ff4ef3dda208152cc0a9d4c487d35d72eee756",
+      "ordinary_content_sha256": "dbeaa5cbaedaff76146a22e1ca4bff28f895b0abc1d1e562b20a8bff56627605",
+      "marker_content_sha256": "7a724b50da4fa787684afb32f20d9d17131c85d65a905bbad31e6a27da33175b"
+    },
+    "gfxconf.obj": {
+      "source": "src/runtime/get_video_configuration.c",
+      "source_sha256": "ae7c76ce568de08cef633b11e5367828f979b6eada9ae0dbb610cbe42e6ac6b6",
+      "ordinary_content_sha256": "023d1bebeab856b589b0dda4d9000c2f648d985971e6b840068d682674c27d9d",
+      "marker_content_sha256": "488b3e9f084db689081194ea80ddc2e84e0131c0fc2c955bca33631c65d34af2"
+    },
+    "hercprog.obj": {
+      "source": "src/runtime/graphics_hercules.c",
+      "source_sha256": "75897a4f7a05d57f7b44d1fe3869ab23a2e21eb7cbae2c0210d7e14e0678d483",
+      "ordinary_content_sha256": "284c8ff73c18240c0030692d6f4ff71b92a95484d09a0e5a18bad9ee07958824",
+      "marker_content_sha256": "284c8ff73c18240c0030692d6f4ff71b92a95484d09a0e5a18bad9ee07958824"
+    }
+  },
+  "inputs": {
+    "stdrows.obj": {
+      "source": "src/runtime/set_standard_text_rows.c",
+      "source_sha256": "99ab6c7a78e2878dc9d1b168f06fe688e0b7bfbf7d1113b6d4fe994f33a592f8",
+      "ordinary_content_sha256": "83276d5ee1cbbdc716bf1102f7851a2bdbd697f7a551ebe5a65f738084383cac",
+      "marker_content_sha256": "b837eb6af38cd19fadc21af8f915155cd66ef661b4a47e3251115dc309544ae6",
+      "ordinary_object_sha256": "9090370b0f033911e0eb6b2b9bbd0a6b6f754f30898788174133ddbebbdd6296",
+      "marker_object_sha256": "c7e16b196e4ea08e5f7167ee60cc3107e75d3a9709dd9387974a43082484a84e",
+      "publics": [
+        {
+          "previous_symbol": "initialize_text_pages_",
+          "symbol": "_CalcNumPages_",
+          "unit": "gfxconf.obj",
+          "raw_offset": 610810,
+          "bytes": 115,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "read_graphics_mode_state_",
+          "symbol": "_GetState_",
+          "unit": "gfxconf.obj",
+          "raw_offset": 610925,
+          "bytes": 296,
+          "previous_inline_offsets": [
+            [
+              123,
+              129
+            ],
+            [
+              213,
+              219
+            ]
+          ],
+          "inline_offsets": [
+            [
+              123,
+              129
+            ],
+            [
+              213,
+              219
+            ]
+          ],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "initialize_graphics_once_",
+          "symbol": "_InitState_",
+          "unit": "gfxconf.obj",
+          "raw_offset": 611221,
+          "bytes": 137,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "apply_graphics_mode_state_",
+          "symbol": "_GrInit_",
+          "unit": "gfxconf.obj",
+          "raw_offset": 611358,
+          "bytes": 113,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "hide_graphics_cursor_",
+          "symbol": "_CursorOff_",
+          "unit": "gcursor.obj",
+          "raw_offset": 611517,
+          "bytes": 105,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "set_bios_cursor_visible_",
+          "symbol": "TextCursor_",
+          "unit": "gcursor.obj",
+          "raw_offset": 611622,
+          "bytes": 37,
+          "previous_inline_offsets": [
+            [
+              27,
+              33
+            ]
+          ],
+          "inline_offsets": [
+            [
+              27,
+              33
+            ]
+          ],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "program_hercules_graphics_",
+          "symbol": "program_hercules_graphics_",
+          "unit": "hercprog.obj",
+          "raw_offset": 612329,
+          "bytes": 170,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "gfxclip.obj": {
+      "source": "src/runtime/graphics_clip_helpers.c",
+      "source_sha256": "495097815e4de9425a14130ba26ca289e377e55ee35f36c2a9afdc9bf23662f2",
+      "ordinary_content_sha256": "513c817780437e6fb6960a16d67b3935d4d760ad86b9f0bf426c9fc1a69231d4",
+      "marker_content_sha256": "513c817780437e6fb6960a16d67b3935d4d760ad86b9f0bf426c9fc1a69231d4",
+      "ordinary_object_sha256": "b48de034831fb44fae2a5ed7eb4fe90d747d3fd60286cf292c87d99280fa8ea8",
+      "marker_object_sha256": "522296ef7b45dbf5d39103ee4d2e8dc379cbff97e3ed82d263790b1309d42dd6",
+      "publics": [
+        {
+          "previous_symbol": "show_graphics_cursor_",
+          "symbol": "_CursorOn_",
+          "unit": "gcursor.obj",
+          "raw_offset": 611471,
+          "bytes": 46,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "toggle_graphics_cursor_line_",
+          "symbol": "GraphCursor_",
+          "unit": "gcursor.obj",
+          "raw_offset": 611659,
+          "bytes": 155,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "gfxconf.obj": {
+      "source": "src/runtime/get_video_configuration.c",
+      "source_sha256": "e5ca5a3250848ab8c8195fed517f8706b5c8f04f54dc01099b9e12ecb0276a44",
+      "ordinary_content_sha256": "3d483408979ae3f2c343fb3fa65de5c05711b9c2ef43ba3a62f109a495f9383f",
+      "marker_content_sha256": "3d483408979ae3f2c343fb3fa65de5c05711b9c2ef43ba3a62f109a495f9383f",
+      "ordinary_object_sha256": "3733474e07c79a718fb70b36a8a23f19e9aaa62f5e43ce0aa4623f01439c9097",
+      "marker_object_sha256": "c5a6fab50961133a3bccc3e2d7bc441bee94eecdca8970f612e14a75197403ac",
+      "publics": [
+        {
+          "previous_symbol": "get_video_configuration_",
+          "symbol": "_getvideoconfig_",
+          "unit": "gfxconf.obj",
+          "raw_offset": 610776,
+          "bytes": 34,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        }
+      ],
+      "prior_ordinary_sha256": "3733474e07c79a718fb70b36a8a23f19e9aaa62f5e43ce0aa4623f01439c9097",
+      "prior_marker_sha256": "c5a6fab50961133a3bccc3e2d7bc441bee94eecdca8970f612e14a75197403ac"
+    }
+  },
+  "source_headers": {
+    "src/runtime/grstate.h": "03f49c4d9445b5f1127ca67497cedf953415863d8eaf60734083d0ab28695147"
+  },
+  "method": "Group GRAPH configuration and cursor entries by their original translation units. Keep the Hercules setup separate. The ordinary and marker builds preserve every span, inline range and ordered binding. The packed header changes no ordinary or marker content in existing clients.",
+  "baseline_inventory_sha256": "6e2b60ea1fb94f6c83aac7b264b1e4a0b1d8af8f0a101d5ae1219f1ee989ffde",
+  "inventory_sha256": "8a18fbce4fcfa8cb930f40a7cbcf0d1ad4432d661c403f13f2a958ee212b5430",
+  "baseline_report_sha256": "179b149cfc2a7b1c40961fa6ded20c949ca56c5f4921278e85df0da64063850a",
+  "updated_report_sha256": "ecd1267e5c5696eca5e79c78d54fb294710638baf89bfa9bd7a6f703ef5099b5",
+  "bytes": 1208,
+  "previous_inline": 18,
+  "inline_bytes": 18,
+  "recovered_bytes": 0
+}

@@ -1,0 +1,46 @@
+{
+  "bytes": 94,
+  "previous_inline": 2,
+  "transferred_ranges": [
+    [
+      88,
+      90
+    ]
+  ],
+  "inline_bytes": 0,
+  "inline_offsets": [],
+  "before_source_sha256": "0379498e36f1954fdd7f388952eddaaf6df0ae40d2a5ad028ad096284adc7ccb",
+  "source_sha256": "5752db8b685adef7a6ab720ac3af0cfafd8b7e7f273a238855dfd714e0ea3d1c",
+  "baseline_ordinary_sha256": "96a040334f93b14c947f053638c973e2f939bad3dd31f08b10f14b0145a8f719",
+  "ordinary_object_sha256": "b89a84278314bafb7d4fa9e33b494201154f851f01e817de790758b55126fef0",
+  "marker_object_sha256": "1c31e8aeb6ec8a02d6e110f068908cdae79b21f25f74eff93eec4f8649615bdf",
+  "baseline_marker_sha256": "2341e6af290cf44b5e219e349fb0778cdb0dceacfd8cc635e9077907976081f8",
+  "method": "Keep the planar column live in ESI across the port call. Both address calculations feed one volatile C byte store.",
+  "object": "pixels.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "98283ab23d7825af5e7388cd4d55f49bce33495802e7e4d0c4d8945b344e6192",
+  "inventory_sha256": "aaafb3b635c833c841780f02ae8c45fa14c08f2edbf51416de1e33196fe758be",
+  "baseline_report_sha256": "9737e2c396cc1010584179ffa3bda405525f4d819536f71374b2c813bb1ae69f",
+  "updated_report_sha256": "a0c5a52ed3152f5fcabd346903677ad0de0c4c0e8de2ddb8590f6d0b1ff3ab09",
+  "publics": [
+    {
+      "symbol": "plotpixel_",
+      "offset": 0,
+      "raw_offset": 534599,
+      "bytes": 94,
+      "previous_inline": 2,
+      "inline_bytes": 0,
+      "inline_offsets": []
+    }
+  ],
+  "source_headers": {
+    "src/engine/pixstore.h": "149b54dee5baf4e0363708dbf28fed457bc4da97e12a2f81a1347146669aae68",
+    "src/engine/vgaport.h": "b22c3545c10bf4fbf0c18e7488108a9e651c6d85bd507135dd568dca274a21fd"
+  },
+  "before_source_headers": {
+    "src/engine/vgaport.h": "b22c3545c10bf4fbf0c18e7488108a9e651c6d85bd507135dd568dca274a21fd"
+  },
+  "symbol": "plotpixel_",
+  "raw_offset": 534599,
+  "added_dependency": "src/engine/pixstore.h"
+}

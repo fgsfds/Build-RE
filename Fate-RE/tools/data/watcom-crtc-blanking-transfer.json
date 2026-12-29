@@ -1,0 +1,134 @@
+{
+  "bytes": 403,
+  "previous_inline": 13,
+  "transferred_ranges": [
+    [
+      337,
+      338
+    ],
+    [
+      361,
+      362
+    ],
+    [
+      385,
+      386
+    ]
+  ],
+  "inline_bytes": 10,
+  "inline_offsets": [
+    [
+      19,
+      20
+    ],
+    [
+      25,
+      26
+    ],
+    [
+      40,
+      41
+    ],
+    [
+      188,
+      189
+    ],
+    [
+      194,
+      195
+    ],
+    [
+      223,
+      224
+    ],
+    [
+      283,
+      284
+    ],
+    [
+      292,
+      293
+    ],
+    [
+      311,
+      312
+    ],
+    [
+      391,
+      392
+    ]
+  ],
+  "before_source_sha256": "c48e8f8447f5d3f9bd09e342132e879ae0fea6895de3dcd063d8ce889e831bdc",
+  "source_sha256": "e1281f0d4d162814ba53a5d349bda50e4af4eb5e9ae15b22efb2954de92f6975",
+  "baseline_ordinary_sha256": "3f240b8461b7aa649dfebf1706de1fb42c68edc81bc9134e01331e4a9d522654",
+  "ordinary_object_sha256": "52949ae395bac477b35eadeecca643acc2e4d4204c3fcd8fe7f51add440ac4ba",
+  "marker_object_sha256": "2f26f47ce26681e8d323a9af8b9a45da7bb9ec60790dd7eb42a0d1ee22f27b98",
+  "baseline_marker_sha256": "27d22a811b80ca3664efac719fcd3f54c354d6a4bb88ac4060357cbc263fc4fd",
+  "method": "The CRTC index writes for blank start, blank end and maximum scan line now use Watcom outp. The bit 9 register constraint emits no code.",
+  "object": "vgavtime.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "bea131a4918ac3900889daf35359937aeaaa005195e4cf5e5e8ddd927727e660",
+  "inventory_sha256": "4bfd706705d265996203b4e3157c53da73b7bce92c974b280e9294b5679edc02",
+  "baseline_report_sha256": "c59d2a635e78cf7921054c36e26e6265d09c2263b771faf117c1b79ff6f4456a",
+  "updated_report_sha256": "3579b01f6468ed70aa9b2e007ee80ea0896eacb712893dba705512d97924e902",
+  "publics": [
+    {
+      "symbol": "set_vga_vertical_timing_",
+      "offset": 0,
+      "raw_offset": 520133,
+      "bytes": 403,
+      "previous_inline": 13,
+      "inline_bytes": 10,
+      "inline_offsets": [
+        [
+          19,
+          20
+        ],
+        [
+          25,
+          26
+        ],
+        [
+          40,
+          41
+        ],
+        [
+          188,
+          189
+        ],
+        [
+          194,
+          195
+        ],
+        [
+          223,
+          224
+        ],
+        [
+          283,
+          284
+        ],
+        [
+          292,
+          293
+        ],
+        [
+          311,
+          312
+        ],
+        [
+          391,
+          392
+        ]
+      ]
+    }
+  ],
+  "source_headers": {
+    "src/engine/vgaport.h": "b22c3545c10bf4fbf0c18e7488108a9e651c6d85bd507135dd568dca274a21fd"
+  },
+  "before_source_headers": {
+    "src/engine/vgaport.h": "b22c3545c10bf4fbf0c18e7488108a9e651c6d85bd507135dd568dca274a21fd"
+  },
+  "symbol": "set_vga_vertical_timing_",
+  "raw_offset": 520133
+}

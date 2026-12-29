@@ -1,0 +1,25 @@
+{
+  "kind": "header_revision",
+  "object": "cldesc.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "046b98a416e5d1c46360e7fe3fa1eeed60a097d1fd978ed380f30d9dff61dd94",
+  "inventory_sha256": "303b902df48203d3d997030b1da1235a8c7e5b4d7c5ff7331b255f68bb9ae698",
+  "baseline_report_sha256": "68a95abed6aee13ff53c79fbef6840cfb6706857c11c0f54702bfcfeb1fda1a1",
+  "updated_report_sha256": "8b4ac19a86ea3d4a3dcddfbdcca8cfb74b09cea393c29a1d2e160639f96a7305",
+  "before_source_sha256": "09a63282e7b07c8f3484938d5f868acb8a6ec6a2894eb1d4146d17ff1e173fd9",
+  "source_sha256": "09a63282e7b07c8f3484938d5f868acb8a6ec6a2894eb1d4146d17ff1e173fd9",
+  "baseline_ordinary_sha256": "0e1bcabe21dc3b3c58fca6d9ca70052e03a07aae6d9b38c2d6aa2f7981bb8890",
+  "ordinary_object_sha256": "a65ed52e7483b7e2b92be50846eb694e1b13323f03ffee7015180f9a5402792e",
+  "ordinary_comparison": "dependency-times",
+  "baseline_marker_sha256": "66aaf15761704336011c370b56599596bc24ed313051304979be9cf245c2f2d9",
+  "marker_object_sha256": "5834a2b6a99e3c5d9c3fa2be9b95d8e3d31fbc0ad89c8e5b1117ed5a5223f7f4",
+  "marker_comparison": "dependency-times",
+  "measured_publics": 1,
+  "measured_bytes": 50,
+  "before_source_headers": {
+    "src/runtime/dosmode.h": "c2c1dc11a99ea0e294a337a3a4cacf16bb55f2112935f9fb259a2d5408fadeb8"
+  },
+  "source_headers": {
+    "src/runtime/dosmode.h": "22137f6251ef6648543dfcd5f3a739b4e3377f0457e405f445015f72dd31f19d"
+  }
+}

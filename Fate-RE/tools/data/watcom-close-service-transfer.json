@@ -1,0 +1,51 @@
+{
+  "bytes": 50,
+  "previous_inline": 8,
+  "transferred_ranges": [
+    [
+      6,
+      8
+    ]
+  ],
+  "inline_bytes": 6,
+  "inline_offsets": [
+    [
+      8,
+      14
+    ]
+  ],
+  "before_source_sha256": "23d3a160555bbbb86a446ea95749a93c3af06635ac190640caaf1c378e56d14c",
+  "source_sha256": "09a63282e7b07c8f3484938d5f868acb8a6ec6a2894eb1d4146d17ff1e173fd9",
+  "baseline_ordinary_sha256": "d30c571d5ce2782b296ed44cbeb27ff2440b2685ec76110ab410b7cd250c6895",
+  "ordinary_object_sha256": "0e1bcabe21dc3b3c58fca6d9ca70052e03a07aae6d9b38c2d6aa2f7981bb8890",
+  "marker_object_sha256": "66aaf15761704336011c370b56599596bc24ed313051304979be9cf245c2f2d9",
+  "baseline_marker_sha256": "8f1d17f295a8563367000ebd947670f09e43259dc8f4e9b8efc62bd58308deb3",
+  "method": "Watcom loads the close service in AH independently of the descriptor in EBX.",
+  "object": "cldesc.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "4bfd706705d265996203b4e3157c53da73b7bce92c974b280e9294b5679edc02",
+  "inventory_sha256": "98283ab23d7825af5e7388cd4d55f49bce33495802e7e4d0c4d8945b344e6192",
+  "baseline_report_sha256": "3579b01f6468ed70aa9b2e007ee80ea0896eacb712893dba705512d97924e902",
+  "updated_report_sha256": "9737e2c396cc1010584179ffa3bda405525f4d819536f71374b2c813bb1ae69f",
+  "publics": [
+    {
+      "symbol": "close_descriptor_",
+      "offset": 0,
+      "raw_offset": 565792,
+      "bytes": 50,
+      "previous_inline": 8,
+      "inline_bytes": 6,
+      "inline_offsets": [
+        [
+          8,
+          14
+        ]
+      ]
+    }
+  ],
+  "source_headers": {
+    "src/runtime/dosmode.h": "c2c1dc11a99ea0e294a337a3a4cacf16bb55f2112935f9fb259a2d5408fadeb8"
+  },
+  "symbol": "close_descriptor_",
+  "raw_offset": 565792
+}

@@ -1,0 +1,56 @@
+{
+  "bytes": 52,
+  "previous_inline": 6,
+  "transferred_ranges": [
+    [
+      44,
+      46
+    ]
+  ],
+  "inline_bytes": 4,
+  "inline_offsets": [
+    [
+      41,
+      44
+    ],
+    [
+      46,
+      47
+    ]
+  ],
+  "before_source_sha256": "4797ce2c3292c3a77bd2242ef169b5ae25ad966cdc034d2bc189a30801e89cca",
+  "source_sha256": "f9cff62d7637d9ebe24d34fc318c1e48031d2b1e017fdc1a7159b7a5c24cd8cb",
+  "baseline_ordinary_sha256": "5b1e3307ce157b6d26f9a3aed6d48d5c451f1a79c43187049afc778be84bd8a2",
+  "ordinary_object_sha256": "5b1e3307ce157b6d26f9a3aed6d48d5c451f1a79c43187049afc778be84bd8a2",
+  "marker_object_sha256": "74e6b0b830b03fdcf8ec1f1daca5d320b9257785a1376e9ee1a36e782290d582",
+  "baseline_marker_sha256": "2afc2d5b42fd11c3b90d0f816c09119318b2e0246cf2876f7757b20cc956f96c",
+  "method": "DOS returns ES:EBX. Passing that far pointer in DX:EBX before restoring ES retains the offset and generates the selector move on both service paths.",
+  "object": "d_getvec.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "0f54b4d1aa72bbff8831845da1fb3e77c0caf038e39464f154b4096c009182df",
+  "inventory_sha256": "c902f40b833c6afd04da0161d732c9d3c1fec0f242768f30236a810ca7c085dc",
+  "baseline_report_sha256": "2ddd03105e7f19df947fff86b009dfae1bcb58447e242287b55989c2027c9b95",
+  "updated_report_sha256": "c5983677b9d7fe9cfe2a020ea0e59f3326a367cbea2e6b527f02a78795990ede",
+  "publics": [
+    {
+      "symbol": "_dos_getvect_",
+      "offset": 0,
+      "raw_offset": 547240,
+      "bytes": 52,
+      "previous_inline": 6,
+      "inline_bytes": 4,
+      "inline_offsets": [
+        [
+          41,
+          44
+        ],
+        [
+          46,
+          47
+        ]
+      ]
+    }
+  ],
+  "symbol": "_dos_getvect_",
+  "raw_offset": 547240
+}
