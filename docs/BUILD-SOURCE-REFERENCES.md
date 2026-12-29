@@ -61,7 +61,16 @@ converting it to a pointer to a word in either object. This relies on
 the verified Watcom memory model, alignment and BSS order. It preserves
 the observed overwrite of palette links. Reinitialize the palette graph
 before relying on the conditional color lookup proof after such a walk.
-The separate clip-line array still needs a capacity review.
+
+The separate clip-line and owner arrays hold 512 entries each. One
+nearby blocking wall contributes five lines. With room boundaries outside
+the search radius, 256 blocking face sprites contribute exactly 512.
+The next sprite writes two lines over `hitwalls` and the start of
+`permfifo`, and two owner words over `colhead`. The isolated CPU check
+reproduces this limit in both releases. The C contract requires at most
+512 lines and a trace count of 1 through 3. The engine does not enforce
+either bound. The overflow case is a binary observation outside that
+contract.
 
 The local trial also makes low-32-bit arithmetic explicit in `hitscan`,
 `neartag`, `pushmove`, `getzrange` and `clipmove`. Operands are converted
@@ -75,9 +84,20 @@ of INT_MIN.
 
 With Unicorn 2.1.4, the [geometry check](../tools/check_engine_geometry.py)
 first qualifies the whole object and both placements. It then exercises
-31 calls per release on synthetic corridors, including every word written
-by the 1,024-sector walk, translated coordinates across the signed boundary,
-the truncated 24-bit intersection fraction and the register and stack ABI.
+171 calls across 26 functions per release. Synthetic corridors cover every
+word of the 1,024-sector walk, translated coordinates across the signed
+boundary, truncated intersection fractions and the register and stack ABI.
+Projection checks cover both clipping planes, sloped ceilings and floors,
+wall ordering and one to nine columns of texture interpolation in both
+directions. Keep the perspective denominator nonzero at each interpolation
+anchor in `prepwall`. A zero denominator can leave a sample unset.
+
+[PowerSlave-RE's board and tile checks](https://github.com/fgsfds/PowerSlave-RE/blob/6dd1289238a835f162b8b47dc07e61a8cf6dfac0/experiments/conventional/btest.c)
+informed the in-memory fixtures. EPB uses version 7 maps with 40-byte
+sectors, 32-byte walls and 44-byte sprites. Saving walks the status lists.
+Loading rebuilds both lists and corrects the player's sector. The four
+tile views share one backup of the clipping columns and restore the
+screen pitch on each pop. The file and pitch callbacks are simulated.
 Use a completed WMAKE stage or the unmarked object from the inline audit.
 
 ```text

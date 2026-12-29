@@ -29,16 +29,20 @@
 
 /* Match the low 32 bits of the DOS arithmetic before signed comparisons.
  * Watcom preserves the two's-complement bit pattern on conversion back
- * to long. Every operand is evaluated once. Shift counts are in 0..31. */
+ * to long. Each primitive uses its operands once. Shift counts are in 0..31. */
 #define add32(a,b) ((long)((unsigned long)(a) + (unsigned long)(b)))
 #define sub32(a,b) ((long)((unsigned long)(a) - (unsigned long)(b)))
 #define mul32(a,b) ((long)((unsigned long)(a) * (unsigned long)(b)))
 #define shl32(a,n) ((long)((unsigned long)(a) << (n)))
 #define neg32(a)   ((long)(0UL - (unsigned long)(a)))
 
-/* klabs keeps the native INT_MIN result. The tile offset is a signed
- * byte, multiplied by an unsigned repeat count before scaling by four. */
+/* Use squared length only with side-effect-free coordinates. */
+#define squared_length32(x,y) add32(mul32(x,x), mul32(y,y))
+#define cross32(ax,ay,bx,by) sub32(mul32(ax,by), mul32(ay,bx))
+#define dot32(ax,ay,bx,by) add32(mul32(ax,bx), mul32(ay,by))
+/* klabs keeps the native INT_MIN result. */
 #define manhattan32(x,y,x0,y0) add32(klabs(sub32(x,x0)), klabs(sub32(y,y0)))
+/* Scale a signed tile offset byte by an unsigned repeat count. */
 #define sprite_z_offset(tile,repeat) \
     shl32((long)(signed char)((picanm[(tile)] >> 16) & 255) * (repeat), 2)
 
@@ -715,25 +719,25 @@ wallfront (long l1, long l2)
     wal = &wall[thewall[l2]]; x12 = wal->x; y12 = wal->y;
     wal = &wall[wal->point2]; x22 = wal->x; y22 = wal->y;
 
-    dx = x21-x11; dy = y21-y11;
-    t1 = dmulscale2(x12-x11,dy,-dx,y12-y11); //p1(l2) vs. l1
-    t2 = dmulscale2(x22-x11,dy,-dx,y22-y11); //p2(l2) vs. l1
+    dx = sub32(x21,x11); dy = sub32(y21,y11);
+    t1 = dmulscale2(sub32(x12,x11),dy,neg32(dx),sub32(y12,y11)); //p1(l2) vs. l1
+    t2 = dmulscale2(sub32(x22,x11),dy,neg32(dx),sub32(y22,y11)); //p2(l2) vs. l1
     if (t1 == 0) { t1 = t2; if (t1 == 0) return(-1); }
     if (t2 == 0) t2 = t1;
     if ((t1^t2) >= 0)
     {
-        t2 = dmulscale2(globalposx-x11,dy,-dx,globalposy-y11); //pos vs. l1
+        t2 = dmulscale2(sub32(globalposx,x11),dy,neg32(dx),sub32(globalposy,y11)); //pos vs. l1
         return((t2^t1) >= 0);
     }
 
-    dx = x22-x12; dy = y22-y12;
-    t1 = dmulscale2(x11-x12,dy,-dx,y11-y12); //p1(l1) vs. l2
-    t2 = dmulscale2(x21-x12,dy,-dx,y21-y12); //p2(l1) vs. l2
+    dx = sub32(x22,x12); dy = sub32(y22,y12);
+    t1 = dmulscale2(sub32(x11,x12),dy,neg32(dx),sub32(y11,y12)); //p1(l1) vs. l2
+    t2 = dmulscale2(sub32(x21,x12),dy,neg32(dx),sub32(y21,y12)); //p2(l1) vs. l2
     if (t1 == 0) { t1 = t2; if (t1 == 0) return(-1); }
     if (t2 == 0) t2 = t1;
     if ((t1^t2) >= 0)
     {
-        t2 = dmulscale2(globalposx-x12,dy,-dx,globalposy-y12); //pos vs. l2
+        t2 = dmulscale2(sub32(globalposx,x12),dy,neg32(dx),sub32(globalposy,y12)); //pos vs. l2
         return((t2^t1) < 0);
     }
     return(-2);
@@ -746,7 +750,8 @@ spritewallfront (spritetype *s, long w)
 
     wal = &wall[w]; x1 = wal->x; y1 = wal->y;
     wal = &wall[wal->point2];
-    return (dmulscale32(wal->x-x1,s->y-y1,-(s->x-x1),wal->y-y1) >= 0);
+    return (dmulscale32(sub32(wal->x,x1), sub32(s->y,y1),
+                        neg32(sub32(s->x,x1)), sub32(wal->y,y1)) >= 0);
 }
 
 bunchfront (long b1, long b2)
@@ -1123,6 +1128,9 @@ drawalls (long bunch)
     }
 }
 
+/* The visible span must have a nonzero perspective denominator at
+ * the first sample and at each following interpolation anchor. The
+ * zero-denominator paths do not synthesize a previous texture column. */
 prepwall(long z, walltype *wal)
 {
     long i, l, ol, splc, sinc, x, topinc, top, botinc, bot, hplc, walxrepeat;
@@ -1132,61 +1140,61 @@ prepwall(long z, walltype *wal)
         //lwall calculation
     i = xb1[z]-halfxdimen;
     topinc = -(ry1[z]>>2);
-    botinc = ((ry2[z]-ry1[z])>>8);
-    top = mulscale5(rx1[z],xdimen)+mulscale2(topinc,i);
-    bot = mulscale11(rx1[z]-rx2[z],xdimen)+mulscale2(botinc,i);
+    botinc = ((sub32(ry2[z],ry1[z]))>>8);
+    top = add32(mulscale5(rx1[z],xdimen),mulscale2(topinc,i));
+    bot = add32(mulscale11(sub32(rx1[z],rx2[z]),xdimen),mulscale2(botinc,i));
 
     splc = mulscale19(ry1[z],xdimscale);
-    sinc = mulscale16(ry2[z]-ry1[z],xdimscale);
+    sinc = mulscale16(sub32(ry2[z],ry1[z]),xdimscale);
 
     x = xb1[z];
     if (bot != 0)
     {
         l = divscale12(top,bot);
-        swall[x] = mulscale21(l,sinc)+splc;
-        l *= walxrepeat;
+        swall[x] = add32(mulscale21(l,sinc),splc);
+        l = mul32(l,walxrepeat);
         lwall[x] = (l>>18);
     }
     while (x+4 <= xb2[z])
     {
-        top += topinc; bot += botinc;
+        top = add32(top,topinc); bot = add32(bot,botinc);
         if (bot != 0)
         {
             ol = l; l = divscale12(top,bot);
-            swall[x+4] = mulscale21(l,sinc)+splc;
-            l *= walxrepeat;
+            swall[x+4] = add32(mulscale21(l,sinc),splc);
+            l = mul32(l,walxrepeat);
             lwall[x+4] = (l>>18);
         }
-        i = ((ol+l)>>1);
+        i = (add32(ol,l)>>1);
         lwall[x+2] = (i>>18);
-        lwall[x+1] = ((ol+i)>>19);
-        lwall[x+3] = ((l+i)>>19);
-        swall[x+2] = ((swall[x]+swall[x+4])>>1);
-        swall[x+1] = ((swall[x]+swall[x+2])>>1);
-        swall[x+3] = ((swall[x+4]+swall[x+2])>>1);
+        lwall[x+1] = (add32(ol,i)>>19);
+        lwall[x+3] = (add32(l,i)>>19);
+        swall[x+2] = (add32(swall[x],swall[x+4])>>1);
+        swall[x+1] = (add32(swall[x],swall[x+2])>>1);
+        swall[x+3] = (add32(swall[x+4],swall[x+2])>>1);
         x += 4;
     }
     if (x+2 <= xb2[z])
     {
-        top += (topinc>>1); bot += (botinc>>1);
+        top = add32(top,topinc>>1); bot = add32(bot,botinc>>1);
         if (bot != 0)
         {
             ol = l; l = divscale12(top,bot);
-            swall[x+2] = mulscale21(l,sinc)+splc;
-            l *= walxrepeat;
+            swall[x+2] = add32(mulscale21(l,sinc),splc);
+            l = mul32(l,walxrepeat);
             lwall[x+2] = (l>>18);
         }
-        lwall[x+1] = ((l+ol)>>19);
-        swall[x+1] = ((swall[x]+swall[x+2])>>1);
+        lwall[x+1] = (add32(l,ol)>>19);
+        swall[x+1] = (add32(swall[x],swall[x+2])>>1);
         x += 2;
     }
     if (x+1 <= xb2[z])
     {
-        bot += (botinc>>2);
+        bot = add32(bot,botinc>>2);
         if (bot != 0)
         {
-            l = divscale12(top+(topinc>>2),bot);
-            swall[x+1] = mulscale21(l,sinc)+splc;
+            l = divscale12(add32(top,topinc>>2),bot);
+            swall[x+1] = add32(mulscale21(l,sinc),splc);
             lwall[x+1] = mulscale18(l,walxrepeat);
         }
     }
@@ -1196,7 +1204,7 @@ prepwall(long z, walltype *wal)
     if (wal->cstat&8)
     {
         walxrepeat--;
-        for(x=xb1[z];x<=xb2[z];x++) lwall[x] = walxrepeat-lwall[x];
+        for(x=xb1[z];x<=xb2[z];x++) lwall[x] = sub32(walxrepeat,lwall[x]);
     }
 }
 
@@ -1797,6 +1805,9 @@ transmaskwallscan(long x1, long x2)
     faketimerhandler();
 }
 
+/* Writable, nonempty path, optionally ending in 0xff. The file must
+ * contain complete v7 records within the sector, wall and sprite limits.
+ * As in the executable, a version mismatch returns before kclose. */
 loadboard(char *filename, long *daposx, long *daposy, long *daposz,
              short *daang, short *dacursectnum)
 {
@@ -2519,24 +2530,24 @@ clipinsidebox(long x, long y, short wallnum, long walldist)
     walltype *wal;
     long x1, y1, x2, y2, r;
 
-    r = (long)((unsigned long)walldist<<1);
-    wal = &wall[wallnum];     x1 = (long)((unsigned long)wal->x+(unsigned long)walldist-(unsigned long)x); y1 = (long)((unsigned long)wal->y+(unsigned long)walldist-(unsigned long)y);
-    wal = &wall[wal->point2]; x2 = (long)((unsigned long)wal->x+(unsigned long)walldist-(unsigned long)x); y2 = (long)((unsigned long)wal->y+(unsigned long)walldist-(unsigned long)y);
+    r = shl32(walldist, 1);
+    wal = &wall[wallnum];     x1 = sub32(add32(wal->x, walldist), x); y1 = sub32(add32(wal->y, walldist), y);
+    wal = &wall[wal->point2]; x2 = sub32(add32(wal->x, walldist), x); y2 = sub32(add32(wal->y, walldist), y);
 
     if ((x1 < 0) && (x2 < 0)) return(0);
     if ((y1 < 0) && (y2 < 0)) return(0);
     if ((x1 >= r) && (x2 >= r)) return(0);
     if ((y1 >= r) && (y2 >= r)) return(0);
 
-    x2 = (long)((unsigned long)x2-(unsigned long)x1); y2 = (long)((unsigned long)y2-(unsigned long)y1);
-    if ((long)((unsigned long)x2*((unsigned long)walldist-(unsigned long)y1)) >= (long)((unsigned long)y2*((unsigned long)walldist-(unsigned long)x1)))  //Front
+    x2 = sub32(x2, x1); y2 = sub32(y2, y1);
+    if (mul32(x2, sub32(walldist, y1)) >= mul32(y2, sub32(walldist, x1)))  //Front
     {
-        if (x2 > 0) x2 = (long)((unsigned long)x2*(0UL-(unsigned long)y1)); else x2 = (long)((unsigned long)x2*((unsigned long)r-(unsigned long)y1));
-        if (y2 > 0) y2 = (long)((unsigned long)y2*((unsigned long)r-(unsigned long)x1)); else y2 = (long)((unsigned long)y2*(0UL-(unsigned long)x1));
+        if (x2 > 0) x2 = mul32(x2, neg32(y1)); else x2 = mul32(x2, sub32(r, y1));
+        if (y2 > 0) y2 = mul32(y2, sub32(r, x1)); else y2 = mul32(y2, neg32(x1));
         return(x2 < y2);
     }
-    if (x2 > 0) x2 = (long)((unsigned long)x2*((unsigned long)r-(unsigned long)y1)); else x2 = (long)((unsigned long)x2*(0UL-(unsigned long)y1));
-    if (y2 > 0) y2 = (long)((unsigned long)y2*(0UL-(unsigned long)x1)); else y2 = (long)((unsigned long)y2*((unsigned long)r-(unsigned long)x1));
+    if (x2 > 0) x2 = mul32(x2, sub32(r, y1)); else x2 = mul32(x2, neg32(y1));
+    if (y2 > 0) y2 = mul32(y2, neg32(x1)); else y2 = mul32(y2, sub32(r, x1));
     return((x2 >= y2)<<1);
 }
 
@@ -2544,25 +2555,25 @@ clipinsideboxline(long x, long y, long x1, long y1, long x2, long y2, long walld
 {
     long r;
 
-    r = (long)((unsigned long)walldist<<1);
+    r = shl32(walldist, 1);
 
-    x1 = (long)((unsigned long)x1+((unsigned long)walldist-(unsigned long)x)); x2 = (long)((unsigned long)x2+((unsigned long)walldist-(unsigned long)x));
+    x1 = add32(x1, sub32(walldist, x)); x2 = add32(x2, sub32(walldist, x));
     if ((x1 < 0) && (x2 < 0)) return(0);
     if ((x1 >= r) && (x2 >= r)) return(0);
 
-    y1 = (long)((unsigned long)y1+((unsigned long)walldist-(unsigned long)y)); y2 = (long)((unsigned long)y2+((unsigned long)walldist-(unsigned long)y));
+    y1 = add32(y1, sub32(walldist, y)); y2 = add32(y2, sub32(walldist, y));
     if ((y1 < 0) && (y2 < 0)) return(0);
     if ((y1 >= r) && (y2 >= r)) return(0);
 
-    x2 = (long)((unsigned long)x2-(unsigned long)x1); y2 = (long)((unsigned long)y2-(unsigned long)y1);
-    if ((long)((unsigned long)x2*((unsigned long)walldist-(unsigned long)y1)) >= (long)((unsigned long)y2*((unsigned long)walldist-(unsigned long)x1)))  //Front
+    x2 = sub32(x2, x1); y2 = sub32(y2, y1);
+    if (mul32(x2, sub32(walldist, y1)) >= mul32(y2, sub32(walldist, x1)))  //Front
     {
-        if (x2 > 0) x2 = (long)((unsigned long)x2*(0UL-(unsigned long)y1)); else x2 = (long)((unsigned long)x2*((unsigned long)r-(unsigned long)y1));
-        if (y2 > 0) y2 = (long)((unsigned long)y2*((unsigned long)r-(unsigned long)x1)); else y2 = (long)((unsigned long)y2*(0UL-(unsigned long)x1));
+        if (x2 > 0) x2 = mul32(x2, neg32(y1)); else x2 = mul32(x2, sub32(r, y1));
+        if (y2 > 0) y2 = mul32(y2, sub32(r, x1)); else y2 = mul32(y2, neg32(x1));
         return(x2 < y2);
     }
-    if (x2 > 0) x2 = (long)((unsigned long)x2*((unsigned long)r-(unsigned long)y1)); else x2 = (long)((unsigned long)x2*(0UL-(unsigned long)y1));
-    if (y2 > 0) y2 = (long)((unsigned long)y2*(0UL-(unsigned long)x1)); else y2 = (long)((unsigned long)y2*((unsigned long)r-(unsigned long)x1));
+    if (x2 > 0) x2 = mul32(x2, sub32(r, y1)); else x2 = mul32(x2, neg32(y1));
+    if (y2 > 0) y2 = mul32(y2, neg32(x1)); else y2 = mul32(y2, sub32(r, x1));
     return((x2 >= y2)<<1);
 }
 
@@ -2726,10 +2737,10 @@ inside (long x, long y, short sectnum)
     i = sector[sectnum].wallnum;
     do
     {
-        y1 = (long)((unsigned long)wal->y-(unsigned long)y); y2 = (long)((unsigned long)wall[wal->point2].y-(unsigned long)y);
+        y1 = sub32(wal->y, y); y2 = sub32(wall[wal->point2].y, y);
         if ((y1^y2) < 0)
         {
-            x1 = (long)((unsigned long)wal->x-(unsigned long)x); x2 = (long)((unsigned long)wall[wal->point2].x-(unsigned long)x);
+            x1 = sub32(wal->x, x); x2 = sub32(wall[wal->point2].x, x);
             if ((x1^x2) >= 0) cnt ^= x1; else cnt ^= ((unsigned long)x1*(unsigned long)y2-(unsigned long)x2*(unsigned long)y1)^(unsigned long)y2;
         }
         wal++; i--;
@@ -4455,7 +4466,7 @@ cansee(long x1, long y1, long z1, short sect1, long x2, long y2, long z2, short 
 
     if ((x1 == x2) && (y1 == y2)) return(sect1 == sect2);
 
-    x21 = (long)((unsigned long)x2-(unsigned long)x1); y21 = (long)((unsigned long)y2-(unsigned long)y1); z21 = (long)((unsigned long)z2-(unsigned long)z1);
+    x21 = sub32(x2, x1); y21 = sub32(y2, y1); z21 = sub32(z2, z1);
 
     queued_sector(0) = sect1; danum = 1;
     for(dacnt=0;dacnt<danum;dacnt++)
@@ -4464,20 +4475,20 @@ cansee(long x1, long y1, long z1, short sect1, long x2, long y2, long z2, short 
         for(cnt=sec->wallnum,wal=&wall[sec->wallptr];cnt>0;cnt--,wal++)
         {
             wal2 = &wall[wal->point2];
-            x31 = (long)((unsigned long)wal->x-(unsigned long)x1); x34 = (long)((unsigned long)wal->x-(unsigned long)wal2->x);
-            y31 = (long)((unsigned long)wal->y-(unsigned long)y1); y34 = (long)((unsigned long)wal->y-(unsigned long)wal2->y);
+            x31 = sub32(wal->x, x1); x34 = sub32(wal->x, wal2->x);
+            y31 = sub32(wal->y, y1); y34 = sub32(wal->y, wal2->y);
 
-            bot = (long)((unsigned long)y21*(unsigned long)x34-(unsigned long)x21*(unsigned long)y34); if (bot <= 0) continue;
-            t = (long)((unsigned long)y21*(unsigned long)x31-(unsigned long)x21*(unsigned long)y31); if ((t < 0) || (t >= bot)) continue;
-            t = (long)((unsigned long)y31*(unsigned long)x34-(unsigned long)x31*(unsigned long)y34); if ((t < 0) || (t >= bot)) continue;
+            bot = cross32(y21, x21, y34, x34); if (bot <= 0) continue;
+            t = cross32(y21, x21, y31, x31); if ((t < 0) || (t >= bot)) continue;
+            t = cross32(y31, x31, y34, x34); if ((t < 0) || (t >= bot)) continue;
 
             nexts = wal->nextsector;
             if ((nexts < 0) || (wal->cstat&32)) return(0);
 
             t = divscale24(t,bot);
-            x = (long)((unsigned long)x1+(unsigned long)mulscale24(x21,t));
-            y = (long)((unsigned long)y1+(unsigned long)mulscale24(y21,t));
-            z = (long)((unsigned long)z1+(unsigned long)mulscale24(z21,t));
+            x = add32(x1, mulscale24(x21,t));
+            y = add32(y1, mulscale24(y21,t));
+            z = add32(z1, mulscale24(z21,t));
 
             getzsofslope((short)dasectnum,x,y,&cz,&fz);
             if ((z <= cz) || (z >= fz)) return(0);
@@ -4527,7 +4538,7 @@ hitscan(long xs, long ys, long zs, short sectnum, long vx, long vy, long vz,
         {
             wal = &wall[sec->wallptr]; wal2 = &wall[wal->point2];
             dax = sub32(wal2->x, wal->x); day = sub32(wal2->y, wal->y);
-            i = nsqrtasm(add32(mul32(dax, dax), mul32(day, day))); if (i == 0) continue;
+            i = nsqrtasm(squared_length32(dax, day)); if (i == 0) continue;
             i = divscale15(sec->ceilingheinum,i);
             dax = mul32(dax, i); day = mul32(day, i);
 
@@ -4566,7 +4577,7 @@ hitscan(long xs, long ys, long zs, short sectnum, long vx, long vy, long vz,
         {
             wal = &wall[sec->wallptr]; wal2 = &wall[wal->point2];
             dax = sub32(wal2->x, wal->x); day = sub32(wal2->y, wal->y);
-            i = nsqrtasm(add32(mul32(dax, dax), mul32(day, day))); if (i == 0) continue;
+            i = nsqrtasm(squared_length32(dax, day)); if (i == 0) continue;
             i = divscale15(sec->floorheinum,i);
             dax = mul32(dax, i); day = mul32(day, i);
 
@@ -4641,8 +4652,8 @@ hitscan(long xs, long ys, long zs, short sectnum, long vx, long vy, long vz,
             switch(cstat&48)
             {
                 case 0:
-                    topt = add32(mul32(vx, sub32(x1, xs)), mul32(vy, sub32(y1, ys))); if (topt <= 0) continue;
-                    bot = add32(mul32(vx, vx), mul32(vy, vy)); if (bot == 0) continue;
+                    topt = dot32(vx,vy,sub32(x1,xs),sub32(y1,ys)); if (topt <= 0) continue;
+                    bot = squared_length32(vx, vy); if (bot == 0) continue;
 
                     intz = add32(zs, scale(vz,topt,bot));
 
@@ -4650,11 +4661,11 @@ hitscan(long xs, long ys, long zs, short sectnum, long vx, long vy, long vz,
                     if (cstat&128) z1 = add32(z1, i>>1);
                     if (picanm[spr->picnum]&0x00ff0000) z1 = sub32(z1, sprite_z_offset(spr->picnum, spr->yrepeat));
                     if ((intz > z1) || (intz < sub32(z1, i))) continue;
-                    topu = sub32(mul32(vx, sub32(y1, ys)), mul32(vy, sub32(x1, xs)));
+                    topu = cross32(vx,vy,sub32(x1,xs),sub32(y1,ys));
 
                     offx = scale(vx,topu,bot);
                     offy = scale(vy,topu,bot);
-                    dist = add32(mul32(offx, offx), mul32(offy, offy));
+                    dist = squared_length32(offx, offy);
                     i = tilesizx[spr->picnum]*spr->xrepeat; i = mul32(i, i);
                     if (dist > (i>>7)) continue;
                     intx = add32(xs, scale(vx,topt,bot));
@@ -4837,10 +4848,10 @@ neartag (long xs, long ys, long zs, short sectnum, short ange, short *neartagsec
             {
                 x1 = spr->x; y1 = spr->y; z1 = spr->z;
 
-                topt = add32(mul32(vx, sub32(x1, xs)), mul32(vy, sub32(y1, ys)));
+                topt = dot32(vx,vy,sub32(x1,xs),sub32(y1,ys));
                 if (topt > 0)
                 {
-                    bot = add32(mul32(vx, vx), mul32(vy, vy));
+                    bot = squared_length32(vx, vy);
                     if (bot != 0)
                     {
                         intz = add32(zs, scale(vz,topt,bot));
@@ -4849,11 +4860,11 @@ neartag (long xs, long ys, long zs, short sectnum, short ange, short *neartagsec
                         if (picanm[spr->picnum]&0x00ff0000) z1 = sub32(z1, sprite_z_offset(spr->picnum, spr->yrepeat));
                         if ((intz <= z1) && (intz >= sub32(z1, shl32(i, 2))))
                         {
-                            topu = sub32(mul32(vx, sub32(y1, ys)), mul32(vy, sub32(x1, xs)));
+                            topu = cross32(vx,vy,sub32(x1,xs),sub32(y1,ys));
 
                             offx = scale(vx,topu,bot);
                             offy = scale(vy,topu,bot);
-                            dist = add32(mul32(offx, offx), mul32(offy, offy));
+                            dist = squared_length32(offx, offy);
                             i = (tilesizx[spr->picnum]*spr->xrepeat); i = mul32(i, i);
                             if (dist <= (i>>7))
                             {
@@ -4884,26 +4895,26 @@ lintersect(long x1, long y1, long z1, long x2, long y2, long z2, long x3,
 {     //p1 to p2 is a line segment
     long x21, y21, x34, y34, x31, y31, bot, topt, topu, t;
 
-    x21 = (long)((unsigned long)x2-(unsigned long)x1); x34 = (long)((unsigned long)x3-(unsigned long)x4);
-    y21 = (long)((unsigned long)y2-(unsigned long)y1); y34 = (long)((unsigned long)y3-(unsigned long)y4);
-    bot = (long)((unsigned long)x21*(unsigned long)y34-(unsigned long)y21*(unsigned long)x34);
+    x21 = sub32(x2, x1); x34 = sub32(x3, x4);
+    y21 = sub32(y2, y1); y34 = sub32(y3, y4);
+    bot = cross32(x21, y21, x34, y34);
     if (bot >= 0)
     {
         if (bot == 0) return(0);
-        x31 = (long)((unsigned long)x3-(unsigned long)x1); y31 = (long)((unsigned long)y3-(unsigned long)y1);
-        topt = (long)((unsigned long)x31*(unsigned long)y34-(unsigned long)y31*(unsigned long)x34); if ((topt < 0) || (topt >= bot)) return(0);
-        topu = (long)((unsigned long)x21*(unsigned long)y31-(unsigned long)y21*(unsigned long)x31); if ((topu < 0) || (topu >= bot)) return(0);
+        x31 = sub32(x3, x1); y31 = sub32(y3, y1);
+        topt = cross32(x31, y31, x34, y34); if ((topt < 0) || (topt >= bot)) return(0);
+        topu = cross32(x21, y21, x31, y31); if ((topu < 0) || (topu >= bot)) return(0);
     }
     else
     {
-        x31 = (long)((unsigned long)x3-(unsigned long)x1); y31 = (long)((unsigned long)y3-(unsigned long)y1);
-        topt = (long)((unsigned long)x31*(unsigned long)y34-(unsigned long)y31*(unsigned long)x34); if ((topt > 0) || (topt <= bot)) return(0);
-        topu = (long)((unsigned long)x21*(unsigned long)y31-(unsigned long)y21*(unsigned long)x31); if ((topu > 0) || (topu <= bot)) return(0);
+        x31 = sub32(x3, x1); y31 = sub32(y3, y1);
+        topt = cross32(x31, y31, x34, y34); if ((topt > 0) || (topt <= bot)) return(0);
+        topu = cross32(x21, y21, x31, y31); if ((topu > 0) || (topu <= bot)) return(0);
     }
     t = divscale24(topt,bot);
-    *intx = (long)((unsigned long)x1+(unsigned long)mulscale24(x21,t));
-    *inty = (long)((unsigned long)y1+(unsigned long)mulscale24(y21,t));
-    *intz = (long)((unsigned long)z1+(unsigned long)mulscale24((long)((unsigned long)z2-(unsigned long)z1),t));
+    *intx = add32(x1, mulscale24(x21,t));
+    *inty = add32(y1, mulscale24(y21,t));
+    *intz = add32(z1, mulscale24(sub32(z2, z1),t));
     return(1);
 }
 
@@ -4912,25 +4923,25 @@ rintersect(long x1, long y1, long z1, long vx, long vy, long vz, long x3,
 {     //p1 towards p2 is a ray
     long x34, y34, x31, y31, bot, topt, topu, t;
 
-    x34 = (long)((unsigned long)x3-(unsigned long)x4); y34 = (long)((unsigned long)y3-(unsigned long)y4);
-    bot = (long)((unsigned long)vx*(unsigned long)y34-(unsigned long)vy*(unsigned long)x34);
+    x34 = sub32(x3, x4); y34 = sub32(y3, y4);
+    bot = cross32(vx, vy, x34, y34);
     if (bot >= 0)
     {
         if (bot == 0) return(0);
-        x31 = (long)((unsigned long)x3-(unsigned long)x1); y31 = (long)((unsigned long)y3-(unsigned long)y1);
-        topt = (long)((unsigned long)x31*(unsigned long)y34-(unsigned long)y31*(unsigned long)x34); if (topt < 0) return(0);
-        topu = (long)((unsigned long)vx*(unsigned long)y31-(unsigned long)vy*(unsigned long)x31); if ((topu < 0) || (topu >= bot)) return(0);
+        x31 = sub32(x3, x1); y31 = sub32(y3, y1);
+        topt = cross32(x31, y31, x34, y34); if (topt < 0) return(0);
+        topu = cross32(vx, vy, x31, y31); if ((topu < 0) || (topu >= bot)) return(0);
     }
     else
     {
-        x31 = (long)((unsigned long)x3-(unsigned long)x1); y31 = (long)((unsigned long)y3-(unsigned long)y1);
-        topt = (long)((unsigned long)x31*(unsigned long)y34-(unsigned long)y31*(unsigned long)x34); if (topt > 0) return(0);
-        topu = (long)((unsigned long)vx*(unsigned long)y31-(unsigned long)vy*(unsigned long)x31); if ((topu > 0) || (topu <= bot)) return(0);
+        x31 = sub32(x3, x1); y31 = sub32(y3, y1);
+        topt = cross32(x31, y31, x34, y34); if (topt > 0) return(0);
+        topu = cross32(vx, vy, x31, y31); if ((topu > 0) || (topu <= bot)) return(0);
     }
     t = divscale16(topt,bot);
-    *intx = (long)((unsigned long)x1+(unsigned long)mulscale16(vx,t));
-    *inty = (long)((unsigned long)y1+(unsigned long)mulscale16(vy,t));
-    *intz = (long)((unsigned long)z1+(unsigned long)mulscale16(vz,t));
+    *intx = add32(x1, mulscale16(vx,t));
+    *inty = add32(y1, mulscale16(vy,t));
+    *intz = add32(z1, mulscale16(vz,t));
     return(1);
 }
 
@@ -4993,6 +5004,9 @@ lastwall(short point)
     return(point);
 }
 
+/* Callers must keep the number of generated lines at or below 512
+ * and clipmoveboxtracenum in 1..3. A blocking wall alone contributes
+ * five lines. The historical code has no capacity check. */
 #define addclipline(dax1, day1, dax2, day2, daoval)      \
 {                                                        \
     clipit[clipnum].x1 = dax1; clipit[clipnum].y1 = day1; \
@@ -5032,7 +5046,7 @@ clipmove (long *x, long *y, long *z, short *sectnum,
     cy = ((add32(*y, goaly))>>1);
         //Extra walldist for sprites on sector lines
     gx = sub32(goalx, *x); gy = sub32(goaly, *y);
-    rad = add32(add32(nsqrtasm(add32(mul32(gx, gx), mul32(gy, gy))) + MAXCLIPDIST, walldist), 8);
+    rad = add32(add32(nsqrtasm(squared_length32(gx, gy)) + MAXCLIPDIST, walldist), 8);
     xmin = sub32(cx, rad); ymin = sub32(cy, rad);
     xmax = add32(cx, rad); ymax = add32(cy, rad);
 
@@ -5165,9 +5179,9 @@ clipmove (long *x, long *y, long *z, short *sectnum,
                             }
 
                                 //Side blocker
-                            if (add32(mul32(sub32(x2, x1), sub32(*x, x1)), mul32(sub32(y2, y1), sub32(*y, y1))) < 0)
+                            if (dot32(sub32(x2,x1),sub32(y2,y1),sub32(*x,x1),sub32(*y,y1)) < 0)
                                 { addclipline(sub32(x1, day),add32(y1, dax),add32(x1, dax),add32(y1, day),(short)j+49152); }
-                            else if (add32(mul32(sub32(x1, x2), sub32(*x, x2)), mul32(sub32(y1, y2), sub32(*y, y2))) < 0)
+                            else if (dot32(sub32(x1,x2),sub32(y1,y2),sub32(*x,x2),sub32(*y,y2)) < 0)
                                 { addclipline(add32(x2, day),sub32(y2, dax),sub32(x2, dax),sub32(y2, day),(short)j+49152); }
                         }
                     }
@@ -5240,10 +5254,10 @@ clipmove (long *x, long *y, long *z, short *sectnum,
         {
             lx = sub32(clipit[hitwall].x2, clipit[hitwall].x1);
             ly = sub32(clipit[hitwall].y2, clipit[hitwall].y1);
-            templong2 = add32(mul32(lx, lx), mul32(ly, ly));
+            templong2 = squared_length32(lx, ly);
             if (templong2 > 0)
             {
-                templong1 = add32(mul32(sub32(goalx, intx), lx), mul32(sub32(goaly, inty), ly));
+                templong1 = dot32(sub32(goalx,intx),sub32(goaly,inty),lx,ly);
 
                 if ((klabs(templong1)>>11) < templong2)
                     i = divscale20(templong1,templong2);
@@ -5324,14 +5338,14 @@ keepaway (long *x, long *y, long w)
     long dx, dy, ox, oy, x1, y1;
     char first;
 
-    x1 = clipit[w].x1; dx = (long)((unsigned long)clipit[w].x2-(unsigned long)x1);
-    y1 = clipit[w].y1; dy = (long)((unsigned long)clipit[w].y2-(unsigned long)y1);
-    ox = ksgn((long)(0UL-(unsigned long)dy)); oy = ksgn(dx);
+    x1 = clipit[w].x1; dx = sub32(clipit[w].x2, x1);
+    y1 = clipit[w].y1; dy = sub32(clipit[w].y2, y1);
+    ox = ksgn(neg32(dy)); oy = ksgn(dx);
     first = (klabs(dx) <= klabs(dy));
     while (1)
     {
-        if ((long)((unsigned long)dx*(unsigned long)((long)((unsigned long)*y-(unsigned long)y1))) > (long)((unsigned long)((long)((unsigned long)*x-(unsigned long)x1))*(unsigned long)dy)) return;
-        if (first == 0) *x = (long)((unsigned long)*x+(unsigned long)ox); else *y = (long)((unsigned long)*y+(unsigned long)oy);
+        if (mul32(dx, sub32(*y, y1)) > mul32(sub32(*x, x1), dy)) return;
+        if (first == 0) *x = add32(*x, ox); else *y = add32(*y, oy);
         first ^= 1;
     }
 }
@@ -5344,26 +5358,26 @@ raytrace (long x3, long y3, long *x4, long *y4)
     hitwall = -1;
     for(z=clipnum-1;z>=0;z--)
     {
-        x1 = clipit[z].x1; x2 = clipit[z].x2; x21 = (long)((unsigned long)x2-(unsigned long)x1);
-        y1 = clipit[z].y1; y2 = clipit[z].y2; y21 = (long)((unsigned long)y2-(unsigned long)y1);
+        x1 = clipit[z].x1; x2 = clipit[z].x2; x21 = sub32(x2, x1);
+        y1 = clipit[z].y1; y2 = clipit[z].y2; y21 = sub32(y2, y1);
 
-        topu = (long)((unsigned long)x21*(unsigned long)((long)((unsigned long)y3-(unsigned long)y1))-(unsigned long)((long)((unsigned long)x3-(unsigned long)x1))*(unsigned long)y21); if (topu <= 0) continue;
-        if ((long)((unsigned long)x21*(unsigned long)((long)((unsigned long)*y4-(unsigned long)y1))) > (long)((unsigned long)((long)((unsigned long)*x4-(unsigned long)x1))*(unsigned long)y21)) continue;
-        x43 = (long)((unsigned long)*x4-(unsigned long)x3); y43 = (long)((unsigned long)*y4-(unsigned long)y3);
-        if ((long)((unsigned long)x43*(unsigned long)((long)((unsigned long)y1-(unsigned long)y3))) > (long)((unsigned long)((long)((unsigned long)x1-(unsigned long)x3))*(unsigned long)y43)) continue;
-        if ((long)((unsigned long)x43*(unsigned long)((long)((unsigned long)y2-(unsigned long)y3))) <= (long)((unsigned long)((long)((unsigned long)x2-(unsigned long)x3))*(unsigned long)y43)) continue;
-        bot = (long)((unsigned long)x43*(unsigned long)y21-(unsigned long)x21*(unsigned long)y43); if (bot == 0) continue;
+        topu = sub32(mul32(x21, sub32(y3, y1)), mul32(sub32(x3, x1), y21)); if (topu <= 0) continue;
+        if (mul32(x21, sub32(*y4, y1)) > mul32(sub32(*x4, x1), y21)) continue;
+        x43 = sub32(*x4, x3); y43 = sub32(*y4, y3);
+        if (mul32(x43, sub32(y1, y3)) > mul32(sub32(x1, x3), y43)) continue;
+        if (mul32(x43, sub32(y2, y3)) <= mul32(sub32(x2, x3), y43)) continue;
+        bot = cross32(x43, x21, y43, y21); if (bot == 0) continue;
 
         cnt = 256;
         do
         {
             cnt--; if (cnt < 0) { *x4 = x3; *y4 = y3; return(z); }
-            nintx = (long)((unsigned long)x3+(unsigned long)scale(x43,topu,bot));
-            ninty = (long)((unsigned long)y3+(unsigned long)scale(y43,topu,bot));
+            nintx = add32(x3, scale(x43,topu,bot));
+            ninty = add32(y3, scale(y43,topu,bot));
             topu--;
-        } while ((long)((unsigned long)x21*(unsigned long)((long)((unsigned long)ninty-(unsigned long)y1))) <= (long)((unsigned long)((long)((unsigned long)nintx-(unsigned long)x1))*(unsigned long)y21));
+        } while (mul32(x21, sub32(ninty, y1)) <= mul32(sub32(nintx, x1), y21));
 
-        if ((long)((unsigned long)klabs((long)((unsigned long)x3-(unsigned long)nintx))+(unsigned long)klabs((long)((unsigned long)y3-(unsigned long)ninty))) < (long)((unsigned long)klabs((long)((unsigned long)x3-(unsigned long)*x4))+(unsigned long)klabs((long)((unsigned long)y3-(unsigned long)*y4))))
+        if (manhattan32(x3,y3,nintx,ninty) < manhattan32(x3,y3,*x4,*y4))
             { *x4 = nintx; *y4 = ninty; hitwall = z; }
     }
     return(hitwall);
@@ -5453,7 +5467,7 @@ pushmove (long *x, long *y, long *z, short *sectnum,
                             t = 0;
                         else
                         {
-                            daz2 = add32(mul32(dax, dax), mul32(day, day));
+                            daz2 = squared_length32(dax, day);
                             if (daz >= daz2) t = (1<<30); else t = divscale30(daz,daz2);
                         }
                         dax = add32(wal->x, mulscale30(dax,t));
@@ -5541,10 +5555,10 @@ rotatepoint(long xpivot, long ypivot, long x, long y, short daang, long *x2, lon
 
     dacos = sintable[(daang+2560)&2047];
     dasin = sintable[(daang+2048)&2047];
-    x = (long)((unsigned long)x-(unsigned long)xpivot);
-    y = (long)((unsigned long)y-(unsigned long)ypivot);
-    *x2 = (long)((unsigned long)dmulscale14(x,dacos,(long)(0UL-(unsigned long)y),dasin)+(unsigned long)xpivot);
-    *y2 = (long)((unsigned long)dmulscale14(y,dacos,x,dasin)+(unsigned long)ypivot);
+    x = sub32(x, xpivot);
+    y = sub32(y, ypivot);
+    *x2 = add32(dmulscale14(x,dacos,neg32(y),dasin), xpivot);
+    *y2 = add32(dmulscale14(y,dacos,x,dasin), ypivot);
 }
 
 initmouse()
@@ -6164,7 +6178,7 @@ printext256(long xpos, long ypos, short col, short backcol, char name[82], char 
 
 krand()
 {
-    randomseed = (long)((unsigned long)randomseed*27584621UL+1UL);
+    randomseed = add32(mul32(randomseed, 27584621), 1);
     return(((unsigned long)randomseed)>>16);
 }
 
@@ -6366,30 +6380,30 @@ setview(long x1, long y1, long x2, long y2)
 {
     long i, j;
 
-    windowx1 = x1; wx1 = (long)((unsigned long)x1<<12);
-    windowy1 = y1; wy1 = (long)((unsigned long)y1<<12);
-    windowx2 = x2; wx2 = (long)(((unsigned long)x2+1UL)<<12);
-    windowy2 = y2; wy2 = (long)(((unsigned long)y2+1UL)<<12);
+    windowx1 = x1; wx1 = shl32(x1, 12);
+    windowy1 = y1; wy1 = shl32(y1, 12);
+    windowx2 = x2; wx2 = shl32(add32(x2, 1), 12);
+    windowy2 = y2; wy2 = shl32(add32(y2, 1), 12);
 
-    xdimen = (long)((unsigned long)x2-(unsigned long)x1+1UL); halfxdimen = (xdimen>>1);
+    xdimen = add32(sub32(x2, x1), 1); halfxdimen = (xdimen>>1);
     xdimenrecip = divscale32(1L,xdimen);
-    ydimen = (long)((unsigned long)y2-(unsigned long)y1+1UL);
+    ydimen = add32(sub32(y2, y1), 1);
 
-    setaspect(65536L,(long)divscale16((long)((unsigned long)ydim*320UL),(long)((unsigned long)xdim*200UL)));
+    setaspect(65536L,(long)divscale16(mul32(ydim, 320),mul32(xdim, 200)));
 
     for(i=0;i<windowx1;i++) { startumost[i] = 1, startdmost[i] = 0; }
-    for(i=windowx1;i<=windowx2;i=(long)((unsigned long)i+1UL))
-        { startumost[i] = windowy1, startdmost[i] = (long)((unsigned long)windowy2+1UL); }
-    for(i=(long)((unsigned long)windowx2+1UL);i<xdim;i++) { startumost[i] = 1, startdmost[i] = 0; }
+    for(i=windowx1;i<=windowx2;i=add32(i, 1))
+        { startumost[i] = windowy1, startdmost[i] = add32(windowy2, 1); }
+    for(i=add32(windowx2, 1);i<xdim;i++) { startumost[i] = 1, startdmost[i] = 0; }
 
-    viewoffset = (long)((unsigned long)windowy1*(unsigned long)bytesperline + (unsigned long)windowx1);
+    viewoffset = add32(mul32(windowy1, bytesperline), windowx1);
 
     if ((stereomode) || (vidoption == 6))
     {
         ostereopixelwidth = stereopixelwidth;
-        xdimen = (long)((unsigned long)windowx2-(unsigned long)windowx1+1UL+((unsigned long)stereopixelwidth<<1)); halfxdimen = (xdimen>>1);
+        xdimen = add32(add32(sub32(windowx2, windowx1), 1), shl32(stereopixelwidth, 1)); halfxdimen = (xdimen>>1);
         xdimenrecip = divscale32(1L,xdimen);
-        setaspect((long)divscale16(xdimen,(long)((unsigned long)windowx2-(unsigned long)windowx1+1UL)),yxaspect);
+        setaspect((long)divscale16(xdimen,add32(sub32(windowx2, windowx1), 1)),yxaspect);
     }
 }
 
@@ -6411,12 +6425,12 @@ dosetaspect()
     if (xyaspect != oxyaspect)
     {
         oxyaspect = xyaspect;
-        j = (long)((unsigned long)xyaspect*320UL);
-        horizlookup2[(long)((unsigned long)horizycent-1UL)] = divscale26(131072,j);
-        for(i=(long)((unsigned long)ydim*4UL-1UL);i>=0;i--)
-            if (i != (long)((unsigned long)horizycent-1UL))
+        j = mul32(xyaspect, 320);
+        horizlookup2[sub32(horizycent, 1)] = divscale26(131072,j);
+        for(i=sub32(mul32(ydim, 4), 1);i>=0;i--)
+            if (i != sub32(horizycent, 1))
             {
-                horizlookup[i] = divscale28(1,(long)((unsigned long)i-((unsigned long)horizycent-1UL)));
+                horizlookup[i] = divscale28(1,sub32(i, sub32(horizycent, 1)));
                 horizlookup2[i] = divscale14(klabs(horizlookup[i]),j);
             }
     }
@@ -6424,17 +6438,17 @@ dosetaspect()
     {
         oxdimen = xdimen;
         oviewingrange = viewingrange;
-        xinc = mulscale32((long)((unsigned long)viewingrange*320UL),xdimenrecip);
+        xinc = mulscale32(mul32(viewingrange, 320),xdimenrecip);
         x = (long)((640UL<<16)-(unsigned long)mulscale1(xinc,xdimen));
         for(i=0;i<xdimen;i++)
         {
-            j = (x&65535); k = (x>>16); x = (long)((unsigned long)x+(unsigned long)xinc);
+            j = (x&65535); k = (x>>16); x = add32(x, xinc);
             if (j != 0) j = mulscale16((long)radarang[k+1]-(long)radarang[k],j);
             radarang2[i] = (short)(((long)radarang[k]+j)>>6);
         }
 //#ifdef SUPERBUILD
         for(i=1;i<16384;i++) distrecip[i] = divscale20(xdimen,i);
-        nytooclose = (long)((unsigned long)xdimen*2100UL);
+        nytooclose = mul32(xdimen, 2100);
         nytoofar = 16384*16384-1048576;
     }
 }
@@ -7020,9 +7034,9 @@ initfastcolorlookup(long rscale, long gscale, long bscale)
     for(i=64;i>=0;i--)
     {
         //j = (i-64)*(i-64);
-        rdist[i] = rdist[128-i] = (long)((unsigned long)j*(unsigned long)rscale);
-        gdist[i] = gdist[128-i] = (long)((unsigned long)j*(unsigned long)gscale);
-        bdist[i] = bdist[128-i] = (long)((unsigned long)j*(unsigned long)bscale);
+        rdist[i] = rdist[128-i] = mul32(j, rscale);
+        gdist[i] = gdist[128-i] = mul32(j, gscale);
+        bdist[i] = bdist[128-i] = mul32(j, bscale);
         j += 129-(i<<1);
     }
 
@@ -7054,25 +7068,25 @@ getclosestcol(long r, long g, long b)
     j = (long)((unsigned long)(r>>3)*FASTPALGRIDSIZ*FASTPALGRIDSIZ+(unsigned long)(g>>3)*FASTPALGRIDSIZ+(unsigned long)(b>>3)+FASTPALGRIDSIZ*FASTPALGRIDSIZ+FASTPALGRIDSIZ+1UL);
     mindist = min(rdist[coldist[r&7]+64+8],gdist[coldist[g&7]+64+8]);
     mindist = min(mindist,bdist[coldist[b&7]+64+8]);
-    mindist = (long)((unsigned long)mindist+1UL);
+    mindist = add32(mindist, 1);
 
     r = (long)(64UL-(unsigned long)r); g = (long)(64UL-(unsigned long)g); b = (long)(64UL-(unsigned long)b);
 
     retcol = -1;
     for(k=26;k>=0;k--)
     {
-        i = (long)((unsigned long)colscan[k]+(unsigned long)j); if ((colhere[i>>3]&pow2char[i&7]) == 0) continue;
+        i = add32(colscan[k], j); if ((colhere[i>>3]&pow2char[i&7]) == 0) continue;
         i = colhead[i];
         do
         {
-            pal1 = (char *)&palette[(long)((unsigned long)i*3UL)];
-            dist = gdist[(long)((unsigned long)pal1[1]+(unsigned long)g)];
+            pal1 = (char *)&palette[mul32(i, 3)];
+            dist = gdist[add32(pal1[1], g)];
             if (dist < mindist)
             {
-                dist = (long)((unsigned long)dist+(unsigned long)rdist[(long)((unsigned long)pal1[0]+(unsigned long)r)]);
+                dist = add32(dist, rdist[add32(pal1[0], r)]);
                 if (dist < mindist)
                 {
-                    dist = (long)((unsigned long)dist+(unsigned long)bdist[(long)((unsigned long)pal1[2]+(unsigned long)b)]);
+                    dist = add32(dist, bdist[add32(pal1[2], b)]);
                     if (dist < mindist) { mindist = dist; retcol = i; }
                 }
             }
@@ -7085,9 +7099,9 @@ getclosestcol(long r, long g, long b)
     pal1 = (char *)&palette[768-3];
     for(i=255;i>=0;i--,pal1=(char *)((unsigned long)pal1-3UL))
     {
-        dist = gdist[(long)((unsigned long)pal1[1]+(unsigned long)g)]; if (dist >= mindist) continue;
-        dist = (long)((unsigned long)dist+(unsigned long)rdist[(long)((unsigned long)pal1[0]+(unsigned long)r)]); if (dist >= mindist) continue;
-        dist = (long)((unsigned long)dist+(unsigned long)bdist[(long)((unsigned long)pal1[2]+(unsigned long)b)]); if (dist >= mindist) continue;
+        dist = gdist[add32(pal1[1], g)]; if (dist >= mindist) continue;
+        dist = add32(dist, rdist[add32(pal1[0], r)]); if (dist >= mindist) continue;
+        dist = add32(dist, bdist[add32(pal1[2], b)]); if (dist >= mindist) continue;
         mindist = dist; retcol = i;
     }
     return(retcol);
@@ -7753,11 +7767,14 @@ static long bakframeplace[4], bakxsiz[4], bakysiz[4];
 static long bakwindowx1[4], bakwindowy1[4];
 static long bakwindowx2[4], bakwindowy2[4];
 
+/* Up to four nested targets, with one shared backup of column limits.
+ * Tiles are transposed, so xsiz bounds ylookup and ysiz bounds the
+ * start arrays. Each pop uses the screen pitch, even for an inner tile. */
 setviewtotile(short tilenume, long xsiz, long ysiz)
 {
     long i, j;
 
-        //DRAWROOMS TO TILE BACKUP&SET CODE
+        // Save the current window and install the transposed tile.
     tilesizx[tilenume] = xsiz; tilesizy[tilenume] = ysiz;
     bakxsiz[setviewcnt] = xsiz; bakysiz[setviewcnt] = ysiz;
     bakvidoption[setviewcnt] = vidoption; vidoption = 2;
@@ -7790,7 +7807,7 @@ setviewback()
         k = bakxsiz[0];
     else
         k = max(bakxsiz[setviewcnt-1],bakxsiz[setviewcnt]);
-    j = 0; for(i=0;i<=k;i++) ylookup[i] = j, j += bytesperline;
+    j = 0; for(i=0;i<=k;i++) ylookup[i] = j, j = add32(j,bytesperline);
     setvlinebpl(bytesperline);
 }
 
@@ -7821,23 +7838,23 @@ preparemirror(long dax, long day, long daz, short daang, long dahoriz, short daw
 {
     long i, j, x, y, dx, dy;
 
-    x = wall[dawall].x; dx = (long)((unsigned long)wall[wall[dawall].point2].x-(unsigned long)x);
-    y = wall[dawall].y; dy = (long)((unsigned long)wall[wall[dawall].point2].y-(unsigned long)y);
-    j = (long)((unsigned long)dx*(unsigned long)dx + (unsigned long)dy*(unsigned long)dy); if (j == 0) return;
-    i = (long)((((unsigned long)dax-(unsigned long)x)*(unsigned long)dx + ((unsigned long)day-(unsigned long)y)*(unsigned long)dy)<<1);
-    *tposx = (long)(((unsigned long)x<<1) + (unsigned long)scale(dx,i,j) - (unsigned long)dax);
-    *tposy = (long)(((unsigned long)y<<1) + (unsigned long)scale(dy,i,j) - (unsigned long)day);
+    x = wall[dawall].x; dx = sub32(wall[wall[dawall].point2].x, x);
+    y = wall[dawall].y; dy = sub32(wall[wall[dawall].point2].y, y);
+    j = squared_length32(dx, dy); if (j == 0) return;
+    i = shl32(add32(mul32(sub32(dax, x), dx), mul32(sub32(day, y), dy)), 1);
+    *tposx = sub32(add32(shl32(x, 1), scale(dx,i,j)), dax);
+    *tposy = sub32(add32(shl32(y, 1), scale(dy,i,j)), day);
     *tang = (((unsigned long)getangle(dx,dy)<<1)-(unsigned long)(long)daang)&2047UL;
 
     mirbakdaz = daz; mirbakdasector = dasector;
     if ((daz > sector[dasector].ceilingz) && (daz < sector[dasector].floorz))
     {
             //Draw pink pixels on horizon to get mirror l&r bounds.
-        mirthoriz = (long)((unsigned long)scale((long)((unsigned long)dahoriz-100UL),(long)((unsigned long)windowx2-(unsigned long)windowx1),320)+(unsigned long)((long)((unsigned long)windowy1+(unsigned long)windowy2)>>1));
-        if ((long)((unsigned long)daz<<1) > (long)((unsigned long)sector[dasector].ceilingz+(unsigned long)sector[dasector].floorz))
-            mirthoriz = (long)((unsigned long)mirthoriz-1UL); else mirthoriz = (long)((unsigned long)mirthoriz+1UL);
+        mirthoriz = add32(scale(sub32(dahoriz, 100),sub32(windowx2, windowx1),320), add32(windowy1, windowy2)>>1);
+        if (shl32(daz, 1) > add32(sector[dasector].ceilingz, sector[dasector].floorz))
+            mirthoriz = sub32(mirthoriz, 1); else mirthoriz = add32(mirthoriz, 1);
         mirthoriz = min(max(mirthoriz,windowy1),windowy2);
-            clearbufbyte((long)((unsigned long)frameplace+(unsigned long)ylookup[mirthoriz]+(unsigned long)windowx1),(long)((unsigned long)windowx2-(unsigned long)windowx1+1UL),-1L);
+            clearbufbyte(add32(add32(frameplace, ylookup[mirthoriz]), windowx1),add32(sub32(windowx2, windowx1), 1),-1L);
     }
 }
 
@@ -7861,7 +7878,7 @@ completemirror()
 
     if (x2 >= x1)  //Flip window x-wise
     {
-        transarea += (x2-x1)*(windowy2-windowy1);
+        transarea = add32(transarea,mul32(x2-x1,windowy2-windowy1));
 
         ptr = (char *)frameplace+ylookup[windowy1]+windowx1;
         y1 = windowx2-windowx1-x2; x2 -= x1; y2 = x2+1;
@@ -7901,10 +7918,10 @@ getceilzofslope(short sectnum, long dax, long day)
 
     if (!(sector[sectnum].ceilingstat&2)) return(sector[sectnum].ceilingz);
     wal = &wall[sector[sectnum].wallptr];
-    dx = (long)((unsigned long)wall[wal->point2].x-(unsigned long)wal->x); dy = (long)((unsigned long)wall[wal->point2].y-(unsigned long)wal->y);
-    i = (long)((unsigned long)nsqrtasm((long)((unsigned long)dx*(unsigned long)dx+(unsigned long)dy*(unsigned long)dy))<<5); if (i == 0) return(sector[sectnum].ceilingz);
-    j = dmulscale3(dx,(long)((unsigned long)day-(unsigned long)wal->y),(long)(0UL-(unsigned long)dy),(long)((unsigned long)dax-(unsigned long)wal->x));
-    return((long)((unsigned long)sector[sectnum].ceilingz+(unsigned long)scale(sector[sectnum].ceilingheinum,j,i)));
+    dx = sub32(wall[wal->point2].x, wal->x); dy = sub32(wall[wal->point2].y, wal->y);
+    i = shl32(nsqrtasm(squared_length32(dx, dy)), 5); if (i == 0) return(sector[sectnum].ceilingz);
+    j = dmulscale3(dx,sub32(day, wal->y),neg32(dy),sub32(dax, wal->x));
+    return(add32(sector[sectnum].ceilingz, scale(sector[sectnum].ceilingheinum,j,i)));
 }
 
 getflorzofslope(short sectnum, long dax, long day)
@@ -7914,10 +7931,10 @@ getflorzofslope(short sectnum, long dax, long day)
 
     if (!(sector[sectnum].floorstat&2)) return(sector[sectnum].floorz);
     wal = &wall[sector[sectnum].wallptr];
-    dx = (long)((unsigned long)wall[wal->point2].x-(unsigned long)wal->x); dy = (long)((unsigned long)wall[wal->point2].y-(unsigned long)wal->y);
-    i = (long)((unsigned long)nsqrtasm((long)((unsigned long)dx*(unsigned long)dx+(unsigned long)dy*(unsigned long)dy))<<5); if (i == 0) return(sector[sectnum].floorz);
-    j = dmulscale3(dx,(long)((unsigned long)day-(unsigned long)wal->y),(long)(0UL-(unsigned long)dy),(long)((unsigned long)dax-(unsigned long)wal->x));
-    return((long)((unsigned long)sector[sectnum].floorz+(unsigned long)scale(sector[sectnum].floorheinum,j,i)));
+    dx = sub32(wall[wal->point2].x, wal->x); dy = sub32(wall[wal->point2].y, wal->y);
+    i = shl32(nsqrtasm(squared_length32(dx, dy)), 5); if (i == 0) return(sector[sectnum].floorz);
+    j = dmulscale3(dx,sub32(day, wal->y),neg32(dy),sub32(dax, wal->x));
+    return(add32(sector[sectnum].floorz, scale(sector[sectnum].floorheinum,j,i)));
 }
 
 getzsofslope(short sectnum, long dax, long day, long *ceilz, long *florz)
@@ -7931,11 +7948,11 @@ getzsofslope(short sectnum, long dax, long day, long *ceilz, long *florz)
     if ((sec->ceilingstat|sec->floorstat)&2)
     {
         wal = &wall[sec->wallptr]; wal2 = &wall[wal->point2];
-        dx = (long)((unsigned long)wal2->x-(unsigned long)wal->x); dy = (long)((unsigned long)wal2->y-(unsigned long)wal->y);
-        i = (long)((unsigned long)nsqrtasm((long)((unsigned long)dx*(unsigned long)dx+(unsigned long)dy*(unsigned long)dy))<<5); if (i == 0) return;
-        j = dmulscale3(dx,(long)((unsigned long)day-(unsigned long)wal->y),(long)(0UL-(unsigned long)dy),(long)((unsigned long)dax-(unsigned long)wal->x));
-        if (sec->ceilingstat&2) *ceilz = (long)((unsigned long)(*ceilz)+(unsigned long)scale(sec->ceilingheinum,j,i));
-        if (sec->floorstat&2) *florz = (long)((unsigned long)(*florz)+(unsigned long)scale(sec->floorheinum,j,i));
+        dx = sub32(wal2->x, wal->x); dy = sub32(wal2->y, wal->y);
+        i = shl32(nsqrtasm(squared_length32(dx, dy)), 5); if (i == 0) return;
+        j = dmulscale3(dx,sub32(day, wal->y),neg32(dy),sub32(dax, wal->x));
+        if (sec->ceilingstat&2) *ceilz = add32(*ceilz, scale(sec->ceilingheinum,j,i));
+        if (sec->floorstat&2) *florz = add32(*florz, scale(sec->floorheinum,j,i));
     }
 }
 
@@ -7945,12 +7962,12 @@ alignceilslope(short dasect, long x, long y, long z)
     walltype *wal;
 
     wal = &wall[sector[dasect].wallptr];
-    dax = (long)((unsigned long)wall[wal->point2].x-(unsigned long)wal->x);
-    day = (long)((unsigned long)wall[wal->point2].y-(unsigned long)wal->y);
+    dax = sub32(wall[wal->point2].x, wal->x);
+    day = sub32(wall[wal->point2].y, wal->y);
 
-    i = (long)(((unsigned long)y-(unsigned long)wal->y)*(unsigned long)dax-((unsigned long)x-(unsigned long)wal->x)*(unsigned long)day); if (i == 0) return;
-    sector[dasect].ceilingheinum = scale((long)(((unsigned long)z-(unsigned long)sector[dasect].ceilingz)<<8),
-                                                     nsqrtasm((long)((unsigned long)dax*(unsigned long)dax+(unsigned long)day*(unsigned long)day)),i);
+    i = sub32(mul32(sub32(y, wal->y), dax), mul32(sub32(x, wal->x), day)); if (i == 0) return;
+    sector[dasect].ceilingheinum = scale(shl32(sub32(z, sector[dasect].ceilingz), 8),
+                                                     nsqrtasm(squared_length32(dax, day)),i);
 
     if (sector[dasect].ceilingheinum == 0) sector[dasect].ceilingstat &= ~2;
                                                  else sector[dasect].ceilingstat |= 2;
@@ -7962,12 +7979,12 @@ alignflorslope(short dasect, long x, long y, long z)
     walltype *wal;
 
     wal = &wall[sector[dasect].wallptr];
-    dax = (long)((unsigned long)wall[wal->point2].x-(unsigned long)wal->x);
-    day = (long)((unsigned long)wall[wal->point2].y-(unsigned long)wal->y);
+    dax = sub32(wall[wal->point2].x, wal->x);
+    day = sub32(wall[wal->point2].y, wal->y);
 
-    i = (long)(((unsigned long)y-(unsigned long)wal->y)*(unsigned long)dax-((unsigned long)x-(unsigned long)wal->x)*(unsigned long)day); if (i == 0) return;
-    sector[dasect].floorheinum = scale((long)(((unsigned long)z-(unsigned long)sector[dasect].floorz)<<8),
-                                                  nsqrtasm((long)((unsigned long)dax*(unsigned long)dax+(unsigned long)day*(unsigned long)day)),i);
+    i = sub32(mul32(sub32(y, wal->y), dax), mul32(sub32(x, wal->x), day)); if (i == 0) return;
+    sector[dasect].floorheinum = scale(shl32(sub32(z, sector[dasect].floorz), 8),
+                                                  nsqrtasm(squared_length32(dax, day)),i);
 
     if (sector[dasect].floorheinum == 0) sector[dasect].floorstat &= ~2;
                                               else sector[dasect].floorstat |= 2;
@@ -7978,7 +7995,7 @@ owallmost(short *mostbuf, long w, long z)
     long bad, x, intx, inty, xcross, y, yy, yinc;
     long s1, s2, s3, s4, ix1, ix2, iy1, iy2, t, x1, x2;
 
-    z <<= 7;
+    z = shl32(z,7);
     s1 = mulscale20(globaluclip,yb1[w]); s2 = mulscale20(globaluclip,yb2[w]);
     s3 = mulscale20(globaldclip,yb1[w]); s4 = mulscale20(globaldclip,yb2[w]);
     bad = (z<s1)+((z<s2)<<1)+((z>s3)<<2)+((z>s4)<<3);
@@ -7994,15 +8011,15 @@ owallmost(short *mostbuf, long w, long z)
 
     if ((bad&12) == 12)
     {
-        clearbufbyte(&mostbuf[ix1],(ix2-ix1+1)*sizeof(mostbuf[0]),ydimen+(ydimen<<16));
+        clearbufbyte(&mostbuf[ix1],(ix2-ix1+1)*sizeof(mostbuf[0]),add32(ydimen,shl32(ydimen,16)));
         return(bad);
     }
 
     if (bad&3)
     {
-        t = divscale30(z-s1,s2-s1);
-        inty = yb1[w] + mulscale30(yb2[w]-yb1[w],t);
-        xcross = xb1[w] + scale(mulscale30(yb2[w],t),xb2[w]-xb1[w],inty);
+        t = divscale30(sub32(z,s1),sub32(s2,s1));
+        inty = add32(yb1[w],mulscale30(sub32(yb2[w],yb1[w]),t));
+        xcross = add32(xb1[w],scale(mulscale30(yb2[w],t),sub32(xb2[w],xb1[w]),inty));
 
         if ((bad&3) == 2)
         {
@@ -8018,25 +8035,25 @@ owallmost(short *mostbuf, long w, long z)
 
     if (bad&12)
     {
-        t = divscale30(z-s3,s4-s3);
-        inty = yb1[w] + mulscale30(yb2[w]-yb1[w],t);
-        xcross = xb1[w] + scale(mulscale30(yb2[w],t),xb2[w]-xb1[w],inty);
+        t = divscale30(sub32(z,s3),sub32(s4,s3));
+        inty = add32(yb1[w],mulscale30(sub32(yb2[w],yb1[w]),t));
+        xcross = add32(xb1[w],scale(mulscale30(yb2[w],t),sub32(xb2[w],xb1[w]),inty));
 
         if ((bad&12) == 8)
         {
             if (xb1[w] <= xcross) { iy2 = inty; ix2 = xcross; }
-            clearbufbyte(&mostbuf[xcross+1],(xb2[w]-xcross)*sizeof(mostbuf[0]),ydimen+(ydimen<<16));
+            clearbufbyte(&mostbuf[xcross+1],(xb2[w]-xcross)*sizeof(mostbuf[0]),add32(ydimen,shl32(ydimen,16)));
         }
         else
         {
             if (xcross <= xb2[w]) { iy1 = inty; ix1 = xcross; }
-            clearbufbyte(&mostbuf[xb1[w]],(xcross-xb1[w]+1)*sizeof(mostbuf[0]),ydimen+(ydimen<<16));
+            clearbufbyte(&mostbuf[xb1[w]],(xcross-xb1[w]+1)*sizeof(mostbuf[0]),add32(ydimen,shl32(ydimen,16)));
         }
     }
 
-    y = (scale(z,xdimenscale,iy1)<<4);
-    yinc = ((scale(z,xdimenscale,iy2)<<4)-y) / (ix2-ix1+1);
-    qinterpolatedown16short(&mostbuf[ix1],ix2-ix1+1,y+(globalhoriz<<16),yinc);
+    y = shl32(scale(z,xdimenscale,iy1),4);
+    yinc = sub32(shl32(scale(z,xdimenscale,iy2),4),y) / (ix2-ix1+1);
+    qinterpolatedown16short(&mostbuf[ix1],ix2-ix1+1,add32(y,shl32(globalhoriz,16)),yinc);
 
     if (mostbuf[ix1] < 0) mostbuf[ix1] = 0;
     if (mostbuf[ix1] > ydimen) mostbuf[ix1] = ydimen;
@@ -8055,30 +8072,31 @@ wallmost(short *mostbuf, long w, long sectnum, char dastat)
 
     if (dastat == 0)
     {
-        z = sector[sectnum].ceilingz-globalposz;
+        z = sub32(sector[sectnum].ceilingz,globalposz);
         if ((sector[sectnum].ceilingstat&2) == 0) return(owallmost(mostbuf,w,z));
     }
     else
     {
-        z = sector[sectnum].floorz-globalposz;
+        z = sub32(sector[sectnum].floorz,globalposz);
         if ((sector[sectnum].floorstat&2) == 0) return(owallmost(mostbuf,w,z));
     }
 
     i = thewall[w];
     if (i == sector[sectnum].wallptr) return(owallmost(mostbuf,w,z));
 
-    x1 = wall[i].x; x2 = wall[wall[i].point2].x-x1;
-    y1 = wall[i].y; y2 = wall[wall[i].point2].y-y1;
+    x1 = wall[i].x; x2 = sub32(wall[wall[i].point2].x,x1);
+    y1 = wall[i].y; y2 = sub32(wall[wall[i].point2].y,y1);
 
     fw = sector[sectnum].wallptr; i = wall[fw].point2;
-    dx = wall[i].x-wall[fw].x; dy = wall[i].y-wall[fw].y;
-    dasqr = krecipasm(nsqrtasm(dx*dx+dy*dy));
+    dx = sub32(wall[i].x,wall[fw].x); dy = sub32(wall[i].y,wall[fw].y);
+    dasqr = krecipasm(nsqrtasm(squared_length32(dx,dy)));
 
     if (xb1[w] == 0)
-        { xv = cosglobalang+sinviewingrangeglobalang; yv = singlobalang-cosviewingrangeglobalang; }
+        { xv = add32(cosglobalang,sinviewingrangeglobalang); yv = sub32(singlobalang,cosviewingrangeglobalang); }
     else
-        { xv = x1-globalposx; yv = y1-globalposy; }
-    i = xv*(y1-globalposy)-yv*(x1-globalposx); j = yv*x2-xv*y2;
+        { xv = sub32(x1,globalposx); yv = sub32(y1,globalposy); }
+    i = cross32(xv,yv,sub32(x1,globalposx),sub32(y1,globalposy));
+    j = cross32(x2,y2,xv,yv);
     if (klabs(j) > klabs(i>>3)) i = divscale28(i,j);
     if (dastat == 0)
     {
@@ -8090,14 +8108,16 @@ wallmost(short *mostbuf, long w, long sectnum, char dastat)
         t = mulscale15(sector[sectnum].floorheinum,dasqr);
         z1 = sector[sectnum].floorz;
     }
-    z1 = dmulscale24(dx*t,mulscale20(y2,i)+((y1-wall[fw].y)<<8),
-                         -dy*t,mulscale20(x2,i)+((x1-wall[fw].x)<<8))+((z1-globalposz)<<7);
+    z1 = add32(dmulscale24(mul32(dx,t),add32(mulscale20(y2,i),shl32(sub32(y1,wall[fw].y),8)),
+                           mul32(neg32(dy),t),add32(mulscale20(x2,i),shl32(sub32(x1,wall[fw].x),8))),
+               shl32(sub32(z1,globalposz),7));
 
     if (xb2[w] == xdimen-1)
-        { xv = cosglobalang-sinviewingrangeglobalang; yv = singlobalang+cosviewingrangeglobalang; }
+        { xv = sub32(cosglobalang,sinviewingrangeglobalang); yv = add32(singlobalang,cosviewingrangeglobalang); }
     else
-        { xv = (x2+x1)-globalposx; yv = (y2+y1)-globalposy; }
-    i = xv*(y1-globalposy)-yv*(x1-globalposx); j = yv*x2-xv*y2;
+        { xv = sub32(add32(x2,x1),globalposx); yv = sub32(add32(y2,y1),globalposy); }
+    i = cross32(xv,yv,sub32(x1,globalposx),sub32(y1,globalposy));
+    j = cross32(x2,y2,xv,yv);
     if (klabs(j) > klabs(i>>3)) i = divscale28(i,j);
     if (dastat == 0)
     {
@@ -8109,8 +8129,9 @@ wallmost(short *mostbuf, long w, long sectnum, char dastat)
         t = mulscale15(sector[sectnum].floorheinum,dasqr);
         z2 = sector[sectnum].floorz;
     }
-    z2 = dmulscale24(dx*t,mulscale20(y2,i)+((y1-wall[fw].y)<<8),
-                         -dy*t,mulscale20(x2,i)+((x1-wall[fw].x)<<8))+((z2-globalposz)<<7);
+    z2 = add32(dmulscale24(mul32(dx,t),add32(mulscale20(y2,i),shl32(sub32(y1,wall[fw].y),8)),
+                           mul32(neg32(dy),t),add32(mulscale20(x2,i),shl32(sub32(x1,wall[fw].x),8))),
+               shl32(sub32(z2,globalposz),7));
 
     s1 = mulscale20(globaluclip,yb1[w]); s2 = mulscale20(globaluclip,yb2[w]);
     s3 = mulscale20(globaldclip,yb1[w]); s4 = mulscale20(globaldclip,yb2[w]);
@@ -8128,20 +8149,20 @@ wallmost(short *mostbuf, long w, long sectnum, char dastat)
 
     if ((bad&12) == 12)
     {
-        clearbufbyte(&mostbuf[ix1],(ix2-ix1+1)*sizeof(mostbuf[0]),ydimen+(ydimen<<16));
+        clearbufbyte(&mostbuf[ix1],(ix2-ix1+1)*sizeof(mostbuf[0]),add32(ydimen,shl32(ydimen,16)));
         return(bad);
     }
 
     if (bad&3)
     {
             //inty = intz / (globaluclip>>16)
-        t = divscale30(oz1-s1,s2-s1+oz1-oz2);
-        inty = yb1[w] + mulscale30(yb2[w]-yb1[w],t);
-        intz = oz1 + mulscale30(oz2-oz1,t);
-        xcross = xb1[w] + scale(mulscale30(yb2[w],t),xb2[w]-xb1[w],inty);
+        t = divscale30(sub32(oz1,s1),sub32(add32(sub32(s2,s1),oz1),oz2));
+        inty = add32(yb1[w],mulscale30(sub32(yb2[w],yb1[w]),t));
+        intz = add32(oz1,mulscale30(sub32(oz2,oz1),t));
+        xcross = add32(xb1[w],scale(mulscale30(yb2[w],t),sub32(xb2[w],xb1[w]),inty));
 
         //t = divscale30((x1<<4)-xcross*yb1[w],xcross*(yb2[w]-yb1[w])-((x2-x1)<<4));
-        //inty = yb1[w] + mulscale30(yb2[w]-yb1[w],t);
+        //inty = add32(yb1[w],mulscale30(sub32(yb2[w],yb1[w]),t));
         //intz = z1 + mulscale30(z2-z1,t);
 
         if ((bad&3) == 2)
@@ -8159,30 +8180,30 @@ wallmost(short *mostbuf, long w, long sectnum, char dastat)
     if (bad&12)
     {
             //inty = intz / (globaldclip>>16)
-        t = divscale30(oz1-s3,s4-s3+oz1-oz2);
-        inty = yb1[w] + mulscale30(yb2[w]-yb1[w],t);
-        intz = oz1 + mulscale30(oz2-oz1,t);
-        xcross = xb1[w] + scale(mulscale30(yb2[w],t),xb2[w]-xb1[w],inty);
+        t = divscale30(sub32(oz1,s3),sub32(add32(sub32(s4,s3),oz1),oz2));
+        inty = add32(yb1[w],mulscale30(sub32(yb2[w],yb1[w]),t));
+        intz = add32(oz1,mulscale30(sub32(oz2,oz1),t));
+        xcross = add32(xb1[w],scale(mulscale30(yb2[w],t),sub32(xb2[w],xb1[w]),inty));
 
         //t = divscale30((x1<<4)-xcross*yb1[w],xcross*(yb2[w]-yb1[w])-((x2-x1)<<4));
-        //inty = yb1[w] + mulscale30(yb2[w]-yb1[w],t);
+        //inty = add32(yb1[w],mulscale30(sub32(yb2[w],yb1[w]),t));
         //intz = z1 + mulscale30(z2-z1,t);
 
         if ((bad&12) == 8)
         {
             if (xb1[w] <= xcross) { z2 = intz; iy2 = inty; ix2 = xcross; }
-            clearbufbyte(&mostbuf[xcross+1],(xb2[w]-xcross)*sizeof(mostbuf[0]),ydimen+(ydimen<<16));
+            clearbufbyte(&mostbuf[xcross+1],(xb2[w]-xcross)*sizeof(mostbuf[0]),add32(ydimen,shl32(ydimen,16)));
         }
         else
         {
             if (xcross <= xb2[w]) { z1 = intz; iy1 = inty; ix1 = xcross; }
-            clearbufbyte(&mostbuf[xb1[w]],(xcross-xb1[w]+1)*sizeof(mostbuf[0]),ydimen+(ydimen<<16));
+            clearbufbyte(&mostbuf[xb1[w]],(xcross-xb1[w]+1)*sizeof(mostbuf[0]),add32(ydimen,shl32(ydimen,16)));
         }
     }
 
-    y = (scale(z1,xdimenscale,iy1)<<4);
-    yinc = ((scale(z2,xdimenscale,iy2)<<4)-y) / (ix2-ix1+1);
-    qinterpolatedown16short((long)&mostbuf[ix1],ix2-ix1+1,y+(globalhoriz<<16),yinc);
+    y = shl32(scale(z1,xdimenscale,iy1),4);
+    yinc = sub32(shl32(scale(z2,xdimenscale,iy2),4),y) / (ix2-ix1+1);
+    qinterpolatedown16short((long)&mostbuf[ix1],ix2-ix1+1,add32(y,shl32(globalhoriz,16)),yinc);
 
     if (mostbuf[ix1] < 0) mostbuf[ix1] = 0;
     if (mostbuf[ix1] > ydimen) mostbuf[ix1] = ydimen;
@@ -8353,7 +8374,7 @@ grouscan (long dax1, long dax2, long sectnum, char dastat)
 
 getpalookup(long davis, long dashade)
 {
-    return(min(max((long)((unsigned long)dashade+(unsigned long)(davis>>8)),0),numpalookups-1));
+    return(min(max(add32(dashade, davis>>8),0),numpalookups-1));
 }
 
 parascan (long dax1, long dax2, long sectnum, char dastat, long bunch)
