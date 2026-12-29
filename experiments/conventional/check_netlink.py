@@ -43,7 +43,7 @@ ALIASES = {
     '_omessconnectindex_backing': '_fileoffs', 'printf_': 'print_runtime_message_',
     'send_packet_': 'sendpacket_', 'send_ready_packet_': 'sendpacket_',
     'simulate_network_interrupt_': 'simulateint_', 'disable_interrupts_': '_disable_',
-    'enable_interrupts_': '_enable_', '_ipx_send_event': '_ecbget',
+    'enable_interrupts_': '_enable_',
     '_network_id_byte': '_mypriority', '_transport': '_multioption',
     '_serial_uses_uart': '_hangup', '_ready_player_count': '_numplayers',
 }
@@ -51,7 +51,7 @@ IMAGES = {
     LEGACY: (10832, 872, 88, 'a1e9314ac4cdfd1b0a6ba4393ec446bda1ea492a815d601c4444e246217233c0'),
     CLIB105: (11392, 873, 82, '91d3abc196c08a6c2a08138734f0b68c02a5f13dabffc9da579189aa45006f6a'),
 }
-SIGNATURE = '5064afb85fc2a281b11881c18fa3e9f4588a76bbb2c12be67ff6c259990a51dd'
+SIGNATURE = 'b9d9cc9bb4db9aeeba50c69bd4e91d9784201b69b4ed12f5c7bc93b4af97479f'
 
 
 def check_heap(info, demo, *, linked_rejections):
@@ -160,10 +160,10 @@ def verify(stage, rekit, reference, controls=None):
     require(key in IMAGES, 'Unknown CLIB3R')
     header, count, host_size, digest = IMAGES[key]
     trial = Archive('netlink', UNITS, CRT, {'nethost.obj': (host_size, 0x12e83)},
-                    (19, 45, 156), direct=DIRECT, aliases=ALIASES, alias_files=('netalias.rsp',))
+                    (19, 45, 155), direct=DIRECT, aliases=ALIASES, alias_files=('netalias.rsp',))
     return check_link(stage, rekit, reference, controls, trial, header=header, pages=6,
                       count=count, cross=1, digest=digest, expected_signature=SIGNATURE,
-                      provider_counts=(155, 146), calls=62, linked_rejections=0)
+                      provider_counts=(154, 146), calls=62, linked_rejections=0)
 
 
 def check_link(stage, rekit, reference, controls, trial, *, header, pages, count,

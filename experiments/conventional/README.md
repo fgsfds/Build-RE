@@ -1905,7 +1905,8 @@ The [netlink target](makefile) compiles 17 consecutive units and uses
 [WLINK](netlink.rsp) links the archive, the two heap wrappers, the network
 defaults and a [link-only host](nethost.c). The host provides temporary
 storage and a formatter callback. Both network targets use the same
-[twelve aliases](netalias.rsp). Do not run these executables.
+[eleven aliases](netalias.rsp). The socket changer and IPX initializer
+refer to the receive block `_ecbget` directly. Do not run these executables.
 
 Use matching-decomp 2.5.211 or newer and the pinned Python dependencies
 for the optional verification. Run from the repository root. Repeat with
@@ -1926,7 +1927,7 @@ heap pair at 0x4478c adds ten bytes. Only two of those bytes are literal,
 so the verifier requires both cache calls to each wrapper to distinguish
 the correct placement from four other hits.
 
-WLINK resolves all 155 external names to the expected 146 distinct
+WLINK resolves all 154 external names to the expected 146 distinct
 providers or storage bases. The 62 internal calls and 14 internal CODE
 pointers retain their destinations, including the settings and serial port switch tables.
 The packet unit has 15 direct branches into a shared compiler return.
@@ -1984,9 +1985,9 @@ and 47 relative fields. Fifteen calls now resolve to other game objects,
 including seven to the network library. Every internal destination agrees
 by module and offset even though the three ranges move independently.
 
-The map confirms 72 public names and 349 referenced names. The verifier
+The map confirms 72 public names and 348 referenced names. The verifier
 checks both [network](netalias.rsp) and [gameplay](syncbind.rsp) aliases,
-compares 348 external names across 333 providers and uses the two cache
+compares 347 external names across 333 providers and uses the two cache
 call pairs to rule out a second heap wrapper candidate in the linked image.
 The two clean links reproduced all loose objects and the executable.
 Only the 17 WLIB member timestamps differed. WLINK selected 64 CLIB3R

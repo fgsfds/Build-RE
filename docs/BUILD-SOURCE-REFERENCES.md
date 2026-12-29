@@ -1294,6 +1294,12 @@ All six calls match the Witchaven network object. Lot7P is a separate
 reconstruction, so the shared signature alone does not establish original
 source ownership.
 
+[IPX setup](../src/network/ipxctx.c) allocates `ecbget` first and
+`ecbput` 48 bytes later. The two pointer loads in the
+[socket changer](../src/fate/network_socket.c) reference `DS:0x18fde4`
+(receive). The [send routine](../src/network/netsend.c) sets the same
+two bytes in the other block through `DS:0x18fde0` when sending.
+
 Compiling the [group](../src/fate/network_initialize.c) with
 `/4r /s /or /bt=dos` in Watcom 10.0a and 10.5 produces the five publics at
 offsets 24, 293, 337, 362 and 1,324. Placing the socket close directly

@@ -17,8 +17,9 @@ links 11,891 bytes and 709 LE sites under both compiler kits. The packet
 unit now generates every shared exit. The cache calls the restored heap
 wrappers directly. Its last BSS pointer provides the start of the broadcast
 history guard. The verifier checks the adjacent storage, all four references
-to the first normal row and all 155 external names. The temporary host
-still supplies other DATA and a formatting callback.
+to the first normal row and all 154 external names. Socket changes and
+initialization now use the same receive pointer without a linker alias.
+The temporary host still supplies other DATA and a formatting callback.
 
 The [renderer trial](../experiments/conventional/README.md#linked-room-and-sprite-renderer)
 adds the seven VESA procedures immediately after the DPMI services. WCC386

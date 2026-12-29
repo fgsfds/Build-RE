@@ -1375,6 +1375,15 @@ with simulated interrupts and a bounded low-memory buffer. The [UART
 tests](../tools/check_serial_init.py) run 38 cases with the shared IPX
 return from the object. Together they detect six deliberate mutations.
 
+The [socket changer](../src/fate/network_socket.c) closes the previous
+socket and the requested socket, then opens the requested one. On failure
+only the port changes. On success the local address, the receive block
+and all 16 peer addresses change too. The [socket tests](../tools/check_network_socket.py)
+verify the 214 bytes and 17 LE fields, then run eight cases at two
+placements. They check both event blocks, interrupt arguments and return
+status, and detect four deliberate errors. All three INT 7Ah instructions
+remain inline.
+
 The [packet marker comparison](../tools/data/watcom-network-selector-transfer.json)
 assigns the two bytes of `mov es,ax` to Watcom. The other four bytes of
 the interrupt repair remain inline. The [selector tests](../tools/check_network_segments.py)

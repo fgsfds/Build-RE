@@ -36,7 +36,7 @@ ALIASES = {
     '_view_adjustment': '_player_horizon', '_map_sprite_type_by_status': '_frame_status_mask',
     '_show_2d_walls': '_show2dwall', '_show_2d_sprites': '_show2dsprite',
 }
-SIGNATURE = '1129ddeb45125c6a804f781a3fe14f767fc1b71e4f19092460b89917f9a26ae8'
+SIGNATURE = '24912ad0dcf795d62518d54b4548664e33ceb011868ac494234cf9589ec383a4'
 IMAGE = 'd800af8ea61ef1e77e38915769b527f8707666ed04a245f7ca2bd95a4d7fa9a2'
 
 
@@ -45,14 +45,14 @@ def verify(stage, rekit, reference, controls=None):
             'The input and overlay controls require the 10.0a kit')
     trial = Archive('syncplay', net.UNITS, CRT,
                     {'nethost.obj': (88, 0x16606), 'synchost.obj': (165, 0x1665e)},
-                    (32, 72, 349), direct={**UNITS, **net.DIRECT}, aliases=ALIASES,
+                    (32, 72, 348), direct={**UNITS, **net.DIRECT}, aliases=ALIASES,
                     control_paths={'inp100': 'wat100a/inp100.obj', 'ov100': 'wat100a/ov100.obj'},
                     library='netlink.lib', alias_files=('netalias.rsp', 'syncbind.rsp'))
     # Keep all 62 network calls and compare all 15 additional destinations
     # by object and local offset across the three separated gameplay ranges.
     return net.check_link(stage, rekit, reference, controls, trial, header=10832, pages=11,
                           count=1730, cross=0, digest=IMAGE, expected_signature=SIGNATURE,
-                          provider_counts=(348, 333), calls=77, linked_rejections=1)
+                          provider_counts=(347, 333), calls=77, linked_rejections=1)
 
 
 if __name__ == '__main__':

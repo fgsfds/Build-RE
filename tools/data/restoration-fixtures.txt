@@ -212,6 +212,7 @@ check_sendpacket --exe {exe} --object {build}/netinitc.obj --output {build}/send
 check_receivepacket --exe {exe} --production-object {build}/netinitc.obj --output {build}/receivepacket-behavior.json | netinitc
 check_netctrl --exe {exe} --object {build}/netinitc.obj --output {build}/netctrl-behavior.json | netinitc
 check_network_init --exe {exe} --build {build} --output {build}/network-init-behavior.json | initnet
+check_network_socket --exe {exe} --build {build} --output {build}/network-socket-behavior.json | ipxsock
 check_serial_init --exe {exe} --build {build} --output {build}/serial-init-behavior.json | initnet
 check_serial_output {exe} {build} | startcom comhandl
 check_serial_shutdown {exe} {build}/serstop.obj | serstop

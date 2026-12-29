@@ -1685,7 +1685,7 @@ DATA_OFFSETS.update({
     '_transport': 0x13cde,
     '_network_id_byte': 0x18fe0c,
     '_mycompaddr': 0x18fdc4,
-    '_ipx_send_event': 0x18fde4,
+    '_ecbget': 0x18fde4,
     '_ready_player_count': 0x13ce0,
     '_frame_state_12cd4': 0x12cd4,
     '_frame_state_12cd8': 0x12cd8,
