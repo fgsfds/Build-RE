@@ -1,0 +1,57 @@
+{
+  "inputs_sha256": "e7d5bdc167d51493aa385b16afc8f013fe3f41b30072378b17dc2d6bd208225e",
+  "images": {
+    "retail": {
+      "sha256": "55a286bd46720855a77ffee34d2ab48f67a2b46636e33c05b8e36474d2a395fe",
+      "modules": 95,
+      "code_bytes": 18280,
+      "data_bytes": 3137,
+      "bss_bytes": 531,
+      "relative_calls": 295,
+      "le_records": 505
+    },
+    "update": {
+      "sha256": "edf9d5a4c4e1e9da8b58319a4d1d11e9b43967f982c07bad4c462d2b27a60c8d",
+      "modules": 95,
+      "code_bytes": 18280,
+      "data_bytes": 3137,
+      "bss_bytes": 531,
+      "relative_calls": 295,
+      "le_records": 505
+    }
+  },
+  "build_library": {
+    "engine": {
+      "revision": 19961112,
+      "code_bytes": 119771,
+      "omf_fixups": 6367,
+      "le_sites": {
+        "retail-1.0": 5788,
+        "update": 5788
+      }
+    },
+    "cache1d": {
+      "revision": 19961207,
+      "code_bytes": 5518,
+      "omf_fixups": 367,
+      "le_sites": {
+        "retail-1.0": 292,
+        "update": 292
+      }
+    },
+    "mmulti": {
+      "revision": 19960904,
+      "code_bytes": 2320,
+      "omf_fixups": 172,
+      "le_sites": {
+        "retail-1.0": 155,
+        "update": 155
+      }
+    }
+  },
+  "mact_library": {
+    "modules": 9,
+    "code_bytes": 19996,
+    "omf_fixups": 1172
+  }
+}

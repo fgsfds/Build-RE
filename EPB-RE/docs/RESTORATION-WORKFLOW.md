@@ -1,0 +1,285 @@
+# Exact C restoration
+
+Restore on `main`. Keep both pinned executables exact, including LE relocation sites, classes, targets and order. The Watcom 10.5 startup identifies one library member. Determine compiler and flags per module from [measured evidence](reconstruction.md#build-inputs).
+
+Follow the repository [documentation policy](../AGENTS.md#documentation-rules) for note scope, brevity and evidence placement.
+
+## Matching-decomp
+
+Load the relevant skill only. Use `match-binary` for source,
+`compiler-forensics` for toolchain and unit boundaries, `decomp-recovery`
+for interrupted probes, `reconstruct-data` for storage and
+`verify-reconstruction` for attribution.
+
+For an independent LE check after validation, set `$skill` to the loaded
+matching-decomp `SKILL.md` path in PowerShell. Compare each image with its
+own [pins](../tools/inputs/versions.json).
+
+```powershell
+$scripts = (Resolve-Path -LiteralPath (Join-Path (Split-Path -Parent $skill) '../../scripts')).Path
+$rekit = Join-Path $scripts 'rekit.py'
+python -B $rekit le-summary out/retail-1.0/GAME.EXE
+python -B $rekit le-summary out/update/GAME.EXE
+```
+
+Keep the plugin out of construction. EPB checks determine acceptance.
+For reusable issues follow the plugin's `references/maintenance.md`.
+If unavailable, use local checks and flag missing evidence.
+
+## Project checks
+
+Qualify both GAME.EXE releases. Preserve the independent NASM or pinned
+OMF oracle, all section boundaries and ordered LE records. Keep startup
+and arbitrary leaf slices outside [C registration](#registration-and-storage).
+Review [provenance](reconstruction.md#binary-dependencies),
+[native link goals](reconstruction.md#conventional-build-migration)
+and [Build references](BUILD-SOURCE-REFERENCES.md). Look for relevant work
+in Deer-RE, Fate-RE, Blood-RE and Redneck-Rampage-RE. Run [the working loop](#working-loop)
+and check freshness with `doctor` before refreshing
+[measurements](C-RESTORATION-PROGRESS.md).
+
+Keep [attempts](C-RESTORATION-ATTEMPTS.md) to 2–4 sentences per verified
+blocker. Include the target, unusual flags, first reproducible mismatch,
+next distinct test and one evidence path when useful. Prefer executable
+checks and short edits in place. Include rationale, validation and limits
+in commit messages.
+
+Use the [TekWar and Witchaven comparisons](BUILD-SOURCE-REFERENCES.md#tekwar-and-witchaven)
+for matching Build routines. Check the caller, data layout and ordered
+bindings before adapting code. Preserve the original notices. These
+optional references add no build inputs or source credit.
+
+To reproduce the comparison, point `$tekwar` and `$whaven` at the pinned
+trees with original file bytes, and `$binaries` at the DOS archive's
+`binaries` directory. The [standalone checker](https://github.com/fgsfds/Fate-RE/blob/bd8d66ba2df291ff7b4780438cc1d3ecf661f80c/tools/compare_capstone_build.py) uses
+matching-decomp's `omf-candidates`. It records each public, its
+address and its resolved operands in ignored reports.
+
+```powershell
+python -B ../Fate-RE/tools/compare_capstone_build.py tools/data/capstone-build.json $binaries $tekwar $whaven --rekit $rekit --reports work/capstone-build
+```
+
+## Focused attempts
+
+With matching-decomp 2.5.248 or newer, run one lookup per family.
+
+```powershell
+python -B tools/restore.py context game_ui_screens absval crtlower --rekit $rekit
+```
+
+Pass only a trusted installation. The command loads its reporting helper,
+prints short rows and saves full JSON in ignored `work/contexts/`. Failed
+selectors remain visible and return nonzero. Omit `--rekit` for native JSON.
+Refresh after edits. With matching-decomp 2.5.250, identical display text
+can refer to an earlier summary. Check the saved records independently.
+
+Run small or exhaustive families in one pass. For a single flag profile
+where one match is enough, the plugin's `probe --pilot auto` runs all
+inputs below 64 and samples 16 otherwise. Put the control first. Resume
+without the pilot for full coverage. Count startup and resume time together.
+Keep the full gate on frozen inputs. Check cheap independent pins first
+and never reuse a focused result as acceptance evidence.
+
+Each production link checks the shared tool hashes and provenance once.
+It checks every requested unit's source dependencies and object digest,
+then binds the same bytes it hashed. The next target takes a fresh snapshot.
+Independent NASM sections run in up to four private worker directories
+and return in manifest order. Coverage assembles listings independently,
+including the runtime baselines replaced by C. DOSBox stays serialized.
+
+For AudioLib mixer changes, run `python -B tools/check_audio_mix.py --dependencies work/analysis-deps`
+with Unicorn installed there. It exercises all twelve entries at both
+release addresses. It uses no game data or audio devices.
+
+For [animation library](../src/mact/ANIMLIB.md) changes, probe
+`animlib animaux` together. Run
+`python -B tools/check_animlib.py --dependencies work/analysis-deps`
+against the current objects. It exercises the two layouts, page decoder,
+shared call targets and allocation paths with synthetic data.
+
+For HUD or display changes, probe
+`drawtile hudtiles hudammo hudammou hudindic display quotes netsync session clouds keyboard strfmt ltoa rtstrlen strcpy crtupper` together and run
+`python -B tools/check_hud.py --dependencies work/analysis-deps`.
+It checks the sprite arguments, palette lookup, scaling, inventory
+and weapon counters with the compiled formatting adapter. The layout
+cases also check redraw masks and the four scaled edges of each patch.
+The indicator cases cover signed decimal widths, all icon masks and
+score bars with sparse player lists through the compiled small-font renderer.
+The display checks cover large and small fonts, the four-message queue,
+timer state, exit packets, quote priority and sync diagnostics. Both the
+keypress and 2,400-tick timeout take the shared return in the quote renderer.
+The keyboard queue runs as compiled. In-memory callbacks supply input and
+observe rendering, packet processing and timer scheduling.
+The same test covers typed input, cloud scrolling and the shutdown sequence.
+In-memory hooks intercept file operations, the BIOS interrupt and process exit.
+
+The snapshot always contains full bindings, relocations and OMF placements.
+Without the plugin use `--details` for that depth. Compile related units
+once and test each registered placement with
+`python tools/restore.py probe absval crtlower --build work/probes`.
+
+For an isolated fixed-profile family use the plugin's `references/probes.md`.
+Start with a control and up to 15 spread variants. Use `omf-review` on
+standalone CODE+BSS objects or `diff` for a single pair. Add
+`--brief work/reports` for short output. Inspect full typed fixups before
+integration. Keep the project's pinned compiler runner and release checks.
+
+## Plan a batch
+
+Choose adjacent game, engine or runtime routines with shared callers, flags or storage.
+Try whole units first. Reuse measured compiler profiles and test another version
+only when a mismatch or independent evidence warrants it. Compare both releases.
+Group focused probes into one checkpoint of roughly 500–1,000 new compiler bytes,
+a coherent module, a linker milestone or 60–90 productive minutes. Stop earlier
+for risk, user direction or quota limits. Group reusable plugin fixes by checkpoint.
+
+## Choosing a matching C implementation
+
+Historical source and the pinned binary are complementary evidence; existing assembly is not a required starting point. Recover missing or misleading source directly from the binary, using callers and data consumers to establish boundaries, types and ABI. At the first mismatch distinguish load width/promotion, live-register allocation, scheduling, encoding and OMF symbol/addend errors. Read the relevant [stopped attempt](C-RESTORATION-ATTEMPTS.md) before another bounded probe.
+
+## Ghidra tools
+
+Prefer [ghidra-bundle](https://github.com/felipe-dos-santos81/ghidra-bundle) when available, with its LE/LX loader, DosToolbox and GhidraMCP/ReVa integrations. Check the installed components rather than assuming a bundle version or loader is present.
+
+1. Hash the original `GAME.EXE` and select retail/update against [versions.json](../tools/inputs/versions.json). A reconstructed executable is suitable only after independent verification against that pin; keep the analysis reference separate from changing build output.
+2. Import the executable with `lx-loader`. Verify 32-bit little-endian x86, object bases, permissions, entry point and relocated operands against the selected version. Use DosToolbox for the 16-bit DOS stub and interrupt context. Keep the 32-bit LE program separate.
+3. For a registered unit or runtime source, run `python tools/restore.py context <source-or-unit> --details`. For an unregistered historical object, consult [OMF layout](../tools/inputs/omf/layout.json) and its pinned module. Distinguish virtual addresses from object-relative bindings; compare loaded references with the original on-disk bytes and typed LE fixups.
+4. Start with a string, filename, dispatch slot or interrupt and follow cross-references through callers and consumers before naming code or fields. Derive widths, strides, bounds and units from accesses; trace script continuations and timer reset/state transitions. Match versions by normalized signatures only as a lead, then verify each image's hash and call paths.
+5. Use GhidraMCP/ReVa for bounded function, caller, reference and data queries. Keep endpoints on localhost: script tools execute inside Ghidra. Export only relevant pseudocode, bytes and evidence to ignored `work/`; label inferred names/types as hypotheses.
+
+An installed Ghidra with an LE/LX loader is the fallback when the bundle is unavailable. BinaryLoader is only for extracted raw spans with a recorded load base and relocation state, never the complete LE executable; such spans may omit callers or continuations. Optional REA/LLM drafts follow the same evidence rules and require a supported input format.
+
+EPB currently has no `context --reference`, `--dependencies`, `--ghidra-dir`, mapped-image exporter or `FateContext.java`. Do not copy Fate's headless packet commands, image names or offsets into this checkout. Use the verified LE import above until an EPB exporter is separately implemented and validated.
+
+Treat pseudocode as a hypothesis; only the placement and whole-image gates below qualify a C replacement.
+
+## Working loop
+
+1. Read `AGENTS.md`, the relevant matching-decomp guide, [stopped attempts](C-RESTORATION-ATTEMPTS.md), and the target's original callers/data consumers.
+2. Run `context`, derive the actual ABI/bounds/relocations, and keep a bounded hypothesis in ignored `work/<batch>/`. Retain source, flags, input/tool hashes, objects, logs and first meaningful differences. Reassess a hand-written hypothesis after three distinct failures. Keep unvisited variants available for a wider sweep.
+3. Register only a complete runtime section or complete pinned historical CODE section. Prefer defined C and truthful register contracts; preserve returning error handlers, faults, alias/store order and partial-register state. Count necessary machine boundaries as assembly.
+4. Run the complete placement probe, then rebuild both production images for acceptance. A size match, matched prefix or old output hash is insufficient.
+5. Refresh coverage when attribution changes. Keep only actionable blockers. Follow [publication](#publication) after an authorized push.
+
+```text
+python tools/restore.py context <source-or-unit> --details
+python tools/restore.py probe <unit> <another-unit> --build work/<batch>
+python tools/restore.py validate --build work/restoration-build
+python tools/restoration_coverage.py --write
+python tools/restoration_coverage.py --check
+```
+
+`validate` rebuilds both releases and checks the pinned sizes, SHA-256 values and LE records. Reserve `--full` for tooling changes and periodic regression gates. Serialize windowless DOSBox Staging sessions in this checkout. Confirm each process exits before the next launch. Skip gameplay smoke.
+
+Coverage runs `doctor` against the current inputs, compiled objects and both outputs. It defaults to `work/restoration-build`. Pass the same `--build` path to validation and coverage for an isolated checkpoint. Use `--write` after attribution changes to refresh the README, detailed counts and `current_targets` in the timing file. CI uses the read-only `--check`. Running with neither flag produces `work/code-inventory.json` without editing tracked files.
+
+## Registration and storage
+
+The authoritative registry is [restoration-units.json](../tools/data/restoration-units.json). Copy a relevant real entry after independently deriving the new target:
+
+- `source`: C path under `src/`, without `.c`; `name`: unique DOS alias, at most eight lowercase characters; `flags`: target-specific compiler profile.
+- Runtime placement: `source` identifies the NASM oracle; `address` disambiguates repeated placements. Outer `section` selects the compiled section.
+- Historical placements use `omf.sha256`, `omf.section` and `address` to identify the original section. Outer `section` selects the compiled section. Original objects remain hash-checked probe oracles.
+- Use `data_only: true` only for an entire relocation-free data member. Keep
+  the same section index, empty bindings and no instruction ranges. The
+  compiler must reproduce all segment and group definitions, public names,
+  one complete initialized contribution and any zero storage. Existing
+  consumers must prove each base. Only the compiled DATA enters the file.
+  Such units earn no CODE credit.
+- `bindings`: LE object number and object-relative offset, not a virtual address. Own global/private entry bindings must agree with compiled offsets. Caller searches must cover both address conventions.
+- `instruction_ranges`: ordered `[offset,length]` pairs covering only audited instructions; gaps are tables/padding. No arbitrary leaf slices, startup overlays or unqualified multi-section composition.
+- `data_sections` pairs compiled and original sections. Require matching
+  bytes, size, class, name and independently derived base and symbol bindings.
+  Original DATA remains in the image. The only supported fixups are ordered,
+  nonoverlapping absolute 32-bit pointers to named entries in the same
+  module's selected CODE. Compare group frames, slots, names, unique entry
+  offsets and original addresses. Reject addends, external callbacks and
+  additional or missing records.
+- `bss_sections`: opt-in pairs of original/compiled BSS sections. Require matching complete public/private definitions and zero extents, no relocations, an unambiguous native base, and an extent wholly beyond file-backed pages inside the original virtual object. This adds no storage and proves no C-level bounds or alias safety.
+
+A referenced owned nonempty DATA/BSS section cannot bypass its ownership gate through a local-symbol fixup. Inspect the actual schema in `tools/c_restoration.py`; do not copy Fate addresses or infer unsupported features.
+
+## Authored-instruction accounting
+
+For complete historical CODE or an explicitly addressed runtime section, a placement's `inline_assembly` has exactly:
+
+| Field | Meaning |
+| --- | --- |
+| `sources` | Every transitive source/header SHA-256, with CRLF normalized to LF. |
+| `declarations` | `path:aux_name` hashes from `tools/inline_audit.py`. |
+| `code_sha256` | Complete unbound compiled CODE hash. |
+| `ranges` | Ordered `{offset,bytes,declaration}` records; include entire relocation operands. |
+
+Manually map every authored declaration/site and distinguish compiler routing from literal instructions. Pins must cover all declarations, stay inside instruction ranges and never cut an operand. Source/header/code changes require fresh review and pins. Unsupported/raw/computed assembly stays conservatively unqualified; native continued/semicolon-free pragmas are still detected. Runtime audits also require `instruction_ranges`; their instruction/data totals must agree with the native NASM listing. Unaudited mixed replacements retain conservative whole-section accounting.
+
+Coverage separates compiler C, standalone assembly, authored inline assembly, unaudited mixed risk, data/padding and opaque historical CODE. `c_from_omf` is already included in `c`. Neither original object provenance nor a partial research ledger grants C credit.
+
+Keep assembly when historical source or an instruction-level machine contract
+supports it. Difficult C matching alone is insufficient. In
+[hardware.asm](../src/hardware.asm), timer routines
+save EAX and EDX across RDTSC, x87 control words set precision, and the gameport loop
+depends on interrupt state and I/O timing. Exclude the two alignment gaps.
+Keep those instructions and the historical [Build rasterizer](BUILD-SOURCE-REFERENCES.md#writable-rasterizer).
+Its repeated XCHG and NOP alignment sequences and skipped jump padding are
+excluded. The single NOP in the horizontal loop executes. Include only
+validated sites of the named Build helpers in `RETAINED_INLINE` for the
+cache and network modules. They remain inline assembly in the source counts.
+Keep the [verified Watcom assembly](reconstruction.md#watcom-runtime-sources)
+for its original machine contracts. Recheck complete segment layout and fixups
+when adapting a runtime include. Charge all remaining standalone and inline
+instructions to reconstruction pending review.
+Precompiled CODE stays out of both assembly rows and C.
+
+## Useful compiler rules
+
+- Qualify flags per module. `/5r /s /ot /or /bt=dos /mf /r` matches the game random utility; `/mf` also preserves its original OMF group frames where `/ms` only matched final bytes. `/ol` matters for MPU polling loops. `/of+` forces EBP; `/of` alone does not.
+- `inp/outp/inpw/outpw` and `_disable` have matched native instructions. `_enable` adds CLD. Word-output engine substitution is qualified separately; byte setup still differs.
+- Register-only aux identities emit no authored instructions, but do not reserve a register across C temporaries. Prove each producer, all consumed bits and every intervening operation/callee. A byte result is not an initialized full word. Never assign/read a C scalar in different arguments of one call.
+- Initialized unions/byte views can preserve partial-register phases. Do not invent high bits, unused operands, false clobbers or return types to influence allocation. EBP input auxiliaries are rejected in the recorded probes.
+- `__based(__segname("_CODE"))` selects current CODE; literal `_TEXT` creates another section and can introduce selector setup. CODE literals remain data. `#pragma data_seg("CONST","DATA")` can place named literals, subject to the normal ownership gate.
+- Preserve actual stack/FPU/FLAGS contracts. Paired PUSHF16/CLI/POPF16 boundaries change ESP by -2/+2 and require a fixed valid frame, balanced child calls, no unsafe ESP-relative C access while biased, and restoration on every returning path. Keep live DOS carry inside an audited boundary.
+- Compiler-widened loads do not alone prove a C overread: a valid halfword access within an eight-byte union can become a masked DWORD load. Conversely, early machine mismatch does not justify an oversized `memcmp` source span.
+
+## Read-only triage
+
+Run the project checks first. Use deterministic comparisons on the complete
+reports. Check each release and search separately. Exclude its unchanged
+controls from new matches. Count compiler rejects and unvisited inputs
+separately from mismatches. A short list of examples cannot rule out
+unshown matches. In matching-decomp 2.5.251 the compact OMF review counts
+all equal inputs including controls and shows how many groups are displayed.
+
+For unresolved failures, when delegation is authorized, use the personal
+Codex agent `ci_reader` (`gpt-6-luna`, low effort) in a fresh context.
+Group related errors in one short redacted handoff. Include the command,
+exit status, observed counts, missing evidence, first error and one question.
+For CI include the full SHA, run link, latest attempt and required jobs.
+Ask for a likely cause and evidence location. Check the answer against the
+full report. If unavailable, inspect locally. Keep the helper read-only
+and optional. It inherits the parent's permissions.
+
+## Publication
+
+Poll with a watcher or API. Keep missing workflows, skipped jobs and
+failures distinct. The integrator verifies the current push and decides
+whether to rerun. Never delegate credentials or publishing.
+
+Check [Build and verify EPB](../.github/workflows/build.yml) and its `build` job.
+For authorized pushes query the exact SHA with the GitHub API. Follow
+pagination for push runs, jobs in the current attempt, check runs and
+commit statuses. If results are unexpectedly empty, compare `head_sha` in
+unfiltered runs. A PR result cannot confirm a push. An aggregate pending
+status with zero contexts shows no active job.
+
+Keep live run and job IDs. Poll every 30–60 seconds through completion
+or a real deadline. Report failures and any missing, skipped or pending
+required checks. A timeout leaves observation incomplete. Do not retry,
+cancel or comment without authorization.
+
+## Evidence and tools
+
+Use [actual completion times](C-RESTORATION-HISTORY.json) and C gains across both releases for approximate remaining time. Include zero-credit research, tests and CI overhead, subtract recorded pauses and state uncertainty. A docs-only update creates no restoration timing sample.
+
+The build cache checks transitive sources/headers, flags, compiler/runner identities, commands, timezone, logs and object hashes; failed compiles cannot reuse an earlier success. Inputs must stay stable through acceptance. Headers are flattened by DOS basename; conflicts and unresolved/computed includes fail. Compare code/relocations rather than assuming whole OMF files are timestamp-stable.
+
+NASM, Watcom, W32RUN and DOSBox identities/licenses are pinned in [inputs.sha256](../tools/inputs.sha256). The recovery/runner tooling was adapted from Fate-RE `c89786694055b284ea2d57598e44ebbc02cb3bf9`; normal builds need no original Watcom media. Keep detailed logs in `work/`, successful contracts beside source, failed next-step clues in [attempts](C-RESTORATION-ATTEMPTS.md), and shared-engine reproduction in [source references](BUILD-SOURCE-REFERENCES.md).

@@ -1,0 +1,293 @@
+# Shared source references
+
+Use historical source for algorithms/types/compiler idioms, then verify EPB's complete bytes and relocations. Preserve donor notices and licenses. Source similarity alone grants no C credit.
+
+## Build engine
+
+[gamesrc-ver-recreation/build](https://github.com/gamesrc-ver-recreation/build/tree/88ffca1bdb8d93c731f6d02e62ae5119393bc73b)
+reproduces three EPB C modules from different revisions. Use the per-module
+`LIBVER_BUILDREV` below with Watcom 10.5, `/4r /s /or /bt=dos` and the original
+headers. These are matching source profiles, not proven dates of EPB's build.
+
+| Source | Revision | CODE bytes | OMF fixups | LE sites per release |
+| --- | --- | ---: | ---: | ---: |
+| `MMULTI.C` | `19960904` | 2,320 | 172 | 155 |
+| `CACHE1D.C` | `19961207` | 5,518 | 367 | 292 |
+| `ENGINE.C` | `19961112` | 119,771 | 6,367 | 5,788 |
+
+All three match the complete loaded sections, public and local definitions,
+externals, typed fixups and both releases' linked bytes and ordered LE records.
+The [network](../src/build/mmulti.c) and [cache](../src/build/cache1d.c)
+modules adapt those revisions and their `PRAGMAS.H` primitives under the
+[Build license](../BUILDLIC.TXT).
+Both releases replace the CODE in `mmulti.c-35ad545dcfd3.obj`. The similarly named
+`MMULTI.OBJ-de0761db5789.obj` supplies only 17 bytes of initialized data.
+The four leading bytes in network CODE are a delimiter initializer.
+In CACHE1D, `initgroupfile` returns through the epilogue of `suckcache`.
+Trace the shared return when checking instruction ranges. The engine match
+remains a research result pending the C and inline audits.
+
+### Local Build library
+
+The [WMAKE stage](reconstruction.md#native-core-link) builds the three
+members above without a Watcom header tree or reference objects. The
+[engine trial](../experiments/conventional/engine/engine.c) selects the
+November paths in `ENGINE.C`, `BUILD.H`, `PRAGMAS.H` and `VES2.H` from
+the pinned gamesrc revision. Each adapted file retains Ken Silverman's
+notice and the [Build license](../BUILDLIC.TXT) applies.
+
+Keep both operands of Watcom's `:>` operator parenthesized in
+[builddos.h](../experiments/conventional/engine/builddos.h). Otherwise
+`VBE_callESDI` loses both selector fixups. Matching-decomp's 10.5 BSS
+model placed the first 57 Build globals at phase 6 modulo 25. The
+`outpw` declaration and two ABI checks before those globals restore
+all 285 BSS offsets. This applies the [declaration-order approach](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/BSS_LAYOUT.md)
+with the page size measured for 10.5.
+
+The trial includes the 148 [arithmetic reviews](../tools/shared_engine_safety.py)
+and a compiler intrinsic for the 15 word-port writes. In this revision
+the mirror fill argument is `-1L`. Production keeps the pinned engine
+object while the remaining arithmetic, capacity and caller contracts
+are reviewed.
+
+### Sector queue and geometry
+
+Each of the six sector walks appends a nonnegative neighbor only after
+checking for duplicates. A valid 1,024-sector map can require 1,024
+words. The original BSS puts 512 words of `clipsectorlist` immediately
+before 256 DWORDs of `colnext`. The latter now has a second view of
+512 words. `queued_sector` computes the flat DOS byte address **before**
+converting it to a pointer to a word in either object. This relies on
+the verified Watcom memory model, alignment and BSS order. It preserves
+the observed overwrite of palette links. Reinitialize the palette graph
+before relying on the conditional color lookup proof after such a walk.
+
+The separate clip-line and owner arrays hold 512 entries each. One
+nearby blocking wall contributes five lines. With room boundaries outside
+the search radius, 256 blocking face sprites contribute exactly 512.
+The next sprite writes two lines over `hitwalls` and the start of
+`permfifo`, and two owner words over `colhead`. The isolated CPU check
+reproduces this limit in both releases. The C contract requires at most
+512 lines and a trace count of 1 through 3. The engine does not enforce
+either bound. The overflow case is a binary observation outside that
+contract.
+
+The local trial also makes low-32-bit arithmetic explicit in `hitscan`,
+`neartag`, `pushmove`, `getzrange` and `clipmove`. Operands are converted
+to unsigned long before potentially wrapping sums, products, differences,
+negations and left shifts. Results use the verified Watcom signed conversion.
+The remaining tile span and repeat products fit a signed long because
+the tile dimensions are shorts and repeats are bytes. Angle indices
+are masked or require the original 0 through 2047 angle range. The
+assembly helpers retain their original divide faults and absolute value
+of INT_MIN.
+
+With Unicorn 2.1.4, the [geometry check](../tools/check_engine_geometry.py)
+first qualifies the whole object and both placements. It then exercises
+171 calls across 26 functions per release. Synthetic corridors cover every
+word of the 1,024-sector walk, translated coordinates across the signed
+boundary, truncated intersection fractions and the register and stack ABI.
+Projection checks cover both clipping planes, sloped ceilings and floors,
+wall ordering and one to nine columns of texture interpolation in both
+directions. Keep the perspective denominator nonzero at each interpolation
+anchor in `prepwall`. A zero denominator can leave a sample unset.
+
+[PowerSlave-RE's board and tile checks](https://github.com/fgsfds/PowerSlave-RE/blob/6dd1289238a835f162b8b47dc07e61a8cf6dfac0/experiments/conventional/btest.c)
+informed the in-memory fixtures. EPB uses version 7 maps with 40-byte
+sectors, 32-byte walls and 44-byte sprites. Saving walks the status lists.
+Loading rebuilds both lists and corrects the player's sector. The four
+tile views share one backup of the clipping columns and restore the
+screen pitch on each pop. The file and pitch callbacks are simulated.
+Use a completed WMAKE stage or the unmarked object from the inline audit.
+
+```text
+python tools/check_engine_geometry.py work/core-a/engine.obj --dependencies work/analysis-deps
+```
+
+### Local inline inventory
+
+The [engine audit](../tools/audit_build_inline.py) recompiles the local
+trial and checks the clean object at both placements. Two diagnostic
+passes then identify 1,008 expansions from 103 of the 200 active pragma
+bodies. The alternative copy routine in the block comment emits nothing.
+The 11,953 inline bytes break down as 1,935 in the engine, 8,593 in the
+arithmetic and memory header and 1,425 in the video header.
+
+The comparison pairs 33,175 instructions, including 29 branches widened
+across the two diagnostics. It checks all labels, ordered fixups, targets
+of the three drawvox switch tables and all other section contents. The
+104 table bytes and two alignment bytes stay outside instruction counts.
+These findings apply only to the local trial. The older independent
+engine review below has its own source and partial attribution.
+
+Use Capstone 5 and matching-decomp 2.5.255 with Python 3.12. The script
+writes both the manifest and ordered ranges to a fresh directory under
+`work/`. It checks the range digest. Never run marked objects.
+
+```text
+python tools/audit_build_inline.py --marker-script <plugin>/scripts/mark_watcom_aux.py
+```
+
+### Comparing the upstream sources
+
+To recheck all three, place the pinned upstream files under
+`work/build-source` with their original bytes. The script checks the Git
+blob IDs, runs one hidden compiler batch, then compares each module with
+its own EPB object. It writes `inputs.json` and `comparison.json` in a fresh
+`work/shared-engine` subdirectory. The report itself earns no C credit.
+
+```text
+python tools/qualify_shared_engine.py --build-revisions --sources work/build-source --headers <Watcom-10.5-H-directory>
+```
+
+### Writable rasterizer
+
+The [NASM source](../src/build/raster.asm) adapts
+[A_MASM/A.ASM](https://github.com/gamesrc-ver-recreation/build/blob/88ffca1bdb8d93c731f6d02e62ae5119393bc73b/A_MASM/A.ASM)
+with both the March 19 and April 19, 1996 paths enabled. The
+[Deer port](https://github.com/fgsfds/Deer-RE/blob/7923e4acf54de6a0ea4d12aff8dae40e0c8fa4e8/src/enginera/raster.asm)
+provides the NASM import conventions. EPB needs the earlier 44-entry interface
+and a writable paragraph-aligned `CODE` segment. Setup functions modify the
+loop operands by label. Changing operand widths can break those stores.
+
+The `rr` macro selects the register-destination encoding of register pairs.
+Five shortened forward jumps leave three bytes of padding each. Keep the
+wait before `ffree` and the short carry branch inside `tvlineasm2_`.
+Turbo Assembler 3.1 in its default single pass produced 5,957 bytes from the
+same upstream revision. This trial does not establish the original assembler.
+
+NASM resolves 45 local branches at assembly time. The remaining 402 symbolic
+operands must match their original sites, symbols and addends. The
+[binding check](../tools/build_raster.py) compares the full 6,037-byte
+section and LE records at both placements. Inspect them with
+`python tools/restore.py context raster --details`. The production link takes
+the new OMF payload. The old library member supplies verification evidence.
+
+### Independent engine reconstruction
+
+[Redneck-Rampage-RE](https://github.com/NBlood/Redneck-Rampage-RE/tree/4109fb04260eaaddf9ccfcd5ef42bcd355b5f353/enginerr), revision `4109fb04260eaaddf9ccfcd5ef42bcd355b5f353`, is the main lead. Its published ENGINE.OBJ and EPB's `engine.c-2d2fe0814835.obj` share the complete 119,771-byte CODE, SHA-256 `ee5a1046f35c42d7982a2662f8f0d37de043960005ede39acf9280495acc638b`; whole objects differ. The donor makefile specifies `/4r /s /or`.
+
+The accompanying source reproduces all five sections, 473 global/private definitions, 480 externals, 6,367 fixups, owned storage and both linked placements (5,788 LE sites each). The latest research profile has **148 scoped rewrites in 22 functions**, plus 15 compiler word-output sites. It remains **unregistered, with zero production C credit**. Arithmetic, memory, callers/initialization, public returns and complete emitted-assembly inventory are still integration gates.
+
+The qualifier pins six upstream files via `SOURCE_BLOBS` in [qualify_shared_engine.py](../tools/qualify_shared_engine.py), retains untouched seeds and verifies every adapted source/header/tool input. Use original Watcom headers, supplied separately. A connector can transcode Latin-1 comments to UTF-8: reverse that only if the recovered original bytes reproduce the pinned Git blob SHA-1.
+
+```text
+python tools/qualify_shared_engine.py --sources work/shared-engine/upstream --headers <Watcom-10.5-H-directory> --defined-arithmetic --word-output-intrinsic --line-info --preprocess
+python tools/audit_shared_engine.py --preprocessed <build>/engpp.obj --input-manifest <build>/inputs.json --line-object <build>/engine.obj --output <scratch-inventory.json>
+python tools/review_engine_lookups.py --build <build> --output <scratch-lookup-review.json>
+python tools/probe_visibility_capacity.py --dependencies work/analysis-deps --output <scratch-capacity.json>
+```
+
+Latest local profile: `work/shared-engine/compile-20261202T230654222520Z`. Scratch may be absent in another checkout; regenerate it. pycparser 3.12 and Unicorn 2.1.4 are optional research dependencies, not production dependencies. Never compile the parser's syntax-adapted analysis view. `/d1` line candidates are not authored boundaries; missing records/calls do not prove non-emission. `/d1+` changes CODE and is stopped.
+
+| Evidence | Keep/use |
+| --- | --- |
+| [Review](SHARED-ENGINE-REVIEW.json) | Current profile, qualification, remaining gates and regeneration references. |
+| [Sites](SHARED-ENGINE-SITES.json) | 53 manually identified spans /652 authored bytes in 14 functions; five additional zero-authored bodies. Still partial. |
+| [Intrinsics](SHARED-ENGINE-INTRINSICS.json) | Fifteen `outpw` sites; 30 candidate authored bytes removed per release, no production credit. |
+| [Lookups](SHARED-ENGINE-LOOKUPS.json) | All 4,096 root inputs, 4,352 initialized shifts and all 2^32 downstream lookup words locally bounded. API ordering remains open. |
+| [Capacity](SHARED-ENGINE-CAPACITY.json) | Native cansee returns success for 513 sectors after index512 overwrites colnext[0] low16. Preserve this continuation; do not cap or enlarge the worklist. |
+| [Colors](SHARED-ENGINE-COLORS.json) | Conditional 6-bit palette/query and unchanged-graph proof. The capacity witness can invalidate that graph condition. |
+
+Integer/address conversion modules establish the pinned flat32 representation only, not bounds/effective-type exemptions. Preserve native IDIV faults, INT_MIN absolute-value behavior, possible nontermination and ordered aliases. See [stopped engine probes](C-RESTORATION-ATTEMPTS.md#engine).
+
+## TekWar and Witchaven
+
+[willtate/tekwar](https://github.com/willtate/tekwar/tree/6fc2e2b6832dba70a2688254aa7608336182915f/SRC)
+and [willtate/whaven](https://github.com/willtate/whaven/tree/a2f1c658733d8f0e650bd7f2feed52a06cb5afa5/SRC)
+mirror [Les Bird's Capstone releases](https://lesbird.github.io/capstone/index.html).
+Use `TEKGAME.C` and `GAME.C` for the 14 common Watcom pragmas and their
+callers. Both releases carry identical `BUILD.H`, `ENGINE.OBJ`,
+`CACHE1D.OBJ` and `A.OBJ` files. They supply compiled engine routines
+alongside game source. Check the two `MULTI.OBJ` revisions separately.
+
+The [two-release comparison](../tools/data/capstone-build.json) locates
+twelve ranges with 1,097 bytes and 19 ordered fields per image. Nine
+`ENGINE.OBJ` entries cover 908 bytes. Start with the two box tests
+(460 bytes), then animation offsets, sprite insertion and removal,
+the previous wall, the mouse pair and 2D screen clearing. The older `A.OBJ` entry
+`SPRITEVLINE_` matches the 28-byte tail of EPB's [masked column](../src/build/raster.asm)
+at `MSPRITEVLINE_` (A.OBJ offset 2816). The two backward branches reach
+the preceding masked loop. EPB's ordinary `SPRITEVLINE_` at offset 2700
+uses different branch displacements. Exclude the four alignment bytes
+after the masked return. The [object checks](../tools/tests/test_capstone_build.py)
+also compare the preceding 32 bytes, including the test for color 255,
+so the entire 60-byte loop agrees.
+
+Witchaven's `MULTI.OBJ` corroborates the 89-byte table initializer and
+72-byte reverse scan in [mmulti.c](../src/build/mmulti.c).
+The store at `initcrc_+72` has addend −4. The load at `getcrc_+50`
+has addend zero. Both resolve to one table in LE object 3, at offset
+0x260a68 for retail and 0x2f2178 for the update. TekWar's network
+revision gives no additional match. Keep the 1996 module controls above
+for the surrounding code and storage.
+
+## Watcom runtime
+
+[Deer's CRT sources](https://github.com/fgsfds/Deer-RE/tree/7923e4acf54de6a0ea4d12aff8dae40e0c8fa4e8/src/runtime)
+and [per-member flags](https://github.com/fgsfds/Deer-RE/blob/7923e4acf54de6a0ea4d12aff8dae40e0c8fa4e8/src/conventional/runtime.mak)
+reproduce the 10.5 CLIB3R stream allocation, file opening, line input,
+environment and token routines and the MATH387R decimal conversions.
+Use the final `/5r` switch with `/ms /r /zp1`. The object member names
+and flags live in the [registry](../tools/data/restoration-units.json).
+
+Use the full 26-byte [BufferedStream](../src/runtime/crtfile.h) for table
+arithmetic, allocation and initialization. Only the first 20 bytes belong
+to the [Stream prefix](../src/runtime/crtstrm.h). The two linked `fgets`
+call sites in SoundScape and GUS MIDI pass 81 and 80 respectively.
+The historical routine requires a size of at least two.
+
+The same donor supplies the formatted-input scanner, near heap, DOS file
+and memory services, error mapping, string copy and case-insensitive
+comparison. The copy loop reads the second byte only when the first is
+nonzero. Its 28 authored bytes count as inline assembly. Put the forwarding functions
+before their implementations to let Watcom fold the public aliases at
+offset zero. Preserve the order in `nexpand.c`. Its first 56 bytes jump
+past the manager to a shared continuation.
+
+The [scanner](../src/runtime/scnf.c) uses the [reader state](../src/runtime/scanctx.h)
+with width at offset 12 and flags at 16. Its string and float paths share
+the tail at `0x419`. The 80-byte floating token buffer requires input
+that fits with the terminator. At early EOF or zero width the native
+integer reader checks a residual stack word. Neither sign changes the
+zero accumulator or writes a result. Check both paths when changing it.
+
+## Gravis UltraSound
+
+The GF1 modules in [src/audio](../src/audio) adapt
+[Deer-RE's Gravis reconstruction](https://github.com/fgsfds/Deer-RE/tree/7923e4acf54de6a0ea4d12aff8dae40e0c8fa4e8/src/audio).
+Use [its module flags](https://github.com/fgsfds/Deer-RE/blob/7923e4acf54de6a0ea4d12aff8dae40e0c8fa4e8/src/conventional/audio.mak)
+as a starting point with Watcom 10.5. Omit `/zq` so EPB can verify the diagnostic
+summary. Check complete CODE, private definitions, storage and symbolic fixups
+against EPB's `AUDIO_WF.LIB` members. Derive the final bindings for each EPB
+release independently.
+
+## Duke and AudioLib
+
+- Additional MACT aids at Duke revision `69037cb710a2017f55da983754fc72e225789cc0`: [utilities](https://github.com/abedegno/duke3d-1.3d/blob/69037cb710a2017f55da983754fc72e225789cc0/src/mact/util_lib.c) and [Pentium timing](https://github.com/abedegno/duke3d-1.3d/blob/69037cb710a2017f55da983754fc72e225789cc0/src/mact/penttime/penttime.c). The [EPB utility](../src/game/mactutil.c), [fixed-math](../src/math/mactmath.c), [Pentium timing](../src/game/penttime.c) and [keyboard](../src/game/keyboard.c) adaptations are accepted. See [attempts](C-RESTORATION-ATTEMPTS.md) for remaining gates.
+- [MACT vector counterpart](https://github.com/abedegno/duke3d-1.3d/blob/69037cb710a2017f55da983754fc72e225789cc0/src/mact/vector/vector-counterpart.c.txt), Git blob `3ee0423da1c94ebeedbeba8e3d0cd6ddeb223b2f`: modern GPL reconstruction, not historical VECTOR.C. Its documented optimization profile enabled ordinary C inlining for EPB; the accepted adaptation and ABI contracts are in [vector.c](../src/math/vector.c).
+- [vanilla_duke3D](https://github.com/fabiensanglard/vanilla_duke3D/tree/05ba48edb2da5b3256736039b03a853e1ea0ceef), revision `05ba48edb2da5b3256736039b03a853e1ea0ceef`: eight compared Build bodies (including getangle, inside, updatesector, slope queries and sprite insertion/deletion) match Redneck after comment/whitespace removal. No EPB whole-file equivalence is implied.
+- [Preserved Duke source](https://github.com/videogamepreservation/dukenukem3d/tree/ef609159bd352985a0c63734a11241d86c873fe5), revision `ef609159bd352985a0c63734a11241d86c873fe5`: MPU401.C and DPMI.C informed accepted modules. Exact donor identities, notices and GPL attribution live in [src/audio/SOURCE.md](../src/audio/SOURCE.md).
+- [LameDuke AudioLib](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/AUDIOLIB.md) supplied the GPL baseline for LL_MAN, DMA and DEBUGIO. The [source pins and EPB changes](../src/audio/SOURCE.md) cover all three. Both Watcom 10.0a and 10.0b reproduced the three CODE sections with the AudioLib optimization profile and local declarations. The pinned 10.5 build reproduces them with explicit integer promotion in DEBUGIO. These results establish compatible configurations. The original compiler revision remains open.
+- [Deer-RE AudioLib](https://github.com/fgsfds/Deer-RE/tree/e76de06fa3f7fe843dc22d96234d06680244b874/src/audio) uses an `AUDIO_WF.LIB` with SHA-256 `47d3f7d479eea7b68cc98a3d54fec35522f35f078b4a54b0ad86e00c06dc1a9a` containing all 67 EPB inputs from that archive. Its 1.1 profile is a better starting point for PITCH and SNDSRC. [Declaration ordering](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/BSS_LAYOUT.md) also matters on 10.5. Adding or removing one prototype before the SNDSRC globals changes the BSS order while preserving CODE. Verify the actual linked layout for each version.
+- [Literal padding](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/CONST_RESIDUE.md) can vary even when all string offsets match. Compare the whole pool, its consumers and each referenced offset. The [link controls](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/LINK2_REPORT.md) also distinguish per-contribution alignment from global order and stack size. Recheck those properties with EPB's own OMF records before changing WLINK options.
+- Same revision, `source/GAME.C` coords: blob `154460e100c45c464a88ba229bd80a1261070783`. Eleven rows, x=250 and multiplayer guard match EPB better than Redneck's seven-row version. `AM` means ammo_amount[GROW_WEAPON=11] in the donor, not aim_mode. Donor player stride911 differs from EPB1014; never import that layout wholesale. Short-color prototype trial emits777 versus713; current EPB caller ABI remains authoritative.
+- [Duke 3D GAME.C](https://github.com/videogamepreservation/dukenukem3d/blob/ef609159bd352985a0c63734a11241d86c873fe5/source/GAME.C)
+  (GPL-2.0-or-later) supplied the starting point for
+  [quotes.c](../src/game/quotes.c) and [netsync.c](../src/game/netsync.c).
+  EPB uses four chat slots, a packed 1,014-byte player record and one
+  transition screen. Keeping the three display routines together lets
+  Watcom share their epilogue. The two network help messages have identical
+  text at distinct addresses. Each release retains its own bindings.
+  The same source also informed [session.c](../src/game/session.c) and
+  [clouds.c](../src/game/clouds.c). EPB's exit path restores text mode
+  with the same two-byte BIOS interrupt as CACHE1D. The text editor uses
+  the keyboard queue and the upper-case helper. The intervening chat
+  dispatcher still differs in register allocation and remains in NASM.
+  [player.h](../src/game/player.h) shares the verified offsets for the
+  angle, quote fields, mode and palette across these units.
+- The earlier Duke AWE32.C omits InitMPU and starts lBankSizes at zero.
+  EPB uses the [AudioLib 1.1 adaptation](../src/audio/SOURCE.md) with
+  InitMPU and a starting value of 4050.
+
+Other starting points: [Blood-RE](https://github.com/NBlood/Blood-RE) and [commercial Duke sources](https://github.com/commercial-game-sources/duke_nukem_3d). They are references, not build dependencies. No unverified revision is treated as an EPB match.
