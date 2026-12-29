@@ -1,6 +1,6 @@
 # AudioLib source attribution
 
-The GPL implementations of `pitch.c`, `sndsrc.c`, `fx_man.c` and `music.c`
+The GPL implementations of `pitch.c`, `sndsrc.c`, `fx_man.c`, `music.c` and `irq.c`
 and the AudioLib device and dispatch headers come from
 [Deer-RE’s AudioLib 1.1 sources](https://github.com/fgsfds/Deer-RE/tree/e76de06fa3f7fe843dc22d96234d06680244b874/src/audio)
 and the [Apogee version reconstruction](https://github.com/gamesrc-ver-recreation/audiolib/tree/c363124d376d373441a21b3304eb44d32c0a69f7/SOURCE).
@@ -23,6 +23,14 @@ entries and the alignment before them. `music.c` keeps the last fade
 volume and the target volume distinct. Defining the target near the fade
 callback reproduces its offset at the start of the 64-byte BSS section.
 The build checks all six symbols, including the callback table.
+
+`irq.c` uses the shared DOS register declarations with the original
+Watcom far-pointer convention. The callback entry normalizes a possible
+16-bit stack with 17 bytes of audited inline assembly. The six-byte
+real-mode handler is built in DOS memory at runtime. Its two unaligned
+operands are packed fields. These six bytes are outside the executable
+CODE section. The callback register image preserves two padding bytes
+ahead of the far pointer. All eight BSS symbols retain their offsets.
 
 `ll_man.c`, `dma.c` and `debugio.c` adapt the GPL Apogee sources from
 [LameDuke reconstruction](https://github.com/missingno7/lameduke_recon/tree/c5e398ba1df143079191ee95f732b01f1dc3414e/src/audiolib).

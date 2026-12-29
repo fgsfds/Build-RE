@@ -23315,5 +23315,264 @@
         ]
       }
     }
+  },
+  {
+    "name": "irq",
+    "source": "audio/irq",
+    "flags": "/omaxnet /zp4 /5r /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "e647d088b8263325875b5bc804a97e31e2d7eac62c5f51bf1da96df0f5384205",
+          "section": 1
+        },
+        "address": 597648,
+        "section": 1,
+        "bindings": {
+          "_Regs": [
+            3,
+            2542432
+          ],
+          "int386_": [
+            1,
+            601670
+          ],
+          "_rmregs": [
+            3,
+            70192
+          ],
+          "_IRQ_Callback": [
+            3,
+            70246
+          ],
+          "__GETDS": [
+            1,
+            604092
+          ],
+          "_IRQ_ProtectedModeSelector": [
+            3,
+            2542476
+          ],
+          "_IRQ_ProtectedModeOffset": [
+            3,
+            2542472
+          ],
+          "_IRQ_RealModeSegment": [
+            3,
+            2542482
+          ],
+          "_IRQ_RealModeOffset": [
+            3,
+            2542480
+          ],
+          "_callback_x": [
+            1,
+            532240
+          ],
+          "_SegRegs": [
+            3,
+            2542460
+          ],
+          "int386x_": [
+            1,
+            601699
+          ],
+          "_IRQ_CallBackSegment": [
+            3,
+            2542484
+          ],
+          "_IRQ_CallBackOffset": [
+            3,
+            2542478
+          ],
+          "_IRQ_RealModeCode": [
+            3,
+            70252
+          ],
+          "D32DosMemAlloc_": [
+            1,
+            532112
+          ],
+          "@segment:_DATA": [
+            3,
+            70192
+          ],
+          "@segment:_BSS": [
+            3,
+            2542432
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            71
+          ],
+          [
+            72,
+            53
+          ],
+          [
+            128,
+            824
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/audio/irq.c": "c69b0a88dafea00414abee96aee17b2e7b1f078a4c9fa29d3213543a2c6b1196",
+            "src/runtime/dosregs.h": "1c4f4547ade57bd937cf6d216fcc71ea14475bb4747c0828abf5261dfb705b64",
+            "src/audio/irq.h": "1d602840fec1e71f634c580975cbfaf894e1c4a9588e80544a129bf455529f7b"
+          },
+          "declarations": {
+            "src/audio/irq.c:fixebp": "3b3768278c740e7793e2b7d681b5765afc37ac4b634ca4e354c4ed52c396088c"
+          },
+          "code_sha256": "6bc15b41f61cb887a0735a9feee8ea4a0f1332187d3c6b1190c01b8739207830",
+          "ranges": [
+            {
+              "offset": 149,
+              "bytes": "668cd30f02db0fbae31672050fb7e489e5",
+              "declaration": "src/audio/irq.c:fixebp"
+            }
+          ]
+        }
+      },
+      "update": {
+        "omf": {
+          "sha256": "e647d088b8263325875b5bc804a97e31e2d7eac62c5f51bf1da96df0f5384205",
+          "section": 1
+        },
+        "address": 586576,
+        "section": 1,
+        "bindings": {
+          "_Regs": [
+            3,
+            3138160
+          ],
+          "int386_": [
+            1,
+            590584
+          ],
+          "_rmregs": [
+            3,
+            70352
+          ],
+          "_IRQ_Callback": [
+            3,
+            70406
+          ],
+          "__GETDS": [
+            1,
+            593004
+          ],
+          "_IRQ_ProtectedModeSelector": [
+            3,
+            3138204
+          ],
+          "_IRQ_ProtectedModeOffset": [
+            3,
+            3138200
+          ],
+          "_IRQ_RealModeSegment": [
+            3,
+            3138210
+          ],
+          "_IRQ_RealModeOffset": [
+            3,
+            3138208
+          ],
+          "_callback_x": [
+            1,
+            521168
+          ],
+          "_SegRegs": [
+            3,
+            3138188
+          ],
+          "int386x_": [
+            1,
+            590613
+          ],
+          "_IRQ_CallBackSegment": [
+            3,
+            3138212
+          ],
+          "_IRQ_CallBackOffset": [
+            3,
+            3138206
+          ],
+          "_IRQ_RealModeCode": [
+            3,
+            70412
+          ],
+          "D32DosMemAlloc_": [
+            1,
+            521040
+          ],
+          "@segment:_DATA": [
+            3,
+            70352
+          ],
+          "@segment:_BSS": [
+            3,
+            3138160
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            71
+          ],
+          [
+            72,
+            53
+          ],
+          [
+            128,
+            824
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/audio/irq.c": "c69b0a88dafea00414abee96aee17b2e7b1f078a4c9fa29d3213543a2c6b1196",
+            "src/runtime/dosregs.h": "1c4f4547ade57bd937cf6d216fcc71ea14475bb4747c0828abf5261dfb705b64",
+            "src/audio/irq.h": "1d602840fec1e71f634c580975cbfaf894e1c4a9588e80544a129bf455529f7b"
+          },
+          "declarations": {
+            "src/audio/irq.c:fixebp": "3b3768278c740e7793e2b7d681b5765afc37ac4b634ca4e354c4ed52c396088c"
+          },
+          "code_sha256": "6bc15b41f61cb887a0735a9feee8ea4a0f1332187d3c6b1190c01b8739207830",
+          "ranges": [
+            {
+              "offset": 149,
+              "bytes": "668cd30f02db0fbae31672050fb7e489e5",
+              "declaration": "src/audio/irq.c:fixebp"
+            }
+          ]
+        }
+      }
+    }
   }
 ]
