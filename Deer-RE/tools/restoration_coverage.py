@@ -9,6 +9,7 @@ import emu387
 import runtime_layout
 import game_layout
 import mact_layout
+import memcheck_layout
 import engine110
 from link_enginera import MODULES, module_coverage
 from rdh import ROOT
@@ -222,8 +223,9 @@ It overlaps the source categories. WMAKE built {made:,} bytes ({made / total:.3%
 {linked - made:,} bytes assembled separately with NASM. The linked ranges
 cover {covered:,} of {sites:,} distinct relocation sites in code ({covered / sites:.3%}).
 The same site crossing a page boundary counts once. The second copies
-of `fmemcpy` and `strcpy`, {sum(game_layout.PREFIX_DATA.values()):,} bytes of game tables and delimiters, {embedded:,} bytes of
-embedded runtime data and the trial caller are excluded. The complete executable still uses the Python linker.
+of `fmemcpy` and `strcpy`, {sum(game_layout.PREFIX_DATA.values()):,} bytes of game tables and delimiters,
+the {len(memcheck_layout.GUARD_PATTERN)}-byte MemCheck guard pattern, {embedded:,} bytes of embedded runtime data
+and the trial caller are excluded. The complete executable still uses the Python linker.
 
 ### Build engine objects
 

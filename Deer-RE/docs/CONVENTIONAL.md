@@ -279,6 +279,32 @@ In the exact image, the drive routines and scanner call MemCheck's
 conventional trial currently links those calls directly to `SET386.OBJ`.
 The verifier resolves each call independently in both layouts.
 
+The [allocation checks](../src/mc_adjust_allocation.c) share one object
+with seven Pascal entries. The client sees the address after the leading
+guard and the size excluding both guards. The [record formatter](../src/mc_record_text.c)
+restores the allocation after formatting it. The two-byte test compares
+the first halfword directly. Wider tests use Watcom's far comparison.
+The [guard pattern](../src/mc_guard_pattern.c) occupies 16 bytes in a
+CODE-class segment. Verify the three original reads and exclude the
+entire pattern from instruction coverage.
+
+The [options parser](../src/mc_parse_options.c) looks up `MEMCHECK`.
+`FAST` sets a flag. Other values name an [options file](../src/mc_load_options_file.c)
+with a four-byte signature and 52 bytes of settings. An incomplete read
+returns an error. A complete read with a bad signature reports it without
+copying the settings or changing the read status. Keep the environment
+name and the default `MEMCHECK.LOG` filename in separate literal pools.
+Each has one initialized pointer and three following alignment bytes.
+
+Check the [log opener](../src/mc_log_open.c) against `fopen_` inside
+`FOPEN.OBJ` and the [options reader](../src/mc_read_options_block.c)
+against `open_` in `OPEN.OBJ`. [The native verifier](../tools/game_layout.py)
+checks the provider, public offset and original address for each runtime
+alias. The two [indentation entries](../src/mc_log_indent.c) share their
+output calls. The [context formatter](../src/mc_context.c) and allocation
+formatter use the same 80-byte buffer. The log stream and initialized flag
+occupy five bytes in a separate BSS object.
+
 [MemCheck error lookup](../src/mc_error_name.c) uses [20 packed strings](../src/mc_error_names.c)
 in 398 bytes and an 80-byte table of pointers. The log filename pointer
 immediately before that table is independent. Keep the [fallback message](../src/mc_unknown_error.c)

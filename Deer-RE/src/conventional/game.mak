@@ -7,6 +7,10 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       skipdump.obj initial.obj view.obj camera.obj resize.obj &
       keydefs.obj front.obj lvltext.obj lvlstate.obj lvlvars.obj &
       dpmitemp.obj dpmidef.obj &
+      mcadjust.obj mcmarkst.obj mcmkfile.obj mclctn.obj mcctx.obj &
+      mcrecord.obj mcdescr.obj mclgind.obj mclgopen.obj mclgclos.obj &
+      mcreadop.obj mcloadop.obj mcparse.obj mcpat.obj mclgvar.obj mcctxbuf.obj &
+      mchpmsg.obj mclgmsg.obj mcdpmsg.obj mcopmsg.obj mcvrmsg.obj mclogdef.obj mcenv.obj &
       mcerrnam.obj mcerrtab.obj mcundef.obj mcprtln.obj mclnfmt.obj &
       gameinit.obj chmenu.obj getmenu.obj escrel.obj resetmnu.obj &
       binscren.obj setfog.obj shotammo.obj riflammo.obj pistammo.obj bowammo.obj &
@@ -185,6 +189,56 @@ MCPTRFLAGS = /4r /s /os /zp1 /bt=dos
 MCNODE = /4r /s /of+ /os /ol /oa /zp1 /bt=dos
 MCFRAMEP = /4r /s /of+ /os /zp1 /zgp /bt=dos
 MCERRFLAGS = /4r /s /or /of+ /os /bt=dos
+MCBLOCK = /4r /s /of /os /zp1 /bt=dos
+MCSTACK = /4r /s /os /zp1 /zgp /bt=dos
+MCTREE = /4r /s /os /of /zgp /zp1 /bt=dos
+MCFORMAT = /4r /s /of /os /zp1 /zgp /bt=dos
+mcadjust.obj : mcadjust.c mcblock.h
+    wcc386 mcadjust.c $(MCBLOCK) /fo=$@
+mcmarkst.obj : mcmarkst.c mcstack.h mcrun.h
+    wcc386 mcmarkst.c $(MCSTACK) /fo=$@
+mcmkfile.obj : mcmkfile.c mctree.h handles.h
+    wcc386 mcmkfile.c $(MCTREE) /fo=$@
+mclctn.obj : mclctn.c mcformat.h mcblock.h mctext.h
+    wcc386 mclctn.c $(MCFORMAT) /fo=$@
+mcctx.obj : mcctx.c mcformat.h mcblock.h mctext.h
+    wcc386 mcctx.c $(MCFORMAT) /fo=$@
+mcrecord.obj : mcrecord.c mcformat.h mcblock.h mctext.h
+    wcc386 mcrecord.c $(MCFORMAT) /fo=$@
+mcdescr.obj : mcdescr.c mcformat.h mcblock.h
+    wcc386 mcdescr.c $(MCFRAME) /fo=$@
+mclgind.obj : mclgind.c mclogio.h mctext.h
+    wcc386 mclgind.c $(MCFRAME) /fo=$@
+mclgopen.obj : mclgopen.c mclogio.h
+    wcc386 mclgopen.c $(MCFRAME) /fo=$@
+mclgclos.obj : mclgclos.c mclogio.h
+    wcc386 mclgclos.c $(MCFRAME) /fo=$@
+mcreadop.obj : mcreadop.c mcopt.h
+    wcc386 mcreadop.c $(MCORDER) /fo=$@
+mcloadop.obj : mcloadop.c mcopt.h mctext.h
+    wcc386 mcloadop.c $(MCFRAME) /fo=$@
+mcparse.obj : mcparse.c mcopt.h mctext.h
+    wcc386 mcparse.c $(MCORDER) /fo=$@
+mchpmsg.obj : mchpmsg.c mctext.h
+    wcc386 mchpmsg.c $(MCFLAGS) /fo=$@
+mclgmsg.obj : mclgmsg.c mctext.h
+    wcc386 mclgmsg.c $(MCFLAGS) /fo=$@
+mcdpmsg.obj : mcdpmsg.c mctext.h
+    wcc386 mcdpmsg.c $(MCFLAGS) /fo=$@
+mcopmsg.obj : mcopmsg.c mctext.h
+    wcc386 mcopmsg.c $(MCFLAGS) /fo=$@
+mcvrmsg.obj : mcvrmsg.c mctext.h
+    wcc386 mcvrmsg.c $(MCFLAGS) /fo=$@
+mclogdef.obj : mclogdef.c mclogio.h
+    wcc386 mclogdef.c $(MCFLAGS) /fo=$@
+mcenv.obj : mcenv.c mcopt.h
+    wcc386 mcenv.c $(MCFLAGS) /fo=$@
+mclgvar.obj : mclgvar.c mclogio.h
+    wcc386 mclgvar.c $(MCFLAGS) /fo=$@
+mcctxbuf.obj : mcctxbuf.c mcformat.h mcblock.h
+    wcc386 mcctxbuf.c $(MCFLAGS) /fo=$@
+mcpat.obj : mcpat.c
+    wcc386 mcpat.c $(MCFLAGS) /fo=$@
 mcerrnam.obj : mcerrnam.c mcerror.h
     wcc386 mcerrnam.c $(MCERRFLAGS) /fo=$@
 mcerrtab.obj : mcerrtab.c mcerror.h

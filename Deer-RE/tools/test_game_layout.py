@@ -65,6 +65,11 @@ class GameLinkTests(TestCase):
         expanded = game.expand_game_objects(objects)
         self.assertEqual(set(expanded), set(game.CODE_STEMS) | set(game.STATE_UNITS.values()))
         for tag, start, size, entries in (
+                ("MCADJUST", 0x63A52, 263, [
+                    (0, "MC_ADJUST_ALLOCATION"), (39, "MC_UNADJUST_ALLOCATION"), (74, "MC_RAISE"),
+                    (110, "MC_WRITE_GUARD"), (137, "MC_WRITE_END_GUARD"),
+                    (167, "MC_TEST_GUARD"), (233, "MC_TEST_END_GUARD")]),
+                ("MCLGIND", 0x81738, 47, [(0, "MC_LOG_INDENT"), (32, "MC_LOG_DETAIL")]),
                 ("MCCHECK", 0x620E8, 92, [(0, "mc_is_checking_"), (55, "mc_slow_active_")]),
                 ("MCLOGEN", 0x88D12, 31, [(0, "mc_logging_enabled_"), (14, "mc_is_suppressed_"),
                                          (22, "mc_has_severity_")]),
@@ -372,6 +377,75 @@ class GameLinkTests(TestCase):
                 with patch.dict(bindings, {"USRHOOKS_FreeMem_": bindings["USRHOOKS_GetMem_"]}):
                     with self.assertRaisesRegex(ValueError, "Wrong audio hook"):
                         game.check_audio_imports(objects, audio)
+
+    def test_memcheck_runtime_targets_resolve_to_the_right_clib_public(self):
+        from link_libraries import members
+
+        library = conventional.INPUTS / "watcom/LIB386/DOS/CLIB3R.LIB"
+        archive = dict(members(library.read_bytes()))
+        objects = {member.upper(): archive[member] for member, _ in game.MC_RUNTIME.values()}
+        game.check_memcheck_imports(objects)
+        for unit, label in (("mc_log_open", "mc_open_stream_"),
+                            ("mc_make_tree_filename", "_mc_format_text"),
+                            ("mc_write_guard", "mc_write_bytes_"),
+                            ("mc_test_guard", "mc_compare_far_"),
+                            ("mc_test_guard", "_mc_guard_pattern"),
+                            ("mc_read_options_block", "mc_io_read_")):
+            bindings = control.C_SYMBOL_BINDINGS[unit]
+            obj, off = bindings[label]
+            with self.subTest(unit=unit, label=label), patch.dict(bindings, {label: (obj, off + 1)}):
+                with self.assertRaisesRegex(ValueError, "Wrong MemCheck target"):
+                    game.check_memcheck_imports(objects)
+        with patch.dict(game.ALIASES, {"mc_open_stream_": "open_"}):
+            with self.assertRaisesRegex(ValueError, "MemCheck provider"):
+                game.check_memcheck_imports(objects)
+
+    def test_guard_constants_are_data_even_in_a_code_segment(self):
+        payload = struct.pack("<4I", *([0xAEAFDFEA] * 4))
+        part = dict(name="MCPAT", cls="CODE", data=payload, initialized=b"\1" * 16)
+        parts = [None, *[dict(data=b"") for _ in range(4)], part]
+        compiled = payload, [], [None], parts, [(5, 0, "_mc_guard_pattern")]
+        self.assertEqual(control.guard_pattern_span(compiled),
+                         ("mc_guard_pattern", 0x629B5, payload, {}))
+        self.assertNotIn("mc_guard_pattern", {row[0] for row in control.CODE})
+        for change in (dict(initialized=b"\1" * 15 + b"\0"), dict(name="_TEXT"),
+                       dict(cls="DATA"), dict(data=bytes(16))):
+            with patch.dict(part, change), self.assertRaisesRegex(ValueError, "guard pattern"):
+                control.guard_pattern_span(compiled)
+
+    def test_memcheck_logging_and_context_storage(self):
+        for unit, size, labels in (
+                ("mc_context_bss", 80, [(5, 0, "_mc_context_buffer")]),
+                ("mc_log_bss", 5, [(5, 0, "_mc_log_stream"), (5, 4, "_mc_log_initialized")])):
+            data = dict(name="_BSS", cls="BSS", data=bytes(size), initialized=bytes(size))
+            obj = b"", [], [], [None] * 5 + [data], labels
+            self.assertEqual(control.game_bss_size(obj, unit), size)
+            labels[-1] = (5, labels[-1][1] + 1, labels[-1][2])
+            with self.assertRaisesRegex(ValueError, "offset"):
+                control.game_bss_size(obj, unit)
+        for stem, symbol in (("mc_context", "_mc_context_buffer"),
+                             ("mc_record_text", "_mc_context_buffer"),
+                             ("mc_log_open", "_mc_log_stream"), ("mc_log_close", "_mc_log_stream")):
+            bindings = control.C_SYMBOL_BINDINGS[stem]
+            game.check_bss_imports(stem, bindings)
+            with self.assertRaisesRegex(ValueError, "BSS target"):
+                game.check_bss_imports(stem, {symbol: (3, bindings[symbol][1] + 1)})
+
+    def test_memcheck_configuration_names_and_log_defaults(self):
+        for unit, key, address, literal, target in (
+                ("mc_environment", "_mc_environment", 0xB4850, b"MEMCHECK\0", 0x8C94),
+                ("mc_log_default", "_mc_log_filename", 0xB4CE0, b"MEMCHECK.LOG\0", 0x8D04)):
+            fields = [Fixup(4, 0, 4, 9, False, (1, 2), (0, 2), 0)]
+            parts = [None, dict(name="_TEXT")]
+            for name, text in (("CONST", literal), ("CONST2", b""), ("_DATA", bytes(4))):
+                parts.append(dict(name=name, cls="DATA", data=text, initialized=b"\1" * len(text)))
+            compiled = b"", fields, [None], parts, [(4, 0, key)]
+            strings, slot = control.string_table_spans(unit, compiled)
+            self.assertEqual(strings[1:3], (0xA0000 + target, literal))
+            self.assertEqual(slot[1:], (address, struct.pack("<I", target), {address: (7, 0, 3, target)}))
+            fields[0] = replace(fields[0], target=(0, 3))
+            with self.assertRaisesRegex(ValueError, "relocation"):
+                control.string_table_spans(unit, compiled)
 
     def test_memcheck_tree_entries_and_providers(self):
         for tag, symbol in (("MCCALL", "_handle_noop"), ("MCGUARD", "MC_USES_GUARDS"),

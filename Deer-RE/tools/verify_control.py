@@ -9732,7 +9732,6 @@ CODE_LAYOUT = (
             (0x61F95, 0x6920),
         )}),
     link_align("code_61f9b", 0x61f9b, 4),
-    ("mc_guard_pattern", memcheck_layout.PATTERN_BASE, 16, {}),
     ("mc_bootstrap_reset", 0x629C5, 136,
         {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                             for site, obj, target in (
@@ -10156,8 +10155,8 @@ C_SYMBOL_BINDINGS = {
 
     'mc_selector_description': {
         '_mc_format_text': (1, 417598),
-        '_mc_s_89a0': (3, 35232),
-        '_mc_s_89b1': (3, 35249),
+        '_mc_text_invalid_selector': (3, 35232),
+        '_mc_text_hex_value': (3, 35249),
         '_mc_selector_buffer': (3, 2354948),
         '_mc_selector_limit': (1, 508338),
         'mc_copy_text_': (1, 337538),
@@ -10167,17 +10166,17 @@ C_SYMBOL_BINDINGS = {
         '_mc_console_printf': (1, 417824),
         '_mc_exception_ip': (3, 53964),
         '_mc_registers': (3, 53984),
-        '_mc_s_89b6': (3, 35254),
-        '_mc_s_89be': (3, 35262),
-        '_mc_s_89e7': (3, 35303),
-        '_mc_s_8a10': (3, 35344),
-        '_mc_s_8a39': (3, 35385),
-        '_mc_s_8a55': (3, 35413),
-        '_mc_s_8a71': (3, 35441),
-        '_mc_s_8a8d': (3, 35469),
-        '_mc_s_8aa9': (3, 35497),
-        '_mc_s_8ac5': (3, 35525),
-        '_mc_s_8ae1': (3, 35553),
+        '_mc_text_exception_source': (3, 35254),
+        '_mc_text_eax_ebx_ecx': (3, 35262),
+        '_mc_text_edx_esi_edi': (3, 35303),
+        '_mc_text_eip_esp_ebp': (3, 35344),
+        '_mc_text_cs': (3, 35385),
+        '_mc_text_ds': (3, 35413),
+        '_mc_text_es': (3, 35441),
+        '_mc_text_fs': (3, 35469),
+        '_mc_text_gs': (3, 35497),
+        '_mc_text_ss': (3, 35525),
+        '_mc_text_flags': (3, 35553),
         'mc_selector_description_': (1, 466873),
     },
     'mc_exception_report': {
@@ -10189,17 +10188,17 @@ C_SYMBOL_BINDINGS = {
         '_mc_exception_number': (3, 53960),
         '_mc_log_printf': (1, 466291),
         '_mc_runtime_label': (1, 306180),
-        '_mc_s_89b6': (3, 35254),
-        '_mc_s_8b21': (3, 35617),
-        '_mc_s_8b6e': (3, 35694),
-        '_mc_s_8bae': (3, 35758),
-        '_mc_s_8bc4': (3, 35780),
-        '_mc_s_8bc7': (3, 35783),
-        '_mc_s_8bcd': (3, 35789),
-        '_mc_s_8bef': (3, 35823),
-        '_mc_s_8c14': (3, 35860),
-        '_mc_s_8c61': (3, 35937),
-        '_mc_s_8c8d': (3, 35981),
+        '_mc_text_exception_source': (3, 35254),
+        '_mc_text_exception_begin': (3, 35617),
+        '_mc_text_exception': (3, 35694),
+        '_mc_text_fault_address': (3, 35758),
+        '_mc_text_at': (3, 35780),
+        '_mc_text_after': (3, 35783),
+        '_mc_text_fault_location': (3, 35789),
+        '_mc_text_trace_title': (3, 35823),
+        '_mc_text_exception_end': (3, 35860),
+        '_mc_text_chained': (3, 35937),
+        '_mc_text_exception_line': (3, 35981),
         'mc_current_file_': (1, 306006),
         'mc_current_line_': (1, 306012),
         'mc_dump_registers_': (1, 466940),
@@ -10215,8 +10214,8 @@ C_SYMBOL_BINDINGS = {
         '_mc_environment': (3, 84048),
         '_mc_msg_options': (3, 47019),
         '_mc_runtime_label': (1, 306180),
-        '_mc_s_8ca0': (3, 36000),
-        '_mc_s_8ca5': (3, 36005),
+        '_mc_text_fast': (3, 36000),
+        '_mc_text_options_line': (3, 36005),
         'mc_compare_strings_': (1, 306214),
         'mc_copy_far_text_': (1, 495203),
         'mc_find_character_': (1, 495183),
@@ -10231,8 +10230,8 @@ C_SYMBOL_BINDINGS = {
     'mc_load_options_file': {
         '_mc_read_options_block': (1, 467918),
         '_mc_runtime_label': (1, 306180),
-        '_mc_s_8ca5': (3, 36005),
-        '_mc_s_8ca9': (3, 36009),
+        '_mc_text_options_line': (3, 36005),
+        '_mc_text_invalid_options': (3, 36009),
         'mc_wait_tick_': (1, 468077),
         'mc_write_bytes_': (1, 407090),
     },
@@ -10285,8 +10284,8 @@ C_SYMBOL_BINDINGS = {
 
     'mc_banner': {
         '_mc_log_printf': (1, 466291),
-        '_mc_s_8d14': (3, 36116),
-        '_mc_s_8d20': (3, 36128),
+        '_mc_text_build_date': (3, 36116),
+        '_mc_text_banner': (3, 36128),
     },
     'mc_refresh_stack_metric': {
         '_mc_extra_flags': (3, 47241),
@@ -10654,7 +10653,7 @@ C_SYMBOL_BINDINGS = {
         'MC_MESSAGE': (1, 406686),
         '_mc_heap_busy': (3, 48744),
         '_mc_heap_pending': (3, 48740),
-        '_mc_s_6ce8': (3, 27880),
+        '_mc_text_hook_reentry': (3, 27880),
     },
     'mc_set_heap_handler': {
         '_mc_heap_pending': (3, 48740),
@@ -10685,7 +10684,7 @@ C_SYMBOL_BINDINGS = {
         '_mc_msg_tree': (3, 47003),
         '_mc_peak_bytes': (3, 47176),
         '_mc_report': (1, 406743),
-        '_mc_s_6d20': (3, 27936),
+        '_mc_text_insert_error': (3, 27936),
         '_mc_total_added': (3, 47164),
         '_mc_total_removed': (3, 47168),
         'mc_context_': (1, 342415),
@@ -10703,7 +10702,7 @@ C_SYMBOL_BINDINGS = {
         '_mc_msg_tree': (3, 47003),
         '_mc_remove_count': (3, 47192),
         '_mc_report': (1, 406743),
-        '_mc_s_6d34': (3, 27956),
+        '_mc_text_delete_error': (3, 27956),
         '_mc_total_removed': (3, 47168),
         '_mc_trace_flags': (3, 47240),
         'mc_context_': (1, 342415),
@@ -10733,8 +10732,8 @@ C_SYMBOL_BINDINGS = {
     },
     'mc_format_location': {
         '_mc_format_text': (1, 417598),
-        '_mc_s_6d48': (3, 27976),
-        '_mc_s_6d4f': (3, 27983),
+        '_mc_text_file_line': (3, 27976),
+        '_mc_text_startup': (3, 27983),
     },
     'mc_context': {
         'MC_BASENAME': (1, 341554),
@@ -10744,7 +10743,7 @@ C_SYMBOL_BINDINGS = {
         '_mc_file': (3, 47209),
         '_mc_format_text': (1, 417598),
         '_mc_line': (3, 47213),
-        '_mc_s_6d57': (3, 27991),
+        '_mc_text_context': (3, 27991),
         'mc_current_operation_': (1, 306000),
         'mc_origin_prefix_': (1, 342336),
     },
@@ -10756,7 +10755,7 @@ C_SYMBOL_BINDINGS = {
         '_mc_context_buffer': (3, 2289520),
         '_mc_format_text': (1, 417598),
         '_mc_normal_prefix': (3, 46891),
-        '_mc_s_6d60': (3, 28000),
+        '_mc_text_record': (3, 28000),
         '_mc_suppressed_prefix': (3, 46895),
     },
     'mc_adjust_allocation': {
@@ -10817,8 +10816,8 @@ C_SYMBOL_BINDINGS = {
         '_mc_guard_width': (3, 47120),
         '_mc_msg_invalid_free': (3, 46947),
         '_mc_report': (1, 406743),
-        '_mc_s_6d7f': (3, 28031),
-        '_mc_s_6d9a': (3, 28058),
+        '_mc_text_user_pointer': (3, 28031),
+        '_mc_text_real_pointer': (3, 28058),
         '_mc_search_heap': (3, 54320),
         'mc_context_': (1, 342415),
         'mc_copy_far_': (1, 338534),
@@ -10972,14 +10971,14 @@ C_SYMBOL_BINDINGS = {
     },
 
     'mc_log_indent': {
-        '_mc_s_8568': (3, 34152),
+        '_mc_text_indent': (3, 34152),
         'mc_put_string_': (1, 344766),
     },
     'mc_log_detail': {
-        '_mc_s_856b': (3, 34155),
+        '_mc_text_detail': (3, 34155),
     },
     'mc_log_detail': {
-        '_mc_s_856b': (3, 34155),
+        '_mc_text_detail': (3, 34155),
     },
     'mc_log_open': {
         '_mc_flags1': (3, 47111),
@@ -11007,47 +11006,47 @@ C_SYMBOL_BINDINGS = {
         '_mc_log_initialized': (3, 2354944),
         '_mc_log_stream': (3, 2354940),
         '_mc_near_extent': (3, 47116),
-        '_mc_s_8571': (3, 34161),
-        '_mc_s_8573': (3, 34163),
-        '_mc_s_85a3': (3, 34211),
-        '_mc_s_85e4': (3, 34276),
-        '_mc_s_85f1': (3, 34289),
-        '_mc_s_85ff': (3, 34303),
-        '_mc_s_8601': (3, 34305),
-        '_mc_s_8603': (3, 34307),
-        '_mc_s_8608': (3, 34312),
-        '_mc_s_8618': (3, 34328),
-        '_mc_s_8630': (3, 34352),
-        '_mc_s_8646': (3, 34374),
-        '_mc_s_8654': (3, 34388),
-        '_mc_s_866f': (3, 34415),
-        '_mc_s_8672': (3, 34418),
-        '_mc_s_8676': (3, 34422),
-        '_mc_s_86a2': (3, 34466),
-        '_mc_s_86ce': (3, 34510),
-        '_mc_s_86df': (3, 34527),
-        '_mc_s_86e3': (3, 34531),
-        '_mc_s_86e6': (3, 34534),
-        '_mc_s_871a': (3, 34586),
-        '_mc_s_872f': (3, 34607),
-        '_mc_s_8738': (3, 34616),
-        '_mc_s_873b': (3, 34619),
-        '_mc_s_873f': (3, 34623),
-        '_mc_s_876e': (3, 34670),
-        '_mc_s_878f': (3, 34703),
-        '_mc_s_87bb': (3, 34747),
-        '_mc_s_87cb': (3, 34763),
-        '_mc_s_87d2': (3, 34770),
-        '_mc_s_87d8': (3, 34776),
-        '_mc_s_880a': (3, 34826),
-        '_mc_s_880f': (3, 34831),
-        '_mc_s_8816': (3, 34838),
-        '_mc_s_8834': (3, 34868),
-        '_mc_s_8864': (3, 34916),
-        '_mc_s_887c': (3, 34940),
-        '_mc_s_8891': (3, 34961),
-        '_mc_s_8898': (3, 34968),
-        '_mc_s_889d': (3, 34973),
+        '_mc_text_write_mode': (3, 34161),
+        '_mc_text_run_start': (3, 34163),
+        '_mc_text_settings': (3, 34211),
+        '_mc_text_program': (3, 34276),
+        '_mc_text_command_line': (3, 34289),
+        '_mc_text_space': (3, 34303),
+        '_mc_text_newline': (3, 34305),
+        '_mc_text_flat': (3, 34307),
+        '_mc_text_compiler_name': (3, 34312),
+        '_mc_text_compiler': (3, 34328),
+        '_mc_text_protected_mode': (3, 34352),
+        '_mc_text_executable': (3, 34374),
+        '_mc_text_null_checks': (3, 34388),
+        '_mc_text_on': (3, 34415),
+        '_mc_text_off': (3, 34418),
+        '_mc_text_far_check': (3, 34422),
+        '_mc_text_near_check': (3, 34466),
+        '_mc_text_stack_settings': (3, 34510),
+        '_mc_text_yes': (3, 34527),
+        '_mc_text_no': (3, 34531),
+        '_mc_text_stack_length': (3, 34534),
+        '_mc_text_stack_profile': (3, 34586),
+        '_mc_text_byte_count': (3, 34607),
+        '_mc_text_number': (3, 34616),
+        '_mc_text_unavailable': (3, 34619),
+        '_mc_text_danger': (3, 34623),
+        '_mc_text_validation': (3, 34670),
+        '_mc_text_heap_search': (3, 34703),
+        '_mc_text_miscellaneous': (3, 34747),
+        '_mc_text_commit': (3, 34763),
+        '_mc_text_cache': (3, 34770),
+        '_mc_text_logging': (3, 34776),
+        '_mc_text_disk': (3, 34826),
+        '_mc_text_memory': (3, 34831),
+        '_mc_text_environment': (3, 34838),
+        '_mc_text_clear_on_free': (3, 34868),
+        '_mc_text_exceptions': (3, 34916),
+        '_mc_text_vectors': (3, 34940),
+        '_mc_text_vector': (3, 34961),
+        '_mc_text_none': (3, 34968),
+        '_mc_text_divider': (3, 34973),
         '_mc_scan_frequency': (3, 47160),
         '_mc_search_heap': (3, 54320),
         '_mc_stack_bottom': (3, 2289264),
@@ -11070,7 +11069,7 @@ C_SYMBOL_BINDINGS = {
         '_mc_log_initialized': (3, 2354944),
         '_mc_log_stream': (3, 2354940),
         '_mc_print_stream': (1, 335500),
-        '_mc_s_88e3': (3, 35043),
+        '_mc_text_log_line': (3, 35043),
         'mc_format_arguments_': (1, 343410),
         'mc_log_settings_': (1, 464785),
     },
@@ -11079,7 +11078,7 @@ C_SYMBOL_BINDINGS = {
         '_mc_log_initialized': (3, 2354944),
         '_mc_log_stream': (3, 2354940),
         '_mc_print_stream': (1, 335500),
-        '_mc_s_88e3': (3, 35043),
+        '_mc_text_log_line': (3, 35043),
         'mc_log_settings_': (1, 464785),
     },
     'mc_log_flush': {
@@ -11096,14 +11095,14 @@ C_SYMBOL_BINDINGS = {
         '_mc_flags1': (3, 47111),
         '_mc_log_printf': (1, 466291),
         '_mc_max_memory': (3, 47176),
-        '_mc_s_88e7': (3, 35047),
-        '_mc_s_88fd': (3, 35069),
-        '_mc_s_8908': (3, 35080),
-        '_mc_s_8930': (3, 35120),
-        '_mc_s_8945': (3, 35141),
-        '_mc_s_8960': (3, 35168),
-        '_mc_s_8973': (3, 35187),
-        '_mc_s_897c': (3, 35196),
+        '_mc_text_summary': (3, 35047),
+        '_mc_text_used_stack': (3, 35069),
+        '_mc_text_stack_use': (3, 35080),
+        '_mc_text_peak_memory': (3, 35120),
+        '_mc_text_memory_use': (3, 35141),
+        '_mc_text_detected_errors': (3, 35168),
+        '_mc_text_error_item': (3, 35187),
+        '_mc_text_run_end': (3, 35196),
         '_mc_stack_state': (3, 2289280),
         'mc_error_bits_': (1, 494897),
     },
@@ -17193,6 +17192,8 @@ C_COMPILE_OPTIONS = {
     **{name: ("/os", "/zp1") for name in (
         "mc_tree_defaults", "mc_tree_formats", "mc_tree_messages", "mc_callbacks",
         "mc_error_names", "mc_unknown_error", "mc_line_text",
+        "mc_heap_text", "mc_log_text", "mc_exception_text", "mc_options_text", "mc_version_text",
+        "mc_guard_pattern", "mc_context_bss", "mc_log_bss", "mc_log_default", "mc_environment",
         "mc_state", "mc_message_state", "mc_handle_state", "mc_null_bss",
         "mc_heap_state", "mc_operation_hooks", "mc_final_hook", "mc_stack_bss",
         "mc_report_strings", "mc_trace_strings", "mc_operation_bss", "mc_report_bss",
@@ -17957,7 +17958,24 @@ MMULTI_HEADERS = (("mmulti.h", "MMULTI.H"), ("dpmireg.h", "DPMIREG.H"))
 MMULTI_DELIMITERS = b"\\-/\0"
 
 ANIMLIB_INCLUDES = (("play_run_skip_dump.c", "SKIPDUMP.C"),)
+MC_TEXT_HEADER = (("mctext.h", "MCTEXT.H"),)
+MC_LOG_HEADER = (("mclogio.h", "MCLOGIO.H"),)
+MC_OPTIONS_HEADER = (("mcopt.h", "MCOPT.H"),)
 C_COMPILE_INCLUDE_FILES = {
+    **{name: MC_TEXT_HEADER for name in (
+        "mc_heap_text", "mc_log_text", "mc_exception_text", "mc_options_text", "mc_version_text",
+        "mc_banner", "mc_log_printf", "mc_log_settings", "mc_log_summary",
+    )},
+    **{name: (("mcdiag.h", "MCDIAG.H"),) + MC_TEXT_HEADER
+       for name in ("mc_dump_registers", "mc_exception_report", "mc_selector_description")},
+    "mc_context_bss": MC_FORMAT_HEADERS,
+    "mc_set_heap_mode": MC_OP_HEADERS + MC_TEXT_HEADER,
+    **{name: MC_FORMAT_HEADERS + MC_TEXT_HEADER
+       for name in ("mc_context", "mc_format_location", "mc_record_text")},
+    **{name: MC_LOG_HEADER for name in ("mc_log_open", "mc_log_close", "mc_log_default", "mc_log_bss")},
+    "mc_log_indent": MC_LOG_HEADER + MC_TEXT_HEADER,
+    **{name: MC_OPTIONS_HEADER for name in ("mc_environment", "mc_read_options_block")},
+    **{name: MC_OPTIONS_HEADER + MC_TEXT_HEADER for name in ("mc_parse_options", "mc_load_options_file")},
     animlib.OWNER: ANIMLIB_INCLUDES,
     **{name: ((animlib.OWNER + ".c", "ANIMLIB.C"),) + ANIMLIB_INCLUDES
        for name in ANIMLIB_UNITS if name != animlib.OWNER},
@@ -18029,11 +18047,10 @@ C_COMPILE_INCLUDE_FILES = {
     **{name: MC_OP_HEADERS for name in (
         "mc_set_source", "mc_begin_operation", "mc_end_operation", "mc_ensure_initialized",
         "mc_check_small_pointer", "mc_checked_format", "mc_checked_size", "mc_set_heap_handler",
-        "mc_set_heap_mode", "mc_heap_state", "mc_operation_hooks",
+        "mc_heap_state", "mc_operation_hooks",
     )},
     **{name: MC_FORMAT_HEADERS for name in (
-        "mc_context", "mc_describe_allocation", "mc_format_location", "mc_record_text",
-        "mc_origin_prefix", "mc_operation_bss",
+        "mc_describe_allocation", "mc_origin_prefix", "mc_operation_bss",
     )},
     "mc_operation_name": MC_FORMAT_HEADERS + MC_FAR_HEADERS,
     "mc_report_bss": MC_LEAK_HEADERS,
@@ -18090,8 +18107,8 @@ C_COMPILE_INCLUDE_FILES = {
     "mc_make_tree_filename": MC_TREE_HEADERS,
     "mc_tree_defaults": MC_TREE_HEADERS,
     "mc_handle_state": (("handles.h", "HANDLES.H"),),
-    "mc_check_guards": MC_TRACK_HEADERS,
-    "mc_lookup_allocation": (("mc_check_guards.c", "MCLOOK.C"),) + MC_TRACK_HEADERS,
+    "mc_check_guards": MC_TRACK_HEADERS + MC_TEXT_HEADER,
+    "mc_lookup_allocation": (("mc_check_guards.c", "MCLOOK.C"),) + MC_TRACK_HEADERS + MC_TEXT_HEADER,
     "mc_callbacks": MC_TRACK_HEADERS,
     "handle_noop": MC_TRACK_HEADERS,
     "mc_uses_guards": (("mcblock.h", "MCBLOCK.H"),),
@@ -18218,9 +18235,9 @@ C_COMPILE_INCLUDE_FILES = {
     "store_handle_record": (("configure_handle_records.c", "HSTORE.C"), ("handles.h", "HANDLES.H")),
     "DPMI_int86": (("vesregs.h", "VESREGS.H"),),
     "DPMI_int86x": (("vesregs.h", "VESREGS.H"),),
-    "mc_log_detail": (("mc_log_indent.c", "MCLOGIND.C"),),
-    "mc_log_write": (("mc_log_printf.c", "MCLOGPR.C"),),
-    "mc_log_flush": (("mc_log_printf.c", "MCLOGPR.C"),),
+    "mc_log_detail": (("mc_log_indent.c", "MCLOGIND.C"),) + MC_LOG_HEADER + MC_TEXT_HEADER,
+    "mc_log_write": (("mc_log_printf.c", "MCLOGPR.C"),) + MC_TEXT_HEADER,
+    "mc_log_flush": (("mc_log_printf.c", "MCLOGPR.C"),) + MC_TEXT_HEADER,
     "mc_adjust_allocation": (("mcblock.h", "MCBLOCK.H"),),
     "mc_allocate": (("mcblock.h", "MCBLOCK.H"), ("mcalloc.h", "MCALLOC.H")),
     "mc_allocate_compat": (("mc_pascal_allocate.c", "MCPHEAP.C"),
@@ -18237,8 +18254,8 @@ C_COMPILE_INCLUDE_FILES = {
     "mc_check_buffers": (("mcblock.h", "MCBLOCK.H"),),
     "mc_check_record_range": (("mcblock.h", "MCBLOCK.H"),),
     "mc_checked_realloc": (("mcblock.h", "MCBLOCK.H"), ("mcalloc.h", "MCALLOC.H")),
-    "mc_add_allocation": MC_TRACK_HEADERS,
-    "mc_remove_allocation": MC_TRACK_HEADERS + MC_FAR_HEADERS,
+    "mc_add_allocation": MC_TRACK_HEADERS + MC_TEXT_HEADER,
+    "mc_remove_allocation": MC_TRACK_HEADERS + MC_FAR_HEADERS + MC_TEXT_HEADER,
     "mc_find_record": (("mcblock.h", "MCBLOCK.H"),),
     "mc_free": (("mc_allocate.c", "MCHEAP.C"), ("mcblock.h", "MCBLOCK.H"), ("mcalloc.h", "MCALLOC.H")),
     "mc_free_compat": (("mc_pascal_allocate.c", "MCPHEAP.C"),
@@ -20060,6 +20077,12 @@ DEFAULT_BINDING_LAYOUT = (
     ("default_binding_pointers", 0xA99F0, 250 * 4),
 )
 STRING_TABLES = {
+    "mc_environment": ("_mc_environment", (
+        ("memcheck_environment_name", 0xA8C94, 9), ("memcheck_environment_pointer", 0xB4850, 4),
+    )),
+    "mc_log_default": ("_mc_log_filename", (
+        ("memcheck_default_filename", 0xA8D04, 13), ("memcheck_log_filename", 0xB4CE0, 4),
+    )),
     "default_bindings": ("_default_actions", DEFAULT_BINDING_LAYOUT),
     "mc_error_names": ("_mc_error_names", MC_ERROR_LAYOUT),
     "mc_tree_messages": ("_mc_tree_error_strings", MC_TREE_ERROR_LAYOUT),
@@ -20096,7 +20119,7 @@ def string_table_spans(unit, compiled):
     # Watcom shares repeated bindings in first-use order. Other tables
     # emit each literal once, in pointer order, including the MemCheck rows.
     offsets = struct.unpack(f"<{len(sites)}I", pointers)
-    alignment = 1 if unit in ("mc_tree_messages", "mc_error_names") else 4
+    alignment = 1 if unit.startswith("mc_") else 4
     cursor = 0
     for offset in dict.fromkeys(offsets) if shared else offsets:
         if offset != cursor:
@@ -20148,19 +20171,6 @@ def library_messages():
             b'MemCheck Internal: Could not get DPMI vector\x00',
             bytes(3),
         )), {}),
-        ("memcheck_heap_messages", 0xA6CE7, b"".join((
-            bytes(1),
-            b'MemCheck sez: entered critical section hook twice!!!\x00',
-            bytes(3),
-            b'tree insert failed!\x00',
-            b'tree delete failed!\x00',
-            b'%s(%u)\x00',
-            b'startup\x00',
-            b'%s %s %s\x00',
-            b'%s %s %s, size=%lu, 0x%p, #%lu\x00',
-            b'User ptr found by VerifyF!\x00',
-            b'Real ptr found by VerifyF\x00',
-        )), {}),
         ("multivoc_messages", 0xA7BC4, b"".join((
             b'Multivoc ok.\x00',
             b'Selected sound card is not supported by Multivoc.\x00',
@@ -20192,97 +20202,6 @@ def library_messages():
             b'MCNOEXCEPT\x00',
             b'tree init failed!\x00',
             bytes(2),
-        )), {}),
-        ("memcheck_settings_messages", 0xA8568, b"".join((
-            b'  \x00',
-            b'     \x00',
-            b'w\x00',
-            b'<< ... MemCheck run started at %24.24s ... >>\n\n\x00',
-            b'. . . . . . . . . . .  MemCheck Settings  . . . . . . . . . . .\n\x00',
-            b'Program: %s\n\x00',
-            b'Command line:\x00',
-            b' \x00',
-            b'\n\x00',
-            b'Flat\x00',
-            b'Watcom C/C++386\x00',
-            b'Compiler: %s, %s model\n\x00',
-            b'32-bit protected mode\x00',
-            b'EXE Type: %s\n\x00',
-            b'Null pointer assignments:\n\x00',
-            b'ON\x00',
-            b'OFF\x00',
-            b'FAR  null checking: %-3s  Extent: %u bytes\n\x00',
-            b'NEAR null checking: %-3s  Extent: %u bytes\n\x00',
-            b'Stack Settings:\n\x00',
-            b'YES\x00',
-            b'NO\x00',
-            b'Stack Length: %u (%04Xh) bytes  Standard Stack: %s\n\x00',
-            b'Stack Profiling: %s\n\x00',
-            b'%u bytes\x00',
-            b'%u\x00',
-            b'n/a\x00',
-            b'   Danger Zone: %s  Danger Zone scan freq: %s\n\x00',
-            b'Advanced Pointer Validation: %s\n\x00',
-            b'   Search Heap: %s  Permit Code Writes: %s\n\x00',
-            b'Miscellaneous:\n\x00',
-            b'Commit\x00',
-            b'Cache\x00',
-            b'AutoInit: %-12sFast Mode: %-11sLog Writes: %-10s\n\x00',
-            b'DISK\x00',
-            b'MEMORY\x00',
-            b'Env. Var: %-12sRocket: %-14s\n\x00',
-            b'Clear Buffers on Free: %-3s  Fill Char: 0x%02X\n\x00',
-            b'Exception Handling: %s\n\x00',
-            b'Exceptions handled: \x00',
-            b'%02Xh \x00',
-            b'None\x00',
-            b'. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .\n\n\x00',
-            b'%s\n\x00',
-            b'\nEnd of run summary:\n\x00',
-            b'Stack used\x00',
-            b'  %-20s: %u (%04Xh) of %u (%04Xh) bytes\x00',
-            b'Max memory allocated\x00',
-            b'  %-20s: %lu (0%lXh) bytes\x00',
-            b'  Errors detected:\x00',
-            b'    - %s\x00',
-            b'\n<< ... MemCheck run ended ... >>\n\n\x00',
-            b'Invalid selector\x00',
-            b'%08X\x00',
-            b'XXDEF.C\x00',
-            b'    EAX = %08X   EBX = %08X   ECX = %08X\x00',
-            b'    EDX = %08X   ESI = %08X   EDI = %08X\x00',
-            b'    EIP = %08X   ESP = %08X   EBP = %08X\x00',
-            b'    CS = %04X  \t[Limit: %s]\x00',
-            b'    DS = %04X  \t[Limit: %s]\x00',
-            b'    ES = %04X  \t[Limit: %s]\x00',
-            b'    FS = %04X  \t[Limit: %s]\x00',
-            b'    GS = %04X  \t[Limit: %s]\x00',
-            b'    SS = %04X  \t[Limit: %s]\x00',
-            b'    Flags: O=%d  D=%d  I=%d  T=%d  S=%d  Z=%d  A=%d  P=%d  C=%d\x00',
-            b'----------------------------------------------------------------------------\x00',
-            b'MemCheck detected an EXCEPTION at %04X:%08X.  Error code: %04Xh\x00',
-            b'>>>>> CS:IP %04X:%08X\x00',
-            b'at\x00',
-            b'after\x00',
-            b'    Exception occurred %s %s(%u).\x00',
-            b'Trace leading to processor exception\x00',
-            b'----------------------------------------------------------------------------\x00',
-            b'\nChaining to default exception handler... \n\x00',
-            b'%s\n\x00',
-            bytes(3),
-            b'MEMCHECK\x00',
-            bytes(3),
-            b'FAST\x00',
-            b'%s\n\x00',
-            b'Invalid MemCheck configuration file\x00',
-            bytes(3),
-        )), {}),
-        ("memcheck_log_header", 0xA8D04, b"".join((
-            b'MEMCHECK.LOG\x00',
-            bytes(3),
-            b'Jan 10 1997\x00',
-            b'\n  MemCheck 3.5   Build date: %s\x00',
-            bytes(3),
         )), {}),
         ("memcheck_stack_messages", 0xA8EEC, b"".join((
             b'<< Stack Relative Base=%Fp >>\x00',
@@ -20358,6 +20277,11 @@ CONFIG_DEFAULT_ALIASES = {
 
 # Unit -> original address, size and number of independently bound data symbols.
 GAME_STATE_LAYOUTS = {
+    "mc_heap_text": (0xA6CE8, 204, 9),
+    "mc_log_text": (0xA8568, 1080, 52),
+    "mc_exception_text": (0xA89A0, 756, 23),
+    "mc_options_text": (0xA8CA0, 48, 3),
+    "mc_version_text": (0xA8D14, 48, 2),
     "mc_report_strings": (0xAB234, 1436, 37),
     "mc_state": (0xAB7D0, 197, 43),
     "mc_trace_strings": (0xAB895, 1459, 7),
@@ -20553,6 +20477,8 @@ BSS_UNITS = {
     "game_bss": GAME_BSS, "packet_bss": PACKET_BSS,
     "level_bss": {"_level_names": (0xBD144, 44 * 33)},
     "mc_null_bss": MC_NULL_BSS, "mc_stack_bss": MC_STACK_BSS,
+    "mc_context_bss": {"_mc_context_buffer": (0x22EF70, 80)},
+    "mc_log_bss": {"_mc_log_stream": (0x23EEFC, 4), "_mc_log_initialized": (0x23EF00, 1)},
     "mc_operation_bss": {"_mc_operation_buffer": (0x21EABC, 20)},
     "mc_report_bss": {
         "_mc_report_record": (0x23EF18, 22),
@@ -20560,7 +20486,20 @@ BSS_UNITS = {
         "_mc_leak_count": (0x23EF2F, 4),
     },
 }
-C_DATA_UNITS = (*GAME_STATE_LAYOUTS, *BSS_UNITS, "config_text", *STRING_TABLES)
+C_DATA_UNITS = (*GAME_STATE_LAYOUTS, *BSS_UNITS, "config_text", *STRING_TABLES, "mc_guard_pattern")
+
+
+def guard_pattern_span(compiled):
+    """The CODE-class segment holds four sentinels, with no entry point."""
+    raw, fixups, externals, sections, publics = compiled
+    if (len(sections) != 6 or fixups or externals != [None]
+            or publics != [(5, 0, "_mc_guard_pattern")]
+            or any(s["data"] for s in sections[1:5])
+            or (sections[5]["name"], sections[5]["cls"]) != ("MCPAT", "CODE")
+            or bytes(sections[5]["initialized"]) != bytes([1]) * len(raw)
+            or bytes(sections[5]["data"]) != raw or raw != memcheck_layout.GUARD_PATTERN):
+        raise ValueError("Unexpected MemCheck guard pattern object")
+    return "mc_guard_pattern", memcheck_layout.PATTERN_BASE, raw, {}
 
 
 def game_bss_size(compiled, unit="game_bss"):
@@ -20717,6 +20656,7 @@ def game_object_defaults():
 def remaining_data():
     zero_ranges = (
         (0xA39FE, 2),
+        (0xA6CE7, 1), (0xA8C9D, 3), (0xA8D11, 3),
         (0xA8EE9, 3), (0xA99E4, 4), (0xA99EC, 4), (0xA9E28, 8),
         (0xA3A8B, 1), (0xA53C2, 2), (0xA5616, 2), (0xA5B9B, 1), (0xA5FBB, 1),
         (0xA6152, 2), (0xA620F, 1), (0xA67A3, 1), (0xA6EF1, 3),
@@ -20741,7 +20681,12 @@ def remaining_data():
         (0xAD354, 76, ((0x18, b'x\xba\x01'), (0x1C, b'\xe8\x03\x10'), (0x20, b'\x10'),
                        (0x22, b'\x04\x04'), (0x49, b'\x02\n')), ((0x14, 1, 0x7266D),)),
         (0xAD51C, 4, ((0x1, b'\x0f'),), ()),
-        (0xB4848, 56, ((0xC, b'\x1a'), (0x10, b'\x1a'), (0x14, b'\x1a'), (0x1C, b'\x1a'), (0x20, b'\x1a\xff'), (0x24, b'\x1a'), (0x28, b'\x1b'),), ((0x0, 1, 0x78A03), (0x4, 1, 0x78E27), (0x8, 3, 0x8C94), (0x2C, 1, 0x78EBE), (0x30, 1, 0x72965), (0x34, 1, 0x72965),)),
+        # The environment-name pointer between the callback pair and the overrides
+        # comes from mc_environment.c.
+        (0xB4848, 8, (), ((0, 1, 0x78A03), (4, 1, 0x78E27))),
+        (0xB4854, 44, ((0, b'\x1a'), (4, b'\x1a'), (8, b'\x1a'), (16, b'\x1a'),
+                       (20, b'\x1a\xff'), (24, b'\x1a'), (28, b'\x1b')),
+         ((32, 1, 0x78EBE), (36, 1, 0x72965), (40, 1, 0x72965))),
         (0xB49AA, 10, ((0x2, b'\x01'), (0x6, b'\x01'),), ()),
         (0xB4D35, 7, ((0x3, b'\x19'),), ()),
     )
@@ -20754,10 +20699,6 @@ def remaining_data():
             struct.pack_into("<I", payload, offset, target)
             fixups[address + offset] = (7, 16 if target > 0xFFFF else 0, obj, target)
         yield f"initialized_fields_{address:x}", address, payload, fixups
-
-    # The log filename pointer precedes the separate array of 20 error names.
-    yield "memcheck_log_filename", 0xB4CE0, struct.pack("<I", 0x8D04), {
-        0xB4CE0: (7, 0, 3, 0x8D04)}
 
     # MathFuncNames and Msgs come from math2err and _matherr. The callback
     # before the former and the padding after the latter have separate owners.
@@ -20817,6 +20758,7 @@ def data_spans(c_payloads):
     for unit in BSS_UNITS:
         game_bss_size(c_payloads[unit], unit)
     return (*static_data_spans(), config_text_span(c_payloads["config_text"]),
+            guard_pattern_span(c_payloads["mc_guard_pattern"]),
             *animlib.data_spans(c_payloads[animlib.OWNER]),
             *(span for name in STRING_TABLES for span in string_table_spans(name, c_payloads[name])),
             *(game_state_span(name, c_payloads[name]) for name in GAME_STATE_LAYOUTS))
@@ -21360,6 +21302,11 @@ def parse_c_object(name, blob):
         sections[4]["local_symbols"] = {key: off for _, off, key in labels if key not in public}
     code_sections = [(index, section) for index, section in enumerate(sections)
                      if section and section["cls"] == "CODE"]
+    if name == "mc_guard_pattern":
+        # data_seg adds MCPAT after Watcom's empty default _TEXT.
+        if [i for i, _ in code_sections] != [1, 5] or sections[1]["name"] != "_TEXT":
+            raise ValueError("Unexpected guard pattern segments")
+        code_sections = code_sections[1:]
     if len(code_sections) != 1:
         raise ValueError(f"Expected one CODE section in {name}")
     segment, section = code_sections[0]
@@ -22061,9 +22008,9 @@ SHARED_C_REFS = {
                              (364, "_mc_msg_invalid_free", False), (369, "_mc_report", True),
                              (378, "_mc_bad_free_handler", False),
                              (392, "_mc_callback_depth", False),
-                             (398, "_mc_bad_free_handler", False), (410, "_mc_s_6d7f", False),
+                             (398, "_mc_bad_free_handler", False), (410, "_mc_text_user_pointer", False),
                              (415, "MC_DIAGNOSTIC", True), (424, "_mc_bad_free_handler", False),
-                             (436, "_mc_s_6d9a", False), (441, "MC_DIAGNOSTIC", True),
+                             (436, "_mc_text_real_pointer", False), (441, "MC_DIAGNOSTIC", True),
                              (447, "_mc_callback_depth", False), (473, "mc_copy_far_", True),
                              (483, "MC_USES_GUARDS", True), (496, "_mc_destination_role", False),
                              (502, "MC_CHECK_GUARDS", True)),
@@ -22096,17 +22043,17 @@ SHARED_C_REFS = {
                            (657, "_idle_speech_clock", False), (669, "_totalclock", False),
                            (675, "_event_speech_clock", False),
                            (683, "_feedback_flags", False)),
-    "mc_log_indent": ((9, "_mc_s_8568", False), (14, "mc_put_string_", True),
+    "mc_log_indent": ((9, "_mc_text_indent", False), (14, "mc_put_string_", True),
                       (24, "mc_put_string_", True)),
-    "mc_log_detail": ((41, "_mc_s_856b", False),),
+    "mc_log_detail": ((41, "_mc_text_detail", False),),
     "mc_log_printf": ((12, "_mc_flags1", False), (36, "_mc_log_initialized", False),
                       (44, "mc_log_settings_", True), (50, "_mc_log_stream", False),
-                      (76, "mc_format_arguments_", True), (95, "_mc_s_88e3", False),
+                      (76, "mc_format_arguments_", True), (95, "_mc_text_log_line", False),
                       (101, "_mc_log_stream", False), (106, "_mc_print_stream", True),
                       (115, "_mc_flags1", False), (129, "_mc_log_stream", False)),
     "mc_log_write": ((151, "_mc_flags1", False), (168, "_mc_log_initialized", False),
                      (176, "mc_log_settings_", True), (182, "_mc_log_stream", False),
-                     (193, "_mc_s_88e3", False), (199, "_mc_log_stream", False),
+                     (193, "_mc_text_log_line", False), (199, "_mc_log_stream", False),
                      (204, "_mc_print_stream", True), (213, "_mc_flags1", False)),
     "mc_log_flush": ((231, "_mc_flags1", False), (248, "_mc_log_stream", False),
                      (256, "_mc_log_stream", False), (261, "mc_flush_stream_", True)),

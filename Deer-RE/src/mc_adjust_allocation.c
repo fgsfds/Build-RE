@@ -41,7 +41,6 @@ void __pascal mc_raise(uint32 error)
     mc_error_bits_value |= error;
 }
 
-extern uint8 mc_guard_pattern[];
 void mc_write_bytes(void *, const void *, uint32);
 #pragma aux mc_write_bytes modify exact [eax ebx ecx edx]
 int mc_compare_far(const void __far *, const void __far *, uint32);
@@ -70,7 +69,7 @@ void __pascal mc_write_end_guard(uint32 pointer, uint32 size)
 uint32 __pascal mc_test_guard(uint32 pointer)
 {
     if (mc_guard_width == 2)
-        return *(uint16 *)pointer != *(uint16 *)mc_guard_pattern;
+        return *(uint16 *)pointer != mc_guard_pattern[0];
     return mc_compare_far((void *)pointer, mc_guard_pattern, mc_guard_width);
 }
 

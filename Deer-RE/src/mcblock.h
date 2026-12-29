@@ -16,5 +16,6 @@ struct mc_allocation {
 typedef char allocation_size_check[sizeof(struct mc_allocation) == 22 ? 1 : -1];
 
 extern uint8 mc_guard_width;
+extern uint16 mc_guard_pattern[8];
 
 #endif

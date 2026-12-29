@@ -615,6 +615,8 @@ def verify(work, original, objects, rekit=None):
                 if unit in verify_control.STRING_TABLES:
                     literals, pointers = verify_control.string_table_spans(unit, compiled)
                     spans = [("CONST", literals), ("_DATA", pointers)]
+                elif unit == "mc_guard_pattern":
+                    spans = [("MCPAT", verify_control.guard_pattern_span(compiled))]
                 elif unit == "config_text":
                     spans = [("_DATA", verify_control.config_text_span(compiled))]
                 else:

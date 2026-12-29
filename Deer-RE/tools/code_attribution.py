@@ -723,7 +723,10 @@ def report(executable):
     compiler = 0
     patched = 0
     inline_uncertain = 0
-    data = 0
+    # The typed guard constants live in the code object but contain no instructions.
+    start = image.file_offset(memcheck_layout.PATTERN_BASE)
+    end = start + len(memcheck_layout.GUARD_PATTERN)
+    data = memcheck_layout.guard_data(blob[start:end], image)
     rows = []
     for name, address, size, _ in CODE:
         if name in ALIGNMENTS:
@@ -731,14 +734,10 @@ def report(executable):
         source = ROOT / "src" / f"{name}.c"
         if not source.exists():
             excluded = 0
-            if name in ("mc_handlers", "mc_guard_pattern"):
+            if name == "mc_handlers":
                 start = image.file_offset(address)
-                payload = blob[start:start + size]
-                if name == "mc_handlers":
-                    excluded = memcheck_layout.handler_padding(payload)
-                    memcheck_assembly = size - excluded
-                else:
-                    excluded = memcheck_layout.guard_data(payload, image)
+                excluded = memcheck_layout.handler_padding(blob[start:start + size])
+                memcheck_assembly = size - excluded
             assembly += size - excluded
             asm_data += excluded
             continue

@@ -1,4 +1,6 @@
 /* Restored from the pinned MemCheck settings/logging instructions; see docs/RDH.md. */
+#include "MCTEXT.H"
+
 typedef unsigned char uint8;
 typedef unsigned short uint16;
 typedef unsigned uint32;
@@ -25,58 +27,6 @@ extern unsigned mc_max_memory;
 struct exception_vector {uint8 vector;char reserved[6];};
 extern struct exception_vector mc_exception_vectors[];
 extern char mc_fallback_stream[];
-extern char mc_s_8568[];
-extern char mc_s_856b[];
-extern char mc_s_8571[];
-extern char mc_s_8573[];
-extern char mc_s_85a3[];
-extern char mc_s_85e4[];
-extern char mc_s_85f1[];
-extern char mc_s_85ff[];
-extern char mc_s_8601[];
-extern char mc_s_8603[];
-extern char mc_s_8608[];
-extern char mc_s_8618[];
-extern char mc_s_8630[];
-extern char mc_s_8646[];
-extern char mc_s_8654[];
-extern char mc_s_866f[];
-extern char mc_s_8672[];
-extern char mc_s_8676[];
-extern char mc_s_86a2[];
-extern char mc_s_86ce[];
-extern char mc_s_86df[];
-extern char mc_s_86e3[];
-extern char mc_s_86e6[];
-extern char mc_s_871a[];
-extern char mc_s_872f[];
-extern char mc_s_8738[];
-extern char mc_s_873b[];
-extern char mc_s_873f[];
-extern char mc_s_876e[];
-extern char mc_s_878f[];
-extern char mc_s_87bb[];
-extern char mc_s_87cb[];
-extern char mc_s_87d2[];
-extern char mc_s_87d8[];
-extern char mc_s_880a[];
-extern char mc_s_880f[];
-extern char mc_s_8816[];
-extern char mc_s_8834[];
-extern char mc_s_8864[];
-extern char mc_s_887c[];
-extern char mc_s_8891[];
-extern char mc_s_8898[];
-extern char mc_s_889d[];
-extern char mc_s_88e3[];
-extern char mc_s_88e7[];
-extern char mc_s_88fd[];
-extern char mc_s_8908[];
-extern char mc_s_8930[];
-extern char mc_s_8945[];
-extern char mc_s_8960[];
-extern char mc_s_8973[];
-extern char mc_s_897c[];
 
 int mc_put_string(const char *,void *);
 #pragma aux mc_put_string modify exact [eax edx]
@@ -136,20 +86,20 @@ void mc_log_summary(void)
     int enabled = (mc_flags1 & 16) != 0;
     if (!enabled)
         return;
-    mc_log_printf(mc_s_88e7);
+    mc_log_printf(mc_text_summary);
     if (mc_stack_state & 1)
-        mc_log_printf(mc_s_8908, mc_s_88fd, mc_stack_metric(3),
+        mc_log_printf(mc_text_stack_use, mc_text_used_stack, mc_stack_metric(3),
                       mc_stack_metric(3), mc_stack_metric(0), mc_stack_metric(0));
-    mc_log_printf(mc_s_8945, mc_s_8930, mc_max_memory, mc_max_memory);
+    mc_log_printf(mc_text_memory_use, mc_text_peak_memory, mc_max_memory, mc_max_memory);
 
     errors = mc_error_bits();
     if (mc_error_bits()) {
-        mc_log_printf(mc_s_8960);
+        mc_log_printf(mc_text_detected_errors);
         for (i = 0; i < 32; i++) {
             mask = i ? 1u << (i - 1) : 0;
             if (errors & mask)
-                mc_log_printf(mc_s_8973, mc_error_name(i));
+                mc_log_printf(mc_text_error_item, mc_error_name(i));
         }
     }
-    mc_log_printf(mc_s_897c);
+    mc_log_printf(mc_text_run_end);
 }

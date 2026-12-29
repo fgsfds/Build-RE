@@ -1,7 +1,7 @@
 #include "mctrack.h"
+#include "MCTEXT.H"
 
 extern uint32 mc_add_count, mc_total_added, mc_live_bytes, mc_peak_bytes;
-extern char mc_s_6d20[];
 
 void __pascal mc_initialize_allocation(struct mc_allocation *, uint8, uint32, uint32);
 #pragma aux (__pascal) mc_initialize_allocation modify exact [eax ebx ecx edx]
@@ -25,7 +25,7 @@ uint32 __pascal mc_add_allocation(uint8 operation, uint32 pointer, uint32 size)
     if (status) {
         if (status != 3) {
             mc_raise(9);
-            mc_report(mc_msg_tree, mc_context(), mc_s_6d20, status);
+            mc_report(mc_msg_tree, mc_context(), mc_text_insert_error, status);
         }
     } else {
         ++mc_add_count;

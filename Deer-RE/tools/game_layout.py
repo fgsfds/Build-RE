@@ -35,6 +35,19 @@ UNITS = {
     "CFGDEFS": "config_defaults",
     "FRONT": "show_front_screens",
     "DPMITEMP": "dpmi_temp_buffer",
+    "MCADJUST": "mc_adjust_allocation",
+    "MCMARKST": "mc_mark_stack_failure",
+    "MCMKFILE": "mc_make_tree_filename",
+    "MCLCTN": "mc_format_location",
+    "MCCTX": "mc_context",
+    "MCRECORD": "mc_record_text",
+    "MCDESCR": "mc_describe_allocation",
+    "MCLGIND": "mc_log_indent",
+    "MCLGOPEN": "mc_log_open",
+    "MCLGCLOS": "mc_log_close",
+    "MCREADOP": "mc_read_options_block",
+    "MCLOADOP": "mc_load_options_file",
+    "MCPARSE": "mc_parse_options",
     "MCERRNAM": "mc_error_name",
     "MCPRTLN": "mc_print_line",
     "GAMEINIT": "set_game_defaults",
@@ -273,6 +286,16 @@ UNITS = {
 
 # Data and BSS providers are required but earn no code credit.
 STATE_UNITS = {
+    "MCHPMSG": "mc_heap_text",
+    "MCLGMSG": "mc_log_text",
+    "MCDPMSG": "mc_exception_text",
+    "MCOPMSG": "mc_options_text",
+    "MCVRMSG": "mc_version_text",
+    "MCLOGDEF": "mc_log_default",
+    "MCENV": "mc_environment",
+    "MCLGVAR": "mc_log_bss",
+    "MCCTXBUF": "mc_context_bss",
+    "MCPAT": "mc_guard_pattern",
     "KEYDEFS": "default_bindings",
     "LVLTEXT": "level_entry_text",
     "LVLSTATE": "level_state",
@@ -318,7 +341,31 @@ MEMBERS = {stem: tuple(row[0] for row in SHARED[stem]) if stem in SHARED else (s
            for stem in UNITS.values()}
 CODE_STEMS = tuple(member for group in MEMBERS.values() for member in group)
 
+# MemCheck is an independent client of CLIB. Match each Watcom public in
+# the named member, including fopen which does not start at offset zero.
+MC_RUNTIME = {
+    "_mc_format_text": ("sprintf", "sprintf_"),
+    "_mc_io_open": ("open", "open_"),
+    "_mc_runtime_label": ("printf", "printf_"),
+    "mc_close_stream_": ("fclose", "fclose_"),
+    "mc_compare_far_": ("fmemcmp", "_fmemcmp_"),
+    "mc_compare_strings_": ("stricmp", "stricmp_"),
+    "mc_copy_far_text_": ("fstrcpy", "_fstrcpy_"),
+    "mc_file_access_": ("accss", "access_"),
+    "mc_find_character_": ("strchr", "strchr_"),
+    "mc_get_environment_": ("getenv", "getenv_"),
+    "mc_io_close_": ("close", "close_"),
+    "mc_io_read_": ("read", "read_"),
+    "mc_open_stream_": ("fopen", "fopen_"),
+    "mc_put_string_": ("fputs", "fputs_"),
+    "mc_raw_allocate_": ("nmalloc", "_nmalloc_"),
+    "mc_string_length_": ("strlen", "strlen_"),
+    "mc_write_bytes_": ("memcpy", "memcpy_"),
+}
+
 ALIASES = {
+    **{key: symbol for key, (_, symbol) in MC_RUNTIME.items()},
+    "mc_current_operation_": "mc_get_last_operation_",
     "_packed_player": "_numplayers",  # signed myconnectindex in the high word
     "_mc_stack_state": "_mc_stack_flags",  # Low byte of the bootstrap's flags word.
     "config_clock_": "clock_",
@@ -375,6 +422,42 @@ ALIASES = {
 }
 AUDIO_HOOKS = {"SNDALLOC": "USRHOOKS_GetMem_", "SNDFREE": "USRHOOKS_FreeMem_"}
 PROVIDERS = {
+    r"crt\sprintf.obj": ("sprintf_",),
+    r"crt\fclose.obj": ("fclose_",),
+    r"crt\fmemcmp.obj": ("_fmemcmp_",),
+    r"crt\fstrcpy.obj": ("_fstrcpy_",),
+    r"crt\accss.obj": ("access_",),
+    r"crt\strchr.obj": ("strchr_",),
+    r"crt\getenv.obj": ("getenv_",),
+    r"crt\read.obj": ("read_",),
+    r"crt\fopen.obj": ("fopen_",),
+    r"crt\fputs.obj": ("fputs_",),
+    r"crt\nmalloc.obj": ("_nmalloc_",),
+    r"crt\memcpy.obj": ("memcpy_",),
+    r"game\mcadjust.obj": (
+        "MC_ADJUST_ALLOCATION", "MC_UNADJUST_ALLOCATION", "MC_RAISE", "MC_WRITE_GUARD", "MC_TEST_GUARD",
+    ),
+    r"game\mclctn.obj": ("MC_FORMAT_LOCATION",),
+    r"game\mcopname.obj": ("MC_OPERATION_NAME",),
+    r"game\mcrecord.obj": ("MC_RECORD_TEXT",),
+    r"game\mcctxbuf.obj": ("_mc_context_buffer",),
+    r"game\mcenv.obj": ("_mc_environment",),
+    r"game\mcpat.obj": ("_mc_guard_pattern",),
+    r"game\mclogdef.obj": ("_mc_log_filename",),
+    r"game\mclgvar.obj": ("_mc_log_stream",),
+    r"game\mcreadop.obj": ("_mc_read_options_block",),
+    r"game\mchpmsg.obj": (
+        "_mc_text_file_line", "_mc_text_startup", "_mc_text_context", "_mc_text_record",
+    ),
+    r"game\mclgmsg.obj": ("_mc_text_indent", "_mc_text_detail"),
+    r"game\mcopmsg.obj": ("_mc_text_fast", "_mc_text_options_line", "_mc_text_invalid_options"),
+    r"game\mctfmt.obj": (
+        "_mc_default_directory", "_mc_tree_extension", "_mc_tree_probe_format", "_mc_tree_name_format",
+    ),
+    r"game\mcloadop.obj": ("mc_load_options_file_",),
+    r"game\mcorigin.obj": ("mc_origin_prefix_",),
+    r"game\mcwait.obj": ("mc_wait_tick_",),
+    r"game\mclastop.obj": ("mc_get_last_operation_",),
     r"audio\fx_man.obj": (
         "FX_SetupSoundBlaster_", "FX_Init_", "FX_Shutdown_", "FX_SetVolume_",
         "FX_GetReverseStereo_", "FX_SetReverseStereo_", "FX_ErrorString_", "FX_SetCallBack_",
@@ -403,7 +486,9 @@ PROVIDERS = {
     r"game\mcheapv.obj": ("_mc_heap_pending",),
     r"game\mcophook.obj": ("_mc_end_callback",),
     r"game\mcfnhook.obj": ("_mc_final_callback",),
-    r"game\mcrptstr.obj": ("_mc_normal_prefix", "_mc_suppressed_prefix", "_mc_nested_prefix"),
+    r"game\mcrptstr.obj": (
+        "_mc_normal_prefix", "_mc_suppressed_prefix", "_mc_nested_prefix", "_mc_msg_options",
+    ),
     r"game\mctrcstr.obj": ("_mc_operation_names",),
     r"game\mcopbuf.obj": ("_mc_operation_buffer",),
     r"game\mcpath.obj": ("MC_BASENAME",),
@@ -435,7 +520,7 @@ PROVIDERS = {
     r"game\menutext.obj": ("menu_text_",),
     r"game\resize.obj": ("resize_view_",),
     r"game\mctmsg.obj": ("_mc_tree_error_strings",),
-    r"game\mctdef.obj": ("_mc_tree_count_value", "_mc_tree_status_value"),
+    r"game\mctdef.obj": ("_mc_tree_count_value", "_mc_tree_status_value", "_mc_filename_sequence"),
     r"game\mccall.obj": ("_handle_noop",),
     r"game\cdint.obj": ("cd_real_interrupt_",),
     r"game\cdalloc.obj": ("cd_allocate_dos_",),
@@ -629,10 +714,11 @@ def entry_labels(tag):
     if tag == "TEXTPAIR":
         return [(0, "draw_text_"), (312, "draw_text_with_apostrophe_")]
     if tag in ("MCGUARD", "MCFREEOP", "MCTERR", "MCAUTOFL", "MCPATH", "MCRPTREC",
-               "MCSETHP", "MCSETFN", "MCOPNAME", "MCINITAL", "MCERRNAM"):
+               "MCSETHP", "MCSETFN", "MCOPNAME", "MCINITAL", "MCERRNAM",
+               "MCMKFILE", "MCLCTN", "MCRECORD", "MCDESCR", "MCLGOPEN"):
         return [(0, UNITS[tag].upper())]
-    if tag == "MCPRTLN":
-        return [(0, "_mc_print_line")]
+    if tag in ("MCPRTLN", "MCREADOP", "MCPARSE"):
+        return [(0, "_" + UNITS[tag])]
     if tag == "MCCALL":
         return [(0, "_handle_noop")]
     return [(PREFIX_DATA.get(tag, 0), UNITS[tag] + "_")]
@@ -670,6 +756,29 @@ def check_code_imports(locations):
             provider = ALIASES.get(symbol, symbol)
             if provider in targets and tuple(target) != targets[provider]:
                 raise ValueError(f"Wrong CODE target for {stem} {symbol}")
+
+
+def check_memcheck_imports(objects):
+    """Resolve runtime entries inside their original CLIB contributions."""
+    rows = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())["watcom"]["sections"]
+    targets = {"_mc_guard_pattern": (1, control.memcheck_layout.PATTERN_BASE - OBJECTS[0].base)}
+    for alias, (member, public) in MC_RUNTIME.items():
+        row, = (item for item in rows if item["member"] == member)
+        _, _, labels, _ = link.read_section(objects[member.upper()], row["section"])
+        offsets = [offset for offset, label in labels if label == public]
+        if (len(offsets) != 1 or not 0 <= offsets[0] < row["size"]
+                or ALIASES[alias] != public or public not in PROVIDERS[rf"crt\{member}.obj"]):
+            raise ValueError(f"Unexpected MemCheck provider for {alias}")
+        targets[alias] = (1, int(row["address"], 16) + offsets[0] - OBJECTS[0].base)
+    seen = set()
+    for stem in CODE_STEMS:
+        bindings = control.C_SYMBOL_BINDINGS[stem]
+        for name in bindings.keys() & targets.keys():
+            if tuple(bindings[name]) != targets[name]:
+                raise ValueError(f"Wrong MemCheck target for {stem} {name}")
+            seen.add(name)
+    if seen != targets.keys():
+        raise ValueError("Missing MemCheck runtime reference")
 
 
 def check_bss_imports(stem, symbols):
@@ -811,6 +920,7 @@ def original_modules(objects, audio):
     """Use Deer's bindings only after the independent WMAKE and WLINK run."""
     locations = placements()
     check_code_imports(locations)
+    check_memcheck_imports(objects)
     check_scanner_imports()
     check_packet_imports()
     check_engine_data_imports()

@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import animlib_layout
+import memcheck_layout
 from link_enginera import MODULES
 from rdh import Image, OBJECTS, ROOT
 from verify_control import (CODE, CONFIG_TEXT_ADDRESS, CONFIG_TEXT_SIZE, GAME_STATE_LAYOUTS,
@@ -17,6 +18,7 @@ def object_spans(manifest):
         if any(m.base <= address < address + size <= m.base + m.size for m in MODULES):
             continue
         yield 1, address, size
+    yield 1, memcheck_layout.PATTERN_BASE, len(memcheck_layout.GUARD_PATTERN)
     yield 3, CONFIG_TEXT_ADDRESS, CONFIG_TEXT_SIZE
     for _, address, size in animlib_layout.DATA:
         yield 3, address, size

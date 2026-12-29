@@ -289,7 +289,8 @@ def focused(args):
         shared.extend(("mc_tree_messages", "mc_tree_formats", "mc_tree_defaults"))
     for unit in ("mc_state", "mc_message_state", *control.MC_TEXT_TABLES, "menu_defaults",
                  "menu_state", "weapon_defaults", "fog_defaults", "text_screen", "dpmi_state",
-                 "level_entry_text", "level_state", "mc_unknown_error", "mc_line_text"):
+                 "level_entry_text", "level_state", "mc_unknown_error", "mc_line_text",
+                 "mc_heap_text", "mc_log_text", "mc_exception_text", "mc_options_text", "mc_version_text"):
         address, size, _ = control.GAME_STATE_LAYOUTS[unit]
         if any(obj == 3 and address <= control.OBJECTS[2].base + offset < address + size
                for name in names for obj, offset in control.C_SYMBOL_BINDINGS.get(name, {}).values()):
@@ -297,6 +298,10 @@ def focused(args):
     for unit, layout in control.BSS_UNITS.items():
         if (unit.startswith("mc_") or unit in ("game_bss", "level_bss")) and any(
                 layout.keys() & control.C_SYMBOL_BINDINGS.get(name, {}).keys() for name in names):
+            shared.append(unit)
+    for unit, key in (("mc_guard_pattern", "_mc_guard_pattern"), ("mc_environment", "_mc_environment"),
+                      ("mc_log_default", "_mc_log_filename")):
+        if any(key in control.C_SYMBOL_BINDINGS.get(name, {}) for name in names):
             shared.append(unit)
     if "mc_error_name" in names:
         shared.append("mc_error_names")
@@ -309,6 +314,8 @@ def focused(args):
         compiled = control.parse_c_object(unit, raw[unit])
         if unit == "config_text":
             engine.verify_span(image, *control.config_text_span(compiled))
+        elif unit == "mc_guard_pattern":
+            engine.verify_span(image, *control.guard_pattern_span(compiled))
         elif unit in control.BSS_UNITS:
             control.game_bss_size(compiled, unit)
         elif unit in control.GAME_STATE_LAYOUTS:

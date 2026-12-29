@@ -1,9 +1,9 @@
 #include "mctrack.h"
+#include "MCTEXT.H"
 #include "MCFAR.H"
 
 extern uint32 mc_remove_count;
 extern uint8 mc_flags0, mc_trace_flags, mc_fill_character;
-extern char mc_s_6d34[];
 
 uint32 __pascal mc_tree_delete(uint32);
 #pragma aux (__pascal) mc_tree_delete modify exact [eax edx]
@@ -32,7 +32,7 @@ uint32 __pascal mc_remove_allocation(struct mc_allocation *record)
     status = mc_tree_delete((uint32)record->address);
     if (status) {
         mc_raise(9);
-        mc_report(mc_msg_tree, mc_context(), mc_s_6d34, status);
+        mc_report(mc_msg_tree, mc_context(), mc_text_delete_error, status);
     } else {
         ++mc_remove_count;
         if (mc_allocation_callback) {

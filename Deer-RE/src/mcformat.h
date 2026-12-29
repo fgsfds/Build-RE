@@ -10,7 +10,7 @@ extern uint8 mc_suppressed, mc_depth;
 extern uint32 mc_allocation_sequence, mc_line;
 extern const char *mc_file;
 extern char *mc_normal_prefix, *mc_suppressed_prefix, *mc_nested_prefix;
-extern char mc_context_buffer[], mc_s_6d48[], mc_s_6d4f[], mc_s_6d57[], mc_s_6d60[];
+extern char mc_context_buffer[80];
 
 char *__pascal mc_basename(const char *);
 #pragma aux (__pascal) mc_basename modify exact [eax ebx ecx edx]

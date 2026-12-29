@@ -1,4 +1,6 @@
 /* Restored from the pinned MemCheck settings/logging instructions; see docs/RDH.md. */
+#include "MCTEXT.H"
+
 typedef unsigned char uint8;
 typedef unsigned short uint16;
 typedef unsigned uint32;
@@ -25,58 +27,6 @@ extern unsigned mc_max_memory;
 struct exception_vector {uint8 vector;char reserved[6];};
 extern struct exception_vector mc_exception_vectors[];
 extern char mc_fallback_stream[];
-extern char mc_s_8568[];
-extern char mc_s_856b[];
-extern char mc_s_8571[];
-extern char mc_s_8573[];
-extern char mc_s_85a3[];
-extern char mc_s_85e4[];
-extern char mc_s_85f1[];
-extern char mc_s_85ff[];
-extern char mc_s_8601[];
-extern char mc_s_8603[];
-extern char mc_s_8608[];
-extern char mc_s_8618[];
-extern char mc_s_8630[];
-extern char mc_s_8646[];
-extern char mc_s_8654[];
-extern char mc_s_866f[];
-extern char mc_s_8672[];
-extern char mc_s_8676[];
-extern char mc_s_86a2[];
-extern char mc_s_86ce[];
-extern char mc_s_86df[];
-extern char mc_s_86e3[];
-extern char mc_s_86e6[];
-extern char mc_s_871a[];
-extern char mc_s_872f[];
-extern char mc_s_8738[];
-extern char mc_s_873b[];
-extern char mc_s_873f[];
-extern char mc_s_876e[];
-extern char mc_s_878f[];
-extern char mc_s_87bb[];
-extern char mc_s_87cb[];
-extern char mc_s_87d2[];
-extern char mc_s_87d8[];
-extern char mc_s_880a[];
-extern char mc_s_880f[];
-extern char mc_s_8816[];
-extern char mc_s_8834[];
-extern char mc_s_8864[];
-extern char mc_s_887c[];
-extern char mc_s_8891[];
-extern char mc_s_8898[];
-extern char mc_s_889d[];
-extern char mc_s_88e3[];
-extern char mc_s_88e7[];
-extern char mc_s_88fd[];
-extern char mc_s_8908[];
-extern char mc_s_8930[];
-extern char mc_s_8945[];
-extern char mc_s_8960[];
-extern char mc_s_8973[];
-extern char mc_s_897c[];
 
 int mc_put_string(const char *,void *);
 #pragma aux mc_put_string modify exact [eax edx]
@@ -144,7 +94,7 @@ int __cdecl mc_log_printf(const char *format, ...)
         mc_format_arguments(buffer, format, &arguments);
         /* The runtime clears its vararg cursor before writing the text. */
         *(char *volatile *)&arguments = 0;
-        mc_print_stream(mc_log_stream, mc_s_88e3, buffer);
+        mc_print_stream(mc_log_stream, mc_text_log_line, buffer);
         if (mc_flags1 & 32)
             mc_log_flush();
     }
@@ -158,7 +108,7 @@ void __pascal mc_log_write(const char *text)
         if (!mc_log_initialized)
             mc_log_settings();
         if (mc_log_stream) {
-            mc_print_stream(mc_log_stream, mc_s_88e3, text);
+            mc_print_stream(mc_log_stream, mc_text_log_line, text);
             if (mc_flags1 & 32)
                 mc_log_flush();
         }

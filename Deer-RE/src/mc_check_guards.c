@@ -1,10 +1,10 @@
 #include "MCTRACK.H"
+#include "MCTEXT.H"
 
 extern struct mc_allocation *mc_active_record;
 extern uint8 mc_flags1, mc_severity, mc_search_heap;
 extern char *mc_before_guard, *mc_after_guard, *mc_allocation_role, *mc_destination_role;
 extern char *mc_msg_invalid_free, *mc_msg_guard, *mc_msg_guard_detail;
-extern char mc_s_6d7f[], mc_s_6d9a[];
 
 #pragma aux (__pascal) mc_raise modify exact [eax ecx]
 void __pascal mc_diagnostic(const char *);
@@ -87,9 +87,9 @@ uint32 __pascal mc_lookup_allocation(uint32 user_address, uint8 operation,
                 if (mc_bad_free_handler) {
                     ++mc_callback_depth;
                     if (mc_bad_free_handler(pointer))
-                        mc_diagnostic(mc_s_6d7f);
+                        mc_diagnostic(mc_text_user_pointer);
                     if (mc_bad_free_handler(search))
-                        mc_diagnostic(mc_s_6d9a);
+                        mc_diagnostic(mc_text_real_pointer);
                     --mc_callback_depth;
                 }
             } else

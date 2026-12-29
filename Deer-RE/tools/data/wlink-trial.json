@@ -176,6 +176,84 @@
       "sites": 1,
       "wmake": true
     },
+    "MCADJUST": {
+      "start": "0x63a52",
+      "bytes": 263,
+      "sites": 12,
+      "wmake": true
+    },
+    "MCMARKST": {
+      "start": "0x737a8",
+      "bytes": 32,
+      "sites": 2,
+      "wmake": true
+    },
+    "MCMKFILE": {
+      "start": "0x75cdd",
+      "bytes": 119,
+      "sites": 8,
+      "wmake": true
+    },
+    "MCLCTN": {
+      "start": "0x63964",
+      "bytes": 43,
+      "sites": 2,
+      "wmake": true
+    },
+    "MCCTX": {
+      "start": "0x6398f",
+      "bytes": 85,
+      "sites": 5,
+      "wmake": true
+    },
+    "MCRECORD": {
+      "start": "0x639e4",
+      "bytes": 110,
+      "sites": 5,
+      "wmake": true
+    },
+    "MCDESCR": {
+      "start": "0x63931",
+      "bytes": 15,
+      "sites": 0,
+      "wmake": true
+    },
+    "MCLGIND": {
+      "start": "0x81738",
+      "bytes": 47,
+      "sites": 2,
+      "wmake": true
+    },
+    "MCLGOPEN": {
+      "start": "0x81767",
+      "bytes": 42,
+      "sites": 3,
+      "wmake": true
+    },
+    "MCLGCLOS": {
+      "start": "0x81d47",
+      "bytes": 44,
+      "sites": 3,
+      "wmake": true
+    },
+    "MCREADOP": {
+      "start": "0x823ce",
+      "bytes": 67,
+      "sites": 0,
+      "wmake": true
+    },
+    "MCLOADOP": {
+      "start": "0x82411",
+      "bytes": 92,
+      "sites": 2,
+      "wmake": true
+    },
+    "MCPARSE": {
+      "start": "0x82348",
+      "bytes": 134,
+      "sites": 4,
+      "wmake": true
+    },
     "MCERRNAM": {
       "start": "0x88d3d",
       "bytes": 32,
@@ -2939,6 +3017,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "1bc85fda536e095e9d0ca4fabd315df54fad3f2caec4bf6b77308d34d57feff0",
-  "trial_sha256": "e0bf0398ea866b2296d3377700c4d9d35a9106674b78f5640f0d06515e76e2b7"
+  "sources_sha256": "9782e373eda1c92aa245f9fbcd8acbf35347ff0d2db7efa1c9791a12b147ceff",
+  "trial_sha256": "39a34403a1e7ce2f7d2ab71041069fd78960cd42c2a7f80751be262300b6da62"
 }

@@ -23,6 +23,7 @@ ASM_FLAGS = ("-f", "obj", "-Ox", "-Werror")
 EXCEPTION_BASE = 0x61ee1
 HANDLER_BASE = 0x8c1b1
 PATTERN_BASE = 0x629b5
+GUARD_PATTERN = bytes.fromhex("eadfafae") * 4
 
 
 def exports(base, entries):
@@ -112,6 +113,6 @@ def guard_data(payload, image):
     """The two guard operations reference four identical sentinels as data."""
     sites = {place for place, field in image.fixups.items()
              if field.target_object == 1 and field.target_offset + OBJECTS[0].base == PATTERN_BASE}
-    if payload != bytes.fromhex("eadfafae") * 4 or sites != {0x63acb, 0x63b0f, 0x63b2b}:
+    if payload != GUARD_PATTERN or sites != {0x63acb, 0x63b0f, 0x63b2b}:
         raise ValueError("Unexpected MemCheck guard pattern or consumers")
     return len(payload)
