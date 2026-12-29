@@ -1,24 +1,8 @@
 /* Scale the screen coordinates to 16.16 fixed point. Bit 2
  * requests a half turn. The palette comes from the local player's
  * current sector in each release. */
-typedef struct {
-    short sector;
-    unsigned char rest[1012];
-} PlayerSector;
+#include "tileabi.h"
 
-typedef struct {
-    unsigned char before_palette[29];
-    unsigned char palette;
-    unsigned char rest[10];
-} Sector;
-
-typedef char PlayerWidthCheck[sizeof(PlayerSector) == 1014 ? 1 : -1];
-typedef char SectorWidthCheck[sizeof(Sector) == 40 ? 1 : -1];
-
-extern short my_index;
-extern PlayerSector player_sectors[];
-extern Sector sectors[];
-extern int window_x1, window_y1, window_x2, window_y2;
 extern void rotatesprite(long, long, long, short, short, signed char,
                          unsigned char, unsigned char, long, long, long, long);
 #pragma aux rotatesprite modify exact [eax edx ebx ecx];
