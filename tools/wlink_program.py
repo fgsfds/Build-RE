@@ -39,9 +39,9 @@ TESTS = {
     "streame": ("iotest", "Stream opening, closing and slot reuse passed",
                 "2746b213fbbc83c6727de818f1298b2629c239a6f482604185bd007c59a0f60e"),
     "calendar": ("timetest", "Calendar, clock and daylight rules passed",
-                 "38e244f1d182df0b9d0950b3caf17886f0fa6a9ddb54fa1db8d46ee7dc190e57"),
+                 "4783635ca5ab9c18e18d538a982562d273fcf876980b1a716a3f267eb302e6cb"),
     "calend_e": ("timetest", "Calendar, clock and daylight rules passed",
-                 "49482d70239964d5fe132c3ffa3dcd799f7d353c3b45d412a45fd8c2ea361beb"),
+                 "077c49db53cba2733bb359e3a3b409a5afe19c59f2662615568f54e979959aae"),
     "automap": ("mtest", "Map visibility, projection and markers passed",
                 "184a64de9d7bcfaf761b86876e361931f7d89e20df6778091c1823fde953ac8e"),
     "mapsept": ("mtest", "Map visibility, projection and markers passed",
@@ -180,6 +180,8 @@ def check_program(name, description, sources, check, *, extra_files=(), pins=Non
     if variants and args.target != name:
         name = args.target
         check = variants[name]
+    if isinstance(sources, dict):
+        sources = sources[name]
     log_name, _, image_pin = TESTS[name]
     stage = args.build.resolve()
     plan = (f"{log_name}.c", f"{name}.lnk", *extra_files)

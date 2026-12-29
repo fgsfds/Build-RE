@@ -81,6 +81,13 @@ versus function selection and defines per release. The offset and span
 describe the enclosing module. For a focused check use the
 [probe command](#match-and-iterate).
 
+Units cover all three releases by default. If a complete source unit matches
+only a subset, set `verified_releases` to a nonempty list of distinct release
+IDs and give `span` exactly those keys. A missing or unexpected key fails
+validation. Use a per-release function selection when some publics match
+elsewhere. Omitted releases retain their original assembly and earn no C
+credit for that unit.
+
 For an isolated fixed-profile family use the plugin's `references/probes.md`.
 Start with a control and up to 15 spread variants. Use `omf-review` on
 standalone CODE+BSS objects or `diff` for a single pair. Add
@@ -151,7 +158,7 @@ changing. Load `compiler-forensics` for an unresolved ABI or compiler question.
 
 Set `$watcom` and `$dosbox` to the absolute Watcom root and runner paths.
 For registered edits run a focused batch. It reuses unchanged objects,
-checks selected spans and symbolic fixups across all releases and leaves
+checks selected spans and symbolic fixups in the declared releases and leaves
 attribution and full acceptance to the complete verifier.
 
 ```powershell
@@ -159,7 +166,8 @@ python -B tools/restore.py probe timer input --build work/c-probes --watcom $wat
 ```
 
 Register verified C in `src/c/` and the manifest. Run the full verifier
-once on frozen inputs as part of [acceptance](#acceptance).
+once on frozen inputs as part of [acceptance](#acceptance). Always verify
+all three complete builds, even after a single-release change.
 
 ```powershell
 python -B tools/c_restoration.py --build work/c-build --watcom $watcom --dosbox $dosbox
@@ -242,7 +250,10 @@ each selected absolute OMF target. For strings, require a unique
 string, verify the full text block and each OMF reference. If a field is missing,
 recover it from the source catalogs and check its owner. Keep manual address
 maps out of the manifest. Use `verify_storage` for complete pointer-free data
-and supported tables of pointers into the same module's CONST. The
+and supported tables of pointers into the same module's CONST. For
+pointers within writable `_DATA`, require the unique public or local
+symbol at the exact destination, the same owner and scope, a target
+frame and zero addend. Reject ambiguous aliases. The
 [storage check](../tools/c_storage.py) verifies initialized fields, BSS
 extents, names and offsets in every release. A pointer-free `_DATA`
 contribution can end before its recorded extent only for a complete,

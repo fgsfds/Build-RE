@@ -157,3 +157,33 @@ def read_externals(blob, *, local_indices=None):
             raise ValueError('Unsupported external-index record')
         offset = end
     return names
+
+
+def same_data_targets(sections, definitions, private, externals, local_indices, fixups):
+    """Resolve one module's direct pointers to its own named writable data."""
+    targets = {}
+    for f in fixups:
+        method, index = f.target
+        if method != 2 or not 0 < f.segment < len(sections):
+            continue
+        section = sections[f.segment]
+        if not section or (section["name"], section["cls"]) != ("_DATA", "DATA"):
+            continue
+        if not 0 < index < len(externals):
+            raise ValueError("Missing initializer external")
+        name = externals[index]
+        matches = [d for d in definitions if d[2] == name and d[0] == f.segment]
+        if not matches:
+            continue  # Possibly a callback, verified separately by the caller.
+        segment, offset, _ = matches[0]
+        if (len(matches) != 1 or (matches[0] in private) != (index in local_indices)
+                or not 0 <= offset < len(section["data"])
+                or sum(d[:2] == (segment, offset) for d in definitions) != 1):
+            raise ValueError("Ambiguous or mis-scoped writable data target")
+        if (f.frame != (5, None) or f.relative or (f.location, f.width) != (9, 4)
+                or f.displacement or not 0 <= f.offset <= len(section["data"]) - 4
+                or section["data"][f.offset:f.offset + 4] != bytes(4)):
+            raise ValueError("Expected a direct 32-bit writable data pointer")
+        if targets.setdefault(index, (segment, offset, name)) != matches[0]:
+            raise ValueError("Conflicting writable data targets")
+    return targets

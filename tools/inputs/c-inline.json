@@ -749,5 +749,22 @@
       ]
     ],
     "sha256": "39b5ecc2fb3cda7aa645edc714876a3c61216c72c89b502daca9558e793b6982"
+  },
+  "gtctm_e": {
+    "ranges": [
+      [
+        9,
+        26
+      ],
+      [
+        58,
+        68
+      ],
+      [
+        109,
+        126
+      ]
+    ],
+    "sha256": "e00cc3baebd7c7962bd2f79ab4670be56ccd179a575d084a06fbead43b5fafd4"
   }
 }

@@ -27,7 +27,7 @@ import audio_random_data
 import c_inline
 from c_inline import has_inline_asm
 from c_literals import module_at, ordered_literals, resolve_literal
-from c_storage import callback_targets, verify_storage, verify_table
+from c_storage import callback_targets, data_targets, verify_storage, verify_table
 import hmi_debug
 from le import PAGE
 from le_metadata import STUB_SIZE, restored_layout
@@ -74,6 +74,22 @@ def verify_toolchain(watcom_dir, dosbox_path, manifest):
     return wcc, w32, dosbox
 
 
+def unit_releases(unit):
+    """A release restriction must be explicit and agree with every span."""
+    if "verified_releases" not in unit:
+        return tuple(RELEASE_DEFINES)
+    releases = unit["verified_releases"]
+    spans = unit.get("span")
+    if (not isinstance(releases, list) or not releases
+            or any(not isinstance(r, str) or r not in RELEASE_DEFINES for r in releases)
+            or len(releases) != len(set(releases))
+            or not isinstance(spans, dict) or set(spans) != set(releases)):
+        raise ValueError(f"{unit['name']}: invalid verified releases or span keys")
+    if isinstance(unit.get("functions"), dict) and not set(unit["functions"]) <= set(releases):
+        raise ValueError(f"{unit['name']}: selected functions outside verified releases")
+    return tuple(r for r in RELEASE_DEFINES if r in releases)
+
+
 def resolve_span_name(unit, release):
     span = unit["span"]
     if isinstance(span, dict):
@@ -84,10 +100,11 @@ def resolve_span_name(unit, release):
 
 
 def compile_targets_for_unit(unit):
+    releases = unit_releases(unit)
     if unit.get("per_release"):
         return [
             (release, f"{unit['name'][:6]}_{tag[0]}", f"/d{macro}")
-            for release, (tag, macro) in RELEASE_DEFINES.items()
+            for release, (tag, macro) in RELEASE_DEFINES.items() if release in releases
         ]
     return [(None, unit["name"][:8], "")]
 
@@ -426,12 +443,15 @@ def _object_tables(blob, unit, release, target_info, release_spans, debug):
         raise ValueError("Aligned strings require full storage verification")
     if unit.get("verify_storage") or unit.get("verify_initializers"):
         fixups = read_fixups(blob)
+        named = data_targets(debug, tables["offset"], secs, pubs, local_publics,
+                             externals, indices, fixups)
         callbacks = None
         if resolve_functions_for_release(unit, release) is None:
+            other = [f for f in fixups if f.target[0] != 2 or f.target[1] not in named]
             callbacks = callback_targets(debug, tables["offset"], len(secs[code_idx]["data"]),
-                                         code_idx, pubs, local_publics, externals, indices, fixups)
+                                         code_idx, pubs, local_publics, externals, indices, other)
         tables["verified_bases"] = verify_storage(
-            debug, release_spans, tables["offset"], secs, pubs, fixups, callbacks=callbacks,
+            debug, release_spans, tables["offset"], secs, pubs, fixups, callbacks=callbacks, data_targets=named,
             records=storage_records(release, target_info.get("loader"), target_info.get("data_start")),
             initialized_only=not unit.get("verify_storage"),
             string_release=release if unit.get("verify_aligned_strings") else None,
@@ -844,6 +864,9 @@ def release_coverage_row(units, span_bytes, instructions, inline_c, total_code_b
 
 def linked_units(units, obj_map, release, spans, nasm, scratch, jobs):
     """Check the same release bindings in focused probes and the complete C verifier."""
+    units = [unit for unit in units if release in unit_releases(unit)]
+    if not units:
+        return
     target_info = {
         **loader_context(release),
         "references": assemble_references(units, release, spans, nasm, scratch, jobs),
@@ -883,9 +906,11 @@ def verify_c_restoration(build_dir=ROOT / "work" / "c-build", watcom_dir=DEFAULT
         scratch = Path(tmp_dir)
         for release, *_ in TARGETS:
             matched_ranges = []
+            checked = 0
             inline = set()
             for unit, obj_path, blob, ranges in linked_units(
                     units, obj_map, release, spans[release], nasm, scratch, jobs):
+                checked += 1
                 if obj_path.stem in mixed:
                     inline.update(c_inline.measured_sites(
                         mixed[obj_path.stem], blob, proofs[obj_path.stem],
@@ -897,7 +922,7 @@ def verify_c_restoration(build_dir=ROOT / "work" / "c-build", watcom_dir=DEFAULT
                 raise ValueError(f"{release}: inline measurement includes data or alignment")
             total = spans[release]["code_object_size"]
             span_bytes = len({i for at, size in matched_ranges for i in range(at, at + size)})
-            row = release_coverage_row(len(units), span_bytes, len(sites), len(inline), total)
+            row = release_coverage_row(checked, span_bytes, len(sites), len(inline), total)
             summary[release] = row
     return summary
 

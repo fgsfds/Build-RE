@@ -334,7 +334,12 @@ mapsept.exe: map_s.obj mtest_s.obj mapsept.lnk clib3r.lib
 automap.exe mapsept.exe:
     wlink @$*.lnk
 
-asctime.obj gmtime.obj localtim.obj timeutil.obj timetest.obj: rttime.h makefile
+timehdr = rttime.h makefile
+calobjs = asctime.obj gmtime.obj localtim.obj timeutil.obj time.obj tzset.obj
+caleobjs = asctim_e.obj gmtime_e.obj localt_e.obj timeut_e.obj &
+           time_e.obj tzset_e.obj gtctm_e.obj mktime_e.obj
+
+asctime.obj gmtime.obj localtim.obj timeutil.obj timetest.obj: $(timehdr)
     $(cc) $*.c $(rtflags) /fo=$@
 
 asctime.obj: asctime.c
@@ -343,29 +348,49 @@ localtim.obj: localtim.c
 timeutil.obj: timeutil.c
 timetest.obj: timetest.c
 
-rtcal.lib: asctime.obj gmtime.obj localtim.obj timeutil.obj makefile
-    wlib -q -n $@ +asctime.obj +gmtime.obj +localtim.obj +timeutil.obj
+time.obj: time.c $(timehdr)
+    $(cc) $*.c $(rtflags) /fpc /fo=$@
 
-calendar.exe: timetest.obj rtcal.lib calendar.lnk clib3r.lib
-    wlink @calendar.lnk
+tzset.obj: tzset.c $(timehdr)
+    $(cc) $*.c $(rtflags) /fpc /ol /fo=$@
 
-asctim_e.obj: asctime.c rttime.h makefile
+asctim_e.obj: asctime.c $(timehdr)
     $(cc) asctime.c $(rtflags_e) /fo=$@
 
-gmtime_e.obj: gmtime.c rttime.h makefile
+gmtime_e.obj: gmtime.c $(timehdr)
     $(cc) gmtime.c $(rtflags_e) /fo=$@
 
-localt_e.obj: localtim.c rttime.h makefile
+localt_e.obj: localtim.c $(timehdr)
     $(cc) localtim.c $(rtflags_e) /fo=$@
 
-timeut_e.obj: timeutil.c rttime.h makefile
+timeut_e.obj: timeutil.c $(timehdr)
     $(cc) timeutil.c $(rtflags_e) /fo=$@
 
-rtcal_e.lib: asctim_e.obj gmtime_e.obj localt_e.obj timeut_e.obj makefile
-    wlib -q -n $@ +asctim_e.obj +gmtime_e.obj +localt_e.obj +timeut_e.obj
+timete_e.obj: timetest.c $(timehdr)
+    $(cc) timetest.c $(rtflags_e) /fo=$@
 
-calend_e.exe: timetest.obj rtcal_e.lib calend_e.lnk clib3r.lib
-    wlink @calend_e.lnk
+time_e.obj: time.c $(timehdr)
+    $(cc) time.c $(rtflags_e) /fpc /fo=$@
+
+tzset_e.obj: tzset.c $(timehdr)
+    $(cc) tzset.c $(rtflags_e) /fpc /ol /fo=$@
+
+gtctm_e.obj: gtctm.c $(timehdr)
+    $(cc) gtctm.c $(rtflags_e) /fpc /fo=$@
+
+mktime_e.obj: mktime.c $(timehdr)
+    $(cc) mktime.c $(rtflags_e) /fpc /fo=$@
+
+rtcal.lib: $(calobjs) makefile
+    wlib -q -n $@ $(calobjs)
+
+rtcal_e.lib: $(caleobjs) makefile
+    wlib -q -n $@ $(caleobjs)
+
+calendar.exe: timetest.obj rtcal.lib calendar.lnk clib3r.lib
+calend_e.exe: timete_e.obj rtcal_e.lib calend_e.lnk clib3r.lib
+calendar.exe calend_e.exe:
+    wlink @$*.lnk
 
 inp.obj outp.obj outpw.obj: makefile
     $(cc) $*.c $(rtflags) /fo=$@

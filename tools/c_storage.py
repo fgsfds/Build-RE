@@ -10,6 +10,7 @@ import keyboard_header_retention
 import keyboard_names
 from mact_random_tail_data import random_tail_field, verify_fields as verify_random_tail
 from compiler_buffer_residue import residue_fields, verify_fields as verify_residue
+from omf_fixups import same_data_targets
 from watcom_demand import address_ranges
 from watcom_library_data import callback_sites
 
@@ -24,6 +25,22 @@ def data_fields(spans):
         _, size, digest = spans["angle_table.asm"]
         yield dict(source="angle_table.asm", offset=spans["bindings"]["ANG_TABLE"],
                    size=size, sha256=digest, relocations=[])
+
+
+def data_targets(debug, code_start, sections, definitions, private, externals, local_indices, fixups):
+    """Check original ownership and scope before verifying the complete data section."""
+    targets = same_data_targets(sections, definitions, private, externals, local_indices, fixups)
+    if not targets:
+        return {}
+    owner = module_at(debug, 1, code_start, 1)
+    data = {}
+    for index, (segment, offset, name) in targets.items():
+        key = owner, 3, 3 if index in local_indices else 2, name.encode("ascii")
+        entries = [addr for addr, obj, mod, kind, label in debug.globals if (mod, obj, kind, label) == key]
+        if len(entries) != 1:
+            raise ValueError("Wrong data target owner or scope")
+        data[index] = segment, offset, entries[0]
+    return data
 
 
 def callback_targets(debug, base, size, code, publics, private, externals, local_indices, fixups):
@@ -87,7 +104,7 @@ def aligned_strings(release, base, data, sections, fixups, index, *, pointer_seg
 
 
 def check_initializers(spans, base, data, fixups, constants, records, callbacks=None, *,
-                       release=None, gaps=()):
+                       release=None, gaps=(), data_refs=None):
     """Require contiguous pinned fields, checking pointers relative to each field."""
     limit = base + len(data)
     fields = (row for row in data_fields(spans)
@@ -110,7 +127,7 @@ def check_initializers(spans, base, data, fixups, constants, records, callbacks=
         if local or row["relocations"]:
             if records is None or not local or not row["relocations"]:
                 raise ValueError("Initializer needs matching OMF and LE relocations")
-            check_pointer_field(row, body, local, constants, callbacks)
+            check_pointer_field(row, body, local, constants, callbacks, data_refs)
         elif row["source"] == keyboard_header_retention.SOURCE and any(
                 at <= begin and end <= at + size for at, size in gaps):
             # The restored scan-code declarations account only for bytes
@@ -219,8 +236,8 @@ def verify_table(debug, spans, code_start, sections, fixups, records):
     return {index: base}
 
 
-def check_pointer_field(field, data, fixups, constants, callbacks=None):
-    """Check pointers to verified constants or exact same-module code entries."""
+def check_pointer_field(field, data, fixups, constants, callbacks=None, data_refs=None):
+    """Check pointers to verified constants, writable data or exact code entries."""
     # A page crossing has two records for the same four-byte operand.
     expected = {off: (kind, flags, obj, target)
                 for off, kind, flags, obj, target, page in field["relocations"]}
@@ -238,6 +255,10 @@ def check_pointer_field(field, data, fixups, constants, callbacks=None):
             if not 0 <= addend < len(block):
                 raise ValueError("Pointer outside CONST")
             obj, address = 3, start + addend
+        elif method == 2 and data_refs and index in data_refs:
+            if addend or fixup.displacement or fixup.frame != (5, None):
+                raise ValueError("Invalid named data initializer")
+            obj, address = 3, data_refs[index]
         elif method == 2 and callbacks and index in callbacks:
             # Two aliases can share a RET. The typed field identifies which
             # one the compiler must name, even when both addresses match.
@@ -284,7 +305,7 @@ def keyboard_layout(release, groups, actual, publics, pointers):
 
 
 def verify_storage(debug, spans, code_start, sections, publics, fixups, *,
-                   records=None, initialized_only=False, callbacks=None, string_release=None,
+                   records=None, initialized_only=False, callbacks=None, data_targets=None, string_release=None,
                    include_private=False, random_release=None, keyboard=False):
     """Use CODE ownership to disambiguate duplicate basenames and public names."""
     owner = module_at(debug, 1, code_start, 1)
@@ -345,8 +366,14 @@ def verify_storage(debug, spans, code_start, sections, publics, fixups, *,
             if string_release is not None and index in constants:
                 gaps = aligned_strings(string_release, base, data, sections, fixups, index,
                                        pointer_segment=pointer_segment)
+            refs = {}
+            for external, (segment, off, address) in (data_targets or {}).items():
+                if segment == index:
+                    if base + off != address:
+                        raise ValueError("Moved writable data target")
+                    refs[external] = address
             check_initializers(spans, base, data, pointers.get(index, ()), constants, records,
-                               callbacks, release=string_release, gaps=gaps)
+                               callbacks, release=string_release, gaps=gaps, data_refs=refs)
         for seg, off, name in publics:
             if seg == index:
                 if not 0 <= off < len(data):

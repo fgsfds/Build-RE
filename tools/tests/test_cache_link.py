@@ -27,6 +27,27 @@ class CacheLinkTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 contributions(bad, "cache1d.c")
 
+    def test_native_same_module_data_pointer_must_name_the_placed_object(self):
+        sections = [None, dict(name="_DATA", cls="DATA", data=b"ABC" + bytes(5))]
+        parts = {"_DATA": (2, 4, 8)}
+        pointer = Fixup(1, 4, 4, 9, False, (5, None), (2, 1), 0)
+        symbols = {"_buffer": (2, 4), "_pointer": (2, 8)}
+        publics = [(1, 0, "_buffer"), (1, 4, "_pointer")]
+        image = SimpleNamespace(payload=bytes(4) + b"ABC" + bytes(1) + pack("<I", 4),
+                                fixup_pages=[[(7, 0, 8, 2)]], object_offset=lambda n: 0,
+                                objects=((0,), (12,)))
+        with patch("wlink_verification.read_object", return_value=(sections, publics)), \
+                patch("wlink_verification.read_fixups", return_value=[pointer]), \
+                patch("wlink_verification.read_externals", return_value=[None, "_buffer"]):
+            verify_object(image, symbols, parts, b"")
+            image.fixup_pages = [[]]
+            with self.assertRaisesRegex(ValueError, "relocations"):
+                verify_object(image, symbols, parts, b"")
+            image.fixup_pages = [[(7, 0, 8, 2)]]
+            image.payload = image.payload[:-4] + pack("<I", 5)
+            with self.assertRaisesRegex(ValueError, "pointer"):
+                verify_object(image, symbols, parts, b"")
+
     def test_empty_default_bss_and_explicit_storage_are_both_checked(self):
         header = "C:\\vdata.c _BSS BSS 0002:00000010 ! 00000000\n"
         body = "           _BSS BSS 0002:00000010 ! 00000004\n"
@@ -107,6 +128,24 @@ class CacheLinkTests(unittest.TestCase):
                     compare_object(image, symbols, parts, raw, blob)
             with self.assertRaisesRegex(ValueError, "scope"):
                 compare_object(image, symbols, parts, raw, external + local.replace(b"_limit", b"_other"))
+
+    def test_conditional_tail_requires_named_condition_ret_and_exact_public(self):
+        parts = {"_TEXT": (1, 0, 7)}
+        fixup = Fixup(1, 2, 4, 9, True, (5, None), (2, 1), 0)
+
+        def check(op=b"\x0f\x85", end=b"\xc3", name="jne parse_", dest=80, addend=0):
+            raw = op + pack("<i", addend) + end
+            native = op + pack("<i", dest - 6) + end
+            image = SimpleNamespace(payload=native, fixup_pages=[[]])
+            return compare_operands(image, {"parse_": (1, 80)}, parts, raw, raw, [fixup],
+                                    [None, "parse_"], {1: "_TEXT"}, tail_targets=(name,))
+
+        self.assertEqual(check(), (0, 0))
+        for changes in (dict(op=b"\x0f\x84"), dict(op=b"\x90\xe9"), dict(end=b"\x90"),
+                        dict(name="parse_"), dict(name="jne other_"), dict(dest=81),
+                        dict(dest=81, addend=1)):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                check(**changes)
 
     def test_native_relative_call_and_split_data_operand(self):
         placed = 4088

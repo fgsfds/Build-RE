@@ -29,7 +29,7 @@ class FocusedRestoration(unittest.TestCase):
         for unit in index.manifest["units"]:
             with self.subTest(unit=unit["name"]):
                 row = lookup(unit["name"])
-                self.assertEqual(set(row["targets"]), set(restore.cr.RELEASE_DEFINES))
+                self.assertEqual(set(row["targets"]), set(unit.get("verified_releases", restore.cr.RELEASE_DEFINES)))
         with self.assertRaisesRegex(ValueError, "Expected one"):
             lookup("unregistered")
         index.aliases["duplicate"] = [entry["unit"], entry["unit"]]
@@ -71,6 +71,25 @@ class FocusedRestoration(unittest.TestCase):
                 restore.probe(args, index)
             self.assertEqual(compile_units.call_count, 1)
             full.assert_not_called()
+
+    def test_explicit_release_coverage_cannot_silently_drop_a_span(self):
+        us, eu, sept = restore.cr.RELEASE_DEFINES
+        unit = dict(name="early", verified_releases=[sept], span={sept: "early.s"}, per_release=True)
+        self.assertEqual(restore.cr.compile_targets_for_unit(unit), [(sept, "early_s", "/dRELEASE_SEPT")])
+        # Omitting the list still requires every binding, even for a one-entry span map.
+        self.assertEqual(restore.cr.unit_releases({"span": unit["span"]}), (us, eu, sept))
+        with self.assertRaisesRegex(ValueError, "missing span"):
+            restore.cr.resolve_span_name(unit, eu)
+        for change in (dict(verified_releases=[]), dict(verified_releases=[sept, sept]),
+                       dict(verified_releases=[us]), dict(verified_releases="early"),
+                       dict(verified_releases=["unknown"], span={"unknown": "early.s"}),
+                       dict(span={sept: "early.s", eu: "other.s"}), dict(span="early.s"),
+                       dict(functions={eu: ["foo_"]})):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                restore.cr.compile_targets_for_unit(dict(unit, **change))
+        with patch.object(restore.cr, "loader_context") as loader:
+            self.assertEqual(list(restore.cr.linked_units([unit], {}, eu, {}, None, None, 1)), [])
+            loader.assert_not_called()
 
     def test_linker_propagates_a_late_binding_failure(self):
         release = restore.cr.TARGETS[0][0]

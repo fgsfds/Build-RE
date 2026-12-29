@@ -9,31 +9,32 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 105,843 | 110,610 | 105,056 |
-| ASM to reconstruct | 325,929 | 325,414 | 321,557 |
-| ASM to keep | 15,111 | 15,113 | 15,111 |
-| WMAKE / WLINK | 81,751 | 81,908 | 82,008 |
+| Restored C | 106,609 | 112,124 | 105,822 |
+| ASM to reconstruct | 325,163 | 323,856 | 320,791 |
+| ASM to keep | 15,111 | 15,157 | 15,111 |
+| WMAKE / WLINK | 82,517 | 83,466 | 82,774 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **76.002% remains in assembly**
+Across all 1,339,744 instruction bytes, **75.775% remains in assembly**
 including inline code. The retained assembly total includes 815 inline bytes in
-each PowerSlave release and 817 in Exhumed.
+each PowerSlave release and 861 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
 WMAKE / WLINK measures the overlapping share verified by the [thirty-one
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 3,046 for US retail, 3,047 for Exhumed
-and 3,042 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
+The native relocation counts are 3,058 for US retail, 3,083 for Exhumed
+and 3,054 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
 each have a separate program for every release. The bubble, calendar,
 engine, event, map, object and stream programs each cover two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings).
-Of the 245,667 bytes across the releases, 233,209 also count toward C.
-The 12,458 remaining bytes comprise 9,951 bytes of retained Build
+Of the 248,757 bytes across the releases, 236,255 also count toward C.
+The 12,502 remaining bytes comprise 9,951 bytes of retained Build
 rasterizer assembly, 639 bytes of HMI interrupt helpers,
-1,494 inline engine bytes, 366 inline map bytes, six bytes from Watcom
-stack allocations and the two-byte Exhumed video interrupt.
+1,494 inline engine bytes, 366 inline map bytes, 44 bytes of DOS clock access,
+six bytes from Watcom stack allocations and the two-byte Exhumed video
+interrupt.
 The test drivers and precompiled runtime receive no credit. The complete
 builds still use the assembly versions.
 
@@ -62,17 +63,18 @@ builds still use the assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) checks 113 units. In all three
-releases, 67 match as whole CODE modules. The retail input modules
+The [C verifier](../tools/c_restoration.py) lists 117 units. It checks
+115 for each PowerSlave build and all 117 for Exhumed. In all three
+releases, 69 match as whole CODE modules. The retail input modules
 and the September network module also match in full.
-Exhumed additionally matches the complete `prtf` and `efgfmt` units.
+Exhumed additionally matches complete `prtf`, `efgfmt`, `gtctm` and `mktime`.
 Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 107,536 | 445,051 | 105,843 |
-| Exhumed EU retail | 112,305 | 449,309 | 110,610 |
-| September 24 modified | 106,749 | 439,915 | 105,056 |
+| PowerSlave US retail | 108,302 | 445,051 | 106,609 |
+| Exhumed EU retail | 113,863 | 449,309 | 112,124 |
+| September 24 modified | 107,515 | 439,915 | 105,822 |
 
 The verifier counts the union of the matched spans. In each release
 878 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -168,14 +170,31 @@ indexes a fixed 57-byte table of month and weekday initials. The table
 check excludes three alignment bytes and does not count the private
 result buffer as verified storage.
 
-| Verified C | US and September, each | Exhumed EU |
+| Verified instructions | US and September, each | Exhumed EU |
 | --- | ---: | ---: |
 | Calendar formatter | 327 | 331 |
 | UTC conversion | 318 | 320 |
 | [Local time](../src/c/localtim.c) | 94 | 94 |
 | [Calendar rules](../src/c/timeutil.c) | 1,067 | 1,095 |
-| **Instruction bytes** | **1,806** | **1,840** |
-| Verified code relocation records | 31 | 31 |
+| [Time zone parser](../src/c/tzset.c) | 721 | 976 |
+| [Time query](../src/c/time.c) | 45 | 47 |
+| [DOS clock](../src/c/gtctm.c) | — | 195 |
+| [Calendar normalization](../src/c/mktime.c) | — | 340 |
+| **Instruction bytes** | **2,572** | **3,398** |
+| **C instruction bytes** | **2,572** | **3,354** |
+| Verified code relocation records | 43 | 67 |
+
+The last four routines adapt [Deer-RE's later runtime](https://github.com/fgsfds/Deer-RE/tree/1a00eddddc0f5f2791ec8e26519231eec9e100ce/src/runtime).
+Only Exhumed matches the clock reader and normalization code. Its two
+date reads bracket the time query to detect midnight. The DOS calls and
+register packing account for 44 inline bytes. The other releases retain
+their original assembly for both routines.
+
+The parser checks cover 154 writable bytes in each PowerSlave build and
+158 in Exhumed, including both pointers to the private 31-byte name buffers.
+Their two data relocations are outside the code counts. PowerSlave keeps
+the end transition as parsed and defaults to 02:00. Exhumed subtracts the
+daylight offset, defaults to 01:00 and maintains a cache flag.
 
 The PowerSlave builds compare the day numbers of both daylight saving
 boundaries. Exhumed compares their months first. PowerSlave preserves the
@@ -995,6 +1014,7 @@ range into the verified function. It counts shared instructions once.
 | Module | Measured instructions per release | Bytes |
 | --- | --- | ---: |
 | [engine.c](../src/c/engine.c) | Six absolute values, DOS mouse calls, print screen, VGA mode, plane and palette writes, pixel access, fills, scaling, stereo copies, fixed-point division, square root, reciprocal, shade scaling and tile marking | 498 |
+| [gtctm.c](../src/c/gtctm.c) | DOS date and time interrupts and register packing | 44 EU only |
 | [cdaudio.c](../src/c/cdaudio.c) | Video mode reset on a missing MSCDEX driver | 2 EU only |
 | [light.c](../src/c/light.c) | Five absolute values in `TintPalette` | 30 |
 | [fish.c](../src/c/fish.c) | Three absolute values in `FishBitesEnemy` | 18 |

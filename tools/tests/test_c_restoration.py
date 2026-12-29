@@ -370,6 +370,20 @@ class CRestorationTests(unittest.TestCase):
             with self.subTest(change=change):
                 self.assertTrue(c_inline.has_inline_asm(change))
 
+    def test_calendar_register_contracts_cannot_hide_instructions(self):
+        for suffix in ("modify exact [eax]", "= parm [ch] value [ch] modify exact []",
+                       "= parm [edi] value [edi] modify exact []",
+                       "= parm [edx] value [edx] modify exact [edx]",
+                       "= parm nomemory [dl] value [edx] modify exact []"):
+            line = "#pragma aux state " + suffix + ";"
+            self.assertFalse(c_inline.has_inline_asm(line))
+            for bad in (line.replace("state ", 'state = "ret" '), line.replace("modify", "0x90 modify"),
+                        line.replace(";", ' "nop";'), line.replace("modify", "\\\nmodify"),
+                        line + "\n#pragma aux body = 0x90;"):
+                with self.subTest(bad=bad):
+                    self.assertTrue(c_inline.has_inline_asm(bad))
+        self.assertTrue(c_inline.has_inline_asm("#pragma aux state = parm [eax] value [ebx] modify exact [];"))
+
     def test_external_name_only_is_not_an_inline_body(self):
         alias = '#pragma aux cinema "track_";'
         self.assertFalse(c_inline.has_inline_asm(alias))

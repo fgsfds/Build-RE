@@ -32,8 +32,8 @@ the default for all three releases.
 | [September objects](objsept.lnk) | 2,023 | 119 |
 | [PowerSlave streams](streams.lnk), US and September | 1,285 | 22 |
 | [Exhumed streams](streame.lnk) | 1,375 | 22 |
-| [PowerSlave calendar](calendar.lnk), US and September | 1,806 | 31 |
-| [Exhumed calendar](calend_e.lnk) | 1,840 | 31 |
+| [PowerSlave calendar](calendar.lnk), US and September | 2,572 | 43 |
+| [Exhumed calendar](calend_e.lnk) | 3,398 | 67 |
 | [MACT services](scripts.lnk), excluding shared CRC | 11,231 | 331 |
 | [MACT keyboard and controls](controls.lnk) | 4,446 | 210 |
 | [Retail settings](settings.lnk), excluding shared modules | 2,728 | 136 |
@@ -43,9 +43,9 @@ the default for all three releases.
 | [September CD audio](cdsept.lnk) | 3,884 | 185 |
 | [Retail map](automap.lnk) | 2,133 | 71 |
 | [September map](mapsept.lnk) | 2,172 | 71 |
-| **US retail** | **81,751** | **3,046** |
-| **Exhumed retail** | **81,908** | **3,047** |
-| **September release** | **82,008** | **3,042** |
+| **US retail** | **82,517** | **3,058** |
+| **Exhumed retail** | **83,466** | **3,083** |
+| **September release** | **82,774** | **3,054** |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -73,7 +73,7 @@ files listed in [tools.json](tools.json) by basename, except for
 | `cdus.exe`, `cdeu.exe`, `cdsept.exe` | `cdaudio.c` | [cdus.lnk](cdus.lnk), [cdeu.lnk](cdeu.lnk), [cdsept.lnk](cdsept.lnk), [cdtest.c](cdtest.c), `H\dos.h`, `H\i86.h`, `H\stdio.h`, `H\string.h`, `clib3r.lib` |
 | `settings.exe`, `setsept.exe` | `config.c`, `config.h`, `keyboard.c`, `keyboard.h`, `control.c`, `control.h`, `util_lib.c`, `file_lib.c`, `file_lib.h`, `scriplib.c`, `scriplib.h` | [settings.lnk](settings.lnk), [setsept.lnk](setsept.lnk), [cfgtest.c](cfgtest.c), `clib3r.lib`, `H\dos.h`, `H\i86.h`, `H\conio.h`, `H\string.h`, `H\time.h`, `H\stdio.h`, `H\stdarg.h`, `LIB386\math387r.lib`, `LIB386\DOS\emu387.lib` |
 | `scripts.exe` | `zone.c`, `wad.c`, `util_lib.c`, `scriplib.c`, `mactrand.c`, `file_lib.c`, `crc.c`, `crc16.c` and matching headers except for `util_lib` and `crc16` | [scripts.lnk](scripts.lnk), [sctest.c](sctest.c), [Apogee table](../../tools/inputs/apogee-random/_rt_rand.h), `H\malloc.h`, `H\dos.h`, `H\i86.h`, `H\conio.h`, `H\string.h`, `H\stdarg.h`, `clib3r.lib`, `LIB386\math387r.lib`, `LIB386\DOS\emu387.lib` |
-| `calendar.exe`, `calend_e.exe` | `localtim.c`, `timeutil.c`, `gmtime.c`, `asctime.c`, `rttime.h` | [calendar.lnk](calendar.lnk), [calend_e.lnk](calend_e.lnk), [timetest.c](timetest.c), `clib3r.lib` |
+| `calendar.exe`, `calend_e.exe` | `localtim.c`, `tzset.c`, `time.c`, `gtctm.c` and `mktime.c` (Exhumed only), `timeutil.c`, `gmtime.c`, `asctime.c`, `rttime.h` | [calendar.lnk](calendar.lnk), [calend_e.lnk](calend_e.lnk), [timetest.c](timetest.c), `clib3r.lib` |
 | `streams.exe`, `streame.exe` | `fopen.c`, `fclose.c`, `ioexit.c`, `flushall.c`, `allocfp.c`, `rtstream.h` | [streams.lnk](streams.lnk), [streame.lnk](streame.lnk), [iotest.c](iotest.c), `clib3r.lib` |
 | `replay.exe` | `record.c`, `record.h`, `save.c`, `save.h`, `build95.h` | [replay.lnk](replay.lnk), [rtest.c](rtest.c), `H\stdio.h`, `clib3r.lib` |
 | `color.exe` | `rgb.c`, `rgb.h` | [color.lnk](color.lnk), [coltest.c](coltest.c), `H\conio.h`, `H\stddef.h`, `H\stdio.h`, `clib3r.lib` |
@@ -320,17 +320,23 @@ starts with one entry present. September uses slot zero directly.
 
 ### Calendar and other subsystems
 
-The [calendar checker](../../tools/check_calendar_link.py) verifies all
-four [calendar modules](../../docs/C-RESTORATION-PROGRESS.md#calendar-and-time)
-in `rtcal.lib` and `rtcal_e.lib`. WLINK takes local time, daylight rules,
-UTC and date formatting in that order, with 29 calls and 31 LE records.
-Each private table reference must land in the same module's `CONST2`.
+The [calendar checker](../../tools/check_calendar_link.py) verifies the
+[calendar modules](../../docs/C-RESTORATION-PROGRESS.md#calendar-and-time)
+in WLIB order. In `rtcal.lib`, WLINK takes local time, time zone parsing,
+the time query, daylight rules, UTC and formatting. The checker verifies
+45 calls, the conditional jump to `__parse_tz_` and 43 LE code records.
+In `rtcal_e.lib` the clock reader and calendar normalization follow the
+time query, giving 49 calls and 67 LE code records. Each image also has
+two verified pointers to writable zone names. The PowerSlave test uses
+the vendor clock reader and `mktime` outside its matched range.
 
-The [driver](timetest.c) supplies fixed time zone settings and uses
-Watcom's `mktime` for the day of the week. It tests Gregorian century
-rules, February 29, the date before the Unix epoch, separate result
-buffers, both seconds around each clock change and a season spanning
-New Year. It never reads the host clock.
+The [driver](timetest.c) supplies synthetic `TZ` strings and checks
+offsets with seconds, long names, Julian and ordinal dates, month rules,
+Gregorian centuries, separate result buffers and daylight transitions
+across New Year. It checks normalization across month and epoch boundaries.
+The input 1969-12-31 23:59:60 normalizes to January 1, 1970 even though
+the function returns -1. The tests sample the DOS clock without
+depending on the host date or time zone.
 
 The [stream checker](../../tools/check_streams_link.py) verifies two WLIB
 archives built from the [five stream modules](../../docs/C-RESTORATION-PROGRESS.md#file-streams).
@@ -578,8 +584,8 @@ consume no precompiled code.
 | `settings.exe` | 50,046 | 14,563 | 1,116 | 34,367 |
 | `setsept.exe` | 49,934 | 14,458 | 1,106 | 34,370 |
 | `scripts.exe` | 48,686 | 11,475 | 2,379 | 34,832 |
-| `calendar.exe` | 8,979 | 1,806 | 601 | 6,572 |
-| `calend_e.exe` | 9,011 | 1,840 | 601 | 6,570 |
+| `calendar.exe` | 10,771 | 2,572 | 1,435 | 6,764 |
+| `calend_e.exe` | 11,155 | 3,398 | 1,517 | 6,240 |
 | `streams.exe` | 8,559 | 1,285 | 564 | 6,710 |
 | `streame.exe` | 8,687 | 1,375 | 594 | 6,718 |
 | `replay.exe` | 14,965 | 1,716 | 555 | 12,694 |
@@ -623,8 +629,8 @@ timestamps and record checksums can vary.
 | `settings.exe` | 84,022 | `2fa216f0c72387ec330b1e77cc2a5707bdba4dd525f4f3df6b757ffd6adb23f9` |
 | `setsept.exe` | 83,482 | `12af9e15d1c7a3e0245d52d51d6878e6e1b207488fd8fda6fcbb19e148cbcc94` |
 | `scripts.exe` | 77,748 | `4c9f9de65769a0e25bd023a89d1d01a8f87f97ed3f933e0769bf25636b627da4` |
-| `calendar.exe` | 26,206 | `38e244f1d182df0b9d0950b3caf17886f0fa6a9ddb54fa1db8d46ee7dc190e57` |
-| `calend_e.exe` | 26,206 | `49482d70239964d5fe132c3ffa3dcd799f7d353c3b45d412a45fd8c2ea361beb` |
+| `calendar.exe` | 26,490 | `4783635ca5ab9c18e18d538a982562d273fcf876980b1a716a3f267eb302e6cb` |
+| `calend_e.exe` | 27,006 | `077c49db53cba2733bb359e3a3b409a5afe19c59f2662615568f54e979959aae` |
 | `streams.exe` | 25,472 | `42c1cc9a5c6a2acf0159d531cc9340ee1368386c8aa1e0bcb94828f75dac96e8` |
 | `streame.exe` | 25,472 | `2746b213fbbc83c6727de818f1298b2629c239a6f482604185bd007c59a0f60e` |
 | `replay.exe` | 30,664 | `be2f1e0109ef135084e9db30eea49d6630e3a4c5d8f01ce1d7d9a442e368e8f7` |

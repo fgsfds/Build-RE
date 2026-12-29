@@ -1,4 +1,4 @@
-"""Look up C registrations and probe selected units in all three releases."""
+"""Look up C registrations and probe each selected unit in its verified releases."""
 import argparse
 import json
 import os
@@ -19,7 +19,7 @@ class ContextIndex:
         self.publics = None
         for unit in self.manifest["units"]:
             names = {unit["name"], unit["source"], "src/c/" + unit["source"]}
-            for release, *_ in cr.TARGETS:
+            for release in cr.unit_releases(unit):
                 names.add(cr.resolve_span_name(unit, release))
             for name in names:
                 self.aliases.setdefault(name, []).append(unit)
@@ -30,6 +30,8 @@ class ContextIndex:
         for release, *_ in cr.TARGETS:
             debug = cr.restored_debug(release)
             for unit in self.manifest["units"]:
+                if release not in cr.unit_releases(unit):
+                    continue
                 names = cr.resolve_functions_for_release(unit, release)
                 if names is None:
                     span = cr.code_span(unit, release, self.spans[release])
@@ -51,7 +53,7 @@ class ContextIndex:
     def context(self, key):
         unit = self.resolve(key)
         targets = {}
-        for release, *_ in cr.TARGETS:
+        for release in cr.unit_releases(unit):
             try:
                 span = cr.code_span(unit, release, self.spans[release])
             except StopIteration as exc:

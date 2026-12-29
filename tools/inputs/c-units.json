@@ -1983,6 +1983,53 @@
       "verify_storage": true
     },
     {
+      "name": "tzset",
+      "source": "tzset.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc /ol",
+      "span": {
+        "powerslave-us-retail": "tzset.s",
+        "exhumed-eu-retail": "tzset_eu.s",
+        "powerslave-1996-09-24-modified": "tzset_early.s"
+      },
+      "per_release": true,
+      "verify_storage": true
+    },
+    {
+      "name": "time",
+      "source": "time.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "powerslave-us-retail": "time.s",
+        "exhumed-eu-retail": "time_eu.s",
+        "powerslave-1996-09-24-modified": "time_early.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "gtctm",
+      "source": "gtctm.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "exhumed-eu-retail": "gtctm_eu.s"
+      },
+      "verified_releases": [
+        "exhumed-eu-retail"
+      ],
+      "per_release": true
+    },
+    {
+      "name": "mktime",
+      "source": "mktime.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "exhumed-eu-retail": "mktime_eu.s"
+      },
+      "verified_releases": [
+        "exhumed-eu-retail"
+      ],
+      "per_release": true
+    },
+    {
       "name": "fopen",
       "source": "fopen.c",
       "flags": "/5r /s /or /ms /r /zp1 /bt=dos",

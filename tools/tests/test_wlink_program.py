@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from check_color_link import verify_tables
 from check_controls_link import check_state
 from check_replay_link import expected_recording, expected_save, verify_outputs
-from check_calendar_link import MEMBERS as CALENDAR
+from check_calendar_link import PROFILES as CALENDAR
 from check_streams_link import MEMBERS as STREAMS, check_output
 from omf_fixups import Fixup
 from wlink_program import check_alignment, check_archive, run_test
@@ -50,14 +50,17 @@ class SubsystemTests(unittest.TestCase):
     def test_archives_require_every_restored_member_in_link_order(self):
         for library, members, names in (
             ("rtio.lib", STREAMS, ("fopen", "flushall", "fclose", "ioexit", "allocfp")),
-            ("rtcal.lib", CALENDAR, ("localtim", "timeutil", "gmtime", "asctime")),
-            ("rtcal_e.lib", CALENDAR, ("localtim", "timeutil", "gmtime", "asctime")),
+            ("rtcal.lib", CALENDAR["calendar"],
+             ("localtim", "tzset", "time", "timeutil", "gmtime", "asctime")),
+            ("rtcal_e.lib", CALENDAR["calend_e"],
+             ("localtim", "tzset", "time", "gtctm", "mktime", "timeutil", "gmtime", "asctime")),
         ):
             rows = [f"Module: {library}(C:\\{name}.c)" for name in names]
             text = "\nModule: clib3r.lib(fgetc)\n".join(rows)
             check_archive(text, library, members)
             for invalid in (text.replace(library, "clib3r.lib", 1), "\n".join(rows[::-1]),
-                            text + "\n" + rows[0], text.replace(".c)", ".obj)", 1)):
+                            text + "\n" + rows[0], text.replace(".c)", ".obj)", 1),
+                            "\n".join(rows[:3] + rows[4:])):
                 with self.subTest(text=invalid), self.assertRaises(ValueError):
                     check_archive(invalid, library, members)
 

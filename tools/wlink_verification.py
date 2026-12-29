@@ -3,7 +3,7 @@ import re
 from struct import unpack_from
 
 from le import PAGE, target_operand
-from omf_fixups import read_externals, read_fixups
+from omf_fixups import read_externals, read_fixups, same_data_targets
 from omf_sections import read_object
 
 
@@ -86,8 +86,8 @@ def absolute_records(site, obj, target):
             for page in range(site // PAGE, (site + 3) // PAGE + 1)]
 
 
-def initialized_data(image, parts, start, raw, fixups, names):
-    """Check initialized bytes including native pointers into a module's own CONST."""
+def initialized_data(image, parts, start, raw, fixups, names, named=None):
+    """Check initialized bytes and native pointers into this module's CONST and _DATA."""
     native = image.payload[start:start + len(raw)]
     pos = 0
     expected = []
@@ -95,10 +95,16 @@ def initialized_data(image, parts, start, raw, fixups, names):
         off = fixup.offset
         method, idx = fixup.target
         require(not fixup.relative and (fixup.location, fixup.width) == (9, 4)
-                and method == 0 and names.get(idx) == "CONST"
                 and pos <= off <= len(raw) - 4, "Unexpected data fixup")
-        obj, base, size = parts["CONST"]
         addend = unpack_from("<i", raw, off)[0] + fixup.displacement
+        if method == 2 and named and idx in named:
+            segment, offset, _ = named[idx]
+            require(fixup.segment == segment and addend == 0, "Wrong named data pointer")
+            obj, base, size = parts["_DATA"]
+            addend = offset
+        else:
+            require(method == 0 and names.get(idx) == "CONST", "Unexpected data fixup")
+            obj, base, size = parts["CONST"]
         require(native[pos:off] == raw[pos:off] and 0 <= addend < size
                 and target_operand(native, off) == base + addend, "Wrong initialized pointer")
         expected.extend(absolute_records(start + off, obj, base + addend))
@@ -109,10 +115,16 @@ def initialized_data(image, parts, start, raw, fixups, names):
 
 def verify_object(image, symbols, parts, blob):
     """Check public entries and every initialized data byte against actual placements."""
-    sections, pubs = read_object(blob)
+    private = []
+    sections, pubs = read_object(blob, local_publics=private)
     names = object_parts(sections)
     require(set(names.values()) == parts.keys() and len(names) == len(parts), "Map and OMF sections differ")
     fixups = read_fixups(blob)
+    named = {}
+    if any(f.target[0] == 2 and names.get(f.segment) == "_DATA" for f in fixups):
+        local = set()
+        externals = read_externals(blob, local_indices=local)
+        named = same_data_targets(sections, pubs + private, private, externals, local, fixups)
     for idx, name in names.items():
         section = sections[idx]
         obj, at, size = parts[name]
@@ -125,7 +137,7 @@ def verify_object(image, symbols, parts, blob):
             require(not any(section["data"]), "Nonzero BSS initializer")
             require(start >= len(image.payload) and not local, "BSS overlaps initialized data or has fixups")
         elif name != "_TEXT":
-            initialized_data(image, parts, start, section["data"], local, names)
+            initialized_data(image, parts, start, section["data"], local, names, named)
     for idx, offset, name in pubs:
         obj, start, size = parts[names[idx]]
         require(offset < size and symbols.get(name) == (obj, start + offset), f"Wrong placement of {name}")
@@ -178,12 +190,17 @@ def compare_operands(image, symbols, parts, reference, raw, fixups, externals, n
         if fixup.relative:
             require(obj == 1 and off > pos and raw[off - 1] == native[off - 1]
                     and site + 4 + unpack_from("<i", native, off)[0] == target, "Wrong relative target")
-            if native[off - 1] == 0xe9:
+            # A conditional tail has an explicit fall-through RET. Require
+            # the exact condition in the declaration as well as both images.
+            conditional = (off - pos >= 2 and raw[off - 2:off] == b"\x0f\x85"
+                           and native[off - 2:off] == b"\x0f\x85"
+                           and raw[off + 4:off + 5] == native[off + 4:off + 5] == b"\xc3")
+            if native[off - 1] == 0xe9 or conditional:
                 # A terminal jump transfers control to the exact public entry.
                 # Never accept an interior label or count a jump as a call.
                 require(method == 2 and idx not in local_indices and target == base,
                         "Wrong tail jump target")
-                tails.append(externals[idx])
+                tails.append(("jne " if conditional else "") + externals[idx])
             else:
                 require(native[off - 1] == 0xe8, "Wrong relative call opcode")
                 calls += 1

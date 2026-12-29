@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import audio_random_data
 import keyboard_header_retention as key_header
 import keyboard_names
-from c_storage import keyboard_layout
+from c_storage import data_targets, keyboard_layout
 from c_restoration import _apply_code_fixup
 from c_storage import separate_random_tail
 from mact_random_tail_data import RELEASES, random_tail_field
@@ -284,6 +284,46 @@ class StorageTests(unittest.TestCase):
                         dict(field=dict(row, sha256="0" * 64)), dict(loader=[[0, 7, 0, 3, 0, 4]])):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 check(**changes)
+
+    def test_writable_pointer_requires_owner_scope_and_exact_initialization(self):
+        local = (2, 0, "_zone")
+        public = (2, 4, "_name")
+        self.debug.globals = [(100, 3, 5, 3, b"_zone"), (104, 3, 5, 2, b"_name")]
+        self.debug.segments = [(0, 1, None, [(10, 5)]), (100, 3, None, [(8, 5)])]
+        sections = self.sections[:3]
+        sections[2]["data"] = b"UTC" + bytes(5)
+        pointer = Fixup(2, 4, 4, 9, False, (5, None), (2, 1), 0)
+        entries = [None, "_zone"]
+        records = [[4, 7, 0, 3, 100, 0]]
+        field = dict(self.field, size=8, relocations=records,
+                     sha256=sha256(b"UTC" + bytes(1) + pack("<I", 100)).hexdigest())
+        spans = dict(self.spans, other_object_stored_sizes={"3": 108}, extra_object_sources=[field])
+        del spans["angle_table.asm"]
+
+        def check(f=pointer, indices=frozenset({1}), defs=(local, public), names=entries,
+                  loader=records, private=(local,)):
+            named = data_targets(self.debug, 0, sections, defs, private, names, indices, [f])
+            verify_storage(self.debug, spans, 0, sections, defs, [f], data_targets=named,
+                           records=lambda at, size: loader)
+            return named
+
+        self.assertEqual(check(), {1: (2, 0, 100)})
+        for changes in (dict(indices=set()), dict(names=[None]), dict(names=[None, "_other"]),
+                        dict(private=()), dict(defs=[local, public, (2, 0, "_alias")]),
+                        dict(defs=[(2, 1, "_zone"), public], private=[(2, 1, "_zone")]),
+                        dict(f=replace(pointer, displacement=1)), dict(f=replace(pointer, relative=True)),
+                        dict(f=replace(pointer, frame=(0, 1))), dict(loader=[]),
+                        dict(f=replace(pointer, width=2)), dict(f=replace(pointer, location=1))):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                check(**changes)
+        sections[2]["data"] = b"UTC" + bytes(1) + pack("<I", 1)
+        with self.assertRaisesRegex(ValueError, "direct"):
+            check()
+        sections[2]["data"] = b"UTC" + bytes(5)
+        for owner, kind in ((6, 3), (5, 2)):
+            self.debug.globals[0] = (100, 3, owner, kind, b"_zone")
+            with self.assertRaisesRegex(ValueError, "owner or scope"):
+                check()
 
     def test_callbacks_require_the_original_omf_and_debug_scope(self):
         local = (1, 0, "local_")
