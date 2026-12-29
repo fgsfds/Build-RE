@@ -60,6 +60,6 @@ long _L2imagesize(short x1, short y1, short x2, short y2)
 short _RowLen(short width)
 {
     if (_ConfigBuffer.flags & 1)
-        return ((width + 7) / 8) * _ConfigBuffer.bits;
-    return (width * _ConfigBuffer.bits + 7) / 8;
+        return ((width + 7) / 8) * _ConfigBuffer.video.bits;
+    return (width * _ConfigBuffer.video.bits + 7) / 8;
 }

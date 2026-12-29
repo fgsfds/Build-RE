@@ -1033,6 +1033,8 @@ if ($Tasm) {
 if ($graphicsTail) {
     $sources['src/engine/raster.asm'] = 'raster.asm'
     $sources['src/runtime/coordinate_transforms.c'] = 'windfunc.c'
+    $sources['src/runtime/graphics_cursor.c'] = 'gcursor.c'
+    $sources['src/runtime/get_video_configuration.c'] = 'gfxconf.c'
     $sources['experiments/conventional/rtview.lst'] = 'rtview.lst'
     $sources['src/runtime/fdfs386.inc'] = 'fdfs386.inc'
     $sources['src/runtime/grmath.inc'] = 'grmath.inc'

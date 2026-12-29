@@ -50,13 +50,13 @@ short _WtoPhysY(double y)
 
 long _WtoScaleX(double x)
 {
-    float scaled = ((float)_ConfigBuffer.width * (float)x) * viewport_extent_x;
+    float scaled = ((float)_ConfigBuffer.video.width * (float)x) * viewport_extent_x;
     return (long)scaled;
 }
 
 long _WtoScaleY(double y)
 {
-    float scaled = ((float)_ConfigBuffer.height * (float)y) * viewport_extent_y;
+    float scaled = ((float)_ConfigBuffer.video.height * (float)y) * viewport_extent_y;
     return (long)scaled;
 }
 

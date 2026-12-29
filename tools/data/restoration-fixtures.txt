@@ -9,8 +9,8 @@ check_graphics_move_rows {exe} {build}/txtscrl.obj | txtscrl
 check_bitmap_select {exe} | gfxbits bitcopy bmpmasks gfxbytes spanoffs
 check_text_rows {exe} {build}/txtscrl.obj | txtscrl
 check_other_font {exe} {build}/setrows.obj | setrows
-check_bios_display {exe} {build}/stdrows.obj {build}/txtclear.obj {build}/vidmode.obj {build}/sysmtype.obj {build}/setmode.obj | stdrows txtclear vidmode sysmtype setmode
-check_display_io {exe} {build}/portio.obj {build}/sysmtype.obj {build}/gfxclip.obj | portio sysmtype gfxclip
+check_bios_display {exe} {build}/hercprog.obj {build}/txtclear.obj {build}/vidmode.obj {build}/sysmtype.obj {build}/setmode.obj | hercprog txtclear vidmode sysmtype setmode
+check_display_io {exe} {build}/portio.obj {build}/sysmtype.obj {build}/gcursor.obj | portio sysmtype gcursor
 check_graphics_clear {exe} {build}/txtclear.obj | txtclear
 check_text_window_state {exe} {build}/txtpos.obj {build}/txtcolor.obj {build}/txtwind.obj {build}/txtcurs.obj | txtpos txtcolor txtwind txtcurs
 check_palette_bios {exe} {build}/palrepl.obj | palrepl

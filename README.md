@@ -18,7 +18,7 @@ The source figures use the **Default (10.5)** build.
 | Restored C | **91.261%** | `█████████████████████▉░░` |
 | ASM to reconstruct | **0.016%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 | ASM to keep | **7.425%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **88.496%** | `█████████████████████▎░░` |
+| WMAKE / WLINK | **88.746%** | `█████████████████████▎░░` |
 | Precompiled libraries | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <details>
@@ -76,13 +76,13 @@ Precompiled libraries supply 0 CODE bytes (0%).
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built 366,937 distinct CODE bytes (88.496%).
-WLINK placed 366,937 of those bytes (88.496% of demo CODE)
+WMAKE built 367,975 distinct CODE bytes (88.746%).
+WLINK placed 367,975 of those bytes (88.746% of demo CODE)
 in isolated DOS/4G executables with native LE relocations.
 The table counts each demo byte once, even when several trials use it.
 
-The linked ranges contain **19,887 of 22,549 unique LE relocation
-sites in demo CODE (88.195%)**. This measures the
+The linked ranges contain **19,967 of 22,549 unique LE relocation
+sites in demo CODE (88.549%)**. This measures the
 subsystems tested with WLINK. The full executable still uses Python to
 place the objects and emit all 23,359 LE records. Cross-page records
 count once per site. The 801 sites outside CODE are excluded.
@@ -127,7 +127,7 @@ count once per site. The 801 sites outside CODE are excluded.
 | CGA pixels and bitmap transfers | WLINK | 1,268 | 43 |
 | GRAPH stack, selectors and DOS palette services | WLINK | 690 | 22 |
 | Hercules, EGA, VGA and SVGA operations | WLINK | 2,758 | 79 |
-| GRAPH window coordinates | WLINK | 858 | 46 |
+| GRAPH window coordinates, cursor and video configuration | WLINK | 1,896 | 126 |
 | Runtime state and initialization | WLINK | 38 | 3 |
 | Signed division and software conversions | WLINK | 348 | 0 |
 
@@ -190,9 +190,10 @@ Four more NASM drivers come from [rtvideo.lib](experiments/conventional/rtvideo.
 These supply 2,758 bytes and 79 CODE sites. The default build supplies
 759 of those bytes as compiled C, 225 as inline assembly and four as
 table data. The conventional build uses assembly for the full drivers.
-Both builds use one [C object](src/runtime/coordinate_transforms.c) for
-world coordinates. Its 858 bytes and 46 sites bring the paired link
-to 49 of 59 GRAPH members from source.
+Both builds use the same C objects for [world coordinates](src/runtime/coordinate_transforms.c),
+[cursor control](src/runtime/graphics_cursor.c) and [video configuration](src/runtime/get_video_configuration.c).
+They supply 1,896 CODE bytes and 126 sites in the paired link, which
+now builds 51 of 59 GRAPH members from source.
 The network trial includes
 the two engine heap wrappers and all 15 packet exits. The multiplayer
 trial links that same library to input, frame processing, packet reception,

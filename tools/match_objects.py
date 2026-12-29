@@ -79,6 +79,7 @@ def read_code_object(blob):
     from graphics_svga import CODE_LOCALS as svga_locals
     return read_object(blob, code_locals={
         b'grownear': grownear_locals,
+        b'cursorr': ('TextCursor_', 'GraphCursor_'),
         b'grcgar': CGA_CODE,
         b'grsvgar': svga_locals,
         b'sysmtyper': ('DCCEmulate_', 'CheckMONO_', 'CheckCGA_', 'ChkCursorReg_'),

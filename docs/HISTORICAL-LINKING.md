@@ -1235,9 +1235,26 @@ CRT math implementations.
 CODE bytes, 46 absolute fields, 48 calls (42 to software math), the private
 BSS layout and all 16 external providers. The [48 coordinate cases](../experiments/conventional/check_coordinates.py)
 exercise the three view entry conventions, both axis directions and the
-shared multiply and truncate tail. The paired link now replaces 49 of 59
-GRAPH members. The remaining ten include six CODE members, the shared
-state object and three font objects.
+shared multiply and truncate tail.
+
+### GRAPH configuration and cursor
+
+The same archive supplies [video configuration](../src/runtime/get_video_configuration.c)
+and [cursor control](../src/runtime/graphics_cursor.c) from two complete
+small-model C objects. In `_InitState_`, retaining the column count in a
+local before writing the cursor column gives WCC386 10.5 the original
+interleaving of the loads and stores. The three private display tables
+occupy 88 bytes of DATA in `getconfr`. Both local cursor helpers stay
+private. The separate [Hercules setup](../src/runtime/graphics_hercules.c)
+still belongs to the Hercules driver.
+
+The two objects contribute 1,038 CODE bytes, 80 absolute fields and
+14 relative calls. All bindings and table locations match the historical
+members. The [attribution audit](../tools/data/watcom-graphics-view-transfer.json)
+preserves the 18 inline BIOS bytes across the regrouping. The paired link
+now replaces 51 of 59 GRAPH members. The other four CODE members are
+`setvideor`, `grhgcr`, `gregar` and `grvgar`. They cover 2,698 bytes.
+The shared state and three font members supply only DATA or BSS.
 
 ### WLINK 10.0 record order
 

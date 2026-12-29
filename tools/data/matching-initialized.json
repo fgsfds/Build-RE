@@ -832,12 +832,12 @@
     },
     {
       "kind": "graphics adapter classes and memory sizes",
-      "object": "gfxclass.obj",
-      "object_sha256": "590611fdcf909455d922405a85e3a9067feb6129d66a77ee1b8b448466b71983",
+      "object": "gfxconf.obj",
+      "object_sha256": "023d1bebeab856b589b0dda4d9000c2f648d985971e6b840068d682674c27d9d",
       "bytes": 88,
       "raw_offset": "0xb231c",
       "ds_offset": "0x16d1c",
-      "object_content_sha256": "628e31e1ad50dcfcaba9b281a86b59cec99668bbf0562de6395cf9bee575f8a4"
+      "object_content_sha256": "023d1bebeab856b589b0dda4d9000c2f648d985971e6b840068d682674c27d9d"
     },
     {
       "kind": "graphics fill pattern defaults",

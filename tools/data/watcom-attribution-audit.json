@@ -1859,7 +1859,7 @@
     },
     {
       "evidence": "tools/data/watcom-graphics-state-transfer.json",
-      "sha256": "dbd081da18bc2b6928321092acfb2303b6205e0eca87a53574d10814fae00bdc"
+      "sha256": "505670a7de997d7107dfe2f352713643dc44ec8e248a361b418c83bd8060082d"
     },
     {
       "evidence": "tools/data/watcom-monitor-type-transfer.json",
@@ -1872,6 +1872,10 @@
     {
       "evidence": "tools/data/watcom-graphics-dos-units-transfer.json",
       "sha256": "c5834e58a75fb4f82da3ff9ef2b678cd583675e76caabf0bb172046bcdb220c0"
+    },
+    {
+      "evidence": "tools/data/watcom-graphics-view-transfer.json",
+      "sha256": "848754f3a14d9a924dc24d4485424ece597cad453fc4523bd2d7326c57cbb1b7"
     }
   ],
   "retained_inline_transfers": [
@@ -1903,7 +1907,7 @@
     {
       "source": "src/runtime/replace_graphics_palette.c",
       "evidence": "tools/data/watcom-palette-nibbles-transfer.json",
-      "sha256": "2b2316b36f92eb3bd7ad3358fd8ccddb311a2744b099820cfd5146f9ee403755"
+      "sha256": "e268c96f3e04f3f61eb2504920c200add499c6c4838557f4d1b7f821c9948eef"
     },
     {
       "source": "src/runtime/graphics_vga_address.c",

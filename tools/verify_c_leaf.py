@@ -1153,7 +1153,7 @@ LEAVES.update({
     '_setclip_': (0x96c89, 115),
     '_getfillmask_': (0x96fa1, 42),
     '_setfillmask_': (0x96fcb, 116),
-    'get_video_configuration_': (0x951d8, 34),
+    '_getvideoconfig_': (0x951d8, 34),
     'set_video_mode_': (0x9428a, 234),
     '_CGAInit_': (0x95664, 124),
     'set_vga_graphics_mode_': (0x95bf7, 171),
@@ -1184,12 +1184,12 @@ LEAVES.update({
     'Load_EGA_': (0x9681e, 149),
     'Load_MCGA_': (0x968b3, 212),
     '_setvideomoderows_': (0x96987, 23),
-    'initialize_text_pages_': (0x951fa, 115),
-    'read_graphics_mode_state_': (0x9526d, 296),
-    'initialize_graphics_once_': (0x95395, 137),
-    'set_bios_cursor_visible_': (0x95526, 37),
-    'hide_graphics_cursor_': (0x954bd, 105),
-    'apply_graphics_mode_state_': (0x9541e, 113),
+    '_CalcNumPages_': (0x951fa, 115),
+    '_GetState_': (0x9526d, 296),
+    '_InitState_': (0x95395, 137),
+    'TextCursor_': (0x95526, 37),
+    '_CursorOff_': (0x954bd, 105),
+    '_GrInit_': (0x9541e, 113),
     # Reuse the exact BIOS setup sequence emitted inside the adjacent EGA
     # font routine. The target's other-font path has the same three calls.
     # The row mover uses the same compiler-emitted far-copy kernel.
@@ -1421,7 +1421,7 @@ LEAVES.update({
     'GetPalette_': (0x96eac, 67),
     '_remapallpalette_': (0x96d85, 82),
     '_RemapNum_': (0x96d4e, 55),
-    'show_graphics_cursor_': (0x9548f, 46),
+    '_CursorOn_': (0x9548f, 46),
     '_GrEpilog_': (0x9562e, 15),
     '_CnvColour_': (0x96eef, 37),
     'PutPalette_': (0x96dd7, 213),
@@ -1446,7 +1446,7 @@ LEAVES.update({
     '_L1SLine_': (0x97223, 65),
     '_L1Line_': (0x97264, 171),
     '_L0Line_': (0x9730f, 181),
-    'toggle_graphics_cursor_line_': (0x9554b, 155),
+    'GraphCursor_': (0x9554b, 155),
     '_ScrollWindow_': (0x94bcf, 455),
     'GrShift_': (0x94d96, 305),
     'TxtShift_': (0x94ec7, 226),
@@ -2901,84 +2901,7 @@ SMALL_MODEL_DATA_REFERENCES = {
         26: ('__BiosSeg', b'\x8e\x05'),
         67: ('__NoClear', b'\x66\x83\x3d'),
     },
-    'apply_graphics_mode_state_': {
-        8: ('_graphics_active', b'\xc6\x05'),
-        24: ('_pixel_width', b'\x66\x89\x35'),
-        31: ('_pixel_height', b'\x66\x89\x15'),
-        38: ('_palette_size', b'\x66\x89\x1d'),
-        45: ('_bitmap_bits_per_pixel', b'\x66\x89\x0d'),
-        53: ('_mode_buffer_offset', b'\xa3'),
-        63: ('_text_page_count', b'\x66\x89\x15'),
-        72: ('_mode_buffer_selector', b'\x66\xa3'),
-        82: ('_mode_buffer_stride', b'\x66\x89\x15'),
-        89: ('_bitmap_layout_flags', b'\x66\x09\x05'),
-        99: ('_current_buffer_stride', b'\x66\x89\x15'),
-        104: ('_current_buffer_offset', b'\xa3'),
-    },
-    'hide_graphics_cursor_': {
-        6: ('_cursor_visible', b'\x66\x83\x3d'),
-        15: ('_graphics_active', b'\x80\x3d'),
-        34: ('_active_text_page', b'\x0f\xbf\x05'),
-        40: ('_bios_data_offset', b'\x8b\x15'),
-        50: ('_bios_data_selector', b'\x8e\x05'),
-        64: ('_text_cursor_row', b'\x0f\xbf\x05'),
-        71: ('_text_cursor_column', b'\x0f\xbf\x15'),
-        95: ('_cursor_visible', b'\x66\xc7\x05'),
-    },
-    'set_bios_cursor_visible_': {6: ('_cursor_shape', b'\x66\x8b\x0d')},
-    'initialize_graphics_once_': {
-        5: ('_graphics_init_pending', b'\x80\x3d'),
-        14: ('_graphics_init_pending', b'\xc6\x05'),
-        31: ('_video_mode', b'\x66\xa1'),
-        38: ('_text_rows', b'\x66\x8b\x1d'),
-        44: ('_initial_video_mode', b'\x66\xa3'),
-        51: ('_initial_text_rows', b'\x66\x89\x1d'),
-        56: ('_bios_data_offset', b'\xa1'),
-        62: ('_bios_data_selector', b'\x8e\x05'),
-        77: ('_text_window_top', b'\x66\xc7\x05'),
-        89: ('_text_window_left', b'\x66\xc7\x05'),
-        101: ('_text_window_bottom', b'\x66\x89\x1d'),
-        107: ('_text_cursor_row', b'\x66\xa3'),
-        113: ('_text_columns', b'\x66\xa1'),
-        123: ('_text_cursor_column', b'\x66\x89\x15'),
-        129: ('_text_window_right', b'\x66\xa3'),
-    },
-    'read_graphics_mode_state_': {
-        7: ('_pixel_width', b'\x66\xc7\x05'),
-        16: ('_pixel_height', b'\x66\xc7\x05'),
-        25: ('_bitmap_bits_per_pixel', b'\x66\xc7\x05'),
-        34: ('_bitmap_layout_flags', b'\x66\xc7\x05'),
-        41: ('_bios_data_offset', b'\xa1'),
-        47: ('_bios_data_selector', b'\x8e\x05'),
-        75: ('_text_rows', b'\x66\xa3'),
-        80: ('_bios_data_offset', b'\xa1'),
-        86: ('_bios_data_selector', b'\x8e\x05'),
-        105: ('_text_columns', b'\x66\xa3'),
-        117: ('_palette_size', b'\x66\xc7\x05'),
-        135: ('_video_mode', b'\x66\xa3'),
-        151: ('_adapter_class_table', b'\x66\x8b\x14\x45'),
-        159: ('_monitor_class_table', b'\x66\x8b\x04\x45'),
-        165: ('_monitor_class', b'\x66\xa3'),
-        176: ('_video_memory_table', b'\x66\x8b\x04\x45'),
-        182: ('_video_memory_kib', b'\x66\xa3'),
-        190: ('_adapter_class', b'\x66\x89\x15'),
-        228: ('_video_memory_kib', b'\x66\x89\x1d'),
-        234: ('_graphics_active', b'\x80\x3d'),
-        244: ('_adapter_class', b'\x66\x83\x3d'),
-        254: ('_text_page_count', b'\x66\xc7\x05'),
-        268: ('_bios_data_offset', b'\xa1'),
-        274: ('_bios_data_selector', b'\x8e\x05'),
-        287: ('_cursor_shape', b'\x66\xa3'),
-    },
-    'initialize_text_pages_': {
-        6: ('_text_rows', b'\x66\xa1'),
-        14: ('_text_columns', b'\x66\x0f\xaf\x05'),
-        35: ('_bios_data_offset', b'\xa1'),
-        43: ('_bios_data_selector', b'\x8e\x05'),
-        59: ('_video_memory_kib', b'\x66\x83\x3d'),
-        106: ('_text_page_count', b'\x66\x89\x15'),
-    },
-    'get_video_configuration_': {16: ('_pixel_width', b'\xbe')},
+
 }
 
 
@@ -3416,6 +3339,10 @@ RUNTIME_MEMBERS = (
       '_getviewcoord_w_', '_getviewcoord_w_87_', '_getviewcoord_wxy_',
       '_getcurrentposition_w_', '_resetscalefactor_'),
      '17c3dd39735707a1ea99b9f2f70e06563ca3410c1739f376e33703b169df4af0'),
+    (('_CursorOn_', '_CursorOff_', 'TextCursor_', 'GraphCursor_'),
+     'dbeaa5cbaedaff76146a22e1ca4bff28f895b0abc1d1e562b20a8bff56627605'),
+    (('_getvideoconfig_', '_CalcNumPages_', '_GetState_', '_InitState_', '_GrInit_'),
+     '023d1bebeab856b589b0dda4d9000c2f648d985971e6b840068d682674c27d9d'),
     # Packed display routines. Pin the surviving small-model fields and the whole GRAPH member.
     (('set_video_mode_', 'resolve_video_mode_', 'set_vga_graphics_mode_', 'set_hercules_mode_',
       'set_planar_graphics_mode_', 'reset_video_state_', 'reset_text_display_'),
@@ -21355,6 +21282,9 @@ FUNCTION_ADDRESSES.update({
     'GetPalette_': FUNCTION_ADDRESSES['read_palette_entry_'],
     '_FastMap_': FUNCTION_ADDRESSES['upload_bios_palette_'],
     '_CursorOn_': FUNCTION_ADDRESSES['show_graphics_cursor_'],
+    'TextCursor_': FUNCTION_ADDRESSES['set_bios_cursor_visible_'],
+    'GraphCursor_': FUNCTION_ADDRESSES['toggle_graphics_cursor_line_'],
+    '_InitSegments_': FUNCTION_ADDRESSES['initialize_graphics_memory_windows_'],
 })
 
 # Font bitmap operands resolve to the LE DATA object.
@@ -21422,6 +21352,12 @@ DATA_OFFSETS.update({
     '__ErrorStatus': DATA_OFFSETS['_graphics_error'],
     '__CursorShape': DATA_OFFSETS['_cursor_shape'],
     '__GrMode': DATA_OFFSETS['_graphics_active'],
+    '__DefMode': DATA_OFFSETS['_initial_video_mode'],
+    '__DefTextRows': DATA_OFFSETS['_initial_text_rows'],
+    '__StartUp': DATA_OFFSETS['_graphics_init_pending'],
+    '__AdapTab': DATA_OFFSETS['_adapter_class_table'],
+    '__MonTab': DATA_OFFSETS['_monitor_class_table'],
+    '__MemoryTab': DATA_OFFSETS['_video_memory_table'],
 })
 FUNCTION_ADDRESSES.update({
     '_gettextposition_': FUNCTION_ADDRESSES['get_text_position_'],
@@ -22227,7 +22163,7 @@ LEAF_CONTEXT_FIXUPS['presentation_extent_ebx_'] = {}
 LEAF_CONTEXT_SHA256['presentation_extent_ebx_'] = '0bd13a6cbca03e4c41a425c195d4057559287cb8a98601e60a2576574b7798ae'
 
 # Reuse signed comparison results and pixel-to-byte shifts from verified C.
-LEAF_CONTEXT_SHA256['read_graphics_mode_state_'] = '6987e4aff3aea69e548ce33031ca070a064ab4659f5554a34985a0f248c4d273'
+LEAF_CONTEXT_SHA256['_GetState_'] = '92aac0a84ef6a2b867d385c86a6f2f09ebce1c67261dbbc5ceaaa6c7c0a5fdfd'
 LEAF_CONTEXT_SHA256['memmove_'] = '3725edec0db1d7807d076d27d421058d4699debc47236322554def96a3b8bbca'
 LEAF_CONTEXT_SHA256['formstring_'] = '0528090544fab00f53bfc5652cbc51609cf2be16b9cb449412f623736a08b7ab'
 RENDER_NATIVE_SLICES = (

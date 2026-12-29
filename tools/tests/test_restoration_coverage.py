@@ -242,6 +242,24 @@ class CoverageRendering(unittest.TestCase):
                 with self.subTest(change=change), self.assertRaises(ValueError):
                     check('merged.obj', merged, [original], [first, dict(final, **change)])
 
+    def test_final_split_binds_all_remaining_publics_and_both_objects(self):
+        check = restoration_coverage.finish_retained_input
+        source = dict(object='x.obj', source_sha256='before',
+                      ordinary_object_sha256='old', marker_object_sha256='marked')
+        proof = dict(baseline_sha256='baseline', content_sha256='content',
+                     baseline_content_sha256='content', code_bytes=12, fixups=1)
+        revision = dict(object='x.obj', before_source_sha256='before', source_sha256='after',
+                        ordinary=dict(proof, prior_object_sha256='old', object_sha256='out'),
+                        marker=dict(proof, prior_object_sha256='marked', object_sha256='count'),
+                        retained=['entry'])
+        item = dict(source_sha256='after', ordinary_object_sha256='out', marker_object_sha256='count',
+                    publics=[dict(previous_symbol='entry', raw_offset=30, bytes=12)])
+        check('x.obj', item, source, [revision], [])
+        for change in (dict(publics=[]), dict(publics=item['publics'] * 2), dict(source_sha256='changed'),
+                       dict(marker_object_sha256='other'), dict(ordinary_object_sha256='other')):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                check('x.obj', dict(item, **change), source, [revision], [])
+
     def test_merged_unit_preserves_partial_object_measurements(self):
         public = dict(symbol='read_', raw_offset=14, bytes=4, inline_offsets=[[1, 3]])
         prior = dict(object='palette.obj', ordinary_object_sha256='old', marker_object_sha256='marked',
@@ -733,6 +751,7 @@ class CoverageRendering(unittest.TestCase):
         runtime += (0x71c23 - 0x71b86) + (0x72ed2 - 0x72cbd)  # stack, windows and palette services
         runtime += 0x72cbd - 0x721f7  # Hercules, EGA, VGA and SVGA operations
         runtime += 0x735c4 - 0x7326a  # world coordinates and scale factors
+        runtime += 0x6ffe6 - 0x6fbd8  # configuration and cursor
         runtime += 7 + 1 + 11 + 3 + 16  # labs, FPE return, common init and heap callbacks
         runtime += 56 + (0x73fe8 - 0x73ec4)  # div and the contiguous conversion block
         self.assertEqual(linked, runtime + emulator + strings + streams + scripts + playback + other_links +
@@ -743,15 +762,15 @@ class CoverageRendering(unittest.TestCase):
         details = trial_details(414639)
         self.assertIn(f'{linked:,} of those bytes', details)
         self.assertIn(f'{compiled:,} distinct CODE bytes', details)
-        self.assertIn('88.496%).\nWLINK placed', details)
-        self.assertIn('88.496% of demo CODE', details)
+        self.assertIn('88.746%).\nWLINK placed', details)
+        self.assertIn('88.746% of demo CODE', details)
         self.assertIn('| Map editor | WLINK | 6,596 | 124 |', details)
         self.assertIn('| GRAPH drawing, text, state, palette and video | WLINK | 12,122 | 467 |', details)
         self.assertIn('| GRAPH narrowing and arithmetic | WLINK | 506 | 0 |', details)
         self.assertIn('| CGA pixels and bitmap transfers | WLINK | 1,268 | 43 |', details)
         self.assertIn('| GRAPH stack, selectors and DOS palette services | WLINK | 690 | 22 |', details)
         self.assertIn('| Hercules, EGA, VGA and SVGA operations | WLINK | 2,758 | 79 |', details)
-        self.assertIn('| GRAPH window coordinates | WLINK | 858 | 46 |', details)
+        self.assertIn('| GRAPH window coordinates, cursor and video configuration | WLINK | 1,896 | 126 |', details)
         self.assertIn('| Board actors, sequences and crushers | WLINK | 54,755 | 4,719 |', details)
         self.assertIn('| Movement and collision queries | WLINK | 18,543 | 324 |', details)
         self.assertIn('| Menus, configuration and game loop | WLINK | 12,069 | 734 |', details)
@@ -776,8 +795,8 @@ class CoverageRendering(unittest.TestCase):
         self.assertIn('| Startup callbacks, DOS searches and heap blocks | WLINK | 719 | 6 |', details)
         self.assertIn('| Near-heap growth and program break | WLINK | 1,824 | 45 |', details)
         self.assertIn('| Multiplayer gameplay and input | WLINK | 14,211 | 836 |', details)
-        self.assertIn('19,887 of 22,549 unique LE relocation', details)
-        self.assertIn('sites in demo CODE (88.195%)', details)
+        self.assertIn('19,967 of 22,549 unique LE relocation', details)
+        self.assertIn('sites in demo CODE (88.549%)', details)
         self.assertIn('| Cache, networking and DPMI | WLINK | 11,891 | 709 |', details)
         self.assertIn('| Presentation, sound and settings | WLINK | 12,888 | 576 |', details)
         self.assertIn('| Startup and gameplay | WLINK | 4,497 | 274 |', details)

@@ -164,7 +164,7 @@ python -B tools/capstone_callers.py $build $tekwar $whaven "$buildSource/PRAGMAS
 With matching-decomp 2.5.248 or newer, run one lookup per family.
 
 ```powershell
-python -B tools/restore.py context bkgcolor gfxclip --rekit $rekit
+python -B tools/restore.py context bkgcolor gcursor --rekit $rekit
 ```
 
 Pass only a trusted installation. The command loads its reporting helper,

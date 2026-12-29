@@ -202,7 +202,7 @@ class CompilerGroups(unittest.TestCase):
         self.assertEqual(GROUPS['gspan'], (251, ('_L1Fill_', '_L1ClipFill_')))
         self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['gspan'],
                          (('_L1Fill_', 0), ('_L1ClipFill_', 182)))
-        self.assertNotIn('draw_clipped_graphics_span_', GROUPS['gfxclip'][1])
+        self.assertNotIn('draw_clipped_graphics_span_', GROUPS['gcursor'][1])
 
     def test_character_output_and_row_mover_have_separate_owners(self):
         self.assertEqual(GROUPS['txtchr'], (559, ('_PutChar_',)))
@@ -219,8 +219,8 @@ class CompilerGroups(unittest.TestCase):
         names = ('_L1OutCode_', 'line_inter_', '_L0LineClip_', 'block_inter_', '_L0BlockClip_')
         self.assertEqual(GROUPS['gclrect'], (713, names))
         self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['gclrect'], tuple(zip(names, (0, 68, 172, 521, 583))))
-        self.assertEqual(GROUPS['gfxclip'][0], 201)
-        self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['gfxclip'][-1], ('toggle_graphics_cursor_line_', 46))
+        self.assertEqual(GROUPS['gcursor'][0], 343)
+        self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['gcursor'][-1], ('GraphCursor_', 188))
 
     def test_line_buffer_replaces_all_opcode_slices(self):
         self.assertNotIn('lnemit', GROUPS)
@@ -231,7 +231,7 @@ class CompilerGroups(unittest.TestCase):
     def test_text_state_and_both_clear_paths_are_complete_graph_objects(self):
         self.assertNotIn('gettxtw', GROUPS)
         self.assertNotIn('monodet', GROUPS)
-        self.assertEqual(GROUPS['stdrows'][0], 973)
+        self.assertEqual(GROUPS['hercprog'][0], 170)
         self.assertEqual(GROUPS['vidmode'][0], 1853)
         self.assertEqual(GROUPS['setmode'], (193, ('_ValidMode_', '_SetMode_')))
         self.assertEqual(OBJECT_NAMES['_ValidMode_'], 'setmode')

@@ -38,14 +38,29 @@ UNITS = {
          (('_dos_errno_values', 0),)),
         ('runtime x87 emulator state', 'x87state', 0xb2a10, 0x17410, 124,
          (('_x87_emulator_state', 0),)),
-        ('graphics adapter classes and memory sizes', 'gfxclass', 0xb231c, 0x16d1c, 88,
-         (('_adapter_class_table', 0), ('_monitor_class_table', 36), ('_video_memory_table', 72))),
+        ('graphics adapter classes and memory sizes', 'gfxconf', 0xb231c, 0x16d1c, 88,
+         (('__AdapTab', 0), ('__MonTab', 36), ('__MemoryTab', 72))),
         ('graphics fill pattern defaults', 'gfxflt', 0xb2284, 0x16c84, 19,
          (('_graphics_fill_defaults', 0),)),
         ('graphics coordinate defaults', 'gfxcoord', 0xb22d5, 0x16cd5, 34,
          (('_graphics_coordinate_defaults', 0),)),
     )
 }
+
+
+def configuration_tables(blob, layout=None):
+    """GETCONFR carries both the CODE member and its three private DATA tables."""
+    from verify_c_leaf import check_runtime_member
+    check_runtime_member(blob, '_getvideoconfig_')
+    private = []
+    segments, exported = read_object(blob, local_symbols=private)
+    if ([(i, p['cls'], len(p['data'])) for i, p in enumerate(segments) if p and p['data']]
+            != [(1, 'CODE', 695), (4, 'DATA', 88)]
+            or (layout is not None and exported != [(1, off, sym) for sym, off in layout])
+            or any(f.segment != 1 for f in read_fixups(blob))
+            or private != [(4, offset, name) for name, offset in UNITS['gfxconf'][-1]]):
+        raise ValueError('Video configuration CODE or private DATA differs')
+    return segments, private
 
 
 def verify(name, exe, blob, loaded=None, pointers=None):
@@ -56,12 +71,16 @@ def verify(name, exe, blob, loaded=None, pointers=None):
         loaded = image(exe)
     if pointers is None:
         pointers = read_le_fixups(exe)['pointers']
-    segments, actual_publics = read_object(blob)
+    if name == 'gfxconf':
+        segments, actual_publics = configuration_tables(blob)
+    else:
+        segments, actual_publics = read_object(blob)
+        if (any(seg and seg['cls'] == 'CODE' and seg['data'] for seg in segments)
+                or read_fixups(blob, allow_unfixed_lidata=True)):
+            raise ValueError(f'{kind} object layout differs')
     data = [(i, bytes(seg['data'])) for i, seg in enumerate(segments)
             if seg and seg['cls'] == 'DATA' and seg['data']]
-    if (len(data) != 1 or len(data[0][1]) != size
-            or any(seg and seg['cls'] == 'CODE' and seg['data'] for seg in segments)
-            or read_fixups(blob, allow_unfixed_lidata=True)):
+    if len(data) != 1 or len(data[0][1]) != size:
         raise ValueError(f'{kind} object layout differs')
     segment, payload = data[0]
     if tuple((public, offset) for seg, offset, public in actual_publics if seg == segment) != publics:

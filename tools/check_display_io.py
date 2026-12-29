@@ -9,7 +9,7 @@ from unicorn import x86_const as r
 from check_bios_display import COLOR, MONO, bind_display_routines, display_machine, run_display
 from verify_c_leaf import DATA_OFFSETS, FUNCTION_ADDRESSES
 
-CURSOR = 'toggle_graphics_cursor_line_'
+CURSOR = 'GraphCursor_'
 PORTS = ('inp_', 'outp_', 'outpw_')
 AX, BX, CX, DX = r.UC_X86_REG_EAX, r.UC_X86_REG_EBX, r.UC_X86_REG_ECX, r.UC_X86_REG_EDX
 SAVED = (BX, CX, r.UC_X86_REG_ESI, r.UC_X86_REG_EDI, r.UC_X86_REG_EBP)

@@ -3,7 +3,7 @@
   "outputs": {
     "bkgcolor.obj": {
       "source": "src/runtime/background_color.c",
-      "source_sha256": "2f7d580235270c402a48673adbed94942fb0a53073ed1755a1865d4e65c7dd91",
+      "source_sha256": "7635574446e53dcd7f868960a080ecec2c9b83ea520cd1af4f6ff103885a5f0a",
       "ordinary_content_sha256": "daca45a996c9a1be4b077ad6f0838359ff74f386a0e25bbacbd1c4066349b349",
       "marker_content_sha256": "c4d66829c64caa3c8b8bbc00fb4f8dc20ade622e180dc09f9e165dea016b6436"
     },
@@ -39,7 +39,7 @@
     },
     "gfxcolor.obj": {
       "source": "src/runtime/graphics_color.c",
-      "source_sha256": "dc61dbb85ffc117badc96f0153009378000f920f889fcb8afe239367452fa3d0",
+      "source_sha256": "fb62399889e1261720b049868f43c964ecd113792b4f56cc9a115df72cbd3cae",
       "ordinary_content_sha256": "3750bcae2ee6f4f62653ac40076a259ae611ef3a6b1bd697cf82fdcd335efc74",
       "marker_content_sha256": "3750bcae2ee6f4f62653ac40076a259ae611ef3a6b1bd697cf82fdcd335efc74"
     },
@@ -51,7 +51,7 @@
     },
     "vpbits.obj": {
       "source": "src/runtime/viewport_bitmap_size.c",
-      "source_sha256": "09f48977296e2021379fc47603b9218adfa10a91791f7855d3ec374b7e557218",
+      "source_sha256": "31789d8b9e3450e15a77bf2ab0eb266a524f4d436de49358086768b7bfdb2784",
       "ordinary_content_sha256": "268e82a9cc4795501bde507ace2c29203370eb1df9905fed5a2a1393f1c9a356",
       "marker_content_sha256": "268e82a9cc4795501bde507ace2c29203370eb1df9905fed5a2a1393f1c9a356"
     },
@@ -63,7 +63,7 @@
     }
   },
   "source_headers": {
-    "src/runtime/grstate.h": "cafc1f678300e3405560f573454b7a3c16ce126b3e19f855ddc4ff7fc5ae95e6"
+    "src/runtime/grstate.h": "03f49c4d9445b5f1127ca67497cedf953415863d8eaf60734083d0ab28695147"
   },
   "method": "Compare ordinary and marked objects by executable span. Preserve each prior inline range. For retained cursor routines compare unbound bytes and complete fixups relative to each public, ignoring the containing segment size.",
   "baseline_inventory_sha256": "6d93b2c79f9dbf06da391a2417a50d7a8e023eb621d62bab8ff650c6a64651d6",

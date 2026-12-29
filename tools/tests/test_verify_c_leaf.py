@@ -506,21 +506,23 @@ class CompiledLeaf(unittest.TestCase):
                 blob = fixture(bytes.fromhex('a4 01 56 01'), code)
                 bind_leaf(blob, 'leaf', {}, address=0x10000, functions={'global': 0x12000})
 
+    @patch.dict('verify_c_leaf.SMALL_MODEL_DATA_REFERENCES', {'read_record_': {16: ('_record', b'\xbe')}})
     def test_small_model_absolute_data_binding(self):
         code = bytes(15) + b'\xbe' + bytes(4)
         blob = fixture(bytes.fromhex('e4 10 56 01'), code,
-                       name=b'get_video_configuration_', external=b'_pixel_width')
-        bound, sites = bind_leaf_details(blob, 'get_video_configuration_', {'_pixel_width': 0x2891fc})
+                       name=b'read_record_', external=b'_record')
+        bound, sites = bind_leaf_details(blob, 'read_record_', {'_record': 0x2891fc})
         self.assertEqual(bound, code[:16] + (0x2891fc).to_bytes(4, 'little'))
         self.assertEqual(sites, {16: 0x2891fc})
         verify_leaf_relocations(bound, sites, {0x6fbe8: 0x3091fc}, 0x6fbd8)
 
+    @patch.dict('verify_c_leaf.SMALL_MODEL_DATA_REFERENCES', {'read_record_': {16: ('_record', b'\xbe')}})
     def test_reject_other_small_model_absolute_data_operands(self):
         for name, external, opcode, value in (
-                (b'leaf', b'_pixel_width', 0xbe, 0),
-                (b'get_video_configuration_', b'global', 0xbe, 0),
-                (b'get_video_configuration_', b'_pixel_width', 0xbf, 0),
-                (b'get_video_configuration_', b'_pixel_width', 0xbe, 1)):
+                (b'leaf', b'_record', 0xbe, 0),
+                (b'read_record_', b'global', 0xbe, 0),
+                (b'read_record_', b'_record', 0xbf, 0),
+                (b'read_record_', b'_record', 0xbe, 1)):
             with self.subTest(name=name, external=external, opcode=opcode, value=value):
                 code = bytes(15) + bytes((opcode,)) + value.to_bytes(4, 'little')
                 blob = fixture(bytes.fromhex('e4 10 56 01'), code, name=name, external=external)

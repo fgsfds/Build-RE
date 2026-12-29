@@ -183,7 +183,7 @@ class Batches(unittest.TestCase):
 class Contexts(unittest.TestCase):
     def test_shared_index_is_equivalent_and_lives_for_one_command(self):
         from restoration_context import brief_context
-        names = ['bkgcolor', 'gfxclip', 'collect_input', 'src/engine/grouscan.asm']
+        names = ['bkgcolor', 'gcursor', 'collect_input', 'src/engine/grouscan.asm']
         expected = [restore.routine_context(name) for name in names]
         with patch.object(restore, 'registrations', wraps=restore.registrations) as registered, \
                 patch.object(restore, 'load_units', wraps=restore.load_units) as units, \

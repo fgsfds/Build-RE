@@ -41,8 +41,8 @@ DISPLAY_SERVICES = {
                           (0x486, 'VideoInt', 890), (0x49c, 'VideoInt', 892))),
     108: ('palrepl.obj', ((0x1a5, 'VideoInt', 330, 346),)),
     116: ('outtext.obj', ((0x191, 'VideoInt', 149), (0x2a1, 'VideoInt', 304))),
-    142: ('stdrows.obj', ((0x110, 'GetVideoMode', 212), (0x16a, 'EGA_Memory', 218))),
-    149: ('stdrows.obj', ((0x0b2, 'VideoInt', 118),)),
+    142: ('gfxconf.obj', ((0x110, 'GetVideoMode', 212), (0x16a, 'EGA_Memory', 218))),
+    149: ('gcursor.obj', ((0x0b2, 'VideoInt', 118),)),
     154: ('bkgcolor.obj', ((0x044, 'VideoInt', 72),)),
 }
 MEMBER_PINS = '80f53dd408b7d3ded08762a378171d14a00ea6d2147643ff3d5564e8074df3de'

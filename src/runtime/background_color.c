@@ -21,7 +21,7 @@ long _setbkcolor(long color)
     long previous = _CurrBkColor;
     _CurrBkColor = color;
     if (_GrMode) {
-        if (_ConfigBuffer.adapter == 2 && _ConfigBuffer.mode != 6)
+        if (_ConfigBuffer.video.adapter == 2 && _ConfigBuffer.video.mode != 6)
             bios_set_background(0xb00, _CnvColour(color), 0, 0);
         else
             replace_palette_color_first(color, 0);

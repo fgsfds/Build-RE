@@ -26,11 +26,11 @@ long _remappalette(short index, long rgb)
 {
     long previous;
     rgb = rgb_in_ebx(rgb);
-    if (index < 0 || index >= _ConfigBuffer.colors) {
+    if (index < 0 || index >= _ConfigBuffer.video.colors) {
         _ErrorStatus = -4;
         return -1;
     }
-    if (_ConfigBuffer.adapter < 4) {
+    if (_ConfigBuffer.video.adapter < 4) {
         _ErrorStatus = -1;
         return -1;
     }
@@ -50,7 +50,7 @@ void _RemapNum(const long *colors, short count)
 {
     short i;
     colors = colors_in_ebx(colors);
-    if (_ConfigBuffer.adapter != 5 && _FastMap(colors, count))
+    if (_ConfigBuffer.video.adapter != 5 && _FastMap(colors, count))
         return;
     for (i = 0; i < count; i++) {
         PutPalette(i, colors[i]);
@@ -61,12 +61,12 @@ void _RemapNum(const long *colors, short count)
 long _remapallpalette(const long *colors)
 {
     short count;
-    if (_ConfigBuffer.adapter < 4 || _ConfigBuffer.mode == 7 || _ConfigBuffer.mode == 15) {
+    if (_ConfigBuffer.video.adapter < 4 || _ConfigBuffer.video.mode == 7 || _ConfigBuffer.video.mode == 15) {
         _ErrorStatus = -1;
         return 0;
     }
     if (_GrMode)
-        count = _ConfigBuffer.colors;
+        count = _ConfigBuffer.video.colors;
     else
         count = 16;
     upload_palette_for_mode(colors, count);
@@ -134,7 +134,7 @@ static void PutPalette(int index, long rgb)
 
     adapter = palette_channels(rgb & 255, (unsigned short)(rgb & 0xff00) >> 8,
                                dac_pair_in_edi((rgb & 0xff0000UL) >> 16),
-                               _ConfigBuffer.adapter, rgb, index_in_ecx(index));
+                               _ConfigBuffer.video.adapter, rgb, index_in_ecx(index));
 
     if (adapter >= 5) {
         if (adapter <= 5)
@@ -153,7 +153,7 @@ dac:
     dac_pair_to_cx(dac_pair());
     goto bios_write;
 ega:
-    mode = word_in_bx(_ConfigBuffer.mode);
+    mode = word_in_bx(_ConfigBuffer.video.mode);
     if (mode == 0xd || mode == 0xe) {
         color = ega_in_dx(_CnvColour(packed_palette_rgb()));
         if (color > 7)
@@ -207,7 +207,7 @@ static long GetPalette(short index)
     unsigned short adapter;
 
     rgb = palette_value_in_ebx(incoming_palette_value());
-    adapter = (unsigned short)_ConfigBuffer.adapter;
+    adapter = (unsigned short)_ConfigBuffer.video.adapter;
     switch (adapter) {
     case 4:
     case 6:

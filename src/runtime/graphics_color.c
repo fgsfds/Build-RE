@@ -21,6 +21,6 @@ short _setcolor(short color)
 short _L2setcolor(long color)
 {
     short previous = _CurrColor;
-    _CurrColor = color & (_ConfigBuffer.colors - 1);
+    _CurrColor = color & (_ConfigBuffer.video.colors - 1);
     return previous;
 }

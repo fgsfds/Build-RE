@@ -362,7 +362,6 @@ TEXT_MODES = (
     'Load_VGA_', 'Load_EGA_', 'Load_MCGA_', '_setvideomoderows_',
 )
 OBJECT_NAMES.update(dict.fromkeys(TEXT_MODES, 'setrows'))
-OBJECT_NAMES['get_video_configuration_'] = 'gfxconf'
 MONITOR_TYPES = ('_SysMonType_', 'DCCEmulate_', 'CheckMONO_', 'CheckCGA_', 'ChkCursorReg_')
 OBJECT_NAMES.update(dict.fromkeys(MONITOR_TYPES, 'sysmtype'))
 BIOS_MODES = ('_ValidMode_', '_SetMode_')
@@ -373,12 +372,9 @@ VIDEO_MODES = (
     'set_planar_graphics_mode_', 'reset_video_state_', 'reset_text_display_',
 )
 OBJECT_NAMES.update(dict.fromkeys(VIDEO_MODES, 'vidmode'))
-STANDARD_TEXT_ROWS = (
-    'initialize_text_pages_',
-    'read_graphics_mode_state_', 'initialize_graphics_once_', 'set_bios_cursor_visible_', 'hide_graphics_cursor_',
-    'apply_graphics_mode_state_', 'program_hercules_graphics_',
-)
-OBJECT_NAMES.update(dict.fromkeys(STANDARD_TEXT_ROWS, 'stdrows'))
+GRAPH_CONFIG = ('_getvideoconfig_', '_CalcNumPages_', '_GetState_', '_InitState_', '_GrInit_')
+OBJECT_NAMES.update(dict.fromkeys(GRAPH_CONFIG, 'gfxconf'))
+OBJECT_NAMES['program_hercules_graphics_'] = 'hercprog'
 OBJECT_NAMES['sbrk_dpmi_allocation_slice_'] = 'heapall'
 
 OBJECT_NAMES['show_intro_'] = 'menuunit'
@@ -459,10 +455,8 @@ OBJECT_NAMES.update(dict.fromkeys((
 OBJECT_NAMES['round_single_store_'] = 'rndsst'
 OBJECT_NAMES['round_double_overflow_mask_'] = 'rndsst'
 
-GRAPHICS_CLIP_HELPERS = (
-    'show_graphics_cursor_', 'toggle_graphics_cursor_line_',
-)
-OBJECT_NAMES.update(dict.fromkeys(GRAPHICS_CLIP_HELPERS, 'gfxclip'))
+GRAPH_CURSOR = ('_CursorOn_', '_CursorOff_', 'TextCursor_', 'GraphCursor_')
+OBJECT_NAMES.update(dict.fromkeys(GRAPH_CURSOR, 'gcursor'))
 OBJECT_NAMES['setupslopevlin_'] = 'slpcfg'
 OBJECT_NAMES['setupslopevlin2_'] = 'slpcfg'
 
@@ -3861,7 +3855,7 @@ GROUPS = {
                         'restore_keyboard_interrupt_', 'keyboard_interrupt_', 'sectors_share_portal_')),
     'loadslot': (5432, ('read_game_data_',)),
     'saveslot': (5409, ('write_game_data_',)),
-    'gfxclip': (201, GRAPHICS_CLIP_HELPERS),
+    'gcursor': (343, GRAPH_CURSOR),
     'slpcfg': (140, ('setupslopevlin_', 'setupslopevlin2_')),
     'gfxasp': (96, ('reset_graphics_aspect_settings_',)),
     'windfunc': (858, WINDOW_COORDINATES),
@@ -3884,9 +3878,9 @@ GROUPS = {
     'crtinit': (75, ('__InitRtns',)),
     'crtfinal': (79, ('__FiniRtns',)),
     'outtext': (686, TEXT_OUTPUT),
-    'gfxconf': (34, ('get_video_configuration_',)),
+    'gfxconf': (695, GRAPH_CONFIG),
     'vidmode': (1853, VIDEO_MODES),
-    'stdrows': (973, STANDARD_TEXT_ROWS),
+    'hercprog': (170, ('program_hercules_graphics_',)),
     'setmode': (193, BIOS_MODES),
     'setrows': (1383, TEXT_MODES),
     'erraddr': (12, ('__get_errno_ptr_', '__get_doserrno_ptr_')),
@@ -4132,6 +4126,7 @@ def verify_compiler_groups(exe, directory, names=None):
             contiguous = name in GRAPH_STATE_UNITS or name in PROCESS_MEMBERS or name in HMI_GROUPS
             contiguous = contiguous or name in DESCRIPTOR_UNITS or name in (
                 'hook387', 'xmsg', 'fprtf', 'initargv', 'chk8087', 'outtext', 'setrows', 'grcga', 'setmode', 'gfxbits', 'windfunc',
+                'gfxconf', 'gcursor',
                 'cfgunit', 'sprlists', 'sprmake', 'keyunit', 'itemsel', 'cdaudio', 'gameinit', 'frameprf',
                 'demomenu', 'mouseui', 'ctlmenu', 'rtfgetc', 'rtfseek', 'stdwrap', 'rtfclose',
                 'rtrecycl', 'errno', 'rtdoopen', 'rtclose', 'rttmp', 'strmbuf', 'rtflush')
@@ -4155,6 +4150,10 @@ def verify_compiler_groups(exe, directory, names=None):
         if name == 'keyunit':
             from verify_key_bindings import sections
             sections((directory/'keyunit.obj').read_bytes(), layout=layout)
+            continue
+        if name == 'gfxconf':
+            from verify_plain_data import configuration_tables
+            configuration_tables((directory / 'gfxconf.obj').read_bytes(), layout)
             continue
         if name == 'windfunc':
             # LPUBDEFs are private. Pin their names and offsets with the full
@@ -4989,17 +4988,7 @@ COMPILER_GROUP_PUBLIC_LAYOUTS['heapall'] = tuple(
 
 COMPILER_GROUP_PUBLIC_LAYOUTS['sysmtype'] = tuple(zip(MONITOR_TYPES, (0, 211, 441, 570, 591), strict=True))
 
-COMPILER_GROUP_PUBLIC_LAYOUTS['stdrows'] = (
-    ('initialize_text_pages_', 0), ('read_graphics_mode_state_', 115),
-    ('initialize_graphics_once_', 411), ('set_bios_cursor_visible_', 548),
-    ('hide_graphics_cursor_', 585), ('apply_graphics_mode_state_', 690),
-    ('program_hercules_graphics_', 803),
-)
-
-COMPILER_GROUP_PUBLIC_LAYOUTS['gfxclip'] = tuple(
-    (symbol, sum(LEAVES[s][1] for s in GRAPHICS_CLIP_HELPERS[:i]))
-    for i, symbol in enumerate(GRAPHICS_CLIP_HELPERS)
-)
+COMPILER_GROUP_PUBLIC_LAYOUTS['gcursor'] = tuple(zip(GRAPH_CURSOR, (0, 46, 151, 188), strict=True))
 
 
 OBJECT_NAMES['_fmemmove_'] = 'rtfmove'

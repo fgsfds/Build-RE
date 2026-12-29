@@ -11,14 +11,24 @@ typedef struct {
     void (*end)(void);
 } GraphicsDevice;
 
-extern struct {
+typedef struct {
     short width, height, columns, rows, colors;
     short bits, pages, mode, adapter, monitor, memory;
+} VideoConfiguration;
+
+typedef struct { short row, column; } TextPosition;
+extern TextPosition _TextPos;
+
+extern struct {
+    VideoConfiguration video;
     const GraphicsDevice *device;
     short clip_left, clip_right, clip_top, clip_bottom;
     short saved_left, saved_right, saved_top, saved_bottom;
-    unsigned char reserved[14];
-    unsigned char flags;
+    short current_stride;
+    unsigned long current_offset;
+    short stride;
+    unsigned long video_offset;
+    short video_selector, flags;
 } _ConfigBuffer;
 
 extern struct {

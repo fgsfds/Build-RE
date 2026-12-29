@@ -770,7 +770,13 @@ rmath.lib : fdfs386.obj grmath.obj fsi386.obj ifs386.obj fsfd386.obj dummyr.obj 
 windfunc.obj : windfunc.c grstate.h
     $(CC105) windfunc.c $(GRDOS) /nm=windfuncr /fo=$@
 
-rtview.lib : windfunc.obj rtview.lst
+gcursor.obj : gcursor.c grstate.h
+    $(CC105) gcursor.c $(GRDOS) /nm=cursorr /fo=$@
+
+gfxconf.obj : gfxconf.c grstate.h
+    $(CC105) gfxconf.c $(GRDOS) /nm=getconfr /fo=$@
+
+rtview.lib : windfunc.obj gcursor.obj gfxconf.obj rtview.lst
     $(AR) $@ /n /b @rtview.lst
 
 frontail.exe : $(FRONTDEPS) rtview.lib rtvideo.lib rtbits.lib rmath.lib rasdata.obj graster.obj frontail.rsp

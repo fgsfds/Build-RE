@@ -550,6 +550,28 @@ def check_merged_unit(transfer, history, inventory, inline_updates=None):
     return sources - split_inputs.keys()
 
 
+def finish_retained_input(obj, item, prior, revisions, updates):
+    """Check the last public set of a split object before it is fully merged."""
+    rows = item['publics']
+    names = {r['previous_symbol'] for r in rows}
+    if (not revisions or len(names) != len(rows) or set(revisions[-1]['retained']) != names
+            or revisions[-1]['object'] != obj or prior.get('object', obj) != obj):
+        raise ValueError('Final split public set differs')
+    placements = {(obj, r['previous_symbol'], hex(r['raw_offset']), r['bytes']) for r in rows}
+    pin = retained_source_chain(dict(prior, object=obj), revisions, updates, placements)
+    last = revisions[-1]
+    expected = {k: last[k]['object_sha256'] for k in ('ordinary', 'marker')}
+    if updates and updates[-1]['source_sha256'] == pin:
+        expected = {k: updates[-1][k + '_object_sha256'] for k in expected}
+    if (pin != item['source_sha256']
+            or any(item[k + '_object_sha256'] != digest for k, digest in expected.items())):
+        raise ValueError('Final split source or objects differ')
+    measured = {r['symbol']: r['inline_offsets'] for edit in updates for r in edit['publics']}
+    if any(r['previous_inline_offsets'] != measured[r['previous_symbol']]
+           for r in rows if r['previous_symbol'] in measured):
+        raise ValueError('Final split inline ranges differ')
+
+
 def read_attribution_audit():
     audit = json.loads((ROOT / 'tools/data/watcom-attribution-audit.json').read_text(encoding='utf-8'))
     inventory = json.loads((ROOT / 'tools/data/matching-routines.json').read_bytes())
@@ -635,13 +657,26 @@ def read_attribution_audit():
         if not text_sha_matches(evidence, entry['sha256']):
             raise ValueError('Retained inline evidence digest differs')
         inline_updates.setdefault(entry['source'], []).append(json.loads(evidence))
-    merged = set()
+    merged, finished = set(), {}
     for entry in audit.get('merged_units', []):
         evidence = (ROOT / entry['evidence']).read_bytes()
         if not text_sha_matches(evidence, entry['sha256']):
             raise ValueError('Merged unit evidence digest differs')
         transfer = json.loads(evidence)
-        inputs = check_merged_unit(transfer, source_transfers, inventory, inline_updates)
+        history = source_transfers.copy()
+        for obj, item in transfer['inputs'].items():
+            source = item['source']
+            if source in retained and source not in transfer.get('retained_sources', {}):
+                # A final merge must consume every remaining public. Check the
+                # split and inline history before validating its new placements.
+                if not history.get(source):
+                    raise ValueError('Missing final split history')
+                revisions = retained.pop(source)
+                revisions.sort(key=lambda rev: len(rev['retained']), reverse=True)
+                finish_retained_input(obj, item, history.pop(source)[-1],
+                                      revisions, inline_updates.pop(source, ()))
+                finished[source] = revisions
+        inputs = check_merged_unit(transfer, history, inventory, inline_updates)
         for source, revision in transfer.get('retained_sources', {}).items():
             part = transfer['inputs'].get(revision['object'])
             if part and part['source'] == source:
@@ -813,6 +848,13 @@ def read_attribution_audit():
         if transfer['target_sha256'] != TARGET_SHA256:
             raise ValueError('Rendering evidence target differs')
         for symbol, public in transfer['publics'].items():
+            if public['source'] in finished:
+                revisions = finished[public['source']]
+                if not any(public['source_sha256'] == rev['before_source_sha256'] for rev in revisions):
+                    raise ValueError('Missing rendering baseline in final split')
+                if symbol not in revisions[-1]['retained']:
+                    check_moved_render_public(symbol, public, revisions, replacements, spans)
+                continue
             if not (ROOT / public['source']).is_file():
                 rows = [row for row in transfer['spans'] if row['public'] == symbol]
                 check_retired_render_source(public, rows, replacements, spans)

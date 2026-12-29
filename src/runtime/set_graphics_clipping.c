@@ -16,8 +16,8 @@ short _setclip(unsigned char enabled)
         _ConfigBuffer.clip_top = _ConfigBuffer.saved_top;
         bottom = _ConfigBuffer.saved_bottom;
     } else {
-        _ConfigBuffer.clip_right = _ConfigBuffer.width - 1;
-        bottom = _ConfigBuffer.height;
+        _ConfigBuffer.clip_right = _ConfigBuffer.video.width - 1;
+        bottom = _ConfigBuffer.video.height;
         /* Preserve Watcom's ordering of the edge stores around the decrement. */
         *(volatile short *)&_ConfigBuffer.clip_left = 0;
         --bottom;

@@ -22,7 +22,7 @@ OBJECTS = {
     'd_setvec': ('_dos_setvect_',),
     'upal': ('allocate_graphics_dos_buffer_', 'free_graphics_dos_buffer_'),
     'gfxdos': ('initialize_graphics_memory_windows_',),
-    'gfxconf': ('get_video_configuration_',),
+    'gfxconf': ('_getvideoconfig_',),
     'hook387': ('__hook387', '__unhook387'),
 }
 A, B, C, D = r.UC_X86_REG_EAX, r.UC_X86_REG_EBX, r.UC_X86_REG_ECX, r.UC_X86_REG_EDX
@@ -221,7 +221,7 @@ def video_configuration(code):
     for reg, value in saved.items():
         cpu.reg_write(reg, value)
     cpu.reg_write(A, ADDRESS)
-    cpu.emu_start(code['get_video_configuration_'][0], STOP, count=80)
+    cpu.emu_start(code['_getvideoconfig_'][0], STOP, count=80)
     assert calls == [24] and cpu.reg_read(A) == ADDRESS
     assert cpu.reg_read(r.UC_X86_REG_EIP) == STOP and cpu.reg_read(r.UC_X86_REG_ESP) == STACK + 4
     assert cpu.reg_read(ES) == 24 and cpu.reg_read(DS) == 8
