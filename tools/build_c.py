@@ -68,6 +68,7 @@ LEGACY_PROFILES = {
     "watcom-9.5b-unoptimized": ("-4r", "-mf", "-od"),
     "watcom-9.5b-unoptimized-nocheck": ("-4r", "-mf", "-s", "-od"),
     "watcom-9.5b-default": ("-4r", "-mf", "-s"),
+    "watcom-9.5b-noalias": ("-4r", "-mf", "-s", "-oa"),
     "watcom-9.5b-386-default": ("-3r", "-mf", "-s"),
     "watcom-9.5b": LEGACY_FLAGS, "watcom-9.5b-386": LEGACY_386_FLAGS,
     "watcom-9.5b-loops": LEGACY_FLAGS + ("-ol",),
@@ -208,6 +209,11 @@ def engine_entry(stem):
                  sha256=hashlib.sha256(code).hexdigest(), profile="watcom-9.5b-default")
     if bindings:
         entry["mixed32" if stem in ENGINE_MIXED else "abs32"] = declared_external_operands(bindings)
+    if stem == "clip_trace":
+        entry["profile"] = "watcom-9.5b-noalias"
+        # Six absolute values, two signed scales and the shared return's frame release.
+        entry["inline_ranges"] = [[150, 6], [172, 6], [685, 4], [711, 4], [821, 6],
+                                  [835, 6], [854, 6], [872, 6], [930, 3]]
     if stem == "project_wall_span":
         entry["inline_ranges"] = [[151, 53], [230, 6], [294, 14], [339, 14], [382, 14],
                                   [429, 14], [518, 4], [663, 4], [732, 4], [879, 4]]
@@ -5197,6 +5203,7 @@ REPLACEMENTS = {
     "src/game/load_map.asm": engine_entry("load_map"),
     "src/game/engine_shutdown.asm": engine_entry("engine_shutdown"),
     "src/game/set_vesa_mode.asm": engine_entry("set_vesa_mode"),
+    "src/game/clip_trace.asm": engine_entry("clip_trace"),
     "src/game/project_wall_span.asm": engine_entry("project_wall_span"),
     "src/game/draw_rooms.asm": engine_entry("draw_rooms"),
     "src/game/setup_display.asm": engine_entry("setup_display"),
@@ -5634,6 +5641,12 @@ INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     'value [eax] modify exact [eax ebx ecx edx]',
     *INLINE_ASSEMBLY_FORMS["src/c/angle_and_sqrt.c"]["directives"],
 ])
+_form = engine_entry("clip_trace")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    INLINE_ASSEMBLY_FORMS["src/c/angle_and_sqrt.c"]["directives"][0],
+    INLINE_ASSEMBLY_FORMS["src/c/project_wall_span.c"]["directives"][1],
+    '#pragma aux release_trace = "add esp,52" parm [eax] value [eax] modify exact []',
+])
 _form = engine_entry("draw_rooms")
 INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux mulscale = "imul ebx" "shrd eax,edx,cl" parm [eax] [ebx] [ecx] '
@@ -5823,6 +5836,10 @@ def validate_inline_assembly(entry,source,headers=()):
             raise ValueError('Macro-expanded assembly pragmas require qualification')
         if re.match(directive+r'pragma'+space+r'+aux\b',line) is None:continue
         if entry["source"] in exits and line == f"#pragma aux {exits[entry['source']]} aborts modify exact []":
+            continue
+        if entry["source"] == "src/c/clip_trace.c" and line in (
+                "#pragma aux lot7p_return_nudge aborts parm [] modify exact []",
+                "#pragma aux lot7p_return_trace aborts parm [eax] modify exact [eax]"):
             continue
         if entry["source"] == "src/c/screen_capture.c" and line in (
                 "#pragma aux lot7p_return_pixel aborts parm [eax] modify exact []",

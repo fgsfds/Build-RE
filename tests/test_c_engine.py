@@ -50,7 +50,8 @@ class EngineModules(unittest.TestCase):
         for public, stem in omf.ENGINE_PUBLICS.items():
             with self.subTest(stem=stem):
                 entry = build_c.REPLACEMENTS[f"src/game/{stem}.asm"]
-                self.assertEqual(build_c.PROFILE_FLAGS[entry["profile"]], ("-4r", "-mf", "-s"))
+                flags = ("-4r", "-mf", "-s") + (("-oa",) if stem == "clip_trace" else ())
+                self.assertEqual(build_c.PROFILE_FLAGS[entry["profile"]], flags)
                 shape = omf.engine_record_shape(public)
                 raw = module(shape)
                 fragment = build_c.extract_compiled(raw, entry)
@@ -61,7 +62,7 @@ class EngineModules(unittest.TestCase):
                           "setup_effect_palette": 7, "angle_and_sqrt": 71, "engine_shutdown": 3,
                           "setup_copy_display": 27, "set_vesa_mode": 8,
                           "setup_display": 48, "copy_display_buffer": 59, "measure_retrace": 94,
-                          "project_wall_span": 131,
+                          "project_wall_span": 131, "clip_trace": 47,
                           "draw_rooms": 35,
                           "load_map_file": 7, "save_map_file": 3,
                           "dos_memory_and_interrupt": 7, "serial_init_and_ipx_shutdown": 21,
@@ -96,6 +97,61 @@ class EngineModules(unittest.TestCase):
                     wrong["mixed32" if mixed else "abs32"][0][field] = value
                     with self.assertRaises(ValueError):
                         build_c.extract_compiled(raw, wrong)
+
+    def test_clip_arrays_and_inline_operations(self):
+        stem = "clip_trace"
+        unit = build_c.engine_entry(stem)
+        source = (build_c.ROOT / unit["source"]).read_bytes()
+        build_c.validate_inline_assembly(unit, source)
+        for op in (b"neg eax", b"idiv ecx", b"add esp,52", b"aborts parm []", b"aborts parm [eax]"):
+            with self.assertRaises(ValueError):
+                build_c.validate_inline_assembly(unit, source.replace(op, b"nop"))
+        fragment = omf.EngineExitFragment(*omf.ENGINE_MODULES[stem])
+        self.assertEqual(omf.ENGINE_EXPORTS[stem], {"lot7p_nudge_from_clip_line_": 0,
+                                                    "lot7p_trace_clip_lines_": 351})
+        self.assertEqual([fragment.data[i:i+n].hex() for i, n in unit["inline_ranges"]],
+                         ["09c07902f7d8"] * 2 + ["f7ebf7f9"] * 2 + ["09c07902f7d8"] * 4 + ["83c434"])
+        self.assertEqual(fragment.data[354:357], bytes.fromhex("83ec34"))
+        args = ["-DSECTOR_QUEUE=92036", "-DSECTOR_COUNT=968134"]
+        code = fragment.bind(args)
+        bases = {"clip_x1": 83844, "clip_x2": 85892, "clip_y1": 87940, "clip_y2": 89988,
+                 "clip_count": 968100}
+        self.assertEqual(len(qc.ENGINE_SPANS[stem][2]), 27)
+        for site, name, addend in qc.ENGINE_SPANS[stem][2]:
+            self.assertEqual(addend, 0)
+            self.assertEqual(int.from_bytes(code[site:site+4], "little"), bases[name])
+        for bad in (args[1:], args[:1], args * 2, [args[0], "-DSECTOR_COUNT=968136"]):
+            with self.assertRaises(ValueError):
+                fragment.bind(bad)
+
+    def test_clip_entries_stack_arguments_and_shared_returns(self):
+        stem = "clip_trace"
+        fragment = omf.EngineExitFragment(*omf.ENGINE_MODULES[stem])
+        start = 0xa000
+        move = start - 841 - 2274
+        planes, columns = start - 0x9556, start - 0x8a63
+        owners = {("clip_move", 841): move, ("draw_flat_planes", 2148): planes - 2140,
+                  ("draw_wall_columns", 2801): columns - 2795}
+        code = bytearray(start) + fragment.bind(["-DSECTOR_QUEUE=92036", "-DSECTOR_COUNT=968134"])
+        code[planes:planes+8] = bytes.fromhex("83c4105d5f5e59c3")
+        code[columns:columns+6] = bytes.fromhex("5d5f5ec20800")
+        code[move+581:move+591] = bytes.fromhex("8d44241c8d54241889cb")
+        code[move+183:move+211] = bytes.fromhex("8d442410508d442418508b54240c8b128b4424108b008b5c244c89e9")
+        for site, target in ((move + 591, start), (move + 211, start + 351)):
+            code[site:site+5] = b"\xe8" + (target-site-5).to_bytes(4, "little")
+
+        def check(blob):
+            return qc.movement_edges(blob, [[] for _ in range(11)], 0,
+                                     lambda name, size: owners[name, size], qc.DOS_ORDER[0],
+                                     stem, start, fragment)
+
+        self.assertEqual([edge["code_offset"] for edge in check(code)], [planes, columns])
+        for pos in (move+191, move+212, move+584, move+592, start+261, start+262, start+934,
+                    planes+2, planes+6, columns+4):
+            bad = code.copy()
+            bad[pos] ^= 4
+            with self.assertRaises(ValueError, msg=pos):
+                check(bad)
 
     def test_wall_projection_state_and_shared_return(self):
         stem = "project_wall_span"

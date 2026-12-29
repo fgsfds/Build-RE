@@ -8279,6 +8279,14 @@ CACHE_SITES = tuple(sorted((site, name, 0) for name, group in CACHE_FIELDS for s
 
 
 ENGINE_SPANS = {
+    "clip_trace": (0x2363, 938, (
+        (29, "clip_x2", 0), (36, "clip_x1", 0), (55, "clip_x2", 0), (62, "clip_x1", 0),
+        (81, "clip_y2", 0), (88, "clip_y1", 0), (110, "clip_y2", 0), (117, "clip_y1", 0),
+        (139, "clip_x2", 0), (146, "clip_x1", 0), (161, "clip_y2", 0), (168, "clip_y1", 0),
+        (198, "clip_x2", 0), (205, "clip_x1", 0), (218, "clip_y1", 0), (233, "clip_y2", 0),
+        (244, "clip_x1", 0), (297, "clip_x2", 0), (304, "clip_x1", 0), (313, "clip_y1", 0),
+        (325, "clip_y2", 0), (338, "clip_x1", 0), (422, "clip_x1", 0),
+        (433, "clip_y1", 0), (444, "clip_x2", 0), (455, "clip_y2", 0), (915, "clip_count", 0))),
     "project_wall_span": (-0x7e53, 1028, (
         (18, "walls", 0), (24, "view_x", 0), (36, "walls", 4), (42, "view_y", 0), (51, "walls", 8),
         (60, "walls", 0), (72, "walls", 4), (85, "walls", 20), (100, "walls", 10), (116, "visited_sectors", 0),
@@ -8674,6 +8682,11 @@ PLANAR_PALETTE = bytes(21 if color == 6 and bit == 2 else
 
 # Anchor, displacement, byte length, LE target width, independent instruction or stored data.
 ENGINE_STATE = {
+    "clip_count": ("SECTOR_COUNT", -0x22, 2, 4, "clip_build", 2274, 15, b"\x66\x89\x15"),
+    "clip_x1": ("SECTOR_QUEUE", -0x2000, 2048, 4, "clip_build", 2274, 931, b"\x89\x14\xad"),
+    "clip_x2": ("SECTOR_QUEUE", -0x1800, 2048, 4, "clip_build", 2274, 945, b"\x89\x1c\xad"),
+    "clip_y1": ("SECTOR_QUEUE", -0x1000, 2048, 4, "clip_build", 2274, 938, b"\x89\x04\xad"),
+    "clip_y2": ("SECTOR_QUEUE", -0x0800, 2048, 4, "clip_build", 2274, 952, b"\x89\x34\xad"),
     "scan_left": ("MAP_VERSION", -0xb3bdc, 16384, 4, "draw_masked_pass", 847, 444, b"\x3b\x90"),
     "scan_right": ("MAP_VERSION", -0xafbdc, 16384, 4, "draw_masked_pass", 847, 452, b"\x3b\x90"),
     "scan_left_x": ("MAP_VERSION", -0x9b3dc, 16384, 4, "draw_masked_wall", 1708, 185, b"\x8b\x04\xbd"),
@@ -9076,6 +9089,9 @@ MOVEMENT_CALLERS = {
 
 # Operand site, opcode, public, binding, complete target placement and entry.
 ENGINE_TRANSFERS = {
+    "clip_trace": (
+        (262, b"\x0f\x8f", "return_nudge", "RETURN_GREATER", "draw_flat_planes", 2148, 2140),
+        (934, b"\xe9", "return_trace", "TRACE_RETURN", "draw_wall_columns", 2801, 2795)),
     "project_wall_span": (
         (468, b"\xe9", "return_span", "RETURN_SAVED", "wall_visibility", 1481, 1128),
         (1024, b"\xe9", "return_span", "RETURN_SAVED", "wall_visibility", 1481, 1128)),
@@ -9750,6 +9766,27 @@ def movement_edges(blob, pages, data_at, position, key, stem, start, fragment):
     caller, length, setter, mover, drag, previous = MOVEMENT_CALLERS[key]
     if stem in NETWORK_CALLERS:
         network_edges(blob, pages, data_at, position, key, stem, start)
+    elif stem == "clip_trace":
+        # With -oa the two output addresses must be independent. The trace
+        # pushes &y then &x, so the second LEA includes a four-byte bias.
+        move = position("clip_move", 841)
+        for site, entry, setup in (
+                (591, 0, "8d44241c8d54241889cb"),
+                (211, 351, "8d442410508d442418508b54240c8b128b4424108b008b5c244c89e9")):
+            setup = bytes.fromhex(setup)
+            end = move + site
+            if blob[data_at+end-len(setup):data_at+end] != setup:
+                raise ValueError("Unexpected clip movement arguments")
+            require_no_intersecting_fixups(pages, end-len(setup), len(setup))
+            direct_transfer(blob, pages, data_at, end, b"\xe8", start + entry)
+        # The nudge borrows a complete frame cleanup. The trace releases
+        # its 52 bytes locally and jumps straight to the saved registers.
+        for tail, cleanup in ((position("draw_flat_planes", 2148) + 2140, "83c4105d5f5e59c3"),
+                              (position("draw_wall_columns", 2801) + 2795, "5d5f5ec20800")):
+            cleanup = bytes.fromhex(cleanup)
+            if blob[data_at+tail:data_at+tail+len(cleanup)] != cleanup:
+                raise ValueError("Unexpected clip-line shared return")
+            require_no_intersecting_fixups(pages, tail, len(cleanup))
     elif stem == "project_wall_span":
         scanner = position("wall_visibility", 1481)
         direct_transfer(blob, pages, data_at, scanner + 95, b"\xe8", start)
@@ -9974,7 +10011,7 @@ def engine_layout(key, stem):
         anchors["STRING_LENGTH"] = SCREEN_STRLEN[key]
     if stem == "screen_capture":
         anchors.update(MODE_HEIGHT=ENGINE_DATA_LAYOUT[key][0] + 219, CAPTURE_NAME=IPX_INIT_LAYOUT[key][0] - 0x4c)
-    if stem == "can_see":
+    if stem in ("can_see", "clip_trace"):
         anchors["SECTOR_QUEUE"] = mapping[6] - 0xd4d4c
     if stem == "report_profile":
         anchors.update(ENGINE_LABELS=ENGINE_DATA_LAYOUT[key][0], ROW_FORMAT=IPX_INIT_LAYOUT[key][0] - 0x96,

@@ -3798,6 +3798,11 @@ def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attr
 # The engine's NASM units use layout anchors shared by multiple arrays.
 # Keep OMF symbols distinct. A field offset is supplied by the compiler.
 ENGINE_ARRAYS = {
+    "_lot7p_clip_count": ("SECTOR_COUNT", -0x22, "clip_build"),
+    "_lot7p_clip_x1": ("SECTOR_QUEUE", -0x2000, "clip_build"),
+    "_lot7p_clip_x2": ("SECTOR_QUEUE", -0x1800, "clip_build"),
+    "_lot7p_clip_y1": ("SECTOR_QUEUE", -0x1000, "clip_build"),
+    "_lot7p_clip_y2": ("SECTOR_QUEUE", -0x0800, "clip_build"),
     "_lot7p_scan_left": ("MAP_VERSION", -0xb3bdc, "draw_masked_pass"),
     "_lot7p_scan_right": ("MAP_VERSION", -0xafbdc, "draw_masked_pass"),
     "_lot7p_scan_left_x": ("MAP_VERSION", -0x9b3dc, "draw_masked_wall"),
@@ -4036,7 +4041,7 @@ def shared_exit(operands, offset, symbol, owner, witness):
 
 
 # Distance from the start of the calling routine to the shared restore sequence.
-ENGINE_EXITS = {"project_wall_span": -0x1c6b,
+ENGINE_EXITS = {"clip_trace": -0x9556, "project_wall_span": -0x1c6b,
                 "keyboard_axes": 0x7176,
                 "draw_vga_line": -0x6336, "draw_map_grid": -0x6b25, "view_window": -0xa1ab,
                 "draw_planar_text": -0xa699, "screen_text_and_projection": -0xa9c0,
@@ -4114,6 +4119,7 @@ PROJECT_FIELDS = {
 
 
 ENGINE_ARGUMENTS = {
+    "clip_trace": {"SECTOR_QUEUE", "SECTOR_COUNT"},
     "project_wall_span": set(PROJECT_FIELDS) | {"PROJECT_WALL_RETURN"},
     "draw_rooms": set(ROOM_FIELDS) | {"PATCH_DRAW_TABLE", "UPDATE_SECTOR", "SCAN_VISIBLE_SECTORS",
                                       "COMPARE_WALL_GROUPS", "DRAW_WALL_GROUP", "DRAW_PORTAL_WALLS"},
@@ -4187,6 +4193,7 @@ SERIAL_HANDLER = Mixed32Binding("abs32", 153, "lot7p_serial_handler_", "SERIAL_H
 IPX_HANDLER = Mixed32Binding("abs32", 432, "lot7p_ipx_receive_interrupt_", "TIMER_HANDLER",
                              "src/game/communications_interrupts.asm")
 ENGINE_CALLS = {
+    "clip_trace": {"TRACE_RETURN": -0x8a63},
     "draw_rooms": {"UPDATE_SECTOR": 0xca94, "SCAN_VISIBLE_SECTORS": 0x461, "COMPARE_WALL_GROUPS": 0x935,
                    "DRAW_WALL_GROUP": 0xa2a, "DRAW_PORTAL_WALLS": 0x187a},
     "setup_display": {"FUNCTION_21AAF": 51828, "FUNCTION_21C7C": 52289, "FUNCTION_21D00": 52421},
@@ -4273,6 +4280,36 @@ def sprite_operands():
 
 
 ENGINE_MODULES = {
+    "clip_trace": (
+        bytes.fromhex("5156575583ec1089c1895c240831db895c240431ed0fbf4424088b1c85000000003b1c85000000007e05bd"
+                      "010000000fbf4424088b1c85000000003b1c85000000007d05bdffffffff0fbf4424088b1c85000000003b"
+                      "1c85000000007e08c7442404ffffffff0fbf4424088b1c85000000003b1c85000000007d08c74424040100"
+                      "00000fbf5c24088b049d000000002b049d0000000009c07902f7d889c68b049d000000002b049d00000000"
+                      "09c07902f7d839c60f9ec030e4668944240c0fbf4424088b1c85000000008b34850000000029f389de8b1a"
+                      "8b3c850000000029fb0faff38934248b34850000000029fe8b192b1c85000000000fafde8b042429d889c3"
+                      "85db0f8f0000000066837c240c0075088b4424040101eb02012a8074240c010fbf4424088b3c8500000000"
+                      "2b3c85000000008b1a8b34850000000029f30faffb8b1c850000000029f389de8b192b1c85000000000faf"
+                      "de29df89fbeba356575583ec348944242489542428c1fb0e01d889442410c1f90e01ca895424148b542444"
+                      "89028b4424148b5424488902c744242cffffffff31db895c2430e9ea010000988b14850000000089542420"
+                      "8b1485000000008954241c8b148500000000895424088b0485000000008944240c2b5424208b4424288b4c"
+                      "241c29c889d60faff08b5c24242b5c24208b44240c29c80fafd829de8b5c241429cb0fafda8b7c24102b7c"
+                      "24200faff829fb85f60f8c7501000085db0f8d6d0100008b5c24102b5c24248b7c241c2b7c242889d90faf"
+                      "cf894c24048b6c24202b6c24248b7c24142b7c24280fafef8b4c240429e9890c248b6c240c2b6c24280faf"
+                      "eb8b5c24088b4c242429cb0fafdf29dd89eb833c24000f8f1201000085ed0f8e0a0100008b5c24282b5c24"
+                      "1489d70faffb89cb2b5c24100fafc329c70f84ec000000bd000100008b4424102b44242489f389f9f7ebf7"
+                      "f98b54242401c2895424188b4424142b44242889f389f9f7ebf7f98b54242801c28b5c24082b5c242089d0"
+                      "8b4c241c29c80fafd8895c24048b5c24182b5c24208b44240c29c80fafc38b5c240429c389d84e4d85ed7d"
+                      "1e8b4424248b54244489028b4424288b54244889020fbf442430e97d00000085db0f8e74ffffff8b442424"
+                      "2b44241809c07902f7d889c38b44242829d009c07902f7d88d34038b4424248b5c24442b0309c07902f7d8"
+                      "89c38b4424288b4c24482b0109c07902f7d801d839c67d148b4424188b5c2444890389118b442430894424"
+                      "2cff4424308b442430663b05000000000f8c05feffff0fbf44242c83c434e900000000"),
+        engine_calls({"clip_x1": (36, 62, 146, 205, 244, 304, 338, 422),
+                      "clip_x2": (29, 55, 139, 198, 297, 444),
+                      "clip_y1": (88, 117, 168, 218, 313, 433),
+                      "clip_y2": (81, 110, 161, 233, 325, 455),
+                      "clip_count": (915,)},
+                     ("return_nudge", "RETURN_GREATER", "draw_flat_planes", (262,)),
+                     ("return_trace", "TRACE_RETURN", "draw_wall_columns", (934,)))),
     "project_wall_span": (
         bytes.fromhex("535156575583ec1c50520fbfc2c1e0058b88000000008b150000000029d1894c24108ba8040000008b1d"
                       "0000000029dd0fbf8808000000c1e1058bb10000000029d6897424148b890400000029d9894c2418668b"
@@ -5432,6 +5469,7 @@ ENGINE_MODULES = {
         engine_operands((44, "packet_checksum_table"))),
 }
 ENGINE_EXPORTS = {stem: {f"lot7p_{stem}_": 0} for stem in ENGINE_MODULES}
+ENGINE_EXPORTS["clip_trace"] = {"lot7p_nudge_from_clip_line_": 0, "lot7p_trace_clip_lines_": 351}
 ENGINE_EXPORTS["view_window"] = {
     "lot7p_build_view_angles_": 0, "lot7p_set_view_window_": 191, "lot7p_cache_map_tiles_": 434}
 ENGINE_EXPORTS["keyboard_axes"] = {"lot7p_update_keyboard_axes_": 0}
@@ -5646,6 +5684,10 @@ def engine_anchors(stem, defines):
     if stem in ENGINE_ARGUMENTS:
         if values.keys() != ENGINE_ARGUMENTS[stem]:
             raise ValueError("Missing or unexpected engine state or runtime target")
+        if stem == "clip_trace":
+            if values["SECTOR_COUNT"] - values["SECTOR_QUEUE"] != 0xd5e42:
+                raise ValueError("Inconsistent clip array and count anchors")
+            return values
         if stem in ("draw_rooms", "project_wall_span"):
             if stem == "draw_rooms":
                 fields = ROOM_FIELDS
@@ -5770,7 +5812,7 @@ def engine_opcode(binding):
         return b"\x0f\x8d"
     if binding.define == "RETURN_GREATER":
         return b"\x0f\x8f"
-    if binding.define in ("RETURN_SAVED", "CAPTURE_RETURN"):
+    if binding.define in ("RETURN_SAVED", "CAPTURE_RETURN", "TRACE_RETURN"):
         return b"\xe9"
     return b"\xe8"
 
@@ -5866,6 +5908,7 @@ ENGINE_HEADERS = {
     "tile_copy": ("tileart.h",),
 }
 ENGINE_RECORD_CUTS = {
+                      "clip_trace": (172, 345, 518, 693, 866),
                       "project_wall_span": (174, 353, 531, 708, 883),
                       "draw_rooms": (94, 269, 441, 560, 735, 913),
                       "setup_display": (171, 343, 515),

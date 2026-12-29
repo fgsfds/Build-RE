@@ -208,6 +208,12 @@ their existing Lot7P instructions between NASM and WASM.
 
 ## Build engine
 
+`src/c/clip_trace.c` adapts Ken Silverman's `keepaway` and `raytrace` from
+[LameDuke ENGINE.C](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/engine/ENGINE.C).
+Lot7P uses four parallel endpoint arrays, explicit 32-bit wrapping
+arithmetic and separate shared returns in the plane and column renderers.
+See the [Build source license](../BUILDLIC.TXT).
+
 `src/c/tile_animation_offset.c` adapts Ken Silverman's `animateoffs` from
 [engine.c at f3dce0a](https://github.com/icculus/buildengine/blob/f3dce0a10bff90e1ed5cf8ec186b3731237a86da/engine.c).
 The variant in [Fate-RE](https://github.com/fgsfds/Fate-RE/blob/013e1470d6ab0e11d2302f23df760d5a6316d065/src/engine/animateoffs.c)

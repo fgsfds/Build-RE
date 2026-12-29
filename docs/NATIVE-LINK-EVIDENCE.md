@@ -467,6 +467,20 @@ anchor. Check array offsets and LE widths against another original user,
 including the checksum initializer and the ART loader. Retain the
 [Build license and attribution](../LICENSES/README.md#build-engine).
 
+Use `watcom-9.5b-noalias` for both entries in
+[clip_trace.c](../src/c/clip_trace.c). Check the caller before using
+`-oa`. At the call to +351, `clip_move` pushes the addresses of its Y
+and X locals at +16 and +20, accounting for the first push. At the other
+call, EAX and EDX point to +28 and +24. All four locals are separate
+from the endpoint arrays written by `clip_build`. Check its count store
+and the four array stores at +931 through +952. Preserve the declaration
+order, the volatile winning index and the separate numerator calculation.
+
+The nudge jumps to the 16-byte frame release in `draw_flat_planes`. The
+trace releases 52 bytes before entering the three pops and RET 8 in
+`draw_wall_columns`. Count that release, six absolute values and both
+signed scale operations as 47 inline bytes.
+
 For `project_wall_span`, check the sector stack before the clipping
 tests. A close portal can enqueue a sector even when its wall is
 rejected. Keep the projected column depths separate from the original
