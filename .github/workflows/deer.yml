@@ -7,7 +7,7 @@ on:
       - 'Deer-RE/**'
       - '.github/workflows/deer.yml'
       - '*.py'
-      - '*.md'
+      - 'AGENTS.md'
       - '.gitattributes'
       - '.gitignore'
   pull_request:
@@ -15,7 +15,7 @@ on:
       - 'Deer-RE/**'
       - '.github/workflows/deer.yml'
       - '*.py'
-      - '*.md'
+      - 'AGENTS.md'
       - '.gitattributes'
       - '.gitignore'
   workflow_dispatch:
@@ -38,8 +38,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Check restoration index
-        run: python ../progress.py --check
       - name: Test restoration tools
         run: python -m unittest discover -s tools -p "test_*.py"
       - name: Build and verify

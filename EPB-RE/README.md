@@ -23,7 +23,7 @@ are the work of their credited authors.
 
 ## Build and verify
 
-On Windows with Python 3.12, run this from the project directory.
+Run from the project directory on Windows with Python 3.12. The optional research tests use Capstone and pycparser. The root verifier also looks for them in `work/research/`.
 
 ```powershell
 python tools/build_epb.py

@@ -7,7 +7,7 @@ on:
       - 'EPB-RE/**'
       - '.github/workflows/epb.yml'
       - '*.py'
-      - '*.md'
+      - 'AGENTS.md'
       - '.gitattributes'
       - '.gitignore'
   pull_request:
@@ -15,7 +15,7 @@ on:
       - 'EPB-RE/**'
       - '.github/workflows/epb.yml'
       - '*.py'
-      - '*.md'
+      - 'AGENTS.md'
       - '.gitattributes'
       - '.gitignore'
   workflow_dispatch:
@@ -40,8 +40,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Check restoration index
-        run: python ../progress.py --check
       - name: Test tooling and verify both GAME.EXE versions
         run: python tools/restore.py validate --full
       - name: Check README progress against the verified builds

@@ -3,16 +3,18 @@
 Work in English on `main` unless directed otherwise. Preserve assembly
 branches and unrelated changes. Maintenance leaves paused goals paused.
 
-Use matching-decomp@decomp-tools (§ matching-decomp)
-on demand. Use `match-binary` for source and `verify-reconstruction` for
+Use matching-decomp@decomp-tools on demand. Use `match-binary` for source and `verify-reconstruction` for
 checks. Load other skills only for the current question. Fix reusable
 gaps in the plugin with game-agnostic tests. Reinstall and verify the
 tested release when authorized.
 
 ## Working in Build-RE
 
-Select a single game directory from [the index](README.md). All section
-references here refer to that game's docs/RESTORATION-WORKFLOW.md.
+Select a single game directory from [the index](README.md). Use its workflow guide for checks,
+probes, CI triage and publication instructions.
+
+[Deer](Deer-RE/docs/RESTORATION-WORKFLOW.md) · [EPB](EPB-RE/docs/RESTORATION-WORKFLOW.md) · [Fate](Fate-RE/docs/RESTORATION-WORKFLOW.md) · [Lot7P](Lot7P-RE/docs/RESTORATION-WORKFLOW.md) · [PowerSlave](PowerSlave-RE/docs/RESTORATION-WORKFLOW.md)
+
 Run game commands from that directory. Use the root verify.py for a full
 project check. Keep private tools, references and generated files local
 to the game. Never assume other games are checked out. Treat namespaced
@@ -33,10 +35,9 @@ bindings and regressions independently.
 
 ## Working loop
 
-- Follow project checks (§ project-checks).
-  Plan a batch (§ plan-a-batch). Check sibling
+- Follow project checks and plan a batch. Check sibling
   work read-only and preserve licenses and attribution.
-- Batch context lookups and probes (§ focused-attempts).
+- Batch context lookups and probes.
   Use short diagnostics first. Keep full evidence in ignored `work/`.
   Run small families together. Sample large ones only when an early
   match can end the search. Keep unvisited candidates explicit.
@@ -50,13 +51,13 @@ bindings and regressions independently.
 ## Coordination
 
 Use scripts for CI status, links, counts, hashes, matches and fixups.
-For ambiguous failures, use the global ci_reader (§ read-only-triage)
+For ambiguous failures, use the global ci_reader
 when delegation is authorized. Verify its findings. The integrator owns
 edits, compilers, acceptance, metrics and publication.
 
 Sign authorized commits as `fgsfds <4870330+fgsfds@users.noreply.github.com>`
 with `141D19E46490A9B1`. Verify signatures. After authorized pushes check
-the remote tip and CI for that SHA (§ publication).
+the remote tip and CI for that SHA.
 Resolve failures before publishing again.
 
 ## Documentation rules

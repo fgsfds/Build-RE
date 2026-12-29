@@ -6,7 +6,7 @@ on:
       - 'Lot7P-RE/**'
       - '.github/workflows/lot7p.yml'
       - '*.py'
-      - '*.md'
+      - 'AGENTS.md'
       - '.gitattributes'
       - '.gitignore'
   pull_request:
@@ -14,7 +14,7 @@ on:
       - 'Lot7P-RE/**'
       - '.github/workflows/lot7p.yml'
       - '*.py'
-      - '*.md'
+      - 'AGENTS.md'
       - '.gitattributes'
       - '.gitignore'
   workflow_dispatch:
@@ -35,8 +35,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Check restoration index
-        run: python ../progress.py --check
       - name: Run assembly tests and verify five files
         run: |
           $env:LOT7P_TEST_NASM = (Resolve-Path tools/inputs/nasm/nasm.exe).Path

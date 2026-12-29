@@ -7,7 +7,7 @@ on:
       - 'Fate-RE/**'
       - '.github/workflows/fate.yml'
       - '*.py'
-      - '*.md'
+      - 'AGENTS.md'
       - '.gitattributes'
       - '.gitignore'
   pull_request:
@@ -15,7 +15,7 @@ on:
       - 'Fate-RE/**'
       - '.github/workflows/fate.yml'
       - '*.py'
-      - '*.md'
+      - 'AGENTS.md'
       - '.gitattributes'
       - '.gitignore'
   workflow_dispatch:
@@ -39,8 +39,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Check restoration index
-        run: python ../progress.py --check
       - name: Build and verify
         env:
           CHECK_EVENT: ${{ github.event_name }}

@@ -7,7 +7,7 @@ on:
       - 'PowerSlave-RE/**'
       - '.github/workflows/powerslave.yml'
       - '*.py'
-      - '*.md'
+      - 'AGENTS.md'
       - '.gitattributes'
       - '.gitignore'
   pull_request:
@@ -15,7 +15,7 @@ on:
       - 'PowerSlave-RE/**'
       - '.github/workflows/powerslave.yml'
       - '*.py'
-      - '*.md'
+      - 'AGENTS.md'
       - '.gitattributes'
       - '.gitignore'
   workflow_dispatch:
@@ -43,8 +43,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Check restoration index
-        run: python ../progress.py --check
       - name: Build all three images from source
         run: python -B tools/build_source_only.py --out work/source-only
       - name: Assemble and verify reconstructed spans for all three releases

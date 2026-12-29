@@ -39,6 +39,9 @@ def main():
         run("tools/verify_ci_build.py")
         run("tools/restoration_coverage.py", "work/ci-build/RDH.EXE", "--check")
     elif game == "EPB":
+        research = project / "work/research"
+        if research.is_dir():
+            env["PYTHONPATH"] = str(research)
         run("tools/restore.py", "validate", "--full")
         run("tools/restoration_coverage.py", "--check")
     elif game == "Fate":
