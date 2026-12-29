@@ -152,14 +152,14 @@ substitutes library bytes only where standalone assembly supplies CODE.
 
 | Archive | Members | Matched CODE | Library in comparison | Source in comparison | OMF fields | LE sites |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| GRAPH.LIB | 7 | 4,456 | 3,035 | 1,421 | 140 | 122 |
+| GRAPH.LIB | 7 | 4,456 | 3,019 | 1,437 | 140 | 122 |
 | CLIB3R.LIB | 4 | 1,550 | 1,083 | 467 | 3 | 2 |
 | EMU387.LIB | 1 | 12,838 | 4,877 | 7,961 | 692 | 400 |
-| Total | 12 | 18,844 | 8,995 | 9,849 | 835 | 524 |
+| Total | 12 | 18,844 | 8,979 | 9,865 | 835 | 524 |
 
-In the default build, these matches comprise 6,768 compiler instruction
+In the default build, these matches comprise 6,784 compiler instruction
 bytes, 1,732 compiler table or alignment bytes, 1,349 inline assembly
-bytes and 8,995 standalone assembly bytes. Only the first group counts
+bytes and 8,979 standalone assembly bytes. Only the first group counts
 as restored C. Switching to the comparison moves the standalone bytes
 to precompiled CODE and leaves the other three groups intact.
 Matching CODE alone cannot identify the historical compiler release.
@@ -1183,7 +1183,7 @@ bound CODE must match the reference. Archive matching does not establish the
 original compiler or library version.
 ### Watcom 10.5 graphics math
 
-For comparison, the pinned 10.5 `GRAPH.LIB` supplies 3,035 bytes from seven
+For comparison, the pinned 10.5 `GRAPH.LIB` supplies 3,019 bytes from seven
 graphics and software floating-point modules. The build checks member hashes,
 MetaWare OMF fixups, and selected assembly ownership. Other spans retain
 their existing owners. Selected CODE counts as precompiled. Both exact profiles
@@ -1196,6 +1196,11 @@ previously selected from `cgautils`, `egautils` and `bit`. They count as
 compiler-placed tables. The two bitmap lookups share the last byte of
 the first row. The focused check verifies the entire object, its public
 layout and the absence of OMF and LE references inside the table.
+
+The comparison leaves the 152-byte [bitmap operations](../src/runtime/graphics_bitmap_bits.c)
+and the [shifted copy loop](../src/runtime/graphics_bitcopy_loop.c) with
+their C providers. The optional library supplies the two branches around
+the aligned copy, four bytes in total.
 
 ### Watcom 10.5 C runtime
 

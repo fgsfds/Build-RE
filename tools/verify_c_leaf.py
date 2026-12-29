@@ -4114,8 +4114,6 @@ LEAVES.update({
 
 LEAVES['wait_vertical_retrace_'] = (0x66182, 23)
 LEAVES['printscreeninterrupt_'] = (0x79a68, 3)
-LEAVES['or_masked_byte_'] = (0x991a5, 6)
-LEAVES['xor_masked_byte_'] = (0x991bb, 6)
 LEAVES['step_planar_left_'] = (0x9783a, 7)
 LEAVES['step_planar_right_'] = (0x97833, 7)
 LEAVES['scan_two_planes_left_'] = (0x97c42, 4)
@@ -21646,37 +21644,21 @@ FUNCTION_ADDRESSES.update({
     '_GetStackLow_': FUNCTION_ADDRESSES['graphics_stack_limit_'],
 })
 DATA_OFFSETS.update(_graphics_colors=0x289206, _video_device=0x289212)
-# Symbolic bitmap operation selectors. The original SS prefixes remain in NASM.
+# /zdf keeps DGROUP stores on SS while the bitmap reader uses DS:ESI.
+# Every handler address is a CODE-relative pointer in both the OMF and LE.
 DATA_OFFSETS.update(_masked_byte_op=0x199ac, _byte_run_op=0x199b0)
-LEAF_CONTEXT_SHA256['select_bitmap_replace_'] = '73b08a981f10a0698922913218e4e76df785aa72be68ee248bbdb80dedb5f26c'
-LEAVES['bitmap_select_replace_mask_'] = (0x991d2, 10)
-LEAF_CODE_SLICES['bitmap_select_replace_mask_'] = ('select_bitmap_replace_', 0, 10, 21)
-LEAVES['bitmap_select_replace_run_'] = (0x991dd, 10)
-LEAF_CODE_SLICES['bitmap_select_replace_run_'] = ('select_bitmap_replace_', 10, 20, 21)
-LEAVES['bitmap_select_replace_return_'] = (0x991e7, 1)
-LEAF_CODE_SLICES['bitmap_select_replace_return_'] = ('select_bitmap_replace_', 20, 21, 21)
-LEAF_CONTEXT_SHA256['select_bitmap_and_'] = '73b08a981f10a0698922913218e4e76df785aa72be68ee248bbdb80dedb5f26c'
-LEAVES['bitmap_select_and_mask_'] = (0x991e9, 10)
-LEAF_CODE_SLICES['bitmap_select_and_mask_'] = ('select_bitmap_and_', 0, 10, 21)
-LEAVES['bitmap_select_and_run_'] = (0x991f4, 10)
-LEAF_CODE_SLICES['bitmap_select_and_run_'] = ('select_bitmap_and_', 10, 20, 21)
-LEAVES['bitmap_select_and_return_'] = (0x991fe, 1)
-LEAF_CODE_SLICES['bitmap_select_and_return_'] = ('select_bitmap_and_', 20, 21, 21)
-LEAF_CONTEXT_SHA256['select_bitmap_or_'] = '73b08a981f10a0698922913218e4e76df785aa72be68ee248bbdb80dedb5f26c'
-LEAVES['bitmap_select_or_mask_'] = (0x99200, 10)
-LEAF_CODE_SLICES['bitmap_select_or_mask_'] = ('select_bitmap_or_', 0, 10, 21)
-LEAVES['bitmap_select_or_run_'] = (0x9920b, 10)
-LEAF_CODE_SLICES['bitmap_select_or_run_'] = ('select_bitmap_or_', 10, 20, 21)
-LEAVES['bitmap_select_or_return_'] = (0x99215, 1)
-LEAF_CODE_SLICES['bitmap_select_or_return_'] = ('select_bitmap_or_', 20, 21, 21)
-LEAF_CONTEXT_SHA256['select_bitmap_xor_'] = '73b08a981f10a0698922913218e4e76df785aa72be68ee248bbdb80dedb5f26c'
-LEAVES['bitmap_select_xor_mask_'] = (0x99217, 10)
-LEAF_CODE_SLICES['bitmap_select_xor_mask_'] = ('select_bitmap_xor_', 0, 10, 21)
-LEAVES['bitmap_select_xor_run_'] = (0x99222, 10)
-LEAF_CODE_SLICES['bitmap_select_xor_run_'] = ('select_bitmap_xor_', 10, 20, 21)
-LEAVES['bitmap_select_xor_return_'] = (0x9922c, 1)
-LEAF_CODE_SLICES['bitmap_select_xor_return_'] = ('select_bitmap_xor_', 20, 21, 21)
-CODE_OFFSETS.update({'replace_masked_byte_': 473952, 'replace_byte_run_': 473967, 'and_masked_byte_': 473993, 'and_byte_run_': 474005, 'or_masked_byte_': 474021, 'or_byte_run_': 474027, 'xor_masked_byte_': 474043, 'xor_byte_run_': 474049})
+CODE_OFFSETS.update({
+    'replace_masked_byte_': 0x63b60, 'replace_byte_run_': 0x63b6f,
+    'and_masked_byte_': 0x63b89, 'and_byte_run_': 0x63b95,
+    'or_masked_byte_': 0x63ba5, 'or_byte_run_': 0x63bab,
+    'xor_masked_byte_': 0x63bbb, 'xor_byte_run_': 0x63bc1,
+})
+LEAVES.update({
+    'and_byte_run_': (0x99195, 16), 'or_masked_byte_': (0x991a5, 6),
+    'or_byte_run_': (0x991ab, 16), 'xor_masked_byte_': (0x991bb, 6),
+    'xor_byte_run_': (0x991c1, 16), 'BitReplace': (0x991d1, 23),
+    'BitAnd': (0x991e8, 23), 'BitOr': (0x991ff, 23), 'BitXor': (0x99216, 23),
+})
 
 # BIOS text pages and GRAPH bitmap fonts are separate DATA providers.
 DATA_OFFSETS.update({
@@ -21749,35 +21731,15 @@ LEAF_CONTEXT_SHA256.update({
     'free_space_at_break_': '6ce2d8ec63cd61a61adb23cd24f64c348559bb691ca3e7b09865013ce153045d',
 })
 
-LEAF_CONTEXT_SHA256['and_byte_run_'] = '74bac665df9fcfef34ed610d168ae9a28c45745db4607094d4c6ea52920e092c'
-LEAVES['and_byte_run_loop_c_0'] = (0x99195, 13)
-LEAF_CODE_SLICES['and_byte_run_loop_c_0'] = ('and_byte_run_', 0, 13, 18)
-LEAVES['and_byte_run_loop_c_1'] = (0x991a4, 1)
-LEAF_CODE_SLICES['and_byte_run_loop_c_1'] = ('and_byte_run_', 17, 18, 18)
-LEAF_CONTEXT_SHA256['or_byte_run_'] = '3da49a565fce720ee40b5eda847e939be54849a3c5d97502ad6a0bf6604e2266'
-LEAVES['or_byte_run_loop_c_0'] = (0x991ab, 13)
-LEAF_CODE_SLICES['or_byte_run_loop_c_0'] = ('or_byte_run_', 0, 13, 18)
-LEAVES['or_byte_run_loop_c_1'] = (0x991ba, 1)
-LEAF_CODE_SLICES['or_byte_run_loop_c_1'] = ('or_byte_run_', 17, 18, 18)
-LEAF_CONTEXT_SHA256['xor_byte_run_'] = '01953006e80093bdfe94a895166ae0cf489e4215ee4e829f21e15fa025ec664d'
-LEAVES['xor_byte_run_loop_c_0'] = (0x991c1, 13)
-LEAF_CODE_SLICES['xor_byte_run_loop_c_0'] = ('xor_byte_run_', 0, 13, 18)
-LEAVES['xor_byte_run_loop_c_1'] = (0x991d0, 1)
-LEAF_CODE_SLICES['xor_byte_run_loop_c_1'] = ('xor_byte_run_', 17, 18, 18)
-
-LEAF_CONTEXT_SHA256['replace_byte_run_'] = '8776959a7dc636acf81c4330c714ee1ead0ef0ee094179dc443f1da9a0a443f4'
+# The driver branches around the aligned block to a common RET. The C
+# object returns early instead. Its complete shifted loop is identical.
+LEAF_CONTEXT_SHA256['replace_byte_run_'] = '392b0879b78d8b7968dd4bd744f6072f5a4568318f814f2291e8aa02c2f8bb55'
 LEAVES['replace_byte_run_copy_c_0'] = (0x9916f, 3)
-LEAF_CODE_SLICES['replace_byte_run_copy_c_0'] = ('replace_byte_run_', 0, 3, 27)
+LEAF_CODE_SLICES['replace_byte_run_copy_c_0'] = ('replace_byte_run_', 0, 3, 25)
 LEAVES['replace_byte_run_copy_c_1'] = (0x99174, 6)
-LEAF_CODE_SLICES['replace_byte_run_copy_c_1'] = ('replace_byte_run_', 5, 11, 27)
-LEAVES['replace_byte_run_copy_c_2'] = (0x9917c, 8)
-LEAF_CODE_SLICES['replace_byte_run_copy_c_2'] = ('replace_byte_run_', 12, 20, 27)
-LEAVES['replace_byte_run_copy_c_3'] = (0x99184, 1)
-LEAF_CODE_SLICES['replace_byte_run_copy_c_3'] = ('replace_byte_run_', 21, 22, 27)
-LEAVES['replace_byte_run_copy_c_4'] = (0x99185, 1)
-LEAF_CODE_SLICES['replace_byte_run_copy_c_4'] = ('replace_byte_run_', 20, 21, 27)
-LEAVES['replace_byte_run_copy_c_5'] = (0x99188, 1)
-LEAF_CODE_SLICES['replace_byte_run_copy_c_5'] = ('replace_byte_run_', 26, 27, 27)
+LEAF_CODE_SLICES['replace_byte_run_copy_c_1'] = ('replace_byte_run_', 5, 11, 25)
+LEAVES['replace_byte_run_copy_c_2'] = (0x9917c, 13)
+LEAF_CODE_SLICES['replace_byte_run_copy_c_2'] = ('replace_byte_run_', 12, 25, 25)
 
 # Capture planes 2 and 0 through the shared VGA capture routine.
 FUNCTION_ADDRESSES.update({'prepare_planar_capture_': 0x7248d, 'capture_plane_': 0x7249f})

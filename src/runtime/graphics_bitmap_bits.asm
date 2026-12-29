@@ -44,69 +44,8 @@ and_masked_byte:
     and byte es:[edi], al
     ret
 
-and_byte_run:
-    lodsw
-    dec esi
-    xchg al, ah
-    shr ax, cl
-    and byte es:[edi], al
-    inc edi
-    dec ebx
-    jne short and_byte_run
-    ret
-
-or_masked_byte:
-    db 0x22, 0xc5 ; and al, ch, register-destination encoding.
-    or byte es:[edi], al
-    ret
-
-or_byte_run:
-    lodsw
-    dec esi
-    xchg al, ah
-    shr ax, cl
-    or byte es:[edi], al
-    inc edi
-    dec ebx
-    jne short or_byte_run
-    ret
-
-xor_masked_byte:
-    db 0x22, 0xc5 ; and al, ch, register-destination encoding.
-    xor byte es:[edi], al
-    ret
-
-xor_byte_run:
-    lodsw
-    dec esi
-    xchg al, ah
-    shr ax, cl
-    xor byte es:[edi], al
-    inc edi
-    dec ebx
-    jne short xor_byte_run
-    ret
-
-select_bitmap_replace:
-    mov dword ss:[masked_byte_op], replace_masked_byte - 0x10000
-    mov dword ss:[byte_run_op], replace_byte_run - 0x10000
-    ret
-
-select_bitmap_and:
-    mov dword ss:[masked_byte_op], and_masked_byte - 0x10000
-    mov dword ss:[byte_run_op], and_byte_run - 0x10000
-    ret
-
-select_bitmap_or:
-    mov dword ss:[masked_byte_op], or_masked_byte - 0x10000
-    mov dword ss:[byte_run_op], or_byte_run - 0x10000
-    ret
-
-select_bitmap_xor:
-    mov dword ss:[masked_byte_op], xor_masked_byte - 0x10000
-    mov dword ss:[byte_run_op], xor_byte_run - 0x10000
-    ret
-
+; The contiguous byte loops, masked OR/XOR and four selectors are now
+; a complete C object. They need no flat-image placeholders here.
 blit_bitmap_bits:
     db 0x33, 0xdb ; xor ebx, ebx, register-destination encoding.
     db 0x8a, 0xde ; mov bl, dh, register-destination encoding.

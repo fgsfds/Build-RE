@@ -99,12 +99,11 @@ def instructions(row, markers):
             'capture_four_planes_part_0_': ((0, 2), (9, 11)),
             'capture_four_planes_part_3_': ((0, 2),),
             'capture_even_planes_': ((0, 2), (7, 9), (14, 16), (21, 23)),
-            'replace_byte_run_copy_c_1_': ((0, 6),),
-            'replace_byte_run_copy_c_2_': ((0, 8),),
-            'replace_byte_run_copy_c_3_': ((0, 1),),
-            'and_byte_run_loop_c_0': ((0, 11),),
-            'or_byte_run_loop_c_0': ((0, 11),),
-            'xor_byte_run_loop_c_0': ((0, 11),),
+            'replace_byte_run_copy_c_0': (),
+            'replace_byte_run_copy_c_1': ((0, 6),),
+            'replace_byte_run_copy_c_2': ((0, 9),),
+            **{op + '_byte_run_': ((0, 11),) for op in ('and', 'or', 'xor')},
+            **{op + '_masked_byte_': ((0, 5),) for op in ('or', 'xor')},
             'read_mono_pixel_tail_': ((4, 6),),
             'read_two_bit_pixel_tail_': ((4, 6),),
             'blit_two_bit_': ((0, 7), (12, 13)),
@@ -168,7 +167,7 @@ def instructions(row, markers):
             'graphics_constant_987f2_': (),
             'graphics_constant_95d95_': (),
               'extended_mode_saved_registers_': (),
-            **{f'bitmap_select_{op}_{part}_': () for op in ('replace', 'and', 'or', 'xor') for part in ('mask', 'run', 'return')},
+            **{'Bit' + op: () for op in ('Replace', 'And', 'Or', 'Xor')},
         }
         spans = inline_by_symbol.get(row['symbol'])
         if row.get('object') in ('grownear.obj', 'sbrk386.obj'):

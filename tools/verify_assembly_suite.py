@@ -393,17 +393,6 @@ ROUTINES = [
     ('replace_masked_byte', 'runtime/graphics_bitmap_bits.asm', 'graphics_bitmap_bits.bin', 0x73b60, 15, {}),
     ('replace_byte_run', 'runtime/graphics_bitmap_bits.asm', 'graphics_bitmap_bits.bin', 0x73b6f, 26, {}),
     ('and_masked_byte', 'runtime/graphics_bitmap_bits.asm', 'graphics_bitmap_bits.bin', 0x73b89, 12, {}),
-    ('and_byte_run', 'runtime/graphics_bitmap_bits.asm', 'graphics_bitmap_bits.bin', 0x73b95, 16, {}),
-    ('or_byte_run', 'runtime/graphics_bitmap_bits.asm', 'graphics_bitmap_bits.bin', 0x73bab, 16, {}),
-    ('xor_byte_run', 'runtime/graphics_bitmap_bits.asm', 'graphics_bitmap_bits.bin', 0x73bc1, 16, {}),
-    ('select_bitmap_replace', 'runtime/graphics_bitmap_bits.asm', 'graphics_bitmap_bits.bin', 0x73bd1, 23,
-     {3: 0x999ac, 7: 0x73b60, 14: 0x999b0, 18: 0x73b6f}),
-    ('select_bitmap_and', 'runtime/graphics_bitmap_bits.asm', 'graphics_bitmap_bits.bin', 0x73be8, 23,
-     {3: 0x999ac, 7: 0x73b89, 14: 0x999b0, 18: 0x73b95}),
-    ('select_bitmap_or', 'runtime/graphics_bitmap_bits.asm', 'graphics_bitmap_bits.bin', 0x73bff, 23,
-     {3: 0x999ac, 7: 0x73ba5, 14: 0x999b0, 18: 0x73bab}),
-    ('select_bitmap_xor', 'runtime/graphics_bitmap_bits.asm', 'graphics_bitmap_bits.bin', 0x73c16, 23,
-     {3: 0x999ac, 7: 0x73bbb, 14: 0x999b0, 18: 0x73bc1}),
     ('blit_bitmap_bits', 'runtime/graphics_bitmap_bits.asm', 'graphics_bitmap_bits.bin', 0x73c2d, 157,
      {7: 0x73b48, 61: 0x73b4f, 68: 0x999ac, 89: 0x999ac, 111: 0x999b0, 125: 0x73b4f, 140: 0x999ac}),
     ('plot_xor', 'runtime/graphics_packed_pixels.asm', 'graphics_packed_pixels.bin', 0x71dc4, 5, {}),
@@ -827,17 +816,10 @@ GROUP_SLICES = {
     'bitmap_action_table': (199, 247),
     'select_bitmap_action': (215, 247),
     'pixel_action_table': (231, 247),
-    'replace_masked_byte': (24, 386),
-    'replace_byte_run': (39, 386),
-    'and_masked_byte': (65, 386),
-    'and_byte_run': (77, 386),
-    'or_byte_run': (99, 386),
-    'xor_byte_run': (121, 386),
-    'select_bitmap_replace': (137, 386),
-    'select_bitmap_and': (160, 386),
-    'select_bitmap_or': (183, 386),
-    'select_bitmap_xor': (206, 386),
-    'blit_bitmap_bits': (229, 386),
+    'replace_masked_byte': (24, 234),
+    'replace_byte_run': (39, 234),
+    'and_masked_byte': (65, 234),
+    'blit_bitmap_bits': (77, 234),
     'double_to_float': (0, 506),
     'float_subtract': (76, 506),
     'float_add': (86, 506),
@@ -1105,10 +1087,6 @@ DATA_POINTER_SITES = {
     'draw_patterned_mono_span': (6, 29, 93),
     'draw_patterned_two_bit_span': (47, 76, 143),
     'select_bitmap_action': (4,),
-    'select_bitmap_replace': (3, 14),
-    'select_bitmap_and': (3, 14),
-    'select_bitmap_or': (3, 14),
-    'select_bitmap_xor': (3, 14),
     'blit_bitmap_bits': (68, 89, 111, 140),
     'service_audio_driver': tuple(site for site, target in AUDIO_SERVICE_POINTERS.items() if target >= 0x80000),
     'start_real_mode_audio_service': (13, 58, 67),
@@ -1603,10 +1581,6 @@ _split_assembly_c_slices('__MemFree', ((0xa, 0x23), (0x23, 0x42), (0x42, 0x68), 
 _split_assembly_c_slices('__MemAllocator', ((10, 31), (0x1f, 0x33), (0x33, 0x4f), (0x53, 0x63), (0x63, 0x81), (0x81, 0x96), (0x96, 0x9e)), 'c')
 
 # Keep the original SS prefixes around the compiled selector stores.
-_split_assembly_c_slices('select_bitmap_replace', ((1, 11), (12, 22), (22, 23)), 'bmsel', {3: 629164, 7: 473952, 14: 629168, 18: 473967})
-_split_assembly_c_slices('select_bitmap_and', ((1, 11), (12, 22), (22, 23)), 'bmsel', {3: 629164, 7: 473993, 14: 629168, 18: 474005})
-_split_assembly_c_slices('select_bitmap_or', ((1, 11), (12, 22), (22, 23)), 'bmsel', {3: 629164, 7: 474021, 14: 629168, 18: 474027})
-_split_assembly_c_slices('select_bitmap_xor', ((1, 11), (12, 22), (22, 23)), 'bmsel', {3: 629164, 7: 474043, 14: 629168, 18: 474049})
 
 # The complete packed blit wrappers are supplied by C.
 for _symbol in ('blit_two_bit_', 'blit_two_bit_with_action_'):
@@ -1638,11 +1612,8 @@ for _source, _lo, _hi, _label in (
                 and row[3] <= _lo and _hi <= row[3] + row[4])
     _split_assembly_c_slices(_row[0], ((_lo - _row[3], _hi - _row[3]),), _label)
 
-_split_assembly_c_slices('and_byte_run', ((0, 13), (15, 16)), 'loop')
-_split_assembly_c_slices('or_byte_run', ((0, 13), (15, 16)), 'loop')
-_split_assembly_c_slices('xor_byte_run', ((0, 13), (15, 16)), 'loop')
 
-_split_assembly_c_slices('replace_byte_run', ((0, 3), (5, 11), (13, 21), (21, 22), (22, 23), (25, 26)), 'copy')
+_split_assembly_c_slices('replace_byte_run', ((0, 3), (5, 11), (13, 26)), 'copy')
 
 _split_assembly_c_slices('capture_even_planes', ((0, 24),), 'capture')
 

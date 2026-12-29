@@ -399,8 +399,6 @@ OBJECT_NAMES['i32_to_float_'] = 'i32float'
 OBJECT_NAMES['truncate_float_'] = 'flttrunc'
 OBJECT_NAMES['truncate_float_zero_'] = 'flttrunc'
 OBJECT_NAMES['printscreeninterrupt_'] = 'editor16'
-OBJECT_NAMES['or_masked_byte_'] = 'gfxbits'
-OBJECT_NAMES['xor_masked_byte_'] = 'gfxbits'
 OBJECT_NAMES['step_planar_left_'] = 'gfxplane'
 from planar_selector_placements import PLACEMENTS as PLANAR_SELECTORS
 OBJECT_NAMES.update({f'planar_selector_{raw:x}_': 'gfxplane' for raw, *_ in PLANAR_SELECTORS})
@@ -4140,7 +4138,7 @@ def verify_compiler_groups(exe, directory, names=None):
             # Intact units must match all public positions relative to their first symbol.
             contiguous = name in GRAPH_STATE_UNITS or name in PROCESS_MEMBERS or name in HMI_GROUPS
             contiguous = contiguous or name in DESCRIPTOR_UNITS or name in (
-                'hook387', 'xmsg', 'fprtf', 'initargv', 'chk8087', 'outtext', 'setrows', 'grcga', 'setmode',
+                'hook387', 'xmsg', 'fprtf', 'initargv', 'chk8087', 'outtext', 'setrows', 'grcga', 'setmode', 'gfxbits',
                 'cfgunit', 'sprlists', 'sprmake', 'keyunit', 'itemsel', 'cdaudio', 'gameinit', 'frameprf',
                 'demomenu', 'mouseui', 'ctlmenu', 'rtfgetc', 'rtfseek', 'stdwrap', 'rtfclose',
                 'rtrecycl', 'errno', 'rtdoopen', 'rtclose', 'rttmp', 'strmbuf', 'rtflush')
@@ -5022,9 +5020,10 @@ GROUPS['gclipwr'] = (417, ('_L1SLine_', '_L1Line_', '_L0Line_'))
 OBJECT_NAMES.update(dict.fromkeys(GROUPS['gclipwr'][1], 'gclipwr'))
 COMPILER_GROUP_PUBLIC_LAYOUTS['gclipwr'] = (('_L1SLine_', 0), ('_L1Line_', 65), ('_L0Line_', 236))
 
-GROUPS['bmsel'] = (84, ('bitmap_select_replace_mask_', 'bitmap_select_replace_run_', 'bitmap_select_replace_return_', 'bitmap_select_and_mask_', 'bitmap_select_and_run_', 'bitmap_select_and_return_', 'bitmap_select_or_mask_', 'bitmap_select_or_run_', 'bitmap_select_or_return_', 'bitmap_select_xor_mask_', 'bitmap_select_xor_run_', 'bitmap_select_xor_return_'))
-OBJECT_NAMES.update(dict.fromkeys(GROUPS['bmsel'][1], 'bmsel'))
-COMPILER_GROUP_PUBLIC_LAYOUTS['bmsel'] = (('select_bitmap_replace_', 0), ('select_bitmap_and_', 21), ('select_bitmap_or_', 42), ('select_bitmap_xor_', 63))
+GROUPS['gfxbits'] = (152, (
+    'and_byte_run_', 'or_masked_byte_', 'or_byte_run_', 'xor_masked_byte_', 'xor_byte_run_',
+    'BitReplace', 'BitAnd', 'BitOr', 'BitXor'))
+OBJECT_NAMES.update(dict.fromkeys(GROUPS['gfxbits'][1], 'gfxbits'))
 
 from verify_c_leaf import (TEXT_POSITION_LAYOUT, TEXT_COLOR_LAYOUT, TEXT_WINDOW_LAYOUT,
                            GRAPHICS_CLEAR_LAYOUT, DISPLAY_CURSOR_LAYOUT, LINE_KERNEL_LAYOUT)
@@ -5101,17 +5100,7 @@ OBJECT_NAMES.update(dict.fromkeys(GROUPS['blitwrap'][1], 'blitwrap'))
 COMPILER_GROUP_PUBLIC_LAYOUTS['blitwrap'] = (('blit_two_bit_', 0), ('blit_two_bit_with_action_', 14))
 
 
-GROUPS['bitand'] = (18, ('and_byte_run_loop_c_0', 'and_byte_run_loop_c_1'))
-OBJECT_NAMES.update(dict.fromkeys(GROUPS['bitand'][1], 'bitand'))
-COMPILER_GROUP_PUBLIC_LAYOUTS['bitand'] = (('and_byte_run_', 0),)
-GROUPS['bitor'] = (18, ('or_byte_run_loop_c_0', 'or_byte_run_loop_c_1'))
-OBJECT_NAMES.update(dict.fromkeys(GROUPS['bitor'][1], 'bitor'))
-COMPILER_GROUP_PUBLIC_LAYOUTS['bitor'] = (('or_byte_run_', 0),)
-GROUPS['bitxor'] = (18, ('xor_byte_run_loop_c_0', 'xor_byte_run_loop_c_1'))
-OBJECT_NAMES.update(dict.fromkeys(GROUPS['bitxor'][1], 'bitxor'))
-COMPILER_GROUP_PUBLIC_LAYOUTS['bitxor'] = (('xor_byte_run_', 0),)
-
-GROUPS['bitcopy'] = (27, ('replace_byte_run_copy_c_0', 'replace_byte_run_copy_c_1', 'replace_byte_run_copy_c_2', 'replace_byte_run_copy_c_3', 'replace_byte_run_copy_c_4', 'replace_byte_run_copy_c_5'))
+GROUPS['bitcopy'] = (25, ('replace_byte_run_copy_c_0', 'replace_byte_run_copy_c_1', 'replace_byte_run_copy_c_2'))
 OBJECT_NAMES.update(dict.fromkeys(GROUPS['bitcopy'][1], 'bitcopy'))
 COMPILER_GROUP_PUBLIC_LAYOUTS['bitcopy'] = (('replace_byte_run_', 0),)
 

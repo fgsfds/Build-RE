@@ -34,10 +34,14 @@ class MetaWare(unittest.TestCase):
         root = Path(__file__).resolve().parents[2]
         library = (root / 'tools/inputs/watcom/lib386/dos/GRAPH.LIB').read_bytes()
         parts = bind_members('graphics105', library)
-        self.assertEqual(sum(len(b) for _, b in parts), 3035)
+        self.assertEqual(sum(len(b) for _, b in parts), 3019)
         occupied = {offset + i for offset, data in parts for i in range(len(data))}
-        for start, size in ((0x9755f, 4), (0x9781b, 4), (0x99148, 24)):
+        # Exclude the mask tables, shifted copy loop and complete operation group.
+        for start, size in ((0x9755f, 4), (0x9781b, 4), (0x99148, 24),
+                            (0x9917c, 13), (0x99195, 152)):
             self.assertTrue(occupied.isdisjoint(range(start, start + size)))
+        self.assertEqual(occupied.intersection(range(0x9916f, 0x99189)),
+                         {0x99172, 0x99173, 0x9917a, 0x9917b})
         multiply, = (b[0x993cd - a:0x99444 - a] for a, b in parts
                      if a <= 0x993cd and a + len(b) >= 0x99444)
         import json
