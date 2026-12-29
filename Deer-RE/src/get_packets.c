@@ -1,0 +1,356 @@
+/*
+ * Adapted from NBlood/Redneck-Rampage-RE game1.c, packet handling.
+ * Copyright (C) 1996, 2003 - 3D Realms Entertainment
+ * Copyright (C) 2017-2019 Nuke.YKT
+ * Original source: 1996 - Todd Replogle.
+ * Prepared for public release: 03/21/2003 - Charlie Wiederhold, 3D Realms.
+ *
+ * This file is free software under the GNU General Public License,
+ * version 2 or (at your option) any later version.
+ * Distributed without any warranty, including MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See GPL-2.0.TXT for the license.
+ *
+ * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/game1.c
+ */
+#include "USERDEFS.H"
+
+/* Compile the real quit loop here for Watcom's two shared returns.
+ * The compiler puts one alignment byte before get_packets. */
+#include "QUITWAIT.C"
+#include "BUFCOPY.H"
+
+#include "PACKET.H"
+
+extern short numplayers;
+extern unsigned char player_quit[16], moves_per_packet, player_ready[16];
+extern char received_quote[80], board_filename[128];
+extern char *user_quote;
+extern short quote_time;
+extern char pub, pus;
+extern int move_fifo_end[16], other_min_lag, sync_head[16];
+extern char sync_values[16][256];
+extern int move_fifo_plc, move_fifo_send_plc, fake_move_fifo_plc, sync_total_tail;
+extern struct input input_fifo[256][16];
+extern const char source_name[], version_error[], packet_length_warning[], quit_message[];
+
+/* The transport returns its signed length in AX. The receiver takes
+ * the low word of EAX before testing or using that result. The upper
+ * half is unspecified on the saved-packet path. */
+unsigned get_packet_result(short *, char *);
+#pragma aux get_packet_result "get_packet_" modify exact [eax edx];
+void game_exit(const char *);
+#pragma aux game_exit modify exact [eax]
+void reset_weapons(short);
+#pragma aux reset_weapons modify exact [eax]
+void reset_inventory(short);
+#pragma aux reset_inventory modify exact [eax]
+void new_game(char, char, char);
+#pragma aux new_game modify exact [eax ebx edx]
+void enter_level(char);
+#pragma aux enter_level modify exact [eax]
+char *debug_copy(char *, const unsigned char *, unsigned, const char *, int);
+#pragma aux debug_copy modify exact [eax ebx ecx edx]
+void __pascal debug_line(unsigned, unsigned);
+#pragma aux (__pascal) debug_line modify exact [eax ebx ecx edx]
+int __cdecl printf(const char *, ...);
+#pragma aux (__cdecl) printf modify exact [eax ebx ecx edx]
+
+/* A compiler barrier retains the original read of sync_head after the
+ * byte store. It emits no instructions. */
+void memory_barrier(void);
+#pragma aux memory_barrier = parm [] modify exact [];
+
+void get_packets(void)
+{
+    /* i walks the player list. In the master packet, k reads the mask
+     * table and j reads the variable-length input payload that follows. */
+    long i, j, k, l;
+    short other, packet_length;
+    struct input *osyn, *nsyn;
+
+    if (numplayers < 2)
+        return;
+    while ((packet_length = (short)get_packet_result(&other, (char *)packet_buffer)) > 0) {
+        switch (packet_buffer[0]) {
+            case 0: //[0] (receive master sync buffer)
+                j = 1;
+
+                if ((move_fifo_end[other] & (32 - 1)) == 0)
+                    for (i = connect_next[connecthead]; i >= 0; i = connect_next[i]) {
+                        if (player_quit[i] == 0)
+                            continue;
+                        if (i == local_player)
+                            other_min_lag = (long)((signed char)packet_buffer[j]);
+                        j++;
+                    }
+
+                osyn = (struct input *)&input_fifo[(move_fifo_end[connecthead] - 1) & (256 - 1)]
+                                                  [0];
+                nsyn = (struct input *)&input_fifo[(move_fifo_end[connecthead]) & (256 - 1)][0];
+
+                k = j;
+                for (i = connecthead; i >= 0; i = connect_next[i])
+                    j += player_quit[i];
+                for (i = connecthead; i >= 0; i = connect_next[i]) {
+                    if (player_quit[i] == 0)
+                        continue;
+
+                    l = packet_buffer[k++];
+                    if (i == local_player) {
+                        j += ((l & 1) << 1) + (l & 2) + ((l & 4) >> 2) + ((l & 8) >> 3) +
+                             ((l & 16) >> 4) + ((l & 32) >> 5) + ((l & 64) >> 6) +
+                             ((l & 128) >> 7);
+                        continue;
+                    }
+
+                    copybufbyte(&osyn[i], &nsyn[i], sizeof(struct input));
+                    if (l & 1) {
+                        nsyn[i].fvel = packet_buffer[j] + ((short)packet_buffer[j + 1] << 8);
+                        j += 2;
+                    }
+                    if (l & 2) {
+                        nsyn[i].svel = packet_buffer[j] + ((short)packet_buffer[j + 1] << 8);
+                        j += 2;
+                    }
+                    if (l & 4)
+                        nsyn[i].avel = (signed char)packet_buffer[j++];
+                    if (l & 8)
+                        nsyn[i].bits =
+                            ((nsyn[i].bits & 0xffffff00) | ((long)packet_buffer[j++]));
+                    if (l & 16)
+                        nsyn[i].bits =
+                            ((nsyn[i].bits & 0xffff00ff) | ((long)packet_buffer[j++]) << 8);
+                    if (l & 32)
+                        nsyn[i].bits =
+                            ((nsyn[i].bits & 0xff00ffff) | ((long)packet_buffer[j++]) << 16);
+                    if (l & 64)
+                        nsyn[i].bits =
+                            ((nsyn[i].bits & 0x00ffffff) | ((long)packet_buffer[j++]) << 24);
+                    if (l & 128)
+                        nsyn[i].horz = (signed char)packet_buffer[j++];
+
+                    if (nsyn[i].bits & (1 << 26))
+                        player_quit[i] = 0;
+                    move_fifo_end[i]++;
+                }
+
+                while (j != packet_length) {
+                    for (i = connecthead; i >= 0; i = connect_next[i])
+                        if (i != local_player) {
+                            sync_values[i][sync_head[i] & (256 - 1)] = packet_buffer[j];
+                            /* Store the byte before advancing this player's head. */
+                            memory_barrier();
+                            sync_head[i]++;
+                        }
+                    j++;
+                }
+
+                for (i = connecthead; i >= 0; i = connect_next[i])
+                    if (i != local_player)
+                        for (j = 1; j < moves_per_packet; j++) {
+                            copybufbyte(&nsyn[i], &input_fifo[move_fifo_end[i] & (256 - 1)][i],
+                                       sizeof(struct input));
+                            move_fifo_end[i]++;
+                        }
+
+                move_fifo_send_plc += moves_per_packet;
+
+                break;
+            case 1: //[1] (receive slave sync buffer)
+                j = 2;
+                k = packet_buffer[1];
+
+                osyn = (struct input *)&input_fifo[(move_fifo_end[other] - 1) & (256 - 1)][0];
+                nsyn = (struct input *)&input_fifo[(move_fifo_end[other]) & (256 - 1)][0];
+
+                copybufbyte(&osyn[other], &nsyn[other], sizeof(struct input));
+                if (k & 1) {
+                    nsyn[other].fvel = packet_buffer[j] + ((short)packet_buffer[j + 1] << 8);
+                    j += 2;
+                }
+                if (k & 2) {
+                    nsyn[other].svel = packet_buffer[j] + ((short)packet_buffer[j + 1] << 8);
+                    j += 2;
+                }
+                if (k & 4)
+                    nsyn[other].avel = (signed char)packet_buffer[j++];
+                if (k & 8)
+                    nsyn[other].bits =
+                        ((nsyn[other].bits & 0xffffff00) | ((long)packet_buffer[j++]));
+                if (k & 16)
+                    nsyn[other].bits =
+                        ((nsyn[other].bits & 0xffff00ff) | ((long)packet_buffer[j++]) << 8);
+                if (k & 32)
+                    nsyn[other].bits =
+                        ((nsyn[other].bits & 0xff00ffff) | ((long)packet_buffer[j++]) << 16);
+                if (k & 64)
+                    nsyn[other].bits =
+                        ((nsyn[other].bits & 0x00ffffff) | ((long)packet_buffer[j++]) << 24);
+                if (k & 128)
+                    nsyn[other].horz = (signed char)packet_buffer[j++];
+                move_fifo_end[other]++;
+
+                while (j != packet_length) {
+                    sync_values[other][sync_head[other] & (256 - 1)] = packet_buffer[j++];
+                    sync_head[other]++;
+                }
+
+                for (i = 1; i < moves_per_packet; i++) {
+                    copybufbyte(&nsyn[other],
+                               &input_fifo[move_fifo_end[other] & (256 - 1)][other],
+                               sizeof(struct input));
+                    move_fifo_end[other]++;
+                }
+
+                break;
+
+            case 4:
+                debug_copy(received_quote, packet_buffer + 1, 80, source_name, 0x1d0);
+
+                received_quote[packet_length - 1] = 0;
+                user_quote = received_quote;
+                quote_time = 160;
+
+                pus = 1;
+                pub = 1;
+
+                break;
+
+            case 5:
+                ud.m_level_number = ud.level_number = packet_buffer[1];
+                ud.m_volume_number = ud.volume_number = packet_buffer[2];
+                ud.m_player_skill = ud.player_skill = packet_buffer[3];
+                ud.m_monsters_off = ud.monsters_off = packet_buffer[4];
+                ud.m_respawn_monsters = ud.respawn_monsters = packet_buffer[5];
+                ud.m_respawn_items = ud.respawn_items = packet_buffer[6];
+                ud.m_respawn_inventory = ud.respawn_inventory = packet_buffer[7];
+                ud.m_coop = packet_buffer[8];
+                ud.m_marker = ud.marker = packet_buffer[9];
+                ud.m_ffire = ud.ffire = packet_buffer[10];
+
+                for (i = connecthead; i >= 0; i = connect_next[i]) {
+                    reset_weapons(i);
+                    reset_inventory(i);
+                }
+
+                new_game(ud.volume_number, ud.level_number, ud.player_skill);
+                ud.coop = ud.m_coop;
+
+                enter_level(4);
+
+                break;
+            case 6:
+                if (packet_buffer[1] != 108)
+                    game_exit(version_error);
+                for (i = 2; packet_buffer[i]; i++)
+                    ud.user_name[other][i - 2] = packet_buffer[i];
+                ud.user_name[other][i - 2] = 0;
+                break;
+            case 9:
+                for (i = 1; i < packet_length; i++)
+                    ud.wchoice[other][i - 1] = packet_buffer[i];
+                break;
+            case 7:
+                break;
+            case 8:
+                ud.m_level_number = ud.level_number = packet_buffer[1];
+                ud.m_volume_number = ud.volume_number = packet_buffer[2];
+                ud.m_player_skill = ud.player_skill = packet_buffer[3];
+                ud.m_monsters_off = ud.monsters_off = packet_buffer[4];
+                ud.m_respawn_monsters = ud.respawn_monsters = packet_buffer[5];
+                ud.m_respawn_items = ud.respawn_items = packet_buffer[6];
+                ud.m_respawn_inventory = ud.respawn_inventory = packet_buffer[7];
+                ud.m_coop = ud.coop = packet_buffer[8];
+                ud.m_marker = ud.marker = packet_buffer[9];
+                ud.m_ffire = ud.ffire = packet_buffer[10];
+
+                copybufbyte(packet_buffer + 10, board_filename, packet_length - 11);
+                board_filename[packet_length - 11] = 0;
+
+                for (i = connecthead; i >= 0; i = connect_next[i]) {
+                    reset_weapons(i);
+                    reset_inventory(i);
+                }
+
+                new_game(ud.volume_number, ud.level_number, ud.player_skill);
+                enter_level(4);
+                break;
+
+            case 16:
+                /* Reset every movement cursor before the sync counters. */
+                move_fifo_end[other] = move_fifo_plc = move_fifo_send_plc = fake_move_fifo_plc =
+                    0;
+                sync_head[other] = sync_total_tail = 0L;
+                /* Fall through to decode the first input after reset. */
+            case 17:
+                j = 1;
+
+                if ((move_fifo_end[other] & (32 - 1)) == 0)
+                    if (other == connecthead)
+                        for (i = connect_next[connecthead]; i >= 0; i = connect_next[i]) {
+                            if (i == local_player)
+                                other_min_lag = (long)((signed char)packet_buffer[j]);
+                            j++;
+                        }
+
+                osyn = (struct input *)&input_fifo[(move_fifo_end[other] - 1) & (256 - 1)][0];
+                nsyn = (struct input *)&input_fifo[(move_fifo_end[other]) & (256 - 1)][0];
+
+                copybufbyte(&osyn[other], &nsyn[other], sizeof(struct input));
+                k = packet_buffer[j++];
+                if (k & 1) {
+                    nsyn[other].fvel = packet_buffer[j] + ((short)packet_buffer[j + 1] << 8);
+                    j += 2;
+                }
+                if (k & 2) {
+                    nsyn[other].svel = packet_buffer[j] + ((short)packet_buffer[j + 1] << 8);
+                    j += 2;
+                }
+                if (k & 4)
+                    nsyn[other].avel = (signed char)packet_buffer[j++];
+                if (k & 8)
+                    nsyn[other].bits =
+                        ((nsyn[other].bits & 0xffffff00) | ((long)packet_buffer[j++]));
+                if (k & 16)
+                    nsyn[other].bits =
+                        ((nsyn[other].bits & 0xffff00ff) | ((long)packet_buffer[j++]) << 8);
+                if (k & 32)
+                    nsyn[other].bits =
+                        ((nsyn[other].bits & 0xff00ffff) | ((long)packet_buffer[j++]) << 16);
+                if (k & 64)
+                    nsyn[other].bits =
+                        ((nsyn[other].bits & 0x00ffffff) | ((long)packet_buffer[j++]) << 24);
+                if (k & 128)
+                    nsyn[other].horz = (signed char)packet_buffer[j++];
+                move_fifo_end[other]++;
+
+                for (i = 1; i < moves_per_packet; i++) {
+                    copybufbyte(&nsyn[other],
+                               &input_fifo[move_fifo_end[other] & (256 - 1)][other],
+                               sizeof(struct input));
+                    move_fifo_end[other]++;
+                }
+
+                if (j > packet_length) {
+                    debug_line((unsigned)source_name, 0x243);
+                    printf(packet_length_warning, j - packet_length);
+                }
+
+                while (j != packet_length) {
+                    sync_values[other][sync_head[other] & (256 - 1)] = packet_buffer[j++];
+                    sync_head[other]++;
+                }
+
+                break;
+            case 127:
+                break;
+
+            case 250:
+                player_ready[other]++;
+                break;
+            case 255:
+                game_exit(quit_message);
+                break;
+        }
+    }
+}

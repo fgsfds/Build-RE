@@ -1,0 +1,149 @@
+{
+  "sources_sha256": "b9a2ad4e78d3c1bae26738dd9ed11f512205eb75726de4fc1d8b3d043b7f14b6",
+  "kit_sha256": "7709a3af08442778ea8e25318bdadd4ee33dd115cb971108faf93ea20744e068",
+  "bundled_sha256": "b14f3f5fa5fed2034894a42f9bba14fa508a13a9b1f2f2f5e00f324ab55809a5",
+  "patterns": {
+    "FixedSqrtLP": "31c0bb0000004089ca29da7c1429c27c1089d1d1e809d8c1eb0275ebc1e008eb0ad1e8c1eb0275dfc1e00890",
+    "FixedSqrtHP": "31c0bb0000004089ca29da721129c2720d89d1d1e809d8c1eb0275eb7407d1e8c1eb0275e2bb00400000c1e010c1e11089ca29da721129c2720d89d1d1e809d8c1eb0275ebeb07d1e8c1eb0275e290",
+    "DisableInterrupts": "9c58fa",
+    "RestoreInterrupts": "509d",
+    "GetStack": "8927668cd0668906",
+    "SetStack": "8ed089d4",
+    "CopyVGAFrame": "fcb9007d0000f366a5",
+    "FillVGAFrame": "fc89c1c1e10801c8b9007d0000f366ab",
+    "ClearExtendedKeyPrefix": "31f6893500000000",
+    "FixedMul": "f7eb050080000083d2000facd010",
+    "FixedMulShift": "f7eb0fadd0",
+    "FixedDiv2": "990fa4c210c1e010f7fb",
+    "FixedScale": "f7ebf7f9"
+  },
+  "modules": {
+    "UTIL_LIB": [],
+    "FILE_LIB": [],
+    "KEYBOARD": [],
+    "SCRIPLIB": [],
+    "TOKENLIB": [],
+    "MATHUTIL": [
+      [
+        195,
+        "FixedMul"
+      ],
+      [
+        218,
+        "FixedMul"
+      ],
+      [
+        240,
+        "FixedMul"
+      ],
+      [
+        256,
+        "FixedSqrtHP"
+      ],
+      [
+        401,
+        "FixedDiv2"
+      ],
+      [
+        499,
+        "FixedMul"
+      ]
+    ],
+    "VIDMSDOS": [
+      [
+        230,
+        "CopyVGAFrame"
+      ],
+      [
+        267,
+        "CopyVGAFrame"
+      ],
+      [
+        420,
+        "FillVGAFrame"
+      ],
+      [
+        972,
+        "ClearExtendedKeyPrefix"
+      ]
+    ],
+    "TASK_MAN": [
+      [
+        3,
+        "DisableInterrupts"
+      ],
+      [
+        51,
+        "RestoreInterrupts"
+      ],
+      [
+        64,
+        "DisableInterrupts"
+      ],
+      [
+        129,
+        "RestoreInterrupts"
+      ],
+      [
+        182,
+        "DisableInterrupts"
+      ],
+      [
+        242,
+        "RestoreInterrupts"
+      ],
+      [
+        524,
+        "DisableInterrupts"
+      ],
+      [
+        572,
+        "RestoreInterrupts"
+      ],
+      [
+        950,
+        "DisableInterrupts"
+      ],
+      [
+        1024,
+        "RestoreInterrupts"
+      ],
+      [
+        1041,
+        "RestoreInterrupts"
+      ],
+      [
+        1064,
+        "DisableInterrupts"
+      ],
+      [
+        1102,
+        "RestoreInterrupts"
+      ],
+      [
+        1123,
+        "DisableInterrupts"
+      ],
+      [
+        1165,
+        "RestoreInterrupts"
+      ]
+    ],
+    "DEBUG": [],
+    "ZONE": [],
+    "CONTROL": [
+      [
+        98,
+        "FixedMulShift"
+      ],
+      [
+        3667,
+        "FixedMulShift"
+      ],
+      [
+        4052,
+        "FixedMulShift"
+      ]
+    ]
+  }
+}

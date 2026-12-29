@@ -1,0 +1,12 @@
+file mact\util_lib.obj
+file mact\file_lib.obj
+file mact\keyboard.obj
+file mact\scriplib.obj
+file mact\tokenlib.obj
+file mact\mathutil.obj
+file mact\vidmsdos.obj
+file mact\task_man.obj
+file mact\debug.obj
+file mact\zone.obj
+file mact\control.obj
+file mact\joystick.obj

@@ -1,0 +1,26 @@
+{
+  "revisions": {
+    "willtate/tekwar": "6fc2e2b6832dba70a2688254aa7608336182915f",
+    "willtate/whaven": "a2f1c658733d8f0e650bd7f2feed52a06cb5afa5"
+  },
+  "images": {
+    "deer": {
+      "file": "redneck-deer-huntin/1.06/RDH.EXE",
+      "sha256": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
+      "expected": {
+        "ranges": 4,
+        "code_bytes": 131,
+        "fields": 6,
+        "bindings_sha256": "2d96c3cbb93ad7f9bb21f6004e0afa8f01337d9eeb1da4334bec7dc41501ad6a"
+      }
+    }
+  },
+  "publics": {
+    "shared/ENGINE.OBJ": [
+      "insertsprite_",
+      "deletesprite_",
+      "initmouse_",
+      "getmousevalues_"
+    ]
+  }
+}

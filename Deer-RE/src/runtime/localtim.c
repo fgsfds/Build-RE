@@ -1,0 +1,20 @@
+#include "rttime.h"
+
+struct tm *_localtime(const time_t *timer, struct tm *out)
+{
+    time_t seconds;
+
+    tzset();
+    seconds = *timer;
+    __brktime(EPOCH_DAYS, seconds, timezone, out);
+    if (__isindst(out))
+        __brktime(EPOCH_DAYS, seconds, timezone - __dst_adjust, out);
+    return out;
+}
+
+static struct tm The_time;
+
+struct tm *localtime(const time_t *timer)
+{
+    return _localtime(timer, &The_time);
+}

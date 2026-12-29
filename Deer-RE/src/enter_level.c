@@ -1,0 +1,223 @@
+/*
+ * Adapted from NBlood/Redneck-Rampage-RE premap.c and DUKE3D.H, player and level helpers.
+ * Copyright (C) 1996, 2003 - 3D Realms Entertainment
+ * Copyright (C) 2017-2019 Nuke.YKT
+ * Original source: 1996 - Todd Replogle.
+ * Prepared for public release: 03/21/2003 - Charlie Wiederhold, 3D Realms.
+ *
+ * This file is free software under the GNU General Public License,
+ * version 2 or (at your option) any later version.
+ * Distributed without any warranty, including MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See GPL-2.0.TXT for the license.
+ *
+ * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/premap.c
+ */
+
+#include "PLAYER.H"
+#include "USERDEFS.H"
+
+struct sprite { char prefix[24]; short sectnum; char tail[18]; };
+struct sector { char prefix[24]; short floorpicnum; char tail[14]; };
+#include "SOUNDTBL.H"
+extern struct sprite sprites[4096];extern struct sector sectors[1024];
+extern short myconnectindex,screenpeek,lastlevel,globalskillsound,connecthead,connectpoint2[16],global_random;
+extern int numinterpolations;
+extern char boardfilename[128],tempbuf[2048],level_file_names[44][128],palette[768];
+extern const char endgame_map[],source_name[],map_error[],abort_text[];
+extern unsigned char needed_tiles[1152],playerquitflag[16],restorepalette,waitabort,cachedebug,automapping,everyothertime;
+extern int *curipos[2048],bakipos[2048];
+extern int myx,omyx,myy,omyy,myz,omyz,myxvel,myyvel,myzvel;
+extern short myang,omyang,myhoriz,omyhoriz,myhorizoff,omyhorizoff,mycursectnum,myjumpingcounter;
+extern char myjumpingtoggle,myonground,myhardlanding,myreturntocenter,ready2send;
+extern int vel, svel, angvel, horiz, ototalclock, lockclock;
+extern volatile int totalclock;
+
+void show_front_screens(void);
+#pragma aux show_front_screens modify exact [eax]
+void resize_view(void);
+#pragma aux resize_view modify exact [eax]
+void code_51684(void);
+#pragma aux code_51684 modify exact [eax]
+int load_board(const char *,int *,int *,int *,short *,short *);
+#pragma aux load_board modify exact [eax ebx ecx edx]
+void game_exit(const char *);
+#pragma aux game_exit modify exact [eax]
+void player_level_setup(char);
+#pragma aux player_level_setup modify exact [eax]
+void reset_player_sprites(char);
+#pragma aux reset_player_sprites modify exact [eax]
+void cache_level_tiles(void);
+#pragma aux cache_level_tiles modify exact [eax]
+void cache_needed_tiles(void);
+#pragma aux cache_needed_tiles modify exact [eax]
+void stop_all_sounds(void);
+#pragma aux stop_all_sounds modify exact [eax]
+void clear_sound_locks(void);
+#pragma aux clear_sound_locks modify exact [eax]
+void set_reverb(int);
+#pragma aux set_reverb modify exact [eax]
+void code_53154(int);
+#pragma aux code_53154 modify exact [eax]
+void open_demo_write(void);
+#pragma aux open_demo_write modify exact [eax]
+void reset_weapons(short);
+#pragma aux reset_weapons modify exact [eax]
+void reset_inventory(short);
+#pragma aux reset_inventory modify exact [eax]
+void palette_to(int,int,int,int);
+#pragma aux palette_to modify exact [eax ebx ecx edx]
+void set_player_palette(struct player_record *);
+#pragma aux set_player_palette modify exact [eax]
+void flush_perms(void);
+#pragma aux flush_perms modify exact [eax]
+void clear_fifo(void);
+#pragma aux clear_fifo modify exact [eax]
+void flush_packets(void);
+#pragma aux flush_packets modify exact [eax]
+void wait_for_everybody(void);
+#pragma aux wait_for_everybody modify exact [eax]
+void clear_view(int);
+#pragma aux clear_view modify exact [eax]
+void draw_background(void);
+#pragma aux draw_background modify exact [eax]
+void display_rooms(int,int);
+#pragma aux display_rooms modify exact [eax edx]
+void display_rest(int);
+#pragma aux display_rest modify exact [eax]
+void next_page(void);
+#pragma aux next_page modify exact [eax]
+void clear_frags(void);
+#pragma aux clear_frags modify exact [eax]
+void __pascal debug_location(const char *,int);
+int __cdecl format_error(char *,const char *,...);
+#include "BUFCLEAR.H"
+
+/* Empty ABI identity: retain the connection index in EBX without code. */
+int index_ebx(int);
+#pragma aux index_ebx = parm nomemory [ebx] value [ebx] modify exact [];
+
+void enter_level(char g)
+{
+    short i, j;
+    if ((g & 2) != 2)
+        ud.recstat = ud.m_recstat;
+    ud.respawn_monsters = ud.m_respawn_monsters;
+    ud.respawn_items = ud.m_respawn_items;
+    ud.respawn_inventory = ud.m_respawn_inventory;
+    ud.monsters_off = ud.m_monsters_off;
+    ud.coop = ud.m_coop;
+    ud.marker = ud.m_marker;
+    ud.ffire = ud.m_ffire;
+    if ((g & 2) == 0 && ud.recstat == 2)
+        ud.recstat = 0;
+    i = ud.screen_size;
+    ud.screen_size = 0;
+    show_front_screens();
+    resize_view();
+    ud.screen_size = i;
+    code_51684();
+    if (lastlevel) {
+        if (load_board(endgame_map, &players[0].posx, &players[0].posy, &players[0].posz,
+                       &players[0].ang, &players[0].cursectnum) == -1) {
+            debug_location(source_name, 0x4f4);
+            format_error(tempbuf, map_error, boardfilename);
+            game_exit(tempbuf);
+        }
+    } else if (boardfilename[0] && ud.m_level_number == 7 &&
+               ud.m_volume_number == 0) {
+        if (load_board(boardfilename, &players[0].posx, &players[0].posy, &players[0].posz,
+                       &players[0].ang, &players[0].cursectnum) == -1) {
+            debug_location(source_name, 0x4fd);
+            format_error(tempbuf, map_error, boardfilename);
+            game_exit(tempbuf);
+        }
+    } else if (load_board(level_file_names[ud.volume_number * 7 + ud.level_number],
+                          &players[0].posx, &players[0].posy, &players[0].posz, &players[0].ang,
+                          &players[0].cursectnum) == -1) {
+        debug_location(source_name, 0x503);
+        format_error(tempbuf, map_error,
+                     level_file_names[ud.volume_number * 8 + ud.level_number]);
+        game_exit(tempbuf);
+    }
+    clearbufbyte(needed_tiles, sizeof(needed_tiles), 0);
+    player_level_setup(g);
+    reset_player_sprites(g);
+    cachedebug = 0;
+    automapping = 0;
+    cache_level_tiles();
+    cache_needed_tiles();
+    if (globalskillsound >= 0)
+        while (sounds[globalskillsound].lock >= 200)
+            ;
+    globalskillsound = -1;
+    stop_all_sounds();
+    clear_sound_locks();
+    set_reverb(0);
+    code_53154(ud.level_number);
+    if ((g & 4) || (g & 8))
+        players[myconnectindex].game_mode = 4;
+    else if (g & 32) {
+        if (ud.recstat == 2)
+            players[myconnectindex].game_mode = 2;
+        else
+            players[myconnectindex].game_mode = 4;
+    }
+    if (ud.recstat == 1 && (g & 32) != 32)
+        open_demo_write();
+    for (i = connecthead; i >= 0; i = connectpoint2[index_ebx(i)])
+        switch (sectors[sprites[players[i].i].sectnum].floorpicnum) {
+            case 132:
+            case 1276:
+            case 2221:
+                reset_weapons(i);
+                reset_inventory(i);
+                players[i].gotweapon[1] = 0;
+                players[i].ammo_amount[1] = 0;
+                players[i].curr_weapon = 0;
+                players[i].kickback_pic = 0;
+                break;
+        }
+    myx = omyx = players[myconnectindex].posx;
+    myy = omyy = players[myconnectindex].posy;
+    myz = omyz = players[myconnectindex].posz;
+    myxvel = myyvel = myzvel = 0;
+    myang = omyang = players[myconnectindex].ang;
+    myhoriz = omyhoriz = players[myconnectindex].horiz;
+    myhorizoff = omyhorizoff = players[myconnectindex].horizoff;
+    mycursectnum = players[myconnectindex].cursectnum;
+    myjumpingcounter = players[myconnectindex].jumping_counter;
+    myjumpingtoggle = players[myconnectindex].jumping_toggle;
+    myonground = players[myconnectindex].on_ground;
+    myhardlanding = players[myconnectindex].hard_landing;
+    myreturntocenter = players[myconnectindex].return_to_center;
+    players[myconnectindex].palette = palette;
+    palette_to(0, 0, 0, 0);
+    set_player_palette(&players[myconnectindex]);
+    flush_perms();
+    everyothertime = 0;
+    global_random = 0;
+    ud.last_level = ud.level_number + 1;
+    clear_fifo();
+    for (i = numinterpolations - 1; i >= 0; i--)
+        bakipos[i] = *curipos[i];
+    restorepalette = 1;
+    flush_packets();
+    wait_for_everybody();
+    palette_to(0, 0, 0, 0);
+    resize_view();
+    clear_view(0);
+    draw_background();
+    display_rooms(screenpeek, 65536);
+    display_rest(screenpeek);
+    next_page();
+    clearbufbyte(playerquitflag, sizeof(playerquitflag), 0x01010101);
+    if (waitabort == 1)
+        game_exit(abort_text);
+    players[myconnectindex].over_shoulder_on = 0;
+    clear_frags();
+    vel = svel = angvel = horiz = 0;
+    totalclock = 0;
+    ototalclock = 0;
+    lockclock = 0;
+    ready2send = 1;
+}

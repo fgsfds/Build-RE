@@ -1,0 +1,631 @@
+"""Regression checks for the 1.1 audio objects and isolated DOS/4G link."""
+from contextlib import redirect_stderr
+from dataclasses import replace
+from io import StringIO
+import json
+from pathlib import Path, PureWindowsPath
+import struct
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+from unittest.mock import patch
+
+import audio_layout
+import conventional
+import omf_contributions
+import game_layout
+import link_libraries
+from rdh import Image, LinkedImage
+import restoration_coverage
+import restore
+import runtime_layout
+import staging
+
+
+class AudioTrialTests(TestCase):
+    def test_incomplete_profile_fails_before_build(self):
+        for args in (["batch", "--finish", "--apogee", "audio"],
+                     ["batch", "kread", "--watcom110", "kit", "--apogee", "audio"]):
+            with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+                restore.parse_args(args)
+        full = restore.parse_args(["batch", "--finish", "--watcom110", "kit", "--apogee", "audio"])
+        self.assertEqual(full.apogee, Path("audio"))
+
+    def test_source_qualification_and_omf_changes(self):
+        archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
+        objects = dict(link_libraries.members(archive.read_bytes()))
+        rows = conventional.audio_layout_rows()
+        for name, row in rows.items():
+            blob = objects[row["member"]]
+            self.assertIs(audio_layout.qualify(name, blob, blob), blob)
+        original = objects[rows["USER"]["member"]]
+        for selector in ("instructions", "external", "fixup"):
+            changed = bytearray(original)
+            offset = 0
+            while offset < len(original):
+                kind, size = struct.unpack_from("<BH", original, offset)
+                end = offset + 3 + size
+                if ((selector == "instructions" and kind == 0xa1 and original[offset + 3] == 1)
+                        or (selector == "external" and kind == 0x8c)
+                        or (selector == "fixup" and kind == 0x9d)):
+                    pos = offset + {"instructions": 8, "external": 4, "fixup": 3}[selector]
+                    changed[pos] ^= 0x40 if selector == "fixup" else 1
+                    changed[end - 1] = -sum(changed[offset:end - 1]) & 255
+                    break
+                offset = end
+            self.assertNotEqual(changed, original)
+            with self.subTest(selector=selector), self.assertRaises(ValueError):
+                audio_layout.qualify("USER", original, bytes(changed))
+
+    def test_alignment_has_no_authority_over_instructions_or_fields(self):
+        self.assertEqual(list(audio_layout.alignment("FX_MAN", "_TEXT", b"", {})), [])
+        with self.assertRaisesRegex(ValueError, "string alignment"):
+            list(audio_layout.alignment("FX_MAN", "CONST", b"x" * 187, {}))
+        with self.assertRaisesRegex(ValueError, "field alignment"):
+            list(audio_layout.alignment("IRQ", "_DATA", bytes(64),
+                                        {"_rmregs": 0, "_IRQ_Callback": 53}))
+        with self.assertRaisesRegex(ValueError, "complete Apogee"):
+            link_libraries.verify(None, {}, {}, None, audio_objects={"IRQ": b""})
+
+    def test_gf1_empty_segments_cannot_hide_storage_or_references(self):
+        row = conventional.audio_layout_rows()["GF1ADDR"]
+        archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
+        original = dict(link_libraries.members(archive.read_bytes()))[row["member"]]
+        sections, labels = omf_contributions.read_object(original, include_static=True)
+        field = omf_contributions.read_fixups(original)[0]
+        suffix = (("gf1addr11_DATA", "FAR_DATA", 0x61),)
+
+        def check(storage, names, refs):
+            return omf_contributions.check_empty_suffix("GF1ADDR", storage, names, refs, 6, suffix)
+
+        self.assertEqual(check(sections, labels, [field]), range(6, 7))
+        with self.assertRaises(ValueError):
+            check(sections[:-1], labels, [field])
+        for change in ({"data": b"0"}, {"cls": "DATA"}, {"attributes": 0x69}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                check(sections[:-1] + [sections[-1] | change], labels, [field])
+        with self.assertRaises(ValueError):
+            check(sections, [*labels, (6, 0, "_used")], [field])
+        for change in ({"segment": 6}, {"frame": (0, 6)}, {"target": (0, 6)}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                check(sections, labels, [replace(field, **change)])
+
+    def test_gf1_config_pointer_and_voice_storage(self):
+        archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
+        objects = dict(link_libraries.members(archive.read_bytes()))
+        rows = conventional.audio_layout_rows()
+        cfg = objects[rows["GF1UTILS"]["member"]]
+        payload, refs, pubs, sections = audio_layout.data_section(cfg, 4, "GF1UTILS")
+        self.assertEqual(sections[2]["data"], b"ULTRASND\0")
+        self.assertEqual(refs, [(0, False, "@segment:CONST", 0)])
+        for changed in ([], [(0, False, "@segment:CONST", 1)], [(0, False, "_ustr", 0)]):
+            with patch.object(audio_layout.link, "read_section",
+                              return_value=(payload, changed, pubs, sections)):
+                with self.assertRaises(ValueError):
+                    audio_layout.data_section(cfg, 4, "GF1UTILS")
+        voice = objects[rows["GF1VOICE"]["member"]]
+        storage, labels = omf_contributions.read_object(voice, include_static=True)
+        self.assertEqual(storage[5]["attributes"], 0x69)
+        self.assertEqual(len(storage[5]["data"]), 388)
+        self.assertEqual([row for row in labels if row[0] == 5],
+                         [(5, 0, "_voice_array"), (5, 384, "_voice_mask")])
+
+    def test_gf1_memory_storage_and_interrupts(self):
+        archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
+        objects = dict(link_libraries.members(archive.read_bytes()))
+        rows = conventional.audio_layout_rows()
+        memory = objects[rows["GF1MEM"]["member"]]
+        storage, labels = omf_contributions.read_object(memory, include_static=True)
+        self.assertEqual(storage[5]["attributes"], 0x69)
+        self.assertEqual(len(storage[5]["data"]), 2)
+        self.assertEqual([row for row in labels if row[0] == 5], [(5, 0, "_bank")])
+        sites = json.loads(conventional.LEDGER.read_bytes())["modules"]
+        for unit, saves, restores in (("GF1MEM", 6, 8), ("GF1DRAM", 3, 3)):
+            helpers = [helper for _, helper in sites[unit]]
+            self.assertCountEqual(helpers, ["save_flags"] * saves + ["restore_flags"] * restores)
+
+    def test_gf1_dos_alignment_and_register_constraint(self):
+        labels = {"_dma_page": 0, "_os_irq_table": 18}
+        self.assertEqual(list(audio_layout.alignment("OS", "_DATA", bytes(146), labels)),
+                         [(16, bytes.fromhex("6566"))])
+        labels["_os_irq_table"] += 1
+        with self.assertRaisesRegex(ValueError, "field alignment"):
+            list(audio_layout.alignment("OS", "_DATA", bytes(146), labels))
+
+        src = conventional.sources(mact=False)
+        self.assertNotIn("dma_byte", conventional.helpers(src))
+        for bad in ('"nop" parm nomemory [al]', "parm nomemory [dl]"):
+            changed = src["AUDIO/OS.C"].replace("parm nomemory [al]", bad)
+            with self.assertRaisesRegex(ValueError, "Unmeasured inline assembly"):
+                conventional.helpers(src | {"AUDIO/OS.C": changed})
+        sites = json.loads(conventional.LEDGER.read_bytes())["modules"]
+        self.assertCountEqual([helper for _, helper in sites["OS"]],
+                              ["save_flags"] * 4 + ["restore_flags"] * 4)
+
+    def test_gf1_dma_state_and_interrupts(self):
+        archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
+        objects = dict(link_libraries.members(archive.read_bytes()))
+        dma = objects[conventional.audio_layout_rows()["GF1DMA"]["member"]]
+        storage, labels = omf_contributions.read_object(dma, include_static=True)
+        self.assertEqual(bytes(storage[4]["data"]), struct.pack("<I", 1))
+        self.assertEqual(len(storage[5]["data"]), 19)
+        self.assertIn((5, 0, "_dma_parms"), labels)
+        sites = json.loads(conventional.LEDGER.read_bytes())["modules"]["GF1DMA"]
+        self.assertCountEqual([helper for _, helper in sites],
+                              ["save_flags"] * 4 + ["restore_flags"] * 5 +
+                              ["disable_interrupts"] * 2)
+
+    def test_gf1_startup_vectors_and_exit_paths(self):
+        archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
+        objects = dict(link_libraries.members(archive.read_bytes()))
+        init = objects[conventional.audio_layout_rows()["GF1INIT"]["member"]]
+        storage, labels = omf_contributions.read_object(init)
+        self.assertEqual(len(storage[5]["data"]), 12)
+        self.assertEqual([label for label in labels if label[0] == 5],
+                         [(5, 0, "_old_gf1_service"), (5, 6, "_old_midi_service")])
+        latches = bytes(storage[4]["data"])[4:]
+        self.assertEqual(len(latches), 16)
+        self.assertEqual({i: n for i, n in enumerate(latches) if n},
+                         {2: 1, 3: 3, 5: 2, 7: 4, 11: 5, 12: 6, 15: 7})
+        sites = json.loads(conventional.LEDGER.read_bytes())["modules"]["GF1INIT"]
+        self.assertCountEqual([helper for _, helper in sites],
+                              ["save_flags"] * 6 + ["restore_flags"] * 11)
+
+    def test_gf1_digital_voice_ring_and_callbacks(self):
+        archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
+        objects = dict(link_libraries.members(archive.read_bytes()))
+        digital = objects[conventional.audio_layout_rows()["DIGITAL"]["member"]]
+        storage, labels = omf_contributions.read_object(digital, include_static=True)
+        end = 32 * 221
+        self.assertEqual(len(storage[5]["data"]), end + 4)
+        self.assertEqual([row for row in labels if row[0] == 5],
+                         [(5, 0, "_dig_voice_status"), (5, end, "_last_dma_voice"),
+                          (5, end + 2, "_stereo_dma"), (5, end + 3, "_dma_rate")])
+        sites = json.loads(conventional.LEDGER.read_bytes())["modules"]["DIGITAL"]
+        self.assertCountEqual([helper for _, helper in sites],
+                              ["save_flags"] * 14 + ["restore_flags"] * 17
+                              + ["save_ds", "restore_ds"] * 3)
+
+        src = conventional.sources(mact=False)
+        self.assertNotIn("in_ax", conventional.helpers(src))
+        for bad in ('"nop" parm nomemory [ax]', "parm nomemory [dx]"):
+            changed = src["AUDIO/DIGITAL.C"].replace("parm nomemory [ax]", bad)
+            with self.assertRaisesRegex(ValueError, "Unmeasured inline assembly"):
+                conventional.helpers(src | {"AUDIO/DIGITAL.C": changed})
+
+    def test_gf1_irq_storage_debug_and_markers(self):
+        archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
+        row = conventional.audio_layout_rows()["GF1ISR"]
+        original = dict(link_libraries.members(archive.read_bytes()))[row["member"]]
+        sections, names = omf_contributions.read_object(original, include_static=True)
+        self.assertEqual([len(s["data"]) for s in sections[1:]], [1349, 0, 0, 48, 4, 0])
+        self.assertIn((5, 0, "_gf1_adlib_control"), names)
+        self.assertIn((1, 0x2b0, "process_interrupt_"), names)
+        self.assertEqual(len([s for s, _, _ in names if s == 1]), 13)
+
+        # Debug records may refer to loaded symbols, never the reverse.
+        debug = [{"name": "$$SYMBOLS", "cls": "DEBSYM", "attributes": 0x20, "data": b"x"},
+                 {"name": "$$TYPES", "cls": "DEBTYP", "attributes": 0x20, "data": b"y"}]
+        tail = [*debug, debug[1]]
+        suffix = (("gf1isr11_DATA", "FAR_DATA", 0x61),)
+        field = omf_contributions.read_fixups(original)[0]
+
+        def check(extra, ref):
+            return omf_contributions.check_empty_suffix("GF1ISR", sections + extra,
+                                                        names, [ref], 6, suffix)
+
+        self.assertEqual(check(tail, replace(field, segment=7, target=(0, 1))), range(6, 7))
+        with self.assertRaisesRegex(ValueError, "empty segment"):
+            check(tail[:-1], field)
+        with self.assertRaisesRegex(ValueError, "empty segment"):
+            check([tail[0] | {"cls": "DATA"}, *tail[1:]], field)
+        for ref in (replace(field, target=(0, 7)), replace(field, frame=(0, 9)),
+                    replace(field, segment=7, target=(0, 6))):
+            with self.assertRaisesRegex(ValueError, "empty segment"):
+                check(tail, ref)
+
+        sites = json.loads(conventional.LEDGER.read_bytes())["modules"]["GF1ISR"]
+        self.assertCountEqual([helper for _, helper in sites],
+                              ["save_flags", "restore_flags"] * 4 + ["disable_interrupts"] * 2)
+        src = conventional.sources(mact=False)
+        code = src["AUDIO/GF1ISR.C"]
+        for bad in ('"nop" parm nomemory [al]', "parm nomemory [ah]"):
+            changed = code.replace("parm nomemory [al]", bad)
+            with self.assertRaisesRegex(ValueError, "Unmeasured inline assembly"):
+                conventional.helpers(src | {"AUDIO/GF1ISR.C": changed})
+
+    def test_gf1_data_in_code(self):
+        archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
+        objects = dict(link_libraries.members(archive.read_bytes()))
+        rows = conventional.audio_layout_rows()
+        for name, size in (("GF1ERROR", 76), ("GF1INIT2", 5)):
+            blob = objects[rows[name]["member"]]
+            code, fields, publics, _ = audio_layout.link.read_section(blob, 1)
+            self.assertEqual(audio_layout.prefix_size(name, code, fields, publics), size)
+            with self.assertRaises(ValueError):
+                audio_layout.prefix_size(name, code, [(0, True, "bogus", 0), *fields], publics)
+            with self.assertRaises(ValueError):
+                audio_layout.prefix_size(name, code, fields, [(0, "moved")])
+
+    def test_note_ranges_and_vibrato_dispatch(self):
+        self.assertNotIn("GF1NOTE", conventional.audio_layout_rows())
+        self.assertNotIn("GF1NOTE", conventional.TRIAL_MODULES)
+        self.assertIn("GF1NOTE", conventional.TRIAL_INPUTS)
+        row = conventional.audio_layout_rows(partial=True)["GF1NOTE"]
+        archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
+        original = dict(link_libraries.members(archive.read_bytes()))[row["member"]]
+        code, fields, labels, _ = audio_layout.link.read_section(original, 1)
+        self.assertEqual(audio_layout.code_data("GF1NOTE", code, fields, labels), (0x854, 0x864))
+        for offset in (0x858, 0x8c4, 0x8c8):
+            changed = bytearray(code)
+            changed[offset] ^= 1
+            with self.assertRaisesRegex(ValueError, "vibrato dispatch"):
+                audio_layout.code_data("GF1NOTE", changed, fields, labels)
+        with self.assertRaisesRegex(ValueError, "vibrato dispatch"):
+            audio_layout.code_data("GF1NOTE", code, [f for f in fields if f[0] != 0x854], labels)
+        with self.assertRaisesRegex(ValueError, "sections differ"):
+            audio_layout.partial_section("GF1NOTE", original, original)
+
+        gap = audio_layout.RETAINED["GF1NOTE"]
+        first, last = 0x10c4, 0x174c
+        self.assertEqual(gap.original_offset(first - 1), first - 1)
+        self.assertEqual(gap.original_offset(first), last)
+        expected = audio_layout.partial_expected("GF1NOTE", original)
+        parts, names, publics, _, refs = expected
+        self.assertEqual(parts[0]["data"], code[:first] + code[last:])
+        self.assertEqual([len(parts[0]["data"]), len(refs)], [7596, 429])
+        self.assertEqual(sum(seg == 1 for seg, *_ in names), 28)
+        self.assertIn((1, first, "gf1_midi_note_off_"), publics)
+        self.assertNotIn((1, first, "gf1_midi_note_on_"), publics)
+        self.assertEqual(refs[-1].offset, fields[-1][0] - 1672)
+        changed = (*expected[:-1], [*refs[:-1], replace(refs[-1], frame=(1, 1))])
+        with patch.object(audio_layout, "partial_expected", return_value=expected):
+            with patch.object(omf_contributions, "contributions",
+                              return_value=changed):
+                with self.assertRaisesRegex(ValueError, "fixups differ"):
+                    audio_layout.partial_section("GF1NOTE", original, original)
+        changed = omf_contributions.contributions("GF1NOTE", original,
+                                                   empty_suffix=audio_layout.far_suffix("GF1NOTE"))
+        raw = (*changed[:-1], [replace(changed[-1][0], offset=first - 1)])
+        with patch.object(omf_contributions, "contributions", return_value=raw):
+            with self.assertRaisesRegex(ValueError, "split operand"):
+                audio_layout.partial_expected("GF1NOTE", original)
+
+    def test_note_inline_excludes_the_retained_procedure(self):
+        src = conventional.sources()
+        self.assertNotIn("entry_rate", conventional.helpers(src))
+        code = src["AUDIO/GF1NOTE.C"].replace("entry_rate = value [ebx]", "entry_rate = value [eax]")
+        with self.assertRaisesRegex(ValueError, "Unmeasured inline assembly"):
+            conventional.helpers(src | {"AUDIO/GF1NOTE.C": code})
+        ledger = json.loads(conventional.LEDGER.read_bytes())
+        sites = ledger["modules"]["GF1NOTE"]
+        self.assertEqual(len(sites), 36)
+        self.assertEqual(sum(key == "save_flags" for _, key in sites), 17)
+        self.assertTrue(any(at >= 0x174c for at, _ in sites))
+        # This is a real PUSHF/CLI in the original. The source does not own it.
+        ledger["modules"]["GF1NOTE"] = sorted(sites + [[0x111b, "save_flags"]])
+        with self.assertRaisesRegex(ValueError, "retained gf1_midi_note_on_"):
+            conventional.read_measurements(ledger, src)
+
+    def test_patch_retains_only_the_loader(self):
+        name = "GF1PATCH"
+        self.assertNotIn(name, conventional.audio_layout_rows())
+        self.assertNotIn(name, conventional.TRIAL_MODULES)
+        self.assertIn(name, conventional.TRIAL_INPUTS)
+        row = conventional.audio_layout_rows(partial=True)[name]
+        archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
+        blob = dict(link_libraries.members(archive.read_bytes()))[row["member"]]
+        code, fields, labels, _ = audio_layout.link.read_section(blob, 1)
+        parts, names, publics, externals, refs = audio_layout.partial_expected(name, blob)
+        self.assertEqual(parts[0]["data"], code[:0xe8] + code[0x57c:])
+        self.assertEqual([len(parts[0]["data"]), len(fields), len(refs)], [383, 41, 18])
+        self.assertNotIn("gf1_malloc_", externals)
+        self.assertIn("gf1_free_", externals)
+        self.assertEqual(publics, [(1, 0, "gf1_get_patch_info_"), (1, 232, "gf1_unload_patch_"),
+                                   (1, 372, "gf1_detune_patch_")])
+        self.assertEqual(names, publics)
+        with self.assertRaisesRegex(ValueError, "sections differ"):
+            audio_layout.partial_section(name, blob, blob)
+        ledger = json.loads(conventional.LEDGER.read_bytes())
+        self.assertEqual(ledger["modules"][name], [[0x58a, "save_flags"], [0x5fa, "restore_flags"]])
+        self.assertEqual(conventional.read_measurements(ledger)[name]["compiler"], 378)
+
+    def test_creative_switch_tables_are_data(self):
+        archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
+        members = dict(link_libraries.members(archive.read_bytes()))
+        for name, size in (("midieng.c", 186), ("nrpn.c", 221), ("sbkload.c", 137)):
+            code, fields, labels, _ = audio_layout.link.read_section(members[name], 1)
+            self.assertEqual(audio_layout.awe_switch_data(name, code, fields, labels), size)
+            for operand, compare, _ in audio_layout.AWE_SWITCHES[name]:
+                start = operand + 4
+                table = (start + 3) & ~3
+                for pos in (compare + 3, compare + 4, operand - 1, operand, start, table):
+                    changed = bytearray(code)
+                    changed[pos] ^= 1
+                    with self.subTest(name=name, pos=pos), self.assertRaises(ValueError):
+                        audio_layout.awe_switch_data(name, changed, fields, labels)
+                for bad in ([r for r in fields if r[0] != table],
+                            [*fields, (table - 1, False, "@segment:_TEXT", 0)]):
+                    with self.assertRaisesRegex(ValueError, "switch fixups"):
+                        audio_layout.awe_switch_data(name, code, bad, labels)
+                with self.assertRaisesRegex(ValueError, "dispatch"):
+                    audio_layout.awe_switch_data(name, code, fields, [*labels, (table, "entry")])
+                changed = bytearray(code)
+                struct.pack_into("<I", changed, table, table)
+                refs = [(i, rel, sym, table if i == table else value)
+                        for i, rel, sym, value in fields]
+                with self.assertRaisesRegex(ValueError, "target in data"):
+                    audio_layout.awe_switch_data(name, changed, refs, labels)
+
+    def test_marker_ledger_and_disjoint_coverage(self):
+        ledger = json.loads(conventional.LEDGER.read_bytes())
+        result = conventional.read_measurements(ledger)
+        self.assertEqual(sum(r["expansions"] for r in result.values()), 285)
+        self.assertEqual(sum(r["data_bytes"] for r in result.values()), 97)
+        old = {key: 0 for _, key in restoration_coverage.LABELS}
+        scale = {"0x82aa4": {"member": "scale", "bytes": 350, "data_bytes": 0,
+                            "compiler": 350, "inline": 0, "assembly": 0}}
+        old.update(whole_code_bearing_bytes=94833, standalone_code_bearing_bytes=0,
+                   pinned_object_code_bytes_unattributed=94833, runtime_sections={},
+                   watcom100b_runtime_sections=scale)
+        new = conventional.coverage(old, result)
+        self.assertEqual(restoration_coverage.counts(new), (89864, 0, 958, 2336, 0, 1675))
+        self.assertEqual(new["runtime_sections"], scale)
+        self.assertNotIn("watcom100b_runtime_sections", new)
+        self.assertEqual(old["pinned_object_code_bytes_unattributed"], 94833)
+        self.assertEqual(old["runtime_sections"], {})
+        for invalid in ({"watcom100b_runtime_sections": {}}, {"runtime_sections": scale}):
+            with self.assertRaisesRegex(ValueError, "Watcom 10.0b"):
+                conventional.coverage(old | invalid, result)
+        with self.assertRaises(ValueError):
+            conventional.coverage(new, result)
+        ledger["modules"]["IRQ"][0][0] += 1
+        with self.assertRaisesRegex(ValueError, "bytes differ"):
+            conventional.read_measurements(ledger)
+
+    def test_deny_overlapping_or_relocated_helpers(self):
+        insn = b"\x9c\x58\xfa"
+        for sites, refs in (([(0, "d"), (1, "d")], []), ([(0, "d")], [(1,)])):
+            with self.assertRaises(ValueError):
+                conventional.inline_total(insn * 2, refs, sites, {"d": insn})
+
+    def test_map_symbols_are_scoped_to_provider(self):
+        text = """|   Memory Map   |
+Module: x.obj(X.C)
+0001:00000010s _state
+0001:00000011  load_
+Module: y.obj(Y.C)
+0001:00000012s _state
+|   Module Segments   |
+X.C         _TEXT CODE 0001:00000010  ! 00000002
+Y.C         _TEXT CODE 0001:00000012  ! 00000001
+"""
+        spans, names, exported = conventional.parse_map(text)
+        self.assertEqual(names["x.obj"]["_state"], [1, 16])
+        self.assertEqual(names["y.obj"]["_state"], [1, 18])
+        self.assertEqual(spans["y.obj"]["_TEXT"], ("CODE", 1, 18, 1))
+        self.assertEqual(exported, {"load_": [1, 17]})
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            conventional.parse_map(text.replace("12s _state", "12  load_"))
+
+    def test_linker_startup_symbols_exclude_stack_alignment(self):
+        text = r"""|   Segments   |
+_BSS     BSS       DGROUP   0003:0000de60   001d676c
+BSS32    BSS       DGROUP   0003:001e45cc   00000000
+STACK    STACK     DGROUP   0003:001e45d0   00001000
+|   Memory Map   |
+Module: crt\cstrt386.obj(CSTRT386.ASM)
+0001:0003ba84  _cstart_
+|   Module Segments   |
+"""
+        _, _, names = conventional.parse_map(text)
+        self.assertEqual(names["_edata"], [3, 0xde60])
+        self.assertEqual(names["_end"], [3, 0x1e45cc])
+        with self.assertRaisesRegex(ValueError, "DGROUP _BSS"):
+            conventional.parse_map(text.replace("_BSS", "OTHER"))
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            conventional.parse_map(text.replace("_cstart_", "_cstart_\n0003:001e45d0  _end"))
+
+    def test_runtime_symbols_have_one_native_provider(self):
+        rows = conventional.runtime_rows()
+        self.assertEqual(set(rows), {name.upper() for name in runtime_layout.MEMBERS})
+        self.assertEqual(len(conventional.TRIAL_MODULES), len(set(conventional.TRIAL_MODULES)))
+        self.assertEqual(rows["FMEMCPY"]["address"], "0x61987")
+        self.assertEqual(rows["STRCPY"]["address"], "0x61e18")
+        self.assertEqual(rows["CSTRT386"]["section"], 1)
+        native = conventional.expected_scope()["modules"]
+        for second in ("0x62a66", "0x62682"):
+            self.assertNotIn(second, [row["start"] for row in native.values()])
+        self.assertEqual(native["CSTRT386"], {"start": "0x5fe60", "wmake": True,
+                                             "begtext_size": 16, "bytes": 607,
+                                             "data_bytes": 136, "sites": 31})
+        recipe = conventional.sources()["TRIAL.RSP"].splitlines()
+        self.assertFalse(set(conventional.RUNTIME_DATA) & set(native))
+        self.assertIn("IOB", conventional.RUNTIME_DATA)
+        self.assertEqual(native["ENTERDB"], {"start": "0x88d5d", "wmake": True,
+                                            "bytes": 32, "data_bytes": 6, "sites": 1})
+        for name, size, sites in (("GROWNEAR", 1448, 33), ("SBRK386", 403, 12)):
+            self.assertTrue(native[name]["wmake"])
+            self.assertEqual((native[name]["bytes"], native[name]["sites"]), (size, sites))
+        for name in ("ITOA", "LTOA"):
+            self.assertEqual((native[name]["bytes"], native[name]["data_bytes"]), (101, 37))
+            self.assertTrue(native[name]["wmake"])
+        self.assertTrue(set(conventional.RUNTIME_DATA) <= set(conventional.BASE_INPUTS))
+        self.assertTrue(set(conventional.RUNTIME_DATA) <= set(conventional.TRIAL_INPUTS))
+        self.assertFalse(set(conventional.RUNTIME_SUPPORT) & set(native))
+        self.assertEqual(set(conventional.RUNTIME_INPUTS), {n.upper() for n in runtime_layout.SOURCES})
+        self.assertTrue(set(conventional.RUNTIME_INPUTS) <= set(conventional.BASE_INPUTS))
+        self.assertTrue(set(conventional.RUNTIME_INPUTS) <= set(conventional.TRIAL_INPUTS))
+        for name in (*rows, *conventional.RUNTIME_DATA, *conventional.RUNTIME_SUPPORT):
+            option = "file " + str(PureWindowsPath(conventional.object_path(name))).lower()
+            self.assertEqual(recipe.count(option), 1)
+        aliases = {"alias " + alias + "=" + canonical
+                   for pairs in runtime_layout.ALIASES.values() for canonical, alias in pairs}
+        aliases.update("alias " + a + "=" + b for a, b in game_layout.ALIASES.items())
+        self.assertEqual({s for s in recipe if s.startswith("alias ")}, aliases)
+        with self.assertRaisesRegex(ValueError, "diagnostic"):
+            conventional.parse_map("Warning! W1027: redefinition of _nmsize_ ignored")
+
+    def test_shared_runtime_instructions_with_or_without_wasm(self):
+        base = conventional.sources(mact=False)
+        full = conventional.sources()
+        self.assertNotIn("CRT/RTSEG.INC", base)
+        self.assertIn("CRT/RTSEG.INC", full)
+        host = conventional.expected_scope(mact=False)["modules"]
+        native = conventional.expected_scope()["modules"]
+        recipe = full["CRT/MAKEFILE"]
+        self.assertIn("$(WASM) -zq -3r -fo=$@ $*.asm", recipe)
+        for member, bodies in conventional.WASM_SHARED.items():
+            file = "CRT/" + member.upper() + ".ASM"
+            for body in bodies:
+                shared = "CRT/" + body.upper()
+                self.assertEqual(base[shared], full[shared])
+                self.assertIn(f'%include "{body}"', base[file])
+                self.assertIn(f"include {body}", full[file])
+            deps = " ".join(bodies)
+            if member in ("inirt386", "stk386", "clockxib"):
+                deps += " rtseg.inc"
+            self.assertIn(f"{member}.obj : {member}.asm {deps}", recipe.splitlines())
+            self.assertIn(member, conventional.host_assembly(False))
+            self.assertNotIn(member, conventional.host_assembly(True))
+            self.assertTrue(native[member.upper()]["wmake"])
+            self.assertEqual(host[member.upper()], dict(native[member.upper()], wmake=False))
+
+    def test_rasterizer_uses_wasm_only_with_the_full_kit(self):
+        full, base = conventional.sources(), conventional.sources(mact=False)
+        self.assertIn("A.ASM", full)
+        self.assertNotIn("RASTER.ASM", full)
+        self.assertIn("RASTER.ASM", base)
+        self.assertNotIn("A.ASM", base)
+        self.assertIn(r"$(WASM) -zq -nm=D:\BLDRA\a.asm -fo=$@ a.asm", full["MAKEFILE"])
+        for mact in (True, False):
+            row = conventional.expected_scope(mact=mact)["modules"]["RASTER"]
+            self.assertEqual(row, {"start": "0x300000", "bytes": 6995, "sites": 483, "wmake": mact})
+
+    def test_watcom_runtime_objects_require_complete_archive_identity(self):
+        directory = conventional.INPUTS / "watcom/LIB386"
+        members = dict(link_libraries.members((directory / "DOS/CLIB3R.LIB").read_bytes()))
+        members.update({k: b for k, b in link_libraries.members((directory / "MATH387R.LIB").read_bytes())
+                        if k in runtime_layout.MATH_MEMBERS or k in runtime_layout.MATH_DATA})
+        self.assertEqual(len(conventional.WCC_RUNTIME), 131)
+        self.assertTrue({"enable", "disable", "inp", "inpw", "outp", "outpw", "istable"}
+                        <= conventional.WCC_RUNTIME)
+        for name in (*conventional.WASM_RUNTIME, *sorted(conventional.WCC_RUNTIME)):
+            with self.subTest(member=name):
+                obj = members[name]
+                conventional.qualify_runtime(name, obj, obj, wasm=True)
+                # Change only the module name and its checksum. A comparison
+                # limited to sections, symbols and fixups would accept this.
+                renamed = bytearray(obj)
+                renamed[4] ^= 32
+                end = 3 + int.from_bytes(renamed[1:3], "little")
+                renamed[end - 1] = -sum(renamed[:end - 1]) & 255
+                with self.assertRaisesRegex(ValueError, "complete runtime member"):
+                    conventional.qualify_runtime(name, obj, bytes(renamed), wasm=True)
+
+    def test_wasm_preserves_dosinite_gate_selector_record(self):
+        path = conventional.INPUTS / "watcom/LIB386/MATH387R.LIB"
+        obj = dict(link_libraries.members(path.read_bytes()))["dosinite"]
+        # The library marks MOV CX, CS as data. Dropping this comment
+        # leaves the code, declarations and ordered relocations unchanged.
+        marker = bytes.fromhex("88 09 00 80 fd 73 01 0a 01 0d 01")
+        self.assertEqual(obj.count(marker), 1)
+        start = obj.index(marker)
+        stripped = obj[:start] + obj[start + len(marker) + 1:]
+        conventional.qualify_runtime("dosinite", obj, stripped, wasm=False)
+        with self.assertRaisesRegex(ValueError, "WASM dosinite"):
+            conventional.qualify_runtime("dosinite", obj, stripped, wasm=True)
+
+    def test_runtime_assembly_credit_follows_the_actual_producer(self):
+        sources = conventional.sources()
+        native = conventional.expected_scope()["modules"]
+        for member in runtime_layout.ASSEMBLY_MEMBERS:
+            name = member.upper()
+            self.assertIn("CRT/" + name + ".ASM", sources)
+            self.assertNotIn("CRT/" + name + ".C", sources)
+            self.assertEqual(native[name]["wmake"], member in conventional.WASM_RUNTIME)
+        self.assertEqual(set(conventional.host_assembly(True)), {"386inite", "emu387"})
+        self.assertEqual(native["CHIPD32"], {"start": "0x892b8", "wmake": True,
+                                            "bytes": 1820, "sites": 7})
+        self.assertEqual(native["DOSINITE"], {"start": "0x759de", "wmake": True,
+                                             "bytes": 603, "sites": 36})
+        self.assertTrue(native["DOSRET"]["wmake"])
+        self.assertEqual(native["I64TS386"], {"start": "0x890f0", "wmake": True,
+                                               "bytes": 278, "data_bytes": 176, "sites": 0})
+        self.assertIn("FPOW10", conventional.RUNTIME_DATA)
+        for member in runtime_layout.MATH_C:
+            self.assertTrue(native[member.upper()]["wmake"])
+        self.assertEqual(native["INTXA386"]["sites"], 2)
+        self.assertEqual(native["EMU387"], {"start": "0x82dc4", "wmake": False,
+                                           "bytes": 11138, "data_bytes": 1700, "sites": 400})
+        self.assertEqual(native["386INITE"], {"start": "0x635c0", "wmake": False,
+                                             "bytes": 10, "sites": 0})
+        self.assertIn("option nodefaultlibs", sources["TRIAL.RSP"])
+        for library in ("clib3r.lib", "emu387.lib", "math387r.lib"):
+            self.assertNotIn(library, sources["TRIAL.RSP"].lower())
+        for member in (*runtime_layout.DATA_ASSEMBLY, "seg386", "crwd386"):
+            self.assertIn(member, conventional.host_assembly(False))
+            self.assertNotIn(member, conventional.host_assembly(True))
+            self.assertIn(f"{member}.obj : {member}.asm", sources["CRT/MAKEFILE"])
+            if member in runtime_layout.DATA_ASSEMBLY:
+                self.assertIn(member.upper(), conventional.RUNTIME_DATA)
+            if member != "crwd386":
+                self.assertNotIn(member.upper(), native)
+        self.assertTrue(native["CRWD386"]["wmake"])
+        self.assertEqual(native["CRWD386"]["bytes"], 1)
+        self.assertEqual(native["HEAPEN"], {"start": "0x88860", "wmake": True,
+                                            "bytes": 16, "sites": 2})
+        self.assertEqual(native["TIMEUTIL"], {"start": "0x8b35e", "wmake": True,
+                                              "bytes": 1095, "sites": 17})
+        self.assertIn(r"C:\AUDIO\WCC386.EXE scale.c", sources["CRT/MAKEFILE"])
+        self.assertEqual(native["SCALE"], {"start": "0x82aa4", "wmake": True,
+                                           "bytes": 350, "sites": 13})
+
+    def test_runtime_change_invalidates_link_only(self):
+        src = conventional.sources()
+        trial = json.loads(conventional.TRIAL.read_bytes())
+        conventional.read_trial(trial, src)
+        changed = {**src, "CRT/RTSTREAM.H": src["CRT/RTSTREAM.H"] + "\n"}
+        self.assertEqual(conventional.audio_source_id(changed), conventional.audio_source_id(src))
+        with self.assertRaisesRegex(ValueError, "Stale WLINK"):
+            conventional.read_trial(trial, changed)
+        trial["modules"]["FMEMCPY"]["start"] = "0x62a66"
+        with self.assertRaisesRegex(ValueError, "extent"):
+            conventional.read_trial(trial, src)
+        with self.assertRaisesRegex(ValueError, "Stale Apogee"):
+            conventional.read_measurements(src={**src, "AUDIO/MAKEFILE": ""})
+
+    def test_original_sites_must_be_unambiguous(self):
+        count, rows = conventional.site_counts({"a": (0x10000, 9)}, [0x10004, 0x10004])
+        self.assertEqual((count, rows), (1, {"a": 1}))
+        with self.assertRaisesRegex(ValueError, "splits"):
+            conventional.site_counts({"a": (0x10000, 6)}, [0x10004])
+        with self.assertRaisesRegex(ValueError, "Overlapping"):
+            conventional.check_disjoint([(0, 7), (6, 20)])
+        with self.assertRaisesRegex(ValueError, "pinned"):
+            Image(bytes(128))
+        with self.assertRaisesRegex(ValueError, "LE image"):
+            LinkedImage(bytes(128))
+
+    def test_no_pass_marker_or_process_failure_rejects_build(self):
+        with TemporaryDirectory() as temp:
+            path = Path(temp).resolve()
+            runner = path / "test.exe"
+            runner.touch()
+            for status in (0, 1):
+                (path / "RESULT.TXT").write_text("PASS")
+                environment = {"DEER_STAGE_TIMEOUT": "900"} if status else {}
+
+                def invoke(command, **kwargs):
+                    self.assertEqual(kwargs["timeout"], 900 if status else 240)
+                    self.assertIn("-noconsole", command)
+                    self.assertTrue(Path(command[2]).is_absolute())
+                    self.assertEqual(kwargs["env"]["SDL_VIDEODRIVER"], "dummy")
+                    self.assertFalse((path / "RESULT.TXT").exists())
+                    if status:
+                        (path / "RESULT.TXT").write_text("PASS")
+                    return staging.subprocess.CompletedProcess(command, status)
+                with patch.dict(staging.os.environ, environment, clear=True), \
+                        patch.object(staging, "compiler_slot", TemporaryDirectory), \
+                        patch.object(staging.subprocess, "run", invoke), \
+                        self.assertRaisesRegex(ValueError, "Compiler job failed"):
+                    staging.run(path, runner, [("TEST", "wmake -h")])

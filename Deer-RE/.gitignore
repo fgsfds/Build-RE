@@ -1,0 +1,10 @@
+/reference/
+/work/
+__pycache__/
+*.EXE
+*.exe
+*.obj
+!/ci/inputs/**
+!/tools/inputs/watcom/binw/wcc386.exe
+!/tools/inputs/watcom/binw/w32run.exe
+!/tools/inputs/dosbox/DOSBox.exe
