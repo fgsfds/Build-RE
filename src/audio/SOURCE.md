@@ -1,5 +1,19 @@
 # AudioLib source attribution
 
+The GPL implementations of `pitch.c` and `sndsrc.c` come from
+[Deer-RE’s AudioLib 1.1 sources](https://github.com/fgsfds/Deer-RE/tree/e76de06fa3f7fe843dc22d96234d06680244b874/src/audio)
+and the [Apogee version reconstruction](https://github.com/gamesrc-ver-recreation/audiolib/tree/c363124d376d373441a21b3304eb44d32c0a69f7/SOURCE).
+The Sound Source declarations use the corresponding `sndsrc.h`. See
+[COPYING](COPYING) and the notices in each source.
+
+The full 300-entry scale table matches EPB. Two hardware shifts preserve
+x86 count masking. The Sound Source detection timer uses one memory
+increment because the first callback can precede initialization of its
+stack counter. Both drivers use [al_lock.h](al_lock.h) for DPMI.
+The Sound Source text record retains all nine string offsets and opaque
+padding. The seven uninitialized globals retain their individual names,
+offsets and 28-byte extent.
+
 `ll_man.c`, `dma.c` and `debugio.c` adapt the GPL Apogee sources from
 [LameDuke reconstruction](https://github.com/missingno7/lameduke_recon/tree/c5e398ba1df143079191ee95f732b01f1dc3414e/src/audiolib).
 The license notices are preserved. See [COPYING](COPYING).

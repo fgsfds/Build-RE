@@ -20905,5 +20905,713 @@
         ]
       }
     }
+  },
+  {
+    "name": "pitch",
+    "source": "audio/pitch",
+    "flags": "/omaxnet /zp4 /5r /s /bt=dos /mf /r",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "5884d46c994a838bf26cd9bb18c27a71f629461fdcae9eb9f325f54443f7de0c",
+          "section": 1
+        },
+        "address": 566096,
+        "section": 1,
+        "bindings": {
+          "_PitchTable": [
+            3,
+            68624
+          ],
+          "PITCH_LockEnd_": [
+            1,
+            500732
+          ],
+          "PITCH_GetScale_": [
+            1,
+            500560
+          ],
+          "DPMI_UnlockMemoryRegion_": [
+            1,
+            543888
+          ],
+          "DPMI_UnlockMemory_": [
+            1,
+            543892
+          ],
+          "DPMI_LockMemoryRegion_": [
+            1,
+            543796
+          ],
+          "DPMI_LockMemory_": [
+            1,
+            543800
+          ],
+          "@segment:_DATA": [
+            3,
+            68624
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            169
+          ],
+          [
+            172,
+            1
+          ],
+          [
+            176,
+            33
+          ],
+          [
+            212,
+            76
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/audio/pitch.c": "e88593fd0cda8d162bbd1c54d80c3bda2fdbac11df339d42f9a797fbbd8d7b79",
+            "src/audio/al_lock.h": "49e6147ac8023897155352728983479017fdca8ecea44ed566910a52849ee4f2"
+          },
+          "declarations": {
+            "src/audio/pitch.c:scale_up": "07d9b6284e558ddf8058df52e2472eb01ffafd183d4cf2cf6988eba9ee0c3deb",
+            "src/audio/pitch.c:scale_down": "e8b08a756410020e398b9fa5719ddaa55ae7e306a8332ce591d050ea558efa0e"
+          },
+          "code_sha256": "591be7015ed7d07d783e733fa3517ec0b2ee1ea0be20ede3dfbe4bd72e55d4dd",
+          "ranges": [
+            {
+              "offset": 154,
+              "bytes": "d3ea",
+              "declaration": "src/audio/pitch.c:scale_down"
+            },
+            {
+              "offset": 160,
+              "bytes": "d3e2",
+              "declaration": "src/audio/pitch.c:scale_up"
+            }
+          ]
+        }
+      },
+      "update": {
+        "omf": {
+          "sha256": "5884d46c994a838bf26cd9bb18c27a71f629461fdcae9eb9f325f54443f7de0c",
+          "section": 1
+        },
+        "address": 555024,
+        "section": 1,
+        "bindings": {
+          "_PitchTable": [
+            3,
+            68784
+          ],
+          "PITCH_LockEnd_": [
+            1,
+            489660
+          ],
+          "PITCH_GetScale_": [
+            1,
+            489488
+          ],
+          "DPMI_UnlockMemoryRegion_": [
+            1,
+            532816
+          ],
+          "DPMI_UnlockMemory_": [
+            1,
+            532820
+          ],
+          "DPMI_LockMemoryRegion_": [
+            1,
+            532724
+          ],
+          "DPMI_LockMemory_": [
+            1,
+            532728
+          ],
+          "@segment:_DATA": [
+            3,
+            68784
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            169
+          ],
+          [
+            172,
+            1
+          ],
+          [
+            176,
+            33
+          ],
+          [
+            212,
+            76
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/audio/pitch.c": "e88593fd0cda8d162bbd1c54d80c3bda2fdbac11df339d42f9a797fbbd8d7b79",
+            "src/audio/al_lock.h": "49e6147ac8023897155352728983479017fdca8ecea44ed566910a52849ee4f2"
+          },
+          "declarations": {
+            "src/audio/pitch.c:scale_up": "07d9b6284e558ddf8058df52e2472eb01ffafd183d4cf2cf6988eba9ee0c3deb",
+            "src/audio/pitch.c:scale_down": "e8b08a756410020e398b9fa5719ddaa55ae7e306a8332ce591d050ea558efa0e"
+          },
+          "code_sha256": "591be7015ed7d07d783e733fa3517ec0b2ee1ea0be20ede3dfbe4bd72e55d4dd",
+          "ranges": [
+            {
+              "offset": 154,
+              "bytes": "d3ea",
+              "declaration": "src/audio/pitch.c:scale_down"
+            },
+            {
+              "offset": 160,
+              "bytes": "d3e2",
+              "declaration": "src/audio/pitch.c:scale_up"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "sndsrc",
+    "source": "audio/sndsrc",
+    "flags": "/omaxnet /zp4 /5r /s /bt=dos /mf /r",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "1fe138d53e13f9deb7fbff63e6e359dff87a25fc6733ddd486d65fed9399f6f8",
+          "section": 1
+        },
+        "address": 558960,
+        "section": 1,
+        "bindings": {
+          "@segment:_TEXT": [
+            1,
+            493424
+          ],
+          "_SS_ErrorCode": [
+            3,
+            68584
+          ],
+          "@segment:CONST": [
+            3,
+            17120
+          ],
+          "_SS_BufferNum": [
+            3,
+            68564
+          ],
+          "_SS_Port": [
+            3,
+            68556
+          ],
+          "_SS_SoundPtr": [
+            3,
+            2504824
+          ],
+          "_SS_OffCommand": [
+            3,
+            68560
+          ],
+          "_SS_CurrentLength": [
+            3,
+            68580
+          ],
+          "_SS_TransferLength": [
+            3,
+            68576
+          ],
+          "_SS_CurrentBuffer": [
+            3,
+            2504816
+          ],
+          "_SS_NumBuffers": [
+            3,
+            68568
+          ],
+          "_SS_BufferStart": [
+            3,
+            2504832
+          ],
+          "_SS_CallBack": [
+            3,
+            2504820
+          ],
+          "_SS_SoundPlaying": [
+            3,
+            2504828
+          ],
+          "_SS_Timer": [
+            3,
+            2504812
+          ],
+          "TS_Terminate_": [
+            1,
+            492972
+          ],
+          "SS_StopPlayback_": [
+            1,
+            493720
+          ],
+          "_SS_TotalBufferSize": [
+            3,
+            68572
+          ],
+          "_SS_BufferEnd": [
+            3,
+            2504836
+          ],
+          "SS_ServiceInterrupt_": [
+            1,
+            493524
+          ],
+          "TS_ScheduleTask_": [
+            1,
+            492708
+          ],
+          "TS_Dispatch_": [
+            1,
+            493084
+          ],
+          "_SS_Installed": [
+            3,
+            68552
+          ],
+          "SS_UnlockMemory_": [
+            1,
+            494712
+          ],
+          "SS_TestTimer_": [
+            1,
+            494072
+          ],
+          "USER_CheckParameter_": [
+            1,
+            491856
+          ],
+          "SS_TestSoundSource_": [
+            1,
+            494080
+          ],
+          "SS_DetectSoundSource_": [
+            1,
+            494224
+          ],
+          "SS_LockMemory_": [
+            1,
+            494972
+          ],
+          "SS_LockEnd_": [
+            1,
+            493836
+          ],
+          "DPMI_UnlockMemoryRegion_": [
+            1,
+            543888
+          ],
+          "DPMI_UnlockMemory_": [
+            1,
+            543892
+          ],
+          "DPMI_LockMemoryRegion_": [
+            1,
+            543796
+          ],
+          "DPMI_LockMemory_": [
+            1,
+            543800
+          ],
+          "_SS_Text": [
+            3,
+            17120
+          ],
+          "@segment:_DATA": [
+            3,
+            68552
+          ],
+          "@segment:_BSS": [
+            3,
+            2504812
+          ]
+        },
+        "instruction_ranges": [
+          [
+            20,
+            78
+          ],
+          [
+            100,
+            194
+          ],
+          [
+            296,
+            74
+          ],
+          [
+            372,
+            41
+          ],
+          [
+            416,
+            131
+          ],
+          [
+            548,
+            6
+          ],
+          [
+            556,
+            3
+          ],
+          [
+            560,
+            78
+          ],
+          [
+            640,
+            6
+          ],
+          [
+            648,
+            6
+          ],
+          [
+            656,
+            143
+          ],
+          [
+            800,
+            210
+          ],
+          [
+            1012,
+            217
+          ],
+          [
+            1232,
+            54
+          ],
+          [
+            1288,
+            258
+          ],
+          [
+            1548,
+            322
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 6,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/audio/sndsrc.c": "a1ecbdfbc8bdd54edd8b0b40952a89187f28305accb3d06d90f174f7c9abec64",
+            "src/audio/al_lock.h": "49e6147ac8023897155352728983479017fdca8ecea44ed566910a52849ee4f2",
+            "src/audio/ts_task.h": "ecf4ee7105bc65e9815e81fe02e454de91d4873d2eda305487d28d9be4fb548b"
+          },
+          "declarations": {
+            "src/audio/sndsrc.c:count_tick": "28cfbc4a921223cc959519ebcac6e100654b6f2553b55d5308ba1a2f5b9004ad"
+          },
+          "code_sha256": "adf18f867aa9319a2e7633c3bdf3cb9be4b88d834ca990c115e92f00a51407ae",
+          "ranges": [
+            {
+              "offset": 651,
+              "bytes": "ff00",
+              "declaration": "src/audio/sndsrc.c:count_tick"
+            }
+          ]
+        }
+      },
+      "update": {
+        "omf": {
+          "sha256": "1fe138d53e13f9deb7fbff63e6e359dff87a25fc6733ddd486d65fed9399f6f8",
+          "section": 1
+        },
+        "address": 547888,
+        "section": 1,
+        "bindings": {
+          "@segment:_TEXT": [
+            1,
+            482352
+          ],
+          "_SS_ErrorCode": [
+            3,
+            68744
+          ],
+          "@segment:CONST": [
+            3,
+            17156
+          ],
+          "_SS_BufferNum": [
+            3,
+            68724
+          ],
+          "_SS_Port": [
+            3,
+            68716
+          ],
+          "_SS_SoundPtr": [
+            3,
+            3100552
+          ],
+          "_SS_OffCommand": [
+            3,
+            68720
+          ],
+          "_SS_CurrentLength": [
+            3,
+            68740
+          ],
+          "_SS_TransferLength": [
+            3,
+            68736
+          ],
+          "_SS_CurrentBuffer": [
+            3,
+            3100544
+          ],
+          "_SS_NumBuffers": [
+            3,
+            68728
+          ],
+          "_SS_BufferStart": [
+            3,
+            3100560
+          ],
+          "_SS_CallBack": [
+            3,
+            3100548
+          ],
+          "_SS_SoundPlaying": [
+            3,
+            3100556
+          ],
+          "_SS_Timer": [
+            3,
+            3100540
+          ],
+          "TS_Terminate_": [
+            1,
+            481900
+          ],
+          "SS_StopPlayback_": [
+            1,
+            482648
+          ],
+          "_SS_TotalBufferSize": [
+            3,
+            68732
+          ],
+          "_SS_BufferEnd": [
+            3,
+            3100564
+          ],
+          "SS_ServiceInterrupt_": [
+            1,
+            482452
+          ],
+          "TS_ScheduleTask_": [
+            1,
+            481636
+          ],
+          "TS_Dispatch_": [
+            1,
+            482012
+          ],
+          "_SS_Installed": [
+            3,
+            68712
+          ],
+          "SS_UnlockMemory_": [
+            1,
+            483640
+          ],
+          "SS_TestTimer_": [
+            1,
+            483000
+          ],
+          "USER_CheckParameter_": [
+            1,
+            480784
+          ],
+          "SS_TestSoundSource_": [
+            1,
+            483008
+          ],
+          "SS_DetectSoundSource_": [
+            1,
+            483152
+          ],
+          "SS_LockMemory_": [
+            1,
+            483900
+          ],
+          "SS_LockEnd_": [
+            1,
+            482764
+          ],
+          "DPMI_UnlockMemoryRegion_": [
+            1,
+            532816
+          ],
+          "DPMI_UnlockMemory_": [
+            1,
+            532820
+          ],
+          "DPMI_LockMemoryRegion_": [
+            1,
+            532724
+          ],
+          "DPMI_LockMemory_": [
+            1,
+            532728
+          ],
+          "_SS_Text": [
+            3,
+            17156
+          ],
+          "@segment:_DATA": [
+            3,
+            68712
+          ],
+          "@segment:_BSS": [
+            3,
+            3100540
+          ]
+        },
+        "instruction_ranges": [
+          [
+            20,
+            78
+          ],
+          [
+            100,
+            194
+          ],
+          [
+            296,
+            74
+          ],
+          [
+            372,
+            41
+          ],
+          [
+            416,
+            131
+          ],
+          [
+            548,
+            6
+          ],
+          [
+            556,
+            3
+          ],
+          [
+            560,
+            78
+          ],
+          [
+            640,
+            6
+          ],
+          [
+            648,
+            6
+          ],
+          [
+            656,
+            143
+          ],
+          [
+            800,
+            210
+          ],
+          [
+            1012,
+            217
+          ],
+          [
+            1232,
+            54
+          ],
+          [
+            1288,
+            258
+          ],
+          [
+            1548,
+            322
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 6,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/audio/sndsrc.c": "a1ecbdfbc8bdd54edd8b0b40952a89187f28305accb3d06d90f174f7c9abec64",
+            "src/audio/al_lock.h": "49e6147ac8023897155352728983479017fdca8ecea44ed566910a52849ee4f2",
+            "src/audio/ts_task.h": "ecf4ee7105bc65e9815e81fe02e454de91d4873d2eda305487d28d9be4fb548b"
+          },
+          "declarations": {
+            "src/audio/sndsrc.c:count_tick": "28cfbc4a921223cc959519ebcac6e100654b6f2553b55d5308ba1a2f5b9004ad"
+          },
+          "code_sha256": "adf18f867aa9319a2e7633c3bdf3cb9be4b88d834ca990c115e92f00a51407ae",
+          "ranges": [
+            {
+              "offset": 651,
+              "bytes": "ff00",
+              "declaration": "src/audio/sndsrc.c:count_tick"
+            }
+          ]
+        }
+      }
+    }
   }
 ]
