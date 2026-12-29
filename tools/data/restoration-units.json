@@ -27444,5 +27444,388 @@
         ]
       }
     }
+  },
+  {
+    "name": "debug",
+    "source": "mact/debug",
+    "flags": "/omaxnet /zp4 /5r /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "b2a2b4fe2f8e07f4dabfcd29ee8602be39b5be600b55bcc86ee779a8d78f1e3a",
+          "section": 1
+        },
+        "address": 626864,
+        "section": 1,
+        "bindings": {
+          "@segment:CONST": [
+            3,
+            22168
+          ],
+          "printf_": [
+            1,
+            599940
+          ],
+          "_DBG_FileOutputStarted": [
+            3,
+            78052
+          ],
+          "SafeOpenWrite_": [
+            1,
+            586032
+          ],
+          "_DBG_FileOutputHandle": [
+            3,
+            2561008
+          ],
+          "SafeWrite_": [
+            1,
+            586456
+          ],
+          "SafeClose_": [
+            1,
+            586220
+          ],
+          "_DBG_OutMode": [
+            3,
+            78048
+          ],
+          "_DBG_Out": [
+            3,
+            78056
+          ],
+          "_DBG_DebugLevel": [
+            3,
+            77952
+          ],
+          "_DBG_DebugMask": [
+            3,
+            77960
+          ],
+          "memset_": [
+            1,
+            604928
+          ],
+          "_DBG_DebugMode": [
+            3,
+            77956
+          ],
+          "vsprintf_": [
+            1,
+            608025
+          ],
+          "Error_": [
+            1,
+            572076
+          ],
+          "_DBG_Started": [
+            3,
+            78044
+          ],
+          "DBG_CloseDebugOutput_": [
+            1,
+            561460
+          ],
+          "DBG_StartDebugOutput_": [
+            1,
+            561496
+          ],
+          "@segment:_BSS": [
+            3,
+            2561008
+          ],
+          "@segment:_DATA": [
+            3,
+            77952
+          ],
+          "DBG_ScreenPrint_": [
+            1,
+            561328
+          ],
+          "DBG_FileStartup_": [
+            1,
+            561344
+          ],
+          "DBG_FilePrint_": [
+            1,
+            561392
+          ],
+          "DBG_FileShutdown_": [
+            1,
+            561428
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            15
+          ],
+          [
+            16,
+            45
+          ],
+          [
+            64,
+            35
+          ],
+          [
+            100,
+            30
+          ],
+          [
+            132,
+            78
+          ],
+          [
+            212,
+            6
+          ],
+          [
+            220,
+            46
+          ],
+          [
+            268,
+            6
+          ],
+          [
+            276,
+            6
+          ],
+          [
+            284,
+            73
+          ],
+          [
+            360,
+            6
+          ],
+          [
+            368,
+            238
+          ],
+          [
+            608,
+            238
+          ],
+          [
+            848,
+            58
+          ],
+          [
+            908,
+            91
+          ],
+          [
+            1000,
+            33
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 2,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ]
+      },
+      "update": {
+        "omf": {
+          "sha256": "b2a2b4fe2f8e07f4dabfcd29ee8602be39b5be600b55bcc86ee779a8d78f1e3a",
+          "section": 1
+        },
+        "address": 615792,
+        "section": 1,
+        "bindings": {
+          "@segment:CONST": [
+            3,
+            22204
+          ],
+          "printf_": [
+            1,
+            588868
+          ],
+          "_DBG_FileOutputStarted": [
+            3,
+            78212
+          ],
+          "SafeOpenWrite_": [
+            1,
+            574960
+          ],
+          "_DBG_FileOutputHandle": [
+            3,
+            3156736
+          ],
+          "SafeWrite_": [
+            1,
+            575384
+          ],
+          "SafeClose_": [
+            1,
+            575148
+          ],
+          "_DBG_OutMode": [
+            3,
+            78208
+          ],
+          "_DBG_Out": [
+            3,
+            78216
+          ],
+          "_DBG_DebugLevel": [
+            3,
+            78112
+          ],
+          "_DBG_DebugMask": [
+            3,
+            78120
+          ],
+          "memset_": [
+            1,
+            593856
+          ],
+          "_DBG_DebugMode": [
+            3,
+            78116
+          ],
+          "vsprintf_": [
+            1,
+            596953
+          ],
+          "Error_": [
+            1,
+            561004
+          ],
+          "_DBG_Started": [
+            3,
+            78204
+          ],
+          "DBG_CloseDebugOutput_": [
+            1,
+            550388
+          ],
+          "DBG_StartDebugOutput_": [
+            1,
+            550424
+          ],
+          "@segment:_BSS": [
+            3,
+            3156736
+          ],
+          "@segment:_DATA": [
+            3,
+            78112
+          ],
+          "DBG_ScreenPrint_": [
+            1,
+            550256
+          ],
+          "DBG_FileStartup_": [
+            1,
+            550272
+          ],
+          "DBG_FilePrint_": [
+            1,
+            550320
+          ],
+          "DBG_FileShutdown_": [
+            1,
+            550356
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            15
+          ],
+          [
+            16,
+            45
+          ],
+          [
+            64,
+            35
+          ],
+          [
+            100,
+            30
+          ],
+          [
+            132,
+            78
+          ],
+          [
+            212,
+            6
+          ],
+          [
+            220,
+            46
+          ],
+          [
+            268,
+            6
+          ],
+          [
+            276,
+            6
+          ],
+          [
+            284,
+            73
+          ],
+          [
+            360,
+            6
+          ],
+          [
+            368,
+            238
+          ],
+          [
+            608,
+            238
+          ],
+          [
+            848,
+            58
+          ],
+          [
+            908,
+            91
+          ],
+          [
+            1000,
+            33
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 2,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ]
+      }
+    }
   }
 ]

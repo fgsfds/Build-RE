@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
 import json
 from hashlib import sha256
 from copy import deepcopy
+from dataclasses import replace
 import sys
 import unittest
 from unittest.mock import patch
@@ -295,6 +296,64 @@ class LiteralDataTests(unittest.TestCase):
             changed[3].append(Fixup(2, 0, 4, 9, False, (1, 1), (0, 2), 0))
             with self.subTest(side=side), self.assertRaisesRegex(ValueError, 'Relocated literal DATA'):
                 self.bind(module=changed) if side == 'compiled' else self.bind(native=changed)
+
+
+    def callback_table(self):
+        self.module[0][2]['data'][:] = bytes(8)
+        self.module[1].extend([(1, 0, 'first_'), (1, 5, 'second_')])
+        self.module[2].extend(['first_', 'second_'])
+        self.module[3].extend([
+            Fixup(2, 0, 4, 9, False, (1, 2), (2, 1), 0),
+            Fixup(2, 4, 4, 9, False, (1, 2), (2, 2), 0)])
+        self.native = deepcopy(self.module)
+        self.placement['bindings'].update(first_=[1, 0], second_=[1, 5])
+
+    def test_local_callback_table_preserves_native_data_ownership(self):
+        self.callback_table()
+        expected = deepcopy(self.native)
+        # External indices are local to each object. Compare their names.
+        self.module[2][1:] = ['second_', 'first_']
+        self.module[3][1:] = [replace(f, target=(2, 3 - f.target[1]))
+                              for f in self.module[3][1:]]
+        code, records = self.bind()
+        self.assertEqual(code, b'\xb8\x40\0\0\0\xc3\x90\x90')
+        self.assertEqual(records, ((1, 7, 0, 3, 64),))
+        self.assertEqual(self.native, expected)
+
+    def test_callback_fixups_require_order_identity_and_absolute_slots(self):
+        self.callback_table()
+        for change in [dict(target=(2, 1)), dict(target=(2, 0)), dict(target=(2, 3)),
+                       dict(target=(0, 1)), dict(relative=True), dict(offset=2),
+                       dict(offset=5), dict(offset=-1), dict(frame=(1, 1)),
+                       dict(frame=(5, None)), dict(width=2), dict(location=13),
+                       dict(displacement=1)]:
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'Relocated literal DATA'):
+                changed = deepcopy(self.module)
+                changed[3][2] = replace(changed[3][2], **change)
+                self.bind(module=changed)
+        for records in ([], self.module[3][1:2], self.module[3][:0:-1]):
+            changed = deepcopy(self.module)
+            changed[3][1:] = records
+            with self.assertRaisesRegex(ValueError, 'Relocated literal DATA'):
+                self.bind(module=changed)
+        for obj in (self.module, self.native):
+            obj[0][2]['data'][4] = 1
+        with self.assertRaisesRegex(ValueError, 'absolute callback slots'):
+            self.bind()
+
+    def test_callbacks_must_resolve_to_same_unique_code_definitions(self):
+        self.callback_table()
+        for entries in [[], [(1, 5, 'second_')] * 2, [(2, 5, 'second_')],
+                        [(1, 4, 'second_')], [(1, 8, 'second_')]]:
+            changed = deepcopy(self.module)
+            changed[1][1:] = entries
+            with self.subTest(entries=entries), self.assertRaisesRegex(ValueError, 'Relocated literal DATA'):
+                self.bind(module=changed)
+        for binding in [None, [2, 5], [1, 6]]:
+            changed = deepcopy(self.placement)
+            changed['bindings']['second_'] = binding
+            with self.assertRaisesRegex(ValueError, 'callback binding differs'):
+                self.bind(target=changed)
 
 
 class HistoricalLinkTests(unittest.TestCase):

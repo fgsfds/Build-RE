@@ -1,7 +1,7 @@
 # MACT386 source and layout
 
 [Deer-RE at 7ac62296](https://github.com/fgsfds/Deer-RE/tree/7ac622963753e856c93d38034a12d5ec0905941d/src/mact)
-provided the controller, zone allocator and headers. Its
+provided the controller, zone allocator, debug output and headers. Its
 [source notes](https://github.com/fgsfds/Deer-RE/blob/7ac622963753e856c93d38034a12d5ec0905941d/src/mact/README.md)
 trace the MACT reconstructions to
 [abedegno/duke3d-1.3d](https://github.com/abedegno/duke3d-1.3d/tree/69037cb710a2017f55da983754fc72e225789cc0/src/mact),
@@ -27,3 +27,10 @@ storage checks compare literal data, BSS extents and symbol offsets.
   the payload and can observe an updated owner. Neither release has
   a direct call or an LE target into this entry. Avoid using it as
   a general allocator.
+* The debug output table holds four callbacks into the same CODE
+  section. The original DATA remains in place. Verification checks
+  each symbolic callback before accepting the compiled CODE.
+  All eight direct calls to `DBG_DbgString` in each release come
+  from the zone diagnostics. Their fixed formats produce nonempty
+  messages shorter than 400 bytes. The original formatter checks
+  length after writing and assumes a nonempty result.

@@ -149,7 +149,13 @@ The authoritative registry is [restoration-units.json](../tools/data/restoration
 - Historical placement: `omf.sha256`, `omf.section` and `address` identify the original complete CODE section. Outer `section` still selects the compiled section. Original objects remain hash-checked probe oracles.
 - `bindings`: LE object number and object-relative offset, not a virtual address. Own global/private entry bindings must agree with compiled offsets. Caller searches must cover both address conventions.
 - `instruction_ranges`: ordered `[offset,length]` pairs covering only audited instructions; gaps are tables/padding. No arbitrary leaf slices, startup overlays or unqualified multi-section composition.
-- `data_sections`: pairs of compiled/original section indices. Nonrelocated DATA must match bytes, size, class/name and all independently derived base/symbol bindings. Original DATA remains in the image. Relocated DATA is unsupported; retain it in its original owner when possible.
+- `data_sections` pairs compiled and original sections. Require matching
+  bytes, size, class, name and independently derived base and symbol bindings.
+  Original DATA remains in the image. The only supported fixups are ordered,
+  nonoverlapping absolute 32-bit pointers to named entries in the same
+  module's selected CODE. Compare group frames, slots, names, unique entry
+  offsets and original addresses. Reject addends, external callbacks and
+  additional or missing records.
 - `bss_sections`: opt-in pairs of original/compiled BSS sections. Require matching complete public/private definitions and zero extents, no relocations, an unambiguous native base, and an extent wholly beyond file-backed pages inside the original virtual object. This adds no storage and proves no C-level bounds or alias safety.
 
 A referenced owned nonempty DATA/BSS section cannot bypass its ownership gate through a local-symbol fixup. Inspect the actual schema in `tools/c_restoration.py`; do not copy Fate addresses or infer unsupported features.

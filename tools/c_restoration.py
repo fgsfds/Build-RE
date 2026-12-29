@@ -136,6 +136,33 @@ def validate_bss_sections(placement, original, module, original_module, objects)
     return validated
 
 
+def local_callbacks(module, data_id, code_id):
+    """Describe retained absolute pointers to entries in the same CODE section."""
+    sections, entries, externals, operands = module
+    data = sections[data_id]['data']
+    result = []
+    end = 0
+    for fixup in operands:
+        if fixup.segment != data_id:
+            continue
+        method, index = fixup.target
+        offset = fixup.offset
+        if (fixup.relative or fixup.width != 4 or fixup.location != 9
+                or fixup.frame[0] != 1 or not fixup.frame[1]
+                or method != 2 or not 0 < index < len(externals)
+                or offset < end or offset + 4 > len(data)
+                or fixup.displacement or any(data[offset:offset + 4])):
+            raise ValueError('Relocated literal DATA requires ordered absolute callback slots')
+        name = externals[index]
+        definitions = [(s, p) for s, p, symbol in entries if symbol == name]
+        if (not name or len(definitions) != 1 or definitions[0][0] != code_id
+                or not 0 <= definitions[0][1] < len(sections[code_id]['data'])):
+            raise ValueError('Relocated literal DATA requires a unique local CODE target')
+        result.append((offset, fixup.frame, name, definitions[0][1]))
+        end = offset + 4
+    return result
+
+
 def validate_data_sections(placement, original, module, original_module, objects=None):
     """Retained native DATA and explicitly mapped BSS must match compiled storage."""
     sections, entries, externals, operands = module
@@ -154,9 +181,20 @@ def validate_data_sections(placement, original, module, original_module, objects
             raise ValueError('Compiled literal DATA class/name differs')
         if bytes(compiled['data']) != bytes(native['data']):
             raise ValueError('Compiled literal DATA differs from the pinned original')
-        if (any(f.segment == compiled_id for f in operands)
-                or any(f.segment == native_id for f in original_module[3])):
-            raise ValueError('Relocated literal DATA is unsupported')
+        # Original DATA remains the owner. Compare symbolic OMF records in
+        # order without resolving them here or constructing new LE records.
+        callbacks = local_callbacks(module, compiled_id, placement.get('section'))
+        expected_callbacks = local_callbacks(original_module, native_id, original.get('section'))
+        if callbacks != expected_callbacks:
+            raise ValueError('Relocated literal DATA callbacks differ from the pinned original')
+        if callbacks:
+            owner = original['object']
+            if not objects or not 1 <= owner <= len(objects):
+                raise ValueError('Relocated literal DATA needs its original CODE object')
+            base = original['address'] - objects[owner - 1][1]
+            for _, _, name, offset in callbacks:
+                if placement['bindings'].get(name) != [owner, base + offset]:
+                    raise ValueError('Relocated literal DATA callback binding differs')
         symbol = '@segment:' + compiled['name']
         bindings = original.get('bindings', {})
         bases = {tuple(bindings[symbol])} if symbol in bindings else set()
