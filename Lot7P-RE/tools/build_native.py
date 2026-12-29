@@ -130,6 +130,7 @@ UNITS = {
         "gfdsp": "process_interrupt", "gfwait": "wait_voice_dma", "gfup": "upload_voice_data",
         "gfrdown": "ramp_down_voices", "gfsplit": "split_stereo", "gfbuf": "reset_voice_buffers",
         "gfncheck": "note_voice_active", "gfnstat": "note_active", "gfnwait": "wait_note_voice",
+        "gfbal": "set_channel_balance",
         "gfvib": "do_note_vibrato", "gfbend": "channel_pitch_bend", "gfscale": "scaled_frequency",
         "gfnoff": "stop_note", "gfdrop": "forget_patch", "gfmute": "silence_channel",
     }),
@@ -142,7 +143,7 @@ UNITS = {
 }
 HEADERS = ("sigtostr.h", "utostr.h", "heapreg.h", "dpmireg.h", "dosheap.h", "dosregs.h", "doswrite.h", "floatfmt.h", "fmtstate.h", "formatcb.h", "scanctx.h", "maptypes.h", "animlist.h",
            "artio.h", "dsp.h", "gameaud.h", "mapio.h", "netnodes.h", "vectors.h", "serial.h", "ipxbuf.h",
-           "stream.h", "strglob.h", "engtabs.h", "palettes.h", "sprlist.h", "tileart.h", "voiceio.h", "voiceirq.h", "gfslots.h", "gf1irq.h", "gf1xfer.h", "gf1card.h", "gf1drv.h", "gfvoice.h", "gf1note.h")
+           "stream.h", "strglob.h", "engtabs.h", "palettes.h", "sprlist.h", "tileart.h", "voiceio.h", "voiceirq.h", "gfslots.h", "gf1irq.h", "gf1xfer.h", "gf1card.h", "gf1drv.h", "gfvoice.h", "gf1note.h", "gfscan.h")
 ASSEMBLY = {
     "dosgtime": ("get_dos_date", "get_dos_time"),
     "idigits": ("_lot7p_integer_digits",), "ldigits": ("_lot7p_long_digits",),

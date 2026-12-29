@@ -117,6 +117,37 @@ class NativeGF1(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Displaced or truncated"):
                     gf1.initial_state(module(bad))
 
+    def test_both_balance_paths_relocate_to_the_same_channel_byte(self):
+        symbols = gf_map()
+        targets = gf1.code_symbols(symbols)
+        start = symbols["gfbal"]["lot7p_set_channel_balance_"]
+        self.assertEqual(symbols["gfbal"]["lot7p_balance_end_"], start + 164)
+        _, bindings, _ = omf.GF1_MODULES[omf.GF1_CHANNEL_BALANCE]
+        code = bytearray(164)
+        for site in (61, 92, 110, 125, 146):
+            code[site] = 0xe8
+        for site in (32, 54):
+            code[site] = 10
+        fragment = omf.Mixed32Fragment(bytes(code), bindings)
+        fields, writes = gf1.operands(fragment, start, native.GF_STATE, targets)
+        self.assertEqual((len(fields), len(writes)), (12, 7))
+        dest = native.GF_STATE["_lot7p_note_channels"] + 10
+        for site in (32, 54):
+            self.assertIn((start + site, dest), writes)
+            self.assertIn((site, "_lot7p_note_channels", dest), fields)
+            for wrong in (0, 1, 6, 11):
+                bad = code.copy()
+                bad[site] = wrong
+                with self.assertRaises(ValueError):
+                    gf1.operands(replace(fragment, data=bytes(bad)), start, native.GF_STATE, targets)
+        for site in (93, 111, 126):
+            name = "lot7p_write_port_byte_"
+            self.assertIn((site, name, targets[name] - start - site - 4), fields)
+            bad = code.copy()
+            bad[site - 1] = 0xe9
+            with self.assertRaises(ValueError):
+                gf1.operands(replace(fragment, data=bytes(bad)), start, native.GF_STATE, targets)
+
     def test_phase_switch_rebases_all_five_code_operands(self):
         body, bindings, _ = omf.GF1_MODULES[omf.GF1_VIBRATO_TICK]
         fragment = omf.VibratoFragment(body, bindings)
@@ -174,7 +205,8 @@ class NativeGF1(unittest.TestCase):
         sites = [filler, word - 3, word, dma - 4, dma - 1]
         for public in ("voice_configure_first_end", "voice_configure_second_end",
                        "voice_startup_end", "set_voice_interface_end", "callback_store_end", "callback_other_end", "voice_flag_end", "callback_slots_end",
-                       "calculate_vibrato_end", "do_note_vibrato_end", "channel_pitch_bend_end", "scaled_frequency_end",
+                       "calculate_vibrato_end", "do_note_vibrato_end", "channel_pitch_bend_end", "balance_end",
+                       "scaled_frequency_end",
                        "calculate_frequency_end", "note_voice_handler_end", "note_active_end",
                        "wait_note_voice_end", "stop_note_end", "forget_patch_end",
                        "update_frequency_end", "set_voice_frequency_end", "stop_voice_end", "split_stereo_end",

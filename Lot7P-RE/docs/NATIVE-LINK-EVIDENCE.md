@@ -290,8 +290,12 @@ a vibrato counter and one alignment word follow the channels. Check the
 layer operand as a signed displacement of -2 from the layer array. The
 9.5b patch setter stores its six-byte field offset in the binding. The
 10.5 wait routine carries the vibrato-depth offset of 11 in the operand.
-The pitch bend routine addresses the word at offset 2. Apply each offset
-once against the same channel public.
+The pitch bend routine addresses the word at offset 2. The balance setter
+stores the byte at offset 10 in both its reset and port-write paths.
+Apply each offset once against the same channel public. The two balance
+stores carry distinct fixups even though they share the same target.
+Only the live path takes the IRQ guard and writes GF1 page, register and
+data ports. The seven-byte alignment companion stays outside coverage.
 
 After the voice rates, verify 12 rounded Q10 semitone ratios and 127
 truncated millihertz frequencies relative to A440. Note 127 is zero.

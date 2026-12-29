@@ -187,6 +187,7 @@ C_MODULES = {
     "gfdinit": {"lot7p_voice_support_35cbc_": 0, "lot7p_voice_startup_end_": 96},
     "gfvcalc": {"lot7p_calculate_vibrato_": 0, "lot7p_calculate_vibrato_end_": 360},
     "gfvib": {"lot7p_do_note_vibrato_": 16, "lot7p_do_note_vibrato_end_": 336},
+    "gfbal": {"lot7p_set_channel_balance_": 0, "lot7p_balance_end_": 164},
     "gfbend": {"lot7p_channel_pitch_bend_": 0, "lot7p_channel_pitch_bend_end_": 212},
     "gfscale": {"lot7p_scaled_frequency_": 0, "lot7p_scaled_frequency_end_": 120},
     "gfcalc": {"lot7p_calculate_frequency_": 0, "lot7p_calculate_frequency_end_": 64},
@@ -315,7 +316,7 @@ def operands(fragment, start, state, targets, code_fixups=None):
                        "_lot7p_voice_transfer": (0, 2, 4, 8, 12),
                        "_lot7p_voice_callback_words": range(0, 44, 4),
                        "_lot7p_layer_voices": (-2,), "_lot7p_note_voices": (0, 19),
-                       "_lot7p_note_status": (0, 1), "_lot7p_note_channels": (0, 2, 6, 11),
+                       "_lot7p_note_status": (0, 1), "_lot7p_note_channels": (0, 2, 6, 10, 11),
                        "_lot7p_gf1_scale_table": (0, 4, 508)}
             # 9.5b normalizes the patch, initializer and installer addends
             # into bindings. The 10.5 objects keep them in the code.

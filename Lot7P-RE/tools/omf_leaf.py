@@ -2479,6 +2479,8 @@ GF1_VIBRATO_TICK = "lot7p_do_note_vibrato_"
 GF1_CALC_VIBRATO = "lot7p_calculate_vibrato_"
 GF1_NOTE_INIT = "lot7p_gf1_note_init_"
 GF1_BEND = "lot7p_channel_pitch_bend_"
+GF1_CHANNEL_BALANCE = "lot7p_set_channel_balance_"
+GF1_CHANNEL_VOLUME = "lot7p_change_channel_volume_"
 GF1_SYNTH_VOLUME = "lot7p_change_synth_volume_"
 GF1_CALC_FC = "lot7p_calculate_frequency_"
 GF1_SCALE_NOTE = "lot7p_scaled_frequency_"
@@ -2496,6 +2498,8 @@ GF1_NOTES = {
     "music_operation_320b4": GF1_CALC_VIBRATO,
     "music_operation_316d0": GF1_NOTE_INIT,
     "music_operation_31c60": GF1_BEND,
+    "music_operation_3395c": GF1_CHANNEL_BALANCE,
+    "music_operation_31be0": GF1_CHANNEL_VOLUME,
     "music_operation_31d34": GF1_SYNTH_VOLUME,
     "music_operation_32344": GF1_CALC_FC,
     "music_operation_32384": GF1_SCALE_NOTE,
@@ -2509,7 +2513,8 @@ GF1_NOTES = {
     "music_operation_33908": GF1_FORGET_PATCH,
     "music_operation_33a00": GF1_SILENCE_CHANNEL,
 }
-GF1_NOTE_LOOPS = (GF1_NOTE_INIT, GF1_BEND, GF1_SYNTH_VOLUME, GF1_VIBRATO_TICK, GF1_SCALE_NOTE, GF1_VOICE_STATUS,
+GF1_NOTE_LOOPS = (GF1_NOTE_INIT, GF1_BEND, GF1_CHANNEL_BALANCE, GF1_CHANNEL_VOLUME, GF1_SYNTH_VOLUME,
+                  GF1_VIBRATO_TICK, GF1_SCALE_NOTE, GF1_VOICE_STATUS,
                   GF1_NOTE_STATUS, GF1_WAIT_NOTE_VOICE, GF1_STOP_NOTE, GF1_SUSTAIN, GF1_FORGET_PATCH,
                   GF1_SILENCE_CHANNEL)
 GF1_DETECT = "lot7p_gf1_detect_card_"
@@ -2658,6 +2663,8 @@ GF1_HEADERS = {
     GF1_CALC_VIBRATO: ("gf1note.h",),
     GF1_NOTE_INIT: ("gf1note.h",),
     GF1_BEND: ("voiceirq.h", "voiceio.h", "gf1note.h"),
+    GF1_CHANNEL_VOLUME: ("voiceirq.h", "gf1note.h", "gfscan.h"),
+    GF1_CHANNEL_BALANCE: ("voiceirq.h", "voiceio.h", "gf1note.h", "gfscan.h"),
     GF1_SYNTH_VOLUME: ("voiceirq.h", "gf1note.h"),
     GF1_CALC_FC: ("voiceirq.h",),
     GF1_SCALE_NOTE: ("gf1note.h",),
@@ -2743,7 +2750,8 @@ def gf1_voice_operands(*groups):
 # Watcom sign-extends a layer by loading the dword two bytes before
 # the selected short and shifting it right 16 bits.
 GF1_ADDENDS = {"STATE_F55AF": 19, "STATE_F5ABD": 1, "STATE_F5ABE": 2,
-               "STATE_F59BA": -2, "STATE_F5B3E": 2, "STATE_F5B47": 11,
+               "STATE_F59BA": -2, "STATE_F5B3D": 1, "STATE_F5B3E": 2,
+               "STATE_F5B46": 10, "STATE_F5B47": 11,
                "STATE_34EC": 4, "STATE_36E4": 508,
                "VOICE_CALLBACK_SLOT_0": 4, "VOICE_CALLBACK_SLOT_1": 8,
                "VOICE_CALLBACK_SLOT_2": 12, "VOICE_CALLBACK_SLOT_3": 16,
@@ -2781,7 +2789,9 @@ GF1_OPERANDS = {
     "STATE_32E4": ("abs32", "voice_page_port", "runtime_voice_music_fpu_data"),
     "MUSIC_CHANNELS": ("abs32", "note_voices", "music_operation_316d0"),
     "STATE_F5B3C": ("abs32", "note_channels", "music_operation_316d0"),
+    "STATE_F5B3D": ("abs32", "note_channels", "music_operation_316d0"),
     "STATE_F5B3E": ("abs32", "note_channels", "music_operation_316d0"),
+    "STATE_F5B46": ("abs32", "note_channels", "music_operation_316d0"),
     "STATE_F5B47": ("abs32", "note_channels", "music_operation_316d0"),
     "STATE_F5D7C": ("abs32", "gf1_synth_volume", "music_operation_316d0"),
     "STATE_F5D80": ("abs32", "vibrato_voice_count", "music_operation_316d0"),
@@ -2983,6 +2993,19 @@ GF1_MODULES = {
             ("MUSIC_CHANNELS", (23,)), ("STATE_F5B3C", (69,)), ("STATE_F5D7C", (151,)),
             ("STATE_F5D80", (158,)), ("FUNCTION_23A30", (168,)), ("CODE_33424", (173,)),
             ("FUNCTION_3564C", (178,)), ("CODE_3338C", (187,)), ("FUNCTION_35614", (192,))), "lot7p_gf1_note_init_end_"),
+    GF1_CHANNEL_BALANCE: (
+        CodeDigest(164, "ab1c936e69df79870f4b0b64ae7e485b48424e01e930d82e5cb31925a62bdf68"),
+        gf1_voice_operands(
+            ("STATE_F5B46", (32, 54)), ("MUSIC_CHANNELS", (43,)), ("VOICE_ENTER_CRITICAL", (62,)),
+            ("VOICE_SELECT_PORT", (88,)), ("WRITE_PORT_BYTE", (93, 111, 126)), ("VOICE_REGISTER_PORT", (106,)),
+            ("VOICE_DATA_PORT", (121,)), ("VOICE_COUNT", (138,)), ("VOICE_LEAVE_CRITICAL", (147,))),
+        "lot7p_balance_end_"),
+    GF1_CHANNEL_VOLUME: (
+        CodeDigest(128, "8d45487fc3cf699b16a976a5001d8abc266502b8b246362708bc4f751ea2780f"),
+        gf1_voice_operands(
+            ("VOICE_ENTER_CRITICAL", (43,)), ("MUSIC_CHANNELS", (57,)), ("STATE_F5B3D", (66,)),
+            ("MUSIC_OPERATION_317A8", (91,)), ("STATE_F5DA0", (103,)), ("VOICE_LEAVE_CRITICAL", (112,))),
+        "lot7p_channel_volume_end_"),
     GF1_SYNTH_VOLUME: (
         CodeDigest(168, "3fb3ecd726b560ace167c8805a01ddbaac1b7ad7c2c033916bc330fd9277166b"),
         gf1_voice_operands(
@@ -3688,7 +3711,7 @@ class VibratoFragment(SwitchTableFragment):
 
 def gf1_record_shape(symbol, candidate=None):
     cuts = {GF1_VIBRATO_TICK: (173,), GF1_CALC_VIBRATO: (173, 345),
-            GF1_NOTE_INIT: (172,), GF1_BEND: (144,), GF1_SYNTH_VOLUME: (148,),
+            GF1_NOTE_INIT: (172,), GF1_BEND: (144,), GF1_SYNTH_VOLUME: (148,), GF1_CHANNEL_BALANCE: (142,),
             GF1_STOP_NOTE_VOICE: (157,), GF1_VOICE_STATUS: (86,), GF1_WAIT_NOTE_VOICE: (129,),
             GF1_ADDRESS: (128,), GF1_FREQUENCY: (141,), GF1_CONTROL: (173, 345),
             GF1_REQUEST: (172,),
