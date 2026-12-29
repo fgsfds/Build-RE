@@ -526,12 +526,15 @@ frontend : front.exe .SYMBOLIC
 GRAPHDEP = rtgraph.lib
 GRAPHLIB = library rtgraph.lib
 
-GRAPHFLAGS = /3r /s /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text
+GRAPHBASE = /s /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text
+GRAPHFLAGS = /3r $(GRAPHBASE)
 
 svgainfo.obj : svgainfo.c
     $(CC105) svgainfo.c $(GRAPHFLAGS) /orls /nm=svgainfor /fo=$@
 grsvga.obj : grsvga.c
     $(CC105) grsvga.c $(GRAPHFLAGS) /orls /nm=grsvgar /fo=$@
+grcga.obj : grcga.c pixregs.h
+    $(CC105) grcga.c /4r $(GRAPHBASE) /ors /nm=grcgar /fo=$@
 setrows.obj : setrows.c
     $(CC105) setrows.c $(GRAPHFLAGS) /oars /nm=setrowsr /fo=$@
 outtext.obj : outtext.c
@@ -625,7 +628,8 @@ sysmtype.obj : sysmtype.c
 rtgraph.lib : svgainfo.obj grsvga.obj setrows.obj outtext.obj gclipwr.obj gspan.obj gclrect.obj txtchr.obj txtscrl.obj &
     txtpos.obj txtcolor.obj txtwind.obj txtclear.obj txtcurs.obj gkernel.obj &
     chsize.obj txorient.obj txpath.obj chspace.obj txalign.obj gfxcolor.obj bkgcolor.obj &
-    gfxfill.obj oldpal.obj drawact.obj gfxblock.obj gsetclip.obj gfxdev.obj vpbits.obj palrepl.obj sysmtype.obj rtgraph.lst
+    gfxfill.obj oldpal.obj drawact.obj gfxblock.obj gsetclip.obj gfxdev.obj vpbits.obj palrepl.obj sysmtype.obj &
+    grcga.obj rtgraph.lst
     $(AR) $@ /n /b @rtgraph.lst
 !else
 GRAPHDEP =

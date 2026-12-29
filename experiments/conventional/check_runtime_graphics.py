@@ -59,37 +59,57 @@ for name, module, _, address, size, fixups, sites in STATE:
     RANGES += ((address, size, sites),)
     MODULE_NAMES[name] = module
 
+MEMBERS += (('grcga', (('graph_text', 389, 22), ('_DATA', 240, 44))),)
+RANGES += ((0x70064, 389, 18),)
+DATA_MEMBERS = [i for i, (_, parts) in enumerate(MEMBERS, 1) if any(s[0] == '_DATA' for s in parts)]
+# Device table size, address in the demo, private references from CODE and DATA.
+DRIVERS = {'grsvga': (580, 0x97148, 5, 22), 'grcga': (240, 0x96d74, 0, 14)}
+
 PROVIDERS = ('outtextr', 'textposr', 'bkcolorr', 'textcolr', 'textwindr', 'clearscrr',
-             'dispcursr', 'scrollwr', 'putcharr', 'devutilsr', 'grsvgar', 'setrowsr', 'sysmtyper',
+             'dispcursr', 'scrollwr', 'putcharr', 'devutilsr', 'grcgar', 'grsvgar', 'setrowsr', 'sysmtyper',
              'setchsizr', 'settxtorr', 'settxpthr', 'setchspcr', 'settxtalr', 'clipr',
              'remappalr', 'cnvcolorr', 'plotactnr', 'fillmaskr', 'colorr', 'l1blockr',
              'imagesizr', 'l1liner', 'svgainfor', 'l1fillr', 'l1clipr', 'l0drwlinr')
 
 
-def check_device(code, data, demo):
+def check_device(name, code, data, demo):
     """The driver exports only DATA. Require the private references in both directions."""
     body, = code['placements']
     table, = data['placements']
+    size, address, code_refs, data_refs = DRIVERS[name]
+    callbacks = 44 if name == 'grcga' else 112
     require(code['member'] == data['member'] and code['sha256'] == data['sha256'] and
-            (data['segment']['name'], data['segment']['size'], data['literal_bytes']) == ('_DATA', 580, 132)
-            and len(table['bindings']) == 112 and (not demo or table['address'] == 0x97148),
-            'Changed Super VGA device data')
+            (data['segment']['name'], data['segment']['size'], data['literal_bytes']) ==
+            ('_DATA', size, size - 4 * callbacks)
+            and len(table['bindings']) == callbacks and (not demo or table['address'] == address),
+            f'Changed {name} device data')
     for part, peer, obj in ((body, table, 2), (table, body, 1)):
         companion, = part['companions']
         require((companion['status'], companion['input'], companion['object'], companion['offset']) ==
-                ('matched_segment', obj, obj, peer['offset']), 'Missing direct Super VGA segment link')
+                ('matched_segment', obj, obj, peer['offset']), f'Missing direct {name} segment link')
     private = {p['name']: (p['segment'], p['offset']) for p in code['publics'] if p['local']}
     bases = {code['segment']['segment']: (1, body['offset']), data['segment']['segment']: (2, table['offset'])}
-    for pos, count in ((body, 5), (table, 22)):
+    for pos, count in ((body, code_refs), (table, data_refs)):
         local = [b for b in pos['bindings'] if b['target'].get('local')]
-        require(len(local) == count, 'Changed private Super VGA reference count')
+        require(len(local) == count, f'Changed private {name} reference count')
         for b in local:
             segment, delta = private[b['target']['external']]
             obj, start = bases[segment]
             require((b['object'], b['offset']) == (obj, start + delta + b['addend']),
-                    'Changed private Super VGA destination')
+                    f'Changed private {name} destination')
     require(all(b['object'] == 1 and not b['relative'] for b in table['bindings']),
             'Device callbacks must point to CODE')
+    if name == 'grcga':
+        publics = [(p['name'], p['offset']) for p in data['publics'] if not p['local']]
+        require(publics == [('__GrCGA_4', 0), ('__GrCGA_6', 80), ('__TextDevice', 160)] and
+                [b['site'] for b in table['bindings']] == list(range(0, 176, 4)),
+                'Changed CGA device boundaries or text callback extent')
+        require([(b['site'], b['offset'] - body['offset']) for b in table['bindings']
+                 if b['target'].get('local')] ==
+                [(0, 0), (4, 123), (8, 123), (12, 123), (16, 250),
+                 (80, 0), (84, 123), (88, 123), (92, 123), (96, 124),
+                 (160, 359), (164, 123), (168, 123), (172, 123)],
+                'Changed CGA setup, text initialization or shared no-op callback')
 
 
 def verify(stage, rekit, reference, controls, digest, *, control=None, watcom95=False):
@@ -100,7 +120,7 @@ def verify(stage, rekit, reference, controls, digest, *, control=None, watcom95=
     # The pinned 10.0a library is already present for the remaining providers.
     check_sections(stage, rekit, stage / 'lib386/dos/graph.lib', MEMBERS,
                    (50, 54, 104, 116, 124, 71, 130, 111, 107, 95, 96, 94, 153, 147, 73)
-                   + tuple(row[2] for row in STATE))
+                   + tuple(row[2] for row in STATE) + (57,))
     # The linker can accept either producer. Identify the 9.5b build by
     # its complete object, including both local entry definitions.
     original, = report(rekit, 'omf-candidates', reference, stage / 'lib386/dos/graph.lib',
@@ -121,14 +141,15 @@ def verify(stage, rekit, reference, controls, digest, *, control=None, watcom95=
     def placements(file, demo):
         opts = (['--compare-providers', image] if demo else
                 ['--wlink-map', link, '--require-clean-map', '--require-all-members'])
-        proof = report(rekit, 'omf-candidates', file, archive, '--with-data-members', '2', '_DATA', '2,24,30',
+        selection = ','.join(map(str, DATA_MEMBERS))
+        proof = report(rekit, 'omf-candidates', file, archive, '--with-data-members', '2', '_DATA', selection,
                        archive, '--peer-companions', '--peer-fields', '--min-literal-bytes', '3', *opts)
         code, data = proof['inputs']
         require(proof['image_sha256'] == (DEMO if demo else digest) and not proof['correlations']['conflicts']
-                and code['sha256'] == data['sha256'] and data['selected_members'] == [2, 24, 30]
+                and code['sha256'] == data['sha256'] and data['selected_members'] == DATA_MEMBERS
                 and proof['peer_fields']['narrowed'] == 3 and not proof['correlations']['competing_starts'],
                 'Changed graphics inputs or conflicting claims')
-        for source, n in ((code, len(MEMBERS)), (data, 3)):
+        for source, n in ((code, len(MEMBERS)), (data, len(DATA_MEMBERS))):
             counts = source['counts']
             require(not source['skipped'] and counts['archive_members'] == len(MEMBERS) and
                     counts['modules'] == counts['compared'] == counts['placements'] == n,
@@ -152,8 +173,9 @@ def verify(stage, rekit, reference, controls, digest, *, control=None, watcom95=
                 pool, = pos['companions']
                 require((pool['status'], pool['object'], pool['segment']['name'], pool['segment']['size']) ==
                         ('bytes_equal', 2, 'CONST', 27), 'Changed adapter constants')
-            elif name == 'grsvga':
-                check_device(match, data['matches'][0], demo)
+            elif name in DRIVERS:
+                payload, = [m for m in data['matches'] if m['member']['ordinal'] == index]
+                check_device(name, match, payload, demo)
             elif name in PALETTE:
                 length, expected = PALETTE[name]
                 companion, = pos['companions']
@@ -271,17 +293,17 @@ def verify(stage, rekit, reference, controls, digest, *, control=None, watcom95=
         if demo:
             info = proof['provider_comparison']
             require(info['equal'] and info['control_sha256'] == digest and
-                    (info['external_names'], info['providers']) == (144, 143) and
+                    (info['external_names'], info['providers']) == (167, 166) and
                     [s['references'] for s in info['shared']] == [['_PageCirrus_', '_PageParadise_']],
                     'Changed graphics providers or shared page callbacks')
         else:
             info = proof['wlink_map']
             require(not info['diagnostics'] and
-                    (info['public_names'], info['referenced_names'], info['supported_placements']) == (66, 144, 34),
+                    (info['public_names'], info['referenced_names'], info['supported_placements']) == (69, 167, 36),
                     'Incomplete graphics map')
         return addresses
 
     return dict(linked=placements(image, False), demo=placements(reference, True),
                 code=sum(n for _, n, _ in RANGES), absolute=sum(n for _, _, n in RANGES),
                 relative=sum(s[0][2] for _, s in MEMBERS) - sum(n for _, _, n in RANGES),
-                initialized=675, callbacks=112)
+                initialized=915, callbacks=156)
