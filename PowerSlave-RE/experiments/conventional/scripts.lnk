@@ -1,0 +1,6 @@
+system dos4g
+name scripts.exe
+option map=scripts.map,verbose
+option nodefaultlibs
+file zone.obj,wad.obj,util_lib.obj,scriplib.obj,mactrand.obj,file_lib.obj,crc.obj,sctest.obj
+library tables.lib,clib3r.lib,math387r.lib,emu387.lib

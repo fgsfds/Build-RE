@@ -1,0 +1,25 @@
+{
+  "format_version": 1,
+  "owner": "ailxmidi.c",
+  "symbol": "_GTL_prefix",
+  "element_type": "char",
+  "count": 128,
+  "initial_text": "SAMPLE",
+  "releases": {
+    "powerslave-us-retail": {
+      "offset": 48876,
+      "size": 128,
+      "sha256": "826fbe21e883f19739b098a69cd3c5a8193b4dc2bbb07f2dfb922be8cdc6e19d"
+    },
+    "exhumed-eu-retail": {
+      "offset": 48436,
+      "size": 128,
+      "sha256": "826fbe21e883f19739b098a69cd3c5a8193b4dc2bbb07f2dfb922be8cdc6e19d"
+    },
+    "powerslave-1996-09-24-modified": {
+      "offset": 49368,
+      "size": 128,
+      "sha256": "826fbe21e883f19739b098a69cd3c5a8193b4dc2bbb07f2dfb922be8cdc6e19d"
+    }
+  }
+}

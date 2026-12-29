@@ -1,0 +1,6 @@
+system dos4g
+name calendar.exe
+option map=calendar.map,verbose
+option nodefaultlibs
+file timetest.obj
+library rtcal.lib,clib3r.lib

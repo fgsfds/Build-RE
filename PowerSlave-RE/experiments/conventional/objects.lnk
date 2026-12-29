@@ -1,0 +1,6 @@
+system dos4g
+name objects.exe
+option map=objects.map,verbose
+option nodefaultlibs
+file object.obj,objtest.obj
+library clib3r.lib

@@ -1,0 +1,2848 @@
+# Reconstructed move.c module; original Watcom register calling convention.
+.intel_syntax noprefix
+.intel_mnemonic
+.code32
+.text
+.globl ps_module_start, ps_module_end
+ps_module_start:
+lsqrt_:
+    push ebx
+    push ecx
+    push edx
+    mov edx, eax
+    lea ebx, [edx - 0x40000000]
+    xor eax, eax
+    test ebx, ebx
+    jl move_at_0018
+    {noimm8s} mov eax, 0x8000
+    mov edx, ebx
+move_at_0018:
+    mov ebx, eax
+    shl ebx, 0xf
+    mov ecx, edx
+    {noimm8s} add ebx, 0x10000000
+    sub ecx, ebx
+    mov ebx, ecx
+    test ecx, ecx
+    jl move_at_0034
+    mov edx, ecx
+    {noimm8s} add eax, 0x4000
+move_at_0034:
+    mov ebx, eax
+    shl ebx, 0xe
+    mov ecx, edx
+    {noimm8s} add ebx, 0x4000000
+    sub ecx, ebx
+    mov ebx, ecx
+    test ecx, ecx
+    jl move_at_0050
+    mov edx, ecx
+    {noimm8s} add eax, 0x2000
+move_at_0050:
+    mov ebx, eax
+    shl ebx, 0xd
+    mov ecx, edx
+    {noimm8s} add ebx, 0x1000000
+    sub ecx, ebx
+    mov ebx, ecx
+    test ecx, ecx
+    jl move_at_006c
+    mov edx, ecx
+    {noimm8s} add eax, 0x1000
+move_at_006c:
+    mov ebx, eax
+    shl ebx, 0xc
+    mov ecx, edx
+    {noimm8s} add ebx, 0x400000
+    sub ecx, ebx
+    mov ebx, ecx
+    test ecx, ecx
+    jl move_at_0088
+    mov edx, ecx
+    {noimm8s} add eax, 0x800
+move_at_0088:
+    mov ebx, eax
+    shl ebx, 0xb
+    mov ecx, edx
+    {noimm8s} add ebx, 0x100000
+    sub ecx, ebx
+    mov ebx, ecx
+    test ecx, ecx
+    jl move_at_00a4
+    mov edx, ecx
+    {noimm8s} add eax, 0x400
+move_at_00a4:
+    mov ebx, eax
+    shl ebx, 0xa
+    mov ecx, edx
+    {noimm8s} add ebx, 0x40000
+    sub ecx, ebx
+    mov ebx, ecx
+    test ecx, ecx
+    jl move_at_00c0
+    mov edx, ecx
+    {noimm8s} add eax, 0x200
+move_at_00c0:
+    mov ebx, eax
+    shl ebx, 9
+    mov ecx, edx
+    {noimm8s} add ebx, 0x10000
+    sub ecx, ebx
+    mov ebx, ecx
+    test ecx, ecx
+    jl move_at_00dc
+    mov edx, ecx
+    {noimm8s} add eax, 0x100
+move_at_00dc:
+    mov ebx, eax
+    shl ebx, 8
+    mov ecx, edx
+    {noimm8s} add ebx, 0x4000
+    sub ecx, ebx
+    mov ebx, ecx
+    test ecx, ecx
+    jl move_at_00f8
+    mov edx, ecx
+    {noimm8s} add eax, 0x80
+move_at_00f8:
+    mov ebx, eax
+    shl ebx, 7
+    mov ecx, edx
+    {noimm8s} add ebx, 0x1000
+    sub ecx, ebx
+    mov ebx, ecx
+    test ecx, ecx
+    jl move_at_0112
+    mov edx, ecx
+    add eax, 0x40
+move_at_0112:
+    mov ebx, eax
+    shl ebx, 6
+    mov ecx, edx
+    {noimm8s} add ebx, 0x400
+    sub ecx, ebx
+    mov ebx, ecx
+    test ecx, ecx
+    jl move_at_012c
+    mov edx, ecx
+    add eax, 0x20
+move_at_012c:
+    mov ebx, eax
+    shl ebx, 5
+    mov ecx, edx
+    {noimm8s} add ebx, 0x100
+    sub ecx, ebx
+    mov ebx, ecx
+    test ecx, ecx
+    jl move_at_0146
+    mov edx, ecx
+    add eax, 0x10
+move_at_0146:
+    mov ebx, eax
+    shl ebx, 4
+    mov ecx, edx
+    add ebx, 0x40
+    sub ecx, ebx
+    mov ebx, ecx
+    test ecx, ecx
+    jl move_at_015d
+    mov edx, ecx
+    add eax, 8
+move_at_015d:
+    mov ebx, eax
+    shl ebx, 3
+    mov ecx, edx
+    add ebx, 0x10
+    sub ecx, ebx
+    mov ebx, ecx
+    test ecx, ecx
+    jl move_at_0174
+    mov edx, ecx
+    add eax, 4
+move_at_0174:
+    mov ebx, eax
+    shl ebx, 2
+    mov ecx, edx
+    add ebx, 4
+    sub ecx, ebx
+    mov ebx, ecx
+    test ecx, ecx
+    jl move_at_018b
+    mov edx, ecx
+    add eax, 2
+move_at_018b:
+    lea ebx, [eax + eax + 1]
+    sub edx, ebx
+    test edx, edx
+    jl move_at_0196
+    inc eax
+move_at_0196:
+    pop edx
+    pop ecx
+    pop ebx
+    ret
+MoveThings_:
+    push edx
+    call UndoFlashes_
+    call DoLights_
+    mov dx, word ptr [_nFreeze]
+    test dx, dx
+    jne move_at_01bd
+    call ExecObjects_
+    call CleanRunRecs_
+    jmp move_at_01cf
+move_at_01bd:
+    movsx eax, dx
+    cmp eax, 1
+    je move_at_01ca
+    cmp eax, 2
+    jne move_at_01cf
+move_at_01ca:
+    call DoSpiritHead_
+move_at_01cf:
+    call MoveStatus_
+    call DoBubbleMachines_
+    call DoDrips_
+    call DoMovingSects_
+    call DoRegenerates_
+    xor eax, eax
+    pop edx
+    ret
+ResetMoveFifo_:
+    push edx
+    mov eax, dword ptr [_totalclock]
+    xor edx, edx
+    mov dword ptr [_localclock], eax
+    mov dword ptr [_movefifoend], edx
+    mov dword ptr [_movefifopos], edx
+    pop edx
+    ret
+clipwall_:
+    push esi
+    push edi
+    push ebp
+    push eax
+    mov edi, edx
+    mov edx, ecx
+    mov eax, ecx
+    sar edx, 0x1f
+    {load} sub eax, edx
+    sar eax, 1
+    mov edx, eax
+    movsx eax, bx
+    shl eax, 5
+    mov ebx, dword ptr [eax + _wall]
+    mov ecx, dword ptr [eax + _wall + 4]
+    movsx eax, word ptr [eax + _wall + 8]
+    shl eax, 5
+    mov esi, dword ptr [eax + _wall]
+    mov eax, dword ptr [eax + _wall + 4]
+    cmp ebx, esi
+    jle move_at_024c
+    mov ebp, ebx
+    mov ebx, esi
+    mov esi, ebp
+move_at_024c:
+    cmp ecx, eax
+    jle move_at_0256
+    mov ebp, ecx
+    mov ecx, eax
+    mov eax, ebp
+move_at_0256:
+    mov ebp, dword ptr [esp]
+    add ebp, edx
+    cmp ebx, ebp
+    jg move_at_027c
+    mov ebx, dword ptr [esp]
+    sub ebx, edx
+    cmp ebx, esi
+    jg move_at_027c
+    lea ebx, [edi + edx]
+    cmp ebx, ecx
+    jl move_at_027c
+    sub edi, edx
+    cmp edi, eax
+    jg move_at_027c
+    {noimm8s} mov eax, 1
+    jmp move_at_027e
+move_at_027c:
+    xor eax, eax
+move_at_027e:
+    test eax, eax
+    setne al
+    xor ah, ah
+    add esp, 4
+    pop ebp
+    pop edi
+    pop esi
+    ret
+BuildNear_:
+    push esi
+    push edi
+    push ebp
+    sub esp, 0xc
+    push eax
+    mov ebp, edx
+    mov dword ptr [esp + 4], ebx
+    mov word ptr [_NearSector], cx
+    xor edx, edx
+    {noimm8s} mov ecx, 1
+    mov word ptr [_NearCount], dx
+    mov dword ptr [esp + 8], edx
+    mov word ptr [_NearCount], cx
+move_at_02b9:
+    mov eax, dword ptr [esp + 8]
+    cmp ax, word ptr [_NearCount]
+    {disp32} jge move_at_037b
+    cwde
+    movsx eax, word ptr [eax*2 + _NearSector]
+    imul eax, eax, 0x25
+    mov si, word ptr [eax + _sector]
+    mov ax, word ptr [eax + _sector + 2]
+    mov dword ptr [esp + 0xc], eax
+move_at_02e8:
+    mov edi, dword ptr [esp + 0xc]
+    dec edi
+    mov dword ptr [esp + 0xc], edi
+    test di, di
+    {disp32} jl move_at_0372
+    movsx ebx, si
+    shl ebx, 5
+    mov bx, word ptr [ebx + _wall + 10]
+    test bx, bx
+    jl move_at_036c
+    mov cx, word ptr [_NearCount]
+    xor eax, eax
+    jmp move_at_0325
+move_at_0317:
+    movsx edx, ax
+    cmp bx, word ptr [edx*2 + _NearSector]
+    je move_at_032a
+    inc eax
+move_at_0325:
+    cmp ax, cx
+    jl move_at_0317
+move_at_032a:
+    cmp ax, word ptr [_NearCount]
+    jl move_at_036c
+    mov ecx, dword ptr [esp + 4]
+    mov eax, dword ptr [esp]
+    movsx edi, si
+    mov edx, ebp
+    mov ebx, edi
+    call clipinsidebox_
+    test eax, eax
+    je move_at_036c
+    mov ax, word ptr [_NearCount]
+    shl edi, 5
+    movsx edx, ax
+    mov bx, word ptr [edi + _wall + 10]
+    inc eax
+    mov word ptr [edx*2 + _NearSector], bx
+    mov word ptr [_NearCount], ax
+move_at_036c:
+    inc esi
+    {disp32} jmp move_at_02e8
+move_at_0372:
+    inc dword ptr [esp + 8]
+    {disp32} jmp move_at_02b9
+move_at_037b:
+    add esp, 0x10
+    pop ebp
+    pop edi
+    pop esi
+    ret
+BelowNear_:
+    push ebx
+    push ecx
+    push edx
+    push esi
+    push edi
+    push ebp
+    sub esp, 0xc
+    movsx ebp, ax
+    imul ebp, ebp, 0x2b
+    {noimm8s} add ebp, OFFSET FLAT:_sprite
+    mov ax, word ptr [ebp + 0x21]
+    mov dword ptr [esp + 8], eax
+    mov eax, dword ptr [ebp + 8]
+    mov dword ptr [esp + 4], eax
+    mov eax, dword ptr [_lohit]
+    {noimm8s} and eax, 0xc000
+    {noimm8s} cmp eax, 0xc000
+    jne move_at_03d4
+    mov edi, dword ptr [_lohit]
+    {noimm8s} and edi, 0x3fff
+    imul edi, edi, 0x2b
+    mov dword ptr [esp], eax
+    mov edi, dword ptr [edi + _sprite + 8]
+    {disp32} jmp move_at_045f
+move_at_03d4:
+    movsx ecx, word ptr [esp + 8]
+    mov eax, ecx
+    shl eax, 3
+    add eax, ecx
+    mov ebx, dword ptr [ecx*4 + _SectDepth]
+    mov edi, dword ptr [ecx + eax*4 + _sector + 16]
+    {noimm8s} mov ecx, 0x20000
+    add edi, ebx
+    mov bx, word ptr [_NearCount]
+    mov dword ptr [esp], ecx
+    test bx, bx
+    jle move_at_045f
+    xor ebx, ebx
+    jmp move_at_0456
+move_at_0408:
+    movsx eax, bx
+    mov ax, word ptr [eax*2 + _NearSector]
+move_at_0413:
+    test ax, ax
+    jl move_at_0425
+    mov edx, eax
+    cwde
+    mov ax, word ptr [eax*4 + _SectBelow]
+    jmp move_at_0413
+move_at_0425:
+    movsx eax, dx
+    imul esi, eax, 0x25
+    mov ecx, eax
+    shl ecx, 2
+    mov eax, dword ptr [esi + _sector + 16]
+    add eax, dword ptr [ecx + _SectDepth]
+    mov esi, dword ptr [esp + 4]
+    mov ecx, eax
+    sub eax, esi
+    test eax, eax
+    jge move_at_0455
+    {noimm8s} cmp eax, 0xffffec00
+    jl move_at_0455
+    mov edi, ecx
+    mov dword ptr [esp + 8], edx
+move_at_0455:
+    inc ebx
+move_at_0456:
+    cmp bx, word ptr [_NearCount]
+    jl move_at_0408
+move_at_045f:
+    cmp edi, dword ptr [ebp + 8]
+    jge move_at_0485
+    mov eax, dword ptr [esp + 8]
+    mov dword ptr [ebp + 8], edi
+    mov word ptr [_overridesect], ax
+    {noimm8s} mov esi, 1
+    {noimm8s} mov word ptr [ebp + 0x1d], 0
+    mov word ptr [_bTouchFloor], si
+    jmp move_at_048a
+move_at_0485:
+    xor edx, edx
+    mov dword ptr [esp], edx
+move_at_048a:
+    mov eax, dword ptr [esp]
+    add esp, 0xc
+move_at_0490:
+    pop ebp
+    pop edi
+    pop esi
+    pop edx
+    pop ecx
+    pop ebx
+    ret
+AboveNear_:
+    push ebx
+    push ecx
+    push edx
+    push esi
+    push ebp
+    cwde
+    imul eax, eax, 0x2b
+    movsx ecx, word ptr [eax + _sprite + 33]
+    mov esi, dword ptr [eax + _sprite + 8]
+    mov eax, ecx
+    shl eax, 3
+    add eax, ecx
+    mov bx, word ptr [_NearCount]
+    mov ecx, dword ptr [ecx + eax*4 + _sector + 12]
+    test bx, bx
+    jle move_at_0518
+    xor ebx, ebx
+    jmp move_at_050f
+move_at_04cb:
+    movsx eax, bx
+    mov ax, word ptr [eax*2 + _NearSector]
+move_at_04d6:
+    test ax, ax
+    jl move_at_04e8
+    mov edx, eax
+    cwde
+    mov ax, word ptr [eax*4 + _SectAbove]
+    jmp move_at_04d6
+move_at_04e8:
+    movsx eax, bx
+    {noimm8s} cmp dword ptr [eax*4 + _NearFar], 0x7f8
+    jge move_at_050e
+    movsx eax, dx
+    imul eax, eax, 0x25
+    mov ebp, dword ptr [eax + _sector + 12]
+    cmp esi, ebp
+    jl move_at_050e
+    cmp ecx, ebp
+    jge move_at_050e
+    mov ecx, ebp
+move_at_050e:
+    inc ebx
+move_at_050f:
+    cmp bx, word ptr [_NearCount]
+    jl move_at_04cb
+move_at_0518:
+    mov eax, ecx
+    pop ebp
+    pop esi
+    pop edx
+    pop ecx
+    pop ebx
+    ret
+movespritez_:
+    push esi
+    push edi
+    push ebp
+    sub esp, 0x14
+    push eax
+    push edx
+    push ebx
+    cwde
+    imul eax, eax, 0x2b
+    {noimm8s} mov esi, OFFSET FLAT:_sprite
+    add esi, eax
+    mov ax, word ptr [esi + 0x21]
+    mov dword ptr [esp + 0x1c], eax
+    mov word ptr [_overridesect], ax
+    mov edi, eax
+    mov ax, word ptr [esi + 0xc]
+    mov dword ptr [esp + 0x18], eax
+    and al, 0xfe
+    movsx ebx, word ptr [esi + 0x21]
+    mov word ptr [esi + 0xc], ax
+    mov bx, word ptr [ebx*2 + _SectFlag]
+    mov eax, ebx
+    xor al, bl
+    and ah, 0x20
+    xor edx, edx
+    cwde
+    mov dword ptr [esp + 0x14], edx
+    test eax, eax
+    je move_at_0574
+    sar dword ptr [esp + 4], 1
+move_at_0574:
+    mov eax, dword ptr [esi + 8]
+    movsx edx, word ptr [esp + 0x1c]
+    mov dword ptr [esp + 0xc], eax
+    mov eax, edx
+    shl eax, 3
+    add eax, edx
+    shl eax, 2
+    add eax, edx
+    mov edx, dword ptr [eax + _sector + 16]
+    mov ebp, dword ptr [esp + 0xc]
+    mov dword ptr [esp + 0x10], edx
+    mov edx, dword ptr [esp + 4]
+    xor bl, bl
+    add ebp, edx
+    mov edx, dword ptr [esp]
+    mov eax, dword ptr [eax + _sector + 12]
+    sar edx, 1
+    and bh, 0x20
+    add eax, edx
+    movsx edx, bx
+    test edx, edx
+    je move_at_05bf
+    cmp ebp, eax
+    jge move_at_05bf
+    mov ebp, eax
+move_at_05bf:
+    movsx edx, word ptr [esi + 0x21]
+    imul eax, edx, 0x25
+    cmp ebp, dword ptr [eax + _sector + 16]
+    jle move_at_05f2
+    mov eax, edx
+    shl eax, 2
+    cmp dword ptr [eax + _SectBelow], 0
+    jl move_at_05f2
+    mov di, word ptr [eax + _SectBelow]
+    movsx eax, word ptr [esp + 8]
+    movsx edx, di
+    call mychangespritesect_
+    jmp move_at_05bf
+move_at_05f2:
+    cmp di, word ptr [esp + 0x1c]
+    je move_at_065d
+    movsx eax, di
+    mov dword ptr [esi + 8], ebp
+    mov ax, word ptr [eax*2 + _SectFlag]
+    xor al, al
+    and ah, 0x20
+    {noimm8s} and eax, 0xffff
+    {disp32} je move_at_068e
+    mov eax, dword ptr [_nLocalPlayer]
+    shl eax, 6
+    mov edx, dword ptr [esp + 8]
+    cmp dx, word ptr [eax + _PlayerList + 6]
+    jne move_at_063e
+    xor eax, eax
+    movsx edx, word ptr [esp + 8]
+    mov ax, word ptr [_StaticSound + 4]
+    call D3PlayFX_
+move_at_063e:
+    movsx eax, word ptr [esp + 8]
+    imul eax, eax, 0x2b
+    movsx edx, word ptr [eax + _sprite + 35]
+    cmp edx, 0x6b
+    jg move_at_068e
+    xor ecx, ecx
+    mov word ptr [eax + _sprite + 39], cx
+    jmp move_at_068e
+move_at_065d:
+    movsx eax, word ptr [esi + 0x21]
+    imul edx, eax, 0x25
+    cmp ebp, dword ptr [edx + _sector + 12]
+    jge move_at_068e
+    shl eax, 2
+    cmp dword ptr [eax + _SectAbove], 0
+    jl move_at_068e
+    mov di, word ptr [eax + _SectAbove]
+    movsx eax, word ptr [esp + 8]
+    movsx edx, di
+    call mychangespritesect_
+    jmp move_at_065d
+move_at_068e:
+    push 0
+    {noimm8s} push 0x80
+    {noimm8s} push OFFSET FLAT:_lohit
+    {noimm8s} push OFFSET FLAT:_sprfloor
+    movsx ecx, word ptr [esi + 0x21]
+    {noimm8s} push OFFSET FLAT:_hihit
+    mov ebx, dword ptr [esi + 8]
+    mov edx, dword ptr [esi + 4]
+    {noimm8s} push OFFSET FLAT:_sprceiling
+    mov eax, dword ptr [esi]
+    {noimm8s} sub ebx, 0x100
+    call getzrange_
+    mov edx, dword ptr [_lohit]
+    mov ecx, dword ptr [_sprfloor]
+    {noimm8s} and edx, 0xc000
+    mov eax, dword ptr [_sprceiling]
+    {noimm8s} cmp edx, 0xc000
+    je move_at_06ea
+    movsx edx, word ptr [esi + 0x21]
+    add ecx, dword ptr [edx*4 + _SectDepth]
+move_at_06ea:
+    cmp ebp, ecx
+    {disp32} jle move_at_081a
+    cmp dword ptr [esp + 4], 0
+    {disp32} jle move_at_0813
+    {noimm8s} mov word ptr [_bTouchFloor], 1
+    mov eax, dword ptr [_lohit]
+    {noimm8s} and eax, 0xc000
+    {noimm8s} cmp eax, 0xc000
+    {disp32} jne move_at_07ad
+    mov dx, word ptr [_lohit]
+    movsx eax, word ptr [esi + 0x23]
+    and dh, 0x3f
+    cmp eax, 0x64
+    jne move_at_0776
+    movsx ebp, dx
+    imul eax, ebp, 0x2b
+    mov bx, word ptr [eax + _sprite + 35]
+    test bx, bx
+    je move_at_0776
+    movsx eax, bx
+    cmp eax, 0x64
+    jge move_at_0776
+    mov eax, dword ptr [esp + 4]
+    sar eax, 9
+    test ax, ax
+    je move_at_0765
+    movsx edx, word ptr [esp + 8]
+    movsx ebx, ax
+    mov eax, ebp
+    add ebx, ebx
+    call DamageEnemy_
+move_at_0765:
+    mov eax, dword ptr [esp + 4]
+    mov ebx, eax
+    neg ebx
+    mov word ptr [esi + 0x1d], bx
+    {disp32} jmp move_at_0813
+move_at_0776:
+    movsx eax, dx
+    imul eax, eax, 0x2b
+    mov dx, word ptr [eax + _sprite + 35]
+    test dx, dx
+    je move_at_0792
+    movsx eax, dx
+    {noimm8s} cmp eax, 0xc7
+    jle move_at_079c
+move_at_0792:
+    or byte ptr [esp + 0x16], 2
+    {disp32} jmp move_at_080d
+move_at_079c:
+    mov ebp, dword ptr [esp + 0x14]
+    mov eax, dword ptr [_lohit]
+    or ebp, eax
+    mov dword ptr [esp + 0x14], ebp
+    jmp move_at_080d
+move_at_07ad:
+    movsx eax, word ptr [esi + 0x21]
+    cmp dword ptr [eax*4 + _SectBelow], -1
+    jne move_at_0813
+    or byte ptr [esp + 0x16], 2
+    mov dx, word ptr [eax*2 + _SectDamage]
+    test dx, dx
+    je move_at_080d
+    movsx eax, word ptr [esi + 0x27]
+    cmp eax, 0xf
+    jge move_at_07e6
+    movsx eax, word ptr [esp + 8]
+    call IgniteSprite_
+    {noimm8s} mov word ptr [esi + 0x27], 0x14
+move_at_07e6:
+    sar dx, 2
+    movsx eax, dx
+    mov edx, eax
+    sar edx, 2
+    sub eax, edx
+    mov edx, eax
+    test ax, ax
+    je move_at_080d
+    {noimm8s} mov edx, 0xffffffff
+    movsx ebx, ax
+    movsx eax, word ptr [esp + 8]
+    call DamageEnemy_
+move_at_080d:
+    {noimm8s} mov word ptr [esi + 0x1d], 0
+move_at_0813:
+    mov ebp, ecx
+    mov dword ptr [esi + 8], ecx
+    jmp move_at_0857
+move_at_081a:
+    mov ecx, dword ptr [esp]
+    mov edx, ebp
+    sub edx, ecx
+    cmp edx, eax
+    jge move_at_0857
+    mov edx, dword ptr [_hihit]
+    {noimm8s} and edx, 0xc000
+    {noimm8s} cmp edx, 0xc000
+    je move_at_0847
+    movsx edx, word ptr [esi + 0x21]
+    cmp dword ptr [edx*4 + _SectAbove], -1
+    jne move_at_0857
+move_at_0847:
+    mov dl, byte ptr [esp + 0x16]
+    mov ebp, dword ptr [esp]
+    or dl, 1
+    add ebp, eax
+    mov byte ptr [esp + 0x16], dl
+move_at_0857:
+    mov eax, dword ptr [esp + 0xc]
+    mov edx, dword ptr [esp + 0x10]
+    cmp eax, edx
+    jg move_at_08a3
+    cmp ebp, edx
+    jle move_at_08a3
+    movsx eax, word ptr [esp + 0x1c]
+    cmp dword ptr [eax*4 + _SectDepth], 0
+    jne move_at_0894
+    cmp di, word ptr [esp + 0x1c]
+    je move_at_08a3
+    movsx eax, di
+    mov ax, word ptr [eax*2 + _SectFlag]
+    xor al, al
+    and ah, 0x20
+    {noimm8s} and eax, 0xffff
+    je move_at_08a3
+move_at_0894:
+    movsx edx, word ptr [esp + 0x1c]
+    movsx eax, word ptr [esp + 8]
+    call BuildSplash_
+move_at_08a3:
+    mov eax, dword ptr [esp + 0x18]
+    mov word ptr [esi + 0xc], ax
+    movsx eax, word ptr [esi + 0x23]
+    mov dword ptr [esi + 8], ebp
+    cmp eax, 0x64
+    jne move_at_08ec
+    mov eax, dword ptr [esp + 0x30]
+    mov edx, eax
+    sar edx, 0x1f
+    {load} sub eax, edx
+    sar eax, 1
+    mov ebx, dword ptr [esp + 0x30]
+    movsx ecx, word ptr [esi + 0x21]
+    mov edx, dword ptr [esi + 4]
+    add ebx, eax
+    mov eax, dword ptr [esi]
+    call BuildNear_
+    movsx eax, word ptr [esp + 8]
+    mov esi, dword ptr [esp + 0x14]
+    call BelowNear_
+    or esi, eax
+    mov dword ptr [esp + 0x14], esi
+move_at_08ec:
+    mov eax, dword ptr [esp + 0x14]
+    add esp, 0x20
+move_at_08f3:
+    pop ebp
+    pop edi
+    pop esi
+    {noimm8s} ret 4
+GetSpriteHeight_:
+    push edx
+    imul eax, eax, 0x2b
+    {noimm8s} mov edx, OFFSET FLAT:_sprite
+    add edx, eax
+    movsx eax, word ptr [edx + 0x15]
+    movsx eax, word ptr [eax*2 + _tilesizy]
+    mov dl, byte ptr [edx + 0x12]
+    {noimm8s} and edx, 0xff
+    imul eax, edx
+    shl eax, 2
+    pop edx
+    ret
+movesprite_:
+    push esi
+    push edi
+    push ebp
+    sub esp, 0x2c
+    push eax
+    push edx
+    push ebx
+    mov ebp, ecx
+    cwde
+    imul esi, eax, 0x2b
+    xor edx, edx
+    {noimm8s} add esi, OFFSET FLAT:_sprite
+    mov word ptr [_bTouchFloor], dx
+    mov edx, dword ptr [esi]
+    mov dword ptr [esp + 0x1c], edx
+    mov edx, dword ptr [esi + 4]
+    mov dword ptr [esp + 0x14], edx
+    mov edx, dword ptr [esi + 8]
+    call GetSpriteHeight_
+    mov dword ptr [esp + 0x20], eax
+    movsx eax, byte ptr [esi + 0x10]
+    shl eax, 2
+    mov dword ptr [esp + 0x24], eax
+    mov ax, word ptr [esi + 0x21]
+    movsx ebx, ax
+    mov dword ptr [esp + 0x2c], eax
+    mov eax, ebx
+    mov dword ptr [esp + 0x18], edx
+    shl eax, 3
+    mov edx, ebx
+    add eax, ebx
+    mov edx, dword ptr [edx + eax*4 + _sector + 16]
+    mov ax, word ptr [ebx*2 + _SectFlag]
+    xor al, al
+    xor edi, edi
+    and ah, 0x20
+    {noimm8s} and eax, 0xffff
+    jne move_at_099d
+    cmp edx, dword ptr [esi + 8]
+    jge move_at_09af
+move_at_099d:
+    mov ecx, dword ptr [esp + 4]
+    mov eax, dword ptr [esp]
+    sar ecx, 1
+    sar eax, 1
+    mov dword ptr [esp + 4], ecx
+    mov dword ptr [esp], eax
+move_at_09af:
+    mov edx, dword ptr [esp + 0x24]
+    movsx eax, word ptr [esp + 8]
+    mov ecx, dword ptr [esp + 0x4c]
+    mov ebx, dword ptr [esp + 0x20]
+    push edx
+    mov edx, ebp
+    mov dword ptr [esp + 0x2c], eax
+    call movespritez_
+    or edi, eax
+    mov ax, word ptr [esi + 0x21]
+    mov dword ptr [esp + 0x2c], eax
+    movsx eax, word ptr [esi + 0x23]
+    cmp eax, 0x64
+    {disp32} jne move_at_0a5f
+    mov eax, dword ptr [esp + 0x28]
+    lea ecx, [esp + 0xc]
+    call GetPlayerFromSprite_
+    xor ebx, ebx
+    mov dword ptr [esp + 0x34], eax
+    mov dword ptr [esp + 0x30], eax
+    mov dword ptr [esp + 0xc], ebx
+    mov dword ptr [esp + 0x10], ebx
+    lea ebx, [esp + 0x10]
+    movsx eax, word ptr [_overridesect]
+    mov edx, dword ptr [esi + 8]
+    call CheckSectorFloor_
+    mov eax, dword ptr [esp + 0x10]
+    or eax, dword ptr [esp + 0xc]
+    je move_at_0a3a
+    movsx edx, word ptr [esp + 0x34]
+    mov eax, dword ptr [esp + 0x10]
+    mov dword ptr [edx*4 + _nXDamage], eax
+    mov eax, dword ptr [esp + 0xc]
+    mov dword ptr [edx*4 + _nYDamage], eax
+move_at_0a3a:
+    movsx edx, word ptr [esp + 0x30]
+    mov ebx, dword ptr [esp + 4]
+    mov eax, dword ptr [edx*4 + _nXDamage]
+    mov ecx, dword ptr [esp]
+    add ebx, eax
+    add ecx, dword ptr [edx*4 + _nYDamage]
+    mov dword ptr [esp + 4], ebx
+    mov dword ptr [esp], ecx
+    jmp move_at_0a74
+move_at_0a5f:
+    mov ecx, esp
+    lea ebx, [esp + 4]
+    movsx eax, word ptr [_overridesect]
+    mov edx, dword ptr [esi + 8]
+    call CheckSectorFloor_
+move_at_0a74:
+    movsx eax, byte ptr [esp + 0x50]
+    push eax
+    mov eax, dword ptr [esp + 0x50]
+    push eax
+    mov edx, dword ptr [esp + 0x28]
+    push edx
+    mov ebx, dword ptr [esp + 0x30]
+    push ebx
+    mov ecx, dword ptr [esp + 0x10]
+    push ecx
+    mov eax, dword ptr [esp + 0x18]
+    lea ebx, [esi + 8]
+    push eax
+    lea edx, [esi + 4]
+    lea ecx, [esp + 0x44]
+    mov eax, esi
+    call clipmove_
+    {noimm8s} and eax, 0xffff
+    mov bx, word ptr [esi + 0x21]
+    or edi, eax
+    mov eax, dword ptr [esp + 0x2c]
+    cmp ax, bx
+    {disp32} je move_at_0b34
+    test ax, ax
+    {disp32} jl move_at_0b34
+    {noimm8s} test edi, 0x20000
+    je move_at_0acf
+    xor ebp, ebp
+move_at_0acf:
+    movsx ebx, word ptr [esp + 0x2c]
+    mov eax, ebx
+    shl eax, 3
+    mov edx, ebx
+    add eax, ebx
+    mov ecx, dword ptr [esp + 0x4c]
+    mov eax, dword ptr [edx + eax*4 + _sector + 16]
+    mov edx, dword ptr [esp + 0x18]
+    add ebp, ecx
+    sub eax, edx
+    cmp eax, ebp
+    jge move_at_0b03
+    mov eax, dword ptr [esp + 0x1c]
+    mov dword ptr [esi], eax
+    mov eax, dword ptr [esp + 0x14]
+    mov dword ptr [esi + 4], eax
+    jmp move_at_0b34
+move_at_0b03:
+    movsx eax, word ptr [esp + 8]
+    mov edx, ebx
+    call mychangespritesect_
+    movsx eax, byte ptr [esi + 0xf]
+    cmp eax, 5
+    jge move_at_0b34
+    cmp word ptr [esi + 0x27], 0
+    jne move_at_0b34
+    movsx edx, word ptr [esi + 0x21]
+    mov eax, edx
+    shl eax, 3
+    add eax, edx
+    mov al, byte ptr [edx + eax*4 + _sector + 28]
+    mov byte ptr [esi + 0xf], al
+move_at_0b34:
+    mov eax, edi
+    add esp, 0x38
+    pop ebp
+    pop edi
+    pop esi
+    {noimm8s} ret 0xc
+Gravity_:
+    push ebx
+    push edx
+    push esi
+    cwde
+    imul eax, eax, 0x2b
+    {noimm8s} add eax, OFFSET FLAT:_sprite
+    movsx edx, word ptr [eax + 0x21]
+    mov dx, word ptr [edx*2 + _SectFlag]
+    xor dl, dl
+    and dh, 0x20
+    {noimm8s} and edx, 0xffff
+    {disp32} je move_at_0bc3
+    movsx edx, word ptr [eax + 0x23]
+    cmp edx, 0x64
+    jne move_at_0ba2
+    mov bx, word ptr [eax + 0x1d]
+    test bx, bx
+    jle move_at_0b90
+    mov edx, ebx
+    sub edx, 0x40
+    mov word ptr [eax + 0x1d], dx
+    test dx, dx
+    jge move_at_0bd9
+move_at_0b88:
+    {noimm8s} mov word ptr [eax + 0x1d], 0
+    jmp move_at_0bd9
+move_at_0b90:
+    jge move_at_0bd9
+    mov esi, ebx
+    add esi, 0x40
+    mov word ptr [eax + 0x1d], si
+    test si, si
+    jle move_at_0bd9
+    jmp move_at_0b88
+move_at_0ba2:
+    movsx edx, word ptr [eax + 0x1d]
+    {noimm8s} cmp edx, 0x400
+    jle move_at_0bb5
+    sub word ptr [eax + 0x1d], 0x40
+    jmp move_at_0bd9
+move_at_0bb5:
+    {noimm8s} cmp edx, 0x800
+    jge move_at_0bd9
+    add byte ptr [eax + 0x1e], 2
+    jmp move_at_0bd9
+move_at_0bc3:
+    add byte ptr [eax + 0x1e], 2
+    movsx edx, word ptr [eax + 0x1d]
+    {noimm8s} cmp edx, 0x4000
+    jle move_at_0bd9
+    {noimm8s} mov word ptr [eax + 0x1d], 0x4000
+move_at_0bd9:
+    xor eax, eax
+    pop esi
+    pop edx
+    pop ebx
+    ret
+MoveCreature_:
+    push ebx
+    push ecx
+    push edx
+    push esi
+    movsx esi, ax
+    imul eax, esi, 0x2b
+    push 0
+    {noimm8s} push 0xffffec00
+    {noimm8s} push 0x3c00
+    movsx ecx, word ptr [eax + _sprite + 29]
+    movsx ebx, word ptr [eax + _sprite + 27]
+    movsx edx, word ptr [eax + _sprite + 25]
+    shl ebx, 8
+    shl edx, 8
+    mov eax, esi
+    call movesprite_
+    pop esi
+    pop edx
+    pop ecx
+    pop ebx
+    ret
+MoveCreatureWithCaution_:
+    push ebx
+    push ecx
+    push edx
+    push esi
+    push edi
+    push ebp
+    sub esp, 0xc
+    push eax
+    cwde
+    imul ebx, eax, 0x2b
+    mov edx, dword ptr [ebx + _sprite]
+    mov dword ptr [esp + 4], edx
+    mov edx, dword ptr [ebx + _sprite + 4]
+    mov dword ptr [esp + 8], edx
+    mov edx, dword ptr [ebx + _sprite + 8]
+    mov dword ptr [esp + 0xc], edx
+    mov dx, word ptr [ebx + _sprite + 33]
+    call MoveCreature_
+    mov di, word ptr [ebx + _sprite + 33]
+    mov ecx, eax
+    cmp di, dx
+    {disp32} je move_at_0d60
+    movsx eax, dx
+    movsx esi, di
+    mov ebp, eax
+    mov ebx, esi
+    shl ebp, 3
+    shl ebx, 3
+    add ebp, eax
+    add ebx, esi
+    shl ebp, 2
+    shl ebx, 2
+    add ebp, eax
+    add ebx, esi
+    mov eax, dword ptr [ebp + _sector + 16]
+    sub eax, dword ptr [ebx + _sector + 16]
+    test eax, eax
+    jns move_at_0c96
+    neg eax
+move_at_0c96:
+    {noimm8s} cmp eax, 0x3c00
+    jg move_at_0cde
+    mov ax, word ptr [esi*2 + _SectFlag]
+    xor al, al
+    and ah, 0x20
+    {noimm8s} and eax, 0xffff
+    jne move_at_0cde
+    mov ebx, esi
+    shl ebx, 2
+    mov eax, dword ptr [ebx + _SectBelow]
+    cmp eax, -1
+    jle move_at_0ccc
+    cmp word ptr [eax*2 + _SectFlag], 0
+    jne move_at_0cde
+move_at_0ccc:
+    movsx eax, di
+    cmp word ptr [eax*2 + _SectDamage], 0
+    {disp32} je move_at_0d60
+move_at_0cde:
+    movsx eax, word ptr [esp]
+    imul ebx, eax, 0x2b
+    mov ecx, dword ptr [esp + 4]
+    mov dword ptr [ebx + _sprite], ecx
+    mov ecx, dword ptr [esp + 8]
+    mov dword ptr [ebx + _sprite + 4], ecx
+    mov ecx, dword ptr [esp + 0xc]
+    movsx edx, dx
+    mov dword ptr [ebx + _sprite + 8], ecx
+    call mychangespritesect_
+    mov ah, byte ptr [ebx + _sprite + 24]
+    inc ah
+    mov dl, ah
+    and dl, 7
+    mov byte ptr [ebx + _sprite + 24], dl
+    movsx eax, word ptr [ebx + _sprite + 23]
+    {noimm8s} add eax, 0x200
+    {noimm8s} and eax, 0x7ff
+    movsx eax, word ptr [eax*2 + _sintable]
+    sar eax, 2
+    mov word ptr [ebx + _sprite + 25], ax
+    mov ax, word ptr [ebx + _sprite + 23]
+    and ah, 7
+    cwde
+    movsx eax, word ptr [eax*2 + _sintable]
+    sar eax, 2
+    xor ecx, ecx
+    mov word ptr [ebx + _sprite + 27], ax
+move_at_0d60:
+    mov eax, ecx
+    add esp, 0x10
+    {disp32} jmp move_at_0490
+GetAngleToSprite_:
+    push ebx
+    push ecx
+    push esi
+    mov ebx, edx
+    test ax, ax
+    jl move_at_0d79
+    test dx, dx
+    jge move_at_0d82
+move_at_0d79:
+    {noimm8s} mov eax, 0xffffffff
+    pop esi
+    pop ecx
+    pop ebx
+    ret
+move_at_0d82:
+    movsx edx, ax
+    imul edx, edx, 0x2b
+    movsx eax, bx
+    imul eax, eax, 0x2b
+    {noimm8s} add edx, OFFSET FLAT:_sprite
+    {noimm8s} add eax, OFFSET FLAT:_sprite
+    mov ecx, dword ptr [edx]
+    mov esi, dword ptr [edx + 4]
+    mov ebx, dword ptr [eax]
+    mov eax, dword ptr [eax + 4]
+    sub ebx, ecx
+    mov edx, eax
+    mov eax, ebx
+    sub edx, esi
+    call GetMyAngle_
+    pop esi
+    pop ecx
+    pop ebx
+    ret
+PlotCourseToXY_:
+    push ecx
+    push esi
+    push edi
+    mov esi, ebx
+    test ax, ax
+    jge move_at_0dc7
+    {noimm8s} mov eax, 0xffffffff
+    pop edi
+    pop esi
+    pop ecx
+    ret
+move_at_0dc7:
+    cwde
+    imul eax, eax, 0x2b
+    {noimm8s} mov ebx, OFFSET FLAT:_sprite
+    add ebx, eax
+    mov ecx, dword ptr [ebx]
+    mov edi, dword ptr [ebx + 4]
+    sub edx, ecx
+    sub esi, edi
+    mov ecx, edx
+    mov edx, esi
+    imul esi, esi
+    mov eax, ecx
+    call GetMyAngle_
+    mov word ptr [ebx + 0x17], ax
+    mov eax, ecx
+    imul eax, eax
+    add eax, esi
+    call ksqrt_
+    pop edi
+    pop esi
+    pop ecx
+    ret
+PlotCourseToSprite_:
+    push ebx
+    push ecx
+    push esi
+    push edi
+    test ax, ax
+    jl move_at_0e0b
+    test dx, dx
+    jge move_at_0e15
+move_at_0e0b:
+    {noimm8s} mov eax, 0xffffffff
+    pop edi
+    pop esi
+    pop ecx
+    pop ebx
+    ret
+move_at_0e15:
+    movsx ebx, ax
+    imul ebx, ebx, 0x2b
+    movsx eax, dx
+    imul eax, eax, 0x2b
+    {noimm8s} add ebx, OFFSET FLAT:_sprite
+    {noimm8s} add eax, OFFSET FLAT:_sprite
+    mov edx, dword ptr [ebx]
+    mov ecx, dword ptr [eax]
+    sub ecx, edx
+    mov esi, dword ptr [eax + 4]
+    mov eax, ecx
+    imul ecx, ecx
+    mov edi, dword ptr [ebx + 4]
+    sub esi, edi
+    mov edx, esi
+    call GetMyAngle_
+    mov word ptr [ebx + 0x17], ax
+    mov eax, esi
+    imul eax, esi
+    add eax, ecx
+    call ksqrt_
+    pop edi
+    pop esi
+    pop ecx
+    pop ebx
+    ret
+FindPlayer_:
+    push ebx
+    push ecx
+    push esi
+    push edi
+    push ebp
+    sub esp, 0x18
+    push eax
+    push edx
+    mov edx, eax
+    test ax, ax
+    setge al
+    xor ah, ah
+    mov dword ptr [esp + 0x1c], eax
+    movsx eax, dx
+    test eax, eax
+    jns move_at_0e7c
+    neg eax
+move_at_0e7c:
+    mov edx, dword ptr [esp]
+    mov dword ptr [esp + 4], eax
+    test edx, edx
+    jge move_at_0e8e
+    {noimm8s} mov dword ptr [esp], 0x64
+move_at_0e8e:
+    movsx eax, word ptr [esp + 4]
+    imul edx, eax, 0x2b
+    mov ecx, dword ptr [esp]
+    xor edi, edi
+    xor esi, esi
+    mov ebx, dword ptr [edx + _sprite]
+    shl ecx, 8
+    mov dword ptr [esp + 0x10], ebx
+    mov ebx, dword ptr [edx + _sprite + 4]
+    call GetSpriteHeight_
+    mov dword ptr [esp + 0xc], ebx
+    mov ebx, dword ptr [edx + _sprite + 8]
+    mov dword ptr [esp], ecx
+    sub ebx, eax
+    mov ax, word ptr [edx + _sprite + 33]
+    mov dword ptr [esp + 8], ebx
+    mov dword ptr [esp + 0x18], eax
+    {disp32} jmp move_at_0f8d
+move_at_0ed8:
+    movsx eax, word ptr [esi + _PlayerList + 6]
+    mov dword ptr [esp + 0x14], eax
+    imul edx, eax, 0x2b
+    {noimm8s} add edx, OFFSET FLAT:_sprite
+    mov ax, word ptr [edx + 0xc]
+    {noimm8s} and eax, 0x101
+    cwde
+    test eax, eax
+    {disp32} je move_at_0f89
+    movsx eax, word ptr [edx + 0xc]
+    {noimm8s} test eax, 0xffff8000
+    {disp32} jne move_at_0f89
+    mov ebx, dword ptr [esp + 0x10]
+    mov ecx, dword ptr [esp + 0xc]
+    mov eax, dword ptr [edx]
+    mov ebp, dword ptr [esp]
+    sub eax, ebx
+    mov ebx, dword ptr [edx + 4]
+    test eax, eax
+    jns move_at_0f25
+    neg eax
+move_at_0f25:
+    sub ebx, ecx
+    cmp eax, ebp
+    jge move_at_0f89
+    mov eax, ebx
+    test eax, eax
+    jns move_at_0f33
+    neg eax
+move_at_0f33:
+    cmp eax, ebp
+    jge move_at_0f89
+    movsx eax, word ptr [esp + 0x18]
+    mov ecx, dword ptr [esp + 8]
+    push eax
+    mov ebp, dword ptr [esp + 0x10]
+    mov ebx, dword ptr [edx + 8]
+    push ecx
+    {noimm8s} sub ebx, 0x1e00
+    mov eax, dword ptr [esp + 0x18]
+    push ebp
+    movsx ecx, word ptr [edx + 0x21]
+    push eax
+    mov eax, dword ptr [edx + 4]
+    mov ebp, dword ptr [edx]
+    mov edx, eax
+    mov eax, ebp
+    call cansee_
+    test ax, ax
+    je move_at_0f89
+    cmp word ptr [esp + 0x1c], 0
+    je move_at_0f83
+    movsx edx, word ptr [esp + 0x14]
+    movsx eax, word ptr [esp + 4]
+    call PlotCourseToSprite_
+move_at_0f83:
+    mov eax, dword ptr [esp + 0x14]
+    jmp move_at_0fa1
+move_at_0f89:
+    add esi, 0x40
+    inc edi
+move_at_0f8d:
+    movsx eax, word ptr [_nTotalPlayers]
+    cmp edi, eax
+    {disp32} jl move_at_0ed8
+    {noimm8s} mov eax, 0xffffffff
+move_at_0fa1:
+    add esp, 0x20
+move_at_0fa4:
+    pop ebp
+    pop edi
+    pop esi
+    pop ecx
+    pop ebx
+    ret
+CheckSectorFloor_:
+    push esi
+    push edi
+    push ebp
+    sub esp, 8
+    mov edi, edx
+    movsx ebp, ax
+    lea eax, [ebp + ebp]
+    movsx edx, word ptr [eax + _SectSpeed]
+    test edx, edx
+    {disp32} je move_at_105f
+    mov ax, word ptr [eax + _SectFlag]
+    mov dword ptr [esp + 4], eax
+    mov eax, ebp
+    shl eax, 3
+    add eax, ebp
+    mov esi, dword ptr [esp + 4]
+    shl eax, 2
+    {noimm8s} and esi, 0x7ff
+    add eax, ebp
+    mov dword ptr [esp], esi
+    cmp edi, dword ptr [eax + _sector + 16]
+    jge move_at_102f
+    mov eax, dword ptr [esp + 4]
+    xor al, al
+    and ah, 8
+    cwde
+    test eax, eax
+    je move_at_105f
+    movsx eax, word ptr [esp]
+    lea esi, [eax + 0x200]
+    {noimm8s} and esi, 0x7ff
+    movsx esi, word ptr [esi*2 + _sintable]
+    shl esi, 4
+    imul esi, edx
+    add dword ptr [ebx], esi
+    movsx eax, word ptr [eax*2 + _sintable]
+    shl eax, 4
+    jmp move_at_105a
+move_at_102f:
+    movsx eax, word ptr [esp]
+    lea esi, [eax + 0x200]
+    {noimm8s} and esi, 0x7ff
+    movsx esi, word ptr [esi*2 + _sintable]
+    shl esi, 3
+    imul esi, edx
+    add dword ptr [ebx], esi
+    movsx eax, word ptr [eax*2 + _sintable]
+    shl eax, 3
+move_at_105a:
+    imul eax, edx
+    add dword ptr [ecx], eax
+move_at_105f:
+    add esp, 8
+    pop ebp
+    pop edi
+    pop esi
+    ret
+GetUpAngle_:
+    push esi
+    push edi
+    push ebp
+    mov edi, edx
+    movsx edx, bx
+    imul edx, edx, 0x2b
+    cwde
+    imul eax, eax, 0x2b
+    mov ebx, dword ptr [edx + _sprite]
+    mov esi, dword ptr [eax + _sprite]
+    sub ebx, esi
+    mov esi, ebx
+    imul esi, esi
+    mov ebp, dword ptr [eax + _sprite + 4]
+    mov ebx, dword ptr [edx + _sprite + 4]
+    sub ebx, ebp
+    mov ebp, dword ptr [edx + _sprite + 8]
+    mov edx, dword ptr [eax + _sprite + 8]
+    mov eax, ebx
+    imul eax, ebx
+    add ecx, ebp
+    add edx, edi
+    sub ecx, edx
+    mov ebx, ecx
+    mov edx, ecx
+    sar ebx, 4
+    sar edx, 8
+    neg ebx
+    sub ebx, edx
+    add eax, esi
+    mov edx, ebx
+    call lsqrt_
+    call GetMyAngle_
+    pop ebp
+    pop edi
+    pop esi
+    ret
+InitPushBlocks_:
+    push edx
+    xor edx, edx
+    mov word ptr [_nPushBlocks], dx
+    pop edx
+    ret
+GrabPushBlock_:
+    push edx
+    movsx eax, word ptr [_nPushBlocks]
+    cmp eax, 0x64
+    jl move_at_10ed
+    {noimm8s} mov eax, 0xffffffff
+    pop edx
+    ret
+move_at_10ed:
+    mov dx, word ptr [_nPushBlocks]
+    mov eax, edx
+    inc edx
+    mov word ptr [_nPushBlocks], dx
+    pop edx
+    ret
+CreatePushBlock_:
+    push ebx
+    push ecx
+    push edx
+    push esi
+    push edi
+    push ebp
+    sub esp, 0x10
+    push eax
+    call GrabPushBlock_
+    mov dword ptr [esp + 8], eax
+    cwde
+    {noimm8s} mov ebp, OFFSET FLAT:_sBlockInfo
+    shl eax, 4
+    movsx edx, word ptr [esp]
+    add ebp, eax
+    mov eax, edx
+    shl eax, 3
+    add eax, edx
+    shl eax, 2
+    add eax, edx
+    {noimm8s} mov edx, OFFSET FLAT:_sector
+    add edx, eax
+    xor ebx, ebx
+    mov di, word ptr [edx]
+    xor ecx, ecx
+    movsx eax, di
+    mov dx, word ptr [edx + 2]
+    shl eax, 5
+    mov dword ptr [esp + 0xc], edx
+    {noimm8s} add eax, OFFSET FLAT:_wall
+    xor edx, edx
+    jmp move_at_1160
+move_at_1153:
+    mov esi, dword ptr [eax]
+    inc edx
+    add ecx, esi
+    mov esi, dword ptr [eax + 4]
+    add eax, 0x20
+    add ebx, esi
+move_at_1160:
+    movsx esi, word ptr [esp + 0xc]
+    cmp edx, esi
+    jl move_at_1153
+    mov edx, ecx
+    mov eax, ecx
+    sar edx, 0x1f
+    idiv esi
+    mov ecx, eax
+    mov edx, ebx
+    mov eax, ebx
+    sar edx, 0x1f
+    idiv esi
+    movsx esi, word ptr [esp]
+    mov ebx, eax
+    xor edx, edx
+    mov dword ptr [ebp + 4], eax
+    mov eax, esi
+    mov dword ptr [ebp], ecx
+    call insertsprite_
+    movsx edx, ax
+    imul edx, edx, 0x2b
+    mov dword ptr [esp + 0x10], eax
+    mov word ptr [ebp + 0xc], ax
+    mov eax, esi
+    shl eax, 3
+    add eax, esi
+    mov eax, dword ptr [esi + eax*4 + _sector + 16]
+    mov dword ptr [edx + _sprite], ecx
+    {noimm8s} sub eax, 0x100
+    mov dword ptr [edx + _sprite + 4], ebx
+    {noimm8s} mov esi, 0xffff8000
+    mov dword ptr [edx + _sprite + 8], eax
+    mov word ptr [edx + _sprite + 12], si
+    xor edx, edx
+    mov dword ptr [esp + 4], edx
+    movsx edx, di
+    shl edx, 5
+    xor esi, esi
+    {noimm8s} add edx, OFFSET FLAT:_wall
+    jmp move_at_120d
+move_at_11e7:
+    mov edi, ecx
+    sub edi, dword ptr [edx]
+    imul edi, edi
+    mov eax, ebx
+    sub eax, dword ptr [edx + 4]
+    imul eax, eax
+    add eax, edi
+    mov edi, dword ptr [esp + 4]
+    call ksqrt_
+    cmp eax, edi
+    jle move_at_1209
+    mov dword ptr [esp + 4], eax
+move_at_1209:
+    inc esi
+    add edx, 0x20
+move_at_120d:
+    movsx eax, word ptr [esp + 0xc]
+    cmp esi, eax
+    jl move_at_11e7
+    mov eax, dword ptr [esp + 4]
+    mov dword ptr [ebp + 8], eax
+    movsx eax, word ptr [esp + 0x10]
+    imul eax, eax, 0x2b
+    mov dl, byte ptr [esp + 4]
+    shl dl, 2
+    mov byte ptr [eax + _sprite + 16], dl
+    movsx edx, word ptr [esp]
+    mov eax, edx
+    shl eax, 3
+    add eax, edx
+    shl eax, 2
+    add eax, edx
+    mov edx, dword ptr [esp + 8]
+    mov word ptr [eax + _sector + 35], dx
+    add esp, 0x14
+    {disp32} jmp move_at_0490
+MoveSector_:
+    push esi
+    push edi
+    push ebp
+    sub esp, 0x4c
+    push eax
+    push edx
+    push ebx
+    push ecx
+    cwde
+    cmp eax, -1
+    {disp32} je move_at_17f4
+    test dx, dx
+    jl move_at_1299
+    movsx eax, dx
+    {noimm8s} add eax, 0x200
+    {noimm8s} and eax, 0x7ff
+    movsx edi, word ptr [eax*2 + _sintable]
+    mov eax, edx
+    and ah, 7
+    cwde
+    movsx esi, word ptr [eax*2 + _sintable]
+    shl edi, 6
+    shl esi, 6
+    jmp move_at_12aa
+move_at_1299:
+    mov esi, dword ptr [ecx]
+    mov edi, dword ptr [ebx]
+    mov edx, esi
+    mov eax, edi
+    call GetMyAngle_
+    mov dword ptr [esp + 8], eax
+move_at_12aa:
+    movsx ebx, word ptr [esp + 0xc]
+    mov eax, ebx
+    shl eax, 3
+    add eax, ebx
+    shl eax, 2
+    {noimm8s} mov edx, OFFSET FLAT:_sector
+    add eax, ebx
+    add edx, eax
+    mov eax, dword ptr [edx + 0x10]
+    mov dword ptr [esp + 0x34], eax
+    mov ax, word ptr [ebx*2 + _SectFlag]
+    xor al, al
+    and ah, 0x20
+    mov dword ptr [esp + 0x38], edx
+    mov dword ptr [esp + 0x50], eax
+    mov ax, word ptr [edx]
+    {noimm8s} mov ebx, OFFSET FLAT:_sBlockInfo
+    mov dword ptr [esp + 0x44], eax
+    mov dx, word ptr [edx + 2]
+    cwde
+    mov dword ptr [esp + 0x58], edx
+    mov edx, dword ptr [esp + 0x38]
+    shl eax, 5
+    mov dx, word ptr [edx + 0x23]
+    {noimm8s} add eax, OFFSET FLAT:_wall
+    movsx edx, dx
+    mov dword ptr [esp + 0x2c], eax
+    shl edx, 4
+    mov ax, word ptr [eax + 0xa]
+    add ebx, edx
+    mov dword ptr [esp + 0x48], eax
+    mov eax, dword ptr [ebx]
+    mov dword ptr [esp + 0x24], eax
+    mov dword ptr [esp + 0x30], eax
+    mov eax, dword ptr [ebx + 4]
+    mov dword ptr [esp + 0x14], ebx
+    mov dword ptr [esp + 0x20], eax
+    mov dword ptr [esp + 0x10], eax
+    mov eax, dword ptr [esp + 0xc]
+    mov ebx, dword ptr [esp + 0x50]
+    mov dword ptr [esp + 0x54], eax
+    test bx, bx
+    je move_at_137b
+    mov eax, dword ptr [esp + 0x38]
+    mov eax, dword ptr [eax + 0xc]
+    movsx edx, word ptr [esp + 0x48]
+    mov dword ptr [esp + 0x40], eax
+    mov eax, edx
+    shl eax, 3
+    add eax, edx
+    shl eax, 2
+    add edx, eax
+    mov eax, dword ptr [edx + _sector + 12]
+    {noimm8s} add eax, 0x100
+    mov dword ptr [esp + 0x1c], eax
+    mov eax, dword ptr [edx + _sector + 12]
+    mov edx, dword ptr [esp + 0x38]
+    mov dword ptr [edx + 0xc], eax
+    jmp move_at_13b3
+move_at_137b:
+    mov eax, dword ptr [esp + 0x38]
+    mov eax, dword ptr [eax + 0x10]
+    movsx edx, word ptr [esp + 0x48]
+    mov dword ptr [esp + 0x40], eax
+    mov eax, edx
+    shl eax, 3
+    add eax, edx
+    shl eax, 2
+    add edx, eax
+    mov eax, dword ptr [edx + _sector + 16]
+    {noimm8s} sub eax, 0x100
+    mov dword ptr [esp + 0x1c], eax
+    mov eax, dword ptr [edx + _sector + 16]
+    mov edx, dword ptr [esp + 0x38]
+    mov dword ptr [edx + 0x10], eax
+move_at_13b3:
+    push 1
+    push 0
+    mov eax, dword ptr [esp + 0x1c]
+    push 0
+    mov edx, dword ptr [eax + 8]
+    push edx
+    push esi
+    lea ecx, [esp + 0x68]
+    lea ebx, [esp + 0x30]
+    push edi
+    lea eax, [esp + 0x3c]
+    lea edx, [esp + 0x38]
+    call clipmove_
+    mov eax, dword ptr [esp + 0x24]
+    mov ebx, dword ptr [esp + 0x30]
+    mov ebp, dword ptr [esp + 0x20]
+    mov ecx, dword ptr [esp + 0x10]
+    sub eax, ebx
+    sub ebp, ecx
+    mov ecx, dword ptr [esp + 0x48]
+    mov dword ptr [esp + 0x28], eax
+    mov eax, dword ptr [esp + 0x54]
+    cmp ax, cx
+    je move_at_140f
+    cmp ax, word ptr [esp + 0xc]
+    je move_at_140f
+    xor ebp, ebp
+    mov dword ptr [esp + 0x28], ebp
+    {disp32} jmp move_at_14a0
+move_at_140f:
+    cmp word ptr [esp + 0x50], 0
+    {disp32} jne move_at_14a0
+    mov eax, dword ptr [esp + 0x40]
+    mov dword ptr [esp + 0x1c], eax
+    mov eax, dword ptr [esp + 0x30]
+    push 1
+    mov dword ptr [esp + 0x28], eax
+    mov eax, dword ptr [esp + 0x14]
+    push 0
+    mov dword ptr [esp + 0x28], eax
+    mov eax, dword ptr [esp + 0x1c]
+    push 0
+    mov edx, dword ptr [eax + 8]
+    push edx
+    push esi
+    lea ecx, [esp + 0x68]
+    lea ebx, [esp + 0x30]
+    push edi
+    lea eax, [esp + 0x3c]
+    lea edx, [esp + 0x38]
+    call clipmove_
+    mov edx, dword ptr [esp + 0x24]
+    mov ebx, dword ptr [esp + 0x30]
+    mov ecx, dword ptr [esp + 0x10]
+    mov eax, dword ptr [esp + 0x28]
+    sub edx, ebx
+    mov ebx, dword ptr [esp + 0x20]
+    test eax, eax
+    jns move_at_1474
+    neg eax
+move_at_1474:
+    sub ebx, ecx
+    mov ecx, eax
+    mov eax, edx
+    test eax, eax
+    jns move_at_1480
+    neg eax
+move_at_1480:
+    cmp ecx, eax
+    jle move_at_1488
+    mov dword ptr [esp + 0x28], edx
+move_at_1488:
+    mov eax, ebp
+    test eax, eax
+    jns move_at_1490
+    neg eax
+move_at_1490:
+    mov edx, eax
+    mov eax, ebx
+    test eax, eax
+    jns move_at_149a
+    neg eax
+move_at_149a:
+    cmp edx, eax
+    jle move_at_14a0
+    mov ebp, ebx
+move_at_14a0:
+    mov eax, dword ptr [esp + 0x28]
+    or eax, ebp
+    {disp32} je move_at_173d
+    movsx esi, word ptr [esp + 0xc]
+    movsx esi, word ptr [esi*2 + _headspritesect]
+    {disp32} jmp move_at_1577
+move_at_14be:
+    imul edx, esi, 0x2b
+    {noimm8s} add edx, OFFSET FLAT:_sprite
+    movsx eax, word ptr [edx + 0x23]
+    cmp eax, 0x63
+    jge move_at_14e7
+    mov eax, dword ptr [esp + 0x28]
+    mov ebx, dword ptr [edx]
+    mov ecx, dword ptr [edx + 4]
+    add ebx, eax
+    add ecx, ebp
+    mov dword ptr [edx], ebx
+    mov dword ptr [edx + 4], ecx
+    {disp32} jmp move_at_156f
+move_at_14e7:
+    mov eax, dword ptr [edx + 8]
+    mov ecx, dword ptr [esp + 0x50]
+    mov dword ptr [esp + 0x1c], eax
+    test cx, cx
+    jne move_at_1508
+    cmp eax, dword ptr [esp + 0x40]
+    jne move_at_1508
+    movsx eax, word ptr [edx + 0xc]
+    {noimm8s} test eax, 0xffff8000
+    je move_at_156f
+move_at_1508:
+    mov eax, dword ptr [edx]
+    mov dword ptr [esp + 0x24], eax
+    mov eax, dword ptr [edx + 4]
+    mov dword ptr [esp + 0x20], eax
+    mov eax, dword ptr [esp + 0xc]
+    push 0
+    mov dword ptr [esp + 0x58], eax
+    push 0
+    movsx eax, byte ptr [edx + 0x10]
+    push 0
+    shl eax, 2
+    push eax
+    mov eax, ebp
+    neg eax
+    push eax
+    mov eax, dword ptr [esp + 0x3c]
+    lea ecx, [esp + 0x68]
+    neg eax
+    lea ebx, [esp + 0x30]
+    push eax
+    lea edx, [esp + 0x38]
+    lea eax, [esp + 0x3c]
+    call clipmove_
+    mov edi, dword ptr [esp + 0x54]
+    test di, di
+    jl move_at_156f
+    movsx edx, di
+    {noimm8s} cmp edx, 0x400
+    jge move_at_156f
+    cmp di, word ptr [esp + 0xc]
+    je move_at_156f
+    movsx eax, si
+    call mychangespritesect_
+move_at_156f:
+    movsx esi, word ptr [esi*2 + _nextspritesect]
+move_at_1577:
+    cmp esi, -1
+    {disp32} jne move_at_14be
+    mov eax, dword ptr [esp + 8]
+    and ah, 7
+    mov dword ptr [esp + 0x4c], eax
+    mov eax, ebp
+    shl eax, 0xe
+    mov dword ptr [esp + 0x18], eax
+    mov eax, dword ptr [esp + 0x28]
+    movsx esi, word ptr [esp + 0x48]
+    shl eax, 0xe
+    movsx esi, word ptr [esi*2 + _headspritesect]
+    mov dword ptr [esp + 0x3c], eax
+    {disp32} jmp move_at_16e9
+move_at_15b1:
+    imul edi, esi, 0x2b
+    {noimm8s} add edi, OFFSET FLAT:_sprite
+    movsx eax, word ptr [edi + 0x23]
+    cmp eax, 0x63
+    {disp32} jl move_at_16e1
+    mov eax, dword ptr [edi]
+    mov dword ptr [esp + 0x24], eax
+    mov eax, dword ptr [edi + 4]
+    mov dword ptr [esp + 0x20], eax
+    mov eax, dword ptr [edi + 8]
+    mov dword ptr [esp + 0x1c], eax
+    mov eax, dword ptr [esp + 0x48]
+    mov dword ptr [esp + 0x54], eax
+    movsx edx, word ptr [esp + 0x4c]
+    movsx eax, byte ptr [edi + 0x10]
+    movsx edx, word ptr [edx*2 + _sintable]
+    shl eax, 2
+    imul edx, eax
+    mov ebx, ebp
+    neg ebx
+    sub ebx, edx
+    movsx edx, word ptr [esp + 8]
+    {noimm8s} add edx, 0x200
+    {noimm8s} and edx, 0x7ff
+    movsx edx, word ptr [edx*2 + _sintable]
+    imul edx, eax
+    push 0
+    push 0
+    push 0
+    push eax
+    mov eax, dword ptr [esp + 0x38]
+    lea ecx, [esp + 0x64]
+    neg eax
+    push ebx
+    sub eax, edx
+    lea ebx, [esp + 0x30]
+    push eax
+    lea edx, [esp + 0x38]
+    lea eax, [esp + 0x3c]
+    call clipmove_
+    mov eax, dword ptr [esp + 0x54]
+    mov ecx, dword ptr [esp + 0x48]
+    cmp ax, cx
+    {disp32} je move_at_16e1
+    mov edx, dword ptr [esp + 0xc]
+    cmp ax, dx
+    je move_at_1665
+    cmp cx, dx
+    {disp32} jne move_at_16e1
+move_at_1665:
+    mov eax, dword ptr [esp + 0x54]
+    cmp ax, word ptr [esp + 0xc]
+    jne move_at_16c5
+    mov edx, dword ptr [esp + 0x34]
+    cmp edx, dword ptr [edi + 8]
+    jge move_at_16c5
+    movsx eax, word ptr [esp + 0x4c]
+    movsx edx, byte ptr [edi + 0x10]
+    movsx eax, word ptr [eax*2 + _sintable]
+    imul eax, edx
+    mov ebx, dword ptr [esp + 0x18]
+    add ebx, eax
+    movsx eax, word ptr [esp + 8]
+    {noimm8s} add eax, 0x200
+    {noimm8s} and eax, 0x7ff
+    movsx eax, word ptr [eax*2 + _sintable]
+    imul edx, eax
+    push 0
+    push 0
+    mov ecx, dword ptr [esp + 0x44]
+    push 0
+    movsx eax, si
+    add edx, ecx
+    xor ecx, ecx
+    call movesprite_
+    jmp move_at_16e1
+move_at_16c5:
+    mov edi, dword ptr [esp + 0x54]
+    test di, di
+    jl move_at_16e1
+    movsx edx, di
+    {noimm8s} cmp edx, 0x400
+    jge move_at_16e1
+    movsx eax, si
+    call mychangespritesect_
+move_at_16e1:
+    movsx esi, word ptr [esi*2 + _nextspritesect]
+move_at_16e9:
+    cmp esi, -1
+    {disp32} jne move_at_15b1
+    mov ecx, dword ptr [esp + 0x2c]
+    xor esi, esi
+    jmp move_at_171e
+move_at_16fa:
+    mov eax, dword ptr [esp + 0x28]
+    mov ebx, dword ptr [ecx + 4]
+    mov edx, dword ptr [ecx]
+    add ebx, ebp
+    add edx, eax
+    movsx eax, word ptr [esp + 0x44]
+    call dragpoint_
+    mov eax, dword ptr [esp + 0x44]
+    inc esi
+    inc eax
+    add ecx, 0x20
+    mov dword ptr [esp + 0x44], eax
+move_at_171e:
+    movsx eax, word ptr [esp + 0x58]
+    cmp esi, eax
+    jl move_at_16fa
+    mov edx, dword ptr [esp + 0x14]
+    mov eax, dword ptr [esp + 0x28]
+    mov esi, dword ptr [edx]
+    mov edi, dword ptr [edx + 4]
+    add esi, eax
+    add edi, ebp
+    mov dword ptr [edx], esi
+    mov dword ptr [edx + 4], edi
+move_at_173d:
+    shl dword ptr [esp + 0x28], 0xe
+    mov edx, dword ptr [esp + 0x50]
+    shl ebp, 0xe
+    test dx, dx
+    {disp32} jne move_at_17c5
+    movsx esi, word ptr [esp + 0xc]
+    movsx esi, word ptr [esi*2 + _headspritesect]
+    jmp move_at_17c0
+move_at_1761:
+    imul eax, esi, 0x2b
+    {noimm8s} add eax, OFFSET FLAT:_sprite
+    movsx edx, word ptr [eax + 0x23]
+    cmp edx, 0x63
+    jl move_at_17b8
+    mov ebx, dword ptr [esp + 0x40]
+    cmp ebx, dword ptr [eax + 8]
+    jne move_at_17b8
+    movsx edx, word ptr [eax + 0xc]
+    {noimm8s} test edx, 0xffff8000
+    jne move_at_17b8
+    mov edx, dword ptr [esp + 0xc]
+    push 0
+    mov dword ptr [esp + 0x58], edx
+    {noimm8s} push 0xffffec00
+    movsx edx, byte ptr [eax + 0x10]
+    {noimm8s} push 0x1400
+    shl edx, 2
+    push edx
+    push ebp
+    mov ecx, dword ptr [esp + 0x3c]
+    lea ebx, [eax + 8]
+    push ecx
+    lea edx, [eax + 4]
+    lea ecx, [esp + 0x6c]
+    call clipmove_
+move_at_17b8:
+    movsx esi, word ptr [esi*2 + _nextspritesect]
+move_at_17c0:
+    cmp esi, -1
+    jne move_at_1761
+move_at_17c5:
+    cmp word ptr [esp + 0x50], 0
+    je move_at_17da
+    mov edx, dword ptr [esp + 0x38]
+    mov eax, dword ptr [esp + 0x40]
+    mov dword ptr [edx + 0xc], eax
+    jmp move_at_17e5
+move_at_17da:
+    mov edx, dword ptr [esp + 0x38]
+    mov eax, dword ptr [esp + 0x40]
+    mov dword ptr [edx + 0x10], eax
+move_at_17e5:
+    mov edx, dword ptr [esp + 4]
+    mov eax, dword ptr [esp + 0x28]
+    mov dword ptr [edx], eax
+    mov eax, dword ptr [esp]
+    mov dword ptr [eax], ebp
+move_at_17f4:
+    add esp, 0x5c
+    pop ebp
+    pop edi
+    pop esi
+    ret
+SetQuake_:
+    push ebx
+    push ecx
+    push esi
+    push edi
+    push ebp
+    sub esp, 8
+    cwde
+    imul eax, eax, 0x2b
+    mov ecx, edx
+    xor ebp, ebp
+    xor esi, esi
+    shl ecx, 8
+    mov ebx, dword ptr [eax + _sprite]
+    mov eax, dword ptr [eax + _sprite + 4]
+    mov dword ptr [esp + 4], ebx
+    mov dword ptr [esp], eax
+    xor ebx, ebx
+    {disp32} jmp move_at_1898
+move_at_182a:
+    mov ax, word ptr [esi + _PlayerList + 6]
+    cwde
+    imul eax, eax, 0x2b
+    mov edx, dword ptr [esp + 4]
+    mov edi, dword ptr [eax + _sprite]
+    sub edi, edx
+    sar edi, 8
+    imul edi, edi
+    mov eax, dword ptr [eax + _sprite + 4]
+    sub eax, dword ptr [esp]
+    sar eax, 8
+    imul eax, eax
+    add eax, edi
+    call ksqrt_
+    mov edi, eax
+    mov eax, ecx
+    test edi, edi
+    je move_at_1883
+    mov edx, ecx
+    sar edx, 0x1f
+    idiv edi
+    {noimm8s} cmp eax, 0x100
+    jge move_at_1877
+    xor eax, eax
+    jmp move_at_1883
+move_at_1877:
+    {noimm8s} cmp eax, 0xf00
+    jle move_at_1883
+    {noimm8s} mov eax, 0xf00
+move_at_1883:
+    cmp eax, dword ptr [ebx + _nQuake]
+    jle move_at_1891
+    mov dword ptr [ebx + _nQuake], eax
+move_at_1891:
+    add esi, 0x40
+    add ebx, 4
+    inc ebp
+move_at_1898:
+    movsx eax, word ptr [_nTotalPlayers]
+    cmp ebp, eax
+    jl move_at_182a
+    add esp, 8
+    {disp32} jmp move_at_0fa4
+AngleChase_:
+    push esi
+    push edi
+    push ebp
+    sub esp, 0x18
+    push eax
+    mov esi, ebx
+    mov dword ptr [esp + 0xc], ecx
+    cwde
+    imul eax, eax, 0x2b
+    movsx eax, word ptr [eax + _sprite + 35]
+    cmp eax, 0x6b
+    setne al
+    xor ah, ah
+    mov word ptr [esp + 0x14], ax
+    test dx, dx
+    jge move_at_18f5
+    movsx edx, word ptr [esp]
+    imul edx, edx, 0x2b
+    xor ebx, ebx
+    mov ax, word ptr [edx + _sprite + 23]
+    mov word ptr [edx + _sprite + 29], bx
+    mov dword ptr [esp + 8], eax
+    {disp32} jmp move_at_1a32
+move_at_18f5:
+    movsx ebx, dx
+    imul ebx, ebx, 0x2b
+    movsx ecx, word ptr [esp]
+    imul ecx, ecx, 0x2b
+    xor edx, edx
+    movsx edi, word ptr [ebx + _sprite + 21]
+    mov dl, byte ptr [ebx + _sprite + 18]
+    movsx edi, word ptr [edi*2 + _tilesizy]
+    imul edi, edx
+    mov eax, dword ptr [ebx + _sprite + 4]
+    sub eax, dword ptr [ecx + _sprite + 4]
+    mov ebp, dword ptr [ecx + _sprite]
+    mov edx, eax
+    mov eax, dword ptr [ebx + _sprite]
+    sub eax, ebp
+    add edi, edi
+    call GetMyAngle_
+    mov dword ptr [esp + 0x18], eax
+    mov eax, dword ptr [ebx + _sprite + 8]
+    sub eax, edi
+    mov ebp, dword ptr [ecx + _sprite + 4]
+    mov edi, eax
+    mov eax, dword ptr [ebx + _sprite + 4]
+    sub eax, ebp
+    imul eax, eax
+    sub edi, dword ptr [ecx + _sprite + 8]
+    mov edx, dword ptr [ebx + _sprite]
+    sub edx, dword ptr [ecx + _sprite]
+    imul edx, edx
+    sar edi, 8
+    {noimm8s} mov ebx, 0x400
+    add eax, edx
+    mov edx, edi
+    call ksqrt_
+    call GetMyAngle_
+    movsx edx, word ptr [esp + 0x18]
+    mov dword ptr [esp + 0x10], eax
+    movsx eax, word ptr [ecx + _sprite + 23]
+    call AngleDelta_
+    movsx ecx, ax
+    mov eax, ecx
+    test eax, eax
+    jns move_at_19a9
+    neg eax
+move_at_19a9:
+    cmp eax, 0x3f
+    jle move_at_19d0
+    mov eax, ecx
+    sar eax, 6
+    mov edx, esi
+    test eax, eax
+    jns move_at_19bb
+    neg eax
+move_at_19bb:
+    sar edx, 0x1f
+    mov ebx, eax
+    mov eax, esi
+    idiv ebx
+    mov esi, eax
+    cmp eax, 5
+    jge move_at_19d0
+    {noimm8s} mov esi, 5
+move_at_19d0:
+    mov eax, ecx
+    test eax, eax
+    jns move_at_19d8
+    neg eax
+move_at_19d8:
+    mov edx, eax
+    movsx eax, word ptr [esp + 0x2c]
+    cmp edx, eax
+    jle move_at_19ef
+    test ecx, ecx
+    jge move_at_19ed
+    mov ecx, eax
+    neg ecx
+    jmp move_at_19ef
+move_at_19ed:
+    mov ecx, eax
+move_at_19ef:
+    movsx edi, word ptr [esp]
+    imul edi, edi, 0x2b
+    {noimm8s} mov ebx, 0x18
+    mov dx, word ptr [edi + _sprite + 23]
+    movsx eax, word ptr [edi + _sprite + 29]
+    add ecx, edx
+    movsx edx, word ptr [esp + 0x10]
+    and ch, 7
+    call AngleDelta_
+    mov dword ptr [esp + 8], ecx
+    movsx ecx, ax
+    mov ax, word ptr [edi + _sprite + 29]
+    add eax, ecx
+    and ah, 7
+    mov word ptr [edi + _sprite + 29], ax
+move_at_1a32:
+    movsx edi, word ptr [esp]
+    imul ecx, edi, 0x2b
+    mov eax, dword ptr [esp + 8]
+    mov word ptr [ecx + _sprite + 23], ax
+    mov cx, word ptr [ecx + _sprite + 29]
+    movsx eax, cx
+    {noimm8s} add eax, 0x200
+    movsx edx, word ptr [esp + 8]
+    {noimm8s} and eax, 0x7ff
+    {noimm8s} add edx, 0x200
+    movsx eax, word ptr [eax*2 + _sintable]
+    {noimm8s} and edx, 0x7ff
+    test eax, eax
+    jns move_at_1a77
+    neg eax
+move_at_1a77:
+    movsx edx, word ptr [edx*2 + _sintable]
+    imul edx, esi
+    sar edx, 0xe
+    imul edx, eax
+    mov ebx, edx
+    sar ebx, 8
+    mov dword ptr [esp + 4], ebx
+    mov ebx, dword ptr [esp + 8]
+    and bh, 7
+    movsx ebx, bx
+    movsx ebx, word ptr [ebx*2 + _sintable]
+    imul ebx, esi
+    sar ebx, 0xe
+    imul ebx, eax
+    mov esi, dword ptr [esp + 4]
+    imul esi, esi
+    mov eax, ebx
+    sar eax, 8
+    imul eax, eax
+    and ch, 7
+    add eax, esi
+    movsx ecx, cx
+    call ksqrt_
+    movsx ecx, word ptr [ecx*2 + _sintable]
+    imul ecx, eax
+    mov eax, dword ptr [esp + 0xc]
+    and ah, 7
+    cwde
+    movsx eax, word ptr [eax*2 + _sintable]
+    sar ecx, 0xd
+    sar eax, 5
+    add ecx, eax
+    movsx eax, byte ptr [esp + 0x14]
+    push eax
+    push 0
+    sar edx, 2
+    push 0
+    sar ebx, 2
+    mov eax, edi
+    call movesprite_
+    add esp, 0x1c
+    {disp32} jmp move_at_08f3
+GetWallNormal_:
+    push ebx
+    push ecx
+    push edx
+    push esi
+    and ah, 0x1f
+    cwde
+    shl eax, 5
+    mov dx, word ptr [eax + _wall + 8]
+    movsx edx, dx
+    mov ecx, dword ptr [eax + _wall + 4]
+    shl edx, 5
+    mov esi, dword ptr [eax + _wall]
+    mov ebx, dword ptr [edx + _wall + 4]
+    mov edx, dword ptr [edx + _wall]
+    sub ebx, ecx
+    mov eax, edx
+    mov edx, ebx
+    sub eax, esi
+    call GetMyAngle_
+    add ah, 2
+    and ah, 7
+    pop esi
+    pop edx
+    pop ecx
+    pop ebx
+    ret
+WheresMyMouth_:
+    push esi
+    push edi
+    push ebp
+    sub esp, 4
+    mov esi, edx
+    mov edi, ebx
+    mov ebx, ecx
+    cwde
+    shl eax, 6
+    mov ax, word ptr [eax + _PlayerList + 6]
+    cwde
+    imul ecx, eax, 0x2b
+    {noimm8s} mov edx, OFFSET FLAT:_sprite
+    mov ebp, dword ptr [ecx + edx]
+    mov dword ptr [esi], ebp
+    mov ebp, dword ptr [ecx + edx + 4]
+    mov dword ptr [edi], ebp
+    call GetSpriteHeight_
+    sar eax, 1
+    mov dword ptr [esp], eax
+    mov ebp, dword ptr [esp]
+    mov eax, dword ptr [ecx + edx + 8]
+    sub eax, ebp
+    mov dword ptr [ebx], eax
+    mov ax, word ptr [ecx + edx + 0x21]
+    mov edx, dword ptr [esp + 0x14]
+    mov word ptr [edx], ax
+    mov ax, word ptr [ecx + _sprite + 23]
+    push 1
+    and ah, 7
+    {noimm8s} push 0x500
+    cwde
+    {noimm8s} push 0x500
+    movsx eax, word ptr [eax*2 + _sintable]
+    {noimm8s} push 0x1400
+    shl eax, 7
+    push eax
+    movsx eax, word ptr [ecx + _sprite + 23]
+    {noimm8s} add eax, 0x200
+    {noimm8s} and eax, 0x7ff
+    movsx eax, word ptr [eax*2 + _sintable]
+    shl eax, 7
+    mov ecx, edx
+    push eax
+    mov edx, edi
+    mov eax, esi
+    call clipmove_
+    add esp, 4
+    {disp32} jmp move_at_08f3
+InitChunks_:
+    push ebx
+    push edx
+    {noimm8s} mov ebx, 0x96
+    xor edx, edx
+    {noimm8s} mov eax, OFFSET FLAT:_nChunkSprite
+    mov word ptr [_nCurChunkNum], dx
+    {noimm8s} mov edx, 0xff
+    call memset_
+    {noimm8s} mov ebx, 0x64
+    {noimm8s} mov edx, 0xff
+    {noimm8s} mov eax, OFFSET FLAT:_nBodyGunSprite
+    call memset_
+    {noimm8s} mov ebx, 0x64
+    {noimm8s} mov edx, 0xff
+    {noimm8s} mov eax, OFFSET FLAT:_nBodySprite
+    call memset_
+    xor ebx, ebx
+    mov word ptr [_nCurBodyNum], bx
+    mov word ptr [_nCurBodyGunNum], bx
+    mov word ptr [_nBodyTotal], bx
+    mov word ptr [_nChunkTotal], bx
+    pop edx
+    pop ebx
+    ret
+GrabBodyGunSprite_:
+    push ebx
+    push ecx
+    push edx
+    movsx eax, word ptr [_nCurBodyGunNum]
+    mov ax, word ptr [eax*2 + _nBodyGunSprite]
+    movsx edx, ax
+    cmp edx, -1
+    jne move_at_1c97
+    {noimm8s} mov edx, 0x383
+    xor eax, eax
+    call insertsprite_
+    mov edx, eax
+    movsx eax, word ptr [_nCurBodyGunNum]
+    mov word ptr [eax*2 + _nBodyGunSprite], dx
+    mov eax, edx
+move_at_1c97:
+    mov dx, word ptr [_nCurBodyGunNum]
+    inc edx
+    mov word ptr [_nCurBodyGunNum], dx
+    movsx edx, dx
+    cmp edx, 1
+    jl move_at_1cb7
+    xor ebx, ebx
+    mov word ptr [_nCurBodyGunNum], bx
+move_at_1cb7:
+    movsx edx, ax
+    imul edx, edx, 0x2b
+    xor ecx, ecx
+    mov word ptr [edx + _sprite + 12], cx
+    pop edx
+    pop ecx
+    pop ebx
+    ret
+GrabBody_:
+    push ebx
+    push ecx
+    push edx
+    push esi
+    {noimm8s} mov ebx, 0xffff8000
+move_at_1cd3:
+    movsx eax, word ptr [_nCurBodyNum]
+    mov ax, word ptr [eax*2 + _nBodySprite]
+    movsx edx, ax
+    cmp edx, -1
+    jne move_at_1d16
+    {noimm8s} mov edx, 0x383
+    xor eax, eax
+    call insertsprite_
+    mov edx, eax
+    movsx eax, word ptr [_nCurBodyNum]
+    mov word ptr [eax*2 + _nBodySprite], dx
+    mov eax, edx
+    movsx edx, dx
+    imul edx, edx, 0x2b
+    mov word ptr [edx + _sprite + 12], bx
+move_at_1d16:
+    mov cx, word ptr [_nCurBodyNum]
+    inc ecx
+    movsx edx, cx
+    mov word ptr [_nCurBodyNum], cx
+    cmp edx, 0x32
+    jl move_at_1d36
+    xor esi, esi
+    mov word ptr [_nCurBodyNum], si
+move_at_1d36:
+    movsx edx, ax
+    imul edx, edx, 0x2b
+    mov dx, word ptr [edx + _sprite + 12]
+    {noimm8s} and edx, 0x101
+    movsx edx, dx
+    test edx, edx
+    jne move_at_1cd3
+    movsx edx, word ptr [_nBodyTotal]
+    cmp edx, 0x32
+    jge move_at_1d63
+    inc word ptr [_nBodyTotal]
+move_at_1d63:
+    movsx edx, ax
+    imul edx, edx, 0x2b
+    xor ebx, ebx
+    mov word ptr [edx + _sprite + 12], bx
+    pop esi
+    pop edx
+    pop ecx
+    pop ebx
+    ret
+GrabChunkSprite_:
+    push ebx
+    push ecx
+    push edx
+    push esi
+    movsx ebx, word ptr [_nCurChunkNum]
+    mov bx, word ptr [ebx*2 + _nChunkSprite]
+    movsx eax, bx
+    cmp eax, -1
+    jne move_at_1db1
+    {noimm8s} mov edx, 0x383
+    xor eax, eax
+    call insertsprite_
+    mov ebx, eax
+    movsx eax, word ptr [_nCurChunkNum]
+    mov word ptr [eax*2 + _nChunkSprite], bx
+    jmp move_at_1dd5
+move_at_1db1:
+    imul eax, eax, 0x2b
+    cmp word ptr [eax + _sprite + 35], 0
+    je move_at_1dd5
+    {noimm8s} push OFFSET FLAT:__nullarea + 652
+    call MonoOut_
+    {noimm8s} mov eax, 0xffffffff
+    add esp, 4
+    pop esi
+    pop edx
+    pop ecx
+    pop ebx
+    ret
+move_at_1dd5:
+    {noimm8s} mov edx, 0x383
+    movsx eax, bx
+    call changespritestat_
+    mov cx, word ptr [_nCurChunkNum]
+    inc ecx
+    movsx eax, cx
+    mov word ptr [_nCurChunkNum], cx
+    cmp eax, 0x4b
+    jl move_at_1e02
+    xor esi, esi
+    mov word ptr [_nCurChunkNum], si
+move_at_1e02:
+    movsx eax, word ptr [_nChunkTotal]
+    cmp eax, 0x4b
+    jge move_at_1e15
+    inc word ptr [_nChunkTotal]
+move_at_1e15:
+    movsx eax, bx
+    imul eax, eax, 0x2b
+    {noimm8s} mov word ptr [eax + _sprite + 12], 0x80
+    mov eax, ebx
+    pop esi
+    pop edx
+    pop ecx
+    pop ebx
+    ret
+BuildCreatureChunk_:
+    push ebx
+    push ecx
+    push esi
+    push edi
+    sub esp, 4
+    mov ecx, eax
+    mov edi, edx
+    call GrabChunkSprite_
+    mov dword ptr [esp], eax
+    cwde
+    cmp eax, -1
+    {disp32} je move_at_1f64
+    imul eax, eax, 0x2b
+    {noimm8s} mov ebx, OFFSET FLAT:_sprite
+    add ebx, eax
+    mov eax, ecx
+    xor al, al
+    and ah, 0x40
+    cwde
+    test eax, eax
+    je move_at_1e68
+    {noimm8s} mov esi, 1
+    and ch, 0x3f
+    jmp move_at_1e6a
+move_at_1e68:
+    xor esi, esi
+move_at_1e6a:
+    movsx eax, cx
+    imul eax, eax, 0x2b
+    {noimm8s} add eax, OFFSET FLAT:_sprite
+    mov edx, dword ptr [eax]
+    mov dword ptr [ebx], edx
+    mov edx, dword ptr [eax + 4]
+    mov dword ptr [ebx + 4], edx
+    mov edx, dword ptr [eax + 8]
+    mov dword ptr [ebx + 8], edx
+    movsx edx, word ptr [eax + 0x21]
+    movsx eax, word ptr [esp]
+    call mychangespritesect_
+    {noimm8s} mov word ptr [ebx + 0xc], 0x80
+    mov byte ptr [ebx + 0xe], 0xf4
+    {noimm8s} mov eax, 5
+    mov byte ptr [ebx + 0xf], 0
+    call RandomSize_
+    sub eax, 0x10
+    shl eax, 7
+    mov word ptr [ebx + 0x19], ax
+    {noimm8s} mov eax, 5
+    call RandomSize_
+    sub eax, 0x10
+    shl eax, 7
+    mov word ptr [ebx + 0x1b], ax
+    {noimm8s} mov eax, 8
+    call RandomSize_
+    add ah, 2
+    neg eax
+    shl eax, 3
+    mov word ptr [ebx + 0x1d], ax
+    test si, si
+    je move_at_1f03
+    mov dx, word ptr [ebx + 0x19]
+    mov cx, word ptr [ebx + 0x1b]
+    mov si, word ptr [ebx + 0x1d]
+    shl edx, 2
+    shl ecx, 2
+    mov word ptr [ebx + 0x19], dx
+    add esi, esi
+    mov word ptr [ebx + 0x1b], cx
+    mov word ptr [ebx + 0x1d], si
+move_at_1f03:
+    mov byte ptr [ebx + 0x11], 0x40
+    mov byte ptr [ebx + 0x12], 0x40
+    mov byte ptr [ebx + 0x13], 0
+    mov byte ptr [ebx + 0x14], 0
+    mov word ptr [ebx + 0x15], di
+    call HeadRun_
+    inc eax
+    movsx ecx, word ptr [esp]
+    mov word ptr [ebx + 0x25], ax
+    {noimm8s} mov eax, 3
+    mov byte ptr [ebx + 0x10], 0x28
+    call GrabTimeSlot_
+    mov ax, word ptr [ebx + 0x25]
+    {noimm8s} or ecx, 0xd0000
+    dec eax
+    mov edx, ecx
+    cwde
+    {noimm8s} mov word ptr [ebx + 0x29], 0xffff
+    call AddRunRec_
+    mov word ptr [ebx + 0x1f], ax
+    mov edx, ecx
+    movsx eax, word ptr [_NewRun]
+    call AddRunRec_
+    mov word ptr [ebx + 0x27], ax
+    mov eax, ecx
+move_at_1f64:
+    add esp, 4
+    pop edi
+    pop esi
+    pop ecx
+    pop ebx
+    ret
+FuncCreatureChunk_:
+    push ecx
+    push esi
+    push edi
+    push ebp
+    sub esp, 4
+    mov esi, eax
+    movsx edi, bx
+    mov di, word ptr [edi*8 + _RunData]
+    test di, di
+    jl move_at_1f8f
+    movsx eax, di
+    {noimm8s} cmp eax, 0x1000
+    jl move_at_1fa5
+move_at_1f8f:
+    {noimm8s} mov ecx, 0x618
+    {noimm8s} mov ebx, OFFSET FLAT:__nullarea + 689
+    {noimm8s} mov edx, OFFSET FLAT:__nullarea + 696
+    xor eax, eax
+    call __assert_
+move_at_1fa5:
+    mov eax, esi
+    {noimm8s} and eax, 0x7f0000
+    {noimm8s} cmp eax, 0x20000
+    {disp32} jb move_at_21b2
+    {disp32} ja move_at_21b2
+    movsx ebp, di
+    mov eax, ebp
+    imul esi, ebp, 0x2b
+    call Gravity_
+    mov ax, word ptr [esi + _sprite + 33]
+    movsx edx, ax
+    push 1
+    mov eax, edx
+    {noimm8s} push 0xfffff600
+    shl eax, 3
+    {noimm8s} push 0xa00
+    add eax, edx
+    movsx ecx, word ptr [esi + _sprite + 29]
+    shl eax, 2
+    movsx ebx, word ptr [esi + _sprite + 27]
+    add eax, edx
+    shl ebx, 0xa
+    mov dword ptr [esp + 0xc], eax
+    movsx edx, word ptr [esi + _sprite + 25]
+    mov al, byte ptr [eax + _sector + 28]
+    shl edx, 0xa
+    mov byte ptr [esi + _sprite + 15], al
+    mov eax, ebp
+    call movesprite_
+    mov ecx, dword ptr [esp]
+    mov edx, dword ptr [esi + _sprite + 8]
+    mov ebp, dword ptr [ecx + _sector + 16]
+    mov ebx, eax
+    cmp edx, ebp
+    jl move_at_206a
+    mov dx, word ptr [esi + _sprite + 33]
+    movsx edx, dx
+    xor ebx, eax
+    mov eax, edx
+    mov word ptr [esi + _sprite + 29], bx
+    shl eax, 3
+    mov word ptr [esi + _sprite + 27], bx
+    add eax, edx
+    mov word ptr [esi + _sprite + 25], bx
+    mov eax, dword ptr [edx + eax*4 + _sector + 16]
+    mov dword ptr [esi + _sprite + 8], eax
+    jmp move_at_2082
+move_at_206a:
+    test eax, eax
+    {disp32} je move_at_21b2
+    {noimm8s} test eax, 0x20000
+    je move_at_20cb
+    {noimm8s} mov word ptr [esi + _sprite + 12], 0x8000
+move_at_2082:
+    movsx ebp, di
+    imul esi, ebp, 0x2b
+    movsx eax, word ptr [esi + _sprite + 31]
+    call DoSubRunRec_
+    movsx eax, word ptr [esi + _sprite + 37]
+    dec eax
+    call FreeRun_
+    movsx eax, word ptr [esi + _sprite + 39]
+    xor edx, edx
+    call SubRunRec_
+    mov eax, ebp
+    xor ecx, ecx
+    call changespritestat_
+    mov word ptr [esi + _sprite + 39], cx
+    mov word ptr [esi + _sprite + 37], cx
+    {disp32} jmp move_at_21b2
+move_at_20cb:
+    mov ebp, eax
+    {noimm8s} and ebp, 0x3c000
+    {noimm8s} cmp ebp, 0xc000
+    jb move_at_20ee
+    jbe move_at_20fb
+    {noimm8s} cmp ebp, 0x10000
+    {disp32} je move_at_2180
+    {disp32} jmp move_at_21b2
+move_at_20ee:
+    {noimm8s} cmp ebp, 0x8000
+    je move_at_210c
+    {disp32} jmp move_at_21b2
+move_at_20fb:
+    {noimm8s} and eax, 0x3fff
+    imul ebx, eax, 0x2b
+    mov bx, word ptr [ebx + _sprite + 23]
+    jmp move_at_2119
+move_at_210c:
+    and bh, 0x3f
+    movsx eax, bx
+    call GetWallNormal_
+    mov ebx, eax
+move_at_2119:
+    movsx esi, di
+    imul esi, esi, 0x2b
+    movsx eax, word ptr [esi + _sprite + 25]
+    sar eax, 0xa
+    imul eax, eax
+    movsx edx, word ptr [esi + _sprite + 27]
+    sar edx, 0xa
+    imul edx, edx
+    add eax, edx
+    sar eax, 8
+    call lsqrt_
+    mov edx, eax
+    movsx eax, bx
+    {noimm8s} add eax, 0x200
+    {noimm8s} and eax, 0x7ff
+    sar edx, 1
+    mov ax, word ptr [eax*2 + _sintable]
+    imul eax, edx
+    and bh, 7
+    mov word ptr [esi + _sprite + 25], ax
+    movsx eax, bx
+    mov cx, word ptr [eax*2 + _sintable]
+    imul edx, ecx
+    mov word ptr [esi + _sprite + 27], dx
+    jmp move_at_21b2
+move_at_2180:
+    mov dx, word ptr [esi + _sprite + 25]
+    mov bx, word ptr [esi + _sprite + 27]
+    mov ax, word ptr [esi + _sprite + 29]
+    sar dx, 1
+    sar bx, 1
+    mov word ptr [esi + _sprite + 25], dx
+    neg eax
+    mov word ptr [esi + _sprite + 27], bx
+    mov word ptr [esi + _sprite + 29], ax
+move_at_21b2:
+    add esp, 4
+    pop ebp
+    pop edi
+    pop esi
+    pop ecx
+    ret
+UpdateEnemy_:
+    push edx
+    mov dx, word ptr [eax]
+    test dx, dx
+    jge move_at_21c7
+    mov eax, edx
+    pop edx
+    ret
+move_at_21c7:
+    movsx edx, dx
+    imul edx, edx, 0x2b
+    mov dx, word ptr [edx + _sprite + 12]
+    {noimm8s} and edx, 0x101
+    movsx edx, dx
+    test edx, edx
+    jne move_at_21e6
+    {noimm8s} mov word ptr [eax], 0xffff
+move_at_21e6:
+    mov ax, word ptr [eax]
+    pop edx
+    ret
+ps_module_end:

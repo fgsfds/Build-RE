@@ -1,0 +1,6 @@
+system dos4g
+name packets.exe
+option map=packets.map,verbose
+option nodefaultlibs
+file input.obj,net.obj,record.obj,pkttest.obj
+library clib3r.lib

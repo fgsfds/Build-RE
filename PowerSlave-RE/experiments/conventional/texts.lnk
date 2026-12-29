@@ -1,0 +1,6 @@
+system dos4g
+name texts.exe
+option map=texts.map,verbose
+option nodefaultlibs
+file texttest.obj
+library rttext.lib,clib3r.lib

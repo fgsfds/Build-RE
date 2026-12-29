@@ -1,0 +1,13 @@
+PowerSlave-RE modifications (2026-11-24 and 2026-12-27)
+
+ega_palette_data.s and src/c/rgb.c derive palette values from the egargb
+initializer in Apogee's Rise of the Triad source release, pinned at
+9906a9da85a19ec1486fce72fe1a6bc9483b4804 under rott/rt_util.c.
+Copyright (C) 1994-1995 Apogee Software, Ltd.
+
+The modifications implement the matching values in an RGBI generator
+and a C initializer. Both include the independently verified original
+DOS weight-table state. The complete upstream notice appears in the
+assembly and the linked source release.
+The applicable license is GPL version 2 or, at your option, any later
+version. See licenses/GPL-2.0.txt and EGA-PALETTE-DATA.md for source pins.

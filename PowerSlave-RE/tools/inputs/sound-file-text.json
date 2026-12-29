@@ -1,0 +1,615 @@
+{
+  "format_version": 1,
+  "snapshot": "fb78fc6b51e486aceb67912b91d3b035f09fa30c",
+  "manifest_sha256": "e5a2ec38a7772bf1f8803a904a73986c8101bd6eee712f9e7ff8c1cefb8a23dc",
+  "sound_files_catalog_sha256": "b40b1650eaaee1fadeb1c28c8e4561be12f4f34a3c3d79f296690122b7466088",
+  "releases": {
+    "powerslave-us-retail": {
+      "executable_sha256": "208a361e339369cc04a57e8c1a0358a688e797231a2be06fba7fb94d526ef718",
+      "groups": [
+        {
+          "offset": 3818,
+          "size": 10,
+          "sha256": "b3e7fadc58a3a79bf440712ddab39b9b16fa8016392a8ce7b3c361fc3c5d5a12",
+          "owner": "sound.c",
+          "fields": [
+            {
+              "offset": 3818,
+              "size": 4,
+              "text": "res",
+              "symbol": "sound_file_res",
+              "owner": "sound.c",
+              "sha256": "f9cf9d797c3e9bf8a1c8c775f17cfce17e84edbf02831518126fbcefce875607",
+              "incoming": [
+                {
+                  "bank": "_SoundFiles",
+                  "slot": 46,
+                  "site": 28610,
+                  "kind": 7,
+                  "flags": 0,
+                  "target_object": 3,
+                  "page": 6
+                }
+              ]
+            },
+            {
+              "offset": 3822,
+              "size": 6,
+              "text": "drum4",
+              "symbol": "sound_file_drum4",
+              "owner": "sound.c",
+              "sha256": "65113dad59279d20105217d9573a2e0aa536cb88c41a9e96dcb3efa2950cc3c4",
+              "incoming": [
+                {
+                  "bank": "_SoundFiles",
+                  "slot": 47,
+                  "site": 28614,
+                  "kind": 7,
+                  "flags": 0,
+                  "target_object": 3,
+                  "page": 6
+                }
+              ]
+            }
+          ],
+          "selector": 0
+        },
+        {
+          "offset": 3957,
+          "size": 6,
+          "sha256": "ee2267f894f1dba8d4799acf62aea42e92d74b56c4231376ed4e09ac66bb1f46",
+          "owner": "sound.c",
+          "fields": [
+            {
+              "offset": 3957,
+              "size": 6,
+              "text": "ra_on",
+              "symbol": "sound_file_ra_on",
+              "owner": "sound.c",
+              "sha256": "ee2267f894f1dba8d4799acf62aea42e92d74b56c4231376ed4e09ac66bb1f46",
+              "incoming": [
+                {
+                  "bank": "_SoundFiles",
+                  "slot": 64,
+                  "site": 28682,
+                  "kind": 7,
+                  "flags": 0,
+                  "target_object": 3,
+                  "page": 7
+                }
+              ]
+            }
+          ],
+          "selector": 1
+        },
+        {
+          "offset": 3972,
+          "size": 17,
+          "sha256": "a9add09aefd1e198c9c792f7ddfea00afc9de84e0025c87e45aa614a1882ab96",
+          "owner": "sound.c",
+          "fields": [
+            {
+              "offset": 3972,
+              "size": 6,
+              "text": "mana1",
+              "symbol": "sound_file_mana1",
+              "owner": "sound.c",
+              "sha256": "ecb0aa6dee345843193041aa7d94c7df51cc35868993a5355e8617a06121ca98",
+              "incoming": [
+                {
+                  "bank": "_SoundFiles",
+                  "slot": 67,
+                  "site": 28694,
+                  "kind": 7,
+                  "flags": 0,
+                  "target_object": 3,
+                  "page": 7
+                }
+              ]
+            },
+            {
+              "offset": 3978,
+              "size": 6,
+              "text": "mana2",
+              "symbol": "sound_file_mana2",
+              "owner": "sound.c",
+              "sha256": "ce0a41b6df259c53e059a4a0be023f15b05a87d3d4a259656c78bc94959636ef",
+              "incoming": [
+                {
+                  "bank": "_SoundFiles",
+                  "slot": 68,
+                  "site": 28698,
+                  "kind": 7,
+                  "flags": 0,
+                  "target_object": 3,
+                  "page": 7
+                }
+              ]
+            },
+            {
+              "offset": 3984,
+              "size": 5,
+              "text": "ammo",
+              "symbol": "sound_file_ammo",
+              "owner": "sound.c",
+              "sha256": "3d59365544a810da4d8f88df0fc09ceb020e3b89ea6c6be609f43b61c0e22552",
+              "incoming": [
+                {
+                  "bank": "_SoundFiles",
+                  "slot": 69,
+                  "site": 28702,
+                  "kind": 7,
+                  "flags": 0,
+                  "target_object": 3,
+                  "page": 7
+                }
+              ]
+            }
+          ],
+          "selector": 2
+        },
+        {
+          "offset": 4012,
+          "size": 12,
+          "sha256": "1efebf46d93732240624a1563609a898df540458e3fb733aa8e78c01c1f11e6f",
+          "owner": "sound.c",
+          "fields": [
+            {
+              "offset": 4012,
+              "size": 6,
+              "text": "alarm",
+              "symbol": "sound_file_alarm",
+              "owner": "sound.c",
+              "sha256": "91193731c8207f8a0e3dbb5cbb1bdc526f6c1d07e9bf71d17aa7bfed843405ac",
+              "incoming": [
+                {
+                  "bank": "_SoundFiles",
+                  "slot": 73,
+                  "site": 28718,
+                  "kind": 7,
+                  "flags": 0,
+                  "target_object": 3,
+                  "page": 7
+                }
+              ]
+            },
+            {
+              "offset": 4018,
+              "size": 6,
+              "text": "tick1",
+              "symbol": "sound_file_tick1",
+              "owner": "sound.c",
+              "sha256": "7bd7313cceefcb811cc9b801a4c006bc9f6534932b1cafbc44148433e9d3c7fd",
+              "incoming": [
+                {
+                  "bank": "_SoundFiles",
+                  "slot": 74,
+                  "site": 28722,
+                  "kind": 7,
+                  "flags": 0,
+                  "target_object": 3,
+                  "page": 7
+                }
+              ]
+            }
+          ],
+          "selector": 3
+        }
+      ]
+    },
+    "exhumed-eu-retail": {
+      "executable_sha256": "83ed7fb7a440e5364409516c9ff1798e29e00aa438a9de0348e1277c73e6691a",
+      "groups": [
+        {
+          "offset": 3826,
+          "size": 10,
+          "sha256": "b3e7fadc58a3a79bf440712ddab39b9b16fa8016392a8ce7b3c361fc3c5d5a12",
+          "owner": "sound.c",
+          "fields": [
+            {
+              "offset": 3826,
+              "size": 4,
+              "text": "res",
+              "symbol": "sound_file_res",
+              "owner": "sound.c",
+              "sha256": "f9cf9d797c3e9bf8a1c8c775f17cfce17e84edbf02831518126fbcefce875607",
+              "incoming": [
+                {
+                  "bank": "_SoundFiles",
+                  "slot": 46,
+                  "site": 28410,
+                  "kind": 7,
+                  "flags": 0,
+                  "target_object": 3,
+                  "page": 6
+                }
+              ]
+            },
+            {
+              "offset": 3830,
+              "size": 6,
+              "text": "drum4",
+              "symbol": "sound_file_drum4",
+              "owner": "sound.c",
+              "sha256": "65113dad59279d20105217d9573a2e0aa536cb88c41a9e96dcb3efa2950cc3c4",
+              "incoming": [
+                {
+                  "bank": "_SoundFiles",
+                  "slot": 47,
+                  "site": 28414,
+                  "kind": 7,
+                  "flags": 0,
+                  "target_object": 3,
+                  "page": 6
+                }
+              ]
+            }
+          ],
+          "selector": 0
+        },
+        {
+          "offset": 3965,
+          "size": 6,
+          "sha256": "ee2267f894f1dba8d4799acf62aea42e92d74b56c4231376ed4e09ac66bb1f46",
+          "owner": "sound.c",
+          "fields": [
+            {
+              "offset": 3965,
+              "size": 6,
+              "text": "ra_on",
+              "symbol": "sound_file_ra_on",
+              "owner": "sound.c",
+              "sha256": "ee2267f894f1dba8d4799acf62aea42e92d74b56c4231376ed4e09ac66bb1f46",
+              "incoming": [
+                {
+                  "bank": "_SoundFiles",
+                  "slot": 64,
+                  "site": 28482,
+                  "kind": 7,
+                  "flags": 0,
+                  "target_object": 3,
+                  "page": 6
+                }
+              ]
+            }
+          ],
+          "selector": 1
+        },
+        {
+          "offset": 3980,
+          "size": 17,
+          "sha256": "a9add09aefd1e198c9c792f7ddfea00afc9de84e0025c87e45aa614a1882ab96",
+          "owner": "sound.c",
+          "fields": [
+            {
+              "offset": 3980,
+              "size": 6,
+              "text": "mana1",
+              "symbol": "sound_file_mana1",
+              "owner": "sound.c",
+              "sha256": "ecb0aa6dee345843193041aa7d94c7df51cc35868993a5355e8617a06121ca98",
+              "incoming": [
+                {
+                  "bank": "_SoundFiles",
+                  "slot": 67,
+                  "site": 28494,
+                  "kind": 7,
+                  "flags": 0,
+                  "target_object": 3,
+                  "page": 6
+                }
+              ]
+            },
+            {
+              "offset": 3986,
+              "size": 6,
+              "text": "mana2",
+              "symbol": "sound_file_mana2",
+              "owner": "sound.c",
+              "sha256": "ce0a41b6df259c53e059a4a0be023f15b05a87d3d4a259656c78bc94959636ef",
+              "incoming": [
+                {
+                  "bank": "_SoundFiles",
+                  "slot": 68,
+                  "site": 28498,
+                  "kind": 7,
+                  "flags": 0,
+                  "target_object": 3,
+                  "page": 6
+                }
+              ]
+            },
+            {
+              "offset": 3992,
+              "size": 5,
+              "text": "ammo",
+              "symbol": "sound_file_ammo",
+              "owner": "sound.c",
+              "sha256": "3d59365544a810da4d8f88df0fc09ceb020e3b89ea6c6be609f43b61c0e22552",
+              "incoming": [
+                {
+                  "bank": "_SoundFiles",
+                  "slot": 69,
+                  "site": 28502,
+                  "kind": 7,
+                  "flags": 0,
+                  "target_object": 3,
+                  "page": 6
+                }
+              ]
+            }
+          ],
+          "selector": 2
+        },
+        {
+          "offset": 4020,
+          "size": 12,
+          "sha256": "1efebf46d93732240624a1563609a898df540458e3fb733aa8e78c01c1f11e6f",
+          "owner": "sound.c",
+          "fields": [
+            {
+              "offset": 4020,
+              "size": 6,
+              "text": "alarm",
+              "symbol": "sound_file_alarm",
+              "owner": "sound.c",
+              "sha256": "91193731c8207f8a0e3dbb5cbb1bdc526f6c1d07e9bf71d17aa7bfed843405ac",
+              "incoming": [
+                {
+                  "bank": "_SoundFiles",
+                  "slot": 73,
+                  "site": 28518,
+                  "kind": 7,
+                  "flags": 0,
+                  "target_object": 3,
+                  "page": 6
+                }
+              ]
+            },
+            {
+              "offset": 4026,
+              "size": 6,
+              "text": "tick1",
+              "symbol": "sound_file_tick1",
+              "owner": "sound.c",
+              "sha256": "7bd7313cceefcb811cc9b801a4c006bc9f6534932b1cafbc44148433e9d3c7fd",
+              "incoming": [
+                {
+                  "bank": "_SoundFiles",
+                  "slot": 74,
+                  "site": 28522,
+                  "kind": 7,
+                  "flags": 0,
+                  "target_object": 3,
+                  "page": 6
+                }
+              ]
+            }
+          ],
+          "selector": 3
+        }
+      ]
+    },
+    "powerslave-1996-09-24-modified": {
+      "executable_sha256": "1d4cd21ac8b37f6208584ff01d455cf75295268d962f2e1872c1a00ebbee7ac2",
+      "groups": [
+        {
+          "offset": 3710,
+          "size": 10,
+          "sha256": "b3e7fadc58a3a79bf440712ddab39b9b16fa8016392a8ce7b3c361fc3c5d5a12",
+          "owner": "sound.c",
+          "fields": [
+            {
+              "offset": 3710,
+              "size": 4,
+              "text": "res",
+              "symbol": "sound_file_res",
+              "owner": "sound.c",
+              "sha256": "f9cf9d797c3e9bf8a1c8c775f17cfce17e84edbf02831518126fbcefce875607",
+              "incoming": [
+                {
+                  "bank": "_SoundFiles",
+                  "slot": 46,
+                  "site": 29146,
+                  "kind": 7,
+                  "flags": 0,
+                  "target_object": 3,
+                  "page": 7
+                }
+              ]
+            },
+            {
+              "offset": 3714,
+              "size": 6,
+              "text": "drum4",
+              "symbol": "sound_file_drum4",
+              "owner": "sound.c",
+              "sha256": "65113dad59279d20105217d9573a2e0aa536cb88c41a9e96dcb3efa2950cc3c4",
+              "incoming": [
+                {
+                  "bank": "_SoundFiles",
+                  "slot": 47,
+                  "site": 29150,
+                  "kind": 7,
+                  "flags": 0,
+                  "target_object": 3,
+                  "page": 7
+                }
+              ]
+            }
+          ],
+          "selector": 0
+        },
+        {
+          "offset": 3744,
+          "size": 9,
+          "sha256": "3fead97cf68683677a26850ca4dffffdcc27443dec8c68fc7b8f18b294ac96de",
+          "owner": "sound.c",
+          "fields": [
+            {
+              "offset": 3744,
+              "size": 9,
+              "text": "dr_alin1",
+              "symbol": "sound_file_dr_alin1",
+              "owner": "sound.c",
+              "sha256": "3fead97cf68683677a26850ca4dffffdcc27443dec8c68fc7b8f18b294ac96de",
+              "incoming": [
+                {
+                  "bank": "_SoundFiles",
+                  "slot": 51,
+                  "site": 29166,
+                  "kind": 7,
+                  "flags": 0,
+                  "target_object": 3,
+                  "page": 7
+                }
+              ]
+            }
+          ],
+          "selector": 4
+        },
+        {
+          "offset": 3849,
+          "size": 6,
+          "sha256": "ee2267f894f1dba8d4799acf62aea42e92d74b56c4231376ed4e09ac66bb1f46",
+          "owner": "sound.c",
+          "fields": [
+            {
+              "offset": 3849,
+              "size": 6,
+              "text": "ra_on",
+              "symbol": "sound_file_ra_on",
+              "owner": "sound.c",
+              "sha256": "ee2267f894f1dba8d4799acf62aea42e92d74b56c4231376ed4e09ac66bb1f46",
+              "incoming": [
+                {
+                  "bank": "_SoundFiles",
+                  "slot": 64,
+                  "site": 29218,
+                  "kind": 7,
+                  "flags": 0,
+                  "target_object": 3,
+                  "page": 7
+                }
+              ]
+            }
+          ],
+          "selector": 1
+        },
+        {
+          "offset": 3864,
+          "size": 17,
+          "sha256": "a9add09aefd1e198c9c792f7ddfea00afc9de84e0025c87e45aa614a1882ab96",
+          "owner": "sound.c",
+          "fields": [
+            {
+              "offset": 3864,
+              "size": 6,
+              "text": "mana1",
+              "symbol": "sound_file_mana1",
+              "owner": "sound.c",
+              "sha256": "ecb0aa6dee345843193041aa7d94c7df51cc35868993a5355e8617a06121ca98",
+              "incoming": [
+                {
+                  "bank": "_SoundFiles",
+                  "slot": 67,
+                  "site": 29230,
+                  "kind": 7,
+                  "flags": 0,
+                  "target_object": 3,
+                  "page": 7
+                }
+              ]
+            },
+            {
+              "offset": 3870,
+              "size": 6,
+              "text": "mana2",
+              "symbol": "sound_file_mana2",
+              "owner": "sound.c",
+              "sha256": "ce0a41b6df259c53e059a4a0be023f15b05a87d3d4a259656c78bc94959636ef",
+              "incoming": [
+                {
+                  "bank": "_SoundFiles",
+                  "slot": 68,
+                  "site": 29234,
+                  "kind": 7,
+                  "flags": 0,
+                  "target_object": 3,
+                  "page": 7
+                }
+              ]
+            },
+            {
+              "offset": 3876,
+              "size": 5,
+              "text": "ammo",
+              "symbol": "sound_file_ammo",
+              "owner": "sound.c",
+              "sha256": "3d59365544a810da4d8f88df0fc09ceb020e3b89ea6c6be609f43b61c0e22552",
+              "incoming": [
+                {
+                  "bank": "_SoundFiles",
+                  "slot": 69,
+                  "site": 29238,
+                  "kind": 7,
+                  "flags": 0,
+                  "target_object": 3,
+                  "page": 7
+                }
+              ]
+            }
+          ],
+          "selector": 2
+        },
+        {
+          "offset": 3904,
+          "size": 12,
+          "sha256": "1efebf46d93732240624a1563609a898df540458e3fb733aa8e78c01c1f11e6f",
+          "owner": "sound.c",
+          "fields": [
+            {
+              "offset": 3904,
+              "size": 6,
+              "text": "alarm",
+              "symbol": "sound_file_alarm",
+              "owner": "sound.c",
+              "sha256": "91193731c8207f8a0e3dbb5cbb1bdc526f6c1d07e9bf71d17aa7bfed843405ac",
+              "incoming": [
+                {
+                  "bank": "_SoundFiles",
+                  "slot": 73,
+                  "site": 29254,
+                  "kind": 7,
+                  "flags": 0,
+                  "target_object": 3,
+                  "page": 7
+                }
+              ]
+            },
+            {
+              "offset": 3910,
+              "size": 6,
+              "text": "tick1",
+              "symbol": "sound_file_tick1",
+              "owner": "sound.c",
+              "sha256": "7bd7313cceefcb811cc9b801a4c006bc9f6534932b1cafbc44148433e9d3c7fd",
+              "incoming": [
+                {
+                  "bank": "_SoundFiles",
+                  "slot": 74,
+                  "site": 29258,
+                  "kind": 7,
+                  "flags": 0,
+                  "target_object": 3,
+                  "page": 7
+                }
+              ]
+            }
+          ],
+          "selector": 3
+        }
+      ]
+    }
+  }
+}

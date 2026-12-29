@@ -1,0 +1,16 @@
+John Miles, MIDIFORM.C (IBM Audio Interface Library).
+Copyright (C) 1991, 1992 Miles Design, Inc.
+
+Source https://github.com/mattseabrook/XMI2MID/blob/main/Reference/AIL2/MIDIFORM.C
+Git blob 15b94d3b5907c8ddbe99489cbc492288f1e8269a
+
+Selected original declarations from lines 94–99 and 114–119
+    unsigned char t_num;
+    unsigned char t_bank;
+    unsigned cnt;
+    TIMB_entry tbr[MAX_TIMB];
+
+Lines 334–353 write the four-character chunk identifier, a
+byte-swapped 32-bit IFF length, and the payload in native byte order.
+Lines 964–980 write the TIMB payload using its actual entry count.
+The original build uses the 16-bit Borland c0l.obj startup model.

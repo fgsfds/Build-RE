@@ -1,0 +1,31 @@
+# Reconstructed time module; preserves original register and stack calling sequences.
+.intel_syntax noprefix
+.intel_mnemonic
+.code32
+.text
+.globl ps_module_start, ps_module_end
+ps_module_start:
+time_:
+    push ebx
+    push edx
+    sub esp, 0x24
+    mov edx, eax
+    mov eax, esp
+    call __getctime_
+    {noimm8s} cmp eax, 0x1f4
+    jl time_at_0018
+    inc dword ptr [esp]
+time_at_0018:
+    mov eax, esp
+    call mktime_
+    mov ebx, eax
+    test edx, edx
+    je time_at_0027
+    mov dword ptr [edx], eax
+time_at_0027:
+    mov eax, ebx
+    add esp, 0x24
+    pop edx
+    pop ebx
+    ret
+ps_module_end:

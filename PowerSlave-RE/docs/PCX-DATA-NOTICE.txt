@@ -1,0 +1,11 @@
+PowerSlave-RE typed PCX and VGA screenshot data reconstruction
+
+Reconstructed 2026-11-24 using named PCX fields and palette formulas.
+The published Build source declaration excerpt is retained as evidence.
+Its source is grepwood/duke3d, source/buildengine/dos_drvr.c,
+Git blob 963b54f5b39442884242c5e664da9d2f7ca7e76f.
+The accompanying BUILDLIC.TXT has Git blob 939a6f443528a0997a363cef99016533f8fe23c8.
+
+// "Build Engine & Tools" Copyright (c) 1993-1997 Ken Silverman
+// Ken Silverman's official web site: "http://www.advsys.net/ken"
+// See the included license file "BUILDLIC.TXT" for license info.

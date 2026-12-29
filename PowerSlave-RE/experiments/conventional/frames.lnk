@@ -1,0 +1,6 @@
+system dos4g
+name frames.exe
+option map=frames.map,verbose
+option nodefaultlibs
+file sequence.obj,trigdat.obj,sqtest.obj
+library clib3r.lib

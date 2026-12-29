@@ -1,0 +1,6 @@
+system dos4g
+name evsept.exe
+option map=evsept.map,verbose
+option nodefaultlibs
+file runlis_s.obj,switch_s.obj,evtest_s.obj
+library clib3r.lib

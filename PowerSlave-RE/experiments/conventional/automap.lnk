@@ -1,0 +1,6 @@
+system dos4g
+name automap.exe
+option map=automap.map,verbose
+option nodefaultlibs
+file map.obj,mtest.obj
+library clib3r.lib

@@ -1,0 +1,6 @@
+system dos4g
+name bubsept.exe
+option map=bubsept.map,verbose
+option nodefaultlibs
+file bubble_s.obj,bubtes_s.obj
+library clib3r.lib

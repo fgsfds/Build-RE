@@ -1,0 +1,6 @@
+system dos4g
+name engine.exe
+option map=engine.map,verbose
+option nodefaultlibs
+file engine.obj,grpslot.obj,cache1d.obj,raster.obj,rasttest.obj,btest.obj
+library rtport.lib,clib3r.lib

@@ -1,0 +1,33 @@
+--- a/asm/assemble.c
++++ b/asm/assemble.c
+@@ -2297,6 +2297,7 @@
+     const int bits = ins->bits;
+     uint8_t buf[MAXPREFIX];
+     int bytes = 0;
++    int segment_offset = -1;
+     int j;
+     bool do_warn;
+ 
+@@ -2389,8 +2390,20 @@
+             }
+         }
+ 
+-        if (c >= 0)
+-            buf[bytes++] = c;
++        if (c >= 0) {
++            if (j == PPS_SEG)
++                segment_offset = bytes;
++
++            /* Match the legacy 32-bit operand-size/segment prefix order. */
++            if (bits == 32 && j == PPS_OSIZE && segment_offset >= 0) {
++                memmove(buf + segment_offset + 1, buf + segment_offset,
++                        bytes - segment_offset);
++                buf[segment_offset] = c;
++            } else {
++                buf[bytes] = c;
++            }
++            bytes++;
++        }
+     }
+ 
+     if (data && bytes)

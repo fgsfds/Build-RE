@@ -1,0 +1,615 @@
+{
+  "format_version": 1,
+  "upstream": {
+    "setup": {
+      "repository": "grepwood/duke3d",
+      "path": "source/config.c",
+      "blob": "ef680f64f34ed6a87d0e8593ab48173131e7b08e",
+      "excerpt_sha256": "7a30c51f7761ef2dd13c1fda252ad7b24a8b255f0f29eab190fb19ecc5e228ec",
+      "license": "GPL-2.0-or-later"
+    },
+    "errno": {
+      "repository": "open-watcom/open-watcom-v2",
+      "path": "bld/clib/string/c/strerror.c",
+      "commit": "ea9d6d3f47b163555dc12174dd367316c18a168b",
+      "blob": "16cc895b4950e7808f30e63c970455b5029865f0",
+      "excerpt_sha256": "adccdbffbd63fa073d7f89e42e9146aa5071b0bbe066e259e60fa2049403d609",
+      "license": "Sybase Open Watcom Public License 1.0"
+    }
+  },
+  "dos_dgroup_sha256": "1309f001111ca644029e7fefb032c3e730f283ed2531c6d783cf2279df1345ba",
+  "setup_buffer": {
+    "symbol": "_setupfilename",
+    "type": "char[128]",
+    "capacity": 128,
+    "initial_text": "SETUP.CFG"
+  },
+  "errno_table": {
+    "bound_symbol": "_sys_nerr",
+    "bound_type": "int32",
+    "inclusive_maximum": 15,
+    "pointer_symbol": "_sys_errlist",
+    "pointer_type": "Object3 ASCIIZ pointer32",
+    "messages": [
+      {
+        "symbol": "errno_ok_message",
+        "text": "Error 0"
+      },
+      {
+        "symbol": "errno_enoent_message",
+        "text": "No such file or directory"
+      },
+      {
+        "symbol": "errno_e2big_message",
+        "text": "Argument list too big"
+      },
+      {
+        "symbol": "errno_enoexec_message",
+        "text": "Exec format error"
+      },
+      {
+        "symbol": "errno_ebadf_message",
+        "text": "Bad file number"
+      },
+      {
+        "symbol": "errno_enomem_message",
+        "text": "Not enough memory"
+      },
+      {
+        "symbol": "errno_eacces_message",
+        "text": "Permission denied"
+      },
+      {
+        "symbol": "errno_eexist_message",
+        "text": "File exists"
+      },
+      {
+        "symbol": "errno_exdev_message",
+        "text": "Cross-device link"
+      },
+      {
+        "symbol": "errno_einval_message",
+        "text": "Invalid argument"
+      },
+      {
+        "symbol": "errno_enfile_message",
+        "text": "File table overflow"
+      },
+      {
+        "symbol": "errno_emfile_message",
+        "text": "Too many open files"
+      },
+      {
+        "symbol": "errno_enospc_message",
+        "text": "No space left on device"
+      },
+      {
+        "symbol": "errno_edom_message",
+        "text": "Argument too large"
+      },
+      {
+        "symbol": "errno_erange_message",
+        "text": "Result too large"
+      },
+      {
+        "symbol": "errno_edeadlk_message",
+        "text": "Resource deadlock would occur"
+      }
+    ]
+  },
+  "releases": {
+    "powerslave-us-retail": {
+      "setup": {
+        "offset": 29520,
+        "size": 128,
+        "sha256": "999956bd0727db389fcdd92707eb21cf2abc63cef3ca6086d666ac2721806387"
+      },
+      "errno": {
+        "offset": 52156,
+        "size": 68,
+        "sha256": "dd8070e2e63572c4f8296a0cbf8c9180bba6957ab3708d7bc68db8957037a48d",
+        "relocations": [
+          [
+            4,
+            7,
+            0,
+            3,
+            24960,
+            12
+          ],
+          [
+            8,
+            7,
+            0,
+            3,
+            24968,
+            12
+          ],
+          [
+            12,
+            7,
+            0,
+            3,
+            24994,
+            12
+          ],
+          [
+            16,
+            7,
+            0,
+            3,
+            25016,
+            12
+          ],
+          [
+            20,
+            7,
+            0,
+            3,
+            25034,
+            12
+          ],
+          [
+            24,
+            7,
+            0,
+            3,
+            25050,
+            12
+          ],
+          [
+            28,
+            7,
+            0,
+            3,
+            25068,
+            12
+          ],
+          [
+            32,
+            7,
+            0,
+            3,
+            25086,
+            12
+          ],
+          [
+            36,
+            7,
+            0,
+            3,
+            25098,
+            12
+          ],
+          [
+            40,
+            7,
+            0,
+            3,
+            25116,
+            12
+          ],
+          [
+            44,
+            7,
+            0,
+            3,
+            25133,
+            12
+          ],
+          [
+            48,
+            7,
+            0,
+            3,
+            25153,
+            12
+          ],
+          [
+            52,
+            7,
+            0,
+            3,
+            25173,
+            12
+          ],
+          [
+            56,
+            7,
+            0,
+            3,
+            25197,
+            12
+          ],
+          [
+            60,
+            7,
+            0,
+            3,
+            25216,
+            12
+          ],
+          [
+            64,
+            7,
+            0,
+            3,
+            25233,
+            12
+          ]
+        ],
+        "bound": {
+          "offset": 52156,
+          "size": 4,
+          "value": 15,
+          "sha256": "972b8373b897c65c4f631c6bdf2443d0d817a88f224b54d8e593fdcf32488d60"
+        },
+        "pointers": {
+          "offset": 52160,
+          "size": 64,
+          "sha256": "de91fba9f9a3629cc470a90556f1647b76a74ebe890e0dc4fd453015d4048971"
+        },
+        "targets": {
+          "errno_ok_message": 24960,
+          "errno_enoent_message": 24968,
+          "errno_e2big_message": 24994,
+          "errno_enoexec_message": 25016,
+          "errno_ebadf_message": 25034,
+          "errno_enomem_message": 25050,
+          "errno_eacces_message": 25068,
+          "errno_eexist_message": 25086,
+          "errno_exdev_message": 25098,
+          "errno_einval_message": 25116,
+          "errno_enfile_message": 25133,
+          "errno_emfile_message": 25153,
+          "errno_enospc_message": 25173,
+          "errno_edom_message": 25197,
+          "errno_erange_message": 25216,
+          "errno_edeadlk_message": 25233
+        }
+      }
+    },
+    "exhumed-eu-retail": {
+      "setup": {
+        "offset": 29320,
+        "size": 128,
+        "sha256": "999956bd0727db389fcdd92707eb21cf2abc63cef3ca6086d666ac2721806387"
+      },
+      "errno": {
+        "offset": 51716,
+        "size": 68,
+        "sha256": "cf7591f16b2df5566bfc493ca58a1011628b1d9a4c9eaa057d26765a4e4798c1",
+        "relocations": [
+          [
+            4,
+            7,
+            0,
+            3,
+            24468,
+            12
+          ],
+          [
+            8,
+            7,
+            0,
+            3,
+            24476,
+            12
+          ],
+          [
+            12,
+            7,
+            0,
+            3,
+            24502,
+            12
+          ],
+          [
+            16,
+            7,
+            0,
+            3,
+            24524,
+            12
+          ],
+          [
+            20,
+            7,
+            0,
+            3,
+            24542,
+            12
+          ],
+          [
+            24,
+            7,
+            0,
+            3,
+            24558,
+            12
+          ],
+          [
+            28,
+            7,
+            0,
+            3,
+            24576,
+            12
+          ],
+          [
+            32,
+            7,
+            0,
+            3,
+            24594,
+            12
+          ],
+          [
+            36,
+            7,
+            0,
+            3,
+            24606,
+            12
+          ],
+          [
+            40,
+            7,
+            0,
+            3,
+            24624,
+            12
+          ],
+          [
+            44,
+            7,
+            0,
+            3,
+            24641,
+            12
+          ],
+          [
+            48,
+            7,
+            0,
+            3,
+            24661,
+            12
+          ],
+          [
+            52,
+            7,
+            0,
+            3,
+            24681,
+            12
+          ],
+          [
+            56,
+            7,
+            0,
+            3,
+            24705,
+            12
+          ],
+          [
+            60,
+            7,
+            0,
+            3,
+            24724,
+            12
+          ],
+          [
+            64,
+            7,
+            0,
+            3,
+            24741,
+            12
+          ]
+        ],
+        "bound": {
+          "offset": 51716,
+          "size": 4,
+          "value": 15,
+          "sha256": "972b8373b897c65c4f631c6bdf2443d0d817a88f224b54d8e593fdcf32488d60"
+        },
+        "pointers": {
+          "offset": 51720,
+          "size": 64,
+          "sha256": "6527a2d12c7156bf01018e257cf218f4c51b9244ca170a1ccf0d6f3a16f3390e"
+        },
+        "targets": {
+          "errno_ok_message": 24468,
+          "errno_enoent_message": 24476,
+          "errno_e2big_message": 24502,
+          "errno_enoexec_message": 24524,
+          "errno_ebadf_message": 24542,
+          "errno_enomem_message": 24558,
+          "errno_eacces_message": 24576,
+          "errno_eexist_message": 24594,
+          "errno_exdev_message": 24606,
+          "errno_einval_message": 24624,
+          "errno_enfile_message": 24641,
+          "errno_emfile_message": 24661,
+          "errno_enospc_message": 24681,
+          "errno_edom_message": 24705,
+          "errno_erange_message": 24724,
+          "errno_edeadlk_message": 24741
+        }
+      }
+    },
+    "powerslave-1996-09-24-modified": {
+      "setup": {
+        "offset": 30040,
+        "size": 128,
+        "sha256": "999956bd0727db389fcdd92707eb21cf2abc63cef3ca6086d666ac2721806387"
+      },
+      "errno": {
+        "offset": 52648,
+        "size": 68,
+        "sha256": "dc77b526b465550d8d2dc54da71683e92d36400ff96db0651c6295aa290c8dc7",
+        "relocations": [
+          [
+            4,
+            7,
+            0,
+            3,
+            25516,
+            12
+          ],
+          [
+            8,
+            7,
+            0,
+            3,
+            25524,
+            12
+          ],
+          [
+            12,
+            7,
+            0,
+            3,
+            25550,
+            12
+          ],
+          [
+            16,
+            7,
+            0,
+            3,
+            25572,
+            12
+          ],
+          [
+            20,
+            7,
+            0,
+            3,
+            25590,
+            12
+          ],
+          [
+            24,
+            7,
+            0,
+            3,
+            25606,
+            12
+          ],
+          [
+            28,
+            7,
+            0,
+            3,
+            25624,
+            12
+          ],
+          [
+            32,
+            7,
+            0,
+            3,
+            25642,
+            12
+          ],
+          [
+            36,
+            7,
+            0,
+            3,
+            25654,
+            12
+          ],
+          [
+            40,
+            7,
+            0,
+            3,
+            25672,
+            12
+          ],
+          [
+            44,
+            7,
+            0,
+            3,
+            25689,
+            12
+          ],
+          [
+            48,
+            7,
+            0,
+            3,
+            25709,
+            12
+          ],
+          [
+            52,
+            7,
+            0,
+            3,
+            25729,
+            12
+          ],
+          [
+            56,
+            7,
+            0,
+            3,
+            25753,
+            12
+          ],
+          [
+            60,
+            7,
+            0,
+            3,
+            25772,
+            12
+          ],
+          [
+            64,
+            7,
+            0,
+            3,
+            25789,
+            12
+          ]
+        ],
+        "bound": {
+          "offset": 52648,
+          "size": 4,
+          "value": 15,
+          "sha256": "972b8373b897c65c4f631c6bdf2443d0d817a88f224b54d8e593fdcf32488d60"
+        },
+        "pointers": {
+          "offset": 52652,
+          "size": 64,
+          "sha256": "dd8d0da0544cf24d0d068e610043653d5a2f4966265af7d982b8c8836173f1f7"
+        },
+        "targets": {
+          "errno_ok_message": 25516,
+          "errno_enoent_message": 25524,
+          "errno_e2big_message": 25550,
+          "errno_enoexec_message": 25572,
+          "errno_ebadf_message": 25590,
+          "errno_enomem_message": 25606,
+          "errno_eacces_message": 25624,
+          "errno_eexist_message": 25642,
+          "errno_exdev_message": 25654,
+          "errno_einval_message": 25672,
+          "errno_enfile_message": 25689,
+          "errno_emfile_message": 25709,
+          "errno_enospc_message": 25729,
+          "errno_edom_message": 25753,
+          "errno_erange_message": 25772,
+          "errno_edeadlk_message": 25789
+        }
+      }
+    }
+  }
+}

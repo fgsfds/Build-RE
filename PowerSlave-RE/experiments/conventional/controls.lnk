@@ -1,0 +1,6 @@
+system dos4g
+name controls.exe
+option map=controls.map,verbose
+option nodefaultlibs
+file keyboard.obj,control.obj,ktest.obj
+library clib3r.lib

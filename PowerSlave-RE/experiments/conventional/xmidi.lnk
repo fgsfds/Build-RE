@@ -1,0 +1,6 @@
+system dos4g
+name xmidi.exe
+option map=xmidi.map,verbose
+option nodefaultlibs
+file ailxmidi.obj,xmitest.obj
+library clib3r.lib

@@ -1,0 +1,43 @@
+# Watcom can retain source line endings in string alignment bytes.
+/src/c/ailxmidi.[ch] text eol=lf
+/experiments/conventional/xmitest.c text eol=lf
+/experiments/conventional/timetest.c text eol=lf
+/experiments/conventional/texttest.c text eol=lf
+/src/c/keyboard.[ch] text eol=lf
+/experiments/conventional/ktest.c text eol=lf
+/src/c/control.[ch] text eol=lf
+/src/c/ctstate.c text eol=lf
+/src/c/zone.[ch] text eol=lf
+/src/c/wad.[ch] text eol=lf
+/src/c/crc.[ch] text eol=lf
+/src/c/util_lib.c text eol=lf
+/src/c/mactrand.[ch] text eol=lf
+/src/c/file_lib.[ch] text eol=lf
+/src/c/scriplib.[ch] text eol=lf
+/experiments/conventional/sctest.c text eol=lf
+
+*.asm text eol=lf
+*.s text eol=lf
+*.inc text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.py text eol=lf
+*.sha256 text eol=lf
+*.yml text eol=lf
+*.bin binary
+*.exe binary
+*.dll binary
+/tools/inputs/nasm/LICENSE -text
+/tools/inputs/gnu/licenses/** -text -whitespace
+
+/licenses/SYBASE-OPEN-WATCOM.txt -text -whitespace
+
+/tools/inputs/nasm-legacy/LICENSE -text -whitespace
+
+/tools/legacy-nasm-build/nasm-3.02-prefix-order.patch -text -whitespace
+
+/licenses/GPL-2.0.txt -text -whitespace
+/licenses/BUILDLIC.TXT -text -whitespace
+
+/tools/inputs/apogee-random/* -text -whitespace
+/tools/inputs/apogee-keyboard/* -text -whitespace

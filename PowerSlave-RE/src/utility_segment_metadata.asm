@@ -1,0 +1,5 @@
+; Retained SEGDEF overlay index; see docs/UTILITY-SEGMENT-METADATA.md.
+bits 32
+org CODE_ORG
+NULL_OVERLAY_LNAME_INDEX equ 1
+db NULL_OVERLAY_LNAME_INDEX

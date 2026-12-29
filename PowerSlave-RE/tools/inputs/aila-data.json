@@ -1,0 +1,490 @@
+{
+  "format_version": 1,
+  "reference_anchor": "_locked",
+  "owner": "aila.asm",
+  "groups": [
+    {
+      "selector": 0,
+      "relative": 36,
+      "size": 60,
+      "fields": [
+        {
+          "name": "aila_timer_callbacks",
+          "type": "null_code_pointer32",
+          "width": 4,
+          "count": 15,
+          "initializer": 0,
+          "relative": 36,
+          "size": 60
+        }
+      ]
+    },
+    {
+      "selector": 1,
+      "relative": 100,
+      "size": 316,
+      "fields": [
+        {
+          "name": "aila_timer_status",
+          "type": "uint32",
+          "width": 4,
+          "count": 16,
+          "initializer": 0,
+          "relative": 100,
+          "size": 64
+        },
+        {
+          "name": "aila_timer_elapsed",
+          "type": "uint32",
+          "width": 4,
+          "count": 16,
+          "initializer": 0,
+          "relative": 164,
+          "size": 64
+        },
+        {
+          "name": "aila_timer_period",
+          "type": "uint32",
+          "width": 4,
+          "count": 16,
+          "initializer": 0,
+          "relative": 228,
+          "size": 64
+        },
+        {
+          "name": "aila_timer_pending",
+          "type": "uint32",
+          "width": 4,
+          "count": 16,
+          "initializer": 0,
+          "relative": 292,
+          "size": 64
+        },
+        {
+          "name": "aila_timer_user_values",
+          "type": "uint32",
+          "width": 4,
+          "count": 15,
+          "initializer": 0,
+          "relative": 356,
+          "size": 60
+        }
+      ]
+    },
+    {
+      "selector": 2,
+      "relative": 420,
+      "size": 40,
+      "fields": [
+        {
+          "name": "aila_saved_irq8_offset",
+          "type": "interrupt_offset32",
+          "width": 4,
+          "count": 1,
+          "initializer": 0,
+          "relative": 420,
+          "size": 4
+        },
+        {
+          "name": "aila_saved_irq8_selector",
+          "type": "selector16",
+          "width": 2,
+          "count": 1,
+          "initializer": 0,
+          "relative": 424,
+          "size": 2
+        },
+        {
+          "name": "aila_saved_real_irq8_vector",
+          "type": "far16_16",
+          "width": 4,
+          "count": 1,
+          "initializer": 0,
+          "relative": 426,
+          "size": 4
+        },
+        {
+          "name": "aila_pit_divisor",
+          "type": "uint32",
+          "width": 4,
+          "count": 1,
+          "initializer": 0,
+          "relative": 430,
+          "size": 4
+        },
+        {
+          "name": "aila_pit_period",
+          "type": "uint32",
+          "width": 4,
+          "count": 1,
+          "initializer": 0,
+          "relative": 434,
+          "size": 4
+        },
+        {
+          "name": "aila_timer_active_depth",
+          "type": "uint32",
+          "width": 4,
+          "count": 1,
+          "initializer": 0,
+          "relative": 438,
+          "size": 4
+        },
+        {
+          "name": "aila_api_lock_depth",
+          "type": "uint32",
+          "width": 4,
+          "count": 1,
+          "initializer": 0,
+          "relative": 442,
+          "size": 4
+        },
+        {
+          "name": "aila_data_selector",
+          "type": "selector16",
+          "width": 2,
+          "count": 1,
+          "initializer": 0,
+          "relative": 446,
+          "size": 2
+        },
+        {
+          "name": "aila_thunk_irq_number",
+          "type": "int32",
+          "width": 4,
+          "count": 1,
+          "initializer": 0,
+          "relative": 448,
+          "size": 4
+        },
+        {
+          "name": "aila_thunk_saved_vector_selector",
+          "type": "selector_in_uint32",
+          "width": 4,
+          "count": 1,
+          "initializer": 0,
+          "relative": 452,
+          "size": 4
+        },
+        {
+          "name": "aila_thunk_saved_vector_offset",
+          "type": "interrupt_offset32",
+          "width": 4,
+          "count": 1,
+          "initializer": 0,
+          "relative": 456,
+          "size": 4
+        }
+      ]
+    },
+    {
+      "selector": 3,
+      "relative": 460,
+      "size": 512,
+      "fields": [
+        {
+          "name": "aila_use16_thunk_stack",
+          "type": "stack_byte",
+          "width": 1,
+          "count": 512,
+          "initializer": 0,
+          "relative": 460,
+          "size": 512
+        }
+      ]
+    },
+    {
+      "selector": 4,
+      "relative": 3020,
+      "size": 2,
+      "fields": [
+        {
+          "name": "aila_saved_timer_stack_selector",
+          "type": "selector16",
+          "width": 2,
+          "count": 1,
+          "initializer": 0,
+          "relative": 3020,
+          "size": 2
+        }
+      ]
+    },
+    {
+      "selector": 5,
+      "relative": 3024,
+      "size": 4,
+      "fields": [
+        {
+          "name": "aila_saved_timer_stack_pointer",
+          "type": "stack_offset32",
+          "width": 4,
+          "count": 1,
+          "initializer": 0,
+          "relative": 3024,
+          "size": 4
+        }
+      ]
+    },
+    {
+      "selector": 6,
+      "relative": 96,
+      "size": 4,
+      "fields": [
+        {
+          "name": "aila_reserved_callback_slot",
+          "type": "null_code_pointer32",
+          "width": 4,
+          "count": 1,
+          "relative": 96,
+          "size": 4,
+          "initializer": 0
+        }
+      ]
+    },
+    {
+      "selector": 7,
+      "relative": 416,
+      "size": 4,
+      "fields": [
+        {
+          "name": "aila_reserved_callback_user_value",
+          "type": "uint32",
+          "width": 4,
+          "count": 1,
+          "relative": 416,
+          "size": 4,
+          "initializer": 0
+        }
+      ]
+    },
+    {
+      "selector": 8,
+      "relative": 972,
+      "size": 2048,
+      "fields": [
+        {
+          "name": "aila_private_uninitialized_timer_reserve",
+          "type": "linker_reserved_byte",
+          "width": 1,
+          "count": 2048,
+          "relative": 972,
+          "size": 2048,
+          "initializer": 0
+        }
+      ]
+    },
+    {
+      "selector": 9,
+      "relative": 3022,
+      "size": 2,
+      "fields": [
+        {
+          "name": "aila_saved_timer_stack_alignment",
+          "type": "linker_alignment_byte",
+          "width": 1,
+          "count": 2,
+          "relative": 3022,
+          "size": 2,
+          "initializer": 0
+        }
+      ]
+    }
+  ],
+  "releases": {
+    "powerslave-us-retail": {
+      "locked_anchor": 49028,
+      "groups": [
+        {
+          "selector": 0,
+          "offset": 49064,
+          "size": 60,
+          "sha256": "5dcc1b5872dd9ff1c234501f1fefda01f664164e1583c3e1bb3dbea47588ab31"
+        },
+        {
+          "selector": 1,
+          "offset": 49128,
+          "size": 316,
+          "sha256": "7802c95d2f1ade746d97350a18ddbfdb9f5bee2803436917a3cf3d6a685a3a67"
+        },
+        {
+          "selector": 2,
+          "offset": 49448,
+          "size": 40,
+          "sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb"
+        },
+        {
+          "selector": 3,
+          "offset": 49488,
+          "size": 512,
+          "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+        },
+        {
+          "selector": 4,
+          "offset": 52048,
+          "size": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "selector": 5,
+          "offset": 52052,
+          "size": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+        },
+        {
+          "selector": 6,
+          "offset": 49124,
+          "size": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+        },
+        {
+          "selector": 7,
+          "offset": 49444,
+          "size": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+        },
+        {
+          "selector": 8,
+          "offset": 50000,
+          "size": 2048,
+          "sha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad"
+        },
+        {
+          "selector": 9,
+          "offset": 52050,
+          "size": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        }
+      ]
+    },
+    "exhumed-eu-retail": {
+      "locked_anchor": 48588,
+      "groups": [
+        {
+          "selector": 0,
+          "offset": 48624,
+          "size": 60,
+          "sha256": "5dcc1b5872dd9ff1c234501f1fefda01f664164e1583c3e1bb3dbea47588ab31"
+        },
+        {
+          "selector": 1,
+          "offset": 48688,
+          "size": 316,
+          "sha256": "7802c95d2f1ade746d97350a18ddbfdb9f5bee2803436917a3cf3d6a685a3a67"
+        },
+        {
+          "selector": 2,
+          "offset": 49008,
+          "size": 40,
+          "sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb"
+        },
+        {
+          "selector": 3,
+          "offset": 49048,
+          "size": 512,
+          "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+        },
+        {
+          "selector": 4,
+          "offset": 51608,
+          "size": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "selector": 5,
+          "offset": 51612,
+          "size": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+        },
+        {
+          "selector": 6,
+          "offset": 48684,
+          "size": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+        },
+        {
+          "selector": 7,
+          "offset": 49004,
+          "size": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+        },
+        {
+          "selector": 8,
+          "offset": 49560,
+          "size": 2048,
+          "sha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad"
+        },
+        {
+          "selector": 9,
+          "offset": 51610,
+          "size": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        }
+      ]
+    },
+    "powerslave-1996-09-24-modified": {
+      "locked_anchor": 49520,
+      "groups": [
+        {
+          "selector": 0,
+          "offset": 49556,
+          "size": 60,
+          "sha256": "5dcc1b5872dd9ff1c234501f1fefda01f664164e1583c3e1bb3dbea47588ab31"
+        },
+        {
+          "selector": 1,
+          "offset": 49620,
+          "size": 316,
+          "sha256": "7802c95d2f1ade746d97350a18ddbfdb9f5bee2803436917a3cf3d6a685a3a67"
+        },
+        {
+          "selector": 2,
+          "offset": 49940,
+          "size": 40,
+          "sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb"
+        },
+        {
+          "selector": 3,
+          "offset": 49980,
+          "size": 512,
+          "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+        },
+        {
+          "selector": 4,
+          "offset": 52540,
+          "size": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "selector": 5,
+          "offset": 52544,
+          "size": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+        },
+        {
+          "selector": 6,
+          "offset": 49616,
+          "size": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+        },
+        {
+          "selector": 7,
+          "offset": 49936,
+          "size": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+        },
+        {
+          "selector": 8,
+          "offset": 50492,
+          "size": 2048,
+          "sha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad"
+        },
+        {
+          "selector": 9,
+          "offset": 52542,
+          "size": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        }
+      ]
+    }
+  }
+}

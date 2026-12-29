@@ -1,0 +1,404 @@
+{
+  "format_version": 1,
+  "upstream_commit": "497385d64b97f4fd13b6efb3929df0f2ab3adc87",
+  "type_header_blob": "8b69f4a5467bbae9f596f8945279f826a735fdce",
+  "groups": {
+    "anubis": {
+      "group": 0,
+      "owner": "anubis.c",
+      "upstream": "https://github.com/NBlood/NBlood/blob/497385d64b97f4fd13b6efb3929df0f2ab3adc87/source/exhumed/src/anubis.cpp",
+      "upstream_blob": "03d2c79af99fd4b8553614c2cf903c0230fe9e21",
+      "tables": [
+        {
+          "symbol": "_ActionSeq",
+          "end_symbol": "_nAnubisDrum",
+          "rows": [
+            {
+              "action": 0,
+              "sequence_offset": 0,
+              "plot_flags": 0
+            },
+            {
+              "action": 1,
+              "sequence_offset": 8,
+              "plot_flags": 0
+            },
+            {
+              "action": 2,
+              "sequence_offset": 16,
+              "plot_flags": 0
+            },
+            {
+              "action": 3,
+              "sequence_offset": 24,
+              "plot_flags": 0
+            },
+            {
+              "action": 4,
+              "sequence_offset": 32,
+              "plot_flags": 0
+            },
+            {
+              "action": 5,
+              "sequence_offset": -1,
+              "plot_flags": 0
+            },
+            {
+              "action": 6,
+              "sequence_offset": 46,
+              "plot_flags": 1
+            },
+            {
+              "action": 7,
+              "sequence_offset": 46,
+              "plot_flags": 1
+            },
+            {
+              "action": 8,
+              "sequence_offset": 47,
+              "plot_flags": 1
+            },
+            {
+              "action": 9,
+              "sequence_offset": 49,
+              "plot_flags": 1
+            },
+            {
+              "action": 10,
+              "sequence_offset": 49,
+              "plot_flags": 1
+            },
+            {
+              "action": 11,
+              "sequence_offset": 40,
+              "plot_flags": 1
+            },
+            {
+              "action": 12,
+              "sequence_offset": 42,
+              "plot_flags": 1
+            },
+            {
+              "action": 13,
+              "sequence_offset": 41,
+              "plot_flags": 1
+            },
+            {
+              "action": 14,
+              "sequence_offset": 43,
+              "plot_flags": 1
+            }
+          ],
+          "count": 15,
+          "stride": 4,
+          "types": {
+            "sequence_offset": "i16",
+            "plot_flags": "i16"
+          }
+        }
+      ]
+    },
+    "queen": {
+      "group": 1,
+      "owner": "queen.c",
+      "upstream": "https://github.com/NBlood/NBlood/blob/497385d64b97f4fd13b6efb3929df0f2ab3adc87/source/exhumed/src/queen.cpp",
+      "upstream_blob": "b9613e65bc552e3b6574dd3638f2a1303db326fe",
+      "tables": [
+        {
+          "symbol": "_ActionSeq",
+          "end_symbol": "_HeadSeq",
+          "rows": [
+            {
+              "action": 0,
+              "sequence_offset": 0,
+              "plot_flags": 0
+            },
+            {
+              "action": 1,
+              "sequence_offset": 0,
+              "plot_flags": 0
+            },
+            {
+              "action": 2,
+              "sequence_offset": 9,
+              "plot_flags": 0
+            },
+            {
+              "action": 3,
+              "sequence_offset": 36,
+              "plot_flags": 0
+            },
+            {
+              "action": 4,
+              "sequence_offset": 18,
+              "plot_flags": 0
+            },
+            {
+              "action": 5,
+              "sequence_offset": 27,
+              "plot_flags": 0
+            },
+            {
+              "action": 6,
+              "sequence_offset": 45,
+              "plot_flags": 0
+            },
+            {
+              "action": 7,
+              "sequence_offset": 45,
+              "plot_flags": 0
+            },
+            {
+              "action": 8,
+              "sequence_offset": 54,
+              "plot_flags": 1
+            },
+            {
+              "action": 9,
+              "sequence_offset": 53,
+              "plot_flags": 1
+            },
+            {
+              "action": 10,
+              "sequence_offset": 55,
+              "plot_flags": 1
+            }
+          ],
+          "count": 11,
+          "stride": 4,
+          "types": {
+            "sequence_offset": "i16",
+            "plot_flags": "i16"
+          }
+        },
+        {
+          "symbol": "_HeadSeq",
+          "end_symbol": "_EggSeq",
+          "rows": [
+            {
+              "action": 0,
+              "sequence_offset": 56,
+              "plot_flags": 1
+            },
+            {
+              "action": 1,
+              "sequence_offset": 65,
+              "plot_flags": 0
+            },
+            {
+              "action": 2,
+              "sequence_offset": 65,
+              "plot_flags": 0
+            },
+            {
+              "action": 3,
+              "sequence_offset": 65,
+              "plot_flags": 0
+            },
+            {
+              "action": 4,
+              "sequence_offset": 65,
+              "plot_flags": 0
+            },
+            {
+              "action": 5,
+              "sequence_offset": 65,
+              "plot_flags": 0
+            },
+            {
+              "action": 6,
+              "sequence_offset": 74,
+              "plot_flags": 0
+            },
+            {
+              "action": 7,
+              "sequence_offset": 82,
+              "plot_flags": 0
+            },
+            {
+              "action": 8,
+              "sequence_offset": 90,
+              "plot_flags": 0
+            }
+          ],
+          "count": 9,
+          "stride": 4,
+          "types": {
+            "sequence_offset": "i16",
+            "plot_flags": "i16"
+          }
+        },
+        {
+          "symbol": "_EggSeq",
+          "end_symbol": "_nQHead",
+          "rows": [
+            {
+              "action": 0,
+              "sequence_offset": 19,
+              "plot_flags": 1
+            },
+            {
+              "action": 1,
+              "sequence_offset": 18,
+              "plot_flags": 1
+            },
+            {
+              "action": 2,
+              "sequence_offset": 0,
+              "plot_flags": 0
+            },
+            {
+              "action": 3,
+              "sequence_offset": 9,
+              "plot_flags": 0
+            },
+            {
+              "action": 4,
+              "sequence_offset": 23,
+              "plot_flags": 1
+            }
+          ],
+          "count": 5,
+          "stride": 4,
+          "types": {
+            "sequence_offset": "i16",
+            "plot_flags": "i16"
+          }
+        }
+      ]
+    },
+    "lion": {
+      "group": 2,
+      "owner": "lion.c",
+      "upstream": "https://github.com/NBlood/NBlood/blob/497385d64b97f4fd13b6efb3929df0f2ab3adc87/source/exhumed/src/lion.cpp",
+      "upstream_blob": "410754e66286533eb4700dd7c2d7ca1f478f5d11",
+      "tables": [
+        {
+          "symbol": "_ActionSeq",
+          "end_symbol": null,
+          "rows": [
+            {
+              "action": 0,
+              "sequence_offset": 54,
+              "plot_flags": 1
+            },
+            {
+              "action": 1,
+              "sequence_offset": 18,
+              "plot_flags": 0
+            },
+            {
+              "action": 2,
+              "sequence_offset": 0,
+              "plot_flags": 0
+            },
+            {
+              "action": 3,
+              "sequence_offset": 10,
+              "plot_flags": 0
+            },
+            {
+              "action": 4,
+              "sequence_offset": 44,
+              "plot_flags": 0
+            },
+            {
+              "action": 5,
+              "sequence_offset": 18,
+              "plot_flags": 0
+            },
+            {
+              "action": 6,
+              "sequence_offset": 26,
+              "plot_flags": 0
+            },
+            {
+              "action": 7,
+              "sequence_offset": 34,
+              "plot_flags": 0
+            },
+            {
+              "action": 8,
+              "sequence_offset": 8,
+              "plot_flags": 1
+            },
+            {
+              "action": 9,
+              "sequence_offset": 9,
+              "plot_flags": 1
+            },
+            {
+              "action": 10,
+              "sequence_offset": 52,
+              "plot_flags": 1
+            },
+            {
+              "action": 11,
+              "sequence_offset": 53,
+              "plot_flags": 1
+            }
+          ],
+          "count": 12,
+          "stride": 4,
+          "types": {
+            "sequence_offset": "i16",
+            "plot_flags": "i16"
+          }
+        }
+      ]
+    }
+  },
+  "releases": {
+    "powerslave-us-retail": {
+      "anubis": {
+        "offset": 27036,
+        "size": 60,
+        "sha256": "1e2075dd02d7f23f7030bbe4213682452336387fcbcc4db3d3d48be6321c5210"
+      },
+      "queen": {
+        "offset": 44066,
+        "size": 100,
+        "sha256": "05037a801487d843a565afea65e04f6db18774fd5bf0f1b0be427d785e439fc5"
+      },
+      "lion": {
+        "offset": 44234,
+        "size": 48,
+        "sha256": "b5d8e94cf7d595de45b67c069d59092c490c5f3f4010772dd90f0b11ad4d48e9"
+      }
+    },
+    "exhumed-eu-retail": {
+      "anubis": {
+        "offset": 26836,
+        "size": 60,
+        "sha256": "1e2075dd02d7f23f7030bbe4213682452336387fcbcc4db3d3d48be6321c5210"
+      },
+      "queen": {
+        "offset": 43634,
+        "size": 100,
+        "sha256": "05037a801487d843a565afea65e04f6db18774fd5bf0f1b0be427d785e439fc5"
+      },
+      "lion": {
+        "offset": 43802,
+        "size": 48,
+        "sha256": "b5d8e94cf7d595de45b67c069d59092c490c5f3f4010772dd90f0b11ad4d48e9"
+      }
+    },
+    "powerslave-1996-09-24-modified": {
+      "anubis": {
+        "offset": 27572,
+        "size": 60,
+        "sha256": "1e2075dd02d7f23f7030bbe4213682452336387fcbcc4db3d3d48be6321c5210"
+      },
+      "queen": {
+        "offset": 44578,
+        "size": 100,
+        "sha256": "05037a801487d843a565afea65e04f6db18774fd5bf0f1b0be427d785e439fc5"
+      },
+      "lion": {
+        "offset": 44746,
+        "size": 48,
+        "sha256": "b5d8e94cf7d595de45b67c069d59092c490c5f3f4010772dd90f0b11ad4d48e9"
+      }
+    }
+  }
+}

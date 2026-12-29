@@ -1,0 +1,7 @@
+system dos4g
+name hmi.exe
+option map=hmi.map,verbose
+option nodefaultlibs
+file netasm.obj,ipx.obj,ipx_mono.obj,vdata.obj,vinit.obj
+file profile.obj,netbios.obj,netnow.obj,hmitest.obj
+library clib3r.lib

@@ -1,0 +1,6 @@
+system dos4g
+name cache.exe
+option map=cache.map,verbose
+option nodefaultlibs
+file grpslot.obj,cache1d.obj,ctest.obj
+library clib3r.lib

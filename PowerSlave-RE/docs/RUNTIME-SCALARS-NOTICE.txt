@@ -1,0 +1,35 @@
+PowerSlave-RE modifications (2026-11-24)
+
+watcom_final_scalars.s and the typed model express the matching DOS
+runtime field declarations, callback, and historically proved alignment.
+The pinned Open Watcom commit is ea9d6d3f47b163555dc12174dd367316c18a168b.
+
+Each of the files below retains:
+  Portions Copyright (c) 1983-2002 Sybase, Inc. All Rights Reserved.
+
+bld/clib/startup/a/_8087386.asm
+bld/clib/string/h/nexttok.h
+  Copyright (c) 2025 The Open Watcom Contributors. All Rights Reserved.
+
+bld/clib/string/c/strtok.c
+  Copyright (c) 2015-2025 The Open Watcom Contributors. All Rights Reserved.
+
+bld/clib/math/c/rand.c
+  Copyright (c) 2017-2022 The Open Watcom Contributors. All Rights Reserved.
+
+bld/clib/math/h/randnext.h
+bld/clib/startup/c/enterdb.c
+  Copyright (c) 2002-2025 The Open Watcom Contributors. All Rights Reserved.
+
+bld/watcom/h/enterdb.h
+bld/clib/process/c/abort.c
+  Copyright (c) 2002-2022 The Open Watcom Contributors. All Rights Reserved.
+
+bld/clib/handleio/c/umaskval.c
+  Sybase notice as above.
+
+The source notices are retained in the assembly. Original source links
+and Git blob fingerprints appear in RUNTIME-FIELDS-DATA.md.
+See licenses/SYBASE-OPEN-WATCOM.txt for the license text.
+
+Production source links and fingerprints: RUNTIME-FIELDS-DATA.md.

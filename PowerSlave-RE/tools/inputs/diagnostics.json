@@ -1,0 +1,1061 @@
+{
+  "format_version": 1,
+  "fields": [
+    {
+      "field": 0,
+      "label": "zone_free_inactive",
+      "owner": "zone.c",
+      "text": "Z_Free: Tried to free a pointer with inactive zone %d.",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 15628,
+          "size": 55,
+          "sha256": "961ba057ba92c4cbe6ad12e4eeaf88a16fd3c360d0e3cd74fa250d5da04eec8b"
+        },
+        "exhumed-eu-retail": {
+          "offset": 15136,
+          "size": 55,
+          "sha256": "961ba057ba92c4cbe6ad12e4eeaf88a16fd3c360d0e3cd74fa250d5da04eec8b"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 16184,
+          "size": 55,
+          "sha256": "961ba057ba92c4cbe6ad12e4eeaf88a16fd3c360d0e3cd74fa250d5da04eec8b"
+        }
+      }
+    },
+    {
+      "field": 1,
+      "label": "zone_free_already_freed",
+      "owner": "zone.c",
+      "text": "Z_Free: freed a freed pointer",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 15684,
+          "size": 30,
+          "sha256": "d3310e469b1124427f15cbf9b02b5683c4e5d553c2b0fd0a1abc41f8f6364173"
+        },
+        "exhumed-eu-retail": {
+          "offset": 15192,
+          "size": 30,
+          "sha256": "d3310e469b1124427f15cbf9b02b5683c4e5d553c2b0fd0a1abc41f8f6364173"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 16240,
+          "size": 30,
+          "sha256": "d3310e469b1124427f15cbf9b02b5683c4e5d553c2b0fd0a1abc41f8f6364173"
+        }
+      }
+    },
+    {
+      "field": 2,
+      "label": "zone_free_zone_inactive",
+      "owner": "zone.c",
+      "text": "Z_FreeZone: Tried to free inactive Zone %d.",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 15716,
+          "size": 44,
+          "sha256": "56b3d7063dca9891e86fda500d13d086264b90e9eb0d5ea5ce6c683aefe10110"
+        },
+        "exhumed-eu-retail": {
+          "offset": 15224,
+          "size": 44,
+          "sha256": "56b3d7063dca9891e86fda500d13d086264b90e9eb0d5ea5ce6c683aefe10110"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 16272,
+          "size": 44,
+          "sha256": "56b3d7063dca9891e86fda500d13d086264b90e9eb0d5ea5ce6c683aefe10110"
+        }
+      }
+    },
+    {
+      "field": 3,
+      "label": "zone_malloc_owner_required",
+      "owner": "zone.c",
+      "text": "Z_Malloc: an owner is required for purgable blocks",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 15864,
+          "size": 51,
+          "sha256": "1b4d48de864eb17ce403f9b5f91cd58225f7cb51daa9db22fc745a28ecd78f8e"
+        },
+        "exhumed-eu-retail": {
+          "offset": 15372,
+          "size": 51,
+          "sha256": "1b4d48de864eb17ce403f9b5f91cd58225f7cb51daa9db22fc745a28ecd78f8e"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 16420,
+          "size": 51,
+          "sha256": "1b4d48de864eb17ce403f9b5f91cd58225f7cb51daa9db22fc745a28ecd78f8e"
+        }
+      }
+    },
+    {
+      "field": 4,
+      "label": "zone_realloc_inactive",
+      "owner": "zone.c",
+      "text": "Z_Realloc: Tried to reallocate pointer to inactive zone %d.",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 15916,
+          "size": 60,
+          "sha256": "322ca982a99d3fffb20b6458fef37dfa49a2d95c35d67fcd5a33e59c161344c6"
+        },
+        "exhumed-eu-retail": {
+          "offset": 15424,
+          "size": 60,
+          "sha256": "322ca982a99d3fffb20b6458fef37dfa49a2d95c35d67fcd5a33e59c161344c6"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 16472,
+          "size": 60,
+          "sha256": "322ca982a99d3fffb20b6458fef37dfa49a2d95c35d67fcd5a33e59c161344c6"
+        }
+      }
+    },
+    {
+      "field": 5,
+      "label": "zone_dump_inactive",
+      "owner": "zone.c",
+      "text": "ZONE %d not active.\n",
+      "consumer": "SoftwareError_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 16124,
+          "size": 21,
+          "sha256": "0657f70c19ffbf4bf71a0c063961e6289417d4ed245f3f40cc19dffa341da7f5"
+        },
+        "exhumed-eu-retail": {
+          "offset": 15632,
+          "size": 21,
+          "sha256": "0657f70c19ffbf4bf71a0c063961e6289417d4ed245f3f40cc19dffa341da7f5"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 16680,
+          "size": 21,
+          "sha256": "0657f70c19ffbf4bf71a0c063961e6289417d4ed245f3f40cc19dffa341da7f5"
+        }
+      }
+    },
+    {
+      "field": 6,
+      "label": "zone_dump_size_and_location",
+      "owner": "zone.c",
+      "text": "zone size: %i  location: %p\n",
+      "consumer": "SoftwareError_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 16160,
+          "size": 29,
+          "sha256": "13877b84ce2f19c76c038525dc77a3df7482a872f99c84a9b2541e77feb59942"
+        },
+        "exhumed-eu-retail": {
+          "offset": 15668,
+          "size": 29,
+          "sha256": "13877b84ce2f19c76c038525dc77a3df7482a872f99c84a9b2541e77feb59942"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 16716,
+          "size": 29,
+          "sha256": "13877b84ce2f19c76c038525dc77a3df7482a872f99c84a9b2541e77feb59942"
+        }
+      }
+    },
+    {
+      "field": 7,
+      "label": "zone_dump_tag_range",
+      "owner": "zone.c",
+      "text": "tag range: %i to %i\n",
+      "consumer": "SoftwareError_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 16192,
+          "size": 21,
+          "sha256": "6383f69bcf6dbbc7affd51e904ab98b2ff61c229dfd2b3f30f222bf354ba9501"
+        },
+        "exhumed-eu-retail": {
+          "offset": 15700,
+          "size": 21,
+          "sha256": "6383f69bcf6dbbc7affd51e904ab98b2ff61c229dfd2b3f30f222bf354ba9501"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 16748,
+          "size": 21,
+          "sha256": "6383f69bcf6dbbc7affd51e904ab98b2ff61c229dfd2b3f30f222bf354ba9501"
+        }
+      }
+    },
+    {
+      "field": 8,
+      "label": "zone_dump_block",
+      "owner": "zone.c",
+      "text": "block:%p    size:%7i    user:%p    tag:%3i\n",
+      "consumer": "SoftwareError_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 16216,
+          "size": 44,
+          "sha256": "edd484a2ae195ed691ea524374fda7ecf734e6acb869f2b02e8e1a659c9bbd02"
+        },
+        "exhumed-eu-retail": {
+          "offset": 15724,
+          "size": 44,
+          "sha256": "edd484a2ae195ed691ea524374fda7ecf734e6acb869f2b02e8e1a659c9bbd02"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 16772,
+          "size": 44,
+          "sha256": "edd484a2ae195ed691ea524374fda7ecf734e6acb869f2b02e8e1a659c9bbd02"
+        }
+      }
+    },
+    {
+      "field": 9,
+      "label": "zone_dump_bad_back_link",
+      "owner": "zone.c",
+      "text": "ERROR: next block doesn't have proper back link\n",
+      "consumer": "SoftwareError_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 16312,
+          "size": 49,
+          "sha256": "cb5e3c6543263eb79e07524b7e6263103e596ad00b3241862ad6967cc28a53fe"
+        },
+        "exhumed-eu-retail": {
+          "offset": 15820,
+          "size": 49,
+          "sha256": "cb5e3c6543263eb79e07524b7e6263103e596ad00b3241862ad6967cc28a53fe"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 16868,
+          "size": 49,
+          "sha256": "cb5e3c6543263eb79e07524b7e6263103e596ad00b3241862ad6967cc28a53fe"
+        }
+      }
+    },
+    {
+      "field": 10,
+      "label": "zone_dump_adjacent_free_blocks",
+      "owner": "zone.c",
+      "text": "ERROR: two consecutive free blocks\n",
+      "consumer": "SoftwareError_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 16364,
+          "size": 36,
+          "sha256": "818c50763b58f133756f0263c7057a59e38a78d20875318a2a6f84d033c83f16"
+        },
+        "exhumed-eu-retail": {
+          "offset": 15872,
+          "size": 36,
+          "sha256": "818c50763b58f133756f0263c7057a59e38a78d20875318a2a6f84d033c83f16"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 16920,
+          "size": 36,
+          "sha256": "818c50763b58f133756f0263c7057a59e38a78d20875318a2a6f84d033c83f16"
+        }
+      }
+    },
+    {
+      "field": 11,
+      "label": "zone_check_bad_back_link",
+      "owner": "zone.c",
+      "text": "Z_CheckHeap: next block doesn't have proper back link\n",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 16484,
+          "size": 55,
+          "sha256": "37673258b6fe74bd16359803dbc6e8a01ebfc69522f5fe35787a67002332738a"
+        },
+        "exhumed-eu-retail": {
+          "offset": 15992,
+          "size": 55,
+          "sha256": "37673258b6fe74bd16359803dbc6e8a01ebfc69522f5fe35787a67002332738a"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 17040,
+          "size": 55,
+          "sha256": "37673258b6fe74bd16359803dbc6e8a01ebfc69522f5fe35787a67002332738a"
+        }
+      }
+    },
+    {
+      "field": 12,
+      "label": "zone_check_adjacent_free_blocks",
+      "owner": "zone.c",
+      "text": "Z_CheckHeap: two consecutive free blocks\n",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 16540,
+          "size": 42,
+          "sha256": "20c6824ea3311f54fbb7158017f367764f64c5e1ef3c3acfe0796c9a59bf5456"
+        },
+        "exhumed-eu-retail": {
+          "offset": 16048,
+          "size": 42,
+          "sha256": "20c6824ea3311f54fbb7158017f367764f64c5e1ef3c3acfe0796c9a59bf5456"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 17096,
+          "size": 42,
+          "sha256": "20c6824ea3311f54fbb7158017f367764f64c5e1ef3c3acfe0796c9a59bf5456"
+        }
+      }
+    },
+    {
+      "field": 13,
+      "label": "zone_check_bad_pretag",
+      "owner": "zone.c",
+      "text": "Z_CheckHeap: Corrupted pretag\n",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 16584,
+          "size": 31,
+          "sha256": "e789dddd2c6526e7a2649fada0c867d16d327a1adf8b49d7100c122e8ed9c60f"
+        },
+        "exhumed-eu-retail": {
+          "offset": 16092,
+          "size": 31,
+          "sha256": "e789dddd2c6526e7a2649fada0c867d16d327a1adf8b49d7100c122e8ed9c60f"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 17140,
+          "size": 31,
+          "sha256": "e789dddd2c6526e7a2649fada0c867d16d327a1adf8b49d7100c122e8ed9c60f"
+        }
+      }
+    },
+    {
+      "field": 14,
+      "label": "wad_filename_extension",
+      "owner": "wad.c",
+      "text": "wad",
+      "consumer": "_stricmp_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 16616,
+          "size": 4,
+          "sha256": "39b83536ba88c8cc9b14a39b50e9f2efd76dcebd87d490db30ef6e768958ebd0"
+        },
+        "exhumed-eu-retail": {
+          "offset": 16124,
+          "size": 4,
+          "sha256": "39b83536ba88c8cc9b14a39b50e9f2efd76dcebd87d490db30ef6e768958ebd0"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 17172,
+          "size": 4,
+          "sha256": "39b83536ba88c8cc9b14a39b50e9f2efd76dcebd87d490db30ef6e768958ebd0"
+        }
+      }
+    },
+    {
+      "field": 15,
+      "label": "wad_bad_header_id",
+      "owner": "wad.c",
+      "text": "Wad file %s doesn't have IWAD id\n",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 16672,
+          "size": 34,
+          "sha256": "5855637858a133f8c26a4421831ee9c4b4e6d5f0e3fc4d5dd32d00e1c472413e"
+        },
+        "exhumed-eu-retail": {
+          "offset": 16180,
+          "size": 34,
+          "sha256": "5855637858a133f8c26a4421831ee9c4b4e6d5f0e3fc4d5dd32d00e1c472413e"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 17228,
+          "size": 34,
+          "sha256": "5855637858a133f8c26a4421831ee9c4b4e6d5f0e3fc4d5dd32d00e1c472413e"
+        }
+      }
+    },
+    {
+      "field": 16,
+      "label": "wad_header_stack_allocation",
+      "owner": "wad.c",
+      "text": "Wad file could not allocate header info on stack",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 16708,
+          "size": 49,
+          "sha256": "604a6002e3720dc30a415ec623c9a02e299ff8c2ceaef407c57d451b86c48179"
+        },
+        "exhumed-eu-retail": {
+          "offset": 16216,
+          "size": 49,
+          "sha256": "604a6002e3720dc30a415ec623c9a02e299ff8c2ceaef407c57d451b86c48179"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 17264,
+          "size": 49,
+          "sha256": "604a6002e3720dc30a415ec623c9a02e299ff8c2ceaef407c57d451b86c48179"
+        }
+      }
+    },
+    {
+      "field": 17,
+      "label": "wad_lump_info_reallocation",
+      "owner": "wad.c",
+      "text": "WAD_AddFile: Could not realloc %d bytes.",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 16760,
+          "size": 41,
+          "sha256": "74bdc10d398051a64592f6d9c8f3326e3c44ffb62b4144c0fb893b0e115d9a7b"
+        },
+        "exhumed-eu-retail": {
+          "offset": 16268,
+          "size": 41,
+          "sha256": "74bdc10d398051a64592f6d9c8f3326e3c44ffb62b4144c0fb893b0e115d9a7b"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 17316,
+          "size": 41,
+          "sha256": "74bdc10d398051a64592f6d9c8f3326e3c44ffb62b4144c0fb893b0e115d9a7b"
+        }
+      }
+    },
+    {
+      "field": 18,
+      "label": "wad_no_files",
+      "owner": "wad.c",
+      "text": "WAD_InitFiles: no files found",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 16804,
+          "size": 30,
+          "sha256": "a80db51a522001cb3dfb43a0bccb8f109978871ba9f3df442c21bafc7c3a7701"
+        },
+        "exhumed-eu-retail": {
+          "offset": 16312,
+          "size": 30,
+          "sha256": "a80db51a522001cb3dfb43a0bccb8f109978871ba9f3df442c21bafc7c3a7701"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 17360,
+          "size": 30,
+          "sha256": "a80db51a522001cb3dfb43a0bccb8f109978871ba9f3df442c21bafc7c3a7701"
+        }
+      }
+    },
+    {
+      "field": 19,
+      "label": "wad_lump_cache_allocation",
+      "owner": "wad.c",
+      "text": "WAD_InitFiles: lumpcache malloc failed size=%ld\n",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 16836,
+          "size": 49,
+          "sha256": "3133d1fb08f8ecd21c3fa6253052268cf9ad2b4fdfc82ef086ad4901f7532f3c"
+        },
+        "exhumed-eu-retail": {
+          "offset": 16344,
+          "size": 49,
+          "sha256": "3133d1fb08f8ecd21c3fa6253052268cf9ad2b4fdfc82ef086ad4901f7532f3c"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 17392,
+          "size": 49,
+          "sha256": "3133d1fb08f8ecd21c3fa6253052268cf9ad2b4fdfc82ef086ad4901f7532f3c"
+        }
+      }
+    },
+    {
+      "field": 20,
+      "label": "wad_manager_started",
+      "owner": "wad.c",
+      "text": "Wad: Wad Manager Started NUMLUMPS=%ld\n",
+      "consumer": "printf_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 16888,
+          "size": 39,
+          "sha256": "bbac19870ea02e7f3f3efbab7976edff9b027cdaf7b613555cc584b8c1b233be"
+        },
+        "exhumed-eu-retail": {
+          "offset": 16396,
+          "size": 39,
+          "sha256": "bbac19870ea02e7f3f3efbab7976edff9b027cdaf7b613555cc584b8c1b233be"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 17444,
+          "size": 39,
+          "sha256": "bbac19870ea02e7f3f3efbab7976edff9b027cdaf7b613555cc584b8c1b233be"
+        }
+      }
+    },
+    {
+      "field": 21,
+      "label": "wad_name_missing",
+      "owner": "wad.c",
+      "text": "WAD_GetNumForName: %s not found!",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 16928,
+          "size": 33,
+          "sha256": "6626f976f50874b39c7fcb9cab385a163d522da71f718082793a2baf798ddb76"
+        },
+        "exhumed-eu-retail": {
+          "offset": 16436,
+          "size": 33,
+          "sha256": "6626f976f50874b39c7fcb9cab385a163d522da71f718082793a2baf798ddb76"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 17484,
+          "size": 33,
+          "sha256": "6626f976f50874b39c7fcb9cab385a163d522da71f718082793a2baf798ddb76"
+        }
+      }
+    },
+    {
+      "field": 22,
+      "label": "wad_read_lump_index",
+      "owner": "wad.c",
+      "text": "WAD_ReadLump: %ld >= numlumps",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 17032,
+          "size": 30,
+          "sha256": "0a0bce301b1b5f975960902a48842ef763acad4a8667d94876e5a0390608ad21"
+        },
+        "exhumed-eu-retail": {
+          "offset": 16540,
+          "size": 30,
+          "sha256": "0a0bce301b1b5f975960902a48842ef763acad4a8667d94876e5a0390608ad21"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 17588,
+          "size": 30,
+          "sha256": "0a0bce301b1b5f975960902a48842ef763acad4a8667d94876e5a0390608ad21"
+        }
+      }
+    },
+    {
+      "field": 23,
+      "label": "wad_write_lump_index",
+      "owner": "wad.c",
+      "text": "WAD_WriteLump: %ld >= numlumps",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 17064,
+          "size": 31,
+          "sha256": "92def271d149795b26abc622eea1f40807b6f5ad9a5aa1d133b9701512205943"
+        },
+        "exhumed-eu-retail": {
+          "offset": 16572,
+          "size": 31,
+          "sha256": "92def271d149795b26abc622eea1f40807b6f5ad9a5aa1d133b9701512205943"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 17620,
+          "size": 31,
+          "sha256": "92def271d149795b26abc622eea1f40807b6f5ad9a5aa1d133b9701512205943"
+        }
+      }
+    },
+    {
+      "field": 24,
+      "label": "wad_lump_not_read",
+      "owner": "wad.c",
+      "text": "Tried using lump %ld before reading it in\n",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 17096,
+          "size": 43,
+          "sha256": "d7b276ab3349ad77174e9240b330e82f2ba8e3d63d08887b7decc475952f160f"
+        },
+        "exhumed-eu-retail": {
+          "offset": 16604,
+          "size": 43,
+          "sha256": "d7b276ab3349ad77174e9240b330e82f2ba8e3d63d08887b7decc475952f160f"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 17652,
+          "size": 43,
+          "sha256": "d7b276ab3349ad77174e9240b330e82f2ba8e3d63d08887b7decc475952f160f"
+        }
+      }
+    },
+    {
+      "field": 25,
+      "label": "wad_cache_lump_index",
+      "owner": "wad.c",
+      "text": "WAD_CacheLumpNum: %ld >= numlumps",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 17168,
+          "size": 34,
+          "sha256": "947e62bbbf35abcf3f2d958a96463ed03e619f8ad2a01047a8a635032ab9850c"
+        },
+        "exhumed-eu-retail": {
+          "offset": 16676,
+          "size": 34,
+          "sha256": "947e62bbbf35abcf3f2d958a96463ed03e619f8ad2a01047a8a635032ab9850c"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 17724,
+          "size": 34,
+          "sha256": "947e62bbbf35abcf3f2d958a96463ed03e619f8ad2a01047a8a635032ab9850c"
+        }
+      }
+    },
+    {
+      "field": 26,
+      "label": "wad_cache_decimal_name_length",
+      "owner": "wad.c",
+      "text": "WAD_CacheLumpDec : Combined length of '%s' and '%s' > %d.\n",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 17204,
+          "size": 59,
+          "sha256": "4f69bd4044cf5859567e3bf6a7645e8337782c9d0db8d2350da2032988beb1d7"
+        },
+        "exhumed-eu-retail": {
+          "offset": 16712,
+          "size": 59,
+          "sha256": "4f69bd4044cf5859567e3bf6a7645e8337782c9d0db8d2350da2032988beb1d7"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 17760,
+          "size": 59,
+          "sha256": "4f69bd4044cf5859567e3bf6a7645e8337782c9d0db8d2350da2032988beb1d7"
+        }
+      }
+    },
+    {
+      "field": 27,
+      "label": "wad_cache_hex_name_length",
+      "owner": "wad.c",
+      "text": "WAD_CacheLumpHex : Combined length of '%s' and '%s' > %d.\n",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 17264,
+          "size": 59,
+          "sha256": "8b738d48421bb78a3fe31f959cdd7c9f8960310bb9aae57abc42f28e9b1b1b15"
+        },
+        "exhumed-eu-retail": {
+          "offset": 16772,
+          "size": 59,
+          "sha256": "8b738d48421bb78a3fe31f959cdd7c9f8960310bb9aae57abc42f28e9b1b1b15"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 17820,
+          "size": 59,
+          "sha256": "8b738d48421bb78a3fe31f959cdd7c9f8960310bb9aae57abc42f28e9b1b1b15"
+        }
+      }
+    },
+    {
+      "field": 28,
+      "label": "script_end_premature",
+      "owner": "scriplib.c",
+      "text": "End of script reached prematurely\n",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 17460,
+          "size": 35,
+          "sha256": "c33dde17ad71a9d67592cc153135f492f5f1561b602f64cff5cb9695efd8b39b"
+        },
+        "exhumed-eu-retail": {
+          "offset": 16968,
+          "size": 35,
+          "sha256": "c33dde17ad71a9d67592cc153135f492f5f1561b602f64cff5cb9695efd8b39b"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 18016,
+          "size": 35,
+          "sha256": "c33dde17ad71a9d67592cc153135f492f5f1561b602f64cff5cb9695efd8b39b"
+        }
+      }
+    },
+    {
+      "field": 29,
+      "label": "script_skip_incomplete_line",
+      "owner": "scriplib.c",
+      "text": "Line %i is incomplete\nin file %s\n",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 17496,
+          "size": 34,
+          "sha256": "d9fcbf8259aab6b885b269102914c67f0ef52bf49d360f2dcdd5e8a1d9d5f9b1"
+        },
+        "exhumed-eu-retail": {
+          "offset": 17004,
+          "size": 34,
+          "sha256": "d9fcbf8259aab6b885b269102914c67f0ef52bf49d360f2dcdd5e8a1d9d5f9b1"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 18052,
+          "size": 34,
+          "sha256": "d9fcbf8259aab6b885b269102914c67f0ef52bf49d360f2dcdd5e8a1d9d5f9b1"
+        }
+      }
+    },
+    {
+      "field": 30,
+      "label": "script_line_token_too_large",
+      "owner": "scriplib.c",
+      "text": "Token too large on line %i\nin file %s\n",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 17532,
+          "size": 39,
+          "sha256": "41120f304de67026806281133e37647ade73ff1900faffbab2ebf0efd85da567"
+        },
+        "exhumed-eu-retail": {
+          "offset": 17040,
+          "size": 39,
+          "sha256": "41120f304de67026806281133e37647ade73ff1900faffbab2ebf0efd85da567"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 18088,
+          "size": 39,
+          "sha256": "41120f304de67026806281133e37647ade73ff1900faffbab2ebf0efd85da567"
+        }
+      }
+    },
+    {
+      "field": 31,
+      "label": "script_word_token_too_large",
+      "owner": "scriplib.c",
+      "text": "Token too large on line %i\nin file %s\n",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 17572,
+          "size": 39,
+          "sha256": "41120f304de67026806281133e37647ade73ff1900faffbab2ebf0efd85da567"
+        },
+        "exhumed-eu-retail": {
+          "offset": 17080,
+          "size": 39,
+          "sha256": "41120f304de67026806281133e37647ade73ff1900faffbab2ebf0efd85da567"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 18128,
+          "size": 39,
+          "sha256": "41120f304de67026806281133e37647ade73ff1900faffbab2ebf0efd85da567"
+        }
+      }
+    },
+    {
+      "field": 32,
+      "label": "script_section_missing_bracket",
+      "owner": "scriplib.c",
+      "text": "No matching bracket found for section %s\n",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 17612,
+          "size": 42,
+          "sha256": "b428dc4649b4c7b3b971364f071daa880112341a5cc5373d168ac3c7e9c6bb64"
+        },
+        "exhumed-eu-retail": {
+          "offset": 17120,
+          "size": 42,
+          "sha256": "b428dc4649b4c7b3b971364f071daa880112341a5cc5373d168ac3c7e9c6bb64"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 18168,
+          "size": 42,
+          "sha256": "b428dc4649b4c7b3b971364f071daa880112341a5cc5373d168ac3c7e9c6bb64"
+        }
+      }
+    },
+    {
+      "field": 33,
+      "label": "script_entry_missing_separator",
+      "owner": "scriplib.c",
+      "text": "No entry separator found for %s\n",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 17656,
+          "size": 33,
+          "sha256": "b335174688ad3d14f2655df01d4646244c74b91352a65a6d622619433280b250"
+        },
+        "exhumed-eu-retail": {
+          "offset": 17164,
+          "size": 33,
+          "sha256": "b335174688ad3d14f2655df01d4646244c74b91352a65a6d622619433280b250"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 18212,
+          "size": 33,
+          "sha256": "b335174688ad3d14f2655df01d4646244c74b91352a65a6d622619433280b250"
+        }
+      }
+    },
+    {
+      "field": 34,
+      "label": "script_token_incomplete_line",
+      "owner": "scriplib.c",
+      "text": "Line %i is incomplete\nin file %s\n",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 17692,
+          "size": 34,
+          "sha256": "d9fcbf8259aab6b885b269102914c67f0ef52bf49d360f2dcdd5e8a1d9d5f9b1"
+        },
+        "exhumed-eu-retail": {
+          "offset": 17200,
+          "size": 34,
+          "sha256": "d9fcbf8259aab6b885b269102914c67f0ef52bf49d360f2dcdd5e8a1d9d5f9b1"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 18248,
+          "size": 34,
+          "sha256": "d9fcbf8259aab6b885b269102914c67f0ef52bf49d360f2dcdd5e8a1d9d5f9b1"
+        }
+      }
+    },
+    {
+      "field": 35,
+      "label": "script_section_index",
+      "owner": "scriplib.c",
+      "text": "There are only %ld section, section %ld could not be found\n",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 17728,
+          "size": 60,
+          "sha256": "79f98997a8f071018ae0ca8b8eebe1e5c1f83d9c40c395d42d21e086030f4824"
+        },
+        "exhumed-eu-retail": {
+          "offset": 17236,
+          "size": 60,
+          "sha256": "79f98997a8f071018ae0ca8b8eebe1e5c1f83d9c40c395d42d21e086030f4824"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 18284,
+          "size": 60,
+          "sha256": "79f98997a8f071018ae0ca8b8eebe1e5c1f83d9c40c395d42d21e086030f4824"
+        }
+      }
+    },
+    {
+      "field": 36,
+      "label": "script_single_string_missing_quote",
+      "owner": "scriplib.c",
+      "text": "ReadScriptString: no %c found\n",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 17908,
+          "size": 31,
+          "sha256": "4fb8e117b2b220dc90f6aec1a2f75bd8ea148a43e59a19906208a1efb10d0f14"
+        },
+        "exhumed-eu-retail": {
+          "offset": 17416,
+          "size": 31,
+          "sha256": "4fb8e117b2b220dc90f6aec1a2f75bd8ea148a43e59a19906208a1efb10d0f14"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 18464,
+          "size": 31,
+          "sha256": "4fb8e117b2b220dc90f6aec1a2f75bd8ea148a43e59a19906208a1efb10d0f14"
+        }
+      }
+    },
+    {
+      "field": 37,
+      "label": "script_single_string_missing_end_quote",
+      "owner": "scriplib.c",
+      "text": "ReadScriptString: no %c found at end of string %s",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 17940,
+          "size": 50,
+          "sha256": "3699b3d1c5bcf2dfb84abd38c6af1744abbed4c6a15edc72acfa0c7b178a56f5"
+        },
+        "exhumed-eu-retail": {
+          "offset": 17448,
+          "size": 50,
+          "sha256": "3699b3d1c5bcf2dfb84abd38c6af1744abbed4c6a15edc72acfa0c7b178a56f5"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 18496,
+          "size": 50,
+          "sha256": "3699b3d1c5bcf2dfb84abd38c6af1744abbed4c6a15edc72acfa0c7b178a56f5"
+        }
+      }
+    },
+    {
+      "field": 38,
+      "label": "script_double_string_missing_quote",
+      "owner": "scriplib.c",
+      "text": "ReadScriptString: no %c found\n",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 17992,
+          "size": 31,
+          "sha256": "4fb8e117b2b220dc90f6aec1a2f75bd8ea148a43e59a19906208a1efb10d0f14"
+        },
+        "exhumed-eu-retail": {
+          "offset": 17500,
+          "size": 31,
+          "sha256": "4fb8e117b2b220dc90f6aec1a2f75bd8ea148a43e59a19906208a1efb10d0f14"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 18548,
+          "size": 31,
+          "sha256": "4fb8e117b2b220dc90f6aec1a2f75bd8ea148a43e59a19906208a1efb10d0f14"
+        }
+      }
+    },
+    {
+      "field": 39,
+      "label": "script_double_string_missing_first_end_quote",
+      "owner": "scriplib.c",
+      "text": "ReadScriptDoubleString: no %c found at end of string %s",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 18024,
+          "size": 56,
+          "sha256": "7f76d22ae0c23311367bf6eebd60da284c405311a5c84f4f4e7059aa1b9ee208"
+        },
+        "exhumed-eu-retail": {
+          "offset": 17532,
+          "size": 56,
+          "sha256": "7f76d22ae0c23311367bf6eebd60da284c405311a5c84f4f4e7059aa1b9ee208"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 18580,
+          "size": 56,
+          "sha256": "7f76d22ae0c23311367bf6eebd60da284c405311a5c84f4f4e7059aa1b9ee208"
+        }
+      }
+    },
+    {
+      "field": 40,
+      "label": "script_double_string_missing_second_end_quote",
+      "owner": "scriplib.c",
+      "text": "ReadScriptDoubleString: no %c found at end of string2 %s",
+      "consumer": "Error_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 18140,
+          "size": 57,
+          "sha256": "e4fe3a231232f38b86007138b01a5e437c849a2ea6d3e4d28d755b1de669e029"
+        },
+        "exhumed-eu-retail": {
+          "offset": 17648,
+          "size": 57,
+          "sha256": "e4fe3a231232f38b86007138b01a5e437c849a2ea6d3e4d28d755b1de669e029"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 18696,
+          "size": 57,
+          "sha256": "e4fe3a231232f38b86007138b01a5e437c849a2ea6d3e4d28d755b1de669e029"
+        }
+      }
+    },
+    {
+      "field": 41,
+      "label": "script_hex_input_format",
+      "owner": "scriplib.c",
+      "text": "%x",
+      "consumer": "sscanf_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 18200,
+          "size": 3,
+          "sha256": "4532be67ae090cecbcb788c686c7ae846a6b8a43b11464252d63440b2ca149e4"
+        },
+        "exhumed-eu-retail": {
+          "offset": 17708,
+          "size": 3,
+          "sha256": "4532be67ae090cecbcb788c686c7ae846a6b8a43b11464252d63440b2ca149e4"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 18756,
+          "size": 3,
+          "sha256": "4532be67ae090cecbcb788c686c7ae846a6b8a43b11464252d63440b2ca149e4"
+        }
+      }
+    },
+    {
+      "field": 42,
+      "label": "script_decimal_input_format",
+      "owner": "scriplib.c",
+      "text": "%ld",
+      "consumer": "sscanf_",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 18204,
+          "size": 4,
+          "sha256": "cb3ae3b5b3b5195ab842abdd24444d3a6d33cf21d7fe0d3e9301997c4b3bd533"
+        },
+        "exhumed-eu-retail": {
+          "offset": 17712,
+          "size": 4,
+          "sha256": "cb3ae3b5b3b5195ab842abdd24444d3a6d33cf21d7fe0d3e9301997c4b3bd533"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 18760,
+          "size": 4,
+          "sha256": "cb3ae3b5b3b5195ab842abdd24444d3a6d33cf21d7fe0d3e9301997c4b3bd533"
+        }
+      }
+    },
+    {
+      "field": 43,
+      "label": "script_double_string_separator",
+      "owner": "scriplib.c",
+      "text": " ",
+      "consumer": "inline ASCIIZ append",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 18268,
+          "size": 2,
+          "sha256": "869f1dfb999a452f497a4cf7f44db2d6ee661f74a9e7e05251bc1420e50672d4"
+        },
+        "exhumed-eu-retail": {
+          "offset": 17776,
+          "size": 2,
+          "sha256": "869f1dfb999a452f497a4cf7f44db2d6ee661f74a9e7e05251bc1420e50672d4"
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 18824,
+          "size": 2,
+          "sha256": "869f1dfb999a452f497a4cf7f44db2d6ee661f74a9e7e05251bc1420e50672d4"
+        }
+      }
+    }
+  ]
+}

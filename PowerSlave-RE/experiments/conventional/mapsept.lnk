@@ -1,0 +1,6 @@
+system dos4g
+name mapsept.exe
+option map=mapsept.map,verbose
+option nodefaultlibs
+file map_s.obj,mtest_s.obj
+library clib3r.lib

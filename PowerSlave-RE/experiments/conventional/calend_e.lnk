@@ -1,0 +1,6 @@
+system dos4g
+name calend_e.exe
+option map=calend_e.map,verbose
+option nodefaultlibs
+file timete_e.obj
+library rtcal_e.lib,clib3r.lib

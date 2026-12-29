@@ -1,0 +1,753 @@
+{
+  "format_version": 1,
+  "owner": "runlist.c",
+  "symbol": "_funclist",
+  "slot_type": "object1_code_pointer32",
+  "slots": [
+    "FuncElev_",
+    "FuncSwReady_",
+    "FuncSwPause_",
+    "FuncSwStepOn_",
+    "FuncSwNotOnPause_",
+    "FuncSwPressSector_",
+    "FuncSwPressWall_",
+    "FuncWallFace_",
+    "FuncSlide_",
+    "FuncAnubis_",
+    "FuncPlayer_",
+    "FuncBullet_",
+    "FuncSpider_",
+    "FuncCreatureChunk_",
+    "FuncMummy_",
+    "FuncGrenade_",
+    "FuncAnim_",
+    "FuncSnake_",
+    "FuncFish_",
+    "FuncLion_",
+    "FuncBubble_",
+    "FuncLava_",
+    "FuncLavaLimb_",
+    "FuncObject_",
+    "FuncRex_",
+    "FuncSet_",
+    "FuncQueen_",
+    "FuncQueenHead_",
+    "FuncRoach_",
+    "FuncQueenEgg_",
+    "FuncWasp_",
+    "FuncTrap_",
+    "FuncFishLimb_",
+    "FuncRa_",
+    "FuncScorp_",
+    "FuncSoul_",
+    "FuncRat_",
+    "FuncEnergyBlock_"
+  ],
+  "retail_tail": "FuncSpark_",
+  "targets": [
+    {
+      "symbol": "FuncElev_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 68481,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 68686,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 66812,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncSwReady_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 64019,
+          "flags": 0
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 64224,
+          "flags": 0
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 62577,
+          "flags": 0
+        }
+      }
+    },
+    {
+      "symbol": "FuncSwPause_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 64312,
+          "flags": 0
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 64517,
+          "flags": 0
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 62806,
+          "flags": 0
+        }
+      }
+    },
+    {
+      "symbol": "FuncSwStepOn_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 64766,
+          "flags": 0
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 64971,
+          "flags": 0
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 63224,
+          "flags": 0
+        }
+      }
+    },
+    {
+      "symbol": "FuncSwNotOnPause_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 65259,
+          "flags": 0
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 65464,
+          "flags": 0
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 63704,
+          "flags": 0
+        }
+      }
+    },
+    {
+      "symbol": "FuncSwPressSector_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 65789,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 65994,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 64221,
+          "flags": 0
+        }
+      }
+    },
+    {
+      "symbol": "FuncSwPressWall_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 66284,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 66489,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 64698,
+          "flags": 0
+        }
+      }
+    },
+    {
+      "symbol": "FuncWallFace_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 69905,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 70110,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 68220,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncSlide_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 70971,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 71176,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 69286,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncAnubis_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 86188,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 86394,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 82224,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncPlayer_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 41280,
+          "flags": 0
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 41415,
+          "flags": 0
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 40111,
+          "flags": 0
+        }
+      }
+    },
+    {
+      "symbol": "FuncBullet_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 109593,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 109799,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 106537,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncSpider_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 88940,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 89146,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 84976,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncCreatureChunk_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 27643,
+          "flags": 0
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 27742,
+          "flags": 0
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 26855,
+          "flags": 0
+        }
+      }
+    },
+    {
+      "symbol": "FuncMummy_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 110955,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 111161,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 107899,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncGrenade_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 117644,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 117850,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 114482,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncAnim_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 119951,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 120157,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 116788,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncSnake_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 122920,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 123126,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 119767,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncFish_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 125799,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 126005,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 122644,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncLion_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 160641,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 160847,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 157499,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncBubble_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 132657,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 132863,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 129527,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncLava_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 134632,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 134838,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 131494,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncLavaLimb_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 133788,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 133994,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 130653,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncObject_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 76683,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 76889,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 72691,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncRex_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 140302,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 140508,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 137162,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncSet_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 144102,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 144308,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 140964,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncQueen_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 153423,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 153629,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 150285,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncQueenHead_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 150631,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 150837,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 147493,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncRoach_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 156236,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 156442,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 153094,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncQueenEgg_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 148991,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 149197,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 145853,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncWasp_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 158561,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 158767,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 155419,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncTrap_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 72661,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 72866,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 70977,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncFishLimb_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 124476,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 124682,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 121323,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncRa_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 97601,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 97807,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 93703,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncScorp_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 137314,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 137520,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 134175,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncSoul_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 143633,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 143839,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 140495,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncRat_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 180636,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 180878,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 175253,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncEnergyBlock_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 75684,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 75890,
+          "flags": 16
+        },
+        "powerslave-1996-09-24-modified": {
+          "code_offset": 71898,
+          "flags": 16
+        }
+      }
+    },
+    {
+      "symbol": "FuncSpark_",
+      "releases": {
+        "powerslave-us-retail": {
+          "code_offset": 73728,
+          "flags": 16
+        },
+        "exhumed-eu-retail": {
+          "code_offset": 73933,
+          "flags": 16
+        }
+      }
+    }
+  ],
+  "counter": {
+    "symbol": "radial_recursion_count",
+    "size": 2,
+    "type": "int16",
+    "initializer": 0,
+    "owner": "runlist.c"
+  },
+  "releases": {
+    "powerslave-us-retail": {
+      "dispatch": {
+        "offset": 26508,
+        "size": 156,
+        "sha256": "3a8784f916e4076bea20fe6a12c564be49b9ae234a97cae71e6a2c5c7d4bcf86"
+      },
+      "counter": {
+        "offset": 26664,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+      }
+    },
+    "exhumed-eu-retail": {
+      "dispatch": {
+        "offset": 26308,
+        "size": 156,
+        "sha256": "d7837eac1cdcb4df9036653657fae14bdec10d32bbc5f712a41594032e0986bd"
+      },
+      "counter": {
+        "offset": 26464,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+      }
+    },
+    "powerslave-1996-09-24-modified": {
+      "dispatch": {
+        "offset": 27060,
+        "size": 152,
+        "sha256": "5209619401e44c869d4e66e9d64fb6287a5fd19ac565612827756f36fb6a5389"
+      },
+      "counter": {
+        "offset": 27212,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+      }
+    }
+  }
+}

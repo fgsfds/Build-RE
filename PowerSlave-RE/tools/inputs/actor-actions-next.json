@@ -1,0 +1,700 @@
+{
+  "format_version": 1,
+  "upstream_commit": "497385d64b97f4fd13b6efb3929df0f2ab3adc87",
+  "type_header_blob": "8b69f4a5467bbae9f596f8945279f826a735fdce",
+  "groups": {
+    "rex": {
+      "group": 0,
+      "owner": "rex.c",
+      "upstream": "https://github.com/NBlood/NBlood/blob/497385d64b97f4fd13b6efb3929df0f2ab3adc87/source/exhumed/src/rex.cpp",
+      "upstream_blob": "6b3d03f127ab0c3f5e3cc05d69e3428503ead76f",
+      "tables": [
+        {
+          "symbol": "_ActionSeq",
+          "count": 8,
+          "stride": 4,
+          "types": {
+            "sequence_offset": "i16",
+            "plot_flags": "i16"
+          },
+          "rows": [
+            {
+              "action": 0,
+              "sequence_offset": 29,
+              "plot_flags": 0
+            },
+            {
+              "action": 1,
+              "sequence_offset": 0,
+              "plot_flags": 0
+            },
+            {
+              "action": 2,
+              "sequence_offset": 0,
+              "plot_flags": 0
+            },
+            {
+              "action": 3,
+              "sequence_offset": 37,
+              "plot_flags": 0
+            },
+            {
+              "action": 4,
+              "sequence_offset": 9,
+              "plot_flags": 0
+            },
+            {
+              "action": 5,
+              "sequence_offset": 18,
+              "plot_flags": 0
+            },
+            {
+              "action": 6,
+              "sequence_offset": 27,
+              "plot_flags": 1
+            },
+            {
+              "action": 7,
+              "sequence_offset": 28,
+              "plot_flags": 1
+            }
+          ],
+          "end_symbol": null
+        }
+      ]
+    },
+    "set": {
+      "group": 1,
+      "owner": "set.c",
+      "upstream": "https://github.com/NBlood/NBlood/blob/497385d64b97f4fd13b6efb3929df0f2ab3adc87/source/exhumed/src/set.cpp",
+      "upstream_blob": "eb532b8b2625439f32a4d1c6b108acf21330d5c9",
+      "tables": [
+        {
+          "symbol": "_ActionSeq",
+          "count": 12,
+          "stride": 4,
+          "types": {
+            "sequence_offset": "i16",
+            "plot_flags": "i16"
+          },
+          "rows": [
+            {
+              "action": 0,
+              "sequence_offset": 0,
+              "plot_flags": 0
+            },
+            {
+              "action": 1,
+              "sequence_offset": 77,
+              "plot_flags": 1
+            },
+            {
+              "action": 2,
+              "sequence_offset": 78,
+              "plot_flags": 1
+            },
+            {
+              "action": 3,
+              "sequence_offset": 0,
+              "plot_flags": 0
+            },
+            {
+              "action": 4,
+              "sequence_offset": 9,
+              "plot_flags": 0
+            },
+            {
+              "action": 5,
+              "sequence_offset": 63,
+              "plot_flags": 0
+            },
+            {
+              "action": 6,
+              "sequence_offset": 45,
+              "plot_flags": 0
+            },
+            {
+              "action": 7,
+              "sequence_offset": 18,
+              "plot_flags": 0
+            },
+            {
+              "action": 8,
+              "sequence_offset": 27,
+              "plot_flags": 0
+            },
+            {
+              "action": 9,
+              "sequence_offset": 36,
+              "plot_flags": 0
+            },
+            {
+              "action": 10,
+              "sequence_offset": 72,
+              "plot_flags": 1
+            },
+            {
+              "action": 11,
+              "sequence_offset": 74,
+              "plot_flags": 1
+            }
+          ],
+          "end_symbol": null
+        }
+      ]
+    },
+    "roach": {
+      "group": 2,
+      "owner": "roach.c",
+      "upstream": "https://github.com/NBlood/NBlood/blob/497385d64b97f4fd13b6efb3929df0f2ab3adc87/source/exhumed/src/roach.cpp",
+      "upstream_blob": "7e279f3edb4d5f762bf6570d279c069493b61d76",
+      "tables": [
+        {
+          "symbol": "_ActionSeq",
+          "count": 7,
+          "stride": 4,
+          "types": {
+            "sequence_offset": "i16",
+            "plot_flags": "i16"
+          },
+          "rows": [
+            {
+              "action": 0,
+              "sequence_offset": 24,
+              "plot_flags": 0
+            },
+            {
+              "action": 1,
+              "sequence_offset": 0,
+              "plot_flags": 0
+            },
+            {
+              "action": 2,
+              "sequence_offset": 0,
+              "plot_flags": 0
+            },
+            {
+              "action": 3,
+              "sequence_offset": 16,
+              "plot_flags": 0
+            },
+            {
+              "action": 4,
+              "sequence_offset": 8,
+              "plot_flags": 0
+            },
+            {
+              "action": 5,
+              "sequence_offset": 32,
+              "plot_flags": 1
+            },
+            {
+              "action": 6,
+              "sequence_offset": 42,
+              "plot_flags": 1
+            }
+          ],
+          "end_symbol": null
+        }
+      ]
+    },
+    "wasp": {
+      "group": 3,
+      "owner": "wasp.c",
+      "upstream": "https://github.com/NBlood/NBlood/blob/497385d64b97f4fd13b6efb3929df0f2ab3adc87/source/exhumed/src/wasp.cpp",
+      "upstream_blob": "d8143c014500e44d99b562bbcaf9208c44a2d2f5",
+      "tables": [
+        {
+          "symbol": "_ActionSeq",
+          "count": 7,
+          "stride": 4,
+          "types": {
+            "sequence_offset": "i16",
+            "plot_flags": "i16"
+          },
+          "rows": [
+            {
+              "action": 0,
+              "sequence_offset": 0,
+              "plot_flags": 0
+            },
+            {
+              "action": 1,
+              "sequence_offset": 0,
+              "plot_flags": 0
+            },
+            {
+              "action": 2,
+              "sequence_offset": 9,
+              "plot_flags": 0
+            },
+            {
+              "action": 3,
+              "sequence_offset": 18,
+              "plot_flags": 0
+            },
+            {
+              "action": 4,
+              "sequence_offset": 27,
+              "plot_flags": 1
+            },
+            {
+              "action": 5,
+              "sequence_offset": 28,
+              "plot_flags": 1
+            },
+            {
+              "action": 6,
+              "sequence_offset": 29,
+              "plot_flags": 1
+            }
+          ],
+          "end_symbol": null
+        }
+      ]
+    },
+    "spider": {
+      "group": 4,
+      "owner": "spider.c",
+      "upstream": "https://github.com/NBlood/NBlood/blob/497385d64b97f4fd13b6efb3929df0f2ab3adc87/source/exhumed/src/spider.cpp",
+      "upstream_blob": "0c65fb90f51d9298df96e64fccc12f323bacb642",
+      "tables": [
+        {
+          "symbol": "_ActionSeq",
+          "count": 7,
+          "stride": 4,
+          "types": {
+            "sequence_offset": "i16",
+            "plot_flags": "i16"
+          },
+          "rows": [
+            {
+              "action": 0,
+              "sequence_offset": 16,
+              "plot_flags": 0
+            },
+            {
+              "action": 1,
+              "sequence_offset": 8,
+              "plot_flags": 0
+            },
+            {
+              "action": 2,
+              "sequence_offset": 32,
+              "plot_flags": 0
+            },
+            {
+              "action": 3,
+              "sequence_offset": 24,
+              "plot_flags": 0
+            },
+            {
+              "action": 4,
+              "sequence_offset": 0,
+              "plot_flags": 0
+            },
+            {
+              "action": 5,
+              "sequence_offset": 40,
+              "plot_flags": 1
+            },
+            {
+              "action": 6,
+              "sequence_offset": 41,
+              "plot_flags": 1
+            }
+          ],
+          "end_symbol": null
+        }
+      ]
+    },
+    "rat": {
+      "group": 5,
+      "owner": "rat.c",
+      "upstream": "https://github.com/NBlood/NBlood/blob/497385d64b97f4fd13b6efb3929df0f2ab3adc87/source/exhumed/src/rat.cpp",
+      "upstream_blob": "13a76cf1129b4e749395c4a2fbdf83a17a431aad",
+      "tables": [
+        {
+          "symbol": "_ActionSeq",
+          "count": 5,
+          "stride": 4,
+          "types": {
+            "sequence_offset": "i16",
+            "plot_flags": "i16"
+          },
+          "rows": [
+            {
+              "action": 0,
+              "sequence_offset": 0,
+              "plot_flags": 1
+            },
+            {
+              "action": 1,
+              "sequence_offset": 1,
+              "plot_flags": 0
+            },
+            {
+              "action": 2,
+              "sequence_offset": 1,
+              "plot_flags": 0
+            },
+            {
+              "action": 3,
+              "sequence_offset": 9,
+              "plot_flags": 1
+            },
+            {
+              "action": 4,
+              "sequence_offset": 0,
+              "plot_flags": 1
+            }
+          ],
+          "end_symbol": null
+        }
+      ]
+    },
+    "scorp": {
+      "group": 6,
+      "owner": "scorp.c",
+      "upstream": "https://github.com/NBlood/NBlood/blob/497385d64b97f4fd13b6efb3929df0f2ab3adc87/source/exhumed/src/scorp.cpp",
+      "upstream_blob": "425dabcecce6320cce3d26b69c80d419ce87ab5a",
+      "tables": [
+        {
+          "symbol": "_ActionSeq",
+          "count": 10,
+          "stride": 4,
+          "types": {
+            "sequence_offset": "i16",
+            "plot_flags": "i16"
+          },
+          "rows": [
+            {
+              "action": 0,
+              "sequence_offset": 0,
+              "plot_flags": 0
+            },
+            {
+              "action": 1,
+              "sequence_offset": 8,
+              "plot_flags": 0
+            },
+            {
+              "action": 2,
+              "sequence_offset": 29,
+              "plot_flags": 0
+            },
+            {
+              "action": 3,
+              "sequence_offset": 19,
+              "plot_flags": 0
+            },
+            {
+              "action": 4,
+              "sequence_offset": 45,
+              "plot_flags": 1
+            },
+            {
+              "action": 5,
+              "sequence_offset": 46,
+              "plot_flags": 1
+            },
+            {
+              "action": 6,
+              "sequence_offset": 47,
+              "plot_flags": 1
+            },
+            {
+              "action": 7,
+              "sequence_offset": 48,
+              "plot_flags": 1
+            },
+            {
+              "action": 8,
+              "sequence_offset": 50,
+              "plot_flags": 1
+            },
+            {
+              "action": 9,
+              "sequence_offset": 53,
+              "plot_flags": 1
+            }
+          ],
+          "end_symbol": null
+        }
+      ]
+    },
+    "fish": {
+      "group": 7,
+      "owner": "fish.c",
+      "upstream": "https://github.com/NBlood/NBlood/blob/497385d64b97f4fd13b6efb3929df0f2ab3adc87/source/exhumed/src/fish.cpp",
+      "upstream_blob": "d873d5e2ec7699b58fa48e25dbdd17f720a37869",
+      "tables": [
+        {
+          "symbol": "_ActionSeq",
+          "count": 10,
+          "stride": 4,
+          "types": {
+            "sequence_offset": "i16",
+            "plot_flags": "i16"
+          },
+          "rows": [
+            {
+              "action": 0,
+              "sequence_offset": 8,
+              "plot_flags": 0
+            },
+            {
+              "action": 1,
+              "sequence_offset": 8,
+              "plot_flags": 0
+            },
+            {
+              "action": 2,
+              "sequence_offset": 0,
+              "plot_flags": 0
+            },
+            {
+              "action": 3,
+              "sequence_offset": 24,
+              "plot_flags": 0
+            },
+            {
+              "action": 4,
+              "sequence_offset": 8,
+              "plot_flags": 0
+            },
+            {
+              "action": 5,
+              "sequence_offset": 32,
+              "plot_flags": 1
+            },
+            {
+              "action": 6,
+              "sequence_offset": 33,
+              "plot_flags": 1
+            },
+            {
+              "action": 7,
+              "sequence_offset": 34,
+              "plot_flags": 1
+            },
+            {
+              "action": 8,
+              "sequence_offset": 35,
+              "plot_flags": 1
+            },
+            {
+              "action": 9,
+              "sequence_offset": 39,
+              "plot_flags": 1
+            }
+          ],
+          "end_symbol": null
+        }
+      ]
+    },
+    "mummy": {
+      "group": 8,
+      "owner": "mummy.c",
+      "upstream": "https://github.com/NBlood/NBlood/blob/497385d64b97f4fd13b6efb3929df0f2ab3adc87/source/exhumed/src/mummy.cpp",
+      "upstream_blob": "ad18b09e55efce33d8d0a732499dbdf91ddb4ac0",
+      "tables": [
+        {
+          "symbol": "_ActionSeq",
+          "count": 8,
+          "stride": 4,
+          "types": {
+            "sequence_offset": "i16",
+            "plot_flags": "i16"
+          },
+          "rows": [
+            {
+              "action": 0,
+              "sequence_offset": 8,
+              "plot_flags": 0
+            },
+            {
+              "action": 1,
+              "sequence_offset": 0,
+              "plot_flags": 0
+            },
+            {
+              "action": 2,
+              "sequence_offset": 16,
+              "plot_flags": 0
+            },
+            {
+              "action": 3,
+              "sequence_offset": 24,
+              "plot_flags": 0
+            },
+            {
+              "action": 4,
+              "sequence_offset": 32,
+              "plot_flags": 1
+            },
+            {
+              "action": 5,
+              "sequence_offset": 40,
+              "plot_flags": 1
+            },
+            {
+              "action": 6,
+              "sequence_offset": 48,
+              "plot_flags": 1
+            },
+            {
+              "action": 7,
+              "sequence_offset": 50,
+              "plot_flags": 0
+            }
+          ],
+          "end_symbol": null
+        }
+      ]
+    }
+  },
+  "releases": {
+    "powerslave-us-retail": {
+      "rex": {
+        "offset": 43978,
+        "size": 32,
+        "sha256": "df9ec7e134a33880fa2fe0d607606d59d8db3327c1ba55473c2f812e8c5716ba"
+      },
+      "set": {
+        "offset": 44014,
+        "size": 48,
+        "sha256": "8b34d69a5101e219f9626c19f9430b4efe565b7c50971fce472e5bacec3fdf5e"
+      },
+      "roach": {
+        "offset": 44176,
+        "size": 28,
+        "sha256": "f6bb9dc5af3b4b28a75288f84a036a81fe505dd5ce711d0fc07c7bd043754273"
+      },
+      "wasp": {
+        "offset": 44204,
+        "size": 28,
+        "sha256": "cf0a68f4d732fea013325b4c69570a6a621bc9db532eae345b4b0aa3cdf9c5b5"
+      },
+      "spider": {
+        "offset": 27104,
+        "size": 28,
+        "sha256": "ce1fd3ee94d922d50e2d577dd7476ded07ee668b4a69780d1fcc0f33d3aa1cd0"
+      },
+      "rat": {
+        "offset": 44492,
+        "size": 20,
+        "sha256": "06e37d3313f001b7bf051e09c0cd30e990d9f6fdc6a51f737272556c529120e1"
+      },
+      "scorp": {
+        "offset": 43936,
+        "size": 40,
+        "sha256": "435ed8149d383209f0ea6a723c43249cada4c391dca73641bc9b80c409e8d844"
+      },
+      "fish": {
+        "offset": 29684,
+        "size": 40,
+        "sha256": "2a92c58b9dc395362ac4f1256e3b9517f800ceb5b9c73e47fe333a1f54827bc9"
+      },
+      "mummy": {
+        "offset": 28806,
+        "size": 32,
+        "sha256": "fbf678f9c404eb7d846958c243a3a907dad4128acd496506326d20ea2376666f"
+      }
+    },
+    "exhumed-eu-retail": {
+      "rex": {
+        "offset": 43546,
+        "size": 32,
+        "sha256": "df9ec7e134a33880fa2fe0d607606d59d8db3327c1ba55473c2f812e8c5716ba"
+      },
+      "set": {
+        "offset": 43582,
+        "size": 48,
+        "sha256": "8b34d69a5101e219f9626c19f9430b4efe565b7c50971fce472e5bacec3fdf5e"
+      },
+      "roach": {
+        "offset": 43744,
+        "size": 28,
+        "sha256": "f6bb9dc5af3b4b28a75288f84a036a81fe505dd5ce711d0fc07c7bd043754273"
+      },
+      "wasp": {
+        "offset": 43772,
+        "size": 28,
+        "sha256": "cf0a68f4d732fea013325b4c69570a6a621bc9db532eae345b4b0aa3cdf9c5b5"
+      },
+      "spider": {
+        "offset": 26904,
+        "size": 28,
+        "sha256": "ce1fd3ee94d922d50e2d577dd7476ded07ee668b4a69780d1fcc0f33d3aa1cd0"
+      },
+      "rat": {
+        "offset": 44060,
+        "size": 20,
+        "sha256": "06e37d3313f001b7bf051e09c0cd30e990d9f6fdc6a51f737272556c529120e1"
+      },
+      "scorp": {
+        "offset": 43504,
+        "size": 40,
+        "sha256": "435ed8149d383209f0ea6a723c43249cada4c391dca73641bc9b80c409e8d844"
+      },
+      "fish": {
+        "offset": 29484,
+        "size": 40,
+        "sha256": "2a92c58b9dc395362ac4f1256e3b9517f800ceb5b9c73e47fe333a1f54827bc9"
+      },
+      "mummy": {
+        "offset": 28606,
+        "size": 32,
+        "sha256": "fbf678f9c404eb7d846958c243a3a907dad4128acd496506326d20ea2376666f"
+      }
+    },
+    "powerslave-1996-09-24-modified": {
+      "rex": {
+        "offset": 44490,
+        "size": 32,
+        "sha256": "df9ec7e134a33880fa2fe0d607606d59d8db3327c1ba55473c2f812e8c5716ba"
+      },
+      "set": {
+        "offset": 44526,
+        "size": 48,
+        "sha256": "8b34d69a5101e219f9626c19f9430b4efe565b7c50971fce472e5bacec3fdf5e"
+      },
+      "roach": {
+        "offset": 44688,
+        "size": 28,
+        "sha256": "f6bb9dc5af3b4b28a75288f84a036a81fe505dd5ce711d0fc07c7bd043754273"
+      },
+      "wasp": {
+        "offset": 44716,
+        "size": 28,
+        "sha256": "cf0a68f4d732fea013325b4c69570a6a621bc9db532eae345b4b0aa3cdf9c5b5"
+      },
+      "spider": {
+        "offset": 27640,
+        "size": 28,
+        "sha256": "ce1fd3ee94d922d50e2d577dd7476ded07ee668b4a69780d1fcc0f33d3aa1cd0"
+      },
+      "rat": {
+        "offset": 45000,
+        "size": 20,
+        "sha256": "06e37d3313f001b7bf051e09c0cd30e990d9f6fdc6a51f737272556c529120e1"
+      },
+      "scorp": {
+        "offset": 44448,
+        "size": 40,
+        "sha256": "435ed8149d383209f0ea6a723c43249cada4c391dca73641bc9b80c409e8d844"
+      },
+      "fish": {
+        "offset": 30200,
+        "size": 40,
+        "sha256": "2a92c58b9dc395362ac4f1256e3b9517f800ceb5b9c73e47fe333a1f54827bc9"
+      },
+      "mummy": {
+        "offset": 29326,
+        "size": 32,
+        "sha256": "fbf678f9c404eb7d846958c243a3a907dad4128acd496506326d20ea2376666f"
+      }
+    }
+  }
+}

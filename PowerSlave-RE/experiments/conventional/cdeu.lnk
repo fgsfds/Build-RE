@@ -1,0 +1,6 @@
+system dos4g
+name cdeu.exe
+option map=cdeu.map,verbose
+option nodefaultlibs
+file cdeu.obj,cdtest.obj
+library clib3r.lib

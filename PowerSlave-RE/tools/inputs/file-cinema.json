@@ -1,0 +1,585 @@
+{
+  "format_version": 1,
+  "files": {
+    "owner": "file_lib.c",
+    "symbol": "_FileNames",
+    "count": 20,
+    "element_size": 4,
+    "pointer_target": "ASCIIZ file name",
+    "initializer": "null"
+  },
+  "cinema": {
+    "owner": "paul.c",
+    "symbol": "_cinpalfname",
+    "count": 16,
+    "element_size": 4,
+    "pointer_target": "Object 3 ASCIIZ palette name",
+    "slots": [
+      {
+        "slot": 0,
+        "symbol": "cinema_palette_3454",
+        "text": "3454.pal"
+      },
+      {
+        "slot": 1,
+        "symbol": "cinema_palette_3452",
+        "text": "3452.pal"
+      },
+      {
+        "slot": 2,
+        "symbol": "cinema_palette_3449",
+        "text": "3449.pal"
+      },
+      {
+        "slot": 3,
+        "symbol": "cinema_palette_3445",
+        "text": "3445.pal"
+      },
+      {
+        "slot": 4,
+        "symbol": "cinema_palette_set",
+        "text": "set.pal"
+      },
+      {
+        "slot": 5,
+        "symbol": "cinema_palette_3448",
+        "text": "3448.pal"
+      },
+      {
+        "slot": 6,
+        "symbol": "cinema_palette_3446",
+        "text": "3446.pal"
+      },
+      {
+        "slot": 7,
+        "symbol": "cinema_palette_hsc1",
+        "text": "hsc1.pal"
+      },
+      {
+        "slot": 8,
+        "symbol": "cinema_palette_2972",
+        "text": "2972.pal"
+      },
+      {
+        "slot": 9,
+        "symbol": "cinema_palette_2973",
+        "text": "2973.pal"
+      },
+      {
+        "slot": 10,
+        "symbol": "cinema_palette_2974",
+        "text": "2974.pal"
+      },
+      {
+        "slot": 11,
+        "symbol": "cinema_palette_2975",
+        "text": "2975.pal"
+      },
+      {
+        "slot": 12,
+        "symbol": "cinema_palette_2976",
+        "text": "2976.pal"
+      },
+      {
+        "slot": 13,
+        "symbol": "cinema_palette_heli",
+        "text": "heli.pal"
+      },
+      {
+        "slot": 14,
+        "symbol": "cinema_palette_2978",
+        "text": "2978.pal"
+      },
+      {
+        "slot": 15,
+        "symbol": "cinema_palette_terror",
+        "text": "terror.pal"
+      }
+    ]
+  },
+  "releases": {
+    "powerslave-us-retail": {
+      "files": {
+        "offset": 48112,
+        "size": 80,
+        "sha256": "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8"
+      },
+      "cinema": {
+        "offset": 44319,
+        "size": 64,
+        "sha256": "5619a5a80fb6f2f003862767d5d038d7f116d061f5ca8843d96ec7f4ee439e59",
+        "relocations": [
+          [
+            0,
+            7,
+            0,
+            3,
+            13092,
+            10
+          ],
+          [
+            4,
+            7,
+            0,
+            3,
+            13101,
+            10
+          ],
+          [
+            8,
+            7,
+            0,
+            3,
+            13110,
+            10
+          ],
+          [
+            12,
+            7,
+            0,
+            3,
+            13119,
+            10
+          ],
+          [
+            16,
+            7,
+            0,
+            3,
+            13128,
+            10
+          ],
+          [
+            20,
+            7,
+            0,
+            3,
+            13136,
+            10
+          ],
+          [
+            24,
+            7,
+            0,
+            3,
+            13145,
+            10
+          ],
+          [
+            28,
+            7,
+            0,
+            3,
+            13154,
+            10
+          ],
+          [
+            32,
+            7,
+            0,
+            3,
+            13163,
+            10
+          ],
+          [
+            36,
+            7,
+            0,
+            3,
+            13172,
+            10
+          ],
+          [
+            40,
+            7,
+            0,
+            3,
+            13181,
+            10
+          ],
+          [
+            44,
+            7,
+            0,
+            3,
+            13190,
+            10
+          ],
+          [
+            48,
+            7,
+            0,
+            3,
+            13199,
+            10
+          ],
+          [
+            52,
+            7,
+            0,
+            3,
+            13208,
+            10
+          ],
+          [
+            56,
+            7,
+            0,
+            3,
+            13217,
+            10
+          ],
+          [
+            60,
+            7,
+            0,
+            3,
+            13226,
+            10
+          ]
+        ],
+        "aliases": [],
+        "targets": {
+          "cinema_palette_3454": 13092,
+          "cinema_palette_3452": 13101,
+          "cinema_palette_3449": 13110,
+          "cinema_palette_3445": 13119,
+          "cinema_palette_set": 13128,
+          "cinema_palette_3448": 13136,
+          "cinema_palette_3446": 13145,
+          "cinema_palette_hsc1": 13154,
+          "cinema_palette_2972": 13163,
+          "cinema_palette_2973": 13172,
+          "cinema_palette_2974": 13181,
+          "cinema_palette_2975": 13190,
+          "cinema_palette_2976": 13199,
+          "cinema_palette_heli": 13208,
+          "cinema_palette_2978": 13217,
+          "cinema_palette_terror": 13226
+        }
+      }
+    },
+    "exhumed-eu-retail": {
+      "files": {
+        "offset": 47672,
+        "size": 80,
+        "sha256": "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8"
+      },
+      "cinema": {
+        "offset": 43887,
+        "size": 64,
+        "sha256": "ce14e7432c1344fe08b287e315c6434af0c101b5b37db6f02499c46759e1616a",
+        "relocations": [
+          [
+            0,
+            7,
+            0,
+            3,
+            12568,
+            10
+          ],
+          [
+            4,
+            7,
+            0,
+            3,
+            12577,
+            10
+          ],
+          [
+            8,
+            7,
+            0,
+            3,
+            12586,
+            10
+          ],
+          [
+            12,
+            7,
+            0,
+            3,
+            12595,
+            10
+          ],
+          [
+            16,
+            7,
+            0,
+            3,
+            12604,
+            10
+          ],
+          [
+            20,
+            7,
+            0,
+            3,
+            12612,
+            10
+          ],
+          [
+            24,
+            7,
+            0,
+            3,
+            12621,
+            10
+          ],
+          [
+            28,
+            7,
+            0,
+            3,
+            12630,
+            10
+          ],
+          [
+            32,
+            7,
+            0,
+            3,
+            12639,
+            10
+          ],
+          [
+            36,
+            7,
+            0,
+            3,
+            12648,
+            10
+          ],
+          [
+            40,
+            7,
+            0,
+            3,
+            12657,
+            10
+          ],
+          [
+            44,
+            7,
+            0,
+            3,
+            12666,
+            10
+          ],
+          [
+            48,
+            7,
+            0,
+            3,
+            12675,
+            10
+          ],
+          [
+            52,
+            7,
+            0,
+            3,
+            12684,
+            10
+          ],
+          [
+            56,
+            7,
+            0,
+            3,
+            12693,
+            10
+          ],
+          [
+            60,
+            7,
+            0,
+            3,
+            12702,
+            10
+          ]
+        ],
+        "aliases": [],
+        "targets": {
+          "cinema_palette_3454": 12568,
+          "cinema_palette_3452": 12577,
+          "cinema_palette_3449": 12586,
+          "cinema_palette_3445": 12595,
+          "cinema_palette_set": 12604,
+          "cinema_palette_3448": 12612,
+          "cinema_palette_3446": 12621,
+          "cinema_palette_hsc1": 12630,
+          "cinema_palette_2972": 12639,
+          "cinema_palette_2973": 12648,
+          "cinema_palette_2974": 12657,
+          "cinema_palette_2975": 12666,
+          "cinema_palette_2976": 12675,
+          "cinema_palette_heli": 12684,
+          "cinema_palette_2978": 12693,
+          "cinema_palette_terror": 12702
+        }
+      }
+    },
+    "powerslave-1996-09-24-modified": {
+      "files": {
+        "offset": 48604,
+        "size": 80,
+        "sha256": "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8"
+      },
+      "cinema": {
+        "offset": 44831,
+        "size": 64,
+        "sha256": "57b43bdfcfb2dc24991260f48f6c5ea562b9d3f42d2ad7cc6a527dda06406b0e",
+        "relocations": [
+          [
+            0,
+            7,
+            0,
+            3,
+            13176,
+            10
+          ],
+          [
+            4,
+            7,
+            0,
+            3,
+            13185,
+            10
+          ],
+          [
+            8,
+            7,
+            0,
+            3,
+            13194,
+            10
+          ],
+          [
+            12,
+            7,
+            0,
+            3,
+            13203,
+            10
+          ],
+          [
+            16,
+            7,
+            0,
+            3,
+            13212,
+            10
+          ],
+          [
+            20,
+            7,
+            0,
+            3,
+            13220,
+            10
+          ],
+          [
+            24,
+            7,
+            0,
+            3,
+            13229,
+            10
+          ],
+          [
+            28,
+            7,
+            0,
+            3,
+            13238,
+            10
+          ],
+          [
+            32,
+            7,
+            0,
+            3,
+            13247,
+            10
+          ],
+          [
+            36,
+            7,
+            0,
+            3,
+            13256,
+            10
+          ],
+          [
+            40,
+            7,
+            0,
+            3,
+            13265,
+            10
+          ],
+          [
+            44,
+            7,
+            0,
+            3,
+            13274,
+            10
+          ],
+          [
+            48,
+            7,
+            0,
+            3,
+            13283,
+            10
+          ],
+          [
+            52,
+            7,
+            0,
+            3,
+            13292,
+            10
+          ],
+          [
+            56,
+            7,
+            0,
+            3,
+            13301,
+            10
+          ],
+          [
+            60,
+            7,
+            0,
+            3,
+            13310,
+            10
+          ]
+        ],
+        "aliases": [],
+        "targets": {
+          "cinema_palette_3454": 13176,
+          "cinema_palette_3452": 13185,
+          "cinema_palette_3449": 13194,
+          "cinema_palette_3445": 13203,
+          "cinema_palette_set": 13212,
+          "cinema_palette_3448": 13220,
+          "cinema_palette_3446": 13229,
+          "cinema_palette_hsc1": 13238,
+          "cinema_palette_2972": 13247,
+          "cinema_palette_2973": 13256,
+          "cinema_palette_2974": 13265,
+          "cinema_palette_2975": 13274,
+          "cinema_palette_2976": 13283,
+          "cinema_palette_heli": 13292,
+          "cinema_palette_2978": 13301,
+          "cinema_palette_terror": 13310
+        }
+      }
+    }
+  }
+}

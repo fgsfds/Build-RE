@@ -1,0 +1,31 @@
+PowerSlave-RE session-state reconstruction
+
+Modified 2026-11-24. The pinned PCExhumed timing code corroborates
+the stored timer count. All field widths and initializer bytes
+are independently checked against the three original DOS builds.
+See licenses/GPL-2.0.txt for the license.
+
+NBlood/NBlood commit 497385d64b97f4fd13b6efb3929df0f2ab3adc87
+source/exhumed/src/exhumed.cpp blob b8c4602450503525edc98356487c3bfc6fd3b9ea
+SHA-256 33a2d511ec05597c5fc1d52d71cf9e61670d5e8f89d2ef269c7e3e7d025aa8eb
+
+/*
+Copyright (C) 2010-2019 EDuke32 developers and contributors
+Copyright (C) 2019 sirlemonhead, Nuke.YKT
+
+This file is part of PCExhumed.
+
+PCExhumed is free software; you can redistribute it and/or
+modify it under the terms of the GNU General Public License version 2
+as published by the Free Software Foundation.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program; if not, write to the Free Software
+Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+*/

@@ -1,0 +1,1348 @@
+{
+  "format_version": 1,
+  "targets": [
+    {
+      "symbol": "config_function_move_forward",
+      "text": "Move_Forward",
+      "offsets": {
+        "powerslave-us-retail": 4696,
+        "exhumed-eu-retail": 4704,
+        "powerslave-1996-09-24-modified": 4840
+      }
+    },
+    {
+      "symbol": "config_function_move_backward",
+      "text": "Move_Backward",
+      "offsets": {
+        "powerslave-us-retail": 4709,
+        "exhumed-eu-retail": 4717,
+        "powerslave-1996-09-24-modified": 4853
+      }
+    },
+    {
+      "symbol": "config_function_turn_left",
+      "text": "Turn_Left",
+      "offsets": {
+        "powerslave-us-retail": 4723,
+        "exhumed-eu-retail": 4731,
+        "powerslave-1996-09-24-modified": 4867
+      }
+    },
+    {
+      "symbol": "config_function_turn_right",
+      "text": "Turn_Right",
+      "offsets": {
+        "powerslave-us-retail": 4733,
+        "exhumed-eu-retail": 4741,
+        "powerslave-1996-09-24-modified": 4877
+      }
+    },
+    {
+      "symbol": "config_function_strafe",
+      "text": "Strafe",
+      "offsets": {
+        "powerslave-us-retail": 4744,
+        "exhumed-eu-retail": 4752,
+        "powerslave-1996-09-24-modified": 4888
+      }
+    },
+    {
+      "symbol": "config_function_strafe_left",
+      "text": "Strafe_Left",
+      "offsets": {
+        "powerslave-us-retail": 4751,
+        "exhumed-eu-retail": 4759,
+        "powerslave-1996-09-24-modified": 4895
+      }
+    },
+    {
+      "symbol": "config_function_strafe_right",
+      "text": "Strafe_Right",
+      "offsets": {
+        "powerslave-us-retail": 4763,
+        "exhumed-eu-retail": 4771,
+        "powerslave-1996-09-24-modified": 4907
+      }
+    },
+    {
+      "symbol": "config_function_run",
+      "text": "Run",
+      "offsets": {
+        "powerslave-us-retail": 4776,
+        "exhumed-eu-retail": 4784,
+        "powerslave-1996-09-24-modified": 4920
+      }
+    },
+    {
+      "symbol": "config_function_jump",
+      "text": "Jump",
+      "offsets": {
+        "powerslave-us-retail": 4780,
+        "exhumed-eu-retail": 4788,
+        "powerslave-1996-09-24-modified": 4924
+      }
+    },
+    {
+      "symbol": "config_function_crouch",
+      "text": "Crouch",
+      "offsets": {
+        "powerslave-us-retail": 4785,
+        "exhumed-eu-retail": 4793,
+        "powerslave-1996-09-24-modified": 4929
+      }
+    },
+    {
+      "symbol": "config_function_fire",
+      "text": "Fire",
+      "offsets": {
+        "powerslave-us-retail": 4792,
+        "exhumed-eu-retail": 4800,
+        "powerslave-1996-09-24-modified": 4936
+      }
+    },
+    {
+      "symbol": "config_function_open",
+      "text": "Open",
+      "offsets": {
+        "powerslave-us-retail": 4797,
+        "exhumed-eu-retail": 4805,
+        "powerslave-1996-09-24-modified": 4941
+      }
+    },
+    {
+      "symbol": "config_function_look_up",
+      "text": "Look_Up",
+      "offsets": {
+        "powerslave-us-retail": 4802,
+        "exhumed-eu-retail": 4810,
+        "powerslave-1996-09-24-modified": 4946
+      }
+    },
+    {
+      "symbol": "config_function_look_down",
+      "text": "Look_Down",
+      "offsets": {
+        "powerslave-us-retail": 4810,
+        "exhumed-eu-retail": 4818,
+        "powerslave-1996-09-24-modified": 4954
+      }
+    },
+    {
+      "symbol": "config_function_look_straight",
+      "text": "Look_Straight",
+      "offsets": {
+        "powerslave-us-retail": 4820,
+        "exhumed-eu-retail": 4828,
+        "powerslave-1996-09-24-modified": 4964
+      }
+    },
+    {
+      "symbol": "config_function_aim_up",
+      "text": "Aim_Up",
+      "offsets": {
+        "powerslave-us-retail": 4834,
+        "exhumed-eu-retail": 4842,
+        "powerslave-1996-09-24-modified": 4978
+      }
+    },
+    {
+      "symbol": "config_function_aim_down",
+      "text": "Aim_Down",
+      "offsets": {
+        "powerslave-us-retail": 4841,
+        "exhumed-eu-retail": 4849,
+        "powerslave-1996-09-24-modified": 4985
+      }
+    },
+    {
+      "symbol": "config_function_sendmessage",
+      "text": "SendMessage",
+      "offsets": {
+        "powerslave-us-retail": 4850,
+        "exhumed-eu-retail": 4858,
+        "powerslave-1996-09-24-modified": 4994
+      }
+    },
+    {
+      "symbol": "config_function_weapon_1",
+      "text": "Weapon_1",
+      "offsets": {
+        "powerslave-us-retail": 4862,
+        "exhumed-eu-retail": 4870,
+        "powerslave-1996-09-24-modified": 5006
+      }
+    },
+    {
+      "symbol": "config_function_weapon_2",
+      "text": "Weapon_2",
+      "offsets": {
+        "powerslave-us-retail": 4871,
+        "exhumed-eu-retail": 4879,
+        "powerslave-1996-09-24-modified": 5015
+      }
+    },
+    {
+      "symbol": "config_function_weapon_3",
+      "text": "Weapon_3",
+      "offsets": {
+        "powerslave-us-retail": 4880,
+        "exhumed-eu-retail": 4888,
+        "powerslave-1996-09-24-modified": 5024
+      }
+    },
+    {
+      "symbol": "config_function_weapon_4",
+      "text": "Weapon_4",
+      "offsets": {
+        "powerslave-us-retail": 4889,
+        "exhumed-eu-retail": 4897,
+        "powerslave-1996-09-24-modified": 5033
+      }
+    },
+    {
+      "symbol": "config_function_weapon_5",
+      "text": "Weapon_5",
+      "offsets": {
+        "powerslave-us-retail": 4898,
+        "exhumed-eu-retail": 4906,
+        "powerslave-1996-09-24-modified": 5042
+      }
+    },
+    {
+      "symbol": "config_function_weapon_6",
+      "text": "Weapon_6",
+      "offsets": {
+        "powerslave-us-retail": 4907,
+        "exhumed-eu-retail": 4915,
+        "powerslave-1996-09-24-modified": 5051
+      }
+    },
+    {
+      "symbol": "config_function_weapon_7",
+      "text": "Weapon_7",
+      "offsets": {
+        "powerslave-us-retail": 4916,
+        "exhumed-eu-retail": 4924,
+        "powerslave-1996-09-24-modified": 5060
+      }
+    },
+    {
+      "symbol": "config_function_mouseview",
+      "text": "Mouseview",
+      "offsets": {
+        "powerslave-us-retail": 4925,
+        "exhumed-eu-retail": 4933
+      }
+    },
+    {
+      "symbol": "config_function_pause",
+      "text": "Pause",
+      "offsets": {
+        "powerslave-us-retail": 4935,
+        "exhumed-eu-retail": 4943,
+        "powerslave-1996-09-24-modified": 5097
+      }
+    },
+    {
+      "symbol": "config_function_map",
+      "text": "Map",
+      "offsets": {
+        "powerslave-us-retail": 4941,
+        "exhumed-eu-retail": 4949,
+        "powerslave-1996-09-24-modified": 5103
+      }
+    },
+    {
+      "symbol": "config_function_zoom_in",
+      "text": "Zoom_In",
+      "offsets": {
+        "powerslave-us-retail": 4945,
+        "exhumed-eu-retail": 4953,
+        "powerslave-1996-09-24-modified": 5107
+      }
+    },
+    {
+      "symbol": "config_function_zoom_out",
+      "text": "Zoom_Out",
+      "offsets": {
+        "powerslave-us-retail": 4953,
+        "exhumed-eu-retail": 4961,
+        "powerslave-1996-09-24-modified": 5115
+      }
+    },
+    {
+      "symbol": "config_function_gamma_correction",
+      "text": "Gamma_Correction",
+      "offsets": {
+        "powerslave-us-retail": 4962,
+        "exhumed-eu-retail": 4970,
+        "powerslave-1996-09-24-modified": 5124
+      }
+    },
+    {
+      "symbol": "config_function_escape",
+      "text": "Escape",
+      "offsets": {
+        "powerslave-us-retail": 4979,
+        "exhumed-eu-retail": 4987,
+        "powerslave-1996-09-24-modified": 5141
+      }
+    },
+    {
+      "symbol": "config_function_shrink_screen",
+      "text": "Shrink_Screen",
+      "offsets": {
+        "powerslave-us-retail": 4986,
+        "exhumed-eu-retail": 4994,
+        "powerslave-1996-09-24-modified": 5148
+      }
+    },
+    {
+      "symbol": "config_function_enlarge_screen",
+      "text": "Enlarge_Screen",
+      "offsets": {
+        "powerslave-us-retail": 5000,
+        "exhumed-eu-retail": 5008,
+        "powerslave-1996-09-24-modified": 5162
+      }
+    },
+    {
+      "symbol": "config_function_inventory",
+      "text": "Inventory",
+      "offsets": {
+        "powerslave-us-retail": 5015,
+        "exhumed-eu-retail": 5023,
+        "powerslave-1996-09-24-modified": 5177
+      }
+    },
+    {
+      "symbol": "config_function_inventory_left",
+      "text": "Inventory_Left",
+      "offsets": {
+        "powerslave-us-retail": 5025,
+        "exhumed-eu-retail": 5033,
+        "powerslave-1996-09-24-modified": 5187
+      }
+    },
+    {
+      "symbol": "config_function_inventory_right",
+      "text": "Inventory_Right",
+      "offsets": {
+        "powerslave-us-retail": 5040,
+        "exhumed-eu-retail": 5048,
+        "powerslave-1996-09-24-modified": 5202
+      }
+    },
+    {
+      "symbol": "config_function_mouse_sensitivity_up",
+      "text": "Mouse_Sensitivity_Up",
+      "offsets": {
+        "powerslave-us-retail": 5056,
+        "exhumed-eu-retail": 5064
+      }
+    },
+    {
+      "symbol": "config_function_mouse_sensitivity_down",
+      "text": "Mouse_Sensitivity_Down",
+      "offsets": {
+        "powerslave-us-retail": 5077,
+        "exhumed-eu-retail": 5085
+      }
+    },
+    {
+      "symbol": "config_function_weapon_8",
+      "text": "Weapon_8",
+      "offsets": {
+        "powerslave-1996-09-24-modified": 5069
+      }
+    },
+    {
+      "symbol": "config_function_weapon_9",
+      "text": "Weapon_9",
+      "offsets": {
+        "powerslave-1996-09-24-modified": 5078
+      }
+    },
+    {
+      "symbol": "config_function_weapon_10",
+      "text": "Weapon_10",
+      "offsets": {
+        "powerslave-1996-09-24-modified": 5087
+      }
+    },
+    {
+      "symbol": "config_key_up",
+      "text": "Up",
+      "offsets": {
+        "powerslave-us-retail": 5100,
+        "exhumed-eu-retail": 5108,
+        "powerslave-1996-09-24-modified": 5218
+      }
+    },
+    {
+      "symbol": "config_key_kpad8",
+      "text": "Kpad8",
+      "offsets": {
+        "powerslave-us-retail": 5103,
+        "exhumed-eu-retail": 5111,
+        "powerslave-1996-09-24-modified": 5221
+      }
+    },
+    {
+      "symbol": "config_key_down",
+      "text": "Down",
+      "offsets": {
+        "powerslave-us-retail": 5109,
+        "exhumed-eu-retail": 5117,
+        "powerslave-1996-09-24-modified": 5227
+      }
+    },
+    {
+      "symbol": "config_key_kpad2",
+      "text": "Kpad2",
+      "offsets": {
+        "powerslave-us-retail": 5114,
+        "exhumed-eu-retail": 5122,
+        "powerslave-1996-09-24-modified": 5232
+      }
+    },
+    {
+      "symbol": "config_key_left",
+      "text": "Left",
+      "offsets": {
+        "powerslave-us-retail": 5120,
+        "exhumed-eu-retail": 5128,
+        "powerslave-1996-09-24-modified": 5238
+      }
+    },
+    {
+      "symbol": "config_key_kpad4",
+      "text": "Kpad4",
+      "offsets": {
+        "powerslave-us-retail": 5125,
+        "exhumed-eu-retail": 5133,
+        "powerslave-1996-09-24-modified": 5243
+      }
+    },
+    {
+      "symbol": "config_key_right",
+      "text": "Right",
+      "offsets": {
+        "powerslave-us-retail": 5131,
+        "exhumed-eu-retail": 5139,
+        "powerslave-1996-09-24-modified": 5249
+      }
+    },
+    {
+      "symbol": "config_key_kpad6",
+      "text": "Kpad6",
+      "offsets": {
+        "powerslave-us-retail": 5137,
+        "exhumed-eu-retail": 5145,
+        "powerslave-1996-09-24-modified": 5255
+      }
+    },
+    {
+      "symbol": "config_key_lalt",
+      "text": "LAlt",
+      "offsets": {
+        "powerslave-us-retail": 5143,
+        "exhumed-eu-retail": 5151,
+        "powerslave-1996-09-24-modified": 5261
+      }
+    },
+    {
+      "symbol": "config_key_ralt",
+      "text": "RAlt",
+      "offsets": {
+        "powerslave-us-retail": 5148,
+        "exhumed-eu-retail": 5156,
+        "powerslave-1996-09-24-modified": 5266
+      }
+    },
+    {
+      "symbol": "config_key_comma",
+      "text": ",",
+      "offsets": {
+        "powerslave-us-retail": 5153,
+        "exhumed-eu-retail": 5161,
+        "powerslave-1996-09-24-modified": 5271
+      }
+    },
+    {
+      "symbol": "config_unbound",
+      "text": "",
+      "offsets": {
+        "powerslave-us-retail": 5155,
+        "exhumed-eu-retail": 5163,
+        "powerslave-1996-09-24-modified": 5273
+      }
+    },
+    {
+      "symbol": "config_key_period",
+      "text": ".",
+      "offsets": {
+        "powerslave-us-retail": 5156,
+        "exhumed-eu-retail": 5164,
+        "powerslave-1996-09-24-modified": 5274
+      }
+    },
+    {
+      "symbol": "config_key_lshift",
+      "text": "LShift",
+      "offsets": {
+        "powerslave-us-retail": 5158,
+        "exhumed-eu-retail": 5166,
+        "powerslave-1996-09-24-modified": 5276
+      }
+    },
+    {
+      "symbol": "config_key_rshift",
+      "text": "RShift",
+      "offsets": {
+        "powerslave-us-retail": 5165,
+        "exhumed-eu-retail": 5173,
+        "powerslave-1996-09-24-modified": 5283
+      }
+    },
+    {
+      "symbol": "config_key_a",
+      "text": "A",
+      "offsets": {
+        "powerslave-us-retail": 5172,
+        "exhumed-eu-retail": 5180,
+        "powerslave-1996-09-24-modified": 5290
+      }
+    },
+    {
+      "symbol": "config_key_z",
+      "text": "Z",
+      "offsets": {
+        "powerslave-us-retail": 5174,
+        "exhumed-eu-retail": 5182,
+        "powerslave-1996-09-24-modified": 5292
+      }
+    },
+    {
+      "symbol": "config_key_lctrl",
+      "text": "LCtrl",
+      "offsets": {
+        "powerslave-us-retail": 5176,
+        "exhumed-eu-retail": 5184,
+        "powerslave-1996-09-24-modified": 5294
+      }
+    },
+    {
+      "symbol": "config_key_rctrl",
+      "text": "RCtrl",
+      "offsets": {
+        "powerslave-us-retail": 5182,
+        "exhumed-eu-retail": 5190,
+        "powerslave-1996-09-24-modified": 5300
+      }
+    },
+    {
+      "symbol": "config_key_space",
+      "text": "Space",
+      "offsets": {
+        "powerslave-us-retail": 5188,
+        "exhumed-eu-retail": 5196,
+        "powerslave-1996-09-24-modified": 5306
+      }
+    },
+    {
+      "symbol": "config_key_pgup",
+      "text": "PgUp",
+      "offsets": {
+        "powerslave-us-retail": 5194,
+        "exhumed-eu-retail": 5202,
+        "powerslave-1996-09-24-modified": 5312
+      }
+    },
+    {
+      "symbol": "config_key_pgdn",
+      "text": "PgDn",
+      "offsets": {
+        "powerslave-us-retail": 5199,
+        "exhumed-eu-retail": 5207,
+        "powerslave-1996-09-24-modified": 5317
+      }
+    },
+    {
+      "symbol": "config_key_home",
+      "text": "Home",
+      "offsets": {
+        "powerslave-us-retail": 5204,
+        "exhumed-eu-retail": 5212,
+        "powerslave-1996-09-24-modified": 5322
+      }
+    },
+    {
+      "symbol": "config_key_insert",
+      "text": "Insert",
+      "offsets": {
+        "powerslave-us-retail": 5209,
+        "exhumed-eu-retail": 5217,
+        "powerslave-1996-09-24-modified": 5327
+      }
+    },
+    {
+      "symbol": "config_key_delete",
+      "text": "Delete",
+      "offsets": {
+        "powerslave-us-retail": 5216,
+        "exhumed-eu-retail": 5224,
+        "powerslave-1996-09-24-modified": 5334
+      }
+    },
+    {
+      "symbol": "config_key_t",
+      "text": "T",
+      "offsets": {
+        "powerslave-us-retail": 5223,
+        "exhumed-eu-retail": 5231,
+        "powerslave-1996-09-24-modified": 5341
+      }
+    },
+    {
+      "symbol": "config_key_1",
+      "text": "1",
+      "offsets": {
+        "powerslave-us-retail": 5225,
+        "exhumed-eu-retail": 5233,
+        "powerslave-1996-09-24-modified": 5343
+      }
+    },
+    {
+      "symbol": "config_key_2",
+      "text": "2",
+      "offsets": {
+        "powerslave-us-retail": 5227,
+        "exhumed-eu-retail": 5235,
+        "powerslave-1996-09-24-modified": 5345
+      }
+    },
+    {
+      "symbol": "config_key_3",
+      "text": "3",
+      "offsets": {
+        "powerslave-us-retail": 5229,
+        "exhumed-eu-retail": 5237,
+        "powerslave-1996-09-24-modified": 5347
+      }
+    },
+    {
+      "symbol": "config_key_4",
+      "text": "4",
+      "offsets": {
+        "powerslave-us-retail": 5231,
+        "exhumed-eu-retail": 5239,
+        "powerslave-1996-09-24-modified": 5349
+      }
+    },
+    {
+      "symbol": "config_key_5",
+      "text": "5",
+      "offsets": {
+        "powerslave-us-retail": 5233,
+        "exhumed-eu-retail": 5241,
+        "powerslave-1996-09-24-modified": 5351
+      }
+    },
+    {
+      "symbol": "config_key_6",
+      "text": "6",
+      "offsets": {
+        "powerslave-us-retail": 5235,
+        "exhumed-eu-retail": 5243,
+        "powerslave-1996-09-24-modified": 5353
+      }
+    },
+    {
+      "symbol": "config_key_7",
+      "text": "7",
+      "offsets": {
+        "powerslave-us-retail": 5237,
+        "exhumed-eu-retail": 5245,
+        "powerslave-1996-09-24-modified": 5355
+      }
+    },
+    {
+      "symbol": "config_key_slash",
+      "text": "/",
+      "offsets": {
+        "powerslave-us-retail": 5239,
+        "exhumed-eu-retail": 5247
+      }
+    },
+    {
+      "symbol": "config_key_tab",
+      "text": "Tab",
+      "offsets": {
+        "powerslave-us-retail": 5241,
+        "exhumed-eu-retail": 5249,
+        "powerslave-1996-09-24-modified": 5363
+      }
+    },
+    {
+      "symbol": "config_key_equals",
+      "text": "=",
+      "offsets": {
+        "powerslave-us-retail": 5245,
+        "exhumed-eu-retail": 5253,
+        "powerslave-1996-09-24-modified": 5367
+      }
+    },
+    {
+      "symbol": "config_key_minus",
+      "text": "-",
+      "offsets": {
+        "powerslave-us-retail": 5247,
+        "exhumed-eu-retail": 5255,
+        "powerslave-1996-09-24-modified": 5369
+      }
+    },
+    {
+      "symbol": "config_key_f11",
+      "text": "F11",
+      "offsets": {
+        "powerslave-us-retail": 5249,
+        "exhumed-eu-retail": 5257,
+        "powerslave-1996-09-24-modified": 5371
+      }
+    },
+    {
+      "symbol": "config_key_kpad_minus",
+      "text": "Kpad-",
+      "offsets": {
+        "powerslave-us-retail": 5253,
+        "exhumed-eu-retail": 5261,
+        "powerslave-1996-09-24-modified": 5375
+      }
+    },
+    {
+      "symbol": "config_key_kpad_plus",
+      "text": "Kpad+",
+      "offsets": {
+        "powerslave-us-retail": 5259,
+        "exhumed-eu-retail": 5267,
+        "powerslave-1996-09-24-modified": 5381
+      }
+    },
+    {
+      "symbol": "config_key_enter",
+      "text": "Enter",
+      "offsets": {
+        "powerslave-us-retail": 5265,
+        "exhumed-eu-retail": 5273,
+        "powerslave-1996-09-24-modified": 5387
+      }
+    },
+    {
+      "symbol": "config_key_left_bracket",
+      "text": "[",
+      "offsets": {
+        "powerslave-us-retail": 5271,
+        "exhumed-eu-retail": 5279,
+        "powerslave-1996-09-24-modified": 5393
+      }
+    },
+    {
+      "symbol": "config_key_right_bracket",
+      "text": "]",
+      "offsets": {
+        "powerslave-us-retail": 5273,
+        "exhumed-eu-retail": 5281,
+        "powerslave-1996-09-24-modified": 5395
+      }
+    },
+    {
+      "symbol": "config_key_f7",
+      "text": "F7",
+      "offsets": {
+        "powerslave-us-retail": 5275,
+        "exhumed-eu-retail": 5283
+      }
+    },
+    {
+      "symbol": "config_key_f8",
+      "text": "F8",
+      "offsets": {
+        "powerslave-us-retail": 5278,
+        "exhumed-eu-retail": 5286
+      }
+    },
+    {
+      "symbol": "config_key_8",
+      "text": "8",
+      "offsets": {
+        "powerslave-1996-09-24-modified": 5357
+      }
+    },
+    {
+      "symbol": "config_key_9",
+      "text": "9",
+      "offsets": {
+        "powerslave-1996-09-24-modified": 5359
+      }
+    },
+    {
+      "symbol": "config_key_0",
+      "text": "0",
+      "offsets": {
+        "powerslave-1996-09-24-modified": 5361
+      }
+    }
+  ],
+  "banks": [
+    {
+      "symbol": "_gamefunctions",
+      "roles": [
+        "function"
+      ],
+      "common_rows": [
+        [
+          "config_function_move_forward"
+        ],
+        [
+          "config_function_move_backward"
+        ],
+        [
+          "config_function_turn_left"
+        ],
+        [
+          "config_function_turn_right"
+        ],
+        [
+          "config_function_strafe"
+        ],
+        [
+          "config_function_strafe_left"
+        ],
+        [
+          "config_function_strafe_right"
+        ],
+        [
+          "config_function_run"
+        ],
+        [
+          "config_function_jump"
+        ],
+        [
+          "config_function_crouch"
+        ],
+        [
+          "config_function_fire"
+        ],
+        [
+          "config_function_open"
+        ],
+        [
+          "config_function_look_up"
+        ],
+        [
+          "config_function_look_down"
+        ],
+        [
+          "config_function_look_straight"
+        ],
+        [
+          "config_function_aim_up"
+        ],
+        [
+          "config_function_aim_down"
+        ],
+        [
+          "config_function_sendmessage"
+        ],
+        [
+          "config_function_weapon_1"
+        ],
+        [
+          "config_function_weapon_2"
+        ],
+        [
+          "config_function_weapon_3"
+        ],
+        [
+          "config_function_weapon_4"
+        ],
+        [
+          "config_function_weapon_5"
+        ],
+        [
+          "config_function_weapon_6"
+        ],
+        [
+          "config_function_weapon_7"
+        ]
+      ],
+      "retail_tail": [
+        [
+          "config_function_mouseview"
+        ],
+        [
+          "config_function_pause"
+        ],
+        [
+          "config_function_map"
+        ],
+        [
+          "config_function_zoom_in"
+        ],
+        [
+          "config_function_zoom_out"
+        ],
+        [
+          "config_function_gamma_correction"
+        ],
+        [
+          "config_function_escape"
+        ],
+        [
+          "config_function_shrink_screen"
+        ],
+        [
+          "config_function_enlarge_screen"
+        ],
+        [
+          "config_function_inventory"
+        ],
+        [
+          "config_function_inventory_left"
+        ],
+        [
+          "config_function_inventory_right"
+        ],
+        [
+          "config_function_mouse_sensitivity_up"
+        ],
+        [
+          "config_function_mouse_sensitivity_down"
+        ]
+      ],
+      "september_tail": [
+        [
+          "config_function_weapon_8"
+        ],
+        [
+          "config_function_weapon_9"
+        ],
+        [
+          "config_function_weapon_10"
+        ],
+        [
+          "config_function_pause"
+        ],
+        [
+          "config_function_map"
+        ],
+        [
+          "config_function_zoom_in"
+        ],
+        [
+          "config_function_zoom_out"
+        ],
+        [
+          "config_function_gamma_correction"
+        ],
+        [
+          "config_function_escape"
+        ],
+        [
+          "config_function_shrink_screen"
+        ],
+        [
+          "config_function_enlarge_screen"
+        ],
+        [
+          "config_function_inventory"
+        ],
+        [
+          "config_function_inventory_left"
+        ],
+        [
+          "config_function_inventory_right"
+        ]
+      ]
+    },
+    {
+      "symbol": "_keydefaults",
+      "roles": [
+        "function",
+        "primary_key",
+        "secondary_key"
+      ],
+      "common_rows": [
+        [
+          "config_function_move_forward",
+          "config_key_up",
+          "config_key_kpad8"
+        ],
+        [
+          "config_function_move_backward",
+          "config_key_down",
+          "config_key_kpad2"
+        ],
+        [
+          "config_function_turn_left",
+          "config_key_left",
+          "config_key_kpad4"
+        ],
+        [
+          "config_function_turn_right",
+          "config_key_right",
+          "config_key_kpad6"
+        ],
+        [
+          "config_function_strafe",
+          "config_key_lalt",
+          "config_key_ralt"
+        ],
+        [
+          "config_function_strafe_left",
+          "config_key_comma",
+          "config_unbound"
+        ],
+        [
+          "config_function_strafe_right",
+          "config_key_period",
+          "config_unbound"
+        ],
+        [
+          "config_function_run",
+          "config_key_lshift",
+          "config_key_rshift"
+        ],
+        [
+          "config_function_jump",
+          "config_key_a",
+          "config_unbound"
+        ],
+        [
+          "config_function_crouch",
+          "config_key_z",
+          "config_unbound"
+        ],
+        [
+          "config_function_fire",
+          "config_key_lctrl",
+          "config_key_rctrl"
+        ],
+        [
+          "config_function_open",
+          "config_key_space",
+          "config_unbound"
+        ],
+        [
+          "config_function_look_up",
+          "config_key_pgup",
+          "config_unbound"
+        ],
+        [
+          "config_function_look_down",
+          "config_key_pgdn",
+          "config_unbound"
+        ],
+        [
+          "config_function_look_straight",
+          "config_key_home",
+          "config_unbound"
+        ],
+        [
+          "config_function_aim_up",
+          "config_key_insert",
+          "config_unbound"
+        ],
+        [
+          "config_function_aim_down",
+          "config_key_delete",
+          "config_unbound"
+        ],
+        [
+          "config_function_sendmessage",
+          "config_key_t",
+          "config_unbound"
+        ],
+        [
+          "config_function_weapon_1",
+          "config_key_1",
+          "config_unbound"
+        ],
+        [
+          "config_function_weapon_2",
+          "config_key_2",
+          "config_unbound"
+        ],
+        [
+          "config_function_weapon_3",
+          "config_key_3",
+          "config_unbound"
+        ],
+        [
+          "config_function_weapon_4",
+          "config_key_4",
+          "config_unbound"
+        ],
+        [
+          "config_function_weapon_5",
+          "config_key_5",
+          "config_unbound"
+        ],
+        [
+          "config_function_weapon_6",
+          "config_key_6",
+          "config_unbound"
+        ],
+        [
+          "config_function_weapon_7",
+          "config_key_7",
+          "config_unbound"
+        ]
+      ],
+      "retail_tail": [
+        [
+          "config_function_mouseview",
+          "config_key_slash",
+          "config_unbound"
+        ],
+        [
+          "config_function_pause",
+          "config_function_pause",
+          "config_unbound"
+        ],
+        [
+          "config_function_map",
+          "config_key_tab",
+          "config_unbound"
+        ],
+        [
+          "config_function_zoom_in",
+          "config_key_equals",
+          "config_unbound"
+        ],
+        [
+          "config_function_zoom_out",
+          "config_key_minus",
+          "config_unbound"
+        ],
+        [
+          "config_function_gamma_correction",
+          "config_key_f11",
+          "config_unbound"
+        ],
+        [
+          "config_function_escape",
+          "config_function_escape",
+          "config_unbound"
+        ],
+        [
+          "config_function_shrink_screen",
+          "config_key_kpad_minus",
+          "config_unbound"
+        ],
+        [
+          "config_function_enlarge_screen",
+          "config_key_kpad_plus",
+          "config_unbound"
+        ],
+        [
+          "config_function_inventory",
+          "config_key_enter",
+          "config_unbound"
+        ],
+        [
+          "config_function_inventory_left",
+          "config_key_left_bracket",
+          "config_unbound"
+        ],
+        [
+          "config_function_inventory_right",
+          "config_key_right_bracket",
+          "config_unbound"
+        ],
+        [
+          "config_function_mouse_sensitivity_down",
+          "config_key_f7",
+          "config_unbound"
+        ],
+        [
+          "config_function_mouse_sensitivity_up",
+          "config_key_f8",
+          "config_unbound"
+        ]
+      ],
+      "september_tail": [
+        [
+          "config_function_weapon_8",
+          "config_key_8",
+          "config_unbound"
+        ],
+        [
+          "config_function_weapon_9",
+          "config_key_9",
+          "config_unbound"
+        ],
+        [
+          "config_function_weapon_10",
+          "config_key_0",
+          "config_unbound"
+        ],
+        [
+          "config_function_pause",
+          "config_function_pause",
+          "config_unbound"
+        ],
+        [
+          "config_function_map",
+          "config_key_tab",
+          "config_unbound"
+        ],
+        [
+          "config_function_zoom_in",
+          "config_key_equals",
+          "config_unbound"
+        ],
+        [
+          "config_function_zoom_out",
+          "config_key_minus",
+          "config_unbound"
+        ],
+        [
+          "config_function_gamma_correction",
+          "config_key_f11",
+          "config_unbound"
+        ],
+        [
+          "config_function_escape",
+          "config_function_escape",
+          "config_unbound"
+        ],
+        [
+          "config_function_shrink_screen",
+          "config_key_kpad_minus",
+          "config_unbound"
+        ],
+        [
+          "config_function_enlarge_screen",
+          "config_key_kpad_plus",
+          "config_unbound"
+        ],
+        [
+          "config_function_inventory",
+          "config_key_enter",
+          "config_unbound"
+        ],
+        [
+          "config_function_inventory_left",
+          "config_key_left_bracket",
+          "config_unbound"
+        ],
+        [
+          "config_function_inventory_right",
+          "config_key_right_bracket",
+          "config_unbound"
+        ]
+      ]
+    },
+    {
+      "symbol": "_mousedefaults",
+      "roles": [
+        "function"
+      ],
+      "common_rows": [
+        [
+          "config_function_fire"
+        ],
+        [
+          "config_function_strafe"
+        ],
+        [
+          "config_function_move_forward"
+        ]
+      ],
+      "retail_tail": [],
+      "september_tail": []
+    },
+    {
+      "symbol": "_mouseclickeddefaults",
+      "roles": [
+        "function"
+      ],
+      "common_rows": [
+        [
+          "config_unbound"
+        ],
+        [
+          "config_function_open"
+        ],
+        [
+          "config_unbound"
+        ]
+      ],
+      "retail_tail": [],
+      "september_tail": []
+    },
+    {
+      "symbol": "_joystickdefaults",
+      "roles": [
+        "function"
+      ],
+      "common_rows": [
+        [
+          "config_unbound"
+        ],
+        [
+          "config_unbound"
+        ],
+        [
+          "config_unbound"
+        ],
+        [
+          "config_unbound"
+        ]
+      ],
+      "retail_tail": [],
+      "september_tail": []
+    },
+    {
+      "symbol": "_joystickclickeddefaults",
+      "roles": [
+        "function"
+      ],
+      "common_rows": [
+        [
+          "config_unbound"
+        ],
+        [
+          "config_unbound"
+        ],
+        [
+          "config_unbound"
+        ],
+        [
+          "config_unbound"
+        ]
+      ],
+      "retail_tail": [],
+      "september_tail": []
+    }
+  ],
+  "releases": {
+    "powerslave-us-retail": {
+      "offset": 28840,
+      "size": 680,
+      "sha256": "42f9431ad20561073d4920d5f3681fd9dbb601c6ac0a066d281d5a8598b64e17"
+    },
+    "exhumed-eu-retail": {
+      "offset": 28640,
+      "size": 680,
+      "sha256": "5cbb4ef3b0b2e96e4304cebcbd11b89c9fc2f4acbd2e20947df3878644cac2d8"
+    },
+    "powerslave-1996-09-24-modified": {
+      "offset": 29360,
+      "size": 680,
+      "sha256": "13b6fa25a378929c16482d3ccef61620921c2fd792e644da3f916f69987f2965"
+    }
+  }
+}

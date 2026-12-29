@@ -1,0 +1,33 @@
+PowerSlave-RE action table assembly reconstruction
+
+Reconstructed 2026-11-24 from the PCExhumed table initializers and
+the original DOS consumers. See licenses/GPL-2.0.txt for the license.
+
+NBlood/NBlood commit 497385d64b97f4fd13b6efb3929df0f2ab3adc87
+source/exhumed/src/anubis.cpp blob 03d2c79af99fd4b8553614c2cf903c0230fe9e21
+source/exhumed/src/queen.cpp blob b9613e65bc552e3b6574dd3638f2a1303db326fe
+source/exhumed/src/lion.cpp blob 410754e66286533eb4700dd7c2d7ca1f478f5d11
+source/exhumed/src/sequence.h blob 8b69f4a5467bbae9f596f8945279f826a735fdce
+
+//-------------------------------------------------------------------------
+/*
+Copyright (C) 2010-2019 EDuke32 developers and contributors
+Copyright (C) 2019 sirlemonhead, Nuke.YKT
+
+This file is part of PCExhumed.
+
+PCExhumed is free software; you can redistribute it and/or
+modify it under the terms of the GNU General Public License version 2
+as published by the Free Software Foundation.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program; if not, write to the Free Software
+Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+*/
+//-------------------------------------------------------------------------

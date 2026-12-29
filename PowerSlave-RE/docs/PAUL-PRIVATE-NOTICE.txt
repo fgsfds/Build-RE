@@ -1,0 +1,60 @@
+PowerSlave-RE Paul initialized data reconstruction
+
+Modified 2026-11-24. The Paul menu shortcuts retain the named
+scan-code order corroborated by PCExhumed and checked against
+the original DOS loads and stored words. The source records the
+historical DOS widths and values for the private runtime fields.
+See licenses/GPL-2.0.txt for the license.
+
+NBlood/NBlood commit 497385d64b97f4fd13b6efb3929df0f2ab3adc87
+source/exhumed/src/menu.cpp blob ea823986ed379f6203a1c52015465015a94450d2
+SHA-256 dd88619148b08790799e67cfd12d5b4e849b2256cb576f3c81752693eca34890
+
+/*
+Copyright (C) 2010-2019 EDuke32 developers and contributors
+Copyright (C) 2019 sirlemonhead, Nuke.YKT
+
+This file is part of PCExhumed.
+
+PCExhumed is free software; you can redistribute it and/or
+modify it under the terms of the GNU General Public License version 2
+as published by the Free Software Foundation.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program; if not, write to the Free Software
+Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+*/
+
+videogamepreservation/dukenukem3d commit ef609159bd352985a0c63734a11241d86c873fe5
+source/KEYBOARD.H blob 714879ffea0822b405e6d3e69d8a0a2b19815a7c
+SHA-256 889777b1c40030e48bb32644f5e6e1bc80808edfe8d50492186cfaedf7ba6be0
+
+/*
+Copyright (C) 1996, 2003 - 3D Realms Entertainment
+
+This file is part of Duke Nukem 3D version 1.5 - Atomic Edition
+
+Duke Nukem 3D is free software; you can redistribute it and/or
+modify it under the terms of the GNU General Public License
+as published by the Free Software Foundation; either version 2
+of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program; if not, write to the Free Software
+Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+
+Original Source: 1996 - Todd Replogle
+Prepared for public release: 03/21/2003 - Charlie Wiederhold, 3D Realms
+*/

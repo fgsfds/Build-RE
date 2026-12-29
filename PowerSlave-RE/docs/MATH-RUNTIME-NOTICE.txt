@@ -1,0 +1,21 @@
+PowerSlave-RE modifications (2026-11-24)
+
+watcom_math_runtime_data.s re-expresses the identified original DOS
+math-runtime text, numeric values, pointer layout and alignment in
+GNU assembler syntax. The accompanying model maintains the same
+typed declarations. Pinned upstream commit:
+ea9d6d3f47b163555dc12174dd367316c18a168b
+
+bld/mathlib/old/nan_inf.c
+bld/mathlib/c/floor.c
+bld/clib/intel/c/chipbug.c
+bld/watcom/h/_mathfun.h
+  Portions Copyright (c) 1983-2002 Sybase, Inc. All Rights Reserved.
+
+bld/mathlib/c/_matherr.c
+  Copyright (c) 2002-2023 The Open Watcom Contributors. All Rights Reserved.
+  Portions Copyright (c) 1983-2002 Sybase, Inc. All Rights Reserved.
+
+The source notices are retained in the assembly. Original source links
+and fingerprints are identified in MATH-RUNTIME-DATA.md.
+See licenses/SYBASE-OPEN-WATCOM.txt for the applicable license.

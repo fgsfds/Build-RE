@@ -1,0 +1,6 @@
+system dos4g
+name bubbles.exe
+option map=bubbles.map,verbose
+option nodefaultlibs
+file bubbles.obj,bubtest.obj
+library clib3r.lib

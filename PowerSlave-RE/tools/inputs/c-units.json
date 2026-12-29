@@ -1,0 +1,2521 @@
+{
+  "compiler": {
+    "name": "Watcom C/C++32 10.0 GA",
+    "flags": "/5r /s /ox /bt=dos",
+    "wcc386_sha256": "a4f4da1b8b2cd4e38b2b041975fc6b1d131255ae5eb575828b02f927fbf9bf65",
+    "w32run_sha256": "d9028582ce7d2d7b0990d677e1947c10e0b0deaefb32d78319fbd2cea603cfcf",
+    "dosbox_staging_sha256": "c519d2bea066a11fae2c3c5baab4ec7c08db5b92200aa7dd7bc348682262e59e",
+    "dosbox_sha256": "dcfd46fa521f5ce89dce3bf026056f3a1d15533f80321ee887403e30d7949f5e"
+  },
+  "wcc100b_sha256": "2b6672b7cb109452a31cb7fd6bf6776f518f43466f66dc3efd8365708fd243c6",
+  "units": [
+    {
+      "name": "random",
+      "source": "random.c",
+      "flags": "/5r /s /ox /bt=dos",
+      "span": "random.asm",
+      "verify_storage": true
+    },
+    {
+      "name": "crc",
+      "source": "crc.c",
+      "flags": "/5r /s /otexan /bt=dos",
+      "span": "crc.s"
+    },
+    {
+      "name": "timer",
+      "source": "timer.c",
+      "flags": "/5r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "timer.s",
+        "exhumed-eu-retail": "timer_eu.s",
+        "powerslave-1996-09-24-modified": "timer_early.s"
+      }
+    },
+    {
+      "name": "cdrom",
+      "source": "cdrom.c",
+      "flags": "/5r /s /ox /bt=dos",
+      "per_release": true,
+      "span": {
+        "powerslave-us-retail": "cdrom.s",
+        "exhumed-eu-retail": "cdrom_eu.s",
+        "powerslave-1996-09-24-modified": "cdrom_early.s"
+      }
+    },
+    {
+      "name": "save",
+      "source": "save.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "save.s",
+        "exhumed-eu-retail": "save_eu.s",
+        "powerslave-1996-09-24-modified": "save_early.s"
+      },
+      "verify_storage": true
+    },
+    {
+      "name": "light",
+      "source": "light.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "light.s",
+        "exhumed-eu-retail": "light_eu.s",
+        "powerslave-1996-09-24-modified": "light_early.s"
+      }
+    },
+    {
+      "name": "bubbles",
+      "source": "bubbles.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "bubbles.s",
+        "exhumed-eu-retail": "bubbles_eu.s",
+        "powerslave-1996-09-24-modified": "bubbles_early.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "record",
+      "source": "record.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "record.s",
+        "exhumed-eu-retail": "record_eu.s",
+        "powerslave-1996-09-24-modified": "record_early.s"
+      }
+    },
+    {
+      "name": "trigdat",
+      "source": "trigdat.c",
+      "flags": "/4r /s /or /bt=dos",
+      "span": "trigdat.s",
+      "verify_storage": true
+    },
+    {
+      "name": "mono",
+      "source": "mono.c",
+      "flags": "/4r /s /or /bt=dos",
+      "span": "mono.s",
+      "functions": [
+        "MonoClear_",
+        "MonoInUse_",
+        "MonoClose_",
+        "CACopy_",
+        "CAFill_",
+        "MonoQuery_"
+      ]
+    },
+    {
+      "name": "aistuff",
+      "source": "aistuff.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "aistuff.s",
+        "exhumed-eu-retail": "aistuff.s",
+        "powerslave-1996-09-24-modified": "aistuff_early.s"
+      },
+      "per_release": true,
+      "verify_storage": true
+    },
+    {
+      "name": "items",
+      "source": "items.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "items.s",
+        "exhumed-eu-retail": "items.s",
+        "powerslave-1996-09-24-modified": "items_early.s"
+      },
+      "per_release": true,
+      "verify_storage": true
+    },
+    {
+      "name": "anims",
+      "source": "anims.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "anims.s",
+        "exhumed-eu-retail": "anims_eu.s",
+        "powerslave-1996-09-24-modified": "anims_early.s"
+      },
+      "per_release": true,
+      "verify_storage": true
+    },
+    {
+      "name": "input",
+      "source": "input.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "input_retail.s",
+        "exhumed-eu-retail": "input_retail.s",
+        "powerslave-1996-09-24-modified": "input_early.asm"
+      },
+      "functions": {
+        "powerslave-1996-09-24-modified": [
+          "PushInput_",
+          "PopInput_",
+          "InitInput_",
+          "ClearSpaceBar_",
+          "GetLocalInput_",
+          "GetModemInput_",
+          "SyncUp_",
+          "BackupInput_",
+          "SendInput_",
+          "SendToUnAckd_",
+          "LogoffPlayer_",
+          "faketimerhandler_",
+          "ClearAllKeys_",
+          "WaitNoKey_",
+          "WaitAnyKey_"
+        ]
+      },
+      "per_release": true
+    },
+    {
+      "name": "lighting",
+      "source": "lighting.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "lighting.s",
+        "exhumed-eu-retail": "lighting_eu.s",
+        "powerslave-1996-09-24-modified": "lighting_early.s"
+      },
+      "functions": [
+        "GrabFlash_",
+        "InitLights_",
+        "AddGlow_",
+        "AddFlicker_",
+        "DoLights_",
+        "SetTorch_",
+        "BuildFlash_"
+      ],
+      "per_release": true,
+      "verify_storage": true
+    },
+    {
+      "name": "view",
+      "source": "view.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "view.s",
+        "exhumed-eu-retail": "view_eu.s",
+        "powerslave-1996-09-24-modified": "view_early.s"
+      },
+      "functions": [
+        "InitView_",
+        "ResetView_",
+        "SetView1_",
+        "SetView2_",
+        "PushScreenSettings_",
+        "PopScreenSettings_",
+        "MySetView_",
+        "NoClip_",
+        "Clip_"
+      ]
+    },
+    {
+      "name": "map",
+      "source": "map.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "map.s",
+        "exhumed-eu-retail": "map.s",
+        "powerslave-1996-09-24-modified": "map_early.s"
+      },
+      "per_release": true,
+      "verify_storage": true
+    },
+    {
+      "name": "runlist",
+      "source": "runlist.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "runlist.s",
+        "exhumed-eu-retail": "runlist_eu.s",
+        "powerslave-1996-09-24-modified": "runlist_early.s"
+      },
+      "functions": [
+        "GrabRun_",
+        "FreeRun_",
+        "HeadRun_",
+        "InitRun_",
+        "UnlinkRun_",
+        "InsertRun_",
+        "AddRunRec_",
+        "DoSubRunRec_",
+        "SubRunRec_",
+        "SendMessageToRunRec_",
+        "PushMoveRun_",
+        "PopMoveRun_",
+        "SignalRun_",
+        "InitChan_",
+        "ChangeChannel_",
+        "ReadyChannel_",
+        "FindChannel_",
+        "AllocChannel_",
+        "RadialDamageEnemy_"
+      ],
+      "per_release": true
+    },
+    {
+      "name": "sequence",
+      "source": "sequence.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "sequence.s",
+        "exhumed-eu-retail": "sequence_eu.s",
+        "powerslave-1996-09-24-modified": "sequence_early.s"
+      },
+      "functions": [
+        "precacheanims_",
+        "GetFirstSeqPicnum_",
+        "LoadSequences_",
+        "SpriteSequence_",
+        "DrawStatusSequence_",
+        "DrawSequenceT_",
+        "GetFrameFlag_",
+        "DrawPilotLightSeq_",
+        "DrawGunSequence_",
+        "FillSequence_",
+        "GetFrameSound_",
+        "MoveSequence_",
+        "GetSeqPicnum2_",
+        "GetSeqPicnum_"
+      ]
+    },
+    {
+      "name": "sound",
+      "source": "sound.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "sound.s",
+        "exhumed-eu-retail": "sound_eu.s",
+        "powerslave-1996-09-24-modified": "sound_early.s"
+      },
+      "functions": {
+        "powerslave-us-retail": [
+          "SoundCardActive_",
+          "InitFX_",
+          "UnInitFX_",
+          "InitMusic_",
+          "UnInitMusic_",
+          "FadeSong_",
+          "FreeSounds_",
+          "LoadFX_",
+          "GetSpriteSoundPitch_",
+          "BendAmbientSound_",
+          "CheckAmbience_",
+          "GetDistFromDXDY_",
+          "MuteSounds_",
+          "SetChanPan_",
+          "SoundBigEntrance_",
+          "StartSwirly_",
+          "StartSwirlies_",
+          "UpdateSwirlies_",
+          "LocalSoundPlaying_",
+          "GetLocalSound_",
+          "UpdateLocalSound_",
+          "StopLocalSound_",
+          "SetLocalChan_",
+          "PlayLocalSound_",
+          "PlayLogoSound_",
+          "PlayFXAtXYZ_",
+          "StopAllSounds_",
+          "Lock_",
+          "UnLock_",
+          "SetMusicVolume_",
+          "GetChunkhdr_"
+        ],
+        "exhumed-eu-retail": [
+          "SoundCardActive_",
+          "InitFX_",
+          "UnInitFX_",
+          "InitMusic_",
+          "UnInitMusic_",
+          "FadeSong_",
+          "FreeSounds_",
+          "LoadFX_",
+          "GetSpriteSoundPitch_",
+          "BendAmbientSound_",
+          "CheckAmbience_",
+          "GetDistFromDXDY_",
+          "MuteSounds_",
+          "SetChanPan_",
+          "SoundBigEntrance_",
+          "StartSwirly_",
+          "StartSwirlies_",
+          "UpdateSwirlies_",
+          "LocalSoundPlaying_",
+          "GetLocalSound_",
+          "UpdateLocalSound_",
+          "StopLocalSound_",
+          "SetLocalChan_",
+          "PlayLocalSound_",
+          "PlayLogoSound_",
+          "PlayFXAtXYZ_",
+          "StopAllSounds_",
+          "Lock_",
+          "UnLock_",
+          "SetMusicVolume_",
+          "GetChunkhdr_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "InitFX_",
+          "UnInitFX_",
+          "InitMusic_",
+          "UnInitMusic_",
+          "FadeSong_",
+          "FreeSounds_",
+          "LoadStaticSounds_",
+          "GetSpriteSoundPitch_",
+          "CheckAmbience_",
+          "GetDistFromDXDY_",
+          "MuteSounds_",
+          "SetChanPan_",
+          "SoundBigEntrance_",
+          "StartSwirly_",
+          "StartSwirlies_",
+          "UpdateSwirlies_",
+          "LocalSoundPlaying_",
+          "GetLocalSound_",
+          "UpdateLocalSound_",
+          "StopLocalSound_",
+          "SetLocalChan_",
+          "PlayLocalSound_",
+          "PlayLogoSound_",
+          "PlayFXAtXYZ_",
+          "StopAllSounds_",
+          "Lock_",
+          "UnLock_",
+          "SetMusicVolume_",
+          "GetChunkhdr_"
+        ]
+      },
+      "per_release": true,
+      "verify_initializers": true
+    },
+    {
+      "name": "status",
+      "source": "status.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "status.s",
+        "exhumed-eu-retail": "status_eu.s",
+        "powerslave-1996-09-24-modified": "status_early.s"
+      },
+      "functions": {
+        "powerslave-us-retail": [
+          "BuildStatusAnim_",
+          "InitStatus_",
+          "DestroyStatusAnim_",
+          "SetMagicFrame_",
+          "SetHealthFrame_",
+          "SetAirFrame_",
+          "SetCounter_",
+          "SetCounterImmediate_",
+          "SetCounterDigits_",
+          "SetItemSeq_",
+          "SetItemSeq2_",
+          "SetPlayerItem_",
+          "SetNextItem_",
+          "SetPrevItem_",
+          "UnMaskStatus_",
+          "MaskStatus_",
+          "StatusMessage_"
+        ],
+        "exhumed-eu-retail": [
+          "BuildStatusAnim_",
+          "InitStatus_",
+          "DestroyStatusAnim_",
+          "SetMagicFrame_",
+          "SetHealthFrame_",
+          "SetAirFrame_",
+          "SetCounter_",
+          "SetCounterImmediate_",
+          "SetCounterDigits_",
+          "SetItemSeq_",
+          "SetItemSeq2_",
+          "SetPlayerItem_",
+          "SetNextItem_",
+          "SetPrevItem_",
+          "UnMaskStatus_",
+          "MaskStatus_",
+          "StatusMessage_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "BuildStatusAnim_",
+          "InitStatus_",
+          "DestroyStatusAnim_",
+          "SetMagicFrame_",
+          "SetHealthFrame_",
+          "SetAirFrame_",
+          "SetCounter_",
+          "SetCounterImmediate_",
+          "SetCounterDigits_",
+          "SetItemSeq_",
+          "SetItemSeq2_",
+          "SetPlayerItem_",
+          "SetNextItem_",
+          "SetPrevItem_",
+          "UnmaskStatus_",
+          "MaskStatus_",
+          "StatusMessage_"
+        ]
+      },
+      "per_release": true
+    },
+    {
+      "name": "switch",
+      "source": "switch.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "switch.s",
+        "exhumed-eu-retail": "switch_eu.s",
+        "powerslave-1996-09-24-modified": "switch_early.s"
+      },
+      "per_release": true,
+      "verify_storage": true
+    },
+    {
+      "name": "move",
+      "source": "move.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "move.s",
+        "exhumed-eu-retail": "move_eu.s",
+        "powerslave-1996-09-24-modified": "move_early.s"
+      },
+      "functions": [
+        "ResetMoveFifo_",
+        "MoveCreature_",
+        "InitChunks_",
+        "InitPushBlocks_",
+        "GrabPushBlock_",
+        "PlotCourseToXY_",
+        "PlotCourseToSprite_",
+        "GetWallNormal_",
+        "lsqrt_",
+        "BuildNear_",
+        "MoveThings_",
+        "Gravity_",
+        "UpdateEnemy_",
+        "GrabBodyGunSprite_",
+        "GrabBody_",
+        "GrabChunkSprite_",
+        "BuildCreatureChunk_",
+        "GetAngleToSprite_"
+      ],
+      "per_release": true
+    },
+    {
+      "name": "gun",
+      "source": "gun.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "gun.s",
+        "exhumed-eu-retail": "gun_eu.s",
+        "powerslave-1996-09-24-modified": "gun_early.s"
+      },
+      "functions": [
+        "FillWeapons_",
+        "InitWeapons_",
+        "SetNewWeapon_",
+        "SetNewWeaponImmediate_",
+        "SetNewWeaponIfBetter_",
+        "StopFiringWeapon_",
+        "FireWeapon_",
+        "SetWeaponStatus_",
+        "ResetSwordSeqs_",
+        "CheckCloseRange_",
+        "FreeRa_",
+        "HideRa_"
+      ],
+      "per_release": true
+    },
+    {
+      "name": "object",
+      "source": "object.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "per_release": true,
+      "span": {
+        "powerslave-us-retail": "object.s",
+        "exhumed-eu-retail": "object_eu.s",
+        "powerslave-1996-09-24-modified": "object_early.s"
+      },
+      "functions": {
+        "powerslave-us-retail": [
+          "InitObjects_",
+          "InitElev_",
+          "LongSeek_",
+          "CheckSectorSprites_",
+          "MoveSectorSprites_",
+          "StartElevSound_",
+          "InitWallFace_",
+          "BuildWallFace_",
+          "FuncWallFace_",
+          "InitPoint_",
+          "GrabPoint_",
+          "DropPoint_",
+          "InitSlide_",
+          "GrabSlide_",
+          "BuildArrow_",
+          "BuildFireBall_",
+          "ExplodeScreen_",
+          "BuildDrip_",
+          "FindTrail_",
+          "SectIsMoving_",
+          "AddMovingSector_"
+        ],
+        "exhumed-eu-retail": [
+          "InitObjects_",
+          "InitElev_",
+          "LongSeek_",
+          "CheckSectorSprites_",
+          "MoveSectorSprites_",
+          "StartElevSound_",
+          "InitWallFace_",
+          "BuildWallFace_",
+          "FuncWallFace_",
+          "InitPoint_",
+          "GrabPoint_",
+          "DropPoint_",
+          "InitSlide_",
+          "GrabSlide_",
+          "BuildArrow_",
+          "BuildFireBall_",
+          "ExplodeScreen_",
+          "BuildDrip_",
+          "FindTrail_",
+          "SectIsMoving_",
+          "AddMovingSector_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "InitObjects_",
+          "InitElev_",
+          "LongSeek_",
+          "CheckSectorSprites_",
+          "MoveSectorSprites_",
+          "StartElevSound_",
+          "InitWallFace_",
+          "BuildWallFace_",
+          "FuncWallFace_",
+          "InitPoint_",
+          "GrabPoint_",
+          "DropPoint_",
+          "InitSlide_",
+          "GrabSlide_",
+          "BuildTrap_",
+          "BuildArrow_",
+          "BuildFireBall_",
+          "BuildDrip_",
+          "FindTrail_",
+          "SectIsMoving_",
+          "AddMovingSector_"
+        ]
+      }
+    },
+    {
+      "name": "player",
+      "source": "player.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "player.s",
+        "exhumed-eu-retail": "player_eu.s",
+        "powerslave-1996-09-24-modified": "player_early.s"
+      },
+      "functions": {
+        "powerslave-us-retail": [
+          "RestoreSavePoint_",
+          "SetSavePoint_",
+          "InitPlayer_",
+          "InitPlayerKeys_",
+          "GetPlayerFromSprite_",
+          "GrabPlayer_",
+          "AddAmmo_",
+          "SetPlayerMummified_",
+          "ShootStaff_",
+          "PlayAlert_"
+        ],
+        "exhumed-eu-retail": [
+          "RestoreSavePoint_",
+          "SetSavePoint_",
+          "InitPlayer_",
+          "InitPlayerKeys_",
+          "GetPlayerFromSprite_",
+          "GrabPlayer_",
+          "AddAmmo_",
+          "SetPlayerMummified_",
+          "ShootStaff_",
+          "PlayAlert_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "RestoreSavePoint_",
+          "SetSavePoint_",
+          "InitPlayer_",
+          "InitPlayerKeys_",
+          "GetPlayerFromSprite_",
+          "GrabPlayer_",
+          "AddAmmo_",
+          "SetPlayerMummified_",
+          "ShootStaff_"
+        ]
+      }
+    },
+    {
+      "name": "init",
+      "source": "init.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "init.s",
+        "exhumed-eu-retail": "init_eu.s",
+        "powerslave-1996-09-24-modified": "init_early.s"
+      },
+      "functions": [
+        "USRHOOKS_GetMem_",
+        "USRHOOKS_FreeMem_",
+        "BuildWallCenters_",
+        "myprecache_",
+        "SetBelow_",
+        "SetAbove_"
+      ]
+    },
+    {
+      "name": "ruins",
+      "source": "ruins.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "ruins.s",
+        "exhumed-eu-retail": "ruins_eu.s",
+        "powerslave-1996-09-24-modified": "ruins_early.s"
+      },
+      "functions": {
+        "powerslave-us-retail": [
+          "DebugOut_",
+          "GetStringWidth_",
+          "WritePlaybackInputs_",
+          "SetHiRes_",
+          "LockEnergyTiles_",
+          "mychangespritesect_",
+          "DoEndTitle_",
+          "KeyFn1_",
+          "DoGameOverScene_",
+          "EraseScreen_",
+          "FinishLevel_"
+        ],
+        "exhumed-eu-retail": [
+          "DebugOut_",
+          "GetStringWidth_",
+          "WritePlaybackInputs_",
+          "SetHiRes_",
+          "LockEnergyTiles_",
+          "mychangespritesect_",
+          "DoEndTitle_",
+          "KeyFn1_",
+          "DoGameOverScene_",
+          "EraseScreen_",
+          "FinishLevel_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "GetStringWidth_",
+          "WritePlaybackInputs_",
+          "SetHiRes_",
+          "DoEndTitle_",
+          "KeyFn1_",
+          "DoGameOverScene_",
+          "EraseScreen_"
+        ]
+      }
+    },
+    {
+      "name": "paul",
+      "source": "paul.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "paul.s",
+        "exhumed-eu-retail": "paul_eu.s",
+        "powerslave-1996-09-24-modified": "paul_early.s"
+      },
+      "functions": {
+        "powerslave-us-retail": [
+          "ClearCinemaSeen_",
+          "RandomBit2_",
+          "RandomLong2_",
+          "InitEnergyTile_",
+          "ResetKeyTimer_",
+          "GameLoad_",
+          "GameSave_",
+          "StartCinemaFadeIn_",
+          "CinemaFadeIn_",
+          "ComputeCinemaText_",
+          "ReadyCinemaText_",
+          "DoFailedFinalScene_"
+        ],
+        "exhumed-eu-retail": [
+          "ClearCinemaSeen_",
+          "RandomBit2_",
+          "RandomLong2_",
+          "InitEnergyTile_",
+          "ResetKeyTimer_",
+          "GameLoad_",
+          "GameSave_",
+          "StartCinemaFadeIn_",
+          "CinemaFadeIn_",
+          "ComputeCinemaText_",
+          "ReadyCinemaText_",
+          "DoFailedFinalScene_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "ClearCinemaSeen_",
+          "RandomBit2_",
+          "RandomLong2_",
+          "InitEnergyTile_",
+          "ResetKeyTimer_",
+          "GameLoad_",
+          "GameSave_",
+          "StartCinemaFadeIn_",
+          "CinemaFadeIn_",
+          "ComputeCinemaText_",
+          "ReadyCinemaText_"
+        ]
+      }
+    },
+    {
+      "name": "net",
+      "source": "net.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "net.s",
+        "exhumed-eu-retail": "net_eu.s",
+        "powerslave-1996-09-24-modified": "net_early.s"
+      },
+      "functions": {
+        "powerslave-us-retail": [
+          "DumpRecData_",
+          "DumpHexData_",
+          "SendACK_",
+          "SendGoodbye_",
+          "GetChecksum_",
+          "AbortNetworkPlay_",
+          "ClearPlayerInput_",
+          "ResetCommTimeout_",
+          "DoHostTimeoutQuery_",
+          "DoTimeoutQuery_",
+          "IncrementPacketProbs_",
+          "SendToNode_",
+          "GetHeader_",
+          "GetBlock_",
+          "MyGetPacket_",
+          "GetExtraPackets_",
+          "UnInitNet_",
+          "InitNet_"
+        ],
+        "exhumed-eu-retail": [
+          "DumpRecData_",
+          "DumpHexData_",
+          "SendACK_",
+          "SendGoodbye_",
+          "GetChecksum_",
+          "AbortNetworkPlay_",
+          "ClearPlayerInput_",
+          "ResetCommTimeout_",
+          "DoHostTimeoutQuery_",
+          "DoTimeoutQuery_",
+          "IncrementPacketProbs_",
+          "SendToNode_",
+          "GetHeader_",
+          "GetBlock_",
+          "MyGetPacket_",
+          "GetExtraPackets_",
+          "UnInitNet_",
+          "InitNet_"
+        ]
+      },
+      "per_release": true,
+      "verify_literal_order": true
+    },
+    {
+      "name": "config",
+      "source": "config.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "config.s",
+        "exhumed-eu-retail": "config_eu.s",
+        "powerslave-1996-09-24-modified": "config_early.s"
+      },
+      "per_release": true,
+      "verify_storage": true
+    },
+    {
+      "name": "serial",
+      "source": "serial.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "serial.s",
+        "exhumed-eu-retail": "serial_eu.s",
+        "powerslave-1996-09-24-modified": "serial_early.s"
+      },
+      "functions": {
+        "powerslave-us-retail": [
+          "set_configuration_",
+          "GetRegisters_",
+          "Unread_Serial_",
+          "SendBuff_",
+          "SendHack_",
+          "Serial_Write_",
+          "ClearSerialInbuf_",
+          "UnInitSerial_",
+          "ModemStatusMessage_",
+          "ResetPacket_",
+          "ClearBlock_",
+          "WaitForACK_",
+          "WriteSerialSettings_",
+          "InitSerialSettings_",
+          "ReadSerialSettings_",
+          "Serial_Peek_",
+          "Close_Serial_",
+          "PacketTest_",
+          "port_exist_",
+          "set_baud_",
+          "CharsInBuffer_",
+          "Serial_Read_",
+          "TweakChecksum_",
+          "ChartoBuff_",
+          "get_baud_",
+          "set_fifo_"
+        ],
+        "exhumed-eu-retail": [
+          "set_configuration_",
+          "GetRegisters_",
+          "Unread_Serial_",
+          "SendBuff_",
+          "SendHack_",
+          "Serial_Write_",
+          "ClearSerialInbuf_",
+          "UnInitSerial_",
+          "ModemStatusMessage_",
+          "ResetPacket_",
+          "ClearBlock_",
+          "WaitForACK_",
+          "WriteSerialSettings_",
+          "InitSerialSettings_",
+          "ReadSerialSettings_",
+          "Serial_Peek_",
+          "Close_Serial_",
+          "PacketTest_",
+          "port_exist_",
+          "set_baud_",
+          "CharsInBuffer_",
+          "Serial_Read_",
+          "TweakChecksum_",
+          "ChartoBuff_",
+          "get_baud_",
+          "set_fifo_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "set_configuration_",
+          "GetRegisters_",
+          "Unread_Serial_",
+          "SendBuff_",
+          "SendHack_",
+          "Serial_Write_",
+          "ModemStatusMessage_",
+          "ResetPacket_",
+          "WriteSerialSettings_",
+          "InitSerialSettings_",
+          "ReadSerialSettings_",
+          "Serial_Peek_",
+          "PacketTest_",
+          "port_exist_",
+          "set_baud_",
+          "CharsInBuffer_",
+          "Serial_Read_",
+          "TweakChecksum_",
+          "CharToBuff_",
+          "ClearSerialInbuf_",
+          "RaiseDTR_"
+        ]
+      },
+      "per_release": true
+    },
+    {
+      "name": "cdaudio",
+      "source": "cdaudio.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "cdaudio.legacy.asm",
+        "exhumed-eu-retail": "cdaudio_eu.legacy.asm",
+        "powerslave-1996-09-24-modified": "cdaudio_early.legacy.asm"
+      },
+      "per_release": true,
+      "verify_storage": true
+    },
+    {
+      "name": "engine",
+      "source": "engine.c",
+      "flags": "/4r /s /or /bt=dos",
+      "span": {
+        "powerslave-us-retail": "engine.s",
+        "exhumed-eu-retail": "engine_eu.s",
+        "powerslave-1996-09-24-modified": "engine_early.s"
+      },
+      "functions": [
+        "resettiming_",
+        "insertsprite_",
+        "deletesprite_",
+        "lastwall_",
+        "addclipline_",
+        "krand_",
+        "stereoinit_",
+        "changespritesect_",
+        "changespritestat_",
+        "animateoffs_",
+        "bunchfront_",
+        "clipinsidebox_",
+        "clipinsideboxline_",
+        "inside_",
+        "setsprite_",
+        "nextsectorneighborz_",
+        "dragpoint_",
+        "updatesector_",
+        "sectorofwall_",
+        "spritewallfront_",
+        "getangle_",
+        "initmouse_",
+        "getmousevalues_",
+        "printscreeninterrupt_",
+        "plotpixel_",
+        "getpixel_",
+        "allocatepermanenttile_",
+        "copytilepiece_",
+        "precache_",
+        "printext256_",
+        "clearview_",
+        "qsetmode640350_",
+        "qsetmode640480_",
+        "clear2dscreen_",
+        "setview_",
+        "showengineinfo_",
+        "ksqrt_",
+        "setxmode_",
+        "raytrace_",
+        "stereoblit_",
+        "loadtables_",
+        "setbrightness_",
+        "clippoly4_",
+        "transmaskvline_",
+        "transmaskwallscan_",
+        "printext_",
+        "krecip_",
+        "rotatepoint_",
+        "initspritelists_",
+        "insertspritesect_",
+        "insertspritestat_",
+        "deletespritesect_",
+        "deletespritestat_",
+        "readpixel16_",
+        "clearallviews_",
+        "initksqrt_",
+        "makeradarang_",
+        "setaspect_",
+        "squarerotatetile_",
+        "clipmove_",
+        "getceilzofslope_",
+        "getflorzofslope_",
+        "setviewtotile_",
+        "setviewback_",
+        "loadtile_",
+        "loadboard_",
+        "saveboard_",
+        "cansee_",
+        "loadpalette_",
+        "setverts_",
+        "loadpics_",
+        "setvesamode_",
+        "setgamemode_"
+      ],
+      "shared_returns": 40
+    },
+    {
+      "name": "queen",
+      "source": "queen.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "queen.s",
+        "exhumed-eu-retail": "queen_eu.s",
+        "powerslave-1996-09-24-modified": "queen_early.s"
+      },
+      "functions": [
+        "InitQueens_",
+        "GrabEgg_",
+        "DestroyAllEggs_"
+      ]
+    },
+    {
+      "name": "bullet",
+      "source": "bullet.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "bullet.s",
+        "exhumed-eu-retail": "bullet_eu.s",
+        "powerslave-1996-09-24-modified": "bullet_early.s"
+      },
+      "functions": [
+        "InitBullets_",
+        "GrabBullet_",
+        "DestroyBullet_",
+        "IgniteSprite_",
+        "BackUpBullet_",
+        "SetBulletEnemy_"
+      ],
+      "per_release": true
+    },
+    {
+      "name": "snake",
+      "source": "snake.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "snake.s",
+        "exhumed-eu-retail": "snake_eu.s",
+        "powerslave-1996-09-24-modified": "snake_early.s"
+      },
+      "functions": [
+        "InitSnakes_",
+        "GrabSnake_",
+        "DestroySnake_",
+        "ExplodeSnakeSprite_"
+      ],
+      "per_release": true
+    },
+    {
+      "name": "grenade",
+      "source": "grenade.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "grenade.s",
+        "exhumed-eu-retail": "grenade_eu.s",
+        "powerslave-1996-09-24-modified": "grenade_early.s"
+      },
+      "functions": [
+        "InitGrenades_",
+        "GrabGrenade_",
+        "DestroyGrenade_",
+        "BounceGrenade_",
+        "FuncGrenade_"
+      ],
+      "per_release": true
+    },
+    {
+      "name": "roach",
+      "source": "roach.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "roach.s",
+        "exhumed-eu-retail": "roach_eu.s",
+        "powerslave-1996-09-24-modified": "roach_early.s"
+      },
+      "functions": [
+        "InitRoachs_"
+      ]
+    },
+    {
+      "name": "rat",
+      "source": "rat.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "rat.s",
+        "exhumed-eu-retail": "rat_eu.s",
+        "powerslave-1996-09-24-modified": "rat_early.s"
+      },
+      "functions": [
+        "InitRats_",
+        "SetRatVel_"
+      ]
+    },
+    {
+      "name": "wasp",
+      "source": "wasp.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "wasp.s",
+        "exhumed-eu-retail": "wasp_eu.s",
+        "powerslave-1996-09-24-modified": "wasp_early.s"
+      },
+      "functions": [
+        "InitWasps_"
+      ]
+    },
+    {
+      "name": "spider",
+      "source": "spider.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "spider.s",
+        "exhumed-eu-retail": "spider_eu.s",
+        "powerslave-1996-09-24-modified": "spider_early.s"
+      },
+      "functions": [
+        "InitSpider_"
+      ]
+    },
+    {
+      "name": "anubis",
+      "source": "anubis.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "anubis.s",
+        "exhumed-eu-retail": "anubis_eu.s",
+        "powerslave-1996-09-24-modified": "anubis_early.s"
+      },
+      "functions": [
+        "InitAnubis_"
+      ]
+    },
+    {
+      "name": "mummy",
+      "source": "mummy.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "mummy.s",
+        "exhumed-eu-retail": "mummy_eu.s",
+        "powerslave-1996-09-24-modified": "mummy_early.s"
+      },
+      "functions": [
+        "InitMummy_"
+      ]
+    },
+    {
+      "name": "rex",
+      "source": "rex.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "rex.s",
+        "exhumed-eu-retail": "rex_eu.s",
+        "powerslave-1996-09-24-modified": "rex_early.s"
+      },
+      "functions": [
+        "InitRexs_"
+      ]
+    },
+    {
+      "name": "scorp",
+      "source": "scorp.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "scorp.s",
+        "exhumed-eu-retail": "scorp_eu.s",
+        "powerslave-1996-09-24-modified": "scorp_early.s"
+      },
+      "functions": [
+        "InitScorp_"
+      ]
+    },
+    {
+      "name": "lavadude",
+      "source": "lavadude.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "lavadude.s",
+        "exhumed-eu-retail": "lavadude_eu.s",
+        "powerslave-1996-09-24-modified": "lavadude_early.s"
+      },
+      "functions": [
+        "InitLava_"
+      ]
+    },
+    {
+      "name": "fish",
+      "source": "fish.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "fish.s",
+        "exhumed-eu-retail": "fish_eu.s",
+        "powerslave-1996-09-24-modified": "fish_early.s"
+      },
+      "functions": [
+        "InitFishes_",
+        "BuildBlood_",
+        "FishBitesEnemy_",
+        "DestroyFish_"
+      ],
+      "per_release": true
+    },
+    {
+      "name": "lion",
+      "source": "lion.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "lion.s",
+        "exhumed-eu-retail": "lion_eu.s",
+        "powerslave-1996-09-24-modified": "lion_early.s"
+      },
+      "functions": [
+        "InitLion_"
+      ]
+    },
+    {
+      "name": "set",
+      "source": "set.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "set.s",
+        "exhumed-eu-retail": "set_eu.s",
+        "powerslave-1996-09-24-modified": "set_early.s"
+      },
+      "functions": [
+        "InitSets_"
+      ]
+    },
+    {
+      "name": "cache1d",
+      "source": "cache1d.c",
+      "flags": "/4r /s /or /bt=dos",
+      "span": {
+        "powerslave-us-retail": "cache1d.s",
+        "exhumed-eu-retail": "cache1d_eu.s",
+        "powerslave-1996-09-24-modified": "cache1d_early.s"
+      }
+    },
+    {
+      "name": "mathutil",
+      "source": "mathutil.c",
+      "flags": "/5r /s /otexan /bt=dos",
+      "span": "mathutil.s"
+    },
+    {
+      "name": "file_lib",
+      "source": "file_lib.c",
+      "flags": "/5r /s /otexan /bt=dos",
+      "span": {
+        "powerslave-us-retail": "file_lib.s",
+        "exhumed-eu-retail": "file_lib_eu.s",
+        "powerslave-1996-09-24-modified": "file_lib_early.s"
+      },
+      "verify_storage": true,
+      "verify_aligned_strings": true
+    },
+    {
+      "name": "zone",
+      "source": "zone.c",
+      "flags": "/5r /s /otexan /bt=dos /oe=25",
+      "span": {
+        "powerslave-us-retail": "zone.s",
+        "exhumed-eu-retail": "zone_eu.s",
+        "powerslave-1996-09-24-modified": "zone_early.s"
+      },
+      "verify_storage": true,
+      "verify_aligned_strings": true
+    },
+    {
+      "name": "wad",
+      "source": "wad.c",
+      "flags": "/5r /s /otexan /bt=dos",
+      "span": {
+        "powerslave-us-retail": "wad.s",
+        "exhumed-eu-retail": "wad_eu.s",
+        "powerslave-1996-09-24-modified": "wad_early.s"
+      },
+      "verify_storage": true,
+      "verify_aligned_strings": true
+    },
+    {
+      "name": "control",
+      "source": "control.c",
+      "flags": "/5r /s /otexan /bt=dos",
+      "span": {
+        "powerslave-us-retail": "control.s",
+        "exhumed-eu-retail": "control_eu.s",
+        "powerslave-1996-09-24-modified": "control_early.s"
+      },
+      "functions": [
+        "CONTROL_GetMouseDelta_",
+        "CONTROL_GetMouseButtons_",
+        "CONTROL_StartMouse_",
+        "CONTROL_GetJoyAbs_",
+        "CONTROL_GetJoyDelta_",
+        "CONTROL_JoyButtons_",
+        "CONTROL_SetJoyScale_",
+        "CONTROL_SetupJoy_",
+        "CONTROL_StartJoy_",
+        "CONTROL_ShutJoy_",
+        "CONTROL_CheckRange_",
+        "CONTROL_SetFlag_",
+        "CONTROL_KeyboardFunctionPressed_",
+        "CONTROL_ClearKeyboardFunction_",
+        "CONTROL_DefineFlag_",
+        "CONTROL_FlagActive_",
+        "CONTROL_MapKey_",
+        "CONTROL_MapButton_",
+        "CONTROL_ClearFlags_",
+        "CONTROL_ClearAssignments_",
+        "CONTROL_ButtonFunctionPressed_",
+        "CONTROL_GetDeviceMovement_",
+        "CONTROL_GetUserInput_",
+        "CONTROL_ClearUserInput_",
+        "CONTROL_ClearButton_",
+        "CONTROL_GetButtonInput_",
+        "CONTROL_GetGameInput_",
+        "CONTROL_WaitRelease_",
+        "CONTROL_Ack_",
+        "CONTROL_Startup_",
+        "CONTROL_Shutdown_"
+      ],
+      "verify_storage": true,
+      "verify_aligned_strings": true
+    },
+    {
+      "name": "scriplib",
+      "source": "scriplib.c",
+      "flags": "/5r /s /otexan /bt=dos",
+      "span": {
+        "powerslave-us-retail": "scriplib.s",
+        "exhumed-eu-retail": "scriplib_eu.s",
+        "powerslave-1996-09-24-modified": "scriplib_early.s"
+      },
+      "verify_storage": true,
+      "verify_aligned_strings": true
+    },
+    {
+      "name": "netbios",
+      "source": "netbios.c",
+      "flags": "/4r /s /od /d2 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "netbios.s",
+        "exhumed-eu-retail": "netbios_eu.s",
+        "powerslave-1996-09-24-modified": "netbios_early.s"
+      }
+    },
+    {
+      "name": "ipx",
+      "source": "ipx.c",
+      "flags": "/4r /s /od /d2 /bt=dos",
+      "span": "ipx.s"
+    },
+    {
+      "name": "profile",
+      "source": "profile.c",
+      "flags": "/4r /s /od /d2 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "profile.s",
+        "exhumed-eu-retail": "profile_eu.s",
+        "powerslave-1996-09-24-modified": "profile_early.s"
+      }
+    },
+    {
+      "name": "ipx_mono",
+      "source": "ipx_mono.c",
+      "flags": "/4r /s /od /d2 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "ipx_mono.s",
+        "exhumed-eu-retail": "ipx_mono_eu.s",
+        "powerslave-1996-09-24-modified": "ipx_mono_early.s"
+      }
+    },
+    {
+      "name": "netnow",
+      "source": "netnow.c",
+      "flags": "/4r /s /od /d2 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "netnow.s",
+        "exhumed-eu-retail": "netnow_eu.s",
+        "powerslave-1996-09-24-modified": "netnow_early.s"
+      }
+    },
+    {
+      "name": "ail",
+      "source": "ail.c",
+      "flags": "/4r /s /ot /bt=dos",
+      "span": {
+        "powerslave-us-retail": "ail.s",
+        "exhumed-eu-retail": "ail_eu.s",
+        "powerslave-1996-09-24-modified": "ail_early.s"
+      },
+      "functions": [
+        "_AIL_driver_server",
+        "_AIL_API_set_preference",
+        "AIL_end_",
+        "_AIL_API_get_IO_environment",
+        "AIL_start_"
+      ]
+    },
+    {
+      "name": "ailxdig",
+      "source": "ailxdig.c",
+      "flags": "/4r /s /ot /bt=dos",
+      "span": {
+        "powerslave-us-retail": "ailxdig.s",
+        "exhumed-eu-retail": "ailxdig_eu.s",
+        "powerslave-1996-09-24-modified": "ailxdig_early.s"
+      },
+      "functions": [
+        "AILXDIG_start_",
+        "AILXDIG_end_"
+      ]
+    },
+    {
+      "name": "dllload",
+      "source": "dllload.c",
+      "flags": "/4r /s /ot /bt=dos",
+      "span": {
+        "powerslave-us-retail": "dllload.s",
+        "exhumed-eu-retail": "dllload_eu.s",
+        "powerslave-1996-09-24-modified": "dllload_early.s"
+      },
+      "functions": [
+        "_MEM_use_malloc",
+        "_MEM_use_free",
+        "_MEM_alloc_lock",
+        "_MEM_free_lock",
+        "_MEM_free_DOS",
+        "_VMM_lock_range",
+        "_FILE_error",
+        "_FILE_size"
+      ]
+    },
+    {
+      "name": "ailsfile",
+      "source": "ailsfile.c",
+      "flags": "/4r /s /ot /bt=dos",
+      "span": {
+        "powerslave-us-retail": "ailsfile.s",
+        "exhumed-eu-retail": "ailsfile_eu.s",
+        "powerslave-1996-09-24-modified": "ailsfile_early.s"
+      },
+      "functions": [
+        "AILSFILE_start_",
+        "_AIL_VOC_block_len",
+        "_AIL_VOC_EOS",
+        "AILSFILE_end_"
+      ]
+    },
+    {
+      "name": "keyboard",
+      "source": "keyboard.c",
+      "flags": "/5r /s /otexan /bt=dos",
+      "span": {
+        "powerslave-us-retail": "keyboard.s",
+        "exhumed-eu-retail": "keyboard_eu.s",
+        "powerslave-1996-09-24-modified": "keyboard_early.s"
+      },
+      "verify_storage": true,
+      "verify_aligned_strings": true
+    },
+    {
+      "name": "aildebug",
+      "source": "aildebug.c",
+      "flags": "/4r /s /ot /bt=dos",
+      "span": {
+        "powerslave-us-retail": "aildebug.s",
+        "exhumed-eu-retail": "aildebug_eu.s",
+        "powerslave-1996-09-24-modified": "aildebug_early.s"
+      },
+      "functions": [
+        "AILDEBUG_start_",
+        "_AIL_shutdown",
+        "_AIL_lock",
+        "_AIL_unlock",
+        "_AIL_set_USE16_ISR",
+        "_AIL_restore_USE16_ISR",
+        "_AIL_disable_interrupts",
+        "_AIL_restore_interrupts",
+        "_AIL_background",
+        "AILDEBUG_end_"
+      ]
+    },
+    {
+      "name": "ailss",
+      "source": "ailss.c",
+      "flags": "/4r /s /otexan /bt=dos",
+      "span": {
+        "powerslave-us-retail": "ailss.s",
+        "exhumed-eu-retail": "ailss_eu.s",
+        "powerslave-1996-09-24-modified": "ailss_early.s"
+      },
+      "functions": [
+        "_AIL_API_uninstall_DIG_driver",
+        "_AIL_API_release_sample_handle",
+        "_AIL_API_sample_status",
+        "_AIL_API_sample_playback_rate",
+        "_AIL_API_set_sample_playback_rate",
+        "_AIL_API_sample_volume",
+        "_AIL_API_sample_pan",
+        "_AIL_API_sample_position",
+        "_AIL_API_set_sample_position",
+        "_AIL_API_sample_loop_count",
+        "_AIL_API_set_sample_loop_count",
+        "_AIL_API_stop_sample",
+        "_AIL_API_resume_sample",
+        "_AIL_API_set_sample_user_data",
+        "_AIL_API_active_sample_count",
+        "_AIL_API_init_sample",
+        "_AIL_API_set_sample_type",
+        "_AIL_API_set_sample_pan",
+        "_AIL_API_register_SOB_callback",
+        "_AIL_API_register_EOB_callback",
+        "_AIL_API_register_EOS_callback",
+        "_AIL_API_set_sample_volume",
+        "_AIL_API_set_sample_address",
+        "_AIL_API_end_sample",
+        "_AIL_API_install_DIG_driver_image",
+        "_AIL_API_install_DIG_INI",
+        "_AIL_API_sample_buffer_ready",
+        "_AIL_API_allocate_sample_handle",
+        "_AIL_API_install_DIG_driver_file",
+        "_SS_start_DIG_driver_playback",
+        "_SS_stop_DIG_driver_playback",
+        "_SS_destroy_DIG_driver",
+        "_AIL_API_start_sample",
+        "AILSS_start_",
+        "AILSS_end_"
+      ]
+    },
+    {
+      "name": "vinit",
+      "source": "vinit.c",
+      "flags": "/4r /s /od /d2 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "vinit.s",
+        "exhumed-eu-retail": "vinit_eu.s",
+        "powerslave-1996-09-24-modified": "vinit_early.s"
+      }
+    },
+    {
+      "name": "ailxmidi",
+      "source": "ailxmidi.c",
+      "flags": "/4r /s /otexan /bt=dos",
+      "span": {
+        "powerslave-us-retail": "ailxmidi.s",
+        "exhumed-eu-retail": "ailxmidi_eu.s",
+        "powerslave-1996-09-24-modified": "ailxmidi_early.s"
+      },
+      "functions": [
+        "AILXMIDI_start_",
+        "_XMI_message_size",
+        "_XMI_flush_buffer",
+        "_XMI_sysex_message",
+        "_XMI_read_VLN",
+        "_XMI_swap",
+        "_XMI_rewind_sequence",
+        "_AIL_API_uninstall_MDI_driver",
+        "_AIL_API_release_sequence_handle",
+        "_AIL_API_set_sequence_loop_count",
+        "_AIL_API_sequence_status",
+        "_AIL_API_sequence_loop_count",
+        "_AIL_API_sequence_tempo",
+        "_AIL_API_sequence_volume",
+        "_AIL_API_register_event_callback",
+        "_AIL_API_register_timbre_callback",
+        "_AIL_API_set_sequence_user_data",
+        "_AIL_API_sequence_user_data",
+        "_AIL_API_register_ICA_array",
+        "_AIL_API_true_sequence_channel",
+        "_AIL_API_register_prefix_callback",
+        "_AIL_API_register_trigger_callback",
+        "_AIL_API_register_sequence_callback",
+        "_AIL_API_active_sequence_count",
+        "_AIL_API_controller_value",
+        "_AIL_API_end_sequence",
+        "_AIL_API_channel_notes",
+        "_AIL_API_install_MDI_driver_image",
+        "_AIL_API_protect_timbre",
+        "_AIL_API_unprotect_timbre",
+        "_AIL_API_timbre_status",
+        "_AIL_API_start_sequence",
+        "_XMI_update_volume",
+        "_AIL_API_install_MDI_INI",
+        "_AIL_API_allocate_sequence_handle",
+        "_AIL_API_install_MDI_driver_file",
+        "_XMI_destroy_MDI_driver",
+        "_AIL_API_sequence_position",
+        "_AIL_API_resume_sequence",
+        "_AIL_API_send_channel_voice_message",
+        "_XMI_flush_channel_notes",
+        "_XMI_flush_note_queue",
+        "_XMI_init_sequence_state",
+        "_AIL_API_stop_sequence",
+        "_AIL_API_send_sysex_message",
+        "_AIL_API_set_sequence_volume",
+        "_AIL_API_map_sequence_channel",
+        "_XMI_MIDI_message",
+        "_XMI_read_log",
+        "_XMI_write_log",
+        "_XMI_refresh_channel",
+        "_AIL_API_set_GTL_filename_prefix",
+        "_AIL_API_branch_index",
+        "_AIL_API_set_sequence_tempo",
+        "_XMI_attempt_MDI_detection",
+        "_AIL_API_lock_channel",
+        "_AIL_API_release_channel",
+        "AILXMIDI_end_"
+      ]
+    },
+    {
+      "name": "util_lib",
+      "source": "util_lib.c",
+      "flags": "/5r /s /otexan /bt=dos",
+      "span": {
+        "powerslave-us-retail": "util_lib.s",
+        "exhumed-eu-retail": "util_lib_eu.s",
+        "powerslave-1996-09-24-modified": "util_lib_early.s"
+      },
+      "verify_storage": true,
+      "verify_aligned_strings": true
+    },
+    {
+      "name": "mact_random",
+      "source": "mactrand.c",
+      "flags": "/5r /s /otexan /bt=dos",
+      "span": "mact_random.s",
+      "published_headers": [
+        "_rt_rand.h"
+      ],
+      "verify_storage": true,
+      "verify_random_tail": true
+    },
+    {
+      "name": "rgb",
+      "source": "rgb.c",
+      "span": "rgb.s",
+      "flags": "/5r /s /otexan /bt=dos",
+      "verify_storage": true
+    },
+    {
+      "name": "abs",
+      "source": "abs.c",
+      "flags": "/4r /s /or /bt=dos",
+      "span": "abs.s"
+    },
+    {
+      "name": "inp",
+      "source": "inp.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": "inp.s"
+    },
+    {
+      "name": "outp",
+      "source": "outp.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "outp.s",
+        "exhumed-eu-retail": "outp_eu.s",
+        "powerslave-1996-09-24-modified": "outp.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "outpw",
+      "source": "outpw.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "outpw.s",
+        "exhumed-eu-retail": "outpw_eu.s",
+        "powerslave-1996-09-24-modified": "outpw.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "chktty",
+      "source": "chktty.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": "chktty.s"
+    },
+    {
+      "name": "frexp",
+      "source": "frexp.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": "frexp.s"
+    },
+    {
+      "name": "scale",
+      "source": "scale.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpi87 /of /oi /ol",
+      "span": {
+        "powerslave-us-retail": "scale.s",
+        "exhumed-eu-retail": "scale_eu.s",
+        "powerslave-1996-09-24-modified": "scale.s"
+      },
+      "per_release": true,
+      "verify_const2": true,
+      "compiler_profiles": {
+        "exhumed-eu-retail": "10.0b-fpd"
+      }
+    },
+    {
+      "name": "nan_inf",
+      "source": "nan_inf.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpi87",
+      "span": {
+        "powerslave-us-retail": "nan_inf.s",
+        "exhumed-eu-retail": "nan_inf_eu.s",
+        "powerslave-1996-09-24-modified": "nan_inf_early.s"
+      },
+      "per_release": true,
+      "verify_storage": true
+    },
+    {
+      "name": "floor",
+      "source": "floor.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpi87 /of",
+      "span": {
+        "powerslave-us-retail": "floor.s",
+        "exhumed-eu-retail": "floor_eu.s",
+        "powerslave-1996-09-24-modified": "floor_early.s"
+      },
+      "verify_storage": true
+    },
+    {
+      "name": "leadzero",
+      "source": "leadzero.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpi87 /of",
+      "span": {
+        "exhumed-eu-retail": "leadzero.s"
+      },
+      "verify_storage": true,
+      "verified_releases": [
+        "exhumed-eu-retail"
+      ],
+      "per_release": true
+    },
+    {
+      "name": "ftos",
+      "source": "ftos.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpi87 /of /ol",
+      "span": {
+        "powerslave-us-retail": "ftos.s",
+        "exhumed-eu-retail": "ftos_eu.s",
+        "powerslave-1996-09-24-modified": "ftos.s"
+      },
+      "per_release": true,
+      "verify_storage": true,
+      "functions": {
+        "powerslave-us-retail": [
+          "_SetMaxPrec_",
+          "DoFFormat_",
+          "AdjField_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "_SetMaxPrec_",
+          "DoFFormat_",
+          "AdjField_"
+        ]
+      }
+    },
+    {
+      "name": "cvt",
+      "source": "cvt.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpi87 /of",
+      "span": {
+        "exhumed-eu-retail": "cvt_eu.s"
+      },
+      "verified_releases": [
+        "exhumed-eu-retail"
+      ],
+      "per_release": true
+    },
+    {
+      "name": "strtod",
+      "source": "strtod.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpi87 /of /ol",
+      "span": {
+        "powerslave-us-retail": "strtod.s",
+        "powerslave-1996-09-24-modified": "strtod.s"
+      },
+      "verified_releases": [
+        "powerslave-us-retail",
+        "powerslave-1996-09-24-modified"
+      ],
+      "per_release": true
+    },
+    {
+      "name": "log87e",
+      "source": "log87e.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpi87 /of",
+      "span": {
+        "exhumed-eu-retail": "log87e.s"
+      },
+      "verified_releases": [
+        "exhumed-eu-retail"
+      ],
+      "per_release": true
+    },
+    {
+      "name": "matherr",
+      "source": "matherr.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpi87 /of",
+      "span": {
+        "exhumed-eu-retail": "matherr.s"
+      },
+      "verified_releases": [
+        "exhumed-eu-retail"
+      ],
+      "per_release": true
+    },
+    {
+      "name": "math2err",
+      "source": "math2err.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpi87 /of",
+      "span": {
+        "exhumed-eu-retail": "math2err.s"
+      },
+      "verify_storage": true,
+      "verified_releases": [
+        "exhumed-eu-retail"
+      ],
+      "per_release": true
+    },
+    {
+      "name": "_matherr",
+      "source": "_matherr.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpi87 /of",
+      "span": {
+        "exhumed-eu-retail": "_matherr.s"
+      },
+      "verified_releases": [
+        "exhumed-eu-retail"
+      ],
+      "per_release": true
+    },
+    {
+      "name": "strerror",
+      "source": "strerror.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "strerror.s",
+        "exhumed-eu-retail": "strerror_eu.s",
+        "powerslave-1996-09-24-modified": "strerror_early.s"
+      },
+      "verify_storage": true
+    },
+    {
+      "name": "strncpy",
+      "source": "strncpy.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": "strncpy.s"
+    },
+    {
+      "name": "atoi",
+      "source": "atoi.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc /ol",
+      "span": {
+        "powerslave-us-retail": "atoi.s",
+        "exhumed-eu-retail": "atoi_eu.s",
+        "powerslave-1996-09-24-modified": "atoi.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "atol",
+      "source": "atol.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc /ol",
+      "span": {
+        "powerslave-us-retail": "atol.s",
+        "exhumed-eu-retail": "atol_eu.s",
+        "powerslave-1996-09-24-modified": "atol.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "itoa",
+      "source": "itoa.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": "itoa.s"
+    },
+    {
+      "name": "ltoa",
+      "source": "ltoa.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "powerslave-us-retail": "ltoa.s",
+        "exhumed-eu-retail": "ltoa_eu.s",
+        "powerslave-1996-09-24-modified": "ltoa.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "strncmp",
+      "source": "strncmp.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": "strncmp.s"
+    },
+    {
+      "name": "stricmp",
+      "source": "stricmp.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "powerslave-us-retail": "stricmp.s",
+        "exhumed-eu-retail": "stricmp_eu.s",
+        "powerslave-1996-09-24-modified": "stricmp.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "strlen",
+      "source": "strlen.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": "strlen.s"
+    },
+    {
+      "name": "bits",
+      "source": "bits.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": "bits.s",
+      "verify_storage": true
+    },
+    {
+      "name": "strtok",
+      "source": "strtok.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": "strtok.s",
+      "verify_storage": true
+    },
+    {
+      "name": "nmsize",
+      "source": "nmsize.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": "nmsize.s"
+    },
+    {
+      "name": "setefg",
+      "source": "setefg.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": "setefg.s"
+    },
+    {
+      "name": "cnvs2d",
+      "source": "cnvs2d.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "cnvs2d.s",
+        "exhumed-eu-retail": "cnvs2d_eu.s",
+        "powerslave-1996-09-24-modified": "cnvs2d.s"
+      }
+    },
+    {
+      "name": "tolower",
+      "source": "tolower.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": "tolower.s"
+    },
+    {
+      "name": "toupper",
+      "source": "toupper.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": "toupper.s"
+    },
+    {
+      "name": "seterrno",
+      "source": "seterrno.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "seterrno.s",
+        "exhumed-eu-retail": "seterrno_eu.s",
+        "powerslave-1996-09-24-modified": "seterrno.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "min",
+      "source": "min.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "min.s",
+        "exhumed-eu-retail": "min_eu.s",
+        "powerslave-1996-09-24-modified": "min.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "rand",
+      "source": "rand.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": "rand.s",
+      "verify_storage": true
+    },
+    {
+      "name": "vsprintf",
+      "source": "vsprintf.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": "vsprintf.s"
+    },
+    {
+      "name": "setenvp",
+      "source": "setenvp.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": "setenvp.s"
+    },
+    {
+      "name": "printf",
+      "source": "printf.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "printf.s",
+        "exhumed-eu-retail": "printf_eu.s",
+        "powerslave-1996-09-24-modified": "printf.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "fprintf",
+      "source": "fprintf.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "fprintf.s",
+        "exhumed-eu-retail": "fprintf_eu.s",
+        "powerslave-1996-09-24-modified": "fprintf.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "sprintf",
+      "source": "sprintf.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "sprintf.s",
+        "exhumed-eu-retail": "sprintf_eu.s",
+        "powerslave-1996-09-24-modified": "sprintf_early.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "fprtf",
+      "source": "fprtf.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "fprtf.s",
+        "exhumed-eu-retail": "fprtf_eu.s",
+        "powerslave-1996-09-24-modified": "fprtf.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "prtf",
+      "source": "prtf.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /ol",
+      "span": {
+        "powerslave-us-retail": "prtf.s",
+        "exhumed-eu-retail": "prtf_eu.s",
+        "powerslave-1996-09-24-modified": "prtf.s"
+      },
+      "per_release": true,
+      "functions": {
+        "powerslave-us-retail": [
+          "__prtf_",
+          "evalflags_",
+          "FixedPoint_Format_",
+          "float_format_",
+          "zupstr_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "__prtf_",
+          "evalflags_",
+          "FixedPoint_Format_",
+          "float_format_",
+          "zupstr_"
+        ]
+      }
+    },
+    {
+      "name": "efgfmt",
+      "source": "efgfmt.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc /ol /zl",
+      "span": {
+        "powerslave-us-retail": "efgfmt.s",
+        "exhumed-eu-retail": "efgfmt_eu.s",
+        "powerslave-1996-09-24-modified": "efgfmt.s"
+      },
+      "per_release": true,
+      "functions": {
+        "powerslave-us-retail": [
+          "forcedecpt_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "forcedecpt_"
+        ]
+      }
+    },
+    {
+      "name": "sscanf",
+      "source": "sscanf.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "sscanf.s",
+        "exhumed-eu-retail": "sscanf_eu.s",
+        "powerslave-1996-09-24-modified": "sscanf.s"
+      },
+      "per_release": true,
+      "functions": [
+        "cget_string_",
+        "uncget_string_",
+        "sscanf_"
+      ]
+    },
+    {
+      "name": "scnf",
+      "span": {
+        "powerslave-us-retail": "scnf.legacy.asm",
+        "exhumed-eu-retail": "scnf_eu.legacy.asm",
+        "powerslave-1996-09-24-modified": "scnf.legacy.asm"
+      },
+      "source": "scnf.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc /ol /zl",
+      "verify_storage": true,
+      "per_release": true,
+      "functions": {
+        "powerslave-us-retail": [
+          "report_scan_",
+          "radix_value_",
+          "cgetw_"
+        ],
+        "exhumed-eu-retail": [
+          "cget_",
+          "uncget_",
+          "__scnf_",
+          "get_opt_",
+          "scan_white_",
+          "scan_char_",
+          "scan_string_",
+          "report_scan_",
+          "makelist_",
+          "scan_arb_",
+          "scan_float_",
+          "radix_value_",
+          "cgetw_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "report_scan_",
+          "radix_value_",
+          "cgetw_"
+        ]
+      }
+    },
+    {
+      "name": "asctime",
+      "source": "asctime.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "asctime.s",
+        "exhumed-eu-retail": "asctime_eu.s",
+        "powerslave-1996-09-24-modified": "asctime_early.s"
+      },
+      "per_release": true,
+      "verify_const2": true
+    },
+    {
+      "name": "gmtime",
+      "source": "gmtime.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "gmtime.s",
+        "exhumed-eu-retail": "gmtime_eu.s",
+        "powerslave-1996-09-24-modified": "gmtime.s"
+      },
+      "per_release": true,
+      "verify_storage": true
+    },
+    {
+      "name": "localtim",
+      "source": "localtim.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "localtim.s",
+        "exhumed-eu-retail": "localtim_eu.s",
+        "powerslave-1996-09-24-modified": "localtim.s"
+      },
+      "verify_storage": true,
+      "per_release": true
+    },
+    {
+      "name": "timeutil",
+      "source": "timeutil.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "timeutil.s",
+        "exhumed-eu-retail": "timeutil_eu.s",
+        "powerslave-1996-09-24-modified": "timeutil.s"
+      },
+      "per_release": true,
+      "verify_storage": true
+    },
+    {
+      "name": "tzset",
+      "source": "tzset.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc /ol",
+      "span": {
+        "powerslave-us-retail": "tzset.s",
+        "exhumed-eu-retail": "tzset_eu.s",
+        "powerslave-1996-09-24-modified": "tzset_early.s"
+      },
+      "per_release": true,
+      "verify_storage": true
+    },
+    {
+      "name": "time",
+      "source": "time.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "powerslave-us-retail": "time.s",
+        "exhumed-eu-retail": "time_eu.s",
+        "powerslave-1996-09-24-modified": "time_early.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "gtctm",
+      "source": "gtctm.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "exhumed-eu-retail": "gtctm_eu.s"
+      },
+      "verified_releases": [
+        "exhumed-eu-retail"
+      ],
+      "per_release": true
+    },
+    {
+      "name": "mktime",
+      "source": "mktime.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "exhumed-eu-retail": "mktime_eu.s"
+      },
+      "verified_releases": [
+        "exhumed-eu-retail"
+      ],
+      "per_release": true
+    },
+    {
+      "name": "fopen",
+      "source": "fopen.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "fopen.s",
+        "exhumed-eu-retail": "fopen_eu.s",
+        "powerslave-1996-09-24-modified": "fopen.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "fclose",
+      "source": "fclose.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "fclose.s",
+        "exhumed-eu-retail": "fclose_eu.s",
+        "powerslave-1996-09-24-modified": "fclose.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "flushall",
+      "source": "flushall.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": "flushall.s"
+    },
+    {
+      "name": "ioexit",
+      "source": "ioexit.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "ioexit.s",
+        "exhumed-eu-retail": "ioexit_eu.s",
+        "powerslave-1996-09-24-modified": "ioexit.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "allocfp",
+      "source": "allocfp.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "allocfp.s",
+        "exhumed-eu-retail": "allocfp_eu.s",
+        "powerslave-1996-09-24-modified": "allocfp.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "accss",
+      "source": "accss.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": "accss.s"
+    },
+    {
+      "name": "close",
+      "source": "close.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": "close.s"
+    },
+    {
+      "name": "filelen",
+      "source": "filelen.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": "filelen.s"
+    },
+    {
+      "name": "iomode",
+      "source": "iomode.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "powerslave-us-retail": "iomode.s",
+        "exhumed-eu-retail": "iomode_eu.s",
+        "powerslave-1996-09-24-modified": "iomode.s"
+      },
+      "verify_storage": true
+    },
+    {
+      "name": "remove",
+      "source": "remove.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": "remove.s"
+    },
+    {
+      "name": "tell",
+      "source": "tell.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "powerslave-us-retail": "tell.s",
+        "exhumed-eu-retail": "tell_eu.s",
+        "powerslave-1996-09-24-modified": "tell.s"
+      }
+    },
+    {
+      "name": "_clse",
+      "source": "_clse.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "powerslave-us-retail": "_clse.s",
+        "exhumed-eu-retail": "_clse_eu.s",
+        "powerslave-1996-09-24-modified": "_clse.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "isatt",
+      "source": "isatt.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "powerslave-us-retail": "isatt.s",
+        "exhumed-eu-retail": "isatt_eu.s",
+        "powerslave-1996-09-24-modified": "isatt.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "lseek",
+      "source": "lseek.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "powerslave-us-retail": "lseek.s",
+        "exhumed-eu-retail": "lseek_eu.s",
+        "powerslave-1996-09-24-modified": "lseek.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "qread",
+      "source": "qread.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "powerslave-us-retail": "qread.s",
+        "exhumed-eu-retail": "qread_eu.s",
+        "powerslave-1996-09-24-modified": "qread.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "unlnk",
+      "source": "unlnk.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "powerslave-us-retail": "unlnk.s",
+        "exhumed-eu-retail": "unlnk_eu.s",
+        "powerslave-1996-09-24-modified": "unlnk.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "fgets",
+      "source": "fgets.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "powerslave-us-retail": "fgets.s",
+        "exhumed-eu-retail": "fgets_eu.s",
+        "powerslave-1996-09-24-modified": "fgets.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "ftell",
+      "source": "ftell.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "powerslave-us-retail": "ftell.s",
+        "exhumed-eu-retail": "ftell_eu.s",
+        "powerslave-1996-09-24-modified": "ftell.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "ioalloc",
+      "source": "ioalloc.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "powerslave-us-retail": "ioalloc.s",
+        "exhumed-eu-retail": "ioalloc_eu.s",
+        "powerslave-1996-09-24-modified": "ioalloc.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "vprintf",
+      "source": "vprintf.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "powerslave-us-retail": "vprintf.s",
+        "exhumed-eu-retail": "vprintf_eu.s",
+        "powerslave-1996-09-24-modified": "vprintf.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "initargv",
+      "source": "initargv.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "initargv.s",
+        "exhumed-eu-retail": "initargv_eu.s",
+        "powerslave-1996-09-24-modified": "initargv.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "initfile",
+      "source": "initfile.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "initfile.s",
+        "exhumed-eu-retail": "initfile_eu.s",
+        "powerslave-1996-09-24-modified": "initfile_early.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "getenv",
+      "source": "getenv.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "getenv.s",
+        "exhumed-eu-retail": "getenv_eu.s",
+        "powerslave-1996-09-24-modified": "getenv.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "exit",
+      "source": "exit.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": "exit.s",
+      "verify_storage": true
+    }
+  ]
+}

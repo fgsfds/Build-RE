@@ -1,0 +1,6 @@
+system dos4g
+name files_e.exe
+option map=files_e.map,verbose
+option nodefaultlibs
+file fdtest.obj
+library rtfd_e.lib,clib3r.lib

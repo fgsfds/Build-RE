@@ -1,0 +1,6 @@
+system dos4g
+name pkteu.exe
+option map=pkteu.map,verbose
+option nodefaultlibs
+file input.obj,net_e.obj,record.obj,pktest_e.obj
+library clib3r.lib
