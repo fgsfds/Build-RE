@@ -916,6 +916,9 @@ GF1_LAYOUT = {
     "voice_operation_3078c": (-612, 112, ("voice_operation_307fc", -500, 465, 442)),
     "voice_operation_300c4": (-2348, 124, ("voice_operation_30150", -2208, 760, 198)),
     "voice_operation_30448": (-1448, 236, ("voice_timer_callback", -1212, 240, 40, 124, 194)),
+    "voice_operation_2fe50": (-2976, 180, ("voice_operation_307fc", -500, 465, 359)),
+    "voice_timer_callback": (-1212, 240, ()),
+    "music_operation_31654": (3172, 112, ("load_patch_file", 2040, 1132, 253, 397, 685, 787, 954)),
     "voice_operation_2fd88": (-3176, 200, ("audio_backend_dispatch_29ebd", -27443, 3683, 2838, 2882, 3538)),
     "voice_operation_2fc24": (-3532, 68, ("audio_backend_dispatch_29ebd", -27443, 3683, 3296)),
     "voice_operation_2fd44": (-3244, 68, ("audio_backend_dispatch_29ebd", -27443, 3683, 3156)),
@@ -1436,6 +1439,16 @@ def gf1_irq_fields(blob, pages, layout, data_at, key, placed, public, state):
         state(name, table + member, 2)
 
 
+def gf1_refill_registration(blob, pages, data_at, init, handler, dma_voice, install):
+    """The initializer clears the DMA voice index between MOV EAX and CALL."""
+    site = init + 165
+    expected = b"\xb8" + struct.pack("<I", handler) + b"\x66\x89\x1d" + struct.pack("<I", dma_voice)
+    if blob[data_at + site:data_at + site + len(expected)] != expected:
+        raise ValueError("Incorrect GF1 refill callback or DMA voice index")
+    require_canonical_page_fixups(pages, site, 12, {1: (1, handler, 4), 8: (2, dma_voice, 4)})
+    direct_transfer(blob, pages, data_at, site + 12, b"\xe8", install)
+
+
 def gf1_note_callback(blob, pages, data_at, site, opcode, target, install):
     """Check the relocated handler and the call that registers it."""
     pos = data_at + site
@@ -1445,6 +1458,13 @@ def gf1_note_callback(blob, pages, data_at, site, opcode, target, install):
         raise ValueError("Wrong GF1 note callback")
     require_canonical_page_fixups(pages, site - 1, 5 + len(argument), {1: (1, target, 4)})
     direct_transfer(blob, pages, data_at, site + 4 + len(argument), b"\xe8", install)
+
+
+def gf1_pitch_depth(blob, pages, data_at, handler, scale):
+    """The last interpolation read overlaps the live MIDI IRQ nesting counter."""
+    for offset, opcode in ((34, b"\x83\x3d"), (61, b"\xa1"), (67, b"\xff\x05"),
+                           (108, b"\xa1"), (114, b"\xff\x0d")):
+        data_reference(blob, pages, data_at, handler + offset, opcode, scale + 128 * 4, 2)
 
 
 def gf1_note_fields(blob, pages, layout, data_at, key, manifest, image, placed, used, state):
@@ -1502,8 +1522,8 @@ def gf1_note_fields(blob, pages, layout, data_at, key, manifest, image, placed, 
         state("STATE_30B0", flag - 48, 2)
     require_no_intersecting_fixups(pages, page + flag, 1)
     if used.intersection(("STATE_34E8", "STATE_34EC", "STATE_36E4")):
-        # MIDI 69 is A440. The high two dwords are zero, including the
-        # endpoint used when the scaled note is out of range.
+        # Note 127 and the adjacent MIDI nesting counter both start at zero.
+        gf1_pitch_depth(blob, pages, data_at, placed("runtime_platform_375fc", 27660, 126), scale)
         frequencies = tuple(int(440000 * 2**((i - 69) / 12)) for i in range(127))
         if struct.unpack_from("<129I", blob, data_at + page + scale) != frequencies + (0, 0):
             raise ValueError("Wrong GF1 note frequency table")
@@ -1531,8 +1551,8 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     from omf_leaf import (GF1_NOTES, GF1_NOTE_INIT, GF1_NOTE_STATUS, GF1_BEND, GF1_STOP_NOTE_VOICE,
                           GF1_VIBRATO_TICK, GF1_CALC_VIBRATO, VibratoFragment,
                           GF1_WAIT_NOTE_VOICE, GF1_STOP_NOTE, GF1_NOTE_HANDLER,
-                          GF1_PUBLICS, GF1_MODULES, GF1_DETECT, GF1_CONTROL, GF1_STOP, GF1_REQUEST,
-                          GF1_APPLY_VOLUME, GF1_TIMERS, GF1_WAVE, GF1_VOICE_INIT,
+                          GF1_PUBLICS, GF1_MODULES, GF1_DETECT, GF1_CONTROL, GF1_STOP, GF1_REQUEST, GF1_REFILL,
+                          GF1_APPLY_VOLUME, GF1_TIMERS, GF1_WAVE, GF1_VOICE_INIT, GF1_UNLOAD_PATCH,
                           GF1_PIC, GF1_CONFIG, GF1_DMA_STOP, INTEGER_WRAPPER_SIGNED_OFFSET,
                           GF1_DMA, GF1_DMA_CONFIG, GF1_DMA_WAIT, GF1_MEMORY, GF1_IRQ, GF1_PATCH_READ,
                           GF1_TRANSFERS, GF1_XFER_START, GF1_CLEAR, GF1_CARD, GF1_DRIVER, GF1_VECTORS,
@@ -1598,11 +1618,13 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
         incoming = placed(*caller[:3])
         for site in caller[3:]:
             direct_transfer(blob, pages, data_at, incoming + site, b"\xe8", start)
-    else:
+    elif public != GF1_REFILL:  # Check its installer alongside the DMA voice index below.
         # No direct caller survives for make_physical_address. It sits
         # between the other two GF1ADDR entries in all four images.
         placed("voice_support_35a80", delta - 28, 28)
         placed("voice_support_35af8", delta + size, 137)
+    if public == GF1_UNLOAD_PATCH:
+        direct_transfer(blob, pages, data_at, placed("audio_backend_query_2d180", -14448, 2213) + 754, b"\xe8", start)
     if public == GF1_CALC_VIBRATO:
         for owner, offset, extent, site in (("music_operation_31ddc", 5100, 352, 311),
                                             ("music_operation_327a8", 7608, 1576, 1279)):
@@ -1651,8 +1673,10 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
                "voice_support_35b9d": (20909, 74), "voice_support_35be8": (20984, 19),
                "initialize_voice_callbacks": (19264, 92), "runtime_platform_376e0": (27888, 107),
                "voice_support_362fc": (22796, 56), "voice_support_35684": (19604, 68),
+               "voice_support_3608c": (22172, 24),
                "voice_operation_2ff04": (-2796, 308), "voice_operation_30150": (-2208, 760),
                "find_environment_value": (-5677, 81), "runtime_platform_3751e": (27438, 18)}
+    helpers["music_operation_33810"] = (11808, 248)
     helpers["voice_support_36544"] = (23380, 426)
     helpers.update({"runtime_vector_set": (25604, 12), "runtime_vector_get": (25616, 12),
                     "dos_buffer_read_write": (42004, 49)})
@@ -1733,7 +1757,7 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     if "VOICE_RECORDS" in used or public == GF1_WAVE:
         context, _ = voice_critical_context(blob, manifest, version, name)
     if "VOICE_RECORDS" in used:
-        # The active-count word immediately follows 32 packed records.
+        # The DMA voice index immediately follows 32 packed records.
         records = context["VOICE_CRITICAL_DEPTH"] - 0x23c8
         stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
         if not stored <= records <= layout.data_size - 32 * 221 - 2:
@@ -1748,6 +1772,15 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
         else:
             data_reference(blob, pages, data_at, control + 19, b"\x69\xd8\xdd\0\0\0\x81\xc3", records, 4)
         state("VOICE_RECORDS", records, 4)
+        if public == GF1_REFILL:
+            # ACTIVE_VOICE_COUNT stores the index written by the transfer.
+            dma_voice = records + 32 * 221
+            gf1_refill_registration(blob, pages, data_at, init, start, dma_voice,
+                                    placed("voice_support_355dc", 19436, 56))
+            transfer = placed("voice_operation_30150", -2208, 760)
+            data_reference(blob, pages, data_at, transfer + 164, b"\x66\xa3", dma_voice, 4)
+            data_reference(blob, pages, data_at, transfer + 194, b"\x8a\x1d", dma_voice + 2, 4)
+            state("ACTIVE_VOICE_COUNT", dma_voice, 4)
         if "VOICE_RUNTIME_FLAG_0" in used:
             flag = records + 32 * 221 + 2
             if context["VOICE_PENDING_FLAGS"] - flag != 2084:
@@ -1821,7 +1854,7 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
             require_no_intersecting_fixups(pages, page + data + 72, 2)
             data_reference(blob, pages, data_at, reader + 97, b"\x66\xa1", data + 72, 2)
             state("STATE_32EC", data + 72, 2)
-    if stem in GF1_NOTES or public in (*GF1_TRANSFERS, *GF1_CARD, *GF1_DRIVER, *GF1_INTERRUPT_ENTRIES):
+    if stem in GF1_NOTES or public in (GF1_REFILL, *GF1_TRANSFERS, *GF1_CARD, *GF1_DRIVER, *GF1_INTERRUPT_ENTRIES):
         # Driver globals and ports are interleaved in first-use order.
         fields.sort(key=lambda f: f["sites"][0])
     if public == GF1_VIBRATO_TICK:

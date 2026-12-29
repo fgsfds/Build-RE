@@ -25,6 +25,14 @@ struct wave_struct {
 };
 typedef char wave_record_size[sizeof(struct wave_struct) == 73 ? 1 : -1];
 
+struct patch {
+    short nlayers;
+    struct wave_struct *layer[LAYERS];
+    short waves[LAYERS];
+    unsigned short detune;
+};
+typedef char patch_record_size[sizeof(struct patch) == 28 ? 1 : -1];
+
 struct note_voice {
     struct wave_struct *wave;
     int ramp_position;
@@ -65,7 +73,8 @@ extern short lot7p_gf1_synth_volume[2];
 extern short lot7p_vibrato_voice_count;
 extern unsigned char lot7p_gf1_note_init_data, lot7p_gf1_linear_volumes;
 extern unsigned char lot7p_gf1_volume_table[];
-extern long lot7p_gf1_scale_table[];
+/* Entry 128 aliases the MIDI service nesting counter. */
+extern volatile long lot7p_gf1_scale_table[129];
 extern volatile unsigned short lot7p_voice_count;
 
 extern void lot7p_voice_io_delay(void);

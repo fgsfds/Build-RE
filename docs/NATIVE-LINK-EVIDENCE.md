@@ -276,9 +276,12 @@ The pitch bend routine addresses the word at offset 2. Apply each offset
 once against the same channel public.
 
 After the voice rates, verify 12 rounded Q10 semitone ratios and 127
-truncated millihertz frequencies relative to A440. The two final zero
-dwords cover note 127 and its upper neighbor. WASM splits GF1 DATA at
-offset 1,012, after six frequencies. In CODE, the vibrato tick starts 16
+truncated millihertz frequencies relative to A440. Note 127 is zero.
+Interpolation at 127 also reads the MIDI service depth at +512 from
+the start of the scale. Check its five references in the MIDI handler.
+WASM splits GF1 DATA at offset 1,012, after six frequencies.
+
+In CODE, the vibrato tick starts 16
 bytes after the four phase destinations begin. Check those four loader
 writes and the jump's table address against the contribution start.
 Exclude the table and trailing alignment helpers from instruction credit.
@@ -311,8 +314,13 @@ start with `watcom-10.5-gf1`. It produces four-byte function alignment and
 records `_TEXT` with `DGROUP` in the same LNAMES record. The page selector,
 register selector and low and high data ports are consecutive words.
 Check the packed voice array against the initializer and control path.
-Each of the 32 records is 221 bytes. The active count immediately follows
-the array. The data object has different trailing padding across releases.
+Each of the 32 records is 221 bytes. The following word is the current
+DMA voice index. The timer finishes the right channel first, then scans
+from the next voice to the hardware limit and wraps once. Check the
+timer callback address and the index store together in the initializer.
+The reset routine clears only nine bytes per ten-byte slot. It writes
+the playback address before the loop end, converting 16-bit addresses
+before subtracting one.
 
 The stereo splitter uses `watcom-10.5-gf1-loop`. Check the single
 DGROUP reference at +21 against the start of the voice array. The
@@ -367,7 +375,13 @@ upload loop.
 
 Check `patch_file_read` against both calls in `validate_patch_file` and
 all three in `load_patch_file`. Require the 3Fh service and the four-byte
-loader record for the shared error word. Check `runtime_platform_36e0c`
+loader record for the shared error word. Verify all five unload calls in
+the loader and the separate call from `audio_backend_query_2d180`. The
+28-byte patch holds four layer pointers at +2 and signed wave counts
+at +18. Silence the notes before freeing nonzero sample addresses, then
+clear the layer count before removing channel references.
+
+Check `runtime_platform_36e0c`
 and `runtime_platform_36ea4` together. Each IRQ table record holds a
 two-byte vector followed by a four-byte offset and a two-byte selector.
 Check the initial vectors and both directions of each far pointer transfer.

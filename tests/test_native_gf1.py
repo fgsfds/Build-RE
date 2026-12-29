@@ -46,13 +46,16 @@ class NativeGF1(unittest.TestCase):
         self.assertEqual(state["_lot7p_gf1_rates"], 940)
         self.assertEqual(state["_lot7p_gf1_log_table"], 1008)
         self.assertEqual(state["_lot7p_gf1_scale_table"], 1056)
+        self.assertEqual(state["_lot7p_midi_service_depth"], state["_lot7p_gf1_scale_table"] + 128 * 4)
+        self.assertEqual(gf1.GF_STORED, gf1.GF_DATA["_lot7p_midi_service_depth"] + 4)
         self.assertEqual(native.HEAP_STATE["_lot7p_heap_clean"], 2512)
         self.assertEqual(native.HEAP_STATE["_lot7p_errno_value"], 2516)
         self.assertEqual(state["_lot7p_voice_records"], 2520)
         self.assertEqual(state["_lot7p_timer_control"], state["_lot7p_voice_ports"] + 4)
         self.assertEqual(state["_lot7p_timer_data"], state["_lot7p_voice_ports"] + 6)
         self.assertEqual(state["_lot7p_voice_state"], state["_lot7p_gf1_rates"] + 4)
-        self.assertEqual(state["_lot7p_voice_runtime_flag_0"], state["_lot7p_voice_records"] + 32 * 221 + 2)
+        self.assertEqual(state["_lot7p_dma_voice"], state["_lot7p_voice_records"] + 32 * 221)
+        self.assertEqual(state["_lot7p_voice_runtime_flag_0"], state["_lot7p_dma_voice"] + 2)
         self.assertEqual(state["_lot7p_voice_runtime_flag_1"], state["_lot7p_voice_runtime_flag_0"] + 1)
         self.assertLess(state["_lot7p_voice_runtime_flag_1"], state["_lot7p_voice_pending_flags"])
         self.assertEqual(state["_lot7p_voice_value_port"], 68 + 24)
@@ -162,7 +165,7 @@ class NativeGF1(unittest.TestCase):
                        "calculate_frequency_end", "note_voice_handler_end", "note_active_end",
                        "wait_note_voice_end", "stop_note_end", "forget_patch_end",
                        "update_frequency_end", "set_voice_frequency_end", "stop_voice_end", "split_stereo_end",
-                       "gf1_voice_init_end", "voice_dma_remaining_end", "start_dram_transfer_end",
+                       "reset_voice_buffers_end", "gf1_voice_init_end", "voice_dma_remaining_end", "start_dram_transfer_end",
                        "clear_voice_interrupts_end", "update_voice_control_end", "poll_voice_irq_end",
                        "voice_idle_end", "voice_init_end", "pan_end", "apply_volume_end", "set_voice_volume_end",
                        "read_voice_tail", "write_voice_tail", "voice_write_tail", "release_voice_tail",

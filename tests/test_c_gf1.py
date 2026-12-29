@@ -34,7 +34,7 @@ class GravisModules(unittest.TestCase):
                                    omf.GF1_VOICE_STATUS, omf.GF1_NOTE_STATUS, omf.GF1_WAIT_NOTE_VOICE,
                                    omf.GF1_STOP_NOTE, omf.GF1_SUSTAIN, omf.GF1_FORGET_PATCH, omf.GF1_SILENCE_CHANNEL,
                                    omf.GF1_PATCH_READ, omf.GF1_UPLOAD, omf.GF1_DOWN, omf.GF1_RESET, omf.GF1_DISPATCH,
-                                   omf.GF1_SPLIT))
+                                   omf.GF1_SPLIT, omf.GF1_REFILL, omf.GF1_RESET_BUFFERS, omf.GF1_UNLOAD_PATCH))
                 profile = "watcom-10.5-gf1-loop" if loop else "watcom-10.5-gf1"
                 self.assertEqual(entry["profile"], profile)
                 if tail:
@@ -773,6 +773,59 @@ class GravisModules(unittest.TestCase):
         with self.assertRaises(ValueError):
             qc.startup_callback(blob, pages, layout, 0, image, manifest, 15, 0, 0x310)
 
+    def test_refill_registration_distinguishes_code_and_dma_index(self):
+        handler, voice, install, data_at = 0x30534, 0xf557c, 0x355dc, 16
+        for start in (4093, 4086):
+            init = start - 165
+            image = bytearray(4352)
+            head = b"\xb8" + handler.to_bytes(4, "little") + b"\x66\x89\x1d" + voice.to_bytes(4, "little")
+            call = b"\xe8" + (install - start - 17).to_bytes(4, "little")
+            image[data_at + start:data_at + start + 17] = head + call
+            pages = [[], []]
+            for site, obj, target in ((start + 1, 1, handler), (start + 8, 2, voice)):
+                for page in range(site // 4096, (site + 3) // 4096 + 1):
+                    pages[page].append((site - page * 4096, obj, target, 4))
+
+            def check(blob, records):
+                qc.gf1_refill_registration(blob, records, data_at, init, handler, voice, install)
+
+            check(image, pages)
+            for page, records in enumerate(pages):
+                for i, (off, obj, addr, width) in enumerate(records):
+                    for wrong in (None, (off, 3 - obj, addr, 4), (off, obj, addr, 2), (off, obj, addr + 2, 4)):
+                        bad = deepcopy(pages)
+                        bad[page][i:i+1] = [wrong] if wrong else []
+                        with self.assertRaises(ValueError):
+                            check(image, bad)
+            for off in range(17):
+                bad = image.copy()
+                bad[data_at + start + off] ^= 1
+                with self.assertRaises(ValueError):
+                    check(bad, pages)
+
+    def test_pitch_endpoint_is_the_midi_nesting_counter(self):
+        data_at, handler, scale = 37, 4010, 0x34e8
+        template, bindings, _ = omf.GF1_MODULES[omf.GF1_MIDI_SERVICE]
+        image = bytearray(data_at + handler) + template
+        pages = [[], []]
+        sites = [handler + b.offset for b in bindings if b.define == "STATE_36E8"]
+        self.assertEqual(len(sites), 5)
+        for site in sites:
+            image[data_at+site:data_at+site+4] = (scale + 512).to_bytes(4, "little")
+            pages[site // 4096].append((site % 4096, 2, scale + 512, 2))
+        qc.gf1_pitch_depth(image, pages, data_at, handler, scale)
+        for site in sites:
+            bad = image.copy()
+            bad[data_at+site-1] ^= 1
+            with self.assertRaises(ValueError):
+                qc.gf1_pitch_depth(bad, pages, data_at, handler, scale)
+            changed = deepcopy(pages)
+            page = changed[site // 4096]
+            i = page.index((site % 4096, 2, scale + 512, 2))
+            page[i] = (site % 4096, 2, scale + 508, 2)
+            with self.assertRaises(ValueError):
+                qc.gf1_pitch_depth(image, changed, data_at, handler, scale)
+
     def test_both_stop_callbacks_need_code_fixups_even_across_a_page(self):
         allocator, stop = 4056, 0x2fd88
         data_at = 16
@@ -797,6 +850,7 @@ class GravisModules(unittest.TestCase):
     def test_external_ordinals_cross_code_records(self):
         for public, chunks, target, sites in (
                 (omf.GF1_APPLY_VOLUME, [0, 140, 314], "lot7p_voice_io_delay_", [83, 439]),
+                (omf.GF1_REFILL, [0, 172], "lot7p_request_voice_data_", [41, 125, 195]),
                 (omf.GF1_REQUEST, [0, 172], "lot7p_transfer_voice_buffer_", [69, 175]),
                 (omf.GF1_STOP, [0, 172], "lot7p_release_voice_", [159, 176]),
                 (omf.GF1_CONTROL, [0, 173, 345], "lot7p_voice_io_delay_", [84, 167, 252, 310]),
@@ -820,6 +874,8 @@ class GravisModules(unittest.TestCase):
         for public, first, second in (
                 (omf.GF1_FREQUENCY, 58, 68), (omf.GF1_CONTROL, 203, 224),
                 (omf.GF1_START, 71, 90), (omf.GF1_APPLY_VOLUME, 73, 131),
+                (omf.GF1_UNLOAD_PATCH, 47, 89),
+                (omf.GF1_RESET_BUFFERS, 117, 158), (omf.GF1_REFILL, 27, 81),
                 (omf.GF1_QUEUE, 25, 76), (omf.GF1_REQUEST, 160, 175),
                 (omf.GF1_STOP, 18, 53), (omf.GF1_RESUME, 17, 108)):
             entry = build_c.gf1_entry(public)

@@ -19,6 +19,8 @@ from omf_leaf import (PITCH_UNITS, DMA_PORT_UNITS, FX_DISPATCH_UNITS,
                       GF1_PHYSICAL, GF1_DETECT, GF1_ADDRESS, GF1_PAN, GF1_PAIR,
                       GF1_VOICE_PAN, GF1_VOICE_RATE, GF1_VOICE_VOLUME, GF1_RESUME, GF1_CONTROL, GF1_FREQUENCY,
                       GF1_QUEUE, GF1_SPLIT, GF1_REQUEST,
+                      GF1_RESET_BUFFERS, GF1_REFILL,
+                      GF1_UNLOAD_PATCH,
                       GF1_START, GF1_APPLY_VOLUME, GF1_STOP, GF1_WAVE, GF1_SHARED, GF1_SHARED_SOURCE, GF1_TIMER_INIT,
                       GF1_TIMER_ON1, GF1_TIMER_ON2, GF1_TIMER_OFF1, GF1_TIMER_OFF2,
                       GF1_MIDI, GF1_POLL, GF1_MIDI_SERVICE, GF1_DISPATCH,
@@ -423,6 +425,8 @@ GF1_GUARDS = {
     GF1_TIMER_ON1: (9, 40, 183), GF1_TIMER_ON2: (9, 40, 183),
     GF1_TIMER_OFF1: (4, 98), GF1_TIMER_OFF2: (4, 98),
     GF1_QUEUE: (21, 85, 96),
+    GF1_RESET_BUFFERS: (18, 167),
+    GF1_UNLOAD_PATCH: (10, 98),
     GF1_START: (22, 132), GF1_APPLY_VOLUME: (7, 466), GF1_STOP: (22, 185),
     GF1_ADDRESS: (10, 128), GF1_PAN: (9, 76),
     GF1_VOICE_PAN: (22, 59), GF1_VOICE_RATE: (22, 57), GF1_VOICE_VOLUME: (25, 83),
@@ -436,7 +440,8 @@ def gf1_entry(public):
     entry = dict(source=f"src/c/{name}.c", symbol=public, profile="watcom-10.5-gf1",
                  size=len(code), sha256=hashlib.sha256(code).hexdigest())
     if public in (*GF1_NOTE_LOOPS, *GF1_MEMORY, *GF1_IRQ, GF1_VOICE_INIT, GF1_DMA_WAIT, GF1_PATCH_READ, GF1_UPLOAD,
-                  GF1_DOWN, GF1_RESET, GF1_DISPATCH, GF1_SPLIT):
+                  GF1_DOWN, GF1_RESET, GF1_DISPATCH, GF1_SPLIT, GF1_RESET_BUFFERS, GF1_REFILL,
+                  GF1_UNLOAD_PATCH):
         entry["profile"] = "watcom-10.5-gf1-loop"
     if public in GF1_HEADERS:
         entry["headers"] = [f"src/c/{h}" for h in GF1_HEADERS[public]]
@@ -510,6 +515,9 @@ REPLACEMENTS = {
     "src/game/voice_operation_3078c.asm": gf1_entry(GF1_QUEUE),
     "src/game/voice_operation_300c4.asm": gf1_entry(GF1_SPLIT),
     "src/game/voice_operation_30448.asm": gf1_entry(GF1_REQUEST),
+    "src/game/voice_operation_2fe50.asm": gf1_entry(GF1_RESET_BUFFERS),
+    "src/game/voice_timer_callback.asm": gf1_entry(GF1_REFILL),
+    "src/game/music_operation_31654.asm": gf1_entry(GF1_UNLOAD_PATCH),
     "src/game/voice_operation_2fd88.asm": gf1_entry(GF1_STOP),
     "src/game/runtime_platform_37010.asm": gf1_entry(GF1_WAVE),
     "src/game/runtime_platform_37160.asm": gf1_entry(GF1_TIMER_INIT),

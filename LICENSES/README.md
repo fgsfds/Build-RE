@@ -114,10 +114,12 @@ Two shifts preserve x86 count masking for pitches outside the usual range.
 ## Gravis UltraSound
 
 [LameDuke's NEWGF1.H](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/audiolib/newgf1.h)
-confirms the digital playback callback signature, its four event values
-and the arguments to `gf1_play_next_buffer`. The refill, queue and
-stereo routines follow Lot7P's own code. No Gravis library or header
-is required to build them.
+confirms the digital playback callback signature, its four event values,
+the arguments to `gf1_play_next_buffer` and the four-layer patch layout.
+The reset, refill, timer, queue and stereo routines follow Lot7P's own
+code. The unloader in `src/c/unload_patch.c` adapts
+[Deer's GF1PATCH](https://github.com/fgsfds/Deer-RE/blob/7923e4acf54de6a0ea4d12aff8dae40e0c8fa4e8/src/audio/gf1patch.c).
+No Gravis library or header is required to build them.
 
 The note driver routines and `src/c/gf1note.h` adapt the packed voice,
 layer and channel types and control flow in Deer's

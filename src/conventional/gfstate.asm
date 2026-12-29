@@ -71,17 +71,22 @@ _lot7p_gf1_scale_table label dword
     dd 5919910, 6271926, 6644875, 7040000, 7458620, 7902132
     dd 8372018, 8869844, 9397272, 9956063, 10548081, 11175303
     dd 11839821
-    dd 0, 0     ; note 127 and its upper interpolation endpoint
+    dd 0        ; note 127
+; Interpolation at note 127 also reads the adjacent MIDI service counter.
+public _lot7p_midi_service_depth
+_lot7p_midi_service_depth label dword
+    dd 0
 
 .data?
-public _lot7p_voice_records, _lot7p_voice_runtime_flag_0, _lot7p_voice_runtime_flag_1
+public _lot7p_voice_records, _lot7p_dma_voice
+public _lot7p_voice_runtime_flag_0, _lot7p_voice_runtime_flag_1
 public _lot7p_voice_count, _lot7p_voice_pending_flags, _lot7p_voice_critical_depth
 public _lot7p_voice_transfer, _lot7p_voice_dma_state
 public _lot7p_voice_slots, _lot7p_active_voices, _lot7p_voice_dma
 public _lot7p_voice_selector_first, _lot7p_voice_selector_second
 public _lot7p_midi_irq, _lot7p_gf1_irq, _lot7p_voice_io_state, _lot7p_adlib_control, _lot7p_timer_mask
 _lot7p_voice_records db 32 * 221 dup (?)
-    dw ?    ; number of initialized voice records
+_lot7p_dma_voice dw ?
 _lot7p_voice_runtime_flag_0 db ?
 _lot7p_voice_runtime_flag_1 db ?
 ; Hardware voice count and pending interrupts are separate from the two flags.

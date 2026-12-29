@@ -57,31 +57,13 @@ a load, mask and store. The MIDI entry matches independently. Preserve
 its compiler-provided `__GETDS` call and inline DS to ES transfer.
 Evidence in `work/move26/probe279/c040` and `work/move26/probe286`.
 
-## Patch pitch interpolation — 120 bytes (`music_operation_32384`)
-
-Packed samples have stride 73, word inputs at `+0x18`/`+0x1c`. The lookup spans
-129 volatile dwords: 127 pitch entries, limit at `+508`, live IRQ depth at `+512`;
-index 127 reads both state words. Do not model only 127 elements. 386-frame
-trials emit 112/116; corrected 486-frame/EAX-scale trials recover the first 22
-bytes, then multiply in ECX instead of EDX and retain wrong index homes/padding.
-Next: product/index liveness evidence, preserving wrapped arithmetic and bounds.
-Evidence: `work/pitch-interpolation-research/{TABLE-AND-ABI,EVIDENCE}.JSON`.
-
 ## Voice runtime initializer — 216 bytes (`initialize_voice_runtime`)
 
-32 records of 221 bytes end at ACTIVE_VOICE_COUNT; each contains fifteen ten-byte
-subrecords at `+67` and a trailing dword at `+217`. The traced driver path proves
-count 0..32; similarly named main/music VOICE_COUNT words are different addresses.
-386-frame trials emit 208/212/240 plus companions; 486-frame retries emit 224+9.
-At `+6` setup/saves differ; desired homes remain EAX record, EBX subindex, EDX
-address, ECX outer count. Next: period allocation/scheduling evidence; count and
-full-EAX callback contracts are resolved. Evidence:
-`work/voice-runtime-init-research/{EVIDENCE,BOUND-REVIEW}.JSON`.
-
-## Real-mode driver wrapper — 43 bytes (`driver_function_20`)
-
-9.01 `-3r -ms -fpc -od` emits 59 with segment saves/spill; `-or -of` emits 33
-without a frame; `-or -of+` and an EDX identity emit 40 with EBP before __CHK
-instead of after GP saves. None preserves original SUB ESP,0/epilogue. Next:
-period prologue/frame policy, not synthetic stack effects.
-Evidence: `work/driver-wrapper-research/EVIDENCE.JSON`.
+The 32 records of 221 bytes end at the DMA voice index (`ACTIVE_VOICE_COUNT` in
+the assembly). The outer loop reads the hardware limit from `VOICE_COUNT`.
+Each record has fifteen ten-byte buffer entries at +67 and a callback at +217.
+The closest 486 builds still put the record in ESI. The original holds the
+record in EAX, buffer index in EBX, address in EDX and outer count in ECX.
+Check the lifetime of EAX across the flag stores before changing the loop.
+See `work/voice-runtime-init-research/{EVIDENCE,BOUND-REVIEW}.JSON` and
+`work/move26/probe708/c003`.

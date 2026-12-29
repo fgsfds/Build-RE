@@ -17,10 +17,11 @@ GF_DATA = {
     "_lot7p_voice_value_port": 24, "_lot7p_voice_busy": 28, "_lot7p_dma_page_bytes": 32,
     "_lot7p_voice_init_data": 820, "_lot7p_timer_init_data": 821, "_lot7p_voice_interrupt_depth": 824,
     "_lot7p_voice_callback_words": 828, "_lot7p_gf1_rates": 872, "_lot7p_voice_state": 876,
-    "_lot7p_gf1_log_table": 940, "_lot7p_gf1_scale_table": 988,
+    "_lot7p_gf1_log_table": 940, "_lot7p_gf1_scale_table": 988, "_lot7p_midi_service_depth": 1500,
 }
 GF_BSS = {
-    "_lot7p_voice_records": 0, "_lot7p_voice_runtime_flag_0": 7074, "_lot7p_voice_runtime_flag_1": 7075,
+    "_lot7p_voice_records": 0, "_lot7p_dma_voice": 7072,
+    "_lot7p_voice_runtime_flag_0": 7074, "_lot7p_voice_runtime_flag_1": 7075,
     "_lot7p_voice_count": 7076, "_lot7p_voice_pending_flags": 7078, "_lot7p_voice_critical_depth": 7080,
     "_lot7p_voice_transfer": 7084, "_lot7p_voice_dma_state": 7100, "_lot7p_voice_slots": 7104,
     "_lot7p_active_voices": 7488, "_lot7p_voice_dma": 7492, "_lot7p_voice_selector_first": 7526,
@@ -47,7 +48,7 @@ def check_rates(data):
 
 def check_pitch_tables(data):
     # Q10 is rounded. The frequency table truncates at one millihertz,
-    # with two zero entries for interpolation at the upper limit.
+    # followed by note 127 and the initial MIDI service depth.
     ratios = [round(1024 * 2**(i / 12)) for i in range(12)]
     scale = [int(440000 * 2**((i - 69) / 12)) for i in range(127)]
     if data != pack("<141I", *ratios, *scale, 0, 0):
@@ -173,6 +174,7 @@ C_MODULES = {
     "gfwave": {"lot7p_gf1_update_waveform_": 0},
     "gffreq": {"lot7p_update_frequency_": 0, "lot7p_update_frequency_end_": 220},
     "gfrate": {"lot7p_set_voice_frequency_": 0, "lot7p_set_voice_frequency_end_": 68},
+    "gfbuf": {"lot7p_reset_voice_buffers_": 0, "lot7p_reset_voice_buffers_end_": 180},
     "gfsplit": {"lot7p_split_stereo_": 0, "lot7p_split_stereo_end_": 124},
     "gfhalt": {"lot7p_stop_voice_": 0, "lot7p_stop_voice_end_": 200},
     "gfdsp": {"lot7p_process_interrupt_": 0},
