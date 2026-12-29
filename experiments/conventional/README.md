@@ -14,9 +14,9 @@ the default for all three releases.
 | [Recording and saves](replay.lnk) | 1,716 | 101 |
 | [RGB lookup](color.lnk) | 821 | 17 |
 | [HMI drivers and configuration](hmi.lnk) | 16,170 | 425 |
-| [Build routines](engine.lnk), excluding cache | 8,685 | 261 |
+| [Build routines](engine.lnk), excluding cache | 9,234 | 302 |
 | [Sequence renderer](frames.lnk), excluding angle routines | 1,770 | 112 |
-| Shared subtotal | 32,088 | 1,079 |
+| Shared subtotal | 32,637 | 1,120 |
 | [Retail bubbles](bubbles.lnk) | 1,278 | 81 |
 | [September bubbles](bubsept.lnk) | 1,277 | 81 |
 | [Retail events](events.lnk) | 4,586 | 283 |
@@ -33,9 +33,9 @@ the default for all three releases.
 | [September CD audio](cdsept.lnk) | 3,884 | 185 |
 | [Retail map](automap.lnk) | 2,133 | 71 |
 | [September map](mapsept.lnk) | 2,172 | 71 |
-| **US retail** | **65,208** | **2,493** |
-| **Exhumed retail** | **65,323** | **2,494** |
-| **September release** | **63,446** | **2,383** |
+| **US retail** | **65,757** | **2,534** |
+| **Exhumed retail** | **65,872** | **2,535** |
+| **September release** | **63,995** | **2,424** |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -165,9 +165,9 @@ With all arrays in one unit, Watcom 10 placed `cachelock` before
 `filehandle` despite reordering the declarations. Linking [the file slots](../../src/c/grpslot.c)
 first restores the original public offsets within the cache storage.
 
-The [engine checker](../../tools/check_engine_link.py) verifies all 43
+The [engine checker](../../tools/check_engine_link.py) verifies all 44
 entries in the current [engine object](../../src/c/engine.c), including
-55 calls and 261 absolute references. WLINK links the complete object
+57 calls and 302 absolute references. WLINK links the complete object
 with the actual cache and the [test driver](btest.c). Each routine also
 matches at its original offset in the larger DOS engine. The driver supplies
 test arrays, a sprite slot, tile loads and a timer. It checks square roots
@@ -176,6 +176,12 @@ sectors, permanent tiles, cache invalidation, transparency, clipping and
 both font widths in a linear buffer. The viewport test checks the bounds
 of every column and observes the angle-table and aspect requests. VGA
 register writes and BIOS calls receive static verification only.
+
+The [masked column](../../docs/C-RESTORATION-PROGRESS.md#masked-wall-columns)
+test checks empty clips, both paths through the reciprocal table, both
+shade limits and linear and planar screen offsets. Driver callbacks
+validate the packed height and shift, palette, source, destination
+and texture step and position without touching display hardware.
 
 The driver checks a ray with no clip lines, a rounded intersection and
 a crossing from the back. It clips a diamond against all four sides and
@@ -422,7 +428,7 @@ consume no precompiled code.
 | Image | CODE bytes | Source object bytes | Test driver | Runtime and layout |
 | --- | ---: | ---: | ---: | ---: |
 | `cache.exe` | 12,243 | 1,951 | 245 | 10,047 |
-| `engine.exe` | 24,692 | 10,636 | 3,423 | 10,633 |
+| `engine.exe` | 25,860 | 11,185 | 4,050 | 10,625 |
 | `bubbles.exe` | 9,107 | 1,278 | 1,778 | 6,051 |
 | `bubsept.exe` | 12,147 | 1,277 | 1,764 | 9,106 |
 | `events.exe` | 14,380 | 5,125 | 3,024 | 6,231 |
@@ -459,7 +465,7 @@ timestamps and record checksums can vary.
 | --- | ---: | --- |
 | `numerics.exe` | 28,188 | `8b79fc38eb2adb4a63b58b53a7717709ee3780379320db20dcf5cccf228e3c5d` |
 | `cache.exe` | 26,778 | `b3af743c577992975cc0732267dc7205eceafa4898b7b86f0117a4bf72c161ed` |
-| `engine.exe` | 46,852 | `7a081bc713da9cfba6bd8bb768824055f0f6fd94c5e63879f83f1585ee9af5c4` |
+| `engine.exe` | 47,876 | `007f2b54608a4c6b1fc1adfa7fef41c684f7558fed463ed6a2f4d0eff2d551d4` |
 | `bubbles.exe` | 28,230 | `e329100a9d65b6668323c5536eb226336eca3a0515df70cc631b3942515ae91c` |
 | `bubsept.exe` | 28,274 | `7624c241138236c8f5f4e8cc9808b9d448b60e2cda9eccaf876b5826bd20bcd4` |
 | `events.exe` | 35,038 | `3cd0d38c7c801a435e4562cc4b3d7cbe9938a1b97132f54805233360e08f907e` |

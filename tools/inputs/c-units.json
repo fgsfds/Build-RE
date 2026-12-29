@@ -926,7 +926,8 @@
         "stereoblit_",
         "loadtables_",
         "setbrightness_",
-        "clippoly4_"
+        "clippoly4_",
+        "transmaskvline_"
       ]
     },
     {

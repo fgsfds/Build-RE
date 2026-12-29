@@ -100,6 +100,57 @@ The DOS versions use separate [mulscale](https://github.com/gamesrc-ver-recreati
 products, ascending sectors and different sprite lists. See
 [BUILDLIC.TXT](../BUILDLIC.TXT) and [GPL-2.0.TXT](../GPL-2.0.TXT).
 
+## LameDuke
+
+[LameDuke's Build reconstruction](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/STATUS.md#L9)
+reports 103 C functions over 80,995 CODE bytes. Comparing its
+[final engine manifest](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/config/units.json)
+with the PowerSlave debug publics, ignoring case and outside underscores,
+gives 89 common names. Its [earlier engine log](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/units/engine.md)
+predates the last five registrations. Names alone say little about ABI.
+The [1994 sprite](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/engine/BUILD.H#L108)
+occupies 38 bytes, compared with 43 here. Both sectors occupy 37.
+Its [compiler measurements](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/TOOLCHAIN.md#L6)
+support the same engine switches, but the compiler is Watcom 9.5 GA.
+PowerSlave still uses the measured 10.0 GA profile.
+
+The [vertical column](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/engine/ENGINE.C#L2405)
+retains the shifted texture coordinate, signed remainder, shade limits
+and six-register rasterizer calls. PowerSlave clips to the window,
+uses an x87-assisted table reciprocal and takes the destination from
+the scan-line table. Declaring the two short bounds after the long
+temporaries reduced the candidate from 559 to 549 bytes and matched
+all three releases. See the [column checks](C-RESTORATION-PROGRESS.md#masked-wall-columns)
+and [Build license](../licenses/BUILDLIC.TXT).
+
+Three techniques transfer to the remaining work.
+
+- **Shared returns.** Compare the branch target and the containing
+  routine before changing source. The [sprite-list example](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/units/engine.md#L32)
+  points to a different owner in this build. See the [measured ranges](C-RESTORATION-ATTEMPTS.md#build-returns).
+  A matching destination alone earns no credit.
+- **Switch tables.** The [table check](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/tools/match.py#L78)
+  looks for a run of pointers before the following public and checks
+  ownership against the original. Check all the loader targets and the
+  dispatch instruction before assigning trailing bytes to a function.
+  The [block comparison](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/tools/blockdiff.py)
+  is useful for locating divergence. Neither comparison replaces the
+  full byte and fixup checks.
+- **Uninitialized data.** The [audio investigation](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/units/audfix.md#L10)
+  led to a successful Watcom 10.0 GA calibration. Use the
+  [folded identifier calculation](https://github.com/open-watcom/open-watcom-v2/blob/76d41b61c3d4cc3186dcd25f1fdf86b86e5ef18e/bld/cc/c/cscan.c#L158)
+  modulo 241, starting at slot 20 in a bare file. Sort by the
+  [size classes](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/BSS_LAYOUT.md#L9),
+  then by descending 25-slot page, ascending bucket and descending
+  slot. Count declarations of external symbols even when they allocate
+  no space. The 9.5 page width and bucket calculation differ.
+
+With both the engine and game flags, this rule predicted every public
+offset in two synthetic byte-array contributions, 165 arrays in 7,485
+bytes and 144 arrays in 6,928 bytes with 25 interleaved externs.
+The prediction helps order declarations. Keep the original debug and
+OMF layout checks as the authority for real modules.
+
 ## TekWar and Witchaven
 
 [willtate/tekwar](https://github.com/willtate/tekwar/tree/6fc2e2b6832dba70a2688254aa7608336182915f/SRC)

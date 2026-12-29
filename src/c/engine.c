@@ -1224,3 +1224,89 @@ long clippoly4(long cx1, long cy1, long cx2, long cy2) {
 }
 
 #undef CLIP_DELTA
+
+/* The 1995 vertical scaler normalizes the unsigned magnitude with
+ * the exponent of a single-precision float. The 1,024-entry table
+ * above supplies the reciprocal, with the sign restored last. */
+extern long fpuasm;
+extern long krecipasm(long value);
+#pragma aux krecipasm = \
+    "mov edx,eax" \
+    "test eax,eax" \
+    "jns positive" \
+    "neg eax" \
+    "positive: mov fpuasm,eax" \
+    "fild dword ptr fpuasm" \
+    "fstp dword ptr fpuasm" \
+    "mov ecx,fpuasm" \
+    "shr ecx,23" \
+    "sub cl,136" \
+    "jns scaled" \
+    "mov eax,reciptable[eax*4]" \
+    "jmp signcheck" \
+    "scaled: shr eax,cl" \
+    "mov eax,reciptable[eax*4]" \
+    "shr eax,cl" \
+    "signcheck: test edx,edx" \
+    "jns done" \
+    "neg eax" \
+    "done:" \
+    parm [eax] modify exact [eax ecx edx]
+
+extern long mulscale24(long a, long b);
+#pragma aux mulscale24 = "imul ebx" "shrd eax,edx,24" \
+    parm nomemory [eax][ebx] modify exact [eax edx]
+
+extern long tvlineasm1(long, long, long, long, long, long);
+#pragma aux tvlineasm1 parm [eax][ebx][ecx][edx][esi][edi];
+extern long mvlineasm1(long, long, long, long, long, long);
+#pragma aux mvlineasm1 parm [eax][ebx][ecx][edx][esi][edi];
+
+extern long swall[], lwall[], globvis, globalshade, globalpal;
+extern long globalyscale, globalzd, globalhoriz, globalxpanning;
+extern short globalpicnum, globalshiftval, numpalookups;
+extern short uwall[], dwall[];
+extern unsigned char translucloaded;
+
+/* Masked wall column adapted from Ken Silverman's ENGINE.C. The
+ * LameDuke reconstruction retains the older six-register rasterizers.
+ * This revision clips against the start of the window and scales the
+ * reciprocal before shading. Declare the long temporaries first to
+ * keep the clipped bottom in DI and spill the top to the last slot. */
+void transmaskvline(long x) {
+    long vplc, vinc, p, bufplc, palookupoffs, linum, shade;
+    short y1v, y2v;
+
+    if (x < 0 || x >= xdimen || swall[x] <= 4L) return;
+
+    y1v = uwall[x] > startumost[x + windowx1] - windowy1
+        ? uwall[x] : startumost[x + windowx1] - windowy1;
+    y2v = dwall[x] < startdmost[x + windowx1] - windowy1
+        ? dwall[x] : startdmost[x + windowx1] - windowy1;
+    y2v--;
+    if (y2v < y1v) return;
+
+    vinc = (unsigned long)krecipasm(swall[x]) << 2;
+    shade = (unsigned long)mulscale24(vinc, globvis) + globalshade;
+    if (shade < 0) shade = 0;
+    if (shade >= numpalookups) shade = numpalookups - 1;
+    palookupoffs = (unsigned long)palookup[globalpal] + (shade << 8);
+
+    vinc = (unsigned long)vinc * globalyscale;
+    vplc = globalzd + (unsigned long)vinc * (y1v - globalhoriz + 1);
+
+    linum = (unsigned long)(lwall[x] >> 6) + globalxpanning;
+    linum = (linum % tilesizx[globalpicnum]) * tilesizy[globalpicnum];
+    bufplc = (unsigned long)waloff[globalpicnum] + linum;
+    if (chainnumpages >= 2)
+        p = (unsigned long)ylookup[y1v] + ((x + viewoffset) >> 2) + chainplace;
+    else
+        p = (unsigned long)ylookup[y1v] + x + frameplace + viewoffset;
+
+    if (translucloaded == 0)
+        mvlineasm1(vinc, palookupoffs, ((y2v - y1v) << 8) + globalshiftval,
+                   vplc, bufplc, p);
+    else
+        tvlineasm1(vinc, palookupoffs, ((y2v - y1v) << 8) + globalshiftval,
+                   vplc, bufplc, p);
+}

@@ -18,7 +18,16 @@ identifies four same-size routines with shared returns. In PowerSlave
 `transmaskvline`. `squarerotatetile` uses its last ten bytes for both
 exits. `rotatepoint` shares the last nine bytes of `clipinsideboxline`.
 Recover the intervening engine code before expecting matching branch
-distances. Use the 43-byte sprite stride in [build95.h](../src/c/build95.h).
+distances.
+
+The [LameDuke list bodies](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/engine/ENGINE.C#L4930)
+use the same linked lists. Keep the [43-byte sprite](../src/c/build95.h)
+and promote the sector and status comparisons to int. With the restored
+column as the return owner, all five list operations total 951 bytes
+and 70 matching LE sites per release. Only the nine jump displacements
+differ. They reach the same final six instructions, but 27,484 bytes
+separate the end of the column and the start of the list initializer.
+Revisit the group as the intervening routines return to source.
 
 ## Movement returns
 

@@ -265,6 +265,84 @@ static int tables(void) {
     return 0;
 }
 
+/* Test only the register interface to the two vertical rasterizers. */
+extern void transmaskvline(long);
+long fpuasm, swall[4], lwall[4], globvis, globalshade, globalpal;
+long globalyscale, globalzd, globalhoriz, globalxpanning;
+short globalpicnum, globalshiftval, numpalookups;
+short uwall[4], dwall[4];
+unsigned char translucloaded;
+static int vertical;
+static unsigned char shades[4 * 256];
+
+#pragma aux mvlineasm1 parm [eax][ebx][ecx][edx][esi][edi];
+long mvlineasm1(long inc, long pal, long size, long pos, long src, long dest) {
+    if (vertical || inc != 0x2000000 || pos != inc + 19 ||
+        pal != (long)(shades + 768) || size != 0x308 ||
+        src != (long)(pixels + 32) || dest != (long)(pixels + 40)) exit(54);
+    vertical = 1;
+    return 0;
+}
+
+#pragma aux tvlineasm1 parm [eax][ebx][ecx][edx][esi][edi];
+long tvlineasm1(long inc, long pal, long size, long pos, long src, long dest) {
+    if (vertical != 1 || inc != 0x800000 || pos != inc + 19 ||
+        pal != (long)shades || size != 0x308 ||
+        src != (long)(pixels + 32) || dest != (long)(arena + 34)) exit(55);
+    vertical = 2;
+    return 0;
+}
+
+static int masked_column(void) {
+    xdimen = 4;
+    windowx1 = 2;
+    windowy1 = 3;
+    uwall[1] = 1;
+    dwall[1] = 7;
+    startumost[3] = 5;
+    startdmost[3] = 9;
+    transmaskvline(-1);
+    transmaskvline(xdimen);
+    swall[1] = 4;
+    transmaskvline(1);
+    swall[1] = 256;
+    dwall[1] = 2;
+    transmaskvline(1);
+    if (vertical) return 56;
+
+    /* The table test initialized the actual reciprocal table. Exercise
+     * both lookup paths, both shade limits and both display layouts. */
+    dwall[1] = 7;
+    numpalookups = 4;
+    palookup[0] = shades;
+    globvis = 2;
+    globalshade = 5;
+    globalyscale = 2;
+    globalzd = 19;
+    globalhoriz = 2;
+    globalshiftval = 8;
+    globalxpanning = 3;
+    lwall[1] = 6 << 6;
+    globalpicnum = 2;
+    tilesizx[2] = 5;
+    tilesizy[2] = 8;
+    waloff[2] = (long)pixels;
+    viewoffset = 7;
+    ylookup[2] = 32;
+    frameplace = (long)pixels;
+    chainplace = (long)arena;
+    chainnumpages = 1;
+    transmaskvline(1);
+    if (vertical != 1) return 57;
+
+    swall[1] = 1024;
+    chainnumpages = 2;
+    globalshade = -6;
+    translucloaded = 1;
+    transmaskvline(1);
+    return vertical == 2 ? 0 : 58;
+}
+
 int main(void) {
     short dx = 1, dy = 2, buttons = 3;
     int result;
@@ -288,6 +366,7 @@ int main(void) {
     if ((result = display()) != 0) return result;
     if ((result = trace()) != 0) return result;
     if ((result = tables()) != 0) return result;
+    if ((result = masked_column()) != 0) return result;
     puts("Build geometry, tiles and display passed");
     return 0;
 }
