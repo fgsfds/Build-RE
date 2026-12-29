@@ -52,17 +52,22 @@ def expected(kind, step, cursor, mask, page):
     return (cursor & 0xffff0000) | offset, mask, pages
 
 
-def exercise(code, base, symbols, page, setter):
-    cpu = Uc(UC_ARCH_X86, UC_MODE_32)
-    cpu.mem_map(0, 0x800000)
-    cpu.mem_write(base, code)
-    ds, ss, gdt = 0x200000, 0x500000, 0x10000
+def set_segments(cpu, ds, ss):
+    gdt = 0x10000
     for index, origin, access in ((1, 0, 0x9b), (2, ds, 0x93), (3, ss, 0x93)):
         cpu.mem_write(gdt + index * 8, descriptor(origin, access))
     cpu.reg_write(r.UC_X86_REG_GDTR, (0, gdt, 31, 0))
     cpu.reg_write(r.UC_X86_REG_CS, 8)
     cpu.reg_write(r.UC_X86_REG_DS, 16)
     cpu.reg_write(r.UC_X86_REG_SS, 24)
+
+
+def exercise(code, base, symbols, page, setter):
+    cpu = Uc(UC_ARCH_X86, UC_MODE_32)
+    cpu.mem_map(0, 0x800000)
+    cpu.mem_write(base, code)
+    ds, ss = 0x200000, 0x500000
+    set_segments(cpu, ds, ss)
     sp, callback, stop = 0x4000, 0x110000, 0x120000
     cpu.mem_write(ds + setter, callback.to_bytes(4, 'little'))
     cpu.mem_write(callback, b'\xc3')

@@ -8,7 +8,7 @@ static long truncate_for_i8(unsigned long);
 static long truncate_for_u8(unsigned long);
 
 #include "fltint.c"
-#pragma aux float_to_i32 "_GR__FSI4" parm [eax] modify exact [eax];
+#pragma aux float_to_i32 "__FSI4" parm [eax] modify exact [eax];
 #pragma aux float_to_u32 "_GR__FSU4" parm [eax] modify exact [eax];
 #pragma aux float_to_i16 "_GR__FSI2" parm [eax] modify exact [eax];
 #pragma aux float_to_u16 "_GR__FSU2" parm [eax] modify exact [eax];

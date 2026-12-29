@@ -765,8 +765,16 @@ dummyr.obj : dummyr.c fltedge.c
 rmath.lib : fdfs386.obj grmath.obj fsi386.obj ifs386.obj fsfd386.obj dummyr.obj rmath.lst
     $(AR) $@ /n /b @rmath.lst
 
-frontail.exe : $(FRONTDEPS) rtvideo.lib rtbits.lib rmath.lib rasdata.obj graster.obj frontail.rsp
-    $(LD) library rtvideo.lib library rtbits.lib library rmath.lib $(GRAPHLIB) @frontail.rsp
+# Load the software math providers on demand from the coordinate member.
+# Eager linker aliases move DUMMYR's marker words ahead of GRAPH state.
+windfunc.obj : windfunc.c grstate.h
+    $(CC105) windfunc.c $(GRDOS) /nm=windfuncr /fo=$@
+
+rtview.lib : windfunc.obj rtview.lst
+    $(AR) $@ /n /b @rtview.lst
+
+frontail.exe : $(FRONTDEPS) rtview.lib rtvideo.lib rtbits.lib rmath.lib rasdata.obj graster.obj frontail.rsp
+    $(LD) @frontail.rsp
 !endif
 
 # Preserve the cross-function epilogues and switch table alignment.

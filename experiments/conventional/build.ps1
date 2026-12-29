@@ -1032,6 +1032,8 @@ if ($Tasm) {
 }
 if ($graphicsTail) {
     $sources['src/engine/raster.asm'] = 'raster.asm'
+    $sources['src/runtime/coordinate_transforms.c'] = 'windfunc.c'
+    $sources['experiments/conventional/rtview.lst'] = 'rtview.lst'
     $sources['src/runtime/fdfs386.inc'] = 'fdfs386.inc'
     $sources['src/runtime/grmath.inc'] = 'grmath.inc'
     $sources['experiments/conventional/fdfs386.asm'] = 'fdfs386.asm'
@@ -1382,6 +1384,7 @@ if ($isolated) {
                 $members += @(Read-ArchiveMembers 'rtdos')
             }
             if ($graphicsTail) {
+                $members += @(Read-ArchiveMembers 'rtview')
                 $members += @(Read-ArchiveMembers 'rtvideo')
                 $members += @(Read-ArchiveMembers 'rtbits')
                 $members += @(Read-ArchiveMembers 'rmath')
@@ -1599,7 +1602,7 @@ $required = switch ($Target) {
                 'hit100.obj', 'inside.obj', 'clipline.obj', 'clbox.obj', 'updsect.obj', 'getangle.obj' }
     'game'    { 'interp.obj', 'intdraw.obj' }
 }
-if ($graphicsTail) { $required += 'frontail.exe', 'frontail.map', 'graster.obj', 'rasdata.obj', 'rmath.lib', 'rtbits.lib', 'rtvideo.lib' }
+if ($graphicsTail) { $required += 'frontail.exe', 'frontail.map', 'graster.obj', 'rasdata.obj', 'rmath.lib', 'rtbits.lib', 'rtvideo.lib', 'rtview.lib' }
 if ($SosLibrary) { $required += 'pcmsos.exe', 'pcmsos.map' }
 foreach ($name in $required) {
     if (!(Get-Item -LiteralPath (Join-Path $stage $name)).Length) { throw "Empty build output $name" }

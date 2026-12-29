@@ -3,4 +3,4 @@
 #include "i32float.c"
 
 #pragma aux u32_to_float "_GR__U4FS" modify exact [eax];
-#pragma aux i32_to_float "_GR__I4FS";
+#pragma aux i32_to_float "__I4FS";

@@ -3,6 +3,11 @@ from check_library import check_sections
 from verify import report, require
 
 
+# Resolve the compiler's actual import names at library search time. Using
+# WLINK ALIAS here pulls the math library before the first GRAPH request.
+EXPORTS = {'_GR__' + name: '__' + name for name in
+           ('FDFS', 'FSS', 'FSM', 'FSD', 'FSA', 'FSFD', 'I4FS', 'FSI4')}
+
 # Object stem, historical member ordinal, CODE bytes, ordered rel32 fields.
 UNITS = (('fdfs386', 6, 76, 0), ('grmath', 47, 430, 7), ('fsi386', 3, 132, 0),
          ('ifs386', 1, 60, 1), ('fsfd386', 4, 86, 0), ('dummyr', 48, 14, 0))
@@ -43,7 +48,8 @@ def check_member(index, old, new, demo, delta):
     prior, = old['placements']
     require((old['member']['ordinal'], old['member']['name']) == (ordinal, name)
             and (new['member']['ordinal'], new['member']['name']) == (index + 1, NAMES[index])
-            and entries(old) == entries(new) == entries(demo), f'{name} arithmetic entry points')
+            and sorted((EXPORTS.get(n, n), off) for n, off in entries(old)) == entries(new) == entries(demo),
+            f'{name} arithmetic entry points')
     segment = old['segment'].copy()
     if name == 'grmath':
         require(segment.pop('metaware_80386', False) and segment['attributes'] == 0x28,
@@ -92,6 +98,8 @@ def verify(stage, rekit, reference, image, link, digest):
     narrow = report(rekit, 'omf-layout', vendor, '--member', '6')
     require(narrow.pop('member')['name'] == 'fdfs386' and not narrow['relocations'], 'Wrong FDFS386 control')
     narrow['segment'] = arithmetic_section(narrow['segment'])
+    entry, = narrow['layout']['publics']
+    entry['name'] = EXPORTS[entry['name']]
     require(narrow == report(rekit, 'omf-layout', stage / 'fdfs386.obj'), 'Changed FDFS386 object')
     require(marker_words(rekit, stage / 'front.exe', vendor, 48) == marker_words(rekit, image, archive, 6) ==
             [('_GR_fltused_', 0x1298c0), ('_GR_small_code_', 0x1298c2)], 'Changed GRAPH marker positions')

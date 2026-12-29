@@ -5,6 +5,7 @@ import check_graph_bits
 import check_graph_dos
 import check_graph_math
 import check_graph_video
+import check_graph_view
 from check_raster import RASTER, check_raster_fields
 from verify import report, require
 
@@ -21,7 +22,7 @@ def ordered_summary(stage, rekit, image):
              'rtprint.lib', 'lib386/dos/graph.lib', 'lib386/dos/clib3r.lib']
     expected = 2189, 2187, 17, 2043
     if image.name == 'frontail.exe':
-        files += ['graster.obj', 'rasdata.obj', 'rtvideo.lib', 'rtbits.lib', 'rmath.lib']
+        files += ['graster.obj', 'rasdata.obj', 'rtview.lib', 'rtvideo.lib', 'rtbits.lib', 'rmath.lib']
         expected = 2556, 2554, 18, 2393
     summary = report(rekit, 'le-summary', image, '--wlink-map', image.with_suffix('.map'),
                      '--wlink-100', *(stage / name for name in files))
@@ -73,7 +74,9 @@ def check_prefix(rekit, front, image, start, end, base, refs):
 def verify(stage, rekit, reference, front_le, controls=None):
     front, image, link = stage / 'front.exe', stage / 'frontail.exe', stage / 'frontail.map'
     require((stage / 'frontail.rsp').read_text('ascii').splitlines() ==
-            ['system dos4g', 'name frontail.exe', 'option verbose', 'option map=frontail.map',
+            ['library rtview.lib', 'library rtvideo.lib', 'library rtbits.lib',
+             'library rmath.lib', 'library rtdos.lib', 'library rtgraph.lib',
+             'system dos4g', 'name frontail.exe', 'option verbose', 'option map=frontail.map',
              '@frtunits.rsp', 'file rasdata.obj,graster.obj'], 'Unexpected raster link inputs')
     le = ordered_summary(stage, rekit, image)
     check_graph_dos.check_link(stage, rekit, image)
@@ -89,6 +92,9 @@ def verify(stage, rekit, reference, front_le, controls=None):
     for (name, *_), module in zip(check_graph_math.UNITS, check_graph_math.NAMES, strict=True):
         index, = [i for i, row in enumerate(expected) if row.lower().endswith(rf'\graph.lib({name})')]
         expected[index] = f'rmath.lib({module})'
+    for name in check_graph_view.MODULES:
+        index, = [i for i, row in enumerate(expected) if row.lower().endswith(rf'\graph.lib({name})')]
+        expected[index] = f'rtview.lib({name})'
     for name, _ in check_graph_video.MEMBERS:
         index, = [i for i, row in enumerate(expected) if row.lower().endswith(rf'\graph.lib({name})')]
         expected[index] = f'rtvideo.lib({name}.asm)'
@@ -101,6 +107,7 @@ def verify(stage, rekit, reference, front_le, controls=None):
     listing = link.read_text('ascii')
     require(modules.findall(listing) == expected, 'Front-end module selection or order changed')
     math = check_graph_math.verify(stage, rekit, reference, image, link, IMAGE)
+    view = check_graph_view.verify(stage, rekit, reference, image, link, le, controls)
     video = check_graph_video.verify(stage, rekit, reference, image, link, le, controls)
     bits = check_graph_bits.verify(stage, rekit, reference, image, link, le)
     start, end, providers = storage(rekit, stage, image, link)
@@ -165,7 +172,7 @@ def verify(stage, rekit, reference, front_le, controls=None):
     require(suffix == 798, 'Incomplete GRAPH suffix')
     require(data[stop:base] == bytes(8) and data[stop - suffix:base] ==
             reference.read_bytes()[boundary - suffix - 8:boundary], 'Wrong GRAPH suffix or padding')
-    return dict(sha256=IMAGE, arithmetic=math, bitmap=bits, video=video, code=size, publics=count,
+    return dict(sha256=IMAGE, arithmetic=math, bitmap=bits, video=video, view=view, code=size, publics=count,
                 records=le['records'],
                 raster_fields=fields, order_pages=le['wlink_order']['distinguishing_pages'],
                 providers=len(providers), bss=end - start, native_padding=base - stop)

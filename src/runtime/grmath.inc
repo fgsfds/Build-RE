@@ -1,13 +1,13 @@
 ; Software binary32 operations. EAX is the left operand and result,
 ; EDX is the right operand. RR selects the register-destination form.
 ; Subtraction negates the second operand only when it is nonzero.
-_GR__FSS:
+__FSS:
     rr or, edx, edx
     jz short add_return
     xor edx, 080000000h
 
 ; Both entries share the unpacking, normalization and rounding below.
-_GR__FSA:
+__FSA:
     rr or, edx, edx
     jz short add_return
     rr or, eax, eax
@@ -112,7 +112,7 @@ add_overflow:
     jmp _GRF4OverFlow
 
 ; Multiply the unpacked significands, then normalize the high word.
-_GR__FSM:
+__FSM:
     rr or, eax, eax
     jz short mul_zero
     rr or, edx, edx
@@ -174,7 +174,7 @@ mul_overflow:
     jmp _GRF4OverFlow
 
 ; Route division by zero separately even though DUMMYR shares the exit.
-_GR__FSD:
+__FSD:
     rr add, edx, edx
     jnz short div_nonzero_divisor
     jmp _GRF4DivZero

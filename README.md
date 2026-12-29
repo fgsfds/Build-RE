@@ -18,7 +18,7 @@ The source figures use the **Default (10.5)** build.
 | Restored C | **91.261%** | `█████████████████████▉░░` |
 | ASM to reconstruct | **0.016%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 | ASM to keep | **7.425%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **88.289%** | `█████████████████████▎░░` |
+| WMAKE / WLINK | **88.496%** | `█████████████████████▎░░` |
 | Precompiled libraries | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <details>
@@ -76,13 +76,13 @@ Precompiled libraries supply 0 CODE bytes (0%).
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built 366,079 distinct CODE bytes (88.289%).
-WLINK placed 366,079 of those bytes (88.289% of demo CODE)
+WMAKE built 366,937 distinct CODE bytes (88.496%).
+WLINK placed 366,937 of those bytes (88.496% of demo CODE)
 in isolated DOS/4G executables with native LE relocations.
 The table counts each demo byte once, even when several trials use it.
 
-The linked ranges contain **19,841 of 22,549 unique LE relocation
-sites in demo CODE (87.991%)**. This measures the
+The linked ranges contain **19,887 of 22,549 unique LE relocation
+sites in demo CODE (88.195%)**. This measures the
 subsystems tested with WLINK. The full executable still uses Python to
 place the objects and emit all 23,359 LE records. Cross-page records
 count once per site. The 801 sites outside CODE are excluded.
@@ -127,6 +127,7 @@ count once per site. The 801 sites outside CODE are excluded.
 | CGA pixels and bitmap transfers | WLINK | 1,268 | 43 |
 | GRAPH stack, selectors and DOS palette services | WLINK | 690 | 22 |
 | Hercules, EGA, VGA and SVGA operations | WLINK | 2,758 | 79 |
+| GRAPH window coordinates | WLINK | 858 | 46 |
 | Runtime state and initialization | WLINK | 38 | 3 |
 | Signed division and software conversions | WLINK | 348 | 0 |
 
@@ -186,10 +187,12 @@ excluded from the CODE totals. In the paired raster link, source
 also supplies six arithmetic members and both packed graphics
 drivers. WLINK emits all 43 driver sites and both callback pointers.
 Four more NASM drivers come from [rtvideo.lib](experiments/conventional/rtvideo.lst).
-These supply 2,758 bytes and 79 CODE sites. The paired link now uses
-48 of 59 GRAPH members from source. The default build still supplies
+These supply 2,758 bytes and 79 CODE sites. The default build supplies
 759 of those bytes as compiled C, 225 as inline assembly and four as
 table data. The conventional build uses assembly for the full drivers.
+Both builds use one [C object](src/runtime/coordinate_transforms.c) for
+world coordinates. Its 858 bytes and 46 sites bring the paired link
+to 49 of 59 GRAPH members from source.
 The network trial includes
 the two engine heap wrappers and all 15 packet exits. The multiplayer
 trial links that same library to input, frame processing, packet reception,

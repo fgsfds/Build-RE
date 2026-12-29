@@ -1569,7 +1569,7 @@ The historical front end sets `GRAPH100=1`. WLIB builds `rtgraph.lib`
 from 33 complete C objects and [rtdos.lib](rtdos.lst) from three more.
 By default the bundled WCC386 compiles all 36. WLINK searches both
 before the 10.0a `GRAPH.LIB`, which supplies the other 23 members in
-`front.exe`. The paired link below reduces that number to 11.
+`front.exe`. The paired link below reduces that number to ten.
 The bundled front end keeps all 59 providers from 10.5.
 That version calls `_SetRows_`, an extra entry absent from the matching
 10.0a text-row object. Keep the 10.5 image as a separate control.
@@ -1732,6 +1732,15 @@ to their declared lengths.
 | [egautils](egautils.asm) | 63 | 1,353 | 7 | 0 | 28 |
 | [vgautils](vgautils.asm) | 58 | 262 | 12 | 0 | 13 |
 | [svgautil](svgautil.asm) | 59 | 1,107 | 60 | 8 | 30 |
+
+[rtview.lib](rtview.lst) supplies the ten coordinate entries in
+[`windfuncr`](../../src/runtime/coordinate_transforms.c). WCC386 compiles
+the same complete object for the exact and paired builds. The paired
+link resolves its eight software math imports directly from `rmath.lib`.
+[Verification](check_graph_view.py) compares the original and replacement
+in both the front end and demo, including all 94 fields and the 16 bytes
+of private BSS. [Coordinate tests](check_coordinates.py) run all ten
+entries with the linked mode check and arithmetic providers.
 
 Use matching-decomp 2.5.261 or later. The paired check also predicts
 [WLINK 10.0 record order](../../docs/HISTORICAL-LINKING.md#wlink-100-record-order)

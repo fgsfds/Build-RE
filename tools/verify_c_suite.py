@@ -373,7 +373,6 @@ VIDEO_MODES = (
     'set_planar_graphics_mode_', 'reset_video_state_', 'reset_text_display_',
 )
 OBJECT_NAMES.update(dict.fromkeys(VIDEO_MODES, 'vidmode'))
-OBJECT_NAMES['copy_world_bounds_'] = 'wrldbn'
 STANDARD_TEXT_ROWS = (
     'initialize_text_pages_',
     'read_graphics_mode_state_', 'initialize_graphics_once_', 'set_bios_cursor_visible_', 'hide_graphics_cursor_',
@@ -381,7 +380,6 @@ STANDARD_TEXT_ROWS = (
 )
 OBJECT_NAMES.update(dict.fromkeys(STANDARD_TEXT_ROWS, 'stdrows'))
 OBJECT_NAMES['sbrk_dpmi_allocation_slice_'] = 'heapall'
-OBJECT_NAMES['unmap_coordinate_pair_'] = 'coordun'
 
 OBJECT_NAMES['show_intro_'] = 'menuunit'
 OBJECT_NAMES['draw_intro_screen_'] = 'menuunit'
@@ -426,14 +424,12 @@ OBJECT_NAMES['__CMain'] = 'rtcmain'
 OBJECT_NAMES['draw_view_border_'] = 'viewbdf'
 OBJECT_NAMES['draw_status_message_'] = 'sttext'
 
-COORDINATE_TRANSFORMS = (
-    'map_first_coordinate_', 'map_second_coordinate_', 'map_first_extent_', 'map_second_extent_',
-    'recalculate_coordinate_scales_',
+WINDOW_COORDINATES = (
+    '_WtoPhysX_', '_WtoPhysY_', '_WtoScaleX_', '_WtoScaleY_', '_getwindowcoord_',
+    '_getviewcoord_w_', '_getviewcoord_w_87_', '_getviewcoord_wxy_',
+    '_getcurrentposition_w_', '_resetscalefactor_',
 )
-OBJECT_NAMES.update(dict.fromkeys(COORDINATE_TRANSFORMS, 'coordmap'))
-
-COORDINATE_PAIRS = ('map_coordinate_pair_', 'map_pair_stack_', 'map_pair_from_pointer_')
-OBJECT_NAMES.update(dict.fromkeys(COORDINATE_PAIRS, 'coordpr'))
+OBJECT_NAMES.update(dict.fromkeys(WINDOW_COORDINATES, 'windfunc'))
 
 OBJECT_NAMES['reset_graphics_aspect_settings_'] = 'gfxasp'
 OBJECT_NAMES['cosine_extended'] = 'cosine'
@@ -3868,8 +3864,7 @@ GROUPS = {
     'gfxclip': (201, GRAPHICS_CLIP_HELPERS),
     'slpcfg': (140, ('setupslopevlin_', 'setupslopevlin2_')),
     'gfxasp': (96, ('reset_graphics_aspect_settings_',)),
-    'coordpr': (126, COORDINATE_PAIRS),
-    'coordmap': (370, COORDINATE_TRANSFORMS),
+    'windfunc': (858, WINDOW_COORDINATES),
     'viewbdf': (201, ('draw_view_border_',)),
     'sttext': (197, ('draw_status_message_',)),
     'xmsg': (34, ('__exit_with_msg_', '__fatal_runtime_error_')),
@@ -3891,11 +3886,9 @@ GROUPS = {
     'outtext': (686, TEXT_OUTPUT),
     'gfxconf': (34, ('get_video_configuration_',)),
     'vidmode': (1853, VIDEO_MODES),
-    'wrldbn': (35, ('copy_world_bounds_',)),
     'stdrows': (973, STANDARD_TEXT_ROWS),
     'setmode': (193, BIOS_MODES),
     'setrows': (1383, TEXT_MODES),
-    'coordun': (327, ('unmap_coordinate_pair_',)),
     'erraddr': (12, ('__get_errno_ptr_', '__get_doserrno_ptr_')),
     'palfade': (1605, PALETTE_FADE),
     'asciilow': (14, ('tolower_',)),
@@ -4138,7 +4131,7 @@ def verify_compiler_groups(exe, directory, names=None):
             # Intact units must match all public positions relative to their first symbol.
             contiguous = name in GRAPH_STATE_UNITS or name in PROCESS_MEMBERS or name in HMI_GROUPS
             contiguous = contiguous or name in DESCRIPTOR_UNITS or name in (
-                'hook387', 'xmsg', 'fprtf', 'initargv', 'chk8087', 'outtext', 'setrows', 'grcga', 'setmode', 'gfxbits',
+                'hook387', 'xmsg', 'fprtf', 'initargv', 'chk8087', 'outtext', 'setrows', 'grcga', 'setmode', 'gfxbits', 'windfunc',
                 'cfgunit', 'sprlists', 'sprmake', 'keyunit', 'itemsel', 'cdaudio', 'gameinit', 'frameprf',
                 'demomenu', 'mouseui', 'ctlmenu', 'rtfgetc', 'rtfseek', 'stdwrap', 'rtfclose',
                 'rtrecycl', 'errno', 'rtdoopen', 'rtclose', 'rttmp', 'strmbuf', 'rtflush')
@@ -4162,6 +4155,20 @@ def verify_compiler_groups(exe, directory, names=None):
         if name == 'keyunit':
             from verify_key_bindings import sections
             sections((directory/'keyunit.obj').read_bytes(), layout=layout)
+            continue
+        if name == 'windfunc':
+            # LPUBDEFs are private. Pin their names and offsets with the full
+            # member, then enforce the corresponding order in the exact image.
+            from match_objects import read_code_object
+            from verify_c_leaf import check_runtime_member
+            blob = (directory / 'windfunc.obj').read_bytes()
+            check_runtime_member(blob, symbols[0])
+            parts, actual = read_code_object(blob)
+            scales = ('_YScale1', '_XScale1', '_YScale2', '_XScale2')
+            if (actual != [(1, off, sym) for sym, off in layout]
+                    or [(s['cls'], len(s['data'])) for s in parts[1:] if s['data']] != [('CODE', size), ('BSS', 16)]
+                    or any(DATA_OFFSETS[k] != DATA_OFFSETS[scales[0]] + 4*i for i, k in enumerate(scales))):
+                raise ValueError('Unexpected GRAPH coordinate layout')
             continue
         if name == 'erraddr':
             # The two exported error slots belong to BSS, outside stored DATA.

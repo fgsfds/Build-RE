@@ -10,6 +10,7 @@ import check_graph_bits
 import check_graph_dos
 import check_graph_math
 import check_graph_video
+import check_graph_view
 import check_runtime_format
 import check_runtime_graphics
 import check_runtime_heap
@@ -250,7 +251,8 @@ if __name__ == '__main__':
         if results['raster_tail']:
             extra = ('graster', 'rasdata', *(name for name, _ in check_graph_math.MEMBERS),
                      *(name for name, _ in check_graph_bits.MEMBERS),
-                     *(name for name, _ in check_graph_video.MEMBERS))
+                     *(name for name, _ in check_graph_video.MEMBERS),
+                     *(name for name, _ in check_graph_view.MEMBERS))
         for unit in (*UNITS, *DIRECT, *DATA, 'fronthst', *extra, *(name for name, _ in runtime)):
             name = unit + '.obj'
             require((args.stage / name).read_bytes() == (args.repeat / name).read_bytes(), f'{name} changed')
@@ -263,6 +265,7 @@ if __name__ == '__main__':
         results['heap_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtheap.lib')
         if results['raster_tail']:
             results['arithmetic_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rmath.lib')
+            results['view_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtview.lib')
             results['video_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtvideo.lib')
             results['bitmap_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtbits.lib')
         if results['graphics']:

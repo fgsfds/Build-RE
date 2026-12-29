@@ -74562,9 +74562,9 @@
       "le_pointers": 17
     },
     {
-      "symbol": "map_first_coordinate_",
-      "object": "coordmap.obj",
-      "object_sha256": "05035c50a751bddf8cf37f15256761e21bf8946d07251fe97513f554642503d0",
+      "symbol": "_WtoPhysX_",
+      "object": "windfunc.obj",
+      "object_sha256": "17c3dd39735707a1ea99b9f2f70e06563ca3410c1739f376e33703b169df4af0",
       "sha256": "100890a0a3bf8311130ef212a0da28af738983161fc4270951877fec43164931",
       "raw_offset": "0x9886a",
       "loaded_address": "0x7326a",
@@ -74572,9 +74572,9 @@
       "le_pointers": 3
     },
     {
-      "symbol": "map_second_coordinate_",
-      "object": "coordmap.obj",
-      "object_sha256": "05035c50a751bddf8cf37f15256761e21bf8946d07251fe97513f554642503d0",
+      "symbol": "_WtoPhysY_",
+      "object": "windfunc.obj",
+      "object_sha256": "17c3dd39735707a1ea99b9f2f70e06563ca3410c1739f376e33703b169df4af0",
       "sha256": "c4fe7ecf2bfc85609324870a2cf6cd0b7f468d81b62b7e630d976af7c0a3bdcb",
       "raw_offset": "0x98895",
       "loaded_address": "0x73295",
@@ -74582,9 +74582,9 @@
       "le_pointers": 5
     },
     {
-      "symbol": "map_first_extent_",
-      "object": "coordmap.obj",
-      "object_sha256": "05035c50a751bddf8cf37f15256761e21bf8946d07251fe97513f554642503d0",
+      "symbol": "_WtoScaleX_",
+      "object": "windfunc.obj",
+      "object_sha256": "17c3dd39735707a1ea99b9f2f70e06563ca3410c1739f376e33703b169df4af0",
       "sha256": "c368f867eb8b0a3a0728f328908c944f700a8e64cd53567dd3911e5572c11751",
       "raw_offset": "0x988d5",
       "loaded_address": "0x732d5",
@@ -74592,9 +74592,9 @@
       "le_pointers": 2
     },
     {
-      "symbol": "map_second_extent_",
-      "object": "coordmap.obj",
-      "object_sha256": "05035c50a751bddf8cf37f15256761e21bf8946d07251fe97513f554642503d0",
+      "symbol": "_WtoScaleY_",
+      "object": "windfunc.obj",
+      "object_sha256": "17c3dd39735707a1ea99b9f2f70e06563ca3410c1739f376e33703b169df4af0",
       "sha256": "cd7e4aace1433fdb3817de6b61d08248030c508d38fd62b3c24acd7824416494",
       "raw_offset": "0x9890a",
       "loaded_address": "0x7330a",
@@ -74602,9 +74602,9 @@
       "le_pointers": 2
     },
     {
-      "symbol": "unmap_coordinate_pair_",
-      "object": "coordun.obj",
-      "object_sha256": "b651deb3d2bfd15aa1d748703d718524fb04705ec57d908a382208b2a214c355",
+      "symbol": "_getwindowcoord_",
+      "object": "windfunc.obj",
+      "object_sha256": "17c3dd39735707a1ea99b9f2f70e06563ca3410c1739f376e33703b169df4af0",
       "sha256": "66aaf479c2f7bf64b9c4b26dfa34665400312a482c90438d0fe747ea72fc143b",
       "raw_offset": "0x98934",
       "loaded_address": "0x73334",
@@ -74612,9 +74612,9 @@
       "le_pointers": 16
     },
     {
-      "symbol": "map_coordinate_pair_",
-      "object": "coordpr.obj",
-      "object_sha256": "a4ae0a7185e580a117b3ca9cd6eead67be5e95bcacb8df615d36fec29cc08fde",
+      "symbol": "_getviewcoord_w_",
+      "object": "windfunc.obj",
+      "object_sha256": "17c3dd39735707a1ea99b9f2f70e06563ca3410c1739f376e33703b169df4af0",
       "sha256": "c0004db3dd0acbb93ea0364b2036c71c5b72e85596afb0baae70b4135dc9b176",
       "raw_offset": "0x98a7b",
       "loaded_address": "0x7347b",
@@ -74622,9 +74622,9 @@
       "le_pointers": 2
     },
     {
-      "symbol": "map_pair_stack_",
-      "object": "coordpr.obj",
-      "object_sha256": "a4ae0a7185e580a117b3ca9cd6eead67be5e95bcacb8df615d36fec29cc08fde",
+      "symbol": "_getviewcoord_w_87_",
+      "object": "windfunc.obj",
+      "object_sha256": "17c3dd39735707a1ea99b9f2f70e06563ca3410c1739f376e33703b169df4af0",
       "sha256": "802f102eb9dccd107e2b92904e4c5b96ff2be6afc3551120b6352a91582a1a78",
       "raw_offset": "0x98abe",
       "loaded_address": "0x734be",
@@ -74632,9 +74632,9 @@
       "le_pointers": 0
     },
     {
-      "symbol": "map_pair_from_pointer_",
-      "object": "coordpr.obj",
-      "object_sha256": "a4ae0a7185e580a117b3ca9cd6eead67be5e95bcacb8df615d36fec29cc08fde",
+      "symbol": "_getviewcoord_wxy_",
+      "object": "windfunc.obj",
+      "object_sha256": "17c3dd39735707a1ea99b9f2f70e06563ca3410c1739f376e33703b169df4af0",
       "sha256": "f8fcdd5f95e96a38c7b3402b2a4dc731dee4138a73df62164d5c5fb7aa603a48",
       "raw_offset": "0x98adc",
       "loaded_address": "0x734dc",
@@ -74642,9 +74642,9 @@
       "le_pointers": 0
     },
     {
-      "symbol": "copy_world_bounds_",
-      "object": "wrldbn.obj",
-      "object_sha256": "3cbed5a45dbe55a7c0a808d02040fd214c3b50dd69ade6519467976d87076bba",
+      "symbol": "_getcurrentposition_w_",
+      "object": "windfunc.obj",
+      "object_sha256": "17c3dd39735707a1ea99b9f2f70e06563ca3410c1739f376e33703b169df4af0",
       "sha256": "f3175459828db49822858ae3fb2fa3346978bb2930e6f5894e7cd2cca8744f41",
       "raw_offset": "0x98af9",
       "loaded_address": "0x734f9",
@@ -74652,9 +74652,9 @@
       "le_pointers": 1
     },
     {
-      "symbol": "recalculate_coordinate_scales_",
-      "object": "coordmap.obj",
-      "object_sha256": "05035c50a751bddf8cf37f15256761e21bf8946d07251fe97513f554642503d0",
+      "symbol": "_resetscalefactor_",
+      "object": "windfunc.obj",
+      "object_sha256": "17c3dd39735707a1ea99b9f2f70e06563ca3410c1739f376e33703b169df4af0",
       "sha256": "5c2fe3a6ae46de8dfd3496e8dac4ddc91b9353e8d31b3de55530fc24bf57c398",
       "raw_offset": "0x98b1c",
       "loaded_address": "0x7351c",

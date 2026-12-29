@@ -1,6 +1,6 @@
 ; Convert EDX:EAX from binary64 to binary32 in EAX, preserving EBX.
 ; Flush small magnitudes to positive zero and keep the sign on overflow.
-_GR__FDFS:
+__FDFS:
     push ebx
     test edx, 07ff00000h
     jz short narrow_underflow

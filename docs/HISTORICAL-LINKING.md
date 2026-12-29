@@ -1212,8 +1212,32 @@ Both paths share source for the assembly and preserve every C input.
 calls or jumps. In 1,280 [movement cases](../experiments/conventional/check_video_moves.py),
 the copied and callable forms agree with an independent cursor and bank
 model. SS holds the current page while DS supplies the indirect callback.
-The paired build replaces 48 of 59 GRAPH members. The other 11 remain
-trial dependencies.
+
+### GRAPH world coordinates
+
+One [C translation unit](../src/runtime/coordinate_transforms.c)
+reproduces all ten entries in `windfuncr` (GRAPH member 92). It replaces
+four partial compilations. The current world position is a pair of doubles
+returned through ESI. The packed window following it holds an inversion
+flag and four single-precision bounds. WCC386 10.5 kept the same private
+BSS order across all 24 declaration orders. The chosen identifiers and
+object names reproduce the four original scale offsets.
+
+WLINK 10.0 resolved eight explicit aliases for the software math calls
+before loading the coordinate member. This moved the four-byte `dummyr`
+reservation to the start of GRAPH state and shifted 501 LE targets.
+Exporting WCC386's eight import names directly from the arithmetic
+members keeps the original lazy library order. This is specific to the
+paired link. A wider link must also check which callers need the ordinary
+CRT math implementations.
+
+[Checks](../experiments/conventional/check_graph_view.py) compare 858
+CODE bytes, 46 absolute fields, 48 calls (42 to software math), the private
+BSS layout and all 16 external providers. The [48 coordinate cases](../experiments/conventional/check_coordinates.py)
+exercise the three view entry conventions, both axis directions and the
+shared multiply and truncate tail. The paired link now replaces 49 of 59
+GRAPH members. The remaining ten include six CODE members, the shared
+state object and three font objects.
 
 ### WLINK 10.0 record order
 

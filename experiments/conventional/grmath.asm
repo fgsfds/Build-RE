@@ -3,7 +3,7 @@
 MATH_TEXT SEGMENT BYTE PUBLIC USE32 'CODE'
     ASSUME CS:MATH_TEXT
     EXTRN _GRF4UnderFlow:NEAR, _GRF4OverFlow:NEAR, _GRF4DivZero:NEAR
-    PUBLIC _GR__FSS, _GR__FSA, _GR__FSM, _GR__FSD
+    PUBLIC __FSS, __FSA, __FSM, __FSD
 
 rr macro op, dst, src
     op dst, src

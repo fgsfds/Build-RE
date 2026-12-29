@@ -552,24 +552,32 @@ def intrinsic_memchr_entry(span, test, branch):
     return False
 
 
-def private_tail_call(insn, refs, ordinary, marked, owner, probe):
-    """Require one target-framed E8 to the same private CODE entry in both objects."""
+def target_frame_tail_call(insn, refs, ordinary, marked, owner, probe):
+    """Prove a target-framed E8 to the same private entry or unresolved import."""
     from match_objects import read_object as definitions
     if (insn.bytes != b'\xe8' + bytes(4) or len(refs) != 1
             or refs[0][:5] != (1, 4, 9, True, (5, None)) or refs[0][6]):
         return False
     name = refs[0][5]
+    kinds = set()
     for blob, span in ((ordinary, owner), (marked, probe)):
         indices, private = set(), []
         names = read_externals(blob, local_indices=indices)
-        if names.count(name) != 1 or names.index(name) not in indices:
+        if not isinstance(name, str) or names.count(name) != 1:
             return False
         _, exports = definitions(blob, local_symbols=private)
-        offsets = [off for off, symbol in span.publics if symbol == name]
-        if (len(offsets) != 1 or any(symbol == name for _, _, symbol in exports)
-                or [(seg, off) for seg, off, symbol in private if symbol == name] != [(1, offsets[0])]):
+        if any(symbol == name for _, _, symbol in exports):
             return False
-    return True
+        local = names.index(name) in indices
+        kinds.add(local)
+        offsets = [off for off, symbol in span.publics if symbol == name]
+        entries = [(seg, off) for seg, off, symbol in private if symbol == name]
+        if local:
+            if len(offsets) != 1 or entries != [(1, offsets[0])]:
+                return False
+        elif entries or offsets:
+            return False
+    return len(kinds) == 1
 
 
 def branch_target_pair(ordinary, marked, symbol, base, probe, before, after,
@@ -650,7 +658,7 @@ def branch_target_pair(ordinary, marked, symbol, base, probe, before, after,
             if a.group(CS_GRP_JUMP) and not ordinary_tables and not marked_tables:
                 return identical_jump_group(ordinary, marked)
             if target_frame:
-                if not private_tail_call(a, refs, ordinary, marked, owner_a, owner_b):
+                if not target_frame_tail_call(a, refs, ordinary, marked, owner_a, owner_b):
                     return False
             elif not flat_external_call(a, refs, ordinary, marked):
                 return False

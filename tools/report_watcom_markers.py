@@ -538,9 +538,9 @@ def report(build, marker_dir, retry_dir=None, *, incremental=False):
                 return measure_planar_step(original, marked_files[path], public, image,
                                            offset, context_pointers)
             handoff = {}
-            # GRAPH's small-model switch objects use the relocation target
-            # as the frame for every local table slot and dispatch.
-            if filename in ('grsvga.obj', 'drawact.obj'):
+            # GRAPH uses target frames for its small-model switches and
+            # for the two software math calls in the shared scale tail.
+            if filename in ('grsvga.obj', 'drawact.obj', 'windfunc.obj'):
                 handoff['target_frame'] = True
             if public == symbol and offset + length in assembly_entries:
                 handoff['linked_end'] = length
