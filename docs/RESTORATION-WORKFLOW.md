@@ -91,6 +91,12 @@ For AudioLib mixer changes, run `python -B tools/check_audio_mix.py --dependenci
 with Unicorn installed there. It exercises all twelve entries at both
 release addresses. It uses no game data or audio devices.
 
+For [animation library](../src/mact/ANIMLIB.md) changes, probe
+`animlib animaux` together. Run
+`python -B tools/check_animlib.py --dependencies work/analysis-deps`
+against the current objects. It exercises the two layouts, page decoder,
+shared call targets and allocation paths with synthetic data.
+
 The snapshot always contains full bindings, relocations and OMF placements.
 Without the plugin use `--details` for that depth. Compile related units
 once and test each registered placement with

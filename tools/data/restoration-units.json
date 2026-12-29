@@ -31630,5 +31630,471 @@
         "data_only": true
       }
     }
+  },
+  {
+    "name": "animlib",
+    "source": "mact/animlib",
+    "flags": "/4r /s /ot /or /zp1 /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "animation_primary",
+        "address": 507536,
+        "section": 1,
+        "bindings": {
+          "_anim_started": [
+            3,
+            42528
+          ],
+          "_anim_error_format": [
+            3,
+            16424
+          ],
+          "Error_": [
+            1,
+            572076
+          ],
+          "_find_page_name": [
+            3,
+            16468
+          ],
+          "_anim": [
+            3,
+            42524
+          ],
+          "_load_page_name": [
+            3,
+            16480
+          ],
+          "memcpy_": [
+            1,
+            600592
+          ],
+          "_render_frame_name": [
+            3,
+            16492
+          ],
+          "_draw_frame_name": [
+            3,
+            16504
+          ],
+          "_num_frames_name": [
+            3,
+            16516
+          ],
+          "_draw_anim_name": [
+            3,
+            16528
+          ],
+          "_get_palette_name": [
+            3,
+            16540
+          ],
+          "check_anim_started_": [
+            1,
+            442000
+          ],
+          "find_page_": [
+            1,
+            442032
+          ],
+          "load_page_": [
+            1,
+            442144
+          ],
+          "play_run_skip_dump_": [
+            1,
+            442272
+          ],
+          "render_frame_": [
+            1,
+            442400
+          ],
+          "draw_frame_": [
+            1,
+            442560
+          ],
+          "anim_load_": [
+            1,
+            442640
+          ],
+          "anim_free_": [
+            1,
+            442848
+          ],
+          "anim_num_frames_": [
+            1,
+            442880
+          ],
+          "anim_draw_frame_": [
+            1,
+            442912
+          ],
+          "anim_get_palette_": [
+            1,
+            443024
+          ]
+        }
+      },
+      "update": {
+        "source": "animation_primary",
+        "address": 496464,
+        "section": 1,
+        "bindings": {
+          "_anim_started": [
+            3,
+            42680
+          ],
+          "_anim_error_format": [
+            3,
+            16460
+          ],
+          "Error_": [
+            1,
+            561004
+          ],
+          "_find_page_name": [
+            3,
+            16504
+          ],
+          "_anim": [
+            3,
+            42676
+          ],
+          "_load_page_name": [
+            3,
+            16516
+          ],
+          "memcpy_": [
+            1,
+            589684
+          ],
+          "_render_frame_name": [
+            3,
+            16528
+          ],
+          "_draw_frame_name": [
+            3,
+            16540
+          ],
+          "_num_frames_name": [
+            3,
+            16552
+          ],
+          "_draw_anim_name": [
+            3,
+            16564
+          ],
+          "_get_palette_name": [
+            3,
+            16576
+          ],
+          "check_anim_started_": [
+            1,
+            430928
+          ],
+          "find_page_": [
+            1,
+            430960
+          ],
+          "load_page_": [
+            1,
+            431072
+          ],
+          "play_run_skip_dump_": [
+            1,
+            431200
+          ],
+          "render_frame_": [
+            1,
+            431328
+          ],
+          "draw_frame_": [
+            1,
+            431488
+          ],
+          "anim_load_": [
+            1,
+            431568
+          ],
+          "anim_free_": [
+            1,
+            431776
+          ],
+          "anim_num_frames_": [
+            1,
+            431808
+          ],
+          "anim_draw_frame_": [
+            1,
+            431840
+          ],
+          "anim_get_palette_": [
+            1,
+            431952
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "animaux",
+    "source": "mact/animlib",
+    "flags": "/5r /s /ot /or /oi /zp4 /bt=dos /ol /oa /dANIM_SECONDARY",
+    "targets": {
+      "retail-1.0": {
+        "source": "animation_secondary",
+        "address": 664288,
+        "section": 1,
+        "bindings": {
+          "_secondary_anim_started": [
+            3,
+            81984
+          ],
+          "_secondary_anim_error_format": [
+            3,
+            30448
+          ],
+          "Error_": [
+            1,
+            572076
+          ],
+          "_secondary_find_page_name": [
+            3,
+            30492
+          ],
+          "check_anim_started_": [
+            1,
+            442000
+          ],
+          "_secondary_anim": [
+            3,
+            81980
+          ],
+          "_secondary_load_page_name": [
+            3,
+            30504
+          ],
+          "_secondary_render_frame_name": [
+            3,
+            30516
+          ],
+          "play_run_skip_dump_": [
+            1,
+            442272
+          ],
+          "_secondary_draw_frame_name": [
+            3,
+            30528
+          ],
+          "find_page_": [
+            1,
+            442032
+          ],
+          "load_page_": [
+            1,
+            442144
+          ],
+          "render_frame_": [
+            1,
+            442400
+          ],
+          "SafeMalloc_": [
+            1,
+            572916
+          ],
+          "SafeFree_": [
+            1,
+            572996
+          ],
+          "_secondary_num_frames_name": [
+            3,
+            30540
+          ],
+          "_secondary_draw_anim_name": [
+            3,
+            30552
+          ],
+          "draw_frame_": [
+            1,
+            442560
+          ],
+          "_secondary_get_palette_name": [
+            3,
+            30564
+          ],
+          "secondary_check_anim_started_": [
+            1,
+            598752
+          ],
+          "secondary_find_page_": [
+            1,
+            598776
+          ],
+          "secondary_load_page_": [
+            1,
+            598864
+          ],
+          "secondary_play_run_skip_dump_": [
+            1,
+            599012
+          ],
+          "secondary_render_frame_": [
+            1,
+            599136
+          ],
+          "secondary_draw_frame_": [
+            1,
+            599288
+          ],
+          "secondary_anim_load_": [
+            1,
+            599360
+          ],
+          "secondary_anim_free_": [
+            1,
+            599584
+          ],
+          "secondary_anim_num_frames_": [
+            1,
+            599616
+          ],
+          "secondary_anim_draw_frame_": [
+            1,
+            599636
+          ],
+          "secondary_anim_get_palette_": [
+            1,
+            599736
+          ]
+        }
+      },
+      "update": {
+        "source": "animation_secondary",
+        "address": 653216,
+        "section": 1,
+        "bindings": {
+          "_secondary_anim_started": [
+            3,
+            82144
+          ],
+          "_secondary_anim_error_format": [
+            3,
+            30484
+          ],
+          "Error_": [
+            1,
+            561004
+          ],
+          "_secondary_find_page_name": [
+            3,
+            30528
+          ],
+          "check_anim_started_": [
+            1,
+            430928
+          ],
+          "_secondary_anim": [
+            3,
+            82140
+          ],
+          "_secondary_load_page_name": [
+            3,
+            30540
+          ],
+          "_secondary_render_frame_name": [
+            3,
+            30552
+          ],
+          "play_run_skip_dump_": [
+            1,
+            431200
+          ],
+          "_secondary_draw_frame_name": [
+            3,
+            30564
+          ],
+          "find_page_": [
+            1,
+            430960
+          ],
+          "load_page_": [
+            1,
+            431072
+          ],
+          "render_frame_": [
+            1,
+            431328
+          ],
+          "SafeMalloc_": [
+            1,
+            561844
+          ],
+          "SafeFree_": [
+            1,
+            561924
+          ],
+          "_secondary_num_frames_name": [
+            3,
+            30576
+          ],
+          "_secondary_draw_anim_name": [
+            3,
+            30588
+          ],
+          "draw_frame_": [
+            1,
+            431488
+          ],
+          "_secondary_get_palette_name": [
+            3,
+            30600
+          ],
+          "secondary_check_anim_started_": [
+            1,
+            587680
+          ],
+          "secondary_find_page_": [
+            1,
+            587704
+          ],
+          "secondary_load_page_": [
+            1,
+            587792
+          ],
+          "secondary_play_run_skip_dump_": [
+            1,
+            587940
+          ],
+          "secondary_render_frame_": [
+            1,
+            588064
+          ],
+          "secondary_draw_frame_": [
+            1,
+            588216
+          ],
+          "secondary_anim_load_": [
+            1,
+            588288
+          ],
+          "secondary_anim_free_": [
+            1,
+            588512
+          ],
+          "secondary_anim_num_frames_": [
+            1,
+            588544
+          ],
+          "secondary_anim_draw_frame_": [
+            1,
+            588564
+          ],
+          "secondary_anim_get_palette_": [
+            1,
+            588664
+          ]
+        }
+      }
+    }
   }
 ]

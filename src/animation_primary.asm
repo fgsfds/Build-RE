@@ -1,9 +1,9 @@
+; Comparison control for mact/animlib.c. Local labels retain their original offsets.
 ; Animation library routines. Watcom's original alignment instructions
 ; require explicit encodings when NASM selects a shorter alternative.
 bits 32
 org START_ADDRESS
 
-    db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 local_009:
     cmp dword [LINK_ADDRESS_1], 0
     jne short local_020
@@ -13,8 +13,8 @@ local_009:
     add esp, 8
 local_020:
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xd2    ; mov edx, edx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8b, 0xd2    ; alignment: mov edx, edx
 local_029:
     push ebx
     push ecx
@@ -59,9 +59,9 @@ local_084:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    nop
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
+    db 0x90    ; alignment
 local_099:
     push ebx
     push ecx
@@ -103,7 +103,7 @@ local_115:
     pop ecx
     pop ebx
     ret
-    nop
+    db 0x90    ; alignment
 local_119:
     push ebx
     push ecx
@@ -169,7 +169,7 @@ local_189:
     dec bx
     jne short local_189
     jmp short local_11b
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
 local_199:
     push ebx
     push ecx
@@ -226,8 +226,8 @@ local_215:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
 local_239:
     push ebx
     push edx
@@ -248,8 +248,8 @@ local_239:
     pop edx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment: lea edx, [edx]
     push ebx
     push ecx
     push edx
@@ -310,8 +310,8 @@ local_330:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    nop
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x90    ; alignment
     push ebx
     cmp dword [LINK_ADDRESS_1], 0
     je short local_36b
@@ -320,16 +320,16 @@ local_330:
 local_36b:
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
     mov eax, LINK_ADDRESS_10
     call local_009
     mov eax, dword [LINK_ADDRESS_5]
     mov eax, dword [eax + 0xa]
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    nop
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
+    db 0x90    ; alignment
     push ebx
     push ecx
     push edx
@@ -373,13 +373,11 @@ local_3e5:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
-    db 0x8b, 0xdb    ; mov ebx, ebx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment: lea edx, [edx]
+    db 0x8b, 0xdb    ; alignment: mov ebx, ebx
     mov eax, LINK_ADDRESS_12
     call local_009
     mov eax, dword [LINK_ADDRESS_5]
     add eax, 0x2068e
     ret
-    add byte [eax], al
-    db 0x00

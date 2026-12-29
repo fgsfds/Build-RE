@@ -1,8 +1,8 @@
+; Comparison control for mact/animlib.c. Local labels retain their original offsets.
 ; Second linked copy of the animation library routines.
 bits 32
 org START_ADDRESS
 
-    db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
     cmp dword [LINK_ADDRESS_1], 0
     jne short local_020
     push eax
@@ -75,10 +75,10 @@ local_074:
     push edi
     mov eax, ecx
     shr ecx, 2
-    db 0xf2, 0xa5    ; movsd dword es:[edi], dword [esi]
+    repne movsd
     db 0x8a, 0xc8    ; mov cl, al
     and cl, 3
-    db 0xf2, 0xa4    ; repne movsb byte es:[edi], byte [esi]
+    repne movsb
     pop edi
     mov eax, dword [LINK_ADDRESS_6]
     xor edi, edi
@@ -92,10 +92,10 @@ local_074:
     push edi
     mov eax, ecx
     shr ecx, 2
-    db 0xf2, 0xa5    ; movsd dword es:[edi], dword [esi]
+    repne movsd
     db 0x8a, 0xc8    ; mov cl, al
     and cl, 3
-    db 0xf2, 0xa4    ; repne movsb byte es:[edi], byte [esi]
+    repne movsb
     pop edi
 local_107:
     pop ebp
@@ -169,7 +169,7 @@ local_17d:
     dec bx
     je short local_10f
     jmp short local_17d
-    db 0x8b, 0xc0    ; mov eax, eax
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
     push ebx
     push ecx
     push esi
@@ -226,7 +226,7 @@ local_20a:
     pop ecx
     pop ebx
     ret
-    nop
+    db 0x90    ; alignment
     push ebx
     push edx
     mov ebx, eax
@@ -246,7 +246,7 @@ local_20a:
     pop edx
     pop ebx
     ret
-    nop
+    db 0x90    ; alignment
     push ebx
     push ecx
     push edx
@@ -273,10 +273,10 @@ local_297:
     push edi
     mov eax, ecx
     shr ecx, 2
-    db 0xf2, 0xa5    ; movsd dword es:[edi], dword [esi]
+    repne movsd
     db 0x8a, 0xc8    ; mov cl, al
     and cl, 3
-    db 0xf2, 0xa4    ; repne movsb byte es:[edi], byte [esi]
+    repne movsb
     pop edi
     add edx, 0x100
     mov ebp, dword [LINK_ADDRESS_6]
@@ -307,10 +307,10 @@ local_2e0:
     push edi
     mov eax, ecx
     shr ecx, 2
-    db 0xf2, 0xa5    ; movsd dword es:[edi], dword [esi]
+    repne movsd
     db 0x8a, 0xc8    ; mov cl, al
     and cl, 3
-    db 0xf2, 0xa4    ; repne movsb byte es:[edi], byte [esi]
+    repne movsb
     pop edi
     mov ebp, dword [LINK_ADDRESS_6]
     pop ebp
@@ -320,7 +320,7 @@ local_2e0:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x40, 0x00    ; alignment: lea eax, [eax]
     push ebx
     cmp dword [LINK_ADDRESS_1], 0
     je short local_365
@@ -331,13 +331,13 @@ local_2e0:
 local_365:
     pop ebx
     ret
-    db 0x8b, 0xc0    ; mov eax, eax
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
     mov eax, LINK_ADDRESS_16
     call LINK_ADDRESS_5
     mov eax, dword [LINK_ADDRESS_6]
     mov eax, dword [eax + 0xc]
     ret
-    nop
+    db 0x90    ; alignment
     push ebx
     push ecx
     push edx
