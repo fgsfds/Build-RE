@@ -1,10 +1,13 @@
 """Full engine objects, array relocations and independent code references."""
 
 from copy import deepcopy
+from dataclasses import replace
+from hashlib import sha256
 import json
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import build_c
@@ -17,7 +20,6 @@ class EngineModules(unittest.TestCase):
 
     def test_tekwar_and_witchaven_publics(self):
         """Check the three unbound ENGINE.OBJ bodies and our renamed operands."""
-        from hashlib import sha256
         from verify import TARGETS
         cases = {
             "insertsprite_": ("sprite_lists", "lot7p_link_sprite_", 21, "df7cbd15e13c0f1e6419ce1ae35705c341de787843bf8c77e544a5a7cf8c0fd3",
@@ -46,7 +48,7 @@ class EngineModules(unittest.TestCase):
                 self.assertEqual(fields, expected)
 
     def test_exact_omf_order_and_external_names(self):
-        self.assertEqual(set(omf.ENGINE_MODULES), set(qc.ENGINE_SPANS))
+        self.assertEqual(set(omf.ENGINE_MODULES) | set(omf.ENGINE_FLAT_UNITS), set(qc.ENGINE_SPANS))
         for public, stem in omf.ENGINE_PUBLICS.items():
             with self.subTest(stem=stem):
                 entry = build_c.REPLACEMENTS[f"src/game/{stem}.asm"]
@@ -616,7 +618,16 @@ class EngineModules(unittest.TestCase):
                                  if manifest["assemblies"][p["assembly"]]["source"] == assembly]
                     self.assertEqual((position["start"], position["size"]), (0, size))
                     definitions = manifest["assemblies"][position["assembly"]]["defines"]
-                    fragment = omf.engine_type(stem)(*omf.ENGINE_MODULES[stem])
+                    if stem in omf.ENGINE_FLAT_UNITS:
+                        # Exercise binding on a synthetic LEDATA record. Only
+                        # the integration gate has the real compiled object.
+                        unit = omf.ENGINE_FLAT_UNITS[stem]
+                        code = bytes(unit.size)
+                        fixture = replace(unit, digest=sha256(code).hexdigest())
+                        self.enterContext(patch.dict(omf.ENGINE_FLAT_UNITS, {stem: fixture}))
+                        fragment = omf.EngineFragment(code, fixture.bindings)
+                    else:
+                        fragment = omf.engine_type(stem)(*omf.ENGINE_MODULES[stem])
                     bound = omf.bind_replacement(fragment, definitions)
                     anchors = qc.engine_layout(key, stem)
                     self.assertEqual(fragment.bind(anchors), bound)

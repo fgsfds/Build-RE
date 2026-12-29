@@ -30,6 +30,7 @@ STATE = {
     "_lot7p_channel_volume_tables": 4 * 256 * 4,
     "_lot7p_channel_positions": 4 * 4,
     "_lot7p_channel_ends": 4 * 4,
+    "_lot7p_profile_counts": 10 * 4,
     "_lot7p_clip_x1": 512 * 4,
     "_lot7p_clip_x2": 512 * 4,
     "_lot7p_clip_y1": 512 * 4,
@@ -96,6 +97,8 @@ STATE = {
     "_lot7p_sectors": 1024 * 32,
     "_lot7p_midi_active_tracks": 4,
     "_lot7p_midi_tracks": 4,
+    "_lot7p_tick": 4,
+    "_lot7p_frame_count": 4,
     "_lot7p_sample_cache": 4,
     "_lot7p_channel_names": 4 * 13,
     "_lot7p_audio_dma_cursor": 4,
@@ -142,6 +145,8 @@ STATE = {
     "_lot7p_send_descriptor": 4,
     "_lot7p_dpmi_offset": 4,
     "_lot7p_dos_offset": 4,
+    "_lot7p_serial_tick": 4,
+    "_lot7p_last_receive": 4,
     "_lot7p_dpmi_segment": 4,
     "_lot7p_dos_segment": 4,
     "_lot7p_buffer_segment": 4,
@@ -204,7 +209,7 @@ def state_symbols(offset=0):
 def state_records():
     definitions = [named_record(name) + pack("<IB", offset, 0) for name, offset in state_symbols().items()]
     # The compiler splits PUBDEFs by encoded name and record size.
-    cuts = (0, 8, 16, 24, 32, 41, 49, 57, 65, 73, 82, 90, 98, 106, 114, 122, 131, 139, 147, 155, len(definitions))
+    cuts = (0, 8, 16, 24, 32, 41, 49, 57, 65, 74, 82, 90, 98, 106, 114, 122, 131, 139, 147, 155, 163, len(definitions))
     publics = [(0x91, b"\1\5" + b"".join(definitions[i:j])) for i, j in zip(cuts, cuts[1:])]
     return flat_records(0, 0x29, STATE_HEADERS, publics, bss_size=sum(STATE.values()))
 

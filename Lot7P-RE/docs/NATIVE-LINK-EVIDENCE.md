@@ -363,6 +363,15 @@ address followed by a physical address. Only the first dword
 supplies the destination for the selected channel. The 124-byte
 span includes the alignment instruction before the trailing public.
 
+[Synth volume](../src/c/change_synth_volume.c) clamps the input to
+0 through 127 and stores the selected or doubled level before entering
+the critical section. Verify both callers and both reads of the 128-byte
+curve in the per-voice update. The loop walks 33-byte voice records and
+uses the 18-byte channel record to select the synth and channel volume.
+The two register identities emit no instructions. The five bytes for
+PUSHF, CLI and POPF count as inline assembly. This module contributes to
+the exact build only. The native trial still needs the per-voice update.
+
 Use `watcom-10.5-gf1-loop` for the voice slot initializer. This keeps
 the original bottom test and the word-sized index into the 12-byte slots.
 Its callback is at index 14. The priority field at +4 and the DMA flags
@@ -588,7 +597,16 @@ share the RET 8 in `draw_wall_columns`. The projection module's last
 public advances the Build random seed. Check the write of 17 from the
 campaign or prologue independently of the runtime library generator.
 
-The atlas and number routines share a RET 4 in `timing_and_box_test`.
+The [timer reset and segment test](../src/c/timing_and_box_test.c)
+share one 365-byte Watcom 9.5b module. Six DATA references cover the ten
+profiling counters, the frame count, the tick and animation counters,
+and two pointers to packed serial clocks. The segment test begins at +52. Its fifth argument is the
+size of the square, popped by the callee. Check both calls from the
+campaign or prologue and the eight renderer jumps to the shared +359
+epilogue, including atlas text and number drawing. WLINK resolves the
+six DATA fields through engine BSS. Its separate renderer return helpers
+receive no additional credit.
+
 Visibility shares a RET 16 in `tile_copy`. Check both immediates. The PCX
 writer at +224 calls its module's pixel reader twice and uses the effect
 remap table as a 256-byte buffer. Check both internal relocations, the

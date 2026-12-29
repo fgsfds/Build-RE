@@ -861,6 +861,7 @@ GF1_LAYOUT = {
     "music_operation_31f4c": (5452, 336, ()),
     "music_operation_320b4": (5828, 360, ("music_operation_31c60", 4720, 212, 92)),
     "music_operation_31c60": (4720, 212, ("music_operation_33a80", 12432, 232, 219)),
+    "music_operation_31d34": (4932, 168, ("audio_backend_query_2d180", -14448, 2213, 1602, 2100)),
     "music_operation_32344": (6484, 64, ("music_operation_327a8", 7608, 1576, 597)),
     "music_operation_32384": (6548, 120, ("music_operation_327a8", 7608, 1576, 161)),
     "music_operation_323fc": (6668, 324, ("music_operation_3272c", 7484, 124, 41)),
@@ -1467,6 +1468,14 @@ def gf1_pitch_depth(blob, pages, data_at, handler, scale):
         data_reference(blob, pages, data_at, handler + offset, opcode, scale + 128 * 4, 2)
 
 
+def gf1_volume_fields(blob, pages, data_at, adjust, initializer, curve, levels):
+    # The channel paths in the per-voice update index the same 128-byte
+    # curve. Startup clears the two synth words with one four-byte fill.
+    data_reference(blob, pages, data_at, adjust + 81, b"\x8a\x80", curve, 2)
+    data_reference(blob, pages, data_at, adjust + 117, b"\x8a\x92", curve, 2)
+    data_reference(blob, pages, data_at, initializer + 151, b"\xb8", levels, 4)
+
+
 def gf1_note_fields(blob, pages, layout, data_at, key, manifest, image, placed, used, state):
     """Locate GF1NOTE independently of the assembly's per-edition definitions."""
     voice, _ = voice_critical_context(blob, manifest, *key)
@@ -1530,7 +1539,11 @@ def gf1_note_fields(blob, pages, layout, data_at, key, manifest, image, placed, 
     require_no_intersecting_fixups(pages, page + active, 4 + 128 + 129 * 4)
     data_reference(blob, pages, data_at, adjust + 67, b"\x80\x3d", flag, 2)
     data_reference(blob, pages, data_at, play + 176, b"\x8b\x1c\x9d", scale, 2)
+    if "STATE_3468" in used:
+        gf1_volume_fields(blob, pages, data_at, adjust, placed("music_operation_316d0", 3296, 216),
+                          active + 4, levels)
     for define, target in (("MUSIC_RUNTIME_ACTIVE", active), ("MUSIC_RUNTIME_FLAG", flag),
+                           ("STATE_3468", active + 4),
                            ("STATE_34E8", scale), ("STATE_34EC", scale + 4),
                            ("STATE_36E4", scale + 127 * 4)):
         if define in used:
@@ -1548,7 +1561,7 @@ def gf1_note_fields(blob, pages, layout, data_at, key, manifest, image, placed, 
 
 def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     from build_c import gf1_entry
-    from omf_leaf import (GF1_NOTES, GF1_NOTE_INIT, GF1_NOTE_STATUS, GF1_BEND, GF1_STOP_NOTE_VOICE,
+    from omf_leaf import (CodeDigest, GF1_NOTES, GF1_NOTE_INIT, GF1_NOTE_STATUS, GF1_BEND, GF1_STOP_NOTE_VOICE,
                           GF1_VIBRATO_TICK, GF1_CALC_VIBRATO, VibratoFragment,
                           GF1_WAIT_NOTE_VOICE, GF1_STOP_NOTE, GF1_NOTE_HANDLER,
                           GF1_PUBLICS, GF1_MODULES, GF1_DETECT, GF1_CONTROL, GF1_STOP, GF1_REQUEST, GF1_REFILL,
@@ -1574,6 +1587,8 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     delta, size, caller = GF1_LAYOUT[stem]
     public = GF1_PUBLICS[stem]
     template, bindings, _ = GF1_MODULES[public]
+    if isinstance(template, CodeDigest):
+        template = template.checked(getattr(fragment, "data", None))
     cls = Rel32Fragment if public == GF1_DETECT else Mixed32Fragment
     if public == GF1_VIBRATO_TICK:
         cls = VibratoFragment
@@ -1676,6 +1691,7 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
                "voice_support_3608c": (22172, 24),
                "voice_operation_2ff04": (-2796, 308), "voice_operation_30150": (-2208, 760),
                "find_environment_value": (-5677, 81), "runtime_platform_3751e": (27438, 18)}
+    helpers["music_operation_317a8"] = (3512, 1080)
     helpers["music_operation_33810"] = (11808, 248)
     helpers["voice_support_36544"] = (23380, 426)
     helpers.update({"runtime_vector_set": (25604, 12), "runtime_vector_get": (25616, 12),
@@ -8432,6 +8448,9 @@ ENGINE_SPANS = {
         (438, "send_head", 0), (463, "uart", 0), (476, "receive_tail", 0), (485, "receive_buffer", 0),
         (493, "receive_tail", 0), (502, "receive_buffer", 0), (513, "serial_tick", 0), (519, "last_receive", 0),
         (528, "receive_tail", 0), (543, "fifo_depth", 0), (553, "uart", 0), (577, "uart_reason", 0))),
+    "timing_and_box_test": (-0x3be9, 365, (
+        (8, "profile_counts", 0), (20, "frame_count", 0), (26, "tick", 0),
+        (32, "animation_tick", 0), (37, "serial_tick", 0), (44, "last_receive", 0))),
     "report_profile": (-0x3ddd, 500, (
         (16, "profile_counts", 0), (37, "frame_count", 0), (56, "profile_counts", 0),
         (100, "profile_labels", 0), (161, "profile_format", 0), (179, "tick", 0), (185, "tick", 0),
@@ -9667,15 +9686,53 @@ def planar_return(blob, pages, data_at, position):
     return tail
 
 
+def intro_position(position, length):
+    # The intro and the sound helper are two builds of the same source.
+    intro = position("prologue_input", 1159) + 1159
+    if position("timer", 626) != intro + length + 97:
+        raise ValueError("Wrong prologue intro span")
+    return intro
+
+
+def timing_edges(blob, pages, data_at, position, key, start):
+    # Both entries survive in both games. The renderer also enters the
+    # callee-pop epilogue directly, without executing either function.
+    if (position("report_profile", 500) + 500 != start or position("screen_capture", 1265) != start + 365
+            or planar_return(blob, pages, data_at, position) != start + 359):
+        raise ValueError("Wrong timing and square-test boundaries")
+    retail = key[0] == "retail-1.00"
+    reset = [("engine_display_init", 1386, 1017)]
+    if key[1] == "LAART000.DAT":
+        if retail:
+            reset.extend((("main_initialize", 398, 352), ("early_interface_controls", 5163, 461)))
+            tests = ("campaign_game_logic", 53068, 15487, 16009)
+        else:
+            reset.extend((("main_initialize", 391, 345), ("early_interface_controls", 5283, 420)))
+            tests = ("campaign_game_logic", 52849, 15353, 15875)
+    else:
+        length = 1683 if retail else 1641
+        reset.append(("main_initialize", 63, 37))
+        intro = intro_position(position, length)
+        for site in (52, 1216 if retail else 1195):
+            direct_transfer(blob, pages, data_at, intro + site, b"\xe8", start)
+        tests = ("prologue_sector_tags", 5240 if retail else 5242, 2586, 3108)
+    for owner, size, site in reset:
+        direct_transfer(blob, pages, data_at, position(owner, size) + site, b"\xe8", start)
+    caller = position(*tests[:2])
+    for site in tests[2:]:
+        direct_transfer(blob, pages, data_at, caller + site, b"\xe8", start + 52)
+    for owner, size in (("draw_atlas_text", 610), ("draw_number", 471), ("draw_world_sprite", 2024),
+                        ("draw_screen_tile", 996), ("draw_vga_line", 1460), ("draw_map_grid", 718),
+                        ("draw_automap", 3112), ("draw_projected_sprite", 1403)):
+        direct_transfer(blob, pages, data_at, position(owner, size) + size - 5, b"\xe9", start + 359)
+
+
 def capture_edges(blob, pages, data_at, position, key, start):
     if (position("timing_and_box_test", 365) + 365 != start
             or position("point_in_sector", 224) != start + 1265):
         raise ValueError("Unexpected capture boundaries")
     if key == ("retail-1.00", "LTART000.DAT"):
-        # prologue_intro is assembled in two adjacent pieces.
-        intro = position("prologue_input", 1159) + 1159
-        if position("timer", 626) != intro + 1683 + 97:
-            raise ValueError("Wrong retail prologue intro span")
+        intro = intro_position(position, 1683)
         for site in (114, 1291):
             direct_transfer(blob, pages, data_at, intro + site, b"\xe8", start + 224)
     # The pixel reader jumps to the five-register exit. The writer
@@ -10005,6 +10062,8 @@ def engine_edges(blob, pages, data_at, manifest, image, key, stem, start, fragme
         direct_transfer(blob, pages, data_at, origin + angle, b"\xe8", start)
         direct_transfer(blob, pages, data_at, origin + table, b"\xe8", start + 230)
         direct_transfer(blob, pages, data_at, position("initialize_engine_tables", 254) + 23, b"\xe8", start + 290)
+    elif stem == "timing_and_box_test":
+        timing_edges(blob, pages, data_at, position, key, start)
     elif stem in ("animation_register", "animation_advance"):
         size, find, register, caller, length, tick = ANIMATION_CALLS[key]
         if stem == "animation_register":
@@ -10161,14 +10220,14 @@ def check_engine_text(blob, pages, data_at, text, data, base, stored, length, ex
 
 
 def qualify_engine(reference, assembly, fragment):
-    from omf_leaf import engine_type, ENGINE_MODULES
+    from omf_leaf import engine_type, matches_engine
     from build_c import engine_entry
 
     stem = Path(assembly).stem
     delta, size, sites = ENGINE_SPANS[stem]
     extra = len(SPRITE_INTERNAL) if stem == "sprite_lists" else len(ENGINE_TRANSFERS.get(stem, ()))
     extra += stem in NETWORK_HANDLERS
-    if (type(fragment) is not engine_type(stem) or (fragment.data, fragment.bindings) != ENGINE_MODULES[stem]
+    if (type(fragment) is not engine_type(stem) or not matches_engine(stem, fragment)
             or len(fragment) != size or REPLACEMENTS[assembly] != engine_entry(stem)
             or len(fragment.bindings) != len(sites) + (stem in ENGINE_RETURNS) + extra
             or assembly != f"src/game/{stem}.asm"):

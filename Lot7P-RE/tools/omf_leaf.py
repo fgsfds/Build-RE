@@ -2479,6 +2479,7 @@ GF1_VIBRATO_TICK = "lot7p_do_note_vibrato_"
 GF1_CALC_VIBRATO = "lot7p_calculate_vibrato_"
 GF1_NOTE_INIT = "lot7p_gf1_note_init_"
 GF1_BEND = "lot7p_channel_pitch_bend_"
+GF1_SYNTH_VOLUME = "lot7p_change_synth_volume_"
 GF1_CALC_FC = "lot7p_calculate_frequency_"
 GF1_SCALE_NOTE = "lot7p_scaled_frequency_"
 GF1_STOP_NOTE_VOICE = "lot7p_stop_note_voice_"
@@ -2495,6 +2496,7 @@ GF1_NOTES = {
     "music_operation_320b4": GF1_CALC_VIBRATO,
     "music_operation_316d0": GF1_NOTE_INIT,
     "music_operation_31c60": GF1_BEND,
+    "music_operation_31d34": GF1_SYNTH_VOLUME,
     "music_operation_32344": GF1_CALC_FC,
     "music_operation_32384": GF1_SCALE_NOTE,
     "music_operation_323fc": GF1_STOP_NOTE_VOICE,
@@ -2507,8 +2509,9 @@ GF1_NOTES = {
     "music_operation_33908": GF1_FORGET_PATCH,
     "music_operation_33a00": GF1_SILENCE_CHANNEL,
 }
-GF1_NOTE_LOOPS = (GF1_NOTE_INIT, GF1_BEND, GF1_VIBRATO_TICK, GF1_SCALE_NOTE, GF1_VOICE_STATUS, GF1_NOTE_STATUS,
-                  GF1_WAIT_NOTE_VOICE, GF1_STOP_NOTE, GF1_SUSTAIN, GF1_FORGET_PATCH, GF1_SILENCE_CHANNEL)
+GF1_NOTE_LOOPS = (GF1_NOTE_INIT, GF1_BEND, GF1_SYNTH_VOLUME, GF1_VIBRATO_TICK, GF1_SCALE_NOTE, GF1_VOICE_STATUS,
+                  GF1_NOTE_STATUS, GF1_WAIT_NOTE_VOICE, GF1_STOP_NOTE, GF1_SUSTAIN, GF1_FORGET_PATCH,
+                  GF1_SILENCE_CHANNEL)
 GF1_DETECT = "lot7p_gf1_detect_card_"
 GF1_ADDRESS = "lot7p_gf1_set_address_"
 GF1_PHYSICAL = "lot7p_make_physical_address_"
@@ -2655,6 +2658,7 @@ GF1_HEADERS = {
     GF1_CALC_VIBRATO: ("gf1note.h",),
     GF1_NOTE_INIT: ("gf1note.h",),
     GF1_BEND: ("voiceirq.h", "voiceio.h", "gf1note.h"),
+    GF1_SYNTH_VOLUME: ("voiceirq.h", "gf1note.h"),
     GF1_CALC_FC: ("voiceirq.h",),
     GF1_SCALE_NOTE: ("gf1note.h",),
     GF1_STOP_NOTE_VOICE: ("voiceirq.h", "voiceio.h", "gf1note.h"),
@@ -2772,6 +2776,8 @@ GF1_OPERANDS = {
     "MUSIC_OPERATION_32540": ("rel32", "note_voice_active", "music_operation_32540"),
     "MUSIC_RUNTIME_ACTIVE": ("abs32", "gf1_note_init_data", "runtime_voice_music_fpu_data"),
     "MUSIC_RUNTIME_FLAG": ("abs32", "gf1_linear_volumes", "music_defaults"),
+    "STATE_3468": ("abs32", "gf1_volume_table", "runtime_voice_music_fpu_data"),
+    "MUSIC_OPERATION_317A8": ("rel32", "change_voice_volume", "music_operation_317a8"),
     "STATE_32E4": ("abs32", "voice_page_port", "runtime_voice_music_fpu_data"),
     "MUSIC_CHANNELS": ("abs32", "note_voices", "music_operation_316d0"),
     "STATE_F5B3C": ("abs32", "note_channels", "music_operation_316d0"),
@@ -2927,6 +2933,18 @@ GF1_DISABLE_OPERANDS = gf1_voice_operands(
     ("STATE_32EA", (84,)), ("WRITE_PORT_BYTE", (68, 89)))
 
 
+@dataclass(frozen=True)
+class CodeDigest:
+    """Validate real compiler output without storing its instructions here."""
+    size: int
+    digest: str
+
+    def checked(self, data):
+        if not isinstance(data, bytes) or len(data) != self.size or sha256(data).hexdigest() != self.digest:
+            raise ValueError("Wrong Watcom CODE length or digest")
+        return data
+
+
 GF1_MODULES = {
     GF1_VIBRATO_TICK: (
         bytes.fromhex("9a0000007f0000008b0000008f0000005589e55351525657bb0000000031f6e90d010000f64313010f84"
@@ -2965,6 +2983,13 @@ GF1_MODULES = {
             ("MUSIC_CHANNELS", (23,)), ("STATE_F5B3C", (69,)), ("STATE_F5D7C", (151,)),
             ("STATE_F5D80", (158,)), ("FUNCTION_23A30", (168,)), ("CODE_33424", (173,)),
             ("FUNCTION_3564C", (178,)), ("CODE_3338C", (187,)), ("FUNCTION_35614", (192,))), "lot7p_gf1_note_init_end_"),
+    GF1_SYNTH_VOLUME: (
+        CodeDigest(168, "3fb3ecd726b560ace167c8805a01ddbaac1b7ad7c2c033916bc330fd9277166b"),
+        gf1_voice_operands(
+            ("MUSIC_RUNTIME_FLAG", (28,)), ("STATE_3468", (37,)), ("STATE_F5D7C", (65,)),
+            ("VOICE_ENTER_CRITICAL", (73,)), ("MUSIC_CHANNELS", (78,)), ("STATE_F5B3C", (110,)),
+            ("MUSIC_OPERATION_317A8", (132,)), ("STATE_F5DA0", (144,)), ("VOICE_LEAVE_CRITICAL", (153,))),
+        "lot7p_synth_volume_end_"),
     GF1_BEND: (
         bytes.fromhex("5589e55351565783ec048945ec89d7669cfae800000000b90000000031f6e978000000f6411301746e8a"
                       "511d3a55ec756631d2668b51080fafd7c1fa0a6689510a8b11807a4700750980b80b00000000740f8b5d"
@@ -3661,9 +3686,9 @@ class VibratoFragment(SwitchTableFragment):
     internal_targets = ((0, 154), (4, 127), (8, 139), (12, 143), (123, 0))
 
 
-def gf1_record_shape(symbol):
+def gf1_record_shape(symbol, candidate=None):
     cuts = {GF1_VIBRATO_TICK: (173,), GF1_CALC_VIBRATO: (173, 345),
-            GF1_NOTE_INIT: (172,), GF1_BEND: (144,),
+            GF1_NOTE_INIT: (172,), GF1_BEND: (144,), GF1_SYNTH_VOLUME: (148,),
             GF1_STOP_NOTE_VOICE: (157,), GF1_VOICE_STATUS: (86,), GF1_WAIT_NOTE_VOICE: (129,),
             GF1_ADDRESS: (128,), GF1_FREQUENCY: (141,), GF1_CONTROL: (173, 345),
             GF1_REQUEST: (172,),
@@ -3687,6 +3712,8 @@ def gf1_record_shape(symbol):
                                           bss_attributes=0x69 if symbol in GF1_IRQ else 0xa9)
     else:
         code, bindings, tail = GF1_MODULES[symbol]
+        if isinstance(code, CodeDigest):
+            code = code.checked(candidate)
         # Watcom omits _BSS for the PIC and interrupt service entries.
         phase_table = symbol == GF1_VIBRATO_TICK
         records = framed_external_records(symbol, code, bindings, tail, gf1_sources(symbol), cuts.get(symbol, ()),
@@ -3703,8 +3730,14 @@ def gf1_record_shape(symbol):
 def extract_gf1(blob, symbol, bindings):
     if symbol not in GF1_MODULES or bindings != GF1_MODULES[symbol][1]:
         raise ValueError("Invalid GF1 operands or public")
-    check_legacy_flat_records(blob, gf1_record_shape(symbol), timestamp_sources=gf1_sources(symbol))
+    records = read_legacy_flat_records(blob, gf1_sources(symbol))
     code = GF1_MODULES[symbol][0]
+    if isinstance(code, CodeDigest):
+        # The record comparison below also checks the alignment companion.
+        data = b"".join(body[5:] for tag, body in records if tag == 0xa1 and body[:1] == b"\1")
+        code = data[:code.size]
+    if records != gf1_record_shape(symbol, code):
+        raise ValueError("Wrong GF1 OMF record layout")
     if not bindings:
         return code
     if symbol == GF1_VIBRATO_TICK:
@@ -4153,6 +4186,7 @@ ENGINE_ARGUMENTS = {
     "screen_capture": {"MAP_VERSION", "MODE_HEIGHT", "OPEN_FILE", "CAPTURE_NAME"},
     "can_see": {"SECTORS", "SECTOR_QUEUE"},
     "communications_interrupts": {"MAP_VERSION", "RESTORE_DS", "READ_PORT"},
+    "timing_and_box_test": {"MAP_VERSION"},
     "report_profile": {"MAP_VERSION", "ENGINE_LABELS", "PRINT_FORMATTED", "ROW_FORMAT"},
     "ipx_init": {"MAP_VERSION", "ALLOC_FAILURE", "PRINT_ERROR", "GET_INTERRUPT_VECTOR",
                  "SET_INTERRUPT_VECTOR", "TIMER_HANDLER"},
@@ -5863,7 +5897,7 @@ def engine_opcode(binding):
 
 
 def bind_engine(fragment, defines):
-    matches = [stem for stem, unit in ENGINE_MODULES.items() if unit == (fragment.data, fragment.bindings)]
+    matches = [stem for stem in (*ENGINE_MODULES, *ENGINE_FLAT_UNITS) if matches_engine(stem, fragment)]
     if len(matches) != 1 or type(fragment) is not engine_type(matches[0]):
         raise ValueError("Unqualified engine module or external declarations")
     stem = matches[0]
@@ -5992,6 +6026,28 @@ class FlatUnit:
     cuts: tuple
     bindings: tuple
     bss_size: int | None = 0
+
+
+# New flat engine units pin a digest instead of keeping a second copy of
+# the instructions. Only the checked LEDATA from this compilation is bound.
+ENGINE_FLAT_UNITS = {
+    "timing_and_box_test": FlatUnit(
+        365, "6a3c32c226c92e556c433aa59e6739766546aa2fe3e5ec35ba486794859c03f3",
+        (("lot7p_reset_timing_counters_", 0), ("lot7p_segment_crosses_box_", 52)), ("serial.h",), (172, 346),
+        engine_operands((8, "profile_counts"), (20, "frame_count"), (26, "tick"),
+                        (32, "animation_tick"), (37, "serial_tick"), (44, "last_receive"))),
+}
+ENGINE_FLAT_PUBLICS = {unit.publics[0][0]: stem for stem, unit in ENGINE_FLAT_UNITS.items()}
+ENGINE_EXPORTS.update((stem, dict(unit.publics)) for stem, unit in ENGINE_FLAT_UNITS.items())
+ENGINE_OPERANDS.update(unit.bindings for unit in ENGINE_FLAT_UNITS.values())
+
+
+def matches_engine(stem, fragment):
+    if stem in ENGINE_FLAT_UNITS:
+        unit = ENGINE_FLAT_UNITS[stem]
+        return (fragment.bindings == unit.bindings and len(fragment) == unit.size
+                and sha256(fragment.data).hexdigest() == unit.digest)
+    return (fragment.data, fragment.bindings) == ENGINE_MODULES[stem]
 
 
 # NASM names some structure members individually. C uses the
@@ -6587,6 +6643,13 @@ def engine_record_shape(symbol):
 
 
 def extract_engine_module(blob, symbol, declarations):
+    if symbol in ENGINE_FLAT_PUBLICS:
+        stem = ENGINE_FLAT_PUBLICS[symbol]
+        unit = ENGINE_FLAT_UNITS[stem]
+        fragment = EngineFragment(extract_flat_code(blob, unit), declarations)
+        if not matches_engine(stem, fragment):
+            raise ValueError("Wrong engine CODE or external declarations")
+        return fragment
     if symbol not in ENGINE_PUBLICS:
         raise ValueError("Unqualified engine public")
     code, bindings = ENGINE_MODULES[ENGINE_PUBLICS[symbol]]
@@ -6996,7 +7059,7 @@ def exit_dispatch_record_shape():
 
 def extract_absolute_leaf(blob, symbol, declarations):
     bindings = abs32_bindings(declarations)
-    if symbol in ENGINE_PUBLICS or bindings in ENGINE_OPERANDS:
+    if symbol in ENGINE_PUBLICS or symbol in ENGINE_FLAT_PUBLICS or bindings in ENGINE_OPERANDS:
         return extract_engine_module(blob, symbol, bindings)
     if symbol in DOS_PUBLICS or bindings in DOS_OPERANDS:
         return extract_dos_service(blob, symbol, bindings)

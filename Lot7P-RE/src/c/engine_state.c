@@ -125,3 +125,8 @@ int lot7p_channel_volume_tables[4][256];
 /* AudioLib track list and live count. */
 struct midi_track *lot7p_midi_tracks;
 unsigned lot7p_midi_active_tracks;
+
+/* Shared timer counters and the unaligned clocks in the serial prefix. */
+long lot7p_profile_counts[10], lot7p_frame_count;
+volatile unsigned long lot7p_tick;
+struct serial_time *lot7p_last_receive, *lot7p_serial_tick;

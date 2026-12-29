@@ -19,32 +19,39 @@ class NativeEngine(unittest.TestCase):
         required = {b.symbol for _, units in native.UNITS.values() for stem in units.values()
                     if stem in omf.ENGINE_MODULES for b in omf.ENGINE_MODULES[stem][1]
                     if getattr(b, "kind", "abs32") == "abs32"}
+        required.update(b.symbol for _, units in native.UNITS.values() for stem in units.values()
+                        if stem in omf.ENGINE_FLAT_UNITS for b in omf.ENGINE_FLAT_UNITS[stem].bindings)
         audio = [omf.GAME_AUDIO[name] for name in (*omf.DMA_PAIR, "mix_audio_samples", "start_sample_channel")]
         audio.extend(omf.AUDIO_SERVICES[name] for name in ("load_sample_file", "audio_library_2b550"))
         required.update(b.symbol for _, bindings, _, _ in audio for b in bindings if b.kind == "abs32")
         self.assertEqual(set(expected), required)
+        self.assertEqual(expected["_lot7p_profile_counts"], 0x1030)
+        self.assertEqual(expected["_lot7p_tick"], 0xb1ff8)
+        self.assertEqual(expected["_lot7p_frame_count"], 0xb1ffc)
+        self.assertEqual(expected["_lot7p_serial_tick"], 0xb20e8)
+        self.assertEqual(expected["_lot7p_last_receive"], 0xb20ec)
         self.assertEqual(expected["_lot7p_channel_steps"], 0)
-        self.assertEqual(expected["_lot7p_channel_lengths"], 12336)
+        self.assertEqual(expected["_lot7p_channel_lengths"], 12376)
         self.assertEqual(expected["_lot7p_channel_volume_tables"], 16)
         self.assertEqual(expected["_lot7p_channel_positions"], 4112)
         self.assertEqual(expected["_lot7p_channel_ends"], 4128)
-        self.assertEqual(expected["_lot7p_effect_remap"], 0x2b420)
+        self.assertEqual(expected["_lot7p_effect_remap"], 0x2b448)
         self.assertEqual(native.STATE["_lot7p_effect_remap"], 4096)
-        self.assertEqual(expected["_lot7p_sine"], 0x30420)
-        self.assertEqual(expected["_lot7p_walls"], 0x89fc8)
-        self.assertEqual(expected["_lot7p_sectors"], 0xa9fc8)
-        self.assertEqual(expected["_lot7p_sector_count"], 0xb31ba)
-        self.assertEqual(expected["_lot7p_audio_dma_cursor"], 0xb2008)
-        self.assertEqual(expected["_lot7p_audio_dma_end"], 0xb200c)
-        self.assertEqual(expected["_lot7p_sample_cache"], 0xb1fd0)
-        self.assertEqual(expected["_lot7p_midi_active_tracks"], 0xb1fc8)
-        self.assertEqual(expected["_lot7p_midi_tracks"], 0xb1fcc)
-        self.assertEqual(expected["_lot7p_channel_names"], 0xb1fd4)
-        self.assertEqual(expected["_lot7p_audio_device"], 0xb31cd)
-        self.assertEqual(expected["_lot7p_dsp_base_port"], 0xb31a6)
-        self.assertEqual(expected["_lot7p_tile_file_offset"], 0x847c8)
-        self.assertEqual(expected["_lot7p_real_mode_registers"], 0xb2114)
-        self.assertEqual(expected["_lot7p_network_regs"], 0xb2146)
+        self.assertEqual(expected["_lot7p_sine"], 0x30448)
+        self.assertEqual(expected["_lot7p_walls"], 0x89ff0)
+        self.assertEqual(expected["_lot7p_sectors"], 0xa9ff0)
+        self.assertEqual(expected["_lot7p_sector_count"], 0xb31f2)
+        self.assertEqual(expected["_lot7p_audio_dma_cursor"], 0xb2038)
+        self.assertEqual(expected["_lot7p_audio_dma_end"], 0xb203c)
+        self.assertEqual(expected["_lot7p_sample_cache"], 0xb2000)
+        self.assertEqual(expected["_lot7p_midi_active_tracks"], 0xb1ff0)
+        self.assertEqual(expected["_lot7p_midi_tracks"], 0xb1ff4)
+        self.assertEqual(expected["_lot7p_channel_names"], 0xb2004)
+        self.assertEqual(expected["_lot7p_audio_device"], 0xb3205)
+        self.assertEqual(expected["_lot7p_dsp_base_port"], 0xb31de)
+        self.assertEqual(expected["_lot7p_tile_file_offset"], 0x847f0)
+        self.assertEqual(expected["_lot7p_real_mode_registers"], 0xb214c)
+        self.assertEqual(expected["_lot7p_network_regs"], 0xb217e)
         self.assertEqual(native.STATE["_lot7p_slot_to_node"], 17 * 2)
         self.assertFalse(any(tag in (0xa1, 0x9d) for tag, _ in records))
         omf.check_legacy_flat_records(module(records), records, native.STATE_HEADERS)
@@ -58,11 +65,11 @@ class NativeEngine(unittest.TestCase):
     def test_packet_and_geometry_storage(self):
         offsets = native.state_symbols()
         for public, offset, width in (
-                ("clip_x1", 0x1030, 512 * 4), ("sector_stack", 0x27540, 256 * 2),
-                ("view_angles", 0x27740, 320 * 2), ("scan_left", 0xb040, 4096 * 4),
-                ("scan_right", 0x23040, 4096 * 4), ("scan_count", 0xb31a8, 2),
-                ("packet_offsets", 0x28ae0, 64 * 4), ("packet_sequence", 0xb205c, 4),
-                ("send_tail", 0xb20d0, 4), ("serial_stop", 0xb31ce, 1)):
+                ("clip_x1", 0x1058, 512 * 4), ("sector_stack", 0x27568, 256 * 2),
+                ("view_angles", 0x27768, 320 * 2), ("scan_left", 0xb068, 4096 * 4),
+                ("scan_right", 0x23068, 4096 * 4), ("scan_count", 0xb31e0, 2),
+                ("packet_offsets", 0x28b08, 64 * 4), ("packet_sequence", 0xb208c, 4),
+                ("send_tail", 0xb2108, 4), ("serial_stop", 0xb3206, 1)):
             name = "_lot7p_" + public
             self.assertEqual((offsets[name], native.STATE[name]), (offset, width))
 

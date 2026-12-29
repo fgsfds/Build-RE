@@ -1,6 +1,7 @@
 """GF1 banked addresses, packed voices and port calls from Watcom 10.5."""
 
 from copy import deepcopy
+from hashlib import sha256
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -17,20 +18,36 @@ import verify_native as native
 from test_c_note_field import module
 
 
+def synth_fixture():
+    """Only the IRQ guards and near call sites matter for these object tests."""
+    code = bytearray(168)
+    code[69:72] = b"\x66\x9c\xfa"
+    code[157:159] = b"\x66\x9d"
+    for site in (72, 131, 152):
+        code[site] = 0xe8
+    return bytes(code)
+
+
 class GravisModules(unittest.TestCase):
     def test_card_driver_omf_symbols_and_companions(self):
         self.assertEqual(qc.GF1_LAYOUT.keys(), omf.GF1_PUBLICS.keys())
         for stem, public in omf.GF1_PUBLICS.items():
             with self.subTest(public=public):
                 entry = build_c.REPLACEMENTS[f"src/game/{stem}.asm"]
-                shape = omf.gf1_record_shape(public)
-                fragment = build_c.extract_compiled(module(shape), entry)
                 code, bindings, tail = omf.GF1_MODULES[public]
+                if public == omf.GF1_SYNTH_VOLUME:
+                    code = synth_fixture()
+                    pin = omf.CodeDigest(len(code), sha256(code).hexdigest())
+                    self.enterContext(patch.dict(omf.GF1_MODULES, {public: (pin, bindings, tail)}))
+                    entry = build_c.gf1_entry(public)
+                shape = omf.gf1_record_shape(public, code)
+                fragment = build_c.extract_compiled(module(shape), entry)
                 self.assertEqual(omf.template_bytes(fragment), code)
                 self.assertEqual(getattr(fragment, "bindings", ()), bindings)
                 self.assertEqual(len(fragment), qc.GF1_LAYOUT[stem][1])
                 loop = (public in (*omf.GF1_MEMORY, *omf.GF1_IRQ, omf.GF1_VOICE_INIT, omf.GF1_DMA_WAIT,
-                                   omf.GF1_NOTE_INIT, omf.GF1_BEND, omf.GF1_VIBRATO_TICK, omf.GF1_SCALE_NOTE,
+                                   omf.GF1_NOTE_INIT, omf.GF1_BEND, omf.GF1_SYNTH_VOLUME,
+                                   omf.GF1_VIBRATO_TICK, omf.GF1_SCALE_NOTE,
                                    omf.GF1_VOICE_STATUS, omf.GF1_NOTE_STATUS, omf.GF1_WAIT_NOTE_VOICE,
                                    omf.GF1_STOP_NOTE, omf.GF1_SUSTAIN, omf.GF1_FORGET_PATCH, omf.GF1_SILENCE_CHANNEL,
                                    omf.GF1_PATCH_READ, omf.GF1_UPLOAD, omf.GF1_DOWN, omf.GF1_RESET, omf.GF1_DISPATCH,
@@ -57,8 +74,63 @@ class GravisModules(unittest.TestCase):
                             with self.assertRaises(ValueError):
                                 build_c.extract_compiled(module(shape), changed)
 
+    def test_synth_volume_needs_both_curve_reads_and_the_startup_fill(self):
+        blob = bytearray(4096)
+        curve, levels = 0x3468, 0xf5d7c
+        records = []
+        for site, opcode, target, width in ((81, b"\x8a\x80", curve, 2), (117, b"\x8a\x92", curve, 2),
+                                            (2151, b"\xb8", levels, 4)):
+            blob[site-len(opcode):site+4] = opcode + target.to_bytes(4, "little")
+            records.append((site, 2, target, width))
+
+        def check(rows):
+            qc.gf1_volume_fields(blob, [rows], 0, 0, 2000, curve, levels)
+
+        check(records)
+        for i, (site, obj, target, width) in enumerate(records):
+            blob[site-1] ^= 1
+            with self.assertRaises(ValueError):
+                check(records)
+            blob[site-1] ^= 1
+            for wrong in ((site, obj, target, 6 - width), (site, obj, target + 1, width), (site, 1, target, width)):
+                with self.assertRaises(ValueError):
+                    check(records[:i] + [wrong] + records[i+1:])
+
+    def test_synth_volume_rejects_substitute_code_and_displaced_tail(self):
+        public = omf.GF1_SYNTH_VOLUME
+        source = "src/game/music_operation_31d34.asm"
+        entry = build_c.REPLACEMENTS[source]
+        self.assertEqual(entry, build_c.gf1_entry(public))
+        self.assertEqual(entry["inline_ranges"], [[69, 3], [157, 2]])
+        self.assertEqual(build_c.c_byte_kinds(entry).count(1), 163)
+        pin, bindings, tail = omf.GF1_MODULES[public]
+        self.assertEqual((pin.size, tail), (168, "lot7p_synth_volume_end_"))
+        self.assertEqual([(b.offset, b.define) for b in bindings], [
+            (28, "MUSIC_RUNTIME_FLAG"), (37, "STATE_3468"), (65, "STATE_F5D7C"),
+            (73, "VOICE_ENTER_CRITICAL"), (78, "MUSIC_CHANNELS"), (110, "STATE_F5B3C"),
+            (132, "MUSIC_OPERATION_317A8"), (144, "STATE_F5DA0"), (153, "VOICE_LEAVE_CRITICAL")])
+        candidate = synth_fixture()
+        with self.assertRaises(ValueError):
+            omf.gf1_record_shape(public, candidate)
+        synthetic = omf.CodeDigest(len(candidate), sha256(candidate).hexdigest())
+        with patch.dict(omf.GF1_MODULES, {public: (synthetic, bindings, tail)}):
+            shape = omf.gf1_record_shape(public, candidate)
+            self.assertEqual(omf.extract_gf1(module(shape), public, bindings).data, candidate)
+            self.assertEqual([len(body) - 5 for tag, body in shape if tag == 0xa1], [148, 27])
+            for i, (tag, body) in enumerate(shape):
+                if tag == 0xa1:
+                    for site in (5, len(body) - 1):
+                        bad = shape.copy()
+                        bad[i] = tag, body[:site] + bytes([body[site] ^ 1]) + body[site+1:]
+                        with self.assertRaises(ValueError):
+                            omf.extract_gf1(module(bad), public, bindings)
+        with self.assertRaises(ValueError):
+            omf.extract_gf1(module(shape), public, bindings)
+
     def test_irq_exclusion_and_only_the_placed_bytes_count(self):
         for public, (code, _, _) in omf.GF1_MODULES.items():
+            if public == omf.GF1_SYNTH_VOLUME:
+                code = synth_fixture()
             entry = build_c.gf1_entry(public)
             source = (build_c.ROOT / entry["source"]).read_bytes()
             headers = [h for _, _, h in build_c.header_inputs(entry)]

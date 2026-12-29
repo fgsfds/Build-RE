@@ -13,6 +13,7 @@ from omf_leaf import (FLI_UNITS, fli_bindings, PITCH_UNITS, DMA_PORT_UNITS, FX_D
                       AUDIO_SERVICES, AUDIO_SERVICE_HEADERS, AUDIO_SERVICE_SWITCHES,
                       DMA_PAIR, GAME_AUDIO, GAME_AUDIO_HEADERS,
                       GF1_NOTE_INIT, GF1_SCALE_NOTE, GF1_NOTE_LOOPS, GF1_MODULES, GF1_HEADERS,
+                      CodeDigest, GF1_SYNTH_VOLUME,
                       GF1_BEND, GF1_CALC_VIBRATO, GF1_VIBRATO_TICK, GF1_CALC_FC, GF1_STOP_NOTE_VOICE,
                       GF1_VOICE_STATUS, GF1_NOTE_STATUS, GF1_WAIT_NOTE_VOICE, GF1_STOP_NOTE,
                       GF1_SUSTAIN, GF1_NOTE_HANDLER, GF1_FORGET_PATCH, GF1_SILENCE_CHANNEL,
@@ -31,7 +32,8 @@ from omf_leaf import (FLI_UNITS, fli_bindings, PITCH_UNITS, DMA_PORT_UNITS, FX_D
                       GF1_IRQ_SET, GF1_IRQ_REMOVE, GF1_PATCH_READ, GF1_UPLOAD,
                       GF1_XFER_SETUP, GF1_XFER_START, GF1_XFER_NEXT, GF1_IRQ, GF1_MEMORY,
                       GF1_MEM_INIT, GF1_MEM_ALLOC, GF1_MEM_FREE, GF1_MEM_AVAIL, GF1_MEM_LARGEST,
-                      MOUSE_UNITS, SPACEWARE_UNITS, PROLOGUE_UNITS, SUPPORT_UNITS, SUPPORT_EXPORTS, NUMERIC_LEAVES, MATH_UNITS, MATH_EXPORTS, ENGINE_MODULES, ENGINE_HEADERS, ENGINE_EXPORTS, ENGINE_MIXED,
+                      MOUSE_UNITS, SPACEWARE_UNITS, PROLOGUE_UNITS, SUPPORT_UNITS, SUPPORT_EXPORTS, NUMERIC_LEAVES, MATH_UNITS, MATH_EXPORTS,
+                      ENGINE_MODULES, ENGINE_FLAT_UNITS, ENGINE_HEADERS, ENGINE_EXPORTS, ENGINE_MIXED,
                       DOS_SERVICES, OPTION_LOOKUPS, Abs32Binding, Mixed32Binding, VOICE_MEMORY_MODULES, VOICE_WRITE_PUBLIC, VOICE_READ_PUBLIC, VOICE_IDLE_PUBLIC,
                       VOICE_PORT_MODULES, VOICE_PORT_READ, VOICE_PORT_WRITE, VOICE_MIXED_MODULES,
                       VOICE_RELEASE, VOICE_PRIORITY, declared_external_operands, rel32_bindings,
@@ -206,6 +208,12 @@ def math_entry(stem):
 
 
 def engine_entry(stem):
+    if stem in ENGINE_FLAT_UNITS:
+        unit = ENGINE_FLAT_UNITS[stem]
+        return dict(source=f"src/c/{stem}.c", symbol=unit.publics[0][0], size=unit.size,
+                    sha256=unit.digest, profile="watcom-9.5b-default",
+                    headers=[f"src/c/{name}" for name in unit.headers],
+                    abs32=declared_external_operands(unit.bindings))
     code, bindings = ENGINE_MODULES[stem]
     entry = dict(source=f"src/c/{stem}.c", symbol=next(iter(ENGINE_EXPORTS[stem])), size=len(code),
                  sha256=hashlib.sha256(code).hexdigest(), profile="watcom-9.5b-default")
@@ -412,6 +420,7 @@ def voice_entry(symbol):
 
 GF1_GUARDS = {
     GF1_BEND: (15, 198),
+    GF1_SYNTH_VOLUME: (69, 157),
     GF1_CALC_FC: (9, 52),
     GF1_STOP_NOTE_VOICE: (8, 314),
     GF1_VOICE_STATUS: (19, 86, 135, 149),
@@ -449,8 +458,12 @@ GF1_GUARDS = {
 def gf1_entry(public):
     code, bindings, _ = GF1_MODULES[public]
     name = GF1_SHARED_SOURCE.get(public, public[len("lot7p_"):-1])
+    if isinstance(code, CodeDigest):
+        size, digest = code.size, code.digest
+    else:
+        size, digest = len(code), hashlib.sha256(code).hexdigest()
     entry = dict(source=f"src/c/{name}.c", symbol=public, profile="watcom-10.5-gf1",
-                 size=len(code), sha256=hashlib.sha256(code).hexdigest())
+                 size=size, sha256=digest)
     if public in (*GF1_NOTE_LOOPS, *GF1_MEMORY, *GF1_IRQ, GF1_VOICE_INIT, GF1_DMA_WAIT, GF1_PATCH_READ, GF1_UPLOAD,
                   GF1_DOWN, GF1_RESET, GF1_DISPATCH, GF1_SPLIT, GF1_RESET_BUFFERS, GF1_REFILL,
                   GF1_UNLOAD_PATCH):
@@ -531,6 +544,7 @@ REPLACEMENTS = {
     "src/game/upload_fli_palette_update.asm": fli_entry("upload_fli_palette", update=True),
     "src/game/music_operation_316d0.asm": gf1_entry(GF1_NOTE_INIT),
     "src/game/music_operation_31c60.asm": gf1_entry(GF1_BEND),
+    "src/game/music_operation_31d34.asm": gf1_entry(GF1_SYNTH_VOLUME),
     "src/game/music_operation_31f4c.asm": gf1_entry(GF1_VIBRATO_TICK),
     "src/game/music_operation_320b4.asm": gf1_entry(GF1_CALC_VIBRATO),
     "src/game/music_operation_32344.asm": gf1_entry(GF1_CALC_FC),
@@ -5223,6 +5237,7 @@ REPLACEMENTS = {
     "src/game/draw_vga_line.asm": engine_entry("draw_vga_line"),
     "src/game/can_see.asm": engine_entry("can_see"),
     "src/game/report_profile.asm": engine_entry("report_profile"),
+    "src/game/timing_and_box_test.asm": engine_entry("timing_and_box_test"),
     "src/game/ipx_init.asm": engine_entry("ipx_init"),
     "src/game/serial_shutdown.asm": engine_entry("serial_shutdown"),
     "src/game/ipx_and_serial_send.asm": engine_entry("ipx_and_serial_send"),
