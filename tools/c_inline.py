@@ -51,8 +51,13 @@ REGISTER_ONLY = re.compile(
     r"|parm \[eax\] \[edx\] \[ebx\] value \[dx eax\] modify exact \[eax edx ebx ecx\]"
     r"|modify exact \[eax ebx ecx edx esi edi\]"
     r"|modify \[edx\]"
-    r"|modify exact \[eax\]"
-    r"|= parm \[(?P<reg>e[abcd]x|esi|edi|ch)\] value \[(?P=reg)\] modify exact \[\]"
+    r"|modify exact \[eax(?: edx(?: ebx)?)?\]"
+    r'|"strlen_" modify exact \[eax\]'
+    r"|= (?:value|parm) \[(?:e[ad]x|edi)\] modify exact \[\]"
+    r"|= parm \[eax\] \[edx\] modify exact \[\]"
+    r"|= parm \[ebx\] \[eax\] value \[ebx\] modify exact \[\]"
+    r"|= parm \[(?P<low>[cd])l\] value \[e(?P=low)x\] modify exact \[\]"
+    r"|= parm (?:nomemory )?\[(?P<reg>e[abcd]x|esi|edi|ch|al|bl)\] value \[(?P=reg)\] modify exact \[\]"
     r"|= parm \[edx\] value \[edx\] modify exact \[edx\]"
     r"|= parm nomemory \[dl\] value \[edx\] modify exact \[\]"
     r");[ \t]*$", re.M,

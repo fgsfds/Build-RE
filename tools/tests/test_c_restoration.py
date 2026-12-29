@@ -384,6 +384,23 @@ class CRestorationTests(unittest.TestCase):
                     self.assertTrue(c_inline.has_inline_asm(bad))
         self.assertTrue(c_inline.has_inline_asm("#pragma aux state = parm [eax] value [ebx] modify exact [];"))
 
+    def test_empty_runtime_constraints_do_not_admit_code(self):
+        for suffix in ("modify exact [eax edx ebx]", "modify exact [eax edx]",
+                       '"strlen_" modify exact [eax]', "= parm [eax] [edx] modify exact []",
+                       "= parm [ebx] [eax] value [ebx] modify exact []",
+                       "= value [edi] modify exact []", "= parm [edx] modify exact []",
+                       "= parm [cl] value [ecx] modify exact []",
+                       "= parm [dl] value [edx] modify exact []",
+                       "= parm nomemory [al] value [al] modify exact []",
+                       "= parm [bl] value [bl] modify exact []"):
+            line = "#pragma aux binding " + suffix + ";"
+            with self.subTest(line=line):
+                self.assertFalse(c_inline.has_inline_asm(line))
+                for body in ('"nop" ', "0x90 ", "\\\n", '"mov eax,ebx" '):
+                    self.assertTrue(c_inline.has_inline_asm(line.replace("modify", body + "modify")))
+        for binding in ("[cl] value [edx]", "[dl] value [ecx]", "[eax] [edx] value [edx]"):
+            self.assertTrue(c_inline.has_inline_asm(f"#pragma aux f = parm {binding} modify exact [];"))
+
     def test_external_name_only_is_not_an_inline_body(self):
         alias = '#pragma aux cinema "track_";'
         self.assertFalse(c_inline.has_inline_asm(alias))

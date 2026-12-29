@@ -9,27 +9,27 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 106,609 | 112,124 | 105,822 |
-| ASM to reconstruct | 325,163 | 323,856 | 320,791 |
+| Restored C | 107,318 | 112,892 | 106,531 |
+| ASM to reconstruct | 324,454 | 323,088 | 320,082 |
 | ASM to keep | 15,111 | 15,157 | 15,111 |
-| WMAKE / WLINK | 82,517 | 83,466 | 82,774 |
+| WMAKE / WLINK | 83,263 | 84,271 | 83,520 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **75.775% remains in assembly**
+Across all 1,339,744 instruction bytes, **75.612% remains in assembly**
 including inline code. The retained assembly total includes 815 inline bytes in
 each PowerSlave release and 861 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
-WMAKE / WLINK measures the overlapping share verified by the [thirty-one
+WMAKE / WLINK measures the overlapping share verified by the [thirty-three
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 3,058 for US retail, 3,083 for Exhumed
-and 3,054 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
+The native relocation counts are 3,070 for US retail, 3,095 for Exhumed
+and 3,066 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
 each have a separate program for every release. The bubble, calendar,
-engine, event, map, object and stream programs each cover two profiles.
+engine, event, map, object, stream and text programs each cover two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings).
-Of the 248,757 bytes across the releases, 236,255 also count toward C.
+Of the 251,054 bytes across the releases, 238,552 also count toward C.
 The 12,502 remaining bytes comprise 9,951 bytes of retained Build
 rasterizer assembly, 639 bytes of HMI interrupt helpers,
 1,494 inline engine bytes, 366 inline map bytes, 44 bytes of DOS clock access,
@@ -63,21 +63,21 @@ builds still use the assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) lists 117 units. It checks
-115 for each PowerSlave build and all 117 for Exhumed. In all three
-releases, 69 match as whole CODE modules. The retail input modules
+The [C verifier](../tools/c_restoration.py) lists 126 units. It checks
+124 for each PowerSlave build and all 126 for Exhumed. In all three
+releases, 78 match as whole CODE modules. The retail input modules
 and the September network module also match in full.
 Exhumed additionally matches complete `prtf`, `efgfmt`, `gtctm` and `mktime`.
 Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 108,302 | 445,051 | 106,609 |
-| Exhumed EU retail | 113,863 | 449,309 | 112,124 |
-| September 24 modified | 107,515 | 439,915 | 105,822 |
+| PowerSlave US retail | 109,085 | 445,051 | 107,318 |
+| Exhumed EU retail | 114,705 | 449,309 | 112,892 |
+| September 24 modified | 108,298 | 439,915 | 106,531 |
 
 The verifier counts the union of the matched spans. In each release
-878 bytes are tables or alignment. The [inline counts](#inline-assembly)
+952 bytes are tables or alignment. The [inline counts](#inline-assembly)
 vary by release. The README excludes both from C credit and includes
 instructions outside the primary CODE object in its denominator. Recompute
 the intersections when registrations change. Keep compiler hashes and per-unit
@@ -160,6 +160,35 @@ Both PowerSlave builds prepare the conversion buffer, formatter state
 and fallback string in that order. Loading the state before each padding
 character also matters. The 641-byte output driver and the complete
 string writer now match. The conversion body is still partial.
+
+### Integer conversion and strings
+
+Ten whole CODE modules also link in [two isolated libraries](../experiments/conventional/README.md#integer-conversion-and-strings).
+The [Deer-RE runtime](https://github.com/fgsfds/Deer-RE/tree/1a00eddddc0f5f2791ec8e26519231eec9e100ce/src/runtime)
+provided the starting point. The PowerSlave long formatter uses the
+[stack return slot from Fate-RE](https://github.com/fgsfds/Fate-RE/blob/654f092128926177df3c775d2819497e8c0e6b63/src/runtime/ltoa.c).
+[EPB-RE's comparison routine](https://github.com/fgsfds/EPB-RE/blob/57f273ec782f058ff70444af1ceb14c9e78dae83/src/runtime/stricmp.c)
+shows how Watcom folds a forwarding function onto its destination. The
+three names for case-insensitive comparison and both signed formatter
+aliases match their original public offsets.
+
+| C instructions | US and September, each | Exhumed EU |
+| --- | ---: | ---: |
+| [Decimal parsing](../src/c/rtparse.h), `atoi` and `atol` | 174 | 218 |
+| [Int formatting](../src/c/itoa.c) | 101 | 101 |
+| [Long formatting](../src/c/ltoa.c) | 100 | 101 |
+| [Case-insensitive comparison](../src/c/stricmp.c) | 57 | 71 |
+| [Length](../src/c/strlen.c) and [bounded comparison](../src/c/strncmp.c) | 66 | 66 |
+| [Bounded copy](../src/c/strncpy.c) | 37 | 37 |
+| [Delimiter map](../src/c/bits.c) and [tokenization](../src/c/strtok.c) | 211 | 211 |
+| **Total** | **746** | **805** |
+
+PowerSlave tests classification bytes directly. Exhumed widens the results
+before testing them. Both formatters keep a private [37-byte digit alphabet](../src/c/rtdigits.h)
+in CODE. The verifier compares each table and its CS-relative reference
+but excludes the 74 data bytes per release from instruction totals.
+The delimiter map uses an eight-byte bit table. The tokenizer keeps one
+private continuation pointer. Both storage contributions match in full.
 
 ### Calendar and time
 

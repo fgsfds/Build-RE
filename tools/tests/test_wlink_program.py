@@ -14,6 +14,7 @@ from check_color_link import verify_tables
 from check_controls_link import check_state
 from check_replay_link import expected_recording, expected_save, verify_outputs
 from check_calendar_link import PROFILES as CALENDAR
+from check_texts_link import MEMBERS as TEXT
 from check_streams_link import MEMBERS as STREAMS, check_output
 from omf_fixups import Fixup
 from wlink_program import check_alignment, check_archive, run_test
@@ -49,6 +50,8 @@ class SubsystemTests(unittest.TestCase):
 
     def test_archives_require_every_restored_member_in_link_order(self):
         for library, members, names in (
+            ("rttext.lib", TEXT,
+             ("atoi", "atol", "itoa", "ltoa", "stricmp", "strlen", "strncmp", "strncpy", "bits", "strtok")),
             ("rtio.lib", STREAMS, ("fopen", "flushall", "fclose", "ioexit", "allocfp")),
             ("rtcal.lib", CALENDAR["calendar"],
              ("localtim", "tzset", "time", "timeutil", "gmtime", "asctime")),

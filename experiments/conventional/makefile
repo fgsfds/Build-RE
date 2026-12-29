@@ -392,6 +392,56 @@ calend_e.exe: timete_e.obj rtcal_e.lib calend_e.lnk clib3r.lib
 calendar.exe calend_e.exe:
     wlink @$*.lnk
 
+textflags = $(rtflags) /fpc
+textobjs = itoa.obj strlen.obj strncmp.obj strncpy.obj bits.obj strtok.obj
+textps = atoi.obj atol.obj ltoa.obj stricmp.obj
+texteu = atoi_e.obj atol_e.obj ltoa_e.obj stricm_e.obj
+
+texttest.obj itoa.obj strlen.obj strncmp.obj stricmp.obj bits.obj strtok.obj ltoa.obj: makefile
+    $(cc) $*.c $(textflags) /fo=$@
+
+texttest.obj: texttest.c
+itoa.obj: itoa.c rtdigits.h
+ltoa.obj: ltoa.c rtdigits.h
+strlen.obj: strlen.c
+strncmp.obj: strncmp.c
+stricmp.obj: stricmp.c
+bits.obj: bits.c
+strtok.obj: strtok.c
+
+strncpy.obj: strncpy.c makefile
+    $(cc) $*.c $(cflags) /5r /ox /ms /r /zp1 /fo=$@
+
+atoi.obj: atoi.c
+atol.obj: atol.c
+atoi.obj atol.obj: rtparse.h makefile
+    $(cc) $*.c $(textflags) /ol /fo=$@
+
+atoi_e.obj: atoi.c rtparse.h makefile
+    $(cc) atoi.c $(textflags) /ol /dRELEASE_EU /fo=$@
+
+atol_e.obj: atol.c rtparse.h makefile
+    $(cc) atol.c $(textflags) /ol /dRELEASE_EU /fo=$@
+
+ltoa_e.obj: ltoa.c rtdigits.h makefile
+    $(cc) ltoa.c $(textflags) /dRELEASE_EU /fo=$@
+
+stricm_e.obj: stricmp.c makefile
+    $(cc) stricmp.c $(textflags) /dRELEASE_EU /fo=$@
+
+rttext.lib: $(textobjs) $(textps) makefile
+    wlib -q -n $@ $(textobjs)
+    wlib -q -b $@ $(textps)
+
+rttext_e.lib: $(textobjs) $(texteu) makefile
+    wlib -q -n $@ $(textobjs)
+    wlib -q -b $@ $(texteu)
+
+texts.exe: texttest.obj rttext.lib texts.lnk clib3r.lib
+texts_e.exe: texttest.obj rttext_e.lib texts_e.lnk clib3r.lib
+texts.exe texts_e.exe:
+    wlink @$*.lnk
+
 inp.obj outp.obj outpw.obj: makefile
     $(cc) $*.c $(rtflags) /fo=$@
 

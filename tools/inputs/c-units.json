@@ -1715,6 +1715,82 @@
       "span": "strncpy.s"
     },
     {
+      "name": "atoi",
+      "source": "atoi.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc /ol",
+      "span": {
+        "powerslave-us-retail": "atoi.s",
+        "exhumed-eu-retail": "atoi_eu.s",
+        "powerslave-1996-09-24-modified": "atoi.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "atol",
+      "source": "atol.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc /ol",
+      "span": {
+        "powerslave-us-retail": "atol.s",
+        "exhumed-eu-retail": "atol_eu.s",
+        "powerslave-1996-09-24-modified": "atol.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "itoa",
+      "source": "itoa.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": "itoa.s"
+    },
+    {
+      "name": "ltoa",
+      "source": "ltoa.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "powerslave-us-retail": "ltoa.s",
+        "exhumed-eu-retail": "ltoa_eu.s",
+        "powerslave-1996-09-24-modified": "ltoa.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "strncmp",
+      "source": "strncmp.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": "strncmp.s"
+    },
+    {
+      "name": "stricmp",
+      "source": "stricmp.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "powerslave-us-retail": "stricmp.s",
+        "exhumed-eu-retail": "stricmp_eu.s",
+        "powerslave-1996-09-24-modified": "stricmp.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "strlen",
+      "source": "strlen.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": "strlen.s"
+    },
+    {
+      "name": "bits",
+      "source": "bits.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": "bits.s",
+      "verify_storage": true
+    },
+    {
+      "name": "strtok",
+      "source": "strtok.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": "strtok.s",
+      "verify_storage": true
+    },
+    {
       "name": "nmsize",
       "source": "nmsize.c",
       "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",

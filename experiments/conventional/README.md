@@ -1,6 +1,6 @@
 # Conventional Watcom build
 
-The [makefile](makefile) builds thirty-one DOS/4G targets.
+The [makefile](makefile) builds thirty-three DOS/4G targets.
 WCC386 and Turbo Assembler produce relocatable OMF objects. WLINK uses ordered
 response files to place them and emit the LE fixups. The build uses
 only source, the historical tools and the vendor runtime for the
@@ -32,6 +32,8 @@ the default for all three releases.
 | [September objects](objsept.lnk) | 2,023 | 119 |
 | [PowerSlave streams](streams.lnk), US and September | 1,285 | 22 |
 | [Exhumed streams](streame.lnk) | 1,375 | 22 |
+| [PowerSlave text](texts.lnk), US and September | 746 | 12 |
+| [Exhumed text](texts_e.lnk) | 805 | 12 |
 | [PowerSlave calendar](calendar.lnk), US and September | 2,572 | 43 |
 | [Exhumed calendar](calend_e.lnk) | 3,398 | 67 |
 | [MACT services](scripts.lnk), excluding shared CRC | 11,231 | 331 |
@@ -43,9 +45,9 @@ the default for all three releases.
 | [September CD audio](cdsept.lnk) | 3,884 | 185 |
 | [Retail map](automap.lnk) | 2,133 | 71 |
 | [September map](mapsept.lnk) | 2,172 | 71 |
-| **US retail** | **82,517** | **3,058** |
-| **Exhumed retail** | **83,466** | **3,083** |
-| **September release** | **82,774** | **3,054** |
+| **US retail** | **83,263** | **3,070** |
+| **Exhumed retail** | **84,271** | **3,095** |
+| **September release** | **83,520** | **3,066** |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -73,6 +75,7 @@ files listed in [tools.json](tools.json) by basename, except for
 | `cdus.exe`, `cdeu.exe`, `cdsept.exe` | `cdaudio.c` | [cdus.lnk](cdus.lnk), [cdeu.lnk](cdeu.lnk), [cdsept.lnk](cdsept.lnk), [cdtest.c](cdtest.c), `H\dos.h`, `H\i86.h`, `H\stdio.h`, `H\string.h`, `clib3r.lib` |
 | `settings.exe`, `setsept.exe` | `config.c`, `config.h`, `keyboard.c`, `keyboard.h`, `control.c`, `control.h`, `util_lib.c`, `file_lib.c`, `file_lib.h`, `scriplib.c`, `scriplib.h` | [settings.lnk](settings.lnk), [setsept.lnk](setsept.lnk), [cfgtest.c](cfgtest.c), `clib3r.lib`, `H\dos.h`, `H\i86.h`, `H\conio.h`, `H\string.h`, `H\time.h`, `H\stdio.h`, `H\stdarg.h`, `LIB386\math387r.lib`, `LIB386\DOS\emu387.lib` |
 | `scripts.exe` | `zone.c`, `wad.c`, `util_lib.c`, `scriplib.c`, `mactrand.c`, `file_lib.c`, `crc.c`, `crc16.c` and matching headers except for `util_lib` and `crc16` | [scripts.lnk](scripts.lnk), [sctest.c](sctest.c), [Apogee table](../../tools/inputs/apogee-random/_rt_rand.h), `H\malloc.h`, `H\dos.h`, `H\i86.h`, `H\conio.h`, `H\string.h`, `H\stdarg.h`, `clib3r.lib`, `LIB386\math387r.lib`, `LIB386\DOS\emu387.lib` |
+| `texts.exe`, `texts_e.exe` | `atoi.c`, `atol.c`, `itoa.c`, `ltoa.c`, `stricmp.c`, `strlen.c`, `strncmp.c`, `strncpy.c`, `bits.c`, `strtok.c`, `rtparse.h`, `rtdigits.h` | [texts.lnk](texts.lnk), [texts_e.lnk](texts_e.lnk), [texttest.c](texttest.c), `clib3r.lib` |
 | `calendar.exe`, `calend_e.exe` | `localtim.c`, `tzset.c`, `time.c`, `gtctm.c` and `mktime.c` (Exhumed only), `timeutil.c`, `gmtime.c`, `asctime.c`, `rttime.h` | [calendar.lnk](calendar.lnk), [calend_e.lnk](calend_e.lnk), [timetest.c](timetest.c), `clib3r.lib` |
 | `streams.exe`, `streame.exe` | `fopen.c`, `fclose.c`, `ioexit.c`, `flushall.c`, `allocfp.c`, `rtstream.h` | [streams.lnk](streams.lnk), [streame.lnk](streame.lnk), [iotest.c](iotest.c), `clib3r.lib` |
 | `replay.exe` | `record.c`, `record.h`, `save.c`, `save.h`, `build95.h` | [replay.lnk](replay.lnk), [rtest.c](rtest.c), `H\stdio.h`, `clib3r.lib` |
@@ -81,7 +84,7 @@ files listed in [tools.json](tools.json) by basename, except for
 | `xmidi.exe` | `ailxmidi.c`, `ailxmidi.h` | [xmidi.lnk](xmidi.lnk), [xmitest.c](xmitest.c), `H\stdlib.h`, `H\string.h`, `clib3r.lib` |
 
 Copy the [verified vendor library](../../docs/RUNTIME-CONST-ALIGNMENT.md#archived-declarations-and-complete-contents)
-as `clib3r.lib` for the thirty runnable targets. Copy their Watcom 10.0 GA
+as `clib3r.lib` for the thirty-two runnable targets. Copy their Watcom 10.0 GA
 headers and the assembler for the engine and HMI targets by basename. Mount the isolated directory as drive
 C in [DOSBox Staging](../../docs/RESTORATION-WORKFLOW.md#compiler-environment).
 Run the desired WMAKE command after setting the environment.
@@ -113,6 +116,8 @@ wmake -h mapsept.exe
 wmake -h cdus.exe
 wmake -h cdeu.exe
 wmake -h cdsept.exe
+wmake -h texts.exe
+wmake -h texts_e.exe
 wmake -h calendar.exe
 wmake -h calend_e.exe
 wmake -h streams.exe
@@ -159,6 +164,8 @@ python -B tools/check_map_link.py --target mapsept --build "work/mapsept-$fresh"
 python -B tools/check_cdaudio_link.py --build "work/cdus-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_cdaudio_link.py --target cdeu --build "work/cdeu-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_cdaudio_link.py --target cdsept --build "work/cdsept-$fresh" --watcom $watcom --dosbox $dosbox --run-test
+python -B tools/check_texts_link.py --build "work/texts-$fresh" --watcom $watcom --dosbox $dosbox --run-test
+python -B tools/check_texts_link.py --target texts_e --build "work/texts_e-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_calendar_link.py --build "work/calendar-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_calendar_link.py --target calend_e --build "work/calend_e-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_streams_link.py --build "work/streams-$fresh" --watcom $watcom --dosbox $dosbox --run-test
@@ -317,6 +324,21 @@ The tests retain input stacking, recording and playback, controls,
 counter wraparound and disconnect checks where applicable. The first
 retail stack slot starts 11 bytes before the public symbol, so its test
 starts with one entry present. September uses slot zero directly.
+
+### Integer conversion and strings
+
+The [text checker](../../tools/check_texts_link.py) verifies ten consecutive
+[Watcom modules](../../docs/C-RESTORATION-PROGRESS.md#integer-conversion-and-strings)
+in `rttext.lib` and `rttext_e.lib`. Each archive starts with six common
+objects. WLIB then adds four profile-specific objects in a second command
+to fit the DOS command line. WLINK extracts them in reference order from
+the test driver. The checker verifies the public aliases, four calls,
+twelve native CODE relocations and both private digit tables.
+
+The [driver](texttest.c) compares conversion results independently, keeping
+the vendor comparison routine out of the restored group. It covers minimum
+signed values, nondecimal bases, high bytes, bounded copies, all 32 bytes
+of the delimiter map and tokenization with a changing separator set.
 
 ### Calendar and other subsystems
 
@@ -555,7 +577,7 @@ They are test dependencies only.
 
 ## Runtime and layout
 
-The thirty standalone tests link Watcom's `clib3r.lib` conventionally.
+The thirty-two standalone tests link Watcom's `clib3r.lib` conventionally.
 The CRT supplies `_cstart_` and a 4 KiB stack. Only the matching instructions
 in the first table receive credit. The [full builds](../../docs/C-RESTORATION-PROGRESS.md#measured-coverage)
 consume no precompiled code.
@@ -584,6 +606,8 @@ consume no precompiled code.
 | `settings.exe` | 50,046 | 14,563 | 1,116 | 34,367 |
 | `setsept.exe` | 49,934 | 14,458 | 1,106 | 34,370 |
 | `scripts.exe` | 48,686 | 11,475 | 2,379 | 34,832 |
+| `texts.exe` | 8,188 | 820 | 1,305 | 6,063 |
+| `texts_e.exe` | 8,236 | 879 | 1,305 | 6,052 |
 | `calendar.exe` | 10,771 | 2,572 | 1,435 | 6,764 |
 | `calend_e.exe` | 11,155 | 3,398 | 1,517 | 6,240 |
 | `streams.exe` | 8,559 | 1,285 | 564 | 6,710 |
@@ -598,7 +622,7 @@ contributions with the map, checks symbolic call destinations and validates
 the LE sites, classes, widths, targets and signed addends. Compact DGROUP
 placements can shorten the stored target field to 16 bits. The relocated
 operand is still 32 bits. The C verifier independently checks each release's
-original field widths and addresses. All thirty-one targets use two LE objects.
+original field widths and addresses. All thirty-three targets use two LE objects.
 The full releases require three, including the real-mode handler.
 
 Independent fresh builds reproduced these complete files. OMF dependency
@@ -629,6 +653,8 @@ timestamps and record checksums can vary.
 | `settings.exe` | 84,022 | `2fa216f0c72387ec330b1e77cc2a5707bdba4dd525f4f3df6b757ffd6adb23f9` |
 | `setsept.exe` | 83,482 | `12af9e15d1c7a3e0245d52d51d6878e6e1b207488fd8fda6fcbb19e148cbcc94` |
 | `scripts.exe` | 77,748 | `4c9f9de65769a0e25bd023a89d1d01a8f87f97ed3f933e0769bf25636b627da4` |
+| `texts.exe` | 22,398 | `b7bb260815482be520453c4f41ebd0837bd1ee0365c980ace68ea03cc87219f9` |
+| `texts_e.exe` | 26,494 | `4b20c20e44602e8b2db413f296c36fcf675d3e34f6961b3b29250a59d301f214` |
 | `calendar.exe` | 26,490 | `4783635ca5ab9c18e18d538a982562d273fcf876980b1a716a3f267eb302e6cb` |
 | `calend_e.exe` | 27,006 | `077c49db53cba2733bb359e3a3b409a5afe19c59f2662615568f54e979959aae` |
 | `streams.exe` | 25,472 | `42c1cc9a5c6a2acf0159d531cc9340ee1368386c8aa1e0bcb94828f75dac96e8` |
