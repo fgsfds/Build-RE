@@ -16,7 +16,7 @@ from rdh import Image, OBJECTS, ROOT, TARGET
 from verify_control import (ALIGNMENTS, AUDIO_CONTROL, CODE, COPYBUFBYTE, C_CODE_PATCHES,
                             C_FRAME_SLOT_PATCHES, C_COMPILE_INCLUDE_FILES,
                             C_PADDING_SYMBOLS, C_SYMBOL_BINDINGS, GAME_GUARD_OVERLAPS, GAME_INLINE_KERNELS,
-                            PREMAP_INCLUDES, PREMAP_SOURCES, PREMAP_UNITS)
+                            MMULTI_DELIMITERS, PREMAP_INCLUDES, PREMAP_SOURCES, PREMAP_UNITS)
 
 
 # Native clear primitives and their overlap with already-guarded instructions.
@@ -758,6 +758,12 @@ def report(executable):
             if blob[start:start + len(table)] != table:
                 raise ValueError("MemCheck stack metric dispatch data no longer matches")
             embedded_data = len(table)
+            data += embedded_data
+        if name == "init_multiplayers":
+            start = image.file_offset(address)
+            if blob[start:start + len(MMULTI_DELIMITERS)] != MMULTI_DELIMITERS:
+                raise ValueError("Multiplayer delimiter data no longer matches")
+            embedded_data = len(MMULTI_DELIMITERS)
             data += embedded_data
         if name == "animate_sprites":
             # Watcom places its seven-way switch table before the function.

@@ -228,6 +228,11 @@ file game\cdfind.obj
 file game\cdcheck.obj
 file game\cdtext.obj
 file game\cddef.obj
+file game\netinit.obj
+file game\logoff.obj
+file game\sendpkt.obj
+file game\dopkts.obj
+file game\multifn.obj
 file game\netdone.obj
 file game\logon.obj
 file game\outsize.obj
@@ -285,6 +290,8 @@ file game\gamedef.obj
 file game\cfgstate.obj
 file game\inputdef.obj
 file game\pktdef.obj
+file game\pkttext.obj
+file game\pktvars.obj
 file game\huntdef.obj
 file game\huntdata.obj
 file game\scordata.obj

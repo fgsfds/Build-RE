@@ -250,6 +250,16 @@ indices, actor script pointer, gravity and three level settings.
 The nearest-player search uses the local index at data offset `0xcf65e` in
 single-player mode. Multiplayer checks the connected players' live sprites.
 
+[Packet storage](../src/packet_bss.c) reserves another 33,620 bytes.
+Check the 14 labels against their individual data offsets, including the
+two 16 by 256 tables of shorts and the 16 KiB byte ring. Leave the eight
+bytes after the driver pointer at `0xcf64c` unassigned. The two initialized
+objects hold the packet defaults and [driver strings](../src/packet_text.c).
+
+Watcom places the four bytes of the local delimiter array at file offset
+`0x2fdf0` in CODE. Check the reference to the array separately from the
+entry at `0x2fdf4`. Only the instructions count toward coverage.
+
 Check every symbol boundary against its declared size. Each original
 range must fit entirely past the file-backed pages in LE object three.
 The independent link can place these variables in a different order.

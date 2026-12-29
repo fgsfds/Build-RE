@@ -5696,7 +5696,7 @@ CODE_LAYOUT = (
     watcom_align("cdrom_stub_2fde0_padding", 0x2fde7),
     ("cdrom_stub_2fde8", 0x2fde8, 7, {}),
     link_align("cdrom_stub_2fde8_padding", 0x2fdef, 4),
-    ("init_multiplayers", 0x2fdf4, 320, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
+    ("init_multiplayers", 0x2fdf0, 324, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2fe00, 3, 0xcf65c), (0x2fe05, 1, 0x1fdf0), (0x2fe26, 3, 0xcf55c),
         (0x2fe2c, 3, 0xcf5ac), (0x2fe32, 3, 0xcf5ec), (0x2fe39, 3, 0xc6e9e),
@@ -15412,21 +15412,20 @@ C_SYMBOL_BINDINGS = {
     },
     "init_multiplayers": {
         "_numplayers": (3, 0xcf65c),
-        "_network_delimiters": (1, 0x1fdf0),
         "init_crc_": (1, 0x1ff34),
         "_incnt": (3, 0xcf560),
         "_outcntplc": (3, 0xcf5b0),
         "_outcntend": (3, 0xcf5f0),
         "_bakpacketlen": (3, 0xc6ea0),
-        "_arg_count": (3, 0xabc4),
-        "_arg_values": (3, 0xabc8),
-        "split_argument_": (1, 0x512ab),
+        "__argc": (3, 0xabc4),
+        "__argv": (3, 0xabc8),
+        "strtok_": (1, 0x512ab),
         "_network_option": (3, 0x3a94),
-        "compare_argument_": (1, 0x4ac26),
+        "stricmp_": (1, 0x4ac26),
         "_myconnectindex": (3, 0xcf65e),
         "_connecthead": (3, 0xcf658),
         "_connectpoint2": (3, 0xcf540),
-        "parse_long_": (1, 0x501e1),
+        "atol_": (1, 0x501e1),
         "_gcom": (3, 0xcf64c),
         "_totalclock": (3, 0x216f7c),
         "_lastsendtime": (3, 0xcf500),
@@ -16867,6 +16866,8 @@ C_COMPILE_OPTIONS = {
     "cd_text": ("/of+", "/5r", "/otexan", "/zp1"),
     "cd_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
     "input_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
+    "packet_bss": ("/of+", "/5r", "/otexan", "/zp1"),
+    "packet_text": ("/of+", "/5r", "/otexan", "/zp1"),
     "packet_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
     "hunt_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
     "mc_tree_first": ("/os", "/zp1"),
@@ -17950,7 +17951,16 @@ PREMAP_UNITS = tuple(source[:-2] for source, _ in PREMAP_SOURCES) + ("wait_for_e
 PREMAP_INCLUDES = PREMAP_SOURCES + INPUT_HEADERS + WALL_HEADERS + (("bufclear.h", "BUFCLEAR.H"),)
 
 
+MMULTI_UNITS = (
+    "init_multiplayers", "init_crc", "get_crc", "set_packet_timeout", "send_logoff",
+    "send_packet", "do_send_packets", "get_packet", "generic_multi_function",
+)
+MMULTI_STATE = ("packet_bss", "packet_defaults", "packet_text")
+MMULTI_HEADERS = (("mmulti.h", "MMULTI.H"), ("dpmireg.h", "DPMIREG.H"))
+MMULTI_DELIMITERS = b"\\-/\0"
+
 C_COMPILE_INCLUDE_FILES = {
+    **{name: MMULTI_HEADERS for name in (*MMULTI_UNITS, *MMULTI_STATE)},
     "setupslopevlin": (("slopeset.h", "slopeset.h"),),
     "setupslopevlin2": (("slopeset.h", "slopeset.h"),),
     "setupvlineasm": (("vlsetup.h", "vlsetup.h"),),
@@ -20552,7 +20562,8 @@ GAME_STATE_LAYOUTS = {
     "game_defaults": (0xA9370, 92, 22),
     "game_configuration_defaults": (0xA94A0, 656, 23),
     "input_defaults": (0xA99D4, 16, 4),
-    "packet_defaults": (0xA9E34, 12, 3),
+    "packet_text": (0xA3A94, 16, 2),
+    "packet_defaults": (0xA9E30, 16, 4),
     "hunt_defaults": (0xAA258, 168, 12),
     "score_state": (0xAA300, 144, 14),
     "scope_state": (0xAA394, 40, 9),
@@ -20681,41 +20692,65 @@ GAME_BSS = {
     "_cd_dos_selector": (0x21EA98, 2),
     "_cd_dos_segment": (0x21EA9A, 2),
 }
-C_DATA_UNITS = (*GAME_STATE_LAYOUTS, "game_bss", "config_text", *STRING_TABLES)
+
+# The player list, CRC table and clocks already live in GAME_BSS. Leave
+# the unreferenced eight bytes after _gcom unclaimed.
+PACKET_BSS = {
+    "_bakpacketlen": (0xC6EA0, 16 * 256 * 2),
+    "_bakpacketptr": (0xC8EA0, 16 * 256 * 2),
+    "_bakpacketbuf": (0xCAEA0, 16384),
+    "_errorresendnum": (0xCEEA0, 16),
+    "_lastpacket": (0xCF2B0, 576),
+    "_errorfixnum": (0xCF4F0, 16),
+    "_incnt": (0xCF560, 16 * 4),
+    "_errorgotnum": (0xCF5A0, 16),
+    "_outcntplc": (0xCF5B0, 16 * 4),
+    "_outcntend": (0xCF5F0, 16 * 4),
+    "_regs": (0xCF630, 28),
+    "_gcom": (0xCF64C, 4),
+    "_lastpacketleng": (0xCF65A, 2),
+    "_lastpacketfrom": (0xCF660, 2),
+}
+BSS_UNITS = {"game_bss": GAME_BSS, "packet_bss": PACKET_BSS}
+C_DATA_UNITS = (*GAME_STATE_LAYOUTS, *BSS_UNITS, "config_text", *STRING_TABLES)
 
 
-def game_bss_size(compiled):
+def game_bss_size(compiled, unit="game_bss"):
     """Verify uninitialized storage without producing a file-backed span."""
+    layout = BSS_UNITS[unit]
     code, fixups, _, sections, publics = compiled
     loaded = [(i, part) for i, part in enumerate(sections) if part and part["data"]]
     if code or fixups or len(loaded) != 1:
-        raise ValueError("Unexpected code, relocation or extent in game_bss")
+        raise ValueError(f"Unexpected code, relocation or extent in {unit}")
     number, part = loaded[0]
     size = len(part["data"])
     if (part["name"] != "_BSS" or part["cls"] != "BSS"
             or len(part["initialized"]) != size or any(part["initialized"])):
-        raise ValueError("Unexpected game_bss storage")
+        raise ValueError(f"Unexpected {unit} storage")
 
     # The original groups these arrays with other globals. No byte may
     # overlap an initialized page or another reservation.
     end = OBJECTS[2].pages * 4096
-    for start, length in sorted(GAME_BSS.values()):
+    reservations = [entry for group in BSS_UNITS.values() for entry in group.values()]
+    if len(set().union(*BSS_UNITS.values())) != len(reservations):
+        raise ValueError("Overlapping game BSS names")
+    for start, length in sorted(reservations):
         if start < end or start + length > OBJECTS[2].size or length <= 0:
-            raise ValueError("Invalid original game_bss reservation")
+            raise ValueError(f"Invalid original {unit} reservation")
         end = start + length
 
-    if len(publics) != len(GAME_BSS) or {name for _, _, name in publics} != GAME_BSS.keys():
-        raise ValueError("Unexpected game_bss symbols")
+    if len(publics) != len(layout) or {name for _, _, name in publics} != layout.keys():
+        raise ValueError(f"Unexpected {unit} symbols")
     offset = 0
     for segment, position, name in sorted(publics, key=lambda entry: entry[1]):
         # Watcom aligns the user settings on a dword after the short globals.
         if name == "_ud":
             offset = (offset + 3) & ~3
         if segment != number or position != offset:
-            raise ValueError(f"Unexpected game_bss offset for {name}")
-        offset += GAME_BSS[name][1]
+            raise ValueError(f"Unexpected {unit} offset for {name}")
+        offset += layout[name][1]
     if offset != size:
-        raise ValueError("Unexpected game_bss storage length")
+        raise ValueError(f"Unexpected {unit} storage length")
     return size
 
 
@@ -20892,7 +20927,7 @@ def remaining_data():
     # Isolated initialized fields within otherwise zero-filled blocks.
     fields = (
         (0xA900C, 4, ((0x0, b'%s\n'),), ()),
-        (0xA9DD8, 92, ((0x2, b'\x01\x01\x01 \x10\x18\x0c\x0c\x0c\x18\x18\x18    '),), ()),
+        (0xA9DD8, 88, ((0x2, b'\x01\x01\x01 \x10\x18\x0c\x0c\x0c\x18\x18\x18    '),), ()),
         (0xAD2BC, 228, ((0x5F, b'\x06'), (0x66, b'\x08'), (0x6D, b'\t'), (0x74, b'\n'), (0x7B, b'\r'), (0x82, b'\x0e'), (0x89, b'\xff'), (0xB0, b'x\xba\x01'), (0xB4, b'\xe8\x03\x10'), (0xB8, b'\x10'), (0xBA, b'\x04\x04'), (0xE1, b'\x02\n'),), ((0x0, 1, 0x72236), (0x90, 1, 0x72347), (0xAC, 1, 0x7266D),)),
         (0xAD51C, 4, ((0x1, b'\x0f'),), ()),
         (0xB4848, 56, ((0xC, b'\x1a'), (0x10, b'\x1a'), (0x14, b'\x1a'), (0x1C, b'\x1a'), (0x20, b'\x1a\xff'), (0x24, b'\x1a'), (0x28, b'\x1b'),), ((0x0, 1, 0x78A03), (0x4, 1, 0x78E27), (0x8, 3, 0x8C94), (0x2C, 1, 0x78EBE), (0x30, 1, 0x72965), (0x34, 1, 0x72965),)),
@@ -20981,7 +21016,8 @@ def config_text_span(compiled):
 
 def data_spans(c_payloads):
     """Require the compiled data providers in every build profile."""
-    game_bss_size(c_payloads["game_bss"])
+    for unit in BSS_UNITS:
+        game_bss_size(c_payloads[unit], unit)
     return (*static_data_spans(), config_text_span(c_payloads["config_text"]),
             *(span for name in STRING_TABLES for span in string_table_spans(name, c_payloads[name])),
             *(game_state_span(name, c_payloads[name]) for name in GAME_STATE_LAYOUTS))
@@ -21188,7 +21224,7 @@ def static_data_spans():
     bridge_messages = (
         b"ANIMLIB_%s: Anim has not been initialized\n", b"findpage", b"loadpage",
         b"animlib.c", b"renderframe", b"drawframe", b"NumFrames", b"DrawFrame",
-        b"GetPalette", b"dpmi.c", b"net", b"mmulti.c",
+        b"GetPalette", b"dpmi.c",
     )
     bridge_strings = b"".join(message + bytes(4 - len(message) % 4) for message in bridge_messages)
     diagnostic_messages = (
@@ -21339,7 +21375,6 @@ def static_data_spans():
                        for index, target in enumerate(dispatch)}
     messages = library_messages()
     return (*code_alignment(), *remaining_data(), *game_object_defaults(),
-            ("network_delimiters", 0x2FDF0, b"\\-/\0", {}),
             ("memcheck_startup_flags", 0xAABB4, struct.pack("<I", 256), {}),
             *initialized_defaults(), *messages, *memcheck_report_data(),
             ("memcheck_tree_alignment", 0xAD3E9, bytes(3), {}),
@@ -22565,11 +22600,26 @@ def verify_game_switches(name, code, fixups, publics):
         raise ValueError(f"Unexpected {name} case destination")
 
 
+def verify_network_delimiters(code, fixups, publics):
+    """The local delimiter array is initialized from the first dword of _TEXT."""
+    local = [fix for fix in fixups if fix.target[0] != 2]
+    if (len(code) != 324 or code[:4] != MMULTI_DELIMITERS
+            or publics != [(1, 4, "init_multiplayers_")] or len(local) != 1):
+        raise ValueError("Unexpected multiplayer entry or delimiter data")
+    fix = local[0]
+    if (fix.segment != 1 or fix.offset != 21 or fix.location != 9 or fix.width != 4
+            or fix.relative or fix.displacement or fix.frame != (1, 2)
+            or fix.target != (0, 1) or code[20:25] != b"\xa1\0\0\0\0"):
+        raise ValueError("Unexpected multiplayer delimiter reference")
+
+
 def linked_c_payload(name, address, fixups, compiled):
     """Apply the same context, padding and binding checks in focused and full builds."""
     code, omf_fixups, externals, sections, publics = compiled
     if name == "mc_exceptions":
         memcheck_layout.check_object(name, compiled)
+    if name == "init_multiplayers":
+        verify_network_delimiters(code, omf_fixups, publics)
     if name in GAME_SWITCHES:
         verify_game_switches(name, code, omf_fixups, publics)
     if name == "script_execute":

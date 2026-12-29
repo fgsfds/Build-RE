@@ -293,11 +293,15 @@ def focused(args):
             shared.append(unit)
     if "handle_noop" in names:
         shared.append("mc_callbacks")
+    if set(names).intersection(control.MMULTI_UNITS):
+        shared.extend(control.MMULTI_STATE)
     raw = compile_units(names + shared, args, runner)
     for unit in shared:
         compiled = control.parse_c_object(unit, raw[unit])
         if unit == "config_text":
             engine.verify_span(image, *control.config_text_span(compiled))
+        elif unit in control.BSS_UNITS:
+            control.game_bss_size(compiled, unit)
         elif unit in control.GAME_STATE_LAYOUTS:
             engine.verify_span(image, *control.game_state_span(unit, compiled))
         else:

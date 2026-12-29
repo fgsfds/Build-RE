@@ -71,6 +71,78 @@ class GameLinkTests(TestCase):
         with self.assertRaisesRegex(ValueError, "complete set"):
             verify_relocations.generate_sections(None, None, None, None, None, game_objects=code_only)
 
+    def test_multiplayer_delimiters_are_local_data(self):
+        labels = [(1, 4, "init_multiplayers_")]
+        code = bytearray(324)
+        code[:4] = b"\\-/\0"
+        code[20] = 0xA1
+        fix = Fixup(1, 21, 4, 9, False, (1, 2), (0, 1), 0)
+        control.verify_network_delimiters(code, [fix], labels)
+        for change in (dict(target=(2, 1)), dict(target=(0, 2)), dict(relative=True),
+                       dict(displacement=1), dict(frame=(1, 1)), dict(offset=22)):
+            with self.assertRaisesRegex(ValueError, "delimiter"):
+                control.verify_network_delimiters(code, [replace(fix, **change)], labels)
+        for i in (0, 3, 20, 21):
+            bad = code.copy()
+            bad[i] ^= 1
+            with self.assertRaisesRegex(ValueError, "delimiter"):
+                control.verify_network_delimiters(bad, [fix], labels)
+        fields = [(21, False, "@segment:_TEXT", 0)]
+        game.check_entry("NETINIT", [(4, "init_multiplayers_")], fields)
+        for bad in ([], fields * 2, [(21, False, "@segment:_TEXT", 4)], [(0, False, "_bogus", 0), *fields]):
+            with self.assertRaisesRegex(ValueError, "delimiter"):
+                game.check_entry("NETINIT", [(4, "init_multiplayers_")], bad)
+        with self.assertRaisesRegex(ValueError, "entries"):
+            game.check_entry("NETINIT", [(0, "init_multiplayers_")], fields)
+        row = conventional.expected_scope()["modules"]["NETINIT"]
+        self.assertEqual((row["bytes"], row["data_bytes"], row["sites"]), (320, 4, 22))
+
+    def test_packet_reservations_share_object_three_with_game_state(self):
+        labels = [
+            (5, 0, "_incnt"), (5, 64, "_bakpacketlen"), (5, 8256, "_bakpacketptr"),
+            (5, 16448, "_bakpacketbuf"), (5, 32832, "_errorresendnum"), (5, 32848, "_lastpacket"),
+            (5, 33424, "_errorgotnum"), (5, 33440, "_errorfixnum"), (5, 33456, "_outcntplc"),
+            (5, 33520, "_outcntend"), (5, 33584, "_regs"), (5, 33612, "_gcom"),
+            (5, 33616, "_lastpacketleng"), (5, 33618, "_lastpacketfrom"),
+        ]
+        part = dict(name="_BSS", cls="BSS", data=bytes(33620), initialized=bytes(33620))
+
+        def extent(publics=labels):
+            return control.game_bss_size((b"", [], [], [None] * 5 + [part], publics), "packet_bss")
+
+        self.assertEqual(extent(), 33620)
+        with self.assertRaisesRegex(ValueError, "symbols"):
+            extent(labels[:-1])
+        with self.assertRaisesRegex(ValueError, "offset"):
+            extent(labels[:-1] + [(5, 33617, "_lastpacketfrom")])
+        # The CRC table is next to the resend flags in Deer and belongs to GAMEVARS.
+        with patch.dict(control.PACKET_BSS, {"_errorresendnum": (0xCEEA1, 16)}):
+            with self.assertRaisesRegex(ValueError, "reservation"):
+                extent()
+        with patch.dict(control.PACKET_BSS, {"_crctable": (0xCEEB0, 1024)}):
+            with self.assertRaisesRegex(ValueError, "names"):
+                extent()
+
+    def test_packet_calls_and_original_targets(self):
+        game.check_packet_imports()
+        modules = conventional.expected_scope()["modules"]
+        self.assertEqual(sum(modules[tag]["bytes"] for tag in
+                             ("NETINIT", "LOGOFF", "SENDPKT", "DOPKTS", "MULTIFN")), 1394)
+        for name in (*control.MMULTI_UNITS, *control.MMULTI_STATE):
+            self.assertEqual(control.C_COMPILE_INCLUDE_FILES[name], control.MMULTI_HEADERS)
+        for stem, name, wrong in (
+                ("init_multiplayers", "__argv", (3, 0xABC4)),
+                ("init_multiplayers", "atol_", (1, 0x501E2)),
+                ("do_send_packets", "int386_", (1, 0x512AB)),
+                ("send_packet", "_bakpacketlen", (3, 0xC8EA0)),
+                ("get_packet", "_lastpacketfrom", (3, 0xCF65A))):
+            with patch.dict(control.C_SYMBOL_BINDINGS[stem], {name: wrong}):
+                with self.assertRaisesRegex(ValueError, "target"):
+                    game.check_packet_imports()
+        with patch.dict(control.C_SYMBOL_BINDINGS["send_packet"], {"do_send_packets_": (1, 0x201DD)}):
+            with self.assertRaisesRegex(ValueError, "CODE target"):
+                game.check_code_imports(game.placements())
+
     def test_cd_calls_and_real_mode_storage(self):
         positions = game.placements()
         tags = ("CDINT", "CDALLOC", "CDFREE", "CDDETECT", "CDDRIVE", "CDENUM", "CDFIND", "CDCHECK")
@@ -820,8 +892,9 @@ class GameLinkTests(TestCase):
                   0x200, 0x208, 0x24B, 0x26C, 0x284, 0x288, 0x289, 0x28E]),
                 ("input_defaults", 0xA99D4, 16,
                  ["input_poll_count", "sneak_time", "sneak_on", "last_input_z"], [0, 4, 8, 12]),
-                ("packet_defaults", 0xA9E34, 12,
-                 ["timeoutcount", "resendagaincount", "bakpacketplc"], [0, 4, 8]),
+                ("packet_text", 0xA3A94, 16, ["network_option", "multi_source_name"], [0, 4]),
+                ("packet_defaults", 0xA9E30, 16,
+                 ["inlastpacket", "timeoutcount", "resendagaincount", "bakpacketplc"], [0, 4, 8, 12]),
                 ("hunt_defaults", 0xAA258, 168, hunt, [0, 4, 8, 12, 16, 50, 86, 122, 152, 156, 160, 164]),
                 ("score_state", 0xAA300, 144, scores, [0, 4, 8, 12, 16, *range(108, 144, 4)]),
                 ("scope_state", 0xAA394, 40, scope, [0, *range(8, 40, 4)])):
@@ -950,6 +1023,7 @@ Module: C:\\lib386\dos\clib3r.lib(ltoa)
         src = conventional.sources()
         for path in ("GAME/MENUTEXT.C", "GAME/HUNTDATA.C", "GAME/SCORDATA.C", "GAME/SCOPDATA.C",
                      "GAME/GAMEVARS.C", "GAME/PLAYER.H", "GAME/BUFCLEAR.H",
+                     "GAME/MMULTI.H", "GAME/PKTVARS.C", "GAME/PKTTEXT.C",
                      "GAME/SOUNDTBL.H", "GAME/SOUNDCB.C", "GAME/SNDLOCK.C",
                      "GAME/HUNT.H", "GAME/WEAPONS.H", "GAME/TROPHY.H", "GAME/SCOPE.H",
                      "GAME/FEEDBACK.H", "GAME/MIRRINIT.C", "GAME/FEEDINIT.C"):

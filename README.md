@@ -18,7 +18,7 @@ on [`assembly`](https://github.com/fgsfds/Deer-RE/tree/assembly).
 | C | **87.305%** | `█████████████████████░░░` |
 | ASM to reconstruct | **0.534%** | `▏░░░░░░░░░░░░░░░░░░░░░░░` |
 | ASM to keep | **8.251%** | `██░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **64.375%** | `███████████████▌░░░░░░░░` |
+| WMAKE / WLINK | **64.648%** | `███████████████▌░░░░░░░░` |
 | Precompiled code | **3.910%** | `█░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <!-- code-attribution:end -->

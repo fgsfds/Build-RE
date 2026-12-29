@@ -40,6 +40,7 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       cachegd.obj cdstop.obj cdstart.obj cdstub1.obj cdstub2.obj &
       cdint.obj cdalloc.obj cdfree.obj cddetect.obj cddrive.obj cdenum.obj &
       cdfind.obj cdcheck.obj cdtext.obj cddef.obj &
+      netinit.obj logoff.obj sendpkt.obj dopkts.obj multifn.obj &
       netdone.obj logon.obj outsize.obj socket.obj flushpkt.obj &
       mcguard.obj mcfreeop.obj mcexnop.obj mcbtnop.obj mcrpnop.obj &
       mcmark.obj mcdisk.obj mcterr.obj mctcount.obj mctstat.obj &
@@ -51,8 +52,34 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       mcheap.obj mccmp.obj mcnest.obj mcactive.obj mclogon.obj &
       mcautofl.obj mcpath.obj mcwait.obj mcrocket.obj mcrptrec.obj &
       mcstate.obj mcmsgs.obj &
-      gamedef.obj cfgstate.obj inputdef.obj pktdef.obj huntdef.obj &
+      gamedef.obj cfgstate.obj inputdef.obj huntdef.obj &
+      pktdef.obj pkttext.obj pktvars.obj &
       huntdata.obj scordata.obj scopdata.obj gamevars.obj .SYMBOLIC
+
+# Shared packet layout and Watcom register image.
+MULTIHDR = mmulti.h dpmireg.h
+netinit.obj : netinit.c $(MULTIHDR)
+    wcc386 netinit.c $(CFLAGS) /fo=$@
+icrc.obj : icrc.c $(MULTIHDR)
+    wcc386 icrc.c $(CFLAGS) /fo=$@
+nettime.obj : nettime.c $(MULTIHDR)
+    wcc386 nettime.c $(CFLAGS) /fo=$@
+gcrc.obj : gcrc.c $(MULTIHDR)
+    wcc386 gcrc.c $(CFLAGS) /fo=$@
+logoff.obj : logoff.c $(MULTIHDR)
+    wcc386 logoff.c $(CFLAGS) /fo=$@
+sendpkt.obj : sendpkt.c $(MULTIHDR)
+    wcc386 sendpkt.c $(CFLAGS) /fo=$@
+dopkts.obj : dopkts.c $(MULTIHDR)
+    wcc386 dopkts.c $(CFLAGS) /fo=$@
+multifn.obj : multifn.c $(MULTIHDR)
+    wcc386 multifn.c $(CFLAGS) /fo=$@
+pktdef.obj : pktdef.c $(MULTIHDR)
+    wcc386 pktdef.c $(CFLAGS) /fo=$@
+pkttext.obj : pkttext.c $(MULTIHDR)
+    wcc386 pkttext.c $(CFLAGS) /fo=$@
+pktvars.obj : pktvars.c $(MULTIHDR)
+    wcc386 pktvars.c $(CFLAGS) /fo=$@
 
 # The fixed-point loop uses the original /ol /ot instruction order.
 INTERFLAGS = /4r /s /or /of+ /ol /ot /zp1 /bt=dos

@@ -65,10 +65,10 @@ class AlignmentTests(unittest.TestCase):
             self.assertEqual(info["flags"], [])
             self.assertEqual(info["source"], "tools/verify_control.py")
         gap = control.ALIGNMENTS["cdrom_stub_2fde8_padding"]
-        entry, = (s for s in control.static_data_spans() if s[0] == "network_delimiters")
-        self.assertEqual(entry[1:], (gap.address + len(gap.payload), b"\\-/\0", {}))
-        address = entry[1] - 0x10000
-        self.assertEqual(control.C_SYMBOL_BINDINGS["init_multiplayers"]["_network_delimiters"],
-                         (1, address))
-        self.assertEqual(restore.REGISTERED["init_multiplayers"][2][0x2fe05],
-                         (7, 16, 1, address))
+        start, size, sites = restore.REGISTERED["init_multiplayers"]
+        self.assertEqual((start, size), (gap.address + len(gap.payload), 324))
+        self.assertEqual(control.MMULTI_DELIMITERS, b"\\-/\0")
+        self.assertFalse(any(pos <= start < pos + len(data)
+                             for _, pos, data, _ in control.static_data_spans()))
+        self.assertNotIn("_network_delimiters", control.C_SYMBOL_BINDINGS["init_multiplayers"])
+        self.assertEqual(sites[0x2fe05], (7, 16, 1, start - 0x10000))

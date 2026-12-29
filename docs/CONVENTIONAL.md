@@ -329,6 +329,21 @@ writes the same Build clock that [packet timeout](../src/set_packet_timeout.c)
 reads. The timeout loop updates the send timestamp for each connected player.
 The two initial intervals come from [packet defaults](../src/packet_defaults.c).
 
+The [network driver](../src/mmulti.h) exchanges a 16-byte header and a
+2,048-byte buffer through `int386`. [Setup](../src/init_multiplayers.c)
+reads Watcom's argument vector and converts the driver's one-based player
+numbers. Check the command, player and byte count separately. The generic
+command copies whole dwords, so its caller must supply the rounded length.
+
+[Send](../src/send_packet.c) and [retransmit](../src/do_send_packets.c)
+share a 16 KiB ring. As in
+[EPB's MMULTI](https://github.com/fgsfds/EPB-RE/blob/9bdc7375aa8d5bd852a1a7d7a6413cf89ee9607d/src/build/mmulti.c),
+sequence arithmetic and deadline addition wrap at 32 bits. The timeout and
+resend tests interpret the results as signed longs. The native trial links
+13 of the 14 routines. [Receive](../src/get_packet.c) also needs Deer's
+MemCheck copy routine. It expects a valid peer and complete packets with
+each message at most 576 bytes.
+
 The [wall mover](../src/move_sector_walls.c) passes the X offset in EBX
 and Y in ECX to Build's [rotation routine](../src/rotatepoint.c).
 Check both offset arrays in the WLINK map and the calls to `rotatepoint` and `dragpoint`.

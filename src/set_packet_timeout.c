@@ -5,8 +5,7 @@
 // Adapted from NBlood/Redneck-Rampage-RE enginera/MMULTI.C for Deer.
 // Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/enginera/MMULTI.C
 
-extern long totalclock, timeoutcount, resendagaincount, lastsendtime[16];
-extern short connecthead, connectpoint2[16];
+#include "MMULTI.H"
 
 void set_packet_timeout(long timeout, long resend)
 {

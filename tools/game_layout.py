@@ -185,6 +185,11 @@ UNITS = {
     "CDENUM": "enumerate_cd_drives",
     "CDFIND": "find_cd_file",
     "CDCHECK": "check_game_cd",
+    "NETINIT": "init_multiplayers",
+    "LOGOFF": "send_logoff",
+    "SENDPKT": "send_packet",
+    "DOPKTS": "do_send_packets",
+    "MULTIFN": "generic_multi_function",
     "NETDONE": "uninit_multiplayers",
     "LOGON": "send_logon",
     "OUTSIZE": "get_output_circle_size",
@@ -246,6 +251,7 @@ STATE_UNITS = {
     "CFGSTATE": "game_configuration_defaults", "CONWORDS": "script_keywords",
     "ACTNAMES": "action_names", "CFGTEXT": "config_text",
     "INPUTDEF": "input_defaults", "PKTDEF": "packet_defaults",
+    "PKTTEXT": "packet_text", "PKTVARS": "packet_bss",
     "GAMEVARS": "game_bss", "GAMEDEF": "game_defaults", "HUNTDEF": "hunt_defaults",
 }
 SOURCES = {**UNITS, **STATE_UNITS}
@@ -362,7 +368,19 @@ PROVIDERS = {
     r"game\actnames.obj": ("_action_names",),
     r"game\cfgtext.obj": ("_cfg_turning", "_cfg_strafing", "_cfg_moving", "_cfg_looking"),
     r"crt\stricmp.obj": ("stricmp_",),
-    r"game\pktdef.obj": ("_timeoutcount", "_resendagaincount"),
+    r"crt\argcv386.obj": ("__argc", "__argv"),
+    r"crt\atol.obj": ("atol_",),
+    r"crt\strtok.obj": ("strtok_",),
+    r"game\icrc.obj": ("init_crc_",),
+    r"game\gcrc.obj": ("get_crc_",),
+    r"game\sendpkt.obj": ("send_packet_",),
+    r"game\dopkts.obj": ("do_send_packets_",),
+    r"game\pktdef.obj": ("_timeoutcount", "_resendagaincount", "_bakpacketplc"),
+    r"game\pkttext.obj": ("_network_option",),
+    r"game\pktvars.obj": (
+        "_bakpacketbuf", "_bakpacketlen", "_bakpacketptr", "_errorgotnum", "_errorresendnum",
+        "_gcom", "_incnt", "_outcntend", "_outcntplc", "_regs",
+    ),
     "engine.obj": (
         "_gotpic", "_headspritesect", "_headspritestat", "_nextspritesect", "_nextspritestat",
         "_numsectors", "_numwalls", "_picanm", "_randomseed", "_sector",
@@ -424,7 +442,7 @@ PROVIDERS = {
 }
 
 # The dispatch table precedes the entry and has one address per case.
-PREFIX_DATA = {"INITIAL": 35 * 4, "HUNTKEYS": 6 * 4}
+PREFIX_DATA = {"INITIAL": 35 * 4, "HUNTKEYS": 6 * 4, "NETINIT": len(control.MMULTI_DELIMITERS)}
 
 
 def sources():
@@ -485,7 +503,11 @@ def check_entry(tag, labels, fields):
     prefix = PREFIX_DATA.get(tag, 0)
     if labels != entry_labels(tag):
         raise ValueError(f"Unexpected game entries: {tag}")
-    if prefix:
+    if tag == "NETINIT":
+        local = [row for row in fields if row[0] < prefix or row[2] == "@segment:_TEXT"]
+        if local != [(21, False, "@segment:_TEXT", 0)]:
+            raise ValueError("Unexpected multiplayer delimiter reference")
+    elif prefix:
         slots = [(site, relative, name) for site, relative, name, _ in fields if site < prefix]
         if slots != [(site, False, "@segment:_TEXT") for site in range(0, prefix, 4)]:
             raise ValueError(f"Unexpected game dispatch table: {tag}")
@@ -512,8 +534,31 @@ def check_bss_imports(stem, symbols):
     """Selected units refer to the bases of these individual reservations."""
     for symbol, target in symbols.items():
         provider = ALIASES.get(symbol, symbol)
-        if provider in control.GAME_BSS and list(target) != [3, control.GAME_BSS[provider][0]]:
-            raise ValueError(f"Wrong BSS target for {stem} {symbol}")
+        for layout in control.BSS_UNITS.values():
+            if provider in layout and list(target) != [3, layout[provider][0]]:
+                raise ValueError(f"Wrong BSS target for {stem} {symbol}")
+
+
+def check_packet_imports():
+    """Validate both the native send path and the exact build's receive-only references."""
+    clib = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())["watcom"]
+    args = next(r for r in clib["data"] if r["member"] == "argcv386")
+    argv = int(args["offset"], 16)
+    targets = {"__argc": (3, argv), "__argv": (3, argv + 4)}
+    for name in ("strtok", "stricmp", "atol", "int386"):
+        row = next(r for r in clib["sections"] if r["member"] == name)
+        targets[name + "_"] = (1, int(row["address"], 16) - OBJECTS[0].base)
+
+    reservations = set()
+    for stem in control.MMULTI_UNITS:
+        imports = control.C_SYMBOL_BINDINGS[stem]
+        check_bss_imports(stem, imports)
+        reservations.update(imports.keys() & control.PACKET_BSS.keys())
+        for name, target in imports.items():
+            if name in targets and tuple(target) != targets[name]:
+                raise ValueError(f"Wrong packet runtime target for {stem} {name}")
+    if reservations != control.PACKET_BSS.keys():
+        raise ValueError("Missing multiplayer reservation reference")
 
 
 def check_scanner_imports():
@@ -609,6 +654,7 @@ def original_modules(objects, audio):
     locations = placements()
     check_code_imports(locations)
     check_scanner_imports()
+    check_packet_imports()
     check_engine_data_imports()
     check_keyboard_imports(objects["KEYBOARD"])
     check_audio_imports(objects, audio)

@@ -1071,6 +1071,37 @@
       "sites": 6,
       "wmake": true
     },
+    "NETINIT": {
+      "start": "0x2fdf0",
+      "bytes": 320,
+      "sites": 22,
+      "wmake": true,
+      "data_bytes": 4
+    },
+    "LOGOFF": {
+      "start": "0x30044",
+      "bytes": 85,
+      "sites": 4,
+      "wmake": true
+    },
+    "SENDPKT": {
+      "start": "0x300b0",
+      "bytes": 299,
+      "sites": 18,
+      "wmake": true
+    },
+    "DOPKTS": {
+      "start": "0x301dc",
+      "bytes": 587,
+      "sites": 32,
+      "wmake": true
+    },
+    "MULTIFN": {
+      "start": "0x30798",
+      "bytes": 103,
+      "sites": 5,
+      "wmake": true
+    },
     "NETDONE": {
       "start": "0x30034",
       "bytes": 7,
@@ -2708,6 +2739,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "2340aacc6462d267bab65f0328a17497bacdec0a553320a305238edfa136878f",
-  "trial_sha256": "50f91c826749e8f8701bae300128befcb47b4699c3723e23d80cb532ac37395d"
+  "sources_sha256": "2209f17a06223031c0ce0804e9cb95cdbca5cd3da6a22cfd8026b795fae15df5",
+  "trial_sha256": "e02eab60e81a3a2ce2f92f1eceec5813167aec56c1a2fce7f735ee471a6e0572"
 }

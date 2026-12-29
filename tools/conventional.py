@@ -606,8 +606,8 @@ def verify(work, original, objects, rekit=None):
         for tag, unit in game_layout.STATE_UNITS.items():
             blob = objects[tag]
             compiled = verify_control.parse_c_object(unit, blob)
-            if unit == "game_bss":
-                extents = [("_BSS", verify_control.game_bss_size(compiled), 0)]
+            if unit in verify_control.BSS_UNITS:
+                extents = [("_BSS", verify_control.game_bss_size(compiled, unit), 0)]
             else:
                 if unit in verify_control.STRING_TABLES:
                     literals, pointers = verify_control.string_table_spans(unit, compiled)

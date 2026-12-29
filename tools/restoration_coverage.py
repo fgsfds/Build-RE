@@ -222,7 +222,7 @@ It overlaps the source categories. WMAKE built {made:,} bytes ({made / total:.3%
 {linked - made:,} bytes assembled separately with NASM. The linked ranges
 cover {covered:,} of {sites:,} distinct relocation sites in code ({covered / sites:.3%}).
 The same site crossing a page boundary counts once. The second copies
-of `fmemcpy` and `strcpy`, {sum(game_layout.PREFIX_DATA.values()):,} bytes of switch data, {embedded:,} bytes of
+of `fmemcpy` and `strcpy`, {sum(game_layout.PREFIX_DATA.values()):,} bytes of game tables and delimiters, {embedded:,} bytes of
 embedded runtime data and the trial caller are excluded. The complete executable still uses the Python linker.
 
 ### Build engine objects
