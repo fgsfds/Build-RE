@@ -9,6 +9,15 @@ trace the MACT reconstructions to
 the 3D Realms interfaces and Apogee's Rise of the Triad sources.
 The original notices and [GPL terms](../audio/COPYING) apply.
 
+[RGB](rgb.c) adapts the color cube and flat weight lookups from
+[PowerSlave-RE](https://github.com/fgsfds/PowerSlave-RE/blob/ffed50444ac77cbcbb88ef62664d64a9cb4294ef/src/c/rgb.c).
+Its RGBI triples derive from Apogee's Rise of the Triad `rott/rt_util.c`
+at revision `9906a9da85a19ec1486fce72fe1a6bc9483b4804`, copyright
+1994–1995 Apogee Software, Ltd. (GPL-2.0-or-later).
+EPB calls the shared [video](vidmsdos.c) palette reader and multiplies
+squared channel differences by 213, 715 and 72 respectively. Each
+product is divided by 1000 before summing.
+
 ## Adapting the library
 
 EPB uses Watcom 10.5, local CRT declarations and the shared
@@ -19,6 +28,13 @@ Several modules retain NUL suffixes in string literals. These preserve
 the measured space between strings in CONST. The text APIs stop at the
 first NUL. The original source spelling is unknown.
 
+* Keep the private RGB weights before the public header. The compiler
+  then places them after the cube and EGA indices in BSS. Negative
+  blue differences can read the end of the cube or the EGA indices.
+  Taking absolute values here would change palette selection.
+* The [DOS stopwatch](tlibdos.c) inlines the same hundredths-to-milliseconds
+  conversion in both entry points. It reports a signed difference even
+  when the DOS clock wraps to midnight.
 * The controller follows the [LameDuke investigation of declaration order](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/BSS_LAYOUT.md).
   Moving nine prototypes below the globals recovers the axis arrays.
   Including `mouse.h` before `control.h` restores the remaining three

@@ -33279,5 +33279,303 @@
         }
       }
     }
+  },
+  {
+    "name": "rgb",
+    "source": "mact/rgb",
+    "flags": "/omaxnet /zp4 /5r /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "de2040e5237eb895890da63a2fb91a6ea0d509a45496eebcf2cb5cea8e184a70",
+          "section": 1
+        },
+        "address": 646320,
+        "section": 1,
+        "bindings": {
+          "_egargb": [
+            3,
+            78476
+          ],
+          "_RGB_Lookup": [
+            3,
+            2626016
+          ],
+          "_RGB_EGATable": [
+            3,
+            2888160
+          ],
+          "_WeightRed": [
+            3,
+            2890224
+          ],
+          "_WeightGreen": [
+            3,
+            2889200
+          ],
+          "_WeightBlue": [
+            3,
+            2888176
+          ],
+          "_WeightTable": [
+            3,
+            78472
+          ],
+          "RGB_MakeWeightTable_": [
+            1,
+            580860
+          ],
+          "VID_GetPalette_": [
+            1,
+            570476
+          ],
+          "RGB_FindBestColor_": [
+            1,
+            580964
+          ],
+          "RGB_FindEGAColors_": [
+            1,
+            580784
+          ],
+          "@segment:_BSS": [
+            3,
+            2626016
+          ],
+          "@segment:_DATA": [
+            3,
+            78472
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            76
+          ],
+          [
+            76,
+            101
+          ],
+          [
+            180,
+            198
+          ],
+          [
+            380,
+            40
+          ],
+          [
+            420,
+            323
+          ]
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ],
+        "data_sections": [
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ]
+      },
+      "update": {
+        "omf": {
+          "sha256": "de2040e5237eb895890da63a2fb91a6ea0d509a45496eebcf2cb5cea8e184a70",
+          "section": 1
+        },
+        "address": 635248,
+        "section": 1,
+        "bindings": {
+          "_egargb": [
+            3,
+            78636
+          ],
+          "_RGB_Lookup": [
+            3,
+            3221744
+          ],
+          "_RGB_EGATable": [
+            3,
+            3483888
+          ],
+          "_WeightRed": [
+            3,
+            3485952
+          ],
+          "_WeightGreen": [
+            3,
+            3484928
+          ],
+          "_WeightBlue": [
+            3,
+            3483904
+          ],
+          "_WeightTable": [
+            3,
+            78632
+          ],
+          "RGB_MakeWeightTable_": [
+            1,
+            569788
+          ],
+          "VID_GetPalette_": [
+            1,
+            559404
+          ],
+          "RGB_FindBestColor_": [
+            1,
+            569892
+          ],
+          "RGB_FindEGAColors_": [
+            1,
+            569712
+          ],
+          "@segment:_BSS": [
+            3,
+            3221744
+          ],
+          "@segment:_DATA": [
+            3,
+            78632
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            76
+          ],
+          [
+            76,
+            101
+          ],
+          [
+            180,
+            198
+          ],
+          [
+            380,
+            40
+          ],
+          [
+            420,
+            323
+          ]
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ],
+        "data_sections": [
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "tlibdos",
+    "source": "mact/tlibdos",
+    "flags": "/omaxnet /zp4 /5r /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "5650542bb4b9322f1bfed08bc21903868a56bdccec65659eb9bc092f0cd7d040",
+          "section": 1
+        },
+        "address": 629664,
+        "section": 1,
+        "bindings": {
+          "_dos_gettime_": [
+            1,
+            608157
+          ],
+          "_starttics": [
+            3,
+            2561316
+          ],
+          "_stoptics": [
+            3,
+            2561312
+          ],
+          "@segment:_BSS": [
+            3,
+            2561312
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            101
+          ],
+          [
+            104,
+            107
+          ],
+          [
+            212,
+            117
+          ]
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ]
+      },
+      "update": {
+        "omf": {
+          "sha256": "5650542bb4b9322f1bfed08bc21903868a56bdccec65659eb9bc092f0cd7d040",
+          "section": 1
+        },
+        "address": 618592,
+        "section": 1,
+        "bindings": {
+          "_dos_gettime_": [
+            1,
+            597085
+          ],
+          "_starttics": [
+            3,
+            3157044
+          ],
+          "_stoptics": [
+            3,
+            3157040
+          ],
+          "@segment:_BSS": [
+            3,
+            3157040
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            101
+          ],
+          [
+            104,
+            107
+          ],
+          [
+            212,
+            117
+          ]
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ]
+      }
+    }
   }
 ]
