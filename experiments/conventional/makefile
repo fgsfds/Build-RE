@@ -550,7 +550,11 @@ txtchr.obj : txtchr.c
     $(CC105) txtchr.c $(GRAPHFLAGS) /orls /nm=putcharr /fo=$@
 
 txtscrl.obj : txtscrl.c
+!ifdef CC95
+    $(CC95) txtscrl.c $(GRAPHFLAGS) /ors /nm=scrollwr /dFATE_WATCOM95 /fo=$@
+!else
     $(CC105) txtscrl.c $(GRAPHFLAGS) /ors /nm=scrollwr /fo=$@
+!endif
 
 txtpos.obj : txtpos.c
     $(CC105) txtpos.c $(GRAPHFLAGS) /ors /nm=textposr /fo=$@

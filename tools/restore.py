@@ -105,8 +105,11 @@ def mixed_routine(selector, index=None):
         # use the correct public for objects with multiple entry points.
         from build_watcom100a import MODULES
         from build_watcom95 import MODULES as RUNTIME95
+        # A runtime member with private helpers replaces one complete
+        # bundled object. Keep its dispatcher and helpers visible together.
+        split_runtime = [m for m in RUNTIME95 if not m.private_entries]
         bounds = [(module.raw + module.prefix - 0x25600 + lo, hi - lo)
-                  for module in (*MODULES, *RUNTIME95) for lo, hi, public in module.regions
+                  for module in (*MODULES, *split_runtime) for lo, hi, public in module.regions
                   if name == public.rstrip('_')]
         if len(bounds) != 1:
             return None
@@ -215,6 +218,8 @@ def routine_context(selector, index=None):
     from restoration_batch import historical_choices
     from build_watcom95 import MODULES as RUNTIME95
     for module in RUNTIME95:
+        if module.private_entries:
+            continue
         if selector in (module.name, module.unit.name, 'src/' + module.unit.source + '.c'):
             selector = module.symbol
             break
@@ -344,7 +349,8 @@ def routine_context(selector, index=None):
                                   functions=[s for _, _, s in m.regions])
                              for m in historical],
         optional_watcom95=[dict(symbol=m.symbol, source='src/'+m.unit.source+'.c', object=m.name,
-                                instruction_bytes=m.instructions, fixture=m.fixture)
+                                instruction_bytes=m.instructions, fixture=m.fixture,
+                                functions=[s for _, _, s in m.regions])
                            for m in RUNTIME95 if any(n + '.obj' in m.replaces for n in names)],
         fixtures=[fixture.script for fixture in index.checks if fixture.objects.intersection(names)],
         behavior_fixtures=[BEHAVIOR_FIXTURES[name] for name in sorted(names)

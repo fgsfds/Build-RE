@@ -36,8 +36,9 @@ $archiveOnly = $unit -or $Target -eq 'gamecore'
 if (($Target -eq 'render') -ne $PSBoundParameters.ContainsKey('Tasm')) {
     throw 'Supply -Tasm with the path to Turbo Assembler 3.1 for the render target only.'
 }
-if ($Watcom95 -and $Target -notin 'strings', 'streams') {
-    throw 'Only strings and streams accept -Watcom95.'
+if ($Watcom95 -and $Target -notin 'strings', 'streams' -and
+        ($Target -ne 'frontend' -or -not $Watcom100a)) {
+    throw 'Use -Watcom95 for strings, streams or frontend with -Watcom100a.'
 }
 if ($SosLibrary -and $Target -ne 'pcm') {
     throw 'Only the PCM comparison accepts -SosLibrary.'
@@ -1389,7 +1390,9 @@ if ($Target -eq 'menus') {
 $dosPath = if ($legacyLink) { 'C:\BINW;C:\BINB;Z:\' } else { 'C:\BINW;Z:\' }
 $makeTarget = if ($SosLibrary) { 'pcmpair' } else { $Target }
 if ($Watcom95) {
-    $dosPath += ';C:\BIN95'
+    # The front end already stages DOS/4GW. Keep the 10.5 compiler
+    # environment unchanged when selecting the separate scroll compiler.
+    if ($Target -ne 'frontend') { $dosPath += ';C:\BIN95' }
     $makeTarget += ' CC95=bin95\wcc386'
 }
 if ($Target -eq 'startup') { $makeTarget += ' RTPROC=1' }

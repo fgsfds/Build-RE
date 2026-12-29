@@ -11,7 +11,9 @@ typedef struct {
 
 extern Configuration _ConfigBuffer;
 extern Byte _GrMode;
-extern unsigned _MonoOff, _CgaOff, _BiosOff;
+/* Read the video base before the matching selector, including on 9.5b. */
+extern volatile unsigned _MonoOff, _CgaOff;
+extern unsigned _BiosOff;
 extern unsigned short _MonoSeg, _CgaSeg, _BiosSeg;
 extern short _CurrActivePage;
 extern void __far *_fmemcpy(void __far *, const void __far *, unsigned);
@@ -37,8 +39,15 @@ typedef void Setup(int, int, int);
 #pragma aux Setup parm [eax] [edx] [ebx] modify exact [eax edx ebx];
 typedef void Capture(VideoPtr, VideoPtr, int, int, int);
 #pragma aux Capture parm caller [es edi] [si eax] [edx] [ebx] [ecx] modify exact [eax edx ebx ecx esi edi es];
+/* Both compilers pass the same registers to the device. Each scheduler
+   needs a different argument order to prepare the far pointers. */
+#ifdef FATE_WATCOM95
+typedef void Draw(int, int, int, VideoPtr, VideoPtr);
+#pragma aux Draw parm reverse [si eax] [es edi] [edx] [ebx] [ecx] modify exact [eax edx ebx ecx esi edi es];
+#else
 typedef void Draw(int, VideoPtr, VideoPtr, int, int);
 #pragma aux Draw parm reverse [ecx] [ebx] [si eax] [es edi] [edx] modify exact [eax edx ebx ecx esi edi es];
+#endif
 struct RowDevice {
     unsigned reserved[4];
     Setup *setup;
@@ -74,10 +83,17 @@ void _ScrollWindow(short direction, short count)
             else
                 TxtShift(_Tx_Row_Min + count, _Tx_Row_Min, 1, rows - count, _Tx_Col_Min, _Tx_Col_Max);
         }
-        if (direction == 2)
-            _TxtClear(_Tx_Row_Min, _Tx_Col_Min, _Tx_Row_Min + count - 1, _Tx_Col_Max);
-        else
+        if (direction == 2) {
+#ifdef FATE_WATCOM95
+            short end = _Tx_Row_Min;
+            end += count;
+#else
+            short end = _Tx_Row_Min + count;
+#endif
+            _TxtClear(_Tx_Row_Min, _Tx_Col_Min, end - 1, _Tx_Col_Max);
+        } else {
             _TxtClear(_Tx_Row_Max - (count - 1), _Tx_Col_Min, _Tx_Row_Max, _Tx_Col_Max);
+        }
     } else {
         int height, width;
         short top, bottom, left, right;
@@ -103,21 +119,28 @@ void _ScrollWindow(short direction, short count)
     }
 }
 
-/* Save the stack allocation in frame.buffer. A C assignment through
-   the ESP result would introduce a second move. The common LEAVE
-   restores the stack for both row helpers. */
+/* LEAVE releases the row buffer. The 9.5b scheduler stores ESP directly
+   in frame.buffer. The 10.5 assignment would use a temporary register. */
+#ifdef FATE_WATCOM95
+extern Byte *reserve_row(unsigned);
+#pragma aux reserve_row = "sub esp,eax" parm nomemory [eax] value [esp] modify exact nomemory [esp];
+#else
 extern void reserve_row(unsigned);
 #pragma aux reserve_row = "sub esp,eax" "mov [ebp-36],esp" parm [eax] modify exact [esp];
+#endif
 
 /* Watcom passes promoted arguments and keeps the counters in short slots. */
 static void GrShift(source, destination, step, count, first_column, last_column)
 short source, destination, step, count, first_column, last_column;
 {
     short width;
+#ifdef FATE_WATCOM95
+    short previous, bytes, pixels;
     Draw *draw;
-    short previous;
-    short pixels;
-    short bytes;
+#else
+    Draw *draw;
+    short previous, pixels, bytes;
+#endif
     struct {
         Capture *capture;
         Byte *buffer;
@@ -131,7 +154,11 @@ short source, destination, step, count, first_column, last_column;
         return;
     }
 
+#ifdef FATE_WATCOM95
+    frame.buffer = reserve_row((in_eax(bytes) + 3) & ~3);
+#else
     reserve_row((in_eax(bytes) + 3) & ~3);
+#endif
     previous = _setplotaction(3);
     _StartDevice();
     frame.dev = _ConfigBuffer.device;
@@ -143,7 +170,11 @@ short source, destination, step, count, first_column, last_column;
         frame.dev->setup(first_column, source, 0);
         frame.capture(frame.buffer, _Screen.mem, _Screen.shift, 0, (short)width);
         frame.dev->setup(first_column, destination, 0);
+#ifdef FATE_WATCOM95
+        draw((short)width, pixels, _Screen.shift << 8, _Screen.mem, frame.buffer);
+#else
         draw(_Screen.shift << 8, _Screen.mem, frame.buffer, pixels, (short)width);
+#endif
         --count;
         source += step;
         destination += step;
@@ -151,6 +182,16 @@ short source, destination, step, count, first_column, last_column;
     _ResetDevice();
     _setplotaction((short)previous);
 }
+
+#ifdef FATE_WATCOM95
+extern unsigned short selector_cx(unsigned short);
+#pragma aux selector_cx = parm nomemory [cx] value [cx] modify exact nomemory [];
+extern int line_ebx(int);
+#pragma aux line_ebx = parm nomemory [ebx] value [ebx] modify exact nomemory [];
+#else
+#define selector_cx(seg) (seg)
+#define line_ebx(line) ((long)(line))
+#endif
 
 typedef struct {
     unsigned long source_offset;
@@ -162,9 +203,13 @@ static void TxtShift(int source, int destination, int step, int count,
 {
     int remaining;
     TextFrame row;
-    unsigned short dest_segment;
-    unsigned short source_segment;
+#ifdef FATE_WATCOM95
     short stride;
+    unsigned short dest_segment, source_segment;
+#else
+    unsigned short dest_segment, source_segment;
+    short stride;
+#endif
     unsigned long base, destination_offset;
     unsigned short selector;
     VideoPtr bios;
@@ -176,16 +221,16 @@ static void TxtShift(int source, int destination, int step, int count,
     remaining = count;
     if (_ConfigBuffer.mode == 7) {
         base = _MonoOff;
-        selector = _MonoSeg;
+        selector = selector_cx(_MonoSeg);
     } else {
         base = _CgaOff;
-        selector = _CgaSeg;
+        selector = selector_cx(_CgaSeg);
     }
     /* The BIOS page size is in bytes. */
     bios = VIDEO_PTR(_BiosSeg, _BiosOff + 0x4c);
     page_bytes = page_edx(*(short __far *)bios);
     base += (long)_CurrActivePage * page_bytes;
-    row.source_offset = base + ((long)(short)source * _ConfigBuffer.columns + (short)first_column) * 2;
+    row.source_offset = base + (line_ebx((short)source) * _ConfigBuffer.columns + (short)first_column) * 2;
     destination_offset = base + ((long)(short)row.destination * _ConfigBuffer.columns + (short)first_column) * 2;
     stride *= _ConfigBuffer.columns;
     /* The far copy takes separate segment registers for each pointer. */

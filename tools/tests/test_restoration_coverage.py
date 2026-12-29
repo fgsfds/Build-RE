@@ -479,7 +479,7 @@ class CoverageRendering(unittest.TestCase):
              patch.object(checkpoint_report, 'default_library_counts', return_value=([('Library', 7)], 7)):
             for historical, strings, counts in [(False, False, (93, 45, 138, 7)),
                                                  (True, False, (100, 43, 143, 0)),
-                                                 (False, True, (92, 20, 112, 0))]:
+                                                 (False, True, (92, 17, 109, 0))]:
                 keys = ('standalone', 'inline', 'combined', 'precompiled', 'tables', 'compiler')
                 tables = restoration_coverage.COMPILER_TABLE_BYTES
                 compiler = 414639 - counts[2] - counts[3] - tables

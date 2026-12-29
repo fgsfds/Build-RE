@@ -136,7 +136,7 @@ def internal_fields(info, demo, data_base):
 
 
 def verify(stage, rekit, reference, controls=None, *, crt=None, startup_control=None, heap_control=None,
-           graph_control=None, format_control=None):
+           graph_control=None, format_control=None, watcom95=False):
     require(sha256(reference.read_bytes()).hexdigest() == DEMO, 'Unknown demo')
     image = stage / 'front.exe'
     key = sha256((stage / 'lib386/dos/clib3r.lib').read_bytes()).hexdigest()
@@ -150,6 +150,7 @@ def verify(stage, rekit, reference, controls=None, *, crt=None, startup_control=
     require(source == (check_runtime_graphics.PROVIDERS if key == LEGACY else ()),
             'Wrong source-built graphics providers')
     require(not graph_control or key == LEGACY, '--compare-graph needs a 10.0a stage')
+    require(not watcom95 or key == LEGACY, '--watcom95 needs a 10.0a GRAPH stage')
     le = report(rekit, 'le-summary', image)
     require(not le['issues'] and le['sha256'] == digest and
             (le['header_offset'], le['objects'], le['pages'], le['records'], le['unique_sites'],
@@ -193,7 +194,8 @@ def verify(stage, rekit, reference, controls=None, *, crt=None, startup_control=
                                              crt=crt, control=format_control)
     graphics = None
     if key == LEGACY:
-        graphics = check_runtime_graphics.verify(stage, rekit, reference, controls, digest, control=graph_control)
+        graphics = check_runtime_graphics.verify(stage, rekit, reference, controls, digest,
+                                                 control=graph_control, watcom95=watcom95)
     return dict(sha256=digest, records=records, unique_sites=records - 2, signature=signature,
                 code=sum(x[0] for x in UNITS.values()), publics=sum(x[1] for x in UNITS.values()),
                 absolute=sum(x[2] for x in UNITS.values()), relative=sum(x[3] for x in UNITS.values()),
@@ -214,10 +216,11 @@ if __name__ == '__main__':
     parser.add_argument('--compare-format', type=Path, help='Control EXE linked without rtprint.lib')
     parser.add_argument('--compare-heap', type=Path, help='Control EXE linked without rtheap.lib')
     parser.add_argument('--compare-graph', type=Path, help='10.0a front-end EXE linked without rtgraph.lib')
+    parser.add_argument('--watcom95', action='store_true', help='Verify the 9.5b scroll member')
     args = parser.parse_args()
     results = verify(args.stage, args.rekit, args.reference, args.controls,
                      crt=args.compare_crt, startup_control=args.compare_startup, heap_control=args.compare_heap,
-                     graph_control=args.compare_graph, format_control=args.compare_format)
+                     graph_control=args.compare_graph, format_control=args.compare_format, watcom95=args.watcom95)
     if args.repeat:
         require(not args.stage.samefile(args.repeat), 'Choose a second stage')
         runtime = check_runtime_startup.MEMBERS + check_runtime_heap.MEMBERS + check_runtime_format.MEMBERS
@@ -226,7 +229,8 @@ if __name__ == '__main__':
         for unit in (*UNITS, *DIRECT, *DATA, 'fronthst', *(name for name, _ in runtime)):
             name = unit + '.obj'
             require((args.stage / name).read_bytes() == (args.repeat / name).read_bytes(), f'{name} changed')
-        require(results == verify(args.repeat, args.rekit, args.reference), 'Changed front-end build')
+        require(results == verify(args.repeat, args.rekit, args.reference, watcom95=args.watcom95),
+                'Changed front-end build')
         results['repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'front.lib')
         results['startup_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtstart.lib')
         results['format_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtprint.lib')

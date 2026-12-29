@@ -69,17 +69,11 @@ def run(code, base, case):
     return bytes(cpu.mem_read(0x300000, 0x80000)), cpu.reg_read(r.UC_X86_REG_ES)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('reference', type=Path)
-    parser.add_argument('object', type=Path)
-    args = parser.parse_args()
-    image = args.reference.read_bytes()
+def check(image, candidate):
     if hashlib.sha256(image).hexdigest() != TARGET_SHA256:
         raise ValueError('Unknown reference executable')
     raw = ORIGINAL + 0x25600
     original = image[raw:raw + SIZE]
-    candidate = bind_scroll_module(args.object.read_bytes(), BASE)
     cases = [(mode, page, columns, source, destination, step, count, first, last)
              for mode, page, columns in ((7, 0, 80), (3, 1, 80), (3, 2, 40))
              for source, destination, step, count in ((2, 3, 1, 3), (6, 5, -1, 3),
@@ -88,7 +82,16 @@ def main():
     for case in cases:
         expected = run(original, ORIGINAL, case)
         assert expected == run(candidate, BASE, case), case
-    print(f'PASS: {len(cases)} segmented text-row cases')
+    return len(cases)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('reference', type=Path)
+    parser.add_argument('object', type=Path)
+    args = parser.parse_args()
+    cases = check(args.reference.read_bytes(), bind_scroll_module(args.object.read_bytes(), BASE))
+    print(f'PASS: {cases} segmented text-row cases')
 
 
 if __name__ == '__main__':

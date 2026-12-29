@@ -1078,6 +1078,9 @@ compiles all 55 bytes of `strcat`, including these eight branch bytes.
 It also compiles all 194 bytes of `strstr` and generates the store of the
 stack pointer in `write`. All three objects match complete members of
 the older archive, which remains a post-link comparison for that profile.
+The same compiler builds [window scrolling](../src/runtime/txtscrl.c),
+reproducing the 1,880-byte `scrollwr` member in 10.0a `GRAPH.LIB`.
+The optional build keeps using the bundled font data.
 
 [Near-heap growth and break adjustment](RECONSTRUCTION.md#near-heap-growth)
 come entirely from source. Their last 29 and 113 standalone bytes have

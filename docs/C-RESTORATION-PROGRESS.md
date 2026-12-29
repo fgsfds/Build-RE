@@ -69,9 +69,12 @@ also exercises actual text writes to protected-mode video buffers.
 [Window scrolling](../src/runtime/txtscrl.c) builds as one 986-byte GRAPH
 member with two private row helpers. The [byte audit](../tools/data/watcom-graphics-scroll-transfer.json)
 credits 139 new compiler bytes. The previous build already generated 842.
-The new object needs five inline bytes to reserve a raster row on the
-stack and save its address. Four slices still supply 16 compiler bytes
-to the separate line renderer.
+The bundled build uses five inline bytes to reserve a raster row on
+the stack and save its address. The [9.5b profile](EXACT-BUILD.md#optional-watcom-95b-runtime)
+emits the three-byte store from C, leaving two inline bytes for the
+allocation. The [ordinary and marker objects](../tools/data/watcom-graphics-scroll-inputs.json)
+for 10.5 stay identical. Four slices still supply 16 compiler bytes to
+the separate line renderer.
 
 The [dispatch test](../tools/check_scroll_window.py) checks 54 paths.
 The [text test](../tools/check_text_rows.py) covers 36 segmented copies,

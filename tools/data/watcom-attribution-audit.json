@@ -1791,7 +1791,13 @@
     {
       "source": "src/runtime/txtscrl.c",
       "evidence": "tools/data/watcom-graphics-scroll-transfer.json",
-      "sha256": "1f1561be922fcff16346f9ff3c796c99f9f448c657b20e8bc2fd857978055109"
+      "sha256": "1f1561be922fcff16346f9ff3c796c99f9f448c657b20e8bc2fd857978055109",
+      "input_revisions": [
+        {
+          "evidence": "tools/data/watcom-graphics-scroll-inputs.json",
+          "sha256": "fa6213f10531d0e69b7a1feabe26b48aae39cd43a454068a6261b8ea85023ea9"
+        }
+      ]
     },
     {
       "source": "src/runtime/clear_screen.c",

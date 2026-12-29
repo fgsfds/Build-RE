@@ -37,6 +37,7 @@ class Module:
     dense_counts: tuple = ()
     headers: tuple = ()
     target_frame: bool = False
+    private_entries: bool = False
 
     @property
     def switch_tables(self):
@@ -123,9 +124,17 @@ class Module:
             tables.append((start + self.prefix if start else 0, 0 if start else self.prefix,
                            end + self.prefix, name))
         counts = {0: tuple(n // 4 for _, _, n in self.switch_tables)} if self.dense_counts else None
+
+        def with_locals(blob):
+            # Resolve calls to the declared module-local LPUBDEF entries.
+            from verify_c_leaf import parsed_leaf_object
+            segments, publics, _, _, fields = parsed_leaf_object(blob)
+            return segments, list(publics), fields
+
         result = bind_switch_groups(
             blob, base=self.raw - 0x25600 if base is None else base, loaded=loaded,
             tables=tables, dense_counts=counts, target_frame=self.target_frame,
+            code_view=with_locals if self.private_entries else None,
             data_targets={n: DATA_OFFSETS[n] for n in self.data},
             call_targets={n: FUNCTION_ADDRESSES[n] for n in self.calls})
         if len(result[0]) != self.instructions + self.prefix:

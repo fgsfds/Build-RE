@@ -1,4 +1,6 @@
 """Check source-built GRAPH members, private line calls and device callbacks."""
+from hashlib import sha256
+
 from check_library import check_sections
 from verify import DEMO, report, require
 
@@ -90,7 +92,7 @@ def check_device(code, data, demo):
             'Device callbacks must point to CODE')
 
 
-def verify(stage, rekit, reference, controls, digest, *, control=None):
+def verify(stage, rekit, reference, controls, digest, *, control=None, watcom95=False):
     archive = stage / 'rtgraph.lib'
     image = stage / 'front.exe'
     link = stage / 'front.map'
@@ -99,10 +101,19 @@ def verify(stage, rekit, reference, controls, digest, *, control=None):
     check_sections(stage, rekit, stage / 'lib386/dos/graph.lib', MEMBERS,
                    (50, 54, 104, 116, 124, 71, 130, 111, 107, 95, 96, 94, 153, 147, 73)
                    + tuple(row[2] for row in STATE))
+    # The linker can accept either producer. Identify the 9.5b build by
+    # its complete object, including both local entry definitions.
+    original, = report(rekit, 'omf-candidates', reference, stage / 'lib386/dos/graph.lib',
+                       '--all-code', '--members', '107')['inputs']
+    scroll, = original['matches']
+    require(scroll['member']['name'] == 'scrollwr' and
+            (sha256((stage / 'txtscrl.obj').read_bytes()).hexdigest() == scroll['sha256']) == watcom95,
+            'Choose the matching --watcom95 profile for scrollwr')
     if controls:
         for name, _ in MEMBERS:
             obj = name + '.obj'
-            require((stage / obj).read_bytes() == (controls / obj).read_bytes(), f'Changed exact object {obj}')
+            path = controls / 'wat95' / obj if watcom95 and name == 'txtscrl' else controls / obj
+            require((stage / obj).read_bytes() == path.read_bytes(), f'Changed exact object {obj}')
     if control:
         diff = report(rekit, 'le-summary', image, '--compare', control)['comparison']
         require(diff['identical'], 'Changed front end relative to 10.0a GRAPH')

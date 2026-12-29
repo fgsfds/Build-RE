@@ -61,17 +61,11 @@ def run(blob, start, graphics, direction, count, dimensions):
     assert [event[0] for event in events] == ([shift, clear] if count else [clear])
     return events
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('reference', type=Path)
-    parser.add_argument('object', type=Path)
-    args = parser.parse_args()
-    exe = args.reference.read_bytes()
+def check(exe, candidate):
     if hashlib.sha256(exe).hexdigest() != TARGET_SHA256:
         raise ValueError('Unexpected reference image')
     raw = ORIGINAL + 0x25600
     original = exe[raw:raw + SIZE]
-    candidate = bind_scroll_module(args.object.read_bytes(), CANDIDATE)
     cases = 0
     for dims in ((350, 640, 25, 80), (480, 640, 50, 80), (200, 320, 25, 40)):
         for graphics in (0, 1):
@@ -83,6 +77,15 @@ def main():
                     if expected != actual:
                         raise AssertionError((args, expected, actual))
                     cases += 1
+    return cases
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('reference', type=Path)
+    parser.add_argument('object', type=Path)
+    args = parser.parse_args()
+    cases = check(args.reference.read_bytes(), bind_scroll_module(args.object.read_bytes(), CANDIDATE))
     print(f'PASS: {cases} bounded scroll cases')
 
 if __name__ == '__main__':

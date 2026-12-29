@@ -197,8 +197,9 @@ built with the included compiler.
 objects elsewhere and retains the source assembly.
 `runtime95` is **Runtime (10.5 + 9.5b)**. It uses the
 [Lot7P compiler kit](EXACT-BUILD.md#optional-watcom-95b-runtime) for
-`strcat`, `strstr` and `write`. Use `context cat95 strs95 rtwrite` to see their
-bundled and optional owners. All three profiles use zero precompiled
+`strcat`, `strstr`, `write` and window scrolling. Run
+`python tools/restore.py context cat95 strs95 rtwrite txtscrl`
+to see the bundled and optional owners. All three profiles use zero precompiled
 CODE. Keep [library comparisons](EXACT-BUILD.md#watcom-105-without-precompiled-code)
 outside the validated output directories.
 Every image must reproduce the same demo. Report their percentages separately.

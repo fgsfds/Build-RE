@@ -1011,7 +1011,10 @@ clipper calls the outcode function six times and uses both private
 intersection helpers. The compiler shares the final return directly.
 
 The [scroll module](../src/runtime/txtscrl.c) keeps `GrShift_` and
-`TxtShift_` private. Their calls resolve within the member. WLINK also
+`TxtShift_` private. Their calls resolve within the member. With either
+the 10.5 or 9.5b scroll object, two independent links reproduce the same
+front end and all 2,189 LE records. The complete 9.5b object matches
+`GRAPH.LIB` member 107, including both private definitions. WLINK also
 resolves both clear helpers in the source-built [screen module](../src/runtime/clear_screen.c).
 [Viewport sizing](../src/runtime/viewport_bitmap_size.c) now supplies
 the row length. The stack bound still comes from the vendor archive.

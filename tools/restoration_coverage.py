@@ -951,8 +951,8 @@ def historical_assembly(standalone, inline):
 
 
 def runtime95_assembly(standalone, inline):
-    """WCC386 emits two strcat branches, the short strstr path and the write buffer store."""
-    return assembly_bytes(standalone - 8, inline - 22 - 3, 0)
+    """WCC386 emits the strcat branches, the short strstr path and both buffer stores."""
+    return assembly_bytes(standalone - 8, inline - 22 - 3 - 3, 0)
 
 
 def readme_attribution_text(asm_bytes, libraries, font_bytes, matched, initialized):
@@ -1022,7 +1022,7 @@ def readme_attribution_text(asm_bytes, libraries, font_bytes, matched, initializ
         f'The 10.0a units use {abs(delta):,} {direction} inline assembly bytes.',
         '',
         '**[Runtime (10.5 + 9.5b)](docs/EXACT-BUILD.md#optional-watcom-95b-runtime)**',
-        'uses 9.5b for `strcat`, `strstr` and `write` and 10.5 for the other C units.',
+        'uses 9.5b for `strcat`, `strstr`, `write` and window scrolling. Other C units use 10.5.',
         f'It produces {runtime_c:,} C instruction bytes ({100*runtime_c/total:.3f}%) and',
         f'**{runtime["combined"]:,} assembly bytes ({100*runtime["combined"]/total:.3f}%)**,',
         f'including {runtime["standalone"]:,} standalone ({100*runtime["standalone"]/total:.3f}%)',

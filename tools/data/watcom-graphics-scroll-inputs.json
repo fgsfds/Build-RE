@@ -1,0 +1,23 @@
+{
+  "method": "For each object in name order, hash checked OMF records with dependency timestamps normalized. The group SHA-256 covers ASCII lines containing the object name, a space, its SHA-256 and LF. Every measured routine row also matches.",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "303b902df48203d3d997030b1da1235a8c7e5b4d7c5ff7331b255f68bb9ae698",
+  "inventory_sha256": "303b902df48203d3d997030b1da1235a8c7e5b4d7c5ff7331b255f68bb9ae698",
+  "baseline_report_sha256": "8b4ac19a86ea3d4a3dcddfbdcca8cfb74b09cea393c29a1d2e160639f96a7305",
+  "updated_report_sha256": "8b4ac19a86ea3d4a3dcddfbdcca8cfb74b09cea393c29a1d2e160639f96a7305",
+  "before_inputs": {
+    "src/runtime/txtscrl.c": "2d0d3b185511f66c49864e1d51f2b37ae7d0249d22c9755b16c380a1e53873f4"
+  },
+  "inputs": {
+    "src/runtime/txtscrl.c": "8900bbb4d7dc3cb271bf4228224048070023e52b3182f074e29913f62f9af664"
+  },
+  "objects": [
+    "txtscrl.obj"
+  ],
+  "measured_publics": 3,
+  "measured_bytes": 986,
+  "baseline_ordinary_content_sha256": "05df0f45a6ee2863047cd6d1cc7a9960a382fced0b76179e8275acdc3223ed6f",
+  "ordinary_content_sha256": "05df0f45a6ee2863047cd6d1cc7a9960a382fced0b76179e8275acdc3223ed6f",
+  "baseline_marker_content_sha256": "9311bdb071fe2404c578998230e53590c70dfcf6ceb6df74ebdd73b9a2144a1c",
+  "marker_content_sha256": "9311bdb071fe2404c578998230e53590c70dfcf6ceb6df74ebdd73b9a2144a1c"
+}

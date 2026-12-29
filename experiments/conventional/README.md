@@ -1519,7 +1519,7 @@ the kit's `LIB386/DOS/GRAPH.LIB` alongside `CLIB3R.LIB`. The
 Only the verifier reads the demo and the exact build's 22 front-end,
 three [startup](#source-built-dos-startup), two [heap](#source-built-heap)
 and three [formatting](#source-built-string-formatting) objects.
-With the older kit, the verifier also compares seven [graphics](#source-built-graphics)
+With the older kit, the verifier also compares 31 [graphics](#source-built-graphics)
 objects against the exact build.
 
 ```powershell
@@ -1562,7 +1562,7 @@ The source-built runtime libraries have their own coverage rows.
 ## Source-built graphics
 
 The historical front end sets `GRAPH100=1`. WLIB builds `rtgraph.lib`
-from 31 complete C objects compiled by the bundled WCC386. WLINK
+from 31 complete C objects. By default the bundled WCC386 compiles all 31. WLINK
 searches it before the original `GRAPH.LIB`, which supplies the other
 28 members. The bundled front end keeps all 59 providers from 10.5.
 That version calls `_SetRows_`, an extra entry absent from the matching
@@ -1636,6 +1636,19 @@ spacing and alignment must agree with that base in each executable.
 The same check follows both palette tables and all three calls to the
 private palette helpers. It also checks the four drawing actions and
 the two references to their tables in CODE.
+
+The optional [9.5b compiler](../../docs/EXACT-BUILD.md#optional-watcom-95b-runtime)
+can supply `txtscrl.obj`. The verifier compares its complete OMF against
+member 107 of the 10.0a library and the object under `wat95/` in the
+validated build. The other 30 graphics objects keep their usual controls.
+Leave the DOS search path unchanged so the 10.5 compiler keeps the same
+external name records in `grsvga.obj`.
+
+```powershell
+$a = .\experiments\conventional\build.ps1 -Watcom $watcom -Target frontend -Watcom100a work/historical-kit -Watcom95 $kit95
+$b = .\experiments\conventional\build.ps1 -Watcom $watcom -Target frontend -Watcom100a work/historical-kit -Watcom95 $kit95
+python experiments/conventional/check_front.py $a $rekit --watcom95 --reference work/reference.exe --controls work/restoration-build --repeat $b
+```
 
 To reproduce the control for `--compare-graph PATH/FRONT.EXE`, omit only
 `GRAPH100=1` from a separate 10.0a stage's WMAKE command. Keep `CC105`,

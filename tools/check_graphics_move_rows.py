@@ -130,17 +130,11 @@ def run(code, base, case, limit):
     return calls, screen, error
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('executable', type=Path)
-    parser.add_argument('object', type=Path)
-    args = parser.parse_args()
-    image = args.executable.read_bytes()
+def check(image, compiled):
     if sha256(image).hexdigest() != TARGET_SHA256:
         raise ValueError('Wrong reference image')
     raw = ORIGINAL + 0x25600
     original = image[raw:raw + SIZE]
-    compiled = bytes(bind_scroll_module(args.object.read_bytes(), BASE))
     cases = [(s, d, step, count, left, left + width - 1, bits)
              for s, d, step in ((0, 10, 1), (10, 0, -1), (1, 1, 1), (1, 0, 1), (2, 3, -1))
              for count in (0, 1, 3) for left, width in ((0, 1), (3, 8), (7, 19)) for bits in (1, 2, 4)]
@@ -149,7 +143,16 @@ def main():
         trials.extend((case, limit) for limit in (300, 330, 332, 333, 350, 400))
     for case, limit in trials:
         assert run(original, ORIGINAL, case, limit) == run(compiled, BASE, case, limit), (case, limit)
-    print(f'PASS: {len(trials)} graphics row comparisons')
+    return len(trials)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('executable', type=Path)
+    parser.add_argument('object', type=Path)
+    args = parser.parse_args()
+    cases = check(args.executable.read_bytes(), bind_scroll_module(args.object.read_bytes(), BASE))
+    print(f'PASS: {cases} graphics row comparisons')
 
 
 if __name__ == '__main__':

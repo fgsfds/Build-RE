@@ -84,6 +84,43 @@ class RuntimeObjects(unittest.TestCase):
             row = routine_context(selector)
             self.assertEqual([m['object'] for m in row['optional_watcom95']], ['rtwrite.obj'])
 
+    def test_scroll_replaces_all_three_regions_and_compiles_the_esp_store(self):
+        scroll = runtime.MODULES[3]
+        self.assertEqual((scroll.raw, scroll.end, scroll.replaces), (0x94bcf, 0x94fa9, ('txtscrl.obj',)))
+        self.assertTrue(scroll.target_frame and scroll.private_entries)
+        self.assertEqual(scroll.regions, ((0, 455, '_ScrollWindow_'), (455, 760, 'GrShift_'),
+                                         (760, 986, 'TxtShift_')))
+        spans = [dict(region='CODE', object=scroll.name, raw_offset=scroll.raw + lo, bytes=hi-lo)
+                 for lo, hi, _ in scroll.regions]
+        self.assertEqual(scroll.prior, {r['raw_offset']: scroll.name for r in spans})
+        owners = replace_owners(spans, (scroll,), 'Watcom 9.5b')
+        self.assertEqual([(r['raw_offset'] - scroll.raw, r['bytes'], r['implementation']) for r in owners],
+                         [(0, 534, 'compiler instructions'), (534, 2, 'inline assembly'),
+                          (536, 450, 'compiler instructions')])
+        with self.assertRaises(ValueError):
+            replace_owners(spans[1:], (scroll,), 'Watcom 9.5b')
+        index = ContextIndex()
+        for selector in ('txtscrl', 'src/runtime/txtscrl.c', '_ScrollWindow_', 'GrShift_', 'TxtShift_'):
+            context = routine_context(selector, index)
+            selected, = context['optional_watcom95']
+            self.assertEqual({r['symbol'] for r in context['routines']}, set(selected['functions']))
+            self.assertEqual(selected['object'], scroll.name)
+            self.assertEqual(selected['functions'], [s for _, _, s in scroll.regions])
+
+    def test_scroll_rejects_marker_drift_across_private_boundaries(self):
+        scroll = runtime.MODULES[3]
+        first = (455, 0, [], [], 0)
+        graphics = (305, 2, [(79, 81)], [], 1)
+        text = (226, 0, [], [], 0)
+        for results in ((first, (305, 2, [(80, 82)], [], 1), text),
+                        (first, (305, 5, [(79, 84)], [], 1), text),
+                        ((454, 0, [], [], 0), graphics, text),
+                        (first, graphics, (226, 0, [], [], 1)),
+                        (first, (305, 0, [], [], 0), (226, 2, [(79, 81)], [], 1))):
+            with patch('compare_watcom_markers.compare', side_effect=results):
+                with self.assertRaisesRegex(ValueError, 'inline instructions'):
+                    runtime.bind_pair(scroll, b'ordinary', b'marker')
+
     def test_wrong_marker_site_fails_even_with_unchanged_total(self):
         writer = runtime.MODULES[2]
         moved = [(76, 84), *writer.inline_ranges[1:]]
@@ -106,7 +143,7 @@ class RuntimeObjects(unittest.TestCase):
         with TemporaryDirectory() as tmp, patch.object(runtime, 'inspect_objects') as inspect:
             root = Path(tmp)
             files = runtime.artifacts()
-            self.assertEqual(len(set(files)), 8)
+            self.assertEqual(len(set(files)), 10)
             for path in files:
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
                 (root / path).write_bytes(b'placeholder')

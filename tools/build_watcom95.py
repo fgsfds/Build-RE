@@ -1,4 +1,4 @@
-"""Use the optional DOS Watcom 9.5b kit for complete string and descriptor modules."""
+"""Use the optional DOS Watcom 9.5b kit for complete CRT and GRAPH modules."""
 import argparse
 from hashlib import sha256
 import json
@@ -15,12 +15,13 @@ from restoration_build import ROOT, TOOLS, Unit, digest, run_compiler_batch, wri
 # Same compiler and extender as Lot7P-RE's legacy C build. No library inputs.
 PINS = json.loads((TOOLS / 'data/watcom95-compiler.json').read_bytes())
 FLAGS = '/4r /ms /r /s /or /fpc /zl /zld /bt=dos'
-# Raw members 108, 128 and 337 in Watcom 10.0a DOS CLIB3R.LIB. The archive is
-# used only for independent comparisons in the conventional link experiment.
+# Raw members 108, 128 and 337 in Watcom 10.0a DOS CLIB3R.LIB. GRAPH.LIB member 107
+# supplies the fourth control. Only the conventional link reads those archives.
 OBJECTS = {
     'cat95.obj': '23423d2cb2e7d60965d8eaa88eb80b36a37c3607a9dcd9b4b294d2dcf6566dbc',
     'strs95.obj': 'e4c63e02990db2b478357f138c3977031c3bd13bfd69eff35806b296622e03f7',
     'rtwrite.obj': 'e4cc8303ae697f7d06f0651a7fcac12dbe213dcbb56b5e417f355c45712ac846',
+    'txtscrl.obj': '6273da8d6e840e4ccc6c8bee6effba693cd842a04efef7fb876de8ed524f25f3',
 }
 MODULES = (
     Module(Unit('runtime/strcat95', 'cat95', FLAGS + ' /nm=strcat'),
@@ -32,6 +33,16 @@ MODULES = (
            ('__IOMode_', '__set_errno_', '__set_errno_dos_', 'stackavail_', '__STKOVERFLOW_'),
            marker_name='rtwrite', headers=('dosmode.h',), target_frame=True,
            inline_ranges=((75, 83), (129, 135), (217, 219), (275, 281), (365, 371), (415, 421))),
+    Module(Unit('runtime/txtscrl', 'txtscrl',
+                '/3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=scrollwr /dFATE_WATCOM95'),
+           '_ScrollWindow_', 986, 0,
+           ('__GrMode', '__Tx_Row_Max', '__Tx_Row_Min', '__Tx_Col_Max', '__Tx_Col_Min',
+            '__ConfigBuffer', '__ErrorStatus', '__Screen', '__MonoOff', '__MonoSeg',
+            '__CgaOff', '__CgaSeg', '__BiosOff', '__BiosSeg', '__CurrActivePage'),
+           'check_scroll_window',
+           ('_TxtClear_', '_GrClear_', '_RowLen_', '_GetStackLow_', '_setplotaction_',
+            '_StartDevice_', '_ResetDevice_'), marker_name='txtscrl', target_frame=True, private_entries=True,
+           inline_ranges=((534, 536),), following=((455, 'GrShift_'), (760, 'TxtShift_'))),
 )
 
 
@@ -70,18 +81,31 @@ def bind_pair(module, ordinary, marker):
     from compare_watcom_markers import compare
     from verify_c_leaf import parsed_leaf_object
     if module.marker:
-        size, count, ranges, _, uses = compare(ordinary, marker, module.symbol)
-        if (size != module.instructions or tuple(ranges) != module.inline_ranges
-                or count != sum(b - a for a, b in module.inline_ranges) or uses != len(ranges)):
+        spans = []
+        for start, end, name in module.regions:
+            size, count, ranges, _, uses = compare(ordinary, marker, name)
+            if (size != end - start or count != sum(b - a for a, b in ranges)
+                    or uses != len(ranges) or any(not 0 <= a < b <= size for a, b in ranges)):
+                raise ValueError('Changed 9.5b inline instructions in ' + name)
+            spans.extend((start + a, start + b) for a, b in ranges)
+        if tuple(spans) != module.inline_ranges:
             raise ValueError('Changed 9.5b inline instructions in ' + module.name)
     elif ordinary != marker or module.inline_ranges:
         raise ValueError('Unexpected inline instructions in ' + module.name)
-    segments, publics, externals, flat, fields = parsed_leaf_object(ordinary)
-    if (publics != ((1, 0, module.symbol),) or externals != (None, *module.calls) or flat
-            or len(fields) != (8 if module.symbol == 'write_' else 0)
-            or segments[1]['name'] != '_TEXT' or any(s['data'] for s in segments[2:])):
+    segments, publics, externals, flat, _ = parsed_leaf_object(ordinary)
+    entries = tuple((1, lo, name) for lo, _, name in module.regions)
+    targets = (*module.data, *module.calls, *(name for _, name in module.following))
+    segment = 'graph_text' if module.name == 'txtscrl.obj' else '_TEXT'
+    if (publics != entries or flat or len(segments) < 2 or not segments[1]
+            or segments[1]['name'] != segment or (not module.following and externals != (None, *targets))
+            or any(s['data'] for s in segments[2:])
+            or len(externals) != len(targets) + 1 or set(externals) != {None, *targets}):
         raise ValueError('Different 9.5b runtime object layout in ' + module.name)
+
     result = module.bind(ordinary)
+    expected = {'rtwrite.obj': (0, 0, 8), 'txtscrl.obj': (44, 0, 10)}
+    if tuple(map(len, result[1:])) != expected.get(module.name, (0, 0, 0)):
+        raise ValueError('Different 9.5b runtime bindings in ' + module.name)
     if sha256(ordinary).hexdigest() != OBJECTS[module.name]:
         raise ValueError('Different 10.0a library member content in ' + module.name)
     return result
@@ -103,6 +127,9 @@ def inspect_objects(out):
 def run_fixtures(image, out):
     import check_dos_write
     import check_write_buffer_size
+    import check_scroll_window
+    import check_graphics_move_rows
+    import check_text_rows
     import check_runtime_strings
     import check_string_search
     from check_start_hook import image as load_image
@@ -111,7 +138,18 @@ def run_fixtures(image, out):
     for case in check_string_search.CASES:
         check_string_search.check(memory, *case)
     writer = (out / 'rtwrite.obj').read_bytes()
-    return dict(runtime_calls=calls, search_cases=len(check_string_search.CASES),
+    scroll, = (m for m in MODULES if m.name == 'txtscrl.obj')
+    blob = (out / scroll.name).read_bytes()
+    if sha256(blob).hexdigest() != OBJECTS[scroll.name]:
+        raise ValueError('Unexpected 9.5b scroll fixture input')
+
+    def relocated(address):
+        return scroll.bind(blob, base=address)[0]
+
+    return dict(scroll_cases=check_scroll_window.check(image, relocated(check_scroll_window.CANDIDATE)),
+                graphics_rows=check_graphics_move_rows.check(image, relocated(check_graphics_move_rows.BASE)),
+                text_rows=check_text_rows.check(image, relocated(check_text_rows.BASE)),
+                runtime_calls=calls, search_cases=len(check_string_search.CASES),
                 writes=check_dos_write.check(image, writer, check_dos_write.WRITE95),
                 buffer_cases=check_write_buffer_size.check(image, writer, check_dos_write.WRITE95))
 
