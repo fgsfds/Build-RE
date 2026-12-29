@@ -2334,6 +2334,150 @@
       "per_release": true
     },
     {
+      "name": "accss",
+      "source": "accss.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": "accss.s"
+    },
+    {
+      "name": "close",
+      "source": "close.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": "close.s"
+    },
+    {
+      "name": "filelen",
+      "source": "filelen.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": "filelen.s"
+    },
+    {
+      "name": "iomode",
+      "source": "iomode.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "powerslave-us-retail": "iomode.s",
+        "exhumed-eu-retail": "iomode_eu.s",
+        "powerslave-1996-09-24-modified": "iomode.s"
+      },
+      "verify_storage": true
+    },
+    {
+      "name": "remove",
+      "source": "remove.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": "remove.s"
+    },
+    {
+      "name": "tell",
+      "source": "tell.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "powerslave-us-retail": "tell.s",
+        "exhumed-eu-retail": "tell_eu.s",
+        "powerslave-1996-09-24-modified": "tell.s"
+      }
+    },
+    {
+      "name": "_clse",
+      "source": "_clse.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "powerslave-us-retail": "_clse.s",
+        "exhumed-eu-retail": "_clse_eu.s",
+        "powerslave-1996-09-24-modified": "_clse.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "isatt",
+      "source": "isatt.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "powerslave-us-retail": "isatt.s",
+        "exhumed-eu-retail": "isatt_eu.s",
+        "powerslave-1996-09-24-modified": "isatt.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "lseek",
+      "source": "lseek.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "powerslave-us-retail": "lseek.s",
+        "exhumed-eu-retail": "lseek_eu.s",
+        "powerslave-1996-09-24-modified": "lseek.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "qread",
+      "source": "qread.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "powerslave-us-retail": "qread.s",
+        "exhumed-eu-retail": "qread_eu.s",
+        "powerslave-1996-09-24-modified": "qread.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "unlnk",
+      "source": "unlnk.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "powerslave-us-retail": "unlnk.s",
+        "exhumed-eu-retail": "unlnk_eu.s",
+        "powerslave-1996-09-24-modified": "unlnk.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "fgets",
+      "source": "fgets.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "powerslave-us-retail": "fgets.s",
+        "exhumed-eu-retail": "fgets_eu.s",
+        "powerslave-1996-09-24-modified": "fgets.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "ftell",
+      "source": "ftell.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "powerslave-us-retail": "ftell.s",
+        "exhumed-eu-retail": "ftell_eu.s",
+        "powerslave-1996-09-24-modified": "ftell.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "ioalloc",
+      "source": "ioalloc.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "powerslave-us-retail": "ioalloc.s",
+        "exhumed-eu-retail": "ioalloc_eu.s",
+        "powerslave-1996-09-24-modified": "ioalloc.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "vprintf",
+      "source": "vprintf.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc",
+      "span": {
+        "powerslave-us-retail": "vprintf.s",
+        "exhumed-eu-retail": "vprintf_eu.s",
+        "powerslave-1996-09-24-modified": "vprintf.s"
+      },
+      "per_release": true
+    },
+    {
       "name": "initargv",
       "source": "initargv.c",
       "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",

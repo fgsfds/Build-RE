@@ -15,6 +15,7 @@ from check_controls_link import check_state
 from check_replay_link import expected_recording, expected_save, verify_outputs
 from check_calendar_link import PROFILES as CALENDAR
 from check_texts_link import MEMBERS as TEXT
+from check_files_link import MEMBERS as FILES, check_output as check_files, check_providers
 from check_streams_link import MEMBERS as STREAMS, check_output
 from omf_fixups import Fixup
 from wlink_program import check_alignment, check_archive, run_test
@@ -50,6 +51,9 @@ class SubsystemTests(unittest.TestCase):
 
     def test_archives_require_every_restored_member_in_link_order(self):
         for library, members, names in (
+            ("rtfd.lib", FILES,
+             ("iomode", "accss", "isatt", "lseek", "filelen", "tell", "qread", "close", "_clse",
+              "remove", "unlnk", "ioalloc", "ftell", "fgets", "vprintf")),
             ("rttext.lib", TEXT,
              ("atoi", "atol", "itoa", "ltoa", "stricmp", "strlen", "strncmp", "strncpy", "bits", "strtok")),
             ("rtio.lib", STREAMS, ("fopen", "flushall", "fclose", "ioexit", "allocfp")),
@@ -66,6 +70,35 @@ class SubsystemTests(unittest.TestCase):
                             "\n".join(rows[:3] + rows[4:])):
                 with self.subTest(text=invalid), self.assertRaises(ValueError):
                     check_archive(invalid, library, members)
+
+    def test_file_providers_detect_runtime_substitution_and_order_changes(self):
+        rows = [r"Module: fdtest.obj(C:\fdtest.c)"]
+        after = {"accss": "open", "isatt": "write", "unlnk": "fopen",
+                 "fgets": "fclose", "vprintf": "cstrt386"}
+        for name in FILES:
+            rows.append(f"Module: rtfd_e.lib(C:\\{name}.c)")
+            if name in after:
+                rows.append(f"Module: clib3r.lib({after[name]})")
+        text = "\n".join(rows)
+        check_providers(text, "rtfd_e.lib")
+        for bad in (text.replace("(open)", "(close)"), text.replace("clib3r.lib", "other.lib"),
+                    "\n".join(rows[:3] + rows[4:5] + rows[3:4] + rows[5:])):
+            with self.subTest(text=bad), self.assertRaises(ValueError):
+                check_providers(bad, "rtfd_e.lib")
+
+    def test_descriptor_output_preserves_binary_data_and_removes_scratch(self):
+        with TemporaryDirectory() as folder:
+            run = Path(folder)
+            data = run / "FDTEST.DAT"
+            data.write_bytes(b"ab\nc\x1a\xff")
+            check_files(run)
+            data.write_bytes(b"ab\r\nc\x1a\xff")
+            with self.assertRaises(ValueError):
+                check_files(run)
+            data.write_bytes(b"ab\nc\x1a\xff")
+            (run / "FDTEST.TMP").touch()
+            with self.assertRaises(ValueError):
+                check_files(run)
 
     def test_stream_contents_include_eof_marker_nul_and_ff(self):
         with TemporaryDirectory() as directory:

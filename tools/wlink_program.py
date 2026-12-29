@@ -34,6 +34,10 @@ TESTS = {
                 "Wad: Wad Manager Started NUMLUMPS=2\n"
                 "MACT zone, random, archive, script and file checks passed",
                 "5619c95a9df50e8920408c2fd24b6bfcb79a5281342f059ca91c714db375485b"),
+    "files": ("fdtest", "DOS descriptors and 3 stream reads passed",
+              "e4b6bcbb0a3f03bb4e6f15dc52b10370c699697404030fb2023093cba16bfb09"),
+    "files_e": ("fdtest", "DOS descriptors and 3 stream reads passed",
+                "54b5b8b85c445f108604d13c21d58c8640b42be4b600bc171ed557dd44b60b00"),
     "streams": ("iotest", "Stream opening, closing and slot reuse passed",
                 "42c1cc9a5c6a2acf0159d531cc9340ee1368386c8aa1e0bcb94828f75dac96e8"),
     "streame": ("iotest", "Stream opening, closing and slot reuse passed",

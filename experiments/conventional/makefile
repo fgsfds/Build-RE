@@ -443,6 +443,76 @@ texts_e.exe: texttest.obj rttext_e.lib texts_e.lnk clib3r.lib
 texts.exe texts_e.exe:
     wlink @$*.lnk
 
+# DOS file descriptors and streams. Split WLIB jobs for the DOS command line.
+fdflags = $(rtflags) /fpc
+fdcommon = accss.obj close.obj filelen.obj iomode.obj remove.obj tell.obj
+fdps = _clse.obj isatt.obj lseek.obj qread.obj unlnk.obj
+fdeu = _clse_e.obj isatt_e.obj lseek_e.obj qread_e.obj unlnk_e.obj
+lineps = fgets.obj ftell.obj ioalloc.obj vprintf.obj
+lineeu = fgets_e.obj ftell_e.obj ioallo_e.obj vprint_e.obj
+
+fdtest.obj: fdtest.c rtstream.h rtmode.h rtargs.h
+accss.obj: accss.c
+close.obj: close.c
+filelen.obj: filelen.c
+iomode.obj: iomode.c rtmode.h
+remove.obj: remove.c
+tell.obj: tell.c
+_clse.obj: _clse.c
+isatt.obj: isatt.c
+lseek.obj: lseek.c
+qread.obj: qread.c
+unlnk.obj: unlnk.c
+fgets.obj: fgets.c rtstream.h
+ftell.obj: ftell.c rtstream.h
+ioalloc.obj: ioalloc.c rtstream.h
+vprintf.obj: vprintf.c rtstream.h
+
+fdtest.obj $(fdcommon) $(fdps) $(lineps): makefile
+    $(cc) $*.c $(fdflags) /fo=$@
+
+_clse_e.obj: _clse.c makefile
+    $(cc) _clse.c $(fdflags) /dRELEASE_EU /fo=$@
+
+isatt_e.obj: isatt.c makefile
+    $(cc) isatt.c $(fdflags) /dRELEASE_EU /fo=$@
+
+lseek_e.obj: lseek.c makefile
+    $(cc) lseek.c $(fdflags) /dRELEASE_EU /fo=$@
+
+qread_e.obj: qread.c makefile
+    $(cc) qread.c $(fdflags) /dRELEASE_EU /fo=$@
+
+unlnk_e.obj: unlnk.c makefile
+    $(cc) unlnk.c $(fdflags) /dRELEASE_EU /fo=$@
+
+fgets_e.obj: fgets.c rtstream.h makefile
+    $(cc) fgets.c $(fdflags) /dRELEASE_EU /fo=$@
+
+ftell_e.obj: ftell.c rtstream.h makefile
+    $(cc) ftell.c $(fdflags) /dRELEASE_EU /fo=$@
+
+ioallo_e.obj: ioalloc.c rtstream.h makefile
+    $(cc) ioalloc.c $(fdflags) /dRELEASE_EU /fo=$@
+
+vprint_e.obj: vprintf.c rtstream.h makefile
+    $(cc) vprintf.c $(fdflags) /dRELEASE_EU /fo=$@
+
+rtfd.lib: $(fdcommon) $(fdps) $(lineps) makefile
+    wlib -q -n $@ $(fdcommon)
+    wlib -q -b $@ $(fdps)
+    wlib -q -b $@ $(lineps)
+
+rtfd_e.lib: $(fdcommon) $(fdeu) $(lineeu) makefile
+    wlib -q -n $@ $(fdcommon)
+    wlib -q -b $@ $(fdeu)
+    wlib -q -b $@ $(lineeu)
+
+files.exe: fdtest.obj rtfd.lib files.lnk clib3r.lib
+files_e.exe: fdtest.obj rtfd_e.lib files_e.lnk clib3r.lib
+files.exe files_e.exe:
+    wlink @$*.lnk
+
 inp.obj outp.obj outpw.obj: makefile
     $(cc) $*.c $(rtflags) /fo=$@
 

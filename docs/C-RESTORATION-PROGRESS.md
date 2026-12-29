@@ -9,30 +9,31 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 116,594 | 123,518 | 115,807 |
-| ASM to reconstruct | 314,720 | 312,004 | 310,348 |
-| ASM to keep | 15,569 | 15,615 | 15,569 |
-| WMAKE / WLINK | 91,872 | 92,880 | 92,129 |
+| Restored C | 117,272 | 124,212 | 116,485 |
+| ASM to reconstruct | 313,971 | 311,239 | 309,599 |
+| ASM to keep | 15,640 | 15,686 | 15,640 |
+| WMAKE / WLINK | 92,621 | 93,645 | 92,878 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **73.434% remains in assembly**
-including inline code. The retained assembly total includes 1,273 inline bytes in
-each PowerSlave release and 1,319 in Exhumed.
+Across all 1,339,744 instruction bytes, **73.281% remains in assembly**
+including inline code. The retained assembly total includes 1,344 inline bytes in
+each PowerSlave release and 1,390 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
-WMAKE / WLINK measures the overlapping share verified by the [thirty-three
+WMAKE / WLINK measures the overlapping share verified by the [thirty-five
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 3,479 for US retail, 3,504 for Exhumed
-and 3,475 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
+The native relocation counts are 3,485 for US retail, 3,510 for Exhumed
+and 3,481 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
 each have a separate program for every release. The bubble, calendar,
-engine, event, map, object, stream and text programs each cover two profiles.
+engine, event, file, map, object, stream and text programs each cover two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings).
-Of the 276,881 bytes across the releases, 263,005 also count toward C.
-The 13,876 remaining bytes comprise 9,951 bytes of retained Build
+Of the 279,144 bytes across the releases, 265,055 also count toward C.
+The 14,089 remaining bytes comprise 9,951 bytes of retained Build
 rasterizer assembly, 639 bytes of HMI interrupt helpers,
-2,868 inline engine bytes, 366 inline map bytes, 44 bytes of DOS clock access,
+2,868 inline engine bytes, 366 inline map bytes, 213 bytes of DOS file services,
+44 bytes of DOS clock access,
 six bytes from Watcom stack allocations and the two-byte Exhumed video
 interrupt.
 The test drivers and precompiled runtime receive no credit. The complete
@@ -74,9 +75,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 118,819 | 445,051 | 116,594 |
-| Exhumed EU retail | 125,789 | 449,309 | 123,518 |
-| September 24 modified | 118,032 | 439,915 | 115,807 |
+| PowerSlave US retail | 119,568 | 445,051 | 117,272 |
+| Exhumed EU retail | 126,554 | 449,309 | 124,212 |
+| September 24 modified | 118,781 | 439,915 | 116,485 |
 
 The verifier counts the union of the matched spans. In each release
 952 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -299,6 +300,37 @@ passes the flags to a five-argument open helper. PowerSlave parses the
 mode inside the four-argument helper. Exhumed also closes temporary
 files in the standard slots on shutdown. The counts exclude the linker
 padding after the close module in each release.
+
+### DOS descriptors and buffered input
+
+Fifteen full translation units adapt [Deer-RE's DOS runtime](https://github.com/fgsfds/Deer-RE/tree/1a00eddddc0f5f2791ec8e26519231eec9e100ce/src/runtime)
+and its [Fate-RE sources](https://github.com/fgsfds/Deer-RE/blob/1a00eddddc0f5f2791ec8e26519231eec9e100ce/src/runtime/README.md).
+The [mode table](../src/c/iomode.c) has 20 four-byte entries, an initial
+count and a pointer to the array. Its 88 initialized bytes include a data
+relocation. They receive no instruction credit.
+
+| Modules | US and September, each | Exhumed EU |
+| --- | ---: | ---: |
+| `iomode`, `accss`, `isatt` | 195 | 204 |
+| `lseek`, `filelen`, `tell` | 143 | 145 |
+| `qread`, `close`, `_clse`, `remove`, `unlnk` | 122 | 127 |
+| `ioalloc`, `ftell`, `fgets`, `vprintf` | 289 | 289 |
+| **Instruction bytes** | **749** | **765** |
+| Inline assembly | 71 | 71 |
+| **C instruction bytes** | **678** | **694** |
+| Verified code relocation records | 6 | 6 |
+
+Watcom folds the [access](../src/c/accss.c) and [seek](../src/c/lseek.c)
+entry pairs. Each pair gets credit once. PowerSlave passes the seek origin
+in a full register. Exhumed replaces only AL in the handle register.
+Writing AH through a union keeps service selection in C in both cases.
+The interrupt, position stores and carry transfer remain inline.
+
+[Line input](../src/c/fgets.c) requires a buffer length of at least two.
+The direct AIL caller passes 80 in [US](../src/ail.s), [EU](../src/ail_eu.s)
+and [September](../src/ail_early.s). The [DOS tests](../experiments/conventional/fdtest.c)
+also cover an exact two-byte buffer, binary EOF markers, a descriptor
+past 64 KiB and restoration of the cursor after a file length query.
 
 ### Runtime initialization and exit
 
@@ -1205,6 +1237,10 @@ range into the verified function. It counts shared instructions once.
 | Module | Measured instructions per release | Bytes |
 | --- | --- | ---: |
 | [engine.c](../src/c/engine.c) | Ten absolute values, DOS mouse calls, print screen, VGA mode, plane and palette writes, pixel access, fills, scaling, stereo copies, fixed-point division, square root, reciprocal, shade scaling, tile marking, rotation and slope products, tile swaps, horizon scaling, viewport copies, map and tile bitset clears, VESA and VGA mode selection | 956 |
+| [accss.c](../src/c/accss.c) | DOS attribute query, write permission and error conversion | 28 |
+| [lseek.c](../src/c/lseek.c) | DOS seek, two word stores and carry transfer | 15 |
+| [isatt.c](../src/c/isatt.c) | DOS device flags and carry transfer | 10 |
+| [qread.c](../src/c/qread.c), [_clse.c](../src/c/_clse.c), [unlnk.c](../src/c/unlnk.c) | DOS read, close and unlink, six bytes each | 18 |
 | [gtctm.c](../src/c/gtctm.c) | DOS date and time interrupts and register packing | 44 EU only |
 | [cdaudio.c](../src/c/cdaudio.c) | Video mode reset on a missing MSCDEX driver | 2 EU only |
 | [light.c](../src/c/light.c) | Five absolute values in `TintPalette` | 30 |

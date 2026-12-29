@@ -459,13 +459,14 @@ class CRestorationTests(unittest.TestCase):
                        "= parm [cl] value [ecx] modify exact []",
                        "= parm [dl] value [edx] modify exact []",
                        "= parm nomemory [al] value [al] modify exact []",
+                       "= parm [cl] value [cl] modify exact []",
                        "= parm [bl] value [bl] modify exact []"):
             line = "#pragma aux binding " + suffix + ";"
             with self.subTest(line=line):
                 self.assertFalse(c_inline.has_inline_asm(line))
                 for body in ('"nop" ', "0x90 ", "\\\n", '"mov eax,ebx" '):
                     self.assertTrue(c_inline.has_inline_asm(line.replace("modify", body + "modify")))
-        for binding in ("[cl] value [edx]", "[dl] value [ecx]", "[eax] [edx] value [edx]"):
+        for binding in ("[cl] value [ch]", "[cl] value [edx]", "[dl] value [ecx]", "[eax] [edx] value [edx]"):
             self.assertTrue(c_inline.has_inline_asm(f"#pragma aux f = parm {binding} modify exact [];"))
 
     def test_external_name_only_is_not_an_inline_body(self):
