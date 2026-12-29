@@ -1193,8 +1193,27 @@ The [driver checks](../experiments/conventional/check_graph_bits.py)
 compare both original members, all 28 original entries, nine newly
 visible cross-object symbols, 43 absolute fields, three calls and both
 initial SS callbacks. In the linked trial, 1,952 pixel transfers exercise
-all four operations with separate DS, ES and SS. The paired build now
-replaces 44 of 59 GRAPH members. The other 15 remain trial dependencies.
+all four operations with separate DS, ES and SS.
+
+The paired build uses [four NASM drivers](../experiments/conventional/rtvideo.lst)
+for the consecutive Hercules, EGA, VGA and SVGA contributions. The
+[historical assembly evidence](../tools/data/watcom-assembly-evidence.json)
+identifies all four as assembly. The line drawer copies instructions up to
+the length stored immediately before each entry. In the Hercules routines,
+`JNS` consumes the sign of the preceding DI arithmetic, including signed
+overflow cases. The C probes added a separate test or changed the register
+sequence. Keep the assembly fragments in the conventional build. In the
+default build the same span contains 1,770 standalone bytes, 225 inline
+bytes, 759 bytes of compiler-generated instructions and four table bytes.
+Both paths share source for the assembly and preserve every C input.
+
+[Checks](../experiments/conventional/check_graph_video.py) cover all
+73 public entries, including aliases, 79 absolute fields and eight relative
+calls or jumps. In 1,280 [movement cases](../experiments/conventional/check_video_moves.py),
+the copied and callable forms agree with an independent cursor and bank
+model. SS holds the current page while DS supplies the indirect callback.
+The paired build replaces 48 of 59 GRAPH members. The other 11 remain
+trial dependencies.
 
 ### WLINK 10.0 record order
 
@@ -1202,6 +1221,15 @@ The order of externals can affect library selection even when all
 linked addresses agree. Declaring `BitAnd` before `BitCopy` pulled the
 selector object first. All targets and loaded bytes agreed, but 77
 record bytes changed. Declaring the blitter first restored the stream.
+
+The SVGA driver shows why the assembler matters. TASM 3.1 ended its
+first data record after 973 bytes. The original MetaWare record ends
+after 1,019. With identical loaded instructions and target bindings,
+42 of 143 records moved on page 11, changing 54 file bytes. NASM ends
+its first record after 1,018 bytes, grouping exactly the same fixups as
+the original. Giving all three bank variables explicit `DGROUP` frames
+makes WLINK select object 2. Both images and both relocation streams
+then match without changing the linked file.
 
 On these trials, WLINK 10.0 visits module contributions in verbose map
 order. For each LEDATA record it visits absolute FIXUPP entries in

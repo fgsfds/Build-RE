@@ -10,12 +10,6 @@ __PlotAct     equ 0x16c9f
 %define offset
 %include "src/runtime/rr.inc"
 
-; TASM puts the operand size before the SS override.
-%macro test_word 1
-    db 66h
-    cmp dword ss:[%1], 0
-%endmacro
-
 %macro xlat_cs 0
     cs xlatb
 %endmacro

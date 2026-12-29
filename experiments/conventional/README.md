@@ -1569,7 +1569,7 @@ The historical front end sets `GRAPH100=1`. WLIB builds `rtgraph.lib`
 from 33 complete C objects and [rtdos.lib](rtdos.lst) from three more.
 By default the bundled WCC386 compiles all 36. WLINK searches both
 before the 10.0a `GRAPH.LIB`, which supplies the other 23 members in
-`front.exe`. The paired link below reduces that number to 15.
+`front.exe`. The paired link below reduces that number to 11.
 The bundled front end keeps all 59 providers from 10.5.
 That version calls `_SetRows_`, an extra entry absent from the matching
 10.0a text-row object. Keep the 10.5 image as a separate control.
@@ -1681,7 +1681,10 @@ gives the physical order of [rtdos.lib](rtdos.lst).
 ### Graphics and raster alignment
 
 With 10.0a, add `-Tasm` pointing to the same TASM 3.1 as for `render`.
-WMAKE builds the ordinary front end and a second [link](frontail.rsp)
+Include `binnt/wmake.exe` in the 10.5 kit. As in the menu build, Windows
+WMAKE runs the pinned NASM on the staged sources. DOS WMAKE reads the
+same makefile to compile C, assemble the other members and run WLIB and
+WLINK. It builds the ordinary front end and a second [link](frontail.rsp)
 with the same [objects and aliases](frtunits.rsp). Neither link uses the
 other executable as input. To include the optional 9.5b scroll member,
 add `-Watcom95 $kit95` to both builds and `--watcom95` to the check.
@@ -1713,6 +1716,22 @@ and [edge masks](../../src/runtime/graphics_bitmap_masks.c). The
 [driver check](check_graph_bits.py) verifies all 1,268 bytes against
 the demo, all 46 CODE bindings, both DATA callbacks and 1,952 pixel
 spans in the linked image. This check needs the pinned Unicorn package.
+
+The paired link takes four complete graphics drivers from
+[rtvideo.lib](rtvideo.lst). Their NASM sources are shared with the flat
+controls. [Driver verification](check_graph_video.py) follows each public
+entry, its local table or external target and the linked map. With
+`--controls`, it also compares all 2,758 bytes in the flat controls,
+including ranges where the exact builder uses C. The [movement checks](check_video_moves.py)
+execute the 24 movement callbacks both as functions and as fragments cut
+to their declared lengths.
+
+| Member | 10.0a GRAPH ordinal | CODE | LE sites | Relative fields | Entries |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [hgcutils](hgcutils.asm) | 60 | 36 | 0 | 0 | 2 |
+| [egautils](egautils.asm) | 63 | 1,353 | 7 | 0 | 28 |
+| [vgautils](vgautils.asm) | 58 | 262 | 12 | 0 | 13 |
+| [svgautil](svgautil.asm) | 59 | 1,107 | 60 | 8 | 30 |
 
 Use matching-decomp 2.5.261 or later. The paired check also predicts
 [WLINK 10.0 record order](../../docs/HISTORICAL-LINKING.md#wlink-100-record-order)

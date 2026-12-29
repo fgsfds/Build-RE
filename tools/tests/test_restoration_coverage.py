@@ -731,6 +731,7 @@ class CoverageRendering(unittest.TestCase):
         runtime += 0x73ec4 - 0x73cca  # GRAPH conversion and arithmetic
         runtime += (0x72136 - 0x71dc4) + (0x73cca - 0x73b48)  # packed pixels and bitmap driver
         runtime += (0x71c23 - 0x71b86) + (0x72ed2 - 0x72cbd)  # stack, windows and palette services
+        runtime += 0x72cbd - 0x721f7  # Hercules, EGA, VGA and SVGA operations
         runtime += 7 + 1 + 11 + 3 + 16  # labs, FPE return, common init and heap callbacks
         runtime += 56 + (0x73fe8 - 0x73ec4)  # div and the contiguous conversion block
         self.assertEqual(linked, runtime + emulator + strings + streams + scripts + playback + other_links +
@@ -741,13 +742,14 @@ class CoverageRendering(unittest.TestCase):
         details = trial_details(414639)
         self.assertIn(f'{linked:,} of those bytes', details)
         self.assertIn(f'{compiled:,} distinct CODE bytes', details)
-        self.assertIn('87.623%).\nWLINK placed', details)
-        self.assertIn('87.623% of demo CODE', details)
+        self.assertIn('88.289%).\nWLINK placed', details)
+        self.assertIn('88.289% of demo CODE', details)
         self.assertIn('| Map editor | WLINK | 6,596 | 124 |', details)
         self.assertIn('| GRAPH drawing, text, state, palette and video | WLINK | 12,122 | 467 |', details)
         self.assertIn('| GRAPH narrowing and arithmetic | WLINK | 506 | 0 |', details)
         self.assertIn('| CGA pixels and bitmap transfers | WLINK | 1,268 | 43 |', details)
         self.assertIn('| GRAPH stack, selectors and DOS palette services | WLINK | 690 | 22 |', details)
+        self.assertIn('| Hercules, EGA, VGA and SVGA operations | WLINK | 2,758 | 79 |', details)
         self.assertIn('| Board actors, sequences and crushers | WLINK | 54,755 | 4,719 |', details)
         self.assertIn('| Movement and collision queries | WLINK | 18,543 | 324 |', details)
         self.assertIn('| Menus, configuration and game loop | WLINK | 12,069 | 734 |', details)
@@ -772,8 +774,8 @@ class CoverageRendering(unittest.TestCase):
         self.assertIn('| Startup callbacks, DOS searches and heap blocks | WLINK | 719 | 6 |', details)
         self.assertIn('| Near-heap growth and program break | WLINK | 1,824 | 45 |', details)
         self.assertIn('| Multiplayer gameplay and input | WLINK | 14,211 | 836 |', details)
-        self.assertIn('19,762 of 22,549 unique LE relocation', details)
-        self.assertIn('sites in demo CODE (87.640%)', details)
+        self.assertIn('19,841 of 22,549 unique LE relocation', details)
+        self.assertIn('sites in demo CODE (87.991%)', details)
         self.assertIn('| Cache, networking and DPMI | WLINK | 11,891 | 709 |', details)
         self.assertIn('| Presentation, sound and settings | WLINK | 12,888 | 576 |', details)
         self.assertIn('| Startup and gameplay | WLINK | 4,497 | 274 |', details)

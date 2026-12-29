@@ -1037,7 +1037,14 @@ if ($graphicsTail) {
     $sources['experiments/conventional/fdfs386.asm'] = 'fdfs386.asm'
     $sources['experiments/conventional/grmath.asm'] = 'grmath.asm'
     $sources['experiments/conventional/rmath.lst'] = 'rmath.lst'
-    foreach ($part in 'cgapix', 'cgaspans', 'bitops', 'bitblit') {
+    $videoUnits = 'hgcutils', 'egautils', 'vgautils', 'svgautil'
+    foreach ($unitName in $videoUnits) {
+        $sources["experiments/conventional/$unitName.asm"] = "$unitName.asm"
+    }
+    $sources['experiments/conventional/rtvideo.lst'] = 'rtvideo.lst'
+    foreach ($part in 'cgapix', 'cgaspans', 'bitops', 'bitblit', 'rr', 'hgcmove',
+                      'egapix', 'egawrite', 'egaread', 'egascan', 'vgapix', 'vgapage',
+                      'svgapage', 'svgamove', 'svgadraw') {
         $sources["src/runtime/$part.inc"] = "$part.inc"
     }
     $sources['src/runtime/graphics_bitmap_bits.c'] = 'gfxbits.c'
@@ -1375,6 +1382,7 @@ if ($isolated) {
                 $members += @(Read-ArchiveMembers 'rtdos')
             }
             if ($graphicsTail) {
+                $members += @(Read-ArchiveMembers 'rtvideo')
                 $members += @(Read-ArchiveMembers 'rtbits')
                 $members += @(Read-ArchiveMembers 'rmath')
             }
@@ -1396,7 +1404,7 @@ if ($isolated) {
                 'cstrt386' { 'cstrt386.asm' }
                 { $_ -in 'inirt386', 'find386', 'memalloc', 'argcv386', '_8087386',
                          'seg386', 'crwd386', 'stinit', 'environ', 'error386' } { "$object.asm" }
-                { $_ -in 'grmath', 'fdfs386', 'cgautils', 'bit' } { "$object.asm" }
+                { $_ -in 'grmath', 'fdfs386', 'cgautils', 'bit' -or ($graphicsTail -and $_ -in $videoUnits) } { "$object.asm" }
                 '386inite' { '386inite.asm' }
                 'fchop'    { 'fchop.asm' }
                 'dosinite' { 'dosinite.asm' }
@@ -1413,7 +1421,7 @@ if ($isolated) {
         Assert-UnitInputs $unit $files.Name
     }
 }
-if ($Target -eq 'menus') {
+if ($Target -eq 'menus' -or $graphicsTail) {
     # The pinned NASM is a Windows binary. Both WMAKE processes read the
     # same rules. All compilation, library creation and linking stay in DOS.
     New-Item -ItemType Directory -Path (Join-Path $stage 'binnt') | Out-Null
@@ -1421,13 +1429,19 @@ if ($Target -eq 'menus') {
     Copy-PinnedInput (Join-Path $inputs 'nasm/nasm.exe') 'binnt/nasm.exe' '04ec2385879f7e1c45dbe76c4020970555de48eeb97c23f59620ede061328f51'
     Push-Location -LiteralPath $stage
     try {
-        & .\binnt\wmake.exe menuasm *> nasm.log
+        $asmTarget = if ($graphicsTail) { 'videoasm' } else { 'menuasm' }
+        & .\binnt\wmake.exe $asmTarget *> nasm.log
         if ($LASTEXITCODE -ne 0) {
             throw "NASM build failed. Inspect $stage\nasm.log"
         }
         # WLIB puts each input's DOS file time into the archive. Use the same
         # reproducible stage time as the source files before building it.
-        foreach ($obj in '386inite.obj', 'emu387.obj', 'dosinite.obj', 'fchop.obj', 'stk386.obj', '__stos.obj', 'ini87386.obj') {
+        $asmObjects = if ($graphicsTail) {
+            $videoUnits | ForEach-Object { "$_.obj" }
+        } else {
+            '386inite.obj', 'emu387.obj', 'dosinite.obj', 'fchop.obj', 'stk386.obj', '__stos.obj', 'ini87386.obj'
+        }
+        foreach ($obj in $asmObjects) {
             (Get-Item -LiteralPath $obj).LastWriteTime = $sourceTime
         }
     } finally {
@@ -1585,7 +1599,7 @@ $required = switch ($Target) {
                 'hit100.obj', 'inside.obj', 'clipline.obj', 'clbox.obj', 'updsect.obj', 'getangle.obj' }
     'game'    { 'interp.obj', 'intdraw.obj' }
 }
-if ($graphicsTail) { $required += 'frontail.exe', 'frontail.map', 'graster.obj', 'rasdata.obj', 'rmath.lib', 'rtbits.lib' }
+if ($graphicsTail) { $required += 'frontail.exe', 'frontail.map', 'graster.obj', 'rasdata.obj', 'rmath.lib', 'rtbits.lib', 'rtvideo.lib' }
 if ($SosLibrary) { $required += 'pcmsos.exe', 'pcmsos.map' }
 foreach ($name in $required) {
     if (!(Get-Item -LiteralPath (Join-Path $stage $name)).Length) { throw "Empty build output $name" }

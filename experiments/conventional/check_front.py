@@ -9,6 +9,7 @@ import check_front_tail
 import check_graph_bits
 import check_graph_dos
 import check_graph_math
+import check_graph_video
 import check_runtime_format
 import check_runtime_graphics
 import check_runtime_heap
@@ -211,7 +212,7 @@ def verify(stage, rekit, reference, controls=None, *, crt=None, startup_control=
     tail = None
     if paired:
         require(key == LEGACY, 'The raster comparison needs a 10.0a stage')
-        tail = check_front_tail.verify(stage, rekit, reference, le)
+        tail = check_front_tail.verify(stage, rekit, reference, le, controls)
     return dict(sha256=digest, records=records, unique_sites=records - 2, signature=signature,
                 code=sum(x[0] for x in UNITS.values()), publics=sum(x[1] for x in UNITS.values()),
                 absolute=sum(x[2] for x in UNITS.values()), relative=sum(x[3] for x in UNITS.values()),
@@ -248,7 +249,8 @@ if __name__ == '__main__':
         extra = ()
         if results['raster_tail']:
             extra = ('graster', 'rasdata', *(name for name, _ in check_graph_math.MEMBERS),
-                     *(name for name, _ in check_graph_bits.MEMBERS))
+                     *(name for name, _ in check_graph_bits.MEMBERS),
+                     *(name for name, _ in check_graph_video.MEMBERS))
         for unit in (*UNITS, *DIRECT, *DATA, 'fronthst', *extra, *(name for name, _ in runtime)):
             name = unit + '.obj'
             require((args.stage / name).read_bytes() == (args.repeat / name).read_bytes(), f'{name} changed')
@@ -261,6 +263,7 @@ if __name__ == '__main__':
         results['heap_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtheap.lib')
         if results['raster_tail']:
             results['arithmetic_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rmath.lib')
+            results['video_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtvideo.lib')
             results['bitmap_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtbits.lib')
         if results['graphics']:
             results['dos_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtdos.lib')

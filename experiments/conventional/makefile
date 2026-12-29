@@ -738,6 +738,9 @@ gfxbits.obj : gfxbits.c
 bmpmasks.obj : bmpmasks.c
     $(CC105) bmpmasks.c /4r $(GRAPHBASE) /or /nm=bmpmasks /fo=$@
 
+rtvideo.lib : hgcutils.obj egautils.obj vgautils.obj svgautil.obj rtvideo.lst
+    $(AR) $@ /n /b @rtvideo.lst
+
 rtbits.lib : cgautils.obj bit.obj gfxbits.obj bmpmasks.obj rtbits.lst
     $(AR) $@ /n /b @rtbits.lst
 
@@ -762,8 +765,8 @@ dummyr.obj : dummyr.c fltedge.c
 rmath.lib : fdfs386.obj grmath.obj fsi386.obj ifs386.obj fsfd386.obj dummyr.obj rmath.lst
     $(AR) $@ /n /b @rmath.lst
 
-frontail.exe : $(FRONTDEPS) rtbits.lib rmath.lib rasdata.obj graster.obj frontail.rsp
-    $(LD) library rtbits.lib library rmath.lib $(GRAPHLIB) @frontail.rsp
+frontail.exe : $(FRONTDEPS) rtvideo.lib rtbits.lib rmath.lib rasdata.obj graster.obj frontail.rsp
+    $(LD) library rtvideo.lib library rtbits.lib library rmath.lib $(GRAPHLIB) @frontail.rsp
 !endif
 
 # Preserve the cross-function epilogues and switch table alignment.
@@ -808,6 +811,20 @@ menuhost.obj : menuhost.c saverow.h menurec.h bgeom.h bsprite.h
 
 # Run the NASM rules with host WMAKE before starting DOS WMAKE.
 NASM = binnt\nasm.exe -f obj -Ox -Werror
+videoasm : hgcutils.obj egautils.obj vgautils.obj svgautil.obj .SYMBOLIC
+
+hgcutils.obj : hgcutils.asm hgcmove.inc
+    $(NASM) -o $@ hgcutils.asm
+
+egautils.obj : egautils.asm rr.inc egapix.inc egawrite.inc egaread.inc egascan.inc
+    $(NASM) -o $@ egautils.asm
+
+vgautils.obj : vgautils.asm rr.inc vgapix.inc
+    $(NASM) -o $@ vgautils.asm
+
+svgautil.obj : svgautil.asm rr.inc vgapage.inc svgapage.inc svgamove.inc svgadraw.inc
+    $(NASM) -o $@ svgautil.asm
+
 menuasm : 386inite.obj emu387.obj dosinite.obj fchop.obj stk386.obj __stos.obj ini87386.obj .SYMBOLIC
 
 stk386.obj : stk386.asm
