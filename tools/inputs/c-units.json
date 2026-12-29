@@ -188,22 +188,17 @@
         "exhumed-eu-retail": "lighting_eu.s",
         "powerslave-1996-09-24-modified": "lighting_early.s"
       },
-      "functions": {
-        "powerslave-us-retail": [
-          "AddFlicker_",
-          "DoLights_",
-          "InitLights_"
-        ],
-        "exhumed-eu-retail": [
-          "AddFlicker_",
-          "DoLights_",
-          "InitLights_"
-        ],
-        "powerslave-1996-09-24-modified": [
-          "AddFlicker_",
-          "DoLights_"
-        ]
-      }
+      "functions": [
+        "GrabFlash_",
+        "InitLights_",
+        "AddGlow_",
+        "AddFlicker_",
+        "DoLights_",
+        "SetTorch_",
+        "BuildFlash_"
+      ],
+      "per_release": true,
+      "verify_storage": true
     },
     {
       "name": "view",

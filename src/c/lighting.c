@@ -1,24 +1,59 @@
+/*
+Copyright (C) 2010-2019 EDuke32 developers and contributors
+Copyright (C) 2019 sirlemonhead, Nuke.YKT
+
+This file is part of PCExhumed.
+
+PCExhumed is free software; you can redistribute it and/or
+modify it under the terms of the GNU General Public License version 2
+as published by the Free Software Foundation.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program; if not, write to the Free Software
+Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+*/
+/* Lighting adapted from PCExhumed lighting.cpp (NBlood 6f382f3).
+ * The DOS builds use a signed word for the torch state, and the smaller
+ * September flash pool has a different order for the BSS counters. */
 #include <string.h>
 #include "build95.h"
 #include "sound.h"
 
+#ifdef RELEASE_SEPT
+#define MAX_FLASH 500
+#define TORCH_LABEL "Torch is "
+#define TORCH_LIT "lit"
+#define TORCH_OUT "out"
+#else
+#define MAX_FLASH 2000
+#define TORCH_LABEL "TORCH IS "
+#define TORCH_LIT "LIT"
+#define TORCH_OUT "OUT"
+#endif
+
 typedef struct {
-    unsigned char field_0;
-    short field_1;
+    unsigned char type;
+    short index;
     signed char shade;
 } Flash;
 
 typedef struct {
-    short field_0;
-    short field_2;
+    short step;
+    short ticks;
     short nSector;
-    short field_6;
+    short period;
 } Glow;
 
 typedef struct {
-    short field_0;
+    short amplitude;
     short nSector;
-    unsigned int field_4;
+    unsigned int mask;
 } Flicker;
 
 typedef struct {
@@ -32,24 +67,33 @@ typedef struct {
     int field_18;
 } Flow;
 
-extern Flash sFlash[];
-extern Glow sGlow[];
-extern short nNextFlash[];
-extern Flicker sFlicker[];
-extern short nFreeFlash[];
-extern Flow sFlowInfo[];
-extern int flickermask[];
+int bDoFlicks = 0;
+int bDoGlows = 0;
+short bTorch = 0;
+short nFirstFlash = -1;
+short nLastFlash = -1;
+short nFlashDepth = 2;
 
-extern short bTorch;
-extern short nFirstFlash;
-extern short nLastFlash;
-extern short nFlashDepth;
-extern short nFlashes;
-extern short nFlowCount;
-extern short nFlickerCount;
-extern short nGlowCount;
-extern int bDoFlicks;
-extern int bDoGlows;
+/* Keep the arrays and counters in one BSS contribution. Watcom puts
+ * tentative scalar definitions in first-use order in this module. */
+#pragma data_seg("_BSS", "BSS")
+Glow sGlow[50];
+short nNextFlash[MAX_FLASH];
+Flash sFlash[MAX_FLASH];
+Flicker sFlicker[100];
+short nFreeFlash[MAX_FLASH];
+Flow sFlowInfo[375];
+unsigned int flickermask[25];
+short nFlashes = 0;
+#ifndef RELEASE_SEPT
+short nFlowCount = 0;
+#endif
+short nFlickerCount = 0;
+short nGlowCount = 0;
+#ifdef RELEASE_SEPT
+short nFlowCount = 0;
+#endif
+#pragma data_seg()
 
 extern int nLocalPlayer;
 extern int flash;
@@ -65,25 +109,24 @@ extern int Sin(short ang);
 extern int StatusMessage(int duration, const char *fmt, ...);
 extern void __assert(int a, char *expr, char *file, int line);
 
-int GrabFlash(void) {
+short GrabFlash(void) {
     short nFlash;
 
-    if ((int)nFlashes >= 2000) {
+    if ((int)nFlashes >= MAX_FLASH) {
         return -1;
     }
 
-    nFlash = nFreeFlash[nFlashes];
+    nFlash = nFreeFlash[nFlashes++];
     nNextFlash[nFlash] = -1;
-    nFlashes++;
 
-    if (nLastFlash <= -1) {
-        nFirstFlash = nFlash;
-    } else {
+    if ((int)nLastFlash > -1) {
         nNextFlash[nLastFlash] = nFlash;
+    } else {
+        nFirstFlash = nFlash;
     }
 
     nLastFlash = nFlash;
-    return nLastFlash;
+    return nFlash;
 }
 
 void InitLights(void) {
@@ -91,7 +134,7 @@ void InitLights(void) {
     nFlickerCount = 0;
 
     for (i = 0; i < 25; i++) {
-        flickermask[i] = RandomSize(31) * 2;
+        flickermask[i] = RandomSize(31) * 2U;
     }
 
     nGlowCount = 0;
@@ -100,7 +143,7 @@ void InitLights(void) {
     bDoFlicks = 0;
     bDoGlows = 0;
 
-    for (i = 0; i < 2000; i++) {
+    for (i = 0; i < MAX_FLASH; i++) {
         nFreeFlash[i] = i;
     }
 
@@ -165,9 +208,9 @@ void AddFlash(short nSector, int x, int y, int z, int val) {
                     if (nFlash < 0) {
                         return;
                     }
-                    sFlash[nFlash].field_0 = (unsigned char)(var_20 | 2);
+                    sFlash[nFlash].type = (unsigned char)(var_20 | 2);
                     sFlash[nFlash].shade = wall[i].shade;
-                    sFlash[nFlash].field_1 = i;
+                    sFlash[nFlash].index = i;
                     wall[i].pal += 7;
                     ebx += wall[i].shade;
                     eax = ebx;
@@ -193,8 +236,8 @@ void AddFlash(short nSector, int x, int y, int z, int val) {
             return;
         }
 
-        sFlash[nFlash].field_0 = (unsigned char)(var_20 | 1);
-        sFlash[nFlash].field_1 = nSector;
+        sFlash[nFlash].type = (unsigned char)(var_20 | 1);
+        sFlash[nFlash].index = nSector;
         sFlash[nFlash].shade = sector[nSector].floorshade;
         sector[nSector].floorpal += 7;
         edx = sector[nSector].floorshade + var_28;
@@ -208,8 +251,8 @@ void AddFlash(short nSector, int x, int y, int z, int val) {
             if (sector[nSector].ceilingpal < 4) {
                 short nFlash2 = GrabFlash();
                 if (nFlash2 >= 0) {
-                    sFlash[nFlash2].field_0 = (unsigned char)(var_20 | 3);
-                    sFlash[nFlash2].field_1 = nSector;
+                    sFlash[nFlash2].type = (unsigned char)(var_20 | 3);
+                    sFlash[nFlash2].index = nSector;
                     sFlash[nFlash2].shade = sector[nSector].ceilingshade;
                     sector[nSector].ceilingpal += 7;
                     edx = sector[nSector].ceilingshade + var_28;
@@ -226,9 +269,9 @@ void AddFlash(short nSector, int x, int y, int z, int val) {
             if (sprite[nSprite].pal < 4) {
                 short nFlash3 = GrabFlash();
                 if (nFlash3 >= 0) {
-                    sFlash[nFlash3].field_0 = (unsigned char)(var_20 | 4);
+                    sFlash[nFlash3].type = (unsigned char)(var_20 | 4);
                     sFlash[nFlash3].shade = sprite[nSprite].shade;
-                    sFlash[nFlash3].field_1 = nSprite;
+                    sFlash[nFlash3].index = nSprite;
                     sprite[nSprite].pal += 7;
                     eax = -255;
                     if (!var_18) {
@@ -261,10 +304,10 @@ void AddGlow(short nSector, short nVal) {
         return;
     }
 
-    sGlow[nGlowCount].field_6 = nVal;
+    sGlow[nGlowCount].step = -1;
+    sGlow[nGlowCount].ticks = 0;
+    sGlow[nGlowCount].period = nVal;
     sGlow[nGlowCount].nSector = nSector;
-    sGlow[nGlowCount].field_0 = -1;
-    sGlow[nGlowCount].field_2 = 0;
     nGlowCount++;
 }
 
@@ -273,14 +316,14 @@ void AddFlicker(short nSector, short nVal) {
         return;
     }
 
-    sFlicker[nFlickerCount].field_0 = nVal;
+    sFlicker[nFlickerCount].amplitude = nVal;
     sFlicker[nFlickerCount].nSector = nSector;
 
     if ((int)nVal >= 25) {
         nVal = 24;
     }
 
-    sFlicker[nFlickerCount].field_4 = flickermask[nVal];
+    sFlicker[nFlickerCount].mask = flickermask[nVal];
     nFlickerCount++;
 }
 
@@ -299,13 +342,13 @@ void DoGlows(void) {
         int endwall;
         int nWall;
 
-        sGlow[i].field_2++;
+        sGlow[i].ticks++;
         nSector = sGlow[i].nSector;
-        nShade = sGlow[i].field_0;
+        nShade = sGlow[i].step;
 
-        if (sGlow[i].field_2 >= sGlow[i].field_6) {
-            sGlow[i].field_2 = 0;
-            sGlow[i].field_0 = -sGlow[i].field_0;
+        if (sGlow[i].ticks >= sGlow[i].period) {
+            sGlow[i].ticks = 0;
+            sGlow[i].step = -sGlow[i].step;
         }
 
         sector[nSector].ceilingshade += nShade;
@@ -328,13 +371,13 @@ void DoFlickers(void) {
 
     for (i = 0; i < nFlickerCount; i++) {
         short nSector = sFlicker[i].nSector;
-        unsigned int eax = sFlicker[i].field_4 & 1;
-        unsigned int edx = (sFlicker[i].field_4 & 1) << 31;
-        unsigned int ebp = sFlicker[i].field_4 >> 1;
+        unsigned int eax = sFlicker[i].mask & 1;
+        unsigned int edx = (sFlicker[i].mask & 1) << 31;
+        unsigned int ebp = sFlicker[i].mask >> 1;
 
         ebp |= edx;
         edx = ebp & 1;
-        sFlicker[i].field_4 = ebp;
+        sFlicker[i].mask = ebp;
 
         if (edx ^ eax) {
             short shade;
@@ -343,9 +386,9 @@ void DoFlickers(void) {
             int nWall;
 
             if (eax) {
-                shade = sFlicker[i].field_0;
+                shade = sFlicker[i].amplitude;
             } else {
-                shade = -sFlicker[i].field_0;
+                shade = -sFlicker[i].amplitude;
             }
 
             sector[nSector].ceilingshade += shade;
@@ -483,7 +526,7 @@ void SetTorch(short nPlayer, short bTorchOnOff) {
     palookup[9] = palookup[10];
     palookup[10] = pTemp;
 
-    if (bTorchOnOff == 2) {
+    if ((int)bTorchOnOff == 2) {
         bTorch = !bTorch;
     } else {
         bTorch = bTorchOnOff;
@@ -493,19 +536,16 @@ void SetTorch(short nPlayer, short bTorchOnOff) {
         PlayLocalSound(12, 0);
     }
 
-    strcpy(buf, "TORCH IS ");
-    if (bTorch) {
-        strcat(buf, "LIT");
-    } else {
-        strcat(buf, "OUT");
-    }
+    strcpy(buf, TORCH_LABEL);
+    strcat(buf, bTorch ? TORCH_LIT : TORCH_OUT);
 
     StatusMessage(150, buf);
 }
 
 void BuildFlash(short nPlayer, short nSector, short nVal) {
     if (nPlayer == nLocalPlayer) {
+        /* Both stores are present, with a full-width negation. */
         flash = nVal;
-        flash = -nVal;
+        flash = -flash;
     }
 }

@@ -9,13 +9,13 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 93,877 | 100,097 | 91,858 |
-| ASM to reconstruct | 337,892 | 335,924 | 334,752 |
+| Restored C | 94,364 | 100,584 | 92,466 |
+| ASM to reconstruct | 337,405 | 335,437 | 334,144 |
 | ASM to keep | 15,114 | 15,116 | 15,114 |
 | WMAKE / WLINK | 62,547 | 62,662 | 60,786 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **78.665% remains in assembly**
+Across all 1,339,744 instruction bytes, **78.547% remains in assembly**
 including inline code. The retained assembly total includes 818 inline bytes in
 each PowerSlave release and 820 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
@@ -68,9 +68,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 95,495 | 445,051 | 93,877 |
-| Exhumed EU retail | 101,717 | 449,309 | 100,097 |
-| September 24 modified | 93,476 | 439,915 | 91,858 |
+| PowerSlave US retail | 95,982 | 445,051 | 94,364 |
+| Exhumed EU retail | 102,204 | 449,309 | 100,584 |
+| September 24 modified | 94,084 | 439,915 | 92,466 |
 
 The verifier counts the union of the matched spans. In each release
 800 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -738,6 +738,22 @@ Each driver clears its own 52-byte slot for the 50-byte DPMI register image.
 The release symbols place the send sequence immediately after each slot.
 The network routines are verified statically. No packet or interrupt test
 is part of acceptance.
+
+## Lighting
+
+Seven [lighting routines](../src/c/lighting.c) match 700 instruction bytes
+and 62 LE records in each release. They allocate flashes, initialize the
+pools, add glows and flickers, dispatch updates and control the local torch
+and screen flash. The flash undo routine and the per-frame effect loops
+remain outside the verified set.
+
+The [PCExhumed implementation](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/lighting.cpp)
+helped identify the pools. The DOS storage check covers 16 initialized
+bytes, the [torch text](SESSION-TEXT-DATA.md) and the full BSS. Retail
+reserves 27,808 BSS bytes for 2,000 flashes and the other effects.
+September reserves 15,808 for 500 flashes and the same other pools.
+Its flow counter follows the glow count. Retail places it immediately
+after the flash count.
 
 ## Overhead map
 
