@@ -856,6 +856,8 @@ def voice_memory_targets(fragment, row, edition, start, version, name, defines, 
 # the offsets of the CALL opcodes within the caller.
 GF1_LAYOUT = {
     "music_operation_316d0": (3296, 216, ()),
+    "music_operation_31f4c": (5452, 336, ()),
+    "music_operation_320b4": (5828, 360, ("music_operation_31c60", 4720, 212, 92)),
     "music_operation_31c60": (4720, 212, ("music_operation_33a80", 12432, 232, 219)),
     "music_operation_32344": (6484, 64, ("music_operation_327a8", 7608, 1576, 597)),
     "music_operation_32384": (6548, 120, ("music_operation_327a8", 7608, 1576, 161)),
@@ -1482,6 +1484,13 @@ def gf1_note_fields(blob, pages, layout, data_at, key, manifest, image, placed, 
     if (defaults + 48 != data_at + page + flag or blob[defaults+48] != 1
             or blob[data_at+page+active] != 0):
         raise ValueError("Wrong GF1 note defaults")
+    if "STATE_30B0" in used:
+        # The vibrato interpolation reads the first 12 dwords of music_defaults.
+        semitones = (1024, 1085, 1149, 1218, 1290, 1367, 1448, 1534, 1625, 1722, 1825, 1933)
+        if struct.unpack_from("<12I", blob, defaults) != semitones:
+            raise ValueError("Wrong GF1 semitone table")
+        require_no_intersecting_fixups(pages, page + flag - 48, 48)
+        state("STATE_30B0", flag - 48, 2)
     require_no_intersecting_fixups(pages, page + flag, 1)
     require_no_intersecting_fixups(pages, page + active, 4 + 128 + 129 * 4)
     data_reference(blob, pages, data_at, adjust + 67, b"\x80\x3d", flag, 2)
@@ -1505,6 +1514,7 @@ def gf1_note_fields(blob, pages, layout, data_at, key, manifest, image, placed, 
 def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     from build_c import gf1_entry
     from omf_leaf import (GF1_NOTES, GF1_NOTE_INIT, GF1_NOTE_STATUS, GF1_BEND, GF1_STOP_NOTE_VOICE,
+                          GF1_VIBRATO_TICK, GF1_CALC_VIBRATO, VibratoFragment,
                           GF1_WAIT_NOTE_VOICE, GF1_STOP_NOTE, GF1_NOTE_HANDLER,
                           GF1_PUBLICS, GF1_MODULES, GF1_DETECT, GF1_CONTROL, GF1_STOP,
                           GF1_APPLY_VOLUME, GF1_TIMERS, GF1_WAVE, GF1_VOICE_INIT,
@@ -1530,6 +1540,8 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     public = GF1_PUBLICS[stem]
     template, bindings, _ = GF1_MODULES[public]
     cls = Rel32Fragment if public == GF1_DETECT else Mixed32Fragment
+    if public == GF1_VIBRATO_TICK:
+        cls = VibratoFragment
     if (start != placed(stem, delta, size) or REPLACEMENTS[f"src/game/{stem}.asm"] != gf1_entry(public)
             or fragment != (cls(template, bindings) if bindings else template)):
         raise ValueError("Incorrect GF1 code or relocation declaration")
@@ -1539,6 +1551,10 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
         play = placed("music_operation_327a8", 7608, 1576)
         gf1_note_callback(blob, pages, data_at, play + 335, b"\xba", start,
                           placed("voice_support_3618c", 22428, 368))
+    elif public == GF1_VIBRATO_TICK:
+        installer = placed("music_operation_3208c", 5788, 28)
+        gf1_note_callback(blob, pages, data_at, installer + 10, b"\xb8", start + 16,
+                          placed("runtime_platform_37184", 26516, 196))
     elif public == GF1_NOTE_HANDLER:
         init = placed("music_operation_316d0", 3296, 216)
         gf1_note_callback(blob, pages, data_at, init + 187, b"\xb8", start,
@@ -1572,6 +1588,10 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
         # between the other two GF1ADDR entries in all four images.
         placed("voice_support_35a80", delta - 28, 28)
         placed("voice_support_35af8", delta + size, 137)
+    if public == GF1_CALC_VIBRATO:
+        for owner, offset, extent, site in (("music_operation_31ddc", 5100, 352, 311),
+                                            ("music_operation_327a8", 7608, 1576, 1279)):
+            direct_transfer(blob, pages, data_at, placed(owner, offset, extent) + site, b"\xe8", start)
     if public == GF1_BEND:
         direct_transfer(blob, pages, data_at, placed("music_operation_33b68", 12664, 682) + 621, b"\xe8", start)
     if public in (GF1_STOP_NOTE_VOICE, GF1_WAIT_NOTE_VOICE):
@@ -1787,6 +1807,19 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     if stem in GF1_NOTES or public in (*GF1_TRANSFERS, *GF1_CARD, *GF1_DRIVER, *GF1_INTERRUPT_ENTRIES):
         # Driver globals and ports are interleaved in first-use order.
         fields.sort(key=lambda f: f["sites"][0])
+    if public == GF1_VIBRATO_TICK:
+        # The manifest lists the JMP operand between DATA references,
+        # then the four phase targets in table order. OMF uses site order.
+        if (defines.get("CODE_BASE") != start or fragment.internal_targets != VibratoFragment.internal_targets
+                or defines.get("CODE_31F3C", start) != start):
+            raise ValueError("Wrong vibrato phase table base or targets")
+        fields.insert(2, dict(symbol="CODE_31F3C", target=1, width=4, delta=0, sites=[123]))
+        for site, target in fragment.internal_targets:
+            if site < 16:
+                fields.append(dict(symbol=f"TABLE_TARGET_{site // 4}", target=1, width=4, delta=target, sites=[site]))
+            expected[site] = (1, start + target, 4)
+            absolute.append(dict(offset=site, symbol="CODE_BASE", target_source=f"src/game/{stem}.asm",
+                                 target_object=1, target_offset=start + target, record_width=4, internal=True))
     if row["fields"] != fields or edition["values"] != values:
         raise ValueError("Wrong GF1 record, port or target width")
     defines.update(values)
@@ -1800,6 +1833,8 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
             if b.symbol_addend or public in GF1_DMA:
                 result["symbol_addend"] = b.symbol_addend
             absolute.append(result)
+    if public == GF1_VIBRATO_TICK:
+        absolute.sort(key=lambda field: field["offset"])
     return expected, absolute
 
 

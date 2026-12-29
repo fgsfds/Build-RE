@@ -1,14 +1,17 @@
-/* Register the native callback with its unchanged hardware argument. */
-typedef void (*lot7p_music_code_address)(void);
-typedef char code_address_model[(sizeof(lot7p_music_code_address)==4 && sizeof(unsigned int)==4) ? 1 : -1];
-extern void lot7p_music_callback_31f4c(void);
-extern int lot7p_native_music_37184(lot7p_music_code_address,unsigned int);
-#pragma aux lot7p_native_music_37184 parm [eax] [edx] value [eax] modify exact [eax edx]
-unsigned int lot7p_music_argument_dx(unsigned int);
-#pragma aux lot7p_music_argument_dx = parm [edx] value [edx] modify exact [eax]
+/* Timer 2 receives the procedure address after the four phase offsets. */
+typedef char code_address_model[sizeof(int (*)(void)) == 4 && sizeof(unsigned) == 4 ? 1 : -1];
+extern int lot7p_do_note_vibrato(void);
+extern int lot7p_gf1_enable_timer2(unsigned, int);
+#pragma aux lot7p_gf1_enable_timer2 parm [eax] [edx] value [eax] modify exact [eax edx]
+
+int timer_ticks(int);
+#pragma aux timer_ticks = parm [edx] value [edx] modify exact [eax]
+
 int lot7p_register_music_callback(void)
 {
-    unsigned int argument=lot7p_music_argument_dx(187);
-    return lot7p_native_music_37184(lot7p_music_callback_31f4c,argument);
+    int ticks = timer_ticks(187);
+    return lot7p_gf1_enable_timer2((unsigned)lot7p_do_note_vibrato, ticks);
 }
-int lot7p_music_register_end(void){return 0;}
+
+/* Supply the alignment before the next procedure. */
+int lot7p_music_register_end(void) { return 0; }

@@ -30,7 +30,7 @@ class GravisModules(unittest.TestCase):
                 self.assertEqual(getattr(fragment, "bindings", ()), bindings)
                 self.assertEqual(len(fragment), qc.GF1_LAYOUT[stem][1])
                 loop = (public in (*omf.GF1_MEMORY, *omf.GF1_IRQ, omf.GF1_VOICE_INIT, omf.GF1_DMA_WAIT,
-                                   omf.GF1_NOTE_INIT, omf.GF1_BEND, omf.GF1_SCALE_NOTE,
+                                   omf.GF1_NOTE_INIT, omf.GF1_BEND, omf.GF1_VIBRATO_TICK, omf.GF1_SCALE_NOTE,
                                    omf.GF1_VOICE_STATUS, omf.GF1_NOTE_STATUS, omf.GF1_WAIT_NOTE_VOICE,
                                    omf.GF1_STOP_NOTE, omf.GF1_SUSTAIN, omf.GF1_FORGET_PATCH, omf.GF1_SILENCE_CHANNEL,
                                    omf.GF1_PATCH_READ, omf.GF1_UPLOAD, omf.GF1_DOWN, omf.GF1_RESET, omf.GF1_DISPATCH))
@@ -94,7 +94,8 @@ class GravisModules(unittest.TestCase):
                 for inst in (b"push ds", b"pop ds"):
                     with self.assertRaises(ValueError):
                         build_c.validate_inline_assembly(entry, source.replace(inst, b"nop"), headers)
-            self.assertEqual(build_c.c_byte_kinds(entry).count(1), len(code) - sum(map(len, instructions)))
+            data_size = 16 if public == omf.GF1_VIBRATO_TICK else 0
+            self.assertEqual(build_c.c_byte_kinds(entry).count(1), len(code) - data_size - sum(map(len, instructions)))
             if inline:
                 self.assertEqual([code[i:i+n] for i, n in entry["inline_ranges"]], instructions)
                 for inst in (b"pushf", b"cli", b"popf"):
@@ -384,6 +385,45 @@ class GravisModules(unittest.TestCase):
                 binding["symbol_addend"] = wrong
                 with self.assertRaises(ValueError):
                     build_c.extract_compiled(fragment, entry)
+
+    def test_vibrato_registration_skips_the_relocated_phase_table(self):
+        symbol = omf.GF1_VIBRATO_TICK
+        entry = build_c.gf1_entry(symbol)
+        self.assertEqual(entry["entry_offset"], 16)
+        self.assertEqual(build_c.c_byte_kinds(entry), b"\2" * 16 + b"\1" * 320)
+        register = build_c.REPLACEMENTS["src/game/music_operation_3208c.asm"]["mixed32"]
+        self.assertEqual([b["symbol"] for b in register], [symbol, omf.GF1_TIMER_ON2])
+        shape = omf.gf1_record_shape(symbol)
+        fragment = build_c.extract_compiled(module(shape), entry)
+        self.assertIs(type(fragment), omf.VibratoFragment)
+        self.assertEqual(fragment.internal_targets, ((0, 154), (4, 127), (8, 139), (12, 143), (123, 0)))
+        fields = {b.define: 0x2000 for b in fragment.bindings}
+        for start in (0x2a1ec, 0x31f3c):
+            code = fragment.bind(dict(fields, CODE_BASE=start))
+            for pos, delta in fragment.internal_targets:
+                self.assertEqual(code[pos:pos+4], (start + delta).to_bytes(4, "little"))
+            self.assertEqual(code[16:19], b"\x55\x89\xe5")
+        with self.assertRaises(ValueError):
+            fragment.bind(fields)
+        with self.assertRaises(ValueError):
+            fragment.bind(dict(fields, CODE_BASE=0xffffffff - 153))
+
+        # A local CODE fixup cannot be replaced by an external reference,
+        # even when its ordinal coincides with the segment number.
+        i = next(i for i, record in enumerate(shape) if record[0] == 0x9d)
+        for j in (0, 5, 10, 15, 30):
+            bad = shape.copy()
+            tag, rec = bad[i]
+            self.assertEqual(rec[j+2], 0x14)
+            bad[i] = tag, rec[:j+2] + b"\x16" + rec[j+3:]
+            with self.assertRaises(ValueError):
+                build_c.extract_compiled(module(bad), entry)
+
+    def test_vibrato_table_has_two_independent_reads(self):
+        entry = build_c.gf1_entry(omf.GF1_CALC_VIBRATO)
+        sites = [(b["offset"], b["symbol"], b["target_source"]) for b in entry["mixed32"]
+                 if b["define"] == "STATE_30B0"]
+        self.assertEqual(sites, [(i, "_lot7p_gf1_log_table", "src/game/music_defaults.asm") for i in (248, 265)])
 
     def test_note_voice_status_releases_all_three_interrupt_exits(self):
         entry = build_c.gf1_entry(omf.GF1_VOICE_STATUS)

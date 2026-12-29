@@ -2097,6 +2097,8 @@ VOICE_MEMORY_MODULES.update(VOICE_MIXED_MODULES)
 # Gravis GF1 routines. The 10.5 compiler records the C file before its
 # headers. The 5r model uses four-byte function alignment. Empty
 # alignment companions are outside the placements.
+GF1_VIBRATO_TICK = "lot7p_do_note_vibrato_"
+GF1_CALC_VIBRATO = "lot7p_calculate_vibrato_"
 GF1_NOTE_INIT = "lot7p_gf1_note_init_"
 GF1_BEND = "lot7p_channel_pitch_bend_"
 GF1_CALC_FC = "lot7p_calculate_frequency_"
@@ -2111,6 +2113,8 @@ GF1_NOTE_HANDLER = "lot7p_note_voice_handler_"
 GF1_FORGET_PATCH = "lot7p_forget_patch_"
 GF1_SILENCE_CHANNEL = "lot7p_silence_channel_"
 GF1_NOTES = {
+    "music_operation_31f4c": GF1_VIBRATO_TICK,
+    "music_operation_320b4": GF1_CALC_VIBRATO,
     "music_operation_316d0": GF1_NOTE_INIT,
     "music_operation_31c60": GF1_BEND,
     "music_operation_32344": GF1_CALC_FC,
@@ -2125,7 +2129,7 @@ GF1_NOTES = {
     "music_operation_33908": GF1_FORGET_PATCH,
     "music_operation_33a00": GF1_SILENCE_CHANNEL,
 }
-GF1_NOTE_LOOPS = (GF1_NOTE_INIT, GF1_BEND, GF1_SCALE_NOTE, GF1_VOICE_STATUS, GF1_NOTE_STATUS,
+GF1_NOTE_LOOPS = (GF1_NOTE_INIT, GF1_BEND, GF1_VIBRATO_TICK, GF1_SCALE_NOTE, GF1_VOICE_STATUS, GF1_NOTE_STATUS,
                   GF1_WAIT_NOTE_VOICE, GF1_STOP_NOTE, GF1_SUSTAIN, GF1_FORGET_PATCH, GF1_SILENCE_CHANNEL)
 GF1_DETECT = "lot7p_gf1_detect_card_"
 GF1_ADDRESS = "lot7p_gf1_set_address_"
@@ -2257,6 +2261,8 @@ GF1_PUBLICS = {
     "write_voice_addresses": GF1_PAIR,
 }
 GF1_HEADERS = {
+    GF1_VIBRATO_TICK: ("voiceio.h", "gf1note.h"),
+    GF1_CALC_VIBRATO: ("gf1note.h",),
     GF1_NOTE_INIT: ("gf1note.h",),
     GF1_BEND: ("voiceirq.h", "voiceio.h", "gf1note.h"),
     GF1_CALC_FC: ("voiceirq.h",),
@@ -2346,6 +2352,7 @@ GF1_ADDENDS = {"STATE_F55AF": 19, "STATE_F5ABD": 1, "STATE_F5ABE": 2,
                "STATE_F5DF0": 4, "STATE_F5DDD": 1, "STATE_33E8": 6, "STATE_33E4": 2,
                "STATE_F5DCE": 2, "STATE_F5DD0": 4, "STATE_F5DD4": 8, "STATE_F5DD8": 12}
 GF1_OPERANDS = {
+    "STATE_30B0": ("abs32", "gf1_log_table", "music_defaults"),
     "FUNCTION_320A8": ("rel32", "music_operation_320a8", "music_operation_320a8"),
     "FUNCTION_362FC": ("rel32", "release_voice", "voice_support_362fc"),
     "MUSIC_OPERATION_323FC": ("rel32", "stop_note_voice", "music_operation_323fc"),
@@ -2517,6 +2524,31 @@ GF1_DISABLE_OPERANDS = gf1_voice_operands(
 
 
 GF1_MODULES = {
+    GF1_VIBRATO_TICK: (
+        bytes.fromhex("9a0000007f0000008b0000008f0000005589e55351525657bb0000000031f6e90d010000f64313010f84"
+                      "ff0000008b0380784700751c31c08a431d8d0cc50000000001c1803c4d0b000000000f84db0000008b53"
+                      "0a31c0c1fa108a43170fafc231c98a4b1a31d2f7f189c18a43193c03772825ff0000002eff2485000000"
+                      "008b430ac1f81029c889c1eb0ff7d9eb0b8b430ac1f81029c86bc8ff807b1800742d8b03807845007425"
+                      "31d28a50458a43180fb6f829fa0fafd1fec88843188b0331c98a484589d0c1fa1ff7f989c131c089f266"
+                      "a100000000e80000000031c0ba0100000066a100000000e80000000031d2668b530a31c001ca66a10000"
+                      "000001d2e8000000008a7317fec68a4b1a88731738ce721931d28a531942b90400000089d0c1fa1ff7f9"
+                      "c64317008853194683c32131c066a10000000039c60f82e3feffff31c08d65ec5f5e5a595b5dc38d4000"),
+        gf1_voice_operands(
+            ("MUSIC_CHANNELS", (25,)), ("STATE_F5B47", (71,)), ("STATE_32E4", (211,)),
+            ("FUNCTION_23642", (216, 234)), ("STATE_32E6", (229,)), ("STATE_32E8", (250,)),
+            ("FUNCTION_25F7E", (257,)), ("STATE_F5DA0", (309,))), "lot7p_do_note_vibrato_end_"),
+    GF1_CALC_VIBRATO: (
+        bytes.fromhex("5589e551565783ec188955e889da89c3c1e00501d8bb0000000001c389d0c1e00301d0b90000000001c0"
+                      "01c10fb6710b8b0385f6740b31c08a410d0fb6790ceb100fb670470fb678468a404525ff0000008945ec"
+                      "69c71e090000b96400000031d20588130000f7f189c18d3c850000000031d2b8e9b00000f7f731d28843"
+                      "1ab8e9b00000f7f701c98d431a39ca0f97c281e2ff0000000010807b1a007504c6431a01b91500000089"
+                      "f031d2f7f1bf0c00000031d289c1f7f78955e48d7901ba0c00000089f88955f031d2f775f0b80c000000"
+                      "8955e08945f031d289c88b4df0f7f189c1b80c00000031d28945f089f8f775f08b55e48b149500000000"
+                      "d3e28955dc8b55e088c18b049500000000bf15000000d3e031d289c189f0f7f78b45dc29c189c80fafc2"
+                      "31d2f7f78b55dc01c231c0668b430a0fafd031c0c1ea0a668b430a29c289d0d1e88b55e86689430c85d2"
+                      "740ec64317008a45ecc64319008843188d65f45f5e595dc3"),
+        gf1_voice_operands(
+            ("MUSIC_CHANNELS", (22,)), ("STATE_F5B3C", (36,)), ("STATE_30B0", (248, 265))), "lot7p_calculate_vibrato_end_"),
     GF1_NOTE_INIT: (
         bytes.fromhex("5589e5535152b40131d2882500000000882500000000b800000000eb2283c021c640f200c640f300c640"
                       "f440c640fb7f66c740f0ff00c640f90142c640f50083fa207cd9b80000000031d2eb3dc60000c6400164"
@@ -3170,8 +3202,14 @@ def gf1_sources(symbol):
     return (b"C:\\LEAF.C", *(b"C:\\" + h.encode("ascii") for h in GF1_HEADERS.get(symbol, ())))
 
 
+class VibratoFragment(SwitchTableFragment):
+    # The timer calls CODE+16. Four phase offsets precede its prologue.
+    internal_targets = ((0, 154), (4, 127), (8, 139), (12, 143), (123, 0))
+
+
 def gf1_record_shape(symbol):
-    cuts = {GF1_NOTE_INIT: (172,), GF1_BEND: (144,),
+    cuts = {GF1_VIBRATO_TICK: (173,), GF1_CALC_VIBRATO: (173, 345),
+            GF1_NOTE_INIT: (172,), GF1_BEND: (144,),
             GF1_STOP_NOTE_VOICE: (157,), GF1_VOICE_STATUS: (86,), GF1_WAIT_NOTE_VOICE: (129,),
             GF1_ADDRESS: (128,), GF1_FREQUENCY: (141,), GF1_CONTROL: (173, 345),
             GF1_APPLY_VOLUME: (140, 314), GF1_STOP: (172,), GF1_WAVE: (174,),
@@ -3194,7 +3232,10 @@ def gf1_record_shape(symbol):
     else:
         code, bindings, tail = GF1_MODULES[symbol]
         # Watcom omits _BSS for the PIC and interrupt service entries.
+        phase_table = symbol == GF1_VIBRATO_TICK
         records = framed_external_records(symbol, code, bindings, tail, gf1_sources(symbol), cuts.get(symbol, ()),
+                                          entry_offset=16 if phase_table else 0,
+                                          internal=VibratoFragment.internal_targets if phase_table else (),
                                           bss_size=None if symbol in (GF1_PIC, GF1_MIDI_SERVICE) else 0,
                                           bss_attributes=0x69 if symbol == GF1_VECTORS else 0xa9)
     # Watcom 10.5 puts _TEXT in the same LNAMES record as DGROUP.
@@ -3210,6 +3251,8 @@ def extract_gf1(blob, symbol, bindings):
     code = GF1_MODULES[symbol][0]
     if not bindings:
         return code
+    if symbol == GF1_VIBRATO_TICK:
+        return VibratoFragment(code, bindings)
     return (Rel32Fragment if symbol == GF1_DETECT else Mixed32Fragment)(code, bindings)
 
 
@@ -3247,10 +3290,11 @@ def voice_sources(symbol):
 
 
 def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attributes=0x69,
+                            entry_offset=0, internal=(),
                             exports=(), bss_size=0, bss_attributes=0xa9):
     """Watcom flat CODE. Require the exact LEDATA partition and file-wide external ordinals."""
     module = code + (bytes.fromhex("5589e589ec5dc3") if tail else b"")
-    publics = b"\2\1" + named_record(symbol) + bytes(5)
+    publics = b"\2\1" + named_record(symbol) + entry_offset.to_bytes(4, "little") + b"\0"
     for name, position in exports:
         publics += named_record(name) + position.to_bytes(4, "little") + b"\0"
     if tail:
@@ -3258,15 +3302,26 @@ def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attr
 
     body = []
     ordinals = {}
+    operands = [(b.offset, b) for b in bindings]
+    if internal:
+        for site, target in internal:
+            if code[site:site+4] != target.to_bytes(4, "little"):
+                raise ValueError("Wrong internal CODE target")
+            operands.append((site, None))
+        operands.sort(key=lambda item: item[0])
     begin = 0
     for end in (*cuts, len(module)):
         names = bytearray()
         fixups = bytearray()
-        for b in bindings:
-            if not begin <= b.offset < end:
+        for site, b in operands:
+            if not begin <= site < end:
                 continue
-            if b.offset + 4 > end:
+            if site + 4 > end:
                 raise ValueError("OMF operand split between CODE records")
+            if b is None:
+                # FIXUPP32 segment-relative, FLAT group frame, target _TEXT.
+                fixups.extend((0xe4, site - begin, 0x14, 2, 1))
+                continue
             if b.symbol not in ordinals:
                 names.extend(named_record(b.symbol) + b"\0")
                 ordinals[b.symbol] = len(ordinals) + 1
@@ -7389,7 +7444,10 @@ def heap_growth_record_shape():
     ]
 
 MUSIC_REGISTER_PUBLIC='lot7p_register_music_callback_'
-MUSIC_REGISTER_BINDINGS=tuple(Mixed32Binding(**b) for b in [{'kind': 'abs32', 'offset': 10, 'symbol': 'lot7p_music_callback_31f4c_', 'define': 'CODE_31F4C', 'target_source': 'src/game/music_operation_31f4c.asm'}, {'kind': 'rel32', 'offset': 15, 'symbol': 'lot7p_native_music_37184_', 'define': 'FUNCTION_37184', 'target_source': 'src/game/runtime_platform_37184.asm'}])
+MUSIC_REGISTER_BINDINGS = (
+    Mixed32Binding("abs32", 10, GF1_VIBRATO_TICK, "CODE_31F4C", "src/game/music_operation_31f4c.asm"),
+    Mixed32Binding("rel32", 15, GF1_TIMER_ON2, "FUNCTION_37184", "src/game/runtime_platform_37184.asm"),
+)
 MUSIC_REGISTER_TEMPLATE=bytes.fromhex('5589e552babb000000b800000000e8000000008d65fc5a5dc38d4000')
 
 def music_register_record_shape():
@@ -7415,7 +7473,7 @@ def music_register_record_shape():
         (0x99,bytes.fromhex('a9000000000b0401')),
         (0x9a,bytes.fromhex('06ff02ff03ff04ff05')),
         (0x9a,bytes.fromhex('05')),
-        (0x8c,bytes.fromhex('1b6c6f7437705f6d757369635f63616c6c6261636b5f33316634635f00196c6f7437705f6e61746976655f6d757369635f33373138345f00')),
+        (0x8c, named_record(GF1_VIBRATO_TICK) + b"\0" + named_record(GF1_TIMER_ON2) + b"\0"),
         (0xa1,bytes.fromhex('01000000005589e552babb000000b800000000e8000000008d65fc5a5dc38d40005589e531c089ec5dc3')),
         (0x9d,bytes.fromhex('e40a160201a40f160202')),
         (0x91,bytes.fromhex('02011e6c6f7437705f72656769737465725f6d757369635f63616c6c6261636b5f0000000000196c6f7437705f6d757369635f72656769737465725f656e645f1c00000000')),

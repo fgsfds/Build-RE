@@ -10,7 +10,7 @@ from pathlib import Path
 import subprocess
 
 from omf_leaf import (GF1_NOTE_INIT, GF1_SCALE_NOTE, GF1_NOTE_LOOPS, GF1_MODULES, GF1_HEADERS,
-                      GF1_BEND, GF1_CALC_FC, GF1_STOP_NOTE_VOICE,
+                      GF1_BEND, GF1_CALC_VIBRATO, GF1_VIBRATO_TICK, GF1_CALC_FC, GF1_STOP_NOTE_VOICE,
                       GF1_VOICE_STATUS, GF1_NOTE_STATUS, GF1_WAIT_NOTE_VOICE, GF1_STOP_NOTE,
                       GF1_SUSTAIN, GF1_NOTE_HANDLER, GF1_FORGET_PATCH, GF1_SILENCE_CHANNEL,
                       GF1_PHYSICAL, GF1_DETECT, GF1_ADDRESS, GF1_PAN, GF1_PAIR,
@@ -385,6 +385,9 @@ def gf1_entry(public):
         entry["headers"] = [f"src/c/{h}" for h in GF1_HEADERS[public]]
     if bindings:
         entry["rel32" if public == GF1_DETECT else "mixed32"] = declared_external_operands(bindings)
+    if public == GF1_VIBRATO_TICK:
+        entry["entry_offset"] = 16
+        entry["data_ranges"] = [[0, 16]]
     if public == GF1_POLL:
         entry["inline_ranges"] = [[7, 1]]  # CLI before reading the status port
     if public == GF1_MIDI_SERVICE:
@@ -405,6 +408,8 @@ def gf1_entry(public):
 REPLACEMENTS = {
     "src/game/music_operation_316d0.asm": gf1_entry(GF1_NOTE_INIT),
     "src/game/music_operation_31c60.asm": gf1_entry(GF1_BEND),
+    "src/game/music_operation_31f4c.asm": gf1_entry(GF1_VIBRATO_TICK),
+    "src/game/music_operation_320b4.asm": gf1_entry(GF1_CALC_VIBRATO),
     "src/game/music_operation_32344.asm": gf1_entry(GF1_CALC_FC),
     "src/game/music_operation_32384.asm": gf1_entry(GF1_SCALE_NOTE),
     "src/game/music_operation_323fc.asm": gf1_entry(GF1_STOP_NOTE_VOICE),
@@ -2714,14 +2719,14 @@ REPLACEMENTS = {
             {
                 "kind": "abs32",
                 "offset": 10,
-                "symbol": "lot7p_music_callback_31f4c_",
+                "symbol": GF1_VIBRATO_TICK,
                 "define": "CODE_31F4C",
                 "target_source": "src/game/music_operation_31f4c.asm"
             },
             {
                 "kind": "rel32",
                 "offset": 15,
-                "symbol": "lot7p_native_music_37184_",
+                "symbol": GF1_TIMER_ON2,
                 "define": "FUNCTION_37184",
                 "target_source": "src/game/runtime_platform_37184.asm"
             }
