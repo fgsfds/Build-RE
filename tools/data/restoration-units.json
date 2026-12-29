@@ -98,7 +98,7 @@
         "address": 678479,
         "section": 1,
         "bindings": {
-          "_psp": [
+          "__psp": [
             3,
             82928
           ]
@@ -109,7 +109,7 @@
         "address": 667407,
         "section": 1,
         "bindings": {
-          "_psp": [
+          "__psp": [
             3,
             83088
           ]
@@ -912,7 +912,7 @@
         "address": 670338,
         "section": 1,
         "bindings": {
-          "_stack_low": [
+          "__STACKLOW": [
             3,
             82932
           ]
@@ -923,7 +923,7 @@
         "address": 659279,
         "section": 1,
         "bindings": {
-          "_stack_low": [
+          "__STACKLOW": [
             3,
             83092
           ]
@@ -6534,6 +6534,175 @@
               "offset": 20,
               "bytes": "cd21",
               "declaration": "src/runtime/getch.c:key_dos"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "chk8087",
+    "source": "runtime/chk8087",
+    "flags": "/4r /s /or /ms /r /zp1 /5r /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "fpu_runtime",
+        "address": 687991,
+        "section": 1,
+        "bindings": {
+          "__real87": [
+            3,
+            82797
+          ],
+          "__save_8087_": [
+            1,
+            622455
+          ],
+          "__rest_8087_": [
+            1,
+            622460
+          ],
+          "___Save8087": [
+            3,
+            83236
+          ],
+          "___Rest8087": [
+            3,
+            83240
+          ],
+          "__8087cw": [
+            3,
+            83232
+          ],
+          "__init_80x87": [
+            1,
+            640708
+          ],
+          "__8087": [
+            3,
+            82796
+          ],
+          "__no87": [
+            3,
+            82960
+          ],
+          "__init_8087_": [
+            1,
+            622464
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            142
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/runtime/chk8087.c": "8e440b3f59a25be3158a1ab54165f107751086d9252e7c798569ec6e6e7c6956"
+          },
+          "declarations": {
+            "src/runtime/chk8087.c:save_state": "1316d3ddd9811d611c7a41ac6c16526459296d03101a847d33663e26d852a0f4",
+            "src/runtime/chk8087.c:restore_state": "110bb46fd1f8cb737966b8dde71f68624f6741f60a1922d344f53950cff293e3",
+            "src/runtime/chk8087.c:probe_control": "25c9b4336ffc608b1fb1b6496813cc3c7119ff32c70e0609af08a6359db06700"
+          },
+          "code_sha256": "54029370d24df77614893209afd20d5281f9f65ca6beae00ecda0499d10f7ed5",
+          "ranges": [
+            {
+              "offset": 0,
+              "bytes": "9bdd309b",
+              "declaration": "src/runtime/chk8087.c:save_state"
+            },
+            {
+              "offset": 5,
+              "bytes": "dd209b",
+              "declaration": "src/runtime/chk8087.c:restore_state"
+            },
+            {
+              "offset": 87,
+              "bytes": "2bc050dbe3d93c24588ac4",
+              "declaration": "src/runtime/chk8087.c:probe_control"
+            }
+          ]
+        }
+      },
+      "update": {
+        "source": "fpu_runtime",
+        "address": 676919,
+        "section": 1,
+        "bindings": {
+          "__real87": [
+            3,
+            82957
+          ],
+          "__save_8087_": [
+            1,
+            611383
+          ],
+          "__rest_8087_": [
+            1,
+            611388
+          ],
+          "___Save8087": [
+            3,
+            83396
+          ],
+          "___Rest8087": [
+            3,
+            83400
+          ],
+          "__8087cw": [
+            3,
+            83392
+          ],
+          "__init_80x87": [
+            1,
+            629636
+          ],
+          "__8087": [
+            3,
+            82956
+          ],
+          "__no87": [
+            3,
+            83120
+          ],
+          "__init_8087_": [
+            1,
+            611392
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            142
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/runtime/chk8087.c": "8e440b3f59a25be3158a1ab54165f107751086d9252e7c798569ec6e6e7c6956"
+          },
+          "declarations": {
+            "src/runtime/chk8087.c:save_state": "1316d3ddd9811d611c7a41ac6c16526459296d03101a847d33663e26d852a0f4",
+            "src/runtime/chk8087.c:restore_state": "110bb46fd1f8cb737966b8dde71f68624f6741f60a1922d344f53950cff293e3",
+            "src/runtime/chk8087.c:probe_control": "25c9b4336ffc608b1fb1b6496813cc3c7119ff32c70e0609af08a6359db06700"
+          },
+          "code_sha256": "54029370d24df77614893209afd20d5281f9f65ca6beae00ecda0499d10f7ed5",
+          "ranges": [
+            {
+              "offset": 0,
+              "bytes": "9bdd309b",
+              "declaration": "src/runtime/chk8087.c:save_state"
+            },
+            {
+              "offset": 5,
+              "bytes": "dd209b",
+              "declaration": "src/runtime/chk8087.c:restore_state"
+            },
+            {
+              "offset": 87,
+              "bytes": "2bc050dbe3d93c24588ac4",
+              "declaration": "src/runtime/chk8087.c:probe_control"
             }
           ]
         }

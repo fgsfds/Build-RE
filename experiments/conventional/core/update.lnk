@@ -10,6 +10,7 @@ file tilea.obj
 file tileb.obj
 file gf1sound.obj
 file gusmixer.obj
+file gusrec.obj
 file gusuart.obj
 file gferror.obj
 file gustimer.obj
@@ -29,6 +30,7 @@ file audio.lib(ll_man)
 file audio.lib(dpmi)
 file audio.lib(dma)
 file audio.lib(debugio)
+file mact.lib(tlibdos)
 file mactmath.obj
 file crtupper.obj
 file ltoa.obj
@@ -44,6 +46,7 @@ file rtint.obj
 file rtintx.obj
 file cmp386.obj
 file rtncmp.obj
+file stkfree.obj
 file rtncopy.obj
 file set386.obj
 file stricmp.obj
@@ -51,6 +54,8 @@ file rtsegr.obj
 file rtfarcpy.obj
 file rtdiv.obj
 file irqoff.obj
+file d_getvec.obj
+file d_setvec.obj
 file rtenable.obj
 file minimum.obj
 file strtok.obj
@@ -62,15 +67,20 @@ file rtpbrk.obj
 file gtime386.obj
 file blkhead.obj
 file rtdrive.obj
+file fchop.obj
+file psp.obj
 file rttty.obj
 file intxa386.obj
 file isatt.obj
 file inirt386.obj
+file crwd386.obj
 file rtbits.obj
 file rtnicmp.obj
+file chk8087.obj
 file amodf386.obj
 file chipd32.obj
 file itoa.obj
+file getche.obj
 file fdfs386.obj
 file rtdebug.obj
 file trimfrac.obj
@@ -78,6 +88,11 @@ file noop.obj
 file ini87386.obj
 file i64ts386.obj
 file rtnan.obj
+file modf387.obj
+file frexp.obj
+
+file _8087386.obj
+file fpucw.obj
 
 file voltab.obj
 file gf1scale.obj

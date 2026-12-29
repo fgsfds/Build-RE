@@ -45,6 +45,14 @@ class LinkTests(unittest.TestCase):
         self.assertEqual(exports, {'start_': [1, 0]})
         self.assertEqual(local, {'first': {'_data': [2, 0]}, 'next': {'_data': [2, 4]}})
 
+    def test_implicit_fpu_dependency_needs_a_provider_even_without_fixups(self):
+        self.modules['next'][0][2].extend([None, '__8087', '_data'])
+        exports, local = self.resolve(MAP)
+        with self.assertRaisesRegex(ValueError, '__8087'):
+            verify['check_externals'](self.modules, exports, local)
+        exports['__8087'] = [2, 8]
+        verify['check_externals'](self.modules, exports, local)
+
     def test_reject_changed_order_visibility_and_section_extent(self):
         for before, after in [('first.obj', 'next.obj'), ('00s _data', '00* _data'),
                               ('00s _data', '01s _data'), ('! 00000001', '! 00000004')]:
@@ -77,6 +85,10 @@ class LinkTests(unittest.TestCase):
         self.assertEqual(core_link.unit_name('ll_man'), 'llman')
         archived = MAP.replace('next.obj(', 'audio.lib(')
         verify['read_map'](archived, list(inputs), inputs)
+        mact = core_link.link_inputs('file first.obj\nfile mact.lib(next)')
+        verify['read_map'](archived.replace('audio.lib', 'mact.lib'), list(mact), mact)
+        with self.assertRaisesRegex(ValueError, 'Wrong provider'):
+            verify['read_map'](archived, list(mact), mact)
         with self.assertRaisesRegex(ValueError, 'Wrong provider'):
             verify['read_map'](MAP, list(inputs), inputs)
         for text in ('file next.obj\nfile audio.lib(next)', 'file audio.lib()', 'file unknown.lib(x)'):
@@ -106,13 +118,29 @@ class LinkTests(unittest.TestCase):
         from c_restoration import registrations
         from restoration_build import load_units, staged_sources
 
-        paths, _ = core_link.inputs({u['name']: u for u in registrations()},
-                                    staged_sources(load_units()))
+        paths, flags = core_link.inputs({u['name']: u for u in registrations()},
+                                        staged_sources(load_units()))
         names = {p.name for p in paths}
         self.assertTrue({'engine.c', 'build.h', 'builddos.h', 'pragmas.h',
                          'ves2.h', 'dosregs.h', 'cache1d.c', 'mmulti.c', 'mmulti.h'} <= names)
         for image in core_link.IMAGES.values():
             self.assertTrue(set(core_link.BUILD_MEMBERS).isdisjoint(core_link.object_names(image)))
+            self.assertEqual(set(core_link.MACT_MEMBERS).intersection(core_link.object_names(image)),
+                             {'tlibdos'})
+        self.assertTrue({'mact.lbc', 'rgb.c', 'rgb.h', 'tokenlib.c', 'tlibdos.c', 'fpucw.c',
+                         '_8087386.asm', 'crwd386.asm', 'chk8087.c'} <= names)
+        self.assertTrue(set(core_link.MACT_MEMBERS) <= set(flags))
+
+    def test_unlinked_mact_member_must_match_the_production_object(self):
+        with tempfile.TemporaryDirectory() as temp:
+            stage = Path(temp)
+            build = stage / 'control'
+            build.mkdir()
+            (stage / 'debug.obj').write_bytes(b'changed')
+            (build / 'debug.obj').write_bytes(b'original')
+            with patch.dict(verify['check_mact_library'].__globals__, check_archive=lambda *args: None):
+                with self.assertRaisesRegex(ValueError, 'production object differs for debug'):
+                    verify['check_mact_library'](stage, build, None)
 
     def test_build_archive_and_every_member_require_independent_checks(self):
         members = core_link.BUILD_MEMBERS

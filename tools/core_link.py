@@ -14,6 +14,9 @@ CORE = ROOT / 'experiments/conventional/core'
 REPORT = CORE / 'verified.json'
 IMAGES = {'retail-1.0': 'retail', 'update': 'update'}
 BUILD_MEMBERS = ('engine', 'cache1d', 'mmulti')
+MACT_MEMBERS = ('debug', 'tlibdos', 'zone', 'vidmsdos', 'tokenlib', 'scriplib', 'rgb',
+                'file_lib', 'control')
+CRT_STATE = ('crwd386', '_8087386', 'fpucw')
 GF_ASSEMBLY = set(build_audio.GRAVIS) | set(gravis_entries.MEMBERS)
 
 
@@ -23,14 +26,15 @@ def link_inputs(text):
     for line in text.splitlines():
         if not re.match(r'^\s*file\b', line, re.I):
             continue
-        match = re.fullmatch(r'file (?:([a-z0-9_]{1,8})\.obj|audio\.lib\(([a-z0-9_]{1,8})\))', line)
+        match = re.fullmatch(
+            r'file (?:([a-z0-9_]{1,8})\.obj|((?:audio|mact)\.lib)\(([a-z0-9_]{1,8})\))', line)
         if not match:
             raise ValueError('Unsupported WLINK input ' + line)
-        direct, member = match.groups()
+        direct, archive, member = match.groups()
         name = direct or member
         if name in providers:
             raise ValueError('Duplicate WLINK input ' + name)
-        providers[name] = 'audio.lib' if member else name + '.obj'
+        providers[name] = archive or name + '.obj'
     if not providers:
         raise ValueError('Empty WLINK inputs')
     return providers
@@ -55,14 +59,26 @@ def inputs(rows, staged):
     update = providers('update')
     if names != update:
         raise ValueError('Native trial requires the same inputs and providers in both orders')
-    members = [n for n in names if names[n] == 'audio.lib']
-    if not members or members != [n for n in update if update[n] == 'audio.lib']:
-        raise ValueError('Inconsistent WLIB member order')
+    for archive in ('audio.lib', 'mact.lib'):
+        members = [n for n in names if names[n] == archive]
+        if not members or members != [n for n in update if update[n] == archive]:
+            raise ValueError('Inconsistent WLIB member order for ' + archive)
+        if archive == 'mact.lib' and members != [n for n in MACT_MEMBERS if n in names]:
+            raise ValueError('Wrong MACT provider or order')
+    for target in IMAGES:
+        order = [rows[n]['targets'][target]['address'] for n in MACT_MEMBERS]
+        if order != sorted(set(order)):
+            raise ValueError('MACT order differs from ' + target)
     paths = {CORE / name for name in ('build.bat', 'build.ps1', 'tools.json', 'makefile',
-                                      'retail.lnk', 'update.lnk')}
+                                      'retail.lnk', 'update.lnk', 'mact.lbc')}
     flags = {}
-    for name in names:
-        if name in GF_ASSEMBLY:
+    # Fingerprint unselected library sources without awarding link coverage.
+    for name in dict.fromkeys((*names, *MACT_MEMBERS)):
+        if name in CRT_STATE:
+            paths.add(CORE / (name + ('.c' if name == 'fpucw' else '.asm')))
+            if name == '_8087386':
+                paths.add(CORE / 'rtseg.inc')
+        elif name in GF_ASSEMBLY:
             audio = ROOT / 'src/audio'
             paths.add(audio / (name + '.asm'))
             if name in gravis_entries.MEMBERS:
@@ -125,8 +141,15 @@ def coverage(rows, staged, manifest, runtime_counts, listings, audio_counts):
     result = {}
     for target, image in IMAGES.items():
         addresses, data_addresses, initializers = [], [], []
+        state = []
         instructions = size = 0
         for name in object_names(image):
+            if name in CRT_STATE:
+                state.append(name)
+                # CRWD's default FPE handler is one RET inside a larger
+                # production control. Leave it out of instruction credit.
+                size += int(name == 'crwd386')
+                continue
             if name in gravis_entries.MEMBERS:
                 initializers.append(name)
                 continue
@@ -148,7 +171,8 @@ def coverage(rows, staged, manifest, runtime_counts, listings, audio_counts):
         trial = report['images'][image]
         if (addresses != sorted(set(addresses)) or data_addresses != sorted(set(data_addresses))
                 or initializers != [n for n in gravis_entries.MEMBERS if n in initializers]
-                or trial['modules'] != len(addresses) + len(data_addresses) + len(initializers)
+                or tuple(state) != CRT_STATE
+                or trial['modules'] != len(addresses) + len(data_addresses) + len(initializers) + len(state)
                 or size != trial['code_bytes'] or not trial['le_records']
                 or not re.fullmatch('[0-9a-f]{64}', trial['sha256'])):
             raise ValueError('Invalid native link evidence for ' + target)

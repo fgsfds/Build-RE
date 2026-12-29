@@ -44,6 +44,21 @@ def check_archive(stage, names, omf, archive='audio.lib'):
               'WLIB member differs from compiled object ' + name)
 
 
+def check_mact_library(stage, build, omf):
+    """Check even the MACT members which have no complete native link yet."""
+    check_archive(stage, core_link.MACT_MEMBERS, omf, 'mact.lib')
+    totals = Counter()
+    for name in core_link.MACT_MEMBERS:
+        path = name + '.obj'
+        obj = (stage / path).read_bytes()
+        check(obj == (build / path).read_bytes(), 'MACT production object differs for ' + name)
+        module, _, _ = build_crt.inspect_module(obj)
+        totals['modules'] += 1
+        totals['code_bytes'] += len(module[0][1]['data'])
+        totals['omf_fixups'] += len(module[3])
+    return dict(totals)
+
+
 def check_build_library(stage, omf):
     """Qualify each complete OMF contribution separately from WLINK coverage."""
     check_archive(stage, core_link.BUILD_MEMBERS, omf, 'build.lib')
@@ -160,16 +175,82 @@ def check_initializers(layout, exports, names):
     check(exports['Gf1InitEnd'] == [owner, address], 'Unexpected Gravis table boundary')
 
 
+def check_crt_state(modules, target):
+    """Compare new startup contributions at the original symbols, after doctor()."""
+    units = {r['name']: r['targets'][target] for r in registrations() if target in r['targets']}
+    objects = json.loads((INPUTS / 'versions.json').read_bytes())[target]['objects']
+    rows = json.loads((INPUTS / 'runtime-layout.json').read_bytes())[target]
+    blob = (ROOT / 'out' / target / 'GAME.EXE').read_bytes()
+    le, = unpack_from('<I', blob, 0x3c)
+    pages, = unpack_from('<I', blob, le + 0x80)
+    bindings = {}
+    for name in ('chk8087', 'stkfree', 'psp', 'd_getvec', 'd_setvec', 'getche'):
+        for symbol, pair in units[name]['bindings'].items():
+            check(bindings.setdefault(symbol, pair) == pair, 'Conflicting CRT address ' + symbol)
+
+    def code(name, symbol):
+        module = modules[name][0]
+        offset, = [pos for i, pos, label in module[1] if i == 1 and label == symbol]
+        return [1, units[name]['address'] - objects[0][1] + offset]
+
+    bindings['__chk8087_'] = code('chk8087', '__chk8087_')
+    bindings['_do_nothing_'] = code('noop', '_do_nothing_')
+    env, = [r for r in rows if r['source'] == 'environment_runtime']
+    bindings['@segment:_TEXT'] = [1, env['address'] - objects[0][1]]
+    bindings['__null_FPE_rtn'] = bindings['@segment:_TEXT']
+    sites = {r['address'] + off: tuple(record) for r in rows if r.get('object') == 3
+             for off, *record in r.get('relocations', ())}
+    entry, = [address for address, record in sites.items()
+              if list(record[2:]) == bindings['__chk8087_']]
+
+    def verify(name, index, anchor, size):
+        module, public, _ = modules[name]
+        if anchor is None:
+            check(module[0][index]['name'] == 'XI', 'Missing CRT initializer segment')
+            obj, address = 3, entry - 2
+        else:
+            obj, offset = bindings[anchor]
+            pos, = [p for i, p, label in module[1] if label == anchor and i == index]
+            address = objects[obj - 1][1] + offset - pos
+            check(((index, pos, anchor) in public) == (obj == 3), 'CRT scope ' + anchor)
+        section = dict(section=index, object=obj, address=address, size=size, bindings=bindings)
+        payload, records = link_section(section, module, objects)
+        _, base, _, first, count, _ = objects[obj - 1]
+        start = pages + (first - 1) * PAGE + address - base
+        check(0 <= address - base <= count * PAGE - size
+              and payload == blob[start:start + size], 'CRT control differs for ' + name)
+        expected = [(a, r) for a, r in sites.items() if address <= a < address + size]
+        check(list(records.items()) == expected, 'CRT startup bindings differ for ' + name)
+
+    verify('crwd386', 1, '__null_FPE_rtn', 1)
+    verify('crwd386', 2, '__no87', 65)
+    verify('_8087386', 2, '__8087', 2)
+    verify('_8087386', 4, None, 6)
+    verify('fpucw', 4, '__8087cw', 2)
+    verify('noop', 4, '___Save8087', 8)
+
+
+def check_externals(modules, exports, private):
+    # An EXTDEF can request a startup member without a single FIXUPP.
+    for name, (module, _, _) in modules.items():
+        missing = set(module[2][1:]).difference(exports, private[name])
+        check(not missing, f'Unresolved externals in {name}: {sorted(missing)}')
+
+
 def verify_image(stage, image, controls, reloc):
     providers = core_link.providers(image)
     names = list(providers)
     modules = {}
     for name in names:
         module = build_crt.inspect_module((stage / (name + '.obj')).read_bytes())
-        check(module == controls[name], 'Native object differs for ' + name)
+        if name not in core_link.CRT_STATE:
+            check(module == controls[name], 'Native object differs for ' + name)
         modules[name] = module
+    target, = [k for k, v in core_link.IMAGES.items() if v == image]
+    check_crt_state(modules, target)
     layout, symbols = read_map((stage / (image + '.map')).read_text(), names, providers)
     exports, private = resolve(modules, layout, symbols)
+    check_externals(modules, exports, private)
     if 'gf1ainit' in names:
         check_initializers(layout, exports, names)
     blob = (stage / (image + '.exe')).read_bytes()
@@ -242,7 +323,7 @@ def verify(stages, build, rekit):
                 gravis_entries.entry(blob)
             controls[name] = build_crt.inspect_module(blob)
     for name in core_link.object_names('retail'):
-        if name in controls:
+        if name in controls or name in core_link.CRT_STATE:
             continue
         if name in build_crt.SOURCES:
             hashes = {build_crt.placement(manifest, k, name)['sha256'] for k in core_link.IMAGES}
@@ -254,6 +335,7 @@ def verify(stages, build, rekit):
         controls[name] = build_crt.inspect_module(path.read_bytes())
     results = []
     libraries = []
+    mact = []
     for stage in stages:
         check((stage / 'result.txt').read_text().strip() == 'PASS', 'Incomplete WMAKE run')
         check(not re.search(r'\b(?:wcc386|wasm|wlib|wlink)\b', (stage / 'repeat.log').read_text(), re.I),
@@ -261,6 +343,7 @@ def verify(stages, build, rekit):
         members = [name for name, source in core_link.providers('retail').items() if source == 'audio.lib']
         check_archive(stage, members, reloc_omf)
         libraries.append(check_build_library(stage, reloc_omf))
+        mact.append(check_mact_library(stage, build, reloc_omf))
         for path in paths:
             if path.name not in ('tools.json', 'build.ps1'):
                 nested = path.parent == ROOT / 'src/audio' and path.suffix in ('.inc', '.asm')
@@ -271,8 +354,9 @@ def verify(stages, build, rekit):
         results.append({tag: verify_image(stage, tag, controls, reloc) for tag in core_link.IMAGES.values()})
     check(results[0] == results[1], 'Clean images differ')
     check(libraries[0] == libraries[1], 'Clean Build library contributions differ')
+    check(mact[0] == mact[1], 'Clean MACT library contributions differ')
     return dict(inputs_sha256=core_link.input_digest(paths, flags), images=results[0],
-                build_library=libraries[0])
+                build_library=libraries[0], mact_library=mact[0])
 
 
 if __name__ == '__main__':

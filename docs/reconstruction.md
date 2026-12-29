@@ -187,7 +187,7 @@ entry points and CRT imports before a native link can establish LE placement.
 ### Native core link
 
 The [core makefile](../experiments/conventional/core/makefile) links
-61 C and 20 assembly modules. WMAKE uses WCC386, WASM, WLIB and WLINK 10.5,
+71 C and 24 assembly modules. WMAKE uses WCC386, WASM, WLIB and WLINK 10.5,
 with DOS/4G settings from the matching linker configuration. The WASM
 wrappers from [Deer-RE](https://github.com/fgsfds/Deer-RE/tree/f92aad47fa2489e12c03c1bb4b8cfbe80e80130b/src/conventional)
 share the NASM build's instruction includes. Both response files use the
@@ -220,6 +220,13 @@ physical order. WLIB prepends each input, so the makefile supplies the
 reverse order. DPMI owns 40 bytes of uninitialized register storage.
 WLINK resolves its interrupt calls against `rtint` and `rtintx`.
 
+`wmake mact` builds nine [MACT modules](../src/mact/SOURCE.md).
+WLIB reads [the member list](../experiments/conventional/core/mact.lbc)
+in reverse insertion order. Verification compares every member with its
+loose object and the exact build. Only `tlibdos` enters the images, where
+WLINK resolves its three time calls to `gtime386`. The other eight
+members receive no link credit.
+
 `wmake buildlib` independently compiles the [Build engine trial](BUILD-SOURCE-REFERENCES.md#local-build-library),
 cache and network sources. The default stage also produces this archive.
 The verifier checks each member against its pinned EPB object, including
@@ -233,10 +240,23 @@ missing stack. These results establish a working linker for this subset.
 The 10.5 stub differs from the full game stub, and the subset has no
 page-crossing operands.
 
-`frexp` needs `__8087` even though no instruction addresses it. Its
-external declaration pulls in the CRT floating-point initializer at link
-time. Bring in the real detection routine and its priority-two startup
-record together before adding that member.
+The [x87 detector](../src/runtime/chk8087.c) follows
+[Deer-RE](https://github.com/fgsfds/Deer-RE/blob/e6ace45a595e4212fcb65061ca8557833d06dceb/src/runtime/chk8087.c)
+and [Fate-RE](https://github.com/fgsfds/Fate-RE/blob/1253732fa8fba609f376518e8ff558fc137a8306/src/runtime/spawn_fpu_callbacks.c).
+EPB keeps the two status bytes in separate registers. Its 18 inline bytes
+probe the coprocessor and save and restore x87 state. The
+[startup members](https://github.com/fgsfds/Deer-RE/tree/b587a78bbfaf41a6d132680c7a94fad8588b2e84/src/conventional)
+supply the priority-two XI callback, the hardware and emulator flags
+and the DOS runtime state. The default save and restore hooks both point
+to the [empty callback](../src/runtime/noop.c). The default exception
+handler in `crwd386` occupies one byte inside a larger production assembly
+unit and receives no separate instruction credit.
+
+WLINK requires `__8087` for `frexp` even though no instruction addresses
+it. Check all EXTDEF names, including those absent from FIXUPP records.
+The verifier compares the native state and callback records with both
+verified production images after linking. The conventional build has
+no dependency on those images.
 
 After exact validation, supply the path to a local Watcom 10.5 BINW
 directory matching [the tool hashes](../experiments/conventional/core/tools.json).

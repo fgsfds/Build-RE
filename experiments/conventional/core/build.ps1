@@ -32,16 +32,19 @@ foreach ($tool in $tools.PSObject.Properties) {
 $inputs = @(
     Get-ChildItem -Path "$root/src/runtime/*" -File -Include '*.c', '*.h', '*.inc'
     Get-Item -LiteralPath "$root/src/math/mactmath.c"
+    Get-Item -LiteralPath "$PSScriptRoot/fpucw.c"
+    Get-ChildItem -Path "$root/src/mact/*" -File -Include '*.h', 'debug.c', 'tlibdos.c', 'zone.c',
+        'vidmsdos.c', 'tokenlib.c', 'scriplib.c', 'rgb.c', 'file_lib.c', 'control.c'
     Get-Item -LiteralPath "$root/src/game/tilea.c", "$root/src/game/tileb.c"
     Get-Item -LiteralPath "$root/src/build/cache1d.c", "$root/src/build/mmulti.c", "$root/src/build/mmulti.h"
     Get-ChildItem -Path "$PSScriptRoot/../engine/*" -File -Include '*.c', '*.h'
     Get-Item -LiteralPath "$root/src/regreg.inc"
     Get-ChildItem -Path "$root/src/audio/*" -File -Include 'gf1drv.h', 'gf1lock.h', 'gf1sys.h', 'gf1abi.h', 'gf1mem.h',
-        'gf1detct.c', 'gf1sound.c', 'gusmixer.c', 'gusuart.c', 'gustimer.c', 'gf1wave.c', 'gf1pat1.c',
+        'gf1detct.c', 'gf1sound.c', 'gusmixer.c', 'gusrec.c', 'gusuart.c', 'gustimer.c', 'gf1wave.c', 'gf1pat1.c',
         'gf1addr.c', 'gf1voice.c', 'gf1dram.c', 'gf1mem.c', 'gf1isr.c', 'voltab.c', 'gf1scale.c',
         'divisor.c', 'globals.c'
     Get-ChildItem -Path "$root/src/audio/*" -File -Include 'al_lock.h', 'pitch.c', 'll_man.c', 'dpmi.c', 'dma.c', 'debugio.c'
-    Get-ChildItem -Path "$PSScriptRoot/*" -File -Include 'makefile', '*.asm', '*.inc', '*.lnk', 'build.bat'
+    Get-ChildItem -Path "$PSScriptRoot/*" -File -Include 'makefile', '*.asm', '*.inc', '*.lnk', '*.lbc', 'build.bat'
 )
 foreach ($inputFile in $inputs) {
     $dest = Join-Path $scratch $inputFile.Name
