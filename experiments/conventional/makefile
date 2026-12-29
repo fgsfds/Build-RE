@@ -529,6 +529,7 @@ GRAPHLIB = library rtgraph.lib
 
 GRAPHBASE = /s /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text
 GRAPHFLAGS = /3r $(GRAPHBASE)
+GRCONV = /4r $(GRAPHBASE) /or
 
 svgainfo.obj : svgainfo.c
     $(CC105) svgainfo.c $(GRAPHFLAGS) /orls /nm=svgainfor /fo=$@
@@ -703,6 +704,7 @@ FRONTDEPS = setupdat.obj front.lib animdefs.obj ksqrt.obj getangle.obj mouse.obj
 front.exe : $(FRONTDEPS) front.rsp
     $(LD) $(GRAPHLIB) @front.rsp
 
+!ifdef GRAPH100
 graster.obj : raster.asm
     tasm /ml /dGRAPH_RASTER raster.asm,graster.obj
 
@@ -715,11 +717,24 @@ fdfs386.obj : fdfs386.asm fdfs386.inc
 grmath.obj : grmath.asm grmath.inc
     tasm /ml grmath.asm
 
-rmath.lib : fdfs386.obj grmath.obj rmath.lst
+fsi386.obj : fsi386.c fltint.c flttrunc.c
+    $(CC105) fsi386.c $(GRCONV) /nm=fsi386 /fo=$@
+
+ifs386.obj : ifs386.c u32float.c i32float.c
+    $(CC105) ifs386.c $(GRCONV) /nm=ifs386 /fo=$@
+
+fsfd386.obj : fsfd386.c fltwiden.c
+    $(CC105) fsfd386.c $(GRCONV) /nm=fsfd386 /fo=$@
+
+dummyr.obj : dummyr.c fltedge.c
+    $(CC105) dummyr.c $(GRCONV) /nm=dummyr /fo=$@
+
+rmath.lib : fdfs386.obj grmath.obj fsi386.obj ifs386.obj fsfd386.obj dummyr.obj rmath.lst
     $(AR) $@ /n /b @rmath.lst
 
 frontail.exe : $(FRONTDEPS) rmath.lib rasdata.obj graster.obj frontail.rsp
     $(LD) library rmath.lib $(GRAPHLIB) @frontail.rsp
+!endif
 
 # Preserve the cross-function epilogues and switch table alignment.
 menus : menus.exe .SYMBOLIC

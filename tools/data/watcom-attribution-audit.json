@@ -1100,6 +1100,11 @@
       "source": "src/fate/restore_board_actor_sprites.c",
       "evidence": "tools/data/watcom-board-actor-arguments-transfer.json",
       "sha256": "0640ce2951eecd8ad7c8b969f55074a45e6ad49fdf0be8c1c9c7e3a9b0ff295c"
+    },
+    {
+      "source": "src/runtime/software_float_truncate.c",
+      "evidence": "tools/data/watcom-truncate-linkage-revision.json",
+      "sha256": "ff126bb1994c3ca43382b0b934edb9a87e58b32b4836a1ea0e36115588616be8"
     }
   ],
   "standalone_transfers": [

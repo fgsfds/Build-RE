@@ -596,12 +596,6 @@ if ($Target -eq 'numeric') {
     $orderedUnits = 'rtdiv', 'fltint', 'flttrunc', 'u32float', 'i32float', 'fltwiden', 'fltedge', 'strstart'
     $sources = @{
         'src/runtime/signed_division.c' = 'rtdiv.c'
-        'src/runtime/float_integer_conversions.c' = 'fltint.c'
-        'src/runtime/software_float_truncate.c' = 'flttrunc.c'
-        'src/runtime/software_u32_float.c' = 'u32float.c'
-        'src/runtime/software_i32_float.c' = 'i32float.c'
-        'src/runtime/software_float_widen.c' = 'fltwiden.c'
-        'src/runtime/float_edge_cases.c' = 'fltedge.c'
         'experiments/conventional/strstart.asm' = 'strstart.asm'
         'experiments/conventional/numeric.rsp' = 'numeric.rsp'
     }
@@ -1036,6 +1030,9 @@ if ($graphicsTail) {
     $sources['experiments/conventional/fdfs386.asm'] = 'fdfs386.asm'
     $sources['experiments/conventional/grmath.asm'] = 'grmath.asm'
     $sources['experiments/conventional/rmath.lst'] = 'rmath.lst'
+    foreach ($unitName in 'fsi386', 'ifs386', 'fsfd386', 'dummyr') {
+        $sources["experiments/conventional/$unitName.c"] = "$unitName.c"
+    }
     $sources['experiments/conventional/rasdata.asm'] = 'rasdata.asm'
     $sources['experiments/conventional/frontail.rsp'] = 'frontail.rsp'
 }
@@ -1162,6 +1159,16 @@ if ($runtimeStartup) {
         'src/runtime/spawn_fpu_callbacks.c' = 'chk8087.c'
         'src/runtime/initialize_arguments.c' = 'initargv.c'
         'src/runtime/environment_copy.c' = 'setenvp.c'
+    }
+}
+if ($graphicsTail -or $Target -eq 'numeric') {
+    $sources += @{
+        'src/runtime/float_integer_conversions.c' = 'fltint.c'
+        'src/runtime/software_float_truncate.c' = 'flttrunc.c'
+        'src/runtime/software_u32_float.c' = 'u32float.c'
+        'src/runtime/software_i32_float.c' = 'i32float.c'
+        'src/runtime/software_float_widen.c' = 'fltwiden.c'
+        'src/runtime/float_edge_cases.c' = 'fltedge.c'
     }
 }
 if (@($sources.Values | Sort-Object -Unique).Count -ne $sources.Count) {

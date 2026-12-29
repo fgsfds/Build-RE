@@ -61,9 +61,11 @@ def verify(stage, rekit, reference, front_le):
     expected = modules.findall((stage / 'front.map').read_text('ascii'))
     at = next(i for i, row in enumerate(expected) if row.startswith('fronthst.obj(')) + 1
     expected[at:at] = ['rasdata.obj(rasdata.asm)', 'graster.obj(raster.asm)']
-    first = next(i for i, name in enumerate(expected) if name.lower().endswith(r'\graph.lib(fdfs386)'))
-    require(expected[first+1].lower().endswith(r'\graph.lib(grmath)'), 'Wrong GRAPH math control')
-    expected[first:first+2] = ['rmath.lib(fdfs386)', 'rmath.lib(grmath.asm)']
+    # CRT members can be selected between two GRAPH members. Keep each
+    # substitution in its original position in the complete module list.
+    for (name, *_), module in zip(check_graph_math.UNITS, check_graph_math.NAMES, strict=True):
+        index, = [i for i, row in enumerate(expected) if row.lower().endswith(rf'\graph.lib({name})')]
+        expected[index] = f'rmath.lib({module})'
     listing = link.read_text('ascii')
     require(modules.findall(listing) == expected, 'Front-end module selection or order changed')
     math = check_graph_math.verify(stage, rekit, reference, image, link, IMAGE)
@@ -121,7 +123,8 @@ def verify(stage, rekit, reference, front_le):
     # six-member suffix including relative jumps, then the native alignment.
     demo_page = report(rekit, 'le-summary', reference)['layout']['data_pages_offset']
     boundary = demo_page + demo - 0x10000
-    suffix = math['code'] + 132 + 60 + 86 + 14
+    suffix = math['code']
+    require(suffix == 798, 'Incomplete GRAPH suffix')
     require(data[stop:base] == bytes(8) and data[stop - suffix:base] ==
             reference.read_bytes()[boundary - suffix - 8:boundary], 'Wrong GRAPH suffix or padding')
     return dict(sha256=IMAGE, arithmetic=math, code=size, publics=count, records=le['records'], raster_fields=fields,

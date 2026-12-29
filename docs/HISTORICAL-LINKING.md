@@ -1116,7 +1116,7 @@ boundaries. This evidence identifies the linked code and leaves the
 original compiler version open.
 
 The optional [raster link](../experiments/conventional/README.md#graphics-and-raster-alignment)
-replaces two more GRAPH members using [rmath.lib](../experiments/conventional/rmath.lst).
+replaces six more GRAPH members using [rmath.lib](../experiments/conventional/rmath.lst).
 WASM 10.5 matches the register encodings and word alignment of
 [the 76-byte conversion](../src/runtime/fdfs386.inc). TASM 3.1 matches
 [the 430-byte arithmetic member](../src/runtime/grmath.inc) with a
@@ -1130,9 +1130,26 @@ but WLINK 10.0 placed them in another LE object with 16-bit fields.
 Standard USE32 OMF puts them in the shared graphics segment. All seven
 ordered rel32 jumps agree with the vendor records. Three target the
 underflow handler. Overflow and division by zero share the other
-handler. Both front-end images keep their previous hashes. The paired
-trial now supplies 35 of 59 selected GRAPH members from source. The
-other 24 still come from the historical library in that trial.
+handler.
+
+WCC386 10.5 builds the adjacent 292 bytes in four complete C members.
+In [FSI386](../experiments/conventional/fsi386.c) the six CL selectors
+keep six distinct calls. The compiler folds the private tail calls
+onto the same truncation helper. Calling one function directly instead
+shared the call epilogue and shortened the member by 25 bytes.
+[IFS386](../experiments/conventional/ifs386.c) keeps the signed and
+unsigned entries together. Its short branch and one WLINK-resolved
+call both reach the unsigned entry. The original assembler resolved
+the call locally. These three conversion members retain their original
+word-aligned positions even though WCC386 requests byte alignment.
+
+In [DUMMYR](../experiments/conventional/dummyr.c), a WLINK alias for
+division by zero pulled the member ahead of other graphics code and
+changed 837 existing CODE relocation targets. A C tail call instead
+gives the same result with two public names at offset three. This keeps
+the archive order and both BSS marker words. The control and paired
+images retain their previous hashes. The paired link supplies 39 of
+59 GRAPH members from source and selects the other 20 from the library.
 
 In the earlier 10.5 trial the four-member archive supplied three. The
 10.5 library requested its additional `_SetRows_` entry and supplied

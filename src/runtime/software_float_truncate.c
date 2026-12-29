@@ -1,4 +1,4 @@
-extern unsigned long truncate_magnitude(unsigned long);
+unsigned long truncate_magnitude(unsigned long);
 #pragma aux truncate_magnitude parm [eax] modify exact [eax ecx];
 /* Nonnegative inputs enter the adjacent magnitude code directly. */
 extern unsigned long route_truncation(unsigned long);

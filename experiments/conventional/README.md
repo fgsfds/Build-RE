@@ -1678,12 +1678,15 @@ python experiments/conventional/check_front.py $a $rekit --raster-tail --referen
 
 The second link also builds [rmath.lib](rmath.lst) with WLIB. WASM
 assembles [the narrowing helper](fdfs386.asm) and TASM assembles
-[the arithmetic entries](grmath.asm). Their shared sources also feed
-the exact build. The [arithmetic check](check_graph_math.py) compares
-the five public entries, all seven jumps and their two distinct targets
-with the original library and the demo. WLINK must select the two
-source members in place of FDFS386 and GRMATH. The 33 C members remain
-in [rtgraph.lib](rtgraph.lst).
+[the arithmetic entries](grmath.asm). WCC386 10.5 compiles the adjacent
+[truncation](fsi386.c), [integer conversion](ifs386.c),
+[widening](fsfd386.c) and [exception handling](dummyr.c) members from
+the same sources as the numeric trial. Their private helpers remain
+local. The [arithmetic check](check_graph_math.py) verifies all 798
+bytes, 17 public code entries, eight relative fields and the two
+uninitialized marker words. WLINK selects these six members alongside
+the 33 C members in [rtgraph.lib](rtgraph.lst). The numeric trial
+already counts the last 292 bytes.
 
 Use matching-decomp 2.5.258 or later for named BSS segments. The
 [check](check_front_tail.py) runs automatically when `frontail.exe`

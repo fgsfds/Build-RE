@@ -6,6 +6,7 @@ from pathlib import Path, PureWindowsPath
 import re
 
 import check_front_tail
+import check_graph_math
 import check_runtime_format
 import check_runtime_graphics
 import check_runtime_heap
@@ -236,7 +237,9 @@ if __name__ == '__main__':
         runtime = check_runtime_startup.MEMBERS + check_runtime_heap.MEMBERS + check_runtime_format.MEMBERS
         if results['graphics']:
             runtime += check_runtime_graphics.MEMBERS
-        extra = ('graster', 'rasdata', 'grmath', 'fdfs386') if results['raster_tail'] else ()
+        extra = ()
+        if results['raster_tail']:
+            extra = ('graster', 'rasdata', *(name for name, _ in check_graph_math.MEMBERS))
         for unit in (*UNITS, *DIRECT, *DATA, 'fronthst', *extra, *(name for name, _ in runtime)):
             name = unit + '.obj'
             require((args.stage / name).read_bytes() == (args.repeat / name).read_bytes(), f'{name} changed')
