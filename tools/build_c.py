@@ -330,6 +330,7 @@ def game_audio_entry(stem):
         "shutdown_audio": [[17, 21], [51, 13]],
         "initialize_audio": [[32, 19], [117, 2], [144, 48], [197, 21], [223, 21], [249, 21], [275, 11]],
         "mix_audio_samples": [[64, 2]],
+        "start_sample_channel": [[234, 2]],
     }
     if stem in ranges:
         entry["inline_ranges"] = ranges[stem]
@@ -341,6 +342,8 @@ def audio_service_entry(stem):
     profile = "watcom-9.5b-default" if stem == "load_sample_file" else "watcom-9.5b-audiolib"
     entry = dict(source=f"src/c/{stem}.c", symbol=public, size=size, sha256=digest,
                  profile=profile, mixed32=declared_external_operands(operands))
+    if stem == "audio_library_2b550":
+        entry["source"] = "src/c/midi_tracks.c"
     if stem in AUDIO_SERVICE_SWITCHES:
         offset = AUDIO_SERVICE_SWITCHES[stem].entry_offset
         entry.update(entry_offset=offset, data_ranges=[[0, offset]])
@@ -2190,9 +2193,11 @@ REPLACEMENTS = {
     "src/game/stop_music_device.asm": audio_service_entry("stop_music_device"),
     "src/game/configure_music_callbacks_0.asm": audio_service_entry("configure_music_callbacks_0"),
     "src/game/load_sample_file.asm": audio_service_entry("load_sample_file"),
+    "src/game/audio_library_2b550.asm": audio_service_entry("audio_library_2b550"),
     "src/game/initialize_audio.asm": game_audio_entry("initialize_audio"),
     "src/game/audio_interrupt.asm": game_audio_entry("audio_interrupt"),
     "src/game/mix_audio_samples.asm": game_audio_entry("mix_audio_samples"),
+    "src/game/start_sample_channel.asm": game_audio_entry("start_sample_channel"),
     "src/game/begin_audio_dma.asm": game_audio_entry("begin_audio_dma"),
     "src/game/program_audio_dma.asm": game_audio_entry("program_audio_dma"),
     "src/game/shutdown_audio.asm": game_audio_entry("shutdown_audio"),
@@ -5331,6 +5336,10 @@ INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '     parm [edx] value [eax] modify exact [eax edx]',
     DSP_WRITE,
 ])
+_form = game_audio_entry("start_sample_channel")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux copybuf = "rep movsd" parm [esi] [edi] [ecx] modify exact [esi edi ecx]',
+])
 _form = game_audio_entry("mix_audio_samples")
 INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux mix_octet = "mov bl,[ebx]" parm [ebx] value [ebx] modify exact [ebx]',
@@ -5775,6 +5784,7 @@ def validate_inline_assembly(entry,source,headers=()):
              "src/c/draw_number.c": "lot7p_return_text",
              "src/c/communications_interrupts.c": "lot7p_interrupt_return",
              "src/c/audio_interrupt.c": "lot7p_acknowledge_audio_interrupt",
+             "src/c/start_sample_channel.c": "lot7p_channel_return",
              "src/c/report_profile.c": "lot7p_return_six",
              "src/c/initialize_art.c": "lot7p_return_five",
              "src/c/load_palette.c": "lot7p_return_five",

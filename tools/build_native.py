@@ -73,7 +73,7 @@ UNITS = {
         "inbyte": "read_port_byte",
         "outbyte": "write_port_byte", "outword": "write_port_word", "inword": "read_port_word",
     }),
-    "w95-audio": ("-5r -mf -s -omaxnet", {"llman": "audio_list"}),
+    "w95-audio": ("-5r -mf -s -omaxnet", {"llman": "audio_list", "miditrk": "midi_tracks"}),
     "w95-engine": ("-4r -mf -s", {
         "tileoff": "tile_animation_offset", "crc": "packet_checksum",
         "inside": "point_in_sector", "adjacent": "neighbor_height",
@@ -88,7 +88,8 @@ UNITS = {
         "dosmem": "dos_memory_and_interrupt", "ipxnodes": "ipx_nodes", "rstvec": "restore_serial_vectors",
         "loadtile": "load_tile", "artinit": "initialize_art", "atlas": "draw_atlas_text",
         "drawnum": "draw_number", "tilecopy": "tile_copy", "readmap": "load_map_file",
-        "sndload": "load_sample_file", "snddma": "audio_dma", "sndmix": "mix_audio_samples",
+        "sndchan": "start_sample_channel", "sndload": "load_sample_file",
+        "snddma": "audio_dma", "sndmix": "mix_audio_samples",
     }),
     "w95-frame": ("-3r -mf -s -ot -or -of+", {
         "half": "voice_support_35a80", "midi": "music_operation_316c4",
@@ -148,7 +149,7 @@ ASSEMBLY = {
     "restregs": ("lot7p_return_six_", "lot7p_return_five_",
                  "lot7p_return_screen_text_", "lot7p_return_palette_", "lot7p_return_grid_",
                  "lot7p_return_map_", "lot7p_return_text_", "lot7p_return_node_", "lot7p_return_vesa_"),
-    "wallret": ("lot7p_return_wall_",),
+    "wallret": ("lot7p_return_wall_",), "sampret": ("lot7p_channel_return_",),
     "gfports": ("lot7p_voice_io_delay_", "lot7p_rebase_voice_ports_"),
     "gfenter": ("lot7p_try_enter_voice_",),
     "gfleave": ("lot7p_leave_voice_critical_",),

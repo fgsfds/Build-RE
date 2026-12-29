@@ -14,7 +14,8 @@ from pathlib import Path
 from build_c import REPLACEMENTS, compile_replacements, bind_replacement, Rel32Fragment, Abs32Fragment, Mixed32Fragment
 from le import parse as parse_le
 from omf_leaf import (Abs32Binding, Mixed32Binding, FADE_TICK_TEMPLATE, FORMAT_PARSER_MODULE_TEMPLATE,
-                      FX_DISPATCH_UNITS, AUDIO_SERVICES, AUDIO_SERVICE_SWITCHES, DMA_PAIR, GAME_AUDIO)
+                      FX_DISPATCH_UNITS, AUDIO_SERVICES, AUDIO_SERVICE_SWITCHES, AUDIO_SERVICE_FRAGMENTS,
+                      DMA_PAIR, GAME_AUDIO)
 from verify import (ART_RUNTIME_OFFSETS, COMMUNICATIONS_COPY_OFFSETS, ENGINE_DATA_LAYOUT,
                     ENGINE_HELPER_LAYOUTS, IPX_INIT_LAYOUT, RESTORE_DS_OFFSETS,
                     MAIN_RESOURCES, MAP_LOAD_LAYOUT, RESOURCE_SYMBOLS, RUNTIME_GLOBALS, TARGETS,
@@ -6977,7 +6978,9 @@ def audiolib_targets(fragment, unit, row, edition, start, defines, blob, pages, 
         if binding.kind == "rel32":
             target = entries[key]
             opcode = b"\xe9" if key == "ACKNOWLEDGE_AUDIO_INTERRUPT" else b"\xe8"
-            direct_transfer(blob, pages, data_at, start + offset - 1, opcode, target)
+            if key == "CHANNEL_RETURN":
+                opcode = {25: b"\x0f\x84", 33: b"\x0f\x8e", 475: b"\xe9"}[offset]
+            direct_transfer(blob, pages, data_at, start + offset - len(opcode), opcode, target)
             calls[key] = target - start
             relative.append(dict(record, code_offset=target))
         else:
@@ -7020,6 +7023,9 @@ def audiolib_targets(fragment, unit, row, edition, start, defines, blob, pages, 
             layout_fields.insert(index, dict(symbol=label, target=1, width=4, delta=delta, sites=[site]))
 
     selectors = {"PROLOGUE": int(edition["name"] == "LTART000.DAT")} if stem == "configure_music_callbacks_0" else {}
+    if stem == "audio_library_2b550":
+        index = DOS_ORDER.index((edition["version"], edition["name"]))
+        selectors = dict(PROLOGUE=index % 2, PATCHED=index // 2, LEADING_PADDING_BYTES=(0, 8, 12, 4)[index])
     if (edition.get("fields", row["fields"]) != layout_fields or edition["values"] != values
             or edition["calls"] != calls or defines != dict(calls, CODE_BASE=start, **selectors)):
         raise ValueError("AudioLib operands disagree with the original layout")
@@ -7169,6 +7175,38 @@ def game_audio_targets(fragment, row, edition, start, version, name, defines, bl
             require_no_intersecting_fixups(pages, site, 2)
         entries.update(DISABLE_INTERRUPTS=runtime + 641, SET_INTERRUPT_VECTOR=vector,
                        ENABLE_INTERRUPTS=runtime + 688)
+    elif stem == "start_sample_channel":
+        loader = placed("load_sample_file", 73)
+        mixer = placed("mix_audio_samples", 147)
+        packet = placed("receive_game_packet", 1032)
+        if start != placed("shutdown_audio", 128) + 128 or start + 479 != loader:
+            raise ValueError("Wrong sample channel boundaries")
+        for offset in (224, 671):
+            direct_transfer(blob, pages, data_at, packet + offset, b"\xe8", start)
+
+        # Two conditional branches and the trailing jump share a 20-byte
+        # frame cleanup in the renderer. Check the exact pop sequence.
+        cleanup = placed("sample_channel_return", 8)
+        if cleanup != placed("draw_flat_planes", 2148) + 1061:
+            raise ValueError("Displaced shared channel return")
+        strlen = placed("string_tail", 103) + 23
+        for pos, raw in ((cleanup, "83c4145d5f5e59c3"), (strlen, "515789c7068cd88ec029c94931c0f2ae")):
+            signature = bytes.fromhex(raw)
+            if not blob.startswith(signature, data_at + pos):
+                raise ValueError("Wrong channel return or string length routine")
+            require_no_intersecting_fixups(pages, pos, len(signature))
+        entries.update(CHANNEL_RETURN=cleanup, STRING_LENGTH=strlen, LOAD_SAMPLE_FILE=loader)
+        state("AUDIO_DEVICE", 4239, 1, setup + 6, "803d")
+        state("AUDIO_SAMPLE_CACHE", -1560, 4, loader + 40, "8b15")
+        state("CHANNEL_POSITIONS", -882068, 16, mixer + 35, "8bb0")
+        state("CHANNEL_ENDS", -887220, 16, mixer + 50, "8bb0")
+        state("CHANNEL_VOLUME_TABLES", -887188, 4096, mixer + 80, "038c9e")
+        state("CHANNEL_STEPS", -887204, 16, mixer + 86, "8b98")
+
+        # Only this routine uses the four 13-byte names and four lengths.
+        # Pin both arrays to MAP_VERSION and verify the indexed stores.
+        state("CHANNEL_NAMES", -1548, 4 * 13, start + 315, "889c02")
+        state("CHANNEL_LENGTHS", -881028, 4 * 4, start + 290, "890495")
     elif stem == "mix_audio_samples":
         if start != irq + 165:
             raise ValueError("Wrong audio IRQ/mixer boundary")
@@ -7197,7 +7235,7 @@ def audio_service_targets(fragment, row, edition, start, version, name, defines,
     key = version, name
     unit = AUDIO_SERVICES[stem]
     source = f"src/game/{stem}.asm"
-    if (type(fragment) is not AUDIO_SERVICE_SWITCHES.get(stem, Mixed32Fragment)
+    if (type(fragment) is not AUDIO_SERVICE_FRAGMENTS.get(stem, Mixed32Fragment)
             or len(fragment) != unit[3] or REPLACEMENTS[source] != audio_service_entry(stem)):
         raise ValueError("Wrong audio service object or entry")
     manifest, image = pinned_image(blob, key)
@@ -7225,7 +7263,23 @@ def audio_service_targets(fragment, row, edition, start, version, name, defines,
         else:
             addresses[label] = (1, target, 4)
 
-    if stem == "load_sample_file":
+    if stem == "audio_library_2b550":
+        backend = placed("audio_backend_dispatch_2b608", 2365)
+        if start + 184 != backend or placed("midi_channel_payload_lengths", 64) + 64 != start:
+            raise ValueError("Wrong MIDI reader boundaries")
+        # Track head and active count in the dispatcher's BSS. The update
+        # prologue has four more trailing bytes after this block.
+        tracks = layout.data_size - (32372 if key == DOS_ORDER[3] else 32368)
+        if tracks % 4 or not stored <= tracks <= layout.data_size - 76:
+            raise ValueError("Wrong MIDI track storage")
+        data_reference(blob, pages, data_at, backend + 55, b"\x8b\x0d", tracks, 4)
+        data_reference(blob, pages, data_at, backend + 147, b"\xa1", tracks + 72, 4)
+        data_reference(blob, pages, data_at, backend + 156, b"\xa3", tracks + 72, 4)
+        addresses.update(STATE_EF1D0=(2, tracks, 4), STATE_EF218=(2, tracks + 72, 4))
+        direct_transfer(blob, pages, data_at, start + 153, b"\xe8", start + 40)
+        for call in (237, 340, 397, 454, 513, 546, 588, 630, 681, 739, 1942, 2277, 2334):
+            direct_transfer(blob, pages, data_at, backend + call, b"\xe8", start + 40)
+    elif stem == "load_sample_file":
         caller = placed("start_sample_channel", 479)
         direct_transfer(blob, pages, data_at, caller + 278, b"\xe8", start)
         cache = MAP_LOAD_LAYOUT[key][6] - 1560
@@ -7284,6 +7338,9 @@ def audio_service_targets(fragment, row, edition, start, version, name, defines,
 
     expected, absolute, relative = audiolib_targets(fragment, unit, row, edition, start, defines,
                                                    blob, pages, data_at, addresses, entries)
+    if stem == "audio_library_2b550":
+        relative.append(dict(offset=154, symbol="lot7p_midi_read_delta_", target_source=source,
+                             code_offset=start + 40))
     if stem == "fx_error_message":
         relative.insert(0, dict(offset=83, symbol=unit[0], target_source=source, code_offset=start + 56))
     return expected, absolute, relative

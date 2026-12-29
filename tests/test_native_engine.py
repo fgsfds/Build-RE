@@ -19,27 +19,32 @@ class NativeEngine(unittest.TestCase):
         required = {b.symbol for _, units in native.UNITS.values() for stem in units.values()
                     if stem in omf.ENGINE_MODULES for b in omf.ENGINE_MODULES[stem][1]
                     if getattr(b, "kind", "abs32") == "abs32"}
-        audio = [omf.GAME_AUDIO[name] for name in (*omf.DMA_PAIR, "mix_audio_samples")]
-        audio.append(omf.AUDIO_SERVICES["load_sample_file"])
+        audio = [omf.GAME_AUDIO[name] for name in (*omf.DMA_PAIR, "mix_audio_samples", "start_sample_channel")]
+        audio.extend(omf.AUDIO_SERVICES[name] for name in ("load_sample_file", "audio_library_2b550"))
         required.update(b.symbol for _, bindings, _, _ in audio for b in bindings if b.kind == "abs32")
         self.assertEqual(set(expected), required)
         self.assertEqual(expected["_lot7p_channel_steps"], 0)
-        self.assertEqual(expected["_lot7p_channel_volume_tables"], 16)
-        self.assertEqual(expected["_lot7p_channel_positions"], 4112)
-        self.assertEqual(expected["_lot7p_channel_ends"], 4128)
-        self.assertEqual(expected["_lot7p_effect_remap"], 0x4090)
+        self.assertEqual(expected["_lot7p_channel_lengths"], 16)
+        self.assertEqual(expected["_lot7p_channel_volume_tables"], 32)
+        self.assertEqual(expected["_lot7p_channel_positions"], 4128)
+        self.assertEqual(expected["_lot7p_channel_ends"], 4144)
+        self.assertEqual(expected["_lot7p_effect_remap"], 0x40a0)
         self.assertEqual(native.STATE["_lot7p_effect_remap"], 4096)
-        self.assertEqual(expected["_lot7p_sine"], 0x9090)
-        self.assertEqual(expected["_lot7p_walls"], 0x62c38)
-        self.assertEqual(expected["_lot7p_sectors"], 0x82c38)
-        self.assertEqual(expected["_lot7p_sector_count"], 0x8bd88)
-        self.assertEqual(expected["_lot7p_audio_dma_cursor"], 0x8ac38)
-        self.assertEqual(expected["_lot7p_audio_dma_end"], 0x8ac3c)
-        self.assertEqual(expected["_lot7p_sample_cache"], 0x8ac40)
-        self.assertEqual(expected["_lot7p_dsp_base_port"], 0x8bd7c)
-        self.assertEqual(expected["_lot7p_tile_file_offset"], 0x5d438)
-        self.assertEqual(expected["_lot7p_real_mode_registers"], 0x8acec)
-        self.assertEqual(expected["_lot7p_network_regs"], 0x8ad1e)
+        self.assertEqual(expected["_lot7p_sine"], 0x90a0)
+        self.assertEqual(expected["_lot7p_walls"], 0x62c48)
+        self.assertEqual(expected["_lot7p_sectors"], 0x82c48)
+        self.assertEqual(expected["_lot7p_sector_count"], 0x8bdd4)
+        self.assertEqual(expected["_lot7p_audio_dma_cursor"], 0x8ac88)
+        self.assertEqual(expected["_lot7p_audio_dma_end"], 0x8ac8c)
+        self.assertEqual(expected["_lot7p_sample_cache"], 0x8ac48)
+        self.assertEqual(expected["_lot7p_midi_active_tracks"], 0x8ac4c)
+        self.assertEqual(expected["_lot7p_midi_tracks"], 0x8ac50)
+        self.assertEqual(expected["_lot7p_channel_names"], 0x8ac54)
+        self.assertEqual(expected["_lot7p_audio_device"], 0x8bde9)
+        self.assertEqual(expected["_lot7p_dsp_base_port"], 0x8bdc8)
+        self.assertEqual(expected["_lot7p_tile_file_offset"], 0x5d448)
+        self.assertEqual(expected["_lot7p_real_mode_registers"], 0x8ad38)
+        self.assertEqual(expected["_lot7p_network_regs"], 0x8ad6a)
         self.assertEqual(native.STATE["_lot7p_slot_to_node"], 17 * 2)
         self.assertFalse(any(tag in (0xa1, 0x9d) for tag, _ in records))
         omf.check_legacy_flat_records(module(records), records, native.STATE_HEADERS)
@@ -59,6 +64,7 @@ class NativeEngine(unittest.TestCase):
             "lot7p_return_node_": 25, "lot7p_return_vesa_": 30,
         }))
         symbols = {"restregs": {k: 0x200 + v for k, v in returns[2].items()},
+                   "sampret": {"lot7p_channel_return_": 0x280}, "sndload": {"lot7p_load_sample_file_": 0x2b0},
                    "wallret": {}, "inside": {}, "strtail": {"lot7p_strlen_": 0x310},
                    "malloc": {"lot7p_allocate_memory_": 0x500},
                    "artcache": {"lot7p_reset_tile_cache_": 0x600, "lot7p_allocate_tile_": 0x650},
@@ -109,6 +115,42 @@ class NativeEngine(unittest.TestCase):
         for owner in native.ENGINE_CALLEES:
             with self.assertRaises(ValueError):
                 native.engine_callees(symbols | {owner: {}})
+
+    def test_channel_branches_resolve_to_the_shared_frame_cleanup(self):
+        from test_c_game_audio import CHANNEL, extract
+        f = extract(CHANNEL)
+        calls = {"lot7p_channel_return_": 0x520, "lot7p_load_sample_file_": 0x1100, "lot7p_strlen_": 0x1300}
+        start = 0x800
+        refs, writes = native.engine_targets(f, start, native.state_symbols(), calls)
+        self.assertEqual(len(writes), 18)
+        self.assertEqual(len(refs), 23)
+        for site in (25, 33, 475):
+            self.assertIn((site, "lot7p_channel_return_", 0x520 - (start + site + 4)), refs)
+            damaged = bytearray(f.data)
+            damaged[site-1] ^= 1
+            with self.assertRaises(ValueError):
+                native.engine_targets(replace(f, data=bytes(damaged)), start, native.state_symbols(), calls)
+
+    def test_midi_reset_calls_the_delta_public(self):
+        from test_c_audio_services import MIDI, extract
+        f = extract(MIDI)
+        start = 0x410
+        pubs = {"lot7p_midi_read_number_": start, "lot7p_midi_read_delta_": start + 40,
+                "lot7p_midi_reset_tracks_": start + 112}
+        native.check_audio_publics("midi_tracks", pubs)
+        with self.assertRaises(ValueError):
+            native.check_audio_publics("midi_tracks", pubs | {"lot7p_midi_read_delta_": start + 41})
+        refs, writes = native.engine_targets(f, start, native.state_symbols(), {})
+        self.assertEqual(len(writes), 4)
+        code = bytearray(f.data)
+        for site, value in writes:
+            pack_into("<I", code, site-start, value)
+        pack_into("<i", code, 154, 40 - 158)
+        self.assertTrue(native.LinkedSpan(start, bytes(code), refs).agrees(f))
+        for site in (118, 124, 134, 149, 153, 154, 158):
+            code[site] ^= 1
+            self.assertFalse(native.LinkedSpan(start, bytes(code), refs).agrees(f))
+            code[site] ^= 1
 
     def test_dma_pair_must_remain_adjacent(self):
         first, second = "lot7p_begin_audio_dma_", "lot7p_program_audio_dma_"

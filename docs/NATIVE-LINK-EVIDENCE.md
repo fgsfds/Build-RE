@@ -235,6 +235,25 @@ The reverse parameter order in [gameaud.h](../src/c/gameaud.h) preserves
 the EAX/EDX interface and lets Watcom push the count directly. Verify
 the initial and refill calls before accepting a change to this ABI.
 
+The channel selector takes the last idle prefix match. On a miss, it
+chooses the first slot at the smallest signed position, then copies the
+first matching *other* slot or calls the sample loader. It writes just
+the filename prefix. Check both conditional exits and the final jump
+against [the shared epilogue](../src/game/sampret.inc) at +1061 in
+`draw_flat_planes`. The selector and the mixer share all 1,024 volume
+entries. The two-byte block copy counts as inline assembly.
+
+## AudioLib tracks
+
+`MIDITRK.OBJ` has three publics. The fixed-width number reader starts at
+0, the variable-length delay reader at 40 and the linked track reset at
+112. Watcom emits a self-relative external reference to the second
+public from the third. WLINK must resolve this call inside the same
+contribution. Check all 13 dispatcher calls to the same entry, the
+adjacent status-length table and the track head and count 72 bytes
+apart in each original. The native link resolves the two globals by
+name, independently of their layout in the original BSS.
+
 ## AudioLib lists
 
 `LLMAN.OBJ` comes from `audio_list.c` with the 9.5b AudioLib profile.

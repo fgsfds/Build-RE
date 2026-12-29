@@ -9,7 +9,7 @@ import native_gf1 as gf1
 
 from build_c import REPLACEMENTS, extract_compiled, template_bytes
 from build_native import UNITS
-from omf_leaf import (VibratoFragment, VoiceResetFragment, VoiceIncrementFragment, VoiceFlagFragment,
+from omf_leaf import (MidiTracksFragment, VibratoFragment, VoiceResetFragment, VoiceIncrementFragment, VoiceFlagFragment,
                       GF1_DETECT, GF1_MODULES, SUPPORT_EXPORTS, MATH_EXPORTS, MathFragment,
                       INTEGER_WRAPPER_PUBLIC, INTEGER_WRAPPER_SIGNED_PUBLIC, INTEGER_WRAPPER_SIGNED_OFFSET,
                       check_decimal_returns, check_heap_module, check_x87_member,
@@ -26,6 +26,7 @@ ALIASES = {"absolute": "absolute_integer", "empty_callback": "runtime_noop",
 # declarations. WLINK aligns subsequent empty segments to four bytes.
 STATE = {
     "_lot7p_channel_steps": 4 * 4,
+    "_lot7p_channel_lengths": 4 * 4,
     "_lot7p_channel_volume_tables": 4 * 256 * 4,
     "_lot7p_channel_positions": 4 * 4,
     "_lot7p_channel_ends": 4 * 4,
@@ -72,9 +73,12 @@ STATE = {
     "_lot7p_animation_goals": 512 * 4,
     "_lot7p_walls": 4096 * 32,
     "_lot7p_sectors": 1024 * 32,
+    "_lot7p_sample_cache": 4,
+    "_lot7p_midi_active_tracks": 4,
+    "_lot7p_midi_tracks": 4,
+    "_lot7p_channel_names": 4 * 13,
     "_lot7p_audio_dma_cursor": 4,
     "_lot7p_audio_dma_end": 4,
-    "_lot7p_sample_cache": 4,
     "_lot7p_total_tile_bytes": 4,
     "_lot7p_forward_axis": 4,
     "_lot7p_strafe_axis": 4,
@@ -129,6 +133,7 @@ STATE = {
     "_lot7p_setup_extra": 17,
     "_lot7p_current_bank": 1,
     "_lot7p_vesa_bank_shift": 1,
+    "_lot7p_audio_device": 1,
     "_lot7p_palette_loaded": 1,
 }
 STATE_HEADERS = (b"C:\\dosregs.h", b"C:\\vectors.h", b"C:\\netnodes.h", b"C:\\mapio.h",
@@ -147,7 +152,7 @@ def state_symbols(offset=0):
 def state_records():
     definitions = [named_record(name) + pack("<IB", offset, 0) for name, offset in state_symbols().items()]
     # The compiler splits PUBDEFs by encoded name and record size.
-    cuts = (0, 8, 16, 24, 32, 40, 48, 56, 64, 72, 81, 89, 97, len(definitions))
+    cuts = (0, 8, 16, 24, 32, 40, 48, 55, 63, 71, 79, 88, 96, 104, len(definitions))
     publics = [(0x91, b"\1\5" + b"".join(definitions[i:j])) for i, j in zip(cuts, cuts[1:])]
     return flat_records(0, 0x29, STATE_HEADERS, publics, bss_size=sum(STATE.values()))
 
@@ -441,6 +446,7 @@ ASSEMBLY_SPANS = {
                             "lot7p_return_grid_": 19, "lot7p_return_map_": 7, "lot7p_return_text_": 19,
                             "lot7p_return_node_": 25, "lot7p_return_vesa_": 30}),
     "wallret": ("wall_vertex_return", 7, {"lot7p_return_wall_": 0}),
+    "sampret": ("sample_channel_return", 8, {"lot7p_channel_return_": 0}),
     "gfports": ("voice_support_35b89", 94, {"lot7p_voice_io_delay_": 0, "lot7p_rebase_voice_ports_": 20}),
     "gfenter": ("voice_support_35c03", 30, {"lot7p_try_enter_voice_": 0}),
     "gfleave": ("voice_support_35c22", 54, {"lot7p_leave_voice_critical_": 0}),
@@ -727,7 +733,8 @@ def gf1_port_transfers(fragment, start, symbols):
 
 
 RELOCATABLE = (EngineFragment, EngineExitFragment, Rel32Fragment, Abs32Fragment, Mixed32Fragment, MathFragment,
-               VoiceResetFragment, VoiceIncrementFragment, VoiceFlagFragment, VibratoFragment)
+               VoiceResetFragment, VoiceIncrementFragment, VoiceFlagFragment, VibratoFragment,
+               MidiTracksFragment)
 
 
 @dataclass(frozen=True)
@@ -753,6 +760,12 @@ class LinkedSpan:
         if len(self.code) != len(fragment) or len(self.operands) != len(fragment.bindings):
             return False
         template = fragment.data
+        if type(fragment) is MidiTracksFragment:
+            # Verify the call to the other public in MIDITRK against the
+            # map-checked entry at +40. It needs no LE relocation.
+            if template[153:158] != b"\xe8" + bytes(4):
+                return False
+            template = template[:154] + pack("<i", 40 - 158) + template[158:]
         if type(fragment) is VibratoFragment:
             # CODE owns both the four dispatch destinations and the address
             # of the table itself. No other bytes move with the contribution.
@@ -785,6 +798,8 @@ GAME_AUDIO_EXPORTS = {
     "audio_dma": {"lot7p_begin_audio_dma_": 0, "lot7p_program_audio_dma_": 78},
     "load_sample_file": {"lot7p_load_sample_file_": 0},
     "mix_audio_samples": {"lot7p_mix_audio_samples_": 0},
+    "start_sample_channel": {"lot7p_start_sample_channel_": 0},
+    "midi_tracks": {"lot7p_midi_read_number_": 0, "lot7p_midi_read_delta_": 40, "lot7p_midi_reset_tracks_": 112},
 }
 
 
@@ -796,6 +811,7 @@ def check_audio_publics(stem, symbols):
 
 
 ENGINE_CALLEES = {
+    "sampret": ("lot7p_channel_return_",), "sndload": ("lot7p_load_sample_file_",),
     "strtail": ("lot7p_strlen_",), "malloc": ("lot7p_allocate_memory_",),
     "artcache": ("lot7p_reset_tile_cache_", "lot7p_allocate_tile_"),
     "remap": ("lot7p_remap_palette_",), "vgaline": ("lot7p_draw_vga_line_",),
@@ -927,6 +943,8 @@ def verify(directory, compiled):
         if module == "restregs" and fresh != bytes.fromhex(
                 "5d5f5e5a595bc3 5d5f5ec20800 5d5f5e595bc3 5d5f5ec20400 83c404ebe2 83c428ebde"):
             raise ValueError("Unexpected native register restores")
+        if module == "sampret" and fresh != bytes.fromhex("83c4145d5f5e59c3"):
+            raise ValueError("Unexpected shared channel return")
         if module == "wallret" and fresh != bytes.fromhex("89d85e5a595bc3"):
             raise ValueError("Unexpected shared wall return")
         if module == "memalloc":

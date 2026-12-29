@@ -76,6 +76,17 @@ Copyright (C) 1994-1995 Apogee Software, Ltd.
 These files retain the [GPL version 2](GPL-2.0.txt) or later terms
 and warranty disclaimer.
 
+## Apogee MIDI track readers
+
+[The track readers](../src/c/midi_tracks.c) adapt `_MIDI_ReadNumber`,
+`_MIDI_ReadDelta` and `_MIDI_ResetTracks` from
+[Deer's MIDI.C](https://github.com/fgsfds/Deer-RE/blob/e76de06fa3f7fe843dc22d96234d06680244b874/src/audio/midi.c)
+and its [event macro](https://github.com/fgsfds/Deer-RE/blob/e76de06fa3f7fe843dc22d96234d06680244b874/src/audio/_midi.h).
+Modified on 2026-12-29 for the earlier linked track format, unsigned shift
+arithmetic and Lot7P's public names. Copyright (C) 1994 James R. Dose.
+All Rights Reserved. Copyright (C) 1994-1995 Apogee Software, Ltd.
+Distributed under the [GPL version 2](GPL-2.0.txt) or later, without warranty.
+
 ## Apogee audio lists
 
 [`src/c/audio_list.c`](../src/c/audio_list.c) adapts `LL_AddNode` and

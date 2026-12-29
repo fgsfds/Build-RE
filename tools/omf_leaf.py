@@ -592,6 +592,16 @@ class FxErrorFragment(SwitchTableFragment):
         return Rel32Fragment(linked, (self.recursive,)).bind({self.recursive.define: self.entry_offset})
 
 
+class MidiTracksFragment(Mixed32Fragment):
+    """Reset and the two readers are publics in the same Watcom object."""
+    delta = Rel32Binding(154, "lot7p_midi_read_delta_", "MIDI_READ_DELTA", "src/game/audio_library_2b550.asm")
+    exports = ((delta.symbol, 40), ("lot7p_midi_reset_tracks_", 112))
+
+    def bind(self, defines):
+        data = super().bind(defines)
+        return Rel32Fragment(data, (self.delta,)).bind({self.delta.define: self.exports[0][1]})
+
+
 class StopMusicFragment(SwitchTableFragment):
     entry_offset = 24
     internal_targets = tuple((4*i, t) for i, t in enumerate((86, 101, 76, 121, 91, 116))) + ((72, 0),)
@@ -603,6 +613,12 @@ def audio_service_operands(*rows):
 
 
 AUDIO_SERVICES = {
+    "audio_library_2b550": ("lot7p_midi_read_number_", audio_service_operands(
+        (118, "abs32", "_lot7p_midi_active_tracks", "STATE_EF218", "audio_backend_dispatch_2b608"),
+        (124, "abs32", "_lot7p_midi_tracks", "STATE_EF1D0", "audio_backend_dispatch_2b608"),
+        (134, "abs32", "_lot7p_midi_active_tracks", "STATE_EF218", "audio_backend_dispatch_2b608"),
+        (149, "abs32", "_lot7p_midi_active_tracks", "STATE_EF218", "audio_backend_dispatch_2b608")),
+        "d8d02d0c0ce1a556fcd53765d24bb10f8fcbbf94489073c6080a562abf543d67", 184),
     "fx_error_message": ("lot7p_fx_error_message_", audio_service_operands(
         (78, "abs32", "_lot7p_fx_error", "FX_ERROR", "runtime_initialized_state"),
         (94, "abs32", "_lot7p_fx_ok", "FX_OK_MESSAGE", "shared_data"),
@@ -655,6 +671,7 @@ AUDIO_SERVICES = {
         "d744e101eb8ac3ed0445d6fac8ceffe97222d681ee7f23058a4c71afb558bf75", 73),
 }
 AUDIO_SERVICE_SWITCHES = {"fx_error_message": FxErrorFragment, "stop_music_device": StopMusicFragment}
+AUDIO_SERVICE_FRAGMENTS = {**AUDIO_SERVICE_SWITCHES, "audio_library_2b550": MidiTracksFragment}
 AUDIO_SERVICE_HEADERS = {"configure_music_callbacks_0": "musiccfg.h", "load_sample_file": "artio.h"}
 
 
@@ -668,14 +685,19 @@ def audio_service_records(stem, code):
     switch = AUDIO_SERVICE_SWITCHES.get(stem)
     cuts = {"fx_error_message": (173,), "configure_music_callbacks_0": (114,), "stop_music_device": (121,)}
     end = {"configure_music_callbacks_0": "lot7p_music_config0_end_", "stop_music_device": "lot7p_stop_music_end_"}
+    exports = ((end[stem], size),) if stem in end else ()
     if switch is FxErrorFragment:
         operands = (*operands, switch.recursive)
+    elif stem == "audio_library_2b550":
+        cuts[stem] = (172,)
+        operands = (*operands, MidiTracksFragment.delta)
+        exports = MidiTracksFragment.exports
     return framed_external_records(public, code + (b"\x31\xc0\xc3" if stem in end else b""),
                                    operands, None, audio_service_sources(stem), cuts.get(stem, ()),
                                    attributes=0x29 if stem == "load_sample_file" else 0x69,
                                    entry_offset=switch.entry_offset if switch else 0,
                                    internal=switch.internal_targets if switch else (),
-                                   exports=((end[stem], size),) if stem in end else ())
+                                   exports=exports)
 
 
 def extract_audio_service(blob, stem, symbol, bindings):
@@ -685,7 +707,7 @@ def extract_audio_service(blob, stem, symbol, bindings):
     if (symbol != public or bindings != operands or sha256(code).hexdigest() != digest
             or records != audio_service_records(stem, code)):
         raise ValueError("Incorrect audio service object")
-    return AUDIO_SERVICE_SWITCHES.get(stem, Mixed32Fragment)(code, operands)
+    return AUDIO_SERVICE_FRAGMENTS.get(stem, Mixed32Fragment)(code, operands)
 
 
 def game_audio_operands(*rows):
@@ -702,6 +724,19 @@ def game_audio_operands(*rows):
 # page-bounded length, then falls through to the second public.
 DMA_PAIR = ("begin_audio_dma", "program_audio_dma")
 GAME_AUDIO = {
+    "start_sample_channel": ("lot7p_start_sample_channel_", game_audio_operands(
+        ("abs32", "_lot7p_audio_device", "AUDIO_DEVICE", "initialize_audio", 18),
+        ("rel32", "lot7p_channel_return_", "CHANNEL_RETURN", "sample_channel_return", 25, 33, 475),
+        ("rel32", "lot7p_strlen_", "STRING_LENGTH", "string_tail", 40),
+        ("abs32", "_lot7p_channel_positions", "CHANNEL_POSITIONS", "mix_audio_samples", 61, 139, 146, 331, 470),
+        ("abs32", "_lot7p_channel_names", "CHANNEL_NAMES", "start_sample_channel", 80, 188, 315),
+        ("abs32", "_lot7p_sample_cache", "AUDIO_SAMPLE_CACHE", "load_sample_file", 216),
+        ("abs32", "_lot7p_channel_lengths", "CHANNEL_LENGTHS", "start_sample_channel", 243, 250, 290, 447),
+        ("rel32", "lot7p_load_sample_file_", "LOAD_SAMPLE_FILE", "load_sample_file", 279),
+        ("abs32", "_lot7p_channel_volume_tables", "CHANNEL_VOLUME_TABLES", "mix_audio_samples", 370, 412),
+        ("abs32", "_lot7p_channel_steps", "CHANNEL_STEPS", "mix_audio_samples", 435),
+        ("abs32", "_lot7p_channel_ends", "CHANNEL_ENDS", "mix_audio_samples", 457)),
+        "f4efe3f20866b9b677a8ceffd2c7b7aec141e8710bfdb774220eb59a895fc728", 479),
     "initialize_audio": ("lot7p_initialize_audio_", game_audio_operands(
         ("abs32", "_lot7p_audio_device", "AUDIO_DEVICE", "shutdown_audio", 6, 122),
         ("abs32", "_lot7p_audio_dos_segment", "AUDIO_DOS_SEGMENT", "engine_data", 20, 53),
@@ -799,7 +834,8 @@ def game_audio_records(stem, code):
     if len(code) != base:
         raise ValueError("Unexpected bytes after game audio code")
     cuts = {"begin_audio_dma": (175,), "shutdown_audio": (119,),
-            "initialize_audio": (187, 346), "audio_interrupt": (152,)}
+            "initialize_audio": (187, 346), "audio_interrupt": (152,),
+            "start_sample_channel": (174, 347)}
     return framed_external_records(GAME_AUDIO[group[0]][0], code, operands, None, game_audio_sources(stem),
                                    cuts.get(group[0], ()), attributes=0x29, exports=exports)
 
@@ -5623,6 +5659,10 @@ def engine_anchors(stem, defines):
 
 
 def engine_opcode(binding):
+    if binding.define == "CHANNEL_RETURN":
+        if binding.offset not in (25, 33, 475):
+            raise ValueError("Unexpected channel exit")
+        return {25: b"\x0f\x84", 33: b"\x0f\x8e", 475: b"\xe9"}[binding.offset]
     if binding.define == "RETURN_NOT_EQUAL":
         return b"\x0f\x85"
     if binding.define == "RETURN_EQUAL":

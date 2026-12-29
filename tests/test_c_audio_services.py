@@ -15,8 +15,13 @@ import qualify_c as qc
 from test_c_note_field import module
 
 
-# Unlinked output from the four C files. No DOS tools or game inputs needed.
+# Unlinked output from the C files. No DOS tools or game inputs needed.
 CODE = {
+    "audio_library_2b550": bytes.fromhex(
+        "535183fa047605ba0400000089c331c089d14a85c9740c31c9c1e0088a0b4301c8ebed595bc38bc053515283ec0489c38b40"
+        "184031d28a50ff894318f6c280742583e27f8b43188a08880c2480e17f81e1ff00000040c1e2078943188a242401caf6c480"
+        "75de89d083c4045a595bc390535231d28915000000008b150000000085d274318b1d000000008b42144389421889d0891d00"
+        "000000e800000000c7420c01000000c74210000000008942088b1285d275cf5a5bc3"),
     "fx_error_message": bytes.fromhex(
         "4d0000004d0000005d00000066000000c1000000ca000000da000000780000008800000098000000e8000000e8000000a8"
         "000000b10000005283c00283f8060f879e0000002eff248500000000a100000000e80000000089c289d05ac3ba00000000"
@@ -41,8 +46,9 @@ FX = "fx_error_message"
 STOP = "stop_music_device"
 FM = "configure_music_callbacks_0"
 LOAD = "load_sample_file"
-START = {FX: 146112, STOP: 149100, FM: 149436, LOAD: 139889}
-ENTRY = {FX: 56, STOP: 24, FM: 0, LOAD: 0}
+MIDI = "audio_library_2b550"
+START = {FX: 146112, STOP: 149100, FM: 149436, LOAD: 139889, MIDI: 177488}
+ENTRY = {FX: 56, STOP: 24, FM: 0, LOAD: 0, MIDI: 0}
 
 
 def extract(stem):
@@ -75,6 +81,10 @@ class AudioObjects(unittest.TestCase):
                     self.assertEqual(unpack_from("<I", linked, 73), (base,))
                     self.assertEqual(unpack_from("<I", linked, 116), (base + 28,))
                     self.assertEqual(87 + unpack_from("<i", linked, 83)[0], 56)
+                if stem == MIDI:
+                    self.assertEqual(158 + unpack_from("<i", linked, 154)[0], 40)
+                    self.assertEqual(fragment.exports, (("lot7p_midi_read_delta_", 40),
+                                                        ("lot7p_midi_reset_tracks_", 112)))
                 if stem == STOP:
                     self.assertEqual(unpack_from("<I", linked, 72), (base,))
                 for op in fragment.bindings:
@@ -162,6 +172,30 @@ class AudioLayout(unittest.TestCase):
         defines = dict(edition["calls"], CODE_BASE=START[stem], **edition.get("defines", {}))
         return qc.audio_service_targets(extract(stem), row, edition, START[stem],
                                         *qc.DOS_ORDER[0], defines, self.blob)
+
+    def test_midi_reader_entries_and_backend(self):
+        backend, delta = 177672, 177528
+        for site, opcode, pointer in ((backend + 55, b"\x8b\x0d", 979408),
+                                      (backend + 147, b"\xa1", 979480),
+                                      (backend + 156, b"\xa3", 979480)):
+            self.write(site - len(opcode), opcode + pack("<I", pointer))
+            self.pages[site // 4096].append((site % 4096, 2, pointer, 4))
+        for offset in (237, 340, 397, 454, 513, 546, 588, 630, 681, 739, 1942, 2277, 2334):
+            self.write(backend + offset, b"\xe8" + pack("<i", delta - backend - offset - 5))
+        fields, _, relative = self.check(MIDI)
+        self.assertEqual(fields, {118: (2, 979480, 4), 124: (2, 979408, 4),
+                                  134: (2, 979480, 4), 149: (2, 979480, 4)})
+        self.assertEqual(relative, [dict(offset=154, symbol="lot7p_midi_read_delta_",
+                                         target_source="src/game/audio_library_2b550.asm", code_offset=delta)])
+        for site in (177642, backend + 55, backend + 147, backend + 156, backend + 237, backend + 2334):
+            self.blob[self.at+site] ^= 1
+            with self.assertRaises(ValueError, msg=site):
+                self.check(MIDI)
+            self.blob[self.at+site] ^= 1
+        row = row_for(MIDI)
+        row["editions"][0]["defines"]["LEADING_PADDING_BYTES"] = 4
+        with self.assertRaises(ValueError):
+            self.check(MIDI, row)
 
     def test_bound_targets_and_table_extents(self):
         for stem, counts in ((FX, (23, 6)), (STOP, (10, 8)), (FM, (9, 5)), (LOAD, (1, 4))):

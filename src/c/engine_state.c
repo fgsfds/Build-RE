@@ -82,8 +82,15 @@ unsigned char *lot7p_node_request, *lot7p_node_reply;
 unsigned char lot7p_node_names[16][50], lot7p_network_addresses[16][12], lot7p_node_addresses[16][6];
 
 /* Shared game sample loader, mixer and DMA state. */
+volatile unsigned char lot7p_audio_device;
 unsigned char *lot7p_sample_cache;
+char lot7p_channel_names[4][13];
+int lot7p_channel_lengths[4];
 volatile unsigned lot7p_audio_dma_cursor, lot7p_audio_dma_end;
 volatile unsigned short lot7p_dsp_base_port;
 volatile int lot7p_channel_positions[4], lot7p_channel_steps[4], lot7p_channel_ends[4];
 int lot7p_channel_volume_tables[4][256];
+
+/* AudioLib track list and live count. */
+struct midi_track *lot7p_midi_tracks;
+unsigned lot7p_midi_active_tracks;
