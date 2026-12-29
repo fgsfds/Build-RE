@@ -46,9 +46,32 @@ with the page size measured for 10.5.
 
 The trial includes the 148 [arithmetic reviews](../tools/shared_engine_safety.py)
 and a compiler intrinsic for the 15 word-port writes. In this revision
-the mirror fill argument is `-1L`. Source-level capacity, pointer and
-arithmetic contracts and the remaining authored instructions still need
-review. Production keeps the pinned engine object.
+the mirror fill argument is `-1L`. Capacity, pointer, arithmetic and caller
+contracts still need review. Production keeps the pinned engine object.
+
+### Local inline inventory
+
+The [engine audit](../tools/audit_build_inline.py) recompiles the local
+trial and checks the clean object at both placements. Two diagnostic
+passes then identify 1,008 expansions from 103 of the 200 active pragma
+bodies. The alternative copy routine in the block comment emits nothing.
+The 11,953 inline bytes break down as 1,935 in the engine, 8,593 in the
+arithmetic and memory header and 1,425 in the video header.
+
+The comparison pairs 33,175 instructions, including 29 branches widened
+across the two diagnostics. It checks all labels, ordered fixups, targets
+of the three drawvox switch tables and all other section contents. The
+104 table bytes and two alignment bytes stay outside instruction counts.
+These findings apply only to the local trial. The older independent
+engine review below has its own source and partial attribution.
+
+Use Capstone 5 and matching-decomp 2.5.255 with Python 3.12. The script
+writes both the manifest and ordered ranges to a fresh directory under
+`work/`. It checks the range digest. Never run marked objects.
+
+```text
+python tools/audit_build_inline.py --marker-script <plugin>/scripts/mark_watcom_aux.py
+```
 
 ### Comparing the upstream sources
 
