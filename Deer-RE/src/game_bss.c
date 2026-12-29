@@ -8,6 +8,7 @@
 #include "CDROM.H"
 #include "DBGVAR.H"
 #include "CFGVARS.H"
+#include "FOG.H"
 
 struct player_record players[16];
 char quote_text[192][64];
@@ -90,3 +91,9 @@ unsigned short cd_dos_offset, cd_dos_selector, cd_dos_segment;
 
 union debug_storage debug;
 struct setup_state setup;
+
+/* Saved cursor positions and palette pointers survive menu changes. */
+int current_menu;
+short last_zero, last_fifty;
+char *saved_0, *saved_30, *saved_33, *saved_23, *saved_8;
+char load_from_group_only;

@@ -11,6 +11,8 @@ struct menu_actor {
 };
 typedef char menu_actor_size_check[sizeof(struct menu_actor) == 40 ? 1 : -1];
 extern struct menu_actor menu_actor;
+extern int current_menu, escape_latch;
+extern short lastprobey, last_zero, last_fifty, last_threehundred;
 extern volatile int totalclock;
 extern int screen_width, screen_height;
 extern int controller_type, mouse_present;

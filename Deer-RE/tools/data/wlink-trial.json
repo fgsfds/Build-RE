@@ -164,6 +164,72 @@
       "sites": 17,
       "wmake": true
     },
+    "GAMEINIT": {
+      "start": "0x16fe8",
+      "bytes": 81,
+      "sites": 9,
+      "wmake": true
+    },
+    "CHMENU": {
+      "start": "0x25758",
+      "bytes": 112,
+      "sites": 7,
+      "wmake": true
+    },
+    "GETMENU": {
+      "start": "0x267b0",
+      "bytes": 12,
+      "sites": 1,
+      "wmake": true
+    },
+    "ESCREL": {
+      "start": "0x25830",
+      "bytes": 67,
+      "sites": 4,
+      "wmake": true
+    },
+    "RESETMNU": {
+      "start": "0x26380",
+      "bytes": 76,
+      "sites": 8,
+      "wmake": true
+    },
+    "BINSCREN": {
+      "start": "0x14ee8",
+      "bytes": 61,
+      "sites": 2,
+      "wmake": true
+    },
+    "SETFOG": {
+      "start": "0x2f3c0",
+      "bytes": 331,
+      "sites": 35,
+      "wmake": true
+    },
+    "SHOTAMMO": {
+      "start": "0x55928",
+      "bytes": 12,
+      "sites": 1,
+      "wmake": true
+    },
+    "RIFLAMMO": {
+      "start": "0x55fc0",
+      "bytes": 12,
+      "sites": 1,
+      "wmake": true
+    },
+    "PISTAMMO": {
+      "start": "0x56718",
+      "bytes": 12,
+      "sites": 1,
+      "wmake": true
+    },
+    "BOWAMMO": {
+      "start": "0x56ad8",
+      "bytes": 12,
+      "sites": 1,
+      "wmake": true
+    },
     "MENUSET": {
       "start": "0x26108",
       "bytes": 561,
@@ -2849,6 +2915,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "ba31e4839d36f43bcc54dc6882130db47e945a9fc4f339e0e24e934b86039914",
-  "trial_sha256": "4d51e6c1b70d516af8ed71ee0cae5fa4d44d5dfc418dcdba05408c43288d69c7"
+  "sources_sha256": "fbe61fe4fe2310989e5661b5a8d3c6100383815eee30fe643f067bc955b20356",
+  "trial_sha256": "32de74d6fd1822f9d30ab6c1b9308701b464e9c01d65569c588a8a612f08e877"
 }

@@ -76,6 +76,17 @@ file game\cfgdefs.obj
 file game\actnames.obj
 file game\cfgtext.obj
 file game\buttons.obj
+file game\gameinit.obj
+file game\chmenu.obj
+file game\getmenu.obj
+file game\escrel.obj
+file game\resetmnu.obj
+file game\binscren.obj
+file game\setfog.obj
+file game\shotammo.obj
+file game\riflammo.obj
+file game\pistammo.obj
+file game\bowammo.obj
 file game\menuset.obj
 file game\textin.obj
 file game\tictog.obj
@@ -325,4 +336,9 @@ file game\huntdef.obj
 file game\huntdata.obj
 file game\scordata.obj
 file game\scopdata.obj
+file game\mnudefs.obj
+file game\mnustate.obj
+file game\fogdefs.obj
+file game\weapdefs.obj
+file game\textfile.obj
 file game\gamevars.obj

@@ -375,6 +375,26 @@ use the configuration block. The [slider](../src/bar.c) and text entry share
 MACT's 128-byte key array. Compare the scan array, last scan and both
 keyboard queue entries with the keyboard object's own bindings and exports.
 
+The [menu cursor](../src/change_menu.c) uses `MNUDEFS.OBJ` for the visible
+selection and `GAMEVARS.OBJ` for the last choices in menus 0 and 50.
+[Escape release](../src/escape_key_released.c) reads scan code 1 in MACT's
+key array and clears the latch in [MNUSTATE.OBJ](../src/menu_state.c).
+[Reset](../src/reset_menu_state.c) writes only the first 28 bytes of the
+40-byte menu actor. The active clock, trigger clock and event survive.
+
+The [weapon tables](../src/weapon_defaults.c) hold 71 frames and the
+initial state for the shotgun, rifle, pistol and bow. The rifle has a
+separate set of 17 scoped frames. Verify all 39 symbols in the 1,780 bytes
+before `HUNTDATA.OBJ`. The four ammunition queries use this same object.
+[Game defaults](../src/set_game_defaults.c) write the packed user settings.
+
+The [fog switch](../src/set_fog.c) saves five palette pointers in
+`GAMEVARS.OBJ` on first use. The RGB offsets and initialization flag
+come from [FOGDEFS.OBJ](../src/fog_defaults.c). Build supplies the
+palette table and lookup generator. Check [the DOS text page](../src/binscreen.c)
+against the three `CACHE1D.OBJ` entries and the [filename](../src/text_screen.c).
+Initialized data and BSS receive no CODE credit.
+
 The [animation object](../src/check_anim_started.c) combines the eleven
 Deer entries using the packed stream reads from
 [EPB's ANIMLIB.C](https://github.com/fgsfds/EPB-RE/blob/013d060742af3aeb8e4a4005a58d3c8727b99659/src/mact/animlib.c).

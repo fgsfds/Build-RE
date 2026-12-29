@@ -5,6 +5,8 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       invent.obj footstep.obj huntprop.obj noanimal.obj rustle.obj &
       tree.obj marktile.obj cachespr.obj cachelvl.obj &
       skipdump.obj initial.obj view.obj camera.obj resize.obj &
+      gameinit.obj chmenu.obj getmenu.obj escrel.obj resetmnu.obj &
+      binscren.obj setfog.obj shotammo.obj riflammo.obj pistammo.obj bowammo.obj &
       menuset.obj textin.obj tictog.obj getanim.obj setanim.obj &
       actlook.obj actname.obj analog.obj cfgdefs.obj actnames.obj cfgtext.obj &
       buttons.obj dist2d.obj dist3d.obj sectorz.obj validsec.obj &
@@ -59,9 +61,40 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       mcheapv.obj mcstkbss.obj mcophook.obj mcfnhook.obj &
       mcorigin.obj mcopname.obj mcinital.obj mcrptstr.obj mctrcstr.obj mcopbuf.obj &
       mcrptbss.obj &
+      mnudefs.obj mnustate.obj fogdefs.obj weapdefs.obj textfile.obj &
       gamedef.obj cfgstate.obj inputdef.obj huntdef.obj &
       pktdef.obj pkttext.obj pktvars.obj &
       huntdata.obj scordata.obj scopdata.obj gamevars.obj .SYMBOLIC
+
+# Menu cursors, weapon frames and fog lookups.
+gameinit.obj : gameinit.c userdefs.h
+    wcc386 gameinit.c $(CFLAGS) /fo=$@
+chmenu.obj : chmenu.c menu.h
+    wcc386 chmenu.c $(CFLAGS) /fo=$@
+getmenu.obj : getmenu.c menu.h
+    wcc386 getmenu.c $(CFLAGS) /fo=$@
+escrel.obj : escrel.c menu.h
+    wcc386 escrel.c $(CFLAGS) /fo=$@
+resetmnu.obj : resetmnu.c menu.h
+    wcc386 resetmnu.c $(CFLAGS) /fo=$@
+setfog.obj : setfog.c fog.h
+    wcc386 setfog.c $(CFLAGS) /fo=$@
+shotammo.obj : shotammo.c weapons.h player.h
+    wcc386 shotammo.c $(CFLAGS) /fo=$@
+riflammo.obj : riflammo.c weapons.h player.h
+    wcc386 riflammo.c $(CFLAGS) /fo=$@
+pistammo.obj : pistammo.c weapons.h player.h
+    wcc386 pistammo.c $(CFLAGS) /fo=$@
+bowammo.obj : bowammo.c weapons.h player.h
+    wcc386 bowammo.c $(CFLAGS) /fo=$@
+mnudefs.obj : mnudefs.c menu.h
+    wcc386 mnudefs.c $(CFLAGS) /fo=$@
+mnustate.obj : mnustate.c menu.h
+    wcc386 mnustate.c $(CFLAGS) /fo=$@
+fogdefs.obj : fogdefs.c fog.h
+    wcc386 fogdefs.c $(CFLAGS) /fo=$@
+weapdefs.obj : weapdefs.c weapons.h player.h
+    wcc386 weapdefs.c $(CFLAGS) /fo=$@
 
 # The engine clock and MACT task handle share the callback declaration.
 TIMEHDR = gtime.h task_man.h

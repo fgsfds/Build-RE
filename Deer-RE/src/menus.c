@@ -20,9 +20,8 @@
 short menu_probe(int, int, int, int, int);
 #pragma aux menu_probe "probe_";
 
-extern int current_menu;
 extern int oldtotalclock, lastclock, clockstep, quittimer;
-extern short last_zero, last_fifty, numplayers, myconnectindex, connecthead, screenpeek;
+extern short numplayers, myconnectindex, connecthead, screenpeek;
 extern int previous_menu;
 /* The back action reads the low word of previous_menu. */
 extern short previous_menu_short;

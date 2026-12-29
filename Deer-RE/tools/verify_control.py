@@ -13131,7 +13131,7 @@ C_SYMBOL_BINDINGS = {
         'print_notice_': (1, 267020),
     },
     'escape_key_released': {
-        '_escape_key': (3, 2223057),
+        '_KB_KeyDown': (3, 0x21ebd0),
         '_escape_latch': (3, 39316),
     },
 
@@ -13799,14 +13799,7 @@ C_SYMBOL_BINDINGS = {
         'print_notice_': (1, 267020),
     },
     'reset_menu_state': {
-        '_menu_state_99a0': (3, 39328),
-        '_menu_state_99a4': (3, 39332),
-        '_menu_state_99a8': (3, 39336),
-        '_menu_state_99ac': (3, 39340),
-        '_menu_state_99b2': (3, 39346),
-        '_menu_state_99b4': (3, 39348),
-        '_menu_state_99b8': (3, 39352),
-        '_menu_state_99b0': (3, 39344),
+        '_menu_actor': (3, 0x99a0),
     },
 
     'quit_wait': {
@@ -14891,15 +14884,7 @@ C_SYMBOL_BINDINGS = {
     'game7_empty_entry': {
     },
     'set_game_defaults': {
-        '_fta_on': (3, 785203),
-        '_god': (3, 783728),
-        '_m_respawn_items': (3, 786359),
-        '_m_respawn_monsters': (3, 786363),
-        '_m_respawn_inventory': (3, 786367),
-        '_warp_on': (3, 783729),
-        '_cashman': (3, 783730),
-        '_player_skill': (3, 786407),
-        '_m_player_skill': (3, 786391),
+        '_ud': (3, 0xbf570),
     },
     'write_text_screen': {
     },
@@ -15337,9 +15322,9 @@ C_SYMBOL_BINDINGS = {
     "binscreen": {
         "_text_screen_file": (3, 0xd64),
         "_load_from_group_only": (3, 0xc0043),
-        "open_game_file_": (1, 0x210bf),
-        "read_game_file_": (1, 0x21201),
-        "close_game_file_": (1, 0x213c4),
+        "kopen4load_": (1, 0x210bf),
+        "kread_": (1, 0x21201),
+        "kclose_": (1, 0x213c4),
     },
 
     "dpmi_find_dos_memory": {
@@ -15538,7 +15523,7 @@ C_SYMBOL_BINDINGS = {
         "_saved_23": (3, 0xc6e7c),
         "_saved_8": (3, 0xc6e78),
         "_fog_colors": (3, 0x9dd8),
-        "make_lookup_": (1, 0x3a387),
+        "make_palette_lookup_": (1, 0x3a387),
     },
     "check_anim_started": {
         "_anim_started": (3, 0x9df8),
@@ -16858,6 +16843,11 @@ C_COMPILE_OPTIONS = {
     "game_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
     "cd_text": ("/of+", "/5r", "/otexan", "/zp1"),
     "cd_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
+    "menu_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
+    "menu_state": ("/of+", "/5r", "/otexan", "/zp1"),
+    "fog_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
+    "weapon_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
+    "text_screen": ("/of+", "/5r", "/otexan", "/zp1"),
     "input_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
     "packet_bss": ("/of+", "/5r", "/otexan", "/zp1"),
     "packet_text": ("/of+", "/5r", "/otexan", "/zp1"),
@@ -17893,6 +17883,7 @@ TIMER_HEADERS = (("gtime.h", "GTIME.H"), ("mact/task_man.h", "TASK_MAN.H"))
 AUDIO_CONTROL = ("sound_startup", "sound_shutdown", "music_startup", "music_shutdown")
 AUDIO_HEADERS = SETUP_HEADER + (("audioctl.h", "AUDIOCTL.H"), ("audio/music.h", "MUSIC.H"))
 MENU_HEADER = (("menu.h", "MENU.H"),)
+FOG_HEADER = (("fog.h", "FOG.H"),)
 MC_STACK_HEADERS = (("mcstack.h", "MCSTACK.H"), ("mcrun.h", "MCRUN.H"))
 MC_OP_HEADERS = (("mcops.h", "MCOPS.H"), ("mcrun.h", "MCRUN.H"))
 MC_FORMAT_HEADERS = (("mcformat.h", "MCFORMAT.H"), ("mcblock.h", "MCBLOCK.H"))
@@ -18005,6 +17996,13 @@ C_COMPILE_INCLUDE_FILES = {
     "menus": USER_HEADER + PLAYER_HEADERS + MENU_HEADER,
     "probe": MENU_HEADER,
     "draw_menu_options": MENU_HEADER,
+    **{name: MENU_HEADER for name in (
+        "menu_defaults", "menu_state", "get_current_menu", "change_menu",
+        "reset_menu_state", "escape_key_released")},
+    "set_game_defaults": USER_HEADER,
+    "weapon_defaults": WEAPON_HEADERS,
+    "set_fog": FOG_HEADER,
+    "fog_defaults": FOG_HEADER,
     "new_game": PLAYER_HEADERS + USER_HEADER,
     **{name: USER_HEADER for name in (
         "show_front_screens", "resize_view", "furthest_can_see_point",
@@ -18125,7 +18123,7 @@ C_COMPILE_INCLUDE_FILES = {
        for name in HUNT_UNITS},
     "initialize_hunt_sprites": HUNT_HEADERS + WALL_HEADERS,
     "render_hunt_mirrors": HUNT_HEADERS + WALL_HEADERS,
-    "game_bss": (INPUT_HEADERS + INTERPOL_HEADERS + SOUND_HEADER + ANIMATION_HEADERS
+    "game_bss": (INPUT_HEADERS + INTERPOL_HEADERS + SOUND_HEADER + ANIMATION_HEADERS + FOG_HEADER
                  + LEXER_HEADER + PREDICT_HEADER + CD_HEADERS + DEBUG_VARS_HEADER + SETUP_HEADER),
     **{name: PACKET_HEADER for name in ("do_move_things", "playback")},
     "predict_movement": WEAPON_HEADERS + PACKET_HEADER + USER_HEADER + PREDICT_HEADER,
@@ -20135,11 +20133,10 @@ def default_binding_data():
 
 
 def initialized_defaults():
-    level_defaults = bytearray(0x4C)
-    struct.pack_into("<HHH", level_defaults, 4, 0xFFFF, 0, 1)
-    struct.pack_into("<H", level_defaults, 0x10, 0xFFFF)
     return (
-        ("level_defaults", 0xA9988, level_defaults, {}),
+        ("menu_initial_value", 0xA9990, struct.pack("<I", 1), {}),
+        ("menu_alignment", 0xA99D2, bytes(2), {}),
+        ("fog_alignment", 0xA9DF3, bytes(1), {}),
         ("palette_defaults", 0xA99E4, struct.pack("<III", 0, 9, 0), {}),
         ("initial_sync_state", 0xA9E40, bytes(4), {}),
         ("audio_code_alignment", 0x7D624, bytes(12), {}),
@@ -20401,6 +20398,11 @@ GAME_STATE_LAYOUTS = {
     "cd_text": (0xA52A0, 152, 6),
     "game_defaults": (0xA9370, 92, 22),
     "game_configuration_defaults": (0xA94A0, 656, 23),
+    "menu_defaults": (0xA9988, 8, 4),
+    "menu_state": (0xA9994, 62, 7),
+    "fog_defaults": (0xA9DD8, 27, 2),
+    "weapon_defaults": (0xAA3BC, 1780, 39),
+    "text_screen": (0xA0D64, 12, 1),
     "input_defaults": (0xA99D4, 16, 4),
     "packet_text": (0xA3A94, 16, 2),
     "packet_defaults": (0xA9E30, 16, 4),
@@ -20462,6 +20464,7 @@ GAME_BSS = {
     "_angvel": (0xBD708, 4),
     "_move_fifo_plc": (0xBD70C, 4),
     "_avgbits": (0xBD710, 4),
+    "_current_menu": (0xBD714, 4),
     "_avgsvel": (0xBD718, 4),
     "_avgfvel": (0xBD71C, 4),
     "_avgavel": (0xBD720, 4),
@@ -20503,6 +20506,7 @@ GAME_BSS = {
     "_myjumpingtoggle": (0xC0040, 1),
     "_myonground": (0xC0041, 1),
     "_earthquaketime": (0xC0042, 1),
+    "_load_from_group_only": (0xC0043, 1),
     "_ready2send": (0xC0049, 1),
     "_setup": (0xC0050, 0x6C),
     "_tempwallptr": (0xC30A0, 4),
@@ -20512,7 +20516,14 @@ GAME_BSS = {
     "_g_i": (0xC3374, 2),
     "_g_p": (0xC3376, 2),
     "_mouse_yaw": (0xC348C, 4),
+    "_last_zero": (0xC45B8, 2),
+    "_last_fifty": (0xC45BC, 2),
     "_buttonstat": (0xC45C0, 2),
+    "_saved_8": (0xC6E78, 4),
+    "_saved_23": (0xC6E7C, 4),
+    "_saved_33": (0xC6E80, 4),
+    "_saved_30": (0xC6E84, 4),
+    "_saved_0": (0xC6E88, 4),
     "_crctable": (0xCEEB0, 256 * 4),
     "_lastsendtime": (0xCF500, 16 * 4),
     "_connectpoint2": (0xCF540, 16 * 2),
@@ -20682,6 +20693,8 @@ def game_state_span(unit, compiled):
         raise ValueError(f"Unexpected {unit} storage")
     start = address - OBJECTS[2].base
     aliases = {"mc_state": MC_STATE_ALIASES,
+               "menu_defaults": {"_probe_y": "_probey"},
+               "menu_state": {"_escape_held": "_escape_latch", "_previous_menu_short": "_previous_menu"},
                "game_defaults": GAME_DEFAULT_ALIASES,
                "game_configuration_defaults": CONFIG_DEFAULT_ALIASES}.get(unit, {})
     expected = set()
@@ -20720,101 +20733,6 @@ def game_object_defaults():
     yield "hunt_data_alignment", 0xAA255, bytes(3), {}
     yield "score_text_pointer", 0xAA390, struct.pack("<I", 0x435C), {0xAA390: (7, 0, 3, 0x435C)}
 
-    start = 0xAA3BC
-    payload = bytearray(GAME_STATE_LAYOUTS["hunt_state"][0] - start)
-    records = (
-        (0xAA3D0, (
-            (1, 0xb2c, 0x88, 0x98, 0),
-            (10, 0xb2d, 0x88, 0x8e, 2),
-            (10, 0xb2e, 0x88, 0x8e, 5),
-            (10, 0xb2e, 0x88, 0x8e, 4),
-            (10, 0xb2d, 0x88, 0x8e, 0),
-            (4, 0xb2f, 0x90, 0xa2, 5),
-            (16, 0xb30, 0xcc, 0xa0, 5),
-            (22, 0xb31, 0x88, 0x8e, 8),
-            (22, 0xb35, 0x88, 0x8e, 9),
-            (22, 0xb34, 0x88, 0x8e, 10),
-            (18, 0xb31, 0x88, 0x8e, 5),
-            (22, 0xb31, 0x88, 0x8e, 12),
-            (22, 0xb32, 0x88, 0x8e, 13),
-            (22, 0xb33, 0x88, 0x8e, 14),
-            (18, 0xb31, 0x88, 0x8e, 5),
-        )),
-        (0xAA554, (
-            (1, 1, 0xb00, 0x87, 0x98),
-            (0, 10, 0xb06, 0x87, 0x84),
-            (2, 10, 0xb01, 0x87, 0x84),
-            (5, 10, 0xb01, 0x87, 0x84),
-            (4, 10, 0xb06, 0x87, 0x84),
-            (0, 4, 0xb02, 0x90, 0x82),
-            (5, 16, 0xb03, 0x90, 0x82),
-            (5, 28, 0xb01, 0x87, 0x84),
-            (8, 28, 0xb07, 0x87, 0x84),
-            (9, 28, 0xb08, 0x87, 0x84),
-            (10, 28, 0xb07, 0x87, 0x84),
-            (11, 28, 0xb01, 0x87, 0x84),
-            (5, 28, 0xb01, 0x87, 0x84),
-            (13, 28, 0xb04, 0x87, 0x84),
-            (14, 28, 0xb05, 0x87, 0x84),
-            (15, 28, 0xb07, 0x87, 0x84),
-            (16, 28, 0xb01, 0x87, 0x84),
-            (5, 1, 0xb0e, 0x87, 0x98),
-            (0, 10, 0xb0f, 0x87, 0x84),
-            (2, 10, 0xb10, 0x87, 0x84),
-            (5, 10, 0xb10, 0x87, 0x84),
-            (4, 10, 0xb0f, 0x87, 0x84),
-            (0, 4, 0xb11, 0x92, 0x88),
-            (5, 16, 0xb12, 0x92, 0x88),
-            (5, 28, 0xb10, 0x87, 0x84),
-            (8, 28, 0xb15, 0x87, 0x84),
-            (9, 28, 0xb16, 0x87, 0x84),
-            (10, 28, 0xb15, 0x87, 0x84),
-            (11, 28, 0xb10, 0x87, 0x84),
-            (5, 28, 0xb10, 0x87, 0x84),
-            (13, 28, 0xb14, 0x87, 0x84),
-            (14, 28, 0xb13, 0x87, 0x84),
-            (15, 28, 0xb15, 0x87, 0x84),
-            (16, 28, 0xb10, 0x87, 0x84),
-        )),
-        (0xAA858, (
-            (1, 0xd00, 0xc6, 0x98, 0),
-            (4, 0xd01, 0xc6, 0x84, 2),
-            (4, 0xd02, 0xc6, 0x84, 3),
-            (4, 0xd03, 0xc6, 0x88, 4),
-            (4, 0xd04, 0xc6, 0x88, 5),
-            (4, 0xd05, 0xc6, 0x84, 6),
-            (4, 0xd06, 0xc6, 0x84, 7),
-            (4, 0xd05, 0xc6, 0x84, 8),
-            (4, 0xd04, 0xc6, 0x84, 9),
-            (4, 0xd03, 0xc6, 0x84, 0),
-            (12, 0xd08, 0xc6, 0x84, 11),
-            (12, 0xd09, 0xc6, 0x84, 12),
-            (12, 0xd0a, 0xc6, 0x84, 13),
-            (12, 0xd09, 0xc6, 0x84, 14),
-            (12, 0xd08, 0xc6, 0x84, 0),
-        )),
-        (0xAA9DC, (
-            (1, 0xd7e, 0xd8, 0x9e, 0),
-            (4, 0xd7c, 0xd8, 0xa2, 1),
-            (4, 0xd7d, 0xd8, 0x9e, 3),
-            (12, 0xd7f, 0xd8, 0x9e, 0),
-            (12, 0xd80, 0xd8, 0x84, 5),
-            (12, 0xd81, 0xd8, 0x84, 6),
-            (12, 0xd82, 0xd8, 0x84, 1),
-        )),
-    )
-    for address, table in records:
-        for index, row in enumerate(table):
-            struct.pack_into("<5I", payload, address - start + 20 * index, *row)
-
-    adjustment = (0, -1, -2, -3, -4, -3, -2, -1, 0, -1, -2, -2, -1, -2, -2, -1)
-    for address in (0xAA4FC, 0xAA800, 0xAA984, 0xAAA68):
-        struct.pack_into("<16i", payload, address - start, *adjustment)
-    struct.pack_into("<I", payload, 0xAA3CC - start, 1)
-    struct.pack_into("<I", payload, 0xAA7FC - start, 5)
-
-    yield "weapon_defaults", start, payload, {}
-
 
 def remaining_data():
     zero_ranges = (
@@ -20836,7 +20754,6 @@ def remaining_data():
     # Isolated initialized fields within otherwise zero-filled blocks.
     fields = (
         (0xA900C, 4, ((0x0, b'%s\n'),), ()),
-        (0xA9DD8, 28, ((0x2, b'\x01\x01\x01 \x10\x18\x0c\x0c\x0c\x18\x18\x18    '),), ()),
         (0xA9DFC, 52, (), ()),
         (0xAD2BC, 144, ((0x5F, b'\x06'), (0x66, b'\x08'), (0x6D, b'\t'),
                         (0x74, b'\n'), (0x7B, b'\r'), (0x82, b'\x0e'), (0x89, b'\xff')),
@@ -20980,7 +20897,6 @@ def static_data_spans():
     display_strings = b"".join(name + bytes(4 - len(name) % 4) for name in (
         *(b"NOTICE: " + name + b" called" for name in notice_names),
         b"game2.c", b"%ld", b"NOTICE: coords called", b"NOTICE: showtwoscreens called",
-        b"redneck.bin",
     ))
     exit_strings = b"".join(name + bytes(4 - len(name) % 4) for name in (
         b"log closing...", b"\n", b"Exit Msg: %s\n", b"redneck.tmp", b"Done.\n",

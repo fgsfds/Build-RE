@@ -576,7 +576,7 @@ class GameLinkTests(TestCase):
             spans()
 
     def test_game_bss_has_the_exact_uninitialized_extent(self):
-        size = 465816
+        size = 465845
         part = dict(name="_BSS", cls="BSS", data=bytes(size), initialized=bytes(size))
         # Watcom collects the reservations in a different order from Deer.
         labels = [
@@ -591,33 +591,37 @@ class GameLinkTests(TestCase):
             (5, 78056, "_input_fifo"), (5, 119016, "_interpolation_targets"), (5, 127208, "_sync"),
             (5, 127368, "_hittype"), (5, 418184, "_connectpoint2"), (5, 418216, "_players"),
             (5, 443352, "_water_sprites"), (5, 455640, "_avgbits"), (5, 455644, "_other_min_lag"),
-            (5, 455648, "_feedback_flags"), (5, 455652, "_syncvaltail"), (5, 455656, "_mymaxlag"),
-            (5, 455660, "_ototalclock"), (5, 455664, "_avgsvel"), (5, 455668, "_avgfvel"),
+            (5, 455648, "_current_menu"), (5, 455652, "_feedback_flags"), (5, 455656, "_syncvaltail"),
+            (5, 455660, "_mymaxlag"), (5, 455664, "_ototalclock"), (5, 455668, "_avgsvel"),
             (5, 455672, "_avgavel"), (5, 455676, "_feedback_mode"), (5, 455680, "_avghorz"),
             (5, 455684, "_syncvaltottail"), (5, 455688, "_lockclock"), (5, 455692, "_g_t"),
-            (5, 455696, "_g_sp"), (5, 455700, "_max_armour_amount"), (5, 455704, "_tempwallptr"),
-            (5, 455708, "_gravity"), (5, 455712, "_mouse_yaw"), (5, 455716, "_debug"),
-            (5, 455768, "_user_quote"), (5, 455772, "_setup"), (5, 455880, "_myzvel"),
-            (5, 455884, "_myyvel"), (5, 455888, "_myxvel"), (5, 455892, "_myz"), (5, 455896, "_myy"),
-            (5, 455900, "_myx"), (5, 455904, "_move_fifo_send_plc"), (5, 455908, "_omyz"),
-            (5, 455912, "_omyx"), (5, 455916, "_omyy"), (5, 455920, "_labels"), (5, 455924, "_label_count"),
-            (5, 455928, "_text_cursor"), (5, 455932, "_fake_move_fifo_plc"), (5, 455936, "_move_fifo_plc"),
-            (5, 455940, "_sound_flags"), (5, 456440, "_sounds"), (5, 462940, "_svel"), (5, 462944, "_vel"),
-            (5, 462948, "_horiz"), (5, 462952, "_animatecnt"), (5, 462956, "_angvel"),
-            (5, 462960, "_cd_request"), (5, 463010, "_cd_drives"), (5, 463036, "_loc"),
-            (5, 463046, "_mirror_count"), (5, 463048, "_camsprite"), (5, 463050, "_g_i"),
-            (5, 463052, "_g_p"), (5, 463054, "_buttonstat"), (5, 463056, "_ufospawn"),
-            (5, 463058, "_ufocnt"), (5, 463060, "_numcyclers"), (5, 463062, "_numanimwalls"),
-            (5, 463064, "_view_player"), (5, 463066, "_hulkspawn"), (5, 463068, "_spriteqloc"),
-            (5, 463070, "_user_quote_time"), (5, 463072, "_cd_dos_offset"), (5, 463074, "_cd_dos_segment"),
-            (5, 463076, "_cd_dos_selector"), (5, 463078, "_myhoriz"), (5, 463080, "_omyhoriz"),
-            (5, 463082, "_myhorizoff"), (5, 463084, "_mycursectnum"), (5, 463086, "_myjumpingcounter"),
-            (5, 463088, "_myang"), (5, 463090, "_omyang"), (5, 463092, "_omyhorizoff"),
-            (5, 463094, "_line_number"), (5, 463096, "_connecthead"), (5, 463098, "_numplayers"),
-            (5, 463100, "_myconnectindex"), (5, 463104, "_ud"), (5, 465807, "_syncstat"),
-            (5, 465808, "_ready2send"), (5, 465809, "_redraw_page"), (5, 465810, "_redraw_status"),
-            (5, 465811, "_earthquaketime"), (5, 465812, "_myreturntocenter"), (5, 465813, "_myhardlanding"),
-            (5, 465814, "_myjumpingtoggle"), (5, 465815, "_myonground"),
+            (5, 455696, "_g_sp"), (5, 455700, "_max_armour_amount"), (5, 455704, "_avgfvel"),
+            (5, 455708, "_tempwallptr"), (5, 455712, "_gravity"), (5, 455716, "_mouse_yaw"),
+            (5, 455720, "_user_quote"), (5, 455724, "_saved_0"), (5, 455728, "_saved_8"),
+            (5, 455732, "_saved_30"), (5, 455736, "_saved_33"), (5, 455740, "_saved_23"),
+            (5, 455744, "_setup"), (5, 455852, "_debug"), (5, 455904, "_myzvel"),
+            (5, 455908, "_myyvel"), (5, 455912, "_myxvel"), (5, 455916, "_myz"),
+            (5, 455920, "_myy"), (5, 455924, "_myx"), (5, 455928, "_move_fifo_send_plc"),
+            (5, 455932, "_fake_move_fifo_plc"), (5, 455936, "_omyz"), (5, 455940, "_omyx"),
+            (5, 455944, "_omyy"), (5, 455948, "_move_fifo_plc"), (5, 455952, "_labels"),
+            (5, 455956, "_sound_flags"), (5, 456456, "_sounds"), (5, 462956, "_label_count"),
+            (5, 462960, "_text_cursor"), (5, 462964, "_svel"), (5, 462968, "_vel"),
+            (5, 462972, "_horiz"), (5, 462976, "_animatecnt"), (5, 462980, "_angvel"),
+            (5, 462984, "_cd_request"), (5, 463034, "_cd_drives"), (5, 463060, "_loc"),
+            (5, 463070, "_last_zero"), (5, 463072, "_last_fifty"), (5, 463074, "_mirror_count"),
+            (5, 463076, "_camsprite"), (5, 463078, "_g_i"), (5, 463080, "_g_p"),
+            (5, 463082, "_buttonstat"), (5, 463084, "_ufospawn"), (5, 463086, "_ufocnt"),
+            (5, 463088, "_numcyclers"), (5, 463090, "_numanimwalls"), (5, 463092, "_view_player"),
+            (5, 463094, "_hulkspawn"), (5, 463096, "_spriteqloc"), (5, 463098, "_user_quote_time"),
+            (5, 463100, "_cd_dos_offset"), (5, 463102, "_cd_dos_segment"), (5, 463104, "_cd_dos_selector"),
+            (5, 463106, "_myhoriz"), (5, 463108, "_omyhoriz"), (5, 463110, "_myhorizoff"),
+            (5, 463112, "_mycursectnum"), (5, 463114, "_myjumpingcounter"), (5, 463116, "_myang"),
+            (5, 463118, "_omyang"), (5, 463120, "_omyhorizoff"), (5, 463122, "_line_number"),
+            (5, 463124, "_connecthead"), (5, 463126, "_numplayers"), (5, 463128, "_myconnectindex"),
+            (5, 463132, "_ud"), (5, 465835, "_syncstat"), (5, 465836, "_ready2send"),
+            (5, 465837, "_load_from_group_only"), (5, 465838, "_redraw_page"),
+            (5, 465839, "_redraw_status"), (5, 465840, "_earthquaketime"), (5, 465841, "_myreturntocenter"),
+            (5, 465842, "_myhardlanding"), (5, 465843, "_myjumpingtoggle"), (5, 465844, "_myonground"),
         ]
 
         def extent(publics=labels, storage=part, code=b"", fixes=()):
@@ -627,7 +631,7 @@ class GameLinkTests(TestCase):
         self.assertEqual(extent(), size)
         self.assertEqual(extent(list(reversed(labels))), size)
         # Two bytes of padding align the settings after the final short.
-        for wrong in (463102, 463106):
+        for wrong in (463130, 463134):
             with self.assertRaisesRegex(ValueError, "game_bss offset for _ud"):
                 extent([(s, wrong if name == "_ud" else pos, name) for s, pos, name in labels])
         for change in (dict(cls="DATA"), dict(name="_DATA"), dict(data=bytes(size - 1)),
@@ -1026,6 +1030,13 @@ class GameLinkTests(TestCase):
                 ("game_configuration_defaults", 0xA94A0, 656, config,
                  [0, *range(0x80, 0x9C, 4), 0x118, 0x1E8, 0x1E9, 0x1EC, 0x1F4, 0x1F8, 0x1FC,
                   0x200, 0x208, 0x24B, 0x26C, 0x284, 0x288, 0x289, 0x28E]),
+                ("text_screen", 0xA0D64, 12, ["text_screen_file"], [0]),
+                ("menu_defaults", 0xA9988, 8,
+                 ["probey", "lastprobey", "globalskillsound", "last_threehundred"], [0, 2, 4, 6]),
+                ("menu_state", 0xA9994, 62,
+                 ["escape_latch", "lastsavedpos", "quittimer", "menu_actor", "previous_menu",
+                  "wupass", "bike_turn"], [0, 4, 8, 12, 52, 56, 60]),
+                ("fog_defaults", 0xA9DD8, 27, ["fog_colors", "fog_initialized"], [0, 26]),
                 ("input_defaults", 0xA99D4, 16,
                  ["input_poll_count", "sneak_time", "sneak_on", "last_input_z"], [0, 4, 8, 12]),
                 ("packet_text", 0xA3A94, 16, ["network_option", "multi_source_name"], [0, 4]),
@@ -1058,6 +1069,62 @@ class GameLinkTests(TestCase):
                 for change in (dict(data=bytes(size - 1)), dict(initialized=b"\1" * (size - 1) + b"\0")):
                     with patch.dict(part, change), self.assertRaisesRegex(ValueError, "storage"):
                         control.game_state_span(unit, compiled)
+
+    def test_weapon_frames_and_ammo_share_the_packed_state(self):
+        # Four dwords precede each weapon's optional first-use flag and frames.
+        # The rifle has two frame sequences. Two eight-element bob tables follow.
+        base = 0xAA3BC
+        labels = []
+        offset = 0
+        for weapon, frames in (("shotgun", 15), ("rifle", 17), ("pistol", 15), ("bow", 7)):
+            prefix = "_" + weapon + "_"
+            getter = "get" + prefix + "ammo"
+            self.assertIn(getter, game.CODE_STEMS)
+            self.assertEqual(control.C_SYMBOL_BINDINGS[getter],
+                             {prefix + "ammo": (3, base - control.OBJECTS[2].base + offset + 12)})
+            fields = [(field, 4) for field in ("state", "loaded", "clock", "ammo")]
+            if weapon in ("shotgun", "rifle"):
+                fields.append(("first", 4))
+            fields.append(("frames", 20 * frames))
+            if weapon == "rifle":
+                fields.append(("view_frames", 20 * frames))
+            fields.extend((("bob_x", 32), ("bob_y", 32), ("bob_clock", 4), ("bob", 4)))
+            for field, size in fields:
+                labels.append((4, offset, prefix + field))
+                offset += size
+        self.assertEqual(base + offset, control.GAME_STATE_LAYOUTS["hunt_state"][0])
+        part = dict(name="_DATA", cls="DATA", data=bytes(offset), initialized=b"\1" * offset)
+        compiled = (b"", (), (), [None] * 4 + [part], labels)
+        self.assertEqual(control.game_state_span("weapon_defaults", compiled)[1:3], (base, bytes(offset)))
+        # A valid in-range address for the wrong rifle animation is still wrong.
+        position = labels.index((4, 0xA6AC - 0xA3BC, "_rifle_view_frames"))
+        labels[position] = (4, 0xA558 - 0xA3BC, "_rifle_view_frames")
+        with self.assertRaisesRegex(ValueError, "symbols"):
+            control.game_state_span("weapon_defaults", compiled)
+
+    def test_menu_fog_and_screen_providers(self):
+        bindings = control.C_SYMBOL_BINDINGS
+        self.assertEqual(bindings["reset_menu_state"], {"_menu_actor": (3, 0x99A0)})
+        self.assertEqual(bindings["set_game_defaults"], {"_ud": (3, 0xBF570)})
+        self.assertEqual(bindings["escape_key_released"]["_KB_KeyDown"], (3, 0x21EBD0))
+        self.assertEqual(bindings["escape_key_released"]["_escape_latch"],
+                         bindings["probe"]["_escape_held"])
+        for name, address in (("current_menu", 0xBD714), ("last_zero", 0xC45B8),
+                              ("last_fifty", 0xC45BC), ("load_from_group_only", 0xC0043)):
+            self.assertEqual(control.GAME_BSS["_" + name][0], address)
+        for i, palette in enumerate((8, 23, 33, 30, 0)):
+            key = f"_saved_{palette}"
+            self.assertEqual(control.GAME_BSS[key], (0xC6E78 + i * 4, 4))
+            self.assertEqual(bindings["set_fog"][key], (3, 0xC6E78 + i * 4))
+        with patch.dict(bindings["set_fog"], {"_palookup": (3, 0x190F6C)}):
+            with self.assertRaisesRegex(ValueError, "Wrong Build data target"):
+                game.check_engine_data_imports()
+        locations = game.placements()
+        for symbol in ("kopen4load_", "kread_", "kclose_"):
+            self.assertIn(symbol, game.PROVIDERS["cache1d.obj"])
+            with patch.dict(bindings["binscreen"], {symbol: (1, 0)}):
+                with self.assertRaisesRegex(ValueError, "Wrong CODE target for binscreen"):
+                    game.check_code_imports(locations)
 
     def test_keyboard_and_animation_references(self):
         from link_libraries import members

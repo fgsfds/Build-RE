@@ -12,20 +12,40 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/fog.c
  */
-extern char *palookup[256],*saved_0,*saved_30,*saved_33,*saved_23,*saved_8;
-extern char fog_initialized;
-extern signed char fog_colors[26];
-void make_lookup(int,char *,signed char,signed char,signed char,char);
-#pragma aux make_lookup modify exact [eax ebx ecx edx]
-void set_fog(short mode) {
-    if(!fog_initialized) {
-        short i;char table[768];fog_initialized=1;
-        saved_0=palookup[0];saved_30=palookup[30];saved_33=palookup[33];saved_23=palookup[23];saved_8=palookup[8];
-        for(i=0;i<256;i++) table[i]=i;
-        make_lookup(50,table,fog_colors[8],fog_colors[9],fog_colors[10],1);
-        make_lookup(51,table,fog_colors[8],fog_colors[9],fog_colors[10],1);
-    }
-    if(!mode) { palookup[0]=saved_0;palookup[30]=saved_30;palookup[33]=saved_33;palookup[23]=saved_23;palookup[8]=saved_8; }
-    else if(mode==2) { palookup[0]=palookup[50];palookup[30]=palookup[51];palookup[33]=palookup[51];palookup[23]=palookup[51];palookup[8]=palookup[54]; }
-}
+#include "FOG.H"
 
+extern char *palookup[256];
+void make_palette_lookup(long, char *, signed char, signed char, signed char, char);
+#pragma aux make_palette_lookup modify exact [eax ebx ecx edx]
+
+void set_fog(short mode)
+{
+    if (!fog_initialized) {
+        short i;
+        char table[768];
+
+        fog_initialized = 1;
+        saved_0 = palookup[0];
+        saved_30 = palookup[30];
+        saved_33 = palookup[33];
+        saved_23 = palookup[23];
+        saved_8 = palookup[8];
+        for (i = 0; i < 256; i++)
+            table[i] = i;
+        make_palette_lookup(50, table, fog_colors[8], fog_colors[9], fog_colors[10], 1);
+        make_palette_lookup(51, table, fog_colors[8], fog_colors[9], fog_colors[10], 1);
+    }
+    if (!mode) {
+        palookup[0] = saved_0;
+        palookup[30] = saved_30;
+        palookup[33] = saved_33;
+        palookup[23] = saved_23;
+        palookup[8] = saved_8;
+    } else if (mode == 2) {
+        palookup[0] = palookup[50];
+        palookup[30] = palookup[51];
+        palookup[33] = palookup[51];
+        palookup[23] = palookup[51];
+        palookup[8] = palookup[54];
+    }
+}

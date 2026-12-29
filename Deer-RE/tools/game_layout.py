@@ -33,6 +33,17 @@ UNITS = {
     "ACTNAME": "action_name",
     "ANALOG": "analog_lookup",
     "CFGDEFS": "config_defaults",
+    "GAMEINIT": "set_game_defaults",
+    "CHMENU": "change_menu",
+    "GETMENU": "get_current_menu",
+    "ESCREL": "escape_key_released",
+    "RESETMNU": "reset_menu_state",
+    "BINSCREN": "binscreen",
+    "SETFOG": "set_fog",
+    "SHOTAMMO": "get_shotgun_ammo",
+    "RIFLAMMO": "get_rifle_ammo",
+    "PISTAMMO": "get_pistol_ammo",
+    "BOWAMMO": "get_bow_ammo",
     "MENUSET": "bar",
     "TEXTIN": "read_text_entry",
     "TICTOG": "toggle_tics",
@@ -258,6 +269,11 @@ UNITS = {
 
 # Data and BSS providers are required but earn no code credit.
 STATE_UNITS = {
+    "MNUDEFS": "menu_defaults",
+    "MNUSTATE": "menu_state",
+    "FOGDEFS": "fog_defaults",
+    "WEAPDEFS": "weapon_defaults",
+    "TEXTFILE": "text_screen",
     "MCTFMT": "mc_tree_formats",
     "MCTDEF": "mc_tree_defaults",
     "MCTMSG": "mc_tree_messages",
@@ -439,7 +455,14 @@ PROVIDERS = {
         "_bakpacketbuf", "_bakpacketlen", "_bakpacketptr", "_errorgotnum", "_errorresendnum",
         "_gcom", "_incnt", "_outcntend", "_outcntplc", "_regs",
     ),
+    r"game\mnudefs.obj": ("_probey", "_lastprobey", "_last_threehundred"),
+    r"game\mnustate.obj": ("_escape_latch", "_menu_actor"),
+    r"game\fogdefs.obj": ("_fog_colors", "_fog_initialized"),
+    r"game\textfile.obj": ("_text_screen_file",),
+    r"game\weapdefs.obj": ("_shotgun_ammo", "_rifle_ammo", "_pistol_ammo", "_bow_ammo"),
+    "cache1d.obj": ("kopen4load_", "kread_", "kclose_"),
     "engine.obj": (
+        "_palookup",
         "_gotpic", "_headspritesect", "_headspritestat", "_nextspritesect", "_nextspritestat",
         "_numsectors", "_numwalls", "_picanm", "_randomseed", "_sector",
         "_show2dsector", "_show2dwall", "_sintable", "_sprite", "_tilesizx", "_tilesizy", "_totalclock",
@@ -599,11 +622,13 @@ def check_code_imports(locations):
     targets = {symbol: (1, start + offset - OBJECTS[0].base)
                for tag, (start, _) in locations.items()
                for offset, symbol in entry_labels(tag)}
-    engine = next(item for item in link.MODULES if item.name == "ENGINE")
-    _, _, names, _ = link.read_module(control.INPUTS / "rides-again/enginera", engine)
-    for offset, symbol in names:
-        if offset < engine.size:
-            targets[symbol] = (1, engine.base + offset - OBJECTS[0].base)
+    for module in link.MODULES:
+        if module.name not in ("ENGINE", "CACHE1D"):
+            continue
+        _, _, names, _ = link.read_module(control.INPUTS / "rides-again/enginera", module)
+        for offset, symbol in names:
+            if offset < module.size:
+                targets[symbol] = (1, module.base + offset - OBJECTS[0].base)
     for stem in CODE_STEMS:
         for symbol, target in control.C_SYMBOL_BINDINGS[stem].items():
             provider = ALIASES.get(symbol, symbol)

@@ -12,8 +12,9 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/menus1.c
  */
-extern int menu_state_99a0,menu_state_99a4,menu_state_99a8,menu_state_99ac,menu_state_99b4,menu_state_99b8;
-extern short menu_state_99b2,menu_state_99b0;
+#include "MENU.H"
+
+/* The original stores zero from four registers across the packed fields. */
 int zero_dx(int);
 #pragma aux zero_dx = parm nomemory [edx] value [edx] modify exact [edx];
 int zero_cx(int);
@@ -23,19 +24,20 @@ short zero_bx(short);
 int zero_di(int);
 #pragma aux zero_di = parm nomemory [edi] value [edi] modify exact [edi];
 /* Zero-byte register identities retain the original independent clear values. */
-void reset_menu_state(void) {
-    int a,b,d;
-    short c;
-    a=zero_dx(0);
-    b=zero_cx(0);
-    c=zero_bx(0);
-    d=zero_di(0);
-    menu_state_99a0=a;
-    menu_state_99a4=a;
-    menu_state_99a8=a;
-    menu_state_99ac=a;
-    menu_state_99b2=c;
-    menu_state_99b4=d;
-    menu_state_99b8=b;
-    menu_state_99b0=zero_dx(0);
+
+void reset_menu_state(void)
+{
+    int position = zero_dx(0);
+    int dormant = zero_cx(0);
+    short tile = zero_bx(0);
+    int step = zero_di(0);
+
+    menu_actor.state = position;
+    menu_actor.x = position;
+    menu_actor.offset = position;
+    menu_actor.scale_delta = position;
+    menu_actor.tile = tile;
+    menu_actor.step_clock = step;
+    menu_actor.dormant_clock = dormant;
+    menu_actor.angle = zero_dx(0);
 }

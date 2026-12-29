@@ -12,17 +12,23 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/game2.c
  */
-extern const char text_screen_file[];
+extern char text_screen_file[];
 extern char load_from_group_only;
-int open_game_file(const char *,char);
-#pragma aux open_game_file modify exact [eax ebx edx]
-int read_game_file(int,void *,int);
-#pragma aux read_game_file modify exact [eax ebx edx]
-void close_game_file(int);
-#pragma aux close_game_file modify exact [eax]
+
+long kopen4load(char *, char);
+#pragma aux kopen4load modify exact [eax edx]
+long kread(long, void *, long);
+#pragma aux kread modify exact [eax ebx edx]
+void kclose(long);
+#pragma aux kclose modify exact [eax]
+
 void binscreen(void)
 {
-    long file;file=open_game_file(text_screen_file,load_from_group_only);
-    if(file==-1) return;
-    read_game_file(file,(char *)0xb8000,4000);close_game_file(file);
+    long file = kopen4load(text_screen_file, load_from_group_only);
+    if (file == -1)
+        return;
+
+    /* 80 columns, 25 rows, one character and attribute per cell. */
+    kread(file, (void *)0xb8000, 80 * 25 * 2);
+    kclose(file);
 }

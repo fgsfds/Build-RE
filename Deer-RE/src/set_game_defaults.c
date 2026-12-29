@@ -12,9 +12,16 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/game7.c
  */
-extern int fta_on,m_respawn_items,m_respawn_monsters,m_respawn_inventory,player_skill,m_player_skill;
-extern char god,warp_on,cashman;
-void set_game_defaults(int argc,char **argv) {
- fta_on=1;god=0;m_respawn_items=0;m_respawn_monsters=0;m_respawn_inventory=0;
- warp_on=0;cashman=0;m_player_skill=player_skill=1;
+#include "USERDEFS.H"
+
+void set_game_defaults(int argc, char **argv)
+{
+    ud.fta_on = 1;
+    ud.god = 0;
+    ud.m_respawn_items = 0;
+    ud.m_respawn_monsters = 0;
+    ud.m_respawn_inventory = 0;
+    ud.warp_on = 0;
+    ud.cashman = 0;
+    ud.m_player_skill = ud.player_skill = 1;
 }
