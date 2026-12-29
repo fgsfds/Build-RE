@@ -23594,5 +23594,250 @@
         }
       }
     }
+  },
+  {
+    "name": "pdebug",
+    "source": "game/pdebug",
+    "flags": "/4r /s /ot /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_timed_display",
+        "address": 88512,
+        "section": 1,
+        "bindings": {
+          "_hud_mode": [
+            3,
+            955207
+          ],
+          "_participant_count": [
+            3,
+            956383
+          ],
+          "_player_x": [
+            3,
+            741652
+          ],
+          "_fmt_x": [
+            3,
+            464
+          ],
+          "_debug_text": [
+            3,
+            770208
+          ],
+          "_player_y": [
+            3,
+            741656
+          ],
+          "_fmt_y": [
+            3,
+            472
+          ],
+          "_player_z": [
+            3,
+            741660
+          ],
+          "_fmt_z": [
+            3,
+            480
+          ],
+          "_player_angle": [
+            3,
+            741784
+          ],
+          "_fmt_a": [
+            3,
+            488
+          ],
+          "_player_z_velocity": [
+            3,
+            741716
+          ],
+          "_fmt_zv": [
+            3,
+            496
+          ],
+          "_player_on_ground": [
+            3,
+            742056
+          ],
+          "_fmt_og": [
+            3,
+            504
+          ],
+          "_player_aim_mode": [
+            3,
+            741830
+          ],
+          "_fmt_am": [
+            3,
+            512
+          ],
+          "_player_lfw": [
+            3,
+            742040
+          ],
+          "_fmt_lfw": [
+            3,
+            520
+          ],
+          "_player_sector": [
+            3,
+            741790
+          ],
+          "_sector_lotag": [
+            3,
+            2328006
+          ],
+          "_fmt_sectl": [
+            3,
+            532
+          ],
+          "_fmt_seed": [
+            3,
+            544
+          ],
+          "_player_thold": [
+            3,
+            742038
+          ],
+          "_fmt_thold": [
+            3,
+            556
+          ],
+          "_random_seed": [
+            3,
+            2376132
+          ],
+          "format_text_": [
+            1,
+            599993
+          ],
+          "draw_text_": [
+            1,
+            394917
+          ]
+        }
+      },
+      "update": {
+        "source": "game_timed_display",
+        "address": 88448,
+        "section": 1,
+        "bindings": {
+          "_hud_mode": [
+            3,
+            1203527
+          ],
+          "_participant_count": [
+            3,
+            1204703
+          ],
+          "_player_x": [
+            3,
+            989492
+          ],
+          "_fmt_x": [
+            3,
+            460
+          ],
+          "_debug_text": [
+            3,
+            1018048
+          ],
+          "_player_y": [
+            3,
+            989496
+          ],
+          "_fmt_y": [
+            3,
+            468
+          ],
+          "_player_z": [
+            3,
+            989500
+          ],
+          "_fmt_z": [
+            3,
+            476
+          ],
+          "_player_angle": [
+            3,
+            989624
+          ],
+          "_fmt_a": [
+            3,
+            484
+          ],
+          "_player_z_velocity": [
+            3,
+            989556
+          ],
+          "_fmt_zv": [
+            3,
+            492
+          ],
+          "_player_on_ground": [
+            3,
+            989896
+          ],
+          "_fmt_og": [
+            3,
+            500
+          ],
+          "_player_aim_mode": [
+            3,
+            989676
+          ],
+          "_fmt_am": [
+            3,
+            508
+          ],
+          "_player_lfw": [
+            3,
+            989880
+          ],
+          "_fmt_lfw": [
+            3,
+            516
+          ],
+          "_player_sector": [
+            3,
+            989630
+          ],
+          "_sector_lotag": [
+            3,
+            2923734
+          ],
+          "_fmt_sectl": [
+            3,
+            528
+          ],
+          "_fmt_seed": [
+            3,
+            540
+          ],
+          "_player_thold": [
+            3,
+            989878
+          ],
+          "_fmt_thold": [
+            3,
+            552
+          ],
+          "_random_seed": [
+            3,
+            2971860
+          ],
+          "format_text_": [
+            1,
+            588921
+          ],
+          "draw_text_": [
+            1,
+            383845
+          ]
+        }
+      }
+    }
   }
 ]

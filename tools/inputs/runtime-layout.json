@@ -8320,7 +8320,7 @@
     {
       "source": "game_timed_display",
       "address": 88512,
-      "size": 720,
+      "size": 713,
       "bindings": {
         "START_ADDRESS": "0x15930",
         "TOTALCLOCK": "0x2454ac",
@@ -8697,6 +8697,16 @@
           770208
         ]
       ]
+    },
+    {
+      "source": "game_timed_display",
+      "address": 89225,
+      "size": 7,
+      "bindings": {
+        "START_ADDRESS": "0x15930",
+        "PART": 4
+      },
+      "relocations": []
     },
     {
       "source": "game_view_display",
@@ -107484,7 +107494,7 @@
     {
       "source": "game_timed_display",
       "address": 88448,
-      "size": 720,
+      "size": 713,
       "bindings": {
         "START_ADDRESS": "0x158f0",
         "TOTALCLOCK": "0x2d6bbc",
@@ -107861,6 +107871,16 @@
           1018048
         ]
       ]
+    },
+    {
+      "source": "game_timed_display",
+      "address": 89161,
+      "size": 7,
+      "bindings": {
+        "START_ADDRESS": "0x158f0",
+        "PART": 4
+      },
+      "relocations": []
     },
     {
       "source": "game_view_display",
