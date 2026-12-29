@@ -147,7 +147,7 @@ def audit(build=None):
         scratch=Path(directory)
         raster_keys, raster = raster_audit(nasm, scratch, manifest, versions)
         runtime_keys, runtime_counts = runtime_audit(nasm, scratch, manifest, versions)
-        linked = core_link.coverage(rows, staged, manifest, runtime_counts)
+        listings = {}
         for target,version in versions.items():
             counts=Counter(); replacements={}; omf_replacements={}; omf_c_bytes=0
             precompiled=Counter()
@@ -173,6 +173,8 @@ def audit(build=None):
                     sources=dependencies(ROOT/'src'/(row['source']+'.c'), staged)
                     inline=any(has_inline((ROOT/path).read_text()) for path in sources)
                     counts.update(runtime_c_counts(row,placement,parts,build,inline))
+                    key = (target, section['source'], section['address'])
+                    listings[key] = (section['size'], parts.get('assembly', 0))
                 else:
                     counts.update(parts)
             hardware=assemble_audit(nasm,scratch,'hardware',
@@ -223,7 +225,6 @@ def audit(build=None):
             precompiled['watcom-startup.obj']=sum(len(s.payload) for s in build_epb.link_startup(version))
             counts['opaque_code']=sum(precompiled.values())
             breakdown[target] = {'hardware': dict(hardware), 'raster': dict(raster),
-                                 'native_link': linked[target],
                                  'runtime_assembly': {name: parts['assembly']
                                                       for name, parts in runtime_counts.items()},
                                  'retained_inline': dict(sorted(retained_inline.items())),
@@ -236,6 +237,9 @@ def audit(build=None):
                 assembly_percent_of_source_owned=round(100*assembly/source_code,6),
                 assembly_percent_of_code_and_opaque=round(100*assembly/total,6),
                 opaque_percent=round(100*counts['opaque_code']/total,6))
+        linked = core_link.coverage(rows, staged, manifest, runtime_counts, listings)
+        for target in breakdown:
+            breakdown[target]['native_link'] = linked[target]
     return {'method':'NASM emitted instruction bytes; explicit db instruction annotations included; '
             'table/padding excluded; authored inline spans counted from pinned manual audits; '
             'unaudited mixed inline C conservatively charged in full; '

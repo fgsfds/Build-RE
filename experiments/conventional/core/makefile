@@ -9,14 +9,18 @@ BASE = /4r /s /or /bt=dos
 SMALL = $(BASE) /ms /r
 RUNTIME = /4r /s /or /ms /r /zp1 /5r /bt=dos
 
-PLAIN = crtupper.obj crtlower.obj rtchr.obj rtncmp.obj rtncopy.obj
+GAME = tilea.obj tileb.obj
+PLAIN = crtupper.obj crtlower.obj rtchr.obj rtncmp.obj rtncopy.obj &
+        absval.obj minimum.obj blkhead.obj noop.obj portbyte.obj &
+        portword.obj irqoff.obj trimfrac.obj
 PACKED = strcpy.obj stricmp.obj strtok.obj rtpbrk.obj isatt.obj rtbits.obj
 ASM = __stos.obj cmp386.obj set386.obj chint386.obj intxa386.obj &
       inirt386.obj amodf386.obj fdfs386.obj ini87386.obj i64ts386.obj
 OBJECTS = $(PLAIN) $(PACKED) $(ASM) gferror.obj mactmath.obj rtnan.obj &
           ltoa.obj rtstrlen.obj rtconcat.obj rtmemcpy.obj rtint.obj &
           rtintx.obj rtsegr.obj rtfarcpy.obj rtdiv.obj rtsearch.obj &
-          rtdrive.obj rtnicmp.obj itoa.obj rtdebug.obj
+          rtdrive.obj rtnicmp.obj itoa.obj rtdebug.obj $(GAME) &
+          gf1detct.obj rttty.obj rtenable.obj
 
 all : retail.exe update.exe .SYMBOLIC
 
@@ -34,6 +38,26 @@ update.exe : update.lnk $(OBJECTS) audio.lib
 
 $(OBJECTS) : makefile
 
+game : $(GAME) .SYMBOLIC
+tilea.obj : tilea.c
+tileb.obj : tileb.c
+$(GAME) : makefile
+    $(CC) $*.c /4r /s /ot /bt=dos /fo=$@
+
+gf1detct.obj : gf1detct.c gf1drv.h
+    $(CC) gf1detct.c /5r /s /of+ /zl /bt=dos /d1 /otexan /fo=$@
+
+rttty.obj : rttty.c crtstrm.h
+rtenable.obj : rtenable.c
+
+absval.obj : absval.c
+minimum.obj : minimum.c
+blkhead.obj : blkhead.c
+noop.obj : noop.c
+portbyte.obj : portbyte.c
+portword.obj : portword.c
+irqoff.obj : irqoff.c
+trimfrac.obj : trimfrac.c
 crtupper.obj : crtupper.c
 crtlower.obj : crtlower.c
 rtchr.obj : rtchr.c

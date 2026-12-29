@@ -57,6 +57,19 @@ class LinkTests(unittest.TestCase):
         self.assertNotEqual(digest, core_link.input_digest(paths, {'rtbits': '/mf /r'}))
         self.assertNotEqual(digest, core_link.input_digest([core_link.CORE / 'update.lnk'], flags))
 
+    def test_linked_game_instructions_use_the_exact_release_and_listing(self):
+        controls = {('retail', 'tiles', 20): (11, 7), ('update', 'tiles', 20): (12, 10),
+                    ('retail', 'tiles', 40): (6, 6)}
+        placement = dict(source='tiles', address=20)
+        measure = core_link.source_measure
+        self.assertEqual(measure(placement, 'retail', {}, controls), (20, 11, 7))
+        self.assertEqual(measure(placement, 'update', {}, controls), (20, 12, 10))
+        self.assertEqual(measure(dict(placement, address=40), 'retail', {}, controls), (40, 6, 6))
+        with self.assertRaisesRegex(ValueError, 'Missing qualified'):
+            measure(dict(placement, address=40), 'update', {}, controls)
+        with self.assertRaisesRegex(ValueError, 'instruction count'):
+            measure(dict(placement, instruction_ranges=[[0, 8]]), 'retail', {}, controls)
+
     def test_library_member_order_and_direct_provider_are_distinct(self):
         inputs = core_link.link_inputs('file first.obj\nfile audio.lib(next)')
         self.assertEqual(list(inputs.items()), [('first', 'first.obj'), ('next', 'audio.lib')])

@@ -77,7 +77,26 @@ def input_digest(paths, flags):
     return sha256(json.dumps([files, flags], sort_keys=True).encode()).hexdigest()
 
 
-def coverage(rows, staged, manifest, runtime_counts):
+def source_measure(placement, target, manifest, listings):
+    """Count the original instructions, including any audited inline sites once."""
+    if 'omf' in placement:
+        row = select_omf_section(placement, manifest['targets'][target])
+        return row['address'], row['size'], instruction_count(placement, row['size'])
+    # Game and split runtime units have NASM controls instead of an original
+    # OMF. Some share a source name. Only a whole, qualified replacement
+    # at this exact address contributes its listing's instruction bytes.
+    address = placement['address']
+    key = (target, placement['source'], address)
+    if key not in listings:
+        raise ValueError('Missing qualified native link control for ' + repr(key))
+    size, count = listings[key]
+    if not 0 < count <= size or ('instruction_ranges' in placement and
+                                 instruction_count(placement, size) != count):
+        raise ValueError('Invalid native link instruction count for ' + repr(key))
+    return address, size, count
+
+
+def coverage(rows, staged, manifest, runtime_counts, listings):
     report = json.loads(REPORT.read_bytes())
     units = {row['name']: row for row in rows}
     if input_digest(*inputs(units, staged)) != report['inputs_sha256']:
@@ -89,13 +108,13 @@ def coverage(rows, staged, manifest, runtime_counts):
         for name in object_names(image):
             if name in build_crt.SOURCES:
                 row = build_crt.placement(manifest, target, name)
-                instructions += runtime_counts[name]['assembly']
+                address, extent, count = row['address'], row['size'], runtime_counts[name]['assembly']
             else:
                 placement = units[unit_name(name)]['targets'][target]
-                row = select_omf_section(placement, manifest['targets'][target])
-                instructions += instruction_count(placement, row['size'])
-            addresses.append(row['address'])
-            size += row['size']
+                address, extent, count = source_measure(placement, target, manifest, listings)
+            addresses.append(address)
+            size += extent
+            instructions += count
         trial = report['images'][image]
         if (addresses != sorted(set(addresses)) or trial['modules'] != len(addresses)
                 or size != trial['code_bytes'] or not trial['le_records']

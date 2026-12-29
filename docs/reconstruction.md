@@ -150,12 +150,18 @@ entry points and CRT imports before a native link can establish LE placement.
 ### Native core link
 
 The [core makefile](../experiments/conventional/core/makefile) builds
-33 C and ten assembly modules. WMAKE uses WCC386, WASM, WLIB and WLINK 10.5,
+46 C and ten assembly modules. WMAKE uses WCC386, WASM, WLIB and WLINK 10.5,
 with DOS/4G settings from the matching linker configuration. The WASM
 wrappers from [Deer-RE](https://github.com/fgsfds/Deer-RE/tree/f92aad47fa2489e12c03c1bb4b8cfbe80e80130b/src/conventional)
 share the NASM build's instruction includes. Both response files use the
 original relative order. Retail places `__stos` after `rtchr`. The update
 places it before `rtmemcpy`. All imports resolve within these objects.
+
+`wmake game` compiles the two map tile classifiers. Their instructions,
+like the separate CRT port functions, are measured from the original
+NASM listings by release and address. The GF1 detector calls the restored
+`inp_` and `outp_` entries. The terminal check calls `isatty_` with the
+same target frame as the original small-model object.
 
 `wmake audio` builds a five-member library using only the restored sources.
 The linker selects `pitch`, `ll_man`, `dpmi`, `dma` and `debugio` in that
@@ -168,6 +174,11 @@ They lack startup and the original stack segment, so WLINK warns about the
 missing stack. These results establish a working linker for this subset.
 The 10.5 stub differs from the full game stub, and the subset has no
 page-crossing operands.
+
+`frexp` needs `__8087` even though no instruction addresses it. Its
+external declaration pulls in the CRT floating-point initializer at link
+time. Bring in the real detection routine and its priority-two startup
+record together before adding that member.
 
 After exact validation, supply the path to a local Watcom 10.5 BINW
 directory matching [the tool hashes](../experiments/conventional/core/tools.json).

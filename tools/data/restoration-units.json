@@ -1796,7 +1796,7 @@
         "address": 679289,
         "section": 1,
         "bindings": {
-          "is_terminal_": [
+          "isatty_": [
             1,
             614792
           ]
@@ -1816,7 +1816,7 @@
         "address": 668217,
         "section": 1,
         "bindings": {
-          "is_terminal_": [
+          "isatty_": [
             1,
             603720
           ]
@@ -1828,7 +1828,8 @@
           ]
         ]
       }
-    }
+    },
+    "flags": "/4r /s /or /bt=dos /ms /r"
   },
   {
     "source": "runtime/rtflush",
