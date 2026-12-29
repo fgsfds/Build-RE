@@ -366,7 +366,7 @@ boards.obj : boards.c board5.c board7.c bsprite.h bgeom.h boardids.h boardini.h
     $(CC) boards.c $(CFLAGS) /zm /dFATE_DOS_SHORT_NAMES /fo=$@
 brdsp.obj : brdsp.c boardids.h boardini.h
 boardact.obj : boardact.c gamerr.c boardids.h boardini.h bgeom.h bsprite.h acttempl.h copybuf.h
-    $(CC) boardact.c /4r /s /bt=dos /dFATE_DOS_SHORT_NAMES /fo=$@
+    $(CC) boardact.c /4r /s /or /bt=dos /dFATE_DOS_SHORT_NAMES /fo=$@
 numboard.obj : numboard.c boardids.h boardini.h bgeom.h bsprite.h
 adjpstat.obj : adjpstat.c bsprite.h
 prjhit.obj : prjhit.c projup.c bsprite.h bgeom.h boardids.h boardini.h

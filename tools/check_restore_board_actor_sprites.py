@@ -61,7 +61,7 @@ def signed(value):
 
 
 def exercise(body, actor, kind, actor_board, sector, *, mode=2, tile=ACTOR_TILE, sector_seed=None,
-             preserve_sector=False, lotag=LOTAG, template=2):
+             preserve_sector=False, lotag=LOTAG, template=2, kind_after_format=None):
     cpu = Uc(UC_ARCH_X86, UC_MODE_32)
     cpu.mem_map(0x10000, 0x3f0000)
     cpu.mem_write(ENTRY, body)
@@ -139,6 +139,11 @@ def exercise(body, actor, kind, actor_board, sector, *, mode=2, tile=ACTOR_TILE,
             dest, fmt, index, x, y = unpack('<IIIii', machine.mem_read(stack + 4, 20))
             assert dest == DATA['_error_buffer'] and fmt == DATA['_restore_actor_sector_error']
             calls.append(('format', index, x, y))
+            # Perturb the input across the call to distinguish a reload from
+            # a cached kind. The formatter's return register is volatile.
+            if kind_after_format is not None:
+                write('_actor_kind', '<B', kind_after_format, actor)
+            machine.reg_write(UC_X86_REG_EAX, 0xffffffff)
         elif name == 'report_game_error_':
             assert eax == DATA['_error_buffer']
             calls.append(('report',))
@@ -166,7 +171,8 @@ def exercise(body, actor, kind, actor_board, sector, *, mode=2, tile=ACTOR_TILE,
             assert cpu.reg_read(register) == 0x88880000 | i
 
     formatted = any(call[0] == 'format' for call in calls)
-    assert cleanup == ([(0x8e, -68, kind), (0x91, -48, kind)] if formatted else [])
+    loaded = kind if kind_after_format is None else kind_after_format
+    assert cleanup == ([(0x8e, -68, loaded), (0x91, -48, loaded)] if formatted else [])
     saved_z = read('_saved_actor_z', '<i', 12 * actor)
     indices = read('_actor_sprite_index', '<h', 2 * actor), read('_sprite_actor_index', '<h', 2 * SPRITE)
     interpolation = read('_show2dsprite', '<B', SPRITE // 8)
@@ -238,10 +244,13 @@ def check(executable, obj):
                         preserve_sector=True) == [locate, insert]
         # A negative incoming slot reaches normal write-back, not early return.
         assert exercise(body, 5, 3, BOARD, -1, sector_seed=-1) == [locate, ('format', 5, *ORIGIN[:2])]
+        message = [locate, ('format', 5, *ORIGIN[:2])]
+        assert exercise(body, 5, 0xff, BOARD, -1, kind_after_format=3) == message
+        assert exercise(body, 5, 3, BOARD, -1, kind_after_format=0) == message + [('report',)]
         for inputs, expected in cases:
             result = exercise(body, *inputs)
             assert result == expected, (inputs, result, expected)
-    total = len(cases) + len(boundaries) + len(tags) + len(templates) + 3
+    total = len(cases) + len(boundaries) + len(tags) + len(templates) + 5
     print(f'PASS: {SIZE} exact bytes, {len(refs)} LE relocations, {total} board actor scenarios for original and C')
 
 

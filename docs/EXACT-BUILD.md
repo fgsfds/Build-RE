@@ -328,6 +328,35 @@ independent images. Each optional image starts from the bundled objects.
 The [checkpoint](../tools/checkpoint_report.py) reports `runtime95`
 separately after full validation, including the string, write, buffer and scrolling fixtures.
 
+### Combining compiler versions by module
+
+[The compiler mix experiment](../experiments/probe_compiler_mix.py) selects five
+whole 10.0a units and the four 9.5b runtime units in one link. All other
+objects use the bundled build. Use a completed full build with both optional
+kits and its matching marker report. The output directory must be new.
+Omit `--out` for an in-memory comparison.
+
+```powershell
+python experiments/probe_compiler_mix.py work/restoration-build --out work/compiler-mix
+```
+
+| Compiler | Complete units selected | Previous CODE ranges |
+| --- | --- | ---: |
+| 10.0a | Sector panning, input collection, mode setup, map overlays, gameplay frame | 823 |
+| 9.5b | String concatenation and search, descriptor output, text scrolling | 14 |
+
+Together the nine objects cover 14,067 bytes. Each 10.0a substitution
+keeps the original per-byte compiler and assembly attribution. The 9.5b
+objects turn 28 inline and eight standalone bytes into C, the same gain as
+the runtime profile alone. The earlier objects may still own other ranges.
+
+A control using all 13 registered 10.0a engine units and 10.5 game logic
+also matches the demo, but adds 1,367 inline bytes. The experiment rejects
+any loss of compiler-generated instructions or tables, checks the OMF
+bindings and LE targets, compares all 741,347 bytes and runs the selected
+module fixtures. This uses the current Python exact builder. It does not
+identify the original compilers or establish a native WLINK build.
+
 ## Optional Watcom 10.0a modules
 
 To build a second exact executable, supply a local copy of the DOS Watcom

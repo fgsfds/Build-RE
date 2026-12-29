@@ -405,7 +405,7 @@ engine/transcol transcol
 engine/pallook pallook
 fate/sprite_creation sprmake /4r /s /or /bt=dos /dFATE_DOS_SHORT_NAMES
 fate/teleport_sprite telepspr
-fate/restore_board_actor_sprites boardact /4r /s /bt=dos /dFATE_DOS_SHORT_NAMES
+fate/restore_board_actor_sprites boardact /4r /s /or /bt=dos /dFATE_DOS_SHORT_NAMES
 fate/sprite_blast blast /4r /s /or /bt=dos /fpi87
 fate/write_vga_palette vgapal /4r /s /or /os /bt=dos /dFATE_DOS_SHORT_NAMES
 fate/run_recorded_session playrec /3r /s /or /bt=dos

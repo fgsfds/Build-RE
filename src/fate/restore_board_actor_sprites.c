@@ -48,13 +48,10 @@ extern int insert_restored_actor_sprite(int, int);
 extern void report_game_error(const char *);
 #pragma aux report_game_error parm [eax] modify exact [eax];
 
-/* Watcom emits the five pushes. The caller releases their 20 bytes only
- * after reloading actor_kind. No automatic storage is touched in between.
- * The fixed signature and absence of "caller" suppress automatic cleanup. */
-extern int format_actor_restore_error(char *, const char *, long, long, long);
-#pragma aux format_actor_restore_error "sprintf_" parm [] modify exact [eax];
-extern void finish_invalid_actor_message(long);
-#pragma aux finish_invalid_actor_message = "add esp,14h" parm [eax] modify exact [];
+/* sprintf takes five stack arguments here. Watcom releases all five
+ * after loading actor_kind, before deciding whether to report the error. */
+extern int format_actor_restore_error(char *, const char *, ...);
+#pragma aux format_actor_restore_error "sprintf_" parm caller [] modify exact [eax];
 
 /* Build Engine & Tools, PRAGMAS.H, copyright (c) 1993-1997 Ken Silverman.
  * See ../engine/BUILDLIC.TXT. Copy the three 32-bit coordinates. */
@@ -151,14 +148,12 @@ next:
     in_eax(SAVED_AT(ecx_value()).x);
     update_restored_actor_sector(eax_value(), edx_value(), (volatile short *)ebx_value());
     if (frame.sector_scratch.low < 0) {
+        long actor = esi_value();
         format_actor_restore_error(error_buffer, restore_actor_sector_error,
-                                   esi_value(),
-                                   SAVED_AT(ecx_value()).x,
-                                   SAVED_AT(ecx_value()).y);
-        in_eax(0);
-        in_al(actor_kind[esi_value()]);
-        finish_invalid_actor_message(eax_value());
-        if (eax_value() == 3)
+                                   in_esi(actor),
+                                   in_ebx(SAVED_AT(ecx_value()).x),
+                                   in_edx(SAVED_AT(ecx_value()).y));
+        if ((int)actor_kind[actor] == 3)
             goto advance;
         report_game_error(error_buffer);
     }
@@ -175,6 +170,7 @@ next:
         in_edx(ax_value());
         in_ebx(edx_value());
         in_ebx(ebx_value() * 16);
+        hold_restore_ecx(ecx_value());
         in_ecx(0);
         in_ebx(ebx_value() - edx_value());
         frame.cstat = ecx_value();
@@ -205,6 +201,7 @@ next:
         in_ebx(in_ebx(edx_value()) * 4);
         in_esi(actor_z_offset[ecx_value()]);
         in_edx(edx_value() + ebx_value());
+        hold_restore_eax(eax_value());
         in_eax(eax_value() * 2);
         in_edx(edx_value() * 8);
         in_ebx(ecx_value());

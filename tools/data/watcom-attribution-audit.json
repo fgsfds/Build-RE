@@ -1,12 +1,12 @@
 {
   "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
-  "build_inventory_sha256": "3d67138c7121e325a144fa83b1b4097834cd3274257b136eb7d8731dc3d6afff",
-  "report_sha256": "08c2c5c61047c54e1c750a274df7057113256f89365c1af05f35f4035fa6b8eb",
+  "build_inventory_sha256": "ca4d1f386e5242b297e5ebc7d293502c3db96c9ac5d17321200675d70e6f5f94",
+  "report_sha256": "0d4d2e4afa6be6ac08da597641c62b93a76c5b872a32141f9ca36f84c84ece37",
   "method": "Fresh Watcom 10.5 marker comparison with distinct-end retry, checked segment overrides and packed banked switch. Counts use verified placements only. Older transfer records document individual changes.",
   "code_bytes": 414639,
-  "compiler_instructions": 378384,
+  "compiler_instructions": 378387,
   "compiler_tables_and_alignment": 5381,
-  "inline_assembly": 13715,
+  "inline_assembly": 13712,
   "standalone_assembly": 17159,
   "watcom100a_inline_delta": 1367,
   "preserved_assembly": 30779,
@@ -1095,6 +1095,11 @@
       "source": "src/network/simulateint.c",
       "evidence": "tools/data/watcom-network-selector-transfer.json",
       "sha256": "786be4945c68bd79c0eba2c0c65f0f5b1de127ad40dc353f7944de6e12e6d386"
+    },
+    {
+      "source": "src/fate/restore_board_actor_sprites.c",
+      "evidence": "tools/data/watcom-board-actor-arguments-transfer.json",
+      "sha256": "0640ce2951eecd8ad7c8b969f55074a45e6ad49fdf0be8c1c9c7e3a9b0ff295c"
     }
   ],
   "standalone_transfers": [
