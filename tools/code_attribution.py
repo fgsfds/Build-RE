@@ -13,7 +13,7 @@ import runtime_layout
 import standalone_alignment
 from link_enginera import MODULES, module_coverage
 from rdh import Image, OBJECTS, ROOT, TARGET
-from verify_control import (ALIGNMENTS, CODE, COPYBUFBYTE, C_CODE_PATCHES,
+from verify_control import (ALIGNMENTS, AUDIO_CONTROL, CODE, COPYBUFBYTE, C_CODE_PATCHES,
                             C_FRAME_SLOT_PATCHES, C_COMPILE_INCLUDE_FILES,
                             C_PADDING_SYMBOLS, C_SYMBOL_BINDINGS, GAME_GUARD_OVERLAPS, GAME_INLINE_KERNELS,
                             PREMAP_INCLUDES, PREMAP_SOURCES, PREMAP_UNITS)
@@ -498,12 +498,26 @@ def attribution_source(name):
     if len(remaining) != len(files):
         raise ValueError(f"Duplicate include alias in {name}")
 
+    # The original FX_MAN.H and MUSIC.H both include the same guarded
+    # sound card enumeration. Consume its body only on first inclusion.
+    cards_seen = False
+
     def expand(include):
+        nonlocal cards_seen
         alias = include[1].upper()
+        if alias == "SNDCARDS.H" and cards_seen:
+            cards_seen = False
+            return ""
         path = remaining.pop(alias, None)
         if path is None:
             raise ValueError(f"Unexpected or repeated include of {alias} in {name}")
-        return read(path)
+        body = read(path)
+        if name in AUDIO_CONTROL and path == "audio/sndcards.h":
+            if ("#ifndef __SNDCARDS_H\n#define __SNDCARDS_H" not in body
+                    or not body.rstrip().endswith("#endif")):
+                raise ValueError("Unexpected Apogee sound card include guard")
+            cards_seen = True
+        return body
 
     def read(path):
         text = (ROOT / "src" / path).read_text(encoding="utf-8")

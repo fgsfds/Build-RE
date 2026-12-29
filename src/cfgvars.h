@@ -1,18 +1,18 @@
 /* CONFIG globals at object 3 offset 0xc0050, in the order used by Deer.
- * The seven dwords passed to FX_SetupSoundBlaster follow fx_man.h. */
+ * FX_SetupSoundBlaster takes its seven 32-bit settings by value. */
 #ifndef DEER_SETUP_H
 #define DEER_SETUP_H
 
-struct blaster_config {
-    unsigned long address, type, irq, dma8, dma16, midi, emu;
-};
+/* Apogee Sound System 1.1, the same revision used in AUDIO.MAK. */
+#define LIBVER_ASSREV 19960116L
+#include "FX_MAN.H"
 
 struct setup_state {
     int script_handle;
     int music, sound, voice, ambience;
     int screen_height, mix_rate, mouse_aiming, screen_mode, midi_port;
     int controller_type, reverse_stereo, screen_width;
-    struct blaster_config blaster;
+    fx_blaster_config blaster;
     int effects_volume, music_volume, voices, channels, bits;
     int music_device, fx_device;
 };

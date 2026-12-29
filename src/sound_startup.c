@@ -12,46 +12,38 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/SOUNDS.C
  */
-#include "CFGVARS.H"
-
-extern unsigned char serial_game;
-extern short numplayers;
-int fx_setup_blaster(struct blaster_config, int *, int *, int *);
-#pragma aux fx_setup_blaster modify exact [eax ebx ecx edx]
-int fx_init(int, int, int, int, int);
-#pragma aux fx_init parm routine [eax] [edx] [ebx] [ecx] modify exact [eax ebx ecx edx]
-void fx_set_volume(int);
-#pragma aux fx_set_volume parm [eax] modify exact [eax]
-int fx_get_reverse(void);
-#pragma aux fx_get_reverse modify exact [eax]
-void fx_set_reverse(int);
-#pragma aux fx_set_reverse parm [eax] modify exact [eax]
-char *fx_error_string(int);
-#pragma aux fx_error_string parm [eax] modify exact [eax]
-void sound_callback(int);
-int fx_set_callback(void (*)(int));
-#pragma aux fx_set_callback parm [eax] modify exact [eax]
-void __cdecl setup_error(char *, ...);
-#pragma aux (__cdecl) setup_error modify exact [eax]
+#include "AUDIOCTL.H"
 
 void sound_startup(void)
 {
     int status;
-    if (setup.fx_device == 13) return;
-    if (setup.fx_device == 0 || setup.fx_device == 6) {
+
+    if (setup.fx_device == NumSoundCards)
+        return;
+    if (setup.fx_device == SoundBlaster || setup.fx_device == Awe32) {
         int max_voices, max_bits, max_channels;
-        status = fx_setup_blaster(setup.blaster, &max_voices, &max_bits, &max_channels);
-    } else status = 0;
-    if (status == 0) {
+        status = FX_SetupSoundBlaster(setup.blaster, &max_voices,
+                                      &max_bits, &max_channels);
+    } else {
+        status = FX_Ok;
+    }
+    if (status == FX_Ok) {
         if (serial_game && numplayers > 1)
-            status = fx_init(setup.fx_device, setup.voices < 4 ? setup.voices : 4, 1, 8, 8000);
-        else status = fx_init(setup.fx_device, setup.voices, setup.channels, setup.bits, setup.mix_rate);
-        if (status == 0) {
-            fx_set_volume(setup.effects_volume);
-            if (setup.reverse_stereo == 1) fx_set_reverse(!fx_get_reverse());
+            status = FX_Init(setup.fx_device, setup.voices < 4 ? setup.voices : 4,
+                             MonoFx, 8, 8000);
+        else
+            status = FX_Init(setup.fx_device, setup.voices, setup.channels,
+                             setup.bits, setup.mix_rate);
+        if (status == FX_Ok) {
+            FX_SetVolume(setup.effects_volume);
+            if (setup.reverse_stereo == 1)
+                FX_SetReverseStereo(!FX_GetReverseStereo());
         }
     }
-    if (status != 0) setup_error(fx_error_string(-1));
-    status = fx_set_callback(sound_callback);
-    if (status != 0) setup_error(fx_error_string(-1));
+    if (status != FX_Ok)
+        Error(FX_ErrorString(FX_Error));
+
+    status = FX_SetCallBack(sound_callback);
+    if (status != FX_Ok)
+        Error(FX_ErrorString(FX_Error));
 }

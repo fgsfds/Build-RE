@@ -728,6 +728,42 @@
       "sites": 36,
       "wmake": true
     },
+    "SNDSTART": {
+      "start": "0x2b450",
+      "bytes": 285,
+      "sites": 13,
+      "wmake": true
+    },
+    "SNDSTOP": {
+      "start": "0x2b570",
+      "bytes": 44,
+      "sites": 1,
+      "wmake": true
+    },
+    "MUSSTART": {
+      "start": "0x2b59c",
+      "bytes": 163,
+      "sites": 11,
+      "wmake": true
+    },
+    "MUSSTOP": {
+      "start": "0x2b640",
+      "bytes": 63,
+      "sites": 4,
+      "wmake": true
+    },
+    "SNDALLOC": {
+      "start": "0x2b680",
+      "bytes": 32,
+      "sites": 0,
+      "wmake": true
+    },
+    "SNDFREE": {
+      "start": "0x2b6a0",
+      "bytes": 14,
+      "sites": 0,
+      "wmake": true
+    },
     "SOUNDCB": {
       "start": "0x2c4ec",
       "bytes": 355,
@@ -2492,6 +2528,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "f5a1f438a70878bc53cff92d0208c42bcdb369b271eb253aeffc36f6568ee4a0",
-  "trial_sha256": "a356a5fe8a3e438ae9740a665353c9d302340b46cc044ee108b4b789c97d9e09"
+  "sources_sha256": "f3d1eefb79bb3c104923f6a1edf598e4aa381832dbd6160b1749b015235ea496",
+  "trial_sha256": "92e26fffe8420950cfd25421f75a6830b1b5c458ef307c14289d81033968869b"
 }

@@ -127,6 +127,12 @@ UNITS = {
     "GLOBALZ": "get_global_z",
     "FALL": "make_it_fall",
     "DUMMY": "move_dummy_players",
+    "SNDSTART": "sound_startup",
+    "SNDSTOP": "sound_shutdown",
+    "MUSSTART": "music_startup",
+    "MUSSTOP": "music_shutdown",
+    "SNDALLOC": "audio_get_memory",
+    "SNDFREE": "audio_free_memory",
     "SOUNDCB": "sound_callback",
     "SNDLOCK": "clear_sound_locks",
     "FINDPLYR": "find_player_distance",
@@ -265,7 +271,19 @@ ALIASES = {
     "_window_x2": "_windowx2",
     "_window_y2": "_windowy2",
 }
+AUDIO_HOOKS = {"SNDALLOC": "USRHOOKS_GetMem_", "SNDFREE": "USRHOOKS_FreeMem_"}
 PROVIDERS = {
+    r"audio\fx_man.obj": (
+        "FX_SetupSoundBlaster_", "FX_Init_", "FX_Shutdown_", "FX_SetVolume_",
+        "FX_GetReverseStereo_", "FX_SetReverseStereo_", "FX_ErrorString_", "FX_SetCallBack_",
+    ),
+    r"audio\music.obj": (
+        "MUSIC_Init_", "MUSIC_Shutdown_", "MUSIC_SetVolume_", "MUSIC_ErrorString_", "_MUSIC_ErrorCode",
+    ),
+    r"mact\util_lib.obj": ("Error_", "SafeMalloc_", "SafeFree_"),
+    r"game\soundcb.obj": ("sound_callback_",),
+    r"game\sndalloc.obj": ("USRHOOKS_GetMem_",),
+    r"game\sndfree.obj": ("USRHOOKS_FreeMem_",),
     r"game\mcmark.obj": ("mark_handle_store_",),
     r"game\mctmsg.obj": ("_mc_tree_error_strings",),
     r"game\mctdef.obj": ("_mc_tree_count_value", "_mc_tree_status_value"),
@@ -342,7 +360,7 @@ PROVIDERS = {
     r"game\scordata.obj": ("_current_score",),
     r"game\scopdata.obj": ("_scope_width", "_scope_height", "_water_count", "_water_phase"),
     r"game\gamevars.obj": tuple(control.GAME_BSS),
-    r"game\cfgstate.obj": ("_camera_distance", "_camera_clock", "_input_length", "_show_tics"),
+    r"game\cfgstate.obj": ("_camera_distance", "_camera_clock", "_serial_game", "_input_length", "_show_tics"),
     r"game\weapinit.obj": ("reset_weapons_",),
     r"game\inventry.obj": ("reset_inventory_",),
     r"game\gamedef.obj": (
@@ -407,6 +425,8 @@ def bind_imports(tables):
 
 
 def entry_labels(tag):
+    if tag in AUDIO_HOOKS:
+        return [(0, AUDIO_HOOKS[tag])]
     if tag == "TEXTPAIR":
         return [(0, "draw_text_"), (312, "draw_text_with_apostrophe_")]
     if tag in ("MCGUARD", "MCFREEOP", "MCTERR"):
@@ -506,18 +526,54 @@ def check_keyboard_imports(blob):
                 raise ValueError(f"Wrong keyboard target for {stem} {symbol}")
 
 
-def original_modules(objects):
+def check_audio_imports(objects, audio):
+    """Compare driver and game symbols in both directions at their retail addresses."""
+    targets = {}
+
+    def collect(tag, section, obj, base):
+        _, _, symbols, _ = link.read_section(objects[tag], section)
+        for off, symbol in symbols:
+            targets[symbol] = (obj, base + off)
+
+    for tag, row in (("FX_MAN", audio["FX_MAN"]), ("MUSIC", audio["MUSIC"]),
+                     ("UTIL_LIB", mact_layout.layout_rows()["UTIL_LIB"])):
+        collect(tag, row["section"], 1, int(row["address"], 16) - OBJECTS[0].base)
+    music = next(row for row in audio["MUSIC"]["data"] if row["section"] == 4)
+    collect("MUSIC", 4, 3, int(music["offset"], 16))
+    config = control.GAME_STATE_LAYOUTS["game_configuration_defaults"][0]
+    collect("CFGSTATE", 4, 3, config - OBJECTS[2].base)
+    for stem in (*control.AUDIO_CONTROL, "audio_get_memory", "audio_free_memory"):
+        for name, target in control.C_SYMBOL_BINDINGS[stem].items():
+            # The common CODE and BSS checks verify the game callback and globals.
+            if name in control.GAME_BSS or name == "sound_callback_":
+                continue
+            if targets.get(name) != tuple(target):
+                raise ValueError(f"Wrong audio target for {stem} {name}")
+
+    locations = placements()
+    hooks = {name: (1, locations[tag][0] - OBJECTS[0].base)
+             for tag, name in AUDIO_HOOKS.items()}
+    for tag in ("MULTIVOC", "MIDI", "GUSMIDI"):
+        for name, target in hooks.items():
+            obj, off = audio[tag]["bindings"].get(name, (0, "0"))
+            if (obj, int(off, 16)) != target:
+                raise ValueError(f"Wrong audio hook for {tag} {name}")
+
+
+def original_modules(objects, audio):
     """Use Deer's bindings only after the independent WMAKE and WLINK run."""
     locations = placements()
     check_code_imports(locations)
     check_scanner_imports()
     check_engine_data_imports()
     check_keyboard_imports(objects["KEYBOARD"])
+    check_audio_imports(objects, audio)
     # The initialized MemCheck callback also imports a CODE symbol.
     _, callbacks, _, _ = link.read_section(objects["MCCBACK"], 4)
     used = {name for _, _, name, _ in callbacks}
     if used != {"_handle_noop"}:
         raise ValueError("Unexpected MemCheck callback provider")
+    used.update(AUDIO_HOOKS.values())
     for tag, stem in UNITS.items():
         start, size = locations[tag]
         blob = objects[tag]

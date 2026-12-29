@@ -12,32 +12,23 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/SOUNDS.C
  */
-#include "CFGVARS.H"
-
-extern int music_error;
-extern unsigned char serial_game;
-extern short numplayers;
-int fx_setup_blaster(struct blaster_config, int *, int *, int *);
-#pragma aux fx_setup_blaster modify exact [eax ebx ecx edx]
-int music_init(int, int);
-#pragma aux music_init parm [eax] [edx] modify exact [eax ebx ecx edx]
-void music_set_volume(int);
-#pragma aux music_set_volume parm [eax] modify exact [eax]
-char *music_error_string(int);
-#pragma aux music_error_string parm [eax] modify exact [eax]
-void __cdecl setup_error(char *, ...);
-#pragma aux (__cdecl) setup_error modify exact [eax]
+#include "AUDIOCTL.H"
 
 void music_startup(void)
 {
     int status;
-    if (setup.music_device == 13 || (serial_game && numplayers > 1)) return;
-    setup.blaster.midi = setup.midi_port;
-    if (setup.fx_device == 0 || setup.fx_device == 6) {
+
+    if (setup.music_device == NumSoundCards || (serial_game && numplayers > 1))
+        return;
+    setup.blaster.Midi = setup.midi_port;
+    if (setup.fx_device == SoundBlaster || setup.fx_device == Awe32) {
         int max_voices, max_bits, max_channels;
-        fx_setup_blaster(setup.blaster, &max_voices, &max_bits, &max_channels);
+        FX_SetupSoundBlaster(setup.blaster, &max_voices, &max_bits, &max_channels);
     }
-    status = music_init(setup.music_device, setup.midi_port);
-    if (status == 0) music_set_volume(setup.music_volume);
-    else setup_error(music_error_string(music_error));
+
+    status = MUSIC_Init(setup.music_device, setup.midi_port);
+    if (status == MUSIC_Ok)
+        MUSIC_SetVolume(setup.music_volume);
+    else
+        Error(MUSIC_ErrorString(MUSIC_ErrorCode));
 }

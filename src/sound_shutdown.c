@@ -12,18 +12,15 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/SOUNDS.C
  */
-extern int fx_device;
-int fx_shutdown(void);
-#pragma aux fx_shutdown modify exact [eax]
-char *fx_error_string(int);
-#pragma aux fx_error_string parm [eax] modify exact [eax]
-void __cdecl setup_error(char *, ...);
-#pragma aux (__cdecl) setup_error modify exact [eax]
+#include "AUDIOCTL.H"
 
 void sound_shutdown(void)
 {
     int status;
-    if (fx_device == 13) return;
-    status = fx_shutdown();
-    if (status != 0) setup_error(fx_error_string(-1));
+
+    if (setup.fx_device == NumSoundCards)
+        return;
+    status = FX_Shutdown();
+    if (status != FX_Ok)
+        Error(FX_ErrorString(FX_Error));
 }

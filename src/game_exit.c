@@ -12,25 +12,25 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/game2.c
  */
-struct player {char prefix[0x238];int field_238,field_23c;char gap[0x2fc];unsigned char gm;char gap2[0x30];char *palette;char tail[0xb2];};
-extern struct player players[16];
-extern const char log_closing[],source_name[],exit_newline[],exit_format[],temp_file[],done_text[];
-extern short numplayers,local_player;
+#include "CFGVARS.H"
+#include "PLAYER.H"
+#include "USERDEFS.H"
+
+extern const char log_closing[], source_name[], exit_newline[], exit_format[], temp_file[], done_text[];
+extern short numplayers, myconnectindex;
 extern char palette[];
-extern int record_state,screen_mode,screen_width,screen_height;
 extern void *demo_file;
-extern unsigned char players_when_started,play_on_ten;
-extern int coop;
+extern unsigned char players_when_started, play_on_ten;
 void print_notice(const char *);
 void close_log(void);
 void wait_for_peers(void);
 void uninit_multiplayer(void);
 void close_demo_write(void);
-void __pascal debug_line(unsigned,unsigned);
+void __pascal debug_line(unsigned, unsigned);
 #pragma aux (__pascal) debug_line modify exact [eax]
 int close_demo_read(void *);
 void show_bonus(short);
-int set_game_mode(int,int,int);
+int set_game_mode(int, int, int);
 void show_two_screens(void);
 void shutdown(void);
 void shutdown_cdrom(void);
@@ -56,38 +56,43 @@ void set_video_mode(int);
 #pragma aux unlink modify exact [eax]
 #pragma aux exit modify exact [eax]
 /* The volatile error-text read preserves the original direct memory test. */
-void game_exit(char *t) {
+void game_exit(char *t)
+{
     print_notice(log_closing);
     close_log();
-    if(*t) players[local_player].palette=palette;
-    if(numplayers>1) {
+    if (*t)
+        players[myconnectindex].palette = palette;
+    if (numplayers > 1) {
         wait_for_peers();
         uninit_multiplayer();
     }
-    if(record_state==1) close_demo_write();
-    else if(record_state==2) {
-        debug_line((unsigned)source_name,0x18d);
+    if (ud.recstat == 1)
+        close_demo_write();
+    else if (ud.recstat == 2) {
+        debug_line((unsigned)source_name, 0x18d);
         close_demo_read(demo_file);
     }
-    if(players_when_started>1 && coop!=1 && *t==' ') {
+    if (players_when_started > 1 && ud.coop != 1 && *t == ' ') {
         show_bonus(1);
-        set_game_mode(screen_mode,screen_width,screen_height);
+        set_game_mode(setup.screen_mode, setup.screen_width, setup.screen_height);
     }
-    if(*t && t[1]!='V' && t[1]!='Y' && !play_on_ten) show_two_screens();
+    if (*t && t[1] != 'V' && t[1] != 'Y' && !play_on_ten)
+        show_two_screens();
     shutdown();
     set_video_mode(3);
-    if(numplayers<2) shutdown_cdrom();
-    if(*t && !play_on_ten) {
-        debug_line((unsigned)source_name,0x1a3);
+    if (numplayers < 2)
+        shutdown_cdrom();
+    if (*t && !play_on_ten) {
+        debug_line((unsigned)source_name, 0x1a3);
         printf(exit_newline);
-        if(*(volatile char *)t!=' ') {
-            debug_line((unsigned)source_name,0x1a5);
-            printf(exit_format,t);
+        if (*(volatile char *)t != ' ') {
+            debug_line((unsigned)source_name, 0x1a5);
+            printf(exit_format, t);
         }
     }
     uninit_group_file();
     unlink(temp_file);
-    debug_line((unsigned)source_name,0x1ae);
+    debug_line((unsigned)source_name, 0x1ae);
     printf(done_text);
     exit(0);
 }

@@ -1,5 +1,6 @@
 system dos4g
 option nodefaultlibs
+option caseexact
 option verbose,statics,map=trial.map
 name deerle.exe
 alias _access_=access_

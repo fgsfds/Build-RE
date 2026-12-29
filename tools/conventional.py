@@ -86,6 +86,8 @@ def sources(*, mact=True):
         src.update(mact_layout.sources())
         src["TRIAL.RSP"] = src["TRIAL.RSP"].replace(
             "library mact386.lib", src["MACT.RSP"].rstrip())
+    else:
+        src["HOST.C"] = "#define TOOLKIT_ONLY\n" + src["HOST.C"]
     return src
 
 
@@ -259,8 +261,9 @@ def add_unique(table, key, value):
 
 def parse_map(text):
     """Keep local names scoped to the owning module, including repeated static names."""
-    if re.search(r"^(Warning!|Error!)", text, re.M):
-        raise ValueError("WLINK reported a diagnostic in the map")
+    diagnostic = re.search(r"^(?:Warning!|Error!).*", text, re.M)
+    if diagnostic:
+        raise ValueError(f"WLINK reported a diagnostic in the map: {diagnostic[0].strip()}")
     memory, tail = text.split("|   Memory Map   |", 1)[1].split("|   Module Segments   |", 1)
     owners, addresses, exports = {}, {}, {}
     module = None
@@ -494,7 +497,7 @@ def original_modules(objects):
     """Rebase each freshly produced section separately to its Deer location."""
     directory = INPUTS / "rides-again"
     bindings = json.loads((ROOT / "tools/data/enginera-bindings.json").read_bytes())
-    rows = audio_layout_rows(partial=True)
+    audio_rows = audio_layout_rows(partial=True)
     members = dict(link_libraries.members((directory / "AUDIO_WF.LIB").read_bytes()))
     for module in link.MODULES:
         name = "RASTER" if module.assembly_source else module.name
@@ -506,7 +509,7 @@ def original_modules(objects):
         else:
             link.qualify_compilation(blob, objects[name], name)
         yield name, module.object_number, module.base, bindings[module.name]
-    for name, row in rows.items():
+    for name, row in audio_rows.items():
         blob = members[row["member"]]
         if sha256(blob).hexdigest() != row["sha256"]:
             raise ValueError(f"Unexpected audio member: {name}")
@@ -548,7 +551,7 @@ def original_modules(objects):
             yield name, 1, int(row["address"], 16), symbols
 
     if set(objects) == set(TRIAL_INPUTS):
-        yield from game_layout.original_modules(objects)
+        yield from game_layout.original_modules(objects, audio_rows)
         members = dict(link_libraries.members(mact_layout.ARCHIVE.read_bytes()))
         for name, row in mact_layout.layout_rows().items():
             blob = members[row["member"]]

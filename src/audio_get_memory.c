@@ -12,11 +12,14 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/SOUNDS.C
  */
-void *safe_malloc(unsigned);
-#pragma aux safe_malloc parm [eax] value [eax] modify exact [eax]
-int audio_get_memory(char **pointer, unsigned size)
+#include "USRHOOKS.H"
+
+void *SafeMalloc(unsigned long);
+
+int USRHOOKS_GetMem(void **pointer, unsigned long size)
 {
-    *pointer = safe_malloc(size);
-    if (*pointer == 0) return -1;
-    return 0;
+    *pointer = SafeMalloc(size);
+    if (*pointer == 0)
+        return USRHOOKS_Error;
+    return USRHOOKS_Ok;
 }

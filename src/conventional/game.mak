@@ -28,6 +28,7 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       randspot.obj randpct.obj &
       trphyok.obj rndscore.obj reqhunt.obj getpause.obj togpause.obj &
       movespr.obj movevel.obj globalz.obj fall.obj dummy.obj &
+      sndstart.obj sndstop.obj musstart.obj musstop.obj sndalloc.obj sndfree.obj &
       soundcb.obj sndlock.obj findplyr.obj plyrdist.obj plyrsect.obj setinter.obj &
       delinter.obj updinter.obj dointer.obj rstinter.obj setsec.obj &
       clrsec.obj wallmove.obj huntkeys.obj fiforst.obj predict.obj correct.obj &
@@ -55,6 +56,23 @@ dointer.obj : dointer.c
 CDINTFLAGS = /4r /s /or /of+ /5r /otexan /zp1 /zgp /bt=dos
 cdint.obj : cdint.c cdrom.h dpmireg.h
     wcc386 cdint.c $(CDINTFLAGS) /fo=$@
+
+# Audio control shares the driver headers and the packed game configuration.
+AUDIOHDR = audioctl.h cfgvars.h fx_man.h music.h sndcards.h
+sndstart.obj : sndstart.c $(AUDIOHDR)
+    wcc386 sndstart.c $(CFLAGS) /fo=$@
+sndstop.obj : sndstop.c $(AUDIOHDR)
+    wcc386 sndstop.c $(CFLAGS) /fo=$@
+musstart.obj : musstart.c $(AUDIOHDR)
+    wcc386 musstart.c $(CFLAGS) /fo=$@
+musstop.obj : musstop.c $(AUDIOHDR)
+    wcc386 musstop.c $(CFLAGS) /fo=$@
+sndalloc.obj : sndalloc.c usrhooks.h
+    wcc386 sndalloc.c $(CFLAGS) /fo=$@
+sndfree.obj : sndfree.c usrhooks.h
+    wcc386 sndfree.c $(CFLAGS) /fo=$@
+cfgdefs.obj : cfgdefs.c cfgvars.h fx_man.h sndcards.h player.h userdefs.h
+    wcc386 cfgdefs.c $(CFLAGS) /fo=$@
 
 # MemCheck uses packed literals and size optimization, with two frame policies.
 MCFLAGS = /4r /s /or /os /zp1 /bt=dos

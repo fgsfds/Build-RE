@@ -169,6 +169,12 @@ file game\movevel.obj
 file game\globalz.obj
 file game\fall.obj
 file game\dummy.obj
+file game\sndstart.obj
+file game\sndstop.obj
+file game\musstart.obj
+file game\musstop.obj
+file game\sndalloc.obj
+file game\sndfree.obj
 file game\soundcb.obj
 file game\sndlock.obj
 file game\findplyr.obj

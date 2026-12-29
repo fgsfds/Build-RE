@@ -12,9 +12,9 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/4109fb04260eaaddf9ccfcd5ef42bcd355b5f353/SOUNDS.C
  */
+#include "CFGVARS.H"
 #include "SOUNDTBL.H"
 
-extern int sound_enabled, fx_device;
 extern unsigned char group_only;
 extern char missing_sound_format[];
 int open_sound(char *, unsigned char);
@@ -33,9 +33,9 @@ void sound_notice(char *, int);
 char load_sound(unsigned short number)
 {
     int handle, length;
-    if (number >= SOUND_COUNT || sound_enabled == 0)
+    if (number >= SOUND_COUNT || setup.sound == 0)
         return 0;
-    if (fx_device == 13)
+    if (setup.fx_device == NumSoundCards)
         return 0;
     handle = open_sound(sound_names[number], group_only);
     if (handle == -1) {

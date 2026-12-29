@@ -12,20 +12,15 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/SOUNDS.C
  */
-extern int music_device, music_error;
-extern unsigned char serial_game;
-extern short player_count;
-int music_shutdown_impl(void);
-#pragma aux music_shutdown_impl modify exact [eax]
-char *music_error_string(int);
-#pragma aux music_error_string parm [eax] modify exact [eax]
-void __cdecl setup_error(char *, ...);
-#pragma aux (__cdecl) setup_error modify exact [eax]
+#include "AUDIOCTL.H"
 
 void music_shutdown(void)
 {
     int status;
-    if (music_device == 13 || (serial_game && player_count > 1)) return;
-    status = music_shutdown_impl();
-    if (status != 0) setup_error(music_error_string(music_error));
+
+    if (setup.music_device == NumSoundCards || (serial_game && numplayers > 1))
+        return;
+    status = MUSIC_Shutdown();
+    if (status != MUSIC_Ok)
+        Error(MUSIC_ErrorString(MUSIC_ErrorCode));
 }

@@ -106,8 +106,12 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   exchange the waveform pointer at `[ebp-0x3c]` with the layer end
   pointer at `[ebp-0x34]`. All 41 object references match in order. Preserve
   the two-byte loop comparison and the packed 47-byte layer and 96-byte
-  sample headers when checking allocation. The loader and its 23 fixups
-  stay in the original member until the entire object matches.
+  sample headers. Following [LameDuke's stack layout analysis](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/CG95.md),
+  replay the Watcom 10.5 temporary sort before trying declaration orders.
+  The waveform pointer is a compiler temporary. A single added or removed
+  temporary cannot exchange just these two slots in this ordering.
+  Keep the loader and its 23 fixups in the original member until the entire
+  object matches.
 
 - **Gravis note-on**. Watcom 10.5 with `/5r /s /of+ /otxan /zl /d1`
   reproduces the other 28 [GF1NOTE procedures](../src/audio/gf1note.c).

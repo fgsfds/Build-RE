@@ -19,6 +19,8 @@ class GameLinkTests(TestCase):
         base = conventional.sources(mact=False)
         self.assertFalse(any(p.startswith(("GAME/", "GAME.")) for p in base))
         self.assertNotIn("file game\\", base["TRIAL.RSP"])
+        self.assertNotIn("#define TOOLKIT_ONLY", src["HOST.C"])
+        self.assertTrue(base["HOST.C"].startswith("#define TOOLKIT_ONLY\n"))
         recipe = src["GAME/MAKEFILE"].replace("&\n", " ")
         flags = recipe.split("CFLAGS = ", 1)[1].splitlines()[0].split()
         interpolation_flags = recipe.split("INTERFLAGS = ", 1)[1].splitlines()[0].split()
@@ -29,12 +31,16 @@ class GameLinkTests(TestCase):
         frame_flags = recipe.split("MCFRAME = ", 1)[1].splitlines()[0].split()
         targets = recipe.split("all : ", 1)[1].split(".SYMBOLIC")[0].split()
         lines = src["TRIAL.RSP"].splitlines()
+        self.assertIn("option caseexact", lines)
         self.assertCountEqual(targets, [n.lower() + ".obj" for n in game.SOURCES])
         self.assertEqual(len(set(game.SOURCES.values())), len(game.SOURCES))
         for tag, stem in game.SOURCES.items():
             path = "GAME/" + tag + ".C"
             self.assertEqual(src[path], (control.ROOT / "src" / (stem + ".c")).read_text())
             expected = {"DOINTER": interpolation_flags, "CDINT": interrupt_flags}.get(tag, flags)
+            if tag in ("SNDSTART", "SNDSTOP", "MUSSTART", "MUSSTOP", "SNDALLOC", "SNDFREE", "CFGDEFS"):
+                # WMAKE expands $< to all prerequisites, including the headers.
+                self.assertIn(f"    wcc386 {tag.lower()}.c $(CFLAGS) /fo=$@", recipe.splitlines())
             if tag.startswith("MC"):
                 command = "    wcc386 " + tag.lower() + ".c "
                 rule = next(line for line in recipe.splitlines() if line.startswith(command))
@@ -153,7 +159,7 @@ class GameLinkTests(TestCase):
         setup_fields = set()
         sites = {name: refs for name, _, _, refs in control.CODE}
         for unit in ("config_defaults", "read_setup", "write_setup", "read_keys",
-                     "music_startup", "sound_startup"):
+                     "startup", "game_exit", "load_sound", *control.AUDIO_CONTROL):
             bindings = control.C_SYMBOL_BINDINGS[unit]
             self.assertEqual(bindings["_setup"], (3, 0xC0050))
             self.assertIn(("cfgvars.h", "CFGVARS.H"), control.C_COMPILE_INCLUDE_FILES[unit])
@@ -163,6 +169,57 @@ class GameLinkTests(TestCase):
                 self.assertEqual(bindings["_players"], (3, 0x8BE10))
                 self.assertIn((7, 16, 3, 0x8BE10 + 0x55A), sites[unit].values())
         self.assertEqual(setup_fields, set(range(0xC0050, 0xC00BC, 4)))
+
+    def test_audio_driver_entries_and_memory_hooks(self):
+        placements = game.placements()
+        for tag, start, size, label in (
+                ("SNDSTART", 0x2B450, 285, "sound_startup_"),
+                ("SNDSTOP", 0x2B570, 44, "sound_shutdown_"),
+                ("MUSSTART", 0x2B59C, 163, "music_startup_"),
+                ("MUSSTOP", 0x2B640, 63, "music_shutdown_"),
+                ("SNDALLOC", 0x2B680, 32, "USRHOOKS_GetMem_"),
+                ("SNDFREE", 0x2B6A0, 14, "USRHOOKS_FreeMem_")):
+            self.assertEqual(placements[tag], (start, size))
+            game.check_entry(tag, [(0, label)], [])
+            with self.assertRaisesRegex(ValueError, "entries"):
+                game.check_entry(tag, [(0, label.upper())], [])
+
+    def test_audio_imports_resolve_in_both_directions(self):
+        from link_libraries import members
+        import mact_layout
+
+        audio = conventional.audio_layout_rows(partial=True)
+        drivers = dict(members((conventional.INPUTS / "rides-again/AUDIO_WF.LIB").read_bytes()))
+        objects = {tag: drivers[audio[tag]["member"]] for tag in ("MUSIC", "FX_MAN")}
+        row = mact_layout.layout_rows()["UTIL_LIB"]
+        objects["UTIL_LIB"] = dict(members(mact_layout.ARCHIVE.read_bytes()))[row["member"]]
+        objects["CFGSTATE"] = object()
+        read_section = game.link.read_section
+
+        def section(blob, index):
+            if blob is objects["CFGSTATE"]:
+                self.assertEqual(index, 4)
+                return b"", [], [(0x8C, "_serial_game")], []
+            return read_section(blob, index)
+
+        with patch.object(game.link, "read_section", section):
+            game.check_audio_imports(objects, audio)
+            for unit, symbol in (("sound_startup", "FX_SetupSoundBlaster_"),
+                                 ("music_startup", "_serial_game"),
+                                 ("music_shutdown", "_MUSIC_ErrorCode"),
+                                 ("sound_shutdown", "Error_"),
+                                 ("audio_get_memory", "SafeMalloc_"),
+                                 ("audio_free_memory", "SafeFree_")):
+                imports = control.C_SYMBOL_BINDINGS[unit]
+                obj, off = imports[symbol]
+                with patch.dict(imports, {symbol: (obj, off + 1)}), self.assertRaisesRegex(
+                        ValueError, "Wrong audio target"):
+                    game.check_audio_imports(objects, audio)
+            for tag in ("MULTIVOC", "MIDI", "GUSMIDI"):
+                bindings = audio[tag]["bindings"]
+                with patch.dict(bindings, {"USRHOOKS_FreeMem_": bindings["USRHOOKS_GetMem_"]}):
+                    with self.assertRaisesRegex(ValueError, "Wrong audio hook"):
+                        game.check_audio_imports(objects, audio)
 
     def test_memcheck_tree_entries_and_providers(self):
         for tag, symbol in (("MCCALL", "_handle_noop"), ("MCGUARD", "MC_USES_GUARDS"),
@@ -469,6 +526,8 @@ class GameLinkTests(TestCase):
                 for key in control.C_SYMBOL_BINDINGS[name]}
         # The data initializer at 0xad42c supplies one additional CODE reference.
         used.add("_handle_noop")
+        # The Apogee drivers import the two game memory hooks.
+        used.update(("USRHOOKS_GetMem_", "USRHOOKS_FreeMem_"))
         self.assertEqual({key for group in game.PROVIDERS.values() for key in group}, used)
 
     def test_packet_storage_is_shared_between_polling_and_playback(self):
@@ -823,6 +882,11 @@ class GameLinkTests(TestCase):
             with self.subTest(provider=provider), patch.dict(symbols, {provider: {}}):
                 with self.assertRaisesRegex(ValueError, "game provider"):
                     game.bind_imports(({}, symbols, exported))
+
+    def test_map_failure_identifies_the_first_linker_diagnostic(self):
+        for prefix in ("Warning!", "Error!"):
+            with self.assertRaisesRegex(ValueError, "duplicate provider MUSIC_Shutdown_"):
+                conventional.parse_map(f"header\n{prefix} duplicate provider MUSIC_Shutdown_\nError! other")
 
     def test_archive_members_do_not_become_native_contributions(self):
         text = r"""|   Memory Map   |

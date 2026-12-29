@@ -314,6 +314,23 @@ After linking, compare each Build data import with the original ENGINE
 binding. The [sound callback](../src/sound_callback.c) addresses sector
 `lotag` at offset 34 and uses the actor table shared with movement. The
 [lock reset](../src/clear_sound_locks.c) uses the same sample table.
+
+[Sound startup](../src/sound_startup.c) and [music startup](../src/music_startup.c)
+use the Apogee 1.1 headers. Both pass the seven fields of
+[the Blaster configuration](../src/cfgvars.h) on the stack by value.
+The FX driver receives the address of `sound_callback_`. Its unsigned tag
+is checked as a signed index before any array access. Check both shutdown
+paths against the same FX, MUSIC and MACT providers, including
+`_MUSIC_ErrorCode` in MUSIC data and the variadic `Error_` in UTIL_LIB.
+Use `option caseexact` in [the link response](../src/conventional/trial.rsp)
+to keep Deer's `music_shutdown_` distinct from `MUSIC_Shutdown_` in the
+driver. Otherwise WLINK issues W1027 and drops the second definition.
+
+The game supplies [USRHOOKS_GetMem](../src/audio_get_memory.c) and
+[USRHOOKS_FreeMem](../src/audio_free_memory.c) to MULTIVOC, MIDI and
+GUSMIDI. Check each driver binding against the two game entries. The
+hooks call MACT's `SafeMalloc_` and `SafeFree_`.
+
 The Build visibility routine `cansee_` supplies `can_see_`. The scope
 sprite initializer and the actor predicate are direct game providers.
 [Level tile selection](../src/cache_level_tiles.c) follows the engine's
@@ -465,9 +482,9 @@ Use all three kits with `--write` to refresh the joint WLINK report.
    them. Verify the uninitialized range, symbols and lack of relocations.
    Ignore WLINK's fill in this range. The exact build checks the 17 bytes
    against the original, including their zero values.
-   The [temporary host](../src/conventional/host.c) only
-   supplies an entry point and callbacks for this isolated link. Never run
-   this image.
+   The [temporary host](../src/conventional/host.c) supplies an entry
+   point and timer callback. Only the toolkit build without MACT and the
+   game uses the host's memory hooks. Never run this image.
 4. The [audio verifier](../tools/audio_layout.py) compares loaded sections,
    statics, public labels, externals and ordered OMF fixups. It resolves
    external declaration numbers to names. GUS debug information can reorder

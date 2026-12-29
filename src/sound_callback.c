@@ -15,11 +15,11 @@
 #include "SOUNDTBL.H"
 #include "MOTION.H"
 
-void sound_callback(int number)
+void sound_callback(unsigned long number)
 {
     int i, j, count;
-    /* Deer rejects invalid callbacks and has no negative lump-lock path. */
-    if (number < 0 || number >= SOUND_COUNT)
+    /* FX passes an unsigned tag. Deer checks it as a signed 32-bit index. */
+    if ((long)number < 0 || (long)number >= SOUND_COUNT)
         return;
     if (sounds[number].count > 0) {
         count = sounds[number].count;

@@ -12,10 +12,12 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/SOUNDS.C
  */
-void safe_free(void *);
-#pragma aux safe_free parm [eax] modify exact [eax]
-int audio_free_memory(void *pointer)
+#include "USRHOOKS.H"
+
+void SafeFree(void *);
+
+int USRHOOKS_FreeMem(void *pointer)
 {
-    safe_free(pointer);
-    return 0;
+    SafeFree(pointer);
+    return USRHOOKS_Ok;
 }
