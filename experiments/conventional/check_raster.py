@@ -13,10 +13,9 @@ CONTROL = '1d314188581fd026f2f451e5fe85b0ab01aa5d8fa59b20dd9a3b7a64d2d72b48'
 SCRATCH = {'_asm4': 0x286ab0, '_ebpbak': 0x286b3c, '_espbak': 0x286b2c}
 
 
-def check_raster(scope, positions, bound, demo):
-    """Check all operand addresses in each LE image and the call sites in WLINK."""
+def check_raster_fields(scope, base, refs, demo):
+    """Check the public entries, all self-modifying sites and the renderer imports."""
     size, count, fields, _, start = RASTER['raster']
-    base = positions['raster'] - 0x10000
     require(base % 16 == 0 and scope['segment']['attributes'] == 0x69, 'Raster paragraph alignment')
     public = {p['name']: p['offset'] for p in scope['symbols']}
     addresses = dict(FUNCTION_ADDRESSES, slopevlin2_=0x74ec0)
@@ -25,7 +24,8 @@ def check_raster(scope, positions, bound, demo):
     data = {**DATA_OFFSETS, **SCRATCH}
     imports = set()
     local = 0
-    for ref in bound['raster']:
+    for ref in refs:
+        require(not ref['relative'], 'Unexpected relative raster field')
         target = ref['target']
         if 'segment' in target:
             require(target['segment'] == scope['segment']['segment'] and 0 <= ref['addend'] < size and
@@ -36,7 +36,14 @@ def check_raster(scope, positions, bound, demo):
             require(ref['object'] == 2 and (not demo or ref['inferred_base'] == data[name]),
                     f'Raster data provider {name}')
             imports.add(name)
-    require((local, len(imports), len(bound['raster'])) == (277, 15, fields), 'Raster binding counts')
+    require((local, len(imports), len(refs)) == (277, 15, fields), 'Raster binding counts')
+    return public
+
+
+def check_raster(scope, positions, bound, demo):
+    """Check all operand addresses in each LE image and the call sites in WLINK."""
+    base = positions['raster'] - 0x10000
+    public = check_raster_fields(scope, base, bound['raster'], demo)
     if demo:
         return
     calls = []

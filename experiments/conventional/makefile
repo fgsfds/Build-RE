@@ -520,6 +520,7 @@ pcm.exe : pcmhost.obj pcm.lib pcm.rsp
 
 # Consecutive interpolation, presentation, audio, configuration and video.
 frontend : front.exe .SYMBOLIC
+frontail : front.exe frontail.exe .SYMBOLIC
 
 # GRAPH 10.5 imports _SetRows_ from its own setrowsr.
 !ifdef GRAPH100
@@ -696,9 +697,20 @@ front.lib : interp.obj intdraw.obj sttext.obj viewbdf.obj presgrp.obj &
            vidcfg.obj vidsetup.obj cdaudio.obj prestep.obj weapover.obj front.lst
     $(AR) front.lib /n /b @front.lst
 
-front.exe : setupdat.obj front.lib animdefs.obj ksqrt.obj getangle.obj mouse.obj &
-           vgapal.obj rtfmove.obj fronthst.obj rtstart.lib rtheap.lib rtprint.lib $(GRAPHDEP) front.rsp
+FRONTDEPS = setupdat.obj front.lib animdefs.obj ksqrt.obj getangle.obj mouse.obj &
+           vgapal.obj rtfmove.obj fronthst.obj rtstart.lib rtheap.lib rtprint.lib $(GRAPHDEP) frtunits.rsp
+
+front.exe : $(FRONTDEPS) front.rsp
     $(LD) $(GRAPHLIB) @front.rsp
+
+graster.obj : raster.asm
+    tasm /ml /dGRAPH_RASTER raster.asm,graster.obj
+
+rasdata.obj : rasdata.asm
+    tasm /ml rasdata.asm
+
+frontail.exe : $(FRONTDEPS) rasdata.obj graster.obj frontail.rsp
+    $(LD) $(GRAPHLIB) @frontail.rsp
 
 # Preserve the cross-function epilogues and switch table alignment.
 menus : menus.exe .SYMBOLIC

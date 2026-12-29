@@ -7,11 +7,17 @@
 ; The setup routines write the operands of the inner loops. Keep these
 ; labels in one paragraph-aligned segment and the data imports USE32.
 ; The linker must be able to relocate every operand, including stores
-; back into _TEXT. The code requires writable instruction memory.
+; back into this segment. The code requires writable instruction memory.
 
 .386P
+IFDEF GRAPH_RASTER
+; .model also opens _TEXT. Keep that empty segment from raising the
+; alignment of the CRT code when the rasterizer follows graph_text.
+_TEXT SEGMENT BYTE PUBLIC USE32 'CODE'
+ELSE
 ; Reserve paragraph alignment before .model chooses its dword default.
 _TEXT SEGMENT PUBLIC USE32 'CODE'
+ENDIF
 _TEXT ENDS
 
 .model flat
@@ -34,10 +40,19 @@ EXTRN _bufplce : near
 EXTRN _ebpbak : dword
 EXTRN _espbak : dword
 
+; The renderer host also supplies the unused legacy imports. Only
+; declare them there, since WLINK resolves every TASM EXTRN.
+IFNDEF GRAPH_RASTER
 EXTRN _pow2char : near
 EXTRN _pow2long : near
+ENDIF
 
+IFDEF GRAPH_RASTER
+RASTER_TEXT SEGMENT PARA PUBLIC USE32 'CODE'
+    ASSUME CS:RASTER_TEXT
+ELSE
 .code
+ENDIF
 
 ; Keep these four conditional branches in the six-byte near form.
 ; A single-pass TASM otherwise shortens them and inserts four NOPs.
@@ -1677,4 +1692,7 @@ endqrhline:
     pop ebp
     ret
 
+IFDEF GRAPH_RASTER
+RASTER_TEXT ENDS
+ENDIF
 END

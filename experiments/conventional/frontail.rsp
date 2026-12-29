@@ -1,0 +1,6 @@
+system dos4g
+name frontail.exe
+option verbose
+option map=frontail.map
+@frtunits.rsp
+file rasdata.obj,graster.obj

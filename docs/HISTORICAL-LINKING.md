@@ -487,6 +487,25 @@ bytes. For each gap, check the first address divisible by that alignment.
 | 0x6e78d | 1 | 2 | `error386` |
 | 0x73fe8 | 8 | 16 | Build `A.OBJ` |
 
+The [paired front-end link](../experiments/conventional/README.md#graphics-and-raster-alignment)
+reproduces the last gap with both real neighbors. TASM 3.1 emits the
+[renderer](../src/engine/raster.asm) as paragraph-aligned `RASTER_TEXT`.
+The [storage host](../experiments/conventional/rasdata.asm) opens an empty
+byte-aligned `graph_text` before archive selection. Its 15 storage
+definitions occupy 13,096 uninitialized bytes in a separate DGROUP
+segment. Raising the alignment of the shared `_TEXT` or appending these
+reservations to `_BSS` would disturb earlier contributions.
+
+WLINK 10.0 ends `graph_text` at CODE offset `0xc618` and starts the raster
+at `0xc620`. The 798 bytes from FDFS386 through DUMMYR and all eight
+zeros agree with the demo. No filler is assembled. The paired link
+retains all 2,189 front-end LE records in order. Three startup fields
+follow the new end of BSS and the extra CODE page advances the DATA
+page numbers by one. The 367 new raster fields include 277 references
+back into writable instructions. Both clean builds with each scroll
+compiler produced the [same image](../experiments/conventional/check_front_tail.py).
+This is subsystem evidence. The exact build still supplies the gap.
+
 In the placement controls, byte-aligned marker objects bracket the tested
 contribution. End the first marker at the same offset modulo 16 as the
 demo, then repeat with its end advanced past the gap. Check the public

@@ -5,6 +5,7 @@ import json
 from pathlib import Path, PureWindowsPath
 import re
 
+import check_front_tail
 import check_runtime_format
 import check_runtime_graphics
 import check_runtime_heap
@@ -83,7 +84,7 @@ ALIASES = {
     'set_cursor_enabled_': '_displaycursor_',
 }
 FRONT = Archive('front', UNITS, CRT, {'fronthst.obj': (491, 0x13d7a)}, (23, 336, 316),
-                direct=DIRECT, aliases=ALIASES)
+                direct=DIRECT, aliases=ALIASES, alias_files=('frtunits.rsp',))
 
 
 def initialized_data(stage, rekit, controls):
@@ -136,9 +137,12 @@ def internal_fields(info, demo, data_base):
 
 
 def verify(stage, rekit, reference, controls=None, *, crt=None, startup_control=None, heap_control=None,
-           graph_control=None, format_control=None, watcom95=False):
+           graph_control=None, format_control=None, watcom95=False, raster_tail=False):
     require(sha256(reference.read_bytes()).hexdigest() == DEMO, 'Unknown demo')
     image = stage / 'front.exe'
+    require((stage / 'front.rsp').read_text('ascii').splitlines() ==
+            ['system dos4g', 'name front.exe', 'option verbose', 'option map=front.map', '@frtunits.rsp'],
+            'Unexpected front-end link or alias response')
     key = sha256((stage / 'lib386/dos/clib3r.lib').read_bytes()).hexdigest()
     require(key in IMAGES, 'Unknown CLIB3R')
     header, records, digest, graph, data_base = IMAGES[key]
@@ -196,11 +200,15 @@ def verify(stage, rekit, reference, controls=None, *, crt=None, startup_control=
     if key == LEGACY:
         graphics = check_runtime_graphics.verify(stage, rekit, reference, controls, digest,
                                                  control=graph_control, watcom95=watcom95)
+    tail = None
+    if raster_tail or (stage / 'frontail.exe').exists():
+        require(key == LEGACY, 'The raster comparison needs a 10.0a stage')
+        tail = check_front_tail.verify(stage, rekit, reference, le)
     return dict(sha256=digest, records=records, unique_sites=records - 2, signature=signature,
                 code=sum(x[0] for x in UNITS.values()), publics=sum(x[1] for x in UNITS.values()),
                 absolute=sum(x[2] for x in UNITS.values()), relative=sum(x[3] for x in UNITS.values()),
                 runtime_members=len(CRT), startup=startup, heap=heap, formatting=formatting,
-                graphics_members=len(GRAPH), graphics=graphics, internal=len(fields),
+                graphics_members=len(GRAPH), graphics=graphics, raster_tail=tail, internal=len(fields),
                 linked=linked, demo=original)
 
 
@@ -217,19 +225,23 @@ if __name__ == '__main__':
     parser.add_argument('--compare-heap', type=Path, help='Control EXE linked without rtheap.lib')
     parser.add_argument('--compare-graph', type=Path, help='10.0a front-end EXE linked without rtgraph.lib')
     parser.add_argument('--watcom95', action='store_true', help='Verify the 9.5b scroll member')
+    parser.add_argument('--raster-tail', action='store_true', help='Require the paired GRAPH and raster link')
     args = parser.parse_args()
     results = verify(args.stage, args.rekit, args.reference, args.controls,
                      crt=args.compare_crt, startup_control=args.compare_startup, heap_control=args.compare_heap,
-                     graph_control=args.compare_graph, format_control=args.compare_format, watcom95=args.watcom95)
+                     graph_control=args.compare_graph, format_control=args.compare_format,
+                     watcom95=args.watcom95, raster_tail=args.raster_tail)
     if args.repeat:
         require(not args.stage.samefile(args.repeat), 'Choose a second stage')
         runtime = check_runtime_startup.MEMBERS + check_runtime_heap.MEMBERS + check_runtime_format.MEMBERS
         if results['graphics']:
             runtime += check_runtime_graphics.MEMBERS
-        for unit in (*UNITS, *DIRECT, *DATA, 'fronthst', *(name for name, _ in runtime)):
+        extra = ('graster', 'rasdata') if results['raster_tail'] else ()
+        for unit in (*UNITS, *DIRECT, *DATA, 'fronthst', *extra, *(name for name, _ in runtime)):
             name = unit + '.obj'
             require((args.stage / name).read_bytes() == (args.repeat / name).read_bytes(), f'{name} changed')
-        require(results == verify(args.repeat, args.rekit, args.reference, watcom95=args.watcom95),
+        require(results == verify(args.repeat, args.rekit, args.reference, watcom95=args.watcom95,
+                                  raster_tail=args.raster_tail),
                 'Changed front-end build')
         results['repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'front.lib')
         results['startup_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtstart.lib')

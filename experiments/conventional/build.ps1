@@ -33,8 +33,9 @@ $unit = switch ($Target) {
     'movement' { 'moveunit' }
 }
 $archiveOnly = $unit -or $Target -eq 'gamecore'
-if (($Target -eq 'render') -ne $PSBoundParameters.ContainsKey('Tasm')) {
-    throw 'Supply -Tasm with the path to Turbo Assembler 3.1 for the render target only.'
+$graphicsTail = $Target -eq 'frontend' -and $Watcom100a -and $PSBoundParameters.ContainsKey('Tasm')
+if (($Target -eq 'render' -or $graphicsTail) -ne $PSBoundParameters.ContainsKey('Tasm')) {
+    throw 'Supply -Tasm for render or optionally for frontend with -Watcom100a.'
 }
 if ($Watcom95 -and $Target -notin 'strings', 'streams' -and
         ($Target -ne 'frontend' -or -not $Watcom100a)) {
@@ -514,6 +515,7 @@ if ($Target -eq 'frontend') {
         'src/runtime/viewport_bitmap_size.c' = 'vpbits.c'
         'src/runtime/replace_graphics_palette.c' = 'palrepl.c'
         'experiments/conventional/front.rsp' = 'front.rsp'
+        'experiments/conventional/frtunits.rsp' = 'frtunits.rsp'
         'experiments/conventional/front.lst' = 'front.lst'
         'experiments/conventional/rtgraph.lst' = 'rtgraph.lst'
     }
@@ -1024,8 +1026,15 @@ if ($Target -eq 'collide') {
         'experiments/conventional/collide.rsp' = 'collide.rsp'
     }
 }
-if ($Target -eq 'render') {
+if ($Tasm) {
     Copy-PinnedInput $Tasm 'binw/tasm.exe' '80534cd6a1e2c2b4376ae3f21954c6dbfa77a6998d5e0bf8b8bee6153f3174ea'
+}
+if ($graphicsTail) {
+    $sources['src/engine/raster.asm'] = 'raster.asm'
+    $sources['experiments/conventional/rasdata.asm'] = 'rasdata.asm'
+    $sources['experiments/conventional/frontail.rsp'] = 'frontail.rsp'
+}
+if ($Target -eq 'render') {
     $sources = @{
         'src/engine/raster.asm' = 'raster.asm'
         'src/engine/nextpage.c' = 'page100.c'
@@ -1168,8 +1177,11 @@ $files = Get-ChildItem -LiteralPath $stage -File | Where-Object { $_.Extension -
 # WCC386 and TASM record local DOS file times in OMF dependency comments.
 # Normalize only these fresh source copies. Incremental edits keep their times.
 $sourceTime = [datetime]::new(2000, 1, 1, 12, 0, 0, [DateTimeKind]::Local)
-if ($Target -eq 'render') {
+if ($Tasm) {
     (Get-Item -LiteralPath (Join-Path $stage 'raster.asm')).LastWriteTime = $sourceTime
+}
+if ($graphicsTail) {
+    (Get-Item -LiteralPath (Join-Path $stage 'rasdata.asm')).LastWriteTime = $sourceTime
 }
 # The DOS build selects short include names. The alternate long forms in
 # those same sources must map to the very same staged files.
@@ -1391,7 +1403,7 @@ if ($Target -eq 'menus') {
     }
 }
 $dosPath = if ($legacyLink) { 'C:\BINW;C:\BINB;Z:\' } else { 'C:\BINW;Z:\' }
-$makeTarget = if ($SosLibrary) { 'pcmpair' } else { $Target }
+$makeTarget = if ($SosLibrary) { 'pcmpair' } elseif ($graphicsTail) { 'frontail' } else { $Target }
 if ($Watcom95) {
     # The front end already stages DOS/4GW. Keep the 10.5 compiler
     # environment unchanged when selecting the separate scroll compiler.
@@ -1472,10 +1484,11 @@ $log = Join-Path $stage 'build.log'
 if (Select-String -LiteralPath $log -Pattern '^\s*(warning|(?:fatal )?error)[(!:]|[1-9][0-9]* (?:warnings?|errors?)\b') {
     throw "Reported tool diagnostic. Inspect $log"
 }
-if ($Target -eq 'render') {
+if ($Tasm) {
+    $reports = if ($graphicsTail) { 2 } else { 1 }
     $assembly = Get-Content -LiteralPath $log
     foreach ($kind in 'Error', 'Warning') {
-        if (@($assembly -match "^$kind messages:\s+None\s*$").Count -ne 1) {
+        if (@($assembly -match "^$kind messages:\s+None\s*$").Count -ne $reports) {
             throw "Expected a clean Turbo Assembler report. Inspect $log"
         }
     }
@@ -1523,6 +1536,7 @@ $required = switch ($Target) {
                 'hit100.obj', 'inside.obj', 'clipline.obj', 'clbox.obj', 'updsect.obj', 'getangle.obj' }
     'game'    { 'interp.obj', 'intdraw.obj' }
 }
+if ($graphicsTail) { $required += 'frontail.exe', 'frontail.map', 'graster.obj', 'rasdata.obj' }
 if ($SosLibrary) { $required += 'pcmsos.exe', 'pcmsos.map' }
 foreach ($name in $required) {
     if (!(Get-Item -LiteralPath (Join-Path $stage $name)).Length) { throw "Empty build output $name" }

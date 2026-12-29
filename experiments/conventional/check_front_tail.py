@@ -1,0 +1,123 @@
+"""Verify the real GRAPH to A.ASM boundary in the optional paired front-end link."""
+import re
+
+from check_raster import RASTER, check_raster_fields
+from verify import report, require
+
+
+IMAGE = 'bef41d465d89b9445a139edf1bc9374e8db0121be04e9d9bad123d6f1c74b3eb'
+# All three operands in the startup code denote the end of DGROUP's BSS.
+BSS_END = {0x4d21, 0x4d9e, 0x4dd2}
+
+
+def storage(rekit, stage, image, link):
+    info = report(rekit, 'omf-storage', image, stage / 'rasdata.obj', '--wlink-map', link)
+    bounds = info['bounds']
+    module, = info['modules']
+    part, = module['contributions']
+    start = bounds['segments']['_BSS']['end']
+    end = bounds['end']
+    require(info['image_sha256'] == IMAGE and bounds['object'] == 2 and
+            set(bounds['segments']) == {'_BSS', 'RASTER_BSS'} and
+            (part['segment'], part['offset'], part['size']) == ('RASTER_BSS', start, end - start)
+            and end - start == info['bss_bytes'] == 13096 and not info['stack_bytes']
+            and not info['absolute_publics'], 'Unexpected renderer storage')
+    providers = {p['symbol']: p['offset'] for p in part['providers']}
+    require(len(providers) == len(set(providers.values())) == 15, 'Aliased renderer storage')
+    return start, end, providers
+
+
+def check_prefix(rekit, front, image, start, end, base, refs):
+    """The extra CODE page shifts the DATA page numbers, leaving the sites intact."""
+    original = report(rekit, 'relocs', front)
+    prior, raster = [], {}
+    for r in report(rekit, 'relocs', image):
+        if r['object'] == 1 and r['object_offset'] >= base:
+            raster[r['object_offset'] - base] = (r['target']['object'], r['target']['offset'])
+        else:
+            prior.append(r)
+    for r in original:
+        if r['object'] == 2:
+            r['page'] += 1
+        elif r['object_offset'] in BSS_END:
+            require(r['target'] == {'object': 2, 'offset': start}, 'Wrong original BSS end')
+            r['target']['offset'] = end
+    require(len(original) == 2189 and prior == original, 'Changed front-end LE records or order')
+    require(len(raster) == len(refs) and
+            raster == {r['site']: (r['object'], r['offset']) for r in refs}, 'Wrong raster LE fields')
+
+
+def verify(stage, rekit, reference, front_le):
+    front, image, link = stage / 'front.exe', stage / 'frontail.exe', stage / 'frontail.map'
+    require((stage / 'frontail.rsp').read_text('ascii').splitlines() ==
+            ['system dos4g', 'name frontail.exe', 'option verbose', 'option map=frontail.map',
+             '@frtunits.rsp', 'file rasdata.obj,graster.obj'], 'Unexpected raster link inputs')
+    le = report(rekit, 'le-summary', image)
+    require(not le['issues'] and le['sha256'] == IMAGE and
+            (le['header_offset'], le['objects'], le['pages'], le['records'], le['unique_sites'],
+             le['cross_page_sites']) == (10832, 2, 18, 2556, 2554, 2), 'Unexpected graphics tail image')
+    modules = re.compile(r'^Module: (.+)$', re.M)
+    expected = modules.findall((stage / 'front.map').read_text('ascii'))
+    at = next(i for i, row in enumerate(expected) if row.startswith('fronthst.obj(')) + 1
+    expected[at:at] = ['rasdata.obj(rasdata.asm)', 'graster.obj(raster.asm)']
+    listing = link.read_text('ascii')
+    require(modules.findall(listing) == expected, 'Front-end module selection or order changed')
+    start, end, providers = storage(rekit, stage, image, link)
+    size, count, fields, _, demo = RASTER['raster']
+    obj = stage / 'graster.obj'
+    args = (obj, '--segment', 'RASTER_TEXT')
+    linked = report(rekit, 'omf-candidates', image, *args, '--wlink-map', link,
+                    '--require-clean-map', '--require-all-members')
+    original = report(rekit, 'omf-candidates', reference, *args, '--compare-providers', image)
+    comparison = original['provider_comparison']
+    evidence = linked['wlink_map']
+    require(comparison['equal'] and comparison['control_sha256'] == IMAGE and
+            (comparison['external_names'], comparison['providers']) == (15, 15) and
+            (evidence['public_names'], evidence['referenced_names']) == (count, 15),
+            'Raster symbol providers changed')
+    for scan in (original, linked):
+        unit, = scan['inputs']
+        match, = unit['matches']
+        place, = match['placements']
+        segment, refs = match['segment'], place['bindings']
+        require(segment['size'] == size and match['literal_bytes'] == size - fields * 4,
+                'Wrong raster size')
+        scope = dict(segment=segment, symbols=match['publics'])
+        check_raster_fields(scope, place['offset'], refs, scan is original)
+        if scan is original:
+            require(place['address'] == demo, 'Wrong demo raster placement')
+        else:
+            base = place['offset']
+            require(place['wlink']['supported'] and
+                    all(providers.get(r['target']['external']) == r['inferred_base'] for r in refs
+                        if 'external' in r['target']), 'Wrong renderer BSS bindings')
+            check_prefix(rekit, front, image, start, end, base, refs)
+
+    code = re.findall(r'^(\w+)\s+CODE\s+0001:([\da-f]+)\s+([\da-f]+)\s*$',
+                      listing, re.M | re.I)
+    require([s[0] for s in code] == ['BEGTEXT', '_TEXT', 'graph_text', 'RASTER_TEXT'],
+            'Unexpected segment order')
+    stop = int(code[2][1], 16) + int(code[2][2], 16)
+    require((int(code[3][1], 16), int(code[3][2], 16)) == (base, size) and
+            base == (stop + 15) & ~15 and base - stop == 8, 'Unexpected GRAPH alignment')
+    prior = front.read_bytes()[front_le['layout']['data_pages_offset']:]
+    data = image.read_bytes()[le['layout']['data_pages_offset']:]
+    data_start = (stop + 4095) & ~4095
+    raster_end = (base + size + 4095) & ~4095
+    require(prior[data_start:] == data[raster_end:], 'Changed initialized front-end DATA')
+    cursor = 0
+    for site in sorted(BSS_END):
+        require(prior[cursor:site] == data[cursor:site] and
+                prior[site:site+4] == start.to_bytes(4, 'little') and
+                data[site:site+4] == end.to_bytes(4, 'little'), 'Unexpected startup change')
+        cursor = site + 4
+    require(prior[cursor:stop] == data[cursor:stop], 'Changed front-end CODE')
+    # FDFS386 through DUMMYR have no absolute relocations. Check the entire
+    # six-member suffix including relative jumps, then the native alignment.
+    demo_page = report(rekit, 'le-summary', reference)['layout']['data_pages_offset']
+    boundary = demo_page + demo - 0x10000
+    suffix = 76 + 430 + 132 + 60 + 86 + 14
+    require(data[stop:base] == bytes(8) and data[stop - suffix:base] ==
+            reference.read_bytes()[boundary - suffix - 8:boundary], 'Wrong GRAPH suffix or padding')
+    return dict(sha256=IMAGE, code=size, publics=count, records=le['records'], raster_fields=fields,
+                providers=len(providers), bss=end - start, native_padding=base - stop)

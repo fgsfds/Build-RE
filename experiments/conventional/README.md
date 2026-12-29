@@ -1662,6 +1662,27 @@ both CRT archives and the original library search. The historical
 [link comparison](../../docs/HISTORICAL-LINKING.md#source-built-graphics)
 records the provider and executable checks.
 
+### Graphics and raster alignment
+
+With 10.0a, add `-Tasm` pointing to the same TASM 3.1 as for `render`.
+WMAKE builds the ordinary front end and a second [link](frontail.rsp)
+with the same [objects and aliases](frtunits.rsp). Neither link uses the
+other executable as input. To include the optional 9.5b scroll member,
+add `-Watcom95 $kit95` to both builds and `--watcom95` to the check.
+
+```powershell
+$a = .\experiments\conventional\build.ps1 -Watcom $watcom -Target frontend -Watcom100a $old -Tasm $tasm
+$b = .\experiments\conventional\build.ps1 -Watcom $watcom -Target frontend -Watcom100a $old -Tasm $tasm
+python experiments/conventional/check_front.py $a $rekit --raster-tail --reference work/reference.exe --controls work/restoration-build --repeat $b
+```
+
+Use matching-decomp 2.5.258 or later for named BSS segments. The
+[check](check_front_tail.py) runs automatically when `frontail.exe`
+exists. `--raster-tail` also rejects a missing companion. This trial
+checks [the eight-byte alignment gap](../../docs/HISTORICAL-LINKING.md#zero-fill-between-code-contributions)
+and all raster operands. The separate renderer trial checks the 130
+call sites. The two trials cover the same 5,055 bytes.
+
 ## Linked menus and save slots
 
 WCC386 builds [text selection](../../src/fate/text_selection.c),
