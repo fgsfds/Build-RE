@@ -1,6 +1,6 @@
 # Conventional Watcom build
 
-The [makefile](makefile) builds twenty-eight DOS/4G targets.
+The [makefile](makefile) builds thirty DOS/4G targets.
 WCC386 and Turbo Assembler produce relocatable OMF objects. WLINK uses ordered
 response files to place them and emit the LE fixups. The build uses
 only source, the historical tools and the vendor runtime for the
@@ -23,7 +23,9 @@ the default for all three releases.
 | [Retail bubbles](bubbles.lnk) | 1,278 | 81 |
 | [September bubbles](bubsept.lnk) | 1,277 | 81 |
 | [Retail events](events.lnk) | 4,586 | 283 |
-| [Retail input and network](packets.lnk), excluding recording | 1,552 | 95 |
+| [US input and network](packets.lnk), excluding recording | 2,940 | 152 |
+| [Exhumed input and network](pkteu.lnk), excluding recording | 2,952 | 152 |
+| [September input and network](pktsept.lnk), excluding recording | 3,021 | 138 |
 | [September events](evsept.lnk) | 4,440 | 275 |
 | [Retail objects](objects.lnk) | 1,637 | 94 |
 | [September objects](objsept.lnk) | 2,023 | 119 |
@@ -40,9 +42,9 @@ the default for all three releases.
 | [September CD audio](cdsept.lnk) | 3,884 | 185 |
 | [Retail map](automap.lnk) | 2,133 | 71 |
 | [September map](mapsept.lnk) | 2,172 | 71 |
-| **US retail** | **73,774** | **2,939** |
-| **Exhumed retail** | **73,919** | **2,940** |
-| **September release** | **72,398** | **2,854** |
+| **US retail** | **75,162** | **2,996** |
+| **Exhumed retail** | **75,319** | **2,997** |
+| **September release** | **75,419** | **2,992** |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -63,7 +65,7 @@ files listed in [tools.json](tools.json) by basename, except for
 | `bubbles.exe` and `bubsept.exe` | `bubbles.c`, `build95.h`, `anims.h` | [bubbles.lnk](bubbles.lnk), [bubsept.lnk](bubsept.lnk), [bubtest.c](bubtest.c), `H\stdio.h`, `clib3r.lib` |
 | `events.exe` and `evsept.exe` | `runlist.c`, `runlist.h`, `channel.h`, `switch.c`, `switch.h`, `sound.h`, `build95.h`, `player.h`, `status.h` | [events.lnk](events.lnk), [evsept.lnk](evsept.lnk), [evtest.c](evtest.c), `H\stdarg.h`, `clib3r.lib` |
 | `objects.exe` and `objsept.exe` | `object.c`, `object.h`, `build95.h`, `player.h`, `channel.h`, `sound.h` | [objects.lnk](objects.lnk), [objsept.lnk](objsept.lnk), [objtest.c](objtest.c), `H\stdarg.h`, `clib3r.lib` |
-| `packets.exe` | `input.c`, `net.c`, `record.c`, `input.h`, `net.h`, `player.h`, `status.h`, `record.h`, `save.h`, `build95.h` | [packets.lnk](packets.lnk), [pkttest.c](pkttest.c), `H\string.h`, `H\stdio.h`, `clib3r.lib` |
+| `packets.exe`, `pkteu.exe`, `pktsept.exe` | `input.c`, `net.c`, `record.c`, `input.h`, `net.h`, `player.h`, `status.h`, `record.h`, `save.h`, `build95.h`, `keyboard.h` | [packets.lnk](packets.lnk), [pkteu.lnk](pkteu.lnk), [pktsept.lnk](pktsept.lnk), [pkttest.c](pkttest.c), `H\string.h`, `H\stdio.h`, `H\stdarg.h`, `clib3r.lib` |
 | `frames.exe` | `sequence.c`, `trigdat.c`, `sequence.h`, `trigdat.h`, `sound.h`, `build95.h` | [frames.lnk](frames.lnk), [sqtest.c](sqtest.c), `clib3r.lib` |
 | `controls.exe` | `keyboard.c`, `keyboard.h`, `control.c`, `control.h` | [controls.lnk](controls.lnk), [ktest.c](ktest.c), `H\dos.h`, `H\i86.h`, `H\conio.h`, `clib3r.lib` |
 | `automap.exe`, `mapsept.exe` | `map.c`, `build95.h`, `buildaux.h`, `player.h` | [automap.lnk](automap.lnk), [mapsept.lnk](mapsept.lnk), [mtest.c](mtest.c), `clib3r.lib` |
@@ -77,7 +79,7 @@ files listed in [tools.json](tools.json) by basename, except for
 | `hmi.exe` | `ipx.c`, `ipx_mono.c`, `vinit.c`, `vdata.c`, `profile.c`, `netbios.c`, `netnow.c`, `hmiini.h`, `hminet.h`, `hmiregs.h`, `hmisos.h` | [hmi.lnk](hmi.lnk), [hmitest.c](hmitest.c), [netasm.asm](netasm.asm), `H\dos.h`, `H\i86.h`, `H\stdio.h`, `clib3r.lib`, Turbo Assembler 3.1 `TASM.EXE` |
 
 Copy the [verified vendor library](../../docs/RUNTIME-CONST-ALIGNMENT.md#archived-declarations-and-complete-contents)
-as `clib3r.lib` for the twenty-seven runnable targets. Copy their Watcom 10.0 GA
+as `clib3r.lib` for the twenty-nine runnable targets. Copy their Watcom 10.0 GA
 headers and the assembler for the engine and HMI targets by basename. Mount the isolated directory as drive
 C in [DOSBox Staging](../../docs/RESTORATION-WORKFLOW.md#compiler-environment).
 Run the desired WMAKE command after setting the environment.
@@ -97,6 +99,8 @@ wmake -h evsept.exe
 wmake -h objects.exe
 wmake -h objsept.exe
 wmake -h packets.exe
+wmake -h pkteu.exe
+wmake -h pktsept.exe
 wmake -h frames.exe
 wmake -h scripts.exe
 wmake -h controls.exe
@@ -140,6 +144,8 @@ python -B tools/check_events_link.py --target evsept --build "work/evsept-$fresh
 python -B tools/check_objects_link.py --build "work/objects-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_objects_link.py --target objsept --build "work/objsept-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_packets_link.py --build "work/packets-$fresh" --watcom $watcom --dosbox $dosbox --run-test
+python -B tools/check_packets_link.py --target pkteu --build "work/pkteu-$fresh" --watcom $watcom --dosbox $dosbox --run-test
+python -B tools/check_packets_link.py --target pktsept --build "work/pktsept-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_scripts_link.py --build "work/scripts-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_controls_link.py --build "work/controls-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_frames_link.py --build "work/frames-$fresh" --watcom $watcom --dosbox $dosbox --run-test
@@ -283,18 +289,32 @@ the September pause behavior, radial damage and list cleanup. Only the
 driver supplies the sample world, sound and status callbacks and dispatch
 table. The two counters and both switch pools come from [switch.c](../../src/c/switch.c).
 
-The [packet checker](../../tools/check_packets_link.py) verifies the retail
-input module, nine network functions and the complete recording module.
-It checks 2,189 bytes, 137 native records, 34 calls and three tail jumps.
-Every tail jump must reach its declared public entry exactly. The 637
-recording bytes and 42 records already appear in the replay target.
+### Packet handling
 
-The [driver](pkttest.c) exercises button selection, waits, duplicate packet
-suppression, in-memory recording and playback, synchronization packets,
-acknowledgements, move counter wraparound and disconnects. It captures
-the transport calls locally. Its stack test starts with one entry already
-present because the retail slot at index zero starts 11 bytes before the
-public symbol. Both retail functions are compared in full.
+The [packet checker](../../tools/check_packets_link.py) checks the
+input, network and recording objects in their original release profiles.
+All three programs include 637 recording bytes and 42 relocations
+already counted in the replay target. Each of the three tail jumps
+must reach its declared public entry.
+
+| Image | Verified bytes | Native LE records | Calls |
+| --- | ---: | ---: | ---: |
+| `packets.exe` | 3,577 | 194 | 70 |
+| `pkteu.exe` | 3,589 | 194 | 70 |
+| `pktsept.exe` | 3,658 | 180 | 82 |
+
+The [driver](pkttest.c) uses memory buffers and a simulated clock for
+packet transfers. It checks framing, checksums, retries, acknowledgements,
+timeouts, diagnostic output, initialization and shutdown. September also
+reads a serial packet from a local array. Exhumed checks the single-node
+shortcut. No network, serial device or game is involved.
+
+The tests retain input stacking, recording and playback, controls,
+counter wraparound and disconnect checks where applicable. The first
+retail stack slot starts 11 bytes before the public symbol, so its test
+starts with one entry present. September uses slot zero directly.
+
+### Calendar and other subsystems
 
 The [calendar checker](../../tools/check_calendar_link.py) verifies all
 four [calendar modules](../../docs/C-RESTORATION-PROGRESS.md#calendar-and-time)
@@ -510,7 +530,7 @@ They are test dependencies only.
 
 ## Runtime and layout
 
-The twenty-seven standalone tests link Watcom's `clib3r.lib` conventionally.
+The twenty-nine standalone tests link Watcom's `clib3r.lib` conventionally.
 The CRT supplies `_cstart_` and a 4 KiB stack. Only the matching instructions
 in the first table receive credit. The [full builds](../../docs/C-RESTORATION-PROGRESS.md#measured-coverage)
 consume no precompiled code.
@@ -526,7 +546,9 @@ consume no precompiled code.
 | `evsept.exe` | 14,227 | 4,979 | 3,019 | 6,229 |
 | `objects.exe` | 10,444 | 1,637 | 2,752 | 6,055 |
 | `objsept.exe` | 11,100 | 2,023 | 3,023 | 6,054 |
-| `packets.exe` | 14,239 | 2,189 | 2,403 | 9,647 |
+| `packets.exe` | 20,925 | 3,577 | 4,760 | 12,588 |
+| `pkteu.exe` | 21,037 | 3,589 | 4,867 | 12,581 |
+| `pktsept.exe` | 17,119 | 3,658 | 3,777 | 9,684 |
 | `frames.exe` | 13,603 | 2,288 | 2,205 | 9,110 |
 | `controls.exe` | 16,468 | 4,540 | 1,411 | 10,517 |
 | `automap.exe` | 9,828 | 2,133 | 1,638 | 6,057 |
@@ -550,7 +572,7 @@ contributions with the map, checks symbolic call destinations and validates
 the LE sites, classes, widths, targets and signed addends. Compact DGROUP
 placements can shorten the stored target field to 16 bits. The relocated
 operand is still 32 bits. The C verifier independently checks each release's
-original field widths and addresses. All twenty-eight targets use two LE objects.
+original field widths and addresses. All thirty targets use two LE objects.
 The full releases require three, including the real-mode handler.
 
 Independent fresh builds reproduced these complete files. OMF dependency
@@ -568,7 +590,9 @@ timestamps and record checksums can vary.
 | `evsept.exe` | 35,070 | `b9da87d01430a5f832907ca014ae191ff1527060ed01d9771e36d8ce77bc54f0` |
 | `objects.exe` | 29,306 | `966f0886d4a0673f9d50b38574d9fd2e6d6953b3bffec1a0bcc4de70135fec9b` |
 | `objsept.exe` | 30,054 | `d8af5e30ecd9ca9394474fa506fb91f1b3d432802ca8f6d8bfe54124be7b37a2` |
-| `packets.exe` | 33,462 | `fec3abc16a0b334c9aed6d9bfce080f11a7f69cb52f47ca280b1057ecec6efce` |
+| `packets.exe` | 45,188 | `e20a2d974358680c40ca5f7d2ad882647948ab480b72c7a63e7731d9972c3dc8` |
+| `pkteu.exe` | 45,268 | `245877790adeaa8da271c1ca451a066bd49fc486bde661b930227c1fbc07b74f` |
+| `pktsept.exe` | 39,602 | `315a560bee9df0a1d65345a1f7f1783158e54390b992fa392f32a525d8660643` |
 | `frames.exe` | 45,194 | `fed42f24b9db19aef1018cd007f3818fc6754d738cd905abe343293a01d7f8a3` |
 | `controls.exe` | 37,950 | `94e3ef4c7f6c179eef71331a10b6f277878ced22ed25b4269f316da023e51d37` |
 | `automap.exe` | 26,906 | `184a64de9d7bcfaf761b86876e361931f7d89e20df6778091c1823fde953ac8e` |

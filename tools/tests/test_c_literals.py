@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import c_literals as literals
+import c_restoration as restoration
 from c_restoration import RELEASE_DEFINES, load_manifest, restored_debug
 
 
@@ -73,6 +74,56 @@ class LiteralTests(unittest.TestCase):
             for incomplete in (b"YES\0", b"YES\0NO!\0", data + b"\0"):
                 with self.assertRaises(ValueError):
                     self.resolve(incomplete, offsets=(8, 12))
+
+    def test_selected_strings_keep_all_owned_duplicates_and_reference_counts(self):
+        # Two selected strings surround a field used by unselected code.
+        # The same text in another module cannot change the selection.
+        catalog = {b"A\0": (0, 8, 12), b"B\0": (10,), b"C\0": (14,)}
+
+        def verify(data=b"A\0A\0C\0", targets=(12, 8, 14, 8), uses=(2, 0, 4, 0), site=1):
+            return literals.ordered_literals("sample", self.debug, site, 1, data, targets, uses)
+
+        with patch.object(literals, "literal_index", return_value=catalog):
+            self.assertEqual(verify(), {0: 8, 2: 12, 4: 14})
+            for changes in (dict(data=b"A\0C\0A\0"), dict(data=b"A\0A\0C\0\0"),
+                            dict(data=b"A\0"), dict(data=b"A\0", targets=(8,), uses=(0,)),
+                            dict(uses=(0, 0, 4, 0)), dict(uses=(0, 2, 4, 1)),
+                            dict(uses=(0, 2, 4)), dict(targets=(8, 10, 12, 14)),
+                            dict(site=21)):
+                with self.subTest(**changes), self.assertRaises(ValueError):
+                    verify(**changes)
+
+    def test_swapped_identical_references_fail_even_with_the_same_use_counts(self):
+        self.debug.globals = [(0, 1, 1, 0, b"one_"), (8, 1, 1, 0, b"two_")]
+        tables = dict(debug=self.debug, offset=0, expected_size=20,
+                      descriptors={0: (7, 0, 3, 8), 4: (7, 0, 3, 12), 8: (7, 0, 3, 10)})
+        unit = dict(functions=["one_"])
+        fixes = [SimpleNamespace(segment=1, offset=i, target=(0, 2), frame=(1, 1),
+                                 relative=False, location=9, width=4, displacement=0) for i in (0, 4)]
+        catalog = {b"A\0": (0, 8, 12), b"B\0": (10,)}
+        for first, second in ((0, 2), (2, 0)):
+            code = bytearray(first.to_bytes(4, "little") + second.to_bytes(4, "little"))
+            secs = [None, dict(cls="CODE", name="_TEXT", data=code),
+                    dict(cls="DATA", name="CONST", data=b"A\0A\0")]
+            with patch.object(literals, "literal_index", return_value=catalog):
+                tables["ordered_literals"] = restoration._verify_literal_order(
+                    unit, "sample", tables, secs, 1, fixes,
+                )
+            sites = set()
+
+            def apply():
+                for f in fixes:
+                    restoration._apply_code_fixup(
+                        code, f, 1, secs, 0, tables, (), "test", "sample", sites,
+                    )
+
+            if first:
+                with self.assertRaisesRegex(ValueError, "LE target mismatch"):
+                    apply()
+            else:
+                apply()
+                self.assertEqual(sites, {0, 4})
+                self.assertEqual(code, b"\x08\0\0\0\x0c\0\0\0")
 
     def test_cache_diagnostics_keep_distinct_targets(self):
         message = b"Not enough memory for file grouping system\n\0"

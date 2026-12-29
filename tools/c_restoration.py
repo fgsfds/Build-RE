@@ -26,7 +26,7 @@ from build_powerslave import TARGETS, assemble, assemble_spans, select_nasm
 import audio_random_data
 import c_inline
 from c_inline import has_inline_asm
-from c_literals import module_at, resolve_literal
+from c_literals import module_at, ordered_literals, resolve_literal
 from c_storage import callback_targets, verify_storage, verify_table
 import hmi_debug
 from le import PAGE
@@ -390,6 +390,30 @@ def local_targets(debug, owner, sections, code_idx, definitions, externals, indi
     return resolved
 
 
+def _verify_literal_order(unit, release, tables, secs, code_idx, fixups):
+    """Authenticate the selected module strings before checking each LE target."""
+    if tables["descriptors"] is None or "verified_bases" in tables:
+        raise ValueError("Ordered literals require independent LE records and one storage mode")
+    offset, size = tables["offset"], tables["expected_size"]
+    entries = code_entries(tables["debug"], offset, size)
+    selected = resolve_functions_for_release(unit, release)
+    ranges = [(start, _next_boundary(entries, start, size)) for start, name in entries
+              if selected is None or name in selected]
+    targets = [value for site, (_, _, obj, value) in tables["descriptors"].items()
+               if obj == 3 and any(lo <= site < hi for lo, hi in ranges)]
+    index, = [i for i, s in enumerate(secs) if s and s["name"] == "CONST" and s["cls"] == "DATA"]
+    uses = []
+    for f in fixups:
+        if f.segment == index:
+            raise ValueError("Fixup in ordered literal storage")
+        if f.target == (0, index):
+            if f.segment != code_idx or f.relative or f.location != 9 or f.width != 4:
+                raise ValueError("Expected a 32-bit CODE reference to ordered literals")
+            uses.append(unpack_from("<i", secs[code_idx]["data"], f.offset)[0] + f.displacement)
+    return {index: ordered_literals(release, tables["debug"], offset, size,
+                                    secs[index]["data"], targets, uses)}
+
+
 def _object_tables(blob, unit, release, target_info, release_spans, debug):
     local_publics = []
     secs, pubs = read_object(blob, local_publics=local_publics)
@@ -420,6 +444,10 @@ def _object_tables(blob, unit, release, target_info, release_spans, debug):
         tables["verified_bases"] = verify_table(
             debug, release_spans, tables["offset"], secs, read_fixups(blob),
             storage_records(release, target_info.get("loader"), target_info.get("data_start")),
+        )
+    if unit.get("verify_literal_order"):
+        tables["ordered_literals"] = _verify_literal_order(
+            unit, release, tables, secs, code_idx, read_fixups(blob),
         )
     demand = {}
     if "/d2" in unit.get("flags", "").split():
@@ -483,8 +511,13 @@ def _apply_code_fixup(code, fixup, code_idx, secs, offset, tables, exts, unit_na
         absolute(base + addend, 3)
         return
     if method == 0 and secs[idx] and secs[idx]["cls"] == "DATA":
-        target = resolve_literal(release, tables["debug"], offset + site, secs[idx], addend,
-                                 verified_base=tables.get("verified_bases", {}).get(idx))
+        if idx in tables.get("ordered_literals", {}):
+            target = tables["ordered_literals"][idx].get(addend)
+            if target is None:
+                raise ValueError(f"{unit_name}: invalid ordered literal start")
+        else:
+            target = resolve_literal(release, tables["debug"], offset + site, secs[idx], addend,
+                                     verified_base=tables.get("verified_bases", {}).get(idx))
         absolute(target, 3)
         return
     if method != 2:

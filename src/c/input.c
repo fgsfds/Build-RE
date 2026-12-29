@@ -142,6 +142,45 @@ void GetLocalInput(void) {
 void GetModemInput(void) {
 }
 
+#ifdef RELEASE_SEPT
+extern int kbhit(void);
+extern int getch(void);
+
+void SyncUp(void) {
+    short ready[INPUT_PLAYERS];
+    unsigned char data[512];
+    int i;
+    short type, node;
+    NetMono("Syncing...\n");
+    for (i = 0; i < nTotalPlayers; i++) {
+        if (PlayerList[i].someNetVal == -4) {
+            NetMonoValue("Sending NET_SYNC to node %d\n", i);
+            /* As in the NAK and goodbye calls, the body byte is unspecified. */
+            SendToNode(i, 64, data, 1);
+            ready[i] = 0;
+        } else {
+            ready[i] = 1;
+        }
+    }
+    i = nNetPlayerCount;
+    NetMonoValue("Waiting for NET_SYNC signal from %d nodes...\n", i);
+    while (i) {
+        type = GetPacket(data, sizeof(data));
+        node = type & 15;
+        type &= 0xf0;
+        if ((int)type == 64) {
+            NetMonoValue("Received NET_SYNC from node %d\n", node);
+            if (!ready[node]) {
+                i--;
+                ready[node] = 1;
+            }
+        } else if (kbhit() && getch() == 27) {
+            break;
+        }
+    }
+}
+#endif
+
 void BackupInput(void) {
     memcpy(&sLastInput, &sPlayerInput[nLocalPlayer], sizeof(sLastInput));
 }

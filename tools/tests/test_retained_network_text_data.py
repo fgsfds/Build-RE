@@ -1,4 +1,4 @@
-"""Verified net.c DumpHexData_ and LocateNodes_ literals."""
+"""Verified net.c DumpRecData_ and InitNet_ literals."""
 from copy import deepcopy
 from hashlib import sha256
 import json

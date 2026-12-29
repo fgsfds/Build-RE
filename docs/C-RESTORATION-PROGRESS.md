@@ -9,27 +9,27 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 101,513 | 106,268 | 100,115 |
-| ASM to reconstruct | 330,259 | 329,756 | 326,498 |
+| Restored C | 102,901 | 107,668 | 102,114 |
+| ASM to reconstruct | 328,871 | 328,356 | 324,499 |
 | ASM to keep | 15,111 | 15,113 | 15,111 |
-| WMAKE / WLINK | 73,774 | 73,919 | 72,398 |
+| WMAKE / WLINK | 75,162 | 75,319 | 75,419 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **77.018% remains in assembly**
+Across all 1,339,744 instruction bytes, **76.661% remains in assembly**
 including inline code. The retained assembly total includes 815 inline bytes in
 each PowerSlave release and 817 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
-WMAKE / WLINK measures the overlapping share verified by the [twenty-eight
+WMAKE / WLINK measures the overlapping share verified by the [thirty
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 2,939 for US retail, 2,940 for Exhumed
-and 2,854 for September. [CD audio](#cd-audio) has a separate program
-for each release. The bubble, calendar, engine, event, map, object and
-stream programs each cover two profiles.
+The native relocation counts are 2,996 for US retail, 2,997 for Exhumed
+and 2,992 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
+each have a separate program for every release. The bubble, calendar,
+engine, event, map, object and stream programs each cover two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings).
-Of the 220,091 bytes across the releases, 207,633 also count toward C.
+Of the 225,900 bytes across the releases, 213,442 also count toward C.
 The 12,458 remaining bytes comprise 9,951 bytes of retained Build
 rasterizer assembly, 639 bytes of HMI interrupt helpers,
 1,494 inline engine bytes, 366 inline map bytes, six bytes from Watcom
@@ -63,15 +63,16 @@ builds still use the assembly versions.
 ### Comparing the C verifier
 
 The [C verifier](../tools/c_restoration.py) checks 113 units. In all three
-releases, 67 match as whole CODE modules. The retail input modules also match in full.
+releases, 67 match as whole CODE modules. The retail input modules
+and the September network module also match in full.
 Exhumed additionally matches the complete `prtf` and `efgfmt` units.
 Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 103,128 | 445,051 | 101,513 |
-| Exhumed EU retail | 107,885 | 449,309 | 106,268 |
-| September 24 modified | 101,730 | 439,915 | 100,115 |
+| PowerSlave US retail | 104,516 | 445,051 | 102,901 |
+| Exhumed EU retail | 109,285 | 449,309 | 107,668 |
+| September 24 modified | 103,729 | 439,915 | 102,114 |
 
 The verifier counts the union of the matched spans. In each release
 800 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -696,10 +697,35 @@ a CD drive.
 
 ## Input and packet handling
 
-Both retail releases match all 15 functions in [input.c](../src/c/input.c)
-as one 1,175-byte module with 77 LE records. September matches 14 functions,
-1,022 bytes and 67 records. Its separate synchronization and update loops
-remain in [assembly](../src/input_early.asm).
+The [input](../src/c/input.c) and [network](../src/c/net.c) modules use
+the same C sources across releases. All counts exclude the separate
+recording module.
+
+| Release | Input functions | Input bytes | Network functions | Network bytes | Combined LE records |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| PowerSlave US | 15/15 | 1,175 | 18/20 | 1,765 | 152 |
+| Exhumed EU | 15/15 | 1,175 | 18/20 | 1,777 | 152 |
+| September | 15/16 | 1,263 | 15/15 | 1,758 | 138 |
+
+September includes the 241-byte synchronization routine. Its
+[input update loop](../src/input_early.asm) remains in assembly.
+The two retail gaps are the 275-byte broadcast handler and the
+1,715-byte network update loop. Exhumed skips discovery for one node.
+Its initialization routine takes 12 more bytes than the US version.
+
+The ten-byte header has four transport bytes, two copies of the
+command and node byte, a length and a checksum. Retail sets the low
+bit on each input byte before accumulating the checksum. September
+also supports serial I/O and passes a fixed 32-byte block to HMI.
+The original early senders leave some bytes unspecified, including
+the one-byte control payload. The [offline tests](../experiments/conventional/README.md#packet-handling)
+use synthetic data and read only the defined fields.
+
+The host and client timeout prompts have identical text at distinct
+addresses. The verifier matches the complete ordered object string
+section against all fields referenced by the selected functions.
+It checks each copy's use count and then the LE target at each site.
+The four messages owned by the missing update loop supply no object bytes.
 
 Retail stores a 21-byte payload at a 32-byte stride, starting 11 bytes
 before the stack symbol. September uses 32-byte copies, a separate packet

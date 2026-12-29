@@ -1,4 +1,4 @@
-"""Verified net.c DumpHexData_ and LocateNodes_ format/separator literals."""
+"""Verified net.c DumpRecData_ and InitNet_ format/separator literals."""
 from dataclasses import dataclass
 from hashlib import sha256
 from struct import pack
@@ -6,9 +6,9 @@ from struct import pack
 from pointer_bank_data import RELEASES, require
 
 DECLARATIONS = (
-    ('network_hex_dump_dot', 'net.c', 'DumpHexData_', '.'),
-    ('network_hex_dump_char_format', 'net.c', 'DumpHexData_', '%c'),
-    ('network_locate_double_newline', 'net.c', 'LocateNodes_', '\n\n'),
+    ('network_hex_dump_dot', 'net.c', 'DumpRecData_', '.'),
+    ('network_hex_dump_char_format', 'net.c', 'DumpRecData_', '%c'),
+    ('network_locate_double_newline', 'net.c', 'InitNet_', '\n\n'),
 )
 ORIGINS = dict(zip(RELEASES, (
     (13320, 13322, 13959),

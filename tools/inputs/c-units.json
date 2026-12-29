@@ -158,6 +158,7 @@
           "ClearSpaceBar_",
           "GetLocalInput_",
           "GetModemInput_",
+          "SyncUp_",
           "BackupInput_",
           "SendInput_",
           "SendToUnAckd_",
@@ -789,29 +790,48 @@
       },
       "functions": {
         "powerslave-us-retail": [
+          "DumpRecData_",
+          "DumpHexData_",
           "SendACK_",
           "SendGoodbye_",
+          "GetChecksum_",
           "AbortNetworkPlay_",
           "ClearPlayerInput_",
           "ResetCommTimeout_",
+          "DoHostTimeoutQuery_",
+          "DoTimeoutQuery_",
+          "IncrementPacketProbs_",
+          "SendToNode_",
           "GetHeader_",
           "GetBlock_",
+          "MyGetPacket_",
           "GetExtraPackets_",
-          "UnInitNet_"
+          "UnInitNet_",
+          "InitNet_"
         ],
         "exhumed-eu-retail": [
+          "DumpRecData_",
+          "DumpHexData_",
           "SendACK_",
           "SendGoodbye_",
+          "GetChecksum_",
           "AbortNetworkPlay_",
           "ClearPlayerInput_",
           "ResetCommTimeout_",
+          "DoHostTimeoutQuery_",
+          "DoTimeoutQuery_",
+          "IncrementPacketProbs_",
+          "SendToNode_",
           "GetHeader_",
           "GetBlock_",
+          "MyGetPacket_",
           "GetExtraPackets_",
-          "UnInitNet_"
-        ],
-        "powerslave-1996-09-24-modified": []
-      }
+          "UnInitNet_",
+          "InitNet_"
+        ]
+      },
+      "per_release": true,
+      "verify_literal_order": true
     },
     {
       "name": "config",

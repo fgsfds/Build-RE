@@ -1,7 +1,8 @@
 """Resolve OMF strings and fixed tables by content and Watcom module for verification."""
-from collections import defaultdict
+from collections import Counter, defaultdict
 from functools import lru_cache
 
+import crossversion_debug_data
 import diagnostics_state_data
 import file_input_data
 import keyboard_names
@@ -9,6 +10,8 @@ import miles_debug_data
 import miles_protocol_data
 import plain_text_data
 import remaining_literal_data
+import retained_network_text_data
+import september_net_diagnostics
 import session_text_data
 import slot_control_data
 import variant_state_data
@@ -35,6 +38,10 @@ def literal_index(release):
         addresses[field.body].append(field.offset)
     for item in (
         *remaining_literal_data.literals(release, "asciiz"),
+        *crossversion_debug_data.debug_fields(release),
+        *retained_network_text_data.network_text_fields(release),
+        *september_net_diagnostics.diagnostic_fields(release),
+        *session_text_data.fields(release, "september_net_prompt_fields").values(),
         *diagnostics_state_data.diagnostics(release),
         *file_input_data.fields(release, "file_util_fields"),
         *miles_debug_data.fields(release).values(),
@@ -65,6 +72,40 @@ def module_at(debug, selector, site, size):
     if len(owners) != 1:
         raise ValueError(f"Expected one module for object {selector} at {site:#x}")
     return owners[0]
+
+
+def ordered_literals(release, debug, code_start, code_size, data, targets, uses):
+    """Prove the entire unpadded CONST emitted for selected public functions.
+
+    The original storage can include intervening strings used by code still in
+    assembly. Keep every occurrence of a selected value within this module.
+    LE operands select *fields*, never their positions in the compiler output.
+    """
+    owner = module_at(debug, 1, code_start, code_size)
+    targets = Counter(targets)
+    fields = {}
+    for value, origins in literal_index(release).items():
+        if targets.keys().isdisjoint(origins):
+            continue
+        for origin in origins:
+            if module_at(debug, 3, origin, len(value)) != owner:
+                continue
+            if origin not in targets or origin in fields:
+                raise ValueError("Incomplete or ambiguous original literal sequence")
+            fields[origin] = value
+
+    ordered = {}
+    cursor = 0
+    for origin, value in sorted(fields.items()):
+        if data[cursor:cursor + len(value)] != value:
+            raise ValueError("Wrong ordered CONST contents")
+        ordered[cursor] = origin
+        cursor += len(value)
+    if not ordered or cursor != len(data):
+        raise ValueError("Wrong ordered CONST extent")
+    if Counter(uses) != Counter({pos: targets[origin] for pos, origin in ordered.items()}):
+        raise ValueError("Wrong ordered CONST references")
+    return ordered
 
 
 def resolve_literal(release, debug, code_site, segment, addend, *, verified_base=None):

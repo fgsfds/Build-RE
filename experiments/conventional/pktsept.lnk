@@ -1,0 +1,6 @@
+system dos4g
+name pktsept.exe
+option map=pktsept.map,verbose
+option nodefaultlibs
+file input_s.obj,net_s.obj,record.obj,pktest_s.obj
+library clib3r.lib

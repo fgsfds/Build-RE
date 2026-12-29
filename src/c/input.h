@@ -19,6 +19,7 @@ typedef char SyncDataSize[sizeof(SyncData) == 8 ? 1 : -1];
 
 #ifdef RELEASE_SEPT
 extern void PushInput(void *pInput, short nPlayer, int type);
+extern void SyncUp(void);
 #else
 extern void PushInput(void *pInput, short nPlayer);
 #endif

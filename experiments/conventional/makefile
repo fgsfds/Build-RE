@@ -159,19 +159,34 @@ bubtes_s.obj: bubtest.c $(bubblehdr) makefile
 bubsept.exe: bubble_s.obj bubtes_s.obj bubsept.lnk clib3r.lib
     wlink @bubsept.lnk
 
-packethdr = build95.h input.h net.h player.h record.h status.h string.h
+packethdr = build95.h input.h net.h player.h status.h makefile
 
-input.obj: input.c $(packethdr) makefile
+input.obj: input.c $(packethdr) record.h string.h
+net.obj: net.c $(packethdr) keyboard.h
+pkttest.obj: pkttest.c $(packethdr) record.h save.h stdarg.h string.h
+input.obj net.obj pkttest.obj:
     $(cc) $*.c $(gameflags) /fo=$@
 
-net.obj: net.c input.h net.h player.h status.h makefile
-    $(cc) $*.c $(gameflags) /fo=$@
+net_e.obj: net.c $(packethdr) keyboard.h
+    $(cc) net.c $(gameflags) /dRELEASE_EU /fo=$@
 
-pkttest.obj: pkttest.c $(packethdr) save.h makefile
-    $(cc) $*.c $(gameflags) /fo=$@
+pktest_e.obj: pkttest.c $(packethdr) record.h save.h stdarg.h string.h
+    $(cc) pkttest.c $(gameflags) /dRELEASE_EU /fo=$@
+
+input_s.obj: input.c $(packethdr) record.h
+    $(cc) input.c $(septflags) /fo=$@
+
+net_s.obj: net.c $(packethdr) keyboard.h
+    $(cc) net.c $(septflags) /fo=$@
+
+pktest_s.obj: pkttest.c $(packethdr) record.h save.h stdarg.h string.h
+    $(cc) pkttest.c $(septflags) /fo=$@
 
 packets.exe: input.obj net.obj record.obj pkttest.obj packets.lnk clib3r.lib
-    wlink @packets.lnk
+pkteu.exe: input.obj net_e.obj record.obj pktest_e.obj pkteu.lnk clib3r.lib
+pktsept.exe: input_s.obj net_s.obj record.obj pktest_s.obj pktsept.lnk clib3r.lib
+packets.exe pkteu.exe pktsept.exe:
+    wlink @$*.lnk
 
 seqhdr = build95.h sequence.h sound.h trigdat.h
 

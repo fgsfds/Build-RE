@@ -1,5 +1,6 @@
-/* Synthetic retail input, network and recording integration. No packets
+/* Synthetic input, network and recording integration. No packets
  * leave this program. The transport and hardware callbacks are test doubles. */
+#include <stdarg.h>
 #include <string.h>
 #include "build95.h"
 #include "input.h"
@@ -30,7 +31,7 @@ short moveframes, nNetMoveFrames, bSerialPlay, bSendBye, bModemPlay, bFirstNetMo
 short nPacketProbs, bNetInitted;
 volatile long totalclock;
 long lCommStartTime;
-unsigned char KB_KeyDown[106];
+volatile unsigned char KB_KeyDown[128];
 extern short record_mode;
 extern int record_index, record_limit;
 extern unsigned char record_buffer[RECORD_SIZE];
@@ -39,15 +40,152 @@ static int messages, sent, updates, serial, hangups, keys, flushed;
 static int lastNode, lastCommand, lastSize;
 static unsigned char payload[sizeof(PlayerInput)];
 
-void SendToNode(int node, int cmd, void *data, int len) {
+short bDone, nHostNode, nNodes, wConsoleNode, nLastSize, nLastType;
+#ifdef RELEASE_SEPT
+struct { short node, misses; } nLastNode;
+#else
+short nLastNode;
+#endif
+unsigned char cLastData[512], RecData[512];
+
+static unsigned char incoming[10], body[32];
+static int headers, blocks, listens, pending, sendFailures;
+static int queries, backgrounds, discovery, shutdowns, initialized, debugLines, monoLines;
+static const char *waitingFor;
+static int protocol, found;
+
+static unsigned short word(unsigned char *p) {
+    return p[0] + (p[1] << 8);
+}
+
+static unsigned short packetSum(unsigned char *data, int len) {
+    unsigned int value = 0;
+    int i;
+    for (i = 0; i < len; i++) {
+        unsigned int b = data[i];
+#ifndef RELEASE_SEPT
+        b |= 1;
+#endif
+        value ^= b << ((len - i - 1) % 8);
+    }
+    return (unsigned short)value;
+}
+
+int __cdecl hmiNETNOWSendData(void *h, unsigned long size, void *data,
+                             unsigned long n, unsigned long node) {
+    unsigned char *hdr = h;
+    int len = word(hdr + 6);
+    CHECK(size == 10 && hdr[4] == hdr[5]);
     CHECK(node > 0 && node < nTotalPlayers);
     CHECK(len > 0 && len <= (int)sizeof(payload));
+#ifdef RELEASE_SEPT
+    CHECK(n == 32);
+#else
+    CHECK(n == len);
+#endif
+    CHECK(word(hdr + 8) == packetSum(data, len));
+    if (sendFailures) {
+        sendFailures--;
+        return 0;
+    }
     lastNode = node;
-    lastCommand = cmd;
+    lastCommand = hdr[4] - wConsoleNode;
     lastSize = len;
     memcpy(payload, data, len);
     sent++;
+    return 1;
 }
+
+int __cdecl hmiNETNOWGetHeader(void *h, unsigned long len, unsigned char **node) {
+    CHECK(len == sizeof(incoming));
+    headers++;
+    if (!pending) {
+        totalclock += 121;
+        return 0;
+    }
+    pending--;
+    memcpy(h, incoming, len);
+    *node = body;
+    return 1;
+}
+
+void __cdecl hmiNETNOWGetBlock(void *h, void *p, unsigned long len) {
+    CHECK(h == body && len <= sizeof(body));
+    memcpy(p, body, len);
+    blocks++;
+}
+
+int __cdecl hmiNETNOWPostListen(void) {
+    listens++;
+    return 1;
+}
+
+int __cdecl hmiNETNOWInitSystem(unsigned long nodes) {
+    CHECK(nodes == nNodes);
+    initialized++;
+    return 0;
+}
+
+int __cdecl hmiNETNOWGetNetworkType(void) { return protocol; }
+int __cdecl hmiNETNOWGetConsoleNode(void) { return 1; }
+
+int __cdecl hmiNETNOWFindNodes(unsigned long nodes) {
+    CHECK(nodes == nNodes);
+    discovery++;
+    return found;
+}
+
+int __cdecl hmiNETNOWUnInitSystem(void) {
+    shutdowns++;
+    return 0;
+}
+
+int MonoOut(const char *fmt) {
+    CHECK(fmt && *fmt);
+    monoLines++;
+    return 0;
+}
+
+void DebugOut(const char *fmt, ...) {
+    CHECK(fmt && *fmt);
+    debugLines++;
+}
+
+int printf(const char *fmt, ...) {
+    CHECK(!strcmp(fmt, "Attempting to locate %d other nodes...\n"));
+    return 0;
+}
+
+void bail2dos(const char *fmt, ...) { exit(2); }
+
+int Query(int count, int flags, ...) {
+    va_list args;
+    CHECK(count == 2 && !flags && waitingFor);
+    va_start(args, flags);
+    CHECK(!strcmp(va_arg(args, const char *), waitingFor));
+    CHECK(!strcmp(va_arg(args, const char *), "Press ESC to abort multiplayer"));
+    va_end(args);
+    queries++;
+    return 0;
+}
+
+void RefreshBackground(void) { backgrounds++; }
+
+#ifdef RELEASE_SEPT
+static int nextByte;
+
+int CharsInBuffer(void) { return 14 - nextByte; }
+int Serial_Read(void) {
+    int i = nextByte++;
+    CHECK(i >= 0 && i < 14);
+    return i < 10 ? incoming[i] : body[i - 10];
+}
+void CharToBuff(int ch) { exit(2); }
+void SendBuff(void) { exit(2); }
+void Close_Serial(void) { exit(2); }
+int kbhit(void) { exit(2); return 0; }
+int getch(void) { exit(2); return 0; }
+#endif
 
 unsigned long time(unsigned long *timer) {
     CHECK(!timer);
@@ -70,18 +208,23 @@ void UpdateSerialInputs(void) { serial++; }
 void UpdateNetInputs(void) { updates++; }
 void HangUp(void) { hangups++; }
 int savegame(short slot) { exit(2); return 0; }
-int __cdecl hmiNETNOWGetHeader(void *h, unsigned short len, void *node) { exit(2); return 0; }
-int __cdecl hmiNETNOWGetBlock(void *h, void *p, unsigned short len) { exit(2); return 0; }
-int __cdecl hmiNETNOWPostListen(void) { exit(2); return 0; }
-int __cdecl hmiNETNOWUnInitSystem(void) { exit(2); return 0; }
-
 static void tick(void) { totalclock += 60; }
 
 static void testStack(void) {
     unsigned char src[32], dst[32];
+#ifndef RELEASE_SEPT
     int i;
+#endif
 
     InitInput();
+#ifdef RELEASE_SEPT
+    memset(src, 0x3c, sizeof(src));
+    PushInput(src, 2, 0x40);
+    PushInput(src, 2, 0x40);
+    CHECK(nInputStack == 1 && bStackNode[2]);
+    CHECK(PopInput(dst) == 0x42 && !memcmp(src, dst, 32));
+    CHECK(!nInputStack && !bStackNode[2] && PopInput(dst) == -1);
+#else
     CHECK(pStackPtr == sInputStack && PopInput(dst) == -1);
     /* Simulate one outstanding packet. Retail slot zero begins before
      * the public stack symbol and requires the original surrounding BSS. */
@@ -97,13 +240,16 @@ static void testStack(void) {
     CHECK(PopInput(dst) == 0x22 && !memcmp(src, dst, 21) && dst[21] == 0xaa);
     CHECK(nInputStack == 1 && !bStackNode[2] && !nTypeStack[1]);
     InitInput();
+#endif
 }
 
 static void testControls(void) {
     PlayerInput *p = &sPlayerInput[0];
 
+#ifndef RELEASE_SEPT
     ClearPlayerInput(p);
     CHECK(p->nItem == -1 && p->nTarget == -1 && !p->moveNumber);
+#endif
     p->buttons = 0xff;
     ClearSpaceBar(0);
     CHECK(p->buttons == 0xfb);
@@ -145,7 +291,9 @@ static void testPackets(void) {
     bStatus[2] = 2;
     levelnew = 17;
     nNetTime = 3600;
+    sendFailures = 2;
     SendToUnAckd();
+    CHECK(!sendFailures);
     CHECK(sent == 1 && lastNode == 1 && lastCommand == 0x60 && lastSize == 8);
     CHECK(sSync.level == 17 && sSync.nettime == 2 && sSync.startuptime == 123456UL);
     CHECK(!memcmp(payload, &sSync, sizeof(sSync)));
@@ -153,9 +301,14 @@ static void testPackets(void) {
     SendInput(2);
     CHECK(sent == 2 && lastNode == 2 && lastCommand == 0x20 && lastSize == 32);
     CHECK(!memcmp(payload, sPlayerInput, sizeof(PlayerInput)));
+    CHECK(nLastSize == 32 && nLastType == 0x20 && !memcmp(cLastData, payload, 32));
     SendACK(1, ack);
     CHECK(sent == 3 && lastNode == 1 && lastCommand == 0x80 && lastSize == 4);
     CHECK(!memcmp(payload, &ack, sizeof(ack)));
+#ifdef RELEASE_SEPT
+    CHECK(nLastNode.node == 1 && !memcmp(cLastData, &ack, 4));
+#else
+    CHECK(nLastNode == 1 && !memcmp(cLastData, sPlayerInput, sizeof(PlayerInput)));
     nNetPlayerCount = 1;
     moveframes = 11;
     nNetMoves = ~0U;
@@ -178,11 +331,110 @@ static void testPackets(void) {
     CHECK(sprite[2].cstat == sprite[0].cstat);
     LogoffPlayer(1);
     CHECK(messages == 2 && !nNetPlayerCount);
+#endif
+}
+
+static void testDiagnostics(void) {
+    memset(RecData, '1', sizeof(RecData));
+    RecData[1] = 255;
+    RecData[500] = '0';
+    DumpRecData();
+    CHECK(bDone && monoLines == 520);
+    DumpHexData(RecData, 33);
+    CHECK(debugLines == 35);
+}
+
+static void testInit(void) {
+    found = 1;
+    protocol = 4;
+#ifdef RELEASE_EU
+    nLocalPlayer = 7;
+    CHECK(InitNet(0, 1) && bNetInitted && nLocalPlayer == 7);
+    CHECK(!initialized && !discovery);
+    bNetInitted = 0;
+#endif
+    CHECK(InitNet(0, 2) && bNetInitted && nNodes == 2);
+    CHECK(nLocalPlayer == 1 && wConsoleNode == 1 && discovery == 1 && initialized == 1);
+    UnInitNet();
+    UnInitNet();
+    CHECK(!bNetInitted && shutdowns == 1);
+    nLocalPlayer = wConsoleNode = bFirstNetMove = 0;
+}
+
+static void testReceive(void) {
+    unsigned int result = 0;
+    unsigned short sum;
+    body[0] = 2;
+    body[1] = 5;
+    body[2] = 0;
+    body[3] = 254;
+    sum = GetChecksum(body, 4);
+#ifdef RELEASE_SEPT
+    CHECK(sum == 250);
+#else
+    CHECK(sum == 241);
+#endif
+    incoming[4] = incoming[5] = 0x21;
+    incoming[6] = 4;
+    incoming[8] = (unsigned char)sum;
+    nTotalPlayers = 2;
+    pending = 1;
+#ifdef RELEASE_SEPT
+    CHECK(GetPacket(&result, 4) == 0x21 && !memcmp(&result, body, 4));
+    CHECK(!pending && headers == 1 && blocks == 1 && !listens);
+    bSerialPlay = 1;
+    result = 0;
+    CHECK(GetPacket(&result, 4) == 0x21 && !memcmp(&result, body, 4));
+    CHECK(nextByte == 14 && headers == 1 && blocks == 1);
+    bSerialPlay = 0;
+    nLastNode.misses = 4;
+    waitingFor = "Waiting for player...";
+    CHECK(GetPacket(&result, 4) == -1);
+    CHECK(nLastNode.misses == 5 && queries == 1 && backgrounds == 1);
+    /* No remote peers and no interaction with the keyboard or serial port. */
+    SyncUp();
+    CHECK(!sent && !pending);
+#else
+    CHECK(MyGetPacket(&result, 4) == 0x21 && !memcmp(&result, body, 4));
+    CHECK(!pending && headers == 1 && blocks == 1 && !listens);
+    pending = 1;
+    CHECK(MyGetPacket(&result, 3) == -1 && listens == 1 && blocks == 1);
+    incoming[5] = 0x20;
+    pending = 1;
+    CHECK(MyGetPacket(&result, 4) == -1 && listens == 2 && blocks == 1);
+    incoming[5] = 0x21;
+    incoming[8] ^= 1;
+    pending = 1;
+    CHECK(MyGetPacket(&result, 4) == -1 && blocks == 2 && nPacketProbs == 3);
+    pending = 2;
+    GetExtraPackets();
+    CHECK(!pending && listens == 4);
+    ResetCommTimeout();
+    CHECK(!nPacketProbs && lCommStartTime == totalclock);
+    CHECK(MyGetPacket(&result, 4) == -1 && nPacketProbs == 1);
+
+    totalclock = lCommStartTime + 120;
+    nPacketProbs = 9;
+    waitingFor = "Waiting for player... 29 sec left";
+    CHECK(IncrementPacketProbs() && queries == 1 && backgrounds == 1);
+    nHostNode = 1;
+    nNetMoves = 1;
+    waitingFor = "Waiting for response... 19 sec left";
+    CHECK(IncrementPacketProbs() && queries == 2 && backgrounds == 2);
+    totalclock = lCommStartTime + 2400;
+    waitingFor = "Waiting for response... 0 sec left";
+    CHECK(!IncrementPacketProbs() && queries == 3 && backgrounds == 3);
+    ResetCommTimeout();
+    nHostNode = nNetMoves = 0;
+#endif
 }
 
 int main(void) {
     testStack();
     testControls();
+    testDiagnostics();
+    testInit();
+    testReceive();
     testPackets();
     puts("Input, packets and recording passed");
     return 0;
