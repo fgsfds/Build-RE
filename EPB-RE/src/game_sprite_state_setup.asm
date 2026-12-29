@@ -1,3 +1,10 @@
+; PART=0 retains this complete span. PART=1 stops after the tables.
+; PART=2 supplies the first 13 bytes of updateinterpolations to the
+; following source. The old span boundary falls inside that routine.
+%ifndef PART
+%define PART 0
+%endif
+%if PART != 2
 ; Initialize game state and lookup tables.
 bits 32
 org START_ADDRESS
@@ -320,19 +327,6 @@ loc_044b:
     pop ecx
     pop ebx
     ret
-    add byte [eax], al
-    add dword [esi], eax
-    or cl, byte [edx + eax]
-    add eax, 0x808d
-    add byte [eax], al
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
-    push ebx
-    mov eax, dword [0x8dd4]
-    dec eax
-    test eax, eax
-    jge short 0x2775d
-    pop ebx
-    ret
 %else
     push ebx
     push ecx
@@ -619,20 +613,35 @@ loc_03cb:
     pop ecx
     pop ebx
     ret
-    add byte [eax], al
-    add dword [esi], eax
-    or cl, byte [edx + eax]
-    add eax, 0x5000500
-    add byte [esi], al
-    add byte [esi], al
-    add byte [edi], al
-    add byte [edi], al
-    add byte [esi], al
-    add byte [0x808d00], al
-    add byte [eax], al
-    add byte [ebx + 0x78a153d2], cl
-    lea eax, [eax]
-    add byte [eax - 0x7b], cl
-    sar byte [ebp + 2], 0x5b
+%endif
+    db 0    ; alignment
+
+; Copied by hitradius before walking seven status lists.
+blast_order:
+    db 0, 1, 6, 10, 12, 2, 5
+%if GAME_UPDATE
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment: lea edx, [edx]
+%else
+    db 0    ; alignment
+; Referenced from the retail actor loop at 0x2f5ef.
+slime_frames:
+    dw 5, 5, 6, 6, 7, 7, 6, 5
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8b, 0xd2    ; alignment: mov edx, edx
+%endif
+%endif
+
+%if PART != 1
+    push ebx
+%if GAME_UPDATE
+    mov eax, dword [0x8dd4]
+%else
+    mov eax, dword [0x8d78]
+%endif
+    dec eax
+    test eax, eax
+    jge short $+4
+    pop ebx
     ret
 %endif

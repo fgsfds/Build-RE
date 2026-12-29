@@ -100,11 +100,15 @@ def scripted_game(target, objects, sections, rows, build, stubs):
         markers = (0xa1147521, 0xc771da3e, 0x1918f55d)
         for r, marker in zip(saved, markers):
             cpu.reg_write(r, marker)
-        put(stack, 'II', end, 0x13572468)
+        # Stack arguments follow the return address. RET n must pop
+        # precisely these words and leave the caller's marker untouched.
+        extra = tuple(a & 0xffffffff for a in args[4:])
+        top = stack + (1 + len(extra)) * 4
+        put(stack, 'I' * (2 + len(extra)), end, *extra, 0x13572468)
         cpu.reg_write(UC_X86_REG_ESP, stack)
         cpu.emu_start(sym[name + '_'], end, count=50000)
-        require(reg(UC_X86_REG_EIP) == end and reg(UC_X86_REG_ESP) == stack + 4 and
-                get(stack + 4, 'I') == (0x13572468,) and tuple(map(reg, saved)) == markers,
+        require(reg(UC_X86_REG_EIP) == end and reg(UC_X86_REG_ESP) == top and
+                get(top, 'I') == (0x13572468,) and tuple(map(reg, saved)) == markers,
                 'Bad return from ' + name)
         require(not expected, f'Missing calls in {name}: {expected}')
         calls.append(name)

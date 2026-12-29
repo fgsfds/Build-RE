@@ -15,9 +15,22 @@ struct Player {
     short ang, oang;
     unsigned char before_cursectnum[2];
     short cursectnum;
-    unsigned char before_wackedbyactor[40];
-    short wackedbyactor;
-    unsigned char before_newowner[84];
+    unsigned char before_ammo[6];
+    /* Slots through 19 are also read by draw_weapon_amounts. The upper
+     * slots overlap existing fields in these packed images. Watcom's
+     * anonymous unions expose both layouts without indexing past either
+     * array or moving the following fields. */
+    union {
+        short ammo_amount[20];
+        struct {
+            unsigned char before_wackedbyactor[34];
+            short wackedbyactor;
+        };
+    };
+    unsigned char before_curr_weapon[68];
+    short curr_weapon, last_weapon;
+    unsigned char before_wantweaponfire[4];
+    short wantweaponfire, holoduke_amount;
     short newowner;
     unsigned char before_jumping_counter[4];
     short jumping_counter;
@@ -25,28 +38,49 @@ struct Player {
     short knee_incs;
     unsigned char before_fta[2];
     short fta, ftq;
-    unsigned char before_on_crane[14];
+    unsigned char before_kickback[4];
+    short kickback_pic;
+    unsigned char before_firstaid[4];
+    short firstaid_amount;
+    unsigned char before_on_crane[2];
     short on_crane, i;
-    unsigned char before_dummyplayersprite[12];
+    unsigned char before_club[4];
+    short random_club_frame;
+    unsigned char before_dummyplayersprite[6];
     short dummyplayersprite;
-    unsigned char before_actorsqu[6];
+    unsigned char before_heat_amount[4];
+    short heat_amount;
     short actorsqu;
-    unsigned char before_jetpack_amount[48];
-    short jetpack_amount;
-    unsigned char before_holoduke_on[4];
+    unsigned char before_scuba[46];
+    short scuba_amount, jetpack_amount, steroids_amount;
+    unsigned char before_holoduke_on[2];
     short holoduke_on;
     unsigned char before_weapon_pos[2];
     short weapon_pos, frag_ps, transporter_hold;
-    unsigned char before_gm[10];
+    unsigned char before_boot[4];
+    short boot_amount;
+    unsigned char before_gm[4];
     unsigned char gm, on_warping_sector;
     unsigned char before_jumping_toggle[2];
     unsigned char jumping_toggle;
     unsigned char before_on_ground[1];
     unsigned char on_ground;
-    unsigned char before_jetpack_on[34];
+    unsigned char before_inven_icon[32];
+    unsigned char inven_icon;
+    unsigned char before_jetpack_on[1];
     unsigned char jetpack_on;
-    unsigned char before_palette[25];
-    unsigned char *palette;
+    unsigned char before_holster[5];
+    unsigned char holster_weapon;
+    unsigned char before_gotweapon[1];
+    /* Slot 19 aliases byte 1 of palette. The update writes that byte
+     * on the first grant of weapon 14. */
+    union {
+        unsigned char gotweapon[20];
+        struct {
+            unsigned char before_palette[18];
+            unsigned char *palette;
+        };
+    };
     unsigned char after_palette[13];
 };
 #pragma pack(pop)

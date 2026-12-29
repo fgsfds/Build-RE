@@ -101,10 +101,11 @@ For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors stand transprt sprclass sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors stand transprt combat combatu sprclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_transport.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_combat.py --dependencies work/analysis-deps --build work/actprobe
 ```
 
 The [actor check](../tools/check_actors.py) runs all 17 routines at both
@@ -128,6 +129,17 @@ projectile transfers, multiplayer frag credit, jetpack controls, water
 boundaries and the sprite links that Build rewrites during transfer.
 The [assembly test](../tools/tests/test_transport.py) restores the original
 3,920-byte span and checks its loader records and three `klabs` sites.
+
+The [combat check](../tools/check_combat.py) runs all 14 entries and
+links the actor, sound, quote and tile helpers. It checks interpolation
+at signed wraparound, weapon and inventory priority, sector clearance,
+blast traversal, damage bands and clip collisions. For the first nearby
+wall, `hitradius` needs a valid sector or -1 at entry ESP minus 20.
+The test seeds both cases and checks that the next wall sees the
+preceding result. It also checks the tag immediately before sector 0
+when `clipmove` returns -1. The [assembly test](../tools/tests/test_combat.py)
+checks both original spans, all 142 loader records in the C block and
+the separate status and animation tables.
 
 For HUD or display changes, probe
 `drawtile hudtiles hudammo hudammou hudindic display quotes netsync session clouds keyboard strfmt ltoa rtstrlen strcpy crtupper` together and run

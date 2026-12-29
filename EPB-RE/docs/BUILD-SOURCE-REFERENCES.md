@@ -306,6 +306,19 @@ release independently.
   and calls `bounce` directly. No direct caller of `bounce` was found in
   either release. Six [Build arithmetic helpers](../src/game/actmath.h)
   from `PRAGMAS.H` contribute 88 retained assembly bytes in each image.
+  The first 14 Duke routines, from `updateinterpolations` to `movesprite`,
+  supplied [combat.c](../src/game/combat.c). Both releases use the seven
+  status lists preceding this code. Retail also stores eight slime animation
+  frames there. The [boundary test](../tools/tests/test_combat.py) checks
+  both tables and the original split inside the first function. Build's
+  [mulscale16](../src/game/actmul.h) and six `klabs` calls contribute 42
+  retained assembly bytes per image.
+  EPB permits a requested weapon at -20 rounds and shifts several slots
+  by three in the update. The packed player record exposes overlapping
+  fields. Ammo slot 17 shares `wackedbyactor`, and the update's paired
+  weapon grant writes byte 1 of the palette pointer. The update uses
+  both map tile classifiers in `movesprite`. Retail uses the actor flag
+  and tile classifier.
   Duke's `movetransports` supplied [transprt.c](../src/game/transprt.c).
   EPB floor pads change a player's sector and angle while preserving XYZ.
   Other sprites use the offset between the two gates. The three distance

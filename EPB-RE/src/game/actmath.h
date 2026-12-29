@@ -7,6 +7,7 @@
 #define EPB_GAME_ACTMATH_H
 
 #include "actabs.h"
+#include "actmul.h"
 
 /* Build uses signed 64-bit intermediate products.
  * divscale17 retains native divide faults. */
@@ -16,10 +17,6 @@ extern int mulscale10();
 
 extern int mulscale14();
 #pragma aux mulscale14 = "imul edx" "shrd eax, edx, 14" \
-    parm nomemory [eax] [edx] modify exact [eax edx];
-
-extern int mulscale16();
-#pragma aux mulscale16 = "imul edx" "shrd eax, edx, 16" \
     parm nomemory [eax] [edx] modify exact [eax edx];
 
 extern int divscale17();

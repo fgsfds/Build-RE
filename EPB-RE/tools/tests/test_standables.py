@@ -82,7 +82,7 @@ class StandableTests(unittest.TestCase):
                     'src/game/actabs.h:klabs': 18,
                     'src/game/actmath.h:mulscale10': 12,
                     'src/game/actmath.h:mulscale14': 12,
-                    'src/game/actmath.h:mulscale16': 18,
+                    'src/game/actmul.h:mulscale16': 18,
                     'src/game/actmath.h:divscale17': 10,
                     'src/game/actmath.h:dmulscale8': 18,
                 })

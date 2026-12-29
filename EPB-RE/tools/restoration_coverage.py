@@ -34,7 +34,7 @@ RETAINED_INLINE = {
     'src/build/cache1d.c:clearbuf', 'src/build/cache1d.c:mulscale32',
     'src/build/cache1d.c:setvmode',
     'src/game/actabs.h:klabs', 'src/game/actmath.h:mulscale10',
-    'src/game/actmath.h:mulscale14', 'src/game/actmath.h:mulscale16',
+    'src/game/actmath.h:mulscale14', 'src/game/actmul.h:mulscale16',
     'src/game/actmath.h:divscale17', 'src/game/actmath.h:dmulscale8',
     'src/game/hudammo.c:scale',
     'src/game/session.c:setvmode',

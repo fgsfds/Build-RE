@@ -2,6 +2,16 @@
 bits 32
 org START_ADDRESS
 
+; PART=0 retains this original span. PART=2 includes the entry that
+; crossed the old boundary. PART=3 emits only the trailing alignment.
+%ifndef PART
+%define PART 0
+%endif
+%if PART = 2
+%include "game_sprite_state_setup.asm"
+%endif
+%if PART != 3
+
 loc_0000:
     mov ebx, dword [eax*4 + LINK_ADDRESS_1]
     dec eax
@@ -11,8 +21,8 @@ loc_0000:
     jge short loc_0000
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
     push ebx
     push edx
     mov ebx, eax
@@ -38,8 +48,8 @@ loc_0066:
     pop edx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x54, 0x22, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x54, 0x22, 0x00    ; alignment: lea edx, [edx]
     push ebx
     push ecx
     push edx
@@ -79,7 +89,7 @@ loc_00d2:
     pop ecx
     pop ebx
     ret
-    db 0x8b, 0xc0    ; mov eax, eax
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
     push ebx
     push ecx
     push edx
@@ -129,8 +139,8 @@ loc_012c:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment: lea edx, [edx]
     push ebx
     push edx
     mov eax, dword [LINK_ADDRESS_3]
@@ -150,8 +160,8 @@ loc_0162:
     pop edx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment: lea edx, [edx]
     push edx
     movsx edx, ax
     lea eax, [edx*4]
@@ -162,10 +172,10 @@ loc_0162:
     cmp byte [eax + LINK_ADDRESS_8], 0
     jne short loc_01c5
     mov ax, word [eax + LINK_ADDRESS_9]
-    db 0x66, 0x3d, 0x50, 0x00    ; cmp ax, 0x50
+    cmp ax, strict word 0x50
     jb short loc_01c5
     jbe short loc_01be
-    db 0x66, 0x3d, 0x54, 0x00    ; cmp ax, 0x54
+    cmp ax, strict word 0x54
     jne short loc_01c5
 loc_01be:
     mov eax, 1
@@ -175,8 +185,8 @@ loc_01c5:
     xor eax, eax
     pop edx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x54, 0x22, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x54, 0x22, 0x00    ; alignment: lea edx, [edx]
     push edx
     movsx edx, ax
     lea eax, [edx*4]
@@ -187,10 +197,10 @@ loc_01c5:
     cmp byte [eax + LINK_ADDRESS_8], 0
     jne short loc_0215
     mov ax, word [eax + LINK_ADDRESS_11]
-    db 0x66, 0x3d, 0x50, 0x00    ; cmp ax, 0x50
+    cmp ax, strict word 0x50
     jb short loc_0215
     jbe short loc_020e
-    db 0x66, 0x3d, 0x54, 0x00    ; cmp ax, 0x54
+    cmp ax, strict word 0x54
     jne short loc_0215
 loc_020e:
     mov eax, 1
@@ -200,12 +210,12 @@ loc_0215:
     xor eax, eax
     pop edx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x54, 0x22, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x54, 0x22, 0x00    ; alignment: lea edx, [edx]
     push ecx
     mov ecx, ebx
     movsx ebx, ax
-    db 0x8d, 0x04, 0x5d, 0x00, 0x00, 0x00, 0x00    ; lea eax, [ebx*2]
+    lea eax, [nosplit ebx*2]
     add eax, edx
     mov dx, word [eax + 0x2a6]
     add edx, ecx
@@ -219,9 +229,9 @@ loc_0215:
 loc_0262:
     pop ecx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
+    db 0x8d, 0x40, 0x00    ; alignment: lea eax, [eax]
 loc_0273:
     push ebx
     push ecx
@@ -293,8 +303,8 @@ loc_0346:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x54, 0x22, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x54, 0x22, 0x00    ; alignment: lea edx, [edx]
     cmp word [eax + 0x33a], 0
     jle short loc_0365
     mov byte [eax + 0x3c9], 1
@@ -332,8 +342,8 @@ loc_03bf:
 loc_03d1:
     mov byte [eax + 0x3c9], 0
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x54, 0x22, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x54, 0x22, 0x00    ; alignment: lea edx, [edx]
     push ebx
     push ecx
     push edx
@@ -427,7 +437,7 @@ loc_050c:
     pop ecx
     pop ebx
     ret
-    db 0x8b, 0xc0    ; mov eax, eax
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
     push ebx
     push ecx
     push esi
@@ -522,7 +532,7 @@ loc_062a:
     pop ecx
     pop ebx
     ret
-    db 0x8b, 0xc0    ; mov eax, eax
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
     push esi
     push edi
     push ebp
@@ -533,9 +543,9 @@ loc_062a:
     mov dword [esp + 0x24], ecx
     mov edi, esp
     mov esi, LINK_ADDRESS_33
-    db 0xa5    ; movsd dword es:[edi], dword [esi]
-    db 0x66, 0xa5    ; movsw word es:[edi], word [esi]
-    db 0xa4    ; movsb byte es:[edi], byte [esi]
+    movsd
+    movsw
+    movsb
     movsx edi, ax
     imul edi, edi, 0x2c
     add edi, SPRITE
@@ -1148,8 +1158,8 @@ loc_0e57:
     pop edi
     pop esi
     ret 8
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xc9    ; mov ecx, ecx
+    db 0x8d, 0x40, 0x00    ; alignment: lea eax, [eax]
+    db 0x8b, 0xc9    ; alignment: mov ecx, ecx
     push esi
     push edi
     push ebp
@@ -1275,14 +1285,14 @@ loc_0f1d:
 %if GAME_UPDATE
     movsx eax, word [edx + 0x2522c2]
     mov dword [esp + 0x10], eax
-    db 0x0f, 0xbf, 0x0c, 0x45, 0x34, 0xc3, 0x23, 0x00    ; movsx ecx, word [eax*2 + 0x23c334]
+    movsx ecx, word [nosplit eax*2 + 0x23c334]
     xor eax, eax
     mov al, byte [edx + 0x2522c9]
 %else
     movsx eax, word [edx + 0x1c0bb2]
     mov cl, byte [edx + 0x1c0bb9]
     mov dword [esp + 4], eax
-    db 0x0f, 0xbf, 0x04, 0x45, 0x24, 0xac, 0x1a, 0x00    ; movsx eax, word [eax*2 + 0x1aac24]
+    movsx eax, word [nosplit eax*2 + 0x1aac24]
 %endif
     imul eax, ecx
     mov ecx, dword [esp]
@@ -1890,13 +1900,16 @@ loc_1385:
     pop edi
     pop esi
     ret 4
+%endif
+%if PART != 2
 %if GAME_UPDATE
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
 %else
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x40, 0x00    ; alignment: lea eax, [eax]
 %endif
 %if GAME_UPDATE
-    db 0x8d, 0x54, 0x22, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x54, 0x22, 0x00    ; alignment: lea edx, [edx]
 %else
-    db 0x8b, 0xc9    ; mov ecx, ecx
+    db 0x8b, 0xc9    ; alignment: mov ecx, ecx
+%endif
 %endif
