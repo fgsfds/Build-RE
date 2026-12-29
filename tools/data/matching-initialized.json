@@ -561,6 +561,18 @@
       "object_content_sha256": "c973a0ad975f0492333caac4c86a701a0aa7a6ff2ada7ebb70cd0bbe9b6c621a"
     },
     {
+      "kind": "graphics adapter mode masks and no-clear flag",
+      "object": "setmode.obj",
+      "bytes": 74,
+      "object_sha256": "f25baa8b906d5de5e475d0afbeb6268c9c78f6c1b06794060fd6fba5240b85ea",
+      "payload_sha256": "9bcdf56b7b8048e184c4de3fbd495ed384343685f09a9891f46897a84e2dee03",
+      "raw_offset": "0xb4f5c",
+      "ds_offset": "0x1995c",
+      "le_targets": 0,
+      "object_segment": "_DATA",
+      "object_content_sha256": "f25baa8b906d5de5e475d0afbeb6268c9c78f6c1b06794060fd6fba5240b85ea"
+    },
+    {
       "kind": "graphics legacy VGA colors",
       "object": "oldpal.obj",
       "bytes": 64,
@@ -817,15 +829,6 @@
       "raw_offset": "0xb2a10",
       "ds_offset": "0x17410",
       "object_content_sha256": "46e84ab660101540d139851fe5bc2a9713ee32e87d80d661cb281ba60b3e6574"
-    },
-    {
-      "kind": "graphics adapter mode masks",
-      "object": "gfxmask.obj",
-      "object_sha256": "4128a7cd59d59be836f7e3929887e747941698f734ff3785adf17ddd74da19bc",
-      "bytes": 72,
-      "raw_offset": "0xb4f5c",
-      "ds_offset": "0x1995c",
-      "object_content_sha256": "34b03112c05e3416950b7d922cfcd87308b1100c6135f01d7c4afc566e035082"
     },
     {
       "kind": "graphics adapter classes and memory sizes",
@@ -1525,16 +1528,16 @@
       "kind": "initialized fields, strings or padding",
       "binary": "remaining_initialized_data.bin",
       "binary_offset": 912,
-      "bytes": 4,
-      "payload_sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
-      "raw_offset": "0xb4fa4",
-      "ds_offset": "0x199a4",
+      "bytes": 2,
+      "payload_sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+      "raw_offset": "0xb4fa6",
+      "ds_offset": "0x199a6",
       "le_targets": 0
     },
     {
       "kind": "initialized fields, strings or padding",
       "binary": "remaining_initialized_data.bin",
-      "binary_offset": 916,
+      "binary_offset": 914,
       "bytes": 3,
       "payload_sha256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
       "raw_offset": "0xb4fa9",

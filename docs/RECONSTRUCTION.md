@@ -52,8 +52,8 @@ from reconstructed operands.
 - [Precompiled libraries](BINARY-DEPENDENCIES.md#complete-library-matches) supply
   0 bytes (0.000% of CODE) in the default build.
 - [Source DATA inventory](../tools/data/matching-initialized.json) covers
-  95,525 stored bytes. C objects supply 91,506 bytes
-  and assembled blocks supply 4,019 bytes.
+  95,525 stored bytes. C objects supply 91,508 bytes
+  and assembled blocks supply 4,017 bytes.
 - [Watcom font dependency](../tools/data/matching-graphics-font-dependency.json) supplies
   9,406 stored bytes from the pinned `GRAPH.LIB`.
 <!-- restoration-coverage:end -->
@@ -583,7 +583,7 @@ None of the 26 bytes adds to the C total.
 | IPX initialization, shutdown and socket changes | 14 | One `INT 2Fh` and six `INT 7Ah` instructions in [MULTI.OBJ](BUILD-SOURCE-REFERENCES.md#networking-and-packet-provenance). C supplies the registers and checks AL. |
 | [Real-mode return](../src/network/simulateint.c) | 4 | Clear DF and read DS into AX after the DPMI call. Watcom generates the following two-byte load of ES. |
 | [Cirrus detection](../src/runtime/graphics_adapter.c) | 6 | GRAPH member 50 saves BP, invokes `INT 10h` and restores BP at member offset `0x304`. |
-| [Mode mask](../src/runtime/set_video_mode.c) | 2 | GRAPH member 51 shifts EDX by CL at offset `0x24`. The 386 uses only five count bits. |
+| [Mode mask](../src/runtime/graphics_set_mode.c) | 2 | GRAPH member 51 shifts EDX by CL at offset `0x24`. The 386 uses only five count bits. |
 
 The [network check](../tools/capstone_helpers.py) verifies the donor publics,
 instruction boundaries, literal bytes and all 623 ordered fields in 8,928
@@ -605,6 +605,16 @@ Rotating one changes the opcode. Trials with 9.5b, 10.0a and 10.5
 retained the two-byte shift helper. The [mode fixture](../tools/check_bios_display.py)
 checks all 256 low bytes against primary, secondary and unsupported masks.
 Revisit this helper if a defined expression reproduces the complete object.
+
+The [complete mode member](../src/runtime/graphics_set_mode.c) now owns
+both routines, the 18 masks and the no-clear flag. The former separate
+mask table and the two zero bytes of the flag moved into its initialized
+DATA. The [transfer](../tools/data/watcom-graphics-set-mode-transfer.json)
+compares the fourteen remaining video and text routines in both ordinary
+and marked builds. Their ordered fixups still agree after following the
+renamed mode setter. The two moved routines retain the same 14 inline
+bytes, including the two BIOS calls. This consolidation adds no C
+instruction credit.
 
 ### Watcom inline helpers
 
@@ -634,10 +644,11 @@ at raw `0x85a09` before the check accepts `STI`.
 
 The [CGA](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/graphlib/c/grcga.c#L108-L132)
 paths share a color rotation. The [palette and transfer helpers](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/graphlib/c/fast256.c#L146-L205)
-include the DPMI and Phar Lap branches. The commented Cirrus call stays
-outside this evidence. Only `sub esp,eax` belongs to `__doalloca`.
+include the DPMI and Phar Lap branches. The [earlier Cirrus service](#network-and-video-boundaries) has separate
+object evidence. Only `sub esp,eax` belongs to `__doalloca`.
 The subsequent three-byte pointer stores in `write` and `scrollwr` remain
-open, even where one marker covers both operations.
+open for 10.5, even where one marker covers both operations. The optional
+[9.5b compiler](EXACT-BUILD.md#optional-watcom-95b-runtime) emits both stores from C.
 
 ### Process library inline boundaries
 

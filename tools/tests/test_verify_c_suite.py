@@ -231,8 +231,11 @@ class CompilerGroups(unittest.TestCase):
     def test_text_state_and_both_clear_paths_are_complete_graph_objects(self):
         self.assertNotIn('gettxtw', GROUPS)
         self.assertNotIn('monodet', GROUPS)
-        self.assertEqual(GROUPS['stdrows'][0], 1092)
-        self.assertEqual(GROUPS['vidmode'][0], 1927)
+        self.assertEqual(GROUPS['stdrows'][0], 973)
+        self.assertEqual(GROUPS['vidmode'][0], 1853)
+        self.assertEqual(GROUPS['setmode'], (193, ('_ValidMode_', '_SetMode_')))
+        self.assertEqual(OBJECT_NAMES['_ValidMode_'], 'setmode')
+        self.assertEqual(OBJECT_NAMES['_SetMode_'], 'setmode')
         self.assertNotIn('txtvmode', GROUPS)
         self.assertNotIn('cgatwo', GROUPS)
         self.assertEqual(GROUPS['grcga'], (389, ('_CGAInit_', '_Setup6_', '_Setup4_', '_TextInit_')))

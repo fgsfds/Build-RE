@@ -306,7 +306,7 @@ def verify(exe, directory, binaries):
         (0x16cf7, 37, (30,)),
         (0x173d8, 48, ()),
         (0x17ec2, 2, ()),
-        (0x199a4, 4, ()),
+        (0x199a6, 2, ()),
         (0x199a9, 3, ()),
     ):
         payload = residual[offset:offset + size]

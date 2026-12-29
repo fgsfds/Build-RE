@@ -387,17 +387,18 @@ def retained_source_chain(prior, revisions, updates=(), placements=()):
     changes = iter(updates)
     update = next(changes, None)
     measured = {}
-    for revision in revisions:
+    revisions = tuple(revisions)
+    for index, revision in enumerate(revisions):
         moved = revision.get('moved_publics', ())
         if moved:
             names = {row['previous_symbol'] for row in moved}
             if (not previous or len(names) != len(moved)
                     or names != set(previous['retained']) - set(revision['retained'])):
                 raise ValueError('Split does not account for each moved public')
-            # The destination spans have already been checked against the current inventory.
-            # Recover the old names only at those same addresses for prior marker checks.
-            old = {(prior['object'], row['previous_symbol'], hex(row['raw_offset']), row['bytes'])
-                   for row in moved}
+            # A marker edit may precede several splits. Recreate names still present
+            # at that point, only at their verified destination addresses and sizes.
+            old = {(part['object'], row['previous_symbol'], hex(row['raw_offset']), row['bytes'])
+                   for part in revisions[index:] for row in part.get('moved_publics', ())}
             while update and prior['source_sha256'] != revision['before_source_sha256']:
                 check_retained_inline(prior, previous['retained'], update, set(placements) | old)
                 measured.update((row['symbol'], row['inline_offsets']) for row in update['publics'])

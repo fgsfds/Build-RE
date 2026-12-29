@@ -216,33 +216,6 @@ void apply_graphics_mode_state(short width, short height, short colors, short bi
     current_buffer_offset = start;
 }
 
-extern unsigned short preserve_display;
-
-extern short bios_mode_supported(int mode);
-#pragma aux bios_mode_supported modify exact [eax];
-
-/* Check the signed low word and keep the complete request for INT 10h. */
-extern int mode_in_ebx(int mode);
-#pragma aux mode_in_ebx = parm [ebx] value [ebx] modify exact [];
-short set_and_query_bios_mode(int mode)
-{
-    volatile unsigned char __far *bios_equipment;
-
-    if (bios_mode_supported((short)mode)) {
-        bios_equipment = (unsigned char __far *)((__segment)bios_data_selector :> (unsigned char *)(bios_data_offset + 0x10));
-        /* Select the display type in bits 4 and 5 of the BIOS equipment byte. */
-        *bios_equipment &= 0xcf;
-        if ((short)mode == 7 || (short)mode == 0xf)
-            *bios_equipment |= 0x30;
-        else
-            *bios_equipment |= 0x20;
-        if (preserve_display)
-            mode |= 0x80;
-        text_rows_bios(mode_in_ebx(mode), 0, 0, 0);
-    }
-    return current_bios_mode();
-}
-
 extern const unsigned char hercules_crtc_registers[];
 extern unsigned long mono_video_offset;
 extern unsigned short mono_video_selector;

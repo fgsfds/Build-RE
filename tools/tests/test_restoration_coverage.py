@@ -151,6 +151,21 @@ class CoverageRendering(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 chain(prior, [split, dict(revision, **change)], [update])
 
+        # A marker edit of line_ predates the unrelated point_ split. Its
+        # original address is recoverable only from the last split.
+        first = dict(split, retained=['line_', 'point_', 'stay_'])
+        mid = dict(revision, retained=['line_', 'stay_'],
+                   moved_publics=[dict(moved, previous_symbol='point_', raw_offset=0x440)])
+        last = dict(revision, before_source_sha256='rest', source_sha256='last',
+                    ordinary=dict(kept, prior_object_sha256='d', baseline_sha256='d', object_sha256='e'),
+                    marker=dict(kept, prior_object_sha256='p', baseline_sha256='p', object_sha256='q'))
+        self.assertEqual(chain(prior, [first, mid, last], [update]), 'last')
+        for change in (dict(raw_offset=0x440), dict(bytes=11), dict(previous_inline_offsets=[])):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                chain(prior, [first, mid, dict(last, moved_publics=[dict(moved, **change)])], [update])
+        with self.assertRaises(ValueError):
+            chain(prior, [first, mid, last], [dict(update, publics=[dict(row, raw_offset='0x440')])])
+
     def test_new_inline_sites_only_replace_standalone_code(self):
         check = restoration_coverage.check_standalone_inline
         transfer = dict(previous_standalone_bytes=6, net_compiler_bytes=4)
@@ -712,6 +727,7 @@ class CoverageRendering(unittest.TestCase):
         runtime += (0x6f22c - 0x6f1b9) + (0x70064 - 0x6ffe6) + (0x71b86 - 0x7162c)
         runtime += 0x7162c - 0x7139e  # GRAPH sysmtyper
         runtime += 0x701e9 - 0x70064  # GRAPH grcgar
+        runtime += 0x721f7 - 0x72136  # GRAPH setmoder
         runtime += 7 + 1 + 11 + 3 + 16  # labs, FPE return, common init and heap callbacks
         runtime += 56 + (0x73fe8 - 0x73ec4)  # div and the contiguous conversion block
         self.assertEqual(linked, runtime + emulator + strings + streams + scripts + playback + other_links +
@@ -722,10 +738,10 @@ class CoverageRendering(unittest.TestCase):
         details = trial_details(414639)
         self.assertIn(f'{linked:,} of those bytes', details)
         self.assertIn(f'{compiled:,} distinct CODE bytes', details)
-        self.assertIn('86.983%).\nWLINK placed', details)
-        self.assertIn('86.983% of demo CODE', details)
+        self.assertIn('87.029%).\nWLINK placed', details)
+        self.assertIn('87.029% of demo CODE', details)
         self.assertIn('| Map editor | WLINK | 6,596 | 124 |', details)
-        self.assertIn('| GRAPH drawing, text, state, palette and video | WLINK | 11,929 | 462 |', details)
+        self.assertIn('| GRAPH drawing, text, state, palette and video | WLINK | 12,122 | 467 |', details)
         self.assertIn('| Board actors, sequences and crushers | WLINK | 54,755 | 4,719 |', details)
         self.assertIn('| Movement and collision queries | WLINK | 18,543 | 324 |', details)
         self.assertIn('| Menus, configuration and game loop | WLINK | 12,069 | 734 |', details)
@@ -750,8 +766,8 @@ class CoverageRendering(unittest.TestCase):
         self.assertIn('| Startup callbacks, DOS searches and heap blocks | WLINK | 719 | 6 |', details)
         self.assertIn('| Near-heap growth and program break | WLINK | 1,824 | 45 |', details)
         self.assertIn('| Multiplayer gameplay and input | WLINK | 14,211 | 836 |', details)
-        self.assertIn('19,692 of 22,549 unique LE relocation', details)
-        self.assertIn('sites in demo CODE (87.330%)', details)
+        self.assertIn('19,697 of 22,549 unique LE relocation', details)
+        self.assertIn('sites in demo CODE (87.352%)', details)
         self.assertIn('| Cache, networking and DPMI | WLINK | 11,891 | 709 |', details)
         self.assertIn('| Presentation, sound and settings | WLINK | 12,888 | 576 |', details)
         self.assertIn('| Startup and gameplay | WLINK | 4,497 | 274 |', details)

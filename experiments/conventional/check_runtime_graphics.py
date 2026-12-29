@@ -59,8 +59,9 @@ for name, module, _, address, size, fixups, sites in STATE:
     RANGES += ((address, size, sites),)
     MODULE_NAMES[name] = module
 
-MEMBERS += (('grcga', (('graph_text', 389, 22), ('_DATA', 240, 44))),)
-RANGES += ((0x70064, 389, 18),)
+MEMBERS += (('grcga', (('graph_text', 389, 22), ('_DATA', 240, 44))),
+            ('setmode', (('graph_text', 193, 7), ('_DATA', 74, 0))))
+RANGES += ((0x70064, 389, 18), (0x72136, 193, 5))
 DATA_MEMBERS = [i for i, (_, parts) in enumerate(MEMBERS, 1) if any(s[0] == '_DATA' for s in parts)]
 # Device table size, address in the demo, private references from CODE and DATA.
 DRIVERS = {'grsvga': (580, 0x97148, 5, 22), 'grcga': (240, 0x96d74, 0, 14)}
@@ -69,7 +70,7 @@ PROVIDERS = ('outtextr', 'textposr', 'bkcolorr', 'textcolr', 'textwindr', 'clear
              'dispcursr', 'scrollwr', 'putcharr', 'devutilsr', 'grcgar', 'grsvgar', 'setrowsr', 'sysmtyper',
              'setchsizr', 'settxtorr', 'settxpthr', 'setchspcr', 'settxtalr', 'clipr',
              'remappalr', 'cnvcolorr', 'plotactnr', 'fillmaskr', 'colorr', 'l1blockr',
-             'imagesizr', 'l1liner', 'svgainfor', 'l1fillr', 'l1clipr', 'l0drwlinr')
+             'imagesizr', 'l1liner', 'setmoder', 'svgainfor', 'l1fillr', 'l1clipr', 'l0drwlinr')
 
 
 def check_device(name, code, data, demo):
@@ -112,6 +113,39 @@ def check_device(name, code, data, demo):
                 'Changed CGA setup, text initialization or shared no-op callback')
 
 
+def check_mode(code, data, cga, monitor, demo):
+    """Follow both CGA calls through the mode member to the monitor and shared BIOS data."""
+    body, = code['placements']
+    table, = data['placements']
+    device, = cga['placements']
+    detect, = monitor['placements']
+    link, = body['companions']
+    masks = table['offset']
+    require(code['member'] == data['member'] and code['sha256'] == data['sha256']
+            and (data['segment']['size'], data['literal_bytes']) == (74, 74) and not table['bindings']
+            and (link['status'], link['object'], link['offset']) == ('bytes_equal', 2, masks)
+            and (not demo or masks == 0x1995c), 'Changed mode masks or no-clear flag')
+    names = [(p['name'], p['segment'], p['offset'], p['local']) for p in code['publics']]
+    require(names == [('_ModeTable', 4, 0, True), ('_ValidMode_', 1, 0, False),
+                      ('_SetMode_', 1, 74, False), ('__NoClear', 4, 72, False)],
+            'Changed GRAPH mode entry layout')
+    calls = [(b['site'], b['object'], b['offset']) for b in device['bindings']
+             if b['relative'] and b['target']['external'] == '_SetMode_']
+    require(calls == [(site, 1, body['offset'] + 74) for site in (7, 364)],
+            'CGA and text devices must share the same mode setter')
+    window = {b['target']['external']: b['offset'] for b in detect['bindings'] if not b['relative']}
+    refs = [(b['site'], b['target']['external'], b['target']['local'], b['relative'], b['object'], b['offset'])
+            for b in body['bindings']]
+    require(refs == [(8, '_SysMonType_', False, True, 1, detect['offset']),
+                     (41, '_ModeTable', True, False, 2, masks),
+                     (53, '_ModeTable', True, False, 2, masks),
+                     (84, '_ValidMode_', False, True, 1, body['offset']),
+                     (94, '__BiosOff', False, False, 2, window['__BiosOff']),
+                     (100, '__BiosSeg', False, False, 2, window['__BiosSeg']),
+                     (141, '__NoClear', False, False, 2, masks + 72)],
+            'Changed GRAPH mode dependency or private table reference')
+
+
 def verify(stage, rekit, reference, controls, digest, *, control=None, watcom95=False):
     archive = stage / 'rtgraph.lib'
     image = stage / 'front.exe'
@@ -120,7 +154,7 @@ def verify(stage, rekit, reference, controls, digest, *, control=None, watcom95=
     # The pinned 10.0a library is already present for the remaining providers.
     check_sections(stage, rekit, stage / 'lib386/dos/graph.lib', MEMBERS,
                    (50, 54, 104, 116, 124, 71, 130, 111, 107, 95, 96, 94, 153, 147, 73)
-                   + tuple(row[2] for row in STATE) + (57,))
+                   + tuple(row[2] for row in STATE) + (57, 51))
     # The linker can accept either producer. Identify the 9.5b build by
     # its complete object, including both local entry definitions.
     original, = report(rekit, 'omf-candidates', reference, stage / 'lib386/dos/graph.lib',
@@ -155,6 +189,8 @@ def verify(stage, rekit, reference, controls, digest, *, control=None, watcom95=
                     counts['modules'] == counts['compared'] == counts['placements'] == n,
                     'Incomplete GRAPH coverage')
         addresses = {}
+        by_module = {m['member']['name']: m for m in code['matches']}
+        tables = {m['member']['ordinal']: m for m in data['matches']}
         for index, (member, span, match) in enumerate(zip(MEMBERS, RANGES, code['matches'], strict=True), 1):
             name, sections = member
             address, size, sites = span
@@ -174,12 +210,13 @@ def verify(stage, rekit, reference, controls, digest, *, control=None, watcom95=
                 require((pool['status'], pool['object'], pool['segment']['name'], pool['segment']['size']) ==
                         ('bytes_equal', 2, 'CONST', 27), 'Changed adapter constants')
             elif name in DRIVERS:
-                payload, = [m for m in data['matches'] if m['member']['ordinal'] == index]
-                check_device(name, match, payload, demo)
+                check_device(name, match, tables[index], demo)
+            elif name == 'setmode':
+                check_mode(match, tables[index], by_module['grcgar'], by_module['sysmtyper'], demo)
             elif name in PALETTE:
                 length, expected = PALETTE[name]
                 companion, = pos['companions']
-                payload, = [m for m in data['matches'] if m['member']['ordinal'] == index]
+                payload = tables[index]
                 placement, = payload['placements']
                 require(payload['sha256'] == match['sha256'] and payload['literal_bytes'] == length
                         and not placement['bindings'] and (not demo or placement['offset'] == expected)
@@ -293,17 +330,17 @@ def verify(stage, rekit, reference, controls, digest, *, control=None, watcom95=
         if demo:
             info = proof['provider_comparison']
             require(info['equal'] and info['control_sha256'] == digest and
-                    (info['external_names'], info['providers']) == (167, 166) and
+                    (info['external_names'], info['providers']) == (170, 169) and
                     [s['references'] for s in info['shared']] == [['_PageCirrus_', '_PageParadise_']],
                     'Changed graphics providers or shared page callbacks')
         else:
             info = proof['wlink_map']
             require(not info['diagnostics'] and
-                    (info['public_names'], info['referenced_names'], info['supported_placements']) == (69, 167, 36),
+                    (info['public_names'], info['referenced_names'], info['supported_placements']) == (72, 170, 38),
                     'Incomplete graphics map')
         return addresses
 
     return dict(linked=placements(image, False), demo=placements(reference, True),
                 code=sum(n for _, n, _ in RANGES), absolute=sum(n for _, _, n in RANGES),
                 relative=sum(s[0][2] for _, s in MEMBERS) - sum(n for _, _, n in RANGES),
-                initialized=915, callbacks=156)
+                initialized=989, callbacks=156)

@@ -20,11 +20,12 @@ STATE = {
     'randcrt': ('initrandnext_', '_next', 'runtime random seed'),
     'dosstate': ('_heapenable_', '___heap_enabled', 'runtime heap enable flag'),
 }
-PALETTE = {
+GRAPH_TABLES = {
+    'setmode': ('_ValidMode_', 193, '_ModeTable', 74, 'graphics adapter mode masks and no-clear flag'),
     'oldpal': ('_CnvColour_', 37, '__VGA_Colours', 64, 'graphics legacy VGA colors'),
     'palrepl': ('_remappalette_', 499, '_EGA_Intensity', 4, 'graphics EGA component bits'),
 }
-UNITS = (*STRINGS, *STATE, *PALETTE, 'strmdefs', *PROCESS_STRINGS, 'gfxmode', 'hook387',
+UNITS = (*STRINGS, *STATE, *GRAPH_TABLES, 'strmdefs', *PROCESS_STRINGS, 'gfxmode', 'hook387',
          'noefgfmt', 'svgainfo', 'save8087', 'enterdb')
 
 
@@ -45,8 +46,8 @@ def sections(name, blob, *, layout=None):
         if len(payload) != 529 or first + 521 != DATA_OFFSETS['_default_file_mode'] or targets != {525: head}:
             raise ValueError('Unexpected static stream layout or list pointer')
         return {'_DATA': ('runtime static streams, file mode and list pointer', first, payload, targets, set())}
-    if name in PALETTE:
-        entry, size, anchor, length, kind = PALETTE[name]
+    if name in GRAPH_TABLES:
+        entry, size, anchor, length, kind = GRAPH_TABLES[name]
         check_runtime_member(blob, entry)
         segments, symbols = read_code_object(blob)
         code = [(sym, offset) for section, offset, sym in symbols if section == 1]
@@ -54,7 +55,12 @@ def sections(name, blob, *, layout=None):
         if (parts != [(1, 'graph_text', 'CODE', size), (4, '_DATA', 'DATA', length)]
                 or (layout is not None and layout != code)
                 or any(fix.segment != 1 for fix in read_fixups(blob))):
-            raise ValueError(f'Unexpected {name} palette layout or DATA relocation')
+            raise ValueError(f'Unexpected {name} graphics table layout or DATA relocation')
+        if name == 'setmode':
+            if (code != [('_ValidMode_', 0), ('_SetMode_', 74)]
+                    or [(i, off, sym) for i, off, sym in symbols if i != 1] != [(4, 72, '__NoClear')]
+                    or DATA_OFFSETS['__NoClear'] != DATA_OFFSETS[anchor] + 72):
+                raise ValueError('Unexpected GRAPH mode exports or no-clear offset')
         return {'_DATA': (kind, DATA_OFFSETS[anchor], bytes(segments[4]['data']), {}, set())}
     if name in STATE:
         first, anchor, kind = STATE[name]

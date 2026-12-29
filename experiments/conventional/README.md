@@ -1562,9 +1562,9 @@ The source-built runtime libraries have their own coverage rows.
 ## Source-built graphics
 
 The historical front end sets `GRAPH100=1`. WLIB builds `rtgraph.lib`
-from 32 complete C objects. By default the bundled WCC386 compiles all 32. WLINK
+from 33 complete C objects. By default the bundled WCC386 compiles all 33. WLINK
 searches it before the original `GRAPH.LIB`, which supplies the other
-27 members. The bundled front end keeps all 59 providers from 10.5.
+26 members. The bundled front end keeps all 59 providers from 10.5.
 That version calls `_SetRows_`, an extra entry absent from the matching
 10.0a text-row object. Keep the 10.5 image as a separate control.
 
@@ -1602,17 +1602,19 @@ That version calls `_SetRows_`, an extra entry absent from the matching
 | [remappalr](../../src/runtime/replace_graphics_palette.c) | 108 | 499 | 17 | 6 | 4 |
 | [sysmtyper](../../src/runtime/graphics_monitor_type.c) | 49 | 654 | 4 | 8 | 0 |
 | [grcgar](../../src/runtime/graphics_cga.c) | 57 | 389 | 18 | 4 | 240 |
+| [setmoder](../../src/runtime/graphics_set_mode.c) | 51 | 193 | 5 | 2 | 74 |
 
 [The graphics check](check_runtime_graphics.py) runs under `check_front.py`.
 Use matching-decomp 2.5.257 or newer. The check verifies both archives,
 the 27-byte constant pool, 112 Super VGA function pointers, 44 CGA and
-text pointers and both palette tables. Members 2, 24, 30 and 32 supply
+text pointers and both palette tables. Members 2, 24, 30, 32 and 33 supply
 initialized `_DATA`. The CGA table ends in 64 zero bytes. Matching the
 first required LE site rules out unrelated zero runs without assuming
 a table address. The verifier pairs each table with its CODE by member
 number and checks all 14 private CGA callbacks, including the two setup
-entries and the shared return. It
-requires both directions to agree and checks the exported symbols
+entries and the shared return. Both directions must agree. For `setmoder`,
+the verifier checks both CGA calls, the private mode table, the adjacent
+no-clear flag and all seven ordered fields. It checks the exported symbols
 against the map. Both private line calls must land at the local entry
 inside the same member. The clipping call in `l1fillr` must reach the
 first byte of its own span routine. In `l1clipr`, six calls reach
@@ -1630,7 +1632,7 @@ For `sysmtyper`, the four private entries must occur at offsets 211, 441,
 570 and 591. The check follows eight relative fixups and verifies the two
 pairs of BIOS offset and selector references. Three additional calls to
 `CheckCGA_` are fixed within the object and covered by the byte comparison.
-The 156 device callback fields are in DATA, leaving 462 absolute CODE
+The 156 device callback fields are in DATA, leaving 467 absolute CODE
 fields in the relocation count.
 
 Three short text setters each have two possible placements. With
@@ -1644,7 +1646,7 @@ the two references to their tables in CODE.
 The optional [9.5b compiler](../../docs/EXACT-BUILD.md#optional-watcom-95b-runtime)
 can supply `txtscrl.obj`. The verifier compares its complete OMF against
 member 107 of the 10.0a library and the object under `wat95/` in the
-validated build. The other 31 graphics objects keep their usual controls.
+validated build. The other 32 graphics objects keep their usual controls.
 Leave the DOS search path unchanged so the 10.5 compiler keeps the same
 external name records in `grsvga.obj`.
 

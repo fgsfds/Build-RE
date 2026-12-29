@@ -1859,6 +1859,10 @@
     {
       "evidence": "tools/data/watcom-monitor-type-transfer.json",
       "sha256": "b56364b38ffd1182764ae6b196781c814b8721a3ec97ace0821ce8b9493bbf76"
+    },
+    {
+      "evidence": "tools/data/watcom-graphics-set-mode-transfer.json",
+      "sha256": "53b4e93cfa93501d2f8f106aa8168285c83a45ff97fe830f36861104ce96117f"
     }
   ],
   "retained_inline_transfers": [

@@ -184,6 +184,7 @@ runtime/release_dos_selector rds
 runtime/heap_failure nmemneed /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=nmemneed
 runtime/heap_request_rounding heaprnd /4r /s /or /os /bt=dos
 runtime/graphics_monitor_type sysmtype /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=sysmtyper
+runtime/graphics_set_mode setmode /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=setmoder
 runtime/graphics_planar_drawing plndraw /4r /s /or /os /bt=dos
 runtime/graphics_vga_address vgapix /4r /s /or /os /bt=dos
 runtime/graphics_planar_320 plan320 /4r /s /or /os /bt=dos
@@ -966,7 +967,6 @@ runtime/graphics_packed_read pkread /4r /s /or /bt=dos
 
 runtime/graphics_blit_wrappers blitwrap /4r /s /or /bt=dos
 
-runtime/graphics_mode_masks gfxmask
 runtime/graphics_adapter_classes gfxclass
 runtime/graphics_fill_defaults gfxflt
 runtime/graphics_coordinate_defaults gfxcoord

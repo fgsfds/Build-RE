@@ -11,12 +11,12 @@ from compare_exe import TARGET_SHA256
 from verify_c_leaf import CODE_OFFSETS, DATA_OFFSETS, FUNCTION_ADDRESSES, LEAVES
 from verify_c_suite import production_binder
 
-SET = 'set_and_query_bios_mode_'
+SET = '_SetMode_'
 DETECT = '_SysMonType_'
 LEGACY = 'DCCEmulate_'
 CLEAR = '_TxtClear_'
 HERCULES = 'program_hercules_graphics_'
-SUPPORT = 'bios_mode_supported_'
+SUPPORT = '_ValidMode_'
 SET_HERCULES = 'set_hercules_mode_'
 APPLY = 'apply_graphics_mode_state_'
 RESET = 'reset_video_state_'
@@ -137,12 +137,12 @@ def exercise(code, name, calls, expected, *, request=0, preserve=0, flags=0, equ
              masks=None):
     """Each scripted call specifies its service, register inputs and return values."""
     cpu = display_machine(code)
-    cpu.mem_write(DATA_OFFSETS['_preserve_display'], struct.pack('<H', preserve))
+    cpu.mem_write(DATA_OFFSETS['__NoClear'], struct.pack('<H', preserve))
     cpu.mem_write(BIOS + 0x10, b'\x56')
     cpu.mem_write(BIOS + 0x88, bytes([flags]))
     cpu.reg_write(r.UC_X86_REG_EAX, request)
     if masks is not None:
-        cpu.mem_write(DATA_OFFSETS['_adapter_mode_masks'], struct.pack('<3I', *masks))
+        cpu.mem_write(DATA_OFFSETS['_ModeTable'], struct.pack('<3I', *masks))
     saved = {r.UC_X86_REG_EBX: 0x24681357, r.UC_X86_REG_ECX: 0x13579bdf,
              r.UC_X86_REG_EDX: 0x98badcfe, r.UC_X86_REG_EBP: 0x11223344,
              r.UC_X86_REG_ES: 8, r.UC_X86_REG_FS: 8}
@@ -194,7 +194,7 @@ def check_mode_bits(code):
     for mode in range(256):
         bit = 1 << (mode % 32)
         for primary, secondary, expected in ((bit, 0, 1), (0, bit, 1), (~bit & 0xffffffff, 0, 0)):
-            cpu.mem_write(DATA_OFFSETS['_adapter_mode_masks'], struct.pack('<3I', 0, primary, secondary))
+            cpu.mem_write(DATA_OFFSETS['_ModeTable'], struct.pack('<3I', 0, primary, secondary))
             cpu.reg_write(r.UC_X86_REG_ESP, STACK)
             cpu.reg_write(r.UC_X86_REG_EAX, 0x5aa5ff00 | mode)
             run_display(cpu, code[SUPPORT][0], 64)
@@ -229,10 +229,10 @@ def check_modes(code):
     return count
 
 
-def check(exe, obj, clear, video, monitor):
+def check(exe, obj, clear, video, monitor, modes):
     code = bind_display_routines(exe, {
-        SET: obj, DETECT: monitor, LEGACY: monitor, CLEAR: clear, HERCULES: obj,
-        SUPPORT: video, SET_HERCULES: video, RESET: video,
+        SET: modes, DETECT: monitor, LEGACY: monitor, CLEAR: clear, HERCULES: obj,
+        SUPPORT: modes, SET_HERCULES: video, RESET: video,
     })
     count = check_text_cells(code) + check_hercules(code) + check_modes(code) + check_mode_bits(code)
 
@@ -289,7 +289,9 @@ if __name__ == '__main__':
     parser.add_argument('clear', type=Path)
     parser.add_argument('video', type=Path)
     parser.add_argument('monitor', type=Path)
+    parser.add_argument('modes', type=Path)
     args = parser.parse_args()
     count = check(args.executable.read_bytes(), args.object.read_bytes(),
-                  args.clear.read_bytes(), args.video.read_bytes(), args.monitor.read_bytes())
+                  args.clear.read_bytes(), args.video.read_bytes(), args.monitor.read_bytes(),
+                  args.modes.read_bytes())
     print(f'PASS: {count} display cases')

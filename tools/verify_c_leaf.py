@@ -1167,8 +1167,8 @@ LEAVES.update({
     'address_two_plane_pixel_': (0x95b9a, 93),
     'set_hercules_mode_': (0x95893, 105),
     'set_planar_graphics_mode_': (0x9597c, 346),
-    'bios_mode_supported_': (0x97736, 74),
-    'set_and_query_bios_mode_': (0x97780, 119),
+    '_ValidMode_': (0x97736, 74),
+    '_SetMode_': (0x97780, 119),
     'resolve_video_mode_': (0x94374, 309),
     'CheckCGA_': (0x96bd8, 21),
     '_SysMonType_': (0x9699e, 211),
@@ -1870,7 +1870,7 @@ DATA_OFFSETS.update({
     '_cursor_visible': 0x16c76,
     '_bios_data_offset': 0x16d01,
     '_bios_data_selector': 0x16cf7,
-    '_preserve_display': 0x199a4,
+    '__NoClear': 0x199a4,
     '_hercules_crtc_registers': 0x16e64,
     '_mono_video_offset': 0x16d05,
     '_mono_video_selector': 0x16cf9,
@@ -2020,7 +2020,7 @@ DATA_OFFSETS.update({
     '_viewport_origin_y': 0x16c6e,
     '_graphics_device': 0x289212,
     '_two_plane_device': 0x17008,
-    '_adapter_mode_masks': 0x1995c,
+    '_ModeTable': 0x1995c,
     '_invalid_flatten_sector': 0x1710,
     '_invalid_crush_sprite': 0x1732,
     '_sprite_actor_index': 0x709dc,
@@ -2474,8 +2474,8 @@ FUNCTION_ADDRESSES.update({
     'initialize_graphics_once_': 0x6fd95,
     'initialize_graphics_memory_windows_': 0x71b8c,
     'read_graphics_mode_state_': 0x6fc6d,
-    'set_and_query_bios_mode_': 0x72180,
-    'bios_mode_supported_': 0x72136,
+    '_SetMode_': 0x72180,
+    '_ValidMode_': 0x72136,
     'end_planar_drawing_': 0x70508,
     'select_graphics_bank_': 0x70d16,
     'apply_graphics_mode_state_': 0x6fe1e,
@@ -2905,10 +2905,10 @@ SMALL_MODEL_DATA_REFERENCES = {
         104: ('__BiosOff', b'\xa1'),
         110: ('__BiosSeg', b'\x8e\x05'),
     },
-    'set_and_query_bios_mode_': {
-        20: ('_bios_data_offset', b'\xa1'),
-        26: ('_bios_data_selector', b'\x8e\x05'),
-        67: ('_preserve_display', b'\x66\x83\x3d'),
+    '_SetMode_': {
+        20: ('__BiosOff', b'\xa1'),
+        26: ('__BiosSeg', b'\x8e\x05'),
+        67: ('__NoClear', b'\x66\x83\x3d'),
     },
     'apply_graphics_mode_state_': {
         8: ('_graphics_active', b'\xc6\x05'),
@@ -3431,10 +3431,12 @@ RUNTIME_MEMBERS = (
      'ed1fec9a39d9d75c80d3e75999d747cf8f1704a6bd21490e76712e1d592dcf6f'),
     (('_no_support_loaded_',),
      '90d3d444a144e213533d97195267340a2d507ef3fe4df1f152275ef23d067035'),
-    # Size-optimized small-model memcpy. Pin all 95 data and 32 branch fields.
+    # Packed display routines. Pin the surviving small-model fields and the whole GRAPH member.
     (('set_video_mode_', 'resolve_video_mode_', 'set_vga_graphics_mode_', 'set_hercules_mode_',
-      'set_planar_graphics_mode_', 'bios_mode_supported_', 'reset_video_state_', 'reset_text_display_'),
-     'c7eff41429439178f4f347c526eb7e28e204a110384a5b95e4734c59ca2fdea6'),
+      'set_planar_graphics_mode_', 'reset_video_state_', 'reset_text_display_'),
+     '5ff4552d8f83267d2849b21bebb46d21e17d8c3e09c09a839ab2d00b693d47f2'),
+    (('_ValidMode_', '_SetMode_'),
+     'f25baa8b906d5de5e475d0afbeb6268c9c78f6c1b06794060fd6fba5240b85ea'),
 )
 RUNTIME_OBJECTS = {name: digest for names, digest in RUNTIME_MEMBERS for name in names}
 
@@ -21521,7 +21523,6 @@ LEAF_CONTEXT_RECORD_SHA256['_fmemmove_'] = 'd2388097d5c4c45ad16bdc36ac42722cf6f5
 
 # GRAPH driver calls use the names in the original small-model archive.
 FUNCTION_ADDRESSES.update({
-    '_SetMode_': FUNCTION_ADDRESSES['set_and_query_bios_mode_'],
     '_GrInit_': FUNCTION_ADDRESSES['apply_graphics_mode_state_'],
     '_GetState_': FUNCTION_ADDRESSES['read_graphics_mode_state_'],
 })

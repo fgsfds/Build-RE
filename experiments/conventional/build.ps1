@@ -480,6 +480,7 @@ if ($Target -eq 'frontend') {
         'src/runtime/rtbreak.h' = 'rtbreak.h'
         'src/runtime/graphics_extended_mode.c' = 'grsvga.c'
         'src/runtime/graphics_cga.c' = 'grcga.c'
+        'src/runtime/graphics_set_mode.c' = 'setmode.c'
         'src/runtime/pixregs.h' = 'pixregs.h'
         'src/runtime/graphics_adapter.c' = 'svgainfo.c'
         'src/runtime/graphics_monitor_type.c' = 'sysmtype.c'

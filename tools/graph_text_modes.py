@@ -34,7 +34,7 @@ DISPLAY_SERVICES = {
                           (0x184, 'GetVideoMode', 169), (0x26e, 'Idle', 237))),
     50: ('svgainfo.obj', ((0x02a, 'VideoInt', 81), (0x213, 'VideoInt_bx', 165),
                           (0x235, 'VideoInt', 170), (0x304, 'VideoInt'))),
-    51: ('stdrows.obj', ((0x09f, 'VideoInt', 133), (0x0b0, 'GetVideoMode', 135))),
+    51: ('setmode.obj', ((0x09f, 'VideoInt', 133), (0x0b0, 'GetVideoMode', 135))),
     56: ('vidmode.obj', ((0x0ea, 'EGA_Memory', 133),)),
     95: ('txtpos.obj', ((0x0b9, 'VideoInt', 86),)),
     100: ('vidmode.obj', ((0x1ed, 'EGA_Memory', 544), (0x46e, 'VideoInt', 889),
@@ -82,7 +82,7 @@ def tag_helpers(rows, image, *, sites=None):
     for row in rows:
         if sites and row['region'] == 'CODE' and row['implementation'] == 'inline assembly':
             raw = int(row['raw_offset'], 16)
-            if (raw == 0x9775a and row.get('object') == 'vidmode.obj'
+            if (raw == 0x9775a and row.get('object') == 'setmode.obj'
                     and row.get('alternatives') == ['graphics/51']):
                 if row['bytes'] != len(MODE_SHIFT) or image[raw:raw+len(MODE_SHIFT)] != MODE_SHIFT:
                     raise ValueError('Changed GRAPH mode bit shift')

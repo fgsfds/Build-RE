@@ -364,17 +364,19 @@ OBJECT_NAMES.update(dict.fromkeys(TEXT_MODES, 'setrows'))
 OBJECT_NAMES['get_video_configuration_'] = 'gfxconf'
 MONITOR_TYPES = ('_SysMonType_', 'DCCEmulate_', 'CheckMONO_', 'CheckCGA_', 'ChkCursorReg_')
 OBJECT_NAMES.update(dict.fromkeys(MONITOR_TYPES, 'sysmtype'))
+BIOS_MODES = ('_ValidMode_', '_SetMode_')
+OBJECT_NAMES.update(dict.fromkeys(BIOS_MODES, 'setmode'))
 VIDEO_MODES = (
     'set_video_mode_', 'resolve_video_mode_',
     'set_vga_graphics_mode_', 'set_hercules_mode_',
-    'set_planar_graphics_mode_', 'bios_mode_supported_', 'reset_video_state_', 'reset_text_display_',
+    'set_planar_graphics_mode_', 'reset_video_state_', 'reset_text_display_',
 )
 OBJECT_NAMES.update(dict.fromkeys(VIDEO_MODES, 'vidmode'))
 OBJECT_NAMES['copy_world_bounds_'] = 'wrldbn'
 STANDARD_TEXT_ROWS = (
     'initialize_text_pages_',
     'read_graphics_mode_state_', 'initialize_graphics_once_', 'set_bios_cursor_visible_', 'hide_graphics_cursor_',
-    'apply_graphics_mode_state_', 'set_and_query_bios_mode_', 'program_hercules_graphics_',
+    'apply_graphics_mode_state_', 'program_hercules_graphics_',
 )
 OBJECT_NAMES.update(dict.fromkeys(STANDARD_TEXT_ROWS, 'stdrows'))
 OBJECT_NAMES['sbrk_dpmi_allocation_slice_'] = 'heapall'
@@ -3891,9 +3893,10 @@ GROUPS = {
     'crtfinal': (79, ('__FiniRtns',)),
     'outtext': (686, TEXT_OUTPUT),
     'gfxconf': (34, ('get_video_configuration_',)),
-    'vidmode': (1927, VIDEO_MODES),
+    'vidmode': (1853, VIDEO_MODES),
     'wrldbn': (35, ('copy_world_bounds_',)),
-    'stdrows': (1092, STANDARD_TEXT_ROWS),
+    'stdrows': (973, STANDARD_TEXT_ROWS),
+    'setmode': (193, BIOS_MODES),
     'setrows': (1383, TEXT_MODES),
     'coordun': (327, ('unmap_coordinate_pair_',)),
     'erraddr': (12, ('__get_errno_ptr_', '__get_doserrno_ptr_')),
@@ -4137,7 +4140,7 @@ def verify_compiler_groups(exe, directory, names=None):
             # Intact units must match all public positions relative to their first symbol.
             contiguous = name in GRAPH_STATE_UNITS or name in PROCESS_MEMBERS or name in HMI_GROUPS
             contiguous = contiguous or name in DESCRIPTOR_UNITS or name in (
-                'hook387', 'xmsg', 'fprtf', 'initargv', 'chk8087', 'outtext', 'setrows', 'grcga',
+                'hook387', 'xmsg', 'fprtf', 'initargv', 'chk8087', 'outtext', 'setrows', 'grcga', 'setmode',
                 'cfgunit', 'sprlists', 'sprmake', 'keyunit', 'itemsel', 'cdaudio', 'gameinit', 'frameprf',
                 'demomenu', 'mouseui', 'ctlmenu', 'rtfgetc', 'rtfseek', 'stdwrap', 'rtfclose',
                 'rtrecycl', 'errno', 'rtdoopen', 'rtclose', 'rttmp', 'strmbuf', 'rtflush')
@@ -4985,7 +4988,7 @@ COMPILER_GROUP_PUBLIC_LAYOUTS['stdrows'] = (
     ('initialize_text_pages_', 0), ('read_graphics_mode_state_', 115),
     ('initialize_graphics_once_', 411), ('set_bios_cursor_visible_', 548),
     ('hide_graphics_cursor_', 585), ('apply_graphics_mode_state_', 690),
-    ('set_and_query_bios_mode_', 803), ('program_hercules_graphics_', 922),
+    ('program_hercules_graphics_', 803),
 )
 
 COMPILER_GROUP_PUBLIC_LAYOUTS['gfxclip'] = tuple(

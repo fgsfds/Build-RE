@@ -140,8 +140,8 @@ mode_0e:
 extern void apply_legacy_graphics_mode(short width, short bits, short colors, short height,
             int pages, int selector, unsigned long offset, int stride, int flags);
 #pragma aux apply_legacy_graphics_mode "apply_graphics_mode_state_" parm routine [eax] [ecx] [ebx] [edx] modify exact [eax edx ebx ecx];
-extern short set_and_query_bios_mode(short mode);
-#pragma aux set_and_query_bios_mode modify exact [eax];
+extern short _SetMode(short mode);
+#pragma aux _SetMode modify exact [eax];
 
 extern unsigned long graphics_offset, mono_text_offset;
 extern short graphics_selector, mono_text_selector;
@@ -152,7 +152,7 @@ extern short vga_result_in_ax(short success);
 
 short set_vga_graphics_mode(short mode)
 {
-    if (set_and_query_bios_mode(mode) == mode) {
+    if (_SetMode(mode) == mode) {
         if (mode == 0x11)
             apply_legacy_graphics_mode(640, 1, 2, 480, 1, graphics_selector, graphics_offset, 0, 0);
         else if (mode == 0x12)
@@ -203,7 +203,7 @@ extern short query_ega_memory_configuration(int feature, int service, int unused
 short set_planar_graphics_mode(short mode)
 {
     int pages;
-    if (set_and_query_bios_mode(mode) == mode) {
+    if (_SetMode(mode) == mode) {
         if (mode == 0xd)
             apply_legacy_graphics_mode(320, 4, 16, 200, 8, graphics_selector, graphics_offset, 0x200, 1);
         else if (mode == 0xe)
@@ -227,33 +227,6 @@ short set_planar_graphics_mode(short mode)
         outpw(sequencer_in_edx(0x3c4), 0xf02);
         return 1;
     }
-    return 0;
-}
-
-extern const unsigned long adapter_mode_masks[];
-extern short adapter_pair_in_cx(short adapters);
-#pragma aux adapter_pair_in_cx = "" parm [cx] value [cx] modify exact [];
-/* The processor masks the shift count to five bits, including for high modes. */
-extern unsigned long select_mode_bit(unsigned long bit, int mode);
-#pragma aux select_mode_bit = "shl edx,cl" parm [edx] [ecx] value [edx] modify exact [];
-
-short bios_mode_supported(short mode)
-{
-    short pair, primary, secondary;
-    int codes;
-    unsigned long mask;
-
-    /* Only AL carries the mode. Bit 7 requests that video memory be kept. */
-    mode &= 0xff;
-    pair = _SysMonType();
-    codes = adapters_in_eax(pair);
-    primary = adapter_pair_in_cx(pair);
-    mode &= ~0x80;
-    secondary = (short)(codes >> 8);
-    primary &= 0xff;
-    mask = select_mode_bit(1, mode);
-    if ((adapter_mode_masks[primary] & mask) || (adapter_mode_masks[secondary] & mask))
-        return vga_result_in_ax(1);
     return 0;
 }
 

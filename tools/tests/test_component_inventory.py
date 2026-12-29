@@ -135,7 +135,7 @@ class ComponentTests(unittest.TestCase):
         from graph_text_modes import display_sites, tag_helpers
         sites = display_sites(audit.read(audit.HISTORY))
         row = dict(region='CODE', implementation='inline assembly', alternatives=['graphics/51'],
-                   object='vidmode.obj', raw_offset='0x9775a', bytes=2)
+                   object='setmode.obj', raw_offset='0x9775a', bytes=2)
         image = bytes(0x9775a) + b'\xd3\xe2'
         tagged, = tag_helpers([row], image, sites=sites)
         self.assertNotIn('historical_assembly', tagged)

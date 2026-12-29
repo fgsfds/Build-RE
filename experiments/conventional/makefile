@@ -533,6 +533,8 @@ svgainfo.obj : svgainfo.c
     $(CC105) svgainfo.c $(GRAPHFLAGS) /orls /nm=svgainfor /fo=$@
 grsvga.obj : grsvga.c
     $(CC105) grsvga.c $(GRAPHFLAGS) /orls /nm=grsvgar /fo=$@
+setmode.obj : setmode.c
+    $(CC105) setmode.c $(GRAPHFLAGS) /ors /nm=setmoder /fo=$@
 grcga.obj : grcga.c pixregs.h
     $(CC105) grcga.c /4r $(GRAPHBASE) /ors /nm=grcgar /fo=$@
 setrows.obj : setrows.c
@@ -629,7 +631,7 @@ rtgraph.lib : svgainfo.obj grsvga.obj setrows.obj outtext.obj gclipwr.obj gspan.
     txtpos.obj txtcolor.obj txtwind.obj txtclear.obj txtcurs.obj gkernel.obj &
     chsize.obj txorient.obj txpath.obj chspace.obj txalign.obj gfxcolor.obj bkgcolor.obj &
     gfxfill.obj oldpal.obj drawact.obj gfxblock.obj gsetclip.obj gfxdev.obj vpbits.obj palrepl.obj sysmtype.obj &
-    grcga.obj rtgraph.lst
+    grcga.obj setmode.obj rtgraph.lst
     $(AR) $@ /n /b @rtgraph.lst
 !else
 GRAPHDEP =

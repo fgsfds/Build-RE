@@ -1048,11 +1048,11 @@ keep the source-built formatter in both kits.
 ## Source-built graphics
 
 The [front-end trial](../experiments/conventional/README.md#source-built-graphics)
-builds 32 [GRAPH members](../experiments/conventional/rtgraph.lst) from C.
-WLINK 10.0 selects all 32 ahead of the vendor library. The remaining
-27 come from GRAPH 10.0a. Both fresh links reproduce the previous
+builds 33 [GRAPH members](../experiments/conventional/rtgraph.lst) from C.
+WLINK 10.0 selects all 33 ahead of the vendor library. The remaining
+26 come from GRAPH 10.0a. Both fresh links reproduce the previous
 front-end executable, including all 2,189 LE records. The map and demo
-agree on 167 referenced names at 166 destinations. The Cirrus and Paradise page
+agree on 170 referenced names at 169 destinations. The Cirrus and Paradise page
 callbacks share one entry. Both line wrappers call the private dispatcher
 at member offset 236. The clipped span calls its own fill entry. The
 clipper calls the outcode function six times and uses both private
@@ -1081,9 +1081,16 @@ the same return at offset 123. The last 64 bytes of the text record
 remain zero. With either scroll compiler the linked executable matches
 the vendor control, including its fixup stream.
 
-The selected CODE totals 11,929 bytes with 462 absolute and 138 relative
-fields. The 915 initialized bytes include 156 callback pointers, the
-64-byte VGA lookup and the four private EGA intensities. Each
+The [BIOS mode member](../src/runtime/graphics_set_mode.c) combines
+two routines with their 18 private masks and public no-clear flag.
+Both CGA calls select the second routine. It calls the first, which
+uses the restored monitor probe. Both members read the same BIOS offset
+and selector. WLINK resolves both references to the private table and
+the word immediately after it.
+
+The selected CODE totals 12,122 bytes with 467 absolute and 140 relative
+fields. The 989 initialized bytes include 156 callback pointers, the
+64-byte VGA lookup, four private EGA intensities and 74 mode bytes. Each
 object agrees with the historical member on all initialized segments and
 ordered fixups. The raw object streams differ in declaration record
 boundaries. This evidence identifies the linked code and leaves the
@@ -1093,7 +1100,7 @@ In the earlier 10.5 trial the four-member archive supplied three. The
 10.5 library requested its additional `_SetRows_` entry and supplied
 its own text-row member. That mixed image changed, so the bundled
 control retains the original graphics library. The exact build still
-uses source for all 32 modules in both profiles.
+uses source for all 33 modules in both profiles.
 
 ## x87 library and fixup order
 
