@@ -6436,10 +6436,11 @@
     {
       "source": "game_hud_layout",
       "address": 80368,
-      "size": 2000,
+      "size": 1992,
       "bindings": {
         "START_ADDRESS": "0x139f0",
-        "GAME_UPDATE": 0
+        "GAME_UPDATE": 0,
+        "PART": 1
       },
       "relocations": [
         [
@@ -6765,6 +6766,17 @@
           946224
         ]
       ]
+    },
+    {
+      "source": "game_hud_layout",
+      "address": 82360,
+      "size": 8,
+      "bindings": {
+        "START_ADDRESS": "0x141b8",
+        "GAME_UPDATE": 0,
+        "PART": 2
+      },
+      "relocations": []
     },
     {
       "source": "game_hud_indicators",
@@ -105258,10 +105270,11 @@
     {
       "source": "game_hud_layout",
       "address": 80336,
-      "size": 1968,
+      "size": 1957,
       "bindings": {
         "START_ADDRESS": "0x139d0",
-        "GAME_UPDATE": 1
+        "GAME_UPDATE": 1,
+        "PART": 1
       },
       "relocations": [
         [
@@ -105580,6 +105593,17 @@
           1194564
         ]
       ]
+    },
+    {
+      "source": "game_hud_layout",
+      "address": 82293,
+      "size": 11,
+      "bindings": {
+        "START_ADDRESS": "0x14175",
+        "GAME_UPDATE": 1,
+        "PART": 2
+      },
+      "relocations": []
     },
     {
       "source": "game_hud_indicators",

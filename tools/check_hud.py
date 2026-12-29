@@ -108,7 +108,7 @@ def check(target, objects, sections, rows, build):
             cpu.reg_write(r, v & 0xffffffff)
         for i, r in enumerate(saved):
             cpu.reg_write(r, 0x57210 + i)
-        cpu.emu_start(symbols[name + '_'], end, count=3000)
+        cpu.emu_start(symbols[name + '_'], end, count=30000)
         require(reg(UC_X86_REG_EIP) == end and reg(UC_X86_REG_ESP) == stack + 4 * (len(args) - 3)
                 and all(reg(r) == 0x57210 + i for i, r in enumerate(saved)), 'ABI ' + name)
         require(tuple(formatted) == numbers, f'{name}{args} formatted {formatted}')
@@ -135,8 +135,8 @@ def check(target, objects, sections, rows, build):
             zoom = scale << 16 if scale >= 0 else 65536 // -scale
             test('draw_scaled_tile', args + (scale,), [tile_call(zoom, pal)])
 
-    def panel(x, tile, shade, pal=0, flags=138):
-        return (x << 16, 97 << 16, 65536, 0, tile, shade, pal, flags, 0, 0, 639, 479)
+    def panel(x, tile, shade, pal=0, flags=138, y=97):
+        return (x << 16, y << 16, 65536, 0, tile, shade, pal, flags, 0, 0, 639, 479)
 
     for n in range(256):
         text = str(n)
@@ -144,23 +144,73 @@ def check(target, objects, sections, rows, build):
                   for i, ch in enumerate(text)]
         test('draw_inventory_count', (-2, 97, n, 255 - n, n), digits, (n,))
 
+    def weapon_row(width, weapon, a, b, shade, x=0, y=97):
+        def tile(dx, pic, tint, pal=0):
+            return panel(x + dx, pic, tint, pal, y=y)
+
+        expected = [tile(-7, 3011 + weapon, shade - 10, 7),
+                    tile(-3 if width == 2 else -4, 3020, shade),
+                    tile(9 if width == 2 else 13, 3021, shade)]
+        numbers = (min(a, 99), min(b, 99)) if width == 2 else (a, b)
+        for side, value in enumerate(numbers):
+            count = min(width, 1 + (value > 9) + (value > 99))
+            start = (width - count) * 4
+            if side:
+                start = 13 if width == 2 else (25 if count == 1 else 17)
+            for i, ch in enumerate(str(value)[:count]):
+                expected.append(tile(start + 4 * i, 3010 + ord(ch) - 48, shade))
+        return expected, numbers
+
     bounds = (-2147483648, -1, 0, 9, 10, 99, 100, 999, 1000, 2147483647)
     for width, name in ((2, 'draw_weapon_pair'), (3, 'draw_weapon_triple')):
         for a in bounds:
             for b in bounds:
                 for shade, weapon in ((0, -1 if width == 2 else 255), (255, 8)):
-                    expected = [panel(-7, 3011 + weapon, shade - 10, 7),
-                                panel(-3 if width == 2 else -4, 3020, shade),
-                                panel(9 if width == 2 else 13, 3021, shade)]
-                    numbers = (min(a, 99), min(b, 99)) if width == 2 else (a, b)
-                    for side, value in enumerate(numbers):
-                        count = min(width, 1 + (value > 9) + (value > 99))
-                        start = (width - count) * 4
-                        if side:
-                            start = 13 if width == 2 else (25 if count == 1 else 17)
-                        for i, ch in enumerate(str(value)[:count]):
-                            expected.append(panel(start + 4 * i, 3010 + ord(ch) - 48, shade))
-                    test(name, (weapon, 0, 97, a, b, shade), expected, numbers)
+                    test(name, (weapon, 0, 97, a, b, shade), *weapon_row(width, weapon, a, b, shade))
+
+    # Run through the real counter entries. The updated game stacks four
+    # counters at the top-left and ignores five more slot masks.
+    updated = target == 'update'
+    slots = (6, 5, 1, 4, 3, 14, 15, 16, 17) if updated else (5, 4, 1, 3, 2, 11, 12, 13, 14)
+    masks = (4, 8, 16, 32, 64, 128, 256, 512, 65536)
+    player = arena + 0x100
+    maxima = [100 + j for j in range(20)]
+    write(symbols['_max_ammo'], struct.pack('<20i', *maxima))
+    for current in range(20):
+        ammo = [(j * 13 + current) % 128 for j in range(20)]
+        if current % 2:
+            ammo[slots[4]] = 0
+        owned = bytes((j + current) % 3 != 1 for j in range(20))
+        write(player + 678, struct.pack('<20h', *ammo))
+        write(player + 786, struct.pack('<h', current))
+        write(player + 979, owned)
+        for subweapon in (32767, -32768):
+            write(player + 676, struct.pack('<h', subweapon))
+            for mask in (0, *masks, 0xffff, 0xffffffff):
+                expected, numbers = [], []
+                for i, slot in enumerate(slots):
+                    if not (updated and i < 6 or mask & masks[i]):
+                        continue
+                    column, row = divmod(i, 3)
+                    x = (0, 39, 70)[column]
+                    y = 97 + 6 * row
+                    if mask != 0xffffffff and not (updated and i == 0):
+                        left = (96, 135, 166)[column]
+                        right = left + (12 if column == 0 else 8)
+                        top = 178 + row * 6
+                        expected.append((0, 166 << 16, 65536, 0, 2462, 4, 0, 218,
+                                         left * 2, top * 480 // 200, right * 2 - 1,
+                                         (top + 6) * 480 // 200 - 1))
+                    for index in ((7, 8, 2, 6) if updated and i == 0 else (slot,)):
+                        j = slots[5] + 5 if i == 5 and subweapon < 0 else index
+                        dim = i != 0 and (not owned[j] or (i == 4 and not ammo[j]))
+                        emphasis = 20 if i == 0 else 19 if i in (3, 4) else 18
+                        shade = (12 + 9 * dim - emphasis * (current == j)) & 255
+                        tiles, values = weapon_row(3 if not column else 2, -1 if i == 8 else index,
+                                                   ammo[j], maxima[j], shade, x, y)
+                        expected.extend(tiles)
+                        numbers.extend(values)
+                test('draw_weapon_amounts', (player, 0, 97, mask), expected, tuple(numbers))
     return calls
 
 
@@ -173,9 +223,10 @@ def main():
         sys.path.insert(0, str(args.dependencies.resolve()))
     versions = json.loads((INPUTS / 'versions.json').read_bytes())
     layout = json.loads((INPUTS / 'runtime-layout.json').read_bytes())
-    rows = [row for row in registrations() if row['name'] in ('drawtile', 'hudtiles', 'strfmt')]
-    require(len(rows) == 3, 'Missing HUD or CRT unit')
     for target, info in versions.items():
+        rows = [row for row in registrations() if target in row['targets'] and
+                row['source'] in ('game/drawtile', 'game/hudtiles', 'game/hudammo', 'runtime/strfmt')]
+        require(len(rows) == 4, 'Missing HUD or CRT unit')
         print(target, check(target, info['objects'], layout[target], rows, args.build), 'calls passed')
 
 

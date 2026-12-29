@@ -17,13 +17,7 @@
  */
 
 #include "tileabi.h"
-
-/* Watcom passes promoted 32-bit tile and shade slots. The renderer
- * consumes the low word and low byte. Inventory shades are unsigned
- * here, while both single-tile callers sign-extend their shades. */
-extern void draw_hud_sprite(long, long, long, short, int, int,
-                            unsigned char, unsigned char, long, long, long, long);
-#pragma aux draw_hud_sprite "rotatesprite_" modify exact [eax edx ebx ecx];
+#include "hudabi.h"
 
 void draw_pal_tile(unsigned x, unsigned y, short tile, signed char shade,
                    unsigned char flags, unsigned char palette)
@@ -80,7 +74,6 @@ void draw_scaled_tile(unsigned x, unsigned y, short tile, signed char shade,
  * of CODE. The original decimal format is "%ld" in both releases. */
 typedef struct { char text[80]; } Number;
 extern const Number empty_number, empty_pair, empty_triple;
-extern int xdim, ydim;
 extern const char decimal_fmt[];
 extern int sprintf(char *, const char *, ...);
 #pragma aux sprintf parm caller [] modify exact [eax];

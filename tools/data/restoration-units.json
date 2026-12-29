@@ -24076,6 +24076,458 @@
     }
   },
   {
+    "name": "hudammo",
+    "source": "game/hudammo",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_hud_layout",
+        "address": 80368,
+        "section": 1,
+        "bindings": {
+          "_xdim": [
+            3,
+            2380984
+          ],
+          "_ydim": [
+            3,
+            2380980
+          ],
+          "rotatesprite_": [
+            1,
+            399006
+          ],
+          "draw_weapon_pair_": [
+            1,
+            13136
+          ],
+          "draw_weapon_triple_": [
+            1,
+            13824
+          ],
+          "_max_ammo": [
+            3,
+            946168
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            1992
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/game/hudammo.c": "4e40bebe0d06d0d405e512650f37ade5f772dd1bdada3b296b93107be3c857ee",
+            "src/game/hudabi.h": "c81fd4aa91a17e0826326268acec93511f4b00b3a13386a3afac8394e15bc16d"
+          },
+          "declarations": {
+            "src/game/hudammo.c:scale": "2eba032cd6d0f51bff7c6eb2d7e73d0738bb9c8e1536d78df1c16da5e5755cb9"
+          },
+          "code_sha256": "25456a5d60942db0f6dbb4aa8d6c62b7b8ce5d3d2d7504ae64782c279ecd774b",
+          "ranges": [
+            {
+              "offset": 58,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 80,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 102,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 123,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 246,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 268,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 290,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 311,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 454,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 476,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 498,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 519,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 662,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 684,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 706,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 727,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 870,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 892,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 914,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 935,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1101,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1123,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1145,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1166,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1393,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1415,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1437,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1458,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1601,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1623,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1645,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1666,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1810,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1832,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1854,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1875,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "hudammou",
+    "source": "game/hudammo",
+    "flags": "/4r /s /ot /or /bt=dos /dGAME_UPDATE",
+    "targets": {
+      "update": {
+        "source": "game_hud_layout",
+        "address": 80336,
+        "section": 1,
+        "bindings": {
+          "_xdim": [
+            3,
+            2976712
+          ],
+          "_ydim": [
+            3,
+            2976708
+          ],
+          "rotatesprite_": [
+            1,
+            387934
+          ],
+          "draw_weapon_pair_": [
+            1,
+            13104
+          ],
+          "draw_weapon_triple_": [
+            1,
+            13792
+          ],
+          "_max_ammo": [
+            3,
+            1194496
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            1957
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/game/hudammo.c": "4e40bebe0d06d0d405e512650f37ade5f772dd1bdada3b296b93107be3c857ee",
+            "src/game/hudabi.h": "c81fd4aa91a17e0826326268acec93511f4b00b3a13386a3afac8394e15bc16d"
+          },
+          "declarations": {
+            "src/game/hudammo.c:scale": "2eba032cd6d0f51bff7c6eb2d7e73d0738bb9c8e1536d78df1c16da5e5755cb9"
+          },
+          "code_sha256": "632b39c01b52e82e9d97017412a2d9365618d5dea2aa24650a2f3ba208549e27",
+          "ranges": [
+            {
+              "offset": 250,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 272,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 294,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 315,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 447,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 469,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 491,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 512,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 644,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 666,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 688,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 709,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 841,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 863,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 885,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 906,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1064,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1086,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1108,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1129,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1357,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1379,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1401,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1422,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1565,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1587,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1609,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1630,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1774,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1796,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1818,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            },
+            {
+              "offset": 1839,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/hudammo.c:scale"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
     "name": "ssret",
     "source": "game/sndscan",
     "flags": "/4r /s /ot /bt=dos /dGAME_UPDATE=0",

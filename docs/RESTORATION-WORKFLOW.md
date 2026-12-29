@@ -97,10 +97,11 @@ For [animation library](../src/mact/ANIMLIB.md) changes, probe
 against the current objects. It exercises the two layouts, page decoder,
 shared call targets and allocation paths with synthetic data.
 
-For HUD changes, probe `drawtile hudtiles strfmt` together and run
+For HUD changes, probe `drawtile hudtiles hudammo hudammou strfmt` together and run
 `python -B tools/check_hud.py --dependencies work/analysis-deps`.
 It checks the sprite arguments, palette lookup, scaling, inventory
-and weapon counters with the compiled formatting adapter.
+and weapon counters with the compiled formatting adapter. The layout
+cases also check redraw masks and the four scaled edges of each patch.
 
 The snapshot always contains full bindings, relocations and OMF placements.
 Without the plugin use `--details` for that depth. Compile related units

@@ -33,6 +33,7 @@ RETAINED_INLINE = {
     'src/build/cache1d.c:copybuf', 'src/build/cache1d.c:copybufbyte',
     'src/build/cache1d.c:clearbuf', 'src/build/cache1d.c:mulscale32',
     'src/build/cache1d.c:setvmode',
+    'src/game/hudammo.c:scale',
 }
 
 
