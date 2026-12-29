@@ -297,9 +297,10 @@ class HistoricalModules(unittest.TestCase):
                     self.assertEqual(module.replaces, ('scanfull.obj',))
                     self.assertEqual(module.headers, ('bgeom.h', 'bsprite.h'))
                 else:
-                    self.assertEqual(module.replaces, ('wallbnch.obj',))
+                    self.assertEqual(module.replaces, ('videoun.obj',))
                 watch = next(f.objects for f in fixtures() if f.script == module.fixture)
-                self.assertEqual(watch, {Path(n).stem for n in module.replaces if n.endswith('.obj')})
+                controls = {'wallbnch'} if module.symbol == 'drawalls_' else set()
+                self.assertEqual(watch, controls | {Path(n).stem for n in module.replaces})
         self.assertEqual(FUNCTION_ADDRESSES['finish_scansector_'], 0x44764)
         self.assertEqual(FUNCTION_ADDRESSES['finish_page_'], 0x4abbe)
 

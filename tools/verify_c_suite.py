@@ -5426,9 +5426,12 @@ OBJECT_NAMES['draw_screen_text_'] = 'scrntxt'
 OBJECT_NAMES['makepalookup_'] = 'palookmk'
 GROUPS[_video.MOVE_UNIT] = (_video.MOVE_SIZE, _video.MOVE_PUBLICS)
 GROUPS[_video.UNIT] = (_video.SIZE, _video.PUBLICS)
+GROUPS[_video.SLOPE_UNIT] = (_video.SLOPE_SIZE, _video.SLOPE_PUBLICS)
 for _name, _split in _video.CONTROLS.items():
     OBJECT_NAMES[_split] = OBJECT_NAMES.pop(_name)
 OBJECT_NAMES.update(dict.fromkeys(_video.PUBLICS, _video.UNIT))
+OBJECT_NAMES['slope_line_control_'] = _video.SLOPE_UNIT
+OBJECT_NAMES['getzsofslope_'] = _video.SLOPE_UNIT
 OBJECT_NAMES.update(dict.fromkeys(_video.MOVE_PUBLICS, _video.MOVE_UNIT))
 OBJECT_NAMES.update(dict.fromkeys(_video.COLUMN_PUBLICS[2:], _video.COLUMN_UNIT))
 

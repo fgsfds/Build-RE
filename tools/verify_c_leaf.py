@@ -3241,9 +3241,12 @@ def parsed_record_digest(externals, flat_groups, fixups):
 
 
 def _engine_returns(name, code, publics, externals, flat_groups, fixups):
-    """Only the three split engine groups need decoded cross-public returns."""
+    """Check compiler-local returns before binding separately placed engine routines."""
     if name in _video.PUBLICS and len(publics) > 3:
         check, layout = _video.checked_returns, _video.layout(LEAVES)
+    elif name in _video.SLOPE_PUBLICS and len(publics) == 2 and publics[-1][2] == 'getzsofslope_':
+        check = _video.slope_returns
+        layout = _video.layout(LEAVES, _video.SLOPE_PUBLICS, _video.SLOPE_SIZE)
     elif name in _video.COLUMN_PUBLICS and len(publics) > 2:
         check = _video.column_returns
         layout = _video.layout(LEAVES, _video.COLUMN_PUBLICS, _video.COLUMN_SIZE)
@@ -22680,6 +22683,10 @@ for _name, _split in _video.CONTROLS.items():
             _length = 0x42b
     CONTROL_LEAVES[_split] = (_raw, _length)
     LEAF_CODE_SLICES.setdefault(_split, (_name, 0, _length, _length))
+
+
+CONTROL_LEAVES['slope_line_control_'] = LEAVES['drawline256_']
+LEAF_CODE_SLICES['slope_line_control_'] = ('drawline256_', 0, 1123, 1123)
 
 
 # The full grownear object includes five private entries. The earlier

@@ -22,3 +22,8 @@
 
 /* Uses mulscale16 and the final five pops in transmaskvline. */
 #include "viewang.c"
+
+/* Share the complete register restore in transmaskvline with drawalls. */
+#undef min
+#undef max
+#include "wallbnch.c"

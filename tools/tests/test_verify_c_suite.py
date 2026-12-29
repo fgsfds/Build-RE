@@ -40,9 +40,9 @@ class CompilerGroups(unittest.TestCase):
     def test_combined_video_keeps_all_split_controls(self):
         import video_unit as unit
         from verify_c_leaf import CONTROL_LEAVES
-        self.assertEqual(GROUPS[unit.UNIT], (12664, unit.PUBLICS))
-        self.assertEqual(len(unit.layout(LEAVES)), 18)
-        self.assertEqual(sum(CONTROL_LEAVES[k][1] for k in unit.SPLIT.values()), 12659)
+        self.assertEqual(GROUPS[unit.UNIT], (20614, unit.PUBLICS))
+        self.assertEqual(len(unit.layout(LEAVES)), 19)
+        self.assertEqual(sum(CONTROL_LEAVES[k][1] for k in unit.SPLIT.values()), 20609)
         self.assertEqual(LEAVES['wallfront_'], (0x6a913, 532))
         self.assertNotIn('wallfront_geometry_', LEAVES)
         self.assertEqual(LEAVES['initialize_vesa_mode_'], (0x6930c, 1072))
@@ -54,6 +54,29 @@ class CompilerGroups(unittest.TestCase):
             self.assertEqual(CONTROL_LEAVES[isolated][0], LEAVES[symbol][0])
         with self.assertRaisesRegex(ValueError, 'lengths'):
             unit.layout(dict(LEAVES, wallfront_=(0x6a913, 5)))
+
+    def test_slope_pair_uses_the_editor_return_without_placing_the_line_twice(self):
+        import video_unit as unit
+        from verify_c_leaf import CONTROL_LEAVES
+        self.assertEqual(GROUPS[unit.SLOPE_UNIT], (1424, unit.SLOPE_PUBLICS))
+        self.assertEqual(unit.layout(LEAVES, unit.SLOPE_PUBLICS, unit.SLOPE_SIZE),
+                         ((1, 0, 'drawline256_'), (1, 1123, 'getzsofslope_')))
+        for name, owner, control, alternate in (
+                ('drawline256_', 'editor16', 'slope_line_control_', 'slppair'),
+                ('getzsofslope_', 'slppair', 'split_getzsofslope_', 'slphgt')):
+            self.assertEqual(OBJECT_NAMES[name], owner)
+            self.assertEqual(OBJECT_NAMES[control], alternate)
+            self.assertEqual(CONTROL_LEAVES[control], LEAVES[name])
+
+        symbols = ((1, 0, 'drawline256_'), (1, 6, 'getzsofslope_'))
+        code = bytes.fromhex('5d5f5ec20400 83c414 e9f2ffffff')
+        self.assertEqual(unit.decode_returns(code, symbols, unit.SLOPE_UNIT),
+                         {'getzsofslope_': {3: ('drawline256_', 0)}})
+        for site in (0, 3, 4, 5, 9, 10):
+            broken = bytearray(code)
+            broken[site] ^= 1
+            with self.assertRaises(ValueError):
+                unit.decode_returns(bytes(broken), symbols, unit.SLOPE_UNIT)
 
     def test_column_callers_keep_the_split_controls_and_wall_pair(self):
         import video_unit as unit
@@ -113,14 +136,14 @@ class CompilerGroups(unittest.TestCase):
         # Three entry points, with the last two sharing a suffix.
         symbols = ((1, 0, 'ceilspritescan_'), (1, 6, 'transmaskvline_'), (1, 13, 'caller_'))
         data = bytearray.fromhex('5d5f5e595bc3 5d5f5e5a595bc3')
-        for i, target in enumerate([0]*5 + [6]*9 + [7]*3):
+        for i, target in enumerate([0]*5 + [6]*10 + [7]*3):
             data.extend(b'\x0f\x84' if i == 0 else b'\xe9')
             data.extend((target-len(data)-4).to_bytes(4, 'little', signed=True))
         group = decode_returns(bytes(data), symbols, UNIT)['caller_']
         self.assertEqual(group[0], ('ceilspritescan_', 0, 0x84))
         self.assertEqual(group[6], ('ceilspritescan_', 0))
         self.assertEqual(group[26], ('transmaskvline_', 0))
-        self.assertEqual(group[71], ('transmaskvline_', 1))
+        self.assertEqual(group[76], ('transmaskvline_', 1))
         for idx, value in ((0, 0x90), (6, 0x90), (15, data[15]+1), (15, data[15]+6)):
             broken = bytearray(data)
             broken[idx] = value

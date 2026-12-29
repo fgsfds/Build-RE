@@ -3,10 +3,13 @@ import argparse
 from pathlib import Path
 from struct import pack, pack_into, unpack
 
+import video_unit as unit
+from check_video_unit import check_controls, place_group
 from check_ksqrt import oracle as square_root, table_value
 from check_start_hook import image
 from le_fixups import read_le_fixups
-from verify_c_leaf import bind_leaf_details, verify_leaf_relocations
+from verify_c_leaf import (LEAVES, bind_leaf_details, parsed_leaf_object,
+                           parsed_record_digest, verify_leaf_relocations)
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_32
 from unicorn.x86_const import (
     UC_X86_REG_EAX, UC_X86_REG_EBX, UC_X86_REG_ECX, UC_X86_REG_EDX, UC_X86_REG_EIP,
@@ -25,7 +28,7 @@ QUERIES = (
 SAVED = dict(zip((UC_X86_REG_ECX, UC_X86_REG_ESI, UC_X86_REG_EDI, UC_X86_REG_EBP),
                  (0x13570001, 0x13570002, 0x13570003, 0x13570004)))
 TABLE = [table_value(index) for index in range(2048)]
-FUNCTIONS = {'finish_slope_height_': TAIL, 'finish_combined_height_': PAIR_TAIL}
+FUNCTIONS = {'finish_slope_height_': TAIL, 'finish_combined_height_': PAIR_TAIL, 'drawline256_': 0x5446b}
 
 
 def expected(height, flags, heinum, start, end, point, combined):
@@ -47,12 +50,16 @@ def expected(height, flags, heinum, start, end, point, combined):
     return height + ((coefficient * cross) >> 23)
 
 
-def execute(address, code, linked, combined, start, end, point, heights, flags, slopes):
+def execute(address, code, linked, combined, start, end, point, heights, flags, slopes, *, pair_tail=None):
     machine = Uc(UC_ARCH_X86, UC_MODE_32)
     machine.mem_map(0x10000, 0x3f0000)
     machine.mem_write(address, code)
     tail = PAIR_TAIL if combined else TAIL
-    machine.mem_write(tail, linked[tail:tail + 8])
+    if pair_tail is None:
+        machine.mem_write(tail, linked[tail:tail + 8])
+    else:
+        assert combined
+        machine.mem_write(*pair_tail)
     machine.mem_write(DATA_BASE + SQRT_TABLE, pack('<2048H', *TABLE))
 
     # Query sector 1. Its first wall and next corner are distinct, nonzero indices.
@@ -92,9 +99,27 @@ def execute(address, code, linked, combined, start, end, point, heights, flags, 
     return machine.reg_read(UC_X86_REG_EAX)
 
 
-def check(exe, obj):
+def private_pairs(pair, blob):
+    """Run the actual compiler jump and RET 4 before splitting the two publics."""
+    parsed = parsed_leaf_object(blob)
+    segments, publics, names, groups, fixes = parsed
+    layout = unit.layout(LEAVES, unit.SLOPE_PUBLICS, unit.SLOPE_SIZE)
+    jumps = unit.slope_returns(segments[1]['data'], publics,
+                               parsed_record_digest(names, groups, fixes), layout)
+    controls = {'getzsofslope_': 'slphgt', 'drawline256_': 'editor16'}
+    assert check_controls(pair.parent, parsed, jumps, controls) == (2, 1)
+    for base in (0x220000, 0x330000):
+        code, targets = place_group(blob, parsed, base, unit.SLOPE_SIZE, 48, 0)
+        entry = targets['getzsofslope_']
+        tail = targets['drawline256_'] + PAIR_TAIL - FUNCTIONS['drawline256_']
+        yield entry, code[entry-base:], (tail, code[tail-base:tail-base+6])
+
+
+def check(exe, obj, pair=None):
     linked = image(exe)
     pointers = read_le_fixups(exe)['pointers']
+    blob = pair.read_bytes() if pair else None
+    private = list(private_pairs(pair, blob)) if pair else []
     scenarios = [
         ((100, 204), (116, 204), (101, 250), (-12000, 12100), (1, 0), (256, 128)),
         ((300, -200), (300, -200), (500, -201), (-6500, 6500), (2, 2), (1000, -1000)),
@@ -110,6 +135,9 @@ def check(exe, obj):
         size, count = (301, 5) if combined else (261, 14)
         code, refs = bind_leaf_details(obj, symbol, COMMON, address=address, functions=FUNCTIONS)
         assert len(code) == size and len(refs) == count
+        if combined and pair:
+            grouped = bind_leaf_details(blob, symbol, COMMON, address=address, functions=FUNCTIONS)
+            assert grouped == (code, refs)
         raw_offset = address + 0x25600
         assert code == exe[raw_offset:raw_offset + size]
         verify_leaf_relocations(code, refs, pointers, address)
@@ -119,9 +147,15 @@ def check(exe, obj):
             values = tuple(expected(h, f, s, start, end, point, combined)
                            for h, f, s in zip(heights, flags, slopes))
             wanted = values if combined else values[plane] & 0xffffffff
-            for body in (code, linked[address:address + size]):
-                actual = execute(address, body, linked, combined, start, end, point, heights, flags, slopes)
+            variants = [(address, code, None), (address, linked[address:address + size], None)]
+            if combined:
+                variants.extend(private)
+            for entry, body, tail in variants:
+                actual = execute(entry, body, linked, combined, start, end, point, heights,
+                                 flags, slopes, pair_tail=tail)
                 assert actual == wanted, (symbol, start, end, point, actual, wanted)
+    if pair:
+        print('PASS: 1424 paired bytes, 48 DATA operands, 16 calls through the relocated editor return')
     print('PASS: 823 exact bytes, 33 LE pointers, 24 slope scenarios for original and compiled code')
 
 
@@ -129,5 +163,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('executable', type=Path)
     parser.add_argument('object', type=Path)
+    parser.add_argument('--pair', type=Path)
     args = parser.parse_args()
-    check(args.executable.read_bytes(), args.object.read_bytes())
+    check(args.executable.read_bytes(), args.object.read_bytes(), args.pair)

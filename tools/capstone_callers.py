@@ -87,6 +87,9 @@ SITES = {
 # remains inline. Reproduce the full historical expansion in the probe.
 C_PREFIX = {'divscale4': 8}
 OLDER = {'mapview': 'map100', 'sprbody': 'spr100', 'wallbnch': 'wall100', 'setdisp': 'mode100'}
+# The DOS filename identifies the declaration. The 10.5 build includes
+# wallbnch.c in the video unit to generate its shared return.
+BUNDLED = {'wallbnch': 'videoun'}
 # Body and diagnostic replacement. Marked objects are never linked or run.
 BODIES = {
     'int5': (b'\xcd\x05', b'\xcc\xf6'),
@@ -118,6 +121,8 @@ def partition(rows, image, pointers):
             start, unit, helper = sites[raw]
             if row.get('compiler') == 'Watcom 10.0a':
                 unit = OLDER.get(unit)
+            else:
+                unit = BUNDLED.get(unit, unit)
             code = BODIES[helper][0]
             stop = start + len(code)
             if (not unit or row.get('object') != unit + '.obj' or row.get('historical_assembly')
@@ -317,7 +322,7 @@ def verify(directory, pragmas, kit=None):
         for unit, offsets in callers.items():
             if kit and unit not in OLDER:
                 continue
-            name = OLDER[unit] if kit else unit
+            name = OLDER[unit] if kit else BUNDLED.get(unit, unit)
             for raw in offsets:
                 body = BODIES[helper][0]
                 if image[raw:raw+len(body)] != body:

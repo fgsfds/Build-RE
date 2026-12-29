@@ -8,9 +8,9 @@ from struct import pack, unpack
 from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_READ
 from unicorn import x86_const as reg
 
-from bunch_fixture import ARGS, MOVED, Scene, addr, exercise
-from check_start_hook import image
-from verify_c_leaf import FUNCTION_ADDRESSES
+from bunch_fixture import ARGS, MOVED, SAVED, STACK, Scene, addr, exercise
+from check_start_hook import DS, image
+from verify_c_leaf import DATA_OFFSETS, FUNCTION_ADDRESSES, bind_leaf_details
 
 ENTRY, SIZE, EXIT = 0x45610, 7950, 0x4abbe
 BUNCH, SCAN, WALL, SECTOR, OTHER = 3, 7, 13, 5, 11
@@ -196,7 +196,22 @@ def check(base, code):
     exercise(base, code, cases(), run, digest, 58, (1951, 1965), (0x15e0, 0x1b81), flipped_sky)
 
 
-def check_generated(module, blob):
+def check_return(base, code, restore, tail):
+    """Run the compiler's frame release, jump, six pops and RET as one exit."""
+    stop = STACK + 0x1000
+    saved = tuple(0x12340000 + r for r in SAVED)
+    cpu = Scene(base, code, set(), sha256()).cpu
+    cpu.mem_write(restore, tail)
+    cpu.mem_write(STACK-116, b'\xcc'*92 + pack('<7I', *saved[::-1], stop) + b'\xa5'*16)
+    cpu.reg_write(reg.UC_X86_REG_ESP, STACK-116)
+    cpu.emu_start(base + SIZE-8, stop, count=9)
+    assert cpu.reg_read(reg.UC_X86_REG_EIP) == stop
+    assert cpu.reg_read(reg.UC_X86_REG_ESP) == STACK+4
+    assert tuple(cpu.reg_read(r) for r in SAVED) == saved
+    assert cpu.mem_read(STACK+4, 16) == b'\xa5'*16
+
+
+def check_generated(module, blob, group=None):
     counts = dict(wallscan=12, animateoffs=7, wallmost=4, prepwall=4,
                   grouscan=2, scansector=2, ceilscan=1, florscan=1)
     expected = {FUNCTION_ADDRESSES[key + '_']: n for key, n in counts.items()}
@@ -209,6 +224,12 @@ def check_generated(module, blob):
         assert sum(target == addr('smostwallcnt') for target in data.values()) == 17
         assert Counter(targets.values()) == expected
         assert targets[SIZE-4] == EXIT and code[-5] == 0xe9
+        if group is not None:
+            placed, refs = bind_leaf_details(group, 'drawalls_',
+                                             {k: v+DS for k, v in DATA_OFFSETS.items()},
+                                             address=base, functions=FUNCTION_ADDRESSES)
+            assert placed == code and refs == data
+            code = placed
         check(base, code)
 
 
@@ -216,12 +237,15 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('executable', type=Path)
     parser.add_argument('object', type=Path, nargs='?')
+    parser.add_argument('--group', type=Path)
     args = parser.parse_args()
+    if args.group and not args.object:
+        parser.error('--group requires the split object')
     memory = image(args.executable.read_bytes())
     check(ENTRY, memory[ENTRY:ENTRY+SIZE])
     if args.object:
         from build_watcom100a import wall_bunch
         module = wall_bunch()
         blob = args.object.read_bytes()
-        check_generated(module, blob)
+        check_generated(module, blob, args.group.read_bytes() if args.group else None)
         assert module.bind(blob, loaded=True)[0] == memory[ENTRY:ENTRY+SIZE]

@@ -465,27 +465,27 @@ seven save scenarios check the two map functions at both addresses.
 
 ### Shared video returns
 
-The [video unit](../src/engine/video_unit.c) supplies 12,664 bytes across
-18 complete functions. Watcom 10.5 needs the ceiling and column functions
+The [video unit](../src/engine/video_unit.c) supplies 20,614 bytes across
+19 complete functions. Watcom 10.5 needs the ceiling and column functions
 first to share their returns. The [10.0a renderer](../experiments/conventional/render.c)
 emits them with the original relative order. Both use the same C bodies.
 
 The grouped code replaces the last five-byte standalone VESA jump and
-37 inline bytes. Wall ordering gains five register saves and eight exit
+40 inline bytes. Wall ordering gains five register saves and eight exit
 bytes. The page selector, presenter, translucent wall scan, art loader,
-screen capture, masked wall, polygon filler and view-angle table each
-regain a three-byte
-frame release. [Marker evidence](../tools/data/watcom-video-unit-transfer.json)
-shows no loss of compiler instructions. All 19 former placements still
-undergo separate byte and LE checks.
+screen capture, masked wall, polygon filler, view-angle table and wall
+renderer each regain a three-byte frame release. The [original group](../tools/data/watcom-video-unit-transfer.json)
+and the [wall return](../tools/data/watcom-wall-return-transfer.json)
+each preserve all former compiler instructions. All 20 separate
+procedures still undergo byte and LE checks.
 
 The [verifier](../tools/video_unit.py) checks CODE, public order and the
-ordered OMF records, then decodes 17 direct jumps into three register
+ordered OMF records, then decodes 18 direct jumps into three register
 restores. The exact linker preserves each opcode and condition. When
 the publics move apart, only the displacement changes to reach the same
 point inside the same function. The [fixture](../tools/check_video_unit.py)
-checks all 685 DATA and 113 relative operands against 12 separate objects.
-Fourteen former external references now reach the same register restores
+checks 1,307 DATA and 146 relative operands against 13 separate objects.
+Fifteen former external references now reach the same register restores
 locally. Two jumps were already local to the separate objects. The last
 one replaces the private VESA return. At two contiguous placements every
 local jump must keep the compiler's original bytes.
@@ -1167,18 +1167,18 @@ inline bytes are 64 for aligned memory clears and six for DAC writes.
 No former compiler instructions moved to assembly.
 
 The [three slope queries](BUILD-SOURCE-REFERENCES.md#slope-heights)
-match 823 bytes. C generates 606 instruction bytes and 217 remain inline,
-including the historical square root, fixed-point math and a three-byte
-stack adjustment. Recovering the frames and address calculations moved
-160 bytes to C. Using complete original helpers moved 64 bytes back to
-inline assembly, for a net gain of 96 C bytes. The combined unit retains
-both named shared returns and 33 LE pointers.
+match 823 bytes. C generates 609 instruction bytes. The historical
+square root and fixed-point math account for 214 inline bytes. The
+[combined query](../tools/data/watcom-slope-return-transfer.json) shares
+the final six bytes of the editor line routine. Watcom emits its frame
+release. The separate 823-byte object retains both symbolic returns and
+33 LE pointers for the WMAKE trials.
 
 The [simulation](../src/fate/interpolation.c) and
 [drawing](../src/fate/interpolation_draw.c) units contain all five
-interpolation functions. Together with the slope queries, the regrouping
-reduces five compiler objects to three without changing any of their
-1,152 bytes or 63 LE operands. The [interpolation fixture](../tools/check_interpolation.py)
+interpolation functions. Together with the separate slope object in
+the conventional build, these three objects supply the same 1,152 bytes
+and 63 LE operands. The [interpolation fixture](../tools/check_interpolation.py)
 checks registration, duplicate suppression, removal, backup, signed
 interpolation and restoration across seven ratios.
 
@@ -2100,15 +2100,15 @@ The [heap field accessors](../src/runtime/heap_region_fields.c) establish native
 <!-- code-attribution:start -->
 | CODE attribution (bundled Watcom 10.5) | Bytes | Percent |
 | --- | ---: | ---: |
-| Compiler-generated instructions | 378,376 | 91.254% |
+| Compiler-generated instructions | 378,382 | 91.256% |
 | Compiler tables and alignment | 5,379 | 1.297% |
-| Inline assembly in C objects | 13,723 | 3.310% |
+| Inline assembly in C objects | 13,717 | 3.308% |
 | Standalone assembly, tables and alignment | 17,161 | 4.139% |
 | Precompiled libraries | 0 | 0.000% |
 | Unattributed code | 0 | 0.000% |
 | **Total CODE** | **414,639** | **100.000%** |
 
-**Remaining assembly is 30,884 bytes (7.448% of CODE).**
+**Remaining assembly is 30,878 bytes (7.447% of CODE).**
 This combines standalone and inline assembly from source. Precompiled libraries count separately.
 
 The audit accounts for every CODE byte, including tables and alignment.
@@ -2466,14 +2466,15 @@ copy helper. The earlier [copy setup](../src/engine/scansector_entry.c)
 generated that instruction in C.
 
 Both builds use a complete [wall renderer](../src/engine/wall_bunch.c).
-The 109 inline bytes cover twelve six-byte math helpers, two buffer fills,
-two buffer copies and the three-byte stack release. All 109 bytes
-previously came from standalone assembly.
+The twelve six-byte math helpers, two buffer fills and two buffer copies
+account for 106 inline bytes. The separate 10.0a wall object also needs
+the three-byte stack release. In the 10.5 video unit, Watcom emits it
+before jumping to the six-register return in `transmaskvline`.
 
-| Function | CODE bytes | C in both builds | Inline |
-| --- | ---: | ---: | ---: |
-| scansector | 1,853 | 1,745 | 108 |
-| drawalls | 7,950 | 7,841 | 109 |
+| Function | CODE bytes | 10.5 C | 10.5 inline | 10.0a C | 10.0a inline |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| scansector | 1,853 | 1,745 | 108 | 1,745 | 108 |
+| drawalls | 7,950 | 7,844 | 106 | 7,841 | 109 |
 
 ### Viewport and display clearing
 

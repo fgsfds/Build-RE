@@ -1,7 +1,8 @@
-"""Compare the combined display unit with all twelve isolated compiler objects."""
+"""Compare the combined display unit with all thirteen isolated compiler objects."""
 import argparse
 from pathlib import Path
 
+import check_wall_bunch as bunch
 import check_view_angle_table as angles
 import check_wallfront as wall
 import video_unit as unit
@@ -86,7 +87,11 @@ def place_group(blob, parsed, base, size, absolute, relative):
 
 
 def place(blob, parsed, base):
-    result, targets = place_group(blob, parsed, base, unit.SIZE, 685, 113)
+    result, targets = place_group(blob, parsed, base, unit.SIZE, 1307, 146)
+    entry = targets['drawalls_']
+    restore = targets['transmaskvline_'] + bunch.EXIT - FUNCTION_ADDRESSES['transmaskvline_']
+    bunch.check_return(entry, result[entry-base:entry-base+bunch.SIZE],
+                       restore, result[restore-base:restore-base+7])
     entry = targets['rebuild_view_angle_table_']
     restore = targets['transmaskvline_'] + angles.TAIL - FUNCTION_ADDRESSES['transmaskvline_']
     table = result[entry-base:entry-base+angles.SIZE]
@@ -109,7 +114,7 @@ def check(build):
     code = segments[1]['data']
     jumps = unit.checked_returns(code, publics, parsed_record_digest(names, groups, fixes), unit.layout(LEAVES))
     controls = {name: OBJECT_NAMES[unit.SPLIT[name]] for name in unit.PUBLICS}
-    assert check_controls(build, parsed, jumps, controls) == (12, 14)
+    assert check_controls(build, parsed, jumps, controls) == (13, 15)
     for base in (0x220000, 0x330000):
         place(blob, parsed, base)
 
@@ -126,8 +131,8 @@ def check(build):
             offset = start+pc+(2 if len(spec) == 3 else 1)
             reject(mutate_code(blob, offset, code[offset] ^ 1))
     reject(mutate_external(blob, b'query_vesa_mode_', b'query_vesa_modX_'))
-    print(f'PASS: {unit.SIZE} video bytes, {len(publics)} publics, 12 split objects, '
-          '685 DATA and 113 relative operands, 17 local returns, two placements')
+    print(f'PASS: {unit.SIZE} video bytes, {len(publics)} publics, 13 split objects, '
+          '1307 DATA and 146 relative operands, 18 local returns, two placements')
 
 
 if __name__ == '__main__':

@@ -423,12 +423,17 @@ The unit includes [the packed layouts and square root](../src/engine/slpsqrt.h).
 `ksqrtasm` follows `ENGINE.C` lines 439–456. Its two table references
 stay symbolic. The other fixed-point helpers follow `PRAGMAS.H`.
 The single-plane queries use two empty register bindings for their
-C multiplications. The shared returns at 0x4c944 and 0x548c8 are
-symbolic jumps. The latter consumes the last argument after a three-byte
-local stack adjustment in the caller.
+C multiplications. They branch to the shared return at 0x4c944.
+The [paired build](../src/engine/slope_unit.c) lets Watcom release the
+20-byte frame in the combined query and jump to the final three pops
+and RET 4 in `drawline256` at 0x548c8. The editor supplies the only
+placed copy of the line routine. The separate three-query object uses
+symbolic exits and remains the control for conventional link trials.
 
 The [slope fixture](../tools/check_slope_height.py) checks all 823 bytes
-and 33 LE operands. It compares all three outputs against integer models
+and 33 LE operands. It checks both copies of the line routine and runs
+the combined query at two more addresses with the compiler's local jump
+unchanged. It compares all three outputs against integer models
 and checks preserved registers, the caller stack, read-only inputs and
 the bounds of both output stores. All three frames and all 40-byte sector
 and 32-byte wall address calculations now come from C.

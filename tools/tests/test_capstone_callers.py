@@ -41,6 +41,17 @@ class Ownership(unittest.TestCase):
             with self.assertRaises(ValueError):
                 list(callers.partition([div], self.image, {pos-callers.RAW_BIAS: 1}))
 
+    def test_wall_clears_follow_the_placed_public(self):
+        for raw in (0x6b07f, 0x6b6bb):
+            for owner in ('videoun', 'wall100'):
+                site = row(raw, 2, owner)
+                if owner == 'wall100':
+                    site['compiler'] = 'Watcom 10.0a'
+                found, = callers.partition([site], self.image, {})
+                self.assertEqual(found['historical_helper'], 'clearbuf')
+            with self.assertRaises(ValueError):
+                list(callers.partition([row(raw, 2, 'wallbnch')], self.image, {}))
+
     def test_adjacent_latches_and_mixed_owner(self):
         joined = row(0x7a1e9, 4, 'editor16')
         older = dict(row(0x70761, 2, 'mode100'), compiler='Watcom 10.0a')

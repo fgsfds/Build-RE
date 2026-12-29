@@ -5,6 +5,7 @@
 /* Slope heights. See docs/BUILD-SOURCE-REFERENCES.md for sources and ABI. */
 #include "slpsqrt.h"
 
+#ifndef FATE_SLOPE_PAIR
 #pragma aux divscale15 =\
     "mov edx, eax",\
     "sar edx, 17",\
@@ -76,6 +77,8 @@ long getflorzofslope(short sectnum, long dax, long day)
         dmulscale23(dx, day - wall[first].y, -dy, dax - wall[first].x));
 }
 
+#endif
+
 #pragma aux dmulscale3 =\
     "imul ebx",\
     "xchg esi, eax",\
@@ -93,12 +96,14 @@ long getflorzofslope(short sectnum, long dax, long day)
     parm nomemory [eax][ebx][ecx]\
     modify exact [eax edx]\
 
+#ifndef FATE_SLOPE_PAIR
 /* The shared return restores EBP, EDI and ESI and removes the last
  * argument. The caller discards its three saved inputs and two locals. */
 extern void drop_combined_locals(void);
 #pragma aux drop_combined_locals = "add esp,20" modify exact [];
 extern void finish_combined_height(void);
 #pragma aux finish_combined_height aborts modify exact [];
+#endif
 
 void getzsofslope(short sectnum, long dax, long day, long *ceilz, long *florz)
 {
@@ -125,6 +130,10 @@ void getzsofslope(short sectnum, long dax, long day, long *ceilz, long *florz)
             *florz += scale(sec->floorheinum, cross, divisor);
     }
 done:
+#ifdef FATE_SLOPE_PAIR
+    return;
+#else
     drop_combined_locals();
     finish_combined_height();
+#endif
 }

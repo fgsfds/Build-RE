@@ -1,14 +1,14 @@
 {
   "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
-  "build_inventory_sha256": "303b902df48203d3d997030b1da1235a8c7e5b4d7c5ff7331b255f68bb9ae698",
-  "report_sha256": "8b4ac19a86ea3d4a3dcddfbdcca8cfb74b09cea393c29a1d2e160639f96a7305",
+  "build_inventory_sha256": "9e10da57e002f9354fc93329ac80c217a1126ffa520e4a71a0c2e8df698ad6ff",
+  "report_sha256": "ed4b0d63907295e52098276d614118dffda6a673f81838b6389408c66454a0db",
   "method": "Fresh Watcom 10.5 marker comparison with distinct-end retry, checked segment overrides and packed banked switch. Counts use verified placements only. Older transfer records document individual changes.",
   "code_bytes": 414639,
-  "compiler_instructions": 378376,
+  "compiler_instructions": 378382,
   "compiler_tables_and_alignment": 5379,
-  "inline_assembly": 13723,
+  "inline_assembly": 13717,
   "standalone_assembly": 17161,
-  "watcom100a_inline_delta": 1364,
+  "watcom100a_inline_delta": 1367,
   "preserved_assembly": 30779,
   "unattributed": 0,
   "measured_routines": 7495,
@@ -1080,6 +1080,16 @@
       "source": "src/runtime/close_descriptor.c",
       "evidence": "tools/data/watcom-dosmode-cldesc-inputs.json",
       "sha256": "48aa4ab6ae88c7cf832448064264c4398ab5c7f4c707cb8cc86e183a9c59175d"
+    },
+    {
+      "source": "src/engine/video_unit.c",
+      "evidence": "tools/data/watcom-wall-return-transfer.json",
+      "sha256": "c34b08db11d2f05b144039e767a9605ceeb6799e94fe8525e90a9c0c7c4c2d3c"
+    },
+    {
+      "source": "src/engine/slope_height.c",
+      "evidence": "tools/data/watcom-slope-return-transfer.json",
+      "sha256": "6d0d108b5af53360021af2bf3d55a738983e50c8fa4901b4b443639ef07c739a"
     }
   ],
   "standalone_transfers": [

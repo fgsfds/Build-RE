@@ -4,16 +4,25 @@ from functools import lru_cache
 from hashlib import sha256
 
 UNIT = 'videoun'
-SIZE = 12664
-CODE = 'a6f5eae4c1dbf272650aecd8807489dfdf67639bfccfc40f4c87650295d800dd'
-RECORDS = 'b30bf5179fc1a9e8524cab4838f54af665b6ac9cbb26ab58080481eca95a0e86'
+SIZE = 20614
+CODE = 'f958df506995121fa8d3fa4a1734b4451418d3d6fc21bacedd71fd8a09205e42'
+RECORDS = '101826d518d43fdcede45a654acf861d5a5447e66b94b220f625be07f9529d31'
 PUBLICS = (
     'ceilspritescan_', 'ceilspritehline_', 'transmaskvline_', 'transmaskvline2_',
     'initialize_vesa_mode_', 'set_vesa_dac_width_', 'select_vesa_draw_page_',
     'present_regions_', 'wallfront_', 'transmaskwallscan_', 'loadtile_',
     'allocatepermanenttile_', 'load_art_files_', 'readpixel16_', 'screencapture_',
-    'drawmaskwall_', 'fillpolygon_', 'rebuild_view_angle_table_',
+    'drawmaskwall_', 'fillpolygon_', 'rebuild_view_angle_table_', 'drawalls_',
 )
+
+# The editor also compiles drawline256. Its shared RET 4 removes the
+# last argument of getzsofslope after the compiler releases its locals.
+SLOPE_UNIT = 'slppair'
+SLOPE_SIZE = 1424
+SLOPE_PUBLICS = ('drawline256_', 'getzsofslope_')
+SLOPE_CODE = '5405415f78ad9fe8ee89210f45e9ac5ba6b1cbf0bdf5cbf180891592820ea71f'
+SLOPE_RECORDS = '4e0a6994d7cbd0d73b36539688762b82e5f2b230ab1433cad76aeaf470f52c83'
+
 # Five more procedures use the final six bytes of wallscan, which
 # remains adjacent to maskwallscan in both the unit and the image.
 COLUMN_UNIT = 'walltext'
@@ -35,15 +44,17 @@ MOVE_RECORDS = '2803dffa9ce1847d7f570ebce5a16e8969066fec1bd78e809ba3c2e41195dd16
 SPLIT = {name: 'split_' + name for name in PUBLICS + ('wallfront_geometry_',)}
 COLUMN_SPLIT = {name: 'split_' + name for name in COLUMN_PUBLICS[2:]}
 MOVE_SPLIT = {name: 'split_' + name for name in MOVE_PUBLICS}
-CONTROLS = SPLIT | COLUMN_SPLIT | MOVE_SPLIT
+SLOPE_SPLIT = {'getzsofslope_': 'split_getzsofslope_'}
+CONTROLS = SPLIT | COLUMN_SPLIT | MOVE_SPLIT | SLOPE_SPLIT
 
 # Each key is a procedure and the exact suffix shared with other procedures.
 RESTORES = {
     UNIT: {
         ('ceilspritescan_', bytes.fromhex('5d5f5e595bc3')): 5,
-        ('transmaskvline_', bytes.fromhex('5d5f5e5a595bc3')): 9,
+        ('transmaskvline_', bytes.fromhex('5d5f5e5a595bc3')): 10,
         ('transmaskvline_', bytes.fromhex('5f5e5a595bc3')): 3,
     },
+    SLOPE_UNIT: {('drawline256_', bytes.fromhex('5d5f5ec20400')): 1},
     COLUMN_UNIT: {('wallscan_', bytes.fromhex('5d5f5ec20800')): 5},
     MOVE_UNIT: {
         ('copytilepiece_', bytes.fromhex('5d5f5ec21000')): 2,
@@ -132,3 +143,11 @@ def movement_returns(code, publics, records, leaves_layout):
             publics != leaves_layout or records != MOVE_RECORDS):
         raise ValueError('Movement CODE, public layout or symbolic OMF records differ')
     return decode_returns(code, publics, MOVE_UNIT)
+
+
+@lru_cache(maxsize=4)
+def slope_returns(code, publics, records, expected):
+    if (len(code) != SLOPE_SIZE or sha256(code).hexdigest() != SLOPE_CODE or
+            publics != expected or records != SLOPE_RECORDS):
+        raise ValueError('Slope CODE, public layout or symbolic OMF records differ')
+    return decode_returns(code, publics, SLOPE_UNIT)

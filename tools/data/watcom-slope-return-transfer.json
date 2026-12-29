@@ -1,0 +1,52 @@
+{
+  "bytes": 301,
+  "previous_inline": 73,
+  "transferred_ranges": [
+    [
+      293,
+      296
+    ]
+  ],
+  "inline_bytes": 70,
+  "inline_offsets": [
+    [
+      113,
+      160
+    ],
+    [
+      204,
+      219
+    ],
+    [
+      250,
+      254
+    ],
+    [
+      283,
+      287
+    ]
+  ],
+  "before_source_sha256": "6c5fd3b86418ad03ad78427b57cc348bc4b85df791a4c32c095874b94864cbe5",
+  "source_sha256": "2d08e92e1e3d5c883d2a3c5a5293ffb5df65e5fd45dac90a14f93c5bb8512a86",
+  "baseline_object": "slphgt.obj",
+  "baseline_ordinary_sha256": "7d5ab02c458235fa74b9ac4b10850fe606d795660731245ef590a1caf3716829",
+  "ordinary_object_sha256": "7318dee0d5b054b175571c2a347a549d89dd8f2f7ed90ab1c4a2ecc9d67c7cc5",
+  "marker_object_sha256": "6afe25638a75566fccac6626245d208629890082ef2dce9bf828a65eeb9a69f2",
+  "baseline_marker_sha256": "ea8614e2cfed53d927a27cd6ec1a2789d3c4b5a3e6c9eb1fee09826742e4c91e",
+  "method": "Watcom 10.5 releases the 20-byte frame before branching to the three pops and RET 4 in drawline256. Measure only the combined query. Compare the editor line with its placed copy and all three queries with the separate slope object.",
+  "object": "slppair.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "303b902df48203d3d997030b1da1235a8c7e5b4d7c5ff7331b255f68bb9ae698",
+  "inventory_sha256": "9e10da57e002f9354fc93329ac80c217a1126ffa520e4a71a0c2e8df698ad6ff",
+  "baseline_report_sha256": "8b4ac19a86ea3d4a3dcddfbdcca8cfb74b09cea393c29a1d2e160639f96a7305",
+  "updated_report_sha256": "ed4b0d63907295e52098276d614118dffda6a673f81838b6389408c66454a0db",
+  "source_headers": {
+    "src/engine/drawline256.c": "5bbc14e729cdacd95f347f71591977e66c6910df64486607760463f7bae5bb1e",
+    "src/engine/pixstore.h": "149b54dee5baf4e0363708dbf28fed457bc4da97e12a2f81a1347146669aae68",
+    "src/engine/slope_unit.c": "8e7a3a3c5abd9850c4c0fb0a13a09de9b69bf7c8d6c532527457ff4ab7502d35",
+    "src/engine/slpsqrt.h": "1e5a1551d40d69184d5f3ee8a8bf56a5f2b831e9da80729598f48a1dbc7838ae"
+  },
+  "before_source_headers": {},
+  "symbol": "getzsofslope_",
+  "raw_offset": 538234
+}

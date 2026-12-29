@@ -337,6 +337,7 @@ fate/save_build_map savemap
 fate/load_build_map loadmap
 fate/level_script_dispatch brdsp
 engine/slope_height slphgt
+engine/slope_unit slppair
 engine/shutdown_video_engine vidshut
 engine/squarerotatetile tilerot
 engine/rotatepoint rotpoint
