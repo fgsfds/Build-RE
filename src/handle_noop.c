@@ -1,2 +1,6 @@
-/* Empty runtime entry at 0x86b09. */
-void handle_noop(void) {}
+/* Default MemCheck allocation callback. The caller discards both arguments. */
+#include "MCTRACK.H"
+
+void __cdecl handle_noop(uint32 event, struct mc_allocation *record)
+{
+}

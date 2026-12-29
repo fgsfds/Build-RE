@@ -217,6 +217,25 @@ class MemCheckRuntimeTests(unittest.TestCase):
                         control.split_shared_c_context(lead, *args)
                     raw[at] ^= 1
 
+    def test_shared_tree_stack_and_null_state(self):
+        bindings = control.C_SYMBOL_BINDINGS
+        for name, offset, callers in (
+            ("_mc_tree_key", 0x23CACC, "tree_open tree_insert tree_read_current tree_find tree_step"),
+            ("_mc_tree_handle", 0xD3EC, "tree_open tree_close tree_insert tree_delete tree_find tree_first"),
+            ("_mc_tree_count_value", 0xD3F0, "tree_open tree_insert tree_delete tree_count"),
+            ("_mc_tree_status_value", 0xD3F4, "tree_open tree_insert tree_delete tree_step tree_status"),
+            ("_mc_default_directory", 0x82AA, "tree_open make_tree_filename"),
+            ("_mc_tree_error_strings", 0xD400, "tree_error_text"),
+            ("_mc_near_null_word", 0x23CABE, "reset_near_null heap_trace"),
+            ("_mc_far_null_word", 0x23CABC, "reset_far_null heap_trace"),
+            ("_mc_stack_callback", 0x1484C, "set_stack_callback get_stack_callback dispatch_stack_failure"),
+            ("_mc_stack_state", 0x22EE80, "signal_stack_failure mark_stack_failure clear_stack_failure stack_trace"),
+            ("_mc_allocation_callback", 0xD42C, "add_allocation remove_allocation start_runtime"),
+        ):
+            for suffix in callers.split():
+                with self.subTest(consumer=suffix, symbol=name):
+                    self.assertEqual(bindings["mc_" + suffix][name], (3, offset))
+
     def test_insertion_preserves_es(self):
         text = coverage.attribution_source("mc_tree_insert")
         raw = bytearray(61)

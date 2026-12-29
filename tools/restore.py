@@ -284,11 +284,17 @@ def focused(args):
         shared.append("config_text")
     if set(names).intersection(("action_lookup", "action_name", "setup_game_buttons")):
         shared.append("action_names")
+    if any(name.startswith("mc_tree_") or name == "mc_make_tree_filename" for name in names):
+        shared.extend(("mc_tree_messages", "mc_tree_formats", "mc_tree_defaults"))
+    if "handle_noop" in names:
+        shared.append("mc_callbacks")
     raw = compile_units(names + shared, args, runner)
     for unit in shared:
         compiled = control.parse_c_object(unit, raw[unit])
         if unit == "config_text":
             engine.verify_span(image, *control.config_text_span(compiled))
+        elif unit in control.GAME_STATE_LAYOUTS:
+            engine.verify_span(image, *control.game_state_span(unit, compiled))
         else:
             for span in control.string_table_spans(unit, compiled):
                 engine.verify_span(image, *span)

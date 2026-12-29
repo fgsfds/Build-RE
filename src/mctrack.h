@@ -4,7 +4,9 @@
 #include "mcblock.h"
 
 typedef void __cdecl mc_record_callback(uint32, struct mc_allocation *);
+typedef uint32 __cdecl mc_bad_free_callback(uint32);
 extern mc_record_callback *mc_allocation_callback;
+extern mc_bad_free_callback *mc_bad_free_handler;
 extern uint8 mc_callback_depth;
 extern uint32 mc_total_removed;
 extern char *mc_msg_tree;

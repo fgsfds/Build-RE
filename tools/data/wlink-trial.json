@@ -1065,6 +1065,72 @@
       "sites": 0,
       "wmake": true
     },
+    "MCGUARD": {
+      "start": "0x6390c",
+      "bytes": 37,
+      "sites": 0,
+      "wmake": true
+    },
+    "MCFREEOP": {
+      "start": "0x824ad",
+      "bytes": 37,
+      "sites": 0,
+      "wmake": true
+    },
+    "MCEXNOP": {
+      "start": "0x82347",
+      "bytes": 1,
+      "sites": 0,
+      "wmake": true
+    },
+    "MCBTNOP": {
+      "start": "0x8248b",
+      "bytes": 1,
+      "sites": 0,
+      "wmake": true
+    },
+    "MCRPNOP": {
+      "start": "0x8266d",
+      "bytes": 1,
+      "sites": 0,
+      "wmake": true
+    },
+    "MCMARK": {
+      "start": "0x8613f",
+      "bytes": 14,
+      "sites": 0,
+      "wmake": true
+    },
+    "MCDISK": {
+      "start": "0x75ef4",
+      "bytes": 26,
+      "sites": 0,
+      "wmake": true
+    },
+    "MCTERR": {
+      "start": "0x75f0e",
+      "bytes": 17,
+      "sites": 1,
+      "wmake": true
+    },
+    "MCTCOUNT": {
+      "start": "0x75f1f",
+      "bytes": 6,
+      "sites": 1,
+      "wmake": true
+    },
+    "MCTSTAT": {
+      "start": "0x75f25",
+      "bytes": 6,
+      "sites": 1,
+      "wmake": true
+    },
+    "MCCALL": {
+      "start": "0x86b09",
+      "bytes": 1,
+      "sites": 0,
+      "wmake": true
+    },
     "FX_MAN": {
       "start": "0x5eac0",
       "bytes": 2648,
@@ -2426,6 +2492,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "0121845c6d35e4bc4d4212c4b3373b617d9c6411c71fe7d79652e2cf99115eb5",
-  "trial_sha256": "f8e4e8015b5a58bd7bf804d75a9fe3f2d811ca85cd92bb3c1e8b709c93b3bb1e"
+  "sources_sha256": "f5a1f438a70878bc53cff92d0208c42bcdb369b271eb253aeffc36f6568ee4a0",
+  "trial_sha256": "a356a5fe8a3e438ae9740a665353c9d302340b46cc044ee108b4b789c97d9e09"
 }

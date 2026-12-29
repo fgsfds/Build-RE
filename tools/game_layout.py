@@ -184,10 +184,25 @@ UNITS = {
     "OUTSIZE": "get_output_circle_size",
     "SOCKET": "set_socket",
     "FLUSHPKT": "flush_packets",
+    "MCGUARD": "mc_uses_guards",
+    "MCFREEOP": "mc_is_free_operation",
+    "MCEXNOP": "mc_exception_noop",
+    "MCBTNOP": "mc_bootstrap_noop",
+    "MCRPNOP": "mc_report_noop",
+    "MCMARK": "mark_handle_store",
+    "MCDISK": "mc_tree_disk_rocket",
+    "MCTERR": "mc_tree_error_text",
+    "MCTCOUNT": "mc_tree_count",
+    "MCTSTAT": "mc_tree_status",
+    "MCCALL": "handle_noop",
 }
 
 # Data and BSS providers are required but earn no code credit.
 STATE_UNITS = {
+    "MCTFMT": "mc_tree_formats",
+    "MCTDEF": "mc_tree_defaults",
+    "MCTMSG": "mc_tree_messages",
+    "MCCBACK": "mc_callbacks",
     "CDTEXT": "cd_text", "CDDEF": "cd_defaults",
     "HUNTDATA": "hunt_state", "SCORDATA": "score_state", "SCOPDATA": "scope_state",
     "CFGSTATE": "game_configuration_defaults", "CONWORDS": "script_keywords",
@@ -251,6 +266,10 @@ ALIASES = {
     "_window_y2": "_windowy2",
 }
 PROVIDERS = {
+    r"game\mcmark.obj": ("mark_handle_store_",),
+    r"game\mctmsg.obj": ("_mc_tree_error_strings",),
+    r"game\mctdef.obj": ("_mc_tree_count_value", "_mc_tree_status_value"),
+    r"game\mccall.obj": ("_handle_noop",),
     r"game\cdint.obj": ("cd_real_interrupt_",),
     r"game\cdalloc.obj": ("cd_allocate_dos_",),
     r"game\cdfree.obj": ("cd_free_dos_",),
@@ -390,6 +409,10 @@ def bind_imports(tables):
 def entry_labels(tag):
     if tag == "TEXTPAIR":
         return [(0, "draw_text_"), (312, "draw_text_with_apostrophe_")]
+    if tag in ("MCGUARD", "MCFREEOP", "MCTERR"):
+        return [(0, UNITS[tag].upper())]
+    if tag == "MCCALL":
+        return [(0, "_handle_noop")]
     return [(PREFIX_DATA.get(tag, 0), UNITS[tag] + "_")]
 
 
@@ -490,7 +513,11 @@ def original_modules(objects):
     check_scanner_imports()
     check_engine_data_imports()
     check_keyboard_imports(objects["KEYBOARD"])
-    used = set()
+    # The initialized MemCheck callback also imports a CODE symbol.
+    _, callbacks, _, _ = link.read_section(objects["MCCBACK"], 4)
+    used = {name for _, _, name, _ in callbacks}
+    if used != {"_handle_noop"}:
+        raise ValueError("Unexpected MemCheck callback provider")
     for tag, stem in UNITS.items():
         start, size = locations[tag]
         blob = objects[tag]

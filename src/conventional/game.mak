@@ -40,6 +40,9 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       cdint.obj cdalloc.obj cdfree.obj cddetect.obj cddrive.obj cdenum.obj &
       cdfind.obj cdcheck.obj cdtext.obj cddef.obj &
       netdone.obj logon.obj outsize.obj socket.obj flushpkt.obj &
+      mcguard.obj mcfreeop.obj mcexnop.obj mcbtnop.obj mcrpnop.obj &
+      mcmark.obj mcdisk.obj mcterr.obj mctcount.obj mctstat.obj &
+      mccall.obj mctfmt.obj mctdef.obj mctmsg.obj mccback.obj &
       gamedef.obj cfgstate.obj inputdef.obj pktdef.obj huntdef.obj &
       huntdata.obj scordata.obj scopdata.obj gamevars.obj .SYMBOLIC
 
@@ -52,6 +55,40 @@ dointer.obj : dointer.c
 CDINTFLAGS = /4r /s /or /of+ /5r /otexan /zp1 /zgp /bt=dos
 cdint.obj : cdint.c cdrom.h dpmireg.h
     wcc386 cdint.c $(CDINTFLAGS) /fo=$@
+
+# MemCheck uses packed literals and size optimization, with two frame policies.
+MCFLAGS = /4r /s /or /os /zp1 /bt=dos
+MCFRAME = /4r /s /or /of+ /os /zp1 /bt=dos
+mcguard.obj : mcguard.c mcblock.h
+    wcc386 mcguard.c $(MCFRAME) /fo=$@
+mcfreeop.obj : mcfreeop.c mcblock.h
+    wcc386 mcfreeop.c $(MCFRAME) /fo=$@
+mcexnop.obj : mcexnop.c
+    wcc386 mcexnop.c $(MCFLAGS) /fo=$@
+mcbtnop.obj : mcbtnop.c
+    wcc386 mcbtnop.c $(MCFLAGS) /fo=$@
+mcrpnop.obj : mcrpnop.c
+    wcc386 mcrpnop.c $(MCFLAGS) /fo=$@
+mcmark.obj : mcmark.c handles.h
+    wcc386 mcmark.c $(MCFRAME) /fo=$@
+mcdisk.obj : mcdisk.c mctree.h handles.h
+    wcc386 mcdisk.c $(MCFRAME) /fo=$@
+mcterr.obj : mcterr.c mctree.h handles.h
+    wcc386 mcterr.c $(MCFRAME) /fo=$@
+mctcount.obj : mctcount.c mctree.h handles.h
+    wcc386 mctcount.c $(MCFLAGS) /fo=$@
+mctstat.obj : mctstat.c mctree.h handles.h
+    wcc386 mctstat.c $(MCFLAGS) /fo=$@
+mccall.obj : mccall.c mcblock.h mctrack.h
+    wcc386 mccall.c $(CFLAGS) /fo=$@
+mctfmt.obj : mctfmt.c
+    wcc386 mctfmt.c $(MCFLAGS) /fo=$@
+mctdef.obj : mctdef.c mctree.h handles.h
+    wcc386 mctdef.c $(MCFLAGS) /fo=$@
+mctmsg.obj : mctmsg.c
+    wcc386 mctmsg.c $(MCFLAGS) /fo=$@
+mccback.obj : mccback.c mcblock.h mctrack.h
+    wcc386 mccback.c $(MCFLAGS) /fo=$@
 
 .c.obj:
     wcc386 $< $(CFLAGS) /fo=$@

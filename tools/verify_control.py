@@ -10551,17 +10551,17 @@ C_SYMBOL_BINDINGS = {
     'mc_make_tree_filename': {
         '_mc_filename_sequence': (3, 54268),
         '_mc_format_text': (1, 417598),
-        '_mc_s_82aa': (3, 33450),
-        '_mc_s_82ac': (3, 33452),
-        '_mc_s_82b1': (3, 33457),
-        '_mc_s_82be': (3, 33470),
+        '_mc_default_directory': (3, 33450),
+        '_mc_tree_extension': (3, 33452),
+        '_mc_tree_probe_format': (3, 33457),
+        '_mc_tree_name_format': (3, 33470),
         'mc_file_access_': (1, 344264),
         'mc_raw_allocate_': (1, 406445),
         'mc_string_length_': (1, 334890),
     },
     'mc_tree_open': {
         'MC_MAKE_TREE_FILENAME': (1, 416989),
-        '_mc_s_82aa': (3, 33450),
+        '_mc_default_directory': (3, 33450),
         '_mc_tree_count_value': (3, 54256),
         '_mc_tree_handle': (3, 54252),
         '_mc_tree_key': (3, 2345676),
@@ -17235,7 +17235,10 @@ C_COMPILE_OPTIONS = {
     "update_handle_record": ("/of+", "/os", "/ol", "/oa", "/zp1"),
     'position_handle_store': ('/of+', '/os', '/zp1'),
     "step_handle_store": ("/of+", "/os", "/ol", "/oa", "/zp1"),
-    'handle_noop': ('/os', '/zp1'),
+    "handle_noop": ("/of+", "/5r", "/otexan", "/zp1"),
+    **{name: ("/os", "/zp1") for name in (
+        "mc_tree_defaults", "mc_tree_formats", "mc_tree_messages", "mc_callbacks",
+    )},
     "create_handle_store": ("/of+", "/os", "/ol", "/oa", "/zp1"),
     'destroy_handle_store': ('/of+', '/os', '/zp1'),
     "next_handle_entry": ("/of+", "/os", "/ol", "/oa", "/zp1"),
@@ -17919,6 +17922,10 @@ USER_HEADER = (("userdefs.h", "USERDEFS.H"),)
 ACTIONS_HEADER = (("actions.h", "ACTIONS.H"),)
 SETUP_HEADER = (("cfgvars.h", "CFGVARS.H"),)
 MENU_HEADER = (("menu.h", "MENU.H"),)
+MC_STACK_HEADERS = (("mcstack.h", "MCSTACK.H"), ("mcrun.h", "MCRUN.H"))
+MC_NULL_HEADERS = (("mcnull.h", "MCNULL.H"), ("mcrun.h", "MCRUN.H"))
+MC_TRACK_HEADERS = (("mcblock.h", "MCBLOCK.H"), ("mctrack.h", "MCTRACK.H"))
+MC_TREE_HEADERS = (("mctree.h", "MCTREE.H"), ("handles.h", "HANDLES.H"))
 DEBUG_TEXT_HEADER = (("dbgtext.h", "DBGTEXT.H"),)
 DEBUG_VARS_HEADER = (("dbgvar.h", "DBGVAR.H"),)
 CACHE_HEADER = (("cache.h", "CACHE.H"),)
@@ -18017,19 +18024,34 @@ C_COMPILE_INCLUDE_FILES = {
     "mc_set_source": (("mcrun.h", "MCRUN.H"),),
     **{name: (("mcblock.h", "MCBLOCK.H"), ("mcalloc.h", "MCALLOC.H"))
        for name in ("mc_calloc", "mc_realloc_compat")},
-    **{name: (("mcrun.h", "MCRUN.H"),) for name in ("mc_trace_event", "mc_heap_trace")},
+    "mc_trace_event": (("mcrun.h", "MCRUN.H"),),
+    "mc_heap_trace": MC_NULL_HEADERS,
     "code_88e92": (("mcrun.h", "MCRUN.H"),),
-    "mc_dispatch_stack_failure": (("mc_stack_failed.c", "MCSTACK.C"),),
+    **{name: MC_STACK_HEADERS for name in (
+        "mc_signal_stack_failure", "mc_mark_stack_failure", "mc_clear_stack_failure",
+        "mc_stack_failed", "mc_set_stack_callback", "mc_get_stack_callback",
+    )},
+    "mc_dispatch_stack_failure": (("mc_stack_failed.c", "MCSTACK.C"),) + MC_STACK_HEADERS,
     "mc_has_environment": (("mcrun.h", "MCRUN.H"),),
     "mc_has_severity": (("mc_logging_enabled.c", "MCFLAGS.C"),),
     "mc_initialize_runtime": (("mc_has_environment.c", "MCENV.C"), ("mcrun.h", "MCRUN.H")),
     "mc_is_suppressed": (("mc_logging_enabled.c", "MCFLAGS.C"),),
-    "mc_stack_trace": (("mc_stack_failed.c", "MCSTACK.C"),),
+    "mc_stack_trace": (("mc_stack_failed.c", "MCSTACK.C"),) + MC_STACK_HEADERS,
     "mc_start_runtime": (("mcrun.h", "MCRUN.H"),),
     "mc_stop_runtime": (("mcrun.h", "MCRUN.H"),),
-    "mc_tree_insert": (("handles.h", "HANDLES.H"),),
-    "mc_check_guards": (("mcblock.h", "MCBLOCK.H"),),
-    "mc_lookup_allocation": (("mc_check_guards.c", "MCLOOK.C"), ("mcblock.h", "MCBLOCK.H")),
+    **{name: MC_TREE_HEADERS for name in (
+        "mc_tree_open", "mc_tree_close", "mc_tree_insert", "mc_tree_delete", "mc_tree_find",
+        "mc_tree_read_current", "mc_tree_step", "mc_tree_disk_rocket", "mc_tree_error_text",
+        "mc_tree_count", "mc_tree_status",
+    )},
+    "mc_make_tree_filename": MC_TREE_HEADERS,
+    "mc_tree_defaults": MC_TREE_HEADERS,
+    "mc_check_guards": MC_TRACK_HEADERS,
+    "mc_lookup_allocation": (("mc_check_guards.c", "MCLOOK.C"),) + MC_TRACK_HEADERS,
+    "mc_callbacks": MC_TRACK_HEADERS,
+    "handle_noop": MC_TRACK_HEADERS,
+    "mc_uses_guards": (("mcblock.h", "MCBLOCK.H"),),
+    "mc_is_free_operation": (("mcblock.h", "MCBLOCK.H"),),
     "get_packets": RECEIVER_INCLUDES,
     "game_input_timer": TIMER_INCLUDES,
     **{name: CD_HEADERS for name in (*CD_UNITS, "cd_text", "cd_defaults")},
@@ -18161,12 +18183,17 @@ C_COMPILE_INCLUDE_FILES = {
                            ("mcalloc.h", "MCALLOC.H")),
     "mc_enter": (("mc_ensure_initialized.c", "MCOPS.C"),),
     "mc_enter_preserved": (("mc_ensure_initialized.c", "MCOPS.C"),),
-    "mc_far_pointer_small": (("mc_near_pointer_small.c", "MCPTR.C"),),
+    **{name: MC_NULL_HEADERS for name in (
+        "mc_near_pointer_small", "mc_check_access", "mc_reset_near_null",
+        "mc_reset_far_null", "mc_reset_nulls", "mc_check_nulls",
+    )},
+    "mc_far_pointer_small": (("mc_near_pointer_small.c", "MCPTR.C"),) + MC_NULL_HEADERS,
+    "mc_allocation_size": (("mcblock.h", "MCBLOCK.H"), ("mcalloc.h", "MCALLOC.H")),
     "mc_check_buffers": (("mcblock.h", "MCBLOCK.H"),),
     "mc_check_record_range": (("mcblock.h", "MCBLOCK.H"),),
     "mc_checked_realloc": (("mcblock.h", "MCBLOCK.H"), ("mcalloc.h", "MCALLOC.H")),
-    "mc_add_allocation": (("mcblock.h", "MCBLOCK.H"), ("mctrack.h", "MCTRACK.H")),
-    "mc_remove_allocation": (("mcblock.h", "MCBLOCK.H"), ("mctrack.h", "MCTRACK.H")),
+    "mc_add_allocation": MC_TRACK_HEADERS,
+    "mc_remove_allocation": MC_TRACK_HEADERS,
     "mc_find_record": (("mcblock.h", "MCBLOCK.H"),),
     "mc_free": (("mc_allocate.c", "MCHEAP.C"), ("mcblock.h", "MCBLOCK.H"), ("mcalloc.h", "MCALLOC.H")),
     "mc_free_compat": (("mc_pascal_allocate.c", "MCPHEAP.C"),
@@ -18181,7 +18208,7 @@ C_COMPILE_INCLUDE_FILES = {
     "mc_raise": (("mc_adjust_allocation.c", "MCGUARD.C"), ("mcblock.h", "MCBLOCK.H")),
     "mc_test_end_guard": (("mc_adjust_allocation.c", "MCGUARD.C"), ("mcblock.h", "MCBLOCK.H")),
     "mc_test_guard": (("mc_adjust_allocation.c", "MCGUARD.C"), ("mcblock.h", "MCBLOCK.H")),
-    "mc_tree_first": (("mc_tree_read_current.c", "MCTREERC.C"),),
+    "mc_tree_first": (("mc_tree_read_current.c", "MCTREERC.C"),) + MC_TREE_HEADERS,
     "mc_unadjust_allocation": (("mc_adjust_allocation.c", "MCGUARD.C"), ("mcblock.h", "MCBLOCK.H")),
     "mc_write_end_guard": (("mc_adjust_allocation.c", "MCGUARD.C"), ("mcblock.h", "MCBLOCK.H")),
     "mc_write_guard": (("mc_adjust_allocation.c", "MCGUARD.C"), ("mcblock.h", "MCBLOCK.H")),
@@ -20045,7 +20072,12 @@ SCRIPT_KEYWORD_LAYOUT = (
     ("script_keyword_strings", 0xA1788, 1656),
     ("script_keyword_pointers", 0xA9730, 150 * 4),
 )
+MC_TREE_ERROR_LAYOUT = (
+    ("memcheck_tree_messages", 0xA8178, 306),
+    ("memcheck_tree_pointers", 0xAD400, 11 * 4),
+)
 STRING_TABLES = {
+    "mc_tree_messages": ("_mc_tree_error_strings", MC_TREE_ERROR_LAYOUT),
     "action_names": ("_action_names", ACTION_NAME_LAYOUT),
     "script_keywords": ("_con_keywords", SCRIPT_KEYWORD_LAYOUT),
 }
@@ -20072,14 +20104,15 @@ def string_table_spans(unit, compiled):
             or f.frame != (1, 2) or f.target != (0, 2) or f.displacement for f in fields):
         raise ValueError(f"Unexpected {unit} relocation")
 
-    # Each pointer must refer to the next four-byte-aligned literal.
+    # Watcom packs the MemCheck messages under /os. The game uses aligned literals.
+    alignment = 1 if unit == "mc_tree_messages" else 4
     cursor = 0
     fixups = {}
     for offset in sites:
         if struct.unpack_from("<I", pointers, offset)[0] != cursor:
             raise ValueError(f"Unexpected {unit} pointer")
         end = strings.find(b"\0", cursor)
-        aligned = (end + 4) & ~3
+        aligned = (end + alignment) & -alignment
         if end <= cursor or any(strings[end:aligned]):
             raise ValueError(f"Invalid {unit} literal")
         target = text_address - OBJECTS[2].base + cursor
@@ -20200,24 +20233,6 @@ def library_messages():
             b'MCNOEXCEPT\x00',
             b'tree init failed!\x00',
             bytes(2),
-        )), {}),
-        ("memcheck_tree_messages", 0xA8178, b"".join((
-            b'No error\x00',
-            b'Key not found or duplicate\x00',
-            b'Null tree or past first/last entry\x00',
-            b'Memory allocation failure\x00',
-            b'Tree capacity failure (too many keys)\x00',
-            b'Node allocation error or invalid node file\x00',
-            b'Page allocation error or invalid page file\x00',
-            b'File open/close failure!\x00',
-            b'File seek failure!\x00',
-            b'File read/write failure!\x00',
-            b'<unknown error>\x00',
-            b'.\x00',
-            b'.BTR\x00',
-            b'%s\\MC$%05u%s\x00',
-            b'%s\\MC$%05u\x00',
-            bytes(3),
         )), {}),
         ("memcheck_settings_messages", 0xA8568, b"".join((
             b'  \x00',
@@ -20538,22 +20553,6 @@ def memcheck_report_data():
     return ("memcheck_report_data", start, payload, fixups)
 
 
-def memcheck_tree_state(messages):
-    # The first eleven tree messages have a corresponding error-table entry.
-    errors = next(data for name, _, data, _ in messages
-                  if name == "memcheck_tree_messages").split(b"\0")[:11]
-    payload = bytearray(23)
-    offset = 0x8178
-    fixups = {}
-    for message in errors:
-        fixups[0xAD3E9 + len(payload)] = (7, 0, 3, offset)
-        payload.extend(struct.pack("<I", offset))
-        offset += len(message) + 1
-    fixups[0xAD42C] = (7, 16, 1, 0x76B09)
-    payload.extend(struct.pack("<III", 0x76B09, 1, 0))
-    return ("memcheck_tree_state", 0xAD3E9, payload, fixups)
-
-
 def code_alignment():
     ranges = (
         (0x50FD7, 9), (0x5AC6D, 3), (0x5DD38, 8), (0x5EA06, 10),
@@ -20603,6 +20602,9 @@ CONFIG_DEFAULT_ALIASES = {
 
 # Unit -> original address, size and number of independently bound data symbols.
 GAME_STATE_LAYOUTS = {
+    "mc_tree_formats": (0xA82AA, 34, 4),
+    "mc_tree_defaults": (0xAD3EC, 20, 5),
+    "mc_callbacks": (0xAD42C, 12, 3),
     "cd_text": (0xA52A0, 152, 6),
     "game_defaults": (0xA9370, 92, 22),
     "game_configuration_defaults": (0xA94A0, 656, 23),
@@ -20777,9 +20779,9 @@ def game_bss_size(compiled):
 def game_state_span(unit, compiled):
     """Require one fully initialized block and every consumer's original offset."""
     address, size, count = GAME_STATE_LAYOUTS[unit]
-    code, fixups, _, sections, publics = compiled
+    code, fixups, externals, sections, publics = compiled
     loaded = [(i, part) for i, part in enumerate(sections) if part and part["data"]]
-    if code or fixups or len(loaded) != 1:
+    if code or len(loaded) != 1 or (fixups and unit != "mc_callbacks"):
         raise ValueError(f"Unexpected code, relocation or extent in {unit}")
     number, part = loaded[0]
     if (part["name"] != "_DATA" or part["cls"] != "DATA"
@@ -20799,7 +20801,22 @@ def game_state_span(unit, compiled):
     if (len(publics) != count or len({off for _, off, _ in publics}) != count
             or len({sym for _, _, sym in publics}) != count or set(publics) != expected):
         raise ValueError(f"{unit} symbols or references disagree")
-    return unit, address, bytes(part["data"]), {}
+    data = bytes(part["data"])
+    if unit == "mc_callbacks":
+        # One absolute near pointer, followed by the heap search flag and a null callback.
+        if (number != 4 or externals != [None, "_handle_noop"] or len(fixups) != 1
+                or data != struct.pack("<III", 0, 1, 0)):
+            raise ValueError("Unexpected MemCheck callback initializers")
+        fix = fixups[0]
+        if (fix.segment != number or fix.relative or fix.offset or fix.displacement
+                or fix.frame != (1, 2) or fix.target != (2, 1)):
+            raise ValueError("Unexpected MemCheck callback relocation")
+        target = next(a for n, a, _, _ in CODE if n == "handle_noop") - OBJECTS[0].base
+        fields = {address: (7, 16, 1, target)}
+        data = link_c_span(unit, address, data, fixups, externals, fields,
+                           bindings={"_handle_noop": (1, target)})
+        return unit, address, data, fields
+    return unit, address, data, {}
 
 
 def game_object_defaults():
@@ -21372,7 +21389,8 @@ def static_data_spans():
     return (*code_alignment(), *remaining_data(), *game_object_defaults(),
             ("network_delimiters", 0x2FDF0, b"\\-/\0", {}),
             ("memcheck_startup_flags", 0xAABB4, struct.pack("<I", 256), {}),
-            *initialized_defaults(), *messages, memcheck_report_data(), memcheck_tree_state(messages),
+            *initialized_defaults(), *messages, memcheck_report_data(),
+            ("memcheck_tree_alignment", 0xAD3E9, bytes(3), {}),
             ("device_dispatch_table", 0x10DF0, struct.pack("<6I", *dispatch), dispatch_fixups),
             ("packet_strings", 0xA0860, packet_strings, {}),
             ("cache_display_format", 0xA08D0, b"Locked- %ld: Leng:%ld, Lock:%ld\0", {}),
@@ -21559,8 +21577,8 @@ def parse_c_object(name, blob):
         raise ValueError(f"Expected one CODE section in {name}")
     segment, section = code_sections[0]
     fixups = read_fixups(blob)
-    # The two literal tables carry their pointer relocations in _DATA.
-    target_section = 4 if name in STRING_TABLES else segment
+    # Both the string tables and the default MemCheck callback point out of _DATA.
+    target_section = 4 if name in STRING_TABLES or name == "mc_callbacks" else segment
     if any(fix.segment != target_section for fix in fixups):
         raise ValueError(f"Unexpected relocation section in {name}")
     return bytes(section["data"]), fixups, read_externals(blob), sections, publics

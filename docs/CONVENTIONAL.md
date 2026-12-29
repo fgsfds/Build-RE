@@ -261,6 +261,21 @@ In the exact image, the drive routines and scanner call MemCheck's
 conventional trial currently links those calls directly to `SET386.OBJ`.
 The verifier resolves each call independently in both layouts.
 
+The [game makefile](../src/conventional/game.mak) also builds the MemCheck
+allocation index providers. The size-optimized [error table](../src/mc_tree_messages.c)
+has 11 pointers into 306 consecutive bytes in `CONST`. `MCTERR.OBJ`
+reads the pointer array in `MCTMSG.OBJ`. `MCTCOUNT.OBJ` and `MCTSTAT.OBJ`
+read the [initial state](../src/mc_tree_defaults.c) from `MCTDEF.OBJ`.
+The [disk capability query](../src/mc_tree_disk_rocket.c) calls
+[the handle store](../src/mark_handle_store.c) directly. `MCTFMT.OBJ`
+supplies the [filename patterns](../src/mc_tree_formats.c).
+
+The [callback initializer](../src/mc_callbacks.c) in `MCCBACK.OBJ` names
+`_handle_noop` in `MCCALL.OBJ`. Watcom's game speed settings produce the
+single return instruction for the [two-argument callback](../src/handle_noop.c).
+The caller removes the event and allocation record arguments. Check the
+12 data relocations separately from instruction coverage.
+
 The game makefile builds `GAMEDEF.OBJ`, `CFGSTATE.OBJ`, `HUNTDEF.OBJ`, `HUNTDATA.OBJ`,
 `SCORDATA.OBJ`, `SCOPDATA.OBJ`, `INPUTDEF.OBJ`, `PKTDEF.OBJ`, `CDTEXT.OBJ`
 and `CDDEF.OBJ`.

@@ -25,6 +25,8 @@ class GameLinkTests(TestCase):
         self.assertIn("dointer.obj : dointer.c\n    wcc386 dointer.c $(INTERFLAGS) /fo=$@", recipe)
         interrupt_flags = recipe.split("CDINTFLAGS = ", 1)[1].splitlines()[0].split()
         self.assertIn("cdint.obj : cdint.c cdrom.h dpmireg.h\n    wcc386 cdint.c $(CDINTFLAGS) /fo=$@", recipe)
+        mc_flags = recipe.split("MCFLAGS = ", 1)[1].splitlines()[0].split()
+        frame_flags = recipe.split("MCFRAME = ", 1)[1].splitlines()[0].split()
         targets = recipe.split("all : ", 1)[1].split(".SYMBOLIC")[0].split()
         lines = src["TRIAL.RSP"].splitlines()
         self.assertCountEqual(targets, [n.lower() + ".obj" for n in game.SOURCES])
@@ -33,6 +35,11 @@ class GameLinkTests(TestCase):
             path = "GAME/" + tag + ".C"
             self.assertEqual(src[path], (control.ROOT / "src" / (stem + ".c")).read_text())
             expected = {"DOINTER": interpolation_flags, "CDINT": interrupt_flags}.get(tag, flags)
+            if tag.startswith("MC"):
+                command = "    wcc386 " + tag.lower() + ".c "
+                rule = next(line for line in recipe.splitlines() if line.startswith(command))
+                policy = rule.removeprefix(command).removesuffix(" /fo=$@")
+                expected = {"$(MCFLAGS)": mc_flags, "$(MCFRAME)": frame_flags, "$(CFLAGS)": flags}[policy]
             self.assertEqual(expected, control.compiler_flags(stem))
             for name, alias in control.C_COMPILE_INCLUDE_FILES.get(stem, ()):
                 self.assertEqual(src["GAME/" + alias.upper()], (control.ROOT / "src" / name).read_text())
@@ -156,6 +163,70 @@ class GameLinkTests(TestCase):
                 self.assertEqual(bindings["_players"], (3, 0x8BE10))
                 self.assertIn((7, 16, 3, 0x8BE10 + 0x55A), sites[unit].values())
         self.assertEqual(setup_fields, set(range(0xC0050, 0xC00BC, 4)))
+
+    def test_memcheck_tree_entries_and_providers(self):
+        for tag, symbol in (("MCCALL", "_handle_noop"), ("MCGUARD", "MC_USES_GUARDS"),
+                            ("MCFREEOP", "MC_IS_FREE_OPERATION"), ("MCTERR", "MC_TREE_ERROR_TEXT")):
+            game.check_entry(tag, [(0, symbol)], [])
+            with self.assertRaisesRegex(ValueError, "entries"):
+                game.check_entry(tag, [(0, game.UNITS[tag] + "_")], [])
+        self.assertEqual(game.PROVIDERS[r"game\mctmsg.obj"], ("_mc_tree_error_strings",))
+        self.assertEqual(game.PROVIDERS[r"game\mccall.obj"], ("_handle_noop",))
+        self.assertEqual(game.placements()["MCCALL"], (0x86B09, 1))
+        self.assertEqual(game.placements()["MCDISK"], (0x75EF4, 26))
+        self.assertEqual(control.C_SYMBOL_BINDINGS["mc_tree_disk_rocket"]["mark_handle_store_"],
+                         (1, game.placements()["MCMARK"][0] - 0x10000))
+
+    def test_packed_tree_messages_have_eleven_ordered_pointers(self):
+        offsets = (0x8178, 0x8181, 0x819C, 0x81BF, 0x81D9, 0x81FF,
+                   0x822A, 0x8255, 0x826E, 0x8281, 0x829A)
+        strings = b"".join(b"x" * (b - a - 1) + b"\0"
+                           for a, b in zip(offsets, (*offsets[1:], 0x82AA)))
+        raw = bytearray(struct.pack("<11I", *(x - offsets[0] for x in offsets)))
+        fields = [Fixup(4, i * 4, 4, 9, False, (1, 2), (0, 2), 0) for i in range(11)]
+
+        def section(name, data):
+            return dict(name=name, cls="DATA", data=data, initialized=b"\1" * len(data))
+
+        parts = [None, dict(name="_TEXT"), section("CONST", strings), section("CONST2", b""),
+                 section("_DATA", raw)]
+
+        def spans(fixes):
+            obj = b"", fixes, [None], parts, [(4, 0, "_mc_tree_error_strings")]
+            return control.string_table_spans("mc_tree_messages", obj)
+
+        literals, pointers = spans(fields)
+        self.assertEqual(literals[1:3], (0xA8178, strings))
+        self.assertEqual(pointers[1:3], (0xAD400, struct.pack("<11I", *offsets)))
+        self.assertEqual(pointers[3], {0xAD400 + i * 4: (7, 0, 3, x) for i, x in enumerate(offsets)})
+        with self.assertRaisesRegex(ValueError, "relocation"):
+            spans(fields[::-1])
+        raw[4] = 12  # The first literal takes nine bytes under /os.
+        with self.assertRaisesRegex(ValueError, "pointer"):
+            spans(fields)
+
+    def test_allocation_callback_has_one_absolute_code_reference(self):
+        fix = Fixup(4, 0, 4, 9, False, (1, 2), (2, 1), 0)
+        labels = [(4, 0, "_mc_allocation_callback"), (4, 4, "_mc_search_heap"),
+                  (4, 8, "_mc_bad_free_handler")]
+        raw = bytearray(struct.pack("<III", 0, 1, 0))
+        parts = [None, None, None, None,
+                 dict(name="_DATA", cls="DATA", data=raw, initialized=b"\1" * 12)]
+
+        def callback(fixes, symbol="_handle_noop"):
+            return control.game_state_span("mc_callbacks", (b"", fixes, [None, symbol], parts, labels))
+
+        self.assertEqual(callback([fix]), ("mc_callbacks", 0xAD42C, struct.pack("<III", 0x76B09, 1, 0),
+                                           {0xAD42C: (7, 16, 1, 0x76B09)}))
+        for bad in ([], [fix, fix], [replace(fix, target=(0, 1))], [replace(fix, relative=True)],
+                    [replace(fix, frame=(1, 1))], [replace(fix, offset=4)], [replace(fix, width=2)]):
+            with self.assertRaises(ValueError):
+                callback(bad)
+        with self.assertRaisesRegex(ValueError, "initializers"):
+            callback([fix], "handle_noop_")
+        raw[4] = 0
+        with self.assertRaisesRegex(ValueError, "initializers"):
+            callback([fix])
 
     def test_action_table_checks_52_distinct_relocated_pointers(self):
         strings, pointers, fields = bytearray(), bytearray(), []
@@ -396,6 +467,8 @@ class GameLinkTests(TestCase):
     def test_linked_providers_match_only_consumed_symbols(self):
         used = {game.ALIASES.get(key, key) for name in game.UNITS.values()
                 for key in control.C_SYMBOL_BINDINGS[name]}
+        # The data initializer at 0xad42c supplies one additional CODE reference.
+        used.add("_handle_noop")
         self.assertEqual({key for group in game.PROVIDERS.values() for key in group}, used)
 
     def test_packet_storage_is_shared_between_polling_and_playback(self):

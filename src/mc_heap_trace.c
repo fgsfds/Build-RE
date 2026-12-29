@@ -1,7 +1,6 @@
 /* Restored from the pinned MemCheck runtime in RDH.EXE. */
-#include "mcrun.h"
+#include "MCNULL.H"
 
-extern uint16 mc_near_null_word, mc_far_null_word;
 extern char *mc_near_name, *mc_far_name, *mc_msg_null;
 
 uint32 mc_heap_trace(void)

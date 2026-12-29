@@ -1,18 +1,12 @@
-#include "mcblock.h"
+#include "MCTRACK.H"
 
-typedef uint32 __cdecl mc_bad_free_callback(uint32);
-extern mc_bad_free_callback *mc_bad_free_handler;
 extern struct mc_allocation *mc_active_record;
-extern uint8 mc_flags1, mc_severity, mc_search_heap, mc_callback_depth;
+extern uint8 mc_flags1, mc_severity, mc_search_heap;
 extern char *mc_before_guard, *mc_after_guard, *mc_allocation_role, *mc_destination_role;
 extern char *mc_msg_invalid_free, *mc_msg_guard, *mc_msg_guard_detail;
 extern char mc_s_6d7f[], mc_s_6d9a[];
 
-void __pascal mc_raise(uint32);
 #pragma aux (__pascal) mc_raise modify exact [eax ecx]
-char *mc_context(void);
-#pragma aux mc_context modify exact [eax ebx ecx edx]
-void __cdecl mc_report(const char *, ...);
 void __pascal mc_diagnostic(const char *);
 char *__pascal mc_record_text(struct mc_allocation *);
 #pragma aux (__pascal) mc_record_text modify exact [eax ebx ecx edx]

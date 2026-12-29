@@ -270,6 +270,15 @@ data operands and ten calls to C. They also check the seven calls into the
 ModR/M classifier. Three alignment bytes and the separate 16-byte pattern
 used by the guard writer and checker are excluded from instruction counts.
 
+The [allocation index](../src/mctree.h) passes a ten-byte key, value
+and flags record to the [handle store](../src/handles.h). The pointer to
+the index, entry count, signed status, record size and filename sequence
+occupy `0xad3ec` through `0xad3ff`. Each error pointer at `0xad400`
+names the next packed literal starting at `0xa8178`. The next pointer,
+at `0xad42c`, targets the [default callback](../src/handle_noop.c) at
+`0x86b09` in the first object. The [linker checks](../tools/verify_control.py)
+distinguish these 11 data targets from the code target.
+
 ## Standalone alignment
 
 The [alignment declarations](../tools/verify_control.py) keep each boundary

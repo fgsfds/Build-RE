@@ -1,25 +1,5 @@
 /* Restored from the pinned MemCheck trace and validation instructions; see docs/RDH.md. */
-typedef unsigned char uint8;
-typedef unsigned short uint16;
-typedef unsigned uint32;
-typedef void runtime_callback(void);
-#pragma aux runtime_callback modify exact [eax ebx ecx edx]
-extern uint8 mc_scan_tick,mc_stack_state,mc_callback_depth;
-extern uint16 mc_scan_frequency;
-extern uint32 mc_stack_minimum,mc_stack_danger;
-extern runtime_callback *mc_stack_callback;
-uint32 mc_scan_stack(void);
-#pragma aux mc_scan_stack modify exact [eax]
-uint32 mc_current_stack(void);
-#pragma aux mc_current_stack modify exact [eax]
-uint32 mc_mark_stack_failure(void);
-#pragma aux mc_mark_stack_failure modify exact [eax ebx ecx edx]
-void mc_dispatch_stack_failure(void);
-#pragma aux mc_dispatch_stack_failure modify exact [eax ecx edx]
-void mc_stack_trace(void);
-#pragma aux mc_stack_trace modify exact [eax ebx ecx edx]
-uint32 mc_stack_failed(void);
-#pragma aux mc_stack_failed modify exact [eax]
+#include "MCSTACK.H"
 
 uint32 mc_stack_failed(void)
 {
