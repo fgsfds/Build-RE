@@ -219,23 +219,12 @@ org START_ADDRESS
 %endif
 
 %if SECTION = 27
-; Startup entries
-    db 0x2, 0xd, 0x75, 0x20, 0xa0, 0x0, 0x0, 0x1
-    dd DATA_LINK_1
-    times 2 db 0
-    dd DATA_LINK_2
-    db 0x0, 0x3
-    dd DATA_LINK_3
-    times 2 db 0
-    dd DATA_LINK_4
-    db 0x0, 0x2
-    dd DATA_LINK_5
-    times 2 db 0
-    dd DATA_LINK_6
-    times 2 db 0
-    dd DATA_LINK_7
-    times 2 db 0
-    dd DATA_LINK_8
+; Bytes immediately before the _GF1INIT contributions in src/audio.
+    db 0x2, 0xd, 0x75, 0x20, 0xa0, 0x0
+%endif
+
+%if SECTION = 28
+; Watcom startup and exit records after Gf1InitEnd.
     db 0x0, 0x20
     dd DATA_LINK_9
     db 0x0, 0x20

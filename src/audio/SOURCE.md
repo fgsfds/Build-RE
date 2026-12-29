@@ -154,6 +154,28 @@ thirteen words. The delay preserves incoming ZF through its first IN.
 The initializer walks the six-byte entries between the two DGROUP
 boundaries in ascending priority and keeps table order on ties.
 
+### Gravis initialization records
+
+The eight data-only members in [link order](../../tools/gravis_entries.py)
+use [one NASM macro](gfentry.inc). Each module defines a state byte
+referenced by a driver and contributes one six-byte record to `_GF1INIT`.
+The callback import precedes the first segment declaration. Declaring it
+inside `_DATA` instead made NASM use DGROUP as the frame. All eight
+original fixups use the target frame and a zero addend.
+
+Compared the new objects with WDIGITAL, WTIMER, GF1WSND, GF1WUART,
+GF1WNOTE, GF1WDMA, GF1WVOIC and GF1WMEM from the same `AUDIO_WF.LIB`
+used in Deer-RE (SHA-256
+`47d3f7d479eea7b68cc98a3d54fec35522f35f078b4a54b0ad86e00c06dc1a9a`).
+All section bytes, group order, imports, publics and typed fixups match.
+Neither the archive nor copies of these members are build inputs.
+
+The exact build still needs the existing table boundaries. It uses
+the native public symbol of each callback in its selected CODE object.
+The INIT records replace eight manual pointers and their relocation
+entries per release. The word-aligned state bytes replace sixteen bytes
+of zero fill. These are data contributions and earn no CODE credit.
+
 ### Mixers and reverb
 
 The [AudioLib 1.1 sources in Deer-RE](https://github.com/fgsfds/Deer-RE/tree/e76de06fa3f7fe843dc22d96234d06680244b874/src/audio)

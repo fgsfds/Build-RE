@@ -310,7 +310,7 @@ def omf_original(placement, manifest, target):
     return original, module
 
 
-def replacements(target, sections, objects, build, manifest=None):
+def replacements(target, sections, objects, build, manifest=None, *, sources=None):
     result = {}
     rows = [row for row in registrations() if target in row['targets']]
     if manifest is None and any('omf' in row['targets'][target] for row in rows):
@@ -333,4 +333,8 @@ def replacements(target, sections, objects, build, manifest=None):
             raise ValueError(f'Duplicate C section placement: {key}')
         result[key] = _bind_object(row, placement, original, objects, checked[row['name']],
                                    original_module, staged)
+        if sources is not None and 'omf' in placement:
+            # Resolve DATA imports from this exact validated object. Some
+            # registered replacements use a different CODE segment index.
+            sources[key] = placement['section'], checked[row['name']]
     return result

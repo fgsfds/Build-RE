@@ -15,6 +15,7 @@ from threading import get_ident
 import build_audio
 import build_crt
 import build_raster
+import gravis_entries
 from le import PAGE, Span, loader, pack_relocation_pages
 from link_omf import INPUTS, link_inputs, link_startup
 
@@ -209,16 +210,20 @@ def main():
     with TemporaryDirectory(prefix="epb-re-") as directory:
         raster, _ = build_raster.assemble(nasm, Path(directory))
         audio_modules = build_audio.assemble(nasm, Path(directory))
+        initializers = gravis_entries.assemble(nasm, Path(directory))
         runtime_modules = build_crt.assemble(nasm, Path(directory))
         for target, version in versions.items():
             try:
-                compiled = replacements(target, runtime[target], version["objects"], args.c_build, manifest)
+                sources = {}
+                compiled = replacements(target, runtime[target], version["objects"], args.c_build,
+                                        manifest, sources=sources)
+                startup = gravis_entries.bind(initializers, manifest, target, version["objects"], sources)
                 build_raster.bind(raster, manifest, target, version["objects"], compiled)
                 _, audio_data = build_audio.bind(audio_modules, manifest, target, version["objects"], compiled)
                 _, runtime_data = build_crt.bind(runtime_modules, manifest, target, version["objects"], compiled)
                 outputs[target] = build(
                     nasm, Path(directory), target, version, runtime[target],
-                    zero_fill[target], order[target], manifest, compiled, (*runtime_data, audio_data),
+                    zero_fill[target], order[target], manifest, compiled, (*runtime_data, audio_data, *startup),
                 )
             except (OSError, ValueError, subprocess.CalledProcessError) as error:
                 parser.exit(1, f"{target}: {error}\n")
