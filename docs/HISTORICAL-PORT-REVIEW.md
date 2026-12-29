@@ -123,6 +123,16 @@ temporaries reduced the candidate from 559 to 549 bytes and matched
 all three releases. See the [column checks](C-RESTORATION-PROGRESS.md#masked-wall-columns)
 and [Build license](../licenses/BUILDLIC.TXT).
 
+The [plane loop](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/engine/ENGINE.C#L2016)
+and [tile marker](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/engine/ENGINE.C#L277)
+combine with the paired columns in the
+[March scan](https://github.com/gamesrc-ver-recreation/build/blob/88ffca1bdb8d93c731f6d02e62ae5119393bc73b/ENGINE.C#L2964).
+PowerSlave falls back to opaque walls when the translucency table is
+absent. It also loads missing tiles and calls the timer after scanning.
+Declaring the marker argument as a short selects the original word
+load and sign extension. A long gives the right length but changes that
+instruction pair.
+
 Three techniques transfer to the remaining work.
 
 - **Shared returns.** Compare the branch target and the containing
@@ -150,6 +160,13 @@ offset in two synthetic byte-array contributions, 165 arrays in 7,485
 bytes and 144 arrays in 6,928 bytes with 25 interleaved externs.
 The prediction helps order declarations. Keep the original debug and
 OMF layout checks as the authority for real modules.
+
+The wall test also exposed a Watcom 10.0 GA array declaration hazard.
+Two four-element short arrays and two four-element long arrays occupy
+48 bytes. A later unsized `extern` declaration for each reduced this to
+12 bytes under both `/or` and `/ox`. Putting the declarations first or
+repeating the explicit bounds restored 48 bytes. Check the contribution
+extent before trying alternate symbol orderings.
 
 ## TekWar and Witchaven
 

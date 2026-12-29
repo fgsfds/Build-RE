@@ -927,7 +927,8 @@
         "loadtables_",
         "setbrightness_",
         "clippoly4_",
-        "transmaskvline_"
+        "transmaskvline_",
+        "transmaskwallscan_"
       ]
     },
     {

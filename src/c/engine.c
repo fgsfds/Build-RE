@@ -1310,3 +1310,69 @@ void transmaskvline(long x) {
         tvlineasm1(vinc, palookupoffs, ((y2v - y1v) << 8) + globalshiftval,
                    vplc, bufplc, p);
 }
+
+/* The packed tile mask and plane loop follow early Build. Watcom
+ * sign-extends the short tile into EAX for the bit-set helper. */
+extern unsigned char gotpic[];
+extern long globalorientation;
+extern void setgotpic(short tile);
+#pragma aux setgotpic = "mov ecx,eax" "shr eax,3" "mov ebx,0x01010101" \
+    "rol ebx,cl" "or byte ptr gotpic[eax],bl" \
+    parm [eax] modify exact [eax ebx ecx]
+extern void maskwallscan(long, long, short *, short *, long *, long *);
+extern void transmaskvline2(long x);
+
+/* Fall back to the opaque scanner when no translucency table is
+ * loaded. Paired columns are adjacent on a linear screen and four
+ * pixels apart in each VGA plane. */
+void transmaskwallscan(long x1, long x2) {
+    unsigned char startplane, plane;
+    long x, startx;
+
+    if (!translucloaded) {
+        maskwallscan(x1, x2, uwall, dwall, swall, lwall);
+        return;
+    }
+    setgotpic(globalpicnum);
+    if (tilesizx[globalpicnum] <= 0 || tilesizy[globalpicnum] <= 0) return;
+    if (!waloff[globalpicnum]) loadtile(globalpicnum);
+    if ((globalorientation & 256) > 0) {
+        globalyscale = 0UL - globalyscale;
+        globalzd = 0UL - globalzd;
+    }
+
+    if (chainnumpages >= 2) {
+        plane = (x1 + viewoffset) & 3;
+        startplane = plane;
+        if (x2 - x1 < 4) startplane = (x2 + 1 + viewoffset) & 3;
+        startx = x1;
+        do {
+            koutp(0x3c5, 1 << plane);
+            koutpw(0x3ce, 4 + (((short)plane & 3) << 8));
+            x = startx;
+            while (startumost[x + windowx1] > startdmost[x + windowx1] && x <= x2) x += 4;
+            while (x <= x2 - 4) {
+                transmaskvline2(x);
+                x += 8;
+            }
+            while (x <= x2) {
+                transmaskvline(x);
+                x += 4;
+            }
+            plane = (plane + 1) & 3;
+            startx++;
+        } while (plane != startplane);
+    } else {
+        x = x1;
+        while (startumost[x + windowx1] > startdmost[x + windowx1] && x <= x2) x++;
+        while (x <= x2 - 1) {
+            transmaskvline2(x);
+            x += 2;
+        }
+        while (x <= x2) {
+            transmaskvline(x);
+            x++;
+        }
+    }
+    faketimerhandler();
+}

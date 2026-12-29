@@ -343,6 +343,54 @@ static int masked_column(void) {
     return vertical == 2 ? 0 : 58;
 }
 
+/* The linear test observes dispatch without touching VGA ports. */
+extern void transmaskwallscan(long, long);
+long globalorientation;
+unsigned char gotpic[1];
+static int opaque, pairs;
+
+void maskwallscan(long left, long right, short *top, short *bottom,
+                  long *scale, long *column) {
+    if (left != 1 || right != 3 || top != uwall || bottom != dwall ||
+        scale != swall || column != lwall) exit(59);
+    opaque++;
+}
+
+void transmaskvline2(long x) {
+    if (x != 1) exit(60);
+    pairs++;
+}
+
+static int masked_wall(void) {
+    int ticks = timer;
+    translucloaded = 0;
+    transmaskwallscan(1, 3);
+    if (opaque != 1 || timer != ticks || gotpic[0]) return 61;
+    translucloaded = 1;
+    globalpicnum = 6;
+    tilesizx[6] = 0;
+    transmaskwallscan(0, 2);
+    if (gotpic[0] != 64 || timer != ticks) return 62;
+
+    chainnumpages = 1;
+    windowx1 = 0;
+    startumost[0] = 4;
+    startdmost[0] = 3;
+    startumost[1] = 0;
+    startdmost[1] = 4;
+    globalorientation = 256;
+    globalyscale = 3;
+    globalzd = -12;
+    tilesizx[6] = 8;
+    tilesizy[6] = 8;
+    waloff[6] = 0;
+    calls = 0;
+    transmaskwallscan(0, 2);
+    if (pairs != 1 || timer != ticks + 1 || calls != 1 || loaded[0] != 6) return 63;
+    if (globalyscale != -3 || globalzd != 12) return 64;
+    return 0;
+}
+
 int main(void) {
     short dx = 1, dy = 2, buttons = 3;
     int result;
@@ -367,6 +415,7 @@ int main(void) {
     if ((result = trace()) != 0) return result;
     if ((result = tables()) != 0) return result;
     if ((result = masked_column()) != 0) return result;
+    if ((result = masked_wall()) != 0) return result;
     puts("Build geometry, tiles and display passed");
     return 0;
 }

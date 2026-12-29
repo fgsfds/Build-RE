@@ -9,29 +9,29 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 96,862 | 103,082 | 94,964 |
-| ASM to reconstruct | 334,814 | 332,846 | 331,553 |
-| ASM to keep | 15,207 | 15,209 | 15,207 |
-| WMAKE / WLINK | 65,757 | 65,872 | 63,995 |
+| Restored C | 97,292 | 103,512 | 95,394 |
+| ASM to reconstruct | 334,363 | 332,395 | 331,102 |
+| ASM to keep | 15,228 | 15,230 | 15,228 |
+| WMAKE / WLINK | 66,208 | 66,323 | 64,446 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **77.988% remains in assembly**
-including inline code. The retained assembly total includes 911 inline bytes in
-each PowerSlave release and 913 in Exhumed.
+Across all 1,339,744 instruction bytes, **77.891% remains in assembly**
+including inline code. The retained assembly total includes 932 inline bytes in
+each PowerSlave release and 934 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
 WMAKE / WLINK measures the overlapping share verified by the [twenty-three
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 2,534 for US retail, 2,535 for Exhumed
-and 2,424 for September. [CD audio](#cd-audio) has a separate program
+The native relocation counts are 2,558 for US retail, 2,559 for Exhumed
+and 2,448 for September. [CD audio](#cd-audio) has a separate program
 for each release. The bubble, event, map and stream programs each cover
 two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings).
-Of the 195,624 bytes across the releases, 192,829 also count toward C.
-The 2,795 remaining bytes comprise 639 bytes of HMI interrupt helpers,
-1,782 inline engine bytes, 366 inline map bytes, six bytes from Watcom
+Of the 196,977 bytes across the releases, 194,119 also count toward C.
+The 2,858 remaining bytes comprise 639 bytes of HMI interrupt helpers,
+1,845 inline engine bytes, 366 inline map bytes, six bytes from Watcom
 stack allocations and the two-byte Exhumed video interrupt.
 The test drivers and precompiled runtime receive no credit. The complete
 builds still use the assembly versions.
@@ -69,9 +69,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 98,573 | 445,051 | 96,862 |
-| Exhumed EU retail | 104,795 | 449,309 | 103,082 |
-| September 24 modified | 96,675 | 439,915 | 94,964 |
+| PowerSlave US retail | 99,024 | 445,051 | 97,292 |
+| Exhumed EU retail | 105,246 | 449,309 | 103,512 |
+| September 24 modified | 97,126 | 439,915 | 95,394 |
 
 The verifier counts the union of the matched spans. In each release
 800 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -508,6 +508,12 @@ explains the source differences. The [driver](../experiments/conventional/btest.
 uses the restored reciprocal table and checks all six arguments at
 each rasterizer boundary. The rasterizers themselves remain assembly.
 
+The wall scanner matches 451 bytes and 24 LE sites. The tile marker
+accounts for 18 inline bytes, and two VGA port writes account for three.
+The remaining 430 bytes count as C. Both retail and September use the
+short tile parameter. Watcom promotes it to EAX for the marker. The
+caller dispatches pairs first and any remaining column individually.
+
 ## Cache and group files
 
 [cache1d.c](../src/c/cache1d.c) matches as a complete Watcom object with
@@ -844,7 +850,7 @@ range into the verified function. It counts shared instructions once.
 
 | Module | Measured instructions per release | Bytes |
 | --- | --- | ---: |
-| [engine.c](../src/c/engine.c) | Six absolute values, DOS mouse calls, print screen, VGA mode, plane and palette writes, pixel access, fills, scaling, stereo copies, fixed-point division, square root, reciprocal and shade scaling | 594 |
+| [engine.c](../src/c/engine.c) | Six absolute values, DOS mouse calls, print screen, VGA mode, plane and palette writes, pixel access, fills, scaling, stereo copies, fixed-point division, square root, reciprocal, shade scaling and tile marking | 615 |
 | [cdaudio.c](../src/c/cdaudio.c) | Video mode reset on a missing MSCDEX driver | 2 EU only |
 | [light.c](../src/c/light.c) | Five absolute values in `TintPalette` | 30 |
 | [fish.c](../src/c/fish.c) | Three absolute values in `FishBitesEnemy` | 18 |
