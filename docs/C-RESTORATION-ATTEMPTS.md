@@ -7,17 +7,6 @@ be absent from a fresh checkout. Earlier prose is recoverable from Git history.
 New probes should explain the remaining mismatch rather than repeat closed
 source/flag permutations. Failed compilations and partial matches earn no credit.
 
-## Sample-file loader — 73 bytes (`load_sample_file`)
-
-Preserve the three stack arguments to open, caller cleanup, and unconditional
-seek/read/close sequence, including error paths. 9.5b 386 and 9.01 reach a
-73-byte instruction body but hoist seek arguments before open and copy the handle
-after stack cleanup. A conservative open clobber plus ECX identity changes the
-saved offset register and hoists other setup instead; buffer/count scheduling
-also differs. Callee contracts remain unqualified. Next: period call-result and
-argument-lifetime policy before more hints. Evidence:
-`work/sample-loader-research/EVIDENCE.JSON`.
-
 ## Timer frequency limiter — 36 bytes (`limit_timer_frequency`)
 
 9.5b 486/time reproduces the layout except four register MOV encodings; 9.01
@@ -38,26 +27,6 @@ but spills the framebuffer instead, retaining 24 locals versus native 20. Preser
 the six-byte return shared with the delta decoder. Next: period stack/register
 lifetime policy, using the existing `stream.h` ABI. Evidence:
 `work/fli-reader-research/EVIDENCE.JSON`, `work/fli-reader-lifetime-research/EVIDENCE.md`.
-
-## Music callback installer 0 — 180 bytes (`configure_music_callbacks_0`)
-
-`watcom-9.5b-386` emits 168–196 placed bytes. Register-only constraints recover
-the native EBX device and ECX zero/result, but the switch either loses its unused
-comparison or gains conditional/zero-distance jumps. The 176-byte form retains
-the correct prefix; making the final case/default share an identity instead adds
-ESI/EDI saves. The native callee contracts remain unqualified. Next: preserved
-period source or control-flow/lifetime evidence before more identity/flag variants.
-Evidence: `work/config0-research/EVIDENCE.JSON`, `work/config0-probe{1,2,3,4,5}/`.
-
-## Music shutdown — 128 bytes (`stop_music_device`)
-
-`watcom-9.5b-386` emits 144, 132 or 124 placed bytes. Explicit EDX state
-hoists the zero and changes the switch register; pointer/null identities retain
-the duplicate null guards but add an ECX save/copy and merge return paths.
-The narrowed backend clobber contracts in the latter probes remain unqualified.
-Next: establish the native shutdown contracts and a period register-lifetime
-policy before trying further source variants. Evidence:
-`work/stop-music-research/EVIDENCE.JSON`, `work/stop-music-probe{1,2,3}/`.
 
 ## FLI byte-run decoder — retail 200 / patched 190 bytes (`decode_fli_byte_runs`)
 

@@ -62,12 +62,15 @@ provided a comparison.
 
 ## Apogee sound-effect manager
 
-[Device detection](../src/c/detect_fx_device.c), [initialization](../src/c/fx_operation_00.c),
+[Error lookup](../src/c/fx_error_message.c), [device detection](../src/c/detect_fx_device.c), [initialization](../src/c/fx_operation_00.c),
 [callback setup](../src/c/fx_operation_02.c), [pitch](../src/c/fx_operation_06.c),
 [VOC playback](../src/c/fx_operation_07.c) and [3D VOC playback](../src/c/fx_operation_08.c)
 adapt the corresponding routines in [LameDuke FX_MAN.C](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/audiolib/fx_man.c).
-The 2026-12-29 changes restore Lot7P's eight device numbers, driver
-signatures, error paths and unsigned distance arithmetic.
+[FM callback installation](../src/c/configure_music_callbacks_0.c) and
+[music shutdown](../src/c/stop_music_device.c) adapt `MUSIC_InitFM` and
+`MUSIC_Shutdown` from [LameDuke MUSIC.C](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/audiolib/music.c).
+The 2026-12-29 changes restore Lot7P's device numbers, driver signatures,
+error paths, unsigned distance arithmetic, callback slots and fade handling.
 Copyright (C) 1994 James R. Dose. All Rights Reserved.
 Copyright (C) 1994-1995 Apogee Software, Ltd.
 These files retain the [GPL version 2](GPL-2.0.txt) or later terms

@@ -577,6 +577,117 @@ def extract_fx_dispatch(blob, stem, symbol, bindings):
     return FX_DISPATCH_TYPES[stem](code, bindings)
 
 
+class FxErrorFragment(SwitchTableFragment):
+    # Both error and device dispatch precede the one public entry.
+    entry_offset = 56
+    internal_targets = tuple((4*i, t) for i, t in enumerate((
+        77, 77, 93, 102, 193, 202, 218, 120, 136, 152, 232, 232, 168, 177,
+    ))) + ((73, 0), (116, 28))
+    recursive = Rel32Binding(83, "lot7p_fx_error_message_", "FX_ERROR_ENTRY", "src/game/fx_error_message.asm")
+
+    def bind(self, defines):
+        # Watcom emits EXTDEF for the recursive call to its own PUBDEF.
+        # Resolve that symbol locally, independently of the switch bases.
+        linked = super().bind(defines)
+        return Rel32Fragment(linked, (self.recursive,)).bind({self.recursive.define: self.entry_offset})
+
+
+class StopMusicFragment(SwitchTableFragment):
+    entry_offset = 24
+    internal_targets = tuple((4*i, t) for i, t in enumerate((86, 101, 76, 121, 91, 116))) + ((72, 0),)
+
+
+def audio_service_operands(*rows):
+    return tuple(Mixed32Binding(kind, offset, symbol, define, f"src/game/{owner}.asm")
+                 for offset, kind, symbol, define, owner in rows)
+
+
+AUDIO_SERVICES = {
+    "fx_error_message": ("lot7p_fx_error_message_", audio_service_operands(
+        (78, "abs32", "_lot7p_fx_error", "FX_ERROR", "runtime_initialized_state"),
+        (94, "abs32", "_lot7p_fx_ok", "FX_OK_MESSAGE", "shared_data"),
+        (103, "abs32", "_lot7p_fx_device", "FX_DEVICE", "runtime_initialized_state"),
+        (126, "rel32", "lot7p_blaster_message_", "FUNCTION_268E0", "audio_backend_query"),
+        (142, "rel32", "lot7p_pas_message_", "FUNCTION_27BC4", "audio_backend_query_27ba0"),
+        (158, "rel32", "lot7p_adlib_message_", "FUNCTION_28834", "audio_backend_query_28820"),
+        (169, "abs32", "_lot7p_fx_ultrasound_error", "ULTRASOUND_ERROR_MESSAGE", "shared_data"),
+        (183, "rel32", "lot7p_sound_source_message_", "FUNCTION_28D50", "audio_backend_query_28d40"),
+        (194, "abs32", "_lot7p_fx_invalid_device", "INVALID_DEVICE_MESSAGE", "shared_data"),
+        (208, "rel32", "lot7p_multivoc_message_", "FUNCTION_2924D", "audio_backend_query_29221"),
+        (219, "abs32", "_lot7p_fx_invalid_voc", "INVALID_VOC_MESSAGE", "shared_data"),
+        (228, "abs32", "_lot7p_fx_unknown_error", "UNKNOWN_FX_ERROR_MESSAGE", "shared_data")),
+        "e3c29157fe6eeefca2b3597b50a5450d4c75014a68be3f50b70587ceb882a9c8", 236),
+    "stop_music_device": ("lot7p_stop_music_device_", audio_service_operands(
+        (27, "rel32", "lot7p_backend_stop_music_", "FUNCTION_2BB60", "audio_backend_dispatch_2b608"),
+        (33, "abs32", "_lot7p_music_fade_task", "MUSIC_ALLOCATION", "runtime_initialized_state"),
+        (48, "rel32", "lot7p_remove_task_", "FUNCTION_24E4E", "remove_task"),
+        (54, "abs32", "_lot7p_music_fade_task", "MUSIC_ALLOCATION", "runtime_initialized_state"),
+        (59, "abs32", "_lot7p_music_device", "MUSIC_DEVICE", "runtime_initialized_state"),
+        (77, "rel32", "lot7p_fm_shutdown_", "FUNCTION_2CBD8", "audio_library_2bf50"),
+        (87, "rel32", "lot7p_fm_shutdown_", "FUNCTION_2CBD8", "audio_library_2bf50"),
+        (92, "rel32", "lot7p_blaster_restore_midi_volume_", "FUNCTION_27560", "audio_backend_26954"),
+        (102, "rel32", "lot7p_fm_shutdown_", "FUNCTION_2CBD8", "audio_library_2bf50"),
+        (107, "rel32", "lot7p_pas_restore_music_volume_", "FUNCTION_28650", "audio_backend_query_27ba0"),
+        (117, "rel32", "lot7p_gus_midi_shutdown_", "FUNCTION_2D9E8", "audio_backend_query_2d180")),
+        "7273bb6e11b27072194ebf3fdcf2fd1478b8fa65e11cc91b2aa85d7ae0641da4", 128),
+    "configure_music_callbacks_0": ("lot7p_configure_music_callbacks_0_", audio_service_operands(
+        (5, "rel32", "lot7p_probe_music_backend_0_", "FUNCTION_2D094", "audio_library_2bf50"),
+        (27, "abs32", "_lot7p_music_error", "MUSIC_ERROR", "runtime_initialized_state"),
+        (37, "rel32", "lot7p_initialize_music_backend_0_", "FUNCTION_2CC80", "audio_library_2bf50"),
+        (43, "abs32", "lot7p_music0_slot0_", "CODE_2CD40", "audio_library_2bf50"),
+        (50, "abs32", "lot7p_music0_slot1_", "CODE_2CE34", "audio_library_2bf50"),
+        (57, "abs32", "lot7p_music0_slot3_", "CODE_2CF48", "audio_library_2bf50"),
+        (64, "abs32", "lot7p_music0_slot4_", "CODE_2D00C", "audio_library_2bf50"),
+        (71, "abs32", "lot7p_music0_slot6_", "CODE_2D028", "audio_library_2bf50"),
+        (110, "rel32", "lot7p_probe_optional_music_", "FUNCTION_27374", "audio_backend_26954"),
+        (119, "rel32", "lot7p_initialize_optional_music_", "FUNCTION_274DC", "audio_backend_26954"),
+        (126, "abs32", "lot7p_music_optional_slot9_", "CODE_272C8", "audio_backend_26954"),
+        (133, "abs32", "lot7p_music_optional_slot10_", "CODE_27224", "audio_backend_26954"),
+        (148, "rel32", "lot7p_install_music_configuration_", "FUNCTION_2BB58", "audio_backend_dispatch_2b608"),
+        (168, "abs32", "_lot7p_music_error", "MUSIC_ERROR", "runtime_initialized_state")),
+        "c1ccac30aa9ca6d0838351f678ca7310e74ce3ddeae9918b835f5c8769e23354", 180),
+    "load_sample_file": ("lot7p_load_sample_file_", audio_service_operands(
+        (17, "rel32", "lot7p_open_handle_", "OPEN_HANDLE", "open_handle"),
+        (34, "rel32", "lot7p_seek_handle_", "SEEK_HANDLE", "seek_handle"),
+        (40, "abs32", "_lot7p_sample_cache", "AUDIO_SAMPLE_CACHE", "initialize_audio"),
+        (54, "rel32", "lot7p_read_handle_", "READ_HANDLE", "read_handle"),
+        (63, "rel32", "lot7p_close_handle_", "CLOSE_HANDLE", "close_handle")),
+        "d744e101eb8ac3ed0445d6fac8ceffe97222d681ee7f23058a4c71afb558bf75", 73),
+}
+AUDIO_SERVICE_SWITCHES = {"fx_error_message": FxErrorFragment, "stop_music_device": StopMusicFragment}
+AUDIO_SERVICE_HEADERS = {"configure_music_callbacks_0": "musiccfg.h", "load_sample_file": "artio.h"}
+
+
+def audio_service_sources(stem):
+    header = AUDIO_SERVICE_HEADERS.get(stem)
+    return ((b"C:\\" + header.encode("ascii"),) if header else ()) + (b"C:\\LEAF.C",)
+
+
+def audio_service_records(stem, code):
+    public, operands, _, size = AUDIO_SERVICES[stem]
+    switch = AUDIO_SERVICE_SWITCHES.get(stem)
+    cuts = {"fx_error_message": (173,), "configure_music_callbacks_0": (114,), "stop_music_device": (121,)}
+    end = {"configure_music_callbacks_0": "lot7p_music_config0_end_", "stop_music_device": "lot7p_stop_music_end_"}
+    if switch is FxErrorFragment:
+        operands = (*operands, switch.recursive)
+    return framed_external_records(public, code + (b"\x31\xc0\xc3" if stem in end else b""),
+                                   operands, None, audio_service_sources(stem), cuts.get(stem, ()),
+                                   attributes=0x29 if stem == "load_sample_file" else 0x69,
+                                   entry_offset=switch.entry_offset if switch else 0,
+                                   internal=switch.internal_targets if switch else (),
+                                   exports=((end[stem], size),) if stem in end else ())
+
+
+def extract_audio_service(blob, stem, symbol, bindings):
+    public, operands, digest, size = AUDIO_SERVICES[stem]
+    records = read_legacy_flat_records(blob, audio_service_sources(stem))
+    code = b"".join(d[5:] for t, d in records if t == 0xa1 and d[:1] == b"\1")[:size]
+    if (symbol != public or bindings != operands or sha256(code).hexdigest() != digest
+            or records != audio_service_records(stem, code)):
+        raise ValueError("Incorrect audio service object")
+    return AUDIO_SERVICE_SWITCHES.get(stem, Mixed32Fragment)(code, operands)
+
+
 class Fx11Fragment(SwitchTableFragment):
     internal_targets=((0, 60), (4, 60), (8, 126), (12, 188), (16, 188), (20, 95), (24, 60), (28, 157), (56, 0))
 
@@ -3348,7 +3459,8 @@ def pinned_mixed_bindings(records):
     if not isinstance(records, list) or not all(isinstance(item, dict) and type(item.get("offset")) is int
                                                 and type(item.get("symbol_addend", 0)) is int for item in records):
         return None
-    for _, bindings, _, _ in (*PITCH_UNITS.values(), *DMA_PORT_UNITS.values(), *FX_DISPATCH_UNITS.values()):
+    for _, bindings, _, _ in (*PITCH_UNITS.values(), *DMA_PORT_UNITS.values(), *FX_DISPATCH_UNITS.values(),
+                                *AUDIO_SERVICES.values()):
         if records == declared_external_operands(bindings):
             return bindings
     for bindings in MATH_OPERANDS | SUPPORT_OPERANDS | PROLOGUE_OPERANDS | SPACEWARE_OPERANDS | MOUSE_OPERANDS:
@@ -8280,6 +8392,9 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    for stem, (public, operands, _, _) in AUDIO_SERVICES.items():
+        if symbol == public or bindings == operands:
+            return extract_audio_service(blob, stem, symbol, bindings)
     for stem, (public, operands, _, _) in FX_DISPATCH_UNITS.items():
         if symbol == public or bindings == operands:
             return extract_fx_dispatch(blob, stem, symbol, bindings)

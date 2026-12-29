@@ -10,6 +10,7 @@ from pathlib import Path
 import subprocess
 
 from omf_leaf import (PITCH_UNITS, DMA_PORT_UNITS, FX_DISPATCH_UNITS,
+                      AUDIO_SERVICES, AUDIO_SERVICE_HEADERS, AUDIO_SERVICE_SWITCHES,
                       GF1_NOTE_INIT, GF1_SCALE_NOTE, GF1_NOTE_LOOPS, GF1_MODULES, GF1_HEADERS,
                       GF1_BEND, GF1_CALC_VIBRATO, GF1_VIBRATO_TICK, GF1_CALC_FC, GF1_STOP_NOTE_VOICE,
                       GF1_VOICE_STATUS, GF1_NOTE_STATUS, GF1_WAIT_NOTE_VOICE, GF1_STOP_NOTE,
@@ -314,6 +315,19 @@ def dos_entry(stem):
     if ranges:
         result["inline_ranges"] = [list(span) for span in ranges]
     return result
+
+
+def audio_service_entry(stem):
+    public, operands, digest, size = AUDIO_SERVICES[stem]
+    profile = "watcom-9.5b-default" if stem == "load_sample_file" else "watcom-9.5b-audiolib"
+    entry = dict(source=f"src/c/{stem}.c", symbol=public, size=size, sha256=digest,
+                 profile=profile, mixed32=declared_external_operands(operands))
+    if stem in AUDIO_SERVICE_SWITCHES:
+        offset = AUDIO_SERVICE_SWITCHES[stem].entry_offset
+        entry.update(entry_offset=offset, data_ranges=[[0, offset]])
+    if stem in AUDIO_SERVICE_HEADERS:
+        entry["headers"] = ["src/c/" + AUDIO_SERVICE_HEADERS[stem]]
+    return entry
 
 
 def fx_dispatch_entry(stem):
@@ -2134,6 +2148,10 @@ REPLACEMENTS = {
             }
         ]
     },
+    "src/game/fx_error_message.asm": audio_service_entry("fx_error_message"),
+    "src/game/stop_music_device.asm": audio_service_entry("stop_music_device"),
+    "src/game/configure_music_callbacks_0.asm": audio_service_entry("configure_music_callbacks_0"),
+    "src/game/load_sample_file.asm": audio_service_entry("load_sample_file"),
     "src/game/detect_fx_device.asm": fx_dispatch_entry("detect_fx_device"),
     "src/game/fx_operation_00.asm": fx_dispatch_entry("fx_operation_00"),
     "src/game/fx_operation_02.asm": fx_dispatch_entry("fx_operation_02"),

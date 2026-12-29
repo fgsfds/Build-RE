@@ -13,7 +13,8 @@ from pathlib import Path
 
 from build_c import REPLACEMENTS, compile_replacements, bind_replacement, Rel32Fragment, Abs32Fragment, Mixed32Fragment
 from le import parse as parse_le
-from omf_leaf import Abs32Binding, Mixed32Binding, FADE_TICK_TEMPLATE, FORMAT_PARSER_MODULE_TEMPLATE, FX_DISPATCH_UNITS
+from omf_leaf import (Abs32Binding, Mixed32Binding, FADE_TICK_TEMPLATE, FORMAT_PARSER_MODULE_TEMPLATE,
+                      FX_DISPATCH_UNITS, AUDIO_SERVICES, AUDIO_SERVICE_SWITCHES)
 from verify import (ART_RUNTIME_OFFSETS, COMMUNICATIONS_COPY_OFFSETS, ENGINE_DATA_LAYOUT,
                     ENGINE_HELPER_LAYOUTS, IPX_INIT_LAYOUT, RESTORE_DS_OFFSETS,
                     MAIN_RESOURCES, MAP_LOAD_LAYOUT, RESOURCE_SYMBOLS, RUNTIME_GLOBALS, TARGETS,
@@ -6977,34 +6978,174 @@ def audiolib_targets(fragment, unit, row, edition, start, defines, blob, pages, 
             delta = target - start if obj == 1 else None
             if key == "FX_CONFIGURATION_VALUE":
                 delta = 0x11ec  # Mix rate is a BSS displacement from MAP_VERSION.
-            elif obj == 2:
+            elif key == "AUDIO_SAMPLE_CACHE":
+                delta = -1560
+            elif key.startswith("CODE_") or obj == 2:
+                delta = None
                 values[key] = target
             field = dict(symbol=key, target=obj, width=width, delta=delta, sites=[])
             fields.setdefault(key, field)["sites"].append(offset)
             absolute.append(dict(record, target_object=obj, target_offset=target, record_width=width))
 
     layout_fields = list(fields.values())
-    if row["source"] in FX_DISPATCH_UNITS:
-        # The independent layout describes the jump base just before the
-        # error field. All eight destinations follow the external operands.
-        source = f"src/game/{row['source']}.asm"
+    stem = row["source"]
+    if stem in FX_DISPATCH_UNITS or stem in AUDIO_SERVICE_SWITCHES:
+        # The independent layout lists operand fields in instruction order
+        # followed by table entries. Keep the two FX message tables distinct.
+        source = f"src/game/{stem}.asm"
+        limit = AUDIO_SERVICE_SWITCHES[stem].entry_offset if stem in AUDIO_SERVICE_SWITCHES else 32
+        tables = {"fx_error_message": ("FX_ERROR_TABLE", "FX_DEVICE_ERROR_TABLE"),
+                  "detect_fx_device": ("FX_DETECTION_TABLE",)}
+        labels = iter(tables.get(stem, (stem.upper() + "_TABLE",)))
         for site, delta in fragment.internal_targets:
             expected[site] = (1, start + delta, 4)
             absolute.append(dict(offset=site, symbol="CODE_BASE", target_source=source, internal=True,
                                  target_object=1, target_offset=start+delta, record_width=4))
-            if site < 32:
+            if site < limit:
                 label = f"TABLE_TARGET_{site // 4}"
                 index = len(layout_fields)
             else:
-                label = ("FX_DETECTION_TABLE" if row["source"] == "detect_fx_device"
-                         else row["source"].upper() + "_TABLE")
-                index = len(fields) - 1
+                label = next(labels, None)
+                index = sum(limit <= f["sites"][0] < site for f in layout_fields)
             layout_fields.insert(index, dict(symbol=label, target=1, width=4, delta=delta, sites=[site]))
 
+    selectors = {"PROLOGUE": int(edition["name"] == "LTART000.DAT")} if stem == "configure_music_callbacks_0" else {}
     if (edition.get("fields", row["fields"]) != layout_fields or edition["values"] != values
-            or edition["calls"] != calls or defines != dict(calls, CODE_BASE=start)):
+            or edition["calls"] != calls or defines != dict(calls, CODE_BASE=start, **selectors)):
         raise ValueError("AudioLib operands disagree with the original layout")
     defines.update({key: addresses[key][1] for key in fields})
+    return expected, absolute, relative
+
+
+# Offsets inside the original owners, independent of the compiler's
+# external symbol order. The PAS volume restore is a bare RET in Lot7P.
+AUDIO_SERVICE_ENTRIES = {
+    "FUNCTION_268E0": ("audio_backend_query", 168, 52, "4083f80c7767"),
+    "FUNCTION_27BC4": ("audio_backend_query_27ba0", 3187, 36, "83c00283f808774b"),
+    "FUNCTION_28834": ("audio_backend_query_28820", 1297, 20, "83c00283f804772f"),
+    "FUNCTION_28D50": ("audio_backend_query_28d40", 1249, 16, "4083f803772d"),
+    "FUNCTION_2924D": ("audio_backend_query_29221", 1396, 44, "83c00283f80a7751"),
+    "FUNCTION_2BB60": ("audio_backend_dispatch_2b608", 2365, 1368, "5357833d"),
+    "FUNCTION_24E4E": ("remove_task", 100, 0, "53515256578bf09c"),
+    "FUNCTION_2CBD8": ("audio_library_2bf50", 4646, 3208, "5352e805fcffff"),
+    "FUNCTION_27560": ("audio_backend_26954", 4608, 3084, "5352e80dfeffff"),
+    "FUNCTION_28650": ("audio_backend_query_27ba0", 3187, 2736, "c38d4000"),
+    "FUNCTION_2D9E8": ("audio_backend_query_2d180", 2213, 2152, "53515231d289d0"),
+    "FUNCTION_2D094": ("audio_library_2bf50", 4646, 4420, "53515256b8"),
+    "FUNCTION_2CC80": ("audio_library_2bf50", 4646, 3376, "5351525783ec18"),
+    "FUNCTION_27374": ("audio_backend_26954", 4608, 2592, "53515283ec18"),
+    "FUNCTION_274DC": ("audio_backend_26954", 4608, 2952, "52e892feffff"),
+    "FUNCTION_2BB58": ("audio_backend_dispatch_2b608", 2365, 1360, "a3"),
+    "CODE_2CD40": ("audio_library_2bf50", 4646, 3568, "5156575589c7"),
+    "CODE_2CE34": ("audio_library_2bf50", 4646, 3812, "5589e5515657"),
+    "CODE_2CF48": ("audio_library_2bf50", 4646, 4088, "51565789c689df"),
+    "CODE_2D00C": ("audio_library_2bf50", 4646, 4284, "5389d383f809"),
+    "CODE_2D028": ("audio_library_2bf50", 4646, 4312, "5183f8097f61"),
+    "CODE_272C8": ("audio_backend_26954", 4608, 2420, "5351523dff000000"),
+    "CODE_27224": ("audio_backend_26954", 4608, 2256, "5352a1"),
+    "OPEN_HANDLE": ("open_handle", 31, 0, "5589e58d4510"),
+    "SEEK_HANDLE": ("seek_handle", 50, 0, "5189d96689c3"),
+    "READ_HANDLE": ("read_handle", 208, 0, "5156575589e5"),
+    "CLOSE_HANDLE": ("close_handle", 51, 0, "535289c26689"),
+}
+
+
+def audio_service_targets(fragment, row, edition, start, version, name, defines, blob):
+    from build_c import audio_service_entry
+
+    stem = row["source"]
+    key = version, name
+    unit = AUDIO_SERVICES[stem]
+    source = f"src/game/{stem}.asm"
+    if (type(fragment) is not AUDIO_SERVICE_SWITCHES.get(stem, Mixed32Fragment)
+            or len(fragment) != unit[3] or REPLACEMENTS[source] != audio_service_entry(stem)):
+        raise ValueError("Wrong audio service object or entry")
+    manifest, image = pinned_image(blob, key)
+    layout, pages, data_at = parse(blob)
+
+    def placed(owner, size):
+        return complete_placement(image, manifest, f"src/game/{owner}.asm", size) - data_at
+
+    if placed(stem, unit[3]) != start:
+        raise ValueError("Displaced audio service")
+    page = layout.code_pages * 4096
+    stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
+    entries, addresses = {}, {}
+    for binding in fragment.bindings:
+        label = binding.define
+        if label not in AUDIO_SERVICE_ENTRIES:
+            continue
+        owner, size, offset, signature = AUDIO_SERVICE_ENTRIES[label]
+        target = placed(owner, size) + offset
+        if (binding.target_source != f"src/game/{owner}.asm" or not 0 <= target < layout.code_size
+                or not blob.startswith(bytes.fromhex(signature), data_at + target)):
+            raise ValueError("Wrong audio driver, callback or handle entry")
+        if binding.kind == "rel32":
+            entries[label] = target
+        else:
+            addresses[label] = (1, target, 4)
+
+    if stem == "load_sample_file":
+        caller = placed("start_sample_channel", 479)
+        direct_transfer(blob, pages, data_at, caller + 278, b"\xe8", start)
+        cache = MAP_LOAD_LAYOUT[key][6] - 1560
+        if cache % 4 or not stored <= cache <= layout.data_size - 4:
+            raise ValueError("Sample cache slot outside BSS")
+        for site, opcode in ((placed("initialize_audio", 478) + 99, b"\xa3"), (caller + 216, b"\xa1"),
+                             (placed("mix_audio_samples", 147) + 58, b"\x8b\x1d")):
+            data_reference(blob, pages, data_at, site, opcode, cache, 4)
+        addresses["AUDIO_SAMPLE_CACHE"] = (2, cache, 4)
+    else:
+        state = placed("runtime_initialized_state", 864) - page + 44
+        if (state % 4 or not 0 <= state <= min(stored, layout.data_size, 0x10000) - 20
+                or not blob.startswith(struct.pack("<5i", -1, 0, -1, 0, 0), data_at + page + state)):
+            raise ValueError("Wrong FX and music state")
+        require_no_intersecting_fixups(pages, page + state, 20)
+        for i, label in enumerate(("FX_DEVICE", "FX_ERROR", "MUSIC_DEVICE", "MUSIC_ERROR", "MUSIC_ALLOCATION")):
+            addresses[label] = (2, state + 4*i, 2)
+
+    if stem in AUDIO_SERVICE_SWITCHES:
+        size = (2210, 2439, 2054, 2262)[DOS_ORDER.index(key)]
+        caller = placed("early_video_interface", size) + (size == 2054)
+        if stem == "fx_error_message":
+            for site in (caller + 1364, caller + 1438, start + 82):
+                direct_transfer(blob, pages, data_at, site, b"\xe8", start + 56)
+            shared = placed("shared_data", 4008) - page
+            for label, offset, text in (("FX_OK_MESSAGE", 444, b"Fx ok.\0"),
+                                        ("ULTRASOUND_ERROR_MESSAGE", 452, b"UltraSound error.\0"),
+                                        ("INVALID_DEVICE_MESSAGE", 472, b"Invalid Sound Fx device.\0"),
+                                        ("INVALID_VOC_MESSAGE", 500, b"Invalid VOC file.\0"),
+                                        ("UNKNOWN_FX_ERROR_MESSAGE", 520, b"Unknown Fx error code.\0")):
+                at = shared + offset
+                if (not 0 <= at <= min(stored, layout.data_size, 0x10000) - len(text)
+                        or not blob.startswith(text, data_at + page + at)):
+                    raise ValueError("Wrong FX error message")
+                require_no_intersecting_fixups(pages, page + at, len(text))
+                addresses[label] = (2, at, 2)
+        else:
+            direct_transfer(blob, pages, data_at, caller + 1274, b"\xe8", start + 24)
+            cancel = placed("cancel_music_fade", 30)
+            task = addresses["MUSIC_ALLOCATION"][1]
+            data_reference(blob, pages, data_at, cancel + 4, b"\x8b\x15", task, 2)
+            data_reference(blob, pages, data_at, cancel + 23, b"\x89\x1d", task, 2)
+            direct_transfer(blob, pages, data_at, cancel + 16, b"\xe8", entries["FUNCTION_24E4E"])
+    if stem == "configure_music_callbacks_0":
+        direct_transfer(blob, pages, data_at, placed("select_music_device", 108) + 58, b"\xe8", start)
+        # The AdLib detector first looks up the edition's NOAL variable.
+        noal = placed("shared_data", 4008) - page + 2096
+        if not blob.startswith(b"NOAL\0", data_at + page + noal):
+            raise ValueError("Wrong FM probe variable")
+        data_reference(blob, pages, data_at, entries["FUNCTION_2D094"] + 5, b"\xb8", noal, 2)
+        install = entries["FUNCTION_2BB58"]
+        record = placed("sound_driver_data", 2044) - page + 144
+        data_reference(blob, pages, data_at, install + 1, b"\xa3", record, 2)
+        if not blob.startswith(b"\x31\xc0\xc3", data_at + install + 5):
+            raise ValueError("Wrong MIDI callback installer return")
+
+    expected, absolute, relative = audiolib_targets(fragment, unit, row, edition, start, defines,
+                                                   blob, pages, data_at, addresses, entries)
+    if stem == "fx_error_message":
+        relative.insert(0, dict(offset=83, symbol=unit[0], target_source=source, code_offset=start + 56))
     return expected, absolute, relative
 
 
@@ -7201,6 +7342,8 @@ def pitch_targets(fragment, row, edition, start, version, name, defines, blob):
 
 def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve mixed absolute and self-relative references against each image."""
+    if row.get("source") in AUDIO_SERVICES:
+        return audio_service_targets(fragment, row, edition, start, version, name, defines, blob)
     if row.get("source") in FX_DISPATCH_UNITS:
         return fx_dispatch_targets(fragment, row, edition, start, version, name, defines, blob)
     if row.get("source") in ("dma_program_transfer", "dma_current_address", "dma_remaining_count"):
@@ -11127,14 +11270,15 @@ def _qualify(reference, replacements):
         if row['source']=='fx_operation_04':require_fx04_editions(row)
         if row['source']=='fx_operation_05':require_fx05_editions(row)
         if row['source']=='fx_operation_11':require_fx11_editions(row)
-        if row["source"] in FX_DISPATCH_UNITS:
+        if row["source"] in FX_DISPATCH_UNITS or row["source"] in AUDIO_SERVICES:
             keys = [(ed["version"], ed["name"]) for ed in row["editions"]]
-            size = FX_DISPATCH_UNITS[row["source"]][3]
+            units = AUDIO_SERVICES if row["source"] in AUDIO_SERVICES else FX_DISPATCH_UNITS
+            size = units[row["source"]][3]
             if (len(keys) != 4 or set(keys) != set(DOS_ORDER) or row["size"] != size
                     or any(ed.get("size", size) != size for ed in row["editions"])):
-                raise ValueError("FX dispatch requires four complete editions")
+                raise ValueError("Audio dispatch requires four complete editions")
         physical_audit = dos_service or runtime_helper or voice_memory or row["source"] in (
-            *FX_DISPATCH_UNITS,
+            *FX_DISPATCH_UNITS, *AUDIO_SERVICES,
             "build_pitch_table", "pitch_scale", "dma_program_transfer", "dma_current_address", "dma_remaining_count",
             "music_runtime_error_message", "initialize_runtime_callbacks", "shared_library_2dc8e",
             "shared_library_2dc62", "voice_support_35be8", "voice_support_35bfb", "available_stack_bytes",
