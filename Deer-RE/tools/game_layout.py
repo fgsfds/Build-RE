@@ -33,6 +33,10 @@ UNITS = {
     "ACTNAME": "action_name",
     "ANALOG": "analog_lookup",
     "CFGDEFS": "config_defaults",
+    "FRONT": "show_front_screens",
+    "DPMITEMP": "dpmi_temp_buffer",
+    "MCERRNAM": "mc_error_name",
+    "MCPRTLN": "mc_print_line",
     "GAMEINIT": "set_game_defaults",
     "CHMENU": "change_menu",
     "GETMENU": "get_current_menu",
@@ -269,6 +273,14 @@ UNITS = {
 
 # Data and BSS providers are required but earn no code credit.
 STATE_UNITS = {
+    "KEYDEFS": "default_bindings",
+    "LVLTEXT": "level_entry_text",
+    "LVLSTATE": "level_state",
+    "DPMIDEF": "dpmi_state",
+    "MCUNDEF": "mc_unknown_error",
+    "MCLNFMT": "mc_line_text",
+    "LVLVARS": "level_bss",
+    "MCERRTAB": "mc_error_names",
     "MNUDEFS": "menu_defaults",
     "MNUSTATE": "menu_state",
     "FOGDEFS": "fog_defaults",
@@ -307,6 +319,7 @@ MEMBERS = {stem: tuple(row[0] for row in SHARED[stem]) if stem in SHARED else (s
 CODE_STEMS = tuple(member for group in MEMBERS.values() for member in group)
 
 ALIASES = {
+    "_packed_player": "_numplayers",  # signed myconnectindex in the high word
     "_mc_stack_state": "_mc_stack_flags",  # Low byte of the bootstrap's flags word.
     "config_clock_": "clock_",
     "get_angle_": "getangle_",
@@ -409,6 +422,18 @@ PROVIDERS = {
     r"crt\nheapwal.obj": ("_nheapwalk_",),
     r"crt\strlen.obj": ("strlen_",),
     r"crt\time.obj": ("time_",),
+    r"game\mcerrtab.obj": ("_mc_error_names",),
+    r"game\mcundef.obj": ("_mc_unknown_error",),
+    r"game\mclnfmt.obj": ("_mc_line_format",),
+    r"game\dpmidef.obj": ("_dpmi_buffer",),
+    r"game\lvlvars.obj": ("_level_names",),
+    r"game\lvlstate.obj": ("_lastlevel",),
+    r"game\lvltext.obj": (
+        "_user_map_text", "_last_level_text", "_last_level_name", "_entering_text", "_loading_text",
+    ),
+    r"game\palfade.obj": ("palette_fade_",),
+    r"game\menutext.obj": ("menu_text_",),
+    r"game\resize.obj": ("resize_view_",),
     r"game\mctmsg.obj": ("_mc_tree_error_strings",),
     r"game\mctdef.obj": ("_mc_tree_count_value", "_mc_tree_status_value"),
     r"game\mccall.obj": ("_handle_noop",),
@@ -462,7 +487,7 @@ PROVIDERS = {
     r"game\weapdefs.obj": ("_shotgun_ammo", "_rifle_ammo", "_pistol_ammo", "_bow_ammo"),
     "cache1d.obj": ("kopen4load_", "kread_", "kclose_"),
     "engine.obj": (
-        "_palookup",
+        "_palette", "_palookup", "clearview_", "nextpage_",
         "_gotpic", "_headspritesect", "_headspritestat", "_nextspritesect", "_nextspritestat",
         "_numsectors", "_numwalls", "_picanm", "_randomseed", "_sector",
         "_show2dsector", "_show2dwall", "_sintable", "_sprite", "_tilesizx", "_tilesizy", "_totalclock",
@@ -474,7 +499,9 @@ PROVIDERS = {
         "allocatepermanenttile_", "cansee_", "getangle_", "hitscan_", "inside_", "krand_", "rotatesprite_",
     ),
     r"mact\control.obj": ("CONTROL_DefineFlag_",),
-    r"mact\keyboard.obj": ("_KB_LastScan", "_KB_KeyDown", "KB_Getch_", "KB_KeyWaiting_"),
+    r"mact\keyboard.obj": (
+        "_KB_LastScan", "_KB_KeyDown", "KB_Getch_", "KB_KeyWaiting_", "KB_FlushKeyboardQueue_",
+    ),
     r"mact\mathutil.obj": ("FindDistance2D_", "FindDistance3D_"),
     r"crt\clockxib.obj": ("clock_",),
     r"crt\rand.obj": ("rand_", "srand_"),
@@ -504,7 +531,8 @@ PROVIDERS = {
     r"game\scopdata.obj": ("_scope_width", "_scope_height", "_water_count", "_water_phase"),
     r"game\gamevars.obj": tuple(control.GAME_BSS),
     r"game\cfgstate.obj": (
-        "_camera_distance", "_camera_clock", "_serial_game", "_timer_handle", "_input_length", "_show_tics",
+        "_board_filename", "_camera_distance", "_camera_clock", "_serial_game", "_timer_handle",
+        "_input_length", "_show_tics",
     ),
     r"game\weapinit.obj": ("reset_weapons_",),
     r"game\inventry.obj": ("reset_inventory_",),
@@ -581,6 +609,12 @@ def bind_imports(tables):
             address = symbols.get(provider, {}).get(name)
             if address is None or exports.get(name) != address:
                 raise ValueError(f"Wrong game provider for {name}: expected {provider}")
+    # The front screen reads these two adjacent words together in both links.
+    section, count = exports["_numplayers"]
+    original, width = control.GAME_BSS["_numplayers"]
+    if (width != 2 or exports["_myconnectindex"] != [section, count + 2]
+            or control.GAME_BSS["_myconnectindex"] != (original + 2, 2)):
+        raise ValueError("Nonadjacent packed player count and index")
     for alias, canonical in ALIASES.items():
         address = exports[canonical]
         if exports.setdefault(alias, address) != address:
@@ -595,8 +629,10 @@ def entry_labels(tag):
     if tag == "TEXTPAIR":
         return [(0, "draw_text_"), (312, "draw_text_with_apostrophe_")]
     if tag in ("MCGUARD", "MCFREEOP", "MCTERR", "MCAUTOFL", "MCPATH", "MCRPTREC",
-               "MCSETHP", "MCSETFN", "MCOPNAME", "MCINITAL"):
+               "MCSETHP", "MCSETFN", "MCOPNAME", "MCINITAL", "MCERRNAM"):
         return [(0, UNITS[tag].upper())]
+    if tag == "MCPRTLN":
+        return [(0, "_mc_print_line")]
     if tag == "MCCALL":
         return [(0, "_handle_noop")]
     return [(PREFIX_DATA.get(tag, 0), UNITS[tag] + "_")]

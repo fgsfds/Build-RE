@@ -400,13 +400,24 @@ class GameLinkTests(TestCase):
         with self.assertRaises(ValueError):
             control.game_bss_size(obj, "mc_report_bss")
 
-    def test_packed_tree_messages_have_eleven_ordered_pointers(self):
-        offsets = (0x8178, 0x8181, 0x819C, 0x81BF, 0x81D9, 0x81FF,
-                   0x822A, 0x8255, 0x826E, 0x8281, 0x829A)
+    def test_packed_memcheck_tables_keep_every_ordered_pointer(self):
+        for unit, symbol, array, end, offsets in (
+            ("mc_tree_messages", "_mc_tree_error_strings", 0xAD400, 0x82AA, (
+                0x8178, 0x8181, 0x819C, 0x81BF, 0x81D9, 0x81FF,
+                0x822A, 0x8255, 0x826E, 0x8281, 0x829A)),
+            ("mc_error_names", "_mc_error_names", 0xB4CE4, 0x8ED2, (
+                0x8D44, 0x8D4D, 0x8D61, 0x8D73, 0x8D87, 0x8D9A, 0x8DA9, 0x8DBD, 0x8DD4, 0x8DEC,
+                0x8E00, 0x8E16, 0x8E27, 0x8E3E, 0x8E4D, 0x8E60, 0x8E6F, 0x8E88, 0x8EA5, 0x8EB7)),
+        ):
+            with self.subTest(unit=unit):
+                self.check_packed_table(unit, symbol, array, end, offsets)
+
+    def check_packed_table(self, unit, symbol, array, end, offsets):
         strings = b"".join(b"x" * (b - a - 1) + b"\0"
-                           for a, b in zip(offsets, (*offsets[1:], 0x82AA)))
-        raw = bytearray(struct.pack("<11I", *(x - offsets[0] for x in offsets)))
-        fields = [Fixup(4, i * 4, 4, 9, False, (1, 2), (0, 2), 0) for i in range(11)]
+                           for a, b in zip(offsets, (*offsets[1:], end)))
+        fmt = f"<{len(offsets)}I"
+        raw = bytearray(struct.pack(fmt, *(x - offsets[0] for x in offsets)))
+        fields = [Fixup(4, i * 4, 4, 9, False, (1, 2), (0, 2), 0) for i in range(len(offsets))]
 
         def section(name, data):
             return dict(name=name, cls="DATA", data=data, initialized=b"\1" * len(data))
@@ -415,16 +426,16 @@ class GameLinkTests(TestCase):
                  section("_DATA", raw)]
 
         def spans(fixes):
-            obj = b"", fixes, [None], parts, [(4, 0, "_mc_tree_error_strings")]
-            return control.string_table_spans("mc_tree_messages", obj)
+            obj = b"", fixes, [None], parts, [(4, 0, symbol)]
+            return control.string_table_spans(unit, obj)
 
         literals, pointers = spans(fields)
-        self.assertEqual(literals[1:3], (0xA8178, strings))
-        self.assertEqual(pointers[1:3], (0xAD400, struct.pack("<11I", *offsets)))
-        self.assertEqual(pointers[3], {0xAD400 + i * 4: (7, 0, 3, x) for i, x in enumerate(offsets)})
+        self.assertEqual(literals[1:3], (control.OBJECTS[2].base + offsets[0], strings))
+        self.assertEqual(pointers[1:3], (array, struct.pack(fmt, *offsets)))
+        self.assertEqual(pointers[3], {array + i * 4: (7, 0, 3, x) for i, x in enumerate(offsets)})
         with self.assertRaisesRegex(ValueError, "relocation"):
             spans(fields[::-1])
-        raw[4] = 12  # The first literal takes nine bytes under /os.
+        raw[4] = 12  # Both first literals take nine bytes under /os.
         with self.assertRaisesRegex(ValueError, "pointer"):
             spans(fields)
 
@@ -527,6 +538,52 @@ class GameLinkTests(TestCase):
         with self.assertRaisesRegex(ValueError, "relocation"):
             spans(fixes=fields[:-1] + [replace(fields[-1], target=(0, 3))])
         pointers[-4:] = pointers[-8:-4]
+        with self.assertRaisesRegex(ValueError, "pointer"):
+            spans()
+
+    def test_default_bindings_share_aligned_keys_across_three_arrays(self):
+        names = ([f"Action_{i:02}" for i in range(59)] + [""] +
+                 [f"Key_{i:02}" for i in range(45)] + [str(i) for i in range(18)] + ["C"])
+        strings = bytearray()
+        starts = []
+        for name in names:
+            strings.extend(bytes(-len(strings) % 4))
+            starts.append(len(strings))
+            strings.extend(name.encode("ascii") + b"\0")
+        self.assertEqual(len(strings), 1146)
+        actions = starts[:59]
+        keys = actions.copy()
+        keys[44], keys[45] = keys[45], keys[44]
+        controls = starts[59:] + [starts[59]] * 53
+        entries = actions.copy()
+        for i, action in enumerate(keys):
+            entries.extend((action, controls[2 * i], controls[2 * i + 1]))
+        entries.extend([actions[10], actions[4], actions[0], starts[59], actions[11]] + [starts[59]] * 9)
+        pointers = bytearray(struct.pack("<250I", *entries))
+        labels = [(4, 0, "_default_actions"), (4, 236, "_default_keys"), (4, 944, "_default_buttons")]
+        fixes = [Fixup(4, i, 4, 9, False, (1, 2), (0, 2), 0) for i in range(0, 1000, 4)]
+
+        def section(name, data):
+            return dict(name=name, cls="DATA", data=data, initialized=b"\1" * len(data))
+
+        parts = [None, dict(name="_TEXT"), section("CONST", strings), section("CONST2", b""),
+                 section("_DATA", pointers)]
+
+        def spans(publics=labels):
+            return control.string_table_spans("default_bindings", (b"", fixes, [None], parts, publics))
+
+        text, table = spans()
+        self.assertEqual(text[1:3], (0xA3584, strings))
+        self.assertEqual(table[1:3], (0xA99F0, struct.pack("<250I", *(0x3584 + x for x in entries))))
+        self.assertEqual(table[3], {0xA99F0 + i * 4: (7, 0, 3, 0x3584 + x)
+                                    for i, x in enumerate(entries)})
+        with self.assertRaisesRegex(ValueError, "symbols"):
+            spans(labels[:2])
+        struct.pack_into("<I", pointers, 236 + 44 * 12, actions[44])
+        with self.assertRaisesRegex(ValueError, "key order"):
+            spans()
+        struct.pack_into("<I", pointers, 236 + 44 * 12, actions[45])
+        struct.pack_into("<I", pointers, 944, entries[236] + 1)
         with self.assertRaisesRegex(ValueError, "pointer"):
             spans()
 
@@ -1031,6 +1088,17 @@ class GameLinkTests(TestCase):
                  [0, *range(0x80, 0x9C, 4), 0x118, 0x1E8, 0x1E9, 0x1EC, 0x1F4, 0x1F8, 0x1FC,
                   0x200, 0x208, 0x24B, 0x26C, 0x284, 0x288, 0x289, 0x28E]),
                 ("text_screen", 0xA0D64, 12, ["text_screen_file"], [0]),
+                ("level_entry_text", 0xA3518, 108,
+                 ["user_map_text", "last_level_text", "last_level_name", "entering_text",
+                  "loading_text", "endgame_map", "map_error", "abort_text"],
+                 [0, 20, 32, 52, 64, 72, 84, 104]),
+                ("level_state", 0xA99E8, 4, ["which_palookup", "lastlevel"], [0, 2]),
+                ("dpmi_state", 0xA9DFC, 44,
+                 ["dos_stack", "dos_stack_top", "stack_selector", "total_bytes", "dpmi_buffer",
+                  "dpmi_selector", "virtual_memory", "available_memory", "physical_memory",
+                  "dos_memory", "cdromtime"], list(range(0, 44, 4))),
+                ("mc_unknown_error", 0xA8ED2, 23, ["mc_unknown_error"], [0]),
+                ("mc_line_text", 0xA900C, 4, ["mc_line_format"], [0]),
                 ("menu_defaults", 0xA9988, 8,
                  ["probey", "lastprobey", "globalskillsound", "last_threehundred"], [0, 2, 4, 6]),
                 ("menu_state", 0xA9994, 62,
@@ -1126,6 +1194,31 @@ class GameLinkTests(TestCase):
                 with self.assertRaisesRegex(ValueError, "Wrong CODE target for binscreen"):
                     game.check_code_imports(locations)
 
+    def test_front_screen_uses_packed_player_and_separate_map_titles(self):
+        symbols = control.C_SYMBOL_BINDINGS["show_front_screens"]
+        self.assertEqual(game.placements()["FRONT"], (0x2E958, 447))
+        self.assertIn(("player.h", "PLAYER.H"), control.C_COMPILE_INCLUDE_FILES["show_front_screens"])
+        self.assertEqual(symbols["_packed_player"], (3, 0xCF65C))
+        self.assertEqual(symbols["_last_level_text"], (3, 0x352C))
+        self.assertEqual(symbols["_entering_text"], (3, 0x354C))
+        self.assertEqual(symbols["_board_filename"], control.C_SYMBOL_BINDINGS["main"]["_board_filename"])
+        self.assertEqual(control.BSS_UNITS["level_bss"], {"_level_names": (0xBD144, 44 * 33)})
+        with self.assertRaisesRegex(ValueError, "BSS target"):
+            game.check_bss_imports("show_front_screens", {"_level_names": (3, 0xBD144 + 33)})
+        with patch.dict(symbols, {"palette_fade_": (1, 0x17981)}):
+            with self.assertRaisesRegex(ValueError, "Wrong CODE target"):
+                game.check_code_imports(game.placements())
+
+    def test_dos_transfer_and_diagnostic_providers(self):
+        bindings = control.C_SYMBOL_BINDINGS
+        for name in ("dpmi_init", "dpmi_uninit", "dpmi_temp_buffer"):
+            self.assertEqual(bindings[name]["_dpmi_buffer"], (3, 0x9E0C))
+        self.assertEqual(bindings["mc_print_line"]["printf_"], bindings["check_game_cd"]["printf_"])
+        self.assertEqual(bindings["mc_error_name"], {"_mc_error_names": (3, 0x14CE4),
+                                                     "_mc_unknown_error": (3, 0x8ED2)})
+        self.assertEqual(game.entry_labels("MCERRNAM"), [(0, "MC_ERROR_NAME")])
+        self.assertEqual(game.entry_labels("MCPRTLN"), [(0, "_mc_print_line")])
+
     def test_keyboard_and_animation_references(self):
         from link_libraries import members
         import mact_layout
@@ -1134,6 +1227,7 @@ class GameLinkTests(TestCase):
         keyboard = dict(members(mact_layout.ARCHIVE.read_bytes()))[row["member"]]
         game.check_keyboard_imports(keyboard)
         for unit, symbol, wrong in (("bar", "_key_status", (3, 0x21EBD1)),
+                                    ("show_front_screens", "KB_FlushKeyboardQueue_", (1, 0x4ADCD)),
                                     ("read_text_entry", "get_key_", (1, 306476))):
             with patch.dict(control.C_SYMBOL_BINDINGS[unit], {symbol: wrong}):
                 with self.assertRaisesRegex(ValueError, "keyboard"):
@@ -1150,7 +1244,18 @@ class GameLinkTests(TestCase):
             symbols[provider] = {}
             for name in names:
                 symbols[provider][name] = exported[name] = [1, len(exported) * 4]
+        # WLINK may reorder BSS, but a full dword is read at _numplayers.
+        players = symbols[r"game\gamevars.obj"]
+        players["_numplayers"] = exported["_numplayers"] = [3, 0x120]
+        players["_myconnectindex"] = exported["_myconnectindex"] = [3, 0x122]
         game.bind_imports(({}, symbols, exported))
+        for wrong in ([3, 0x124], [2, 0x122]):
+            with patch.dict(players, _myconnectindex=wrong), patch.dict(exported, _myconnectindex=wrong):
+                with self.assertRaisesRegex(ValueError, "Nonadjacent"):
+                    game.bind_imports(({}, symbols, exported))
+        with patch.dict(control.GAME_BSS, {"_myconnectindex": (0xCF660, 2)}):
+            with self.assertRaisesRegex(ValueError, "Nonadjacent"):
+                game.bind_imports(({}, symbols, exported))
         for alias, actual in game.ALIASES.items():
             self.assertEqual(exported[alias], exported[actual])
         with patch.dict(exported, {"_sprites": exported["_sector"]}):

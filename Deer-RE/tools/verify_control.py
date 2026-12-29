@@ -10310,7 +10310,7 @@ C_SYMBOL_BINDINGS = {
     "mc_leak_bytes": {"_mc_leaked_bytes": (3, 0xB85C)},
     'mc_error_name': {
         '_mc_error_names': (3, 85220),
-        '_mc_s_8ed2': (3, 36562),
+        '_mc_unknown_error': (3, 36562),
     },
     'mc_calloc16': {
         'mc_calloc_': (1, 507940),
@@ -15732,11 +15732,11 @@ C_SYMBOL_BINDINGS = {
         "_packed_player": (3, 849500),
         "_palette": (3, 2137448),
         "_players": (3, 572944),
-        "palette_to_": (1, 96640),
+        "palette_fade_": (1, 96640),
         "resize_view_": (1, 116756),
-        "clear_view_": (1, 250919),
-        "draw_load_screen_": (1, 92012),
-        "_boardfilename": (3, 38328),
+        "clearview_": (1, 250919),
+        "draw_menu_background_": (1, 92012),
+        "_board_filename": (3, 38328),
         "_user_map_text": (3, 13592),
         "menu_text_": (1, 89644),
         "_lastlevel": (3, 39402),
@@ -15744,8 +15744,8 @@ C_SYMBOL_BINDINGS = {
         "_last_level_name": (3, 13624),
         "_entering_text": (3, 13644),
         "_level_names": (3, 774468),
-        "next_page_": (1, 172720),
-        "flush_keyboard_": (1, 306636),
+        "nextpage_": (1, 172720),
+        "KB_FlushKeyboardQueue_": (1, 306636),
         "_loading_text": (3, 13656),
     },
 
@@ -16616,7 +16616,7 @@ C_SYMBOL_BINDINGS = {
     },
     "mc_print_line": {
         "_mc_line_format": (3, 0x900C),
-        "_printf": (1, 0x4AC04),
+        "printf_": (1, 0x4AC04),
     },
     "release_handle_memory": {"mc_free_forward_": (1, 0x7BD8C)},
     "debug_allocate": {
@@ -17192,6 +17192,7 @@ C_COMPILE_OPTIONS = {
     "handle_noop": ("/of+", "/5r", "/otexan", "/zp1"),
     **{name: ("/os", "/zp1") for name in (
         "mc_tree_defaults", "mc_tree_formats", "mc_tree_messages", "mc_callbacks",
+        "mc_error_names", "mc_unknown_error", "mc_line_text",
         "mc_state", "mc_message_state", "mc_handle_state", "mc_null_bss",
         "mc_heap_state", "mc_operation_hooks", "mc_final_hook", "mc_stack_bss",
         "mc_report_strings", "mc_trace_strings", "mc_operation_bss", "mc_report_bss",
@@ -17676,6 +17677,10 @@ C_COMPILE_OPTIONS = {
     "dpmi_lock_region": ("/of+", "/5r", "/otexan", "/zp1"),
     "dpmi_init": ("/of+", "/5r", "/otexan", "/zp1"),
     "dpmi_uninit": ("/of+", "/5r", "/otexan", "/zp1"),
+    "level_entry_text": ("/of+", "/5r", "/otexan", "/zp1"),
+    "level_state": ("/of+", "/5r", "/otexan", "/zp1"),
+    "dpmi_state": ("/of+", "/5r", "/otexan", "/zp1"),
+    "level_bss": ("/of+", "/5r", "/otexan", "/zp1"),
     "dpmi_temp_buffer": ("/of+", "/5r", "/otexan", "/zp1"),
     "shutdown_cdrom": ("/of+", "/5r", "/otexan", "/zp1"),
     "startup_cdrom": ("/of+", "/5r", "/otexan", "/zp1"),
@@ -17796,6 +17801,7 @@ C_COMPILE_OPTIONS = {
     "is_alt_token": ("/of+", "/5r", "/otexan", "/zp1"),
     "is_special": ("/of+", "/5r", "/otexan", "/zp1"),
     "script_keywords": ("/of+", "/5r", "/otexan", "/zp1"),
+    "default_bindings": ("/of+", "/5r", "/otexan", "/zp1"),
     "action_names": ("/of+", "/5r", "/otexan", "/zp1"),
     "config_text": ("/of+", "/5r", "/otexan", "/zp1"),
     "get_inc_angle": ("/of+", "/5r", "/otexan", "/zp1"),
@@ -18004,9 +18010,11 @@ C_COMPILE_INCLUDE_FILES = {
     "set_fog": FOG_HEADER,
     "fog_defaults": FOG_HEADER,
     "new_game": PLAYER_HEADERS + USER_HEADER,
-    **{name: USER_HEADER for name in (
-        "show_front_screens", "resize_view", "furthest_can_see_point",
-    )},
+    "show_front_screens": USER_HEADER + PLAYER_HEADERS + (("level.h", "LEVEL.H"),),
+    **{name: (("level.h", "LEVEL.H"),) for name in ("level_entry_text", "level_bss", "level_state")},
+    **{name: USER_HEADER for name in ("resize_view", "furthest_can_see_point")},
+    **{name: (("mcerror.h", "MCERROR.H"),)
+       for name in ("mc_error_name", "mc_error_names", "mc_unknown_error")},
     "mc_trace_error": (("mcrun.h", "MCRUN.H"),),
     "mc_report_stack_margin": (("mcrun.h", "MCRUN.H"),),
     "mc_trace_stack": (("mcrun.h", "MCRUN.H"),),
@@ -18091,7 +18099,8 @@ C_COMPILE_INCLUDE_FILES = {
     "get_packets": RECEIVER_INCLUDES,
     "game_input_timer": TIMER_INCLUDES,
     **{name: CD_HEADERS for name in (*CD_UNITS, "cd_text", "cd_defaults")},
-    **{name: (("dpmimem.h", "DPMIMEM.H"), ("dpmireg.h", "DPMIREG.H")) for name in DPMI_UNITS},
+    **{name: (("dpmimem.h", "DPMIMEM.H"), ("dpmireg.h", "DPMIREG.H"))
+       for name in (*DPMI_UNITS, "dpmi_state")},
     **{name: PLAYER_HEADERS for name in (
         "reset_weapons", "made_noise", "wake_up", "myos", "set_player_palette",
     )},
@@ -20042,7 +20051,17 @@ MC_TREE_ERROR_LAYOUT = (
     ("memcheck_tree_messages", 0xA8178, 306),
     ("memcheck_tree_pointers", 0xAD400, 11 * 4),
 )
+MC_ERROR_LAYOUT = (
+    ("memcheck_error_messages", 0xA8D44, 398),
+    ("memcheck_error_pointers", 0xB4CE4, 20 * 4),
+)
+DEFAULT_BINDING_LAYOUT = (
+    ("default_binding_strings", 0xA3584, 1146),
+    ("default_binding_pointers", 0xA99F0, 250 * 4),
+)
 STRING_TABLES = {
+    "default_bindings": ("_default_actions", DEFAULT_BINDING_LAYOUT),
+    "mc_error_names": ("_mc_error_names", MC_ERROR_LAYOUT),
     "mc_tree_messages": ("_mc_tree_error_strings", MC_TREE_ERROR_LAYOUT),
     "action_names": ("_action_names", ACTION_NAME_LAYOUT),
     "script_keywords": ("_con_keywords", SCRIPT_KEYWORD_LAYOUT),
@@ -20054,7 +20073,11 @@ def string_table_spans(unit, compiled):
     symbol, layout = STRING_TABLES[unit]
     (text_name, text_address, text_size), (array_name, array_address, array_size) = layout
     code, fields, externals, sections, labels = compiled
-    if (code or externals != [None] or labels != [(4, 0, symbol)]
+    expected = [(4, 0, symbol)]
+    shared = unit == "default_bindings"
+    if shared:
+        expected.extend(((4, 59 * 4, "_default_keys"), (4, 59 * 16, "_default_buttons")))
+    if (code or externals != [None] or labels != expected
             or len(sections) != 5 or [s["name"] for s in sections[1:]] != ["_TEXT", "CONST", "CONST2", "_DATA"]
             or sections[3]["data"]):
         raise ValueError(f"Unexpected {unit} sections or symbols")
@@ -20070,66 +20093,38 @@ def string_table_spans(unit, compiled):
             or f.frame != (1, 2) or f.target != (0, 2) or f.displacement for f in fields):
         raise ValueError(f"Unexpected {unit} relocation")
 
-    # Watcom packs the MemCheck messages under /os. The game uses aligned literals.
-    alignment = 1 if unit == "mc_tree_messages" else 4
+    # Watcom shares repeated bindings in first-use order. Other tables
+    # emit each literal once, in pointer order, including the MemCheck rows.
+    offsets = struct.unpack(f"<{len(sites)}I", pointers)
+    alignment = 1 if unit in ("mc_tree_messages", "mc_error_names") else 4
     cursor = 0
-    fixups = {}
-    for offset in sites:
-        if struct.unpack_from("<I", pointers, offset)[0] != cursor:
+    for offset in dict.fromkeys(offsets) if shared else offsets:
+        if offset != cursor:
             raise ValueError(f"Unexpected {unit} pointer")
         end = strings.find(b"\0", cursor)
         aligned = (end + alignment) & -alignment
-        if end <= cursor or any(strings[end:aligned]):
+        # The last key ends at the section boundary. The exact linker pads
+        # the next object separately. Empty keys indicate unused bindings.
+        if shared and end + 1 == text_size:
+            aligned = text_size
+        if end < cursor or (not shared and end == cursor) or any(strings[end:aligned]):
             raise ValueError(f"Invalid {unit} literal")
-        target = text_address - OBJECTS[2].base + cursor
-        struct.pack_into("<I", pointers, offset, target)
-        fixups[array_address + offset] = (7, 0, 3, target)
         cursor = aligned
     if cursor != text_size:
         raise ValueError(f"Unexpected trailing {unit} data")
+    if shared:
+        keys = list(offsets[:59])
+        keys[44], keys[45] = keys[45], keys[44]  # Moon_Pie precedes Beer here.
+        if (len(set(keys)) != 59 or list(offsets[59:236:3]) != keys
+                or len(set(offsets)) != 124):
+            raise ValueError("Unexpected default action or key order")
+    fixups = {}
+    for site, offset in zip(sites, offsets):
+        target = text_address - OBJECTS[2].base + offset
+        struct.pack_into("<I", pointers, site, target)
+        fixups[array_address + site] = (7, 0, 3, target)
     return ((text_name, text_address, strings, {}),
             (array_name, array_address, bytes(pointers), fixups))
-
-
-def default_binding_data():
-    actions = (
-        b"Move_Forward Move_Backward Turn_Left Turn_Right Strafe Strafe_Left Strafe_Right "
-        b"TurnAround Jump Crouch Fire Open Look_Up Look_Down Aim_Up Aim_Down Run SendMessage"
-    ).split() + [f"Weapon_{n}".encode() for n in range(1, 11)] + (
-        b"Pause Map Look_Left Look_Right Gamma_Correction Escape Shrink_Screen Enlarge_Screen "
-        b"ScreenPeek Transparent_Mode AutoRun Virtual_Mode Center_View Holster_Weapon "
-        b"Inventory_Left Inventory_Right Beer Moon_Pie Powerup_Toggle Inventory"
-    ).split() + [f"Remote_Ridicule_{n}".encode() for n in range(1, 11)] + [b"Cross_Hair_Toggle"]
-    keys = (
-        b"Up Kpad8 Down Kpad2 Left Kpad4 Right Kpad6 LAlt RAlt ,"
-    ).split() + [b""] + (
-        b". BakSpc A Z LCtrl RCtrl Space PgUp PgDn Home End LShift RShift T "
-        b"1 2 3 4 5 6 7 8 9 0 Tab [ ] F11 - Kpad- = Kpad+ K W CapLck V KPad5 KpdEnt O B X Enter "
-        b"F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 C"
-    ).split()
-    strings = bytearray()
-    offsets = {}
-    for name in actions + keys:
-        offsets[name] = 0x3584 + len(strings)
-        strings.extend(name + bytes(4 - len(name) % 4))
-
-    bindings = (
-        b"Up/Kpad8 Down/Kpad2 Left/Kpad4 Right/Kpad6 LAlt/RAlt , . BakSpc A Z LCtrl/RCtrl "
-        b"Space PgUp PgDn Home End LShift/RShift T 1 2 3 4 5 6 7 8 9 0 Pause Tab [ ] F11 "
-        b"Escape -/Kpad- =/Kpad+ K W CapLck V KPad5 KpdEnt [ ] O B X Enter "
-        b"F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 C"
-    ).split()
-    keyboard_actions = list(actions)
-    beer = keyboard_actions.index(b"Beer")
-    keyboard_actions[beer:beer + 2] = [b"Moon_Pie", b"Beer"]
-    names = list(actions)
-    for action, binding in zip(keyboard_actions, bindings, strict=True):
-        primary, _, secondary = binding.partition(b"/")
-        names.extend((action, primary, secondary))
-    names.extend([b"Fire", b"Strafe", b"Move_Forward", b"", b"Open"] + [b""] * 9)
-    targets = [offsets[name] for name in names]
-    fixups = {0xA99F0 + 4 * index: (7, 0, 3, target) for index, target in enumerate(targets)}
-    return strings, struct.pack(f"<{len(targets)}I", *targets), fixups
 
 
 def initialized_defaults():
@@ -20137,7 +20132,6 @@ def initialized_defaults():
         ("menu_initial_value", 0xA9990, struct.pack("<I", 1), {}),
         ("menu_alignment", 0xA99D2, bytes(2), {}),
         ("fog_alignment", 0xA9DF3, bytes(1), {}),
-        ("palette_defaults", 0xA99E4, struct.pack("<III", 0, 9, 0), {}),
         ("initial_sync_state", 0xA9E40, bytes(4), {}),
         ("audio_code_alignment", 0x7D624, bytes(12), {}),
         ("audio_data_pointer", 0xB393C, struct.pack("<I", 0x854C),
@@ -20283,34 +20277,14 @@ def library_messages():
             b'Invalid MemCheck configuration file\x00',
             bytes(3),
         )), {}),
-        ("memcheck_error_messages", 0xA8D04, b"".join((
+        ("memcheck_log_header", 0xA8D04, b"".join((
             b'MEMCHECK.LOG\x00',
             bytes(3),
             b'Jan 10 1997\x00',
             b'\n  MemCheck 3.5   Build date: %s\x00',
             bytes(3),
-            b'no error\x00',
-            b'NULL source on copy\x00',
-            b'NULL dest on copy\x00',
-            b'buffer underwritten\x00',
-            b'buffer overwritten\x00',
-            b'memory leakage\x00',
-            b'NULL ptr assignment\x00',
-            b'dangling stack pointer\x00',
-            b'stack frame overwritten\x00',
-            b'MC internal message\x00',
-            b'source & dest overlap\x00',
-            b'invalid ptr used\x00',
-            b'source overwrites dest\x00',
-            b'out of memory!\x00',
-            b'pointer causes GPF\x00',
-            b'stack overflow\x00',
-            b'free attempted on object\x00',
-            b'close on invalid file handle\x00',
-            b'copy to code area\x00',
-            b'access of invalid heap ptr\x00',
-            b'invalid MemCheck error\x00',
-            bytes(3),
+        )), {}),
+        ("memcheck_stack_messages", 0xA8EEC, b"".join((
             b'<< Stack Relative Base=%Fp >>\x00',
             b'>>>>>>> Run MCMAP <exename> to map stack traces! <<<<<<<\x00',
             b'>>>>> Note that a .MAP file is required to map stack traces. <<<<<\x00',
@@ -20398,6 +20372,11 @@ GAME_STATE_LAYOUTS = {
     "cd_text": (0xA52A0, 152, 6),
     "game_defaults": (0xA9370, 92, 22),
     "game_configuration_defaults": (0xA94A0, 656, 23),
+    "level_entry_text": (0xA3518, 108, 8),
+    "level_state": (0xA99E8, 4, 2),
+    "dpmi_state": (0xA9DFC, 44, 11),
+    "mc_unknown_error": (0xA8ED2, 23, 1),
+    "mc_line_text": (0xA900C, 4, 1),
     "menu_defaults": (0xA9988, 8, 4),
     "menu_state": (0xA9994, 62, 7),
     "fog_defaults": (0xA9DD8, 27, 2),
@@ -20572,6 +20551,7 @@ MC_STACK_BSS = {
 }
 BSS_UNITS = {
     "game_bss": GAME_BSS, "packet_bss": PACKET_BSS,
+    "level_bss": {"_level_names": (0xBD144, 44 * 33)},
     "mc_null_bss": MC_NULL_BSS, "mc_stack_bss": MC_STACK_BSS,
     "mc_operation_bss": {"_mc_operation_buffer": (0x21EABC, 20)},
     "mc_report_bss": {
@@ -20736,6 +20716,8 @@ def game_object_defaults():
 
 def remaining_data():
     zero_ranges = (
+        (0xA39FE, 2),
+        (0xA8EE9, 3), (0xA99E4, 4), (0xA99EC, 4), (0xA9E28, 8),
         (0xA3A8B, 1), (0xA53C2, 2), (0xA5616, 2), (0xA5B9B, 1), (0xA5FBB, 1),
         (0xA6152, 2), (0xA620F, 1), (0xA67A3, 1), (0xA6EF1, 3),
         (0xA713B, 1), (0xA72AE, 2), (0xA7791, 3), (0xA7B25, 3),
@@ -20753,8 +20735,6 @@ def remaining_data():
 
     # Isolated initialized fields within otherwise zero-filled blocks.
     fields = (
-        (0xA900C, 4, ((0x0, b'%s\n'),), ()),
-        (0xA9DFC, 52, (), ()),
         (0xAD2BC, 144, ((0x5F, b'\x06'), (0x66, b'\x08'), (0x6D, b'\t'),
                         (0x74, b'\n'), (0x7B, b'\r'), (0x82, b'\x0e'), (0x89, b'\xff')),
          ((0, 1, 0x72236),)),
@@ -20775,21 +20755,9 @@ def remaining_data():
             fixups[address + offset] = (7, 16 if target > 0xFFFF else 0, obj, target)
         yield f"initialized_fields_{address:x}", address, payload, fixups
 
-    messages = dict((name, data) for name, _, data, _ in library_messages())
-    error_text = messages["memcheck_error_messages"]
-    error_targets = [0x8D04]
-    offset = 0x8D44 - 0x8D04
-    for text in error_text[offset:].split(b"\0")[:20]:
-        error_targets.append(0x8D04 + offset)
-        offset += len(text) + 1
-
-    address = 0xB4CE0
-    payload = bytearray()
-    fixups = {}
-    for target in error_targets:
-        fixups[address + len(payload)] = (7, 0, 3, target)
-        payload.extend(struct.pack("<I", target))
-    yield "memcheck_error_pointers", address, payload, fixups
+    # The log filename pointer precedes the separate array of 20 error names.
+    yield "memcheck_log_filename", 0xB4CE0, struct.pack("<I", 0x8D04), {
+        0xB4CE0: (7, 0, 3, 0x8D04)}
 
     # MathFuncNames and Msgs come from math2err and _matherr. The callback
     # before the former and the padding after the latter have separate owners.
@@ -20855,7 +20823,6 @@ def data_spans(c_payloads):
 
 
 def static_data_spans():
-    default_strings, default_pointers, default_fixups = default_binding_data()
     lexer_messages = b"".join(message + bytes(4 - len(message) % 4) for message in (
         b"gamedef1.c",
         *(b"  * ERROR!(L%ld) Expecting a SPACE or CR between '" + char + b"' and '%s'.\n"
@@ -21045,9 +21012,7 @@ def static_data_spans():
     level_entry_messages = (
         b"premap.c", b"\nToo many player sprites (max 8.)", b"lookup.dat",
         b"\nERROR: File 'LOOKUP.DAT' not found.", b"NOTICE: getsound called",
-        b"NOTICE: precachenecessarysounds called", b"ENTERING USER MAP",
-        b"ENTERING", b"CLOSE ENCOUNTERS", b"ENTERING", b"LOADIN'",
-        b"endgame.map", b"Map %s not found!", b" ",
+        b"NOTICE: precachenecessarysounds called",
     )
     level_entry_strings = b"".join(message + bytes(4 - len(message) % 4)
                                     for message in level_entry_messages)
@@ -21229,8 +21194,6 @@ def static_data_spans():
             ("audio_level_strings", 0xA32F0, audio_level_strings, {}),
             ("level_entry_strings", 0xA3474, level_entry_strings, {}),
             ("dpmi_source_name", 0xA3A8C, b"dpmi.c\0\0", {}),
-            ("default_binding_strings", 0xA3584, default_strings, {}),
-            ("default_binding_pointers", 0xA99F0, default_pointers, default_fixups),
             ("diagnostic_strings", 0xA3DB4, diagnostic_strings, {}),
             ("hunt_audio_strings", 0xA4054, hunt_strings, {}),
             ("trophy_render_strings", 0xA435C, trophy_strings, {}),

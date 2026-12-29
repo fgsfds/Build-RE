@@ -279,6 +279,12 @@ In the exact image, the drive routines and scanner call MemCheck's
 conventional trial currently links those calls directly to `SET386.OBJ`.
 The verifier resolves each call independently in both layouts.
 
+[MemCheck error lookup](../src/mc_error_name.c) uses [20 packed strings](../src/mc_error_names.c)
+in 398 bytes and an 80-byte table of pointers. The log filename pointer
+immediately before that table is independent. Keep the [fallback message](../src/mc_unknown_error.c)
+outside the table. [Line output](../src/mc_print_line.c) calls Watcom's
+`printf` through the same entry as the CD prompt.
+
 The [game makefile](../src/conventional/game.mak) also builds the MemCheck
 allocation index providers. The size-optimized [error table](../src/mc_tree_messages.c)
 has 11 pointers into 306 consecutive bytes in `CONST`. `MCTERR.OBJ`
@@ -374,6 +380,27 @@ code and its relocations contribute to the bars.
 use the configuration block. The [slider](../src/bar.c) and text entry share
 MACT's 128-byte key array. Compare the scan array, last scan and both
 keyboard queue entries with the keyboard object's own bindings and exports.
+
+The [default controls](../src/default_bindings.c) use a separate set of
+59 action names, 59 pairs of keyboard bindings and 14 button slots.
+Watcom shares 124 literals across all 250 pointers. Only the keyboard
+table puts `Moon_Pie` before `Beer`. Its unused slots point at the shared
+empty string. The pool ends after the final `C` key, two alignment bytes
+before the animation strings.
+
+[Level entry](../src/show_front_screens.c) reads the local player index
+from the high word of the dword starting at `numplayers`. Check both shorts
+for adjacency in the game and WLINK layouts. The current player uses the
+shared 1,571-byte record. Preserve the two separate `ENTERING` labels in
+[the loading messages](../src/level_entry_text.c) and reserve 44 rows
+of 33 bytes for names supplied by the script. The normal path restores
+the screen size after fading and flushing the MACT keyboard queue.
+Demo playback uses a single loading label.
+
+[The temporary transfer buffer](../src/dpmi_temp_buffer.c) comes from
+[the DPMI state](../src/dpmi_state.c). The real-mode interrupt stack and
+transfer buffer have separate DOS memory selectors. The buffer helper
+rejects requests above 1,024 bytes.
 
 The [menu cursor](../src/change_menu.c) uses `MNUDEFS.OBJ` for the visible
 selection and `GAMEVARS.OBJ` for the last choices in menus 0 and 50.

@@ -284,19 +284,22 @@ def focused(args):
     if set(names).intersection(control.CONFIG_TEXT_UNITS):
         shared.append("config_text")
     if set(names).intersection(("action_lookup", "action_name", "setup_game_buttons")):
-        shared.append("action_names")
+        shared.extend(("action_names", "default_bindings"))
     if any(name.startswith("mc_tree_") or name == "mc_make_tree_filename" for name in names):
         shared.extend(("mc_tree_messages", "mc_tree_formats", "mc_tree_defaults"))
     for unit in ("mc_state", "mc_message_state", *control.MC_TEXT_TABLES, "menu_defaults",
-                 "menu_state", "weapon_defaults", "fog_defaults", "text_screen"):
+                 "menu_state", "weapon_defaults", "fog_defaults", "text_screen", "dpmi_state",
+                 "level_entry_text", "level_state", "mc_unknown_error", "mc_line_text"):
         address, size, _ = control.GAME_STATE_LAYOUTS[unit]
         if any(obj == 3 and address <= control.OBJECTS[2].base + offset < address + size
                for name in names for obj, offset in control.C_SYMBOL_BINDINGS.get(name, {}).values()):
             shared.append(unit)
     for unit, layout in control.BSS_UNITS.items():
-        if (unit.startswith("mc_") or unit == "game_bss") and any(
+        if (unit.startswith("mc_") or unit in ("game_bss", "level_bss")) and any(
                 layout.keys() & control.C_SYMBOL_BINDINGS.get(name, {}).keys() for name in names):
             shared.append(unit)
+    if "mc_error_name" in names:
+        shared.append("mc_error_names")
     if "handle_noop" in names:
         shared.append("mc_callbacks")
     if set(names).intersection(control.MMULTI_UNITS):

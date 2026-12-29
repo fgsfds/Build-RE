@@ -13,48 +13,64 @@
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/premap.c
  */
 #include "USERDEFS.H"
+#include "PLAYER.H"
+#include "LEVEL.H"
 
-struct player { char prefix[1389]; char *palette; char tail[178]; };
-extern struct player players[16];
+/* The original reads the player count and local index as a single dword.
+ * The high word is the signed myconnectindex. Both links check adjacency. */
 extern int packed_player;
-extern char palette[768],boardfilename[128],level_names[44][33];
-extern short lastlevel;
-extern const char user_map_text[],last_level_text[],last_level_name[],entering_text[],loading_text[];
-void palette_to(int,int,int,int);
-#pragma aux palette_to parm [eax] [edx] [ebx] [ecx] modify exact [eax ebx ecx edx]
+extern char palette[768];
+void palette_fade(char, char, char, long);
+#pragma aux palette_fade modify exact [eax ebx ecx edx]
 void resize_view(void);
 #pragma aux resize_view modify exact [eax]
-void clear_view(int);
-#pragma aux clear_view parm [eax] modify exact [eax]
-void draw_load_screen(void);
-#pragma aux draw_load_screen modify exact [eax]
-void menu_text(int,int,int,int,const char *);
+void clearview(long);
+#pragma aux clearview modify exact [eax]
+void draw_menu_background(void);
+#pragma aux draw_menu_background modify exact [eax]
+int menu_text(int, int, short, short, char *);
 #pragma aux menu_text modify exact [eax ebx ecx edx]
-void next_page(void);
-#pragma aux next_page modify exact [eax ebx ecx edx]
-void flush_keyboard(void);
-#pragma aux flush_keyboard modify exact [eax]
+void nextpage(void);
+#pragma aux nextpage modify exact [eax ebx ecx edx]
+void KB_FlushKeyboardQueue(void);
+#pragma aux KB_FlushKeyboardQueue modify exact [eax]
+
 void show_front_screens(void)
 {
-    int i,j;
-    if(ud.recstat!=2) {
-        players[packed_player>>16].palette=palette;
-        for(j=0;j<63;j+=7) palette_to(0,0,0,j);
-        i=ud.screen_size;ud.screen_size=0;
-        resize_view();clear_view(0);draw_load_screen();
-        if(boardfilename[0]!=0 && ud.level_number==7 && ud.volume_number==0) {
-            menu_text(160,140,0,0,user_map_text);menu_text(160,160,0,0,boardfilename);
-        } else if(lastlevel) {
-            menu_text(160,140,0,0,last_level_text);menu_text(160,164,0,0,last_level_name);
+    int old_size, fade;
+
+    if (ud.recstat != 2) {
+        players[packed_player >> 16].palette = palette;
+        for (fade = 0; fade < 63; fade += 7)
+            palette_fade(0, 0, 0, fade);
+
+        old_size = ud.screen_size;
+        ud.screen_size = 0;
+        resize_view();
+        clearview(0);
+        draw_menu_background();
+
+        if (board_filename[0] && ud.level_number == 7 && ud.volume_number == 0) {
+            menu_text(160, 140, 0, 0, user_map_text);
+            menu_text(160, 160, 0, 0, board_filename);
+        } else if (lastlevel) {
+            menu_text(160, 140, 0, 0, last_level_text);
+            menu_text(160, 164, 0, 0, last_level_name);
         } else {
-            menu_text(160,140,0,0,entering_text);
-            menu_text(160,164,0,0,level_names[ud.volume_number*7+ud.level_number]);
+            menu_text(160, 140, 0, 0, entering_text);
+            menu_text(160, 164, 0, 0, level_names[ud.volume_number * 7 + ud.level_number]);
         }
-        next_page();
-        for(j=63;j>0;j-=7) palette_to(0,0,0,j);
-        flush_keyboard();ud.screen_size=i;
+        nextpage();
+        for (fade = 63; fade > 0; fade -= 7)
+            palette_fade(0, 0, 0, fade);
+        KB_FlushKeyboardQueue();
+        ud.screen_size = old_size;
     } else {
-        clear_view(0);players[packed_player>>16].palette=palette;
-        palette_to(0,0,0,0);draw_load_screen();menu_text(160,155,0,0,loading_text);next_page();
+        clearview(0);
+        players[packed_player >> 16].palette = palette;
+        palette_fade(0, 0, 0, 0);
+        draw_menu_background();
+        menu_text(160, 155, 0, 0, loading_text);
+        nextpage();
     }
 }

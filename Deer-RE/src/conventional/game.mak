@@ -5,6 +5,9 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       invent.obj footstep.obj huntprop.obj noanimal.obj rustle.obj &
       tree.obj marktile.obj cachespr.obj cachelvl.obj &
       skipdump.obj initial.obj view.obj camera.obj resize.obj &
+      keydefs.obj front.obj lvltext.obj lvlstate.obj lvlvars.obj &
+      dpmitemp.obj dpmidef.obj &
+      mcerrnam.obj mcerrtab.obj mcundef.obj mcprtln.obj mclnfmt.obj &
       gameinit.obj chmenu.obj getmenu.obj escrel.obj resetmnu.obj &
       binscren.obj setfog.obj shotammo.obj riflammo.obj pistammo.obj bowammo.obj &
       menuset.obj textin.obj tictog.obj getanim.obj setanim.obj &
@@ -65,6 +68,20 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       gamedef.obj cfgstate.obj inputdef.obj huntdef.obj &
       pktdef.obj pkttext.obj pktvars.obj &
       huntdata.obj scordata.obj scopdata.obj gamevars.obj .SYMBOLIC
+
+# Level entry and the shared DPMI transfer buffer.
+front.obj : front.c userdefs.h player.h level.h
+    wcc386 front.c $(CFLAGS) /fo=$@
+lvltext.obj : lvltext.c level.h
+    wcc386 lvltext.c $(CFLAGS) /fo=$@
+lvlstate.obj : lvlstate.c level.h
+    wcc386 lvlstate.c $(CFLAGS) /fo=$@
+lvlvars.obj : lvlvars.c level.h
+    wcc386 lvlvars.c $(CFLAGS) /fo=$@
+dpmitemp.obj : dpmitemp.c dpmimem.h dpmireg.h
+    wcc386 dpmitemp.c $(CFLAGS) /fo=$@
+dpmidef.obj : dpmidef.c dpmimem.h dpmireg.h
+    wcc386 dpmidef.c $(CFLAGS) /fo=$@
 
 # Menu cursors, weapon frames and fog lookups.
 gameinit.obj : gameinit.c userdefs.h
@@ -167,6 +184,17 @@ MCLOGFLAGS = /4r /s /os /bt=dos
 MCPTRFLAGS = /4r /s /os /zp1 /bt=dos
 MCNODE = /4r /s /of+ /os /ol /oa /zp1 /bt=dos
 MCFRAMEP = /4r /s /of+ /os /zp1 /zgp /bt=dos
+MCERRFLAGS = /4r /s /or /of+ /os /bt=dos
+mcerrnam.obj : mcerrnam.c mcerror.h
+    wcc386 mcerrnam.c $(MCERRFLAGS) /fo=$@
+mcerrtab.obj : mcerrtab.c mcerror.h
+    wcc386 mcerrtab.c $(MCFLAGS) /fo=$@
+mcundef.obj : mcundef.c mcerror.h
+    wcc386 mcundef.c $(MCFLAGS) /fo=$@
+mcprtln.obj : mcprtln.c
+    wcc386 mcprtln.c $(MCFRAMEP) /fo=$@
+mclnfmt.obj : mclnfmt.c
+    wcc386 mclnfmt.c $(MCFLAGS) /fo=$@
 mcguard.obj : mcguard.c mcblock.h
     wcc386 mcguard.c $(MCFRAME) /fo=$@
 mcfreeop.obj : mcfreeop.c mcblock.h

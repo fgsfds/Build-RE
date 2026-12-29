@@ -1,3 +1,4 @@
+alias _packed_player=_numplayers
 alias _mc_stack_state=_mc_stack_flags
 alias config_clock_=clock_
 alias get_angle_=getangle_
@@ -76,6 +77,18 @@ file game\cfgdefs.obj
 file game\actnames.obj
 file game\cfgtext.obj
 file game\buttons.obj
+file game\front.obj
+file game\dpmitemp.obj
+file game\mcerrnam.obj
+file game\mcprtln.obj
+file game\keydefs.obj
+file game\lvltext.obj
+file game\lvlstate.obj
+file game\dpmidef.obj
+file game\mcundef.obj
+file game\mclnfmt.obj
+file game\lvlvars.obj
+file game\mcerrtab.obj
 file game\gameinit.obj
 file game\chmenu.obj
 file game\getmenu.obj
