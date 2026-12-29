@@ -1,7 +1,7 @@
 # AudioLib source attribution
 
 The GPL implementations of `pitch.c`, `sndsrc.c`, `fx_man.c`, `music.c`,
-`irq.c`, `gus.c`, `gusmidi.c` and `awe32.c`
+`irq.c`, `gus.c`, `gusmidi.c`, `awe32.c` and `sndscape.c`
 and the AudioLib device and dispatch headers come from
 [Deer-RE’s AudioLib 1.1 sources](https://github.com/fgsfds/Deer-RE/tree/e76de06fa3f7fe843dc22d96234d06680244b874/src/audio)
 and the [Apogee version reconstruction](https://github.com/gamesrc-ver-recreation/audiolib/tree/c363124d376d373441a21b3304eb44d32c0a69f7/SOURCE).
@@ -54,6 +54,20 @@ The full-width port comparisons leave a missing port at `0xffff`. The
 initialization error falls through to the MPU message. Both messages
 remain in the original 154-byte pool. The packed packet is 42 bytes,
 followed by two alignment bytes before the bank sizes.
+
+`sndscape.c` uses the same revision of `dma.h` and `_sndscap.h` as
+Deer-RE. Its 30 strings retain their original offsets in a 1,249-byte
+record. The default directory occupies 12 bytes including the terminator.
+Only the displayed diagnostic drops the backslash in `C:SNDSCAPE`.
+The INI reader assumes a nonempty file with newline-terminated lines of
+at most 80 bytes and a directory of at most 19 bytes. It preserves the
+original unchecked final read. Use only trusted, well-formed input.
+
+Declaring the saved stack pointer near its handler places it at BSS
+offset 40. All 13 globals match. The 80 bytes of interrupt and sample
+tables and 19 error dispatch entries in CODE are data. Saving and
+switching stacks accounts for 20 inline bytes. Five pairs of critical
+section helpers add 25. The remaining 5,002 instruction bytes come from C.
 
 `ll_man.c`, `dma.c` and `debugio.c` adapt the GPL Apogee sources from
 [LameDuke reconstruction](https://github.com/missingno7/lameduke_recon/tree/c5e398ba1df143079191ee95f732b01f1dc3414e/src/audiolib).

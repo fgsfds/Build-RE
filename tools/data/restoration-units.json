@@ -29592,5 +29592,1014 @@
         }
       }
     }
+  },
+  {
+    "name": "sndscape",
+    "source": "audio/sndscape",
+    "flags": "/omaxnet /zp4 /5r /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "8876a27a896e47114b0fb274fdb7b7b0193de1def8a54591a0c0bc1935320c98",
+          "section": 1
+        },
+        "address": 560832,
+        "section": 1,
+        "bindings": {
+          "@segment:_TEXT": [
+            1,
+            495296
+          ],
+          "_SOUNDSCAPE_ErrorCode": [
+            3,
+            68620
+          ],
+          "@segment:CONST": [
+            3,
+            17276
+          ],
+          "DMA_ErrorString_": [
+            1,
+            544256
+          ],
+          "_SOUNDSCAPE_Config": [
+            3,
+            2504848
+          ],
+          "_SOUNDSCAPE_IntController1Mask": [
+            3,
+            2504896
+          ],
+          "_SOUNDSCAPE_IntController2Mask": [
+            3,
+            2504908
+          ],
+          "__GETDS": [
+            1,
+            604092
+          ],
+          "_oldStackPointer": [
+            3,
+            2504888
+          ],
+          "_oldStackSelector": [
+            3,
+            2504938
+          ],
+          "_StackPointer": [
+            3,
+            2504892
+          ],
+          "_StackSelector": [
+            3,
+            68612
+          ],
+          "_SOUNDSCAPE_OldInt": [
+            3,
+            2504932
+          ],
+          "_chain_intr_": [
+            1,
+            607450
+          ],
+          "_SOUNDSCAPE_TransferLength": [
+            3,
+            68596
+          ],
+          "_SOUNDSCAPE_CurrentDMABuffer": [
+            3,
+            2504916
+          ],
+          "_SOUNDSCAPE_DMABufferEnd": [
+            3,
+            2504924
+          ],
+          "_SOUNDSCAPE_DMABuffer": [
+            3,
+            2504904
+          ],
+          "_SOUNDSCAPE_CallBack": [
+            3,
+            2504912
+          ],
+          "clock_": [
+            1,
+            605024
+          ],
+          "_SOUNDSCAPE_MixMode": [
+            3,
+            68600
+          ],
+          "_SOUNDSCAPE_SampleRate": [
+            3,
+            68608
+          ],
+          "_SOUNDSCAPE_SampleSize": [
+            1,
+            495360
+          ],
+          "_SOUNDSCAPE_SamplePacketSize": [
+            3,
+            68604
+          ],
+          "pcm_format_": [
+            1,
+            496384
+          ],
+          "SOUNDSCAPE_DisableInterrupt_": [
+            1,
+            495692
+          ],
+          "DMA_EndTransfer_": [
+            1,
+            544664
+          ],
+          "_SOUNDSCAPE_SoundPlaying": [
+            3,
+            2504920
+          ],
+          "DMA_SetupTransfer_": [
+            1,
+            544400
+          ],
+          "_SOUNDSCAPE_TotalDMABufferSize": [
+            3,
+            2504900
+          ],
+          "_SOUNDSCAPE_DMAChannel": [
+            3,
+            68616
+          ],
+          "DMA_GetCurrentPos_": [
+            1,
+            544716
+          ],
+          "SOUNDSCAPE_EnableInterrupt_": [
+            1,
+            495608
+          ],
+          "ad_write_": [
+            1,
+            496148
+          ],
+          "tdelay_": [
+            1,
+            496172
+          ],
+          "SOUNDSCAPE_SetupDMABuffer_": [
+            1,
+            496544
+          ],
+          "SOUNDSCAPE_BeginPlayback_": [
+            1,
+            496708
+          ],
+          "SOUNDSCAPE_FindCard_": [
+            1,
+            497964
+          ],
+          "SOUNDSCAPE_LockEnd_": [
+            1,
+            497072
+          ],
+          "DPMI_UnlockMemoryRegion_": [
+            1,
+            543888
+          ],
+          "DPMI_UnlockMemory_": [
+            1,
+            543892
+          ],
+          "_SOUNDSCAPE_Installed": [
+            3,
+            68588
+          ],
+          "DPMI_LockMemoryRegion_": [
+            1,
+            543796
+          ],
+          "DPMI_LockMemory_": [
+            1,
+            543800
+          ],
+          "SOUNDSCAPE_UnlockMemory_": [
+            1,
+            497076
+          ],
+          "memset_": [
+            1,
+            604928
+          ],
+          "int386_": [
+            1,
+            601670
+          ],
+          "rewind_": [
+            1,
+            607475
+          ],
+          "fgets_": [
+            1,
+            607498
+          ],
+          "strcmp_": [
+            1,
+            604112
+          ],
+          "_SOUNDSCAPE_FoundCard": [
+            3,
+            68592
+          ],
+          "getenv_": [
+            1,
+            606886
+          ],
+          "fopen_": [
+            1,
+            601457
+          ],
+          "parse_": [
+            1,
+            497784
+          ],
+          "fclose_": [
+            1,
+            600073
+          ],
+          "strstr_": [
+            1,
+            607603
+          ],
+          "strtol_": [
+            1,
+            607348
+          ],
+          "DMA_VerifyChannel_": [
+            1,
+            544328
+          ],
+          "_SOUNDSCAPE_Interrupts": [
+            1,
+            495296
+          ],
+          "_dos_getvect_": [
+            1,
+            605771
+          ],
+          "SOUNDSCAPE_ServiceInterrupt_": [
+            1,
+            495856
+          ],
+          "_dos_setvect_": [
+            1,
+            605821
+          ],
+          "IRQ_SetVector_": [
+            1,
+            532328
+          ],
+          "SOUNDSCAPE_Shutdown_": [
+            1,
+            500104
+          ],
+          "SOUNDSCAPE_LockMemory_": [
+            1,
+            497320
+          ],
+          "allocateTimerStack_": [
+            1,
+            497628
+          ],
+          "SOUNDSCAPE_Setup_": [
+            1,
+            499192
+          ],
+          "IRQ_RestoreVector_": [
+            1,
+            532864
+          ],
+          "_SOUNDSCAPE_Text": [
+            3,
+            17276
+          ],
+          "@segment:_DATA": [
+            3,
+            68588
+          ],
+          "@segment:_BSS": [
+            3,
+            2504848
+          ]
+        },
+        "instruction_ranges": [
+          [
+            156,
+            153
+          ],
+          [
+            312,
+            83
+          ],
+          [
+            396,
+            161
+          ],
+          [
+            560,
+            213
+          ],
+          [
+            776,
+            25
+          ],
+          [
+            804,
+            27
+          ],
+          [
+            832,
+            42
+          ],
+          [
+            876,
+            169
+          ],
+          [
+            1048,
+            75
+          ],
+          [
+            1124,
+            6
+          ],
+          [
+            1132,
+            113
+          ],
+          [
+            1248,
+            162
+          ],
+          [
+            1412,
+            125
+          ],
+          [
+            1540,
+            198
+          ],
+          [
+            1740,
+            26
+          ],
+          [
+            1768,
+            9
+          ],
+          [
+            1780,
+            243
+          ],
+          [
+            2024,
+            305
+          ],
+          [
+            2332,
+            90
+          ],
+          [
+            2424,
+            62
+          ],
+          [
+            2488,
+            1406
+          ],
+          [
+            3896,
+            647
+          ],
+          [
+            4544,
+            261
+          ],
+          [
+            4808,
+            446
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 6,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/audio/sndscape.c": "e5d5f58914f5eae5303e56026f1e436c6dc9d758d00423594992620835766316",
+            "src/audio/_sndscap.h": "5b40ee188742c24b0770f679d567f80c2ea3fc0f9dd9d2f0f5935096171e9e2c",
+            "src/audio/al_dos.h": "1a4b12a08c30c2f5731164482ece332c95ece0d5c268b21e603ebec990209d9a",
+            "src/audio/al_intr.h": "20d0ec860e76db2e2e93bea4370ff0baf270f121c0a5974567740fe180b9af40",
+            "src/audio/al_lock.h": "49e6147ac8023897155352728983479017fdca8ecea44ed566910a52849ee4f2",
+            "src/audio/dma.h": "d2d27f8a6d791dd4e0a0cd1207eff003f7d0c3ff3761b1c6e65e798fb5cae4b1",
+            "src/audio/irq.h": "1d602840fec1e71f634c580975cbfaf894e1c4a9588e80544a129bf455529f7b",
+            "src/audio/sndscape.h": "5b3a78a4471d3e07bab79b7475ddda8f20b0e313d95a7edc8f24ba626fbed093",
+            "src/runtime/crtstrm.h": "5f9b6efa235bf849ac94248ef67189d561060125172e578d0b570f2d5484fe0e",
+            "src/runtime/dosregs.h": "1c4f4547ade57bd937cf6d216fcc71ea14475bb4747c0828abf5261dfb705b64"
+          },
+          "declarations": {
+            "src/audio/sndscape.c:GetStack": "fdbd29df4b91be880b1ce60837ad4d25fc104fa66c1d8b6b8a157bfff3f38181",
+            "src/audio/sndscape.c:SetStack": "3a5d23d592e859403a15b637fa974060aab047b19089da0adf75ebb6e67bc4ea",
+            "src/audio/al_intr.h:DisableInterrupts": "8b470eec2cad8385e393b5f8c5f57166dfc4eb59c5262dcca4a976734ca56860",
+            "src/audio/al_intr.h:RestoreInterrupts": "3d8b05c76210bb482f0c8ea4684efa2ba2ac2d23ad6adbe7adc22594c1e6c484"
+          },
+          "code_sha256": "06b91d2368db29fd9e40a8460d4382e8975e50e89b2313a01c1812e3d06ad1c5",
+          "ranges": [
+            {
+              "offset": 585,
+              "bytes": "8927668cd0668906",
+              "declaration": "src/audio/sndscape.c:GetStack"
+            },
+            {
+              "offset": 605,
+              "bytes": "8ed089d4",
+              "declaration": "src/audio/sndscape.c:SetStack"
+            },
+            {
+              "offset": 637,
+              "bytes": "8ed089d4",
+              "declaration": "src/audio/sndscape.c:SetStack"
+            },
+            {
+              "offset": 736,
+              "bytes": "8ed089d4",
+              "declaration": "src/audio/sndscape.c:SetStack"
+            },
+            {
+              "offset": 878,
+              "bytes": "9c58fa",
+              "declaration": "src/audio/al_intr.h:DisableInterrupts"
+            },
+            {
+              "offset": 904,
+              "bytes": "509d",
+              "declaration": "src/audio/al_intr.h:RestoreInterrupts"
+            },
+            {
+              "offset": 963,
+              "bytes": "9c58fa",
+              "declaration": "src/audio/al_intr.h:DisableInterrupts"
+            },
+            {
+              "offset": 989,
+              "bytes": "509d",
+              "declaration": "src/audio/al_intr.h:RestoreInterrupts"
+            },
+            {
+              "offset": 1000,
+              "bytes": "9c58fa",
+              "declaration": "src/audio/al_intr.h:DisableInterrupts"
+            },
+            {
+              "offset": 1026,
+              "bytes": "509d",
+              "declaration": "src/audio/al_intr.h:RestoreInterrupts"
+            },
+            {
+              "offset": 1190,
+              "bytes": "9c58fa",
+              "declaration": "src/audio/al_intr.h:DisableInterrupts"
+            },
+            {
+              "offset": 1216,
+              "bytes": "509d",
+              "declaration": "src/audio/al_intr.h:RestoreInterrupts"
+            },
+            {
+              "offset": 4308,
+              "bytes": "9c58fa",
+              "declaration": "src/audio/al_intr.h:DisableInterrupts"
+            },
+            {
+              "offset": 4334,
+              "bytes": "509d",
+              "declaration": "src/audio/al_intr.h:RestoreInterrupts"
+            }
+          ]
+        }
+      },
+      "update": {
+        "omf": {
+          "sha256": "8876a27a896e47114b0fb274fdb7b7b0193de1def8a54591a0c0bc1935320c98",
+          "section": 1
+        },
+        "address": 549760,
+        "section": 1,
+        "bindings": {
+          "@segment:_TEXT": [
+            1,
+            484224
+          ],
+          "_SOUNDSCAPE_ErrorCode": [
+            3,
+            68780
+          ],
+          "@segment:CONST": [
+            3,
+            17312
+          ],
+          "DMA_ErrorString_": [
+            1,
+            533184
+          ],
+          "_SOUNDSCAPE_Config": [
+            3,
+            3100576
+          ],
+          "_SOUNDSCAPE_IntController1Mask": [
+            3,
+            3100624
+          ],
+          "_SOUNDSCAPE_IntController2Mask": [
+            3,
+            3100636
+          ],
+          "__GETDS": [
+            1,
+            593004
+          ],
+          "_oldStackPointer": [
+            3,
+            3100616
+          ],
+          "_oldStackSelector": [
+            3,
+            3100666
+          ],
+          "_StackPointer": [
+            3,
+            3100620
+          ],
+          "_StackSelector": [
+            3,
+            68772
+          ],
+          "_SOUNDSCAPE_OldInt": [
+            3,
+            3100660
+          ],
+          "_chain_intr_": [
+            1,
+            596378
+          ],
+          "_SOUNDSCAPE_TransferLength": [
+            3,
+            68756
+          ],
+          "_SOUNDSCAPE_CurrentDMABuffer": [
+            3,
+            3100644
+          ],
+          "_SOUNDSCAPE_DMABufferEnd": [
+            3,
+            3100652
+          ],
+          "_SOUNDSCAPE_DMABuffer": [
+            3,
+            3100632
+          ],
+          "_SOUNDSCAPE_CallBack": [
+            3,
+            3100640
+          ],
+          "clock_": [
+            1,
+            593952
+          ],
+          "_SOUNDSCAPE_MixMode": [
+            3,
+            68760
+          ],
+          "_SOUNDSCAPE_SampleRate": [
+            3,
+            68768
+          ],
+          "_SOUNDSCAPE_SampleSize": [
+            1,
+            484288
+          ],
+          "_SOUNDSCAPE_SamplePacketSize": [
+            3,
+            68764
+          ],
+          "pcm_format_": [
+            1,
+            485312
+          ],
+          "SOUNDSCAPE_DisableInterrupt_": [
+            1,
+            484620
+          ],
+          "DMA_EndTransfer_": [
+            1,
+            533592
+          ],
+          "_SOUNDSCAPE_SoundPlaying": [
+            3,
+            3100648
+          ],
+          "DMA_SetupTransfer_": [
+            1,
+            533328
+          ],
+          "_SOUNDSCAPE_TotalDMABufferSize": [
+            3,
+            3100628
+          ],
+          "_SOUNDSCAPE_DMAChannel": [
+            3,
+            68776
+          ],
+          "DMA_GetCurrentPos_": [
+            1,
+            533644
+          ],
+          "SOUNDSCAPE_EnableInterrupt_": [
+            1,
+            484536
+          ],
+          "ad_write_": [
+            1,
+            485076
+          ],
+          "tdelay_": [
+            1,
+            485100
+          ],
+          "SOUNDSCAPE_SetupDMABuffer_": [
+            1,
+            485472
+          ],
+          "SOUNDSCAPE_BeginPlayback_": [
+            1,
+            485636
+          ],
+          "SOUNDSCAPE_FindCard_": [
+            1,
+            486892
+          ],
+          "SOUNDSCAPE_LockEnd_": [
+            1,
+            486000
+          ],
+          "DPMI_UnlockMemoryRegion_": [
+            1,
+            532816
+          ],
+          "DPMI_UnlockMemory_": [
+            1,
+            532820
+          ],
+          "_SOUNDSCAPE_Installed": [
+            3,
+            68748
+          ],
+          "DPMI_LockMemoryRegion_": [
+            1,
+            532724
+          ],
+          "DPMI_LockMemory_": [
+            1,
+            532728
+          ],
+          "SOUNDSCAPE_UnlockMemory_": [
+            1,
+            486004
+          ],
+          "memset_": [
+            1,
+            593856
+          ],
+          "int386_": [
+            1,
+            590584
+          ],
+          "rewind_": [
+            1,
+            596403
+          ],
+          "fgets_": [
+            1,
+            596426
+          ],
+          "strcmp_": [
+            1,
+            593024
+          ],
+          "_SOUNDSCAPE_FoundCard": [
+            3,
+            68752
+          ],
+          "getenv_": [
+            1,
+            595814
+          ],
+          "fopen_": [
+            1,
+            590371
+          ],
+          "parse_": [
+            1,
+            486712
+          ],
+          "fclose_": [
+            1,
+            589001
+          ],
+          "strstr_": [
+            1,
+            596531
+          ],
+          "strtol_": [
+            1,
+            596276
+          ],
+          "DMA_VerifyChannel_": [
+            1,
+            533256
+          ],
+          "_SOUNDSCAPE_Interrupts": [
+            1,
+            484224
+          ],
+          "_dos_getvect_": [
+            1,
+            594699
+          ],
+          "SOUNDSCAPE_ServiceInterrupt_": [
+            1,
+            484784
+          ],
+          "_dos_setvect_": [
+            1,
+            594749
+          ],
+          "IRQ_SetVector_": [
+            1,
+            521256
+          ],
+          "SOUNDSCAPE_Shutdown_": [
+            1,
+            489032
+          ],
+          "SOUNDSCAPE_LockMemory_": [
+            1,
+            486248
+          ],
+          "allocateTimerStack_": [
+            1,
+            486556
+          ],
+          "SOUNDSCAPE_Setup_": [
+            1,
+            488120
+          ],
+          "IRQ_RestoreVector_": [
+            1,
+            521792
+          ],
+          "_SOUNDSCAPE_Text": [
+            3,
+            17312
+          ],
+          "@segment:_DATA": [
+            3,
+            68748
+          ],
+          "@segment:_BSS": [
+            3,
+            3100576
+          ]
+        },
+        "instruction_ranges": [
+          [
+            156,
+            153
+          ],
+          [
+            312,
+            83
+          ],
+          [
+            396,
+            161
+          ],
+          [
+            560,
+            213
+          ],
+          [
+            776,
+            25
+          ],
+          [
+            804,
+            27
+          ],
+          [
+            832,
+            42
+          ],
+          [
+            876,
+            169
+          ],
+          [
+            1048,
+            75
+          ],
+          [
+            1124,
+            6
+          ],
+          [
+            1132,
+            113
+          ],
+          [
+            1248,
+            162
+          ],
+          [
+            1412,
+            125
+          ],
+          [
+            1540,
+            198
+          ],
+          [
+            1740,
+            26
+          ],
+          [
+            1768,
+            9
+          ],
+          [
+            1780,
+            243
+          ],
+          [
+            2024,
+            305
+          ],
+          [
+            2332,
+            90
+          ],
+          [
+            2424,
+            62
+          ],
+          [
+            2488,
+            1406
+          ],
+          [
+            3896,
+            647
+          ],
+          [
+            4544,
+            261
+          ],
+          [
+            4808,
+            446
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 6,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/audio/sndscape.c": "e5d5f58914f5eae5303e56026f1e436c6dc9d758d00423594992620835766316",
+            "src/audio/_sndscap.h": "5b40ee188742c24b0770f679d567f80c2ea3fc0f9dd9d2f0f5935096171e9e2c",
+            "src/audio/al_dos.h": "1a4b12a08c30c2f5731164482ece332c95ece0d5c268b21e603ebec990209d9a",
+            "src/audio/al_intr.h": "20d0ec860e76db2e2e93bea4370ff0baf270f121c0a5974567740fe180b9af40",
+            "src/audio/al_lock.h": "49e6147ac8023897155352728983479017fdca8ecea44ed566910a52849ee4f2",
+            "src/audio/dma.h": "d2d27f8a6d791dd4e0a0cd1207eff003f7d0c3ff3761b1c6e65e798fb5cae4b1",
+            "src/audio/irq.h": "1d602840fec1e71f634c580975cbfaf894e1c4a9588e80544a129bf455529f7b",
+            "src/audio/sndscape.h": "5b3a78a4471d3e07bab79b7475ddda8f20b0e313d95a7edc8f24ba626fbed093",
+            "src/runtime/crtstrm.h": "5f9b6efa235bf849ac94248ef67189d561060125172e578d0b570f2d5484fe0e",
+            "src/runtime/dosregs.h": "1c4f4547ade57bd937cf6d216fcc71ea14475bb4747c0828abf5261dfb705b64"
+          },
+          "declarations": {
+            "src/audio/sndscape.c:GetStack": "fdbd29df4b91be880b1ce60837ad4d25fc104fa66c1d8b6b8a157bfff3f38181",
+            "src/audio/sndscape.c:SetStack": "3a5d23d592e859403a15b637fa974060aab047b19089da0adf75ebb6e67bc4ea",
+            "src/audio/al_intr.h:DisableInterrupts": "8b470eec2cad8385e393b5f8c5f57166dfc4eb59c5262dcca4a976734ca56860",
+            "src/audio/al_intr.h:RestoreInterrupts": "3d8b05c76210bb482f0c8ea4684efa2ba2ac2d23ad6adbe7adc22594c1e6c484"
+          },
+          "code_sha256": "06b91d2368db29fd9e40a8460d4382e8975e50e89b2313a01c1812e3d06ad1c5",
+          "ranges": [
+            {
+              "offset": 585,
+              "bytes": "8927668cd0668906",
+              "declaration": "src/audio/sndscape.c:GetStack"
+            },
+            {
+              "offset": 605,
+              "bytes": "8ed089d4",
+              "declaration": "src/audio/sndscape.c:SetStack"
+            },
+            {
+              "offset": 637,
+              "bytes": "8ed089d4",
+              "declaration": "src/audio/sndscape.c:SetStack"
+            },
+            {
+              "offset": 736,
+              "bytes": "8ed089d4",
+              "declaration": "src/audio/sndscape.c:SetStack"
+            },
+            {
+              "offset": 878,
+              "bytes": "9c58fa",
+              "declaration": "src/audio/al_intr.h:DisableInterrupts"
+            },
+            {
+              "offset": 904,
+              "bytes": "509d",
+              "declaration": "src/audio/al_intr.h:RestoreInterrupts"
+            },
+            {
+              "offset": 963,
+              "bytes": "9c58fa",
+              "declaration": "src/audio/al_intr.h:DisableInterrupts"
+            },
+            {
+              "offset": 989,
+              "bytes": "509d",
+              "declaration": "src/audio/al_intr.h:RestoreInterrupts"
+            },
+            {
+              "offset": 1000,
+              "bytes": "9c58fa",
+              "declaration": "src/audio/al_intr.h:DisableInterrupts"
+            },
+            {
+              "offset": 1026,
+              "bytes": "509d",
+              "declaration": "src/audio/al_intr.h:RestoreInterrupts"
+            },
+            {
+              "offset": 1190,
+              "bytes": "9c58fa",
+              "declaration": "src/audio/al_intr.h:DisableInterrupts"
+            },
+            {
+              "offset": 1216,
+              "bytes": "509d",
+              "declaration": "src/audio/al_intr.h:RestoreInterrupts"
+            },
+            {
+              "offset": 4308,
+              "bytes": "9c58fa",
+              "declaration": "src/audio/al_intr.h:DisableInterrupts"
+            },
+            {
+              "offset": 4334,
+              "bytes": "509d",
+              "declaration": "src/audio/al_intr.h:RestoreInterrupts"
+            }
+          ]
+        }
+      }
+    }
   }
 ]
