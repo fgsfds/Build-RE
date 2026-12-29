@@ -10,10 +10,7 @@
 /* Keep record types here and the array declarations in file order below.
  * Watcom uses declaration order when laying out the host's uninitialized data. */
 #include "doorrec.h"
-
-/* Fixed GAMEDATA records. The extents are the serialized array lengths,
- * even when the active player, sprite or level count is smaller. */
-typedef struct { short sprite; unsigned short target; } SavedTrigger;
+#include "trigger.h"
 
 /* Player positions, view, movement and controls. */
 extern short local_player, first_player, next_player[16];
@@ -72,7 +69,7 @@ extern unsigned short toggled_word;
 extern long destination_x, destination_y;
 extern short destination_entry, difficulty_divisor, board_state_7494c[16];
 extern short interaction_state_729dc[16], special_sector;
-extern SavedTrigger trigger_sprite[101];
+extern RegisteredTrigger trigger_sprite[TRIGGER_SLOTS];
 
 /* Actor records shared with the startup arrays in boardini.h. */
 extern short sprite_actor_index[4096], actor_sprite_index[ACTOR_SLOTS];

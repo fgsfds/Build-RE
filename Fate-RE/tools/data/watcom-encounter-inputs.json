@@ -1,0 +1,35 @@
+{
+  "method": "The trigger registry and the encounter frame now use shared headers. Compare checked OMF records with normalized timestamps and remove only the four newly recorded header dependencies for comparison. Keep the source path and every other record, including the 160 table bytes and 85 ordered fixups in each build. The four placements retain the original six inline bytes.",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "b377f03653f4dfeb331d0caf09408dc39612c7099cbbccac1c5923b22ea783fe",
+  "inventory_sha256": "d71ee02f0c52fa30f07b9ffe933c97c3b599d588e6f928b42c5f088cde3d0dbc",
+  "baseline_report_sha256": "35ffd110d54ec06b28f5d2d6b2f8c74623a9f4d3c617071c242897059c2ba570",
+  "updated_report_sha256": "46cdeae77e133212fa55844ec25a37161995fcd56f6a691fa8df27b3f16c11cf",
+  "before_inputs": {
+    "src/fate/encounter_spawn.c": "c35d0fa421c5cdaed360d630bd1ab811aa441872932148a7b136e6eec7c7cda6"
+  },
+  "inputs": {
+    "src/fate/encounter_spawn.c": "2fd63d6c0db5777f4e5b6afc6a0e6d4f57ebf239deda899c5bceec67776de047",
+    "src/fate/encstate.h": "56b7d690c1e369c8e38e58b53ed4bbd2945b6f008b281d6980831c6749628502",
+    "src/engine/bgeom.h": "10fdb196571ccf555e66c0a790a79658ee31c4719e78ec2e1f56ae9977667c44",
+    "src/engine/bsprite.h": "9ae15444f41dc2fa3e98a378fdcef62beed451587458cd015fd9fa1869134813",
+    "src/fate/trigger.h": "15074e18d30590462f08b691f08f148c6041cb5d528930cdcde2bc334ba956c1"
+  },
+  "added_headers": [
+    "src/engine/bgeom.h",
+    "src/engine/bsprite.h",
+    "src/fate/encstate.h",
+    "src/fate/trigger.h"
+  ],
+  "objects": [
+    "encspawn.obj"
+  ],
+  "measured_publics": 4,
+  "measured_bytes": 590,
+  "baseline_ordinary_content_sha256": "8ee424ad2deab2003a600c1fadf6f958dfd464ffca1f87366385f0d76d9b481b",
+  "ordinary_content_sha256": "8ee424ad2deab2003a600c1fadf6f958dfd464ffca1f87366385f0d76d9b481b",
+  "ordinary_object_sha256": "f40092aa5a0edcb8476e21d00e598ee1a36303025c1effd438c40501b071a366",
+  "baseline_marker_content_sha256": "f52660ea30e79d5a399a8e7fff844d24dfa19b64615401841b49c31ea0192dd8",
+  "marker_content_sha256": "f52660ea30e79d5a399a8e7fff844d24dfa19b64615401841b49c31ea0192dd8",
+  "marker_object_sha256": "ec3b2cabaabab7516039ec5581492025f8b5f400d30cf4e5072bff8a294594b1"
+}

@@ -29,7 +29,7 @@ unsigned short toggled_word;
 long destination_x, destination_y;
 short destination_entry, board_state_7494c[16];
 short special_sector;
-SavedTrigger trigger_sprite[101];
+RegisteredTrigger trigger_sprite[TRIGGER_SLOTS];
 short actor_sprite_index[ACTOR_SLOTS];
 unsigned char actor_recovery_counter[ACTOR_SLOTS], actor_visibility_timer[ACTOR_SLOTS];
 unsigned char sequence_actor_state[ACTOR_SLOTS], sequence_actor_frame[ACTOR_SLOTS];

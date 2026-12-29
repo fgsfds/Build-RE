@@ -704,8 +704,7 @@ OBJECT_NAMES['receive_packets_'] = 'recvpkt'
 # have their final displacements in the compiler output.
 OBJECT_NAMES.update({symbol: 'netinitc' for symbol, _ in NETWORK_PACKET_GROUP})
 
-OBJECT_NAMES.update({'puzzle_tile_solution_': 'sectpuz',
-                     'puzzle_activate_walls_': 'puzact',
+OBJECT_NAMES.update({'puzzle_tile_solution_': 'puzact',
                      'puzzle_key_effect_exit_': 'sectpuz'})
 
 OBJECT_NAMES.update(dict.fromkeys(('setgamemode_backend_guard_',
@@ -4372,7 +4371,7 @@ def verify_compiler_groups(exe, directory, names=None):
     if selected('pushmove'):
         verify_group_layout((directory/'pushmove.obj').read_bytes(), 999, [('pushmove_', 0)])
     for name, size, public in (('sectpuz', 933, 'update_level_sector_puzzle_'),
-                               ('puzact', 929, 'puzzle_activation_context_')):
+                               ('puzact', 930, 'puzzle_activation_context_')):
         if selected(name):
             verify_group_layout((directory/(name+'.obj')).read_bytes(), size, [(public, 0)])
     for _routine in SAVE_FIELD_LAYOUT['routines']:

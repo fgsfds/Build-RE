@@ -11,7 +11,8 @@ typedef struct {
     char suffix[8];
 } SlotFilename;
 typedef char SaveLayout[
-    sizeof(SlotFilename) == 20 && sizeof(long *) == 4 && sizeof(long) == 4 &&
+    sizeof(RegisteredTrigger) == 4 && sizeof(SlotFilename) == 20 &&
+    sizeof(long *) == 4 && sizeof(long) == 4 &&
     sizeof(LoadedMessage) == 13 && sizeof(SavedMessage) == 12 ? 1 : -1
 ];
 

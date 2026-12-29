@@ -2,82 +2,8 @@
  * The clock, all five draws, placement and clip distance share one caller.
  * The first draw also has a checked C byte-conversion context.
  * The following actor and exit paths retain separate placement checks. */
-#pragma pack(1)
-typedef struct { long x, y; } SpawnPosition;
-typedef struct { unsigned char x, y; } SpawnRepeats;
-typedef struct { long x, y, z; } EncounterPosition;
-typedef struct { short sprite, target; } EncounterTrigger;
-typedef struct { short sector, active; } EncounterSectorEvent;
-typedef struct { char reserved[34]; short lotag; char tail[4]; } EncounterSector;
-typedef struct {
-    long x, y, z;
-    short cstat, tile;
-    signed char shade;
-    unsigned char pal, clipdist, filler, xrepeat, yrepeat;
-    char reserved[16];
-    short lotag, hitag, extra;
-} EncounterSprite;
-#pragma pack()
+#include "encstate.h"
 
-typedef union { unsigned long full; short word; } EncounterShift;
-
-typedef struct {
-    EncounterPosition position;
-    short sector_hint;
-    unsigned short padding;
-    EncounterShift y_shift;
-    unsigned long number;
-} EncounterSpawn;
-
-typedef char CheckEncounterSprite[sizeof(EncounterSprite) == 44 ? 1 : -1];
-typedef char CheckEncounterSpawn[sizeof(EncounterSpawn) == 24 ? 1 : -1];
-typedef char CheckEncounterTables[16 * (sizeof(SpawnPosition) + sizeof(SpawnRepeats)) == 160 ? 1 : -1];
-
-extern EncounterSprite sprite[];
-extern EncounterSector sector[];
-extern EncounterTrigger trigger_sprite[];
-extern EncounterSectorEvent board4_sector_events[];
-extern short numsectors, trigger_count, tilesizx[];
-extern long ticks_per_step;
-extern short advance_clock, encounter_clock, rotating_sector_count;
-extern short first_trigger_state, second_trigger_state, exit_scan_initialized, exit_scan_index;
-extern short encounter_position, first_trigger_sprite, second_trigger_sprite, encounter_sprite_index;
-extern const short encounter_sequence[], exit_sequence[];
-extern unsigned char first_actor_state, second_actor_state;
-extern unsigned char first_actor_kind, second_actor_kind;
-extern unsigned char first_actor_mode, second_actor_mode;
-
-extern int random_value(void);
-#pragma aux random_value value [eax] modify exact [eax];
-extern void play_sound(int, long, long, int);
-#pragma aux play_sound parm [eax] [edx] [ebx] [ecx] modify exact [eax ebx ecx edx];
-extern void updatesector(long, long, short *);
-#pragma aux updatesector parm [eax] [edx] [ebx] modify exact [eax ebx edx];
-extern short spawn_sprite_at_position(int, const EncounterPosition *, int);
-#pragma aux spawn_sprite_at_position parm [eax] [edx] [ebx] value [ax] modify exact [eax ebx edx];
-
-/* The listed-sprite routine saves EDX and returns it intact. */
-extern unsigned long add_listed_sprite_keep_number(int, unsigned long);
-#pragma aux add_listed_sprite_keep_number "add_listed_sprite_" parm [eax] [edx] value [edx] modify exact [eax];
-
-extern int near_encounter_position(long, long);
-#pragma aux near_encounter_position parm [eax] [edx] value [eax] modify exact [eax];
-extern void update_actor_common(int);
-#pragma aux update_actor_common parm [eax] modify exact [eax];
-extern void update_sprite_sequence_state(int, long, long, long, long, const short *);
-#pragma aux update_sprite_sequence_state parm routine [eax] [edx] [ebx] [ecx] \
-    modify exact [eax ebx ecx edx];
-extern void activate_sector(int);
-#pragma aux activate_sector parm [eax] modify exact [eax];
-/* Native ABI alias: the callee consumes AX and sign-extends it internally.
- * The caller supplies a sign-extended short in EAX; ECX and EBX survive. */
-extern int delete_sprite_low_word(int sprite_word);
-#pragma aux delete_sprite_low_word "deletesprite_" parm [eax] value [eax] modify exact [eax];
-
-extern int exit_int_eax(int);
-#pragma aux exit_int_eax = "" parm [eax] value [eax] modify exact [];
-extern int exit_int_ecx(int);
-#pragma aux exit_int_ecx = "" parm [ecx] value [ecx] modify exact [];
 /* The trigger comparison uses the fully sign-extended hitag in EDX. */
 extern int spawn_hitag_edx(int);
 #pragma aux spawn_hitag_edx = "" parm nomemory [edx] value [edx] modify exact nomemory [];
@@ -170,18 +96,8 @@ extern void encounter_spawn_context(void);
 
 void encounter_spawn_context(void)
 {
-    const SpawnPosition positions[16] = {
-        {-10240, -6400}, {-9728, -5632}, {-8960, -5376}, {-7936, -5888},
-        {-7424, -5376}, {-9984, -7168}, {-8704, -6656}, {-7936, -7424},
-        {-7424, -7168}, {-10752, -9216}, {-10240, -8192}, {-6912, -8448},
-        {-9984, -9728}, {-7680, -9728}, {-8704, -10240}, {-9216, -10752}
-    };
-    const SpawnRepeats repeats[16] = {
-        {60, 60}, {30, 30}, {30, 30}, {15, 15},
-        {15, 15}, {15, 15}, {15, 15}, {15, 15},
-        {15, 15}, {15, 15}, {15, 15}, {7, 7},
-        {7, 7}, {7, 7}, {7, 7}, {7, 7}
-    };
+    const SpawnPosition positions[16] = ENCOUNTER_POSITIONS;
+    const SpawnRepeats repeats[16] = ENCOUNTER_REPEATS;
     EncounterSpawn spawn;
     short index, slot, sector_index;
     short repeat_choice;
@@ -253,7 +169,7 @@ void encounter_spawn_context(void)
             high = high_dh(staged) ^ high_ah(raw);
             tile_draw = join_dx(low, high);
             tile_draw &= 0xff01U;
-            sprite[slot].tile = (short)(encounter_tile_edx(tile_draw) + 0x350U);
+            sprite[slot].picnum = (short)(encounter_tile_edx(tile_draw) + 0x350U);
 
             raw = random_value();
             staged = in_edx(raw);
@@ -277,7 +193,7 @@ void encounter_spawn_context(void)
 
             {
                 unsigned char repeat = sprite[slot].xrepeat;
-                short width = tilesizx[sprite[slot].tile];
+                short width = tilesizx[sprite[slot].picnum];
                 sprite[slot].clipdist = (unsigned char)mulscale7(repeat, width);
             }
             spawn.number = add_listed_sprite_keep_number(exit_int_eax(slot),
@@ -288,7 +204,7 @@ check_spawn_count:
     }
 
 check_second_trigger_tile:
-    if (exit_int_eax(sprite[first_trigger_sprite].tile) == 0x568 &&
+    if (exit_int_eax(sprite[first_trigger_sprite].picnum) == 0x568 &&
         exit_int_eax(second_trigger_state) != 3) {
         int activated, sector_number, sound_flags;
         long sound_x, sound_y;
@@ -335,8 +251,8 @@ update_second_actor:
         update_actor_common(0x3f);
         update_sprite_sequence_state(0x3f, 0x3100, 0x1800, 0x410a, 0x1800, encounter_sequence);
         actor_sprite = exit_int_eax(encounter_actor_sprite_ax(encounter_sprite_index));
-        if (exit_int_eax(sprite[actor_sprite].tile) == 0x34b)
-            sprite[first_trigger_sprite].tile = 0x568;
+        if (exit_int_eax(sprite[actor_sprite].picnum) == 0x34b)
+            sprite[first_trigger_sprite].picnum = 0x568;
         if (second_actor_state != 0)
             goto check_exit_scan;
         second_trigger_state = 2;

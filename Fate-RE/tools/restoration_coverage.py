@@ -343,8 +343,21 @@ def revised_inputs(source, transfer, revision):
     inputs = {source: transfer['source_sha256'], **transfer.get('source_headers', {})}
     updated = revision.get('inputs', {})
     objects = transfer.get('objects', {})
+    added = revision.get('added_headers', [])
+    if added:
+        # A shared layout can replace a private struct. Account for every
+        # new include, including nested engine headers, using the build's
+        # actual DOS name resolution. Never retire an earlier dependency.
+        from restoration_build import dependencies, staged_sources
+        found = dependencies(ROOT / source, staged_sources([]))
+        if (added != sorted(updated.keys() - inputs.keys())
+                or any(not path.endswith('.h') for path in added)
+                or found.keys() != updated.keys()
+                or any(not text_sha_matches((ROOT / path).read_bytes(), pin)
+                       for path, pin in updated.items())):
+            raise ValueError('Invalid standalone input revision headers')
     if (revision.get('target_sha256') != TARGET_SHA256
-            or revision.get('before_inputs') != inputs or inputs.keys() != updated.keys()
+            or revision.get('before_inputs') != inputs or inputs.keys() | set(added) != updated.keys()
             or updated == inputs or not objects or revision.get('objects') != sorted(objects)
             or revision.get('measured_publics', 0) <= 0 or revision.get('measured_bytes', 0) <= 0):
         raise ValueError('Invalid standalone input revision')
@@ -353,7 +366,7 @@ def revised_inputs(source, transfer, revision):
         if (not baseline or len(baseline) != 64 or baseline != revision.get(kind + '_content_sha256')):
             raise ValueError('Changed object content in standalone input revision')
     return dict(transfer, source_sha256=updated[source],
-                source_headers={k: updated[k] for k in inputs if k != source})
+                source_headers={k: v for k, v in updated.items() if k != source})
 
 
 def retained_source_pin(prior, update):

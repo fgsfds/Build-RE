@@ -20,6 +20,7 @@ fate/boardids.h
 fate/boardmap.h
 fate/doorrec.h
 fate/doorreg.h
+fate/encstate.h
 fate/cfgabi.h
 fate/copybuf.h
 fate/dosio.h
@@ -50,6 +51,7 @@ fate/svfields.h
 fate/subsys.h
 fate/svtext.h
 fate/terminal.h
+fate/trigger.h
 fate/vesa.h
 fate/vgapal.h
 fate/viddefs.h

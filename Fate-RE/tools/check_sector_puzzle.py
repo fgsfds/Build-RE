@@ -80,6 +80,9 @@ def cases():
       [(3,0x406a,0x20f),(4,0x4029,0x224)],[(3,0xc06a,0x20f),(4,0xc029,0x224)],
       [(3,0x406a,0),(4,0x4029,0)],[(0,0x406a,0x20f),(1,0x4029,0x224)],
       [(32767,0x406a,0x20f)], [(-1,0x4029,0x224)]]
+    # Slot zero is unused. Valid key and exit records can occupy slot 100.
+    for last in ((3, 0x406a, 0x20f), (4, 0x4029, 0x224)):
+        trigger_sets.append([(5, 0xc06a, 0x20f)] * 99 + [last])
     for solved,key in itertools.product((0,1),(0,1)):
       for triggers in trigger_sets:
         out.append(dict(x=0x7e6e,y=0x6408,clock=181,last=0,solved=solved,
@@ -95,17 +98,24 @@ def exercise(memory, body, c):
         elif fmt == 'i': val = s32(val)
         cpu.mem_write(DS+off,pack('<'+fmt,val))
     def get(off,fmt):return unpack('<'+fmt,cpu.mem_read(DS+off,__import__('struct').calcsize('<'+fmt)))[0]
-    for off,n in ((DATA['sector_floor_tile'],40*110),(DATA['trigger_sprite'],4*16),
+    for off,n in ((DATA['sector_floor_tile'],40*110),(DATA['trigger_sprite'],4*101),
                   (DATA['sprite_tile'],44*16)):
         cpu.mem_write(DS+off,b'\xa5'*n)
     put(DATA['player_x'],'i',c['x']);put(DATA['player_y'],'i',c['y'])
     put(DATA['game_clock'],'I',u32(c['clock']));put(DATA['last_tile_step'],'I',u32(c['last']))
     put(DATA['puzzle_solved'],'i',c.get('solved',0));put(DATA['key_sprite_consumed'],'i',c.get('key',0))
+    put(DATA['destination_level'],'B',0xff)
     put(DATA['effect_active'],'i',0);put(DATA['previous_effect_active'],'i',0)
     put(DATA['sector_30_wall_start'],'h',3);put(DATA['sector_30_wall_count'],'h',2)
     tiles=c.get('tiles',(0x68e,0x693,0x694))
     for off,val in zip((DATA['sector_107_floor_tile'],DATA['sector_109_floor_tile'],DATA['sector_108_floor_tile']),tiles):put(off,'h',val)
-    triggers=c.get('triggers',[]);put(DATA['trigger_count'],'h',len(triggers))
+    triggers=c.get('triggers',[])
+    put(DATA['trigger_count'],'h',c.get('count',len(triggers)))
+    if 'slot_zero' in c:
+        slot, target, tile = c['slot_zero']
+        put(DATA['trigger_sprite'],'h',slot)
+        put(DATA['trigger_target'],'H',target)
+        put(DATA['sprite_tile']+44*slot,'h',tile)
     for i,(sprite,target,tile) in enumerate(triggers,1):
         put(DATA['trigger_sprite']+4*i,'h',sprite);put(DATA['trigger_target']+4*i,'H',target)
         if sprite>=0:put(DATA['sprite_tile']+44*sprite,'h',tile)
@@ -145,10 +155,14 @@ def exercise(memory, body, c):
     return calls,bytes(cpu.mem_read(DS,len(memory)-DS-0x10000)),cpu.reg_read(UC_X86_REG_ESP)
 
 
-PHASES = ('puzzle_tile_solution_', 'puzzle_activate_walls_', 'puzzle_key_effect_exit_')
-PHASE_LAYOUT = ((0, 410), (0x19a, 64), (0x1da, 458))
-BRANCHES = ((0x00d, 0x1da), (0x12b, 0x1da), (0x17c, 0x1da),
-            (0x18a, 0x1da), (0x198, 0x1da))
+PHASES = ('puzzle_tile_solution_', 'puzzle_key_effect_exit_')
+PHASE_LAYOUT = ((0, 474), (0x1da, 458))
+# The wall activation at 0x19a now falls inside the first placement.
+# Keep checking both its boundary and its incoming control flow.
+LOGICAL_BOUNDARIES = (0, 0x19a, 0x1da, SIZE)
+BRANCH_OPCODES = {0x00d: b'\x0f\x85', 0x12b: b'\x0f\x8e',
+                  0x17c: b'\x75', 0x18a: b'\x75', 0x198: b'\x75'}
+BRANCHES = tuple((site, 0x1da) for site in BRANCH_OPCODES)
 LOADED_DATA = {name: DS + offset for name, offset in DATA_OFFSETS.items()}
 FUNCTIONS = FUNCTION_ADDRESSES
 
@@ -162,8 +176,9 @@ def instruction_boundaries(code):
 
 
 def verify_phase_edges(code):
-    boundaries = {start for start, _ in PHASE_LAYOUT} | {SIZE}
-    if not boundaries.issubset(instruction_boundaries(code)):
+    if len(code) != SIZE:
+        raise ValueError('assembled puzzle extent differs')
+    if not set(LOGICAL_BOUNDARIES).issubset(instruction_boundaries(code)):
         raise ValueError('a puzzle phase boundary splits an instruction')
     reader = Cs(CS_ARCH_X86, CS_MODE_32)
     reader.detail = True
@@ -174,82 +189,63 @@ def verify_phase_edges(code):
         if instruction.operands[0].type != X86_OP_IMM:
             raise ValueError('unexpected indirect puzzle branch')
         site, target = instruction.address - ENTRY, instruction.operands[0].imm - ENTRY
-        phase = next((start, size) for start, size in PHASE_LAYOUT
-                     if start <= site < start + size)
-        if not phase[0] <= target < phase[0] + phase[1]:
+        end = next(limit for limit in LOGICAL_BOUNDARIES if limit > site)
+        start = max(limit for limit in LOGICAL_BOUNDARIES if limit <= site)
+        if not start <= target < end:
             edges[site] = target
     if edges != dict(BRANCHES):
         raise ValueError('unexpected or missing cross-phase puzzle edges')
+    for site, opcode in BRANCH_OPCODES.items():
+        if not code.startswith(opcode, site):
+            raise ValueError(f'cross-phase branch opcode changed at {site:#x}')
+
+
+def bind_span(blob, symbol, entry, values):
+    """Require a direct compiler slice, including the original branch operands."""
+    public, first, end, extent = LEAF_CODE_SLICES[symbol]
+    if public in LEAF_SECTION_BRANCHES:
+        raise ValueError('puzzle branches must not be rewritten')
+    # Place the whole compiler context so its selected instructions have
+    # the same relative CALL operands as in the final program.
+    context, fields = bind_leaf_details(blob, public, values,
+                                        address=entry - first, functions=FUNCTIONS)
+    if len(context) != extent or not {first, end}.issubset(instruction_boundaries(context)):
+        raise ValueError('compiler puzzle span has an invalid extent or boundary')
+    code, refs = bind_leaf_details(blob, symbol, values, address=entry, functions=FUNCTIONS)
+    expected = {pos - first: value for pos, value in fields.items() if first <= pos < end}
+    if code != context[first:end] or refs != expected:
+        raise ValueError(f'{symbol} differs from compiler output or fixups')
+    return code, refs
 
 
 def bind_candidate(executable, build):
-    """Bind all three registered production slices and verify original fixups."""
+    """Bind both compiler spans and verify the original bytes and LE fixups."""
     obj_names = [OBJECT_NAMES[symbol] for symbol in PHASES]
-    if obj_names != ['sectpuz', 'puzact', 'sectpuz']:
+    if obj_names != ['puzact', 'sectpuz']:
         raise ValueError(f'unexpected puzzle object registrations: {obj_names}')
-    objects = {name: (build / (name + '.obj')).read_bytes() for name in set(obj_names)}
     pointers = read_le_fixups(executable)['pointers']
     original_image = image(executable)
     loaded_parts, phase_report = [], []
-    for symbol, (start, size) in zip(PHASES, PHASE_LAYOUT):
-        raw, registered_size = LEAVES[symbol]
-        entry = raw - 0x25600
-        if raw != RAW + start or registered_size != size:
-            raise ValueError(f'{symbol} placement/extent differs from the three-phase span')
-        public, compiler_start, compiler_end, _extent = LEAF_CODE_SLICES[symbol]
-        context, _ = bind_leaf_details(objects[OBJECT_NAMES[symbol]], public,
-                                       DATA_OFFSETS, address=ENTRY, functions=FUNCTIONS)
-        if not {compiler_start, compiler_end}.issubset(instruction_boundaries(context)):
-            raise ValueError('compiler puzzle slice splits an instruction')
-        exact, refs = bind_leaf_details(objects[OBJECT_NAMES[symbol]], symbol,
-                                        DATA_OFFSETS, address=entry, functions=FUNCTIONS)
-        if len(exact) != size:
-            raise ValueError(f'{symbol} selected {len(exact)} bytes; expected {size}')
-        reference = executable[raw:raw + size]
-        if exact != reference:
+    for symbol, (start, size) in zip(PHASES, PHASE_LAYOUT, strict=True):
+        if LEAVES[symbol] != (RAW + start, size):
+            raise ValueError(f'{symbol} placement or extent differs')
+        blob = (build / (OBJECT_NAMES[symbol] + '.obj')).read_bytes()
+        entry = ENTRY + start
+        exact, refs = bind_span(blob, symbol, entry, DATA_OFFSETS)
+        if exact != executable[RAW + start:RAW + start + size]:
             raise ValueError(f'{symbol} code slice differs from original executable')
         verify_leaf_relocations(exact, refs, pointers, entry)
-        loaded, _ = bind_leaf_details(objects[OBJECT_NAMES[symbol]], symbol,
-                                      LOADED_DATA, address=entry, functions=FUNCTIONS)
-        loaded_parts.append((start, loaded))
+        loaded, _ = bind_span(blob, symbol, entry, LOADED_DATA)
+        loaded_parts.append(loaded)
         phase_report.append({'symbol': symbol, 'bytes': size, 'le_sites': len(refs)})
 
     full_reference = original_image[ENTRY:ENTRY + SIZE]
-    if len(full_reference) != SIZE:
-        raise ValueError('Original puzzle span is truncated')
-    # Decode both sides of every phase boundary and check every selected
-    # non-CALL cross-phase edge, with no unregistered or missing edges.
-    disassembler = Cs(CS_ARCH_X86, CS_MODE_32)
-    instructions = tuple(disassembler.disasm(full_reference, ENTRY, SIZE))
-    starts = {instruction.address - ENTRY for instruction in instructions}
-    boundaries = {start for start, _size in PHASE_LAYOUT}
-    boundaries.add(SIZE)
-    if not boundaries.issubset(starts | {SIZE}):
-        raise ValueError('a puzzle phase boundary is not an instruction boundary')
-    registered = LEAF_SECTION_BRANCHES['update_level_sector_puzzle_'][2]
-    if set(registered) != {site for site, _target in BRANCHES}:
-        raise ValueError('registered cross-phase branch set differs from the five expected edges')
-    for site, target in BRANCHES:
-        if site not in starts:
-            raise ValueError(f'cross-phase branch at {site:#x} is not an instruction boundary')
-        opcode, compiled_target, _placed_target = LEAF_SECTION_BRANCHES['update_level_sector_puzzle_'][2][site]
-        if full_reference[site:site + len(opcode)] != opcode:
-            raise ValueError(f'cross-phase branch opcode changed at {site:#x}')
-        width = 1 if len(opcode) == 1 else 4
-        end = site + len(opcode) + width
-        displacement = int.from_bytes(full_reference[site + len(opcode):end], 'little', signed=True)
-        if end + displacement != target or target != _placed_target or compiled_target != 0x1db:
-            raise ValueError(f'cross-phase branch target changed at {site:#x}')
-
+    candidate = b''.join(loaded_parts)
     verify_phase_edges(full_reference)
-
-    candidate = bytearray(full_reference)
-    for start, code in loaded_parts:
-        candidate[start:start + len(code)] = code
-    if len(candidate) != SIZE:
-        raise ValueError('assembled puzzle extent differs')
     verify_phase_edges(candidate)
-    return full_reference, bytes(candidate), phase_report
+    if candidate != full_reference:
+        raise ValueError('loaded puzzle bytes differ from original executable')
+    return full_reference, candidate, phase_report
 
 
 def compare_case(memory, reference, candidate, case):
@@ -314,6 +310,24 @@ def negative_controls(memory, reference, candidate):
     return len(rejected)
 
 
+def check_trigger_bounds(memory, reference, candidate):
+    ignored = (5, 0xc06a, 0x20f)
+    key = (3, 0x406a, 0x20f)
+    exit_trigger = (4, 0x4029, 0x224)
+    for count in (0, 99, 100):
+        case = dict(name=f'trigger count {count}', x=0, y=0, clock=0, last=0,
+                    solved=1, triggers=[ignored] * 99 + [key], count=count,
+                    slot_zero=(6, 0x406a, 0x20f))
+        calls, _, _ = compare_case(memory, reference, candidate, case)
+        removals = [arg for name, arg, *_ in calls if name == 'remove_sprite_']
+        if removals != ([3] if count == 100 else []):
+            raise AssertionError('key scan ignored its one-based trigger bounds')
+        case.update(triggers=[ignored] * 99 + [exit_trigger], slot_zero=exit_trigger)
+        _, data, _ = compare_case(memory, reference, candidate, case)
+        if (data[DATA['destination_level']] == 4) != (count == 100):
+            raise AssertionError('exit scan ignored its one-based trigger bounds')
+
+
 def run(executable, build, output):
     if hashlib.sha256(executable).hexdigest() != TARGET_SHA256:
         raise ValueError('unsupported executable')
@@ -322,10 +336,12 @@ def run(executable, build, output):
     test_cases = cases()
     for case in test_cases:
         compare_case(memory, reference, candidate, case)
+    # Matching keys and exits in the unused slot must always be ignored.
+    check_trigger_bounds(memory, reference, candidate)
     result = {'original_bytes': SIZE, 'candidate_bytes': len(candidate),
               'compared_data_bytes': len(memory) - DS - 0x10000,
               'cases': len(test_cases), 'phases': phases,
-              'cross_phase_branches': len(BRANCHES),
+              'trigger_bound_cases': 6, 'cross_phase_branches': len(BRANCHES),
               'negative_controls_rejected': negative_controls(memory, reference, candidate),
               'object_sha256': {name: hashlib.sha256((build / (name + '.obj')).read_bytes()).hexdigest()
                                 for name in sorted({OBJECT_NAMES[symbol] for symbol in PHASES})},

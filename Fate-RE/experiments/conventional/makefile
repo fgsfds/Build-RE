@@ -462,7 +462,7 @@ sprlists.obj : sprlists.c initspr.c insert.c sprchang.c bsprite.h
 krecip.obj : krecip.c
 actstate.obj : actstate.c actstate.h acttempl.h
 svtext.obj : svtext.c svtext.h
-SVHEADERS = svfields.h syncin.h boardini.h actstate.h acttempl.h bsprite.h sprtmpl.h doorreg.h doorrec.h
+SVHEADERS = svfields.h trigger.h syncin.h boardini.h actstate.h acttempl.h bsprite.h sprtmpl.h doorreg.h doorrec.h
 loadslot.obj : svgame.c svtext.h bgeom.h $(SVHEADERS)
     $(CC) svgame.c $(CFLAGS) /dLOAD_GAME /fo=$@
 saveslot.obj : svgame.c svtext.h bgeom.h $(SVHEADERS)

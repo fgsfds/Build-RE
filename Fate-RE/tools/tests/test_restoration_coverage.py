@@ -728,6 +728,26 @@ class CoverageRendering(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'standalone input revision'):
                 restoration_coverage.revised_inputs(source, prior, {**update, **change})
 
+    def test_encounter_revision_requires_the_full_trigger_and_geometry_chain(self):
+        root = restoration_coverage.ROOT / 'tools/data'
+        prior = json.loads((root / 'watcom-encounter-transfer.json').read_bytes())
+        update = json.loads((root / 'watcom-encounter-inputs.json').read_bytes())
+        source = 'src/fate/encounter_spawn.c'
+        result = restoration_coverage.revised_inputs(source, prior, update)
+        self.assertEqual(result['transfers'], prior['transfers'])
+        self.assertEqual(set(result['source_headers']),
+                         {'src/fate/encstate.h', 'src/fate/trigger.h',
+                          'src/engine/bgeom.h', 'src/engine/bsprite.h'})
+        for path in result['source_headers']:
+            missing = {k: v for k, v in update['inputs'].items() if k != path}
+            remaining = sorted(set(update['added_headers']) - {path})
+            for change in (dict(added_headers=remaining),
+                           dict(added_headers=remaining, inputs=missing),
+                           dict(inputs={**update['inputs'], path: '0' * 64})):
+                with self.subTest(path=path, fields=tuple(change)):
+                    with self.assertRaisesRegex(ValueError, 'standalone input revision'):
+                        restoration_coverage.revised_inputs(source, prior, {**update, **change})
+
     def test_inline_transfer_checks_shared_header(self):
         original = Path.read_bytes
         # The video unit now checks vgaport.h during standalone transfers.

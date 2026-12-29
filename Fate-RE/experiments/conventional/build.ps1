@@ -887,6 +887,7 @@ if ($Target -in 'defaults', 'updates') {
             'src/fate/save_game_strings.c' = 'svtext.c'
             'src/fate/svtext.h' = 'svtext.h'
             'src/fate/svfields.h' = 'svfields.h'
+            'src/fate/trigger.h' = 'trigger.h'
             'src/fate/doorreg.h' = 'doorreg.h'
             'src/fate/doorrec.h' = 'doorrec.h'
             'src/fate/sprtmpl.h' = 'sprtmpl.h'
