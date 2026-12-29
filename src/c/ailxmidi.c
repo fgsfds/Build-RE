@@ -2,141 +2,27 @@
 #include <stdlib.h>
 #pragma intrinsic(strcpy, strlen, abs)
 
-typedef struct _SEQUENCE SEQUENCE;
+#include "ailxmidi.h"
 
-typedef struct {
-    char device_name[128];
-    char driver_name[128];
-    unsigned char IO[24];
-} AIL_INI;
-
-typedef struct {
-    void *drvr;
-    unsigned char pad0[4];
-    unsigned char *dst;
-    long timer;
-    unsigned char pad1a[4];
-    long lock_count;
-    SEQUENCE *sequences;
-    long n_sequences;
-    long chan_state[16];
-    SEQUENCE *chan_owner[16];
-    unsigned char pad1b[0x100];
-    long (__cdecl *event_trap)(void *mdi, SEQUENCE *S, long status, long d1, long d2);
-    unsigned char pad1c[4];
-    long msg_cnt;
-    long msg_size;
-    unsigned char pad2[0x20];
-} MDI_DRIVER;
-
-struct _SEQUENCE {
-    MDI_DRIVER *driver;
-    unsigned long status;
-    unsigned char pad0a[4];
-    void *RBRN;
-    void *TIMB;
-    void *EVNT;
-    unsigned char *ICA;
-    void *prefix_callback;
-    void *trigger_callback;
-    void *EOS;
-    long loop_count;
-    long interval_count;
-    unsigned char pad2b[4];
-    long volume;
-    long volume_target;
-    long volume_accum;
-    long volume_period;
-    long tempo_percent;
-    long tempo_target;
-    long tempo_accum;
-    long tempo_period;
-    unsigned char pad4a[4];
-    long beat_count;
-    long measure_count;
-    long time_numerator;
-    long time_step;
-    long beat_accum;
-    long beat_period;
-    unsigned char pad4b[0x1c];
-    long chan_map[16];
-    unsigned char pad5a[4];
-    unsigned char shadow[0xd0];
-    void *event_trap;
-    void *timbre_trap;
-    unsigned char pad6a1[0x1a8];
-    long vol_log[16];
-    unsigned char pad6a2[0x180];
-    long note_count;
-    long note_chan[32];
-    long note_num[32];
-    unsigned char pad6b[0x80];
-    long user_data[8];
-    unsigned char pad7[0x20];
-};
-
-typedef struct {
-    short AX;
-    short BX;
-    short CX;
-    short DX;
-    short SI;
-    short DI;
-} VDI_CALL;
-
-extern void __cdecl AIL_uninstall_driver(void *drvr);
-extern long __cdecl AIL_call_driver(void *drvr, long fn, void *in, void *out);
-extern void *memmove(void *dst, const void *src, unsigned int n);
-extern void __cdecl XMI_init_sequence_state(SEQUENCE *S);
-extern void __cdecl AIL_stop_sequence(SEQUENCE *S);
-extern long __cdecl XMI_read_log(void *ctrl_log, long status, long num);
-extern void * __cdecl AIL_install_driver(void *driver_image, unsigned long n_bytes);
-extern MDI_DRIVER * __cdecl XMI_construct_MDI_driver(void *drvr, void *IO);
-extern void __cdecl XMI_update_volume(SEQUENCE *S);
-extern int __cdecl AIL_read_INI(AIL_INI *INI, char *filename);
-extern MDI_DRIVER * __cdecl AIL_install_MDI_driver_file(char *filename, void *IO);
-extern void __cdecl AIL_lock(void);
-extern void __cdecl AIL_unlock(void);
-extern void __cdecl XMI_send_channel_voice_message(SEQUENCE *S, long status, long d1, long d2, long flag);
-extern void * __cdecl FILE_read(char *filename, void *dest);
-extern unsigned long __cdecl FILE_size(char *filename);
-extern void (*MEM_free)(void *ptr);
-extern void __cdecl AIL_end_sequence(SEQUENCE *S);
-extern void __cdecl AIL_release_timer_handle(long timer);
-extern void __cdecl MEM_free_lock(void *ptr, unsigned long size);
-extern int AIL_preference[];
-extern unsigned char GTL_prefix[];
-extern char AIL_error[];
-extern long __cdecl AIL_lock_channel(MDI_DRIVER *mdi);
-extern void __cdecl XMI_refresh_channel(SEQUENCE *S, long channel);
-extern void __cdecl XMI_MIDI_message(MDI_DRIVER *mdi, long status, long d1, long d2);
-extern long __cdecl AIL_background(void);
-extern void __cdecl AIL_delay(long intervals);
-extern void *memset(void *dst, int c, unsigned int n);
-extern void __cdecl AIL_release_channel(MDI_DRIVER *mdi, long channel);
-
-#pragma pack(1)
-typedef struct {
-    short IO;
-    short IRQ;
-    short DMA_8_bit;
-    short DMA_16_bit;
-    long IO_reserved[4];
-} IO_PARMS;
-
-typedef struct {
-    unsigned char pad[0xc];
-    unsigned long factory_default;
-    unsigned short num_defaults;
-    unsigned char pad2[4];
-    IO_PARMS IO;
-} VDI_HDR;
-#pragma pack()
-
-typedef struct {
-    unsigned char pad[0xc];
-    VDI_HDR *VHDR;
-} AIL_DRIVER;
+void AILXMIDI_start(void) {
+    if (!locked) {
+        VMM_lock_range((void *)AILXMIDI_start, (void *)AILXMIDI_end);
+        VMM_lock(GTL_prefix, 0x80);
+        VMM_lock(&entry, 4);
+        VMM_lock(&S, 4);
+        VMM_lock(&i, 4);
+        VMM_lock(&n, 4);
+        VMM_lock(&sequence_done, 4);
+        VMM_lock(&q, 4);
+        VMM_lock(&t, 4);
+        VMM_lock(&channel, 4);
+        VMM_lock(&status, 4);
+        VMM_lock(&type, 4);
+        VMM_lock(&len, 4);
+        VMM_lock(&ptr, 4);
+        locked = 1;
+    }
+}
 
 long __cdecl XMI_message_size(long status) {
     switch (status & 0xf0) {
@@ -166,7 +52,7 @@ void __cdecl XMI_flush_buffer(MDI_DRIVER *mdi) {
 
 void __cdecl XMI_sysex_message(MDI_DRIVER *mdi, unsigned char *message, unsigned long size) {
     XMI_flush_buffer(mdi);
-    memmove(mdi->dst + 0x100, message, (size > 0x200) ? 0x200 : size);
+    memmove(mdi->dst->messages, message, (size > 0x200) ? 0x200 : size);
     mdi->msg_cnt++;
     XMI_flush_buffer(mdi);
 }
@@ -174,9 +60,11 @@ void __cdecl XMI_sysex_message(MDI_DRIVER *mdi, unsigned char *message, unsigned
 unsigned long __cdecl XMI_read_VLN(unsigned char **ptr) {
     unsigned long val = 0;
     int i = 4;
-    unsigned char c;
+    unsigned long c;
+    /* The DOS reader advances after each read, at most four bytes. */
     do {
-        c = *(*ptr)++;
+        c = **ptr;
+        (*ptr)++;
         val = (val << 7) | (c & 0x7f);
         if (!(c & 0x80)) {
             break;
@@ -191,7 +79,7 @@ unsigned long __cdecl XMI_swap(unsigned long val) {
 
 void __cdecl XMI_rewind_sequence(SEQUENCE *S) {
     XMI_init_sequence_state(S);
-    S->EVNT = (char *)S->TIMB + 8;
+    S->cursor = S->EVNT + 8;
 }
 
 void __cdecl AIL_API_uninstall_MDI_driver(MDI_DRIVER *mdi) {
@@ -239,17 +127,17 @@ long __cdecl AIL_API_sequence_volume(SEQUENCE *S) {
     return S->volume;
 }
 
-void * __cdecl AIL_API_register_event_callback(SEQUENCE *S, void *cb) {
-    void *old;
-    old = S->event_trap;
-    S->event_trap = cb;
+EventTrap __cdecl AIL_API_register_event_callback(MDI_DRIVER *mdi, EventTrap cb) {
+    EventTrap old;
+    old = mdi->event_trap;
+    mdi->event_trap = cb;
     return old;
 }
 
-void * __cdecl AIL_API_register_timbre_callback(SEQUENCE *S, void *cb) {
-    void *old;
-    old = S->timbre_trap;
-    S->timbre_trap = cb;
+TimbreTrap __cdecl AIL_API_register_timbre_callback(MDI_DRIVER *mdi, TimbreTrap cb) {
+    TimbreTrap old;
+    old = mdi->timbre_trap;
+    mdi->timbre_trap = cb;
     return old;
 }
 
@@ -276,9 +164,8 @@ long __cdecl AIL_API_true_sequence_channel(SEQUENCE *S, int channel) {
     if (S == 0) {
         return 0;
     }
-    return S->chan_map[channel] + 1;
+    return S->chan_map[channel - 1] + 1;
 }
-
 
 void * __cdecl AIL_API_register_prefix_callback(SEQUENCE *S, void *cb) {
     void *old;
@@ -324,7 +211,7 @@ long __cdecl AIL_API_controller_value(SEQUENCE *S, long channel, long controller
     if (S == 0) {
         return -1;
     }
-    return XMI_read_log(&S->shadow[0], (channel - 1) | 0xb0, controller_num);
+    return XMI_read_log(&S->shadow, (channel - 1) | 0xb0, controller_num);
 }
 
 void __cdecl AIL_API_end_sequence(SEQUENCE *S) {
@@ -363,7 +250,6 @@ MDI_DRIVER * __cdecl AIL_API_install_MDI_driver_image(void *driver_image, unsign
     return mdi;
 }
 
-
 long __cdecl AIL_API_protect_timbre(MDI_DRIVER *mdi, long bank, long patch) {
     VDI_CALL VDI;
     VDI.CX = (short)((bank << 8) | patch);
@@ -391,14 +277,14 @@ void __cdecl AIL_API_start_sequence(SEQUENCE *S) {
     AIL_stop_sequence(S);
     XMI_init_sequence_state(S);
     S->status = 4;
-    S->EVNT = (unsigned char *)S->TIMB + 8;
+    S->cursor = S->EVNT + 8;
 }
 
 void __cdecl XMI_update_volume(SEQUENCE *S) {
     long i;
     for (i = 0; i < 16; i++) {
-        if (S->vol_log[i] != -1) {
-            XMI_send_channel_voice_message(S, i | 0xb0, 7, S->vol_log[i], 0);
+        if (S->shadow.volume[i] != -1) {
+            XMI_send_channel_voice_message(S, i | 0xb0, 7, S->shadow.volume[i], 0);
         }
     }
 }
@@ -432,7 +318,6 @@ SEQUENCE * __cdecl AIL_API_allocate_sequence_handle(MDI_DRIVER *mdi) {
     AIL_unlock();
     return S;
 }
-
 
 MDI_DRIVER * __cdecl AIL_API_install_MDI_driver_file(char *filename, void *IO) {
     void *image;
@@ -497,7 +382,6 @@ void __cdecl AIL_API_sequence_position(SEQUENCE *S, long *beat_out, long *measur
     S->driver->lock_count--;
 }
 
-
 void __cdecl AIL_API_resume_sequence(SEQUENCE *S) {
     MDI_DRIVER *mdi;
     long i, ch;
@@ -506,12 +390,12 @@ void __cdecl AIL_API_resume_sequence(SEQUENCE *S) {
     }
     mdi = S->driver;
     for (i = 0; i < 16; i++) {
-        if (((long *)((unsigned char *)S + 0x190))[i] >= 64) {
+        if (S->shadow.lock[i] >= 64) {
             ch = AIL_lock_channel(mdi) - 1;
             if (ch == -1) {
                 ch = i;
             }
-            S->chan_map[i + 1] = ch;
+            S->chan_map[i] = ch;
         }
     }
     for (i = 0; i < 16; i++) {
@@ -544,7 +428,6 @@ void __cdecl XMI_flush_channel_notes(SEQUENCE *S, long channel) {
     XMI_flush_buffer(S->driver);
 }
 
-
 void __cdecl XMI_flush_note_queue(SEQUENCE *S) {
     long i, count = 0;
     for (i = 0; i < 32; i++) {
@@ -564,11 +447,11 @@ void __cdecl XMI_flush_note_queue(SEQUENCE *S) {
 void __cdecl XMI_init_sequence_state(SEQUENCE *S) {
     long i;
     for (i = 0; i < 16; i++) {
-        ((long *)((unsigned char *)S + 0x90))[i] = i;
+        S->chan_map[i] = i;
     }
-    memset((unsigned char *)S + 0xd0, -1, 0x440);
+    memset(&S->shadow, -1, sizeof(S->shadow));
     for (i = 0; i < 4; i++) {
-        ((long *)((unsigned char *)S + 0x80))[i] = -1;
+        S->for_count[i] = -1;
     }
     for (i = 0; i < 32; i++) {
         S->note_chan[i] = -1;
@@ -581,7 +464,7 @@ void __cdecl XMI_init_sequence_state(SEQUENCE *S) {
     S->time_step = 0;
     S->time_numerator = 4;
     S->beat_period = 0x7a1200;
-    *(long *)((unsigned char *)S + 0x30) = 0;
+    S->interval_accum = 0;
     S->loop_count = 1;
 }
 
@@ -595,17 +478,17 @@ void __cdecl AIL_API_stop_sequence(SEQUENCE *S) {
     XMI_flush_note_queue(S);
     mdi = S->driver;
     for (i = 0; i < 16; i++) {
-        ch = ((long *)((unsigned char *)S + 0x90))[i];
-        if (((long *)((unsigned char *)S + 0x410))[i] >= 64) {
+        ch = S->chan_map[i];
+        if (S->shadow.sustain[i] >= 64) {
             XMI_MIDI_message(mdi, 0xb0 | ch, 64, 0);
         }
-        if (((long *)((unsigned char *)S + 0x1d0))[i] >= 64) {
+        if (S->shadow.protect[i] >= 64) {
             mdi->chan_state[ch] = 0;
         }
-        if (((long *)((unsigned char *)S + 0x210))[i] >= 64) {
+        if (S->shadow.voice_protect[i] >= 64) {
             XMI_MIDI_message(mdi, 0xb0 | ch, 112, 0);
         }
-        if (((long *)((unsigned char *)S + 0x190))[i] >= 64) {
+        if (S->shadow.lock[i] >= 64) {
             AIL_release_channel(mdi, ch + 1);
         }
     }
@@ -620,67 +503,6 @@ void __cdecl AIL_API_send_sysex_message(MDI_DRIVER *mdi, unsigned char *buffer) 
     len += (unsigned long)(ptr - buffer);
     XMI_sysex_message(mdi, buffer, len);
     mdi->lock_count--;
-}
-
-extern void __cdecl VMM_lock_range(void *p1, void *p2);
-extern void __cdecl VMM_unlock_range(void *p1, void *p2);
-extern void __cdecl VMM_lock(void *p, unsigned long size);
-extern void __cdecl VMM_unlock(void *p, unsigned long size);
-extern int locked;
-extern unsigned char GTL_prefix[0x80];
-extern int entry;
-extern void *S;
-extern int i;
-extern int n;
-extern int sequence_done;
-extern int q;
-extern int t;
-extern int channel;
-extern int status;
-extern int type;
-extern int len;
-extern void *ptr;
-
-void AILXMIDI_end(void);
-
-void AILXMIDI_start(void) {
-    if (!locked) {
-        VMM_lock_range((void *)AILXMIDI_start, (void *)AILXMIDI_end);
-        VMM_lock(GTL_prefix, 0x80);
-        VMM_lock(&entry, 4);
-        VMM_lock(&S, 4);
-        VMM_lock(&i, 4);
-        VMM_lock(&n, 4);
-        VMM_lock(&sequence_done, 4);
-        VMM_lock(&q, 4);
-        VMM_lock(&t, 4);
-        VMM_lock(&channel, 4);
-        VMM_lock(&status, 4);
-        VMM_lock(&type, 4);
-        VMM_lock(&len, 4);
-        VMM_lock(&ptr, 4);
-        locked = 1;
-    }
-}
-
-void AILXMIDI_end(void) {
-    if (locked) {
-        VMM_unlock_range((void *)AILXMIDI_start, (void *)AILXMIDI_end);
-        VMM_unlock(GTL_prefix, 0x80);
-        VMM_unlock(&entry, 4);
-        VMM_unlock(&S, 4);
-        VMM_unlock(&i, 4);
-        VMM_unlock(&n, 4);
-        VMM_unlock(&sequence_done, 4);
-        VMM_unlock(&q, 4);
-        VMM_unlock(&t, 4);
-        VMM_unlock(&channel, 4);
-        VMM_unlock(&status, 4);
-        VMM_unlock(&type, 4);
-        VMM_unlock(&len, 4);
-        VMM_unlock(&ptr, 4);
-        locked = 0;
-    }
 }
 
 void __cdecl AIL_API_set_sequence_volume(SEQUENCE *S, long volume, long milliseconds) {
@@ -703,13 +525,291 @@ void __cdecl AIL_API_set_sequence_volume(SEQUENCE *S, long volume, long millisec
     S->driver->lock_count--;
 }
 
-void __cdecl AIL_API_map_sequence_channel(SEQUENCE *S, int seq_channel, int new_channel)
-{
+void __cdecl AIL_API_map_sequence_channel(SEQUENCE *S, int seq_channel, int new_channel) {
     if (!S) {
         return;
     }
-    S->chan_map[seq_channel] = new_channel - 1;
+    S->chan_map[seq_channel - 1] = new_channel - 1;
     if (S->driver->chan_state[new_channel - 1] == 1 && S->driver->chan_owner[new_channel - 1] != S) {
         S->driver->chan_owner[new_channel - 1] = S;
+    }
+}
+
+void __cdecl XMI_MIDI_message(MDI_DRIVER *mdi, long status, long d1, long d2) {
+    unsigned long size = XMI_message_size(status);
+    if (mdi->msg_size + size > 0x200) {
+        XMI_flush_buffer(mdi);
+    }
+    mdi->dst->messages[mdi->msg_size++] = status & 255;
+    mdi->dst->messages[mdi->msg_size++] = d1 & 255;
+    if (size == 3) {
+        mdi->dst->messages[mdi->msg_size++] = d2 & 255;
+    }
+    mdi->msg_cnt++;
+}
+
+long __cdecl XMI_read_log(ControllerLog *log, long status, long num) {
+    long type = status & 0xf0;
+    long ch = status & 15;
+    switch (type) {
+    case 0xc0: return log->program[ch];
+    case 0xe0: return (long)(((unsigned long)log->bend_high[ch] << 7) | log->bend_low[ch]);
+    case 0xb0:
+        switch (num) {
+        case 110: return log->lock[ch];
+        case 111: return log->protect[ch];
+        case 112: return log->voice_protect[ch];
+        case 114: return log->bank[ch];
+        case 115: return log->indirect[ch];
+        case 119: return log->trigger[ch];
+        case 1: return log->modulation[ch];
+        case 7: return log->volume[ch];
+        case 10: return log->pan[ch];
+        case 11: return log->expression[ch];
+        case 64: return log->sustain[ch];
+        case 91: return log->reverb[ch];
+        case 93: return log->chorus[ch];
+        case 6: return log->data_entry[ch];
+        }
+    }
+    return -1;
+}
+
+void __cdecl XMI_write_log(ControllerLog *log, long status, long d1, long d2) {
+    long type = status & 0xf0;
+    long ch = status & 15;
+    switch (type) {
+    case 0xc0:
+        log->program[ch] = (unsigned char)d1;
+        break;
+    case 0xe0:
+        log->bend_low[ch] = (unsigned char)d1;
+        log->bend_high[ch] = (unsigned char)d2;
+        break;
+    case 0xb0:
+        switch (d1) {
+        case 110: log->lock[ch] = (unsigned char)d2; break;
+        case 111: log->protect[ch] = (unsigned char)d2; break;
+        case 112: log->voice_protect[ch] = (unsigned char)d2; break;
+        case 114: log->bank[ch] = (unsigned char)d2; break;
+        case 115: log->indirect[ch] = (unsigned char)d2; break;
+        case 119: log->trigger[ch] = (unsigned char)d2; break;
+        case 1: log->modulation[ch] = (unsigned char)d2; break;
+        case 7: log->volume[ch] = (unsigned char)d2; break;
+        case 10: log->pan[ch] = (unsigned char)d2; break;
+        case 11: log->expression[ch] = (unsigned char)d2; break;
+        case 64: log->sustain[ch] = (unsigned char)d2; break;
+        case 91: log->reverb[ch] = (unsigned char)d2; break;
+        case 93: log->chorus[ch] = (unsigned char)d2; break;
+        case 6: log->data_entry[ch] = (unsigned char)d2; break;
+        }
+    }
+}
+
+void __cdecl XMI_refresh_channel(SEQUENCE *S, long channel) {
+    if (S->shadow.bank[channel] != -1) {
+        XMI_send_channel_voice_message(S, channel | 0xb0, 114, S->shadow.bank[channel], 0);
+    }
+    if (S->shadow.program[channel] != -1) {
+        XMI_send_channel_voice_message(S, channel | 0xc0, S->shadow.program[channel], 0, 0);
+    }
+    if (S->shadow.bend_high[channel] != -1) {
+        XMI_send_channel_voice_message(S, channel | 0xe0, S->shadow.bend_low[channel], S->shadow.bend_high[channel], 0);
+    }
+    if (S->shadow.protect[channel] != -1) {
+        XMI_send_channel_voice_message(S, channel | 0xb0, 111, S->shadow.protect[channel], 0);
+    }
+    if (S->shadow.voice_protect[channel] != -1) {
+        XMI_send_channel_voice_message(S, channel | 0xb0, 112, S->shadow.voice_protect[channel], 0);
+    }
+    if (S->shadow.modulation[channel] != -1) {
+        XMI_send_channel_voice_message(S, channel | 0xb0, 1, S->shadow.modulation[channel], 0);
+    }
+    if (S->shadow.volume[channel] != -1) {
+        XMI_send_channel_voice_message(S, channel | 0xb0, 7, S->shadow.volume[channel], 0);
+    }
+    if (S->shadow.pan[channel] != -1) {
+        XMI_send_channel_voice_message(S, channel | 0xb0, 10, S->shadow.pan[channel], 0);
+    }
+    if (S->shadow.expression[channel] != -1) {
+        XMI_send_channel_voice_message(S, channel | 0xb0, 11, S->shadow.expression[channel], 0);
+    }
+    if (S->shadow.sustain[channel] != -1) {
+        XMI_send_channel_voice_message(S, channel | 0xb0, 64, S->shadow.sustain[channel], 0);
+    }
+    if (S->shadow.reverb[channel] != -1) {
+        XMI_send_channel_voice_message(S, channel | 0xb0, 91, S->shadow.reverb[channel], 0);
+    }
+    if (S->shadow.chorus[channel] != -1) {
+        XMI_send_channel_voice_message(S, channel | 0xb0, 93, S->shadow.chorus[channel], 0);
+    }
+    if (S->shadow.data_entry[channel] != -1) {
+        XMI_send_channel_voice_message(S, channel | 0xb0, 6, S->shadow.data_entry[channel], 0);
+    }
+}
+
+void __cdecl AIL_API_set_GTL_filename_prefix(const char *prefix) {
+    long i;
+    /* As in the DOS API, the caller supplies a nonempty name that fits. */
+    strcpy((char *)GTL_prefix, prefix);
+    for (i = strlen((char *)GTL_prefix) - 1; i; i--) {
+        if ((int)GTL_prefix[i] == '\\') {
+            if (i == strlen((char *)GTL_prefix) - 1) GTL_prefix[i] = 0;
+            return;
+        }
+        if ((int)GTL_prefix[i] == '.') {
+            GTL_prefix[i] = 0;
+            return;
+        }
+    }
+}
+
+void __cdecl AIL_API_branch_index(SEQUENCE *S, long id) {
+    long count, i;
+    SequenceBranch *branches;
+    if (!S || !S->RBRN) return;
+    /* The chunk header is followed by a native count and packed records. */
+    count = *(short *)(S->RBRN + 8);
+    branches = (SequenceBranch *)(S->RBRN + 10);
+    for (i = 0; i < count; i++) {
+        if (branches[i].id == id) break;
+    }
+    if (i == count) return;
+    S->cursor = S->EVNT + 8 + branches[i].offset;
+    S->interval_count = 0;
+    if (!AIL_preference[14]) {
+        for (i = 0; i < 4; i++) S->for_count[i] = -1;
+    }
+}
+
+void __cdecl AIL_API_set_sequence_tempo(SEQUENCE *S, long tempo, long milliseconds) {
+    if (S == 0) {
+        return;
+    }
+    S->driver->lock_count++;
+    S->tempo_target = tempo;
+    if (S->tempo_percent == S->tempo_target) {
+        S->driver->lock_count--;
+        return;
+    }
+    if (milliseconds == 0) {
+        S->tempo_percent = S->tempo_target;
+    } else {
+        S->tempo_period = (milliseconds * 1000) / abs(S->tempo_percent - S->tempo_target);
+        S->tempo_accum = 0;
+    }
+    S->driver->lock_count--;
+}
+
+long __cdecl XMI_attempt_MDI_detection(MDI_DRIVER *mdi, IO_PARMS *io) {
+    IO_PARMS current = *io;
+    VDI_HDR *header = ((AIL_DRIVER *)mdi->drvr)->VHDR;
+    IO_PARMS *defaults;
+    int i;
+
+    if (header->num_defaults > 0) {
+        defaults = (IO_PARMS *)(((header->factory_default >> 16) << 4) +
+                                (header->factory_default & 0xffff));
+        if ((long)current.IO < 1) current.IO = defaults->IO;
+        if ((long)current.IRQ < 1) current.IRQ = defaults->IRQ;
+        if ((long)current.DMA_8_bit < 1) current.DMA_8_bit = defaults->DMA_8_bit;
+        if ((long)current.DMA_16_bit < 1) current.DMA_16_bit = defaults->DMA_16_bit;
+        for (i = 0; i < 4; i++) {
+            if (current.IO_reserved[i] < 1) current.IO_reserved[i] = defaults->IO_reserved[i];
+        }
+    }
+    ((AIL_DRIVER *)mdi->drvr)->VHDR->IO = current;
+    return AIL_call_driver(mdi->drvr, 0x304, 0, 0);
+}
+
+long __cdecl AIL_API_lock_channel(MDI_DRIVER *mdi) {
+    long i, n, channel = -1, lowest = 0x7fffffffL;
+    SEQUENCE *S;
+
+    mdi->lock_count++;
+    /* Both passes skip percussion (index 9) even with this driver's
+     * narrower allocation range. The second also admits protected channels. */
+    for (i = 8; i >= 1; i--) {
+        if (i == 9 || mdi->chan_state[i] == 1 || mdi->chan_state[i] == 2) continue;
+        if (lowest > mdi->active_notes[i]) {
+            lowest = mdi->active_notes[i];
+            channel = i;
+        }
+    }
+    if (channel == -1) {
+        long j;
+        for (j = 8; j >= 1; j--) {
+            if (j == 9 || mdi->chan_state[j] == 1) continue;
+            if (lowest > mdi->active_notes[j]) {
+                lowest = mdi->active_notes[j];
+                channel = j;
+            }
+        }
+    }
+    if (channel == -1) {
+        mdi->lock_count--;
+        return 0;
+    }
+    XMI_MIDI_message(mdi, channel | 0xb0, 64, 0);
+    S = mdi->sequences;
+    for (n = mdi->n_sequences; n; n--, S++) {
+        if (S->status == 1) continue;
+        for (i = 0; i < 32; i++) {
+            if (S->note_chan[i] != -1 && channel == S->chan_map[S->note_chan[i]]) {
+                XMI_send_channel_voice_message(S, S->note_chan[i] | 0x80, S->note_num[i], 0, 0);
+                S->note_chan[i] = -1;
+            }
+        }
+    }
+    mdi->chan_owner[channel] = 0;
+    mdi->prior_state[channel] = mdi->chan_state[channel];
+    mdi->chan_state[channel] = 1;
+    mdi->prior_user[channel] = mdi->user[channel];
+    mdi->lock_count--;
+    return channel + 1;
+}
+
+void __cdecl AIL_API_release_channel(MDI_DRIVER *mdi, long number) {
+    long i, n;
+    SEQUENCE *S;
+    long channel = number - 1;
+
+    if (mdi->chan_state[channel] != 1) return;
+    mdi->lock_count++;
+    mdi->chan_state[channel] = mdi->prior_state[channel];
+    mdi->user[channel] = mdi->prior_user[channel];
+    XMI_MIDI_message(mdi, channel | 0xb0, 64, 0);
+    for (n = mdi->n_sequences, S = mdi->sequences; n; n--, S++) {
+        if (S->status == 1) continue;
+        for (i = 0; i < 32; i++) {
+            if (S->note_chan[i] != -1 && S->chan_map[S->note_chan[i]] == channel) {
+                XMI_send_channel_voice_message(S, S->note_chan[i] | 0x80, S->note_num[i], 0, 0);
+                S->note_chan[i] = -1;
+            }
+        }
+    }
+    if (mdi->prior_user[channel] && mdi->prior_user[channel]->status != 1) {
+        XMI_refresh_channel(mdi->prior_user[channel], channel);
+    }
+    mdi->lock_count--;
+}
+
+void AILXMIDI_end(void) {
+    if (locked) {
+        VMM_unlock_range((void *)AILXMIDI_start, (void *)AILXMIDI_end);
+        VMM_unlock(GTL_prefix, 0x80);
+        VMM_unlock(&entry, 4);
+        VMM_unlock(&S, 4);
+        VMM_unlock(&i, 4);
+        VMM_unlock(&n, 4);
+        VMM_unlock(&sequence_done, 4);
+        VMM_unlock(&q, 4);
+        VMM_unlock(&t, 4);
+        VMM_unlock(&channel, 4);
+        VMM_unlock(&status, 4);
+        VMM_unlock(&type, 4);
+        VMM_unlock(&len, 4);
+        VMM_unlock(&ptr, 4);
+        locked = 0;
     }
 }

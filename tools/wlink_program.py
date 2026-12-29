@@ -76,6 +76,8 @@ TESTS = {
                "62c30641cc5c90f4cf74bbddc1f8c123b2dbaa40ee98371d6a9e06e9389df26c"),
     "engine_e": ("btest", "Build geometry, tiles, display and rasterizer passed",
                  "0c8800b349615b3c5014382edc58fd3a7449bbd06df364a9d09e61e413ae1068"),
+    "xmidi": ("xmitest", "XMIDI controller and driver state passed",
+              "a19ae2066483fc6d30cb3fc21b141533639831e2741f1c9be03048815f1a6bdd"),
     "hmi": ("hmitest", "HMI configuration passed",
             "e2c869d08293ac0bd40ed01e1abe616446ff3597baa530920548185ed5d69ecf"),
     "cache": ("ctest", "Cache wrap and locks passed",

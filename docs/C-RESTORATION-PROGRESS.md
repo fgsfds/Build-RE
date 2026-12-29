@@ -9,27 +9,27 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 102,901 | 107,668 | 102,114 |
-| ASM to reconstruct | 328,871 | 328,356 | 324,499 |
+| Restored C | 105,843 | 110,610 | 105,056 |
+| ASM to reconstruct | 325,929 | 325,414 | 321,557 |
 | ASM to keep | 15,111 | 15,113 | 15,111 |
-| WMAKE / WLINK | 75,162 | 75,319 | 75,419 |
+| WMAKE / WLINK | 81,751 | 81,908 | 82,008 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **76.661% remains in assembly**
+Across all 1,339,744 instruction bytes, **76.002% remains in assembly**
 including inline code. The retained assembly total includes 815 inline bytes in
 each PowerSlave release and 817 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
-WMAKE / WLINK measures the overlapping share verified by the [thirty
+WMAKE / WLINK measures the overlapping share verified by the [thirty-one
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 2,996 for US retail, 2,997 for Exhumed
-and 2,992 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
+The native relocation counts are 3,046 for US retail, 3,047 for Exhumed
+and 3,042 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
 each have a separate program for every release. The bubble, calendar,
 engine, event, map, object and stream programs each cover two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings).
-Of the 225,900 bytes across the releases, 213,442 also count toward C.
+Of the 245,667 bytes across the releases, 233,209 also count toward C.
 The 12,458 remaining bytes comprise 9,951 bytes of retained Build
 rasterizer assembly, 639 bytes of HMI interrupt helpers,
 1,494 inline engine bytes, 366 inline map bytes, six bytes from Watcom
@@ -70,12 +70,12 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 104,516 | 445,051 | 102,901 |
-| Exhumed EU retail | 109,285 | 449,309 | 107,668 |
-| September 24 modified | 103,729 | 439,915 | 102,114 |
+| PowerSlave US retail | 107,536 | 445,051 | 105,843 |
+| Exhumed EU retail | 112,305 | 449,309 | 110,610 |
+| September 24 modified | 106,749 | 439,915 | 105,056 |
 
 The verifier counts the union of the matched spans. In each release
-800 bytes are tables or alignment. The [inline counts](#inline-assembly)
+878 bytes are tables or alignment. The [inline counts](#inline-assembly)
 vary by release. The README excludes both from C credit and includes
 instructions outside the primary CODE object in its denominator. Recompute
 the intersections when registrations change. Keep compiler hashes and per-unit
@@ -652,6 +652,27 @@ API. The first block type follows the 26-byte VOC header. Pan and pitch
 updates use the original clock, sine table and random-size helper. The
 behavior draws on [PCExhumed sound.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/sound.cpp)
 under [GPL version 2](../licenses/GPL-2.0.txt).
+
+### XMIDI driver
+
+Watcom 10.0 GA with `/4r /s /otexan /bt=dos` matches 58 of the 64
+[AIL XMIDI functions](../src/c/ailxmidi.c) in all three releases. Of
+6,964 matched bytes, 375 are alignment and 6,589 are instructions.
+The [native test](../experiments/conventional/README.md#xmidi-driver)
+links the complete emitted object and checks 50 LE records per release.
+The sequence finder, voice dispatcher, timer service, driver constructor,
+sequence initializer and timbre installer still use assembly.
+
+The [shared layouts](../src/c/ailxmidi.h) separate the 464-byte driver
+from each 1,748-byte sequence. Both event traps live on the driver.
+Public channels start at one. The internal map starts at zero and ends
+immediately before the 1,088-byte controller log. The original branch
+table contains six-byte records after the chunk header and count.
+
+[Lot7P-RE's delta reader](https://github.com/fgsfds/Lot7P-RE/blob/199306b3eaef40f8a57cf07977de16df5079d936/src/c/midi_tracks.c#L41)
+provided a comparison for separating the byte load and cursor advance.
+PowerSlave's [own reader](../src/ailxmidi.s) stops after four bytes,
+even if the continuation bit remains set.
 
 ### CD audio
 

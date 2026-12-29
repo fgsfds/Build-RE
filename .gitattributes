@@ -1,4 +1,6 @@
 # Watcom can retain source line endings in string alignment bytes.
+/src/c/ailxmidi.[ch] text eol=lf
+/experiments/conventional/xmitest.c text eol=lf
 /src/c/keyboard.[ch] text eol=lf
 /experiments/conventional/ktest.c text eol=lf
 /src/c/control.[ch] text eol=lf

@@ -403,3 +403,15 @@ objects.exe: object.obj objtest.obj objects.lnk clib3r.lib
 objsept.exe: object_s.obj objtes_s.obj objsept.lnk clib3r.lib
 objects.exe objsept.exe:
     wlink @$*.lnk
+
+xmiflags = $(cflags) /4r /otexan /i=.
+xmihdr = ailxmidi.h string.h stdlib.h makefile
+
+ailxmidi.obj: ailxmidi.c $(xmihdr)
+    $(cc) $*.c $(xmiflags) /fo=$@
+
+xmitest.obj: xmitest.c $(xmihdr)
+    $(cc) $*.c $(gameflags) /fo=$@
+
+xmidi.exe: ailxmidi.obj xmitest.obj xmidi.lnk clib3r.lib
+    wlink @xmidi.lnk
