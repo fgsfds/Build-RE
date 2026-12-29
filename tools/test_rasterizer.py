@@ -2,10 +2,11 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import code_attribution as attribution
 from coverage_report import object_spans
 import link_enginera as build
 from rdh import OBJECTS, ROOT
-from verify_control import CODE
+from verify_control import CODE, C_CODE_PATCHES
 
 
 class RasterizerTests(unittest.TestCase):
@@ -52,6 +53,30 @@ class RasterizerTests(unittest.TestCase):
                                              self.original)
         with self.assertRaisesRegex(ValueError, "requires NASM"):
             build.verify(None, self.directory, {}, None, collect=lambda *args: None)
+
+    def test_line_setup_inline_instructions(self):
+        code, _, publics, _ = build.qualify_raster(self.original, self.original)
+        offsets = {name: offset for offset, name in publics}
+        for name, total in (("sethlinesizes", 2), ("prosethlinesizes", 4),
+                            ("setuphlineasm4", 3), ("setupvlineasm", 4),
+                            ("prosetupvlineasm", 4)):
+            with self.subTest(name=name):
+                offset = offsets[name + "_"]
+                size, instructions = attribution.LINE_SETUP[name]
+                source = attribution.attribution_source(name)
+                payload = code[offset:offset + size]
+                measure = attribution.line_setup_inline_bytes
+                self.assertFalse(C_CODE_PATCHES.get(name))
+                self.assertEqual(measure(name, source, payload), total)
+                for pos, helper, instruction, _ in instructions:
+                    changed = bytearray(payload)
+                    changed[pos] ^= 1
+                    with self.assertRaisesRegex(ValueError, helper):
+                        measure(name, source, changed)
+                    with self.assertRaisesRegex(ValueError, "assembly"):
+                        measure(name, source.replace(instruction, "nop"), payload)
+                with self.assertRaisesRegex(ValueError, "assembly"):
+                    measure(name, source + '\n#pragma aux extra = 0x90\n', payload)
 
     def test_assembly_ownership_excludes_registered_overlays(self):
         c, asm = build.module_coverage(self.module, CODE)

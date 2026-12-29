@@ -16,27 +16,34 @@ extern volatile unsigned char a_patch_09bf;
 extern volatile unsigned char a_patch_09c2;
 extern volatile unsigned long a_patch_09fa;
 extern volatile unsigned long a_patch_0a39;
+
+#include "vlsetup.h"
+
 void prosetupvlineasm(unsigned char xbits);
-/* ECX is conservative here; the guarded native frame restores it. */
 #pragma aux prosetupvlineasm parm [eax] modify exact [eax ecx]
+
 void prosetupvlineasm(unsigned char xbits)
 {
-    /* DOS/x86 shifts use the low five count bits. */
     unsigned long mask;
-    a_patch_04c8 = (unsigned char)xbits;
-    a_patch_04ee = (unsigned char)xbits;
-    a_patch_09f5 = (unsigned char)xbits;
-    a_patch_0a28 = (unsigned char)xbits;
-    a_patch_0a8b = (unsigned char)xbits;
-    a_patch_0a90 = (unsigned char)xbits;
-    a_patch_0a9e = (unsigned char)(xbits-16);
-    xbits=(unsigned char)(0UL-xbits);
-    a_patch_0a99 = (unsigned char)xbits;
-    a_patch_0957 = (unsigned char)xbits;
-    a_patch_095a = (unsigned char)xbits;
-    a_patch_09bf = (unsigned char)xbits;
-    a_patch_09c2 = (unsigned char)xbits;
-    mask=(1UL<<xbits)-1;
+
+    a_patch_04c8 = xbits;
+    a_patch_04ee = xbits;
+
+    save_count();
+    a_patch_09f5 = xbits;
+    a_patch_0a28 = xbits;
+    a_patch_0a8b = xbits;
+    a_patch_0a90 = xbits;
+    a_patch_0a9e = (unsigned char)(xbits - 16);
+    xbits = (unsigned char)(0UL - xbits);
+    a_patch_0a99 = xbits;
+    a_patch_0957 = xbits;
+    a_patch_095a = xbits;
+    a_patch_09bf = xbits;
+    a_patch_09c2 = xbits;
+
+    mask = mask_shift_left(1UL, xbits) - 1;
     a_patch_09fa = mask;
     a_patch_0a39 = mask;
+    restore_count();
 }

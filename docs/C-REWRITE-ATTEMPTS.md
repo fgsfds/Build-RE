@@ -802,10 +802,6 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   Full C arithmetic, size/speed profiles and a cold rejection tail do not reduce
   total assembly.
   Next isolate pass-local lifetimes; evidence: `work/engine-clip-probe/`.
-- **Renderer shift setup**: keep `setuphlineasm4+2` writable by sethlinesizes
-  and retain x86 five-bit shifts. Byte formals, delayed calculations and an EDX
-  identity reduce guards; profiles and union/bitfield merges do not.
-  Retry count/frame encoding: `work/asm-shift-setup-probe/`.
 - **Sprite/slope setup**: retain live raster fragments after sprite setup RETs
   and slope's signed-integer-to-float FPU rounding. Delayed temporaries and an
   EDI identity recover stores; profiles and packed-byte helpers leave slope

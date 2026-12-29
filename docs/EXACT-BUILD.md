@@ -328,6 +328,16 @@ The [overhead map](../src/draw_overhead_map.c) now compiles without
 substitutions. Its 416 bytes of fixed-point math and absolute value
 instructions still count as inline assembly.
 
+Five line setup routines compile without substitutions. The original
+[A.ASM instructions](../src/enginera/raster.asm) account for 17 retained
+inline bytes. The two horizontal mask paths use x86 shift counts modulo 32.
+The vertical paths save ECX after two shared writes and restore it after
+the last mask write. Their shifts also take the low five count bits. The
+rotate in [setuphlineasm4](../src/setuphlineasm4.c) has a writable count
+at A+0x182, set by [sethlinesizes](../src/sethlinesizes.c). Tests check
+the emitted instructions against A.OBJ. Empty register bindings contribute
+no inline bytes.
+
 The README uses the full source build. Its four source rows partition the
 code-bearing bytes. The WMAKE / WLINK bar overlaps these rows and shows
 the WLINK result, including the rasterizer, DOS services and x87 emulator assembled with NASM.

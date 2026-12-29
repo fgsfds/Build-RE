@@ -68,8 +68,9 @@ furthest_angle furthest_can_see_point game_exit game_input_timer generic_multi_f
 get_inc_angle get_packets get_player_input hit_range_target initialize_hunt_sprites
 is_upwind_of_player is_upwind_of_sprite leave_hunt_droppings leave_hunt_tracks load_scripts
 main move_actor palette_fade pan_3d_sound play_sound playback player_level_setup
-player_step_sound player_touched_sprite predict_movement process_player_input render_hunt_mirrors
-render_hunt_status resize_view script_execute shutdown view write_text_screen xyz_sound
+player_step_sound player_touched_sprite predict_movement process_player_input prosethlinesizes
+prosetupvlineasm render_hunt_mirrors render_hunt_status resize_view script_execute sethlinesizes
+setuphlineasm4 setupvlineasm shutdown view write_text_screen xyz_sound
 """.split())
 RUNTIME_INLINE_TO_KEEP = frozenset("""
 _clse accss chdir chk8087 cmain386 d_getvec d_setvec enterdb getch grownear gtche gtctm hook387 inp inpw intd386 isatt kbhit lseek

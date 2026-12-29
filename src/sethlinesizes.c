@@ -30,32 +30,42 @@ extern volatile unsigned long a_patch_02a6;
 extern volatile unsigned long a_patch_02c5;
 extern volatile unsigned long a_patch_02ed;
 extern volatile unsigned long a_patch_030c;
-void sethlinesizes(unsigned char xbits,unsigned char ybits,unsigned long buffer);
-#pragma aux sethlinesizes parm [eax][ebx][ecx] modify exact [eax ecx edx]
-unsigned long renderer_mask(unsigned long);
-#pragma aux renderer_mask = parm [edx] value [edx] modify exact []
 
-void sethlinesizes(unsigned char xbits,unsigned char ybits,unsigned long buffer)
+/* A.ASM keeps the mask in EDX before reusing CL for the low five
+ * count bits. The two register bindings emit no instructions. */
+unsigned long renderer_mask(unsigned long);
+#pragma aux renderer_mask = parm nomemory [edx] value [edx] modify exact []
+unsigned char horizontal_count(unsigned char);
+#pragma aux horizontal_count = parm nomemory [cl] value [cl] modify exact []
+
+unsigned long mask_shift_right(unsigned long, unsigned char);
+#pragma aux mask_shift_right = "shr edx,cl" parm nomemory [edx] [cl] value [edx] modify exact [edx]
+
+void sethlinesizes(unsigned char xbits, unsigned char ybits, unsigned long buffer);
+#pragma aux sethlinesizes parm [eax][ebx][ecx] modify exact [eax ecx edx]
+
+void sethlinesizes(unsigned char xbits, unsigned char ybits, unsigned long buffer)
 {
-    /* DOS/x86 shifts use the low five count bits. */
     unsigned long mask;
-    a_patch_0252 = (unsigned char)xbits;
-    a_patch_0266 = (unsigned char)xbits;
-    a_patch_0182 = (unsigned char)xbits;
-    xbits=(unsigned char)(0UL-xbits);
-    a_patch_01d9 = (unsigned char)xbits;
-    a_patch_0206 = (unsigned char)xbits;
-    a_patch_0227 = (unsigned char)xbits;
-    a_patch_0364 = (unsigned char)xbits;
-    a_patch_0255 = (unsigned char)xbits;
-    a_patch_01dd = (unsigned char)ybits;
-    a_patch_020a = (unsigned char)ybits;
-    a_patch_022b = (unsigned char)ybits;
-    a_patch_0368 = (unsigned char)ybits;
-    a_patch_02a4 = (unsigned char)ybits;
-    a_patch_02c3 = (unsigned char)ybits;
-    a_patch_02e5 = (unsigned char)ybits;
-    a_patch_030a = (unsigned char)ybits;
+
+    a_patch_0252 = xbits;
+    a_patch_0266 = xbits;
+    a_patch_0182 = xbits;
+    xbits = (unsigned char)(0UL - xbits);
+    a_patch_01d9 = xbits;
+    a_patch_0206 = xbits;
+    a_patch_0227 = xbits;
+    a_patch_0364 = xbits;
+    a_patch_0255 = xbits;
+    a_patch_01dd = ybits;
+    a_patch_020a = ybits;
+    a_patch_022b = ybits;
+    a_patch_0368 = ybits;
+    a_patch_02a4 = ybits;
+    a_patch_02c3 = ybits;
+    a_patch_02e5 = ybits;
+    a_patch_030a = ybits;
+
     a_patch_01e0 = buffer;
     a_patch_020d = buffer;
     a_patch_022e = buffer;
@@ -64,8 +74,10 @@ void sethlinesizes(unsigned char xbits,unsigned char ybits,unsigned long buffer)
     a_patch_0302 = buffer;
     a_patch_0324 = buffer;
     a_patch_036b = buffer;
-    mask=renderer_mask(0xffffffffUL);
-    mask>>=(unsigned char)(xbits-ybits);
+
+    mask = renderer_mask(0xffffffffUL);
+    xbits = horizontal_count(xbits);
+    mask = mask_shift_right(mask, (unsigned char)(xbits - ybits));
     a_patch_02a6 = mask;
     a_patch_02c5 = mask;
     a_patch_02ed = mask;

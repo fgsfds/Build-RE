@@ -617,6 +617,47 @@ def engine_helper_bytes(name, text, payload, patches):
     return len(save) + len(restore)
 
 
+# Compare each emitted instruction with its position in the original A.OBJ.
+# Replacing one instruction per marker build leaves every other byte intact.
+_VLINE_SETUP = (
+    (10, "save_count", "push ecx", b"\x51"),
+    (76, "mask_shift_left", "shl eax,cl", b"\xd3\xe0"),
+    (89, "restore_count", "pop ecx", b"\x59"),
+)
+LINE_SETUP = {
+    "sethlinesizes": (174, ((147, "mask_shift_right", "shr edx,cl", b"\xd3\xea"),)),
+    "prosethlinesizes": (42, (
+        (22, "line_mask_right", "shr eax,cl", b"\xd3\xe8"),
+        (26, "line_mask_left", "shl eax,cl", b"\xd3\xe0"),
+    )),
+    "setuphlineasm4": (50, ((0, "patch_rotate", "rol eax,6", b"\xc1\xc0\x06"),)),
+    "setupvlineasm": (91, _VLINE_SETUP),
+    "prosetupvlineasm": (91, _VLINE_SETUP),
+}
+
+
+def line_setup_inline_bytes(name, text, payload):
+    """Separate A.ASM shifts and register saves from empty register bindings."""
+    size, instructions = LINE_SETUP[name]
+    expected = {helper: op for _, helper, op, _ in instructions}
+    bodies = []
+    for pragma in aux_pragmas(text):
+        head, equal, body = pragma.partition("=")
+        if equal and not body.lstrip().startswith("parm "):
+            bodies.append((head.split()[-1], re.findall(r'"([^"]*)"', body)))
+    if (len(payload) != size or re.search(r"\b(?:__asm|_asm)\b", text)
+            or sorted(bodies) != sorted((key, [op]) for key, op in expected.items())):
+        raise ValueError(f"Unrecognized line setup assembly in {name}")
+    total = 0
+    for offset, helper, _, sequence in instructions:
+        # One prototype and one use in this translation unit.
+        if (len(re.findall(r"\b" + helper + r"\s*\(", text)) != 2
+                or payload[offset:offset + len(sequence)] != sequence):
+            raise ValueError(f"Unexpected {helper} in {name}")
+        total += len(sequence)
+    return total
+
+
 def tree_insert_inline_bytes(text, payload):
     """Two marker builds isolate the ES save and restore at 19 and 51."""
     bodies = re.findall(r"^#pragma aux .*?=.*$", text, re.M)
@@ -894,6 +935,12 @@ def report(executable):
         if re.search(r"\b(?:__asm|_asm)\b", text):
             instruction_body = True
         inline_bytes = 0
+        if name in LINE_SETUP:
+            if replacement_bytes:
+                raise ValueError(f"Unexpected line setup correction in {name}")
+            start = image.file_offset(address)
+            inline_bytes = line_setup_inline_bytes(name, text, blob[start:start + size])
+            instruction_body = False
         if name == "mc_tree_insert":
             if replacement_bytes:
                 raise ValueError("Unexpected correction to the MemCheck insertion wrapper")

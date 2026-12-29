@@ -17976,6 +17976,8 @@ PREMAP_INCLUDES = PREMAP_SOURCES + INPUT_HEADERS + WALL_HEADERS + (("bufclear.h"
 
 
 C_COMPILE_INCLUDE_FILES = {
+    "setupvlineasm": (("vlsetup.h", "vlsetup.h"),),
+    "prosetupvlineasm": (("vlsetup.h", "vlsetup.h"),),
     **{name: CACHE_HEADER for name in (
         "agecache", "allocache", "initcache", "reportandexit", "suckcache",
     )},
@@ -18612,48 +18614,12 @@ C_CODE_PATCHES = {
     'setupdrawslab': (
     ),
 
-    # sethlinesizes: complete-instruction register allocation and branch layout.
-    'sethlinesizes': (
-        (bytes.fromhex("88c1baffffffff28d9d3ea891500000000"),
-         bytes.fromhex("baffffffff88c128d9d3ea891500000000"), {13: 13}, {}, {}),
-    ),
-    # prosethlinesizes: complete-instruction register allocation and branch layout.
-    'prosethlinesizes': (
-        (bytes.fromhex("88c128d9880d0000000083e01f88c1"),
-         bytes.fromhex("89c129d8a200000000"), {6: 5}, {}, {}),
-        (bytes.fromhex("83e11fd3e0a300000000881d00000000f61d00000000c3"),
-         bytes.fromhex("d3e0a300000000f7db881d00000000c3"), {6: 3, 12: 11}, {18: 12}, {}),
-    ),
-    # setupvlineasm: complete-instruction register allocation and branch layout.
-    'setupvlineasm': (
-        (bytes.fromhex("a200000000a200000000a200000000a20000000088c180e910880d00000000"),
-         bytes.fromhex("51a200000000a200000000a200000000a20000000088c480ec10882500000000"), {1: 2, 6: 7, 11: 12, 16: 17, 27: 28}, {}, {}),
-        (bytes.fromhex("8d48ff890d00000000890d00000000"),
-         bytes.fromhex("48a300000000a30000000059"), {5: 2, 11: 7}, {}, {}),
-    ),
-    # prosetupvlineasm: complete-instruction register allocation and branch layout.
-    'prosetupvlineasm': (
-        (bytes.fromhex("a200000000a200000000a200000000a20000000088c180e910880d00000000"),
-         bytes.fromhex("51a200000000a200000000a200000000a20000000088c480ec10882500000000"), {1: 2, 6: 7, 11: 12, 16: 17, 27: 28}, {}, {}),
-        (bytes.fromhex("8d48ff890d00000000890d00000000"),
-         bytes.fromhex("48a300000000a30000000059"), {5: 2, 11: 7}, {}, {}),
-    ),
     # msethlineshift: complete-instruction register allocation and branch layout.
     'msethlineshift': (
     ),
     # tsethlineshift: complete-instruction register allocation and branch layout.
     'tsethlineshift': (
     ),
-    # setuphlineasm4: complete-instruction register allocation and branch layout.
-    'setuphlineasm4': (
-        (bytes.fromhex("5289c2c1e206c1e81a09d0"),
-         bytes.fromhex("c1c006"), {}, {}, {}),
-        (bytes.fromhex("89c230db81e2ff00000009d3"),
-         bytes.fromhex("88c3"), {}, {}, {}),
-        (bytes.fromhex("891d000000005ac3"),
-         bytes.fromhex("891d00000000c3"), {2: 2}, {}, {}),
-    ),
-
     # setvlinebpl: complete-instruction register allocation and branch layout.
     'setvlinebpl': (
     ),
