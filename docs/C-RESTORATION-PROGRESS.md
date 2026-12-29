@@ -5,33 +5,33 @@ The [README](../README.md#restoration) shows progress bars.
 
 <!-- code-attribution:start -->
 
-205 registered C units across both releases.
+206 registered C units across both releases.
 
 | Measure | Retail 1.0 | Update |
 | --- | ---: | ---: |
-| Measured CODE bytes | 642,948 | 632,062 |
-| Restored C instructions | 89,029 (13.847%) | 89,182 (14.110%) |
-| Standalone ASM | 339,493 (52.803%) | 328,452 (51.965%) |
-| Audited inline ASM | 1,771 (0.275%) | 1,773 (0.281%) |
+| Measured CODE bytes | 642,931 | 632,045 |
+| Restored C instructions | 90,636 (14.097%) | 90,789 (14.364%) |
+| Standalone ASM | 339,493 (52.804%) | 328,452 (51.967%) |
+| Audited inline ASM | 1,818 (0.283%) | 1,820 (0.288%) |
 | Unaudited mixed sections charged to ASM | 0 (0.000%) | 0 (0.000%) |
-| Total ASM | 341,264 (53.078%) | 330,225 (52.246%) |
-| ASM to reconstruct | 316,649 (49.250%) | 305,610 (48.351%) |
-| ASM to keep | 24,615 (3.828%) | 24,615 (3.894%) |
+| Total ASM | 341,311 (53.087%) | 330,272 (52.255%) |
+| ASM to reconstruct | 316,696 (49.258%) | 305,657 (48.360%) |
+| ASM to keep | 24,615 (3.829%) | 24,615 (3.895%) |
 | Of which Watcom runtime ASM | 16,179 (2.516%) | 16,179 (2.560%) |
 | Of which standalone AudioLib ASM | 2,279 (0.354%) | 2,279 (0.361%) |
 | Of which retained inline ASM | 411 (0.064%) | 411 (0.065%) |
-| Precompiled CODE | 212,655 (33.075%) | 212,655 (33.645%) |
-| WMAKE / WLINK instructions (overlapping) | 9,043 (1.406%) | 9,043 (1.431%) |
-| ASM as a share of source-owned instructions | 79.310% | 78.736% |
-| Excluded table and padding bytes in audited sections | 9,778 | 9,621 |
-| Active placements | 200 | 201 |
-| Replaced historical sections | 157 | 158 |
-| Placements with audited inline ASM | 64 | 65 |
-| Compiled CODE definitions | 859 | 860 |
+| Precompiled CODE | 210,984 (32.816%) | 210,984 (33.381%) |
+| WMAKE / WLINK instructions (overlapping) | 9,043 (1.407%) | 9,043 (1.431%) |
+| ASM as a share of source-owned instructions | 79.017% | 78.438% |
+| Excluded table and padding bytes in audited sections | 9,795 | 9,638 |
+| Active placements | 201 | 202 |
+| Replaced historical sections | 158 | 159 |
+| Placements with audited inline ASM | 65 | 66 |
+| Compiled CODE definitions | 869 | 870 |
 
 | Precompiled input | Retail CODE bytes | Update CODE bytes |
 | --- | ---: | ---: |
-| `Redneck-Rampage-RE/AUDIO_WF.LIB` | 74,800 | 74,800 |
+| `Redneck-Rampage-RE/AUDIO_WF.LIB` | 73,129 | 73,129 |
 | `Redneck-Rampage-RE/BUILD.LIB` | 119,771 | 119,771 |
 | `Redneck-Rampage-RE/mact/MACT386.LIB` | 13,256 | 13,256 |
 | `watcom-startup.obj` | 743 | 743 |

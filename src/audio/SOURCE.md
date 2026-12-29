@@ -117,6 +117,20 @@ The register union and segment-record declarations now live in [`dosregs.h`](../
 
 ## GF1 records
 
+The ten functions in [GF1SOUND](gf1sound.c) are reconstructed from
+EPB's own object. The 32 pairs of state and control bytes precede the
+two 32-bit timing values. The public frequency divisor and private ramp
+period use different tables indexed by the configured 14 to 32 voices.
+The 128-entry volume curve precedes the hardware clamp to 5..251.
+The driver treats a nonzero state as allocated and additionally tests
+the hardware stop bits when queried. Mode bit 2 selects byte addresses.
+Otherwise the bank is preserved while offsets are converted to words.
+
+The compiled object matches all 1,671 CODE bytes, 76 DATA bytes, 72 BSS
+bytes and 118 fixups. The 17 padding bytes and 47 bytes of FLAGS and
+interrupt instructions are excluded from the 1,607 C bytes. The failure
+return from voice allocation and the normal return each restore FLAGS.
+
 `gf1note1.c` and `gf1pat1.c` reconstruct eight complete routines from
 the EPB objects. The [voice and note declarations](gf1notes.h) follow
 [Deer-RE's GF1NOTE layout](https://github.com/fgsfds/Deer-RE/blob/200c3d4fbae04ed40184060c10b39ac1529376f7/src/audio/gf1note.c).

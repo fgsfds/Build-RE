@@ -30925,5 +30925,602 @@
         }
       }
     }
+  },
+  {
+    "name": "gf1sound",
+    "source": "audio/gf1sound",
+    "flags": "/5r /s /of+ /zl /bt=dos /d1 /otxan",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "b078383931cf8b1dbe3b8f735f198b53ce6634622786315a829e983f28542cbe",
+          "section": 1
+        },
+        "address": 527312,
+        "section": 1,
+        "bindings": {
+          "_sound_init_data": [
+            3,
+            68492
+          ],
+          "_sound_voice_status": [
+            3,
+            2495056
+          ],
+          "_gf1_voices": [
+            3,
+            2504708
+          ],
+          "_pertab": [
+            3,
+            67108
+          ],
+          "_vrperiod": [
+            3,
+            2495120
+          ],
+          "_gf1_freq_divisor": [
+            3,
+            68324
+          ],
+          "_freq_divisor": [
+            3,
+            2495124
+          ],
+          "gf1_enter1_": [
+            1,
+            491551
+          ],
+          "_gf1_page_register": [
+            3,
+            68396
+          ],
+          "outp_": [
+            1,
+            606751
+          ],
+          "_gf1_register_select": [
+            3,
+            68398
+          ],
+          "_gf1_data_high": [
+            3,
+            68402
+          ],
+          "gf1_leave_": [
+            1,
+            491590
+          ],
+          "gf1_delay_": [
+            1,
+            491649
+          ],
+          "_gf1_data_low": [
+            3,
+            68400
+          ],
+          "inpw_": [
+            1,
+            606866
+          ],
+          "_vol_table": [
+            3,
+            67184
+          ],
+          "set_vol_": [
+            1,
+            461968
+          ],
+          "set_pan_": [
+            1,
+            461880
+          ],
+          "outpw_": [
+            1,
+            606875
+          ],
+          "gf1_free_voice_": [
+            1,
+            484980
+          ],
+          "convert_to_16bit_": [
+            1,
+            482992
+          ],
+          "gf1_set_addr_regs_": [
+            1,
+            483112
+          ],
+          "inp_": [
+            1,
+            606761
+          ],
+          "gf1_sound_stop_": [
+            1,
+            462704
+          ],
+          "gf1_allocate_voice_": [
+            1,
+            484636
+          ],
+          "gf1_sound_frequency_": [
+            1,
+            462568
+          ],
+          "gf1_sound_pan_": [
+            1,
+            462496
+          ],
+          "gf1_sound_mode_": [
+            1,
+            462848
+          ],
+          "gf1_sound_volume_": [
+            1,
+            462424
+          ],
+          "@segment:_DATA": [
+            3,
+            67108
+          ],
+          "@segment:_BSS": [
+            3,
+            2495056
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            103
+          ],
+          [
+            104,
+            85
+          ],
+          [
+            192,
+            453
+          ],
+          [
+            648,
+            69
+          ],
+          [
+            720,
+            205
+          ],
+          [
+            928,
+            143
+          ],
+          [
+            1072,
+            257
+          ],
+          [
+            1332,
+            339
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/audio/gf1sound.c": "ed8e95118d35ecce64dabb639ad034f7dbc5253a623b737d29d484db3b219bfa",
+            "src/audio/gf1abi.h": "ebcec405d81806a032493e610c3e1192b56ad3052870bc975c27b864a151b078",
+            "src/audio/gf1drv.h": "b4d0d42a27656c8318b442c00a9275596f08604f05faca49790613b295117dea",
+            "src/audio/gf1lock.h": "f7f79af0bddc9f733feae80ad10bd6aa6b7d34f627a2406e1601eccd4ea3af8a",
+            "src/audio/gf1sys.h": "0c5e81b6235c6b707d96f0f5d22fa62440a11cfa9a17bc07e0157a4480705066"
+          },
+          "declarations": {
+            "src/audio/gf1lock.h:save_flags": "188d22c6eff52cd5b034d1310c8295b98a6407bd75378d23a7c99116fb53cd04",
+            "src/audio/gf1lock.h:restore_flags": "ae844aff62320fde0aeebdc976c5ab46dde1faa4e921d7b8c48fe96eb34ccefe"
+          },
+          "code_sha256": "394deae95faf7517fafc58177cd593c1d1fa35ea5c046cc0be694527a064791a",
+          "ranges": [
+            {
+              "offset": 113,
+              "bytes": "669cfa",
+              "declaration": "src/audio/gf1lock.h:save_flags"
+            },
+            {
+              "offset": 180,
+              "bytes": "669d",
+              "declaration": "src/audio/gf1lock.h:restore_flags"
+            },
+            {
+              "offset": 235,
+              "bytes": "669cfa",
+              "declaration": "src/audio/gf1lock.h:save_flags"
+            },
+            {
+              "offset": 635,
+              "bytes": "669d",
+              "declaration": "src/audio/gf1lock.h:restore_flags"
+            },
+            {
+              "offset": 671,
+              "bytes": "669cfa",
+              "declaration": "src/audio/gf1lock.h:save_flags"
+            },
+            {
+              "offset": 708,
+              "bytes": "669d",
+              "declaration": "src/audio/gf1lock.h:restore_flags"
+            },
+            {
+              "offset": 743,
+              "bytes": "669cfa",
+              "declaration": "src/audio/gf1lock.h:save_flags"
+            },
+            {
+              "offset": 783,
+              "bytes": "669d",
+              "declaration": "src/audio/gf1lock.h:restore_flags"
+            },
+            {
+              "offset": 815,
+              "bytes": "669cfa",
+              "declaration": "src/audio/gf1lock.h:save_flags"
+            },
+            {
+              "offset": 916,
+              "bytes": "669d",
+              "declaration": "src/audio/gf1lock.h:restore_flags"
+            },
+            {
+              "offset": 950,
+              "bytes": "669cfa",
+              "declaration": "src/audio/gf1lock.h:save_flags"
+            },
+            {
+              "offset": 1060,
+              "bytes": "669d",
+              "declaration": "src/audio/gf1lock.h:restore_flags"
+            },
+            {
+              "offset": 1098,
+              "bytes": "669cfa",
+              "declaration": "src/audio/gf1lock.h:save_flags"
+            },
+            {
+              "offset": 1319,
+              "bytes": "669d",
+              "declaration": "src/audio/gf1lock.h:restore_flags"
+            },
+            {
+              "offset": 1353,
+              "bytes": "669cfa",
+              "declaration": "src/audio/gf1lock.h:save_flags"
+            },
+            {
+              "offset": 1433,
+              "bytes": "669d",
+              "declaration": "src/audio/gf1lock.h:restore_flags"
+            },
+            {
+              "offset": 1466,
+              "bytes": "669cfa",
+              "declaration": "src/audio/gf1lock.h:save_flags"
+            },
+            {
+              "offset": 1503,
+              "bytes": "669d",
+              "declaration": "src/audio/gf1lock.h:restore_flags"
+            },
+            {
+              "offset": 1658,
+              "bytes": "669d",
+              "declaration": "src/audio/gf1lock.h:restore_flags"
+            }
+          ]
+        }
+      },
+      "update": {
+        "omf": {
+          "sha256": "b078383931cf8b1dbe3b8f735f198b53ce6634622786315a829e983f28542cbe",
+          "section": 1
+        },
+        "address": 516240,
+        "section": 1,
+        "bindings": {
+          "_sound_init_data": [
+            3,
+            68652
+          ],
+          "_sound_voice_status": [
+            3,
+            3090784
+          ],
+          "_gf1_voices": [
+            3,
+            3100436
+          ],
+          "_pertab": [
+            3,
+            67268
+          ],
+          "_vrperiod": [
+            3,
+            3090848
+          ],
+          "_gf1_freq_divisor": [
+            3,
+            68484
+          ],
+          "_freq_divisor": [
+            3,
+            3090852
+          ],
+          "gf1_enter1_": [
+            1,
+            480479
+          ],
+          "_gf1_page_register": [
+            3,
+            68556
+          ],
+          "outp_": [
+            1,
+            595679
+          ],
+          "_gf1_register_select": [
+            3,
+            68558
+          ],
+          "_gf1_data_high": [
+            3,
+            68562
+          ],
+          "gf1_leave_": [
+            1,
+            480518
+          ],
+          "gf1_delay_": [
+            1,
+            480577
+          ],
+          "_gf1_data_low": [
+            3,
+            68560
+          ],
+          "inpw_": [
+            1,
+            595794
+          ],
+          "_vol_table": [
+            3,
+            67344
+          ],
+          "set_vol_": [
+            1,
+            450896
+          ],
+          "set_pan_": [
+            1,
+            450808
+          ],
+          "outpw_": [
+            1,
+            595803
+          ],
+          "gf1_free_voice_": [
+            1,
+            473908
+          ],
+          "convert_to_16bit_": [
+            1,
+            471920
+          ],
+          "gf1_set_addr_regs_": [
+            1,
+            472040
+          ],
+          "inp_": [
+            1,
+            595689
+          ],
+          "gf1_sound_stop_": [
+            1,
+            451632
+          ],
+          "gf1_allocate_voice_": [
+            1,
+            473564
+          ],
+          "gf1_sound_frequency_": [
+            1,
+            451496
+          ],
+          "gf1_sound_pan_": [
+            1,
+            451424
+          ],
+          "gf1_sound_mode_": [
+            1,
+            451776
+          ],
+          "gf1_sound_volume_": [
+            1,
+            451352
+          ],
+          "@segment:_DATA": [
+            3,
+            67268
+          ],
+          "@segment:_BSS": [
+            3,
+            3090784
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            103
+          ],
+          [
+            104,
+            85
+          ],
+          [
+            192,
+            453
+          ],
+          [
+            648,
+            69
+          ],
+          [
+            720,
+            205
+          ],
+          [
+            928,
+            143
+          ],
+          [
+            1072,
+            257
+          ],
+          [
+            1332,
+            339
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/audio/gf1sound.c": "ed8e95118d35ecce64dabb639ad034f7dbc5253a623b737d29d484db3b219bfa",
+            "src/audio/gf1abi.h": "ebcec405d81806a032493e610c3e1192b56ad3052870bc975c27b864a151b078",
+            "src/audio/gf1drv.h": "b4d0d42a27656c8318b442c00a9275596f08604f05faca49790613b295117dea",
+            "src/audio/gf1lock.h": "f7f79af0bddc9f733feae80ad10bd6aa6b7d34f627a2406e1601eccd4ea3af8a",
+            "src/audio/gf1sys.h": "0c5e81b6235c6b707d96f0f5d22fa62440a11cfa9a17bc07e0157a4480705066"
+          },
+          "declarations": {
+            "src/audio/gf1lock.h:save_flags": "188d22c6eff52cd5b034d1310c8295b98a6407bd75378d23a7c99116fb53cd04",
+            "src/audio/gf1lock.h:restore_flags": "ae844aff62320fde0aeebdc976c5ab46dde1faa4e921d7b8c48fe96eb34ccefe"
+          },
+          "code_sha256": "394deae95faf7517fafc58177cd593c1d1fa35ea5c046cc0be694527a064791a",
+          "ranges": [
+            {
+              "offset": 113,
+              "bytes": "669cfa",
+              "declaration": "src/audio/gf1lock.h:save_flags"
+            },
+            {
+              "offset": 180,
+              "bytes": "669d",
+              "declaration": "src/audio/gf1lock.h:restore_flags"
+            },
+            {
+              "offset": 235,
+              "bytes": "669cfa",
+              "declaration": "src/audio/gf1lock.h:save_flags"
+            },
+            {
+              "offset": 635,
+              "bytes": "669d",
+              "declaration": "src/audio/gf1lock.h:restore_flags"
+            },
+            {
+              "offset": 671,
+              "bytes": "669cfa",
+              "declaration": "src/audio/gf1lock.h:save_flags"
+            },
+            {
+              "offset": 708,
+              "bytes": "669d",
+              "declaration": "src/audio/gf1lock.h:restore_flags"
+            },
+            {
+              "offset": 743,
+              "bytes": "669cfa",
+              "declaration": "src/audio/gf1lock.h:save_flags"
+            },
+            {
+              "offset": 783,
+              "bytes": "669d",
+              "declaration": "src/audio/gf1lock.h:restore_flags"
+            },
+            {
+              "offset": 815,
+              "bytes": "669cfa",
+              "declaration": "src/audio/gf1lock.h:save_flags"
+            },
+            {
+              "offset": 916,
+              "bytes": "669d",
+              "declaration": "src/audio/gf1lock.h:restore_flags"
+            },
+            {
+              "offset": 950,
+              "bytes": "669cfa",
+              "declaration": "src/audio/gf1lock.h:save_flags"
+            },
+            {
+              "offset": 1060,
+              "bytes": "669d",
+              "declaration": "src/audio/gf1lock.h:restore_flags"
+            },
+            {
+              "offset": 1098,
+              "bytes": "669cfa",
+              "declaration": "src/audio/gf1lock.h:save_flags"
+            },
+            {
+              "offset": 1319,
+              "bytes": "669d",
+              "declaration": "src/audio/gf1lock.h:restore_flags"
+            },
+            {
+              "offset": 1353,
+              "bytes": "669cfa",
+              "declaration": "src/audio/gf1lock.h:save_flags"
+            },
+            {
+              "offset": 1433,
+              "bytes": "669d",
+              "declaration": "src/audio/gf1lock.h:restore_flags"
+            },
+            {
+              "offset": 1466,
+              "bytes": "669cfa",
+              "declaration": "src/audio/gf1lock.h:save_flags"
+            },
+            {
+              "offset": 1503,
+              "bytes": "669d",
+              "declaration": "src/audio/gf1lock.h:restore_flags"
+            },
+            {
+              "offset": 1658,
+              "bytes": "669d",
+              "declaration": "src/audio/gf1lock.h:restore_flags"
+            }
+          ]
+        }
+      }
+    }
   }
 ]
