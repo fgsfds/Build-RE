@@ -42,7 +42,7 @@ The native heap uses [hpstate.asm](../src/conventional/hpstate.asm).
 The head and anchor name one pointer. The sentinel's previous pointer
 also names the last free block. Verify that all three initial links target
 the sentinel and that its previous and next links stay inside the
-40-byte record. WLINK places 68 bytes of heap DATA before the 940 bytes
+40-byte record. WLINK places 68 bytes of heap DATA before the 1,504 bytes
 from [gfstate.asm](../src/conventional/gfstate.asm). The interrupt depth
 and 11 callback dwords occupy offsets 824 through 871 within GF1 DATA.
 The next 68 bytes hold 14 zero words, the integer rates `617400 / n`
@@ -89,8 +89,8 @@ and the extra node slot in the engine BSS.
 
 Heap, GF1, argument and file BSS occupy 8, 9,564, 12 and 4 bytes in that
 order. The framed vector wrapper contributes an empty paragraph-aligned
-BSS segment. WLINK starts BSS at 1,952 after four alignment bytes. Engine
-arrays follow at 11,540. The timer wrapper uses the same instructions
+BSS segment. WLINK starts BSS at 2,512, immediately after DATA. Engine
+arrays follow at 12,100. The timer wrapper uses the same instructions
 and calls a distinct GF1 public. Verify CODE padding separately
 from stored DATA and project loader writes relative to each object.
 
@@ -222,7 +222,16 @@ a vibrato counter and one alignment word follow the channels. Check the
 layer operand as a signed displacement of -2 from the layer array. The
 9.5b patch setter stores its six-byte field offset in the binding. The
 10.5 wait routine carries the vibrato-depth offset of 11 in the operand.
-Verify both against the same channel public, applying each offset once.
+The pitch bend routine addresses the word at offset 2. Apply each offset
+once against the same channel public.
+
+After the voice rates, verify 12 rounded Q10 semitone ratios and 127
+truncated millihertz frequencies relative to A440. The two final zero
+dwords cover note 127 and its upper neighbor. WASM splits GF1 DATA at
+offset 1,012, after six frequencies. In CODE, the vibrato tick starts 16
+bytes after the four phase destinations begin. Check those four loader
+writes and the jump's table address against the contribution start.
+Exclude the table and trailing alignment helpers from instruction credit.
 
 The GF1 DMA page ports and adjacent lookup tables share
 [gfdmatab.inc](../src/game/gfdmatab.inc) across all four games and WASM.

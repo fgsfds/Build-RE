@@ -44,9 +44,11 @@ class NativeGF1(unittest.TestCase):
         self.assertEqual(state["_lot7p_voice_interrupt_depth"], 892)
         self.assertEqual(state["_lot7p_voice_callback_words"], 896)
         self.assertEqual(state["_lot7p_gf1_rates"], 940)
-        self.assertEqual(native.HEAP_STATE["_lot7p_heap_clean"], 1952)
-        self.assertEqual(native.HEAP_STATE["_lot7p_errno_value"], 1956)
-        self.assertEqual(state["_lot7p_voice_records"], 1960)
+        self.assertEqual(state["_lot7p_gf1_log_table"], 1008)
+        self.assertEqual(state["_lot7p_gf1_scale_table"], 1056)
+        self.assertEqual(native.HEAP_STATE["_lot7p_heap_clean"], 2512)
+        self.assertEqual(native.HEAP_STATE["_lot7p_errno_value"], 2516)
+        self.assertEqual(state["_lot7p_voice_records"], 2520)
         self.assertEqual(state["_lot7p_timer_control"], state["_lot7p_voice_ports"] + 4)
         self.assertEqual(state["_lot7p_timer_data"], state["_lot7p_voice_ports"] + 6)
         self.assertEqual(state["_lot7p_voice_state"], state["_lot7p_gf1_rates"] + 4)
@@ -73,9 +75,57 @@ class NativeGF1(unittest.TestCase):
         self.assertEqual(native.RT_ZERO, state["_lot7p_vibrato_voice_count"] + 4)
         self.assertEqual(native.IO_ZERO, native.RT_ZERO + 12)
         self.assertEqual(native.ENGINE_BASE, native.IO_ZERO + 4)
-        bad = native.data_state_records("gfstate", gf1.GF_DATA, gf1.GF_BSS, bytes(940), 9564)
+        bad = native.data_state_records("gfstate", gf1.GF_DATA, gf1.GF_BSS, bytes(1504), 9564)
         with self.assertRaises(ValueError):
             gf1.initial_state(module(bad))
+
+    def test_pitch_tables_and_wasm_split(self):
+        asm = Path(__file__).resolve().parents[1] / "src/conventional/gfstate.asm"
+        section = asm.read_text().split("_lot7p_gf1_log_table label dword")[1].split(".data?")[0]
+        words = [int(v) for line in section.splitlines() if line.strip().startswith("dd ")
+                 for v in line.split("dd ")[1].split(";")[0].split(",")]
+        self.assertEqual(words[12+69], 440000)
+        self.assertEqual(words[-3:], [11839821, 0, 0])
+        data = bytearray(pack("<141I", *words))
+        gf1.check_pitch_tables(data)
+        for offset in range(0, len(data), 4):
+            data[offset] ^= 1
+            with self.assertRaises(ValueError, msg=offset):
+                gf1.check_pitch_tables(data)
+            data[offset] ^= 1
+        body = bytes(940) + data
+        records = native.data_state_records("gfstate", gf1.GF_DATA, gf1.GF_BSS, body, 9564)
+        self.assertEqual(records[9:11], [(0xa0, b"\2\0\0" + body[:1012]), (0xa0, b"\2\xf4\3" + body[1012:])])
+        for index in (9, 10):
+            for position in range(3):
+                bad = records.copy()
+                tag, raw = bad[index]
+                bad[index] = (tag, raw[:position] + bytes([raw[position] ^ 1]) + raw[position+1:])
+                with self.assertRaisesRegex(ValueError, "Displaced or truncated"):
+                    gf1.initial_state(module(bad))
+
+    def test_phase_switch_rebases_all_five_code_operands(self):
+        body, bindings, _ = omf.GF1_MODULES[omf.GF1_VIBRATO_TICK]
+        fragment = omf.VibratoFragment(body, bindings)
+        symbols = gf_map()
+        start = symbols["gfvib"]["lot7p_do_note_vibrato_"] - 16
+        self.assertEqual(symbols["gfvib"]["lot7p_do_note_vibrato_end_"], start + 336)
+        fields, _ = gf1.operands(fragment, start, native.GF_STATE, gf1.code_symbols(symbols))
+        code = bytearray(body)
+        for offset, _, value in fields:
+            code[offset:offset+4] = pack("<i", value)
+        targets = ((0, 154), (4, 127), (8, 139), (12, 143), (123, 0))
+        for site, target in targets:
+            code[site:site+4] = pack("<I", start + target)
+        span = native.LinkedSpan(start, bytes(code), fields)
+        self.assertTrue(span.agrees(fragment))
+        self.assertFalse(replace(span, offset=start + 16).agrees(fragment))
+        for site, _ in targets:
+            code[site] ^= 1
+            self.assertFalse(replace(span, code=bytes(code)).agrees(fragment))
+            code[site] ^= 1
+            bad = body[:site] + bytes([body[site] ^ 1]) + body[site+1:]
+            self.assertFalse(span.agrees(replace(fragment, data=bad)))
 
     def test_voice_count_table_and_alignment(self):
         rates = (44100, 41160, 38587, 36317, 34300, 32494, 30870, 29400, 28063, 26843,
@@ -108,6 +158,7 @@ class NativeGF1(unittest.TestCase):
         code[word-3:word+3] = bytes.fromhex("8d400031c0c3")
         sites = [filler, word - 3, word]
         for public in ("callback_store_end", "callback_other_end", "voice_flag_end", "callback_slots_end",
+                       "calculate_vibrato_end", "do_note_vibrato_end", "channel_pitch_bend_end", "scaled_frequency_end",
                        "calculate_frequency_end", "note_voice_handler_end", "note_active_end",
                        "wait_note_voice_end", "stop_note_end", "forget_patch_end",
                        "update_frequency_end", "set_voice_frequency_end", "stop_voice_end",
@@ -236,6 +287,9 @@ class NativeGF1(unittest.TestCase):
                                        (omf.GF1_DISPATCH, 430, "_lot7p_voice_callback_words", 32),
                                        (omf.GF1_MIDI, 67, "_lot7p_voice_callback_words", 36),
                                        (omf.GF1_MIDI, 104, "_lot7p_voice_callback_words", 40),
+                                       (omf.GF1_SCALE_NOTE, 53, "_lot7p_gf1_scale_table", 508),
+                                       (omf.GF1_SCALE_NOTE, 69, "_lot7p_gf1_scale_table", 4),
+                                       (omf.GF1_BEND, 189, "_lot7p_note_channels", 2),
                                        (omf.GF1_NOTE_STATUS, 27, "_lot7p_layer_voices", -2),
                                        (omf.GF1_STOP_NOTE, 64, "_lot7p_layer_voices", -2),
                                        (omf.GF1_STOP_NOTE, 86, "_lot7p_note_voices", 19),

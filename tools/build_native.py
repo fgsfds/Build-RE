@@ -112,6 +112,7 @@ UNITS = {
         "gfavol": "apply_volume", "gfvol": "set_voice_volume",
         "gfwave": "gf1_update_waveform", "gffreq": "update_frequency",
         "gfrate": "set_voice_frequency", "gfhalt": "stop_voice",
+        "gfvcalc": "calculate_vibrato",
         "gfcalc": "calculate_frequency", "gfnstop": "stop_note_voice", "gfnirq": "note_voice_handler",
     }),
     "w105-gf1-loop": ("-5r -mf -s -of+ -ot -or", {
@@ -119,6 +120,7 @@ UNITS = {
         "gfdsp": "process_interrupt", "gfwait": "wait_voice_dma", "gfup": "upload_voice_data",
         "gfrdown": "ramp_down_voices",
         "gfncheck": "note_voice_active", "gfnstat": "note_active", "gfnwait": "wait_note_voice",
+        "gfvib": "do_note_vibrato", "gfbend": "channel_pitch_bend", "gfscale": "scaled_frequency",
         "gfnoff": "stop_note", "gfdrop": "forget_patch", "gfmute": "silence_channel",
     }),
     "w901-loop": ("-4r -ms -fpc -s -or -ol", {

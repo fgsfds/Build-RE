@@ -1492,6 +1492,12 @@ def gf1_note_fields(blob, pages, layout, data_at, key, manifest, image, placed, 
         require_no_intersecting_fixups(pages, page + flag - 48, 48)
         state("STATE_30B0", flag - 48, 2)
     require_no_intersecting_fixups(pages, page + flag, 1)
+    if used.intersection(("STATE_34E8", "STATE_34EC", "STATE_36E4")):
+        # MIDI 69 is A440. The high two dwords are zero, including the
+        # endpoint used when the scaled note is out of range.
+        frequencies = tuple(int(440000 * 2**((i - 69) / 12)) for i in range(127))
+        if struct.unpack_from("<129I", blob, data_at + page + scale) != frequencies + (0, 0):
+            raise ValueError("Wrong GF1 note frequency table")
     require_no_intersecting_fixups(pages, page + active, 4 + 128 + 129 * 4)
     data_reference(blob, pages, data_at, adjust + 67, b"\x80\x3d", flag, 2)
     data_reference(blob, pages, data_at, play + 176, b"\x8b\x1c\x9d", scale, 2)

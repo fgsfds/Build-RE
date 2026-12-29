@@ -9,7 +9,7 @@ import native_gf1 as gf1
 
 from build_c import REPLACEMENTS, extract_compiled, template_bytes
 from build_native import UNITS
-from omf_leaf import (VoiceResetFragment, VoiceIncrementFragment, VoiceFlagFragment,
+from omf_leaf import (VibratoFragment, VoiceResetFragment, VoiceIncrementFragment, VoiceFlagFragment,
                       GF1_DETECT, GF1_MODULES, SUPPORT_EXPORTS, MATH_EXPORTS, MathFragment,
                       INTEGER_WRAPPER_PUBLIC, INTEGER_WRAPPER_SIGNED_PUBLIC, INTEGER_WRAPPER_SIGNED_OFFSET,
                       check_decimal_returns, check_heap_module, check_x87_member,
@@ -238,8 +238,11 @@ def data_state_records(module, data, bss, initial, zero_size, links=()):
         (0x90, b"\0\2" + publics(data)),
         (0x90, b"\0\3" + publics(bss)),
         (0x88, b"\0\xa2\1"),
-        (0xa0, b"\2\0\0" + initial),
     ]
+    cut = gf1.GF_DATA_CUT if module == "gfstate" else len(initial)
+    records.append((0xa0, b"\2\0\0" + initial[:cut]))
+    if module == "gfstate":
+        records.append((0xa0, pack("<BH", 2, cut) + initial[cut:]))
     if links:
         records.append((0x9d, b"".join(bytes((0xe4, site, 0x54, 2)) for site, _ in links)))
     return records + [(0x8a, b"\0")]
@@ -716,7 +719,7 @@ def gf1_port_transfers(fragment, start, symbols):
 
 
 RELOCATABLE = (EngineFragment, EngineExitFragment, Rel32Fragment, Abs32Fragment, Mixed32Fragment, MathFragment,
-               VoiceResetFragment, VoiceIncrementFragment, VoiceFlagFragment)
+               VoiceResetFragment, VoiceIncrementFragment, VoiceFlagFragment, VibratoFragment)
 
 
 @dataclass(frozen=True)
@@ -741,15 +744,24 @@ class LinkedSpan:
             return False
         if len(self.code) != len(fragment) or len(self.operands) != len(fragment.bindings):
             return False
+        template = fragment.data
+        if type(fragment) is VibratoFragment:
+            # CODE owns both the four dispatch destinations and the address
+            # of the table itself. No other bytes move with the contribution.
+            template = bytearray(template)
+            for site, delta in fragment.internal_targets:
+                if template[site:site+4] != pack("<I", delta):
+                    return False
+                template[site:site+4] = pack("<I", self.offset + delta)
         previous = 0
         for (position, symbol, value), binding in zip(self.operands, fragment.bindings):
             relative = type(fragment) is Rel32Fragment or getattr(binding, "kind", "abs32") == "rel32"
             if ((position, symbol) != (binding.offset, binding.symbol)
-                    or self.code[previous:position] != fragment.data[previous:position]
+                    or self.code[previous:position] != template[previous:position]
                     or self.code[position:position+4] != value.to_bytes(4, "little", signed=relative)):
                 return False
             previous = position + 4
-        return self.code[previous:] == fragment.data[previous:]
+        return self.code[previous:] == template[previous:]
 
 
 @dataclass(frozen=True)
@@ -945,6 +957,11 @@ def verify(directory, compiled):
             elif name in gf1.C_MODULES:
                 if entry["symbol"] not in gf1.C_MODULES[name]:
                     raise ValueError("Unexpected GF1 compiler public")
+                if type(fresh) is VibratoFragment:
+                    if name != "gfvib" or entry.get("entry_offset") != 16:
+                        raise ValueError("Displaced GF1 phase table or entry")
+                    start -= 16
+                    code_fixups.extend((start + site, start + delta) for site, delta in fresh.internal_targets)
                 operands, writes = gf1.operands(fresh, start, GF_STATE, gf_targets)
                 fixups.extend(writes)
             elif stem == "audio_list":

@@ -17,6 +17,7 @@ GF_DATA = {
     "_lot7p_voice_value_port": 24, "_lot7p_voice_busy": 28, "_lot7p_dma_page_bytes": 32,
     "_lot7p_voice_init_data": 820, "_lot7p_timer_init_data": 821, "_lot7p_voice_interrupt_depth": 824,
     "_lot7p_voice_callback_words": 828, "_lot7p_gf1_rates": 872, "_lot7p_voice_state": 876,
+    "_lot7p_gf1_log_table": 940, "_lot7p_gf1_scale_table": 988,
 }
 GF_BSS = {
     "_lot7p_voice_records": 0, "_lot7p_voice_runtime_flag_0": 7074, "_lot7p_voice_runtime_flag_1": 7075,
@@ -28,7 +29,8 @@ GF_BSS = {
     "_lot7p_note_voices": 7540, "_lot7p_layer_voices": 8596, "_lot7p_note_status": 8852,
     "_lot7p_note_channels": 8980, "_lot7p_gf1_synth_volume": 9556, "_lot7p_vibrato_voice_count": 9560,
 }
-GF_STORED, GF_ZERO = 940, 9564
+GF_STORED, GF_ZERO = 1504, 9564
+GF_DATA_CUT = 1012   # WASM starts another LEDATA after six frequencies.
 TABLE_SHA256 = "904efa13f318574af13730498c834dddfff916cdd46d4e2a4a01bba8ab1f78af"
 
 
@@ -43,16 +45,31 @@ def check_rates(data):
         raise ValueError("Incorrect GF1 rate table or alignment")
 
 
+def check_pitch_tables(data):
+    # Q10 is rounded. The frequency table truncates at one millihertz,
+    # with two zero entries for interpolation at the upper limit.
+    ratios = [round(1024 * 2**(i / 12)) for i in range(12)]
+    scale = [int(440000 * 2**((i - 69) / 12)) for i in range(127)]
+    if data != pack("<141I", *ratios, *scale, 0, 0):
+        raise ValueError("Incorrect GF1 semitone or note frequency table")
+
+
 def initial_state(blob):
     records = read_legacy_flat_records(blob, ())
-    if len(records) != 11 or records[9][0] != 0xa0 or len(records[9][1]) != GF_STORED + 3:
+    if len(records) != 12:
         raise ValueError("Incomplete GF1 DATA")
-    data = records[9][1][3:]
+    data = b""
+    for (tag, record), end in zip(records[9:11], (GF_DATA_CUT, GF_STORED)):
+        if (tag != 0xa0 or record[:3] != pack("<BH", 2, len(data))
+                or len(record) != end - len(data) + 3):
+            raise ValueError("Displaced or truncated GF1 DATA")
+        data += record[3:]
     ports = (544, 550, 552, 553, 555, 559, 800, 801, 802, 803, 804, 805, 807)
     if (data[:32] != pack("<14HI", *ports, 0, 1) or data[820:872] != bytes(52)
             or sha256(data[32:820]).hexdigest() != TABLE_SHA256):
         raise ValueError("Incorrect GF1 initial ports, flags or lookup tables")
-    check_rates(data[872:])
+    check_rates(data[872:940])
+    check_pitch_tables(data[940:])
     return data
 
 
@@ -135,6 +152,10 @@ def assembly_records(module):
 
 
 C_MODULES = {
+    "gfvcalc": {"lot7p_calculate_vibrato_": 0, "lot7p_calculate_vibrato_end_": 360},
+    "gfvib": {"lot7p_do_note_vibrato_": 16, "lot7p_do_note_vibrato_end_": 336},
+    "gfbend": {"lot7p_channel_pitch_bend_": 0, "lot7p_channel_pitch_bend_end_": 212},
+    "gfscale": {"lot7p_scaled_frequency_": 0, "lot7p_scaled_frequency_end_": 120},
     "gfcalc": {"lot7p_calculate_frequency_": 0, "lot7p_calculate_frequency_end_": 64},
     "gfnstop": {"lot7p_stop_note_voice_": 0},
     "gfnirq": {"lot7p_note_voice_handler_": 0, "lot7p_note_voice_handler_end_": 152},
@@ -201,8 +222,13 @@ def code_symbols(symbols):
     targets = {}
     for module, exports in expected.items():
         owners = symbols.get(module, {})
-        begin = owners.get(next(iter(exports)))
-        if type(begin) is not int or begin < 7 or owners != {k: begin + v for k, v in exports.items()}:
+        first = next(iter(exports))
+        entry = owners.get(first)
+        # do_note_vibrato starts after its four relocated phase targets.
+        if type(entry) is not int or entry < 7 + exports[first]:
+            raise ValueError(f"Missing GF1 entry in {module}")
+        begin = entry - exports[first]
+        if owners != {k: begin + v for k, v in exports.items()}:
             raise ValueError(f"Incorrect GF1 public in {module}")
         targets.update(owners)
     return targets
@@ -240,7 +266,8 @@ def operands(fragment, start, state, targets):
                        "_lot7p_voice_transfer": (0, 2, 4, 8, 12),
                        "_lot7p_voice_callback_words": range(0, 44, 4),
                        "_lot7p_layer_voices": (-2,), "_lot7p_note_voices": (0, 19),
-                       "_lot7p_note_status": (0, 1), "_lot7p_note_channels": (0, 6, 11)}
+                       "_lot7p_note_status": (0, 1), "_lot7p_note_channels": (0, 2, 6, 11),
+                       "_lot7p_gf1_scale_table": (0, 4, 508)}
             # 9.5b normalizes the patch, initializer and installer addends
             # into bindings. The 10.5 objects keep them in the code.
             if name == "_lot7p_note_channels" and binding.symbol_addend == 6:
