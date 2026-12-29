@@ -457,6 +457,53 @@ their respective vendor controls including LE order. These observations
 are specific to this member. Other members and the complete runtime
 order still require independent evidence.
 
+### Zero fill between CODE contributions
+
+The exact build still supplies 30 zero bytes at 15 boundaries. WLINK 10.0
+and 10.5 reproduced all 15 gap lengths in isolated links. These results
+constrain the link order. They do not identify the original order uniquely
+or transfer any bytes to compiler output.
+
+The first column gives the loaded address immediately after the preceding
+contribution. The third gives the alignment of a following OMF segment in
+bytes. For each gap, check the first address divisible by that alignment.
+
+| Start | Zeros | Alignment | Following contribution |
+| --- | ---: | ---: | --- |
+| 0x40b81 | 1 | 2 | [Witchaven WHASM](ADDITIONAL-BUILD-SOURCES.md#tekwar-and-witchaven) |
+| 0x5ff05 | 3 | 4 | `cstrt386` |
+| 0x601df | 1 | 2 | Empty `seg386` before `sprintf` in the source trial |
+| 0x60321 | 1 | 2 | `386inite` from EMU387 |
+| 0x62ddc | 4 | 16 | `__stos` |
+| 0x6439b | 1 | 2 | `dosinite` |
+| 0x64cfb | 1 | 4 | `sostimer` |
+| 0x6700f | 1 | 2 | `stk386` |
+| 0x67571 | 1 | 2 | `find386` |
+| 0x67a41 | 3 | 4 | [Extended zero](../src/runtime/fpu_extended_constants.c) |
+| 0x6ad8d | 1 | 2 | `ini87386` |
+| 0x6bdb7 | 1 | 4 | `mixmix` |
+| 0x6dcfa | 2 | 4 | `mixxfer` |
+| 0x6e78d | 1 | 2 | `error386` |
+| 0x73fe8 | 8 | 16 | Build `A.OBJ` |
+
+In the placement controls, byte-aligned marker objects bracket the tested
+contribution. End the first marker at the same offset modulo 16 as the
+demo, then repeat with its end advanced past the gap. Check the public
+addresses, segment lengths and actual LE bytes. The second placement
+requires no fill. Both [SOS archives](BINARY-DEPENDENCIES.md)
+give the same three results. The extended zero is a placement control
+only. The other 90 bytes of its compiler object belong at 0x69f96.
+
+The [startup object](../experiments/conventional/cstrt386.asm) ends at an
+odd address. Both `sprintf` members permit byte alignment. Linking
+[seg386](../experiments/conventional/seg386.asm) between startup and
+[the formatter](../src/runtime/format_sprintf.c) adds the missing byte.
+Its empty word-aligned `_TEXT` advances the next address. Moving the same
+object before startup or after the formatter removes that byte. Both
+toolchains reproduced these three cases from source. Six other empty
+word-aligned CLIB3R segments also fit. A complete archive extraction and
+map must establish which member actually contributed the alignment.
+
 ### Projectile compiler control
 
 With the [scripts trial](../experiments/conventional/README.md#linked-level-scripts)

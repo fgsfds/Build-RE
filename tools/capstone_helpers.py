@@ -42,8 +42,8 @@ def signature(value):
 
 def linked_ranges(image, pointers, history):
     video, network = VIDEO + RAW_BIAS, MULTI + RAW_BIAS
-    if (sha256(image[video:video+50]).hexdigest() != VIDEO_SHA
-            or pointer_range(pointers, VIDEO-3, 53)):
+    if (image[video-1:video] != bytes(1) or sha256(image[video:video+50]).hexdigest() != VIDEO_SHA
+            or pointer_range(pointers, VIDEO-4, 54)):
         raise ValueError('Fate retrace or DAC code changed')
     member, = [r for r in history['members'] if r['package'] == 'multi' and r['member'] == 'multi.obj']
     if (member['member_sha256'] != donors.WHAVEN['MULTI.OBJ'] or int(member['address'], 0) != MULTI
@@ -93,6 +93,34 @@ def verify_video(witch, tek):
         raise ValueError('Unexpected TekWar ECX control')
 
 
+def verify_video_alignment(witch, replacement):
+    """The two _TEXT contributions match, but their placement constraints differ."""
+    from omf_identity import records
+    from verify_c_leaf import LEAVES, parsed_leaf_object
+
+    def video_code(blob, attributes):
+        # First SEGDEF is public USE32. The high three bits distinguish
+        # byte alignment in WCC386 output from word alignment in WHASM.
+        definition = next((r for r in records(blob) if r[0] in (0x98, 0x99)), None)
+        if not definition or definition[0] != 0x99 or definition[3] != attributes:
+            raise ValueError('Unexpected VGA segment alignment')
+        segments, _, _, _, fields = parsed_leaf_object(blob)
+        text = segments[1]
+        if (text['name'] != '_TEXT' or text['cls'] != 'CODE' or fields
+                or len(text['data']) != 50):
+            raise ValueError('Unexpected VGA segment layout')
+        return text['data']
+
+    code = video_code(witch, 0x49)
+    if code != video_code(replacement, 0x29) or sha256(code).hexdigest() != VIDEO_SHA:
+        raise ValueError('VGA replacement differs from Witchaven')
+    start, size = LEAVES['apply_crush_view_kick_']
+    end = start + size - RAW_BIAS
+    aligned = (end + 1) & ~1
+    if aligned != VIDEO or aligned - end != 1:
+        raise ValueError('Unexpected boundary before VGA retrace')
+
+
 def assemble(tekwar, whaven, wasm):
     dosbox = build.TOOLS / 'inputs/dosbox/DOSBox.exe'
     runner = build.TOOLS / 'inputs/watcom/binw/w32run.exe'
@@ -112,6 +140,7 @@ def assemble(tekwar, whaven, wasm):
         build.run_compiler_batch(stage, units, dosbox)
         witch = donors.checked(stage / 'whasm.obj', donors.WHAVEN['WHASM.OBJ'])
         verify_video(witch, (stage / 'tekasm.obj').read_bytes())
+        return witch
 
 
 def verify_reads(blob, source, match):
@@ -196,8 +225,10 @@ def main():
     verify_reads(obj.read_bytes(), source, match)
     compile_reads(args.build, pragma)
     print('PASS: 8928 MULTI bytes, 623 fields, 16 IN instructions, five Watcom objects')
-    assemble(args.tekwar, args.whaven, args.wasm)
+    witch = assemble(args.tekwar, args.whaven, args.wasm)
+    verify_video_alignment(witch, (args.build / 'vgapal.obj').read_bytes())
     print('PASS: entire WHASM.OBJ, two functions, 50 linked bytes, TekWar ECX control')
+    print('PASS: word-aligned WHASM, byte-aligned vgapal, one separate zero before retrace')
 
 
 if __name__ == '__main__':

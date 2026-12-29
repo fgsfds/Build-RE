@@ -53,7 +53,10 @@ path reproduces the full 212-byte object. Both functions occupy 50 bytes
 at 0x40b82 with no LE fields. The [audit](../tools/capstone_helpers.py)
 credits just 13 retrace bytes and nine DAC bytes as original inline
 assembly. Watcom already emits the other 28 bytes from C. The preceding
-alignment byte is outside the object.
+alignment byte is outside the object. WHASM requests word alignment
+for `_TEXT`. The same 50 bytes in `vgapal.obj` permit byte alignment.
+The [linker controls](HISTORICAL-LINKING.md#zero-fill-between-code-contributions)
+explain why these identical bodies can start at different addresses.
 
 The identical `kinp` in the two games and in Build's `MULTI.C` also
 reproduces all five [network objects](RECONSTRUCTION.md#serial-transmission-and-shutdown).

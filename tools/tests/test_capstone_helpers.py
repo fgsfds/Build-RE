@@ -45,10 +45,10 @@ class OriginalAssembly(unittest.TestCase):
                 helpers.tag([bad], self.image, self.pointers, self.history)
 
     def test_linked_bytes_and_intersecting_pointers(self):
-        for addr in (self.video-3, self.video+49, self.network-3, self.network+helpers.SIZE-1):
+        for addr in (self.video-4, self.video-3, self.video+49, self.network-3, self.network+helpers.SIZE-1):
             with self.subTest(site=addr), self.assertRaises(ValueError):
                 helpers.linked_ranges(self.image, {**self.pointers, addr: 0x10000}, self.history)
-        for addr in (self.video, self.network+1):
+        for addr in (self.video-1, self.video, self.network+1):
             modified = bytearray(self.image)
             modified[addr+helpers.RAW_BIAS] ^= 1
             with self.assertRaises(ValueError):
@@ -56,6 +56,24 @@ class OriginalAssembly(unittest.TestCase):
         self.history['members'][0]['member_sha256'] = helpers.donors.TEKWAR['MULTI.OBJ']
         with self.assertRaisesRegex(ValueError, 'MULTI'):
             helpers.linked_ranges(self.image, self.pointers, self.history)
+
+    def test_same_vga_code_does_not_imply_the_same_alignment(self):
+        from test_match_objects import record
+
+        def member(attributes, code=bytes(50)):
+            return (record(0x96, b'\x05_TEXT\x04CODE') +
+                    record(0x99, bytes([attributes]) + len(code).to_bytes(4, 'little') + b'\x01\x02\x00') +
+                    record(0xa1, b'\x01' + bytes(4) + code))
+
+        word, byte = member(0x49), member(0x29)
+        helpers.verify_video_alignment(word, byte)
+        for donor, local in ((byte, byte), (word, word), (member(0x69), byte), (word, member(0x28))):
+            with self.subTest(), self.assertRaisesRegex(ValueError, 'alignment'):
+                helpers.verify_video_alignment(donor, local)
+        with self.assertRaisesRegex(ValueError, 'layout'):
+            helpers.verify_video_alignment(word, member(0x29, bytes(51)))
+        with self.assertRaisesRegex(ValueError, 'replacement'):
+            helpers.verify_video_alignment(word, member(0x29, bytes(49) + b'!'))
 
     def test_tekwar_is_an_independent_width_control(self):
         labels = ((1, 0, 'asmwaitvrt_'), (1, 23, 'asmsetpalette_'))

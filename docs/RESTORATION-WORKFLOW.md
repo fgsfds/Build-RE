@@ -142,6 +142,8 @@ To verify the VGA and serial evidence, set `$multi` to the pinned Build
 `MULTI.C` and `$wasm` to Watcom 10.5's `binw/wasm.exe`. Use a current
 bundled build and the pinned Capstone wheel. The check runs hidden
 DOSBox twice in separate temporary directories and leaves the build intact.
+It also compares the segment declarations in WHASM and `vgapal.obj`
+and checks that no LE pointer reaches into the preceding zero byte.
 
 ```powershell
 python -B tools/capstone_helpers.py $build $tekwar $whaven $multi $wasm --rekit $rekit
