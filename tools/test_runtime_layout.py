@@ -44,6 +44,19 @@ class RuntimeTests(unittest.TestCase):
         cls.math = dict(link_libraries.members(math.read_bytes()))
         cls.math_rows = runtime.math_placements(layout["math"]["sections"])
 
+    def test_port_intrinsics_match_clib_interfaces(self):
+        for name, opcode in (("inp", "ec"), ("inpw", "66ed"),
+                             ("outp", "ee"), ("outpw", "66ef")):
+            with self.subTest(name=name):
+                source = runtime.source_path(name).read_text(encoding="ascii")
+                self.assertIn(f"#pragma intrinsic({name})", source)
+                code, refs, exports, _ = link_libraries.read_section(self.objects[name], 1)
+                self.assertEqual((exports, refs), ([(0, name + "_")], []))
+                prefix, suffix = ("5289c229c0", "5ac3") if name.startswith("in") else (
+                    "5389c388d089da" if name == "outp" else "5389c389d089da", "5bc3")
+                self.assertEqual(code, bytes.fromhex(prefix + opcode + suffix))
+                self.assertEqual(runtime.inline_bytes(name, source, code), 0)
+
     def test_interrupt_control_from_clib(self):
         entries = {"disable": (0x61e37, b"\xfa\xc3"), "enable": (0x61e39, b"\xfb\xc3")}
         engine = json.loads((ROOT / "tools/data/enginera-bindings.json").read_bytes())["ENGINE"]
@@ -983,7 +996,7 @@ class RuntimeTests(unittest.TestCase):
                 changed[offset] ^= 1
                 with self.subTest(member=n, offset=offset), self.assertRaisesRegex(ValueError, "differ"):
                     runtime.inline_bytes(n, source, changed)
-        self.assertEqual(sum(counts.values()), 686)
+        self.assertEqual(sum(counts.values()), 676)
         self.assertEqual(counts["strcpy"], 28)  # Per member, repeated in the linked image.
         self.assertEqual((counts["grownear"], counts["sbrk386"], counts["enterdb"]), (145, 83, 8))
         self.assertEqual(counts["chk8087"], 18)

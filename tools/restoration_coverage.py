@@ -70,11 +70,12 @@ is_upwind_of_player is_upwind_of_sprite leave_hunt_droppings leave_hunt_tracks l
 main move_actor palette_fade pan_3d_sound play_sound playback player_level_setup
 player_step_sound player_touched_sprite predict_movement process_player_input prosethlinesizes
 prosetupvlineasm render_hunt_mirrors render_hunt_status resize_view script_execute sethlinesizes
-setuphlineasm4 setupvlineasm shutdown view write_text_screen xyz_sound
+setuphlineasm4 setupqrhlineasm4 setupslopevlin setupslopevlin2 setupvlineasm shutdown
+view write_text_screen xyz_sound
 """.split())
 RUNTIME_INLINE_TO_KEEP = frozenset("""
-_clse accss chdir chk8087 cmain386 d_getvec d_setvec enterdb getch grownear gtche gtctm hook387 inp inpw intd386 isatt kbhit lseek
-open outp outpw qread qwrit read sbrk386 segread strcpy unlnk write
+_clse accss chdir chk8087 cmain386 d_getvec d_setvec enterdb getch grownear gtche gtctm hook387 intd386 isatt kbhit lseek
+open qread qwrit read sbrk386 segread strcpy unlnk write
 """.split())
 
 

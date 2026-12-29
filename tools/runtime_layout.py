@@ -375,10 +375,6 @@ INLINE = {
                 1, "508a0a880880f90074118a4a0183c20288480183c00280f90075e658"),),
     "getch": (('"int 21h"', 20, "cd21"),),
     "gtche": (('"int 21h"', 20, "cd21"),),
-    "inp": (('"sub eax,eax" "in al,dx"', 3, "29c0ec"),),
-    "inpw": (('"sub eax,eax" "in ax,dx"', 3, "29c066ed"),),
-    "outp": (('"out dx,al"', 7, "ee"),),
-    "outpw": (('"out dx,ax"', 7, "66ef"),),
 }
 
 

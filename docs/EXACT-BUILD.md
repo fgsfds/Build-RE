@@ -328,15 +328,22 @@ The [overhead map](../src/draw_overhead_map.c) now compiles without
 substitutions. Its 416 bytes of fixed-point math and absolute value
 instructions still count as inline assembly.
 
-Five line setup routines compile without substitutions. The original
-[A.ASM instructions](../src/enginera/raster.asm) account for 17 retained
+Eight line setup routines compile without substitutions. The original
+[A.ASM instructions](../src/enginera/raster.asm) account for 41 retained
 inline bytes. The two horizontal mask paths use x86 shift counts modulo 32.
 The vertical paths save ECX after two shared writes and restore it after
 the last mask write. Their shifts also take the low five count bits. The
 rotate in [setuphlineasm4](../src/setuphlineasm4.c) has a writable count
-at A+0x182, set by [sethlinesizes](../src/sethlinesizes.c). Tests check
-the emitted instructions against A.OBJ. Empty register bindings contribute
-no inline bytes.
+at A+0x182, set by [sethlinesizes](../src/sethlinesizes.c).
+
+The [slope setup helpers](../src/slopeset.h) read the two sizes from AL
+and AH. The one-column path shifts twice. The two-column path shifts and
+rotates to span both ends of the word. These four instructions account
+for eight bytes. The [paired horizontal step](../src/setupqrhlineasm4.c)
+keeps ADD and ADC together and writes both low words before returning
+the high word. Its 16 bytes include the two relocated addresses.
+[Tests](../tools/test_rasterizer.py) check each expansion against A.OBJ.
+Empty register bindings contribute no inline bytes.
 
 The README uses the full source build. Its four source rows partition the
 code-bearing bytes. The WMAKE / WLINK bar overlaps these rows and shows
@@ -349,8 +356,8 @@ The [status page](C-RESTORATION-PROGRESS.md#native-build) reports WMAKE separate
   the original GF1 assembly modules, MACT joystick polling and the measured helpers
   in those source builds. It also includes reviewed game helpers such as
   fixed-point math and buffer operations, the small-model
-  [string copy loop](../src/runtime/strcpy.c) and runtime DOS, stack,
-  port and selector operations selected in
+  [string copy loop](../src/runtime/strcpy.c) and runtime DOS, stack
+  and selector operations selected in
   [the coverage tool](../tools/restoration_coverage.py).
 - **ASM to reconstruct** includes guarded instructions, standalone ranges
   still under review and any unclassified mixed code.

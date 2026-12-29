@@ -59,7 +59,8 @@ class RasterizerTests(unittest.TestCase):
         offsets = {name: offset for offset, name in publics}
         for name, total in (("sethlinesizes", 2), ("prosethlinesizes", 4),
                             ("setuphlineasm4", 3), ("setupvlineasm", 4),
-                            ("prosetupvlineasm", 4)):
+                            ("prosetupvlineasm", 4), ("setupslopevlin", 4),
+                            ("setupslopevlin2", 4), ("setupqrhlineasm4", 16)):
             with self.subTest(name=name):
                 offset = offsets[name + "_"]
                 size, instructions = attribution.LINE_SETUP[name]
@@ -68,13 +69,19 @@ class RasterizerTests(unittest.TestCase):
                 measure = attribution.line_setup_inline_bytes
                 self.assertFalse(C_CODE_PATCHES.get(name))
                 self.assertEqual(measure(name, source, payload), total)
-                for pos, helper, instruction, _ in instructions:
-                    changed = bytearray(payload)
-                    changed[pos] ^= 1
-                    with self.assertRaisesRegex(ValueError, helper):
-                        measure(name, source, changed)
-                    with self.assertRaisesRegex(ValueError, "assembly"):
-                        measure(name, source.replace(instruction, "nop"), payload)
+                for pos, helper, ops, code_bytes in instructions:
+                    for cursor in range(pos, pos + len(code_bytes)):
+                        changed = bytearray(payload)
+                        changed[cursor] ^= 1
+                        with self.assertRaisesRegex(ValueError, helper):
+                            measure(name, source, changed)
+                    for instruction in ops:
+                        with self.assertRaisesRegex(ValueError, "assembly"):
+                            measure(name, source.replace(instruction, "nop"), payload)
+                        with self.assertRaisesRegex(ValueError, "assembly"):
+                            measure(name, source.replace(f'"{instruction}"', f'"{instruction}" 0x90'), payload)
+                    with self.assertRaisesRegex(ValueError, "call count"):
+                        measure(name, source + f"\n{helper}();\n", payload)
                 with self.assertRaisesRegex(ValueError, "assembly"):
                     measure(name, source + '\n#pragma aux extra = 0x90\n', payload)
 

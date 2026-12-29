@@ -1,7 +1,10 @@
-extern unsigned write_port(unsigned, unsigned char);
-#pragma aux write_port = "out dx,al" parm [edx] [al] value [eax] modify exact [eax edx];
+extern int outp(unsigned, int);
+#pragma intrinsic(outp);
 
-unsigned outp(unsigned port, unsigned value)
+unsigned runtime_outp(unsigned port, unsigned value);
+#pragma aux runtime_outp "outp_";
+
+unsigned runtime_outp(unsigned port, unsigned value)
 {
-    return write_port(port, value);
+    return outp(port, (int)value);
 }

@@ -17951,6 +17951,8 @@ PREMAP_INCLUDES = PREMAP_SOURCES + INPUT_HEADERS + WALL_HEADERS + (("bufclear.h"
 
 
 C_COMPILE_INCLUDE_FILES = {
+    "setupslopevlin": (("slopeset.h", "slopeset.h"),),
+    "setupslopevlin2": (("slopeset.h", "slopeset.h"),),
     "setupvlineasm": (("vlsetup.h", "vlsetup.h"),),
     "prosetupvlineasm": (("vlsetup.h", "vlsetup.h"),),
     **{name: CACHE_HEADER for name in (
@@ -18576,38 +18578,11 @@ C_CODE_PATCHES = {
     # setuptvlineasm2: complete-instruction register allocation and branch layout.
     'setuptvlineasm2': (
     ),
-    # setupslopevlin2: complete-instruction register allocation and branch layout.
-    'setupslopevlin2': (
-        (bytes.fromhex("5650891500000000"),
-         bytes.fromhex("891500000000"), {4: 2}, {}, {}),
-        (bytes.fromhex("c1e808a200000000a200000000"),
-         bytes.fromhex("882500000000882500000000"), {4: 2, 9: 8}, {}, {}),
-        (bytes.fromhex("88c20fb6f031c08a042401f0"),
-         bytes.fromhex("ba01000000"), {}, {}, {}),
-        (bytes.fromhex("b80100000080e11fd3e0b92000000029f14883e11f89c6d3e688d180e11fd3e809f0a300000000a30000000083c4045e"),
-         bytes.fromhex("00e1d3e24a88e1d3ca891500000000891500000000"), {35: 11, 40: 17}, {}, {}),
-    ),
-    # setupslopevlin: complete-instruction register allocation and branch layout.
-    'setupslopevlin': (
-        (bytes.fromhex("5389c2891d00000000"),
-         bytes.fromhex("891d00000000"), {5: 2}, {}, {}),
-        (bytes.fromhex("88d1bb0100000080e11fc1e808d3e3"),
-         bytes.fromhex("ba01000000"), {}, {}, {}),
-        (bytes.fromhex("4b80e11fd3e3891d00000000f6d8a20000000028d0a200000000"),
-         bytes.fromhex("d3e24a88e1d3e2891500000000f6dc88250000000028c4882500000000"), {8: 9, 15: 17, 22: 25}, {}, {}),
-        (bytes.fromhex("d91d000000005bc3"),
-         bytes.fromhex("d91d00000000c3"), {2: 2}, {}, {}),
-    ),
     # setuprhlineasm4: complete-instruction register allocation and branch layout.
     'setuprhlineasm4': (
     ),
     # setuprmhlineasm4: complete-instruction register allocation and branch layout.
     'setuprmhlineasm4': (
-    ),
-    # setupqrhlineasm4: complete-instruction register allocation and branch layout.
-    'setupqrhlineasm4': (
-        (bytes.fromhex("89df01db39fb0f92c001c90fb6f801f9"),
-         bytes.fromhex("01db11c9"), {}, {}, {}),
     ),
     # setupdrawslab: complete-instruction register allocation and branch layout.
     'setupdrawslab': (

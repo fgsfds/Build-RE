@@ -29,6 +29,13 @@ Keeping the carriage return slot, character and next pointer live through
 the count update lets Watcom save EBP and load the capacity itself.
 Deer binds its own allocation, error and flush helpers.
 
+The byte and word port routines use the intrinsic wrapper technique from
+EPB-RE's [portbyte.c](https://github.com/fgsfds/EPB-RE/blob/d0774e0f782827b8f163d7dfcee244d9132c5e81/src/runtime/portbyte.c)
+and [portword.c](https://github.com/fgsfds/EPB-RE/blob/d0774e0f782827b8f163d7dfcee244d9132c5e81/src/runtime/portword.c).
+Deer keeps four separate CLIB3R members. The C wrappers export the original
+names and return the intrinsic results. Watcom emits the register saves,
+the input zero extension and the IN or OUT instruction of the required width.
+
 | Fate source | Deer members or declarations |
 | --- | --- |
 | `c_runtime_main.c`, `random.c`, `signed_division.c` | `cmain386`, `rand`, `div` |

@@ -632,43 +632,67 @@ def engine_helper_bytes(name, text, payload, patches):
 
 
 # Compare each emitted instruction with its position in the original A.OBJ.
-# Replacing one instruction per marker build leaves every other byte intact.
+# Each entry records one expansion. Marker builds isolate the instructions
+# within the expansion, including the address operands in double_row_step.
 _VLINE_SETUP = (
-    (10, "save_count", "push ecx", b"\x51"),
-    (76, "mask_shift_left", "shl eax,cl", b"\xd3\xe0"),
-    (89, "restore_count", "pop ecx", b"\x59"),
+    (10, "save_count", ("push ecx",), b"\x51"),
+    (76, "mask_shift_left", ("shl eax,cl",), b"\xd3\xe0"),
+    (89, "restore_count", ("pop ecx",), b"\x59"),
 )
 LINE_SETUP = {
-    "sethlinesizes": (174, ((147, "mask_shift_right", "shr edx,cl", b"\xd3\xea"),)),
+    "sethlinesizes": (174, ((147, "mask_shift_right", ("shr edx,cl",), b"\xd3\xea"),)),
     "prosethlinesizes": (42, (
-        (22, "line_mask_right", "shr eax,cl", b"\xd3\xe8"),
-        (26, "line_mask_left", "shl eax,cl", b"\xd3\xe0"),
+        (22, "line_mask_right", ("shr eax,cl",), b"\xd3\xe8"),
+        (26, "line_mask_left", ("shl eax,cl",), b"\xd3\xe0"),
     )),
-    "setuphlineasm4": (50, ((0, "patch_rotate", "rol eax,6", b"\xc1\xc0\x06"),)),
+    "setuphlineasm4": (50, ((0, "patch_rotate", ("rol eax,6",), b"\xc1\xc0\x06"),)),
     "setupvlineasm": (91, _VLINE_SETUP),
     "prosetupvlineasm": (91, _VLINE_SETUP),
+    "setupslopevlin": (69, (
+        (27, "shift_mask", ("shl edx,cl",), b"\xd3\xe2"),
+        (32, "shift_mask", ("shl edx,cl",), b"\xd3\xe2"),
+    )),
+    "setupslopevlin2": (71, (
+        (51, "shift_mask", ("shl edx,cl",), b"\xd3\xe2"),
+        (56, "rotate_mask", ("ror edx,cl",), b"\xd3\xca"),
+    )),
+    "setupqrhlineasm4": (87, (
+        (28, "double_row_step", ("add ebx,ebx", "adc ecx,ecx",
+                                 "mov dword ptr a_patch_17b8,ebx",
+                                 "mov dword ptr a_patch_17de,ebx"),
+         bytes.fromhex("01db 11c9 891db8170000 891dde170000")),
+    )),
 }
 
 
 def line_setup_inline_bytes(name, text, payload):
-    """Separate A.ASM shifts and register saves from empty register bindings."""
-    size, instructions = LINE_SETUP[name]
-    expected = {helper: op for _, helper, op, _ in instructions}
+    """Check the pragma, calls and linked bytes of every A.ASM expansion."""
+    size, expansions = LINE_SETUP[name]
+    expected = {helper: ops for _, helper, ops, _ in expansions}
     bodies = []
     for pragma in aux_pragmas(text):
         head, equal, body = pragma.partition("=")
-        if equal and not body.lstrip().startswith("parm "):
-            bodies.append((head.split()[-1], re.findall(r'"([^"]*)"', body)))
+        if not equal:
+            continue
+        code = re.split(r"\b(?:parm|value|modify)\b", body, maxsplit=1)[0].strip()
+        if code:
+            if re.sub(r'"[^"]*"', "", code).strip():
+                raise ValueError(f"Unrecognized line setup assembly in {name}")
+            bodies.append((head.split()[-1], tuple(re.findall(r'"([^"]*)"', code))))
     if (len(payload) != size or re.search(r"\b(?:__asm|_asm)\b", text)
-            or sorted(bodies) != sorted((key, [op]) for key, op in expected.items())):
+            or sorted(bodies) != sorted(expected.items())):
         raise ValueError(f"Unrecognized line setup assembly in {name}")
-    total = 0
-    for offset, helper, _, sequence in instructions:
-        # One prototype and one use in this translation unit.
-        if (len(re.findall(r"\b" + helper + r"\s*\(", text)) != 2
+    for helper in expected:
+        calls = sum(key == helper for _, key, _, _ in expansions)
+        if len(re.findall(r"\b" + helper + r"\s*\(", text)) != 1 + calls:
+            raise ValueError(f"Unexpected call count for {helper} in {name}")
+    total = end = 0
+    for offset, helper, ops, sequence in expansions:
+        if (offset < end or ops != expected[helper]
                 or payload[offset:offset + len(sequence)] != sequence):
             raise ValueError(f"Unexpected {helper} in {name}")
         total += len(sequence)
+        end = offset + len(sequence)
     return total
 
 
