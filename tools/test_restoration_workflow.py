@@ -166,9 +166,18 @@ class RestorationTests(unittest.TestCase):
             self.assertEqual(control.C_SYMBOL_BINDINGS[name][key],
                              control.C_SYMBOL_BINDINGS["get_player_input"][key])
         rows = control.C_FRAME_SLOT_PATCHES[name]
-        self.assertEqual(sum(count for _, _, count in rows), 30)
-        self.assertEqual(sum(len(old) * count for old, _, count in rows), 97)
-        before = bytes.fromhex("66837de001")
+        self.assertEqual(sum(count for _, _, count in rows), 20)
+        original = b"".join(old * count for old, _, count in rows)
+        wanted = b"".join(new * count for _, new, count in rows)
+        self.assertEqual(len(original), 66)
+        covered = bytearray(len(original))
+        self.assertEqual(control.apply_c_frame_slots(name, original, (), covered=covered), wanted)
+        self.assertEqual(covered, bytes([1]) * len(original))
+        with self.assertRaisesRegex(ValueError, "Overlapping"):
+            control.apply_c_frame_slots(name, original, (Fixup(
+                segment=1, offset=2, width=4, location=9, relative=False,
+                frame=(1, 2), target=(2, 1), displacement=0),))
+        before = bytes.fromhex("66837de401")
         after = bytes.fromhex("66837de801")
         for result in (after, after[:-1] + b"\x02", b"\x66\x83\x75" + after[3:]):
             with self.subTest(result=result), patch.dict(

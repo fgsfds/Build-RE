@@ -166,8 +166,9 @@ void process_player_input(short snum)
         if (badguy(&sprites[j]) && sprites[j].xrepeat > 24 &&
             klabs(s->z - sprites[j].z) < (84 << 8)) {
             j = getangle(sprites[j].x - p->posx, sprites[j].y - p->posy);
-            p->posxv -= sintable[(j + 512) & 2047] << 4;
-            p->posyv -= sintable[j & 2047] << 4;
+            /* Use the low 32 bits even for negative impulses. */
+            p->posxv -= sintable[(j + 512) & 2047] * 16UL;
+            p->posyv -= sintable[j & 2047] * 16UL;
         }
     }
     s->extra = 32;
@@ -230,7 +231,10 @@ void process_player_input(short snum)
         p->look_ang += 152;
         p->rotscrnang -= 24;
     }
-    j = ksgn(sync[snum].avel);
+    {
+        signed char turn = sync[snum].avel;
+        j = ksgn(turn);
+    }
     if (s->xvel < 32 || p->on_ground == 0 || p->bobcounter == 1024) {
         if ((p->weapon_sway & 2047) > 1120)
             p->weapon_sway -= 96;
@@ -240,8 +244,11 @@ void process_player_input(short snum)
             p->weapon_sway = 1024;
     } else
         p->weapon_sway = p->bobcounter;
-    s->xvel = ksqrt((p->posx - p->bobposx) * (p->posx - p->bobposx) +
-                    (p->posy - p->bobposy) * (p->posy - p->bobposy));
+    {
+        unsigned long dx = (unsigned long)p->posx - p->bobposx;
+        unsigned long dy = (unsigned long)p->posy - p->bobposy;
+        s->xvel = ksqrt(dx * dx + dy * dy);
+    }
     if (p->on_ground)
         p->bobcounter += sprites[p->i].xvel >> 1;
     if (p->cursectnum < 0 || p->cursectnum >= 1024) {
@@ -348,7 +355,7 @@ void process_player_input(short snum)
         p->posyv = 0;
     } else if (sync[snum].avel) {
 
-        tempang = sync[snum].avel << 1;
+        tempang = sync[snum].avel * 2;
         if (psectlotag == 2)
             p->angvel = (tempang - (tempang >> 3)) * sgn(doubvel);
         else
@@ -360,8 +367,8 @@ void process_player_input(short snum)
     if (p->posxv || p->posyv || sync[snum].fvel || sync[snum].svel) {
         p->crack_time = 777;
         p->NotOnWater = 1;
-        p->posxv += (sync[snum].fvel * doubvel) << 6;
-        p->posyv += (sync[snum].svel * doubvel) << 6;
+        p->posxv += sync[snum].fvel * doubvel * 64UL;
+        p->posyv += sync[snum].svel * doubvel * 64UL;
         p->posxv = mulscale(p->posxv, rdnkfriction, 16);
         p->posyv = mulscale(p->posyv, rdnkfriction, 16);
         if (abs(p->posxv) < 2048 && abs(p->posyv) < 2048)
@@ -383,9 +390,12 @@ void process_player_input(short snum)
         updatesector(p->posx, p->posy, &p->cursectnum);
         changespritesect(pi, p->cursectnum);
     } else {
+        long *move_y, *move_x, *move_z;
+
         tempsect = p->cursectnum;
-        j = clipmove(&p->posx, &p->posy, &p->posz, &p->cursectnum, p->posxv, p->posyv, 164,
-                     1024, i, CLIPMASK0);
+        /* Reuse these three addresses if sector hitag 2002 forces a retry. */
+        j = clipmove(move_x = &p->posx, move_y = &p->posy, move_z = &p->posz,
+                     &p->cursectnum, p->posxv, p->posyv, 164, 1024, i, CLIPMASK0);
         if (p->cursectnum >= 0 && p->cursectnum < numsectors &&
             sectors[p->cursectnum].hitag == 2002) {
             FTA(152, &players[myconnectindex]);
@@ -393,8 +403,7 @@ void process_player_input(short snum)
             p->posy = p->oposy;
             p->posz = p->oposz;
             p->cursectnum = tempsect;
-            clipmove(&p->posx, &p->posy, &p->posz, &p->cursectnum, 0, 0, 164, 1024, i,
-                     CLIPMASK0);
+            clipmove(move_x, move_y, move_z, &p->cursectnum, 0, 0, 164, 1024, i, CLIPMASK0);
         }
     }
 

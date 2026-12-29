@@ -355,9 +355,13 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   traced pointer in ECX, the standing height in the outer scope, both sector
   checks and the discarded wall comparison. The sprite and player indices
   stay live across the sound and bait calls. All 61 relocation sites and
-  instruction choices match. Only 30 frame operands differ, covering
-  97 complete instruction bytes. See `work/dec25/gtest583/v0.c` and
-  `work/dec25/gtest592/v0.c`.
+  instruction choices match. Keep the signed turn sample local to the
+  sign test. Assign the coordinate pointers on the first clipmove call
+  and reuse them when the sector hitag is 2002. Declaring Y before X
+  and Z restores five operands. The turn sample restores five more. The 20
+  remaining frame operands cover 66 bytes. Use unsigned products for
+  wrapped velocity and squared distance, and double the signed turn
+  by multiplication to avoid shifting a negative value.
 
 ## Hunting and runtime support
 
