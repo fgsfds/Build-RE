@@ -81,7 +81,7 @@ foreach ($path in $external.Keys) {
     if ($Target -eq 'menus' -and $path -eq 'lib386/math387r.lib') { continue }
     if ($Target -in 'strings', 'numeric' -and $path -like '*.lib') { continue }
     if (($archiveOnly -or $legacyLink) -and $path -notin 'binw/wmake.exe', 'binw/wlib.exe' -and
-        !($Target -in 'slopes', 'geometry', 'collide', 'render', 'updates', 'hmi', 'streams', 'strings', 'numeric', 'menus', 'startup' -and $path -eq 'binw/wasm.exe')) { continue }
+        !(($graphicsTail -or $Target -in 'slopes', 'geometry', 'collide', 'render', 'updates', 'hmi', 'streams', 'strings', 'numeric', 'menus', 'startup') -and $path -eq 'binw/wasm.exe')) { continue }
     Copy-PinnedInput (Join-Path $Watcom $path) $path $external[$path]
 }
 
@@ -1031,6 +1031,11 @@ if ($Tasm) {
 }
 if ($graphicsTail) {
     $sources['src/engine/raster.asm'] = 'raster.asm'
+    $sources['src/runtime/fdfs386.inc'] = 'fdfs386.inc'
+    $sources['src/runtime/grmath.inc'] = 'grmath.inc'
+    $sources['experiments/conventional/fdfs386.asm'] = 'fdfs386.asm'
+    $sources['experiments/conventional/grmath.asm'] = 'grmath.asm'
+    $sources['experiments/conventional/rmath.lst'] = 'rmath.lst'
     $sources['experiments/conventional/rasdata.asm'] = 'rasdata.asm'
     $sources['experiments/conventional/frontail.rsp'] = 'frontail.rsp'
 }
@@ -1177,11 +1182,8 @@ $files = Get-ChildItem -LiteralPath $stage -File | Where-Object { $_.Extension -
 # WCC386 and TASM record local DOS file times in OMF dependency comments.
 # Normalize only these fresh source copies. Incremental edits keep their times.
 $sourceTime = [datetime]::new(2000, 1, 1, 12, 0, 0, [DateTimeKind]::Local)
-if ($Tasm) {
+if ($Target -eq 'render') {
     (Get-Item -LiteralPath (Join-Path $stage 'raster.asm')).LastWriteTime = $sourceTime
-}
-if ($graphicsTail) {
-    (Get-Item -LiteralPath (Join-Path $stage 'rasdata.asm')).LastWriteTime = $sourceTime
 }
 # The DOS build selects short include names. The alternate long forms in
 # those same sources must map to the very same staged files.
@@ -1192,7 +1194,7 @@ if ($Target -in 'palette', 'frontend', 'menus', 'hmi', 'netlink', 'syncplay', 'g
     }
 }
 $includes = @{}
-if ($Target -in 'hmi', 'streams', 'strings', 'numeric', 'menus', 'startup') {
+if ($graphicsTail -or $Target -in 'hmi', 'streams', 'strings', 'numeric', 'menus', 'startup') {
     $assemblyFiles = Get-ChildItem -LiteralPath $stage -File | Where-Object { $_.Extension -in '.asm', '.inc' }
     foreach ($file in $assemblyFiles) {
         $file.LastWriteTime = $sourceTime
@@ -1347,6 +1349,7 @@ if ($isolated) {
             $members += 'setupdat', 'animdefs', 'ksqrt', 'getangle', 'mouse', 'vgapal', 'rtfmove', 'fronthst', 'grownear', 'sbrk386'
             $members += 'fmtsp', 'printfmt', 'prtf'
             if ($legacyLink) { $members += @(Read-ArchiveMembers 'rtgraph') }
+            if ($graphicsTail) { $members += @(Read-ArchiveMembers 'rmath') }
             $objects = @($members | ForEach-Object { "$_.obj" })
         }
         if ($runtimeStartup) {
@@ -1365,6 +1368,7 @@ if ($isolated) {
                 'cstrt386' { 'cstrt386.asm' }
                 { $_ -in 'inirt386', 'find386', 'memalloc', 'argcv386', '_8087386',
                          'seg386', 'crwd386', 'stinit', 'environ', 'error386' } { "$object.asm" }
+                { $_ -in 'grmath', 'fdfs386' } { "$object.asm" }
                 '386inite' { '386inite.asm' }
                 'fchop'    { 'fchop.asm' }
                 'dosinite' { 'dosinite.asm' }
@@ -1485,7 +1489,7 @@ if (Select-String -LiteralPath $log -Pattern '^\s*(warning|(?:fatal )?error)[(!:
     throw "Reported tool diagnostic. Inspect $log"
 }
 if ($Tasm) {
-    $reports = if ($graphicsTail) { 2 } else { 1 }
+    $reports = if ($graphicsTail) { 3 } else { 1 }
     $assembly = Get-Content -LiteralPath $log
     foreach ($kind in 'Error', 'Warning') {
         if (@($assembly -match "^$kind messages:\s+None\s*$").Count -ne $reports) {
@@ -1536,7 +1540,7 @@ $required = switch ($Target) {
                 'hit100.obj', 'inside.obj', 'clipline.obj', 'clbox.obj', 'updsect.obj', 'getangle.obj' }
     'game'    { 'interp.obj', 'intdraw.obj' }
 }
-if ($graphicsTail) { $required += 'frontail.exe', 'frontail.map', 'graster.obj', 'rasdata.obj' }
+if ($graphicsTail) { $required += 'frontail.exe', 'frontail.map', 'graster.obj', 'rasdata.obj', 'rmath.lib' }
 if ($SosLibrary) { $required += 'pcmsos.exe', 'pcmsos.map' }
 foreach ($name in $required) {
     if (!(Get-Item -LiteralPath (Join-Path $stage $name)).Length) { throw "Empty build output $name" }

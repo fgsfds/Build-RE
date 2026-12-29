@@ -18,7 +18,7 @@ The source figures use the **Default (10.5)** build.
 | Restored C | **91.257%** | `█████████████████████▉░░` |
 | ASM to reconstruct | **0.016%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 | ASM to keep | **7.429%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **87.029%** | `████████████████████▉░░░` |
+| WMAKE / WLINK | **87.151%** | `████████████████████▉░░░` |
 | Precompiled libraries | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <details>
@@ -76,8 +76,8 @@ Precompiled libraries supply 0 CODE bytes (0%).
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built 360,857 distinct CODE bytes (87.029%).
-WLINK placed 360,857 of those bytes (87.029% of demo CODE)
+WMAKE built 361,363 distinct CODE bytes (87.151%).
+WLINK placed 361,363 of those bytes (87.151% of demo CODE)
 in isolated DOS/4G executables with native LE relocations.
 The table counts each demo byte once, even when several trials use it.
 
@@ -123,6 +123,7 @@ count once per site. The 801 sites outside CODE are excluded.
 | Process, environment and DOS paths | WLINK | 2,329 | 25 |
 | Startup callbacks, DOS searches and heap blocks | WLINK | 719 | 6 |
 | GRAPH drawing, text, state, palette and video | WLINK | 12,122 | 467 |
+| GRAPH narrowing and arithmetic | WLINK | 506 | 0 |
 | Runtime state and initialization | WLINK | 38 | 3 |
 | Signed division and software conversions | WLINK | 348 | 0 |
 

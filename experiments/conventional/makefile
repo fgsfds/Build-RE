@@ -709,8 +709,17 @@ graster.obj : raster.asm
 rasdata.obj : rasdata.asm
     tasm /ml rasdata.asm
 
-frontail.exe : $(FRONTDEPS) rasdata.obj graster.obj frontail.rsp
-    $(LD) $(GRAPHLIB) @frontail.rsp
+fdfs386.obj : fdfs386.asm fdfs386.inc
+    $(AS) -3r -fo=$@ fdfs386.asm
+
+grmath.obj : grmath.asm grmath.inc
+    tasm /ml grmath.asm
+
+rmath.lib : fdfs386.obj grmath.obj rmath.lst
+    $(AR) $@ /n /b @rmath.lst
+
+frontail.exe : $(FRONTDEPS) rmath.lib rasdata.obj graster.obj frontail.rsp
+    $(LD) library rmath.lib $(GRAPHLIB) @frontail.rsp
 
 # Preserve the cross-function epilogues and switch table alignment.
 menus : menus.exe .SYMBOLIC

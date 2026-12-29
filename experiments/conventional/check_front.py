@@ -236,7 +236,7 @@ if __name__ == '__main__':
         runtime = check_runtime_startup.MEMBERS + check_runtime_heap.MEMBERS + check_runtime_format.MEMBERS
         if results['graphics']:
             runtime += check_runtime_graphics.MEMBERS
-        extra = ('graster', 'rasdata') if results['raster_tail'] else ()
+        extra = ('graster', 'rasdata', 'grmath', 'fdfs386') if results['raster_tail'] else ()
         for unit in (*UNITS, *DIRECT, *DATA, 'fronthst', *extra, *(name for name, _ in runtime)):
             name = unit + '.obj'
             require((args.stage / name).read_bytes() == (args.repeat / name).read_bytes(), f'{name} changed')
@@ -247,6 +247,8 @@ if __name__ == '__main__':
         results['startup_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtstart.lib')
         results['format_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtprint.lib')
         results['heap_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtheap.lib')
+        if results['raster_tail']:
+            results['arithmetic_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rmath.lib')
         if results['graphics']:
             results['graphics_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtgraph.lib')
     print(json.dumps(results, indent=2))

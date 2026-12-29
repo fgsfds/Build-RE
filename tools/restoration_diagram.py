@@ -49,6 +49,7 @@ LINKED = (
     ('GRAPH drawing, text, state, palette and video',
      920 + 1779 + 1383 + 686 + 417 + 251 + 713 + 559 + 986 + 202 + 134 + 177 + 602 + 18 + 448 + 1611 + 654 + 389 + 193,
      17 + 73 + 39 + 35 + 9 + 16 + 17 + 25 + 44 + 17 + 9 + 12 + 32 + 2 + 1 + 92 + 4 + 18 + 5),
+    ('GRAPH narrowing and arithmetic', 76 + 430, 0),
     ('Runtime state and initialization', 38, 3),
     ('Signed division and software conversions', 56 + 60 + 72 + 43 + 17 + 86 + 14, 0),
 )

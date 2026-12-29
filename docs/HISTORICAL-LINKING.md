@@ -1115,6 +1115,25 @@ ordered fixups. The raw object streams differ in declaration record
 boundaries. This evidence identifies the linked code and leaves the
 original compiler version open.
 
+The optional [raster link](../experiments/conventional/README.md#graphics-and-raster-alignment)
+replaces two more GRAPH members using [rmath.lib](../experiments/conventional/rmath.lst).
+WASM 10.5 matches the register encodings and word alignment of
+[the 76-byte conversion](../src/runtime/fdfs386.inc). TASM 3.1 matches
+[the 430-byte arithmetic member](../src/runtime/grmath.inc) with a
+six-byte conditional jump and a full-width carry immediate. The same
+instruction bodies still supply the flat control for the exact build.
+Its existing C contributions and ownership totals remain unchanged.
+
+GRMATH in the vendor library uses a MetaWare 80386 comment to mark
+32-bit offsets. TASM's Phar Lap mode gave the same instruction bytes,
+but WLINK 10.0 placed them in another LE object with 16-bit fields.
+Standard USE32 OMF puts them in the shared graphics segment. All seven
+ordered rel32 jumps agree with the vendor records. Three target the
+underflow handler. Overflow and division by zero share the other
+handler. Both front-end images keep their previous hashes. The paired
+trial now supplies 35 of 59 selected GRAPH members from source. The
+other 24 still come from the historical library in that trial.
+
 In the earlier 10.5 trial the four-member archive supplied three. The
 10.5 library requested its additional `_SetRows_` entry and supplied
 its own text-row member. That mixed image changed, so the bundled

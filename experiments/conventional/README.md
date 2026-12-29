@@ -1676,6 +1676,15 @@ $b = .\experiments\conventional\build.ps1 -Watcom $watcom -Target frontend -Watc
 python experiments/conventional/check_front.py $a $rekit --raster-tail --reference work/reference.exe --controls work/restoration-build --repeat $b
 ```
 
+The second link also builds [rmath.lib](rmath.lst) with WLIB. WASM
+assembles [the narrowing helper](fdfs386.asm) and TASM assembles
+[the arithmetic entries](grmath.asm). Their shared sources also feed
+the exact build. The [arithmetic check](check_graph_math.py) compares
+the five public entries, all seven jumps and their two distinct targets
+with the original library and the demo. WLINK must select the two
+source members in place of FDFS386 and GRMATH. The 33 C members remain
+in [rtgraph.lib](rtgraph.lst).
+
 Use matching-decomp 2.5.258 or later for named BSS segments. The
 [check](check_front_tail.py) runs automatically when `frontail.exe`
 exists. `--raster-tail` also rejects a missing companion. This trial

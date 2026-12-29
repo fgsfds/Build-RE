@@ -1,6 +1,7 @@
 """Verify the real GRAPH to A.ASM boundary in the optional paired front-end link."""
 import re
 
+import check_graph_math
 from check_raster import RASTER, check_raster_fields
 from verify import report, require
 
@@ -60,8 +61,12 @@ def verify(stage, rekit, reference, front_le):
     expected = modules.findall((stage / 'front.map').read_text('ascii'))
     at = next(i for i, row in enumerate(expected) if row.startswith('fronthst.obj(')) + 1
     expected[at:at] = ['rasdata.obj(rasdata.asm)', 'graster.obj(raster.asm)']
+    first = next(i for i, name in enumerate(expected) if name.lower().endswith(r'\graph.lib(fdfs386)'))
+    require(expected[first+1].lower().endswith(r'\graph.lib(grmath)'), 'Wrong GRAPH math control')
+    expected[first:first+2] = ['rmath.lib(fdfs386)', 'rmath.lib(grmath.asm)']
     listing = link.read_text('ascii')
     require(modules.findall(listing) == expected, 'Front-end module selection or order changed')
+    math = check_graph_math.verify(stage, rekit, reference, image, link, IMAGE)
     start, end, providers = storage(rekit, stage, image, link)
     size, count, fields, _, demo = RASTER['raster']
     obj = stage / 'graster.obj'
@@ -116,8 +121,8 @@ def verify(stage, rekit, reference, front_le):
     # six-member suffix including relative jumps, then the native alignment.
     demo_page = report(rekit, 'le-summary', reference)['layout']['data_pages_offset']
     boundary = demo_page + demo - 0x10000
-    suffix = 76 + 430 + 132 + 60 + 86 + 14
+    suffix = math['code'] + 132 + 60 + 86 + 14
     require(data[stop:base] == bytes(8) and data[stop - suffix:base] ==
             reference.read_bytes()[boundary - suffix - 8:boundary], 'Wrong GRAPH suffix or padding')
-    return dict(sha256=IMAGE, code=size, publics=count, records=le['records'], raster_fields=fields,
+    return dict(sha256=IMAGE, arithmetic=math, code=size, publics=count, records=le['records'], raster_fields=fields,
                 providers=len(providers), bss=end - start, native_padding=base - stop)
