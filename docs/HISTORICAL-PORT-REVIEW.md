@@ -151,6 +151,15 @@ Three techniques transfer to the remaining work.
   looks for a run of pointers before the following public and checks
   ownership against the original. Check all the loader targets and the
   dispatch instruction before assigning trailing bytes to a function.
+  The [PowerSlave verifier](../tools/c_restoration.py) applies this to
+  September's [serial module](C-RESTORATION-PROGRESS.md#serial-communications).
+  The jump operand is 39 bytes into `SendSerialMove`. It names a table
+  aligned within the OMF contribution, even though its final address
+  is unaligned. All four entries point into that same function.
+  Separating them requires a declared table, minimal alignment, a complete
+  preceding return, the authenticated loader entries and a unique
+  CS-relative indexed jump in the next function. The comparison still
+  checks every instruction and fixup in the preceding body.
   The [block comparison](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/tools/blockdiff.py)
   is useful for locating divergence. Neither comparison replaces the
   full byte and fixup checks.

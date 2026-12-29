@@ -823,7 +823,15 @@
           "ReadSerialSettings_",
           "Serial_Peek_",
           "Close_Serial_",
-          "PacketTest_"
+          "PacketTest_",
+          "port_exist_",
+          "set_baud_",
+          "CharsInBuffer_",
+          "Serial_Read_",
+          "TweakChecksum_",
+          "ChartoBuff_",
+          "get_baud_",
+          "set_fifo_"
         ],
         "exhumed-eu-retail": [
           "set_configuration_",
@@ -843,7 +851,15 @@
           "ReadSerialSettings_",
           "Serial_Peek_",
           "Close_Serial_",
-          "PacketTest_"
+          "PacketTest_",
+          "port_exist_",
+          "set_baud_",
+          "CharsInBuffer_",
+          "Serial_Read_",
+          "TweakChecksum_",
+          "ChartoBuff_",
+          "get_baud_",
+          "set_fifo_"
         ],
         "powerslave-1996-09-24-modified": [
           "set_configuration_",
@@ -858,9 +874,18 @@
           "InitSerialSettings_",
           "ReadSerialSettings_",
           "Serial_Peek_",
-          "PacketTest_"
+          "PacketTest_",
+          "port_exist_",
+          "set_baud_",
+          "CharsInBuffer_",
+          "Serial_Read_",
+          "TweakChecksum_",
+          "CharToBuff_",
+          "ClearSerialInbuf_",
+          "RaiseDTR_"
         ]
-      }
+      },
+      "per_release": true
     },
     {
       "name": "cdaudio",

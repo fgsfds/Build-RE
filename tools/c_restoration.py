@@ -570,6 +570,59 @@ def code_entries(debug, offset, size):
     )
 
 
+def _following_dispatch_start(tables, code, publics, start, end):
+    """Separate a leading switch table of the next public from a complete RET body."""
+    span = tables["span_row"]
+    desc = tables["descriptors"]
+    if span is None or desc is None or end == len(code):
+        return end
+    tails = [r for r in span.get("data_ranges", ()) if r["kind"] == "dispatch_targets"
+             and r["offset"] + r["size"] == end]
+    if len(tails) != 1:
+        return end
+    ranges = module_data_ranges(span, code)
+    table = tails[0]["offset"]
+    # WCC aligns within the contribution. Its final LE address can be unaligned.
+    if table % 4 or table + 8 > end:
+        return end
+    before = next((r for r in ranges if r["offset"] + r["size"] == table), None)
+    stop = table
+    if before and before["kind"] == "alignment":
+        stop = before["offset"]
+        if table - stop != -stop % 4:
+            return end
+    if stop <= start or code[stop - 1] != 0xc3:
+        return end
+
+    base = span["offset"]
+    limit = _next_boundary(publics, end, len(code))
+
+    def code_pointer(site):
+        target = unpack_from("<I", code, site)[0]
+        if desc.get(site) != (7, 16 if target > 0xffff else 0, 1, target):
+            raise ValueError("Dispatch pointer differs from LE code relocation")
+        return target - base
+
+    for site in range(table, end, 4):
+        dest = code_pointer(site)
+        if not end <= dest < limit or any(r["offset"] <= dest < r["offset"] + r["size"] for r in ranges):
+            return end
+    users = [site for site, (_, _, obj, target) in desc.items()
+             if obj == 1 and table <= target - base < end]
+    if len(users) != 1:
+        return end
+    site = users[0]
+    # jmp dword ptr cs:[index*4 + table], with no base and a real SIB index.
+    if not end + 4 <= site <= limit - 4 or code_pointer(site) != table:
+        return end
+    if any(r["offset"] < site + 4 and r["offset"] + r["size"] > site - 4 for r in ranges):
+        return end
+    if code[site - 4:site - 1] != b"\x2e\xff\x24" or code[site - 1] & 0xc7 != 0x85 \
+            or code[site - 1] == 0xa5:
+        return end
+    return stop
+
+
 def link_code_functions(obj_bytes, unit, release, target_info, release_spans, debug,
                         selected_fns, *, scratch=None, nasm=None, matched_ranges=None):
     """Link and verify a subset of functions in a unit against the assembled reference."""
@@ -623,6 +676,10 @@ def link_code_functions(obj_bytes, unit, release, target_info, release_spans, de
 
         got_slice = bytes(code[got_start:got_end])
         ref_slice = ref_code[ref_start:ref_end]
+        if len(got_slice) < len(ref_slice):
+            stop = _following_dispatch_start(tables, ref_code, ref_pubs, ref_start, ref_end)
+            if stop != ref_end and stop - ref_start == len(got_slice):
+                ref_slice = ref_code[ref_start:stop]
         if len(got_slice) != len(ref_slice):
             got_trimmed = _strip_watcom_align_pad(got_slice)
             ref_trimmed = _strip_watcom_align_pad(

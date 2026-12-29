@@ -9,13 +9,13 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 99,420 | 104,179 | 97,522 |
-| ASM to reconstruct | 332,201 | 331,694 | 328,940 |
+| Restored C | 100,098 | 104,857 | 98,106 |
+| ASM to reconstruct | 331,523 | 331,016 | 328,356 |
 | ASM to keep | 15,262 | 15,264 | 15,262 |
 | WMAKE / WLINK | 68,715 | 68,864 | 66,953 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **77.524% remains in assembly**
+Across all 1,339,744 instruction bytes, **77.379% remains in assembly**
 including inline code. The retained assembly total includes 966 inline bytes in
 each PowerSlave release and 968 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
@@ -68,9 +68,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 101,186 | 445,051 | 99,420 |
-| Exhumed EU retail | 105,947 | 449,309 | 104,179 |
-| September 24 modified | 99,288 | 439,915 | 97,522 |
+| PowerSlave US retail | 101,864 | 445,051 | 100,098 |
+| Exhumed EU retail | 106,625 | 449,309 | 104,857 |
+| September 24 modified | 99,872 | 439,915 | 98,106 |
 
 The verifier counts the union of the matched spans. In each release
 800 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -681,6 +681,24 @@ packet address in EBX and length in ECX. The 32-byte player input has a
 target at offset 12, a horizon byte at 14 and an item byte at 15. September
 also accesses the move number at 16. [PCExhumed input.h](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/input.h)
 helps identify the fields. The offsets come from the DOS accesses.
+
+### Serial communications
+
+The [serial module](../src/c/serial.c) uses a one-based BIOS port index
+and a 1,024-byte ring. The baud setter narrows the divisor to 16 bits
+before integer arithmetic. The saved character takes priority over
+the receive queue. September flushes at most 21 characters and retail
+flushes at most 101. The port accesses have static verification only.
+
+| Matched serial code | US | EU | September |
+| --- | ---: | ---: | ---: |
+| Complete entries | 26 | 26 | 21 |
+| Instruction bytes | 1,815 | 1,815 | 1,393 |
+| LE records | 88 | 88 | 72 |
+
+In September, `TweakChecksum` returns after 26 bytes. Three alignment
+bytes and four [dispatch pointers](HISTORICAL-PORT-REVIEW.md#lameduke)
+precede `SendSerialMove`. Those 19 bytes earn no instruction credit.
 
 ## Weapons
 

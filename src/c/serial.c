@@ -1,6 +1,15 @@
 #include <dos.h>
 #include <conio.h>
 
+#define UART_BAUD_BASE 115200
+#define SERIAL_BUFFER_SIZE 1024
+#ifdef RELEASE_SEPT
+#define FLUSH_LIMIT 20
+#define ChartoBuff CharToBuff
+#else
+#define FLUSH_LIMIT 100
+#endif
+
 extern void *memset(void *dst, int c, unsigned int n);
 extern unsigned int fread(void *ptr, unsigned int size, unsigned int n, void *fp);
 extern unsigned int fwrite(const void *ptr, unsigned int size, unsigned int n, void *fp);
@@ -28,7 +37,8 @@ extern volatile char *Prec_lock;
 extern unsigned short *Prec_end;
 extern unsigned char __far *Prec_buffer;
 extern short ser_start;
-extern void RaiseDTR(int val);
+extern short char_ready;
+void RaiseDTR(short val);
 extern short bSerialPlay;
 extern unsigned char old_int_mask;
 extern unsigned short Orig_pm_ISR_sel;
@@ -43,6 +53,12 @@ extern void PushPacket(int val, int nBits);
 extern int PopPacket(int nBits);
 extern void exit(int status);
 extern int kbhit(void);
+
+/* One-based port index in the BIOS data area COM table. */
+unsigned short port_exist(unsigned short port) {
+    unsigned short __far *slot = (unsigned short *)(0x400 + 2 * (port - 1));
+    return *slot;
+}
 
 void set_configuration(unsigned char val) {
     outp(Open_Port + 3, val);
@@ -89,18 +105,23 @@ void ClearSerialInbuf(void) {
     int i = 0;
     while (Serial_Read() > -1) {
         i++;
-        if (i > 0x64) {
+        if (i > FLUSH_LIMIT) {
             break;
         }
     }
 }
 
 void UnInitSerial(void) {
+#ifdef RELEASE_SEPT
+    Close_Serial();
+    set_fifo(0);
+#else
     if (bPortOpened != 0) {
         Close_Serial();
         set_fifo(0);
         bPortOpened = 0;
     }
+#endif
 }
 
 void ModemStatusMessage(const char *msg) {
@@ -162,15 +183,15 @@ void ReadSerialSettings(void *fp) {
     fread(&bSlowPort, 1, 2, fp);
 }
 
+/* Both paths include the last byte in the nonempty ring. */
 int CharsInBuffer(void) {
     unsigned short end = *Prec_end;
-    if (end == ser_start) {
-        return 0;
+    if (end != ser_start) {
+        if (end < ser_start)
+            return SERIAL_BUFFER_SIZE - ser_start + end + 1;
+        return end - ser_start + 1;
     }
-    if (end < ser_start) {
-        return (1024 - ser_start + end) + 1;
-    }
-    return (end - ser_start) + 1;
+    return 0;
 }
 
 int Serial_Peek(void) {
@@ -179,7 +200,7 @@ int Serial_Peek(void) {
     }
     if (*Prec_end != ser_start) {
         pos = ser_start + 1;
-        if (pos > 0x3ff) {
+        if (pos > SERIAL_BUFFER_SIZE - 1) {
             pos = 0;
         }
         return Prec_buffer[pos];
@@ -187,23 +208,70 @@ int Serial_Peek(void) {
     return 0;
 }
 
+void PacketTest(void) {
+    int i;
+    int count = 0;
+    int vals[15];
+
+    do {
+        printf("testing... (%d)\n", count++);
+        ResetPacket();
+        for (i = 1; i <= 10; i++) {
+            vals[i] = RandomSize((short)i);
+            if (RandomBit()) {
+                vals[i] = -vals[i];
+            }
+            PushPacket(vals[i], i + 1);
+        }
+        nPacketShift = 0;
+        for (i = 1; i < 10; i++) {
+            if (PopPacket(i + 1) != vals[i]) {
+                exit(0);
+            }
+        }
+    } while (!kbhit());
+}
+
+int Serial_Read(void) {
+    unsigned char ch;
+    if (chpush != -1) {
+        ch = chpush;
+        chpush = -1;
+        return ch;
+    }
+    while (*Prec_lock) {
+    }
+    if ((int)*Prec_end != (int)ser_start) {
+        if ((int)++ser_start > SERIAL_BUFFER_SIZE - 1) {
+            ser_start = 0;
+        }
+        ch = Prec_buffer[ser_start];
+        if (char_ready > 0) {
+            --char_ready;
+        }
+        return ch;
+    }
+    return -1;
+}
+
 void ChartoBuff(unsigned char ch) {
     while (*Ptrx_lock) {
     }
     Ptrx_buffer[*Ptrx_size] = ch;
     (*Ptrx_size)++;
-    if (*Ptrx_size == 0x400) {
+    if ((int)*Ptrx_size == SERIAL_BUFFER_SIZE) {
         SendBuff();
     }
 }
 
-int set_baud(int baud) {
-    unsigned short div;
+/* The UART divisor latch is a word. Arithmetic uses signed int. */
+short set_baud(int baud) {
+    int div;
     unsigned char old;
     if (baud == 0) {
         return 0;
     }
-    div = (unsigned short)(0x1c200 / baud);
+    div = (unsigned short)(UART_BAUD_BASE / baud);
     _disable();
     old = inp(Open_Port + 3);
     outp(Open_Port + 3, old | 0x80);
@@ -216,16 +284,15 @@ int set_baud(int baud) {
 
 int get_baud(void) {
     unsigned char old;
-    unsigned int div;
+    int div;
     _disable();
     old = inp(Open_Port + 3);
     outp(Open_Port + 3, old | 0x80);
     div = (inp(Open_Port + 1) << 8) | inp(Open_Port);
     outp(Open_Port + 3, old);
     _enable();
-    return 0x1c200 / div;
+    return UART_BAUD_BASE / div;
 }
-
 
 void Close_Serial(void) {
     union REGS regs;
@@ -250,27 +317,48 @@ void Close_Serial(void) {
     int386(0x31, &regs, &regs);
 }
 
+/* Probe FIFO support before selecting a receive trigger level. */
+unsigned short set_fifo(unsigned char level) {
+    int control;
+    unsigned short status;
 
-void PacketTest(void) {
-    int i;
-    int count = 0;
-    int vals[15];
+    switch (level) {
+    case 1:  control = 1;    break;
+    case 4:  control = 0x41; break;
+    case 8:  control = 0x81; break;
+    case 14: control = 0xc1; break;
+    default: control = 0;    break;
+    }
+    outp(Open_Port + 2, 0xc1);
+    status = inp(Open_Port + 2) & 0xc0;
+    if ((int)status != 0) {
+        outp(Open_Port + 2, control);
+        return level;
+    }
+    outp(Open_Port + 2, 0);
+    return 0;
+}
 
-    do {
-        printf("testing... (%d)\n", count++);
-        ResetPacket();
-        for (i = 1; i <= 10; i++) {
-            vals[i] = RandomSize((short)i);
-            if (RandomBit()) {
-                vals[i] = -vals[i];
-            }
-            PushPacket(vals[i], i + 1);
-        }
-        nPacketShift = 0;
-        for (i = 1; i < 10; i++) {
-            if (PopPacket(i + 1) != vals[i]) {
-                exit(0);
-            }
-        }
-    } while (!kbhit());
+unsigned char TweakChecksum(unsigned char value) {
+    if ((int)value == 255) {
+        return value - 1;
+    }
+    if ((int)value < 2) {
+        value += 2;
+    }
+    return value;
+}
+
+void RaiseDTR(short val) {
+#ifndef RELEASE_SEPT
+    if (!bPortOpened)
+        return;
+#endif
+    if (val) {
+        outp(Open_Port + 4, inp(Open_Port + 4) | 1);
+        outp(Open_Port + 4, inp(Open_Port + 4) | 2);
+    } else {
+        outp(Open_Port + 4, inp(Open_Port + 4) & ~1);
+        outp(Open_Port + 4, inp(Open_Port + 4) & ~2);
+    }
 }

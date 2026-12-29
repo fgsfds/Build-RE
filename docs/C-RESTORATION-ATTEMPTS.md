@@ -70,6 +70,11 @@ Check the shared returns from `InitSoundInfo` and `LoadSong` into
 
 ## Network and display code
 
+- September's `set_fifo` starts after `UnInitSerial` and branches
+  back to 111 bytes following `get_baud`. The first 91 bytes of
+  `get_baud` match. Keep both entries and the fallthrough from
+  `UnInitSerial` out of the count until the split layout matches.
+  Retail has a similar split between `DumpRegisters` and `RaiseDTR`.
 - September's `SyncUp` matches all 241 bytes with an unprototyped
   `MonoOut`. The calls pass the diagnostic in EAX and the optional
   number in EDX, but the formatter reads stack arguments. Establish a

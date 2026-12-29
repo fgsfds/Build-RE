@@ -607,6 +607,50 @@ class CRestorationTests(unittest.TestCase):
             c_restoration.assemble = orig_assemble
             c_restoration.select_nasm = orig_nasm
 
+    def test_only_the_next_public_can_own_a_trailing_dispatch_table(self):
+        unit = {"name": "demo", "span": "demo.s", "functions": ["prior_"]}
+        # Leave a three-byte LEA before two pointers. The CODE contribution
+        # itself need not be aligned, even though the table is at offset 4.
+        base = 0x10003
+
+        def check(*, body=b"\xc3", padding=b"\x8d\x40\0", opcode=b"\x2e\xff\x24\x85",
+                  target=20, table=4, loader=True, mutate=None, marked=True, bound=22):
+            obj = build_synthetic_obj(body, publics=(("prior_", 0),))
+            code = (b"\xc3" + padding + pack("<II", base + target, base + 21)
+                    + opcode + pack("<I", base + table) + b"\xc3\xc3\xc3")
+            debug = FakeDebug([(base + off, 1, 0, 0, name) for off, name in
+                               ((0, b"prior_"), (12, b"switch_"), (bound, b"after_"))])
+            rows = [[site, 7, 16, 1, base + value, base // 4096]
+                    for site, value in ((4, target), (8, 21), (16, table))]
+            if mutate:
+                mutate(rows)
+            span = dict(source="demo.s", offset=base, size=len(code),
+                        sha256=sha256(code).hexdigest(), relocations=rows)
+            if marked:
+                span["data_ranges"] = [dict(offset=1, size=3, kind="alignment"),
+                                       dict(offset=4, size=8, kind="dispatch_targets")]
+            info = {"references": {"demo.s": code}}
+            if loader:
+                info["loader"] = [(base + site, *fields) for site, *fields in rows]
+            ranges = []
+            result = c_restoration.link_code_section(obj, unit, "demo", info, {"extra_sources": [span]},
+                                                     debug, matched_ranges=ranges)
+            return result, ranges
+
+        for index in (0x85, 0x95):
+            self.assertEqual(check(opcode=b"\x2e\xff\x24" + bytes([index])), ((b"\xc3", 1), [(base, 1)]))
+        for bad in (dict(loader=False), dict(marked=False), dict(body=b"\x90"),
+                    dict(body=b"\xc3\x90"), dict(padding=b"\x8d\x40\x01"),
+                    dict(target=0), dict(target=22), dict(bound=20), dict(table=8),
+                    dict(opcode=b"\x2e\xff\x24\xa5"), dict(opcode=b"\x2e\xff\x24\x45"),
+                    dict(opcode=b"\x2e\xff\x14\x85"), dict(opcode=b"\x3e\xff\x24\x85"),
+                    dict(mutate=lambda rows: rows.pop(1)), dict(mutate=lambda rows: rows.pop(2)),
+                    dict(mutate=lambda rows: rows[0].__setitem__(3, 3)),
+                    dict(mutate=lambda rows: rows[1].__setitem__(4, base + 20)),
+                    dict(mutate=lambda rows: rows[2].__setitem__(2, 0))):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                check(**bad)
+
     def test_absolute_target_and_both_pages_of_a_split_record(self):
         raw = b"\xb8\x00\x00\x00\x00\xc3"
         code = b"\xb8\x78\x56\x34\x12\xc3"
