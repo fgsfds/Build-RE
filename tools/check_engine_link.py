@@ -6,6 +6,7 @@ from c_restoration import (
     INPUTS, RELEASE_DEFINES, link_code_section, load_manifest, loader_records, read_object, restored_debug,
 )
 from check_cache_link import check_cache
+from check_scripts_link import PINS as SCRIPT_PINS
 from wlink_coverage import verify_module
 from wlink_program import check_alignment, check_archive, check_program, ordered_modules, read_test_image
 from wlink_verification import compare_object, contributions, require, verify_object
@@ -22,9 +23,11 @@ def in_object_order(unit, blob):
     return dict(unit, functions=names)
 
 
+PINS = {name: SCRIPT_PINS[name] for name in ("H/dos.h", "H/i86.h")}
+
 # WLINK extracts these members in engine reference order.
 PORTS = {"outp": (14, 10), "inp": (8, 8), "outpw": (11, 11)}
-SOURCES = ("engine.c", "build95.h", "buildaux.h", "cache1d.c", "cache1d.h",
+SOURCES = ("engine.c", "build95.h", "buildaux.h", "engvideo.h", "cache1d.c", "cache1d.h",
            "grpslot.c", "grpslot.h", *(name + ".c" for name in PORTS))
 
 
@@ -68,12 +71,12 @@ def check(stage, *, european=False):
         # then covers the complete object in WCC order, including all calls.
         code, size = link_code_section(blob, unit, release, info, spans[release], debug)
         calls, records = compare_object(image, symbols, parts, code, blob)
-        require((len(unit["functions"]), size, calls, records) == (69, 16845, 128, 680),
+        require((len(unit["functions"]), size, calls, records) == (73, 19067, 183, 766),
                 "Unexpected engine coverage")
         print(f"{release} engine: {size} bytes, {calls} calls, {records} WLINK LE relocations MATCH")
 
 
 if __name__ == "__main__":
-    check_program("engine", __doc__, SOURCES, check, tasm=True,
+    check_program("engine", __doc__, SOURCES, check, tasm=True, pins=PINS,
                   extra_files=("raster.asm", "rasttest.c"),
                   variants={"engine_e": partial(check, european=True)})

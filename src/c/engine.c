@@ -11,6 +11,8 @@
 #include "build95.h"
 #include "buildaux.h"
 #include "cache1d.h"
+#include "engvideo.h"
+#include <dos.h>
 
 extern int insertspritesect(short sectnum);
 extern int insertspritestat(short statnum);
@@ -2235,4 +2237,219 @@ void loadpalette(void) {
         kclose(file);
     }
     paletteloaded = 1;
+}
+
+/* VGA vertical timings. Keep port reads separate and preserve bit four
+ * of the overflow register. See the LameDuke setverts sequence. */
+void setverts(int total, int blank_start, int blank_end,
+              int retrace_start, int retrace_end, int display_end) {
+    unsigned char overflow;
+
+    outp(0x3d4, 0x11);
+    outp(0x3d5, inp(0x3d5) & 0x7f);
+    outp(0x3d4, 6);
+    outp(0x3d5, total & 255);
+
+    overflow = 0;
+    overflow += (total & 256) >> 8;
+    overflow += (display_end & 256) >> 7;
+    overflow += (retrace_start & 256) >> 6;
+    overflow += (blank_start & 256) >> 5;
+    overflow += (total & 512) >> 4;
+    overflow += (display_end & 512) >> 3;
+    overflow += (retrace_start & 512) >> 2;
+    outp(0x3d4, 7);
+    outp(0x3d5, (inp(0x3d5) & 0x10) | overflow);
+    outp(0x3d4, 9);
+    outp(0x3d5, (inp(0x3d5) & 0xdf) | ((blank_start & 512) >> 4));
+    outp(0x3d4, 0x10);
+    outp(0x3d5, retrace_start & 255);
+    outp(0x3d4, 0x11);
+    outp(0x3d5, (inp(0x3d5) & 0xf0) + (retrace_end & 15));
+    outp(0x3d4, 0x12);
+    outp(0x3d5, display_end & 255);
+    outp(0x3d4, 0x15);
+    outp(0x3d5, blank_start & 255);
+    outp(0x3d4, 0x16);
+    outp(0x3d5, blank_end & 255);
+    outp(0x3d4, 9);
+    outp(0x3d5, inp(0x3d5) & 0xfe);
+}
+
+/* Compare LameDuke and Deer-RE loadpics. The table stores exact byte
+ * counts here. The engine expects trusted version-one files, a valid
+ * tile range and a writable three-digit field in the filename copy. */
+extern char *strcpy(char *, const char *);
+extern long artversion, numtiles, artsize, numtilefiles;
+
+int loadpics(const char *filename) {
+    long offset, first, last, size;
+    short file, i, j, index;
+
+    strcpy(artfilename, filename);
+    for (i = 0; (long)i < 4096; i++) {
+        tilesizx[i] = 0;
+        tilesizy[i] = 0;
+        picanm[i] = 0;
+    }
+    artsize = 0;
+    numtilefiles = 0;
+    do {
+        index = numtilefiles;
+        artfilename[7] = index % 10 + '0';
+        artfilename[6] = index / 10 % 10 + '0';
+        artfilename[5] = index / 100 % 10 + '0';
+        if ((file = kopen4load(artfilename, 0)) != -1) {
+            kread(file, &artversion, 4);
+            if (artversion != 1) return -1;
+            kread(file, &numtiles, 4);
+            kread(file, &first, 4);
+            kread(file, &last, 4);
+            kread(file, &tilesizx[first], (last - first + 1) << 1);
+            kread(file, &tilesizy[first], (last - first + 1) << 1);
+            kread(file, &picanm[first], (last - first + 1) << 2);
+            offset = 16 + ((last - first + 1) << 3);
+            for (i = first; i <= last; i++) {
+                tilefilenum[i] = index;
+                tilefileoffs[i] = offset;
+                size = tilesizx[i] * tilesizy[i];
+                offset += size;
+                artsize += size;
+            }
+            kclose(file);
+            numtilefiles++;
+        }
+    } while (index != numtilefiles);
+    clearbuf((long)gotpic, 4096 >> 5, 0);
+
+    cachesize = artsize > 1048576 ? artsize : 1048576;
+    while ((pic = (long)_nmalloc(cachesize)) == 0) {
+        cachesize -= 65536;
+        if (cachesize < 65536) return -1;
+    }
+    initcache(pic, cachesize);
+    for (i = 0; (long)i < 4096; i++) {
+        j = 15;
+        while (j > 0 && (1 << j) > tilesizx[i]) j--;
+        picsiz[i] = j;
+        j = 15;
+        while (j > 0 && (1 << j) > tilesizy[i]) j--;
+        picsiz[i] += (unsigned char)(j << 4);
+    }
+    artfil = -1;
+    artfilnum = -1;
+    artfilplc = 0;
+    return 0;
+}
+
+/* VBE mode information and bank granularity. Compare LameDuke setvesamode
+ * and Lot7P-RE set_vesa_mode.c. The DOS memory block receives the mode
+ * information, while the packed real-mode call frame stays in our BSS. */
+extern void *memset(void *, int, unsigned);
+extern unsigned char vesapageshift;
+
+#define RMI showinvisibility.frame
+
+extern unsigned short vesasetmode(int mode);
+#pragma aux vesasetmode = "mov ax,4f02h" "int 10h" \
+    parm [ebx] value [ax] modify exact [eax ebx ecx edx]
+
+int setvesamode(short mode) {
+    union REGS regs;
+    struct SREGS sregs;
+    short segment, banks;
+    short *info;
+
+    memset(&sregs, 0, sizeof(sregs));
+    regs.w.ax = 0x100;
+    regs.w.bx = 16;
+    int386x(0x31, &regs, &regs, &sregs);
+    segment = regs.w.ax;
+
+    memset(&RMI, 0, sizeof(RMI));
+    RMI.eax = 0x4f01;
+    RMI.ecx = mode;
+    RMI.es = segment;
+    RMI.edi = 0;
+    regs.w.ax = 0x300;
+    regs.h.bl = 0x10;
+    regs.h.bh = 0;
+    regs.w.cx = 0;
+    sregs.es = FP_SEG(&RMI);
+    regs.x.edi = FP_OFF(&RMI);
+    int386x(0x31, &regs, &regs, &sregs);
+    if ((RMI.eax & 0xffff) != 0x4f) return -1;
+
+    /* Word at byte four is the window granularity in KiB. */
+    info = (short *)(((unsigned long)segment << 4) + 4);
+    banks = 64 / *info;
+    vesapageshift = 0;
+    while ((long)banks > 1) {
+        vesapageshift++;
+        banks >>= 1;
+    }
+    if ((long)vesasetmode(mode) != 0x4f) return -1;
+    return 0;
+}
+
+#undef RMI
+
+/* PowerSlave selects the VESA mode by both dimensions and leaves the
+ * board-specific register writes to the two banked VGA paths. */
+extern long stereopage;
+extern void exit(int);
+
+void setgamemode(void) {
+    int status;
+
+    if (qsetmode == 200) return;
+    if (ooption0 == 5 || ooption0 == 6) {
+        setvmode(0x13);
+        if (ooption0 == 5) stereoinit();
+        stereopage = 0;
+    } else {
+        if (vidoption == 0) {
+            setvmode(0x13);
+            if (setxmode(xdim, ydim) < 0) {
+                setvmode(3);
+                printf("%ld * %ld chained mode not supported\n", xdim, ydim);
+                exit(0);
+            }
+            chainplace = 0xa0000;
+            koutp(0x3c4, 2);
+        }
+        if ((int)vidoption == 1) {
+            if (xdim == 320 && ydim == 200) setvmode(0x13);
+            status = 1;
+            if (xdim == 640 && ydim == 400) status = setvesamode(0x100);
+            if (xdim == 640 && ydim == 480) status = setvesamode(0x101);
+            if (xdim == 800 && ydim == 600) status = setvesamode(0x103);
+            if (xdim == 1024 && ydim == 768) status = setvesamode(0x105);
+            if (xdim == 1280 && ydim == 1024) status = setvesamode(0x107);
+            if (xdim == 1600 && ydim == 1200) status = setvesamode(0x120);
+            if (status < 0) {
+                setvmode(3);
+                printf("%ld * %ld Vesa mode not supported\n", xdim, ydim);
+                exit(0);
+            }
+        }
+        if ((int)vidoption == 2) setvmode(0x13);
+        if ((int)vidoption == 3) {
+            setvmode(0x13);
+            outpw(0x3ce, 0x050f);
+            outpw(0x3d4, 0x8529);
+            outpw(0x3c4, 0x4806);
+            outpw(0x3d4, 0x002f);
+        }
+        if ((int)vidoption == 4) {
+            setvmode(0x13);
+            outpw(0x3d4, 0x4838);
+            outpw(0x3d4, 0xa539);
+            koutp(0x3d4, 0x31);
+            koutp(0x3d5, kinp(0x3d5) | 9);
+        }
+    }
+    clearallviews(0);
+    setbrightness((unsigned char)curbrightness);
+    qsetmode = 200;
 }

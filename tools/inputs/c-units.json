@@ -1028,9 +1028,13 @@
         "loadboard_",
         "saveboard_",
         "cansee_",
-        "loadpalette_"
+        "loadpalette_",
+        "setverts_",
+        "loadpics_",
+        "setvesamode_",
+        "setgamemode_"
       ],
-      "shared_returns": 35
+      "shared_returns": 40
     },
     {
       "name": "queen",

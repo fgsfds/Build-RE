@@ -9,30 +9,30 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 114,400 | 121,324 | 113,613 |
-| ASM to reconstruct | 316,942 | 314,226 | 312,570 |
-| ASM to keep | 15,541 | 15,587 | 15,541 |
-| WMAKE / WLINK | 89,650 | 90,658 | 89,907 |
+| Restored C | 116,594 | 123,518 | 115,807 |
+| ASM to reconstruct | 314,720 | 312,004 | 310,348 |
+| ASM to keep | 15,569 | 15,615 | 15,569 |
+| WMAKE / WLINK | 91,872 | 92,880 | 92,129 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **73.925% remains in assembly**
-including inline code. The retained assembly total includes 1,245 inline bytes in
-each PowerSlave release and 1,291 in Exhumed.
+Across all 1,339,744 instruction bytes, **73.434% remains in assembly**
+including inline code. The retained assembly total includes 1,273 inline bytes in
+each PowerSlave release and 1,319 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
 WMAKE / WLINK measures the overlapping share verified by the [thirty-three
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 3,393 for US retail, 3,418 for Exhumed
-and 3,389 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
+The native relocation counts are 3,479 for US retail, 3,504 for Exhumed
+and 3,475 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
 each have a separate program for every release. The bubble, calendar,
 engine, event, map, object, stream and text programs each cover two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings).
-Of the 270,215 bytes across the releases, 256,423 also count toward C.
-The 13,792 remaining bytes comprise 9,951 bytes of retained Build
+Of the 276,881 bytes across the releases, 263,005 also count toward C.
+The 13,876 remaining bytes comprise 9,951 bytes of retained Build
 rasterizer assembly, 639 bytes of HMI interrupt helpers,
-2,784 inline engine bytes, 366 inline map bytes, 44 bytes of DOS clock access,
+2,868 inline engine bytes, 366 inline map bytes, 44 bytes of DOS clock access,
 six bytes from Watcom stack allocations and the two-byte Exhumed video
 interrupt.
 The test drivers and precompiled runtime receive no credit. The complete
@@ -74,9 +74,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 116,597 | 445,051 | 114,400 |
-| Exhumed EU retail | 123,567 | 449,309 | 121,324 |
-| September 24 modified | 115,810 | 439,915 | 113,613 |
+| PowerSlave US retail | 118,819 | 445,051 | 116,594 |
+| Exhumed EU retail | 125,789 | 449,309 | 123,518 |
+| September 24 modified | 118,032 | 439,915 | 115,807 |
 
 The verifier counts the union of the matched spans. In each release
 952 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -544,12 +544,12 @@ mask and uses option 5 for four stereo banks in `clearallviews`.
 | `clearallviews` | 328 | 15 | 12 |
 | Total per release | 1,593 | 58 | 87 |
 
-The engine has 35 branches into another function's return code.
-Twenty-four enter the last five pops and return of `transmaskvline`.
+The engine has 40 branches into another function's return code.
+Seventeen enter the final five pops of `transmaskvline`, eleven the final six.
 Two more from `squarerotatetile` also release its stack frame.
 Four from the slope functions share the epilogue of `inside`.
 `rotatepoint` uses the stack release, three pops and `RET 12` of
-`clipinsideboxline`. The board reader and writer share the exit of
+`clipinsideboxline`. The board reader, writer and `setverts` share the exit of
 `printext256`, `cansee` shares one with `copytilepiece`, and `setviewtotile`
 shares one with `updatesector`. These jumps have no OMF or LE fixups.
 Their displacements depend on which other functions the compiler includes.
@@ -623,6 +623,32 @@ table needs only 32,640 bytes on disk. PowerSlave mirrors the upper
 triangle, sets the diagonal to the original color indices and falls
 back to the end of the tile cache if heap allocation fails.
 The [native tests](../experiments/conventional/btest.c) check every entry.
+
+### ART indexing and display modes
+
+The [earlier Build routines](HISTORICAL-PORT-REVIEW.md#lameduke) helped
+identify the VGA overflow bits and the file indexing loop.
+[Lot7P's VESA routine](https://github.com/fgsfds/Lot7P-RE/blob/f10552e41bd7454b67f3635aeadd7c63b2788648/src/c/set_vesa_mode.c)
+uses the same DPMI services. The 50-byte [real-mode frame](../src/c/engvideo.h)
+starts one byte after `showinvisibility`. The next public, `filehandle`,
+is 54 bytes after the flag in every release. VBE function 4F02h returns
+an unsigned word in AX. WCC386 emits the mask when promoting it to long.
+Using EAX as the return register changed allocation in the preceding loop.
+
+| Procedure | C | Inline | Absolute operands |
+| --- | ---: | ---: | ---: |
+| `setverts` | 534 | 0 | 0 |
+| `loadpics` | 744 | 2 | 41 |
+| `setvesamode` | 288 | 6 | 11 |
+| `setgamemode` | 628 | 20 | 34 |
+| Total per release | 2,194 | 28 | 86 |
+
+The ART reader assumes trusted version-one files. It scans contiguous
+file numbers, preserves gaps between tile ranges and totals the pixel
+bytes without alignment. Cache allocation starts at the larger of
+that sum and one MiB. On failure it retries in 64 KiB steps.
+[The native test](../experiments/conventional/btest.c) exercises the
+index and subsequent reads. The hardware paths receive static checks.
 
 ### Port library and intrinsics
 
@@ -1178,7 +1204,7 @@ range into the verified function. It counts shared instructions once.
 
 | Module | Measured instructions per release | Bytes |
 | --- | --- | ---: |
-| [engine.c](../src/c/engine.c) | Ten absolute values, DOS mouse calls, print screen, VGA mode, plane and palette writes, pixel access, fills, scaling, stereo copies, fixed-point division, square root, reciprocal, shade scaling, tile marking, rotation and slope products, tile swaps, horizon scaling, viewport copies and map bitset clears | 928 |
+| [engine.c](../src/c/engine.c) | Ten absolute values, DOS mouse calls, print screen, VGA mode, plane and palette writes, pixel access, fills, scaling, stereo copies, fixed-point division, square root, reciprocal, shade scaling, tile marking, rotation and slope products, tile swaps, horizon scaling, viewport copies, map and tile bitset clears, VESA and VGA mode selection | 956 |
 | [gtctm.c](../src/c/gtctm.c) | DOS date and time interrupts and register packing | 44 EU only |
 | [cdaudio.c](../src/c/cdaudio.c) | Video mode reset on a missing MSCDEX driver | 2 EU only |
 | [light.c](../src/c/light.c) | Five absolute values in `TintPalette` | 30 |

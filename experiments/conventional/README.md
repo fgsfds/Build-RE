@@ -14,11 +14,11 @@ the default for all three releases.
 | [Recording and saves](replay.lnk) | 1,716 | 101 |
 | [RGB lookup](color.lnk) | 821 | 17 |
 | [HMI drivers and configuration](hmi.lnk) | 16,170 | 425 |
-| [Build C module](engine.lnk) | 16,845 | 680 |
+| [Build C module](engine.lnk) | 19,067 | 766 |
 | [Build rasterizer](#build-rasterizer) | 3,317 | 225 |
 | [Sequence renderer](frames.lnk), excluding angle routines | 1,770 | 112 |
 | [XMIDI driver](xmidi.lnk) | 6,589 | 50 |
-| Shared subtotal | 50,154 | 1,773 |
+| Shared subtotal | 52,376 | 1,859 |
 | [PowerSlave ports](engine.lnk) | 33 | 0 |
 | [Exhumed ports](engine_e.lnk) | 29 | 0 |
 | [Retail bubbles](bubbles.lnk) | 1,278 | 81 |
@@ -45,9 +45,9 @@ the default for all three releases.
 | [September CD audio](cdsept.lnk) | 3,884 | 185 |
 | [Retail map](automap.lnk) | 2,133 | 71 |
 | [September map](mapsept.lnk) | 2,172 | 71 |
-| **US retail** | **89,650** | **3,393** |
-| **Exhumed retail** | **90,658** | **3,418** |
-| **September release** | **89,907** | **3,389** |
+| **US retail** | **91,872** | **3,479** |
+| **Exhumed retail** | **92,880** | **3,504** |
+| **September release** | **92,129** | **3,475** |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -64,7 +64,7 @@ files listed in [tools.json](tools.json) by basename, except for
 | --- | --- | --- |
 | `numerics.exe` | `random.c`, `trigdat.c`, `trigdat.h`, `ctstate.c`, `control.h`, `crc.c`, `crc.h`, `abs.c`, `crc16.c` | [numbers.lnk](numbers.lnk) |
 | `cache.exe` | `grpslot.c`, `grpslot.h`, `cache1d.c`, `cache1d.h` | [cache.lnk](cache.lnk), [ctest.c](ctest.c), Watcom 10.0 GA `LIB386\DOS\clib3r.lib` |
-| `engine.exe`, `engine_e.exe` | Cache sources and headers above plus `engine.c`, `build95.h`, `buildaux.h`, `inp.c`, `outp.c`, `outpw.c` | [engine.lnk](engine.lnk), [engine_e.lnk](engine_e.lnk), [raster.asm](raster.asm), [rasttest.c](rasttest.c), [btest.c](btest.c), `clib3r.lib`, Turbo Assembler 3.1 `TASM.EXE` |
+| `engine.exe`, `engine_e.exe` | Cache sources and headers above plus `engine.c`, `build95.h`, `buildaux.h`, `engvideo.h`, `inp.c`, `outp.c`, `outpw.c` | [engine.lnk](engine.lnk), [engine_e.lnk](engine_e.lnk), [raster.asm](raster.asm), [rasttest.c](rasttest.c), [btest.c](btest.c), `H\dos.h`, `H\i86.h`, `clib3r.lib`, Turbo Assembler 3.1 `TASM.EXE` |
 | `bubbles.exe` and `bubsept.exe` | `bubbles.c`, `build95.h`, `anims.h` | [bubbles.lnk](bubbles.lnk), [bubsept.lnk](bubsept.lnk), [bubtest.c](bubtest.c), `H\stdio.h`, `clib3r.lib` |
 | `events.exe` and `evsept.exe` | `runlist.c`, `runlist.h`, `channel.h`, `switch.c`, `switch.h`, `sound.h`, `build95.h`, `player.h`, `status.h` | [events.lnk](events.lnk), [evsept.lnk](evsept.lnk), [evtest.c](evtest.c), `H\stdarg.h`, `clib3r.lib` |
 | `objects.exe` and `objsept.exe` | `object.c`, `object.h`, `build95.h`, `player.h`, `channel.h`, `sound.h` | [objects.lnk](objects.lnk), [objsept.lnk](objsept.lnk), [objtest.c](objtest.c), `H\stdarg.h`, `clib3r.lib` |
@@ -201,13 +201,13 @@ With all arrays in one unit, Watcom 10 placed `cachelock` before
 `filehandle` despite reordering the declarations. Linking [the file slots](../../src/c/grpslot.c)
 first restores the original public offsets within the cache storage.
 
-The [engine checker](../../tools/check_engine_link.py) verifies all 69
+The [engine checker](../../tools/check_engine_link.py) verifies all 73
 entries in the [engine object](../../src/c/engine.c), including
-128 calls and 679 absolute references. The operand in `makeradarang` at
+183 calls and 765 absolute references. The operand in `makeradarang` at
 CODE offset 12,285 crosses the page boundary at 12,288. Its two records
-bring the total to 680. WLINK links the complete object
+bring the total to 766. WLINK links the complete object
 with the cache, rasterizer, port library and [test driver](btest.c).
-WCC386 emits the 35 [shared jumps](../../docs/C-RESTORATION-PROGRESS.md#shared-engine-returns)
+WCC386 emits the 40 [shared jumps](../../docs/C-RESTORATION-PROGRESS.md#shared-engine-returns)
 directly. The driver exercises the full 4,096-slot sprite lists, exhaustion,
 middle and head deletion, reuse of a free slot, negative rotation and
 rounding after two signed products. It also tests both the early exit
@@ -232,11 +232,18 @@ two synthetic ART files, backward seeking and both lock modes. The tests
 also exercise nested tile views, the short-array copy lengths, an absent
 palette, a shade-only palette and all 65,536 translucency entries.
 
+The [ART index](../../docs/C-RESTORATION-PROGRESS.md#art-indexing-and-display-modes)
+test builds two version-one files and checks tiles 0, 1 and 4,095,
+an odd file offset, an empty tile in the gap, all 512 usage bytes and
+the one MiB cache floor. It reads the indexed pixels across the file
+boundary. The engine links the real `setverts` and BIOS routines.
+The test never switches display modes.
+
 WLIB builds `rtport.lib` or `rtport_e.lib` from the three
 [port modules](../../docs/C-RESTORATION-PROGRESS.md#port-library-and-intrinsics).
 Both maps extract `outp`, `inp` and `outpw` in that order before the
 vendor runtime. The test checks `krecip` against the generated table.
-The cache begins at offset 16,861 in both engine links. Its 134 sites
+The cache begins at offset 19,083 in both engine links. Its 134 sites
 now need one record each. The subtotal counts the cache only once.
 
 The tile font test draws two synthetic glyphs from different rows
@@ -618,8 +625,8 @@ consume no precompiled code.
 | Image | CODE bytes | Source object bytes | Test driver | Runtime and layout |
 | --- | ---: | ---: | ---: | ---: |
 | `cache.exe` | 12,243 | 1,951 | 245 | 10,047 |
-| `engine.exe` | 44,991 | 22,286 | 12,107 | 10,598 |
-| `engine_e.exe` | 44,991 | 22,282 | 12,107 | 10,602 |
+| `engine.exe` | 49,049 | 24,508 | 12,893 | 11,648 |
+| `engine_e.exe` | 49,049 | 24,504 | 12,893 | 11,652 |
 | `bubbles.exe` | 9,107 | 1,278 | 1,778 | 6,051 |
 | `bubsept.exe` | 12,147 | 1,277 | 1,764 | 9,106 |
 | `events.exe` | 14,380 | 5,125 | 3,024 | 6,231 |
@@ -665,8 +672,8 @@ timestamps and record checksums can vary.
 | --- | ---: | --- |
 | `numerics.exe` | 28,188 | `8b79fc38eb2adb4a63b58b53a7717709ee3780379320db20dcf5cccf228e3c5d` |
 | `cache.exe` | 26,778 | `b3af743c577992975cc0732267dc7205eceafa4898b7b86f0117a4bf72c161ed` |
-| `engine.exe` | 72,560 | `184e2c48200996d4e9ee1082bc62774a34f086b3af9e0640428b2b98425081b0` |
-| `engine_e.exe` | 72,560 | `0ebf721b0a107dc6471b5d05a958d0e5fc57c1e29f3ae777657ac708e0b6714d` |
+| `engine.exe` | 77,784 | `10dffc18152f05fd78a36eea9bc42b853ef4462ebcb90e0a01f44c54813e6fd4` |
+| `engine_e.exe` | 77,784 | `b130b09640f25a87c115a6a105cd9a0f4c03ca73928e705743588413a8c0eee3` |
 | `bubbles.exe` | 28,230 | `e329100a9d65b6668323c5536eb226336eca3a0515df70cc631b3942515ae91c` |
 | `bubsept.exe` | 28,274 | `7624c241138236c8f5f4e8cc9808b9d448b60e2cda9eccaf876b5826bd20bcd4` |
 | `events.exe` | 35,038 | `3cd0d38c7c801a435e4562cc4b3d7cbe9938a1b97132f54805233360e08f907e` |

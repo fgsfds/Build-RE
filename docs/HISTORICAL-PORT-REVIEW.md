@@ -149,6 +149,16 @@ The four-argument `raytrace` updates a proposed endpoint. The
 [matching movement code](C-RESTORATION-PROGRESS.md#sliding-movement-and-view-calculations)
 keeps the three-trace limit and the original flat-height fallback.
 
+[VGA timing](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/engine/ENGINE.C#L7408)
+and [ART indexing](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/engine/ENGINE.C#L2804)
+carry over with changes to port calls, archive reads and cache sizing.
+The [VESA routine](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/engine/ENGINE.C#L7337)
+uses the same 16-paragraph mode buffer. The
+[old mode selector](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/engine/ENGINE.C#L2259)
+only requests VESA 101h. PowerSlave tests six dimension pairs and
+clears through `clearallviews`. The [four matches](C-RESTORATION-PROGRESS.md#art-indexing-and-display-modes)
+cover 2,222 bytes in each release, including 28 bytes of inline assembly.
+
 The [December 1994 rasterizer](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/engine/A.ASM)
 shares 17 of PowerSlave's 25 public names. The placement of its four
 `EXTRN` declarations matters in TASM 3.1 with `/m2 /ml`. Outside a USE32

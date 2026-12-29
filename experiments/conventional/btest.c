@@ -1,6 +1,7 @@
 /* Standalone Build tests. The rasterizer is assembled by TASM.
  * The arrays and callbacks below provide a small map and a linear display. */
 #include "build95.h"
+#include "engvideo.h"
 #include "cache1d.h"
 
 extern int puts(const char *);
@@ -50,7 +51,9 @@ walltype wall[8];
 spritetype sprite[4096];
 short headspritesect[1025], prevspritesect[4096], nextspritesect[4096];
 short headspritestat[1025], prevspritestat[4096], nextspritestat[4096];
-unsigned char vidoption;
+unsigned char vidoption, vesapageshift;
+long stereopage;
+VisibilityAndFrame showinvisibility;
 short numsectors, numwalls, clipnum, clipobjectval[1];
 long rx1[16], ry1[16], rx2[16], ry2[16];
 long clipx1[1], clipy1[1], clipx2[1], clipy2[1];
@@ -69,9 +72,9 @@ static long horizon[24], scaled[24];
 long *horizlookup, *horizlookup2;
 unsigned long randomseed;
 unsigned char moustat;
-short tilesizx[8], tilesizy[8];
-long waloff[8], picanm[8], pic, cachesize;
-unsigned char picsiz[8], textfont[2048], smalltextfont[2048];
+short tilesizx[4096], tilesizy[4096];
+long waloff[4096], picanm[4096], pic, cachesize;
+unsigned char picsiz[4096], textfont[2048], smalltextfont[2048];
 long ylookup[8], chainplace, frameplace, chainnumpages;
 long xdim, ydim, screen, stereofps, qsetmode, pageoffset, ydim16;
 long windowx1, windowx2, windowy1, windowy2, wx1, wx2, wy1, wy2;
@@ -195,8 +198,8 @@ static int rotation(void) {
 
 extern void loadtile(short);
 extern unsigned char *cachelock[];
-long artfil, artfilnum, artfilplc, tilefileoffs[8];
-unsigned char tilefilenum[8], loadtilelockmode, zerochar, onechar;
+long artfil, artfilnum, artfilplc, tilefileoffs[4096];
+unsigned char tilefilenum[4096], loadtilelockmode, zerochar, onechar;
 char artfilename[13] = "tiles000.art";
 
 /* Claim each fixture exclusively inside the disposable test directory. */
@@ -251,9 +254,8 @@ static int tile_file(void) {
 
 void faketimerhandler(void) { timer++; }
 
-/* Depth sorting and monitor programming are outside these tests. */
+/* Depth sorting is outside these tests. */
 long wallfront(long a, long b) { exit(52); return -1; }
-void setverts(int a, int b, int c, int d, int e, int f) { exit(53); }
 
 static int geometry(void) {
     int i;
@@ -532,7 +534,7 @@ static int masked_column(void) {
 /* The linear test observes dispatch without touching VGA ports. */
 extern void transmaskwallscan(long, long);
 long globalorientation;
-unsigned char gotpic[1];
+unsigned char gotpic[512];
 static int opaque, pairs;
 
 void maskwallscan(long left, long right, short *top, short *bottom,
@@ -779,6 +781,57 @@ static int palettes(void) {
     return 0;
 }
 
+extern int loadpics(const char *);
+long artversion, numtiles, artsize, numtilefiles;
+
+/* Two entries start at tile zero, with a gap before the last possible
+ * tile. The second entry begins at an odd offset in the first file. */
+static int art_index(void) {
+    static const unsigned char first[] = {
+        1,0,0,0, 0,16,0,0, 0,0,0,0, 1,0,0,0,
+        3,0, 2,0, 1,0, 2,0, 0x12,0x34,0,0, 8,0,0,0,
+        31,32,33, 25,26,27,28
+    };
+    static const unsigned char last[] = {
+        1,0,0,0, 0,16,0,0, 255,15,0,0, 255,15,0,0,
+        1,0, 5,0, 7,0,0,0, 91,92,93,94,95
+    };
+    unsigned char *p;
+    int i;
+
+    if (fixture("tiles000.art", first, sizeof(first)) ||
+        fixture("tiles001.art", last, sizeof(last))) return 126;
+    tilesizx[123] = tilesizy[123] = 7;
+    picanm[123] = picsiz[123] = 33;
+    for (i = 0; i < 512; ++i) gotpic[i] = 255;
+    waloff[0] = waloff[1] = waloff[4095] = 0;
+    if (loadpics("tiles000.art") || artversion != 1 || numtiles != 4096 ||
+        numtilefiles != 2 || artsize != 12 || !pic || cachesize != 1048576 ||
+        artfil != -1 || artfilnum != -1 || artfilplc) return 127;
+    if (tilesizx[123] || tilesizy[123] || picanm[123] || picsiz[123] ||
+        picsiz[0] != 1 || picsiz[1] != 0x11 || picsiz[4095] != 0x20 ||
+        tilefilenum[0] || tilefilenum[1] || tilefilenum[4095] != 1 ||
+        tilefileoffs[0] != 32 || tilefileoffs[1] != 35 || tilefileoffs[4095] != 24 ||
+        picanm[0] != 0x3412 || picanm[1] != 8 || picanm[4095] != 7) return 128;
+    for (i = 0; i < 512; ++i) if (gotpic[i]) return 129;
+
+    loadtile(0);
+    loadtile(1);
+    if (artfilnum != 0 || artfilplc != 39 || !waloff[0] || !waloff[1]) return 130;
+    p = (unsigned char *)waloff[0];
+    if (p[0] != 31 || p[2] != 33) return 131;
+    p = (unsigned char *)waloff[1];
+    if (p[0] != 25 || p[3] != 28) return 132;
+    loadtile(4095);
+    if (artfilnum != 1 || artfilplc != 29 || !waloff[4095]) return 133;
+    p = (unsigned char *)waloff[4095];
+    if (p[0] != 91 || p[4] != 95) return 134;
+    kclose(artfil);
+    artfil = -1;
+    _nfree((void *)pic);
+    return remove("tiles000.art") || remove("tiles001.art") ? 135 : 0;
+}
+
 int main(void) {
     short dx = 1, dy = 2, buttons = 3;
     int result;
@@ -819,6 +872,7 @@ int main(void) {
     if ((result = visibility()) != 0) return result;
     if ((result = boards()) != 0) return result;
     if ((result = palettes()) != 0) return result;
+    if ((result = art_index()) != 0) return result;
     puts("Build geometry, tiles, display and rasterizer passed");
     return 0;
 }
