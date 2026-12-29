@@ -62,7 +62,7 @@ Counts below are instruction bytes per applicable release, not restored C. Exact
 | `gusirq` | 4 | Two DS-to-ES copies; compiler interrupt ABI supplies saved context and IRETD. |
 | [rtchip](../src/runtime/rtchip.c) | 17 | Cached x87 FDIV diagnostic, reading the actual compiler-allocated operand frame. |
 | [Substring search](../src/runtime/rtsearch.c) | 17 | Sequential comparison stops on a short suffix's NUL; no full-pattern C span is assumed. |
-| [MACT utilities](../src/game/mactutil.c) | 31 | Fault-preserving signed division and four indirect callback ABI handoffs. |
+| [MACT utilities](../src/game/mactutil.c) | 7 | Fault-preserving signed division after the element count store. |
 | [MACT fixed math](../src/math/mactmath.c) | 180 | Wrapped absolute, rounded product, faulting ratio and the two-stage root from preserved headers. |
 | [Buffered write](../src/runtime/rtfwrite.c) | 28 | Overlap-preserving forward copy and native flag-merge/division scheduling. |
 | [Pentium timing](../src/game/penttime.c) | 20 | Paired x87 conversion/store handoff through the actual calibration frame. |

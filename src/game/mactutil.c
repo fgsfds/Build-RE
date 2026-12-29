@@ -48,20 +48,17 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  * pointer before an array. Each callback receives the resulting native flat
  * address; source C does not dereference or invent storage for those addresses.
  *
- * The7-byte divide boundary consumes the real EDX numerator and EBX divisor,
- * copies the low word into EAX, sign-extends EDX, then IDIVs. Zero and INT_MIN/-1
- * retain native faults after publishing n. No padding/dummy operands are used.
- * Four6-byte indirect CALL sites retain callbacks' actual EAX/EDX pointer ABI
- * without C calls through mismatched function types. Compare returns int EAX;
- * switch has no result. Valid native callbacks preserve other GP registers
- * and stack balance, may change memory/reenter, and may fault. Global and
- * static sort state is reloaded in the original order after calls.
+ * The seven-byte divide consumes the EDX numerator and EBX divisor.
+ * Preserve IDIV faults for zero and INT_MIN / -1 after publishing n.
+ * HeapSort expects register-call callbacks with two char pointers in
+ * EAX and EDX. The comparator returns a signed 32-bit result in EAX.
+ * Reload Base after each callback, including between comparison and swap.
+ * No direct transfer or LE relocation targets HeapSort in either image.
  *
  * Error's reentrant guard can return. Keep the actual4-byte-slot variadic
  * cursor and its explicit clear; no exit/allocator failure is assumed noreturn.
  * SafeMalloc/Realloc may leave NULL, and SafeFree(NULL) still calls free after
  * a returning Error. SafeRealloc requires a writable void-pointer slot.
- * The sift helper's unused implicit-int return is never consumed.
  * MotoShort/MotoLong fall through alignment instructions to the public Intel
  * identity RETs; those executed no-ops are instruction bytes, not padding.
  */
@@ -176,60 +173,60 @@ long	IntelLong (long l)
 	return l;
 }
 
-typedef int (*PFI)();           /* pointer to a function returning int  */
-typedef void (*PFV)();           /* pointer to a function returning int  */
-static PFI Comp;                        /* pointer to comparison routine                */
-static PFV Switch;                        /* pointer to comparison routine                */
-static int Width;                       /* width of an object in bytes                  */
-static unsigned Base;                      /* pointer to element [-1] of array             */
+typedef long (*CompareElements)(char *, char *);
+typedef void (*SwapElements)(char *, char *);
+static CompareElements Comp;
+static SwapElements Switch;
+static int Width;
+static unsigned Base;
 
 #define ADD32(a,b) ((int)((unsigned)(a)+(unsigned)(b)))
 #define SUB32(a,b) ((int)((unsigned)(a)-(unsigned)(b)))
 #define MUL32(a,b) ((int)((unsigned)(a)*(unsigned)(b)))
 #define AT(offset) ((char *)(Base+(unsigned)(offset)))
+
 extern int divide_width(int,int);
 #pragma aux divide_width = "mov eax,edx" "sar edx,31" "idiv ebx" parm nomemory [edx] [ebx] value [eax] modify exact nomemory [eax edx];
-extern int call_compare(char *,char *);
-#pragma aux call_compare = "call dword ptr Comp" parm [eax] [edx] value [eax] modify exact [eax edx];
-extern void call_switch(char *,char *);
-#pragma aux call_switch = "call dword ptr Switch" parm [eax] [edx] modify exact [eax edx];
-static int newsift_down(int,int);
-void HeapSort(char * base, int nel, int width, int (*compare)(), void (*switcher)())
-{
-static int i,n,stop;
-   Width=width;
-   Comp= compare;
-   Switch= switcher;
-   n=MUL32(nel,Width);
-   Base=(unsigned)base-(unsigned)Width;
-   for (i=MUL32(divide_width(n,Width)/2,Width); i>=Width; i=SUB32(i,Width)) newsift_down(i,n);
-   stop=ADD32(Width,Width);
-   for (i=n; i>=stop; )
-      {
-      call_switch(base,AT(i));
-      newsift_down(Width,i=SUB32(i,Width));
-      }
+static void newsift_down(int, int);
 
+void HeapSort(char *base, long nel, long width, CompareElements compare, SwapElements switcher)
+{
+    static int i, n, stop;
+
+    Width = width;
+    Comp = compare;
+    Switch = switcher;
+    n = MUL32(nel, Width);
+    Base = (unsigned)base - (unsigned)Width;
+    for (i = MUL32(divide_width(n, Width) / 2, Width); i >= Width; i = SUB32(i, Width))
+        newsift_down(i, n);
+    stop = ADD32(Width, Width);
+    for (i = n; i >= stop; ) {
+        (*Switch)(base, AT(i));
+        newsift_down(Width, i = SUB32(i, Width));
+    }
 }
 
-/*---------------------------------------------------------------------------*/
-static newsift_down(L,U) int L,U;
-{  int c;
+static void newsift_down(int parent, int upper)
+{
+    int child;
+    unsigned address;
 
-   while(1)
-      {c=ADD32(L,L);
-      if(c>U) break;
-      if( (ADD32(c,Width) <= U) && (call_compare((char *)(Base+(unsigned)c+(unsigned)Width),AT(c))>0) ) c=ADD32(c,Width);
-      {
-      unsigned address=Base;
-      if (call_compare((char *)(address+(unsigned)L),(char *)(address+(unsigned)c))>=0) break;
-      }
-      {
-      unsigned address=Base;
-      call_switch((char *)(address+(unsigned)L),(char *)(address+(unsigned)c));
-      }
-      L=c;
-      }
+    for (;;) {
+        child = ADD32(parent, parent);
+        if (child > upper)
+            break;
+        if (ADD32(child, Width) <= upper &&
+            (*Comp)((char *)(Base + (unsigned)child + (unsigned)Width), AT(child)) > 0)
+            child = ADD32(child, Width);
+
+        address = Base;
+        if ((*Comp)((char *)(address + (unsigned)parent), (char *)(address + (unsigned)child)) >= 0)
+            break;
+        address = Base;
+        (*Switch)((char *)(address + (unsigned)parent), (char *)(address + (unsigned)child));
+        parent = child;
+    }
 }
 
 void *SafeMalloc(unsigned long size)

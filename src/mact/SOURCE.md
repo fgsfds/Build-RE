@@ -1,7 +1,8 @@
 # MACT386 source and layout
 
 [Deer-RE at 7ac62296](https://github.com/fgsfds/Deer-RE/tree/7ac622963753e856c93d38034a12d5ec0905941d/src/mact)
-provided the controller, zone allocator, debug output and headers. Its
+provided the controller, zone allocator, debug output, DOS video and
+input code, file routines, token and script parsers and headers. Its
 [source notes](https://github.com/fgsfds/Deer-RE/blob/7ac622963753e856c93d38034a12d5ec0905941d/src/mact/README.md)
 trace the MACT reconstructions to
 [abedegno/duke3d-1.3d](https://github.com/abedegno/duke3d-1.3d/tree/69037cb710a2017f55da983754fc72e225789cc0/src/mact),
@@ -14,6 +15,9 @@ EPB uses Watcom 10.5, local CRT declarations and the shared
 [register types](../runtime/dosregs.h). The loader compares whole CODE
 sections and ordered relocations with the pinned MACT objects. The
 storage checks compare literal data, BSS extents and symbol offsets.
+Several modules retain NUL suffixes in string literals. These preserve
+the measured space between strings in CONST. The text APIs stop at the
+first NUL. The original source spelling is unknown.
 
 * The controller follows the [LameDuke investigation of declaration order](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/BSS_LAYOUT.md).
   Moving nine prototypes below the globals recovers the axis arrays.
@@ -34,3 +38,24 @@ storage checks compare literal data, BSS extents and symbol offsets.
   from the zone diagnostics. Their fixed formats produce nonempty
   messages shorter than 400 bytes. The original formatter checks
   length after writing and assumes a nonempty result.
+* [DOS video](vidmsdos.c) uses port intrinsics. An ordinary assignment
+  clears the extended key flag in the ISR. The two VGA copies and one
+  word fill retain CLD and REP string instructions, 34 inline bytes
+  in all. The final BIOS buffer update follows restoration of vector 9.
+* [File I/O](file_lib.c) uses the historical low-handle name table and
+  32,767-byte chunks. Supply nonempty paths, an existing dot for
+  SetExtension, writable path capacity and valid DOS handles. The
+  environment-path routine tests the terminator, so it can append a
+  second backslash.
+* The existing [utilities](../game/mactutil.c) keep four delimiter bytes at the front of
+  CODE as data. Unsigned arithmetic preserves hexadecimal accumulation
+  and byte swapping. The sorter stores a biased flat address as an
+  integer and forms pointers only at real elements. Reload the address
+  after callbacks to preserve the order of global reads.
+* [Tokens](tokenlib.c) and [scripts](scriplib.c) retain the original
+  20-slot handles, fixed buffers and line ordering. Use newline-terminated
+  records shorter than 127 bytes, valid numbers, closed quotes and named
+  sections before entries. The raw reader copies the newline. The writer's
+  quoted values, formatted lines and comments must fit 80, 160 and 200
+  bytes respectively, including the terminator. The original unchecked
+  scans and formatting remain unsuitable for untrusted files.

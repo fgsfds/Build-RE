@@ -9669,12 +9669,10 @@
         ],
         "inline_assembly": {
           "sources": {
-            "src/game/mactutil.c": "255181f3bc61db598dc3327b24c0cee427bd452931a68a8c4449cfcccf75151d"
+            "src/game/mactutil.c": "e67a0d1fcea3bbb165fc731bea04d81527955dbda529a06033c527a2d674681c"
           },
           "declarations": {
-            "src/game/mactutil.c:divide_width": "36fac54392297afdfc98a9e7d872f3521204f0bf8fece7834a0fa7d85ca22080",
-            "src/game/mactutil.c:call_compare": "a048870c5ae904fa7ba9c588b5769086cc9f7c9e5fea5f56d7fbab10ec2fba15",
-            "src/game/mactutil.c:call_switch": "8e6cf1a00d7da917729a0f535bd330b97ea873f6143905ea4a0db63ad656afe4"
+            "src/game/mactutil.c:divide_width": "36fac54392297afdfc98a9e7d872f3521204f0bf8fece7834a0fa7d85ca22080"
           },
           "code_sha256": "acee03921fa616456cead41e1bdfac992b68cd0628f42a1125c1cfcdd58c6673",
           "ranges": [
@@ -9682,26 +9680,6 @@
               "offset": 581,
               "bytes": "89d0c1fa1ff7fb",
               "declaration": "src/game/mactutil.c:divide_width"
-            },
-            {
-              "offset": 692,
-              "bytes": "ff1500000000",
-              "declaration": "src/game/mactutil.c:call_switch"
-            },
-            {
-              "offset": 792,
-              "bytes": "ff1500000000",
-              "declaration": "src/game/mactutil.c:call_compare"
-            },
-            {
-              "offset": 818,
-              "bytes": "ff1500000000",
-              "declaration": "src/game/mactutil.c:call_compare"
-            },
-            {
-              "offset": 838,
-              "bytes": "ff1500000000",
-              "declaration": "src/game/mactutil.c:call_switch"
             }
           ]
         }
@@ -9883,12 +9861,10 @@
         ],
         "inline_assembly": {
           "sources": {
-            "src/game/mactutil.c": "255181f3bc61db598dc3327b24c0cee427bd452931a68a8c4449cfcccf75151d"
+            "src/game/mactutil.c": "e67a0d1fcea3bbb165fc731bea04d81527955dbda529a06033c527a2d674681c"
           },
           "declarations": {
-            "src/game/mactutil.c:divide_width": "36fac54392297afdfc98a9e7d872f3521204f0bf8fece7834a0fa7d85ca22080",
-            "src/game/mactutil.c:call_compare": "a048870c5ae904fa7ba9c588b5769086cc9f7c9e5fea5f56d7fbab10ec2fba15",
-            "src/game/mactutil.c:call_switch": "8e6cf1a00d7da917729a0f535bd330b97ea873f6143905ea4a0db63ad656afe4"
+            "src/game/mactutil.c:divide_width": "36fac54392297afdfc98a9e7d872f3521204f0bf8fece7834a0fa7d85ca22080"
           },
           "code_sha256": "acee03921fa616456cead41e1bdfac992b68cd0628f42a1125c1cfcdd58c6673",
           "ranges": [
@@ -9896,26 +9872,6 @@
               "offset": 581,
               "bytes": "89d0c1fa1ff7fb",
               "declaration": "src/game/mactutil.c:divide_width"
-            },
-            {
-              "offset": 692,
-              "bytes": "ff1500000000",
-              "declaration": "src/game/mactutil.c:call_switch"
-            },
-            {
-              "offset": 792,
-              "bytes": "ff1500000000",
-              "declaration": "src/game/mactutil.c:call_compare"
-            },
-            {
-              "offset": 818,
-              "bytes": "ff1500000000",
-              "declaration": "src/game/mactutil.c:call_compare"
-            },
-            {
-              "offset": 838,
-              "bytes": "ff1500000000",
-              "declaration": "src/game/mactutil.c:call_switch"
             }
           ]
         }
@@ -27825,6 +27781,1736 @@
             "omf_section": 5
           }
         ]
+      }
+    }
+  },
+  {
+    "name": "file_lib",
+    "source": "mact/file_lib",
+    "flags": "/omaxnet /zp4 /5r /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "97cd1542f1970af482d8d4cc6bf28f02985f82f900e1734214f27a4ce180d59b",
+          "section": 1
+        },
+        "address": 651408,
+        "section": 1,
+        "bindings": {
+          "open_": [
+            1,
+            601724
+          ],
+          "__get_errno_ptr_": [
+            1,
+            608183
+          ],
+          "strerror_": [
+            1,
+            607983
+          ],
+          "@segment:CONST": [
+            3,
+            28360
+          ],
+          "Error_": [
+            1,
+            572076
+          ],
+          "_FileNames": [
+            3,
+            81272
+          ],
+          "SafeFree_": [
+            1,
+            572996
+          ],
+          "SafeMalloc_": [
+            1,
+            572916
+          ],
+          "SafeOpen_": [
+            1,
+            585872
+          ],
+          "close_": [
+            1,
+            602411
+          ],
+          "access_": [
+            1,
+            608987
+          ],
+          "filelength_": [
+            1,
+            602350
+          ],
+          "read_": [
+            1,
+            605868
+          ],
+          "write_": [
+            1,
+            605300
+          ],
+          "SafeOpenRead_": [
+            1,
+            586096
+          ],
+          "SafeRead_": [
+            1,
+            586344
+          ],
+          "SafeClose_": [
+            1,
+            586220
+          ],
+          "SafeOpenWrite_": [
+            1,
+            586032
+          ],
+          "SafeWrite_": [
+            1,
+            586456
+          ],
+          "getenv_": [
+            1,
+            606886
+          ],
+          "memset_": [
+            1,
+            604928
+          ],
+          "tolower_": [
+            1,
+            600629
+          ],
+          "ChangeDrive_": [
+            1,
+            587548
+          ],
+          "chdir_": [
+            1,
+            609046
+          ],
+          "GetPath_": [
+            1,
+            587340
+          ],
+          "toupper_": [
+            1,
+            599757
+          ],
+          "_dos_setdrive_": [
+            1,
+            609100
+          ],
+          "_dos_getdrive_": [
+            1,
+            609080
+          ],
+          "@segment:_DATA": [
+            3,
+            81272
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            159
+          ],
+          [
+            160,
+            122
+          ],
+          [
+            284,
+            159
+          ],
+          [
+            444,
+            25
+          ],
+          [
+            472,
+            306
+          ],
+          [
+            780,
+            186
+          ],
+          [
+            968,
+            89
+          ],
+          [
+            1060,
+            235
+          ],
+          [
+            1296,
+            87
+          ],
+          [
+            1384,
+            83
+          ],
+          [
+            1468,
+            75
+          ],
+          [
+            1544,
+            131
+          ],
+          [
+            1676,
+            55
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 2,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ]
+      },
+      "update": {
+        "omf": {
+          "sha256": "97cd1542f1970af482d8d4cc6bf28f02985f82f900e1734214f27a4ce180d59b",
+          "section": 1
+        },
+        "address": 640336,
+        "section": 1,
+        "bindings": {
+          "open_": [
+            1,
+            590638
+          ],
+          "__get_errno_ptr_": [
+            1,
+            597111
+          ],
+          "strerror_": [
+            1,
+            596911
+          ],
+          "@segment:CONST": [
+            3,
+            28396
+          ],
+          "Error_": [
+            1,
+            561004
+          ],
+          "_FileNames": [
+            3,
+            81432
+          ],
+          "SafeFree_": [
+            1,
+            561924
+          ],
+          "SafeMalloc_": [
+            1,
+            561844
+          ],
+          "SafeOpen_": [
+            1,
+            574800
+          ],
+          "close_": [
+            1,
+            591325
+          ],
+          "access_": [
+            1,
+            597915
+          ],
+          "filelength_": [
+            1,
+            591264
+          ],
+          "read_": [
+            1,
+            594796
+          ],
+          "write_": [
+            1,
+            594228
+          ],
+          "SafeOpenRead_": [
+            1,
+            575024
+          ],
+          "SafeRead_": [
+            1,
+            575272
+          ],
+          "SafeClose_": [
+            1,
+            575148
+          ],
+          "SafeOpenWrite_": [
+            1,
+            574960
+          ],
+          "SafeWrite_": [
+            1,
+            575384
+          ],
+          "getenv_": [
+            1,
+            595814
+          ],
+          "memset_": [
+            1,
+            593856
+          ],
+          "tolower_": [
+            1,
+            589721
+          ],
+          "ChangeDrive_": [
+            1,
+            576476
+          ],
+          "chdir_": [
+            1,
+            597974
+          ],
+          "GetPath_": [
+            1,
+            576268
+          ],
+          "toupper_": [
+            1,
+            588685
+          ],
+          "_dos_setdrive_": [
+            1,
+            598028
+          ],
+          "_dos_getdrive_": [
+            1,
+            598008
+          ],
+          "@segment:_DATA": [
+            3,
+            81432
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            159
+          ],
+          [
+            160,
+            122
+          ],
+          [
+            284,
+            159
+          ],
+          [
+            444,
+            25
+          ],
+          [
+            472,
+            306
+          ],
+          [
+            780,
+            186
+          ],
+          [
+            968,
+            89
+          ],
+          [
+            1060,
+            235
+          ],
+          [
+            1296,
+            87
+          ],
+          [
+            1384,
+            83
+          ],
+          [
+            1468,
+            75
+          ],
+          [
+            1544,
+            131
+          ],
+          [
+            1676,
+            55
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 2,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "tokenlib",
+    "source": "mact/tokenlib",
+    "flags": "/omaxnet /zp4 /5r /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "0cf75ce5fd422e49f214f0ad321dbe9b6c7fcd980eb5c60ad546f57bf5613d5b",
+          "section": 1
+        },
+        "address": 640000,
+        "section": 1,
+        "bindings": {
+          "_tokenfiles": [
+            3,
+            2625728
+          ],
+          "@segment:CONST": [
+            3,
+            25296
+          ],
+          "Error_": [
+            1,
+            572076
+          ],
+          "TOKEN_CheckOverflow_": [
+            1,
+            574628
+          ],
+          "TOKEN_SkipWhiteSpace_": [
+            1,
+            574692
+          ],
+          "TOKEN_SkipNonToken_": [
+            1,
+            574828
+          ],
+          "_token": [
+            3,
+            2625808
+          ],
+          "memset_": [
+            1,
+            604928
+          ],
+          "TOKEN_TokenAvailable_": [
+            1,
+            574944
+          ],
+          "TOKEN_Get_": [
+            1,
+            575312
+          ],
+          "strcmp_": [
+            1,
+            604112
+          ],
+          "atoi_": [
+            1,
+            608379
+          ],
+          "strtod_": [
+            1,
+            608488
+          ],
+          "TOKEN_Reset_": [
+            1,
+            574508
+          ],
+          "TOKEN_GetLine_": [
+            1,
+            575496
+          ],
+          "_tokenlibrarycalled": [
+            3,
+            78464
+          ],
+          "SafeMalloc_": [
+            1,
+            572916
+          ],
+          "SafeFree_": [
+            1,
+            572996
+          ],
+          "TOKEN_New_": [
+            1,
+            576220
+          ],
+          "LoadFile_": [
+            1,
+            586568
+          ],
+          "TOKEN_Parse_": [
+            1,
+            576388
+          ],
+          "@segment:_DATA": [
+            3,
+            78464
+          ],
+          "@segment:_BSS": [
+            3,
+            2625728
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            41
+          ],
+          [
+            44,
+            87
+          ],
+          [
+            132,
+            30
+          ],
+          [
+            164,
+            63
+          ],
+          [
+            228,
+            133
+          ],
+          [
+            364,
+            113
+          ],
+          [
+            480,
+            318
+          ],
+          [
+            800,
+            45
+          ],
+          [
+            848,
+            182
+          ],
+          [
+            1032,
+            197
+          ],
+          [
+            1232,
+            173
+          ],
+          [
+            1408,
+            82
+          ],
+          [
+            1492,
+            53
+          ],
+          [
+            1548,
+            55
+          ],
+          [
+            1604,
+            151
+          ],
+          [
+            1756,
+            102
+          ],
+          [
+            1860,
+            206
+          ],
+          [
+            2068,
+            42
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 2,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ]
+      },
+      "update": {
+        "omf": {
+          "sha256": "0cf75ce5fd422e49f214f0ad321dbe9b6c7fcd980eb5c60ad546f57bf5613d5b",
+          "section": 1
+        },
+        "address": 628928,
+        "section": 1,
+        "bindings": {
+          "_tokenfiles": [
+            3,
+            3221456
+          ],
+          "@segment:CONST": [
+            3,
+            25332
+          ],
+          "Error_": [
+            1,
+            561004
+          ],
+          "TOKEN_CheckOverflow_": [
+            1,
+            563556
+          ],
+          "TOKEN_SkipWhiteSpace_": [
+            1,
+            563620
+          ],
+          "TOKEN_SkipNonToken_": [
+            1,
+            563756
+          ],
+          "_token": [
+            3,
+            3221536
+          ],
+          "memset_": [
+            1,
+            593856
+          ],
+          "TOKEN_TokenAvailable_": [
+            1,
+            563872
+          ],
+          "TOKEN_Get_": [
+            1,
+            564240
+          ],
+          "strcmp_": [
+            1,
+            593024
+          ],
+          "atoi_": [
+            1,
+            597307
+          ],
+          "strtod_": [
+            1,
+            597416
+          ],
+          "TOKEN_Reset_": [
+            1,
+            563436
+          ],
+          "TOKEN_GetLine_": [
+            1,
+            564424
+          ],
+          "_tokenlibrarycalled": [
+            3,
+            78624
+          ],
+          "SafeMalloc_": [
+            1,
+            561844
+          ],
+          "SafeFree_": [
+            1,
+            561924
+          ],
+          "TOKEN_New_": [
+            1,
+            565148
+          ],
+          "LoadFile_": [
+            1,
+            575496
+          ],
+          "TOKEN_Parse_": [
+            1,
+            565316
+          ],
+          "@segment:_DATA": [
+            3,
+            78624
+          ],
+          "@segment:_BSS": [
+            3,
+            3221456
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            41
+          ],
+          [
+            44,
+            87
+          ],
+          [
+            132,
+            30
+          ],
+          [
+            164,
+            63
+          ],
+          [
+            228,
+            133
+          ],
+          [
+            364,
+            113
+          ],
+          [
+            480,
+            318
+          ],
+          [
+            800,
+            45
+          ],
+          [
+            848,
+            182
+          ],
+          [
+            1032,
+            197
+          ],
+          [
+            1232,
+            173
+          ],
+          [
+            1408,
+            82
+          ],
+          [
+            1492,
+            53
+          ],
+          [
+            1548,
+            55
+          ],
+          [
+            1604,
+            151
+          ],
+          [
+            1756,
+            102
+          ],
+          [
+            1860,
+            206
+          ],
+          [
+            2068,
+            42
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 2,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "scriplib",
+    "source": "mact/scriplib",
+    "flags": "/omaxnet /zp4 /5r /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "55cf0768718bffa02835be0a71ba271cb6f9bc9c21ad6a4983335a0c18627bb3",
+          "section": 1
+        },
+        "address": 642112,
+        "section": 1,
+        "bindings": {
+          "_scriptfiles": [
+            3,
+            2625936
+          ],
+          "_scriptlibrarycalled": [
+            3,
+            78468
+          ],
+          "memset_": [
+            1,
+            604928
+          ],
+          "SafeMalloc_": [
+            1,
+            572916
+          ],
+          "@segment:CONST": [
+            3,
+            26216
+          ],
+          "Error_": [
+            1,
+            572076
+          ],
+          "SafeFree_": [
+            1,
+            572996
+          ],
+          "SCRIPT_New_": [
+            1,
+            576596
+          ],
+          "SCRIPT_FreeSection_": [
+            1,
+            576928
+          ],
+          "SCRIPT_Delete_": [
+            1,
+            576708
+          ],
+          "TOKEN_Parse_": [
+            1,
+            576388
+          ],
+          "SCRIPT_Init_": [
+            1,
+            576768
+          ],
+          "TOKEN_Reset_": [
+            1,
+            574508
+          ],
+          "TOKEN_CommentAvailable_": [
+            1,
+            575156
+          ],
+          "_token": [
+            3,
+            2625808
+          ],
+          "TOKEN_GetRaw_": [
+            1,
+            575696
+          ],
+          "SCRIPT_DecodeToken_": [
+            1,
+            578560
+          ],
+          "TOKEN_Free_": [
+            1,
+            576324
+          ],
+          "SafeFileExists_": [
+            1,
+            586316
+          ],
+          "LoadFile_": [
+            1,
+            586568
+          ],
+          "SCRIPT_Parse_": [
+            1,
+            577248
+          ],
+          "SafeWrite_": [
+            1,
+            586456
+          ],
+          "SafeOpenWrite_": [
+            1,
+            586032
+          ],
+          "sprintf_": [
+            1,
+            599993
+          ],
+          "SafeClose_": [
+            1,
+            586220
+          ],
+          "strcmpi_": [
+            1,
+            604952
+          ],
+          "SCRIPT_SectionExists_": [
+            1,
+            577724
+          ],
+          "SCRIPT_AddSection_": [
+            1,
+            577816
+          ],
+          "SCRIPT_AddEntry_": [
+            1,
+            578148
+          ],
+          "SCRIPT_NumberSections_": [
+            1,
+            578980
+          ],
+          "SCRIPT_NumberEntries_": [
+            1,
+            579176
+          ],
+          "SCRIPT_GetRaw_": [
+            1,
+            579368
+          ],
+          "sscanf_": [
+            1,
+            607950
+          ],
+          "SCRIPT_PutComment_": [
+            1,
+            580176
+          ],
+          "vsprintf_": [
+            1,
+            608025
+          ],
+          "@segment:_DATA": [
+            3,
+            78468
+          ],
+          "@segment:_BSS": [
+            3,
+            2625936
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            17
+          ],
+          [
+            20,
+            110
+          ],
+          [
+            132,
+            59
+          ],
+          [
+            192,
+            157
+          ],
+          [
+            352,
+            98
+          ],
+          [
+            452,
+            309
+          ],
+          [
+            764,
+            346
+          ],
+          [
+            1112,
+            35
+          ],
+          [
+            1148,
+            91
+          ],
+          [
+            1240,
+            279
+          ],
+          [
+            1520,
+            50
+          ],
+          [
+            1572,
+            409
+          ],
+          [
+            1984,
+            417
+          ],
+          [
+            2404,
+            75
+          ],
+          [
+            2480,
+            119
+          ],
+          [
+            2600,
+            190
+          ],
+          [
+            2792,
+            103
+          ],
+          [
+            2896,
+            150
+          ],
+          [
+            3048,
+            286
+          ],
+          [
+            3336,
+            103
+          ],
+          [
+            3440,
+            89
+          ],
+          [
+            3532,
+            67
+          ],
+          [
+            3600,
+            185
+          ],
+          [
+            3788,
+            82
+          ],
+          [
+            3872,
+            43
+          ],
+          [
+            3916,
+            145
+          ],
+          [
+            4064,
+            49
+          ],
+          [
+            4116,
+            85
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 2,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ]
+      },
+      "update": {
+        "omf": {
+          "sha256": "55cf0768718bffa02835be0a71ba271cb6f9bc9c21ad6a4983335a0c18627bb3",
+          "section": 1
+        },
+        "address": 631040,
+        "section": 1,
+        "bindings": {
+          "_scriptfiles": [
+            3,
+            3221664
+          ],
+          "_scriptlibrarycalled": [
+            3,
+            78628
+          ],
+          "memset_": [
+            1,
+            593856
+          ],
+          "SafeMalloc_": [
+            1,
+            561844
+          ],
+          "@segment:CONST": [
+            3,
+            26252
+          ],
+          "Error_": [
+            1,
+            561004
+          ],
+          "SafeFree_": [
+            1,
+            561924
+          ],
+          "SCRIPT_New_": [
+            1,
+            565524
+          ],
+          "SCRIPT_FreeSection_": [
+            1,
+            565856
+          ],
+          "SCRIPT_Delete_": [
+            1,
+            565636
+          ],
+          "TOKEN_Parse_": [
+            1,
+            565316
+          ],
+          "SCRIPT_Init_": [
+            1,
+            565696
+          ],
+          "TOKEN_Reset_": [
+            1,
+            563436
+          ],
+          "TOKEN_CommentAvailable_": [
+            1,
+            564084
+          ],
+          "_token": [
+            3,
+            3221536
+          ],
+          "TOKEN_GetRaw_": [
+            1,
+            564624
+          ],
+          "SCRIPT_DecodeToken_": [
+            1,
+            567488
+          ],
+          "TOKEN_Free_": [
+            1,
+            565252
+          ],
+          "SafeFileExists_": [
+            1,
+            575244
+          ],
+          "LoadFile_": [
+            1,
+            575496
+          ],
+          "SCRIPT_Parse_": [
+            1,
+            566176
+          ],
+          "SafeWrite_": [
+            1,
+            575384
+          ],
+          "SafeOpenWrite_": [
+            1,
+            574960
+          ],
+          "sprintf_": [
+            1,
+            588921
+          ],
+          "SafeClose_": [
+            1,
+            575148
+          ],
+          "strcmpi_": [
+            1,
+            593880
+          ],
+          "SCRIPT_SectionExists_": [
+            1,
+            566652
+          ],
+          "SCRIPT_AddSection_": [
+            1,
+            566744
+          ],
+          "SCRIPT_AddEntry_": [
+            1,
+            567076
+          ],
+          "SCRIPT_NumberSections_": [
+            1,
+            567908
+          ],
+          "SCRIPT_NumberEntries_": [
+            1,
+            568104
+          ],
+          "SCRIPT_GetRaw_": [
+            1,
+            568296
+          ],
+          "sscanf_": [
+            1,
+            596878
+          ],
+          "SCRIPT_PutComment_": [
+            1,
+            569104
+          ],
+          "vsprintf_": [
+            1,
+            596953
+          ],
+          "@segment:_DATA": [
+            3,
+            78628
+          ],
+          "@segment:_BSS": [
+            3,
+            3221664
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            17
+          ],
+          [
+            20,
+            110
+          ],
+          [
+            132,
+            59
+          ],
+          [
+            192,
+            157
+          ],
+          [
+            352,
+            98
+          ],
+          [
+            452,
+            309
+          ],
+          [
+            764,
+            346
+          ],
+          [
+            1112,
+            35
+          ],
+          [
+            1148,
+            91
+          ],
+          [
+            1240,
+            279
+          ],
+          [
+            1520,
+            50
+          ],
+          [
+            1572,
+            409
+          ],
+          [
+            1984,
+            417
+          ],
+          [
+            2404,
+            75
+          ],
+          [
+            2480,
+            119
+          ],
+          [
+            2600,
+            190
+          ],
+          [
+            2792,
+            103
+          ],
+          [
+            2896,
+            150
+          ],
+          [
+            3048,
+            286
+          ],
+          [
+            3336,
+            103
+          ],
+          [
+            3440,
+            89
+          ],
+          [
+            3532,
+            67
+          ],
+          [
+            3600,
+            185
+          ],
+          [
+            3788,
+            82
+          ],
+          [
+            3872,
+            43
+          ],
+          [
+            3916,
+            145
+          ],
+          [
+            4064,
+            49
+          ],
+          [
+            4116,
+            85
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 2,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "vidmsdos",
+    "source": "mact/vidmsdos",
+    "flags": "/omaxnet /zp4 /5r /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "970a2ccd6c58f051780089b549aa6ec34dc6adbc7f7dd3e242181969e68f472e",
+          "section": 1
+        },
+        "address": 635696,
+        "section": 1,
+        "bindings": {
+          "int386_": [
+            1,
+            601670
+          ],
+          "_vid_flushall": [
+            3,
+            2625520
+          ],
+          "_vid": [
+            3,
+            2625532
+          ],
+          "_display_buffer": [
+            3,
+            2561520
+          ],
+          "__GETDS": [
+            1,
+            604092
+          ],
+          "_PauseCount": [
+            3,
+            2625524
+          ],
+          "_PauseScanCode": [
+            3,
+            78288
+          ],
+          "_KB_KeyDown": [
+            3,
+            2892672
+          ],
+          "_ExtendedKeyFlag": [
+            3,
+            2625528
+          ],
+          "_ExtendedScanCodes": [
+            3,
+            78300
+          ],
+          "KB_KeyEvent_": [
+            1,
+            585248
+          ],
+          "_KEYBOARD_Started": [
+            3,
+            78428
+          ],
+          "KEYBOARD_Isr_": [
+            1,
+            570900
+          ],
+          "_dos_getvect_": [
+            1,
+            605771
+          ],
+          "_oldkeyboardisr": [
+            3,
+            78294
+          ],
+          "_dos_setvect_": [
+            1,
+            605821
+          ],
+          "@segment:_DATA": [
+            3,
+            78288
+          ],
+          "@segment:_BSS": [
+            3,
+            2561520
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            166
+          ],
+          [
+            168,
+            37
+          ],
+          [
+            208,
+            35
+          ],
+          [
+            244,
+            37
+          ],
+          [
+            284,
+            78
+          ],
+          [
+            364,
+            47
+          ],
+          [
+            412,
+            29
+          ],
+          [
+            444,
+            37
+          ],
+          [
+            484,
+            37
+          ],
+          [
+            524,
+            162
+          ],
+          [
+            688,
+            49
+          ],
+          [
+            740,
+            334
+          ],
+          [
+            1076,
+            77
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/mact/vidmsdos.c": "42a243f6015a87e1f944c11935be89e690c313c72c14c057ea44f8b41514b628",
+            "src/mact/mactcrt.h": "1d800e9b7cde98c343bc5afcbdbab44247f44eae5de5ef28570c4257482f128b",
+            "src/runtime/dosregs.h": "1c4f4547ade57bd937cf6d216fcc71ea14475bb4747c0828abf5261dfb705b64",
+            "src/mact/types.h": "04416ea95d32f8a2180daa533cae398d447fbcc71517cffce62dffb0d3d5083b",
+            "src/mact/develop.h": "94f005d60ffed816e9cd480863185e35a7460f48b97057a47483f0ffbbdf773e",
+            "src/mact/keyboard.h": "516aaf0caaafe8d3e76749e53de6540ed7108fc1aa637cc970a37383c7e4a038",
+            "src/mact/vid.h": "38c69515e761d693d3b65e322c42b1c46084388dd00bb3c98908dcd085cb49ab"
+          },
+          "declarations": {
+            "src/mact/vidmsdos.c:CopyVGAFrame": "d0185e20b3759bfccd3282b5560d892a542b3c6fd36e38da2b3067ae0a0db3f7",
+            "src/mact/vidmsdos.c:FillVGAFrame": "2bb1047d06d8851f977133c33820f786415343834aa2553e1af1979ad436dbfc"
+          },
+          "code_sha256": "bc9a9e5417193d22448444a3744ba1563297847bc3d94416ce980c406747fd9f",
+          "ranges": [
+            {
+              "offset": 230,
+              "bytes": "fcb9007d0000f366a5",
+              "declaration": "src/mact/vidmsdos.c:CopyVGAFrame"
+            },
+            {
+              "offset": 267,
+              "bytes": "fcb9007d0000f366a5",
+              "declaration": "src/mact/vidmsdos.c:CopyVGAFrame"
+            },
+            {
+              "offset": 420,
+              "bytes": "fc89c1c1e10801c8b9007d0000f366ab",
+              "declaration": "src/mact/vidmsdos.c:FillVGAFrame"
+            }
+          ]
+        }
+      },
+      "update": {
+        "omf": {
+          "sha256": "970a2ccd6c58f051780089b549aa6ec34dc6adbc7f7dd3e242181969e68f472e",
+          "section": 1
+        },
+        "address": 624624,
+        "section": 1,
+        "bindings": {
+          "int386_": [
+            1,
+            590584
+          ],
+          "_vid_flushall": [
+            3,
+            3221248
+          ],
+          "_vid": [
+            3,
+            3221260
+          ],
+          "_display_buffer": [
+            3,
+            3157248
+          ],
+          "__GETDS": [
+            1,
+            593004
+          ],
+          "_PauseCount": [
+            3,
+            3221252
+          ],
+          "_PauseScanCode": [
+            3,
+            78448
+          ],
+          "_KB_KeyDown": [
+            3,
+            3488400
+          ],
+          "_ExtendedKeyFlag": [
+            3,
+            3221256
+          ],
+          "_ExtendedScanCodes": [
+            3,
+            78460
+          ],
+          "KB_KeyEvent_": [
+            1,
+            574176
+          ],
+          "_KEYBOARD_Started": [
+            3,
+            78588
+          ],
+          "KEYBOARD_Isr_": [
+            1,
+            559828
+          ],
+          "_dos_getvect_": [
+            1,
+            594699
+          ],
+          "_oldkeyboardisr": [
+            3,
+            78454
+          ],
+          "_dos_setvect_": [
+            1,
+            594749
+          ],
+          "@segment:_DATA": [
+            3,
+            78448
+          ],
+          "@segment:_BSS": [
+            3,
+            3157248
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            166
+          ],
+          [
+            168,
+            37
+          ],
+          [
+            208,
+            35
+          ],
+          [
+            244,
+            37
+          ],
+          [
+            284,
+            78
+          ],
+          [
+            364,
+            47
+          ],
+          [
+            412,
+            29
+          ],
+          [
+            444,
+            37
+          ],
+          [
+            484,
+            37
+          ],
+          [
+            524,
+            162
+          ],
+          [
+            688,
+            49
+          ],
+          [
+            740,
+            334
+          ],
+          [
+            1076,
+            77
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/mact/vidmsdos.c": "42a243f6015a87e1f944c11935be89e690c313c72c14c057ea44f8b41514b628",
+            "src/mact/mactcrt.h": "1d800e9b7cde98c343bc5afcbdbab44247f44eae5de5ef28570c4257482f128b",
+            "src/runtime/dosregs.h": "1c4f4547ade57bd937cf6d216fcc71ea14475bb4747c0828abf5261dfb705b64",
+            "src/mact/types.h": "04416ea95d32f8a2180daa533cae398d447fbcc71517cffce62dffb0d3d5083b",
+            "src/mact/develop.h": "94f005d60ffed816e9cd480863185e35a7460f48b97057a47483f0ffbbdf773e",
+            "src/mact/keyboard.h": "516aaf0caaafe8d3e76749e53de6540ed7108fc1aa637cc970a37383c7e4a038",
+            "src/mact/vid.h": "38c69515e761d693d3b65e322c42b1c46084388dd00bb3c98908dcd085cb49ab"
+          },
+          "declarations": {
+            "src/mact/vidmsdos.c:CopyVGAFrame": "d0185e20b3759bfccd3282b5560d892a542b3c6fd36e38da2b3067ae0a0db3f7",
+            "src/mact/vidmsdos.c:FillVGAFrame": "2bb1047d06d8851f977133c33820f786415343834aa2553e1af1979ad436dbfc"
+          },
+          "code_sha256": "bc9a9e5417193d22448444a3744ba1563297847bc3d94416ce980c406747fd9f",
+          "ranges": [
+            {
+              "offset": 230,
+              "bytes": "fcb9007d0000f366a5",
+              "declaration": "src/mact/vidmsdos.c:CopyVGAFrame"
+            },
+            {
+              "offset": 267,
+              "bytes": "fcb9007d0000f366a5",
+              "declaration": "src/mact/vidmsdos.c:CopyVGAFrame"
+            },
+            {
+              "offset": 420,
+              "bytes": "fc89c1c1e10801c8b9007d0000f366ab",
+              "declaration": "src/mact/vidmsdos.c:FillVGAFrame"
+            }
+          ]
+        }
       }
     }
   }
