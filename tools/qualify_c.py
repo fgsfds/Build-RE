@@ -913,6 +913,9 @@ GF1_LAYOUT = {
     "runtime_platform_37378": (27016, 106, ("music_operation_320a8", 5816, 12, 3)),
     "voice_operation_2f900": (-4336, 144, ("voice_operation_2ff04", -2796, 308, 283)),
     "voice_operation_2f9e8": (-4104, 476, ("voice_operation_2fbc4", -3628, 96, 52, 73)),
+    "voice_operation_3078c": (-612, 112, ("voice_operation_307fc", -500, 465, 442)),
+    "voice_operation_300c4": (-2348, 124, ("voice_operation_30150", -2208, 760, 198)),
+    "voice_operation_30448": (-1448, 236, ("voice_timer_callback", -1212, 240, 40, 124, 194)),
     "voice_operation_2fd88": (-3176, 200, ("audio_backend_dispatch_29ebd", -27443, 3683, 2838, 2882, 3538)),
     "voice_operation_2fc24": (-3532, 68, ("audio_backend_dispatch_29ebd", -27443, 3683, 3296)),
     "voice_operation_2fd44": (-3244, 68, ("audio_backend_dispatch_29ebd", -27443, 3683, 3156)),
@@ -1528,7 +1531,7 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     from omf_leaf import (GF1_NOTES, GF1_NOTE_INIT, GF1_NOTE_STATUS, GF1_BEND, GF1_STOP_NOTE_VOICE,
                           GF1_VIBRATO_TICK, GF1_CALC_VIBRATO, VibratoFragment,
                           GF1_WAIT_NOTE_VOICE, GF1_STOP_NOTE, GF1_NOTE_HANDLER,
-                          GF1_PUBLICS, GF1_MODULES, GF1_DETECT, GF1_CONTROL, GF1_STOP,
+                          GF1_PUBLICS, GF1_MODULES, GF1_DETECT, GF1_CONTROL, GF1_STOP, GF1_REQUEST,
                           GF1_APPLY_VOLUME, GF1_TIMERS, GF1_WAVE, GF1_VOICE_INIT,
                           GF1_PIC, GF1_CONFIG, GF1_DMA_STOP, INTEGER_WRAPPER_SIGNED_OFFSET,
                           GF1_DMA, GF1_DMA_CONFIG, GF1_DMA_WAIT, GF1_MEMORY, GF1_IRQ, GF1_PATCH_READ,
@@ -1625,6 +1628,8 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
         direct_transfer(blob, pages, data_at, placed("load_patch_file", 2040, 1132) + 933, b"\xe8", start)
     if public == GF1_PIC:
         direct_transfer(blob, pages, data_at, placed("runtime_platform_375fc", 27660, 126) + 27, b"\xe8", start)
+    if public == GF1_REQUEST:
+        direct_transfer(blob, pages, data_at, placed("voice_interrupt_callback", -972, 360) + 299, b"\xe8", start)
     if public == GF1_STOP:
         gf1_stop_pointers(blob, pages, data_at, placed("voice_operation_307fc", -500, 465), start)
         direct_transfer(blob, pages, data_at, placed("voice_operation_30448", -1448, 236) + 159, b"\xe8", start)
@@ -1646,7 +1651,7 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
                "voice_support_35b9d": (20909, 74), "voice_support_35be8": (20984, 19),
                "initialize_voice_callbacks": (19264, 92), "runtime_platform_376e0": (27888, 107),
                "voice_support_362fc": (22796, 56), "voice_support_35684": (19604, 68),
-               "voice_operation_2ff04": (-2796, 308),
+               "voice_operation_2ff04": (-2796, 308), "voice_operation_30150": (-2208, 760),
                "find_environment_value": (-5677, 81), "runtime_platform_3751e": (27438, 18)}
     helpers["voice_support_36544"] = (23380, 426)
     helpers.update({"runtime_vector_set": (25604, 12), "runtime_vector_get": (25616, 12),

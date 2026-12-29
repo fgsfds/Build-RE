@@ -33,7 +33,8 @@ class GravisModules(unittest.TestCase):
                                    omf.GF1_NOTE_INIT, omf.GF1_BEND, omf.GF1_VIBRATO_TICK, omf.GF1_SCALE_NOTE,
                                    omf.GF1_VOICE_STATUS, omf.GF1_NOTE_STATUS, omf.GF1_WAIT_NOTE_VOICE,
                                    omf.GF1_STOP_NOTE, omf.GF1_SUSTAIN, omf.GF1_FORGET_PATCH, omf.GF1_SILENCE_CHANNEL,
-                                   omf.GF1_PATCH_READ, omf.GF1_UPLOAD, omf.GF1_DOWN, omf.GF1_RESET, omf.GF1_DISPATCH))
+                                   omf.GF1_PATCH_READ, omf.GF1_UPLOAD, omf.GF1_DOWN, omf.GF1_RESET, omf.GF1_DISPATCH,
+                                   omf.GF1_SPLIT))
                 profile = "watcom-10.5-gf1-loop" if loop else "watcom-10.5-gf1"
                 self.assertEqual(entry["profile"], profile)
                 if tail:
@@ -66,7 +67,7 @@ class GravisModules(unittest.TestCase):
             irq = {"voiceirq.h", "gf1irq.h", "gf1os.h"}.intersection(omf.GF1_HEADERS.get(public, ()))
             inline = (irq or public in omf.GF1_DMA) and public not in shared_only
             instructions = [b"\x66\x9c\xfa", b"\x66\x9d"] if inline else []
-            if public in (omf.GF1_TIMER_ON1, omf.GF1_TIMER_ON2, omf.GF1_XFER_START):
+            if public in (omf.GF1_TIMER_ON1, omf.GF1_TIMER_ON2, omf.GF1_XFER_START, omf.GF1_QUEUE):
                 instructions.append(b"\x66\x9d")
             if public in (omf.GF1_POLL, omf.GF1_MIDI_SERVICE):
                 poll = public == omf.GF1_POLL
@@ -88,6 +89,13 @@ class GravisModules(unittest.TestCase):
                 instructions[1:1] = [b"\xfa", b"\xfa"]
                 with self.assertRaises(ValueError):
                     build_c.validate_inline_assembly(entry, source.replace(b"cli", b"nop"), headers)
+            if public == omf.GF1_REQUEST:
+                instructions = [b"\x1e", b"\x1f"]
+                self.assertEqual([code[i:i+n] for i, n in entry["inline_ranges"]], instructions)
+                self.assertEqual(code[110:116], b"\xff\x96\xd9\0\0\0")
+                for inst in (b"push ds", b"pop ds"):
+                    with self.assertRaises(ValueError):
+                        build_c.validate_inline_assembly(entry, source.replace(inst, b"nop"), headers)
             if public == omf.GF1_STOP:
                 instructions[1:1] = [b"\x1e", b"\x1f"]
                 self.assertEqual(code[144:150], b"\xff\x96\xd9\0\0\0")
@@ -789,6 +797,7 @@ class GravisModules(unittest.TestCase):
     def test_external_ordinals_cross_code_records(self):
         for public, chunks, target, sites in (
                 (omf.GF1_APPLY_VOLUME, [0, 140, 314], "lot7p_voice_io_delay_", [83, 439]),
+                (omf.GF1_REQUEST, [0, 172], "lot7p_transfer_voice_buffer_", [69, 175]),
                 (omf.GF1_STOP, [0, 172], "lot7p_release_voice_", [159, 176]),
                 (omf.GF1_CONTROL, [0, 173, 345], "lot7p_voice_io_delay_", [84, 167, 252, 310]),
                 (omf.GF1_FREQUENCY, [0, 141], "lot7p_write_port_word_", [142, 200])):
@@ -811,6 +820,7 @@ class GravisModules(unittest.TestCase):
         for public, first, second in (
                 (omf.GF1_FREQUENCY, 58, 68), (omf.GF1_CONTROL, 203, 224),
                 (omf.GF1_START, 71, 90), (omf.GF1_APPLY_VOLUME, 73, 131),
+                (omf.GF1_QUEUE, 25, 76), (omf.GF1_REQUEST, 160, 175),
                 (omf.GF1_STOP, 18, 53), (omf.GF1_RESUME, 17, 108)):
             entry = build_c.gf1_entry(public)
             by_site = {b["offset"]: b for b in entry["mixed32"]}

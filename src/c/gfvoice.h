@@ -1,6 +1,12 @@
 #ifndef LOT7P_GFVOICE_H
 #define LOT7P_GFVOICE_H
 
+/* The stream callback may replace the source block on a refill. */
+enum gf1_event { GF1_DONE, GF1_MORE_DATA, GF1_BUFFER_DONE, GF1_PAUSE };
+typedef int (*gf1_callback)(int, int, unsigned char **, unsigned long *);
+
+struct dma_buffer;
+
 /* A voice owns fifteen ten-byte buffer descriptions. The packed
    control dword includes a signed channel number in the high word. */
 #pragma pack(1)
@@ -12,11 +18,14 @@ struct gf1_buffer {
 struct gf1_voice {
     unsigned short state;
     unsigned char flags, mode;
-    unsigned char reserved04[4];
+    unsigned char *source;
     unsigned short frequency;
-    unsigned char reserved0a[14];
+    unsigned char reserved0a[2];
+    unsigned long source_bytes, played;
+    struct dma_buffer *staging;
     unsigned long base, limit;
-    unsigned char reserved20[12];
+    unsigned char reserved20[4];
+    unsigned long capacity, buffered;
     unsigned short volume, current, next;
     unsigned long cursor, remaining, channel_bytes;
     unsigned char control;
@@ -28,7 +37,7 @@ struct gf1_voice {
         } parts;
     } partner;
     struct gf1_buffer buffers[15];
-    unsigned long callback;
+    gf1_callback callback;
 };
 #pragma pack()
 

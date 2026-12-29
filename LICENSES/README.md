@@ -113,6 +113,12 @@ Two shifts preserve x86 count masking for pitches outside the usual range.
 
 ## Gravis UltraSound
 
+[LameDuke's NEWGF1.H](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/audiolib/newgf1.h)
+confirms the digital playback callback signature, its four event values
+and the arguments to `gf1_play_next_buffer`. The refill, queue and
+stereo routines follow Lot7P's own code. No Gravis library or header
+is required to build them.
+
 The note driver routines and `src/c/gf1note.h` adapt the packed voice,
 layer and channel types and control flow in Deer's
 [GF1NOTE](https://github.com/fgsfds/Deer-RE/blob/200c3d4fbae04ed40184060c10b39ac1529376f7/src/audio/gf1note.c)
@@ -129,7 +135,8 @@ Lot7P uses its own port functions, interrupt guards and voice state.
 The voice settings, channel pairing, frequency calculation and repeated
 register writes follow Lot7P's instructions. The packed records in
 `src/c/gfvoice.h` preserve the 221-byte stride and the 15 buffer slots
-used by the driver. Each interrupt guard contributes five inline bytes.
+used by the driver. Count three inline bytes on entry to a guarded
+section and two at each restore.
 `src/c/stop_voice.c` also keeps the two instructions that save and
 restore DS around the user callback. The start and volume paths use
 register constraints that generate no additional instructions.

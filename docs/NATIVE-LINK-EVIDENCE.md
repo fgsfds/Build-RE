@@ -314,6 +314,13 @@ Check the packed voice array against the initializer and control path.
 Each of the 32 records is 221 bytes. The active count immediately follows
 the array. The data object has different trailing padding across releases.
 
+The stereo splitter uses `watcom-10.5-gf1-loop`. Check the single
+DGROUP reference at +21 against the start of the voice array. The
+DMA descriptor pointer at +20 of each record points to a virtual
+address followed by a physical address. Only the first dword
+supplies the destination for the selected channel. The 124-byte
+span includes the alignment instruction before the trailing public.
+
 Use `watcom-10.5-gf1-loop` for the voice slot initializer. This keeps
 the original bottom test and the word-sized index into the 12-byte slots.
 Its callback is at index 14. The priority field at +4 and the DMA flags

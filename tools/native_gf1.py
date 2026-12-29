@@ -173,6 +173,7 @@ C_MODULES = {
     "gfwave": {"lot7p_gf1_update_waveform_": 0},
     "gffreq": {"lot7p_update_frequency_": 0, "lot7p_update_frequency_end_": 220},
     "gfrate": {"lot7p_set_voice_frequency_": 0, "lot7p_set_voice_frequency_end_": 68},
+    "gfsplit": {"lot7p_split_stereo_": 0, "lot7p_split_stereo_end_": 124},
     "gfhalt": {"lot7p_stop_voice_": 0, "lot7p_stop_voice_end_": 200},
     "gfdsp": {"lot7p_process_interrupt_": 0},
     "gfwait": {"lot7p_wait_voice_dma_": 0, "lot7p_wait_voice_dma_end_": 124},

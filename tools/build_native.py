@@ -120,7 +120,7 @@ UNITS = {
     "w105-gf1-loop": ("-5r -mf -s -of+ -ot -or", {
         "gfslots": "gf1_voice_init", "gfreset": "reset_voice_card",
         "gfdsp": "process_interrupt", "gfwait": "wait_voice_dma", "gfup": "upload_voice_data",
-        "gfrdown": "ramp_down_voices",
+        "gfrdown": "ramp_down_voices", "gfsplit": "split_stereo",
         "gfncheck": "note_voice_active", "gfnstat": "note_active", "gfnwait": "wait_note_voice",
         "gfvib": "do_note_vibrato", "gfbend": "channel_pitch_bend", "gfscale": "scaled_frequency",
         "gfnoff": "stop_note", "gfdrop": "forget_patch", "gfmute": "silence_channel",

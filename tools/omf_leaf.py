@@ -2501,6 +2501,9 @@ GF1_CONTROL = "lot7p_update_voice_control_"
 GF1_FREQUENCY = "lot7p_update_frequency_"
 GF1_START = "lot7p_start_voice_"
 GF1_APPLY_VOLUME = "lot7p_apply_volume_"
+GF1_QUEUE = "lot7p_queue_voice_data_"
+GF1_SPLIT = "lot7p_split_stereo_"
+GF1_REQUEST = "lot7p_request_voice_data_"
 GF1_STOP = "lot7p_stop_voice_"
 GF1_WAVE = "lot7p_gf1_update_waveform_"
 GF1_TIMER_INIT = "lot7p_gf1_timer_init_"
@@ -2604,6 +2607,9 @@ GF1_PUBLICS = {
     "runtime_platform_37378": GF1_TIMER_OFF2,
     "voice_operation_2f900": GF1_START,
     "voice_operation_2f9e8": GF1_APPLY_VOLUME,
+    "voice_operation_3078c": GF1_QUEUE,
+    "voice_operation_300c4": GF1_SPLIT,
+    "voice_operation_30448": GF1_REQUEST,
     "voice_operation_2fd88": GF1_STOP,
     "voice_operation_2fc24": GF1_VOICE_PAN,
     "voice_operation_2fd44": GF1_VOICE_RATE,
@@ -2657,6 +2663,9 @@ GF1_HEADERS = {
     GF1_WAVE: ("voiceirq.h",),
     GF1_START: ("voiceirq.h", "gfvoice.h"),
     GF1_APPLY_VOLUME: ("voiceio.h", "voiceirq.h", "gfvoice.h"),
+    GF1_QUEUE: ("voiceirq.h", "gfvoice.h"),
+    GF1_SPLIT: ("gf1xfer.h", "gfvoice.h"),
+    GF1_REQUEST: ("gfvoice.h",),
     GF1_STOP: ("voiceirq.h", "gfvoice.h"),
     GF1_PAIR: ("gfvoice.h",),
     GF1_VOICE_PAN: ("voiceirq.h", "gfvoice.h"),
@@ -2865,6 +2874,8 @@ GF1_OPERANDS = {
     "VOICE_OPERATION_2F990": ("rel32", "gf1_set_pan", "voice_operation_2f990"),
     "VOICE_OPERATION_2F9E8": ("rel32", "apply_volume", "voice_operation_2f9e8"),
     "VOICE_OPERATION_2FC68": ("rel32", "update_frequency", "voice_operation_2fc68"),
+    "VOICE_OPERATION_2FD88": ("rel32", "stop_voice", "voice_operation_2fd88"),
+    "VOICE_OPERATION_30150": ("rel32", "transfer_voice_buffer", "voice_operation_30150"),
     "VOICE_OPERATION_2FF04": ("rel32", "advance_voice", "voice_operation_2ff04"),
 }
 
@@ -3444,6 +3455,29 @@ GF1_MODULES = {
             ("VOICE_DATA_PORT", (73, 100, 177, 271, 310, 354, 390, 426, 449)),
             ("VOICE_IO_DELAY", (83, 439)), ("STATE_32E8", (131,)),
             ("READ_PORT_WORD", (136,)), ("VOICE_LEAVE_CRITICAL", (462,))), "lot7p_apply_volume_end_"),
+    GF1_QUEUE: (
+        bytes.fromhex("5589e5515689c189d669d0dd00000081c200000000669cfae800000000837a0c007538895a0c8b42288b"
+                      "5a2489720439d8731d31db668b5a308d049d0000000001d8f644424b01750789c8e800000000e8000000"
+                      "00669d31c0eb0ce800000000669db8010000008d65f85e595dc38bc0"),
+        gf1_voice_operands(
+            ("VOICE_RECORDS", (17,)), ("VOICE_ENTER_CRITICAL", (25,)), ("VOICE_OPERATION_30150", (76,)),
+            ("VOICE_LEAVE_CRITICAL", (81, 92))), "lot7p_queue_voice_data_end_"),
+    GF1_SPLIT: (
+        bytes.fromhex("5589e5515689d689d925ffff000069c0dd00000005000000008a580280e30180fb010f94c38b501488df"
+                      "8b128b400485c974064084db75014084ff741589f3eb0a428a0883c0024b884aff6685db77f1eb2131c9"
+                      "6689f1d1f989cbeb11428a08404b884aff428a0883c003884aff6685db77ea8d65f85e595dc38bc0"),
+        gf1_voice_operands(
+            ("VOICE_RECORDS", (21,))), "lot7p_split_stereo_end_"),
+    GF1_REQUEST: (
+        bytes.fromhex("5589e5535152565789c769f0dd00000081c6000000008b46283b46240f83bb00000031d2668b56308d04"
+                      "950000000001d0f644464b010f85a1000000837e0c00741189f8e800000000b801000000e98c00000083"
+                      "bed9000000000f847d0000001eb8010000008d4e0c89fa8d5e04ff96d900000089c21f668b1e6685db74"
+                      "5e83fa017209762083fa037437eb5085d2754c89d830fc2403663d0200754089f8e800000000eb37837e"
+                      "0c00740789f8e800000000b8010000008d65ec5f5e5a595b5dc38a3680e6fc88f380cb02b80100000088"
+                      "1e8d65ec5f5e5a595b5dc331c08d65ec5f5e5a595b5dc38d4000"),
+        gf1_voice_operands(
+            ("VOICE_RECORDS", (18,)), ("VOICE_OPERATION_30150", (69, 175)),
+            ("VOICE_OPERATION_2FD88", (160,))), "lot7p_request_voice_data_end_"),
     GF1_STOP: (
         bytes.fromhex("5589e5535152565789c769f0dd00000081c600000000669cfae8000000008a26f6c4030f848b000000f6"
                       "c4087416e800000000803d0000000000740830db881d00000000bb5000000089f8c6463f0331d2c6463e"
@@ -3569,6 +3603,7 @@ def gf1_record_shape(symbol):
             GF1_NOTE_INIT: (172,), GF1_BEND: (144,),
             GF1_STOP_NOTE_VOICE: (157,), GF1_VOICE_STATUS: (86,), GF1_WAIT_NOTE_VOICE: (129,),
             GF1_ADDRESS: (128,), GF1_FREQUENCY: (141,), GF1_CONTROL: (173, 345),
+            GF1_REQUEST: (172,),
             GF1_APPLY_VOLUME: (140, 314), GF1_STOP: (172,), GF1_WAVE: (174,),
             GF1_CONFIG: (172,), GF1_UPLOAD: (173,), GF1_CLEAR: (173,), GF1_INIT: (137,),
             GF1_DOWN: (139, 314), GF1_LOAD: (173,), GF1_INTERFACE: (128, 301),

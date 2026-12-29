@@ -161,7 +161,7 @@ class NativeGF1(unittest.TestCase):
                        "calculate_vibrato_end", "do_note_vibrato_end", "channel_pitch_bend_end", "scaled_frequency_end",
                        "calculate_frequency_end", "note_voice_handler_end", "note_active_end",
                        "wait_note_voice_end", "stop_note_end", "forget_patch_end",
-                       "update_frequency_end", "set_voice_frequency_end", "stop_voice_end",
+                       "update_frequency_end", "set_voice_frequency_end", "stop_voice_end", "split_stereo_end",
                        "gf1_voice_init_end", "voice_dma_remaining_end", "start_dram_transfer_end",
                        "clear_voice_interrupts_end", "update_voice_control_end", "poll_voice_irq_end",
                        "voice_idle_end", "voice_init_end", "pan_end", "apply_volume_end", "set_voice_volume_end",
@@ -246,6 +246,17 @@ class NativeGF1(unittest.TestCase):
             code[8+i*6] = 4
             with self.assertRaises(ValueError):
                 gf1.operands(replace(fragment, data=bytes(code)), 0x800, state, targets)
+
+    def test_stereo_split_uses_the_first_packed_voice(self):
+        data, bindings, _ = omf.GF1_MODULES[omf.GF1_SPLIT]
+        fragment = omf.Mixed32Fragment(data, bindings)
+        targets = gf1.code_symbols(gf_map())
+        operands, writes = gf1.operands(fragment, 0x800, native.GF_STATE, targets)
+        self.assertEqual(operands, ((21, "_lot7p_voice_records", 2520),))
+        self.assertEqual(writes, [(0x815, 2520)])
+        shifted = data[:21] + pack("<I", 221) + data[25:]
+        with self.assertRaises(ValueError):
+            gf1.operands(replace(fragment, data=shifted), 0x800, native.GF_STATE, targets)
 
     def test_block_transfer_calls_have_no_data_writes(self):
         targets = gf1.code_symbols(gf_map())

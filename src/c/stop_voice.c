@@ -13,8 +13,6 @@ void save_ds(void);
 void restore_ds(void);
 #pragma aux restore_ds = "pop ds" modify exact []
 
-typedef void (*voice_event)(int, int, int, int);
-
 void lot7p_stop_voice(int voice)
 {
     struct gf1_voice *v = &lot7p_voice_records[voice];
@@ -35,7 +33,7 @@ void lot7p_stop_voice(int voice)
             lot7p_apply_volume(v, v->partner.parts.index, 0x50);
         if (v->callback) {
             save_ds();
-            ((voice_event)v->callback)(0, voice, 0, 0);
+            v->callback(GF1_DONE, voice, 0, 0);
             restore_ds();
         }
         v->state = 0;
