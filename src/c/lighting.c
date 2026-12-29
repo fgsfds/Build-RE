@@ -21,6 +21,12 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 /* Lighting adapted from PCExhumed lighting.cpp (NBlood 6f382f3).
  * The DOS builds use a signed word for the torch state, and the smaller
  * September flash pool has a different order for the BSS counters. */
+short nFlickerCount;
+short nGlowCount;
+#ifdef RELEASE_SEPT
+short nFlowCount;
+#endif
+
 #include <string.h>
 #include "build95.h"
 #include "sound.h"
@@ -74,9 +80,6 @@ short nFirstFlash = -1;
 short nLastFlash = -1;
 short nFlashDepth = 2;
 
-/* Keep the arrays and counters in one BSS contribution. Watcom puts
- * tentative scalar definitions in first-use order in this module. */
-#pragma data_seg("_BSS", "BSS")
 Glow sGlow[50];
 short nNextFlash[MAX_FLASH];
 Flash sFlash[MAX_FLASH];
@@ -84,16 +87,10 @@ Flicker sFlicker[100];
 short nFreeFlash[MAX_FLASH];
 Flow sFlowInfo[375];
 unsigned int flickermask[25];
-short nFlashes = 0;
+short nFlashes;
 #ifndef RELEASE_SEPT
-short nFlowCount = 0;
+short nFlowCount;
 #endif
-short nFlickerCount = 0;
-short nGlowCount = 0;
-#ifdef RELEASE_SEPT
-short nFlowCount = 0;
-#endif
-#pragma data_seg()
 
 extern int nLocalPlayer;
 extern int flash;

@@ -112,8 +112,8 @@ class SubsystemTests(unittest.TestCase):
                              raw, raw, fixups, [None, "back_"], {1: "_TEXT"})
 
     def test_rgb_offsets_are_not_truncated_to_16_bits(self):
-        text = "C:\\rgb.c RGB_STORAGE BSS 0002:000006a4 ! 00040c10\n"
-        storage = contributions(text, "rgb.c", required={"RGB_STORAGE"})["RGB_STORAGE"]
+        text = "C:\\rgb.c _BSS BSS 0002:000006a4 ! 00040c10\n"
+        storage = contributions(text, "rgb.c", required={"_BSS"})["_BSS"]
         offsets = {"_RGB_Lookup": 0, "_RGB_EGATable": 262144, "_WeightBlue": 262160,
                    "_WeightGreen": 263184, "_WeightRed": 264208}
         debug = SimpleNamespace(symbol=lambda source, name, obj: 0x200000 + offsets[name])

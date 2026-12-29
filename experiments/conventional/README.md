@@ -410,7 +410,12 @@ both 220,012-byte save slots, down to the last sprite's extra field.
 The [color checker](../../tools/check_color_link.py) verifies all six entries,
 four calls, 17 data references and [the RGBI palette](../../docs/EGA-PALETTE-DATA.md).
 It excludes six alignment bytes from the 827-byte object. [rgb.c](../../src/c/rgb.c)
-defines one 265,232-byte BSS section. Watcom C emits full-width public
+uses the default `_BSS` for all 265,232 bytes. Following
+[EPB's RGB layout](https://github.com/fgsfds/EPB-RE/blob/a82f9e162880e9a22890e4384e086065424846e5/src/mact/rgb.c),
+the five tables need only tentative definitions. PowerSlave exports all five.
+Its object shrank from 2,545 to 1,808 bytes. The test image remains
+21,890 bytes, with the tables now grouped with the default BSS.
+Watcom C emits full-width public
 offsets for all five arrays. WASM 10.0 truncated the EGA table offset
 from 262,144 to zero in a single section. The checker verifies each
 location against the debug records and tests signed color differences
@@ -593,6 +598,16 @@ This target also uses Watcom 10.0 GA `math387r.lib` for `strtod` and
 `emu387.lib` for floating-point support. The checker pins both archives.
 They are test dependencies only.
 
+## Padding in the MACT test images
+
+After switching the keyboard and script globals to default `_BSS`, the
+old and new images had identical code, public offsets and ordered LE
+records. The controls image changed in 131 bytes between strings and two
+bytes after the Pause sequence. The scripts image changed in six bytes
+between strings. Both settings images changed in those same 139 bytes.
+The tests pin the complete new files, including padding. Keep the
+[checkout line endings](../../.gitattributes) for these sources.
+
 ## Runtime and layout
 
 The thirty-two standalone tests link Watcom's `clib3r.lib` conventionally.
@@ -662,15 +677,15 @@ timestamps and record checksums can vary.
 | `pkteu.exe` | 45,268 | `245877790adeaa8da271c1ca451a066bd49fc486bde661b930227c1fbc07b74f` |
 | `pktsept.exe` | 39,602 | `315a560bee9df0a1d65345a1f7f1783158e54390b992fa392f32a525d8660643` |
 | `frames.exe` | 45,194 | `fed42f24b9db19aef1018cd007f3818fc6754d738cd905abe343293a01d7f8a3` |
-| `controls.exe` | 37,950 | `94e3ef4c7f6c179eef71331a10b6f277878ced22ed25b4269f316da023e51d37` |
+| `controls.exe` | 37,950 | `c4d8ad0f9fd99090bf59a72ff534c5dafbf1287bd89f9961bdd8b31be8b2563f` |
 | `automap.exe` | 26,906 | `184a64de9d7bcfaf761b86876e361931f7d89e20df6778091c1823fde953ac8e` |
 | `mapsept.exe` | 26,890 | `018c15d49dfb9379cfabd93b0e4246471c6ed1e18cae6cae2ed9a3a84acedbcc` |
 | `cdus.exe` | 31,458 | `6a02f864d84aebe72d09425f5da5b566f0a494fedd2b35e650a5bc1b088b7811` |
 | `cdeu.exe` | 31,490 | `efd2188d7715725d2bbb90ce1174acf41625feab35aea88eb3c35475ee7a8da4` |
 | `cdsept.exe` | 31,458 | `83895892d2029cf6a6b0d789bf84dac672a9a5bbb615129b94230a9a87d6f885` |
-| `settings.exe` | 84,022 | `2fa216f0c72387ec330b1e77cc2a5707bdba4dd525f4f3df6b757ffd6adb23f9` |
-| `setsept.exe` | 83,482 | `12af9e15d1c7a3e0245d52d51d6878e6e1b207488fd8fda6fcbb19e148cbcc94` |
-| `scripts.exe` | 77,748 | `4c9f9de65769a0e25bd023a89d1d01a8f87f97ed3f933e0769bf25636b627da4` |
+| `settings.exe` | 84,022 | `48a76d0f6ab2dab073319263e6f0d963ed0f994fd8610de1495d3c77e67cc009` |
+| `setsept.exe` | 83,482 | `3c64bbead20d63f4a33c122de3d05b2cbe2b164994c4840b57fc1de2e5d9ec79` |
+| `scripts.exe` | 77,748 | `5619c95a9df50e8920408c2fd24b6bfcb79a5281342f059ca91c714db375485b` |
 | `texts.exe` | 22,398 | `b7bb260815482be520453c4f41ebd0837bd1ee0365c980ace68ea03cc87219f9` |
 | `texts_e.exe` | 26,494 | `4b20c20e44602e8b2db413f296c36fcf675d3e34f6961b3b29250a59d301f214` |
 | `calendar.exe` | 26,490 | `4783635ca5ab9c18e18d538a982562d273fcf876980b1a716a3f267eb302e6cb` |
@@ -678,6 +693,6 @@ timestamps and record checksums can vary.
 | `streams.exe` | 25,472 | `42c1cc9a5c6a2acf0159d531cc9340ee1368386c8aa1e0bcb94828f75dac96e8` |
 | `streame.exe` | 25,472 | `2746b213fbbc83c6727de818f1298b2629c239a6f482604185bd007c59a0f60e` |
 | `replay.exe` | 30,664 | `be2f1e0109ef135084e9db30eea49d6630e3a4c5d8f01ce1d7d9a442e368e8f7` |
-| `color.exe` | 21,890 | `195db4438dae4f707856a26ff693ce3d70d643618d2d540b4cd8fde6a375e383` |
+| `color.exe` | 21,890 | `b14ef2afe1df0a23c4aba585ae1306e100965b0efbfb75568c19f3d6f52d4649` |
 | `hmi.exe` | 50,794 | `e2c869d08293ac0bd40ed01e1abe616446ff3597baa530920548185ed5d69ecf` |
 | `xmidi.exe` | 39,494 | `a19ae2066483fc6d30cb3fc21b141533639831e2741f1c9be03048815f1a6bdd` |

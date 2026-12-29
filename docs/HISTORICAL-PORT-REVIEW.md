@@ -218,6 +218,11 @@ bytes and 144 arrays in 6,928 bytes with 25 interleaved externs.
 The prediction helps order declarations. Keep the original debug and
 OMF layout checks as the authority for real modules.
 
+The [six converted modules](WATCOM-IDIOMS.md#keeping-public-bss-variables-in-order)
+now use the default Watcom BSS for 300,537 bytes in each retail release
+and 288,537 in September. The difference is the flash pool. These bytes
+are zero-filled at load time and earn no instruction credit.
+
 The wall test also exposed a Watcom 10.0 GA array declaration hazard.
 Two four-element short arrays and two four-element long arrays occupy
 48 bytes. A later unsized `extern` declaration for each reduced this to

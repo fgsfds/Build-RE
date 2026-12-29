@@ -25,15 +25,15 @@ TASM_PIN = "80534cd6a1e2c2b4376ae3f21954c6dbfa77a6998d5e0bf8b8bee6153f3174ea"
 # Target, test log stem and return marker are fixed here. No arbitrary DOS command.
 TESTS = {
     "settings": ("cfgtest", "DOS settings, key overrides and serial defaults passed",
-                 "2fa216f0c72387ec330b1e77cc2a5707bdba4dd525f4f3df6b757ffd6adb23f9"),
+                 "48a76d0f6ab2dab073319263e6f0d963ed0f994fd8610de1495d3c77e67cc009"),
     "setsept": ("cfgtest", "DOS settings, key overrides and serial defaults passed",
-                "12af9e15d1c7a3e0245d52d51d6878e6e1b207488fd8fda6fcbb19e148cbcc94"),
+                "3c64bbead20d63f4a33c122de3d05b2cbe2b164994c4840b57fc1de2e5d9ec79"),
     "controls": ("ktest", "MACT keyboard, buttons, menu and sticks passed",
-                 "94e3ef4c7f6c179eef71331a10b6f277878ced22ed25b4269f316da023e51d37"),
+                 "c4d8ad0f9fd99090bf59a72ff534c5dafbf1287bd89f9961bdd8b31be8b2563f"),
     "scripts": ("sctest", "Adding TEST.WAD.\n    Adding single file SINGLE.DAT.\n"
                 "Wad: Wad Manager Started NUMLUMPS=2\n"
                 "MACT zone, random, archive, script and file checks passed",
-                "4c9f9de65769a0e25bd023a89d1d01a8f87f97ed3f933e0769bf25636b627da4"),
+                "5619c95a9df50e8920408c2fd24b6bfcb79a5281342f059ca91c714db375485b"),
     "streams": ("iotest", "Stream opening, closing and slot reuse passed",
                 "42c1cc9a5c6a2acf0159d531cc9340ee1368386c8aa1e0bcb94828f75dac96e8"),
     "streame": ("iotest", "Stream opening, closing and slot reuse passed",
@@ -89,7 +89,7 @@ TESTS = {
     "replay": ("rtest", "Recording and save round trip passed",
                "be2f1e0109ef135084e9db30eea49d6630e3a4c5d8f01ce1d7d9a442e368e8f7"),
     "color": ("coltest", "RGB lookup and weights passed",
-              "195db4438dae4f707856a26ff693ce3d70d643618d2d540b4cd8fde6a375e383"),
+              "b14ef2afe1df0a23c4aba585ae1306e100965b0efbfb75568c19f3d6f52d4649"),
 }
 
 

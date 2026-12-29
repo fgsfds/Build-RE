@@ -49,17 +49,15 @@ static int ScriptGrabbed = 0;
 static ScriptSection_t *currentsection = 0;
 static int scriptsaveactive = 0;
 
-#pragma data_seg("_BSS", "BSS")
-static char scriptfilename[128] = {0};
-char token[128] = {0};
-static char *script_p = 0;
-static int scriptline = 0;
-static int scripthandle = 0;
-static ScriptSection_t *script = 0;
-static char *scriptend_p = 0;
-static void *scriptbuffer = 0;
-static int tokenready = 0;
-#pragma data_seg()
+static char scriptfilename[128];
+char token[128];
+static char *script_p;
+static int scriptline;
+static int scripthandle;
+static ScriptSection_t *script;
+static char *scriptend_p;
+static void *scriptbuffer;
+static int tokenready;
 
 void ResetScript(void) {
     script_p = scriptbuffer;

@@ -32,10 +32,27 @@ establish a matching routine. Target-specific failed probes belong in
 
 ## Keeping public BSS variables in order
 
-WCC386 10.0 GA can reorder tentative definitions. In [vdata.c](../src/c/vdata.c)
-and [anims.c](../src/c/anims.c), explicit zero initializers inside
-`#pragma data_seg("_BSS", "BSS")` keep the declaration order. Restore the
-default with `#pragma data_seg()`. An empty default section can precede
-the real contribution in the map. Verify both extents, every public and
-the absence of stored bytes or fixups in the linked BSS. A separate named
-BSS works for the [large RGB tables](../src/c/rgb.c) as well.
+Try tentative definitions in the default `_BSS` first. WCC386 10.0 GA
+uses size classes and the order of first declarations, including externs
+in headers. See the [LameDuke calibration](HISTORICAL-PORT-REVIEW.md#lameduke).
+Verify the actual OMF sizes, public offsets and internal references with
+the project's compiler flags for every affected release.
+
+- [rgb.c](../src/c/rgb.c) and [scriplib.c](../src/c/scriplib.c)
+  already have the required order. The [color check](../tools/check_color_link.py)
+  verifies all five 32-bit offsets in the 265,232-byte RGB contribution.
+- [keyboard.c](../src/c/keyboard.c) declares the private queue before
+  including the header that declares the public key array. The public
+  array starts at offset zero. The queue follows it.
+- [anims.c](../src/c/anims.c) declares two arrays before the Build
+  header and three after it. Keep September's stdio header after all five.
+  [lighting.c](../src/c/lighting.c) moves the first declaration of
+  `nFlowCount` for September's smaller flash pool.
+- [items.c](../src/c/items.c) declares `nMagicCount` before the item
+  table so it follows the three regeneration counters in memory.
+
+Where the default layout still differs, [vdata.c](../src/c/vdata.c)
+illustrates explicit zero initializers inside `#pragma data_seg("_BSS", "BSS")`.
+Restore the default with `#pragma data_seg()`. An empty default section
+can precede the real contribution in the map. Verify both extents, every
+public and the absence of stored bytes or fixups in the linked BSS.

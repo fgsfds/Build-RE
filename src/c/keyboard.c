@@ -22,6 +22,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 /* MACT keyboard routines adapted from Deer-RE's key events and the
  * DOS interrupt protocol in Apogee's ROTT ISR.C. See docs/C-RESTORATION-PROGRESS.md.
  */
+/* Declare before the public key array so Watcom lays the queue after it. */
+static unsigned char KeyboardQueue[256];
+
 #include "keyboard.h"
 #include <conio.h>
 #include <dos.h>
@@ -107,16 +110,13 @@ static unsigned char ExtendedScanCodes[128] = {
     0x5b, 0x64, 0x5e, 0x5f
 };
 
-#pragma data_seg("_BSS", "BSS")
-volatile unsigned char KB_KeyDown[128] = {0};
-static unsigned char KeyboardQueue[256] = {0};
-static volatile int Keytail = 0;
-static int KeyPadActive = 0;
-static volatile int PauseCount = 0;
-static volatile int Keyhead = 0;
-static volatile int ExtendedKeyFlag = 0;
-volatile unsigned char KB_LastScan = 0;
-#pragma data_seg()
+volatile unsigned char KB_KeyDown[128];
+static volatile int Keytail;
+static int KeyPadActive;
+static volatile int PauseCount;
+static volatile int Keyhead;
+static volatile int ExtendedKeyFlag;
+volatile unsigned char KB_LastScan;
 
 /* Keypad state and the final prefix clear use EBX in the DOS handler.
  * This identity keeps the register live without emitting an instruction. */

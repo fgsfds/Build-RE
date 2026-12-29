@@ -34,7 +34,7 @@ def check(stage):
     spans = json.loads((INPUTS / "source-spans.json").read_bytes())
     for release, *_ in TARGETS:
         debug = restored_debug(release)
-        verify_tables(debug, symbols, parts["RGB_STORAGE"])
+        verify_tables(debug, symbols, parts["_BSS"])
         verify_layout(debug, symbols, "rgb.c", parts["_DATA"], (("_WeightTable", 4), ("_egargb", 48)))
         code, size = link_code_section(blob, unit, release, {"loader": loader_records(release)},
                                        spans[release], debug)

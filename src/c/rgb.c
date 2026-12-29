@@ -14,15 +14,13 @@ unsigned char egargb[16 * 3] = {
     255,  87,  87,  255,  87, 255,  255, 255,  87,  255, 255, 255,
 };
 
-/* Explicit initializers preserve the five public offsets in the original
- * 265,232-byte BSS contribution, including those above 64 KiB. */
-#pragma data_seg("RGB_STORAGE", "BSS")
-RGBColorCube RGB_Lookup = { 0 };
-RGBEGA RGB_EGATable = { 0 };
-int WeightBlue[256] = { 0 };
-int WeightGreen[256] = { 0 };
-int WeightRed[256] = { 0 };
-#pragma data_seg()
+/* Ordinary tentative definitions preserve the five _BSS offsets with
+ * rgb.h, including the four above 64 KiB. Compare EPB-RE a82f9e16. */
+RGBColorCube RGB_Lookup;
+RGBEGA RGB_EGATable;
+int WeightBlue[256];
+int WeightGreen[256];
+int WeightRed[256];
 
 /* A signed difference can select a word in the preceding table.
  * In flat DOS memory, calculate its byte address with unsigned arithmetic

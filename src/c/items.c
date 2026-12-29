@@ -32,6 +32,9 @@ typedef struct {
     short repeat;
 } AnimInfo;
 
+/* Declare before the table so this counter follows the regeneration list in BSS. */
+short nMagicCount;
+
 AnimInfo nItemAnimInfo[60] = {
     { -1, 32 }, { -1, 32 }, { -1, 32 }, { -1, 32 }, { -1, 32 },
     {  6, 64 }, { -1, 48 }, {  0, 64 }, {  1, 64 }, { -1, 32 },
@@ -59,12 +62,9 @@ extern short nPlayerFloorSprite[];
 extern short nPlayerTorch[];
 extern short nPlayerDouble[];
 
-#pragma data_seg("_BSS", "BSS")
-short nLastRegenerate = 0;
-short nRegenerates = 0;
-short nFirstRegenerate = 0;
-short nMagicCount = 0;
-#pragma data_seg()
+short nLastRegenerate;
+short nRegenerates;
+short nFirstRegenerate;
 
 extern void TintPalette(int r, int g, int b);
 extern void SetTorch(short nPlayer, short val);

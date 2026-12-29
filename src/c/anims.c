@@ -22,13 +22,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 /* Animation effects adapted from PCExhumed anims.cpp (NBlood 6f382f3).
  * See licenses/GPL-2.0.txt. The DOS releases store 16-bit animation IDs
  * and use the sprite's high tag to track a burning target. */
-#include "build95.h"
-#include "sound.h"
-#include "anims.h"
-#ifdef RELEASE_SEPT
-#include <stdio.h>
-#endif
-
 #define MAX_LIL_ANIM 400
 
 typedef struct {
@@ -38,20 +31,28 @@ typedef struct {
     short nSprite;
 } Anim;
 
+/* First declaration order includes the symbols in the headers below. */
+Anim AnimList[MAX_LIL_ANIM];
+unsigned char AnimFlags[MAX_LIL_ANIM];
+
+#include "build95.h"
+#include "sound.h"
+#include "anims.h"
+
 short nMagicSeq = -1;
 short nPreMagicSeq = -1;
 short nSavePointSeq = -1;
 short nAnimsFree = 0;
 
-/* Explicit zero initializers keep the array definitions in source order.
- * WLINK gives these arrays 6,800 bytes of zero-filled storage. */
-#pragma data_seg("_BSS", "BSS")
-short AnimRunRec[MAX_LIL_ANIM] = { 0 };
-short AnimsFree[MAX_LIL_ANIM] = { 0 };
-void *AnimCallback[MAX_LIL_ANIM] = { 0 };
-Anim AnimList[MAX_LIL_ANIM] = { 0 };
-unsigned char AnimFlags[MAX_LIL_ANIM] = { 0 };
-#pragma data_seg()
+/* These three arrays precede AnimList and AnimFlags in Watcom's BSS.
+ * Keep the September-only stdio declarations after all five. */
+short AnimRunRec[MAX_LIL_ANIM];
+short AnimsFree[MAX_LIL_ANIM];
+void *AnimCallback[MAX_LIL_ANIM];
+
+#ifdef RELEASE_SEPT
+#include <stdio.h>
+#endif
 
 extern unsigned short SectFlag[];
 
