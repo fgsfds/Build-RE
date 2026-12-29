@@ -487,12 +487,26 @@ Module: crt\cstrt386.obj(CSTRT386.ASM)
             self.assertTrue(native[member.upper()]["wmake"])
             self.assertEqual(host[member.upper()], dict(native[member.upper()], wmake=False))
 
-    def test_wasm_runtime_objects_require_complete_archive_identity(self):
+    def test_rasterizer_uses_wasm_only_with_the_full_kit(self):
+        full, base = conventional.sources(), conventional.sources(mact=False)
+        self.assertIn("A.ASM", full)
+        self.assertNotIn("RASTER.ASM", full)
+        self.assertIn("RASTER.ASM", base)
+        self.assertNotIn("A.ASM", base)
+        self.assertIn(r"$(WASM) -zq -nm=D:\BLDRA\a.asm -fo=$@ a.asm", full["MAKEFILE"])
+        for mact in (True, False):
+            row = conventional.expected_scope(mact=mact)["modules"]["RASTER"]
+            self.assertEqual(row, {"start": "0x300000", "bytes": 6995, "sites": 483, "wmake": mact})
+
+    def test_watcom_runtime_objects_require_complete_archive_identity(self):
         directory = conventional.INPUTS / "watcom/LIB386"
         members = dict(link_libraries.members((directory / "DOS/CLIB3R.LIB").read_bytes()))
         members.update({k: b for k, b in link_libraries.members((directory / "MATH387R.LIB").read_bytes())
-                        if k in runtime_layout.MATH_MEMBERS})
-        for name in conventional.WASM_RUNTIME:
+                        if k in runtime_layout.MATH_MEMBERS or k in runtime_layout.MATH_DATA})
+        self.assertEqual(len(conventional.WCC_RUNTIME), 131)
+        self.assertTrue({"enable", "disable", "inp", "inpw", "outp", "outpw", "istable"}
+                        <= conventional.WCC_RUNTIME)
+        for name in (*conventional.WASM_RUNTIME, *sorted(conventional.WCC_RUNTIME)):
             with self.subTest(member=name):
                 obj = members[name]
                 conventional.qualify_runtime(name, obj, obj, wasm=True)

@@ -34,8 +34,10 @@ MODULES = (
 )
 
 
-def qualify_raster(original, candidate):
+def qualify_raster(original, candidate, *, wasm=False):
     """Check the complete writable segment, including C-overlaid entry points."""
+    if wasm and candidate != original:
+        raise ValueError("WASM rasterizer differs from the complete A.OBJ")
     expected, entries = read_object(original)
     sections, publics = read_object(candidate)
     if (len(sections) != 2 or sections[1]["name"] != "CODE"
@@ -121,7 +123,7 @@ def read_module(directory, module, *, nasm=None, compiled=None):
         raise ValueError(f"Unexpected upstream object: {path}")
     if compiled is not None:
         if module.assembly_source:
-            raise ValueError("Assembly module cannot use a compiled C provider")
+            return qualify_raster(blob, compiled, wasm=True)
         blob = qualify_compilation(blob, compiled, module.name)
     if nasm is not None and module.assembly_source:
         # The original module is an independent comparison input only.
@@ -268,14 +270,20 @@ def split_registered_code(module, code, fixups, replacements):
     return pieces, retained
 
 
+def complete_c_modules(build_objects):
+    """A.OBJ supplies only the gaps between independently rebuilt C routines."""
+    return tuple(m for m in MODULES if not m.assembly_source and m.name in (build_objects or {}))
+
+
 def verify(image, directory, bindings, output, generated_fixups=None, *, collect=None,
            replacements=(), nasm=None, engine_units=(), build_objects=None):
     sources = build_objects or {}
-    if sources and (engine_units or set(sources) != {"ENGINE", "CACHE1D"}
+    whole = complete_c_modules(sources)
+    if sources and (engine_units or set(sources) - {"A"} != {"ENGINE", "CACHE1D"}
                     or any(not blob for blob in sources.values())):
         raise ValueError("Require both complete C modules without partial overlays")
-    if collect is not None and nasm is None:
-        raise ValueError("Collecting rasterizer bytes requires NASM")
+    if collect is not None and nasm is None and "A" not in sources:
+        raise ValueError("Collecting rasterizer bytes requires NASM or a verified WASM object")
     output.mkdir(parents=True, exist_ok=True)
     reports = []
     for module in MODULES:
@@ -286,8 +294,13 @@ def verify(image, directory, bindings, output, generated_fixups=None, *, collect
         # Always validate the registered boundaries and identities. With a
         # complete compiler provider the whole section has just one owner.
         pieces, retained = split_registered_code(module, code, expected, replacements)
-        if module.name in sources:
+        if module in whole:
             pieces, retained = [(module.base, code)], expected
+            source = f"build/{module.name.lower()}.c"
+        elif module.name in sources:
+            source = "build/a.asm"
+        else:
+            source = module.assembly_source if nasm else None
         if collect is not None:
             for address, payload in pieces:
                 collect(address, payload)
@@ -302,8 +315,7 @@ def verify(image, directory, bindings, output, generated_fixups=None, *, collect
             (output / f"{module.name}-{offset:04x}.bin").write_bytes(payload)
         reports.append({"module": module.name, "object": module.object_number,
                         "address": hex(module.base), "bytes": len(code),
-                        "source": (f"build/{module.name.lower()}.c" if module.name in sources
-                                   else module.assembly_source if nasm else None),
+                        "source": source,
                         "omf_fixups": count, "le_fixups": len(expected),
                         "data_bytes": sum(len(payload) for _, payload in data)})
     return reports

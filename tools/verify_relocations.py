@@ -56,7 +56,7 @@ def generate_sections(image, upstream, watcom_lib386, nasm, work, *, collect=Non
         raise ValueError("Expected a complete set of WMAKE game units")
     if build_objects and engine_units:
         raise ValueError("Choose only one engine compiler")
-    complete = [m for m in link_enginera.MODULES if build_objects and m.name in build_objects]
+    complete = link_enginera.complete_c_modules(build_objects)
     data = ROOT / "tools/data"
     known = {}
     bindings = json.loads((data / "enginera-bindings.json").read_text(encoding="utf-8"))

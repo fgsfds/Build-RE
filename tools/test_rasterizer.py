@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import code_attribution as attribution
@@ -53,6 +54,34 @@ class RasterizerTests(unittest.TestCase):
                                              self.original)
         with self.assertRaisesRegex(ValueError, "requires NASM"):
             build.verify(None, self.directory, {}, None, collect=lambda *args: None)
+
+    def test_native_rasterizer_preserves_the_module_record(self):
+        renamed = self.mutate((0x80,), b"a.asm", b"b.asm")
+        build.qualify_raster(self.original, renamed)
+        with self.assertRaisesRegex(ValueError, "complete A.OBJ"):
+            build.read_module(self.directory, self.module, compiled=renamed)
+
+    def test_wmake_rasterizer_keeps_the_c_overlays(self):
+        import json
+        sources = {m.name: (self.directory / (m.name + ".OBJ")).read_bytes()
+                   for m in build.MODULES}
+        self.assertEqual([m.name for m in build.complete_c_modules(sources)], ["CACHE1D", "ENGINE"])
+        bindings = json.loads((ROOT / "tools/data/enginera-bindings.json").read_bytes())
+        pieces, fixups = [], {}
+        with TemporaryDirectory() as temp, patch.object(build, "verify_span"), \
+                patch.object(build, "assemble_raster", side_effect=AssertionError("reassembled")):
+            reports = build.verify(None, self.directory, bindings, Path(temp), fixups,
+                                   collect=lambda a, b: pieces.append((a, len(b))),
+                                   replacements=CODE, nasm=Path("nasm"), build_objects=sources)
+        self.assertEqual(reports[-1]["source"], "build/a.asm")
+        base = self.module.base
+        self.assertEqual(sum(size for a, size in pieces if a >= base),
+                         build.module_coverage(self.module, CODE)[1])
+        for name, address, size, _ in CODE:
+            if base <= address < base + self.module.size:
+                with self.subTest(name=name):
+                    self.assertFalse(any(a < address + size and address < a + length for a, length in pieces))
+                    self.assertFalse(any(address <= a < address + size for a in fixups))
 
     def test_line_setup_inline_instructions(self):
         code, _, publics, _ = build.qualify_raster(self.original, self.original)

@@ -14,8 +14,8 @@ import verify_control as control
 
 SOURCE = ROOT / "src/runtime"
 CLIB_C = tuple("""
-_clse accss allocfp asctime atexit atoi atol bits chdir chipbug chk8087 chktty cinit clock close cmain386 d_getvec d_setvec div dosret
-efgfmt enterdb errno exit fclose fgetc fgets filelen flush flushall fmemcmp fmemcpy fmemset fopen fprintf fprtf fputc
+_clse accss allocfp asctime atexit atoi atol bits chdir chipbug chk8087 chktty cinit clock close cmain386 d_getvec d_setvec disable div dosret
+efgfmt enable enterdb errno exit fclose fgetc fgets filelen flush flushall fmemcmp fmemcpy fmemset fopen fprintf fprtf fputc
 fputs fread fseek fstrcpy fstrlen ftell fwrite getch getenv gmtime grownear gtche gtctm gtpid heapen hook387 initargv initfile inp inpw int386 intd386
 intx386 ioalloc iobaddr ioexit iomode isatt itoa kbhit ljmphdl localtim lseek ltoa memcpy min mktime nexpand nfree nheapwal
 nmalloc nmemneed nmsize noefgfmt nrealloc open outp outpw printf prtf puts qread qwrit rand read remove rewind save8087 sbrk386 scnf segread
@@ -23,8 +23,8 @@ setefg setenvp seterrno sprintf sscanf stack386 strcat strchr strcpy strerror st
 strnicmp strstr strtok strtol tell time timeutil tolower toupper tzset unlnk vprintf vsprintf write xmsg
 """.split())
 CLIB_ASSEMBLY = ("__stos", "amodf386", "chint386", "chipd32", "clockxib", "cmp386",
-                 "crwd386", "cstrt386", "disable", "drive386",
-                 "enable", "error386", "fdfs386", "file386", "ini87386", "inirt386",
+                 "crwd386", "cstrt386", "drive386", "error386",
+                 "fdfs386", "file386", "ini87386", "inirt386",
                  "intxa386", "io386", "memalloc", "set386", "stjmp386", "stk386")
 CLIB_MEMBERS = CLIB_C + CLIB_ASSEMBLY
 MATH_C = ("_matherr", "cnvs2d", "cvt", "floor", "frexp", "ftos", "leadzero", "log87e",
@@ -287,6 +287,7 @@ def break_sites(limit, dos, dpmi):
 INLINE = {
     # Review the header itself, then every expansion in each calling member.
     "rtbreak.h": break_sites((), (), ()),
+    "enable": (('"sti"', 0, "fb"),),
     "grownear": break_sites((0x23e, 0x455), 0x37f, 0x272) + (
         ('"mov ah,5" "mov al,2" "int 31h"', 0x7e, "b405b002cd31"),
         ('"push es" "mov es,ax" "mov ah,49h" "int 21h" "rcl eax,1" "ror eax,1" "pop es"',

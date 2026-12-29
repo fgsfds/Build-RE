@@ -3,8 +3,24 @@
 The pinned WCC386 10.5 compiler builds the C members except
 [scale](scale.c), which uses Watcom 10.0b in the full build. File stems follow the original
 `CLIB3R.LIB`, `MATH387R.LIB` and `EMU387.LIB` members. The small model, register calling convention and
-one-byte structure packing matter here. The command line after the common
-`/4r /s /or` options is `/ms /r /zp1 /5r /bt=dos`. The last CPU switch wins.
+one-byte structure packing matter here. The last CPU switch wins.
+
+## Compiler options
+
+The bundled compiler adds `/ms /r /zp1 /5r /bt=dos` to `/4r /s /or`.
+[WMAKE](../conventional/runtime.mak) also selects the original member
+names and suppresses dependency and default library records. Most CLIB3R
+members have the `3sOc` model record produced with `/fpc`. The math library
+and `chipbug` use `/fpi87`. Keep the compiler's default floating-point
+mode for `chk8087` so the inline assembler accepts x87 operations. The
+same mode preserves instruction order in `fseek`, `grownear`, `hook387`,
+`nmalloc` and `open`.
+
+The native verifier compares the entire object when possible. Thirteen
+members need public aliases. Five more differ in the model record and
+three in the boundaries between records (`chipbug`, `sbrk386` and
+`tzset`). These members still have to match the original sections,
+symbol offsets and ordered fixups.
 
 ## Origin
 
@@ -427,10 +443,11 @@ slots at offset 222. Each slot is three bytes. A NOP after INT3 keeps
 the next slot aligned with the vector index.
 
 The Build stereo renderer brackets its real-time clock changes with
-[`_disable_`](disable.asm) and [`_enable_`](enable.asm). Each two-byte
-routine comes from a separate CLIB3R member with byte-aligned code and
-three empty, DWORD-aligned data segments in DGROUP. Keep both public
-names so WLINK can resolve the driver's calls.
+[`_disable_`](disable.c) and [`_enable_`](enable.c). The disable
+intrinsic emits CLI. Watcom's enable intrinsic also clears the direction
+flag, so the enable wrapper keeps the original single STI as inline
+assembly. Both C sources reproduce the entire CLIB3R member including
+the three empty, DWORD-aligned data segments in DGROUP.
 
 The [chain](chint386.inc), [drive](drive386.inc), [file](file386.inc) and
 [status](error386.inc) helpers were reconstructed from the corresponding

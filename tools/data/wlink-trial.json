@@ -17,7 +17,7 @@
       "start": "0x300000",
       "bytes": 6995,
       "sites": 483,
-      "wmake": false
+      "wmake": true
     },
     "ACTOR": {
       "start": "0x147e0",
@@ -1824,13 +1824,13 @@
       "start": "0x61e37",
       "bytes": 2,
       "sites": 0,
-      "wmake": false
+      "wmake": true
     },
     "ENABLE": {
       "start": "0x61e39",
       "bytes": 2,
       "sites": 0,
-      "wmake": false
+      "wmake": true
     },
     "FPRINTF": {
       "start": "0x61e8c",
@@ -2708,6 +2708,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "1ae9b60718ed6b01c8fdff68da9ea5007840db1be235e34fbd82df9afc65bd9d",
-  "trial_sha256": "4792705071bd5187b5634de34246722002b0bd675b4dff54958ba286cfd6249c"
+  "sources_sha256": "2340aacc6462d267bab65f0328a17497bacdec0a553320a305238edfa136878f",
+  "trial_sha256": "50f91c826749e8f8701bae300128befcb47b4699c3723e23d80cb532ac37395d"
 }

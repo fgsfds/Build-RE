@@ -53,6 +53,14 @@ WASM_SHARED = {
         "ini87386", "intxa386", "io386", "log387", "modf387", "set386", "stjmp386")},
 }
 WASM_RUNTIME = (*WASM_SHARED, *runtime_layout.DATA_ASSEMBLY, "crwd386", "seg386")
+# WMAKE's C objects normally reproduce the entire library member. Preserve
+# the existing contribution checks for the extra public aliases, differing
+# FP model records and EXTDEF/LEDATA record boundaries.
+WCC_RUNTIME = frozenset(runtime_layout.C_SOURCES).difference(
+    runtime_layout.ALIASES,
+    ("chk8087", "fseek", "grownear", "hook387", "nmalloc", "open"),
+    ("chipbug", "sbrk386", "tzset"),
+)
 BASE_MODULES = BUILD + AUDIO + RUNTIME
 BASE_INPUTS = BASE_MODULES + PARTIAL_C + RUNTIME_DATA + RUNTIME_SUPPORT
 TRIAL_MODULES = BASE_MODULES + mact_layout.MODULES + tuple(game_layout.UNITS)
@@ -77,8 +85,8 @@ def sources(*, mact=True):
         src["CRT/" + include.upper()] = (runtime_layout.SOURCE / include).read_text(encoding="ascii")
     for name, path in runtime_layout.HEADERS.items():
         src["CRT/" + name.upper()] = path.read_text(encoding="ascii")
-    src["RASTER.ASM"] = (ROOT / "src/enginera/raster.asm").read_text(encoding="ascii")
     if mact:
+        src["A.ASM"] = (engine110.SOURCES / "a.asm").read_text(encoding="ascii")
         src["CRT/RTSEG.INC"] = (RECIPES / "rtseg.inc").read_text(encoding="ascii")
         src.update(game_layout.sources())
         src["TRIAL.RSP"] = src["TRIAL.RSP"].replace(
@@ -87,6 +95,7 @@ def sources(*, mact=True):
         src["TRIAL.RSP"] = src["TRIAL.RSP"].replace(
             "library mact386.lib", src["MACT.RSP"].rstrip())
     else:
+        src["RASTER.ASM"] = (ROOT / "src/enginera/raster.asm").read_text(encoding="ascii")
         src["HOST.C"] = "#define TOOLKIT_ONLY\n" + src["HOST.C"]
     return src
 
@@ -128,10 +137,10 @@ def prepare(work, src, kit):
     libraries = ["AUDIO_WF.LIB"]
     if "MACT/MAKEFILE" not in src:
         libraries.append("mact/MACT386.LIB")
+        subprocess.run([str(INPUTS / "nasm/nasm.exe"), "-f", "obj", "-Ox", "-Werror",
+                        "-o", "RASTER.OBJ", "RASTER.ASM"], cwd=work, check=True, timeout=30)
     for lib in libraries:
         (work / Path(lib).name).write_bytes((INPUTS / "rides-again" / lib).read_bytes())
-    subprocess.run([str(INPUTS / "nasm/nasm.exe"), "-f", "obj", "-Ox", "-Werror",
-                    "-o", "RASTER.OBJ", "RASTER.ASM"], cwd=work, check=True, timeout=30)
     for member in host_assembly("MACT/MAKEFILE" in src):
         obj = work / object_path(member.upper())
         runtime_layout.assemble(INPUTS / "nasm/nasm.exe", obj.with_suffix(".ASM"), obj)
@@ -153,12 +162,13 @@ def object_path(name):
 
 
 def produce(work, dosbox, src, kit, *, audit=False):
-    """Assemble raster and DOS runtime sources on the host. Compile and link in a clean DOS stage."""
+    """Prepare host-only objects, then compile, assemble and link in a clean DOS stage."""
     prepare(work, src, kit)
     jobs = [("SETUP", cmd) for cmd in ("set WATCOM=C:\\CRT", "set INCLUDE=",
                                         "set PATH=C:\\CRT;C:\\BINW;Z:\\", "cd C:\\CRT")]
     mact = "MACT/MAKEFILE" in src
-    jobs += [("CRT", r"wmake -h WASM=C:\MACT\BINW\WASM.EXE" if mact else "wmake -h")]
+    make = r"wmake -h WASM=C:\MACT\BINW\WASM.EXE" if mact else "wmake -h"
+    jobs += [("CRT", make)]
     modules = BASE_INPUTS
     if mact:
         modules = TRIAL_INPUTS
@@ -175,7 +185,7 @@ def produce(work, dosbox, src, kit, *, audit=False):
         jobs += [("CAL", "wcc386 /zq /w4 /d1 /omaxnet /zp4 /5r CAL.C /fo=CAL.OBJ")]
     jobs += [("SETUP", cmd) for cmd in ("cd C:\\", "set WATCOM=C:\\", "set INCLUDE=C:\\H",
                                         "set PATH=C:\\BINW;Z:\\")]
-    jobs += [("TRIAL", "wmake -h")]
+    jobs += [("TRIAL", make)]
     staging.run(work, dosbox, jobs)
     return {name: (work / object_path(name)).read_bytes() for name in modules}
 
@@ -466,7 +476,7 @@ def scope(sites, *, mact=True):
         data_size = game_layout.PREFIX_DATA.get(name, 0) + runtime_layout.PREFIX_DATA.get(name, 0)
         data_size += runtime_layout.EMBEDDED_DATA.get(name, 0) + audio_layout.CODE_DATA.get(name, 0)
         row = {"start": hex(start), "bytes": size - data_size, "sites": counts[name],
-               "wmake": name != "RASTER" and name.lower() not in host}
+               "wmake": mact if name == "RASTER" else name.lower() not in host}
         if name == "CSTRT386":
             padding = sum(len(data) for _, data in runtime_layout.STARTUP_DATA[3])
             row["begtext_size"] = begtext_size
@@ -488,8 +498,11 @@ def expected_scope(*, mact=True):
 
 def qualify_runtime(name, original, candidate, *, wasm):
     """Require the whole Watcom object, including group and record order."""
-    if wasm and name in WASM_RUNTIME and candidate != original:
-        raise ValueError(f"WASM {name} differs from the complete runtime member")
+    if candidate != original:
+        if name in WCC_RUNTIME:
+            raise ValueError(f"WCC386 {name} differs from the complete runtime member")
+        if wasm and name in WASM_RUNTIME:
+            raise ValueError(f"WASM {name} differs from the complete runtime member")
     runtime_layout.qualify(name, original, candidate)
 
 
@@ -499,13 +512,14 @@ def original_modules(objects):
     bindings = json.loads((ROOT / "tools/data/enginera-bindings.json").read_bytes())
     audio_rows = audio_layout_rows(partial=True)
     members = dict(link_libraries.members((directory / "AUDIO_WF.LIB").read_bytes()))
+    wasm = set(objects) == set(TRIAL_INPUTS)
     for module in link.MODULES:
         name = "RASTER" if module.assembly_source else module.name
         blob = (directory / "enginera" / (module.name + ".OBJ")).read_bytes()
         if sha256(blob).hexdigest() != module.sha256:
             raise ValueError(f"Unexpected original Build object: {module.name}")
         if module.assembly_source:
-            link.qualify_raster(blob, objects[name])
+            link.qualify_raster(blob, objects[name], wasm=wasm)
         else:
             link.qualify_compilation(blob, objects[name], name)
         yield name, module.object_number, module.base, bindings[module.name]
@@ -534,7 +548,6 @@ def original_modules(objects):
     rows = runtime_layout.data_placements(layout["watcom"]["data"])
     rows += runtime_layout.data_placements(layout["math"]["data"], runtime_layout.MATH_DATA)
     data = {r["member"].upper(): r for r in rows}
-    wasm = set(objects) == set(TRIAL_INPUTS)
     for key in runtime_layout.LINK_ONLY:
         qualify_runtime(key, members[key], objects[key.upper()], wasm=wasm)
     for name, row in (runtime_rows() | data).items():
@@ -830,7 +843,10 @@ def build(watcom, audio, original, dosbox, rekit, *, mact=None, audit=False, wri
         for path, data in records.items():
             if audit and data != json.loads(path.read_bytes()):
                 raise ValueError(f"Inline audit differs from {path.name}")
-    return NativeBuild({m.name: objects[m.name] for m in engine110.MODULES},
+    engine = {m.name: objects[m.name] for m in engine110.MODULES}
+    if expanded:
+        engine["A"] = objects["RASTER"]
+    return NativeBuild(engine,
                        {k: objects[k] for k in SOURCE_MODULES},
                        {k.lower(): objects[k] for k in RUNTIME_INPUTS},
                        {k: objects[k] for k in mact_layout.MODULES} if expanded else None,

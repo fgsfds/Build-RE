@@ -4,7 +4,8 @@ The extended profile compiles [Deer game units](#game-code), both full
 Build C modules, 24 Apogee modules, nineteen [Gravis modules](../src/audio/README.md#gravis-ultrasound),
 all twelve [MACT modules](../src/mact/README.md)
 and the [restored Watcom runtime](../src/runtime/README.md).
-NASM assembles the Build rasterizer, the x87 emulator and the remaining host runtime modules.
+WMAKE assembles the [Build rasterizer](../src/build/a.asm) with WASM.
+NASM assembles the x87 emulator and the remaining host runtime modules.
 WLINK places all these objects in an isolated DOS/4G executable. The full Deer build then
 uses the verified objects with the [exact linker](EXACT-BUILD.md).
 No test host or test executable contributes bytes to the game.
@@ -52,14 +53,29 @@ Keep the compiler installations outside version control.
 The [runtime makefile](../src/conventional/runtime.mak) uses the bundled
 10.5 compiler with the original small-model options. WMAKE builds the
 runtime C and WASM sources in a separate directory. Before WMAKE starts,
-NASM supplies the interrupt flag controls, the Pentium division and DOS
-emulator support, and both EMU387 objects. Those objects earn only WLINK
-credit. The [response file](../src/conventional/trial.rsp)
+NASM supplies the Pentium division and DOS emulator support and both
+EMU387 objects. Those four objects earn only WLINK credit. The [response file](../src/conventional/trial.rsp)
 names each object explicitly. The MACT recipe selects either 10.0 GA or
 10.5 per module. Apogee uses 10.0b, the Gravis C sources use 10.5 and Build uses
 11.0. TASM assembles the mixer and GF1 modules under WMAKE. The complete
 checkout reuses the verified runtime
 objects for the full link. The bundled build compiles them directly.
+
+The [Build makefile](../src/conventional/makefile) assembles `a.asm`
+with the MACT kit's WASM. The option `-nm=D:\BLDRA\a.asm` sets the OMF
+module name without a second drive. The full trial requires all 10,126
+object bytes to match A.OBJ. The smaller trial uses the NASM port and
+checks its segment, public entries and ordered fixups. Both historical
+links include the whole rasterizer. The exact link still gives the
+restored C routines their own ranges and relocations.
+
+The runtime C recipes use `/nm=$*` for the member name, `/zld` to omit
+dependency records and `/zl` to omit default library references. These
+flags let the verifier compare 131 of 152 WCC386 objects byte for byte.
+The other 21 retain the section, public and relocation checks, including
+the [explicit aliases](../src/conventional/trial.rsp). See the
+[runtime notes](../src/runtime/README.md#compiler-options) for the
+floating-point options.
 
 The argument and environment setup members use `/ola`. The [stack
 checker](../src/runtime/stk386.asm) contributes a priority-32 initializer

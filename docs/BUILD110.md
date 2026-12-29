@@ -65,8 +65,9 @@ The resulting objects supply both code and data to the linker.
 
 The full build skips the individual 10.5 replacement spans in those two
 objects. It still checks their bounds and relocation identities. The
-[rasterizer](EXACT-BUILD.md#build-rasterizer) uses the NASM source plus
-its existing C replacements in both builds.
+[rasterizer](EXACT-BUILD.md#build-rasterizer) keeps its C replacements
+in both builds. The full WMAKE profile supplies the remaining ranges
+from WASM. The standalone engine profile uses NASM.
 
 ## Reproduce the inline measurement
 

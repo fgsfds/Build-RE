@@ -347,7 +347,8 @@ Empty register bindings contribute no inline bytes.
 
 The README uses the full source build. Its four source rows partition the
 code-bearing bytes. The WMAKE / WLINK bar overlaps these rows and shows
-the WLINK result, including the rasterizer, DOS services and x87 emulator assembled with NASM.
+the WLINK result, including the WASM rasterizer and the remaining NASM
+runtime objects.
 The [status page](C-RESTORATION-PROGRESS.md#native-build) reports WMAKE separately.
 
 - **ASM to keep** covers the selected A.ASM rasterizer bytes, DOS runtime
@@ -402,8 +403,8 @@ The bundled compiler builds the C members except [scale](../src/runtime/scale.c)
 For that member the default build links 350 precompiled bytes. The full
 build compiles them with Watcom 10.0b from the `--apogee` kit and verifies
 the two floating-point division checks before crediting C.
-NASM assembles the DOS
-services, string comparison, heap primitives, memory fills, stack checks,
+In the bundled build NASM assembles the DOS services, string comparison,
+heap primitives, memory fills, stack checks,
 startup and exit dispatchers, x87 setup, logarithms, truncation and decimal
 conversion. The decimal converter contains an embedded 176-byte power
 table. The coverage tool checks its entries and counts the other 278
@@ -425,8 +426,11 @@ upper bound also includes guarded replacements and unclassified libraries.
 
 ## Build rasterizer
 
-The regular build uses NASM to assemble [raster.asm](../src/enginera/raster.asm)
-as 32-bit OMF. This is a source port of the supplied
+The full WMAKE profile assembles [a.asm](../src/build/a.asm) with
+Watcom 10.5 WASM. It preserves the original instructions, with the
+register diagrams transcribed in ASCII. The bundled build uses NASM to
+assemble [raster.asm](../src/enginera/raster.asm) as 32-bit OMF. Both
+versions come from the supplied
 [A.ASM](https://github.com/NBlood/Redneck-Rampage-RE/blob/4109fb04260eaaddf9ccfcd5ef42bcd355b5f353/enginera/A.ASM).
 Its writable CODE segment has class DATA because setup routines modify the
 drawing instructions. Preserve label-relative operands, zero alignment and
@@ -435,9 +439,11 @@ external declarations retained with `required`.
 
 A.OBJ serves as the comparison input. The linker checks all 6,995 bytes,
 50 public entries, 17 external declarations, segment attributes and 483
-ordered fixups before resolving the newly assembled segment. The OMF file
-headers and record packaging differ. Existing C replacements retain their
-own bytes and relocation sites. Count the remaining assembly and padding
+ordered fixups before resolving the newly assembled segment. The WASM
+object must also match every OMF record including the source name.
+The exact link reuses this object when available. The NASM port differs
+in its header and record packaging. Existing C replacements retain their
+own bytes and relocation sites with either assembler. Count the remaining assembly and padding
 once under `module_assembly_bytes_upper_bound`. A missing or incorrect
 assembler fails a source build. Standalone object inspection without NASM
 can still read the pinned file.

@@ -1,6 +1,7 @@
 # Small-model CLIB3R and MATH387R. Watcom 10.5 except scale (10.0b).
-CFLAGS = /4r /s /or /ms /r /zp1 /5r /bt=dos
-MATHFLAGS = $(CFLAGS) /fpi87 /zl
+COMMON = /4r /s /or /ms /r /zp1 /5r /bt=dos /zl /zld /nm=$*
+CFLAGS = $(COMMON) /fpc
+MATHFLAGS = $(COMMON) /fpi87
 
 !ifdef WASM
 WASMOBJS = cstrt386.obj memalloc.obj inirt386.obj stk386.obj _8087386.obj &
@@ -23,7 +24,7 @@ all : $(WASMOBJS) _clse.obj accss.obj allocfp.obj atexit.obj atoi.obj atol.obj b
       asctime.obj gmtime.obj gtctm.obj mktime.obj hook387.obj &
       8087cw.obj amblksiz.obj hugeval.obj istable.obj umaskval.obj &
       localtim.obj noefgfmt.obj segread.obj strerror.obj strtol.obj xmsg.obj &
-      clock.obj div.obj dosret.obj fclose.obj fgetc.obj fgets.obj filelen.obj flush.obj flushall.obj &
+      clock.obj disable.obj div.obj dosret.obj enable.obj fclose.obj fgetc.obj fgets.obj filelen.obj flush.obj flushall.obj &
       fmemcmp.obj fread.obj fseek.obj isatt.obj itoa.obj lseek.obj ltoa.obj &
       fmemcpy.obj fmemset.obj fopen.obj fprintf.obj fputc.obj fputs.obj &
       fstrcpy.obj fstrlen.obj ftell.obj fwrite.obj getch.obj getenv.obj &
@@ -78,6 +79,23 @@ stjmp386.obj : stjmp386.asm stjmp386.inc
 cinit.obj : cinit.c rtregion.h
     wcc386 cinit.c $(CFLAGS) /fo=$@
 
+# The x87 helpers require inline FP support. Keep the same scheduling
+# for the five routines whose instruction order also depends on it.
+chk8087.obj : chk8087.c
+    wcc386 chk8087.c $(COMMON) /fo=$@
+
+fseek.obj : fseek.c rtstream.h
+    wcc386 fseek.c $(COMMON) /fo=$@
+
+hook387.obj : hook387.c
+    wcc386 hook387.c $(COMMON) /fo=$@
+
+nmalloc.obj : nmalloc.c rtregion.h
+    wcc386 nmalloc.c $(COMMON) /fo=$@
+
+open.obj : open.c rtargs.h rtmode.h
+    wcc386 open.c $(COMMON) /fo=$@
+
 chipbug.obj : chipbug.c
     wcc386 chipbug.c $(MATHFLAGS) /of /fo=$@
 
@@ -94,10 +112,10 @@ vsprintf.obj : vsprintf.c rtput.h
     wcc386 vsprintf.c $(CFLAGS) /fo=$@
 
 efgfmt.obj : efgfmt.c rtcvt.h rtput.h
-    wcc386 efgfmt.c $(CFLAGS) /fpc /ol /zl /fo=$@
+    wcc386 efgfmt.c $(CFLAGS) /ol /fo=$@
 
 scnf.obj : scnf.c rtscan.h
-    wcc386 scnf.c $(CFLAGS) /fpc /ol /zl /fo=$@
+    wcc386 scnf.c $(CFLAGS) /ol /fo=$@
 
 sscanf.obj : sscanf.c rtargs.h rtscan.h
     wcc386 sscanf.c $(CFLAGS) /fo=$@
@@ -151,7 +169,7 @@ setenvp.obj : setenvp.c
     wcc386 setenvp.c $(CFLAGS) /ola /fo=$@
 
 grownear.obj : grownear.c rtregion.h rtbreak.h
-    wcc386 grownear.c $(CFLAGS) /ol /fo=$@
+    wcc386 grownear.c $(COMMON) /ol /fo=$@
 
 nexpand.obj : nexpand.c rtregion.h
     wcc386 nexpand.c $(CFLAGS) /ol /fo=$@

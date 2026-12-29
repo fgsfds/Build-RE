@@ -74,7 +74,7 @@ setuphlineasm4 setupqrhlineasm4 setupslopevlin setupslopevlin2 setupvlineasm shu
 view write_text_screen xyz_sound
 """.split())
 RUNTIME_INLINE_TO_KEEP = frozenset("""
-_clse accss chdir chk8087 cmain386 d_getvec d_setvec enterdb getch grownear gtche gtctm hook387 intd386 isatt kbhit lseek
+_clse accss chdir chk8087 cmain386 d_getvec d_setvec enable enterdb getch grownear gtche gtctm hook387 intd386 isatt kbhit lseek
 open qread qwrit read sbrk386 segread strcpy unlnk write
 """.split())
 

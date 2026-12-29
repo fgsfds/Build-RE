@@ -61,7 +61,9 @@ class RuntimeTests(unittest.TestCase):
         entries = {"disable": (0x61e37, b"\xfa\xc3"), "enable": (0x61e39, b"\xfb\xc3")}
         engine = json.loads((ROOT / "tools/data/enginera-bindings.json").read_bytes())["ENGINE"]
         for name, (address, body) in entries.items():
-            self.assertIn(name, runtime.CLIB_ASSEMBLY)
+            self.assertIn(name, runtime.CLIB_C)
+            source = runtime.source_path(name).read_text(encoding="ascii")
+            self.assertEqual(runtime.inline_bytes(name, source, body), int(name == "enable"))
             row, = (r for r in self.rows if r["member"] == name)
             self.assertEqual((row["address"], row["size"], row["bindings"]), (hex(address), 2, {}))
             symbol = "_" + name + "_"
@@ -996,7 +998,7 @@ class RuntimeTests(unittest.TestCase):
                 changed[offset] ^= 1
                 with self.subTest(member=n, offset=offset), self.assertRaisesRegex(ValueError, "differ"):
                     runtime.inline_bytes(n, source, changed)
-        self.assertEqual(sum(counts.values()), 676)
+        self.assertEqual(sum(counts.values()), 677)
         self.assertEqual(counts["strcpy"], 28)  # Per member, repeated in the linked image.
         self.assertEqual((counts["grownear"], counts["sbrk386"], counts["enterdb"]), (145, 83, 8))
         self.assertEqual(counts["chk8087"], 18)
