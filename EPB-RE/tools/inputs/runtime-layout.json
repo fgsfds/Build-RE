@@ -32048,7 +32048,7 @@
     {
       "source": "game_menu_helpers",
       "address": 156448,
-      "size": 3216,
+      "size": 3214,
       "bindings": {
         "START_ADDRESS": "0x26320",
         "LINK_ADDRESS_1": "0x4ea07",
@@ -32083,7 +32083,8 @@
         "LINK_ADDRESS_30": "0x1200",
         "LINK_ADDRESS_31": "0x1238",
         "LINK_ADDRESS_32": "0x1270",
-        "LINK_ADDRESS_33": "0x12a0"
+        "LINK_ADDRESS_33": "0x12a0",
+        "PART": "1"
       },
       "relocations": [
         [
@@ -32670,13 +32671,23 @@
       ]
     },
     {
+      "source": "game_menu_helpers",
+      "address": 159662,
+      "size": 2,
+      "bindings": {
+        "START_ADDRESS": "0x26fae",
+        "PART": "2"
+      },
+      "relocations": []
+    },
+    {
       "source": "game_sprite_state_setup",
       "address": 159664,
-      "size": 1008,
+      "size": 975,
       "bindings": {
         "START_ADDRESS": "0x26fb0",
         "GAME_UPDATE": 0,
-        "PART": "1"
+        "PART": "3"
       },
       "relocations": [
         [
@@ -32911,6 +32922,17 @@
           126776
         ]
       ]
+    },
+    {
+      "source": "game_sprite_state_setup",
+      "address": 160639,
+      "size": 33,
+      "bindings": {
+        "START_ADDRESS": "0x2737f",
+        "PART": "4",
+        "GAME_UPDATE": 0
+      },
+      "relocations": []
     },
     {
       "source": "game_sprite_render_helpers",
@@ -131753,7 +131775,7 @@
     {
       "source": "game_menu_helpers",
       "address": 157280,
-      "size": 3216,
+      "size": 3214,
       "bindings": {
         "START_ADDRESS": "0x26660",
         "LINK_ADDRESS_1": "0x8b0e7",
@@ -131788,7 +131810,8 @@
         "LINK_ADDRESS_30": "0x11ec",
         "LINK_ADDRESS_31": "0x1224",
         "LINK_ADDRESS_32": "0x125c",
-        "LINK_ADDRESS_33": "0x128c"
+        "LINK_ADDRESS_33": "0x128c",
+        "PART": "1"
       },
       "relocations": [
         [
@@ -132375,13 +132398,23 @@
       ]
     },
     {
+      "source": "game_menu_helpers",
+      "address": 160494,
+      "size": 2,
+      "bindings": {
+        "START_ADDRESS": "0x272ee",
+        "PART": "2"
+      },
+      "relocations": []
+    },
+    {
       "source": "game_sprite_state_setup",
       "address": 160496,
-      "size": 1120,
+      "size": 1103,
       "bindings": {
         "START_ADDRESS": "0x272f0",
         "GAME_UPDATE": 1,
-        "PART": "1"
+        "PART": "3"
       },
       "relocations": [
         [
@@ -132686,6 +132719,17 @@
           177624
         ]
       ]
+    },
+    {
+      "source": "game_sprite_state_setup",
+      "address": 161599,
+      "size": 17,
+      "bindings": {
+        "START_ADDRESS": "0x2773f",
+        "PART": "4",
+        "GAME_UPDATE": 1
+      },
+      "relocations": []
     },
     {
       "source": "game_sprite_render_helpers",

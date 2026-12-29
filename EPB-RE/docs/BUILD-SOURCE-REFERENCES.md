@@ -286,6 +286,22 @@ release independently.
   dispatcher still differs in register allocation and remains in NASM.
   [player.h](../src/game/player.h) shares the verified offsets for the
   angle, quote fields, mode and palette across these units.
+  The Enhanced Duke 1.5 `GAME.C` (GPL-2.0-or-later, source SHA-256
+  `0f0bc4a665173c784d3bca8ed8bde5f6c119868a47febcd63aaccaec35c1c9b1`)
+  supplied the 13 functions from `cameratext` to `CenterRudder` in
+  [effects.c](../src/game/effects.c). The camera passes the full flags
+  expression. The five glass routines preserve Watcom's random draw
+  order. The [Build sign](../src/game/actsign.h) and
+  [absolute value](../src/game/actabs.h) helpers account for 28 assembly
+  bytes in each image. Command setup installs the clock and five joystick
+  callbacks through LE references. No direct call or LE reference to
+  `vglass` was found in either image.
+- [matchio.c](../src/game/matchio.c) comes from EPB's own file routines,
+  their call sites and the file names in object 3. Each `game.dat` roster
+  has eight 71-byte records. Both versions write 20 bytes to `return.dat`
+  on a complete write. The update first adds 250 to the first result,
+  scales the second match value and masks the last one with `krand`.
+  The two releases bind the same eleven palette names to different buffers.
 - [Duke 3D ACTORS.C](https://github.com/videogamepreservation/dukenukem3d/blob/ef609159bd352985a0c63734a11241d86c873fe5/source/ACTORS.C)
   and the Enhanced Duke 1.5 version (GPL-2.0-or-later, source SHA-256
   `fcab91038d874bf73a62a2bfcf60c6805c75f179bb989d23ec7bce1870554fc8`)

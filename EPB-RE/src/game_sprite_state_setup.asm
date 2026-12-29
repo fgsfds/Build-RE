@@ -1,13 +1,15 @@
-; PART=0 retains this complete span. PART=1 stops after the tables.
-; PART=2 supplies the first 13 bytes of updateinterpolations to the
-; following source. The old span boundary falls inside that routine.
+; EPB launcher files, menu palettes and actor tables.
+; PART=0 preserves the complete original span. PART=1 stops after
+; the tables. PART=2 provides the first 13 bytes of updateinterpolations
+; to game_sprite_render_helpers.asm. PART=3 assembles the three file
+; routines and PART=4 assembles the following tables and alignment.
 %ifndef PART
 %define PART 0
 %endif
 %if PART != 2
-; Initialize game state and lookup tables.
 bits 32
 org START_ADDRESS
+%if PART != 4
 
 %if GAME_UPDATE
     push ebx
@@ -80,7 +82,7 @@ loc_00c6:
     pop ecx
     pop ebx
     ret
-    nop
+    db 0x90    ; alignment: nop
     push ebx
     push ecx
     push edx
@@ -195,8 +197,8 @@ loc_024e:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
     push ebx
     push ecx
     push edx
@@ -372,9 +374,9 @@ loc_005a:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    db 0x8b, 0xc0    ; mov eax, eax
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
     push ebx
     push ecx
     push edx
@@ -481,8 +483,8 @@ loc_01ce:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
     push ebx
     push ecx
     push edx
@@ -614,6 +616,8 @@ loc_03cb:
     pop ebx
     ret
 %endif
+%endif
+%if PART != 3
     db 0    ; alignment
 
 ; Copied by hitradius before walking seven status lists.
@@ -631,8 +635,9 @@ slime_frames:
     db 0x8b, 0xd2    ; alignment: mov edx, edx
 %endif
 %endif
+%endif
 
-%if PART != 1
+%if PART = 0 || PART = 2
     push ebx
 %if GAME_UPDATE
     mov eax, dword [0x8dd4]

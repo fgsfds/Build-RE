@@ -141,6 +141,25 @@ when `clipmove` returns -1. The [assembly test](../tools/tests/test_combat.py)
 checks both original spans, all 142 loader records in the C block and
 the separate status and animation tables.
 
+For camera, glass, controls or launcher files, include the compiled
+MACT, Watcom print and Build file helpers in the probe.
+
+```text
+python -B tools/restore.py probe effects matchio matchiou control rtprint cache1d --build work/gameprobe
+python -B tools/check_effects.py --dependencies work/analysis-deps --build work/gameprobe
+```
+
+The [in-memory check](../tools/check_effects.py) verifies the camera
+flags, shard coordinates, random draws, all 52 button records and the
+joystick callbacks. It calls `vglass` directly with a positive height
+step and checks the native heights before sector 0 when coloured glass
+receives sector -1. File tests cover roster field order, both result
+formats, all eleven palette open failures, a short read and archive
+fallback. A successful open in `save_results` returns the caller's EDI.
+The test supplies two different values. The
+[boundary test](../tools/tests/test_effects.py) reassembles the original
+spans and checks the six LE callback references.
+
 For HUD or display changes, probe
 `drawtile hudtiles hudammo hudammou hudindic display quotes netsync session clouds keyboard strfmt ltoa rtstrlen strcpy crtupper` together and run
 `python -B tools/check_hud.py --dependencies work/analysis-deps`.

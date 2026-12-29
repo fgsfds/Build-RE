@@ -1,6 +1,12 @@
-; Menu and player-state helper routines.
+; Camera, glass, input and joystick calibration helpers.
+; PART=0 assembles the original span. PART=1 emits the code and
+; PART=2 emits the final alignment before the launcher file routines.
 bits 32
 org START_ADDRESS
+%ifndef PART
+%define PART 0
+%endif
+%if PART != 2
 
     push ebx
     push ecx
@@ -163,9 +169,9 @@ loc_01e7:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
+    db 0x8d, 0x40, 0x00    ; alignment: lea eax, [eax]
     push esi
     push edi
     push ebp
@@ -200,7 +206,7 @@ loc_025e:
     call LINK_ADDRESS_11
     xor ah, ah
     and al, 0x1f
-    db 0x05, 0x10, 0x00, 0x00, 0x00    ; add eax, 0x10
+    add eax, strict dword 0x10
     cwde
     mov edx, dword [esp + 0x18]
     push eax
@@ -245,9 +251,9 @@ loc_02e9:
     pop edi
     pop esi
     ret 4
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    db 0x8b, 0xc0    ; mov eax, eax
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
     push ecx
     push esi
     push edi
@@ -282,7 +288,7 @@ loc_0329:
     call LINK_ADDRESS_11
     xor ah, ah
     and al, 0x3f
-    db 0x05, 0x20, 0x00, 0x00, 0x00    ; add eax, 0x20
+    add eax, strict dword 0x20
     cwde
     push eax
     movsx eax, dx
@@ -415,7 +421,7 @@ loc_04e0:
     call LINK_ADDRESS_11
     xor ah, ah
     and al, 0x3f
-    db 0x05, 0x20, 0x00, 0x00, 0x00    ; add eax, 0x20
+    add eax, strict dword 0x20
     cwde
     sub edx, 0x400
     push eax
@@ -448,7 +454,7 @@ loc_0556:
     pop esi
     pop ecx
     ret
-    db 0x8b, 0xc0    ; mov eax, eax
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
     push ebx
     push ecx
     push esi
@@ -486,7 +492,7 @@ loc_0579:
     call LINK_ADDRESS_11
     xor ah, ah
     and al, 0x3f
-    db 0x05, 0x20, 0x00, 0x00, 0x00    ; add eax, 0x20
+    add eax, strict dword 0x20
     cwde
     and ebx, 0x7ff
     push eax
@@ -523,8 +529,8 @@ loc_0579:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xc9    ; mov ecx, ecx
+    db 0x8d, 0x40, 0x00    ; alignment: lea eax, [eax]
+    db 0x8b, 0xc9    ; alignment: mov ecx, ecx
     push ecx
     push esi
     push edi
@@ -623,7 +629,7 @@ loc_0744:
     pop esi
     pop ecx
     ret
-    nop
+    db 0x90    ; alignment: nop
     push ecx
     push esi
     push edi
@@ -654,7 +660,7 @@ loc_078b:
     call LINK_ADDRESS_11
     xor ah, ah
     and al, 0x3f
-    db 0x05, 0x20, 0x00, 0x00, 0x00    ; add eax, 0x20
+    add eax, strict dword 0x20
     cwde
     push eax
     movsx eax, dx
@@ -781,7 +787,7 @@ loc_0927:
     call LINK_ADDRESS_11
     xor ah, ah
     and al, 0x3f
-    db 0x05, 0x20, 0x00, 0x00, 0x00    ; add eax, 0x20
+    add eax, strict dword 0x20
     cwde
     sub edx, 0x400
     push eax
@@ -820,7 +826,7 @@ loc_09b5:
     pop esi
     pop ecx
     ret
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x40, 0x00    ; alignment: lea eax, [eax]
     push edx
     xor edx, edx
     xor eax, eax
@@ -982,30 +988,33 @@ loc_09b5:
     ret
     mov eax, dword [TOTALCLOCK]
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x54, 0x22, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x54, 0x22, 0x00    ; alignment: lea edx, [edx]
     push LINK_ADDRESS_28
     call PRINTF
     add esp, 4
     ret
-    db 0x8b, 0xc0    ; mov eax, eax
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
     push LINK_ADDRESS_30
     call PRINTF
     add esp, 4
     ret
-    db 0x8b, 0xc0    ; mov eax, eax
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
     push LINK_ADDRESS_31
     call PRINTF
     add esp, 4
     ret
-    db 0x8b, 0xc0    ; mov eax, eax
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
     push LINK_ADDRESS_32
     call PRINTF
     add esp, 4
     ret
-    db 0x8b, 0xc0    ; mov eax, eax
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
     push LINK_ADDRESS_33
     call PRINTF
     add esp, 4
     ret
-    add byte [eax], al
+%endif
+%if PART != 1
+    dw 0    ; alignment
+%endif

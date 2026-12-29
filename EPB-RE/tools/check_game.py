@@ -35,8 +35,11 @@ def link(cpu, rows, target, sections, objects, build, manifest):
         require([list(r) for r in records] == expected, 'Unexpected ordered bindings for ' + row['name'])
         image = bytearray(data)
         for site, kind, _, obj, offset in records:
-            require(kind == 7, 'Unexpected loader operand')
-            struct.pack_into('<I', image, site, objects[obj - 1][1] + offset)
+            require(kind in (7, 8), 'Unexpected loader operand')
+            value = objects[obj - 1][1] + offset
+            if kind == 8:  # Cross-object relative call in the MACT unit.
+                value -= section['address'] + site + 4
+            struct.pack_into('<I', image, site, value & 0xffffffff)
         cpu.mem_write(section['address'], bytes(image))
         for name, (obj, offset) in placement['bindings'].items():
             symbol(name, objects[obj - 1][1] + offset)
@@ -47,7 +50,7 @@ def link(cpu, rows, target, sections, objects, build, manifest):
     return symbols
 
 
-def scripted_game(target, objects, sections, rows, build, stubs):
+def scripted_game(target, objects, sections, rows, build, stubs, *, manifest=None, cdecl=()):
     """Run real Watcom calls with checked external calls and synthetic game state."""
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE
     from unicorn.x86_const import (UC_X86_REG_EAX, UC_X86_REG_EDX, UC_X86_REG_EBX,
@@ -57,7 +60,8 @@ def scripted_game(target, objects, sections, rows, build, stubs):
     cpu = Uc(UC_ARCH_X86, UC_MODE_32)
     cpu.mem_map(0x10000, 0x600000)
     stack, end = 0x580000, 0x5f0000
-    sym = link(cpu, rows, target, sections, objects, build, None)
+    sym = link(cpu, rows, target, sections, objects, build, manifest)
+    require(set(cdecl) <= stubs.keys(), 'Unknown stack-call stub')
     regs = (UC_X86_REG_EAX, UC_X86_REG_EDX, UC_X86_REG_EBX, UC_X86_REG_ECX)
     saved = (UC_X86_REG_ESI, UC_X86_REG_EDI, UC_X86_REG_EBP)
     reg = cpu.reg_read
@@ -77,9 +81,14 @@ def scripted_game(target, objects, sections, rows, build, stubs):
         name, argc = stub
         require(expected, 'Unexpected call to ' + name)
         wanted, args, result, effect = expected.popleft()
-        actual = tuple(reg(r) for r in regs[:argc])
-        if argc > 4:
-            actual += get(reg(UC_X86_REG_ESP) + 4, 'I' * (argc - 4))
+        # Variadic C library calls pass all arguments on the stack.
+        # Their caller also removes the arguments.
+        if name in cdecl:
+            actual = get(reg(UC_X86_REG_ESP) + 4, 'I' * argc)
+        else:
+            actual = tuple(reg(r) for r in regs[:argc])
+            if argc > 4:
+                actual += get(reg(UC_X86_REG_ESP) + 4, 'I' * (argc - 4))
         require(name == wanted and len(args) == argc and
                 all(a is None or (a & 0xffffffff) == v for a, v in zip(args, actual)),
                 f'Expected {wanted}{args}, got {name}{actual}')
@@ -91,13 +100,14 @@ def scripted_game(target, objects, sections, rows, build, stubs):
     # removes any remaining arguments from the stack.
     for name, argc in stubs.items():
         addr = sym[name + '_']
-        cpu.mem_write(addr, b'\xc3' if argc <= 4 else struct.pack('<BH', 0xc2, 4 * (argc - 4)))
+        cleanup = 0 if name in cdecl else 4 * max(0, argc - 4)
+        cpu.mem_write(addr, struct.pack('<BH', 0xc2, cleanup) if cleanup else b'\xc3')
         cpu.hook_add(UC_HOOK_CODE, external, (name, argc), addr, addr)
 
-    def call(name, *args):
+    def call(name, *args, edi=0xc771da3e, full=False):
         for i, r in enumerate(regs):
             cpu.reg_write(r, (args[i] if i < len(args) else 0xbad00000 + i) & 0xffffffff)
-        markers = (0xa1147521, 0xc771da3e, 0x1918f55d)
+        markers = (0xa1147521, edi, 0x1918f55d)
         for r, marker in zip(saved, markers):
             cpu.reg_write(r, marker)
         # Stack arguments follow the return address. RET n must pop
@@ -112,6 +122,6 @@ def scripted_game(target, objects, sections, rows, build, stubs):
                 'Bad return from ' + name)
         require(not expected, f'Missing calls in {name}: {expected}')
         calls.append(name)
-        return reg(UC_X86_REG_EAX) & 0xffff
+        return reg(UC_X86_REG_EAX) & (0xffffffff if full else 0xffff)
 
     return sym, put, get, expect, call, stack, calls

@@ -39,13 +39,13 @@ class CombatTests(unittest.TestCase):
                 scratch = Path(directory)
                 retail = target == 'retail-1.0'
                 pieces = [s for s in layout[target] if s['source'] in sources]
-                first, code, tail = pieces
-                sizes = [1008, 5019, 5] if retail else [1120, 5046, 10]
+                first, tables, code, tail = pieces
+                sizes = [975, 33, 5019, 5] if retail else [1103, 17, 5046, 10]
                 self.assertEqual([s['size'] for s in pieces], sizes)
                 self.assertEqual([len(s['relocations']) for s in pieces],
-                                 [33 if retail else 43, 142, 0])
-                self.assertEqual(first['address'] + sizes[0], code['address'])
-                self.assertEqual(code['address'] + sizes[1], tail['address'])
+                                 [33 if retail else 43, 0, 142, 0])
+                for left, right in zip(pieces, pieces[1:]):
+                    self.assertEqual(left['address'] + left['size'], right['address'])
                 chunks = [build_epb.assemble(nasm, scratch, s['source'], s['bindings'])
                           for s in pieces]
                 self.assertEqual([len(b) for b in chunks], sizes)
@@ -64,7 +64,7 @@ class CombatTests(unittest.TestCase):
                 sites = [list(first['relocations']), []]
                 for pos, *site in code['relocations']:
                     if pos < cut:
-                        sites[0].append([sizes[0] + pos, *site])
+                        sites[0].append([code['address'] - first['address'] + pos, *site])
                     else:
                         sites[1].append([pos - cut, *site])
                 spans = [[first['address'], len(original[0]), sites[0]],
@@ -86,23 +86,23 @@ class CombatTests(unittest.TestCase):
                 self.assertEqual(place['bindings']['_blast_order'], [1, offset - gap])
                 self.assertEqual([r for r in code['relocations'] if r[3] == 1],
                                  [[1625, 7, 16, 1, offset - gap]])
-                self.assertEqual(chunks[0][-gap:][:7], bytes((0, 1, 6, 10, 12, 2, 5)))
+                self.assertEqual(chunks[1][-gap:][:7], bytes((0, 1, 6, 10, 12, 2, 5)))
                 if retail:
-                    self.assertEqual(struct.unpack_from('<8h', chunks[0], -24),
+                    self.assertEqual(struct.unpack_from('<8h', chunks[1], -24),
                                      (5, 5, 6, 6, 7, 7, 6, 5))
 
                 self.assertEqual(assemble_audit(nasm, scratch, code['source'], code['bindings']),
-                                 {'assembly': sizes[1] - 106, 'data_or_padding': 106})
+                                 {'assembly': code['size'] - 106, 'data_or_padding': 106})
                 self.assertEqual(assemble_audit(nasm, scratch, tail['source'], tail['bindings']),
-                                 {'data_or_padding': sizes[2]})
+                                 {'data_or_padding': tail['size']})
                 for span in place['inline_assembly']['ranges']:
                     pos = span['offset']
                     data = bytes.fromhex(span['bytes'])
-                    self.assertEqual(chunks[1][pos:pos + len(data)], data)
+                    self.assertEqual(chunks[2][pos:pos + len(data)], data)
                 kept = retained_counts(place, {'authored_inline_assembly': 42})
                 self.assertEqual(kept, {'src/game/actabs.h:klabs': 36,
                                         'src/game/actmul.h:mulscale16': 6})
-                self.assertEqual(instruction_count(place, sizes[1]) - sum(kept.values()),
+                self.assertEqual(instruction_count(place, code['size']) - sum(kept.values()),
                                  4871 if retail else 4898)
 
 
