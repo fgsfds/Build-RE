@@ -1,4 +1,7 @@
 # Watcom can retain source line endings in string alignment bytes.
+/src/c/grenade.c text eol=lf
+/src/c/grenade.h text eol=lf
+/experiments/conventional/grentest.c text eol=lf
 /src/c/rat.c text eol=lf
 /src/c/spider.c text eol=lf
 /src/c/lavadude.c text eol=lf

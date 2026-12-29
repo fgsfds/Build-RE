@@ -25,42 +25,30 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 #include "build95.h"
 #include "sound.h"
 #include "player.h"
+#include "grenade.h"
+#include "anims.h"
 #include "sequence.h"
 #ifdef RELEASE_SEPT
 #include <stdio.h>
 #endif
-
-#define MAX_GRENADES 50
-
-typedef struct {
-    short frameStep;
-    short frame;
-    short nSprite;
-    short spriteRun;
-    short tickRun;
-    short sequence;
-    short exploding;
-    short fuse;
-    int speed;
-    int x;
-    int y;
-    int reserved;
-} GrenadeRec;
-
-typedef char GrenadeSize[sizeof(GrenadeRec) == 32 ? 1 : -1];
-
-extern int nGrenadeCount;
-extern GrenadeRec GrenadeList[MAX_GRENADES];
-extern short GrenadeFree[MAX_GRENADES];
-extern int nGrenadesFree;
-extern short nGrenadePlayer[MAX_GRENADES];
 
 extern short sintable[];
 
 extern int movesprite(short nSprite, int dx, int dy, int dz, int ceil, int floor, int mask);
 extern short GetWallNormal(short nWall);
 
-extern void ExplodeGrenade(short nGrenade);
+extern short nPlayerViewSect[], SectFlag[], nPlayerDouble[];
+extern int totalvel[];
+extern short BulletInfo[];
+extern void mychangespritesect(short spr, short sect);
+extern int changespritesect(short spr, short sect);
+extern void AddFlash(short sect, int x, int y, int z, int value);
+extern void RadialDamageEnemy(short spr, short damage, short radius);
+
+/* Both original calls pass the message in EAX. The variadic implementation
+ * in mono.c expects a stack argument when the monitor is open. The DOS test
+ * supplies the one-argument callback these callers expect. */
+extern int MonoOut(const char *message);
 
 extern short SectDamage[];
 extern int totalmoves;
@@ -97,6 +85,153 @@ void BounceGrenade(short nGrenade, short nAngle) {
     GrenadeList[nGrenade].x = (sintable[(nAngle + 512) & 0x7ff] >> 5) * GrenadeList[nGrenade].speed;
     GrenadeList[nGrenade].y = (sintable[nAngle & 0x7ff] >> 5) * GrenadeList[nGrenade].speed;
     D3PlayFX(StaticSound[3], GrenadeList[nGrenade].nSprite);
+}
+
+int ThrowGrenade(short player, int unusedX, int unusedY, int dz, int pitch) {
+    int speed, hit, distance, dx;
+    short grenade, spr, owner, angle, sect;
+
+    grenade = nPlayerGrenade[player];
+    if (grenade < 0)
+        return -1;
+    spr = GrenadeList[grenade].nSprite;
+    owner = PlayerList[player].nSprite;
+    sect = nPlayerViewSect[player];
+    angle = sprite[owner].ang;
+    mychangespritesect(spr, sect);
+    sprite[spr].x = sprite[owner].x;
+    sprite[spr].y = sprite[owner].y;
+    sprite[spr].z = sprite[owner].z;
+    if (angle < 0)
+        angle = sprite[owner].ang;
+    sprite[spr].cstat &= 0x7fff;
+    sprite[spr].ang = angle;
+
+    /* The death path passes -10000 to drop a grenade without tossing it. */
+    if (pitch < -3000) {
+        GrenadeList[grenade].speed = 0;
+        sprite[spr].zvel = sprite[owner].zvel;
+    } else {
+        speed = 90 - GrenadeList[grenade].fuse;
+        GrenadeList[grenade].speed = (unsigned)totalvel[player] * 32 + speed * speed;
+        sprite[spr].zvel = (short)(-((unsigned)pitch * 64) - 4352);
+        distance = (signed char)sprite[owner].clipdist * 8;
+        dx = sintable[(angle + 512) & 2047] * distance;
+        hit = movesprite(spr, dx, sintable[angle & 2047] * distance, dz, 0, 0, 1);
+        if (hit & 0x8000) {
+            angle = GetWallNormal((short)(hit & 0x3fff));
+            BounceGrenade(grenade, angle);
+        }
+    }
+    GrenadeList[grenade].x = sintable[(angle + 512) & 2047] >> 4;
+    GrenadeList[grenade].x *= (unsigned)GrenadeList[grenade].speed;
+    GrenadeList[grenade].y = sintable[angle & 2047] >> 4;
+    GrenadeList[grenade].y *= (unsigned)GrenadeList[grenade].speed;
+    nPlayerGrenade[player] = -1;
+    return spr;
+}
+
+int BuildGrenade(short player) {
+    /* September exchanges the stack slots for the pool and sprite indices. */
+#ifdef RELEASE_SEPT
+    short spr, grenade;
+#else
+    short grenade, spr;
+#endif
+    short owner;
+    int run;
+
+    if (!nGrenadesFree)
+        return -1;
+    grenade = GrabGrenade();
+    owner = PlayerList[player].nSprite;
+    spr = insertsprite(nPlayerViewSect[player], 201);
+    if (!(spr >= 0 && (int)spr < 4096))
+        __assert(0, "spr>=0 && spr<MAXSPRITES", "grenade.c", 177);
+
+    sprite[spr].x = sprite[owner].x;
+    sprite[spr].y = sprite[owner].y;
+    sprite[spr].z = (unsigned)sprite[owner].z - 3840;
+    sprite[spr].shade = -64;
+    sprite[spr].cstat = (short)0x8000;
+    sprite[spr].pal = 0;
+    sprite[spr].clipdist = 30;
+    sprite[spr].xrepeat = 20;
+    sprite[spr].yrepeat = 20;
+    sprite[spr].yoffset = sprite[spr].xoffset = 0;
+    sprite[spr].picnum = 1;
+    sprite[spr].ang = sprite[PlayerList[player].nSprite].ang;
+    sprite[spr].xvel = 0;
+    sprite[spr].yvel = 0;
+    sprite[spr].zvel = 0;
+    sprite[spr].owner = owner;
+    sprite[spr].lotag = HeadRun() + 1;
+    sprite[spr].hitag = 0;
+    sprite[spr].extra = -1;
+    GrabTimeSlot(3);
+
+    GrenadeList[grenade].fuse = 90;
+    GrenadeList[grenade].frame = 0;
+    GrenadeList[grenade].frameStep = 16;
+    GrenadeList[grenade].speed = -1;
+    GrenadeList[grenade].nSprite = spr;
+    GrenadeList[grenade].exploding = GrenadeList[grenade].sequence = 0;
+    run = grenade | 0xf0000;
+    GrenadeList[grenade].spriteRun = AddRunRec(sprite[spr].lotag - 1, run);
+    GrenadeList[grenade].tickRun = AddRunRec(NewRun, run);
+    nGrenadePlayer[grenade] = player;
+    nPlayerGrenade[player] = grenade;
+    return spr;
+}
+
+void ExplodeGrenade(short grenade) {
+    short angle, player, sequence, repeat, sect;
+    int sectorIndex;
+    short damage;
+    unsigned short underwater;
+    short spr;
+
+    spr = GrenadeList[grenade].nSprite;
+    player = nGrenadePlayer[grenade];
+    GrenadeList[grenade].exploding = 1;
+    sectorIndex = sprite[spr].sectnum;
+    underwater = SectFlag[sectorIndex] & 0x2000;
+    if ((int)underwater) {
+        sequence = 75;
+        repeat = 60;
+    } else if (sprite[spr].z < sector[sectorIndex].floorz) {
+        sequence = 36;
+        repeat = 200;
+        MonoOut("GRENPOW\n");
+    } else {
+        sequence = 34;
+        repeat = 150;
+        MonoOut("GRENBOOM\n");
+    }
+
+    /* A grenade still in the hand explodes just ahead of its owner. */
+    if (GrenadeList[grenade].speed < 0) {
+        short owner = PlayerList[player].nSprite;
+        angle = sprite[owner].ang;
+        sprite[spr].z = sprite[owner].z;
+        sprite[spr].x = (unsigned)sprite[owner].x + (sintable[(angle + 512) & 2047] >> 5);
+        sprite[spr].y = (unsigned)sprite[owner].y + (sintable[angle & 2047] >> 5);
+        changespritesect(spr, sprite[owner].sectnum);
+        if (!PlayerList[player].invincibility)
+            PlayerList[player].nHealth = 1;
+    }
+
+    /* Each bullet profile occupies 16 words. Grenades use profile 4. */
+    damage = BulletInfo[4 * 16];
+    if (nPlayerDouble[player] > 0)
+        damage *= 2;
+    RadialDamageEnemy(spr, damage, BulletInfo[4 * 16 + 8]);
+    BuildAnim(-1, sequence, 0, sprite[spr].x, sprite[spr].y, sprite[spr].z,
+              sprite[spr].sectnum, repeat, 4);
+    sect = sprite[spr].sectnum;
+    AddFlash(sect, sprite[spr].x, sprite[spr].y, sprite[spr].z, 128);
+    nGrenadePlayer[grenade] = -1;
+    DestroyGrenade(grenade);
 }
 
 /* Empty identities preserve Watcom's AX tile result and the registers

@@ -1,0 +1,6 @@
+system dos4g
+name grenades.exe
+option map=grenades.map,verbose
+option nodefaultlibs
+file grenade.obj,grentest.obj
+library clib3r.lib

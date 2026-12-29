@@ -140,6 +140,26 @@ evtest_s.obj: evtest.c $(testhdr) makefile
 evsept.exe: runlis_s.obj switch_s.obj evtest_s.obj evsept.lnk clib3r.lib
     wlink @evsept.lnk
 
+grenhdr = grenade.h build95.h anims.h player.h sequence.h sound.h makefile
+
+grenade.obj: grenade.c $(grenhdr)
+    $(cc) $*.c $(gameflags) /fo=$@
+
+grentest.obj: grentest.c $(grenhdr)
+    $(cc) $*.c $(gameflags) /fo=$@
+
+grenades.exe: grenade.obj grentest.obj grenades.lnk clib3r.lib
+    wlink @grenades.lnk
+
+grenad_s.obj: grenade.c $(grenhdr) stdio.h
+    $(cc) grenade.c $(septflags) /fo=$@
+
+grente_s.obj: grentest.c $(grenhdr)
+    $(cc) grentest.c $(septflags) /fo=$@
+
+grensept.exe: grenad_s.obj grente_s.obj grensept.lnk clib3r.lib
+    wlink @grensept.lnk
+
 creathdr = creature.h actors.h build95.h sequence.h makefile
 
 spider.obj: spider.c $(creathdr)

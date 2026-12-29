@@ -9,29 +9,29 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 143,594 | 150,534 | 142,799 |
-| ASM to reconstruct | 287,649 | 284,917 | 283,285 |
+| Restored C | 145,200 | 152,140 | 144,405 |
+| ASM to reconstruct | 286,043 | 283,311 | 281,679 |
 | ASM to keep | 15,640 | 15,686 | 15,640 |
-| WMAKE / WLINK | 122,379 | 123,403 | 122,627 |
+| WMAKE / WLINK | 125,219 | 126,243 | 125,466 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **67.387% remains in assembly**
+Across all 1,339,744 instruction bytes, **67.028% remains in assembly**
 including inline code. The retained assembly total includes 1,344 inline bytes in
 each PowerSlave release and 1,390 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
-WMAKE / WLINK measures the overlapping share verified by the [forty-three
+WMAKE / WLINK measures the overlapping share verified by the [forty-five
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 5,278 for US retail, 5,303 for Exhumed
-and 5,274 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
+The native relocation counts are 5,474 for US retail, 5,499 for Exhumed
+and 5,470 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
 each have a separate program for every release. The actor, bubble, calendar,
-creature, engine, event, file, map, object, spawn, stream and text programs
-each cover two profiles.
+creature, engine, event, file, grenade, map, object, spawn, stream and text
+programs each cover two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings)
 and the XMIDI driver in the [audio tests](#miles-audio-tracing).
-Of the 368,409 bytes across the releases, 354,266 also count toward C.
+Of the 376,928 bytes across the releases, 362,785 also count toward C.
 The 14,143 remaining bytes comprise 9,951 bytes of retained Build
 rasterizer assembly, 639 bytes of HMI interrupt helpers,
 2,868 inline engine bytes, 366 inline map bytes, 213 bytes of DOS file services,
@@ -77,9 +77,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 145,902 | 445,051 | 143,594 |
-| Exhumed EU retail | 152,888 | 449,309 | 150,534 |
-| September 24 modified | 145,107 | 439,915 | 142,799 |
+| PowerSlave US retail | 147,508 | 445,051 | 145,200 |
+| Exhumed EU retail | 154,494 | 449,309 | 152,140 |
+| September 24 modified | 146,713 | 439,915 | 144,405 |
 
 The verifier counts the union of the matched spans. In each release
 964 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -1142,12 +1142,20 @@ object layouts were checked against all three releases. The behavior
 draws on [PCExhumed gun.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/gun.cpp)
 under [GPL version 2](../licenses/GPL-2.0.txt).
 
-Five functions in [grenade.c](../src/c/grenade.c) match 1,234 instruction
-bytes in each retail build and 1,233 in September, with 83 LE records each.
-The handler advances the fuse and animation, switches weapons when a held
-grenade explodes and handles bounces and radial damage. The 32-byte DOS
-record has separate sprite and clock run handles. Three empty register
-declarations preserve Watcom's register choices and emit no instructions.
+The complete [grenade module](../src/c/grenade.c) matches all eight
+public entries, the literal order and 196 LE records per release. Its
+2,840 retail instruction bytes include 555 in `ThrowGrenade`, 519 in
+`BuildGrenade` and 532 in `ExplodeGrenade`. September totals 2,839 bytes
+because its `DestroyGrenade` is one byte shorter. `GrabGrenade` shares
+the initializer's return sequence. `ExplodeGrenade` jumps back to the
+constructor's register restores. Each shared tail counts once.
+
+The [pool](../src/c/grenade.h) holds 50 records of 32 bytes. Each has
+separate sprite and clock run handles. The handler advances the fuse
+and animation, switches weapons when a held grenade expires and handles
+bounces and radial damage. The [DOS tests](../experiments/conventional/README.md#grenades)
+cover creation, throws, drops and all three explosion effects. Three
+empty register declarations in the handler emit no instructions.
 The behavior draws on [PCExhumed grenade.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/grenade.cpp)
 under [GPL version 2](../licenses/GPL-2.0.txt).
 

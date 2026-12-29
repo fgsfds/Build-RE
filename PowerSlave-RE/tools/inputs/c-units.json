@@ -1100,14 +1100,8 @@
         "exhumed-eu-retail": "grenade_eu.s",
         "powerslave-1996-09-24-modified": "grenade_early.s"
       },
-      "functions": [
-        "InitGrenades_",
-        "GrabGrenade_",
-        "DestroyGrenade_",
-        "BounceGrenade_",
-        "FuncGrenade_"
-      ],
-      "per_release": true
+      "per_release": true,
+      "verify_literal_order": true
     },
     {
       "name": "roach",

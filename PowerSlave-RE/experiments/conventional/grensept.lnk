@@ -1,0 +1,6 @@
+system dos4g
+name grensept.exe
+option map=grensept.map,verbose
+option nodefaultlibs
+file grenad_s.obj,grente_s.obj
+library clib3r.lib
