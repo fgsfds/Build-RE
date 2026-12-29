@@ -55,34 +55,40 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
    (c) Copyright 1994 James R. Dose.  All Rights Reserved.
 **********************************************************************/
 
-/* Modified 2026-12-29 for EPB's MACT scheduler, the later of two
- * distinct TASK_MAN.C members. Adapted from the Apogee TASK_MAN and
- * 3D Realms task and linked-list sources in the MACT reference.
- * The earlier sound scheduler supplies TS_InInterrupt. Keep the rest of
- * this instance's state external too, including the relocated list head
- * and the six-byte vector. The original GPL notices cover TASK_MAN.C and
- * the task/list declarations. See ../audio/COPYING.
+/* Modified 2026-12-29 for both EPB builds of TASK_MAN.C. Adapted from
+ * the Apogee scheduler and the 3D Realms task and linked-list sources.
+ * See COPYING for the GPL. The audio member uses user allocation hooks
+ * and DPMI locking. MACT uses SafeMalloc and SafeFree. Each keeps its
+ * own relocated list head and six-byte vector. Both use the audio
+ * instance of TS_InInterrupt. Leave that storage with the original
+ * DATA and BSS owners.
  */
+#include "ts_task.h"
+
 #define NULL ((void *)0)
 #define PIT_RATE 1192030L
 #define BIOS_TICKS 0x10000L
 enum { TASK_Warning = -2, TASK_Error = -1, TASK_Ok = 0 };
 
-typedef struct task {
-    struct task *next, *prev;
-    void (*TaskService)(struct task *);
-    void *data;
-    long rate;
-    volatile long count;
-    int priority, active;
-} task;
-
 typedef void (__interrupt __far *IRQHandler)(void);
-typedef char task_size_check[sizeof(task) == 32 ? 1 : -1];
 typedef char vector_size_check[sizeof(IRQHandler) == 6 ? 1 : -1];
 
+#ifdef AUDIO_TIMER
+extern int USRHOOKS_GetMem(task **slot, unsigned size);
+extern int USRHOOKS_FreeMem(void *);
+extern int DPMI_LockMemory(void *, unsigned);
+extern int DPMI_UnlockMemory(void *, unsigned);
+extern int DPMI_LockMemoryRegion(void *, void *);
+extern int DPMI_UnlockMemoryRegion(void *, void *);
+int TS_LockMemory(void);
+void TS_UnlockMemory(void);
+#define FreeTask USRHOOKS_FreeMem
+#else
 extern void *SafeMalloc(long);
 extern void SafeFree(void *);
+#define FreeTask SafeFree
+#endif
+
 extern int outp(unsigned, int);
 #pragma intrinsic(outp)
 extern IRQHandler _dos_getvect(int);
@@ -140,7 +146,7 @@ static void TS_FreeTaskList(void)
     node = TaskList->next;
     while (node != TaskList) {
         next = node->next;
-        SafeFree(node);
+        FreeTask(node);
         node = next;
     }
     TaskList->next = TaskList;
@@ -222,6 +228,13 @@ static void __interrupt __far TS_ServiceSchedule(void)
 static int TS_Startup(void)
 {
     if (!TS_Installed) {
+#ifdef AUDIO_TIMER
+        int status = TS_LockMemory();
+        if (status != TASK_Ok) {
+            TS_UnlockMemory();
+            return status;
+        }
+#endif
         TaskList->next = TaskList;
         TaskList->prev = TaskList;
         TaskServiceRate = BIOS_TICKS;
@@ -239,6 +252,9 @@ void TS_Shutdown(void)
         TS_FreeTaskList();
         TS_SetClockSpeed(0);
         _dos_setvect(8, OldInt8);
+#ifdef AUDIO_TIMER
+        TS_UnlockMemory();
+#endif
         TS_Installed = 0;
     }
 }
@@ -247,6 +263,15 @@ task *TS_ScheduleTask(void (*function)(task *), int rate, int priority, void *da
 {
     task *ptr;
     int status;
+#ifdef AUDIO_TIMER
+
+    /* EPB's allocation hook writes the result before returning 0 on
+     * success or -1 on a null pointer. The four arguments stay live
+     * across the lock and vector setup. */
+    ptr = NULL;
+    status = USRHOOKS_GetMem(&ptr, sizeof(task));
+    if (status == 0) {
+#else
     /* The three arguments survive both SafeMalloc and vector installation. */
     volatile struct { int priority; void *data; int rate; } args;
 
@@ -255,13 +280,31 @@ task *TS_ScheduleTask(void (*function)(task *), int rate, int priority, void *da
     args.data = data;
     ptr = SafeMalloc(sizeof(task));
     if (ptr != NULL) {
+#endif
         if (!TS_Installed) {
             status = TS_Startup();
             if (status != TASK_Ok) {
-                SafeFree(ptr);
+                FreeTask(ptr);
                 return NULL;
             }
         }
+#ifdef AUDIO_TIMER
+        ptr->TaskService = function;
+        ptr->data = data;
+        {
+            /* All six calls in both releases pass a nonzero rate. Game
+             * timing passes 120, SNDSRC passes 510 and 140, MUSIC passes
+             * 40 and MIDI passes 100. TIME_AddTimer forwards 100 from its
+             * only caller. Neither entry has its address taken in the LE
+             * records. The separate rate-change API still uses IDIV. */
+            long speed = PIT_RATE / rate;
+            if (speed < TaskServiceRate)
+                TS_SetClockSpeed(speed);
+            ptr->rate = speed;
+        }
+        ptr->count = 0;
+        ptr->priority = priority;
+#else
         ptr = task_in_edi(ptr);
         ptr->data = args.data;
         {
@@ -282,6 +325,7 @@ task *TS_ScheduleTask(void (*function)(task *), int rate, int priority, void *da
         }
         ptr->count = 0;
         ptr->priority = args.priority;
+#endif
         ptr->active = 0;
         TS_AddTask(ptr);
     }
@@ -316,7 +360,7 @@ int TS_Terminate(task *node)
             node->prev = node;
             node->next = NULL;
             node->prev = NULL;
-            SafeFree(node);
+            FreeTask(node);
             TS_SetTimerToMaxTaskRate();
             RestoreInterrupts(flags);
             return TASK_Ok;
@@ -362,3 +406,38 @@ void TS_SetTaskRate(task *node, int rate)
     TS_SetTimerToMaxTaskRate();
     RestoreInterrupts(flags);
 }
+
+#ifdef AUDIO_TIMER
+static void TS_LockEnd(void)
+{
+}
+
+#define LOCK(field) DPMI_LockMemory((void *)&(field), sizeof(field))
+#define UNLOCK(field) DPMI_UnlockMemory((void *)&(field), sizeof(field))
+
+void TS_UnlockMemory(void)
+{
+    DPMI_UnlockMemoryRegion((void *)TS_FreeTaskList, (void *)TS_LockEnd);
+    UNLOCK(TaskList);
+    UNLOCK(OldInt8);
+    UNLOCK(TaskServiceRate);
+    UNLOCK(TaskServiceCount);
+    UNLOCK(TS_Installed);
+}
+
+int TS_LockMemory(void)
+{
+    int status;
+    status = DPMI_LockMemoryRegion((void *)TS_FreeTaskList, (void *)TS_LockEnd);
+    status |= LOCK(TaskList);
+    status |= LOCK(OldInt8);
+    status |= LOCK(TaskServiceRate);
+    status |= LOCK(TaskServiceCount);
+    status |= LOCK(TS_Installed);
+    if (status != 0) {
+        TS_UnlockMemory();
+        return TASK_Error;
+    }
+    return TASK_Ok;
+}
+#endif

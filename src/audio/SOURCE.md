@@ -1,5 +1,13 @@
 # AudioLib source attribution
 
+`task_man.c` and `ts_task.h` adapt the GPL Apogee scheduler and the
+3D Realms task and linked-list sources. The original notices remain in
+`task_man.c`. The audio build (`audtask`, with `AUDIO_TIMER`) uses user
+allocation hooks and DPMI locks. The MACT build (`latetask`) uses
+`SafeMalloc` and `SafeFree`. Both compile the same translation unit.
+Each binds its own list and saved interrupt vector. The shared task
+definition also describes the callback argument in `game/timedos.c`.
+
 `mpu401.c` is adapted from James R. Dose / Apogee Software's MPU-401 driver, distributed as part of Duke Nukem 3D's AudioLib under GPL version 2 or later. Original notices remain in the source; [COPYING](COPYING) contains the supplied GPL version 2 text.
 
 Pinned source: [MPU401.C](https://github.com/videogamepreservation/dukenukem3d/blob/ef609159bd352985a0c63734a11241d86c873fe5/audiolib/SOURCE/MPU401.C), commit `ef609159bd352985a0c63734a11241d86c873fe5`, Git blob `e812b70e3c46c14e540fc2872c70ac294c0b3da8`. The recovered original bytes independently reproduce that Git blob hash; the original is retained under ignored `work/omf-mpu/upstream/`.

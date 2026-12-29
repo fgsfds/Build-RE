@@ -19535,7 +19535,7 @@
   },
   {
     "name": "latetask",
-    "source": "game/latetask",
+    "source": "audio/task_man",
     "flags": "/omaxnet /zp4 /5r /s /bt=dos /mf /r",
     "targets": {
       "retail-1.0": {
@@ -19647,105 +19647,106 @@
         ],
         "inline_assembly": {
           "sources": {
-            "src/game/latetask.c": "5a03065b60314580acb2aad408633e42e2ea7165aab332ad81687f9e3249ae45"
+            "src/audio/task_man.c": "54c0a4a862a78be5bcdfc47c00a017b0fe39b27f326a57b6e11d36e2653e8db3",
+            "src/audio/ts_task.h": "ecf4ee7105bc65e9815e81fe02e454de91d4873d2eda305487d28d9be4fb548b"
           },
           "declarations": {
-            "src/game/latetask.c:SaveFlags": "a2a510b2bb33000af053e85110abbbac5992eeef83ffd5b52a4230e1f631ed0c",
-            "src/game/latetask.c:RestoreInterrupts": "3d8b05c76210bb482f0c8ea4684efa2ba2ac2d23ad6adbe7adc22594c1e6c484",
-            "src/game/latetask.c:divide_by_ebx": "001b0edade52defc42828ff6121406c687903b1be96a406f2bd67c9ce22ed992",
-            "src/game/latetask.c:divide_by_ecx": "ba2659f5983c0f68445b514848d32152cd367d056d1317b7df6e376095409d3a"
+            "src/audio/task_man.c:SaveFlags": "a2a510b2bb33000af053e85110abbbac5992eeef83ffd5b52a4230e1f631ed0c",
+            "src/audio/task_man.c:RestoreInterrupts": "3d8b05c76210bb482f0c8ea4684efa2ba2ac2d23ad6adbe7adc22594c1e6c484",
+            "src/audio/task_man.c:divide_by_ebx": "001b0edade52defc42828ff6121406c687903b1be96a406f2bd67c9ce22ed992",
+            "src/audio/task_man.c:divide_by_ecx": "ba2659f5983c0f68445b514848d32152cd367d056d1317b7df6e376095409d3a"
           },
           "code_sha256": "3ff7d6b58ed5555ecbed1de3ed19707e4cad989b9aa1b8159901e9be925122f0",
           "ranges": [
             {
               "offset": 3,
               "bytes": "9c58",
-              "declaration": "src/game/latetask.c:SaveFlags"
+              "declaration": "src/audio/task_man.c:SaveFlags"
             },
             {
               "offset": 51,
               "bytes": "509d",
-              "declaration": "src/game/latetask.c:RestoreInterrupts"
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
             },
             {
               "offset": 64,
               "bytes": "9c58",
-              "declaration": "src/game/latetask.c:SaveFlags"
+              "declaration": "src/audio/task_man.c:SaveFlags"
             },
             {
               "offset": 129,
               "bytes": "509d",
-              "declaration": "src/game/latetask.c:RestoreInterrupts"
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
             },
             {
               "offset": 150,
               "bytes": "f7fb",
-              "declaration": "src/game/latetask.c:divide_by_ebx"
+              "declaration": "src/audio/task_man.c:divide_by_ebx"
             },
             {
               "offset": 182,
               "bytes": "9c58",
-              "declaration": "src/game/latetask.c:SaveFlags"
+              "declaration": "src/audio/task_man.c:SaveFlags"
             },
             {
               "offset": 242,
               "bytes": "509d",
-              "declaration": "src/game/latetask.c:RestoreInterrupts"
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
             },
             {
               "offset": 524,
               "bytes": "9c58",
-              "declaration": "src/game/latetask.c:SaveFlags"
+              "declaration": "src/audio/task_man.c:SaveFlags"
             },
             {
               "offset": 572,
               "bytes": "509d",
-              "declaration": "src/game/latetask.c:RestoreInterrupts"
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
             },
             {
               "offset": 777,
               "bytes": "f7f9",
-              "declaration": "src/game/latetask.c:divide_by_ecx"
+              "declaration": "src/audio/task_man.c:divide_by_ecx"
             },
             {
               "offset": 950,
               "bytes": "9c58",
-              "declaration": "src/game/latetask.c:SaveFlags"
+              "declaration": "src/audio/task_man.c:SaveFlags"
             },
             {
               "offset": 1024,
               "bytes": "509d",
-              "declaration": "src/game/latetask.c:RestoreInterrupts"
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
             },
             {
               "offset": 1041,
               "bytes": "509d",
-              "declaration": "src/game/latetask.c:RestoreInterrupts"
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
             },
             {
               "offset": 1064,
               "bytes": "9c58",
-              "declaration": "src/game/latetask.c:SaveFlags"
+              "declaration": "src/audio/task_man.c:SaveFlags"
             },
             {
               "offset": 1102,
               "bytes": "509d",
-              "declaration": "src/game/latetask.c:RestoreInterrupts"
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
             },
             {
               "offset": 1123,
               "bytes": "9c58",
-              "declaration": "src/game/latetask.c:SaveFlags"
+              "declaration": "src/audio/task_man.c:SaveFlags"
             },
             {
               "offset": 1138,
               "bytes": "f7f9",
-              "declaration": "src/game/latetask.c:divide_by_ecx"
+              "declaration": "src/audio/task_man.c:divide_by_ecx"
             },
             {
               "offset": 1165,
               "bytes": "509d",
-              "declaration": "src/game/latetask.c:RestoreInterrupts"
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
             }
           ]
         }
@@ -19859,105 +19860,641 @@
         ],
         "inline_assembly": {
           "sources": {
-            "src/game/latetask.c": "5a03065b60314580acb2aad408633e42e2ea7165aab332ad81687f9e3249ae45"
+            "src/audio/task_man.c": "54c0a4a862a78be5bcdfc47c00a017b0fe39b27f326a57b6e11d36e2653e8db3",
+            "src/audio/ts_task.h": "ecf4ee7105bc65e9815e81fe02e454de91d4873d2eda305487d28d9be4fb548b"
           },
           "declarations": {
-            "src/game/latetask.c:SaveFlags": "a2a510b2bb33000af053e85110abbbac5992eeef83ffd5b52a4230e1f631ed0c",
-            "src/game/latetask.c:RestoreInterrupts": "3d8b05c76210bb482f0c8ea4684efa2ba2ac2d23ad6adbe7adc22594c1e6c484",
-            "src/game/latetask.c:divide_by_ebx": "001b0edade52defc42828ff6121406c687903b1be96a406f2bd67c9ce22ed992",
-            "src/game/latetask.c:divide_by_ecx": "ba2659f5983c0f68445b514848d32152cd367d056d1317b7df6e376095409d3a"
+            "src/audio/task_man.c:SaveFlags": "a2a510b2bb33000af053e85110abbbac5992eeef83ffd5b52a4230e1f631ed0c",
+            "src/audio/task_man.c:RestoreInterrupts": "3d8b05c76210bb482f0c8ea4684efa2ba2ac2d23ad6adbe7adc22594c1e6c484",
+            "src/audio/task_man.c:divide_by_ebx": "001b0edade52defc42828ff6121406c687903b1be96a406f2bd67c9ce22ed992",
+            "src/audio/task_man.c:divide_by_ecx": "ba2659f5983c0f68445b514848d32152cd367d056d1317b7df6e376095409d3a"
           },
           "code_sha256": "3ff7d6b58ed5555ecbed1de3ed19707e4cad989b9aa1b8159901e9be925122f0",
           "ranges": [
             {
               "offset": 3,
               "bytes": "9c58",
-              "declaration": "src/game/latetask.c:SaveFlags"
+              "declaration": "src/audio/task_man.c:SaveFlags"
             },
             {
               "offset": 51,
               "bytes": "509d",
-              "declaration": "src/game/latetask.c:RestoreInterrupts"
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
             },
             {
               "offset": 64,
               "bytes": "9c58",
-              "declaration": "src/game/latetask.c:SaveFlags"
+              "declaration": "src/audio/task_man.c:SaveFlags"
             },
             {
               "offset": 129,
               "bytes": "509d",
-              "declaration": "src/game/latetask.c:RestoreInterrupts"
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
             },
             {
               "offset": 150,
               "bytes": "f7fb",
-              "declaration": "src/game/latetask.c:divide_by_ebx"
+              "declaration": "src/audio/task_man.c:divide_by_ebx"
             },
             {
               "offset": 182,
               "bytes": "9c58",
-              "declaration": "src/game/latetask.c:SaveFlags"
+              "declaration": "src/audio/task_man.c:SaveFlags"
             },
             {
               "offset": 242,
               "bytes": "509d",
-              "declaration": "src/game/latetask.c:RestoreInterrupts"
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
             },
             {
               "offset": 524,
               "bytes": "9c58",
-              "declaration": "src/game/latetask.c:SaveFlags"
+              "declaration": "src/audio/task_man.c:SaveFlags"
             },
             {
               "offset": 572,
               "bytes": "509d",
-              "declaration": "src/game/latetask.c:RestoreInterrupts"
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
             },
             {
               "offset": 777,
               "bytes": "f7f9",
-              "declaration": "src/game/latetask.c:divide_by_ecx"
+              "declaration": "src/audio/task_man.c:divide_by_ecx"
             },
             {
               "offset": 950,
               "bytes": "9c58",
-              "declaration": "src/game/latetask.c:SaveFlags"
+              "declaration": "src/audio/task_man.c:SaveFlags"
             },
             {
               "offset": 1024,
               "bytes": "509d",
-              "declaration": "src/game/latetask.c:RestoreInterrupts"
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
             },
             {
               "offset": 1041,
               "bytes": "509d",
-              "declaration": "src/game/latetask.c:RestoreInterrupts"
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
             },
             {
               "offset": 1064,
               "bytes": "9c58",
-              "declaration": "src/game/latetask.c:SaveFlags"
+              "declaration": "src/audio/task_man.c:SaveFlags"
             },
             {
               "offset": 1102,
               "bytes": "509d",
-              "declaration": "src/game/latetask.c:RestoreInterrupts"
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
             },
             {
               "offset": 1123,
               "bytes": "9c58",
-              "declaration": "src/game/latetask.c:SaveFlags"
+              "declaration": "src/audio/task_man.c:SaveFlags"
             },
             {
               "offset": 1138,
               "bytes": "f7f9",
-              "declaration": "src/game/latetask.c:divide_by_ecx"
+              "declaration": "src/audio/task_man.c:divide_by_ecx"
             },
             {
               "offset": 1165,
               "bytes": "509d",
-              "declaration": "src/game/latetask.c:RestoreInterrupts"
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "audtask",
+    "source": "audio/task_man",
+    "flags": "/omaxnet /zp4 /5r /s /bt=dos /mf /r /dAUDIO_TIMER",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "74f72ac984dfe0a5a9f9725f2327dd30548689af328345633b2163f46158e00a",
+          "section": 1
+        },
+        "address": 557600,
+        "section": 1,
+        "bindings": {
+          "_TaskList": [
+            3,
+            68532
+          ],
+          "USRHOOKS_FreeMem_": [
+            1,
+            303664
+          ],
+          "_TaskServiceRate": [
+            3,
+            68536
+          ],
+          "TS_SetClockSpeed_": [
+            1,
+            492124
+          ],
+          "__GETDS": [
+            1,
+            604092
+          ],
+          "_TS_InInterrupt": [
+            3,
+            68548
+          ],
+          "_TaskServiceCount": [
+            3,
+            68540
+          ],
+          "_OldInt8": [
+            3,
+            2504804
+          ],
+          "_chain_intr_": [
+            1,
+            607450
+          ],
+          "_TS_Installed": [
+            3,
+            68544
+          ],
+          "TS_LockMemory_": [
+            1,
+            493300
+          ],
+          "TS_UnlockMemory_": [
+            1,
+            493204
+          ],
+          "TS_ServiceSchedule_": [
+            1,
+            492320
+          ],
+          "_dos_getvect_": [
+            1,
+            605771
+          ],
+          "_dos_setvect_": [
+            1,
+            605821
+          ],
+          "USRHOOKS_GetMem_": [
+            1,
+            303632
+          ],
+          "TS_Startup_": [
+            1,
+            492480
+          ],
+          "TS_SetTimerToMaxTaskRate_": [
+            1,
+            492236
+          ],
+          "TS_LockEnd_": [
+            1,
+            493200
+          ],
+          "TS_FreeTaskList_": [
+            1,
+            492064
+          ],
+          "DPMI_UnlockMemoryRegion_": [
+            1,
+            543888
+          ],
+          "DPMI_UnlockMemory_": [
+            1,
+            543892
+          ],
+          "DPMI_LockMemoryRegion_": [
+            1,
+            543796
+          ],
+          "DPMI_LockMemory_": [
+            1,
+            543800
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            57
+          ],
+          [
+            60,
+            74
+          ],
+          [
+            136,
+            119
+          ],
+          [
+            256,
+            157
+          ],
+          [
+            416,
+            114
+          ],
+          [
+            532,
+            109
+          ],
+          [
+            644,
+            206
+          ],
+          [
+            852,
+            54
+          ],
+          [
+            908,
+            109
+          ],
+          [
+            1020,
+            57
+          ],
+          [
+            1080,
+            54
+          ],
+          [
+            1136,
+            1
+          ],
+          [
+            1140,
+            93
+          ],
+          [
+            1236,
+            124
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/audio/task_man.c": "54c0a4a862a78be5bcdfc47c00a017b0fe39b27f326a57b6e11d36e2653e8db3",
+            "src/audio/ts_task.h": "ecf4ee7105bc65e9815e81fe02e454de91d4873d2eda305487d28d9be4fb548b"
+          },
+          "declarations": {
+            "src/audio/task_man.c:SaveFlags": "a2a510b2bb33000af053e85110abbbac5992eeef83ffd5b52a4230e1f631ed0c",
+            "src/audio/task_man.c:RestoreInterrupts": "3d8b05c76210bb482f0c8ea4684efa2ba2ac2d23ad6adbe7adc22594c1e6c484",
+            "src/audio/task_man.c:divide_by_ebx": "001b0edade52defc42828ff6121406c687903b1be96a406f2bd67c9ce22ed992",
+            "src/audio/task_man.c:divide_by_ecx": "ba2659f5983c0f68445b514848d32152cd367d056d1317b7df6e376095409d3a"
+          },
+          "code_sha256": "b7cb7ea11e1a4aa9d85c7a24e18cf0c14d4e4ea1d569ed07a1c14116282951ea",
+          "ranges": [
+            {
+              "offset": 3,
+              "bytes": "9c58",
+              "declaration": "src/audio/task_man.c:SaveFlags"
+            },
+            {
+              "offset": 51,
+              "bytes": "509d",
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
+            },
+            {
+              "offset": 64,
+              "bytes": "9c58",
+              "declaration": "src/audio/task_man.c:SaveFlags"
+            },
+            {
+              "offset": 129,
+              "bytes": "509d",
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
+            },
+            {
+              "offset": 150,
+              "bytes": "f7fb",
+              "declaration": "src/audio/task_man.c:divide_by_ebx"
+            },
+            {
+              "offset": 182,
+              "bytes": "9c58",
+              "declaration": "src/audio/task_man.c:SaveFlags"
+            },
+            {
+              "offset": 242,
+              "bytes": "509d",
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
+            },
+            {
+              "offset": 544,
+              "bytes": "9c58",
+              "declaration": "src/audio/task_man.c:SaveFlags"
+            },
+            {
+              "offset": 592,
+              "bytes": "509d",
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
+            },
+            {
+              "offset": 914,
+              "bytes": "9c58",
+              "declaration": "src/audio/task_man.c:SaveFlags"
+            },
+            {
+              "offset": 988,
+              "bytes": "509d",
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
+            },
+            {
+              "offset": 1005,
+              "bytes": "509d",
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
+            },
+            {
+              "offset": 1028,
+              "bytes": "9c58",
+              "declaration": "src/audio/task_man.c:SaveFlags"
+            },
+            {
+              "offset": 1066,
+              "bytes": "509d",
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
+            },
+            {
+              "offset": 1087,
+              "bytes": "9c58",
+              "declaration": "src/audio/task_man.c:SaveFlags"
+            },
+            {
+              "offset": 1102,
+              "bytes": "f7f9",
+              "declaration": "src/audio/task_man.c:divide_by_ecx"
+            },
+            {
+              "offset": 1129,
+              "bytes": "509d",
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
+            }
+          ]
+        }
+      },
+      "update": {
+        "omf": {
+          "sha256": "74f72ac984dfe0a5a9f9725f2327dd30548689af328345633b2163f46158e00a",
+          "section": 1
+        },
+        "address": 546528,
+        "section": 1,
+        "bindings": {
+          "_TaskList": [
+            3,
+            68692
+          ],
+          "USRHOOKS_FreeMem_": [
+            1,
+            292592
+          ],
+          "_TaskServiceRate": [
+            3,
+            68696
+          ],
+          "TS_SetClockSpeed_": [
+            1,
+            481052
+          ],
+          "__GETDS": [
+            1,
+            593004
+          ],
+          "_TS_InInterrupt": [
+            3,
+            68708
+          ],
+          "_TaskServiceCount": [
+            3,
+            68700
+          ],
+          "_OldInt8": [
+            3,
+            3100532
+          ],
+          "_chain_intr_": [
+            1,
+            596378
+          ],
+          "_TS_Installed": [
+            3,
+            68704
+          ],
+          "TS_LockMemory_": [
+            1,
+            482228
+          ],
+          "TS_UnlockMemory_": [
+            1,
+            482132
+          ],
+          "TS_ServiceSchedule_": [
+            1,
+            481248
+          ],
+          "_dos_getvect_": [
+            1,
+            594699
+          ],
+          "_dos_setvect_": [
+            1,
+            594749
+          ],
+          "USRHOOKS_GetMem_": [
+            1,
+            292560
+          ],
+          "TS_Startup_": [
+            1,
+            481408
+          ],
+          "TS_SetTimerToMaxTaskRate_": [
+            1,
+            481164
+          ],
+          "TS_LockEnd_": [
+            1,
+            482128
+          ],
+          "TS_FreeTaskList_": [
+            1,
+            480992
+          ],
+          "DPMI_UnlockMemoryRegion_": [
+            1,
+            532816
+          ],
+          "DPMI_UnlockMemory_": [
+            1,
+            532820
+          ],
+          "DPMI_LockMemoryRegion_": [
+            1,
+            532724
+          ],
+          "DPMI_LockMemory_": [
+            1,
+            532728
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            57
+          ],
+          [
+            60,
+            74
+          ],
+          [
+            136,
+            119
+          ],
+          [
+            256,
+            157
+          ],
+          [
+            416,
+            114
+          ],
+          [
+            532,
+            109
+          ],
+          [
+            644,
+            206
+          ],
+          [
+            852,
+            54
+          ],
+          [
+            908,
+            109
+          ],
+          [
+            1020,
+            57
+          ],
+          [
+            1080,
+            54
+          ],
+          [
+            1136,
+            1
+          ],
+          [
+            1140,
+            93
+          ],
+          [
+            1236,
+            124
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/audio/task_man.c": "54c0a4a862a78be5bcdfc47c00a017b0fe39b27f326a57b6e11d36e2653e8db3",
+            "src/audio/ts_task.h": "ecf4ee7105bc65e9815e81fe02e454de91d4873d2eda305487d28d9be4fb548b"
+          },
+          "declarations": {
+            "src/audio/task_man.c:SaveFlags": "a2a510b2bb33000af053e85110abbbac5992eeef83ffd5b52a4230e1f631ed0c",
+            "src/audio/task_man.c:RestoreInterrupts": "3d8b05c76210bb482f0c8ea4684efa2ba2ac2d23ad6adbe7adc22594c1e6c484",
+            "src/audio/task_man.c:divide_by_ebx": "001b0edade52defc42828ff6121406c687903b1be96a406f2bd67c9ce22ed992",
+            "src/audio/task_man.c:divide_by_ecx": "ba2659f5983c0f68445b514848d32152cd367d056d1317b7df6e376095409d3a"
+          },
+          "code_sha256": "b7cb7ea11e1a4aa9d85c7a24e18cf0c14d4e4ea1d569ed07a1c14116282951ea",
+          "ranges": [
+            {
+              "offset": 3,
+              "bytes": "9c58",
+              "declaration": "src/audio/task_man.c:SaveFlags"
+            },
+            {
+              "offset": 51,
+              "bytes": "509d",
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
+            },
+            {
+              "offset": 64,
+              "bytes": "9c58",
+              "declaration": "src/audio/task_man.c:SaveFlags"
+            },
+            {
+              "offset": 129,
+              "bytes": "509d",
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
+            },
+            {
+              "offset": 150,
+              "bytes": "f7fb",
+              "declaration": "src/audio/task_man.c:divide_by_ebx"
+            },
+            {
+              "offset": 182,
+              "bytes": "9c58",
+              "declaration": "src/audio/task_man.c:SaveFlags"
+            },
+            {
+              "offset": 242,
+              "bytes": "509d",
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
+            },
+            {
+              "offset": 544,
+              "bytes": "9c58",
+              "declaration": "src/audio/task_man.c:SaveFlags"
+            },
+            {
+              "offset": 592,
+              "bytes": "509d",
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
+            },
+            {
+              "offset": 914,
+              "bytes": "9c58",
+              "declaration": "src/audio/task_man.c:SaveFlags"
+            },
+            {
+              "offset": 988,
+              "bytes": "509d",
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
+            },
+            {
+              "offset": 1005,
+              "bytes": "509d",
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
+            },
+            {
+              "offset": 1028,
+              "bytes": "9c58",
+              "declaration": "src/audio/task_man.c:SaveFlags"
+            },
+            {
+              "offset": 1066,
+              "bytes": "509d",
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
+            },
+            {
+              "offset": 1087,
+              "bytes": "9c58",
+              "declaration": "src/audio/task_man.c:SaveFlags"
+            },
+            {
+              "offset": 1102,
+              "bytes": "f7f9",
+              "declaration": "src/audio/task_man.c:divide_by_ecx"
+            },
+            {
+              "offset": 1129,
+              "bytes": "509d",
+              "declaration": "src/audio/task_man.c:RestoreInterrupts"
             }
           ]
         }
