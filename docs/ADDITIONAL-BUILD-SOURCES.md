@@ -46,6 +46,46 @@ changing the build. No source or binaries from that project are linked here.
   relying on a prediction. See [cache declarations](../src/cache/cache.h)
   and the [first file declarations](../src/cache/initgroupfile.c).
 
+### Comparing early pragma helpers
+
+Supply the [reviewed PRAGMAS.H](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/engine/PRAGMAS.H)
+in scratch. With the [build dependencies](RESTORATION-WORKFLOW.md#discover-and-probe)
+available and DOSBox idle, run the [comparison](../experiments/probe_build_pragmas.py).
+Omit `--watcom100a` to use only the bundled compiler.
+
+```powershell
+python experiments/probe_build_pragmas.py work/lameduke/PRAGMAS.H work/restoration-build/FATE.EXE --watcom100a work/historical-kit
+```
+
+The probe compares ordinary and marked calls against the nonoverlapping
+sites in the [October 1995 helper ledger](BUILD-SOURCE-REFERENCES.md#original-inline-helpers).
+It maps `doublemulscale` names to `dmulscale` for comparison and compiles
+the original declarations. Both compilers agree on the same 54 of 75
+helpers, covering 713 sites in 61 routines. The other ten ledger names
+have no counterpart under this mapping.
+
+| Example | LameDuke bytes | Fate bytes | Exact sites |
+| --- | ---: | ---: | ---: |
+| `mulscale16` | 6 | 6 | 82 |
+| `doublemulscale16` | 15 | 15 | 14 |
+| `clearbufbyte` | 17 | 61 | 0 |
+| `copybufbyte` | 17 | 15 | 0 |
+| `divscale16` | 14 | 10 | 0 |
+
+A matching body can still change the caller. For example, LameDuke's
+[`mulscale16`](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/engine/PRAGMAS.H#L108-L112)
+uses EBX for the multiplier and declares EDX modified. [Fate's renderer](../src/engine/drawrooms.c)
+also uses EBX but explicitly specifies memory effects and the return
+register. All eight combinations of the two declarations for each of
+`mulscale8`, `mulscale16` and `mulscale24` preserve the full 1,088-byte
+renderer, its 121 ordered fixups and all 14 marked expansions on each
+compiler. Check each new caller separately.
+
+All 4,598 matching bytes already have owners in the bundled build.
+C generates 690, inline assembly supplies 3,653 and standalone assembly
+supplies 255 in [the slope renderer](BUILD-SOURCE-REFERENCES.md#whole-slope-renderer).
+The comparison gives no additional restoration credit.
+
 ### Cache declaration order
 
 With the flags of [cacheunit.c](../src/cache/cacheunit.c), compile separate

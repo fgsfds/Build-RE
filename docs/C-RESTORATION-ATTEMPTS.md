@@ -18,27 +18,17 @@ arguments after the branch and retain the single seven-slot cleanup.
 For interrupt enable, both 10.5 and 10.0a add CLD to the intrinsic.
 Keep STI to preserve the direction flag.
 
-## Sequence startup and sector panning
+## Sequence startup
 
-Watcom 10.5 emits a 1,017-byte `start_sequence` body. At offset `0x355`
-it moves EBP into EAX before loading EDX from the stack. The target loads
-EDX first. Register accessors, named argument temporaries, volatile reads
-and alternate optimization options did not recover that order. The 10.0a
-body is 1,025 bytes with earlier differences. Keep the exact implementation
-until the whole call sequence matches.
-
-An EDX accessor that reserves EAX while loading the X displacement forces
-the sprite slot out of DX and adds a stack reload. A promoted slot temporary
-did not prevent that spill. Using EBP as a parameter in a two-argument
-accessor triggers a late E1122 even when the initial summary is clean.
-
-The 310-byte 10.0a sector panning implementation remains the control.
-Hoisting the clock, introducing loop aliases and switching 10.5 optimization
-profiles did not reproduce it. The bundled version still needs 78 inline
-bytes. Explicit range checks on the shifted sector tag either duplicate
-the switch bounds check or leave the clock load ahead of it. The 10.0a
-object tests the shifted word against 11 once, then loads both clock
-values before the indexed jump.
+The [sequence starter](../src/fate/start_sequence.c) compiles all 1,017
+bytes from C. A single 10.5 pass still copies EBP to EAX before loading
+X into EDX at `+0x355`. The target loads X first. All 24 permutations
+of the four register arguments with matching calling conventions emit
+the same instructions. Passing the stored zero for Z moves the X load
+but also moves the Z store and changes ECX setup. An EDX constraint
+spills the sprite slot. A two-argument EBP constraint triggers a late
+E1122. Keep the six-byte second placement until a new scheduling
+hypothesis preserves both the frame and the surrounding instructions.
 
 ## Emulator frame bindings
 
@@ -565,10 +555,11 @@ before repeating a matrix.
   The split panning code changed shift scheduling and branch distances.
   Keep both complete functions in the same object so Watcom can share
   the timer call and epilogue. The earlier split controls are retained.
-- **Sector panning** is solved with [Watcom 10.0a](EXACT-BUILD.md#optional-watcom-100a-modules).
-  The complete short-index loop and switch produce all 310 bytes. Watcom
-  10.5 reloads the clock for more cases and emits 292 instruction bytes
-  instead of 262. Keep the bundled fragments for the 10.5 build.
+- **Sector panning** has [no inline bytes left](../tools/data/watcom-sector-panning-transfer.json).
+  The bundled placements and the [single 10.0a object](EXACT-BUILD.md#combining-compiler-versions-by-module)
+  each supply 262 instruction bytes and a 48-byte switch table. For a
+  single 10.5 object, check the unsigned tag bound before the clock
+  loads. The direct loop reloads the clock in several cases.
 - **Slope length exponent:** C splits SUB BL,44h/JGE into CMP plus late SUB;
   unsigned range form clobbers live AL. Reuse subtraction flags with EAX intact.
   `work/dsh-next-slope-branch-recheck/RESULTS.txt`.

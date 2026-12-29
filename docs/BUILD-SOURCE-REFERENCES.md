@@ -111,6 +111,8 @@ instructions inside the October 1995 `ENGINE.OBJ`. Offsets are relative to
 the start of its CODE segment. Each entry includes a digest, the expansion
 size and the enclosing public. The ledger contains no object payloads and
 has no role in emitting the executable.
+The [early header comparison](ADDITIONAL-BUILD-SOURCES.md#comparing-early-pragma-helpers)
+checks which expansions also occur in the LameDuke reconstruction.
 
 For an independent check, use the pinned [Build source tree](https://github.com/gamesrc-ver-recreation/build/tree/88ffca1bdb8d93c731f6d02e62ae5119393bc73b),
 its `PRAGMAS.H`, `VES2.H` and `ENGINE.C`, and the historical object listed in the

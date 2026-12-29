@@ -194,7 +194,7 @@ The `assembly` branch preserves the earlier assembly reconstruction.
 ## Project goals
 
 Recover as much readable C as the original ABI and bytes allow. Keep
-justified assembly. Both exact builds use **0% precompiled library CODE**.
+justified assembly. All three exact build profiles use **0% precompiled library CODE**.
 The custom packer and recovered DOS stub still need replacement. The
 [final WMAKE/WLINK build](docs/HISTORICAL-LINKING.md#default-build-acceptance)
 must build all code from source without Python, emit LE relocations natively
@@ -203,6 +203,8 @@ and pass independent byte and regression checks.
 ## Build and documentation
 
 - [Build and verify](docs/EXACT-BUILD.md)
+- [Combine Watcom versions by module](docs/EXACT-BUILD.md#combining-compiler-versions-by-module)
+  to reproduce 90,842 CODE bytes with 74 complete 10.0a objects and four 9.5b runtime objects.
 - [Experimental WMAKE subsystem build](experiments/conventional/README.md)
 - [Restoration progress](docs/C-RESTORATION-PROGRESS.md) and [compiler attempts](docs/C-RESTORATION-ATTEMPTS.md)
 - [Binary dependencies](docs/BINARY-DEPENDENCIES.md) and [historical linking](docs/HISTORICAL-LINKING.md)

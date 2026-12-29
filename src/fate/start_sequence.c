@@ -77,7 +77,7 @@ void start_sequence(short sprite)
     if (!(short)number)
         return;
 
-    for (i = in_ax(1); i <= *(volatile short *)&start_sequence_count; i++)
+    for (i = 1; i <= *(volatile short *)&start_sequence_count; i++)
         if (sprite == start_sequence_list[scan_slot(i)])
             return;
 
@@ -107,7 +107,7 @@ void start_sequence(short sprite)
         if (number == 807 || number == 803 || number == 827 ||
             number == 910 || number == 771 || number == 866)
             goto special_tile;
-        if (!in_edx((short)(start_sequence_sprites[sprite].cstat & 128)))
+        if (!in_edx(start_sequence_sprites[sprite].cstat & 128))
             goto debris;
         (*(volatile unsigned char *)&start_sequence_sprites[sprite].cstat) &= 127;
 
@@ -121,7 +121,7 @@ special_tile:
             start_sequence_sprites[sprite].xrepeat = in_dl(start_sequence_sprites[sprite].xrepeat) * 2;
             start_sequence_sprites[sprite].yrepeat = in_dl(start_sequence_sprites[sprite].yrepeat) * 2;
         }
-        if (!in_edx((short)(in_dx(start_sequence_sprites[sprite].extra) & 0x2000)))
+        if (!in_edx(in_dx(start_sequence_sprites[sprite].extra) & 0x2000))
             goto debris;
         FLAGS_LOW(start_sequence_sprites[sprite]) = in_dh(FLAGS_LOW(start_sequence_sprites[sprite]) & 127);
         start_sequence_sprites[sprite].z =
@@ -156,7 +156,7 @@ debris:
         speed = in_di(DEBRIS_WORD(2));
         if (!speed) {
             long height;
-            if (in_edx((short)(in_dx(start_sequence_sprites[spawned].cstat) & 128))) {
+            if (in_edx(start_sequence_sprites[spawned].cstat & 128)) {
                 height = start_sequence_tile_heights[in_edx(start_sequence_sprites[spawned].picnum)]
                        * in_ebx(*(volatile unsigned char *)&start_sequence_sprites[spawned].yrepeat) * 2;
             } else {
