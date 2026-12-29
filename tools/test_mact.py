@@ -35,14 +35,38 @@ class MactTests(TestCase):
                 if enabled:
                     self.assertLess(lines.index(line), lines.index("library audio_wf.lib"))
 
+    def test_embedded_tables_and_delimiters_keep_original_operands(self):
+        library = dict(link_libraries.members(mact.ARCHIVE.read_bytes()))
+        self.assertEqual(mact.CODE_DATA, {"UTIL_LIB": 4, "CONTROL": 112})
+        for name, offsets in (("UTIL_LIB", (0, 0x7d)),
+                              ("CONTROL", (0x238, 0xE60, 0x1274, 0x15F4, 0x160C, 0x17FD))):
+            row = mact.layout_rows()[name]
+            code, fields, labels, _ = mact.link.read_section(library[row["member"]], row["section"])
+            mact.check_code_data(name, code, fields, labels)
+            for offset in offsets:
+                changed = bytearray(code)
+                changed[offset] ^= 1
+                with self.subTest(name=name, offset=offset), self.assertRaises(ValueError):
+                    mact.check_code_data(name, changed, fields, labels)
+            index = next(i for i, f in enumerate(fields) if f[2] == "@segment:_TEXT")
+            pos, _, symbol, target = fields[index]
+            for broken in ((pos, True, symbol, target), (pos, False, symbol, target + 4),
+                           (pos, False, "@segment:_DATA", target)):
+                changed = list(fields)
+                changed[index] = broken
+                with self.subTest(name=name, field=broken), self.assertRaises(ValueError):
+                    mact.check_code_data(name, code, changed, labels)
+            with self.assertRaises(ValueError):
+                mact.check_code_data(name, code, fields, [])
+
     def test_control_covers_the_last_archive_member(self):
         ledger = json.loads(mact.LEDGER.read_bytes())
         rows = mact.read_measurements(ledger)
-        self.assertEqual((len(rows), sum(r["bytes"] for r in rows.values())), (12, 22292))
+        self.assertEqual((len(rows), sum(r["bytes"] for r in rows.values())), (12, 22176))
         self.assertEqual(rows["CONTROL"],
-                         dict(bytes=6329, compiler=6314, inline=15, assembly=0, expansions=3))
+                         dict(bytes=6217, compiler=6202, inline=15, assembly=0, expansions=3))
         self.assertEqual(conventional.expected_scope()["modules"]["CONTROL"],
-                         dict(start="0x5bf90", bytes=6329, sites=373, wmake=True))
+                         dict(start="0x5bf90", bytes=6217, data_bytes=112, sites=373, wmake=True))
         self.assertEqual([name for _, name in ledger["modules"]["CONTROL"]], ["FixedMulShift"] * 3)
         key = "MACT/CONTROL.C"
         constraint = "#pragma aux in_ecx = parm nomemory [ecx] value [ecx] modify exact nomemory [];"
@@ -142,7 +166,7 @@ class MactTests(TestCase):
 
     def test_inline_sites_and_compiler_credit(self):
         rows = mact.read_measurements()
-        self.assertEqual(sum(r["compiler"] for r in rows.values()), 21960)
+        self.assertEqual(sum(r["compiler"] for r in rows.values()), 21844)
         self.assertEqual(sum(r["inline"] for r in rows.values()), 239)
         self.assertEqual(sum(r["expansions"] for r in rows.values()), 28)
         self.assertEqual(rows["JOYSTICK"],

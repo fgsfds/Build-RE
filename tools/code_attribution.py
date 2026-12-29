@@ -8,6 +8,7 @@ import re
 import audio_layout
 import emu387
 import link_libraries
+import mact_layout
 import memcheck_layout
 import runtime_layout
 import standalone_alignment
@@ -1464,6 +1465,9 @@ def report(executable):
     awe_data = link_libraries.awe_data_bytes(image, manifest["audio"]["sections"])
     external -= awe_data
     data += awe_data
+    mact_data = sum(mact_layout.CODE_DATA.values())
+    external -= mact_data
+    data += mact_data
     for name, size in audio_layout.CODE_DATA.items():
         external -= size
         if name in audio_layout.AUDIO_C + audio_layout.PARTIAL_C:

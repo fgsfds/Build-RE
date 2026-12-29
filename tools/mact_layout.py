@@ -26,6 +26,49 @@ LEDGER = ROOT / "tools/data/mact10.json"
 ARCHIVE = ROOT / "tools/inputs/rides-again/mact/MACT386.LIB"
 
 
+# Offsets are local to the MACT member, including the first byte of _TEXT.
+# The two adjacent tables before CONTROL_Startup_ have separate dispatches.
+# Each row holds the first slot, the JMP operand, the SIB byte and the targets.
+CONTROL_SWITCHES = (
+    (0x238, 0x2CE, 0x85, (0x2D2, 0x2DB, 0x2E4, 0x2ED)),
+    (0xE60, 0xE8F, 0x9D, (0xE93, 0xE9F, 0xEAA, 0xEB6, 0xEC2, 0xECE)),
+    (0x1274, 0x12A9, 0x85, (0x12AD, 0x13E2, 0x134C, 0x13E2, 0x12FC, 0x13E2, 0x1398)),
+    (0x15F4, 0x16BB, 0x95, (0x16BF, 0x16EE, 0x1714, 0x16D4, 0x1726, 0x1746)),
+    (0x160C, 0x1801, 0x85, (0x180C, 0x1827, 0x1805, 0x1813, 0x181A)),
+)
+DELIMITERS = b"\\-/\0"
+CODE_DATA = {"UTIL_LIB": len(DELIMITERS),
+             "CONTROL": sum(4 * len(row[3]) for row in CONTROL_SWITCHES)}
+
+
+def check_code_data(name, code, fields, publics):
+    """Validate each excluded byte and the OMF references that identify it."""
+    if name not in CODE_DATA:
+        return
+    if name == "UTIL_LIB":
+        if (code[:4] != DELIMITERS or code[0x7D] != 0xA1
+                or (4, "RegisterShutdownFunction_") not in publics
+                or (0x70, "CheckParm_") not in publics):
+            raise ValueError("Unexpected MACT CheckParm delimiters")
+        refs = {0x7E: 0}
+    else:
+        refs = {}
+        for start, site, sib, targets in CONTROL_SWITCHES:
+            if code[site - 4:site] != bytes((0x2E, 0xFF, 0x24, sib)):
+                raise ValueError("Unexpected MACT switch dispatch")
+            refs[site] = start
+            for i, target in enumerate(targets):
+                refs[start + i * 4] = target
+        entries = {(0x248, "CONTROL_JoyButtons_"), (0xE78, "CONTROL_ApplyAxis_"),
+                   (0x1290, "CONTROL_ClearUserInput_"), (0x1620, "CONTROL_Startup_")}
+        if not entries.issubset(publics):
+            raise ValueError("Unexpected MACT switch entry")
+    local = [f for f in fields if f[2] == "@segment:_TEXT"]
+    if (local != [(pos, False, "@segment:_TEXT", value) for pos, value in sorted(refs.items())]
+            or any(code[p:p + 4] != v.to_bytes(4, "little") for p, v in refs.items())):
+        raise ValueError(f"Unexpected embedded data or references in MACT {name}")
+
+
 def sources():
     src = ROOT / "src/mact"
     recipes = ROOT / "src/conventional"
@@ -203,7 +246,7 @@ def read_measurements(measurements=None, src=None):
     totals = {}
     for name, row in layout_rows().items():
         blob = archive[row["member"]]
-        code, fields, _, _ = link.read_section(blob, row["section"])
+        code, fields, publics, _ = link.read_section(blob, row["section"])
         if sha256(blob).hexdigest() != row["sha256"] or len(code) != row["size"]:
             raise ValueError(f"Unexpected original MACT member {name}")
         if name == "JOYSTICK":
@@ -212,6 +255,8 @@ def read_measurements(measurements=None, src=None):
             continue
         sites = measurements["modules"][name]
         inline = inline_total(name, code, fields, sites, patterns)
-        totals[name] = {"bytes": len(code), "compiler": len(code) - inline, "inline": inline,
+        check_code_data(name, code, fields, publics)
+        size = len(code) - CODE_DATA.get(name, 0)
+        totals[name] = {"bytes": size, "compiler": size - inline, "inline": inline,
                         "assembly": 0, "expansions": len(sites)}
     return totals

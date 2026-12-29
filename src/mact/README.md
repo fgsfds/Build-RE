@@ -2,7 +2,9 @@
 
 The [extended Watcom build](../../docs/CONVENTIONAL.md) uses the
 [WMAKE recipe](../conventional/mact.mak) and [WLINK inputs](../conventional/mact.rsp)
-to build all twelve members used by Deer, covering 22,292 bytes of CODE.
+to build all twelve members used by Deer. Their 22,292 bytes include
+21,844 compiler bytes, 239 inline assembly bytes, 93 joystick assembly
+bytes and 116 bytes of data. The progress bars count 22,176 bytes of code.
 The full WLINK stage runs without `MACT386.LIB`. The verifier compares each
 object with the pinned archive before the exact link. The smaller builds
 still use the archive.
@@ -49,6 +51,26 @@ Deer uses one source directory with the shared declarations from upstream
 `vidmsdos/KEYBOARD.H` and `vidmsdos/VID.H`. Filenames and whitespace are
 normalized. No recovered executable or compiled library member is supplied here.
 
+## Utility callbacks and arithmetic
+
+[HeapSort](util_lib.c) starts its element indices at one. Following
+[EPB's MACT reconstruction](https://github.com/fgsfds/EPB-RE/blob/26c9856ef9f39db6f6c912fe7d1d5a92934353ef/src/game/mactutil.c),
+store the base minus one element width as a 32-bit address. Convert back
+to a pointer only after adding the position of a valid element. Supply a
+positive width and both [callbacks](util_lib.h). Each receives two element
+pointers in EAX and EDX. The comparator returns a signed result in EAX.
+Load the base once per callback and reload it between comparison and swap.
+The routine shares static state across calls. Keep the callback typedefs
+local to this translation unit. Putting them in the shared header moves
+`_CONTROL_AxesMap` from offset 120 to 280 in the controller's BSS, even
+though the code and its 470 symbolic fixups still match.
+
+The hex accumulator and the top byte in the long byte swap use unsigned
+shifts. The original object has 961 bytes in `_TEXT` and 61 fixups.
+The first four bytes initialize the local separators in `CheckParm`.
+Their absolute load is at operand offset `0x7e`. The first public starts
+at offset four, leaving 957 instruction bytes.
+
 ## Controller
 
 [control.c](control.c) reconstructs Deer's 49 routines using the symbols,
@@ -65,10 +87,16 @@ when that order changes. The ECX constraint on button release has an
 empty body and no memory effects. This allows the compiler to keep the
 double-click deadline computation outside the loop.
 
-The object matches all 6,329 code bytes, five section descriptors,
+The object matches all 6,329 bytes of `_TEXT`, five section descriptors,
 90 public and static labels and 470 symbolic fixups. The three expansions
 of `FixedMulShift` account for 15 bytes, including the copy inlined in
 device polling. WLINK verifies 373 LE sites for this member.
+
+The [switch checks](../../tools/mact_layout.py) account for 28 pointers
+in five tables before the joystick button, axis, user input and startup
+routines. Startup has two adjacent tables with different jump operands.
+Verify the 112 table bytes and their relocations in the full section.
+Only the remaining 6,217 bytes contribute to code coverage.
 
 ## Matching evidence
 

@@ -63,7 +63,7 @@ section placements, and RDH symbol bindings. Most code sections are in LE
 object 1. MACT's `joystick.asm` member supplies all 93 bytes of LE object 2
 and its five relocations, plus 17 bytes of initialized data in object 3.
 
-| Input library | CODE sections | Code bytes | CODE fixups | Initialized data bytes | DATA fixups |
+| Input library | CODE sections | CODE section bytes | CODE fixups | Initialized data bytes | DATA fixups |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Watcom 10.5 DOS `CLIB3R.LIB` | 152 | 29,143 | 359 | 2,337 | 100 |
 | Rides Again `AUDIO_WF.LIB` | 49 | 113,385 | 5,054 | 40,115 | 2 |
@@ -71,7 +71,12 @@ and its five relocations, plus 17 bytes of initialized data in object 3.
 | Watcom 10.5 `MATH387R.LIB` | 19 | 4,326 | 65 | 583 | 30 |
 | Watcom 10.5 DOS `EMU387.LIB` | 2 | 12,848 | 400 | 134 | 2 |
 
-The table records original ownership. The [source runtime](../src/runtime/README.md)
+The table records entire sections under their original archive owners.
+For example, [MACT](../src/mact/README.md) contributes 22,176 instruction
+bytes, 112 switch-table bytes and four argument delimiters. The restoration
+percentages exclude the embedded data.
+
+The [source runtime](../src/runtime/README.md)
 supplies the restored CLIB3R and MATH387R members, both EMU387 members and initialized
 data including the random seed, tokenizer state and delimiter bit masks. The math inventory includes the
 five-byte `__mtherr` jump at `0x8c18a` and the three-byte `matherr`

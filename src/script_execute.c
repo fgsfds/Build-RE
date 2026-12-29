@@ -932,15 +932,16 @@ char parse(void)
             insptr++;
             {
                 struct sprite_record *js;
-                short lotag, hitag;
-                short k, jj;
                 short wi, wj;
+                short lotag, hitag;
+                short wallstart2, wallend2;
+                short k, jj;
                 short spr;
                 short nextk, nextjj;
-                short wallstart2, wallend2;
                 short sectnum;
                 short wallstart, wallend;
 
+                /* This sector must contain the RRTILE63 marker that supplies spr and lotag. */
                 hitag = 0;
                 k = headspritesect[g_sp->sectnum];
                 while (k != -1)
@@ -1586,9 +1587,10 @@ char parse(void)
             insptr++;
             players[g_p].pals_time = *insptr;
             insptr++;
-            for(j=0;j<3;j++)
-            {
-                players[g_p].pals[j] = *insptr++;
+            /* Store each color byte before advancing the script pointer. */
+            for (j = 0; j < 3; j++) {
+                ((volatile char *)players[g_p].pals)[j] = *insptr;
+                insptr++;
             }
             break;
 

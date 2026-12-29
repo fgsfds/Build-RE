@@ -475,6 +475,7 @@ def scope(sites, *, mact=True):
         # Check all sites, including jump tables, but count only code in the bars.
         data_size = game_layout.PREFIX_DATA.get(name, 0) + runtime_layout.PREFIX_DATA.get(name, 0)
         data_size += runtime_layout.EMBEDDED_DATA.get(name, 0) + audio_layout.CODE_DATA.get(name, 0)
+        data_size += mact_layout.CODE_DATA.get(name, 0)
         row = {"start": hex(start), "bytes": size - data_size, "sites": counts[name],
                "wmake": mact if name == "RASTER" else name.lower() not in host}
         if name == "CSTRT386":

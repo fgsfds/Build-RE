@@ -18230,6 +18230,15 @@ C_COMPILE_INCLUDE_FILES = {
 }
 
 C_FRAME_SLOT_PATCHES = {
+    # In opcode 115, Watcom exchanges lotag and sectnum. Two signed
+    # sector loads read the short in the high half of a dword.
+    "script_execute": (
+        (bytes.fromhex("894dd8"), bytes.fromhex("894de0"), 1),
+        (bytes.fromhex("8b55d8"), bytes.fromhex("8b55e0"), 1),
+        (bytes.fromhex("668945e0"), bytes.fromhex("668945d8"), 1),
+        (bytes.fromhex("8b55de"), bytes.fromhex("8b55d6"), 1),
+        (bytes.fromhex("8b45de"), bytes.fromhex("8b45d6"), 1),
+    ),
     # Two cycles of three slots in the sprite projection and shadow paths.
     "animate_sprites": (
         (bytes.fromhex("8955dc"), bytes.fromhex("8955c8"), 1),
@@ -19943,15 +19952,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("83c004882d00000000a300000000"), bytes.fromhex("8d5004882d00000000891500000000"), {5: 5, 10: 11}),
         (bytes.fromhex("8b15feffffffc1fa1069d2230600008d48048b01890d0000000080bc025b05000000"), bytes.fromhex("a1feffffffc1f81069c0230600008b0d000000008b710483c10401f0890d0000000080b85b05000000"), {2: 1, 22: 16, 29: 36}, {}, {30: 22}),
         (bytes.fromhex("c1e002b5018b90280000008b3500000000c1fa1088aba405000039f27c15668b15000000006689902a0000006689939e020000"), bytes.fromhex("8d148500000000b5018b82280000008b3500000000c1f81088aba405000039f07c1466a1000000006689822a0000006689839e020000"), {7: 11, 13: 17, 22: 26, 33: 36, 40: 43, 47: 50}),
-        (bytes.fromhex("897de0"), bytes.fromhex("897de8")),
-        (bytes.fromhex("668955d8"), bytes.fromhex("668955d4")),
-        (bytes.fromhex("894dd4"), bytes.fromhex("894de0")),
-        (bytes.fromhex("8955e0"), bytes.fromhex("8955e8")),
-        (bytes.fromhex("8b5de0"), bytes.fromhex("8b5de8")),
-        (bytes.fromhex("8b45d6"), bytes.fromhex("8b45d2")),
-        (bytes.fromhex("8b55d4"), bytes.fromhex("8b55e0")),
-        (bytes.fromhex("668945e88b55e6"), bytes.fromhex("668945d88b55d6")),
-        (bytes.fromhex("8b45e6"), bytes.fromhex("8b45d6")),
         (bytes.fromhex("0f842d2e0000"), bytes.fromhex("0f84262e0000")),
         (bytes.fromhex("0f8591000000a1000000008b18"), bytes.fromhex("0f8592000000a1000000008b18"), {7: 7}),
         (bytes.fromhex("7e50a100000000"), bytes.fromhex("7e51a100000000"), {3: 3}),
@@ -20009,7 +20009,7 @@ C_CODE_PATCHES = {
         (bytes.fromhex("0f85f00e0000"), bytes.fromhex("0f85ef0e0000")),
         (bytes.fromhex("0f85870e0000"), bytes.fromhex("0f85860e0000")),
         (bytes.fromhex("8b15000000008b5216c1fa108d04950000000001d066813cc524000000d007"), bytes.fromhex("a1000000008b5016c1fa108d04950000000001d066813cc524000000d007"), {2: 1, 25: 24}),
-        (bytes.fromhex("a1000000008d5804891d000000008b5dc801da8a008d4b01888278050000894dc883f903"), bytes.fromhex("8b5dc8a10000000001d38a108893780500008b55c883c00442a3000000008955c883fa03"), {1: 4, 10: 26, 26: 14}),
+        (bytes.fromhex("01da8a18889a780500008b4dc883c00441a300000000894dc883f903"), bytes.fromhex("01d38a108893780500008b55c883c00442a3000000008955c883fa03"), {6: 6, 18: 18}),
     ),
 }
 

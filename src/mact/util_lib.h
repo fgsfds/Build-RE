@@ -38,12 +38,8 @@ Prepared for public release: 03/21/2003 - Charlie Wiederhold, 3D Realms
 extern "C" {
 #endif
 
-#if (defined(__MSDOS__) && !defined(__FLAT__))
-extern  int16    _argc;
-#else
-extern  int32    _argc;
-#endif
-extern  char **  _argv;
+extern int _argc;
+extern char **_argv;
 
 void RegisterShutdownFunction( void (* shutdown) (void) );
 void   Error (char *error, ...);
@@ -61,7 +57,8 @@ int16  IntelShort (int16 l);
 int32  MotoLong (int32 l);
 int32  IntelLong (int32 l);
 
-void HeapSort(char * base, int32 nel, int32 width, int32 (*compare)(), void (*switcher)());
+void HeapSort(char *base, int32 nel, int32 width,
+              int32 (*compare)(char *, char *), void (*switcher)(char *, char *));
 
 #ifdef __cplusplus
 };

@@ -294,8 +294,11 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   actor's adjusted Z in EDX against the player's Z in that order, and
   keep the actor's Y read in ECX. In 75 compare the script operand first for
   steroids, holoduke and first aid. Keep separate corrections on either
-  side of the return before 23. The tag and wall temporaries in 115 still
-  have different stack offsets. Hoisting the shorts regresses.
+  side of the return before 23. In 115, declaring the wall indices before
+  the tags leaves only `lotag` and `sectnum` exchanged. Keep both inside
+  the handler. The two signed sector loads start two bytes before the slot.
+  In 14 the volatile color store keeps the first script load in place.
+  An extra register constraint there also changes earlier handlers.
   Preserve the width of `sphit` in 16. Pass the full operand to the mail
   and paper helpers, and a short to the money helper. In 48 advance
   `insptr` before reading the previous operand. Retain the promoted

@@ -2,6 +2,7 @@ from dataclasses import replace
 import struct
 import unittest
 
+import verify_control as control
 from omf_fixups import Fixup
 from verify_control import split_script_interpreter_context
 
@@ -13,6 +14,28 @@ COMPILED_SIZE = len(PREFIX) + 23054
 
 
 class ScriptInterpreterContextTests(unittest.TestCase):
+    def test_sector_copy_exchanges_only_two_stack_slots(self):
+        name = "script_execute"
+        # The two high-word loads begin two bytes before the sector slot.
+        operands = bytes.fromhex("894dd8 8b55d8 668945e0 8b55de 8b45de")
+        target = bytes.fromhex("894de0 8b55e0 668945d8 8b55d6 8b45d6")
+        self.assertEqual(control.apply_c_frame_slots(name, operands, []), target)
+        for bad in (operands[:-1], operands + operands[:3], bytes([0x8b]) + operands[1:]):
+            with self.assertRaises(ValueError):
+                control.apply_c_frame_slots(name, bad, [])
+
+    def test_palette_loop_keeps_both_compiled_addresses(self):
+        name = "script_execute"
+        old, new, sites = next(row for row in control.C_CODE_PATCHES[name]
+                               if row[0].startswith(bytes.fromhex("01da8a18889a")))
+        self.assertEqual((len(old), len(new)), (28, 28))
+        self.assertEqual(sites, {6: 6, 18: 18})
+        # _players + offsetof(pals), followed by the script cursor _insptr.
+        for offset, addend in ((6, 0x578), (18, 0)):
+            field = struct.pack("<I", addend)
+            self.assertEqual(old[offset:offset + 4], field)
+            self.assertEqual(new[offset:offset + 4], field)
+
     def fixture(self):
         code = bytearray(PREFIX + bytes(COMPILED_SIZE - len(PREFIX)))
         def fix(site, target=(0, 1), relative=False):

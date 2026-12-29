@@ -2667,9 +2667,10 @@
     },
     "UTIL_LIB": {
       "start": "0x5a770",
-      "bytes": 961,
+      "bytes": 957,
       "sites": 43,
-      "wmake": true
+      "wmake": true,
+      "data_bytes": 4
     },
     "KEYBOARD": {
       "start": "0x5ac70",
@@ -2685,9 +2686,10 @@
     },
     "CONTROL": {
       "start": "0x5bf90",
-      "bytes": 6329,
+      "bytes": 6217,
       "sites": 373,
-      "wmake": true
+      "wmake": true,
+      "data_bytes": 112
     },
     "FILE_LIB": {
       "start": "0x5dd40",
@@ -2739,6 +2741,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "2209f17a06223031c0ce0804e9cb95cdbca5cd3da6a22cfd8026b795fae15df5",
-  "trial_sha256": "e02eab60e81a3a2ce2f92f1eceec5813167aec56c1a2fce7f735ee471a6e0572"
+  "sources_sha256": "d2e4adbc9de1fb593c2b0470227894fe1ebe373abe28b7274db6821e5e6d79d0",
+  "trial_sha256": "729c027890313d7a3cd73c9243b51e0fbf989699ab606226c9b3c91534d26e4d"
 }

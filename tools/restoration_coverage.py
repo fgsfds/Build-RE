@@ -166,7 +166,7 @@ def measurement_details(data, rows, trial):
     runtime_bytes -= embedded
     mact = data["mact_modules"]
     mact_bytes = sum(row["bytes"] for row in mact.values())
-    remaining["mact"] -= mact_bytes
+    remaining["mact"] -= mact_bytes + sum(mact_layout.CODE_DATA.values())
     library = sum(remaining.values())
     if build + library != pinned or min(remaining.values()) < 0:
         raise ValueError('Precompiled CODE does not match the library and module manifests')

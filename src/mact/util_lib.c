@@ -20,6 +20,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 /* MACT utilities reconstruction, not historical source identity.
  * Numeric/endian/heapsort bodies derive from this preserved ROTT source.
+ * Heap callback types and the unsigned address bias follow EPB-RE:
+ * https://github.com/fgsfds/EPB-RE/blob/26c9856ef9f39db6f6c912fe7d1d5a92934353ef/src/game/mactutil.c
  * Extra NULs after four messages express eight measured CONST alignment
  * bytes; original source spelling/intent is not established.
  * Other functions reconstructed from original native roles, 2026-11-15.
@@ -29,9 +31,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include <string.h>
 #include <stdarg.h>
 #include <malloc.h>
-extern int _argc;
-extern char **_argv;
-typedef unsigned char byte;
+#include "TYPES.H"
+#include "UTIL_LIB.H"
 static void (*ShutDown)(void) = NULL;
 void RegisterShutdownFunction(void (*sh)(void)) { ShutDown=sh; }
 void Error(char *error, ...)
@@ -63,7 +64,7 @@ char CheckParm(char *check)
 long ParseHex (char *hex)
 {
 	char	*str;
-	long	num;
+	unsigned long num;
 
 	num = 0;
 	str = hex;
@@ -82,7 +83,7 @@ long ParseHex (char *hex)
 		str++;
 	}
 
-	return num;
+	return (long)num;
 }
 
 
@@ -123,7 +124,7 @@ long	MotoLong (long l)
 	b3 = (l>>16)&255;
 	b4 = (l>>24)&255;
 
-	return ((long)b1<<24) + ((long)b2<<16) + ((long)b3<<8) + b4;
+	return (long)(((unsigned long)b1<<24) + ((unsigned long)b2<<16) + ((unsigned long)b3<<8) + b4);
 }
 
 long	IntelLong (long l)
@@ -132,67 +133,72 @@ long	IntelLong (long l)
 }
 
 
-typedef int (*PFI)();           /* pointer to a function returning int  */
-typedef void (*PFV)();           /* pointer to a function returning int  */
-static PFI Comp;                        /* pointer to comparison routine                */
-static PFV Switch;                        /* pointer to comparison routine                */
-static int Width;                       /* width of an object in bytes                  */
-static char *Base;                      /* pointer to element [-1] of array             */
+/* Heap positions are byte offsets starting at Width. Keep the bias as
+ * a flat address so the first element is the first pointer we form.
+ * Supply both callbacks, a positive width and an array whose size fits
+ * a signed 32-bit byte count. The static state makes HeapSort non-reentrant. */
+typedef char heap_address_size[sizeof(void *) == sizeof(unsigned) ? 1 : -1];
+typedef int32 (*CompareElements)(char *, char *);
+typedef void (*SwapElements)(char *, char *);
+static CompareElements Comp;
+static SwapElements Switch;
+static int Width;
+static unsigned Base;
 
-void HeapSort(char * base, int nel, int width, int (*compare)(), void (*switcher)())
+#define HEAP_AT(offset) ((char *)(Base + (unsigned)(offset)))
+
+static void newsift_down(int parent, int upper);
+
+void HeapSort(char *base, long nel, long width, CompareElements compare, SwapElements switcher)
 {
-static int i,n,stop;
-        /*      Perform a heap sort on an array starting at base.  The array is
-                nel elements large and width is the size of a single element in
-                bytes.  Compare is a pointer to a comparison routine which will
-                be passed pointers to two elements of the array.  It should
-                return a negative number if the left-most argument is less than
-                the rightmost, 0 if the two arguments are equal, a positive
-                number if the left argument is greater than the right.  (That
-                is, it acts like a "subtract" operator.) If compare is 0 then
-                the default comparison routine, argvcmp (which sorts an
-                argv-like array of pointers to strings), is used.                                       */
+    static int i, n, stop;
 
-   Width=width;
-   Comp= compare;
-   Switch= switcher;
-   n=nel*Width;
-   Base=base-Width;
-   for (i=(n/Width/2)*Width; i>=Width; i-=Width) newsift_down(i,n);
-   stop=Width+Width;
-   for (i=n; i>=stop; )
-      {
-      (*Switch)(base, Base+i);
-      newsift_down(Width,i-=Width);
-      }
-
+    Width = (int)width;
+    Comp = compare;
+    Switch = switcher;
+    n = (int)nel * Width;
+    Base = (unsigned)base - (unsigned)Width;
+    for (i = (n / Width / 2) * Width; i >= Width; i -= Width)
+        newsift_down(i, n);
+    stop = (int)((unsigned)Width * 2);
+    for (i = n; i >= stop; ) {
+        Switch(base, HEAP_AT(i));
+        newsift_down(Width, i -= Width);
+    }
 }
 
-/*---------------------------------------------------------------------------*/
-static newsift_down(L,U) int L,U;
-{  int c;
+static void newsift_down(int parent, int upper)
+{
+    int child;
+    unsigned address;
 
-   while(1)
-      {c=L+L;
-      if(c>U) break;
-      if( (c+Width <= U) && ((*Comp)(Base+c+Width,Base+c)>0) ) c+= Width;
-      if ((*Comp)(Base+L,Base+c)>=0) break;
-      (*Switch)(Base+L, Base+c);
-      L=c;
-      }
+    for (;;) {
+        child = (int)((unsigned)parent + (unsigned)parent);
+        if (child > upper)
+            break;
+        if ((int)((unsigned)child + Width) <= upper &&
+            Comp((char *)(Base + child + Width), HEAP_AT(child)) > 0)
+            child = (int)((unsigned)child + Width);
+        /* The callbacks may change Base. Load it once per call. */
+        address = Base;
+        if (Comp((char *)(address + parent), (char *)(address + child)) >= 0)
+            break;
+        address = Base;
+        Switch((char *)(address + parent), (char *)(address + child));
+        parent = child;
+    }
 }
 
+#undef HEAP_AT
 
-
-
-void *SafeMalloc(unsigned long size)
+void *SafeMalloc(long size)
 {
     void *p;
-    p=malloc(size);
-    if (!p) Error("SafeMalloc failure for %lu bytes\0\0\0",size);
+    p=malloc((unsigned long)size);
+    if (!p) Error("SafeMalloc failure for %lu bytes\0\0\0",(unsigned long)size);
     return p;
 }
-unsigned long SafeMallocSize(void *ptr) { return _msize(ptr); }
+long SafeMallocSize(void *ptr) { return (long)_msize(ptr); }
 void SafeRealloc(void **ptr,long size)
 {
     *ptr=realloc(*ptr,size);
