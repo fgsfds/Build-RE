@@ -19532,5 +19532,436 @@
         }
       }
     }
+  },
+  {
+    "name": "latetask",
+    "source": "game/latetask",
+    "flags": "/omaxnet /zp4 /5r /s /bt=dos /mf /r",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "2936ab97cc5adc043dcbe233907ce8134a2a889c3f6bb2b6c35159ae59da2343",
+          "section": 1
+        },
+        "address": 638816,
+        "section": 1,
+        "bindings": {
+          "_TaskList": [
+            3,
+            78444
+          ],
+          "SafeFree_": [
+            1,
+            572996
+          ],
+          "_TaskServiceRate": [
+            3,
+            78448
+          ],
+          "TS_SetClockSpeed_": [
+            1,
+            573340
+          ],
+          "__GETDS": [
+            1,
+            604092
+          ],
+          "_TS_InInterrupt": [
+            3,
+            68548
+          ],
+          "_TaskServiceCount": [
+            3,
+            78452
+          ],
+          "_OldInt8": [
+            3,
+            2625716
+          ],
+          "_chain_intr_": [
+            1,
+            607450
+          ],
+          "_TS_Installed": [
+            3,
+            78456
+          ],
+          "TS_ServiceSchedule_": [
+            1,
+            573536
+          ],
+          "_dos_getvect_": [
+            1,
+            605771
+          ],
+          "_dos_setvect_": [
+            1,
+            605821
+          ],
+          "SafeMalloc_": [
+            1,
+            572916
+          ],
+          "TS_SetTimerToMaxTaskRate_": [
+            1,
+            573452
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            57
+          ],
+          [
+            60,
+            74
+          ],
+          [
+            136,
+            119
+          ],
+          [
+            256,
+            157
+          ],
+          [
+            416,
+            94
+          ],
+          [
+            512,
+            430
+          ],
+          [
+            944,
+            109
+          ],
+          [
+            1056,
+            57
+          ],
+          [
+            1116,
+            55
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/game/latetask.c": "5a03065b60314580acb2aad408633e42e2ea7165aab332ad81687f9e3249ae45"
+          },
+          "declarations": {
+            "src/game/latetask.c:SaveFlags": "a2a510b2bb33000af053e85110abbbac5992eeef83ffd5b52a4230e1f631ed0c",
+            "src/game/latetask.c:RestoreInterrupts": "3d8b05c76210bb482f0c8ea4684efa2ba2ac2d23ad6adbe7adc22594c1e6c484",
+            "src/game/latetask.c:divide_by_ebx": "001b0edade52defc42828ff6121406c687903b1be96a406f2bd67c9ce22ed992",
+            "src/game/latetask.c:divide_by_ecx": "ba2659f5983c0f68445b514848d32152cd367d056d1317b7df6e376095409d3a"
+          },
+          "code_sha256": "3ff7d6b58ed5555ecbed1de3ed19707e4cad989b9aa1b8159901e9be925122f0",
+          "ranges": [
+            {
+              "offset": 3,
+              "bytes": "9c58",
+              "declaration": "src/game/latetask.c:SaveFlags"
+            },
+            {
+              "offset": 51,
+              "bytes": "509d",
+              "declaration": "src/game/latetask.c:RestoreInterrupts"
+            },
+            {
+              "offset": 64,
+              "bytes": "9c58",
+              "declaration": "src/game/latetask.c:SaveFlags"
+            },
+            {
+              "offset": 129,
+              "bytes": "509d",
+              "declaration": "src/game/latetask.c:RestoreInterrupts"
+            },
+            {
+              "offset": 150,
+              "bytes": "f7fb",
+              "declaration": "src/game/latetask.c:divide_by_ebx"
+            },
+            {
+              "offset": 182,
+              "bytes": "9c58",
+              "declaration": "src/game/latetask.c:SaveFlags"
+            },
+            {
+              "offset": 242,
+              "bytes": "509d",
+              "declaration": "src/game/latetask.c:RestoreInterrupts"
+            },
+            {
+              "offset": 524,
+              "bytes": "9c58",
+              "declaration": "src/game/latetask.c:SaveFlags"
+            },
+            {
+              "offset": 572,
+              "bytes": "509d",
+              "declaration": "src/game/latetask.c:RestoreInterrupts"
+            },
+            {
+              "offset": 777,
+              "bytes": "f7f9",
+              "declaration": "src/game/latetask.c:divide_by_ecx"
+            },
+            {
+              "offset": 950,
+              "bytes": "9c58",
+              "declaration": "src/game/latetask.c:SaveFlags"
+            },
+            {
+              "offset": 1024,
+              "bytes": "509d",
+              "declaration": "src/game/latetask.c:RestoreInterrupts"
+            },
+            {
+              "offset": 1041,
+              "bytes": "509d",
+              "declaration": "src/game/latetask.c:RestoreInterrupts"
+            },
+            {
+              "offset": 1064,
+              "bytes": "9c58",
+              "declaration": "src/game/latetask.c:SaveFlags"
+            },
+            {
+              "offset": 1102,
+              "bytes": "509d",
+              "declaration": "src/game/latetask.c:RestoreInterrupts"
+            },
+            {
+              "offset": 1123,
+              "bytes": "9c58",
+              "declaration": "src/game/latetask.c:SaveFlags"
+            },
+            {
+              "offset": 1138,
+              "bytes": "f7f9",
+              "declaration": "src/game/latetask.c:divide_by_ecx"
+            },
+            {
+              "offset": 1165,
+              "bytes": "509d",
+              "declaration": "src/game/latetask.c:RestoreInterrupts"
+            }
+          ]
+        }
+      },
+      "update": {
+        "omf": {
+          "sha256": "2936ab97cc5adc043dcbe233907ce8134a2a889c3f6bb2b6c35159ae59da2343",
+          "section": 1
+        },
+        "address": 627744,
+        "section": 1,
+        "bindings": {
+          "_TaskList": [
+            3,
+            78604
+          ],
+          "SafeFree_": [
+            1,
+            561924
+          ],
+          "_TaskServiceRate": [
+            3,
+            78608
+          ],
+          "TS_SetClockSpeed_": [
+            1,
+            562268
+          ],
+          "__GETDS": [
+            1,
+            593004
+          ],
+          "_TS_InInterrupt": [
+            3,
+            68708
+          ],
+          "_TaskServiceCount": [
+            3,
+            78612
+          ],
+          "_OldInt8": [
+            3,
+            3221444
+          ],
+          "_chain_intr_": [
+            1,
+            596378
+          ],
+          "_TS_Installed": [
+            3,
+            78616
+          ],
+          "TS_ServiceSchedule_": [
+            1,
+            562464
+          ],
+          "_dos_getvect_": [
+            1,
+            594699
+          ],
+          "_dos_setvect_": [
+            1,
+            594749
+          ],
+          "SafeMalloc_": [
+            1,
+            561844
+          ],
+          "TS_SetTimerToMaxTaskRate_": [
+            1,
+            562380
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            57
+          ],
+          [
+            60,
+            74
+          ],
+          [
+            136,
+            119
+          ],
+          [
+            256,
+            157
+          ],
+          [
+            416,
+            94
+          ],
+          [
+            512,
+            430
+          ],
+          [
+            944,
+            109
+          ],
+          [
+            1056,
+            57
+          ],
+          [
+            1116,
+            55
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/game/latetask.c": "5a03065b60314580acb2aad408633e42e2ea7165aab332ad81687f9e3249ae45"
+          },
+          "declarations": {
+            "src/game/latetask.c:SaveFlags": "a2a510b2bb33000af053e85110abbbac5992eeef83ffd5b52a4230e1f631ed0c",
+            "src/game/latetask.c:RestoreInterrupts": "3d8b05c76210bb482f0c8ea4684efa2ba2ac2d23ad6adbe7adc22594c1e6c484",
+            "src/game/latetask.c:divide_by_ebx": "001b0edade52defc42828ff6121406c687903b1be96a406f2bd67c9ce22ed992",
+            "src/game/latetask.c:divide_by_ecx": "ba2659f5983c0f68445b514848d32152cd367d056d1317b7df6e376095409d3a"
+          },
+          "code_sha256": "3ff7d6b58ed5555ecbed1de3ed19707e4cad989b9aa1b8159901e9be925122f0",
+          "ranges": [
+            {
+              "offset": 3,
+              "bytes": "9c58",
+              "declaration": "src/game/latetask.c:SaveFlags"
+            },
+            {
+              "offset": 51,
+              "bytes": "509d",
+              "declaration": "src/game/latetask.c:RestoreInterrupts"
+            },
+            {
+              "offset": 64,
+              "bytes": "9c58",
+              "declaration": "src/game/latetask.c:SaveFlags"
+            },
+            {
+              "offset": 129,
+              "bytes": "509d",
+              "declaration": "src/game/latetask.c:RestoreInterrupts"
+            },
+            {
+              "offset": 150,
+              "bytes": "f7fb",
+              "declaration": "src/game/latetask.c:divide_by_ebx"
+            },
+            {
+              "offset": 182,
+              "bytes": "9c58",
+              "declaration": "src/game/latetask.c:SaveFlags"
+            },
+            {
+              "offset": 242,
+              "bytes": "509d",
+              "declaration": "src/game/latetask.c:RestoreInterrupts"
+            },
+            {
+              "offset": 524,
+              "bytes": "9c58",
+              "declaration": "src/game/latetask.c:SaveFlags"
+            },
+            {
+              "offset": 572,
+              "bytes": "509d",
+              "declaration": "src/game/latetask.c:RestoreInterrupts"
+            },
+            {
+              "offset": 777,
+              "bytes": "f7f9",
+              "declaration": "src/game/latetask.c:divide_by_ecx"
+            },
+            {
+              "offset": 950,
+              "bytes": "9c58",
+              "declaration": "src/game/latetask.c:SaveFlags"
+            },
+            {
+              "offset": 1024,
+              "bytes": "509d",
+              "declaration": "src/game/latetask.c:RestoreInterrupts"
+            },
+            {
+              "offset": 1041,
+              "bytes": "509d",
+              "declaration": "src/game/latetask.c:RestoreInterrupts"
+            },
+            {
+              "offset": 1064,
+              "bytes": "9c58",
+              "declaration": "src/game/latetask.c:SaveFlags"
+            },
+            {
+              "offset": 1102,
+              "bytes": "509d",
+              "declaration": "src/game/latetask.c:RestoreInterrupts"
+            },
+            {
+              "offset": 1123,
+              "bytes": "9c58",
+              "declaration": "src/game/latetask.c:SaveFlags"
+            },
+            {
+              "offset": 1138,
+              "bytes": "f7f9",
+              "declaration": "src/game/latetask.c:divide_by_ecx"
+            },
+            {
+              "offset": 1165,
+              "bytes": "509d",
+              "declaration": "src/game/latetask.c:RestoreInterrupts"
+            }
+          ]
+        }
+      }
+    }
   }
 ]

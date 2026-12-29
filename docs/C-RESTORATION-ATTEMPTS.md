@@ -66,8 +66,6 @@ Common Watcom profiles (individual scratch provenance remains authoritative):
 
 ## Audio and shared utilities
 
-- **Late MACT scheduler,1171 bytes** - `/omaxnet /zp4 /5r /s /bt=dos /mf /r`; `work/omf-latetask/variants/first/` matches complete bytes and63 LE sites in both releases but leaves zero-rate C division unqualified. Keeping all storage external preserves the original relocated TaskList initializer and selected earlier interrupt flag without a DATA conflict; task allocation is NULL-checked, and counter arithmetic wraps unsigned. The two explicit divide-boundary variants emit1175 bytes, changing ScheduleTask parameter homes/global flush order and SetTaskRate result lifetime. Need a fault-preserving division representation with the actual standalone EBX/inlined ECX divisor contexts and native store order; do not accept plain C division by zero.
-
 - **GUS ISR ES setup,4 authored bytes** - Accepted `gusirq` retains two DS-to-ES copies; probes are in `work/omf-gusirq/`. Flat-model ES clobbers fail E1122, while the small model accepts the truthful contract; Watcom10.5 rejects `__asm` blocks. Need a compiler-supported segment assignment before replacing these copies.
 
 - **GUS timer entry handoffs,80 authored bytes** - Accepted `gustimer` retains four20-byte FLAGS/semaphore/handler handoffs. Ordinary C setup hoists registration operands before the semaphore call (`work/omf-gustimer/variants/first/`); need real post-entry dependencies before shrinking those blocks, preserving every returning path.
