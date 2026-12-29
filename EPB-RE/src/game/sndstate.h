@@ -20,4 +20,6 @@ typedef char VoiceSizeCheck[sizeof(PlayingVoice) == 6 ? 1 : -1];
 extern SampleState sample_state[NUM_SOUNDS];
 extern PlayingVoice sample_voices[NUM_SOUNDS][MAX_ACTIVE];
 
+extern int play_sprite_sound(unsigned short sound, short owner);
+
 #endif

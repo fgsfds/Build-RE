@@ -26,7 +26,7 @@ SRC = ROOT / "src"
 def assemble(nasm, scratch, source, defines):
     output = scratch / f"{source}.bin"
     subprocess.run(
-        [nasm, "-f", "bin", *(f"-D{name}={value}" for name, value in defines.items()),
+        [nasm, "-f", "bin", "-I", SRC, *(f"-D{name}={value}" for name, value in defines.items()),
          SRC / f"{source}.asm", "-o", output],
         check=True,
     )

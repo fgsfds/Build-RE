@@ -286,6 +286,17 @@ release independently.
   dispatcher still differs in register allocation and remains in NASM.
   [player.h](../src/game/player.h) shares the verified offsets for the
   angle, quote fields, mode and palette across these units.
+- [Duke 3D ACTORS.C](https://github.com/videogamepreservation/dukenukem3d/blob/ef609159bd352985a0c63734a11241d86c873fe5/source/ACTORS.C)
+  and the Enhanced Duke 1.5 version (GPL-2.0-or-later, source SHA-256
+  `fcab91038d874bf73a62a2bfcf60c6805c75f179bb989d23ec7bce1870554fc8`)
+  supplied the 17 routines from `ssp` through `movefx` in
+  [actors.c](../src/game/actors.c). EPB compares player sprites with tile
+  532 and uses a 71-byte hit record alongside its packed player records.
+  [world.h](../src/game/world.h) shares Build's 44-byte sprite, 32-byte wall
+  and 40-byte sector declarations with the cloud and sound code.
+  Watcom shares the return from `movedummyplayers` with `moveplayers`.
+  The [boundary test](../tools/tests/test_actor_helpers.py) reassembles
+  each original block separately and pins the ordered loader records.
 - The earlier Duke AWE32.C omits InitMPU and starts lBankSizes at zero.
   EPB uses the [AudioLib 1.1 adaptation](../src/audio/SOURCE.md) with
   InitMPU and a starting value of 4050.

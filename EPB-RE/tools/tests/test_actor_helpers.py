@@ -1,0 +1,90 @@
+"""Check the original actor block, registered entry points and alignment."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import struct
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import build_epb
+from c_restoration import instruction_count, registrations
+from link_omf import INPUTS
+from restoration_coverage import assemble_audit
+
+
+class ActorTests(unittest.TestCase):
+    def test_original_block_and_instruction_ranges(self):
+        # Hashes of the contiguous NASM blocks before the C conversion.
+        hashes = {
+            'retail-1.0': (
+                '3ec98b6a0d9f0dbbeb38fea34c884dc2c373001ffc1a338b9d18a746831fa57a',
+                'fadb14d48bb433f0e006e84329a46d125f706ccfca4445f5bcfbae5d20c31c2e',
+                '4571de198d7a0e5b8c206e5bf8e0ae10c33930e26520650bb1e1252dd6793d09'),
+            'update': (
+                '916450468682a8babbfb44291257fbba3ab5f25cdf449baa60c00e4e580de958',
+                'fa93fc84af72682b48f46817dcc22d2c31a3e820ea1f0b8e2f55231fd14dad03',
+                'b9cf721896cce95440914ea8ebc768f9fe8c2fdd8afdb21053fb69b47d8534f7'),
+        }
+        names = ('ssp insertspriteq lotsofmoney lotsofmail lotsofpaper guts gutsdir '
+                 'setsectinterpolate clearsectinterpolate ms movefta ifhitsectors '
+                 'ifhitbyweapon movecyclers movedummyplayers moveplayers movefx').split()
+        nasm = build_epb.bundled_nasm() if sys.platform == 'win32' else 'nasm'
+        versions = json.loads((INPUTS / 'versions.json').read_bytes())
+        layout = json.loads((INPUTS / 'runtime-layout.json').read_bytes())
+        row, = [r for r in registrations() if r['source'] == 'game/actors']
+        self.assertEqual(set(row['targets']), set(hashes))
+        source, update = 'game_actor_helpers', 'game_actor_update'
+        for target, expected in hashes.items():
+            with self.subTest(target=target), TemporaryDirectory() as directory:
+                scratch = Path(directory)
+                code, tail = [s for s in layout[target] if s['source'] in (source, update)]
+                place = row['targets'][target]
+                self.assertEqual((place['source'], place['address']), (source, code['address']))
+                self.assertEqual(tail['address'], code['address'] + 6753)
+                self.assertEqual((code['size'], tail['size']), (6753, 15))
+                self.assertEqual((len(code['relocations']), tail['relocations']), (250, []))
+
+                full = dict(code['bindings'])
+                del full['PART']
+                first = build_epb.assemble(nasm, scratch, source, full)
+                full['START_ADDRESS'] = hex(code['address'] + len(first))
+                second = build_epb.assemble(nasm, scratch, update, full)
+                self.assertEqual(tuple(sha256(data).hexdigest() for data in (first, second)),
+                                 expected[:2])
+                # Check the old boundaries and ordered loader records separately
+                # from the joined CODE. Only sites in the second block move.
+                self.assertEqual((len(first), len(second)), (4592, 2176))
+                sites = code['relocations']
+                second_sites = [[pos - 4592, *args] for pos, *args in sites[168:]]
+                original = [[code['address'], 4592, sites[:168]],
+                            [code['address'] + 4592, 2176, second_sites]]
+                serial = json.dumps(original, separators=(',', ':')).encode('ascii')
+                self.assertEqual(sha256(serial).hexdigest(), expected[2])
+                block = first + second
+                fragments = [build_epb.assemble(nasm, scratch, s['source'], s['bindings'])
+                             for s in (code, tail)]
+                self.assertEqual([len(data) for data in fragments], [6753, 15])
+                self.assertEqual(b''.join(fragments), block)
+                self.assertEqual(assemble_audit(nasm, scratch, source, code['bindings']),
+                                 {'assembly': 6661, 'data_or_padding': 92})
+                self.assertEqual(assemble_audit(nasm, scratch, update, tail['bindings']),
+                                 {'data_or_padding': 15})
+                self.assertEqual(instruction_count(place, len(fragments[0])), 6661)
+                base = versions[target]['objects'][0][1]
+                for name, (offset, length) in zip(names, place['instruction_ranges'], strict=True):
+                    self.assertEqual(place['bindings'][name + '_'],
+                                     [1, code['address'] - base + offset])
+                    if name == 'moveplayers':
+                        # The empty-list branch goes back into movedummyplayers.
+                        op, disp = struct.unpack_from('<Bb', block, offset + 19)
+                        self.assertEqual((op, offset + 21 + disp), (0x7c, 0x11db))
+                        op, disp = struct.unpack_from('<Bi', block, offset + length - 5)
+                        self.assertEqual((op, length + disp), (0xe9, 16))
+                    else:
+                        self.assertEqual(block[offset + length - 1], 0xc3)
+
+
+if __name__ == '__main__':
+    unittest.main()

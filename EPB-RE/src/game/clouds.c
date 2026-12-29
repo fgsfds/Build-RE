@@ -27,15 +27,8 @@ Prepared for public release: 03/21/2003 - Charlie Wiederhold, 3D Realms
 /* EPB adaptation of GAME.C. Cloud offsets accumulate in 16 bits.
  * The renderer reads the low byte of the shifted coordinates. */
 #include "player.h"
+#include "world.h"
 
-struct Sector {
-    unsigned char before_scroll[22];
-    unsigned char ceilingxpanning, ceilingypanning;
-    unsigned char trailing[16];
-};
-typedef char sector_size[sizeof(struct Sector) == 40 ? 1 : -1];
-
-extern struct Sector sector[];
 extern short screenpeek, sintable[], clouds[], cloudx[], cloudy[], numclouds;
 extern volatile unsigned long totalclock;
 extern long cloudtotalclock;

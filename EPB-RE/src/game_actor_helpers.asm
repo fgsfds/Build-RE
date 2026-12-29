@@ -1,7 +1,10 @@
-; Actor state helper routines.
+; PART=0 retains this original block. PART=1 adds the following two routines
+; through the last return. Watcom shares the epilogue at ACTOR_EXIT.
 bits 32
 org START_ADDRESS
-
+%ifndef PART
+%define PART 0
+%endif
     push ebx
     push ecx
     push esi
@@ -32,7 +35,7 @@ org START_ADDRESS
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x40, 0x00    ; alignment: lea eax, [eax]
     push ebx
     push edx
     cmp word [LINK_ADDRESS_4], 0
@@ -67,7 +70,7 @@ loc_00b7:
     pop edx
     pop ebx
     ret
-    db 0x8b, 0xc0    ; mov eax, eax
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
     push ebx
     push ecx
     push esi
@@ -121,8 +124,8 @@ loc_00e2:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    nop
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x90    ; alignment: nop
     push ebx
     push ecx
     push esi
@@ -176,8 +179,8 @@ loc_0162:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    nop
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x90    ; alignment: nop
     push ebx
     push ecx
     push esi
@@ -231,8 +234,8 @@ loc_01e2:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    nop
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x90    ; alignment: nop
     push esi
     push edi
     push ebp
@@ -363,9 +366,9 @@ loc_03c0:
     pop edi
     pop esi
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    nop
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
+    db 0x90    ; alignment: nop
     push esi
     push edi
     push ebp
@@ -457,8 +460,8 @@ loc_0459:
     pop edi
     pop esi
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    nop
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x90    ; alignment: nop
     push ebx
     push ecx
     push edx
@@ -515,7 +518,7 @@ loc_0574:
     pop ecx
     pop ebx
     ret
-    db 0x8b, 0xc0    ; mov eax, eax
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
     push ebx
     push ecx
     push edx
@@ -644,8 +647,8 @@ loc_06fa:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xc9    ; mov ecx, ecx
+    db 0x8d, 0x40, 0x00    ; alignment: lea eax, [eax]
+    db 0x8b, 0xc9    ; alignment: mov ecx, ecx
     push ebx
     push ecx
     push edx
@@ -905,9 +908,9 @@ loc_0a79:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    nop
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
+    db 0x90    ; alignment: nop
     push ebx
     push edx
     mov ebx, eax
@@ -931,7 +934,7 @@ loc_0acb:
     pop edx
     pop ebx
     ret
-    db 0x8b, 0xc0    ; mov eax, eax
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
     push ebx
     push ecx
     push edx
@@ -1200,8 +1203,8 @@ loc_0eb1:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xd2    ; mov edx, edx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8b, 0xd2    ; alignment: mov edx, edx
     push ebx
     push ecx
     push edx
@@ -1432,6 +1435,9 @@ loc_11db:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
-    db 0x8b, 0xdb    ; mov ebx, ebx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment: lea edx, [edx]
+    db 0x8b, 0xdb    ; alignment: mov ebx, ebx
+%if PART = 1
+%include "game_actor_update.asm"
+%endif

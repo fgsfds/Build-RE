@@ -1,18 +1,14 @@
-typedef struct {
-    int x, y, z;
-    unsigned char rest[32];
-} SoundSprite;
+#include "world.h"
+#include "sndstate.h"
 
-typedef char SpriteWidthCheck[sizeof(SoundSprite) == 44 ? 1 : -1];
-
-extern SoundSprite sprite[4096];
 extern int play_xyz(int sound, int owner, int x, int y, int z);
 
 /* The caller supplies a valid sprite index. The unsigned comparison
  * rejects negative sample IDs as well as IDs past the end of the bank. */
-int play_sprite_sound(short sound, short owner)
+int play_sprite_sound(unsigned short sound, short owner)
 {
-    if ((unsigned short)sound >= 450)
+    if (sound >= NUM_SOUNDS)
         return -1;
-    return play_xyz(sound, owner, sprite[owner].x, sprite[owner].y, sprite[owner].z);
+    /* In range, the engine can sign-extend the low word unchanged. */
+    return play_xyz((short)sound, owner, sprite[owner].x, sprite[owner].y, sprite[owner].z);
 }

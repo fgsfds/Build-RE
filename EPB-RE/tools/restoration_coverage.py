@@ -85,7 +85,7 @@ def listing_counts(text, size, *, tasm=False, fill_alignment=False, emulator=Fal
 
 def assemble_audit(nasm, scratch, source, bindings):
     output, listing = scratch/(source+'.bin'), scratch/(source+'.lst')
-    subprocess.run([nasm, '-f','bin',*(f'-D{k}={v}' for k,v in bindings.items()),
+    subprocess.run([nasm, '-f','bin','-I',build_epb.SRC,*(f'-D{k}={v}' for k,v in bindings.items()),
                     '-l',listing,ROOT/'src'/(source+'.asm'),'-o',output],check=True)
     return listing_counts(listing.read_text(), output.stat().st_size)
 

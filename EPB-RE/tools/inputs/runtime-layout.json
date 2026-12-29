@@ -33994,7 +33994,7 @@
     {
       "source": "game_actor_helpers",
       "address": 165696,
-      "size": 4592,
+      "size": 6753,
       "bindings": {
         "START_ADDRESS": "0x28740",
         "SPRITE": "0x1c0ba4",
@@ -34078,7 +34078,67 @@
         "LINK_ADDRESS_79": "0xb5114",
         "LINK_ADDRESS_80": "0x1c0ba8",
         "LINK_ADDRESS_81": "0xb5118",
-        "LINK_ADDRESS_82": "0x6a826"
+        "LINK_ADDRESS_82": "0x6a826",
+        "PART": "1",
+        "PLAYER_HEAD": "0x2454d6",
+        "ACTOR_EXIT": "0x2991b",
+        "PS": "0xb4f00",
+        "HIT_BPOSZ": "0x4ea03",
+        "MULTIMODE": "0xe97df",
+        "FINDOTHERPLAYER": "0x53860",
+        "OTHERP": "0x336e8",
+        "EXECUTE": "0x3e970",
+        "PLAYER_SPRITE": "0xb5240",
+        "SPRITE_EXTRA": "0x1c0bce",
+        "SPRITE_YREPEAT": "0x1c0bb9",
+        "GOD": "0xe8d7c",
+        "MAX_PLAYER_HEALTH": "0xe7220",
+        "HIT_OWNER": "0x4e9df",
+        "SPRITE_STATNUM": "0x1c0bbe",
+        "SPRITE_Y": "0x1c0ba8",
+        "GETANGLE": "0x65698",
+        "GETINCANGLE": "0x374b0",
+        "DELETESPRITE": "0x6ab35",
+        "HIT_BPOSX": "0x4e9fb",
+        "HIT_BPOSY": "0x4e9ff",
+        "SECTOR_LOTAG": "0x2385c6",
+        "MAKEITFALL": "0x37770",
+        "SSP": "0x28740",
+        "SETSPRITE": "0x6a826",
+        "SECTOR_CEILINGSTAT": "0x2385b0",
+        "SECTOR_CEILINGSHADE": "0x2385b8",
+        "SECTOR_FLOORSHADE": "0x2385c0",
+        "EFFECT_HEAD": "0x2454d8",
+        "SPRITE_HITAG": "0x1c0bcc",
+        "SPAWN": "0x19320",
+        "SOUND_TOGGLE": "0x1273a8",
+        "HIT_TEMP1": "0x4ea0b",
+        "HIT_TEMP0": "0x4ea07",
+        "SCREENPEEK": "0xe8cc6",
+        "LDIST": "0x536a0",
+        "FX_SETREVERB": "0x947e4",
+        "FX_SETREVERBDELAY": "0x94804",
+        "AMBIENCE_TOGGLE": "0x1273b0",
+        "SPRITE_SECTNUM": "0x1c0bbc",
+        "SECTOR_FLOORZ": "0x2385ac",
+        "SECTOR_CEILINGZ": "0x2385a8",
+        "SOUNDM": "0xe7240",
+        "DIST": "0x536d0",
+        "SOUNDPR": "0xe7402",
+        "FX_VOICEAVAILABLE": "0x9480c",
+        "NUMVOICES": "0x1275d0",
+        "NUMENVSNDS": "0x1163f4",
+        "SPRITE_PICNUM": "0x1c0bb2",
+        "SPRITE_LOTAG": "0x1c0bca",
+        "STOPENVSOUND": "0x5ad20",
+        "PLAY_SPRITE_SOUND": "0x5aca0",
+        "HIT_TEMP4": "0x4ea17",
+        "CONNECTHEAD": "0x261210",
+        "MYCONNECTINDEX": "0x261216",
+        "PLAYER_SECTNUM": "0xb519e",
+        "GLOBAL_RANDOM": "0xe8cca",
+        "SOUND": "0x5aa80",
+        "CONNECTPOINT2": "0x261108"
       },
       "relocations": [
         [
@@ -35256,653 +35316,592 @@
           16,
           3,
           1837988
-        ]
-      ]
-    },
-    {
-      "source": "game_actor_update",
-      "address": 170288,
-      "size": 2176,
-      "bindings": {
-        "START_ADDRESS": "0x29930",
-        "LINK_ADDRESS_1": "0x2454d6",
-        "LINK_ADDRESS_2": "0x2991b",
-        "SPRITE": "0x1c0ba4",
-        "NEXTSPRITESTAT": "0x1af7a4",
-        "LINK_ADDRESS_5": "0xb4f00",
-        "LINK_ADDRESS_6": "0x4ea03",
-        "LINK_ADDRESS_7": "0xe97df",
-        "LINK_ADDRESS_8": "0x53860",
-        "LINK_ADDRESS_9": "0x336e8",
-        "LINK_ADDRESS_10": "0x3e970",
-        "LINK_ADDRESS_11": "0xb5240",
-        "LINK_ADDRESS_12": "0x1c0bce",
-        "LINK_ADDRESS_13": "0x1c0bb9",
-        "LINK_ADDRESS_14": "0xe8d7c",
-        "LINK_ADDRESS_15": "0xe7220",
-        "LINK_ADDRESS_16": "0x4e9df",
-        "LINK_ADDRESS_17": "0x1c0bbe",
-        "LINK_ADDRESS_18": "0x1c0ba8",
-        "GETANGLE": "0x65698",
-        "LINK_ADDRESS_20": "0x374b0",
-        "LINK_ADDRESS_21": "0x6ab35",
-        "LINK_ADDRESS_22": "0x4e9fb",
-        "LINK_ADDRESS_23": "0x4e9ff",
-        "LINK_ADDRESS_24": "0x2385c6",
-        "LINK_ADDRESS_25": "0x37770",
-        "LINK_ADDRESS_26": "0x28740",
-        "LINK_ADDRESS_27": "0x6a826",
-        "LINK_ADDRESS_28": "0x2385b0",
-        "LINK_ADDRESS_29": "0x2385b8",
-        "LINK_ADDRESS_30": "0x2385c0",
-        "LINK_ADDRESS_31": "0x2454d8",
-        "LINK_ADDRESS_32": "0x1c0bcc",
-        "LINK_ADDRESS_33": "0x19320",
-        "LINK_ADDRESS_34": "0x1273a8",
-        "LINK_ADDRESS_35": "0x4ea0b",
-        "LINK_ADDRESS_36": "0x4ea07",
-        "LINK_ADDRESS_37": "0xe8cc6",
-        "LINK_ADDRESS_38": "0x536a0",
-        "LINK_ADDRESS_39": "0x947e4",
-        "LINK_ADDRESS_40": "0x94804",
-        "LINK_ADDRESS_41": "0x1273b0",
-        "LINK_ADDRESS_42": "0x1c0bbc",
-        "LINK_ADDRESS_43": "0x2385ac",
-        "LINK_ADDRESS_44": "0x2385a8",
-        "LINK_ADDRESS_45": "0xe7240",
-        "LINK_ADDRESS_46": "0x536d0",
-        "LINK_ADDRESS_47": "0xe7402",
-        "LINK_ADDRESS_48": "0x9480c",
-        "LINK_ADDRESS_49": "0x1275d0",
-        "LINK_ADDRESS_50": "0x1163f4",
-        "LINK_ADDRESS_51": "0x1c0bb2",
-        "LINK_ADDRESS_52": "0x1c0bca",
-        "LINK_ADDRESS_53": "0x5ad20",
-        "LINK_ADDRESS_54": "0x5aca0",
-        "LINK_ADDRESS_55": "0x4ea17",
-        "CONNECTHEAD": "0x261210",
-        "MYCONNECTINDEX": "0x261216",
-        "LINK_ADDRESS_58": "0xb519e",
-        "LINK_ADDRESS_59": "0xe8cca",
-        "LINK_ADDRESS_60": "0x5aa80",
-        "CONNECTPOINT2": "0x261108"
-      },
-      "relocations": [
+        ],
         [
-          12,
+          4604,
           7,
           16,
           3,
           2381014
         ],
         [
-          29,
+          4621,
           7,
           16,
           3,
           1837988
         ],
         [
-          37,
+          4629,
           7,
           16,
           3,
           1767332
         ],
         [
-          91,
+          4683,
           7,
           16,
           3,
           741120
         ],
         [
-          148,
+          4740,
           7,
           16,
           3,
           322051
         ],
         [
-          180,
+          4772,
           7,
           16,
           3,
           956383
         ],
         [
-          198,
+          4790,
           7,
           16,
           3,
           210664
         ],
         [
-          210,
+          4802,
           7,
           16,
           3,
           210664
         ],
         [
-          236,
+          4828,
           7,
           16,
           3,
           956383
         ],
         [
-          250,
+          4842,
           7,
           16,
           3,
           210664
         ],
         [
-          274,
+          4866,
           7,
           16,
           3,
           741952
         ],
         [
-          284,
+          4876,
           7,
           16,
           3,
           1838030
         ],
         [
-          299,
+          4891,
           7,
           16,
           3,
           1838009
         ],
         [
-          346,
+          4938,
           7,
           16,
           3,
           210664
         ],
         [
-          370,
+          4962,
           7,
           16,
           3,
           741952
         ],
         [
-          383,
+          4975,
           7,
           16,
           3,
           953724
         ],
         [
-          392,
+          4984,
           7,
           16,
           3,
           946720
         ],
         [
-          446,
+          5038,
           7,
           16,
           3,
           322015
         ],
         [
-          516,
+          5108,
           7,
           16,
           3,
           1838014
         ],
         [
-          526,
+          5118,
           7,
           16,
           3,
           1837992
         ],
         [
-          544,
+          5136,
           7,
           16,
           3,
           1837988
         ],
         [
-          644,
+          5236,
           7,
           16,
           3,
           322043
         ],
         [
-          653,
+          5245,
           7,
           16,
           3,
           322047
         ],
         [
-          662,
+          5254,
           7,
           16,
           3,
           322051
         ],
         [
-          737,
+          5329,
           7,
           16,
           3,
           2328006
         ],
         [
-          776,
+          5368,
           7,
           16,
           3,
           2328006
         ],
         [
-          894,
+          5486,
           7,
           16,
           3,
           2327984
         ],
         [
-          904,
+          5496,
           7,
           16,
           3,
           2327992
         ],
         [
-          913,
+          5505,
           7,
           16,
           3,
           2328000
         ],
         [
-          956,
+          5548,
           7,
           16,
           3,
           2381016
         ],
         [
-          976,
+          5568,
           7,
           16,
           3,
           1837988
         ],
         [
-          984,
+          5576,
           7,
           16,
           3,
           1767332
         ],
         [
-          1023,
+          5615,
           7,
           16,
           3,
           1838030
         ],
         [
-          1036,
+          5628,
           7,
           16,
           3,
           1838028
         ],
         [
-          1075,
+          5667,
           7,
           16,
           3,
           1838030
         ],
         [
-          1111,
+          5703,
           7,
           16,
           3,
           1209256
         ],
         [
-          1117,
+          5709,
           7,
           16,
           3,
           322059
         ],
         [
-          1127,
+          5719,
           7,
           16,
           3,
           322059
         ],
         [
-          1133,
+          5725,
           7,
           16,
           3,
           322055
         ],
         [
-          1164,
+          5756,
           7,
           16,
           3,
           953542
         ],
         [
-          1188,
+          5780,
           7,
           16,
           3,
           741952
         ],
         [
-          1198,
+          5790,
           7,
           16,
           3,
           1837988
         ],
         [
-          1241,
+          5833,
           7,
           16,
           3,
           322055
         ],
         [
-          1267,
+          5859,
           7,
           16,
           3,
           322055
         ],
         [
-          1311,
+          5903,
           7,
           16,
           3,
           322055
         ],
         [
-          1344,
+          5936,
           7,
           16,
           3,
           322055
         ],
         [
-          1386,
+          5978,
           7,
           16,
           3,
           2328006
         ],
         [
-          1401,
+          5993,
           7,
           16,
           3,
           1209264
         ],
         [
-          1421,
+          6013,
           7,
           16,
           3,
           1838012
         ],
         [
-          1437,
+          6029,
           7,
           16,
           3,
           2327980
         ],
         [
-          1444,
+          6036,
           7,
           16,
           3,
           2327976
         ],
         [
-          1460,
+          6052,
           7,
           16,
           3,
           946752
         ],
         [
-          1474,
+          6066,
           7,
           16,
           3,
           953542
         ],
         [
-          1498,
+          6090,
           7,
           16,
           3,
           741952
         ],
         [
-          1508,
+          6100,
           7,
           16,
           3,
           1837988
         ],
         [
-          1552,
+          6144,
           7,
           16,
           3,
           322055
         ],
         [
-          1569,
+          6161,
           7,
           16,
           3,
           947202
         ],
         [
-          1596,
+          6188,
           7,
           16,
           3,
           1209808
         ],
         [
-          1601,
+          6193,
           7,
           16,
           3,
           1139700
         ],
         [
-          1616,
+          6208,
           7,
           16,
           3,
           2381016
         ],
         [
-          1638,
+          6230,
           7,
           16,
           3,
           1838002
         ],
         [
-          1667,
+          6259,
           7,
           16,
           3,
           1838026
         ],
         [
-          1695,
+          6287,
           7,
           16,
           3,
           322055
         ],
         [
-          1705,
+          6297,
           7,
           16,
           3,
           953542
         ],
         [
-          1729,
+          6321,
           7,
           16,
           3,
           741952
         ],
         [
-          1737,
+          6329,
           7,
           16,
           3,
           1837988
         ],
         [
-          1743,
+          6335,
           7,
           16,
           3,
           1837988
         ],
         [
-          1765,
+          6357,
           7,
           16,
           3,
           1838026
         ],
         [
-          1783,
+          6375,
           7,
           16,
           3,
           1767332
         ],
         [
-          1840,
+          6432,
           7,
           16,
           3,
           322055
         ],
         [
-          1880,
+          6472,
           7,
           16,
           3,
           322055
         ],
         [
-          1891,
+          6483,
           7,
           16,
           3,
           322055
         ],
         [
-          1912,
+          6504,
           7,
           16,
           3,
           946752
         ],
         [
-          1946,
+          6538,
           7,
           16,
           3,
           322071
         ],
         [
-          1959,
+          6551,
           7,
           16,
           3,
           322071
         ],
         [
-          1975,
+          6567,
           7,
           16,
           3,
           2494992
         ],
         [
-          1996,
+          6588,
           7,
           16,
           3,
           2494998
         ],
         [
-          2032,
+          6624,
           7,
           16,
           3,
           741790
         ],
         [
-          2041,
+          6633,
           7,
           16,
           3,
           953546
         ],
         [
-          2071,
+          6663,
           7,
           16,
           3,
           953546
         ],
         [
-          2118,
+          6710,
           7,
           16,
           3,
           322071
         ],
         [
-          2129,
+          6721,
           7,
           16,
           3,
           2494728
         ]
       ]
+    },
+    {
+      "source": "game_actor_update",
+      "address": 172449,
+      "size": 15,
+      "bindings": {
+        "START_ADDRESS": "0x2a1a1",
+        "PART": "2"
+      },
+      "relocations": []
     },
     {
       "source": "game_actor_dispatch",
@@ -133712,7 +133711,7 @@
     {
       "source": "game_actor_helpers",
       "address": 166672,
-      "size": 4592,
+      "size": 6753,
       "bindings": {
         "START_ADDRESS": "0x28b10",
         "SPRITE": "0x2522b4",
@@ -133796,7 +133795,67 @@
         "LINK_ADDRESS_79": "0xf1934",
         "LINK_ADDRESS_80": "0x2522b8",
         "LINK_ADDRESS_81": "0xf1938",
-        "LINK_ADDRESS_82": "0x67ce6"
+        "LINK_ADDRESS_82": "0x67ce6",
+        "PART": "1",
+        "PLAYER_HEAD": "0x2d6be6",
+        "ACTOR_EXIT": "0x29ceb",
+        "PS": "0xf1720",
+        "HIT_BPOSZ": "0x8b0e3",
+        "MULTIMODE": "0x1261df",
+        "FINDOTHERPLAYER": "0x50c10",
+        "OTHERP": "0x57d28",
+        "EXECUTE": "0x3bca0",
+        "PLAYER_SPRITE": "0xf1a60",
+        "SPRITE_EXTRA": "0x2522de",
+        "SPRITE_YREPEAT": "0x2522c9",
+        "GOD": "0x12577c",
+        "MAX_PLAYER_HEALTH": "0x123a44",
+        "HIT_OWNER": "0x8b0bf",
+        "SPRITE_STATNUM": "0x2522ce",
+        "SPRITE_Y": "0x2522b8",
+        "GETANGLE": "0x62b58",
+        "GETINCANGLE": "0x34a20",
+        "DELETESPRITE": "0x67ff5",
+        "HIT_BPOSX": "0x8b0db",
+        "HIT_BPOSY": "0x8b0df",
+        "SECTOR_LOTAG": "0x2c9cd6",
+        "MAKEITFALL": "0x34ce0",
+        "SSP": "0x28b10",
+        "SETSPRITE": "0x67ce6",
+        "SECTOR_CEILINGSTAT": "0x2c9cc0",
+        "SECTOR_CEILINGSHADE": "0x2c9cc8",
+        "SECTOR_FLOORSHADE": "0x2c9cd0",
+        "EFFECT_HEAD": "0x2d6be8",
+        "SPRITE_HITAG": "0x2522dc",
+        "SPAWN": "0x19680",
+        "SOUND_TOGGLE": "0x1b8ab8",
+        "HIT_TEMP1": "0x8b0eb",
+        "HIT_TEMP0": "0x8b0e7",
+        "SCREENPEEK": "0x1256c6",
+        "LDIST": "0x50a50",
+        "FX_SETREVERB": "0x91ca4",
+        "FX_SETREVERBDELAY": "0x91cc4",
+        "AMBIENCE_TOGGLE": "0x1b8ac0",
+        "SPRITE_SECTNUM": "0x2522cc",
+        "SECTOR_FLOORZ": "0x2c9cbc",
+        "SECTOR_CEILINGZ": "0x2c9cb8",
+        "SOUNDM": "0x123c40",
+        "DIST": "0x50a80",
+        "SOUNDPR": "0x123e02",
+        "FX_VOICEAVAILABLE": "0x91ccc",
+        "NUMVOICES": "0x1b8ce0",
+        "NUMENVSNDS": "0x18f744",
+        "SPRITE_PICNUM": "0x2522c2",
+        "SPRITE_LOTAG": "0x2522da",
+        "STOPENVSOUND": "0x581e0",
+        "PLAY_SPRITE_SOUND": "0x58160",
+        "HIT_TEMP4": "0x8b0f7",
+        "CONNECTHEAD": "0x2f2920",
+        "MYCONNECTINDEX": "0x2f2926",
+        "PLAYER_SECTNUM": "0xf19be",
+        "GLOBAL_RANDOM": "0x1256ca",
+        "SOUND": "0x57f40",
+        "CONNECTPOINT2": "0x2f2818"
       },
       "relocations": [
         [
@@ -134974,653 +135033,592 @@
           16,
           3,
           2433716
-        ]
-      ]
-    },
-    {
-      "source": "game_actor_update",
-      "address": 171264,
-      "size": 2176,
-      "bindings": {
-        "START_ADDRESS": "0x29d00",
-        "LINK_ADDRESS_1": "0x2d6be6",
-        "LINK_ADDRESS_2": "0x29ceb",
-        "SPRITE": "0x2522b4",
-        "NEXTSPRITESTAT": "0x240eb4",
-        "LINK_ADDRESS_5": "0xf1720",
-        "LINK_ADDRESS_6": "0x8b0e3",
-        "LINK_ADDRESS_7": "0x1261df",
-        "LINK_ADDRESS_8": "0x50c10",
-        "LINK_ADDRESS_9": "0x57d28",
-        "LINK_ADDRESS_10": "0x3bca0",
-        "LINK_ADDRESS_11": "0xf1a60",
-        "LINK_ADDRESS_12": "0x2522de",
-        "LINK_ADDRESS_13": "0x2522c9",
-        "LINK_ADDRESS_14": "0x12577c",
-        "LINK_ADDRESS_15": "0x123a44",
-        "LINK_ADDRESS_16": "0x8b0bf",
-        "LINK_ADDRESS_17": "0x2522ce",
-        "LINK_ADDRESS_18": "0x2522b8",
-        "GETANGLE": "0x62b58",
-        "LINK_ADDRESS_20": "0x34a20",
-        "LINK_ADDRESS_21": "0x67ff5",
-        "LINK_ADDRESS_22": "0x8b0db",
-        "LINK_ADDRESS_23": "0x8b0df",
-        "LINK_ADDRESS_24": "0x2c9cd6",
-        "LINK_ADDRESS_25": "0x34ce0",
-        "LINK_ADDRESS_26": "0x28b10",
-        "LINK_ADDRESS_27": "0x67ce6",
-        "LINK_ADDRESS_28": "0x2c9cc0",
-        "LINK_ADDRESS_29": "0x2c9cc8",
-        "LINK_ADDRESS_30": "0x2c9cd0",
-        "LINK_ADDRESS_31": "0x2d6be8",
-        "LINK_ADDRESS_32": "0x2522dc",
-        "LINK_ADDRESS_33": "0x19680",
-        "LINK_ADDRESS_34": "0x1b8ab8",
-        "LINK_ADDRESS_35": "0x8b0eb",
-        "LINK_ADDRESS_36": "0x8b0e7",
-        "LINK_ADDRESS_37": "0x1256c6",
-        "LINK_ADDRESS_38": "0x50a50",
-        "LINK_ADDRESS_39": "0x91ca4",
-        "LINK_ADDRESS_40": "0x91cc4",
-        "LINK_ADDRESS_41": "0x1b8ac0",
-        "LINK_ADDRESS_42": "0x2522cc",
-        "LINK_ADDRESS_43": "0x2c9cbc",
-        "LINK_ADDRESS_44": "0x2c9cb8",
-        "LINK_ADDRESS_45": "0x123c40",
-        "LINK_ADDRESS_46": "0x50a80",
-        "LINK_ADDRESS_47": "0x123e02",
-        "LINK_ADDRESS_48": "0x91ccc",
-        "LINK_ADDRESS_49": "0x1b8ce0",
-        "LINK_ADDRESS_50": "0x18f744",
-        "LINK_ADDRESS_51": "0x2522c2",
-        "LINK_ADDRESS_52": "0x2522da",
-        "LINK_ADDRESS_53": "0x581e0",
-        "LINK_ADDRESS_54": "0x58160",
-        "LINK_ADDRESS_55": "0x8b0f7",
-        "CONNECTHEAD": "0x2f2920",
-        "MYCONNECTINDEX": "0x2f2926",
-        "LINK_ADDRESS_58": "0xf19be",
-        "LINK_ADDRESS_59": "0x1256ca",
-        "LINK_ADDRESS_60": "0x57f40",
-        "CONNECTPOINT2": "0x2f2818"
-      },
-      "relocations": [
+        ],
         [
-          12,
+          4604,
           7,
           16,
           3,
           2976742
         ],
         [
-          29,
+          4621,
           7,
           16,
           3,
           2433716
         ],
         [
-          37,
+          4629,
           7,
           16,
           3,
           2363060
         ],
         [
-          91,
+          4683,
           7,
           16,
           3,
           988960
         ],
         [
-          148,
+          4740,
           7,
           16,
           3,
           569571
         ],
         [
-          180,
+          4772,
           7,
           16,
           3,
           1204703
         ],
         [
-          198,
+          4790,
           7,
           16,
           3,
           359720
         ],
         [
-          210,
+          4802,
           7,
           16,
           3,
           359720
         ],
         [
-          236,
+          4828,
           7,
           16,
           3,
           1204703
         ],
         [
-          250,
+          4842,
           7,
           16,
           3,
           359720
         ],
         [
-          274,
+          4866,
           7,
           16,
           3,
           989792
         ],
         [
-          284,
+          4876,
           7,
           16,
           3,
           2433758
         ],
         [
-          299,
+          4891,
           7,
           16,
           3,
           2433737
         ],
         [
-          346,
+          4938,
           7,
           16,
           3,
           359720
         ],
         [
-          370,
+          4962,
           7,
           16,
           3,
           989792
         ],
         [
-          383,
+          4975,
           7,
           16,
           3,
           1202044
         ],
         [
-          392,
+          4984,
           7,
           16,
           3,
           1194564
         ],
         [
-          446,
+          5038,
           7,
           16,
           3,
           569535
         ],
         [
-          516,
+          5108,
           7,
           16,
           3,
           2433742
         ],
         [
-          526,
+          5118,
           7,
           16,
           3,
           2433720
         ],
         [
-          544,
+          5136,
           7,
           16,
           3,
           2433716
         ],
         [
-          644,
+          5236,
           7,
           16,
           3,
           569563
         ],
         [
-          653,
+          5245,
           7,
           16,
           3,
           569567
         ],
         [
-          662,
+          5254,
           7,
           16,
           3,
           569571
         ],
         [
-          737,
+          5329,
           7,
           16,
           3,
           2923734
         ],
         [
-          776,
+          5368,
           7,
           16,
           3,
           2923734
         ],
         [
-          894,
+          5486,
           7,
           16,
           3,
           2923712
         ],
         [
-          904,
+          5496,
           7,
           16,
           3,
           2923720
         ],
         [
-          913,
+          5505,
           7,
           16,
           3,
           2923728
         ],
         [
-          956,
+          5548,
           7,
           16,
           3,
           2976744
         ],
         [
-          976,
+          5568,
           7,
           16,
           3,
           2433716
         ],
         [
-          984,
+          5576,
           7,
           16,
           3,
           2363060
         ],
         [
-          1023,
+          5615,
           7,
           16,
           3,
           2433758
         ],
         [
-          1036,
+          5628,
           7,
           16,
           3,
           2433756
         ],
         [
-          1075,
+          5667,
           7,
           16,
           3,
           2433758
         ],
         [
-          1111,
+          5703,
           7,
           16,
           3,
           1804984
         ],
         [
-          1117,
+          5709,
           7,
           16,
           3,
           569579
         ],
         [
-          1127,
+          5719,
           7,
           16,
           3,
           569579
         ],
         [
-          1133,
+          5725,
           7,
           16,
           3,
           569575
         ],
         [
-          1164,
+          5756,
           7,
           16,
           3,
           1201862
         ],
         [
-          1188,
+          5780,
           7,
           16,
           3,
           989792
         ],
         [
-          1198,
+          5790,
           7,
           16,
           3,
           2433716
         ],
         [
-          1241,
+          5833,
           7,
           16,
           3,
           569575
         ],
         [
-          1267,
+          5859,
           7,
           16,
           3,
           569575
         ],
         [
-          1311,
+          5903,
           7,
           16,
           3,
           569575
         ],
         [
-          1344,
+          5936,
           7,
           16,
           3,
           569575
         ],
         [
-          1386,
+          5978,
           7,
           16,
           3,
           2923734
         ],
         [
-          1401,
+          5993,
           7,
           16,
           3,
           1804992
         ],
         [
-          1421,
+          6013,
           7,
           16,
           3,
           2433740
         ],
         [
-          1437,
+          6029,
           7,
           16,
           3,
           2923708
         ],
         [
-          1444,
+          6036,
           7,
           16,
           3,
           2923704
         ],
         [
-          1460,
+          6052,
           7,
           16,
           3,
           1195072
         ],
         [
-          1474,
+          6066,
           7,
           16,
           3,
           1201862
         ],
         [
-          1498,
+          6090,
           7,
           16,
           3,
           989792
         ],
         [
-          1508,
+          6100,
           7,
           16,
           3,
           2433716
         ],
         [
-          1552,
+          6144,
           7,
           16,
           3,
           569575
         ],
         [
-          1569,
+          6161,
           7,
           16,
           3,
           1195522
         ],
         [
-          1596,
+          6188,
           7,
           16,
           3,
           1805536
         ],
         [
-          1601,
+          6193,
           7,
           16,
           3,
           1636164
         ],
         [
-          1616,
+          6208,
           7,
           16,
           3,
           2976744
         ],
         [
-          1638,
+          6230,
           7,
           16,
           3,
           2433730
         ],
         [
-          1667,
+          6259,
           7,
           16,
           3,
           2433754
         ],
         [
-          1695,
+          6287,
           7,
           16,
           3,
           569575
         ],
         [
-          1705,
+          6297,
           7,
           16,
           3,
           1201862
         ],
         [
-          1729,
+          6321,
           7,
           16,
           3,
           989792
         ],
         [
-          1737,
+          6329,
           7,
           16,
           3,
           2433716
         ],
         [
-          1743,
+          6335,
           7,
           16,
           3,
           2433716
         ],
         [
-          1765,
+          6357,
           7,
           16,
           3,
           2433754
         ],
         [
-          1783,
+          6375,
           7,
           16,
           3,
           2363060
         ],
         [
-          1840,
+          6432,
           7,
           16,
           3,
           569575
         ],
         [
-          1880,
+          6472,
           7,
           16,
           3,
           569575
         ],
         [
-          1891,
+          6483,
           7,
           16,
           3,
           569575
         ],
         [
-          1912,
+          6504,
           7,
           16,
           3,
           1195072
         ],
         [
-          1946,
+          6538,
           7,
           16,
           3,
           569591
         ],
         [
-          1959,
+          6551,
           7,
           16,
           3,
           569591
         ],
         [
-          1975,
+          6567,
           7,
           16,
           3,
           3090720
         ],
         [
-          1996,
+          6588,
           7,
           16,
           3,
           3090726
         ],
         [
-          2032,
+          6624,
           7,
           16,
           3,
           989630
         ],
         [
-          2041,
+          6633,
           7,
           16,
           3,
           1201866
         ],
         [
-          2071,
+          6663,
           7,
           16,
           3,
           1201866
         ],
         [
-          2118,
+          6710,
           7,
           16,
           3,
           569591
         ],
         [
-          2129,
+          6721,
           7,
           16,
           3,
           3090456
         ]
       ]
+    },
+    {
+      "source": "game_actor_update",
+      "address": 173425,
+      "size": 15,
+      "bindings": {
+        "START_ADDRESS": "0x2a571",
+        "PART": "2"
+      },
+      "relocations": []
     },
     {
       "source": "game_actor_dispatch",

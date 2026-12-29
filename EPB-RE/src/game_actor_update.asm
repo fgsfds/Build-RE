@@ -1,6 +1,14 @@
-; Update actor state and sector interactions.
+; Original standalone block by default. PART=1 continues game_actor_helpers
+; at the same origin. PART=2 emits only the trailing alignment.
+%ifndef PART
+%define PART 0
+%endif
+%if PART != 1
 bits 32
 org START_ADDRESS
+%endif
+
+%if PART != 2
 
     push ebx
     push ecx
@@ -9,10 +17,10 @@ org START_ADDRESS
     push edi
     push ebp
     sub esp, 8
-    mov di, word [LINK_ADDRESS_1]
+    mov di, word [PLAYER_HEAD]
 loc_0010:
     test di, di
-    jl short LINK_ADDRESS_2
+    jl short ACTOR_EXIT
     movsx ebp, di
     imul esi, ebp, 0x2c
     add esi, SPRITE
@@ -30,7 +38,7 @@ loc_0010:
     lea eax, [eax*8]
     add ecx, ecx
     sub eax, ebp
-    add ecx, LINK_ADDRESS_5
+    add ecx, PS
     test dx, dx
     jl near loc_0268
     cmp word [ecx + 0x31e], 0
@@ -42,7 +50,7 @@ loc_0010:
     mov edx, dword [ecx + 0x240]
     add edx, 0x2600
     mov dword [esi + 8], edx
-    mov dword [eax + LINK_ADDRESS_6], edx
+    mov dword [eax + HIT_BPOSZ], edx
     mov ax, word [ecx + 0x29a]
     mov ebx, dword [esi + 4]
     mov edx, dword [esi]
@@ -51,38 +59,38 @@ loc_0010:
     mov eax, ebp
     jmp near loc_0363
 loc_00b2:
-    cmp dword [LINK_ADDRESS_7], 1
+    cmp dword [MULTIMODE], 1
     jle short loc_00cc
     mov edx, esp
     mov eax, ebx
-    call LINK_ADDRESS_8
-    mov word [LINK_ADDRESS_9], ax
+    call FINDOTHERPLAYER
+    mov word [OTHERP], ax
     jmp short loc_00db
 loc_00cc:
     mov ax, word [esi + 0x22]
-    mov word [LINK_ADDRESS_9], ax
+    mov word [OTHERP], ax
     xor eax, eax
     mov dword [esp], eax
 loc_00db:
     mov ebx, dword [esp]
     movsx eax, di
     movsx edx, word [esi + 0x22]
-    call LINK_ADDRESS_10
-    cmp dword [LINK_ADDRESS_7], 1
+    call EXECUTE
+    cmp dword [MULTIMODE], 1
     jle near loc_017d
-    movsx edx, word [LINK_ADDRESS_9]
+    movsx edx, word [OTHERP]
     mov eax, edx
     shl eax, 7
     sub eax, edx
     lea eax, [eax*4]
     sub eax, edx
-    movsx eax, word [nosplit eax*2 + LINK_ADDRESS_11]
+    movsx eax, word [nosplit eax*2 + PLAYER_SPRITE]
     imul eax, eax, 0x2c
-    cmp word [eax + LINK_ADDRESS_12], 0
+    cmp word [eax + SPRITE_EXTRA], 0
     jle short loc_017d
     cmp byte [esi + 0x15], 0x20
     jbe short loc_017d
-    cmp byte [eax + LINK_ADDRESS_13], 0x20
+    cmp byte [eax + SPRITE_YREPEAT], 0x20
     jae short loc_017d
     cmp dword [esp], 0x578
     jge short loc_017d
@@ -90,18 +98,18 @@ loc_00db:
     jne short loc_017d
     mov word [ecx + 0x328], 1
     mov word [ecx + 0x392], 0xffff
-    movsx edx, word [LINK_ADDRESS_9]
+    movsx edx, word [OTHERP]
     mov eax, edx
     shl eax, 7
     sub eax, edx
     lea eax, [eax*4]
     sub eax, edx
-    mov ax, word [nosplit eax*2 + LINK_ADDRESS_11]
+    mov ax, word [nosplit eax*2 + PLAYER_SPRITE]
     mov word [ecx + 0x356], ax
 loc_017d:
-    cmp byte [LINK_ADDRESS_14], 0
+    cmp byte [GOD], 0
     je short loc_019f
-    mov ax, word [LINK_ADDRESS_15]
+    mov ax, word [MAX_PLAYER_HEALTH]
     mov word [esi + 0xc], 0x101
     mov word [esi + 0x2a], ax
     mov word [ecx + 0x388], 0x63f
@@ -113,7 +121,7 @@ loc_019f:
     add eax, edx
     lea eax, [eax*8]
     sub eax, edx
-    mov word [eax + LINK_ADDRESS_16], di
+    mov word [eax + HIT_OWNER], di
     jmp near loc_0258
 loc_01c7:
     mov eax, dword [esi]
@@ -129,9 +137,9 @@ loc_01c7:
     jl short loc_0258
     movsx eax, bx
     imul eax, eax, 0x2c
-    cmp word [eax + LINK_ADDRESS_17], 0x400
+    cmp word [eax + SPRITE_STATNUM], 0x400
     jge short loc_0258
-    mov edx, dword [eax + LINK_ADDRESS_18]
+    mov edx, dword [eax + SPRITE_Y]
     mov edi, dword [ecx + 0x218]
     mov ebp, dword [ecx + 0x214]
     mov eax, dword [eax + SPRITE]
@@ -140,7 +148,7 @@ loc_01c7:
     call GETANGLE
     movsx edx, ax
     movsx eax, word [ecx + 0x298]
-    call LINK_ADDRESS_20
+    call GETINCANGLE
     cwde
     mov edx, eax
     sar edx, 1
@@ -157,15 +165,15 @@ loc_0268:
     cmp edx, -1
     jne short loc_0280
     mov eax, ebp
-    call LINK_ADDRESS_21
+    call DELETESPRITE
     jmp near loc_03a2
 loc_0280:
     mov edx, dword [esi]
-    mov dword [eax + LINK_ADDRESS_22], edx
+    mov dword [eax + HIT_BPOSX], edx
     mov edx, dword [esi + 4]
-    mov dword [eax + LINK_ADDRESS_23], edx
+    mov dword [eax + HIT_BPOSY], edx
     mov edx, dword [esi + 8]
-    mov dword [eax + LINK_ADDRESS_6], edx
+    mov dword [eax + HIT_BPOSZ], edx
     mov ah, byte [esi + 0x14]
     mov word [esi + 0xc], 0
     cmp ah, 0x2a
@@ -190,17 +198,17 @@ loc_02cc:
     lea eax, [edx*4]
     add eax, edx
     mov byte [esi + 0x15], 0x24
-    cmp word [eax*8 + LINK_ADDRESS_24], 2
+    cmp word [eax*8 + SECTOR_LOTAG], 2
     je short loc_02f0
     movsx eax, di
-    call LINK_ADDRESS_25
+    call MAKEITFALL
 loc_02f0:
     cmp word [esi + 0x24], 0
     jne short loc_0316
     movsx edx, word [esi + 0x18]
     lea eax, [edx*4]
     add eax, edx
-    cmp word [eax*8 + LINK_ADDRESS_24], 1
+    cmp word [eax*8 + SECTOR_LOTAG], 1
     jne short loc_0316
     add dword [esi + 8], 0x2000
 loc_0316:
@@ -214,7 +222,7 @@ loc_0316:
     inc ecx
     movsx eax, di
     mov word [esi + 0x2a], cx
-    call LINK_ADDRESS_26
+    call SSP
     jmp short loc_0368
 loc_0346:
     mov edx, 0x7ff
@@ -226,18 +234,18 @@ loc_0346:
     movsx eax, di
     mov edx, dword [esi]
 loc_0363:
-    call LINK_ADDRESS_27
+    call SETSPRITE
 loc_0368:
     movsx edx, word [esi + 0x18]
     lea eax, [edx*4]
     add eax, edx
     lea eax, [eax*8]
-    test byte [eax + LINK_ADDRESS_28], 1
+    test byte [eax + SECTOR_CEILINGSTAT], 1
     je short loc_038e
-    movsx edx, byte [eax + LINK_ADDRESS_29]
+    movsx edx, byte [eax + SECTOR_CEILINGSHADE]
     jmp short loc_0395
 loc_038e:
-    movsx edx, byte [eax + LINK_ADDRESS_30]
+    movsx edx, byte [eax + SECTOR_FLOORSHADE]
 loc_0395:
     movsx eax, byte [esi + 0x10]
     sub edx, eax
@@ -247,8 +255,8 @@ loc_0395:
 loc_03a2:
     mov edi, dword [esp + 4]
     jmp near loc_0010
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xc9    ; mov ecx, ecx
+    db 0x8d, 0x40, 0x00    ; alignment: lea eax, [eax]
+    db 0x8b, 0xc9    ; alignment: mov ecx, ecx
     push ebx
     push ecx
     push edx
@@ -256,8 +264,8 @@ loc_03a2:
     push edi
     push ebp
     sub esp, 0xc
-    mov di, word [LINK_ADDRESS_31]
-loc_03c0:
+    mov di, word [EFFECT_HEAD]
+movefx_next:
     test di, di
     jl near loc_0867
     movsx ecx, di
@@ -272,21 +280,21 @@ loc_03c0:
     jbe short loc_043c
     cmp dx, 9
     jne near loc_085e
-    mov dx, word [eax + LINK_ADDRESS_12]
+    mov dx, word [eax + SPRITE_EXTRA]
     cmp dx, 0x42
     jne short loc_0423
-    movsx edx, word [eax + LINK_ADDRESS_32]
+    movsx edx, word [eax + SPRITE_HITAG]
     mov eax, ecx
-    call LINK_ADDRESS_33
+    call SPAWN
     mov eax, ecx
-    call LINK_ADDRESS_21
+    call DELETESPRITE
     jmp near loc_085e
 loc_0423:
     cmp dx, 0x35
     jle near loc_085e
     mov ecx, edx
     inc ecx
-    mov word [eax + LINK_ADDRESS_12], cx
+    mov word [eax + SPRITE_EXTRA], cx
     jmp near loc_085e
 loc_043c:
     movsx eax, word [esi + 0x28]
@@ -295,30 +303,30 @@ loc_043c:
     add eax, ecx
     lea eax, [eax*8]
     sub eax, ecx
-    mov ebx, dword [LINK_ADDRESS_34]
-    cmp ebx, dword [eax + LINK_ADDRESS_35]
+    mov ebx, dword [SOUND_TOGGLE]
+    cmp ebx, dword [eax + HIT_TEMP1]
     je short loc_0471
     xor ecx, ecx
-    mov dword [eax + LINK_ADDRESS_35], ebx
-    mov dword [eax + LINK_ADDRESS_36], ecx
+    mov dword [eax + HIT_TEMP1], ebx
+    mov dword [eax + HIT_TEMP0], ecx
 loc_0471:
     mov ax, word [esi + 0x26]
     cmp ax, 0x3e8
     jl near loc_054d
     cmp ax, 0x7d0
     jge near loc_054d
-    movsx edx, word [LINK_ADDRESS_37]
+    movsx edx, word [SCREENPEEK]
     mov eax, edx
     shl eax, 7
     sub eax, edx
     lea eax, [eax*4]
     sub eax, edx
-    movsx eax, word [nosplit eax*2 + LINK_ADDRESS_11]
+    movsx eax, word [nosplit eax*2 + PLAYER_SPRITE]
     imul eax, eax, 0x2c
     mov edx, esi
     add eax, SPRITE
     mov ecx, dword [esp]
-    call LINK_ADDRESS_38
+    call LDIST
     mov dword [esp + 4], eax
     cmp eax, ecx
     jge short loc_04fb
@@ -327,14 +335,14 @@ loc_0471:
     add eax, edx
     lea eax, [eax*8]
     sub eax, edx
-    mov ebp, dword [eax + LINK_ADDRESS_36]
+    mov ebp, dword [eax + HIT_TEMP0]
     mov edx, eax
     test ebp, ebp
     jne short loc_04fb
     movsx eax, word [esi + 0x26]
     sub eax, 0x3e8
-    call LINK_ADDRESS_39
-    mov dword [edx + LINK_ADDRESS_36], 1
+    call FX_SETREVERB
+    mov dword [edx + HIT_TEMP0], 1
 loc_04fb:
     mov eax, dword [esp + 4]
     cmp eax, dword [esp]
@@ -344,52 +352,52 @@ loc_04fb:
     add eax, edx
     lea eax, [eax*8]
     sub eax, edx
-    mov ebx, dword [eax + LINK_ADDRESS_36]
+    mov ebx, dword [eax + HIT_TEMP0]
     mov edx, eax
     cmp ebx, 1
     jne near loc_085e
     xor eax, eax
-    call LINK_ADDRESS_39
+    call FX_SETREVERB
     xor eax, eax
     xor ecx, ecx
-    call LINK_ADDRESS_40
-    mov dword [edx + LINK_ADDRESS_36], ecx
+    call FX_SETREVERBDELAY
+    mov dword [edx + HIT_TEMP0], ecx
     mov edi, dword [esp + 8]
-    jmp near loc_03c0
+    jmp near movefx_next
 loc_054d:
     cmp word [esi + 0x26], 0x3e7
     jge near loc_085e
     movsx edx, word [esi + 0x18]
     lea eax, [edx*4]
     add eax, edx
-    movsx eax, word [eax*8 + LINK_ADDRESS_24]
+    movsx eax, word [eax*8 + SECTOR_LOTAG]
     cmp eax, 9
     jae near loc_085e
-    cmp dword [LINK_ADDRESS_41], 0
+    cmp dword [AMBIENCE_TOGGLE], 0
     je near loc_085e
     movsx ecx, di
     imul eax, ecx, 0x2c
-    movsx edx, word [eax + LINK_ADDRESS_42]
+    movsx edx, word [eax + SPRITE_SECTNUM]
     lea eax, [edx*4]
     add eax, edx
-    mov edx, dword [eax*8 + LINK_ADDRESS_43]
-    cmp edx, dword [eax*8 + LINK_ADDRESS_44]
+    mov edx, dword [eax*8 + SECTOR_FLOORZ]
+    cmp edx, dword [eax*8 + SECTOR_CEILINGZ]
     je near loc_085e
     movsx eax, word [esi + 0x26]
-    test byte [eax + LINK_ADDRESS_45], 2
+    test byte [eax + SOUNDM], 2
     je near loc_0772
-    movsx edx, word [LINK_ADDRESS_37]
+    movsx edx, word [SCREENPEEK]
     mov eax, edx
     shl eax, 7
     sub eax, edx
     lea eax, [eax*4]
     sub eax, edx
-    movsx eax, word [nosplit eax*2 + LINK_ADDRESS_11]
+    movsx eax, word [nosplit eax*2 + PLAYER_SPRITE]
     imul eax, eax, 0x2c
     mov edx, esi
     add eax, SPRITE
     mov ebp, dword [esp]
-    call LINK_ADDRESS_46
+    call DIST
     mov dword [esp + 4], eax
     cmp eax, ebp
     jge near loc_0738
@@ -397,57 +405,57 @@ loc_054d:
     add eax, ecx
     lea eax, [eax*8]
     sub eax, ecx
-    cmp dword [eax + LINK_ADDRESS_36], 0
+    cmp dword [eax + HIT_TEMP0], 0
     jne near loc_0738
     movsx eax, word [esi + 0x26]
-    mov al, byte [eax + LINK_ADDRESS_47]
+    mov al, byte [eax + SOUNDPR]
     and eax, 0xff
     dec eax
-    call LINK_ADDRESS_48
+    call FX_VOICEAVAILABLE
     test eax, eax
     je near loc_0738
     xor eax, eax
-    mov ebx, dword [LINK_ADDRESS_49]
-    mov al, byte [LINK_ADDRESS_50]
+    mov ebx, dword [NUMVOICES]
+    mov al, byte [NUMENVSNDS]
     cmp eax, ebx
     jne near loc_070c
-    mov bx, word [LINK_ADDRESS_31]
+    mov bx, word [EFFECT_HEAD]
 loc_0654:
     test bx, bx
     jl near loc_0700
     movsx eax, di
     imul eax, eax, 0x2c
-    cmp word [eax + LINK_ADDRESS_51], 5
+    cmp word [eax + SPRITE_PICNUM], 5
     jne near loc_06f0
     cmp bx, di
     je near loc_06f0
     movsx ecx, bx
     imul ebp, ecx, 0x2c
-    cmp word [ebp + LINK_ADDRESS_52], 0x3e7
+    cmp word [ebp + SPRITE_LOTAG], 0x3e7
     jge short loc_06f0
     lea eax, [ecx*8]
     add eax, ecx
     lea eax, [eax*8]
     sub eax, ecx
-    cmp dword [eax + LINK_ADDRESS_36], 1
+    cmp dword [eax + HIT_TEMP0], 1
     jne short loc_06f0
-    movsx edx, word [LINK_ADDRESS_37]
+    movsx edx, word [SCREENPEEK]
     mov eax, edx
     shl eax, 7
     sub eax, edx
     lea eax, [eax*4]
     sub eax, edx
-    movsx eax, word [nosplit eax*2 + LINK_ADDRESS_11]
+    movsx eax, word [nosplit eax*2 + PLAYER_SPRITE]
     imul edx, eax, 0x2c
     mov eax, SPRITE
     add edx, SPRITE
     add eax, ebp
-    call LINK_ADDRESS_46
+    call DIST
     cmp eax, dword [esp + 4]
     jle short loc_06f0
     mov edx, ecx
-    movsx eax, word [ebp + LINK_ADDRESS_52]
-    call LINK_ADDRESS_53
+    movsx eax, word [ebp + SPRITE_LOTAG]
+    call STOPENVSOUND
     jmp short loc_0700
 loc_06f0:
     movsx eax, bx
@@ -462,12 +470,12 @@ loc_070c:
     xor eax, eax
     mov edx, ecx
     mov ax, word [esi + 0x26]
-    call LINK_ADDRESS_54
+    call PLAY_SPRITE_SOUND
     lea eax, [ecx*8]
     add eax, ecx
     lea eax, [eax*8]
     sub eax, ecx
-    mov dword [eax + LINK_ADDRESS_36], 1
+    mov dword [eax + HIT_TEMP0], 1
 loc_0738:
     mov eax, dword [esp + 4]
     cmp eax, dword [esp]
@@ -477,35 +485,35 @@ loc_0738:
     add eax, ecx
     lea eax, [eax*8]
     sub eax, ecx
-    cmp dword [eax + LINK_ADDRESS_36], 1
+    cmp dword [eax + HIT_TEMP0], 1
     jne short loc_0772
     xor edx, edx
-    mov dword [eax + LINK_ADDRESS_36], edx
+    mov dword [eax + HIT_TEMP0], edx
     mov edx, ecx
     movsx eax, word [esi + 0x26]
-    call LINK_ADDRESS_53
+    call STOPENVSOUND
 loc_0772:
     movsx eax, word [esi + 0x26]
-    test byte [eax + LINK_ADDRESS_45], 0x10
+    test byte [eax + SOUNDM], 0x10
     je near loc_085e
     movsx edx, di
     lea eax, [edx*8]
     add eax, edx
     lea eax, [eax*8]
     sub eax, edx
-    mov ebx, dword [eax + LINK_ADDRESS_55]
+    mov ebx, dword [eax + HIT_TEMP4]
     test ebx, ebx
     jle short loc_07b4
     lea ecx, [ebx - 1]
-    mov dword [eax + LINK_ADDRESS_55], ecx
+    mov dword [eax + HIT_TEMP4], ecx
     mov edi, dword [esp + 8]
-    jmp near loc_03c0
+    jmp near movefx_next
 loc_07b4:
     mov cx, word [CONNECTHEAD]
     test cx, cx
     jge short loc_07c9
     mov edi, dword [esp + 8]
-    jmp near loc_03c0
+    jmp near movefx_next
 loc_07c9:
     mov dx, word [MYCONNECTINDEX]
     cmp cx, dx
@@ -517,9 +525,9 @@ loc_07c9:
     lea eax, [eax*4]
     sub eax, edx
     mov bx, word [esi + 0x18]
-    cmp bx, word [nosplit eax*2 + LINK_ADDRESS_58]
+    cmp bx, word [nosplit eax*2 + PLAYER_SECTNUM]
     jne short loc_084a
-    movsx eax, word [LINK_ADDRESS_59]
+    movsx eax, word [GLOBAL_RANDOM]
     movsx ebp, word [esi + 0x28]
     xor edx, edx
     inc ebp
@@ -527,8 +535,8 @@ loc_07c9:
     movsx eax, word [esi + 0x26]
     add edx, eax
     movsx eax, dx
-    call LINK_ADDRESS_60
-    movsx edx, word [LINK_ADDRESS_59]
+    call SOUND
+    movsx edx, word [GLOBAL_RANDOM]
     mov ebp, 0x410
     mov eax, edx
     sar edx, 0x1f
@@ -540,7 +548,7 @@ loc_07c9:
     lea eax, [eax*8]
     sub eax, edx
     add ebp, 0x410
-    mov dword [eax + LINK_ADDRESS_55], ebp
+    mov dword [eax + HIT_TEMP4], ebp
 loc_084a:
     movsx eax, cx
     mov cx, word [nosplit eax*2 + CONNECTPOINT2]
@@ -548,7 +556,7 @@ loc_084a:
     jge near loc_07c9
 loc_085e:
     mov edi, dword [esp + 8]
-    jmp near loc_03c0
+    jmp near movefx_next
 loc_0867:
     add esp, 0xc
     pop ebp
@@ -558,6 +566,9 @@ loc_0867:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+%endif
+%if PART != 1
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
+    db 0x8d, 0x40, 0x00    ; alignment: lea eax, [eax]
+%endif
