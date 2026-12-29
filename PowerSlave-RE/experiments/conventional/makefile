@@ -551,7 +551,7 @@ objects.exe objsept.exe:
     wlink @$*.lnk
 
 xmiflags = $(cflags) /4r /otexan /i=.
-xmihdr = ailxmidi.h string.h stdlib.h makefile
+xmihdr = ailxmidi.h aildefs.h string.h stdlib.h makefile
 
 ailxmidi.obj: ailxmidi.c $(xmihdr)
     $(cc) $*.c $(xmiflags) /fo=$@
@@ -561,3 +561,17 @@ xmitest.obj: xmitest.c $(xmihdr)
 
 xmidi.exe: ailxmidi.obj xmitest.obj xmidi.lnk clib3r.lib
     wlink @xmidi.lnk
+
+atrhdr = aildefs.h stdio.h string.h stdlib.h time.h makefile
+
+aildebug.obj: aildebug.c $(atrhdr)
+    $(cc) $*.c $(cflags) /4r /i=. /fo=$@
+
+ailss.obj: ailss.c ailss.h $(atrhdr)
+    $(cc) $*.c $(xmiflags) /fo=$@
+
+atrtest.obj: atrtest.c ailss.h ailxmidi.h $(atrhdr)
+    $(cc) $*.c $(gameflags) /fo=$@
+
+ailtrace.exe: aildebug.obj ailss.obj ailxmidi.obj atrtest.obj ailtrace.lnk clib3r.lib
+    wlink @ailtrace.lnk

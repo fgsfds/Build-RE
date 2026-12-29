@@ -1503,24 +1503,13 @@
     {
       "name": "aildebug",
       "source": "aildebug.c",
-      "flags": "/4r /s /ot /bt=dos",
+      "flags": "/4r /s /bt=dos",
       "span": {
         "powerslave-us-retail": "aildebug.s",
         "exhumed-eu-retail": "aildebug_eu.s",
         "powerslave-1996-09-24-modified": "aildebug_early.s"
       },
-      "functions": [
-        "AILDEBUG_start_",
-        "_AIL_shutdown",
-        "_AIL_lock",
-        "_AIL_unlock",
-        "_AIL_set_USE16_ISR",
-        "_AIL_restore_USE16_ISR",
-        "_AIL_disable_interrupts",
-        "_AIL_restore_interrupts",
-        "_AIL_background",
-        "AILDEBUG_end_"
-      ]
+      "verify_storage": true
     },
     {
       "name": "ailss",
@@ -1558,6 +1547,7 @@
         "_AIL_API_end_sample",
         "_AIL_API_install_DIG_driver_image",
         "_AIL_API_install_DIG_INI",
+        "_AIL_API_load_sample_buffer",
         "_AIL_API_sample_buffer_ready",
         "_AIL_API_allocate_sample_handle",
         "_AIL_API_install_DIG_driver_file",

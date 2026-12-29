@@ -7,7 +7,7 @@ from wlink_program import check_program, ordered_modules, read_test_image
 from wlink_verification import require
 
 
-SOURCES = ("ailxmidi.c", "ailxmidi.h")
+SOURCES = ("ailxmidi.c", "ailxmidi.h", "aildefs.h")
 PINS = {
     "H/stdlib.h": "4e14c82775dd96c4cd42255c64fc81e33ef0cd9ce8ceb2853265351a4cfafd15",
     "H/string.h": "7b5e9dfad7588bea54e19c87a72de5e72fcb3ff062b0b4b2f6d9652d40ef3eeb",

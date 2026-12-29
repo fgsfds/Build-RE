@@ -1,49 +1,47 @@
+/* Miles 3.02 audio tracing. The public entry points use the stack
+ * convention. Calls made by a driver can re-enter these wrappers. */
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#include <string.h>
+
+#include "aildefs.h"
+
 extern void __cdecl VMM_lock_range(void *p1, void *p2);
 extern void __cdecl VMM_unlock_range(void *p1, void *p2);
 extern void __cdecl VMM_lock(void *ptr, unsigned long size);
 extern void __cdecl AIL_API_lock(void);
 extern void __cdecl AIL_API_unlock(void);
-extern void __cdecl AIL_API_startup(void);
+extern int __cdecl AIL_API_startup(void);
 extern void __cdecl AIL_API_shutdown(void);
 extern int __cdecl AIL_API_disable_interrupts(void);
 extern void __cdecl AIL_API_restore_interrupts(int flags);
-extern int __cdecl AIL_API_background(void);
-extern int __cdecl AIL_API_register_timer(void (__cdecl *callback)(void));
+extern long __cdecl AIL_API_background(void);
+extern int __cdecl AIL_API_register_timer(TimerCallback callback);
 extern void __cdecl AIL_API_set_timer_frequency(int timer, unsigned long hertz);
 extern void __cdecl AIL_API_start_timer(int timer);
-extern void __cdecl AIL_API_set_USE16_ISR(int irq, unsigned long real_mode_ISR, unsigned long pmode_ISR);
-extern void __cdecl AIL_API_restore_USE16_ISR(int irq);
-extern int __cdecl AIL_API_call_driver(void *drvr, int fn, void *in, void *out);
 
-typedef struct AILDEBUG_FILE {
-    unsigned char *_ptr;
-    int _cnt;
-    unsigned char *_base;
-    unsigned _flag;
-    int _handle;
-} AILDEBUG_FILE;
-
-extern char *getenv(const char *name);
-extern AILDEBUG_FILE *fopen(const char *filename, const char *mode);
-extern int fclose(AILDEBUG_FILE *stream);
 extern int isatty(int handle);
-extern void setbuf(AILDEBUG_FILE *stream, char *buf);
-extern unsigned long time(unsigned long *tloc);
-extern void *localtime(const unsigned long *timer);
-extern char *asctime(const void *timeptr);
-extern char *strcpy(char *dst, const char *src);
-extern int fprintf(AILDEBUG_FILE *stream, const char *format, ...);
 
-extern int locked;
-extern int debug;
-extern int sys_debug;
-extern AILDEBUG_FILE *file;
-extern int vhours;
-extern int vmins;
-extern int vsecs;
-extern int vcentisecs;
-extern int stamp;
-extern int indent;
+static int locked = 0;
+
+/* Explicit declaration order preserves the private 68-byte clock and
+ * log state. Only the lock flag above belongs to initialized data. */
+#pragma data_seg("_BSS", "BSS")
+static volatile unsigned vhours = 0;
+static int stamp = 0;
+static unsigned indent = 0;
+static volatile unsigned vsecs = 0;
+static volatile unsigned vmins = 0;
+static volatile unsigned vcentisecs = 0;
+static FILE *file = 0;
+static int debug = 0;
+/* In this module the startup string follows the system trace flag. */
+static struct {
+    int enabled;
+    char started[32];
+} sys_debug = { 0 };
+#pragma data_seg()
 
 void AILDEBUG_end(void);
 
@@ -51,31 +49,29 @@ void AILDEBUG_start(void) {
     if (!locked) {
         VMM_lock_range((void *)AILDEBUG_start, (void *)AILDEBUG_end);
         VMM_lock(&debug, 4);
-        VMM_lock(&sys_debug, 4);
+        VMM_lock(&sys_debug.enabled, 4);
         VMM_lock(&file, 4);
-        VMM_lock(&vhours, 4);
-        VMM_lock(&vmins, 4);
-        VMM_lock(&vsecs, 4);
-        VMM_lock(&vcentisecs, 4);
+        VMM_lock((void *)&vhours, 4);
+        VMM_lock((void *)&vmins, 4);
+        VMM_lock((void *)&vsecs, 4);
+        VMM_lock((void *)&vcentisecs, 4);
         VMM_lock(&stamp, 4);
         locked = 1;
     }
 }
 
+/* The 100 Hz timer saturates at 99:59:59.99. */
 void __cdecl TIME_callback(void) {
     if (vhours == 99 && vmins == 59 && vsecs == 59 && vcentisecs == 99) {
         return;
     }
-    vcentisecs++;
-    if (vcentisecs == 100) {
+    if (++vcentisecs == 100) {
         vcentisecs = 0;
-        vsecs++;
-        if (vsecs == 60) {
+        if (++vsecs == 60) {
             vsecs = 0;
-            vmins++;
-            if (vmins == 60) {
+            if (++vmins == 60) {
                 vmins = 0;
-                vhours++;
+                ++vhours;
             }
         }
     }
@@ -83,16 +79,14 @@ void __cdecl TIME_callback(void) {
 
 int TIME_write(void) {
     unsigned i;
-    int h;
-    int m;
-    int s;
-    int cs;
+    /* The local order keeps only hours on the stack across unlock. */
+    unsigned m, h, cs, s;
 
     AIL_API_lock();
-    cs = vcentisecs;
-    s = vsecs;
-    m = vmins;
     h = vhours;
+    m = vmins;
+    s = vsecs;
+    cs = vcentisecs;
     AIL_API_unlock();
 
     if (indent == 1) {
@@ -103,57 +97,59 @@ int TIME_write(void) {
         }
     }
 
-    for (i = 1; i < (unsigned)indent; i++) {
+    for (i = 1; i < indent; i++) {
         fprintf(file, "\xfa");
     }
 
     return 1;
 }
 
-#define START_DEBUG() (++indent, (debug && ((indent == 1) || sys_debug) && !AIL_API_background() && TIME_write()))
-#define END_DEBUG_CHECK() (debug && ((indent == 1) || sys_debug) && !AIL_API_background())
+#define TRACE_ENABLED() (debug && (indent == 1 || sys_debug.enabled) && !AIL_API_background())
+#define START_DEBUG() (++indent, TRACE_ENABLED() && TIME_write())
 
 void __cdecl AIL_startup(void) {
-    unsigned long t;
+    time_t t;
     char *env;
 
     AILDEBUG_start();
     debug = 0;
-    sys_debug = 0;
+    sys_debug.enabled = 0;
     env = getenv("AIL_DEBUG");
-    if (env != 0) {
-        if (getenv("AIL_SYS_DEBUG") != 0) {
-            sys_debug = 1;
-        }
-        file = fopen(env, "w+t");
-        if (file != 0) {
-            if (isatty(file->_handle)) {
-                setbuf(file, 0);
-            }
-            time(&t);
-            strcpy((char *)&sys_debug + 4, asctime(localtime(&t)));
-            ((char *)&sys_debug)[28] = 0;
-            fprintf(file, "-------------------------------------------------------------------------------\n");
-            fprintf(file, "Audio Interface Library application usage script generated by AIL V%s\n", "3.02");
-            fprintf(file, "Start time: %s\n", (char *)&sys_debug + 4);
-            fprintf(file, "-------------------------------------------------------------------------------\n\n");
-            AIL_API_startup();
-            vhours = 0;
-            vmins = 0;
-            vsecs = 0;
-            vcentisecs = 0;
-            stamp = AIL_API_register_timer(TIME_callback);
-            AIL_API_set_timer_frequency(stamp, 100);
-            AIL_API_start_timer(stamp);
-            debug = 1;
-            indent = 1;
-            TIME_write();
-            indent = 0;
-            fprintf(file, "AIL_startup()\n");
-            return;
-        }
+    if (!env) {
+        AIL_API_startup();
+        return;
     }
+    if (getenv("AIL_SYS_DEBUG"))
+        sys_debug.enabled = 1;
+    file = fopen(env, "w+t");
+    if (!file) {
+        AIL_API_startup();
+        return;
+    }
+
+    if (isatty(fileno(file))) {
+        setbuf(file, 0);
+    }
+    time(&t);
+    strcpy(sys_debug.started, asctime(localtime(&t)));
+    sys_debug.started[24] = 0;
+    fprintf(file, "-------------------------------------------------------------------------------\n");
+    fprintf(file, "Audio Interface Library application usage script generated by AIL V%s\n", "3.02");
+    fprintf(file, "Start time: %s\n", sys_debug.started);
+    fprintf(file, "-------------------------------------------------------------------------------\n\n");
     AIL_API_startup();
+    vhours = 0;
+    vmins = 0;
+    vsecs = 0;
+    vcentisecs = 0;
+    stamp = AIL_API_register_timer(TIME_callback);
+    AIL_API_set_timer_frequency(stamp, 100);
+    AIL_API_start_timer(stamp);
+    debug = 1;
+    indent = 1;
+    TIME_write();
+    indent = 0;
+    fprintf(file, "AIL_startup()\n");
 }
 
 void __cdecl AIL_shutdown(void) {
@@ -161,48 +157,51 @@ void __cdecl AIL_shutdown(void) {
         fprintf(file, "AIL_shutdown()\n");
     }
     AIL_API_shutdown();
-    if (END_DEBUG_CHECK()) {
+    if (TRACE_ENABLED()) {
         fclose(file);
     }
     indent--;
 }
 
-void __cdecl AIL_set_USE16_ISR(int irq, unsigned long real_mode_ISR, unsigned long pmode_ISR) {
-    if (START_DEBUG()) {
-        fprintf(file, "AIL_set_USE16_ISR(%d,0x%X,%u)\n", irq, real_mode_ISR, pmode_ISR);
-    }
-    AIL_API_set_USE16_ISR(irq, real_mode_ISR, pmode_ISR);
-    indent--;
-}
+/* The result lines have a blank timestamp. Each wrapper must test
+ * the debug and background state again after the driver call. */
+#define INDENT_RESULT() do { \
+    unsigned i; \
+    for (i = 0; i < 14; i++) \
+        fprintf(file, " "); \
+    for (i = 1; i < indent; i++) \
+        fprintf(file, "\xfa"); \
+} while (0)
 
-void __cdecl AIL_restore_USE16_ISR(int irq) {
-    if (START_DEBUG()) {
-        fprintf(file, "AIL_restore_USE16_ISR(%d)\n", irq);
+#define COMMAND(name, params, args, message) DISCARD(void, name, params, args, message)
+#define DISCARD(api_type, name, params, args, message) \
+    extern api_type __cdecl AIL_API_##name params; \
+    void __cdecl AIL_##name params { \
+        if (START_DEBUG()) \
+            fprintf message; \
+        AIL_API_##name args; \
+        indent--; \
     }
-    AIL_API_restore_USE16_ISR(irq);
-    indent--;
-}
 
-int __cdecl AIL_call_driver(void *drvr, int fn, void *in, void *out) {
-    int result;
-    unsigned i;
+#define QUERY(type, name, params, args, message, output) \
+    extern type __cdecl AIL_API_##name params; \
+    type __cdecl AIL_##name params { \
+        type result; \
+        if (START_DEBUG()) \
+            fprintf message; \
+        result = AIL_API_##name args; \
+        if (TRACE_ENABLED()) { \
+            INDENT_RESULT(); \
+            fprintf output; \
+        } \
+        indent--; \
+        return result; \
+    }
 
-    if (START_DEBUG()) {
-        fprintf(file, "AIL_call_driver(0x%X,0x%X,0x%X,0x%X)\n", drvr, fn, in, out);
-    }
-    result = AIL_API_call_driver(drvr, fn, in, out);
-    if (END_DEBUG_CHECK()) {
-        for (i = 0; i < 14; i++) {
-            fprintf(file, " ");
-        }
-        for (i = 1; i < (unsigned)indent; i++) {
-            fprintf(file, "\xfa");
-        }
-        fprintf(file, "Result = %d\n", result);
-    }
-    indent--;
-    return result;
-}
+/* Preferences and interrupt services. */
+QUERY(int, set_preference, (unsigned long option, int value), (option, value),
+    (file, "AIL_set_preference(%d,%d)\n", (int)option, value),
+    (file, "Result = %d\n", result))
 
 void __cdecl AIL_lock(void) {
     AIL_API_lock();
@@ -212,6 +211,20 @@ void __cdecl AIL_unlock(void) {
     AIL_API_unlock();
 }
 
+QUERY(unsigned, get_real_vect, (unsigned vector), (vector),
+    (file, "AIL_get_real_vect(0x%X)\n", vector),
+    (file, "Result = 0x%X\n", result))
+
+COMMAND(set_real_vect, (unsigned vector, unsigned handler), (vector, handler),
+    (file, "AIL_set_real_vect(0x%X,0x%X)\n", vector, handler))
+
+COMMAND(set_USE16_ISR, (int irq, unsigned real_mode_ISR, unsigned pmode_ISR),
+    (irq, real_mode_ISR, pmode_ISR),
+    (file, "AIL_set_USE16_ISR(%d,0x%X,%u)\n", irq, real_mode_ISR, pmode_ISR))
+
+COMMAND(restore_USE16_ISR, (int irq), (irq),
+    (file, "AIL_restore_USE16_ISR(%d)\n", irq))
+
 int __cdecl AIL_disable_interrupts(void) {
     return AIL_API_disable_interrupts();
 }
@@ -220,9 +233,422 @@ void __cdecl AIL_restore_interrupts(int flags) {
     AIL_API_restore_interrupts(flags);
 }
 
-int __cdecl AIL_background(void) {
+QUERY(long, call_driver, (void *driver, long function, void *in, void *out),
+    (driver, function, in, out),
+    (file, "AIL_call_driver(0x%X,0x%X,0x%X,0x%X)\n",
+           (unsigned)driver, (unsigned)function, (unsigned)in, (unsigned)out),
+    (file, "Result = %d\n", (int)result))
+
+COMMAND(delay, (long intervals), (intervals),
+    (file, "AIL_delay(%d)\n", (int)intervals))
+
+long __cdecl AIL_background(void) {
     return AIL_API_background();
 }
+
+extern int __cdecl AIL_API_read_INI(AIL_INI *ini, char *path);
+
+int __cdecl AIL_read_INI(AIL_INI *ini, char *path) {
+    int result;
+
+    if (START_DEBUG())
+        fprintf(file, "AIL_API_read_INI(0x%X,%s)\n", (unsigned)ini, path);
+    result = AIL_API_read_INI(ini, path);
+    if (result) {
+        if (TRACE_ENABLED()) {
+            INDENT_RESULT();
+            fprintf(file, "Driver = %s\n", ini->driver_name);
+            INDENT_RESULT();
+            fprintf(file, "Device = %s\n", ini->device_name);
+            INDENT_RESULT();
+            fprintf(file, "IO     = %X\n", (unsigned)ini->IO.IO);
+            INDENT_RESULT();
+            fprintf(file, "IRQ    = %d\n", ini->IO.IRQ);
+            INDENT_RESULT();
+            fprintf(file, "DMA_8  = %d\n", ini->IO.DMA_8_bit);
+            INDENT_RESULT();
+            fprintf(file, "DMA_16 = %d\n", ini->IO.DMA_16_bit);
+        }
+    } else if (TRACE_ENABLED()) {
+        INDENT_RESULT();
+        fprintf(file, "Result = %u\n", (unsigned)result);
+    }
+    indent--;
+    return result;
+}
+
+/* The internal startup timer bypasses these entry points. */
+QUERY(int, register_timer, (TimerCallback callback), (callback),
+    (file, "AIL_register_timer(0x%X)\n", (unsigned)callback),
+    (file, "Result = %u\n", (unsigned)result))
+
+QUERY(unsigned, set_timer_user, (int timer, unsigned user), (timer, user),
+    (file, "AIL_set_timer_user(%u,%u)\n", (unsigned)timer, user),
+    (file, "Result = %u\n", result))
+
+COMMAND(set_timer_period, (int timer, unsigned period), (timer, period),
+    (file, "AIL_set_timer_period(%u,%u)\n", (unsigned)timer, period))
+
+COMMAND(set_timer_frequency, (int timer, unsigned long hertz), (timer, hertz),
+    (file, "AIL_set_timer_frequency(%u,%u)\n", (unsigned)timer, (unsigned)hertz))
+
+COMMAND(set_timer_divisor, (int timer, unsigned divisor), (timer, divisor),
+    (file, "AIL_set_timer_divisor(%u,%u)\n", (unsigned)timer, divisor))
+
+QUERY(unsigned, interrupt_divisor, (void), (),
+    (file, "AIL_interrupt_divisor()\n"),
+    (file, "Result = %u\n", result))
+
+COMMAND(start_timer, (int timer), (timer),
+    (file, "AIL_start_timer(%u)\n", (unsigned)timer))
+
+COMMAND(start_all_timers, (void), (),
+    (file, "AIL_start_all_timers()\n"))
+
+COMMAND(stop_timer, (int timer), (timer),
+    (file, "AIL_stop_timer(%u)\n", (unsigned)timer))
+
+COMMAND(stop_all_timers, (void), (),
+    (file, "AIL_stop_all_timers()\n"))
+
+COMMAND(release_timer_handle, (long timer), (timer),
+    (file, "AIL_release_timer_handle(%u)\n", (unsigned)timer))
+
+COMMAND(release_all_timers, (void), (),
+    (file, "AIL_release_all_timers()\n"))
+
+/* Driver installation and sample playback. */
+QUERY(IO_PARMS *, get_IO_environment, (void *driver), (driver),
+    (file, "AIL_get_IO_environment(0x%X)\n", (unsigned)driver),
+    (file, "Result = 0x%X\n", (unsigned)result))
+
+QUERY(void *, install_driver, (void *image, unsigned long size), (image, size),
+    (file, "AIL_install_driver(0x%X,%u)\n", (unsigned)image, (unsigned)size),
+    (file, "Result = 0x%X\n", (unsigned)result))
+
+COMMAND(uninstall_driver, (void *driver), (driver),
+    (file, "AIL_uninstall_driver(0x%X)\n", (unsigned)driver))
+
+QUERY(DIG_DRIVER *, install_DIG_INI, (void), (),
+    (file, "AIL_install_DIG_INI()\n"),
+    (file, "Result = 0x%X\n", (unsigned)result))
+
+QUERY(DIG_DRIVER *, install_DIG_driver_file, (char *filename, void *io), (filename, io),
+    (file, "AIL_install_DIG_driver_file(%s,0x%X)\n", filename, (unsigned)io),
+    (file, "Result = 0x%X\n", (unsigned)result))
+
+COMMAND(uninstall_DIG_driver, (DIG_DRIVER *dig), (dig),
+    (file, "AIL_uninstall_DIG_driver(0x%X)\n", (unsigned)dig))
+
+QUERY(SAMPLE *, allocate_sample_handle, (DIG_DRIVER *dig), (dig),
+    (file, "AIL_allocate_sample_handle(0x%X)\n", (unsigned)dig),
+    (file, "Result = 0x%X\n", (unsigned)result))
+
+QUERY(SAMPLE *, allocate_file_sample, (DIG_DRIVER *dig, void *image, int block),
+    (dig, image, block),
+    (file, "AIL_allocate_file_sample(0x%X,0x%X,%d)\n", (unsigned)dig, (unsigned)image, block),
+    (file, "Result = 0x%X\n", (unsigned)result))
+
+COMMAND(release_sample_handle, (SAMPLE *sample), (sample),
+    (file, "AIL_release_sample_handle(0x%X)\n", (unsigned)sample))
+
+COMMAND(init_sample, (SAMPLE *sample), (sample),
+    (file, "AIL_init_sample(0x%X)\n", (unsigned)sample))
+
+QUERY(int, set_sample_file, (SAMPLE *sample, void *image, int block), (sample, image, block),
+    (file, "AIL_set_sample_file(0x%X,0x%X,%d)\n", (unsigned)sample, (unsigned)image, block),
+    (file, "Result = %d\n", result))
+
+COMMAND(set_sample_address, (SAMPLE *sample, void *start, unsigned long length),
+    (sample, start, length),
+    (file, "AIL_set_sample_address(0x%X,0x%X,%u)\n",
+           (unsigned)sample, (unsigned)start, (unsigned)length))
+
+COMMAND(set_sample_type, (SAMPLE *sample, long format, unsigned long flags),
+    (sample, format, flags),
+    (file, "AIL_set_sample_type(0x%X,%d,%u)\n", (unsigned)sample, (int)format, (unsigned)flags))
+
+COMMAND(start_sample, (SAMPLE *sample), (sample),
+    (file, "AIL_start_sample(0x%X)\n", (unsigned)sample))
+
+COMMAND(stop_sample, (SAMPLE *sample), (sample),
+    (file, "AIL_stop_sample(0x%X)\n", (unsigned)sample))
+
+COMMAND(resume_sample, (SAMPLE *sample), (sample),
+    (file, "AIL_resume_sample(0x%X)\n", (unsigned)sample))
+
+COMMAND(end_sample, (SAMPLE *sample), (sample),
+    (file, "AIL_end_sample(0x%X)\n", (unsigned)sample))
+
+COMMAND(set_sample_playback_rate, (SAMPLE *sample, long rate), (sample, rate),
+    (file, "AIL_set_sample_playback_rate(0x%X,%d)\n", (unsigned)sample, (int)rate))
+
+COMMAND(set_sample_volume, (SAMPLE *sample, long volume), (sample, volume),
+    (file, "AIL_set_sample_volume(0x%X,%d)\n", (unsigned)sample, (int)volume))
+
+COMMAND(set_sample_pan, (SAMPLE *sample, long pan), (sample, pan),
+    (file, "AIL_set_sample_pan(0x%X,%d)\n", (unsigned)sample, (int)pan))
+
+COMMAND(set_sample_loop_count, (SAMPLE *sample, long count), (sample, count),
+    (file, "AIL_set_sample_loop_count(0x%X,%d)\n", (unsigned)sample, (int)count))
+
+QUERY(unsigned long, sample_status, (SAMPLE *sample), (sample),
+    (file, "AIL_sample_status(0x%X)\n", (unsigned)sample),
+    (file, "Result = %u\n", (unsigned)result))
+
+QUERY(long, sample_playback_rate, (SAMPLE *sample), (sample),
+    (file, "AIL_sample_playback_rate(0x%X)\n", (unsigned)sample),
+    (file, "Result = %d\n", (int)result))
+
+QUERY(long, sample_volume, (SAMPLE *sample), (sample),
+    (file, "AIL_sample_volume(0x%X)\n", (unsigned)sample),
+    (file, "Result = %d\n", (int)result))
+
+QUERY(long, sample_pan, (SAMPLE *sample), (sample),
+    (file, "AIL_sample_pan(0x%X)\n", (unsigned)sample),
+    (file, "Result = %d\n", (int)result))
+
+QUERY(long, sample_loop_count, (SAMPLE *sample), (sample),
+    (file, "AIL_sample_loop_count(0x%X)\n", (unsigned)sample),
+    (file, "Result = %d\n", (int)result))
+
+QUERY(DIG_DRIVER *, install_DIG_driver_image, (void *image, unsigned long size, void *io),
+    (image, size, io),
+    (file, "AIL_install_DIG_driver_image(0x%X,%u,0x%X)\n",
+           (unsigned)image, (unsigned)size, (unsigned)io),
+    (file, "Result = 0x%X\n", (unsigned)result))
+
+QUERY(long, minimum_sample_buffer_size, (DIG_DRIVER *dig, long rate, long format),
+    (dig, rate, format),
+    (file, "AIL_minimum_sample_buffer_size(0x%X,%d,%d)\n", (unsigned)dig, (int)rate, (int)format),
+    (file, "Result = %d\n", (int)result))
+
+QUERY(long, sample_buffer_ready, (SAMPLE *sample), (sample),
+    (file, "AIL_sample_buffer_ready(0x%X)\n", (unsigned)sample),
+    (file, "Result = %d\n", (int)result))
+
+COMMAND(load_sample_buffer, (SAMPLE *sample, unsigned buffer, void *data, unsigned long length),
+    (sample, buffer, data, length),
+    (file, "AIL_load_sample_buffer(0x%X,%u,0x%X,%u)\n",
+           (unsigned)sample, buffer, (unsigned)data, (unsigned)length))
+
+COMMAND(set_sample_position, (SAMPLE *sample, unsigned long position), (sample, position),
+    (file, "AIL_set_sample_position(0x%X,%u)\n", (unsigned)sample, (unsigned)position))
+
+QUERY(unsigned long, sample_position, (SAMPLE *sample), (sample),
+    (file, "AIL_sample_position(0x%X)\n", (unsigned)sample),
+    (file, "Result = %u\n", (unsigned)result))
+
+QUERY(void *, register_SOB_callback, (SAMPLE *sample, void *callback), (sample, callback),
+    (file, "AIL_register_SOB_callback(0x%X,0x%X)\n", (unsigned)sample, (unsigned)callback),
+    (file, "Result = 0x%X\n", (unsigned)result))
+
+QUERY(void *, register_EOB_callback, (SAMPLE *sample, void *callback), (sample, callback),
+    (file, "AIL_register_EOB_callback(0x%X,0x%X)\n", (unsigned)sample, (unsigned)callback),
+    (file, "Result = 0x%X\n", (unsigned)result))
+
+QUERY(void *, register_EOS_callback, (SAMPLE *sample, void *callback), (sample, callback),
+    (file, "AIL_register_EOS_callback(0x%X,0x%X)\n", (unsigned)sample, (unsigned)callback),
+    (file, "Result = 0x%X\n", (unsigned)result))
+
+QUERY(EOS_CB, register_EOF_callback, (SAMPLE *sample, EOS_CB callback), (sample, callback),
+    (file, "AIL_register_EOF_callback(0x%X,0x%X)\n", (unsigned)sample, (unsigned)callback),
+    (file, "Result = 0x%X\n", (unsigned)result))
+
+COMMAND(set_sample_user_data, (SAMPLE *sample, unsigned int index, long value),
+    (sample, index, value),
+    (file, "AIL_set_sample_user_data(0x%X,%u,%d)\n", (unsigned)sample, (unsigned)index, (int)value))
+
+QUERY(long, sample_user_data, (SAMPLE *sample, unsigned int index), (sample, index),
+    (file, "AIL_sample_user_data(0x%X,%u)\n", (unsigned)sample, (unsigned)index),
+    (file, "Result = %d\n", (int)result))
+
+QUERY(int, active_sample_count, (DIG_DRIVER *dig), (dig),
+    (file, "AIL_active_sample_count(0x%X)\n", (unsigned)dig),
+    (file, "Result = %d\n", result))
+
+/* XMIDI playback, timbres and channel services. */
+QUERY(MDI_DRIVER *, install_MDI_INI, (void), (),
+    (file, "AIL_install_MDI_INI()\n"),
+    (file, "Result = 0x%X\n", (unsigned)result))
+
+QUERY(MDI_DRIVER *, install_MDI_driver_file, (char *filename, void *io), (filename, io),
+    (file, "AIL_install_MDI_driver_file(%s,0x%X)\n", filename, (unsigned)io),
+    (file, "Result = 0x%X\n", (unsigned)result))
+
+COMMAND(uninstall_MDI_driver, (MDI_DRIVER *mdi), (mdi),
+    (file, "AIL_uninstall_MDI_driver(0x%X)\n", (unsigned)mdi))
+
+QUERY(SEQUENCE *, allocate_sequence_handle, (MDI_DRIVER *mdi), (mdi),
+    (file, "AIL_allocate_sequence_handle(0x%X)\n", (unsigned)mdi),
+    (file, "Result = 0x%X\n", (unsigned)result))
+
+COMMAND(release_sequence_handle, (SEQUENCE *seq), (seq),
+    (file, "AIL_release_sequence_handle(0x%X)\n", (unsigned)seq))
+
+QUERY(int, init_sequence, (SEQUENCE *seq, void *image, int number), (seq, image, number),
+    (file, "AIL_init_sequence(0x%X,0x%X,%d)\n", (unsigned)seq, (unsigned)image, number),
+    (file, "Result = %d\n", result))
+
+COMMAND(start_sequence, (SEQUENCE *seq), (seq),
+    (file, "AIL_start_sequence(0x%X)\n", (unsigned)seq))
+
+COMMAND(stop_sequence, (SEQUENCE *seq), (seq),
+    (file, "AIL_stop_sequence(0x%X)\n", (unsigned)seq))
+
+COMMAND(resume_sequence, (SEQUENCE *seq), (seq),
+    (file, "AIL_resume_sequence(0x%X)\n", (unsigned)seq))
+
+COMMAND(end_sequence, (SEQUENCE *seq), (seq),
+    (file, "AIL_end_sequence(0x%X)\n", (unsigned)seq))
+
+COMMAND(set_sequence_tempo, (SEQUENCE *seq, long percent, long milliseconds),
+    (seq, percent, milliseconds),
+    (file, "AIL_set_sequence_tempo(0x%X,%d,%d)\n", (unsigned)seq, (int)percent, (int)milliseconds))
+
+COMMAND(set_sequence_volume, (SEQUENCE *seq, long volume, long milliseconds),
+    (seq, volume, milliseconds),
+    (file, "AIL_set_sequence_volume(0x%X,%d,%d)\n", (unsigned)seq, (int)volume, (int)milliseconds))
+
+COMMAND(set_sequence_loop_count, (SEQUENCE *seq, long count), (seq, count),
+    (file, "AIL_set_sequence_loop_count(0x%X,%d)\n", (unsigned)seq, (int)count))
+
+QUERY(unsigned long, sequence_status, (SEQUENCE *seq), (seq),
+    (file, "AIL_sequence_status(0x%X)\n", (unsigned)seq),
+    (file, "Result = %u\n", (unsigned)result))
+
+QUERY(long, sequence_tempo, (SEQUENCE *seq), (seq),
+    (file, "AIL_sequence_tempo(0x%X)\n", (unsigned)seq),
+    (file, "Result = %d\n", (int)result))
+
+QUERY(long, sequence_volume, (SEQUENCE *seq), (seq),
+    (file, "AIL_sequence_volume(0x%X)\n", (unsigned)seq),
+    (file, "Result = %d\n", (int)result))
+
+QUERY(long, sequence_loop_count, (SEQUENCE *seq), (seq),
+    (file, "AIL_sequence_loop_count(0x%X)\n", (unsigned)seq),
+    (file, "Result = %d\n", (int)result))
+
+QUERY(MDI_DRIVER *, install_MDI_driver_image, (void *image, unsigned long size, void *io),
+    (image, size, io),
+    (file, "AIL_install_MDI_driver_image(0x%X,%u,0x%X)\n",
+           (unsigned)image, (unsigned)size, (unsigned)io),
+    (file, "Result = 0x%X\n", (unsigned)result))
+
+COMMAND(set_GTL_filename_prefix, (const char *prefix), (prefix),
+    (file, "AIL_set_GTL_filename_prefix(%s)\n", prefix))
+
+QUERY(long, timbre_status, (MDI_DRIVER *mdi, long bank, long patch), (mdi, bank, patch),
+    (file, "AIL_timbre_status(0x%X,%d,%d)\n", (unsigned)mdi, (int)bank, (int)patch),
+    (file, "Result = %d\n", (int)result))
+
+QUERY(long, install_timbre, (MDI_DRIVER *mdi, long bank, long patch), (mdi, bank, patch),
+    (file, "AIL_install_timbre(0x%X,%d,%d)\n", (unsigned)mdi, (int)bank, (int)patch),
+    (file, "Result = %d\n", (int)result))
+
+/* Both protection calls discard the service result. */
+DISCARD(long, protect_timbre, (MDI_DRIVER *mdi, long bank, long patch), (mdi, bank, patch),
+    (file, "AIL_protect_timbre(0x%X,%d,%d)\n", (unsigned)mdi, (int)bank, (int)patch))
+
+DISCARD(long, unprotect_timbre, (MDI_DRIVER *mdi, long bank, long patch), (mdi, bank, patch),
+    (file, "AIL_unprotect_timbre(0x%X,%d,%d)\n", (unsigned)mdi, (int)bank, (int)patch))
+
+QUERY(int, active_sequence_count, (MDI_DRIVER *mdi), (mdi),
+    (file, "AIL_active_sequence_count(0x%X)\n", (unsigned)mdi),
+    (file, "Result = %d\n", result))
+
+QUERY(long, controller_value, (SEQUENCE *seq, long channel, long controller),
+    (seq, channel, controller),
+    (file, "AIL_controller_value(0x%X,%d,%d)\n", (unsigned)seq, (int)channel, (int)controller),
+    (file, "Result = %d\n", (int)result))
+
+QUERY(long, channel_notes, (SEQUENCE *seq, long channel), (seq, channel),
+    (file, "AIL_channel_notes(0x%X,%d)\n", (unsigned)seq, (int)channel),
+    (file, "Result = %d\n", (int)result))
+
+extern void __cdecl AIL_API_sequence_position(SEQUENCE *seq, long *beat, long *measure);
+
+/* Trace mode needs both output pointers. Log the measure first and
+ * convert both zero-based counters to one-based display values. */
+void __cdecl AIL_sequence_position(SEQUENCE *seq, long *beat, long *measure) {
+
+    if (START_DEBUG())
+        fprintf(file, "AIL_sequence_position(0x%X,0x%X,0x%X)\n",
+                (unsigned)seq, (unsigned)beat, (unsigned)measure);
+    AIL_API_sequence_position(seq, beat, measure);
+    if (TRACE_ENABLED()) {
+        INDENT_RESULT();
+        fprintf(file, "Result = %d:%d\n", (int)(*measure + 1), (int)(*beat + 1));
+    }
+    indent--;
+}
+
+COMMAND(branch_index, (SEQUENCE *seq, long marker), (seq, marker),
+    (file, "AIL_branch_index(0x%X,%u)\n", (unsigned)seq, (unsigned)marker))
+
+QUERY(void *, register_prefix_callback, (SEQUENCE *seq, void *callback), (seq, callback),
+    (file, "AIL_register_prefix_callback(0x%X,0x%X)\n", (unsigned)seq, (unsigned)callback),
+    (file, "Result = 0x%X\n", (unsigned)result))
+
+QUERY(void *, register_trigger_callback, (SEQUENCE *seq, void *callback), (seq, callback),
+    (file, "AIL_register_trigger_callback(0x%X,0x%X)\n", (unsigned)seq, (unsigned)callback),
+    (file, "Result = 0x%X\n", (unsigned)result))
+
+QUERY(void *, register_sequence_callback, (SEQUENCE *seq, void *callback), (seq, callback),
+    (file, "AIL_register_sequence_callback(0x%X,0x%X)\n", (unsigned)seq, (unsigned)callback),
+    (file, "Result = 0x%X\n", (unsigned)result))
+
+QUERY(EventTrap, register_event_callback, (MDI_DRIVER *mdi, EventTrap callback), (mdi, callback),
+    (file, "AIL_register_event_callback(0x%X,0x%X)\n", (unsigned)mdi, (unsigned)callback),
+    (file, "Result = 0x%X\n", (unsigned)result))
+
+QUERY(TimbreTrap, register_timbre_callback, (MDI_DRIVER *mdi, TimbreTrap callback), (mdi, callback),
+    (file, "AIL_register_timbre_callback(0x%X,0x%X)\n", (unsigned)mdi, (unsigned)callback),
+    (file, "Result = 0x%X\n", (unsigned)result))
+
+COMMAND(set_sequence_user_data, (SEQUENCE *seq, unsigned int index, long value),
+    (seq, index, value),
+    (file, "AIL_set_sequence_user_data(0x%X,%u,%d)\n", (unsigned)seq, (unsigned)index, (int)value))
+
+QUERY(long, sequence_user_data, (SEQUENCE *seq, unsigned int index), (seq, index),
+    (file, "AIL_sequence_user_data(0x%X,%u)\n", (unsigned)seq, (unsigned)index),
+    (file, "Result = %d\n", (int)result))
+
+COMMAND(register_ICA_array, (SEQUENCE *seq, unsigned char *array), (seq, array),
+    (file, "AIL_register_ICA_array(0x%X,0x%X)\n", (unsigned)seq, (unsigned)array))
+
+QUERY(long, lock_channel, (MDI_DRIVER *mdi), (mdi),
+    (file, "AIL_lock_channel(0x%X)\n", (unsigned)mdi),
+    (file, "Result = %d\n", (int)result))
+
+COMMAND(release_channel, (MDI_DRIVER *mdi, long channel), (mdi, channel),
+    (file, "AIL_release_channel(0x%X,%d)\n", (unsigned)mdi, (int)channel))
+
+COMMAND(map_sequence_channel, (SEQUENCE *seq, int seq_channel, int new_channel),
+    (seq, seq_channel, new_channel),
+    (file, "AIL_map_sequence_channel(0x%X,%d,%d)\n", (unsigned)seq, seq_channel, new_channel))
+
+QUERY(long, true_sequence_channel, (SEQUENCE *seq, int seq_channel), (seq, seq_channel),
+    (file, "AIL_true_sequence_channel(0x%X,%d)\n", (unsigned)seq, seq_channel),
+    (file, "Result = %d\n", (int)result))
+
+COMMAND(send_channel_voice_message,
+    (MDI_DRIVER *mdi, SEQUENCE *seq, long status, long data1, long data2),
+    (mdi, seq, status, data1, data2),
+    (file, "AIL_send_channel_voice_message(0x%X,0x%X,0x%X,0x%X,0x%X)\n",
+           (unsigned)mdi, (unsigned)seq, (unsigned)status, (unsigned)data1, (unsigned)data2))
+
+COMMAND(send_sysex_message, (MDI_DRIVER *mdi, unsigned char *message), (mdi, message),
+    (file, "AIL_send_sysex_message(0x%X,0x%X)\n", (unsigned)mdi, (unsigned)message))
+
+QUERY(void *, create_wave_synthesizer, (DIG_DRIVER *dig, MDI_DRIVER *mdi, void *library, int voices),
+    (dig, mdi, library, voices),
+    (file, "AIL_create_wave_synthesizer(0x%X,0x%X,0x%X,%d)\n",
+           (unsigned)dig, (unsigned)mdi, (unsigned)library, voices),
+    (file, "Result = 0x%X\n", (unsigned)result))
+
+COMMAND(destroy_wave_synthesizer, (void *synth), (synth),
+    (file, "AIL_destroy_wave_synthesizer(0x%X)\n", (unsigned)synth))
 
 void AILDEBUG_end(void) {
     if (locked) {

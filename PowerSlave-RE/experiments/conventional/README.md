@@ -1,6 +1,6 @@
 # Conventional Watcom build
 
-The [makefile](makefile) builds thirty-five DOS/4G targets.
+The [makefile](makefile) builds thirty-six DOS/4G targets.
 WCC386 and Turbo Assembler produce relocatable OMF objects. WLINK uses ordered
 response files to place them and emit the LE fixups. The build uses
 only source, the historical tools and the vendor runtime for the
@@ -18,7 +18,8 @@ the default for all three releases.
 | [Build rasterizer](#build-rasterizer) | 3,317 | 225 |
 | [Sequence renderer](frames.lnk), excluding angle routines | 1,770 | 112 |
 | [XMIDI driver](xmidi.lnk) | 6,589 | 50 |
-| Shared subtotal | 52,376 | 1,859 |
+| [Miles tracing and sample service](ailtrace.lnk), excluding XMIDI | 22,262 | 1,230 |
+| Shared subtotal | 74,638 | 3,089 |
 | [PowerSlave ports](engine.lnk) | 33 | 0 |
 | [Exhumed ports](engine_e.lnk) | 29 | 0 |
 | [Retail bubbles](bubbles.lnk) | 1,278 | 81 |
@@ -47,9 +48,9 @@ the default for all three releases.
 | [September CD audio](cdsept.lnk) | 3,884 | 185 |
 | [Retail map](automap.lnk) | 2,133 | 71 |
 | [September map](mapsept.lnk) | 2,172 | 71 |
-| **US retail** | **92,621** | **3,485** |
-| **Exhumed retail** | **93,645** | **3,510** |
-| **September release** | **92,878** | **3,481** |
+| **US retail** | **114,883** | **4,715** |
+| **Exhumed retail** | **115,907** | **4,740** |
+| **September release** | **115,140** | **4,711** |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -84,10 +85,11 @@ files listed in [tools.json](tools.json) by basename, except for
 | `replay.exe` | `record.c`, `record.h`, `save.c`, `save.h`, `build95.h` | [replay.lnk](replay.lnk), [rtest.c](rtest.c), `H\stdio.h`, `clib3r.lib` |
 | `color.exe` | `rgb.c`, `rgb.h` | [color.lnk](color.lnk), [coltest.c](coltest.c), `H\conio.h`, `H\stddef.h`, `H\stdio.h`, `clib3r.lib` |
 | `hmi.exe` | `ipx.c`, `ipx_mono.c`, `vinit.c`, `vdata.c`, `profile.c`, `netbios.c`, `netnow.c`, `hmiini.h`, `hminet.h`, `hmiregs.h`, `hmisos.h` | [hmi.lnk](hmi.lnk), [hmitest.c](hmitest.c), [netasm.asm](netasm.asm), `H\dos.h`, `H\i86.h`, `H\stdio.h`, `clib3r.lib`, Turbo Assembler 3.1 `TASM.EXE` |
-| `xmidi.exe` | `ailxmidi.c`, `ailxmidi.h` | [xmidi.lnk](xmidi.lnk), [xmitest.c](xmitest.c), `H\stdlib.h`, `H\string.h`, `clib3r.lib` |
+| `xmidi.exe` | `ailxmidi.c`, `ailxmidi.h`, `aildefs.h` | [xmidi.lnk](xmidi.lnk), [xmitest.c](xmitest.c), `H\stdlib.h`, `H\string.h`, `clib3r.lib` |
+| `ailtrace.exe` | `aildebug.c`, `ailss.c`, `ailxmidi.c`, `aildefs.h`, `ailss.h`, `ailxmidi.h` | [ailtrace.lnk](ailtrace.lnk), [atrtest.c](atrtest.c), `H\stdio.h`, `H\stdlib.h`, `H\string.h`, `H\time.h`, `clib3r.lib` |
 
 Copy the [verified vendor library](../../docs/RUNTIME-CONST-ALIGNMENT.md#archived-declarations-and-complete-contents)
-as `clib3r.lib` for the thirty-four runnable targets. Copy their Watcom 10.0 GA
+as `clib3r.lib` for the thirty-five runnable targets. Copy their Watcom 10.0 GA
 headers and the assembler for the engine and HMI targets by basename. Mount the isolated directory as drive
 C in [DOSBox Staging](../../docs/RESTORATION-WORKFLOW.md#compiler-environment).
 Run the desired WMAKE command after setting the environment.
@@ -131,6 +133,7 @@ wmake -h replay.exe
 wmake -h color.exe
 wmake -h hmi.exe
 wmake -h xmidi.exe
+wmake -h ailtrace.exe
 ```
 
 ## Check from the host
@@ -181,6 +184,7 @@ python -B tools/check_replay_link.py --build "work/replay-$fresh" --watcom $watc
 python -B tools/check_color_link.py --build "work/color-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_hmi_link.py --build "work/hmi-$fresh" --watcom $watcom --dosbox $dosbox --tasm $tasm --run-test
 python -B tools/check_xmidi_link.py --build "work/xmidi-$fresh" --watcom $watcom --dosbox $dosbox --run-test
+python -B tools/check_ailtrace_link.py --build "work/ailtrace-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 ```
 
 Omit `--run-test` for build and comparison only. With it, the
@@ -535,6 +539,22 @@ limits, marker selection and color. A rotated wall distinguishes separate
 fixed-point shifts from a shift after adding the products. No test
 selects a graphics mode or reads game data.
 
+### Miles audio tracing
+
+The [checker](../../tools/check_ailtrace_link.py) verifies the complete
+[trace module](../../src/c/aildebug.c), 635 calls, four tail jumps and
+1,195 native LE records. The 36 selected [sample functions](../../src/c/ailss.c)
+add 2,125 instruction bytes, 54 calls and 35 records. The sample object
+also contains an uncredited user-data getter. The checker verifies
+[XMIDI](#xmidi-driver) again in this layout. The table counts it once.
+
+The [offline test](atrtest.c) starts with tracing off, exercises empty
+and nonempty sample buffers, then enables tracing and drives the timer
+through 360,123 ticks. It checks one nested call, suppression of background
+calls, both INI outcomes and a sequence position. It uses memory-backed
+drivers and rejects unexpected device operations. The host checks the
+entire trace in order, including the repeated sample and INI addresses.
+
 ### XMIDI driver
 
 The [checker](../../tools/check_xmidi_link.py) verifies the 58 public
@@ -542,7 +562,10 @@ functions in the [source object](../../src/c/ailxmidi.c), their lock
 boundaries, all 102 calls and 50 native LE records. Matching excludes
 375 alignment bytes. Keep the [LF checkout](../../.gitattributes) for
 the source, header and test. Watcom 10.0 GA can leave different bytes
-between string constants when compiled with CRLF.
+between string constants when compiled with CRLF. With the
+[shared types](../../src/c/aildefs.h), Watcom emits zeros at CONST
+offsets 37–39 and 65–67 in `ailxmidi.obj`. These two gaps account for
+all six changed bytes in the XMIDI test image and earn no credit.
 
 The [driver test](xmitest.c) supplies two in-memory handles, a mock
 device header and a 512-byte queue. It checks lock and unlock ranges,
@@ -637,7 +660,7 @@ The tests pin the complete new files, including padding. Keep the
 
 ## Runtime and layout
 
-The thirty-four standalone tests link Watcom's `clib3r.lib` conventionally.
+The thirty-five standalone tests link Watcom's `clib3r.lib` conventionally.
 The CRT supplies `_cstart_` and a 4 KiB stack. Only the matching instructions
 in the first table receive credit. The [full builds](../../docs/C-RESTORATION-PROGRESS.md#measured-coverage)
 consume no precompiled code.
@@ -678,13 +701,14 @@ consume no precompiled code.
 | `color.exe` | 7,331 | 827 | 447 | 6,057 |
 | `hmi.exe` | 28,835 | 16,189 | 624 | 12,022 |
 | `xmidi.exe` | 17,564 | 6,964 | 4,299 | 6,301 |
+| `ailtrace.exe` | 49,027 | 29,461 | 2,644 | 16,922 |
 
 The [shared verifier](../../tools/wlink_verification.py) compares OMF
 contributions with the map, checks symbolic call destinations and validates
 the LE sites, classes, widths, targets and signed addends. Compact DGROUP
 placements can shorten the stored target field to 16 bits. The relocated
 operand is still 32 bits. The C verifier independently checks each release's
-original field widths and addresses. All thirty-five targets use two LE objects.
+original field widths and addresses. All thirty-six targets use two LE objects.
 The full releases require three, including the real-mode handler.
 
 Independent fresh builds reproduced these complete files. OMF dependency
@@ -726,4 +750,5 @@ timestamps and record checksums can vary.
 | `replay.exe` | 30,664 | `be2f1e0109ef135084e9db30eea49d6630e3a4c5d8f01ce1d7d9a442e368e8f7` |
 | `color.exe` | 21,890 | `b14ef2afe1df0a23c4aba585ae1306e100965b0efbfb75568c19f3d6f52d4649` |
 | `hmi.exe` | 50,794 | `e2c869d08293ac0bd40ed01e1abe616446ff3597baa530920548185ed5d69ecf` |
-| `xmidi.exe` | 39,494 | `a19ae2066483fc6d30cb3fc21b141533639831e2741f1c9be03048815f1a6bdd` |
+| `xmidi.exe` | 39,494 | `b05449c4877687260b8e5946c615bc7ef67499e684f9b82e2581eb751f73dd9c` |
+| `ailtrace.exe` | 80,362 | `2b3a04b9d52c669ebb08ee7688f7624328153f67bb25a4fcca88939f50a3c523` |

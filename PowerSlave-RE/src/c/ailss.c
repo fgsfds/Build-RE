@@ -1,69 +1,10 @@
 #include <string.h>
 #pragma intrinsic(strcpy)
 
-typedef struct _DIG_DRIVER DIG_DRIVER;
-
-typedef struct {
-    short AX, BX, CX, DX, SI, DI;
-} VDI_CALL;
-
-typedef struct {
-    char device_name[128];
-    char driver_name[128];
-    unsigned char IO[24];
-} AIL_INI;
-
-typedef struct {
-    DIG_DRIVER *driver;
-    unsigned long status;
-    void *start[2];
-    unsigned long len[2];
-    unsigned long pos[2];
-    unsigned long done[2];
-    long current_buffer;
-    long loop_count;
-    long loop_start;
-    long format;
-    unsigned long flags;
-    long playback_rate;
-    long volume;
-    long pan;
-    unsigned char pad1[12];
-    int playing;
-    unsigned char pad2[0x7f0];
-    void *SOB;
-    void *EOB;
-    void *EOS;
-    long user_data[8];
-    unsigned long system_data[8];
-} SAMPLE;
-
-struct _DIG_DRIVER {
-    void *drvr;                  /* +0x00 */
-    unsigned char pad04[8];      /* +0x04 */
-    int timer;                   /* +0x0c */
-    long half_buffer_size;       /* +0x10 */
-    long DMA_rate;               /* +0x14 */
-    long hw_format;              /* +0x18 */
-    unsigned long pad1c;         /* +0x1c */
-    unsigned long DMA_seg;       /* +0x20 */
-    unsigned long DMA_sel;       /* +0x24 */
-    void *DMA_buf;               /* +0x28 */
-    unsigned char pad2c[0x10];   /* +0x2c */
-    long channels_per_sample;    /* +0x3c */
-    long bytes_per_channel;      /* +0x40 */
-    unsigned char pad44[8];      /* +0x44 */
-    unsigned long build_size;    /* +0x4c */
-    void *build_buffer;          /* +0x50 */
-    int playing;                 /* +0x54 */
-    int quiet;                   /* +0x58 */
-    SAMPLE *samples;             /* +0x5c */
-    int n_samples;               /* +0x60 */
-    unsigned char pad64[0x24];   /* +0x64..0x87 -> sizeof(DIG_DRIVER) == 0x88 */
-};
+#include "ailss.h"
 
 extern void __cdecl AIL_uninstall_driver(void *drvr);
-extern int __cdecl AIL_call_driver(void *drvr, int fn, void *in, void *out);
+extern long __cdecl AIL_call_driver(void *drvr, long fn, void *in, void *out);
 extern void __cdecl SS_build_amplitude_tables(SAMPLE *S);
 extern void * __cdecl AIL_install_driver(void *driver_image, unsigned long n_bytes);
 extern DIG_DRIVER * __cdecl SS_construct_DIG_driver(void *drvr, void *IO);
@@ -81,8 +22,8 @@ extern void __cdecl MEM_free_DOS(void *ptr, unsigned long seg, unsigned long sel
 extern void __cdecl MEM_free_lock(void *ptr, unsigned long size);
 extern void __cdecl AILSSA_flush_buffer(DIG_DRIVER *dig);
 extern void __cdecl AILSSA_DMA_copy(DIG_DRIVER *dig, int which);
-extern void __cdecl AIL_delay(int intervals);
-extern void __cdecl AIL_release_timer_handle(int timer);
+extern void __cdecl AIL_delay(long intervals);
+extern void __cdecl AIL_release_timer_handle(long timer);
 extern int AIL_preference[];
 
 void __cdecl SS_start_DIG_driver_playback(DIG_DRIVER *dig) {
@@ -366,6 +307,22 @@ DIG_DRIVER * __cdecl AIL_API_install_DIG_INI(void) {
         return 0;
     }
     return AIL_install_DIG_driver_file(INI.driver_name, &INI.IO);
+}
+
+/* Publishing an empty buffer marks end of data. Only the first
+ * nonempty refill restarts playback. */
+void __cdecl AIL_API_load_sample_buffer(SAMPLE *S, unsigned buffer, void *data, unsigned long length) {
+    if (!S)
+        return;
+
+    S->done[buffer] = length == 0;
+    S->pos[buffer] = 0;
+    S->len[buffer] = length;
+    S->start[buffer] = data;
+    if (length && S->status != 4) {
+        S->status = 4;
+        SS_start_DIG_driver_playback(S->driver);
+    }
 }
 
 long __cdecl AIL_API_sample_buffer_ready(SAMPLE *S) {

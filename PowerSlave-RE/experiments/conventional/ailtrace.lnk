@@ -1,0 +1,6 @@
+system dos4g
+name ailtrace.exe
+option map=ailtrace.map,verbose
+option nodefaultlibs
+file aildebug.obj,ailss.obj,ailxmidi.obj,atrtest.obj
+library clib3r.lib

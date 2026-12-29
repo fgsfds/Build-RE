@@ -9,27 +9,28 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 117,272 | 124,212 | 116,485 |
-| ASM to reconstruct | 313,971 | 311,239 | 309,599 |
+| Restored C | 136,896 | 143,836 | 136,109 |
+| ASM to reconstruct | 294,347 | 291,615 | 289,975 |
 | ASM to keep | 15,640 | 15,686 | 15,640 |
-| WMAKE / WLINK | 92,621 | 93,645 | 92,878 |
+| WMAKE / WLINK | 114,883 | 115,907 | 115,140 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **73.281% remains in assembly**
+Across all 1,339,744 instruction bytes, **68.887% remains in assembly**
 including inline code. The retained assembly total includes 1,344 inline bytes in
 each PowerSlave release and 1,390 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
-WMAKE / WLINK measures the overlapping share verified by the [thirty-five
+WMAKE / WLINK measures the overlapping share verified by the [thirty-six
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 3,485 for US retail, 3,510 for Exhumed
-and 3,481 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
+The native relocation counts are 4,715 for US retail, 4,740 for Exhumed
+and 4,711 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
 each have a separate program for every release. The bubble, calendar,
 engine, event, file, map, object, stream and text programs each cover two profiles.
 Shared modules count once per release, including the five MACT modules in
-the [settings tests](../experiments/conventional/README.md#dos-settings).
-Of the 279,144 bytes across the releases, 265,055 also count toward C.
+the [settings tests](../experiments/conventional/README.md#dos-settings)
+and the XMIDI driver in the [audio tests](#miles-audio-tracing).
+Of the 345,930 bytes across the releases, 331,841 also count toward C.
 The 14,089 remaining bytes comprise 9,951 bytes of retained Build
 rasterizer assembly, 639 bytes of HMI interrupt helpers,
 2,868 inline engine bytes, 366 inline map bytes, 213 bytes of DOS file services,
@@ -64,23 +65,23 @@ builds still use the assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) lists 137 units. It checks
-129 for each PowerSlave build and 136 for Exhumed. In all three releases,
-81 match as whole CODE modules. The retail input modules, September network
+The [C verifier](../tools/c_restoration.py) lists 152 units. It checks
+144 for each PowerSlave build and 151 for Exhumed. In all three releases,
+97 match as whole CODE modules. The retail input modules, September network
 module and both PowerSlave `strtod` modules also match in full.
 Exhumed additionally matches complete `prtf`, `efgfmt`, `gtctm`, `mktime`
 and eight more [floating-point units](#floating-point-runtime). That gives
-83 / 93 / 83 whole modules in US / EU / September order.
+99 / 109 / 99 whole modules in US / EU / September order.
 Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 119,568 | 445,051 | 117,272 |
-| Exhumed EU retail | 126,554 | 449,309 | 124,212 |
-| September 24 modified | 118,781 | 439,915 | 116,485 |
+| PowerSlave US retail | 139,204 | 445,051 | 136,896 |
+| Exhumed EU retail | 146,190 | 449,309 | 143,836 |
+| September 24 modified | 138,417 | 439,915 | 136,109 |
 
 The verifier counts the union of the matched spans. In each release
-952 bytes are tables or alignment. The [inline counts](#inline-assembly)
+964 bytes are tables or alignment. The [inline counts](#inline-assembly)
 vary by release. The README excludes both from C credit and includes
 instructions outside the primary CODE object in its denominator. Recompute
 the intersections when registrations change. Keep compiler hashes and per-unit
@@ -894,6 +895,23 @@ API. The first block type follows the 26-byte VOC header. Pan and pitch
 updates use the original clock, sine table and random-size helper. The
 behavior draws on [PCExhumed sound.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/sound.cpp)
 under [GPL version 2](../licenses/GPL-2.0.txt).
+
+### Miles audio tracing
+
+Watcom 10.0 GA with `/4r /s /bt=dos` matches all 114 entries and 20,137
+instruction bytes of the [Miles 3.02 trace module](../src/c/aildebug.c).
+Each release has 1,195 absolute sites. Page crossings bring the original
+LE record counts to 1,195 / 1,197 / 1,196. The verifier checks 253 references
+to 126 strings in 3,773 bytes, a four-byte lock flag and 68 bytes of private
+BSS. The three bytes after the strings are separate alignment.
+
+The [digital sample service](../src/c/ailss.c) matches 36 selected
+functions with `/4r /s /otexan /bt=dos`. Of the 2,328 bytes in those
+spans, 2,125 are instructions. A refill clears the selected buffer cursor.
+An empty buffer marks completion. A nonempty one resumes a stopped sample
+and starts the driver only if it is idle. The
+[offline test](../experiments/conventional/README.md#miles-audio-tracing)
+links these functions to the tracing and XMIDI modules.
 
 ### XMIDI driver
 

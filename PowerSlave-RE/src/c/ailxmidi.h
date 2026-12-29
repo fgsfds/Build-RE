@@ -1,7 +1,7 @@
 #ifndef PS_AILXMIDI_H
 #define PS_AILXMIDI_H
 
-typedef struct _SEQUENCE SEQUENCE;
+#include "aildefs.h"
 
 typedef struct {
     long program[16], bend_low[16], bend_high[16];
@@ -11,21 +11,12 @@ typedef struct {
     long sustain[16], reverb[16], chorus[16], data_entry[16];
 } ControllerLog;
 
-typedef long (__cdecl *EventTrap)(void *, SEQUENCE *, long, long, long);
-typedef long (__cdecl *TimbreTrap)(void *, long, long);
-
-typedef struct {
-    char device_name[128];
-    char driver_name[128];
-    unsigned char IO[24];
-} AIL_INI;
-
 typedef struct {
     unsigned char reserved[256];
     unsigned char messages[512];
 } DriverBuffers;
 
-typedef struct {
+struct _MDI_DRIVER {
     void *drvr;
     unsigned char pad0[4];
     DriverBuffers *dst;
@@ -45,7 +36,7 @@ typedef struct {
     long msg_cnt;
     long msg_size;
     unsigned char pad2[0x20];
-} MDI_DRIVER;
+};
 
 struct _SEQUENCE {
     MDI_DRIVER *driver;
@@ -86,24 +77,7 @@ struct _SEQUENCE {
     unsigned char pad7[0x20];
 };
 
-typedef struct {
-    short AX;
-    short BX;
-    short CX;
-    short DX;
-    short SI;
-    short DI;
-} VDI_CALL;
-
 #pragma pack(1)
-typedef struct {
-    short IO;
-    short IRQ;
-    short DMA_8_bit;
-    short DMA_16_bit;
-    long IO_reserved[4];
-} IO_PARMS;
-
 typedef struct {
     unsigned char pad[0xc];
     unsigned long factory_default;
