@@ -14,9 +14,9 @@ the default for all three releases.
 | [Recording and saves](replay.lnk) | 1,716 | 101 |
 | [RGB lookup](color.lnk) | 821 | 17 |
 | [HMI drivers and configuration](hmi.lnk) | 15,786 | 414 |
-| [Build routines](engine.lnk), excluding cache | 7,686 | 215 |
+| [Build routines](engine.lnk), excluding cache | 8,685 | 261 |
 | [Sequence renderer](frames.lnk), excluding angle routines | 1,770 | 112 |
-| Shared subtotal | 30,705 | 1,022 |
+| Shared subtotal | 31,704 | 1,068 |
 | [Retail events](events.lnk) | 4,586 | 283 |
 | [Retail input and network](packets.lnk), excluding recording | 1,552 | 95 |
 | [September events](evsept.lnk) | 4,440 | 275 |
@@ -31,9 +31,9 @@ the default for all three releases.
 | [September CD audio](cdsept.lnk) | 3,884 | 185 |
 | [Retail map](automap.lnk) | 2,133 | 71 |
 | [September map](mapsept.lnk) | 2,172 | 71 |
-| **US retail** | **62,547** | **2,355** |
-| **Exhumed retail** | **62,662** | **2,356** |
-| **September release** | **60,786** | **2,245** |
+| **US retail** | **63,546** | **2,401** |
+| **Exhumed retail** | **63,661** | **2,402** |
+| **September release** | **61,785** | **2,291** |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -158,9 +158,9 @@ With all arrays in one unit, Watcom 10 placed `cachelock` before
 `filehandle` despite reordering the declarations. Linking [the file slots](../../src/c/grpslot.c)
 first restores the original public offsets within the cache storage.
 
-The [engine checker](../../tools/check_engine_link.py) verifies all 41
+The [engine checker](../../tools/check_engine_link.py) verifies all 43
 entries in the current [engine object](../../src/c/engine.c), including
-55 calls and 215 absolute references. WLINK links the complete object
+55 calls and 261 absolute references. WLINK links the complete object
 with the actual cache and the [test driver](btest.c). Each routine also
 matches at its original offset in the larger DOS engine. The driver supplies
 test arrays, a sprite slot, tile loads and a timer. It checks square roots
@@ -171,7 +171,9 @@ of every column and observes the angle-table and aspect requests. VGA
 register writes and BIOS calls receive static verification only.
 
 The driver checks a ray with no clip lines, a rounded intersection and
-a crossing from the back. It creates a synthetic `tables.dat` in the
+a crossing from the back. It clips a diamond against all four sides and
+checks the order and coordinates of the eight output vertices. It also
+checks fully visible and fully rejected quads. It creates a synthetic `tables.dat` in the
 test directory, verifies the skipped block, angle endpoint, fonts,
 brightness and reciprocals, then checks the one-time initialization
 guard after removing the file. The square-root initialization callback
@@ -396,7 +398,7 @@ consume no precompiled code.
 | Image | CODE bytes | Source object bytes | Test driver | Runtime and layout |
 | --- | ---: | ---: | ---: | ---: |
 | `cache.exe` | 12,243 | 1,951 | 245 | 10,047 |
-| `engine.exe` | 23,412 | 9,637 | 3,142 | 10,633 |
+| `engine.exe` | 24,692 | 10,636 | 3,423 | 10,633 |
 | `events.exe` | 14,380 | 5,125 | 3,024 | 6,231 |
 | `evsept.exe` | 14,227 | 4,979 | 3,019 | 6,229 |
 | `packets.exe` | 14,239 | 2,189 | 2,403 | 9,647 |
@@ -431,7 +433,7 @@ timestamps and record checksums can vary.
 | --- | ---: | --- |
 | `numerics.exe` | 28,188 | `8b79fc38eb2adb4a63b58b53a7717709ee3780379320db20dcf5cccf228e3c5d` |
 | `cache.exe` | 26,778 | `b3af743c577992975cc0732267dc7205eceafa4898b7b86f0117a4bf72c161ed` |
-| `engine.exe` | 42,244 | `851b83aaf6985b23e8663cab0953270fd72c96a7756cb535b572213dcf5f8434` |
+| `engine.exe` | 46,852 | `7a081bc713da9cfba6bd8bb768824055f0f6fd94c5e63879f83f1585ee9af5c4` |
 | `events.exe` | 35,038 | `3cd0d38c7c801a435e4562cc4b3d7cbe9938a1b97132f54805233360e08f907e` |
 | `evsept.exe` | 35,070 | `b9da87d01430a5f832907ca014ae191ff1527060ed01d9771e36d8ce77bc54f0` |
 | `packets.exe` | 33,462 | `fec3abc16a0b334c9aed6d9bfce080f11a7f69cb52f47ca280b1057ecec6efce` |

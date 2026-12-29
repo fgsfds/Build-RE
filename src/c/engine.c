@@ -1092,3 +1092,135 @@ void loadtables(void) {
         tablesloaded = 1;
     }
 }
+
+/* Adapted from Fate-RE src/engine/setbrightness.c (3bfdc842).
+ * This version reads the global palette and selects the DAC grid in mode 6. */
+extern long curbrightness, ooption0;
+extern unsigned char *palookup[];
+extern unsigned char palette[768];
+
+void setbrightness(long level) {
+    long i, j, intensity, shade;
+    unsigned char *dest;
+
+    curbrightness = level & 255;
+    if (curbrightness < 0)
+        curbrightness = 0;
+    if (curbrightness > 15)
+        curbrightness = 15;
+
+    /* Mode 6 reduces the palette to sixteen shades before writing the DAC. */
+    if (ooption0 == 6) {
+        /* The final stride can pass the end of the 32 by 256 table. */
+        for (i = 0; i < 256; i++) {
+            intensity = palette[i * 3 + 1] + palette[i * 3] + palette[i * 3 + 2];
+            intensity >>= 1;
+            dest = palookup[0] + i;
+            for (j = 0; j < 32; j++) {
+                shade = ((31 - j) * intensity) >> 7;
+                if (shade > 15)
+                    shade = 15;
+                *dest = shade;
+                dest = (unsigned char *)((unsigned long)dest + 256);
+            }
+        }
+
+        /* Red steps across the grid. Blue changes once per row. */
+        koutp(0x3c8, 0);
+        for (j = 0; j < 16; j++)
+            for (i = 0; i < 16; i++) {
+                koutp(0x3c9, britable[curbrightness][i << 2]);
+                koutp(0x3c9, 0);
+                shade = j;
+                koutp(0x3c9, britable[curbrightness][shade << 2]);
+            }
+        return;
+    }
+
+    koutp(0x3c8, 0);
+    for (i = 0; i < 768; i++)
+        koutp(0x3c9, britable[curbrightness][palette[i]]);
+}
+
+/* Adapted from Fate-RE src/engine/clippoly4.c (3bfdc842). PowerSlave
+ * takes whole-pixel clipping bounds and walks the quad in 16.16. The
+ * original alternates the two vertex lists between the X and Y passes. */
+extern long rx1[], ry1[], rx2[], ry2[];
+
+/* The edge test uses the sign bit of a wrapping coordinate difference. */
+#define CLIP_DELTA(a, b) ((long)((unsigned long)(a) - (unsigned long)(b)))
+
+long clippoly4(long cx1, long cy1, long cx2, long cy2) {
+    long n, nn, z, zz, x, x1, x2, y, y1, y2, t;
+
+    cx1 = (unsigned long)cx1 << 16;
+    cy1 = (unsigned long)cy1 << 16;
+    cx2 = (unsigned long)cx2 << 16;
+    cy2 = (unsigned long)cy2 << 16;
+
+    nn = 0;
+    z = 0;
+    do {
+        zz = (z + 1) & 3;
+        x1 = rx1[z];
+        x2 = CLIP_DELTA(rx1[zz], x1);
+        if (cx1 <= x1 && x1 <= cx2) {
+            rx2[nn] = x1;
+            ry2[nn] = ry1[z];
+            nn++;
+        }
+
+        /* Visit both boundaries in the direction of the edge. */
+        if (x2 <= 0) x = cx2; else x = cx1;
+        t = CLIP_DELTA(x, x1);
+        if ((CLIP_DELTA(t, x2) ^ t) < 0) {
+            rx2[nn] = x;
+            ry2[nn] = (unsigned long)ry1[z] + scale(t, CLIP_DELTA(ry1[zz], ry1[z]), x2);
+            nn++;
+        }
+
+        if (x2 <= 0) x = cx1; else x = cx2;
+        t = CLIP_DELTA(x, x1);
+        if ((CLIP_DELTA(t, x2) ^ t) < 0) {
+            rx2[nn] = x;
+            ry2[nn] = (unsigned long)ry1[z] + scale(t, CLIP_DELTA(ry1[zz], ry1[z]), x2);
+            nn++;
+        }
+        z = zz;
+    } while (z != 0);
+    if (nn < 3) return 0;
+
+    n = 0;
+    z = 0;
+    do {
+        zz = z + 1;
+        if (zz == nn) zz = 0;
+        y1 = ry2[z];
+        y2 = CLIP_DELTA(ry2[zz], y1);
+        if (cy1 <= y1 && y1 <= cy2) {
+            ry1[n] = y1;
+            rx1[n] = rx2[z];
+            n++;
+        }
+
+        if (y2 <= 0) y = cy2; else y = cy1;
+        t = CLIP_DELTA(y, y1);
+        if ((CLIP_DELTA(t, y2) ^ t) < 0) {
+            ry1[n] = y;
+            rx1[n] = (unsigned long)rx2[z] + scale(t, CLIP_DELTA(rx2[zz], rx2[z]), y2);
+            n++;
+        }
+
+        if (y2 <= 0) y = cy1; else y = cy2;
+        t = CLIP_DELTA(y, y1);
+        if ((CLIP_DELTA(t, y2) ^ t) < 0) {
+            ry1[n] = y;
+            rx1[n] = (unsigned long)rx2[z] + scale(t, CLIP_DELTA(rx2[zz], rx2[z]), y2);
+            n++;
+        }
+        z = zz;
+    } while (z != 0);
+    return n;
+}
+
+#undef CLIP_DELTA

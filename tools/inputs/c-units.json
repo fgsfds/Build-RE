@@ -930,7 +930,9 @@
         "setxmode_",
         "raytrace_",
         "stereoblit_",
-        "loadtables_"
+        "loadtables_",
+        "setbrightness_",
+        "clippoly4_"
       ]
     },
     {

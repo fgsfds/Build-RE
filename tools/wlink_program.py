@@ -57,7 +57,7 @@ TESTS = {
     "cdsept": ("cdtest", "CD positions, offline state and track bounds passed",
                "83895892d2029cf6a6b0d789bf84dac672a9a5bbb615129b94230a9a87d6f885"),
     "engine": ("btest", "Build geometry, tiles and display passed",
-               "851b83aaf6985b23e8663cab0953270fd72c96a7756cb535b572213dcf5f8434"),
+               "7a081bc713da9cfba6bd8bb768824055f0f6fd94c5e63879f83f1585ee9af5c4"),
     "hmi": ("hmitest", "HMI configuration passed",
             "f425a7dc0316829859a9ec8aa813bfd69fbcd306e62ab942789553d3ce36701b"),
     "cache": ("ctest", "Cache wrap and locks passed",

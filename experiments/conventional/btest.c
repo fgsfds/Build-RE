@@ -24,6 +24,7 @@ extern int nextsectorneighborz(short, long, short, short);
 extern void dragpoint(short, long, long);
 extern int setsprite(short, long, long, long);
 extern int deletesprite(short);
+extern long clippoly4(long, long, long, long);
 extern int clipinsidebox(long, long, short, long);
 extern void addclipline(long, long, long, long, short);
 extern long allocatepermanenttile(short, long, long);
@@ -39,6 +40,7 @@ sectortype sector[2];
 walltype wall[8];
 spritetype sprite[4096];
 short numsectors, numwalls, clipnum, clipobjectval[1];
+long rx1[16], ry1[16], rx2[16], ry2[16];
 long clipx1[1], clipy1[1], clipx2[1], clipy2[1];
 short bunchfirst[2], bunchlast[2], p2[2], radarang[321];
 long xb1[2], xb2[2], numframes, totalclocklock;
@@ -46,6 +48,8 @@ volatile long totalclock;
 unsigned short sqrtable[2048];
 long stereopixelwidth, page, reciptable[1024];
 short sintable[2048];
+long curbrightness, ooption0;
+unsigned char *palookup[1], palette[768];
 unsigned char tablesloaded, britable[16][64];
 static int sqrtCalls;
 
@@ -136,6 +140,25 @@ static int geometry(void) {
     if (setsprite(0, 300, 50, 0) != -1 || sprite[0].sectnum != 1) return 7;
     dragpoint(1, 112, 4);
     if (wall[4].x != 112 || wall[4].y != 4) return 8;
+    return 0;
+}
+
+/* A diamond crossing all four edges. Both passes must interpolate in
+ * 16.16 and preserve winding, including the edge back to vertex zero. */
+static int clipquad(void) {
+    static const short xs[] = {0, 2, 6, 8, 8, 6, 2, 0};
+    static const short ys[] = {2, 0, 0, 2, 6, 8, 8, 6};
+    int i;
+
+    rx1[0] = -2L * 65536; ry1[0] = 4L << 16;
+    rx1[1] = 4L << 16;    ry1[1] = -2L * 65536;
+    rx1[2] = 10L << 16;   ry1[2] = 4L << 16;
+    rx1[3] = 4L << 16;    ry1[3] = 10L << 16;
+    if (clippoly4(11, 0, 19, 8) != 0) return 54;
+    if (clippoly4(-3, -3, 11, 11) != 4) return 55;
+    if (clippoly4(0, 0, 8, 8) != 8) return 56;
+    for (i = 0; i < 8; i++)
+        if (rx1[i] != (long)xs[i] << 16 || ry1[i] != (long)ys[i] << 16) return 57;
     return 0;
 }
 
@@ -260,6 +283,7 @@ int main(void) {
     getmousevalues(&dx, &dy, &buttons);
     if (dx || dy || buttons) return 34;
     if ((result = geometry()) != 0) return result;
+    if ((result = clipquad()) != 0) return result;
     if ((result = tiles()) != 0) return result;
     if ((result = display()) != 0) return result;
     if ((result = trace()) != 0) return result;
