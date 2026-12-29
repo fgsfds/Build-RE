@@ -60,6 +60,12 @@ class SharedReturns(unittest.TestCase):
         raw = OBJ[:4] + b"\x0f\x85" + pack("<i", -9) + OWNER[1:]
         proof = check(source, ref, raw)
         self.assertTrue(exits.compare(raw[3:], ref[5:], proof["caller_"]))
+        je = source.replace("jne common", "je common")
+        je_ref = ref.replace(b"\x0f\x85", b"\x0f\x84")
+        je_obj = raw.replace(b"\x0f\x85", b"\x0f\x84")
+        self.assertEqual(check(je, je_ref, je_obj)["caller_"][0][1], je_obj[4:10])
+        with self.assertRaises(ValueError):
+            check(je, je_ref, raw)
         for offset in (5, 6, 10):
             bad = bytearray(raw)
             bad[offset] ^= 1

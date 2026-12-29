@@ -131,25 +131,24 @@ def marker_options(name):
     return {"unique_ends": True}
 
 
-def diagnostic_sources(name, source, instrument):
-    """Mark each helper once, keeping every copy a complete translation unit."""
-    # Three marker bytes change the padding after WAD_AddFile. Use a
-    # four-byte pair to preserve the next public and all branch widths.
+def diagnostic_source(name, source, instrument):
+    """Mark every helper in one complete copy of the translation unit."""
     marked, count = instrument(source, **marker_options(name))
     if not count:
         raise ValueError(f"No measurable inline helpers in {name}")
-    if name != "engine.c":
-        return [marked]
+    return marked
 
-    # Instrumenting the port writes and screen fills together widens the
-    # short JE in qsetmode640350. Keep its exact encoding in both checks.
-    left, sep, rest = source.partition("#pragma aux setvmode ")
-    right = sep + rest
-    first, a = instrument(left, **marker_options(name))
-    second, b = instrument(right, **marker_options(name))
-    if not sep or not (a and b) or a + b != count:
-        raise ValueError("Incomplete engine helper partition")
-    return [first + right, left + second]
+
+def measured_ranges(name, review):
+    if review["mismatches"] or review["inline"]["split_prefixes"]:
+        raise ValueError(f"{name}: incomplete inline proof")
+    # Only the marked engine widens these two local loop branches.
+    expected = [("initksqrt_", 2, 6), ("squarerotatetile_", 2, 5)] if name == "engine.c" else []
+    widths = [(b["public"], b["original_size"], b["marked_size"])
+              for b in review.get("widened_branches", ())]
+    if widths != expected:
+        raise ValueError(f"{name}: unexpected diagnostic branch widths {widths}")
+    return review["inline"]["ranges"]
 
 
 def refresh(cr, scripts, build_dir, watcom, dosbox):
@@ -173,45 +172,32 @@ def refresh(cr, scripts, build_dir, watcom, dosbox):
                 raise ValueError(f"Unmeasured raw inline assembly in {path.name}")
             shutil.copyfile(path, scratch / path.name)
             units.append(unit)
-            shadows = []
-            for marked in diagnostic_sources(path.name, source, instrument):
-                name = f"m{len(units):05d}"
-                shadow = dict(unit, name=name, source=name + ".c")
-                (scratch / shadow["source"]).write_text(marked, encoding="ascii")
-                units.append(shadow)
-                shadows.append(name)
-            pairs.append((unit, shadows, source))
+            name = f"m{len(units):05d}"
+            shadow = dict(unit, name=name, source=name + ".c")
+            marked = diagnostic_source(path.name, source, instrument)
+            (scratch / shadow["source"]).write_text(marked, encoding="ascii")
+            units.append(shadow)
+            pairs.append((unit, name, source))
         objects = cr.compile_units(units, build_dir, watcom, dosbox, manifest, source_dir=scratch)
     result = {}
-    for unit, shadows, source in pairs:
+    for unit, name, source in pairs:
         for release, stem, define in cr.compile_targets_for_unit(unit):
             ordinary = objects[unit["name"], release].read_bytes()
+            marked = objects[name, release].read_bytes()
             if not has_inline_asm(source, define):
-                for name in shadows:
-                    marked = objects[name, release].read_bytes()
-                    if (code_layout(ordinary) != code_layout(marked)
-                            or cr.read_fixups(ordinary) != cr.read_fixups(marked)
-                            or cr.read_externals(ordinary) != cr.read_externals(marked)):
-                        raise ValueError(f"{stem}: unexpected active inline helper")
+                if (code_layout(ordinary) != code_layout(marked)
+                        or cr.read_fixups(ordinary) != cr.read_fixups(marked)
+                        or cr.read_externals(ordinary) != cr.read_externals(marked)):
+                    raise ValueError(f"{stem}: unexpected active inline helper")
                 continue
-            ranges = []
-            checks = set()
-            for name in shadows:
-                marked = objects[name, release].read_bytes()
-                review = review_branches(ordinary, marked, show_inline=True,
-                                         **marker_options(unit["source"]))
-                if review["mismatches"] or review["inline"]["split_prefixes"]:
-                    raise ValueError(f"{stem}: incomplete inline proof")
-                ranges.extend(review["inline"]["ranges"])
-                checks.add(review["checked_local_branches"])
-            if len(checks) != 1:
-                raise ValueError(f"{stem}: inconsistent branch coverage")
-            # All offsets refer to the same ordinary object. The certificate
-            # rejects overlaps, including duplicates from different copies.
-            result[stem] = certificate(source, ordinary, sorted(ranges))
+            options = marker_options(unit["source"])
+            if unit["source"] == "engine.c":
+                options["allow_widening"] = True
+            review = review_branches(ordinary, marked, show_inline=True, **options)
+            ranges = measured_ranges(unit["source"], review)
+            result[stem] = certificate(source, ordinary, ranges)
             size = sum(hi - lo for lo, hi in ranges)
-            print(f"{stem}: {size} inline bytes, {checks.pop()} local branches checked "
-                  f"across {len(shadows)} diagnostic build{'s' if len(shadows) != 1 else ''}")
+            print(f"{stem}: {size} inline bytes, {review['checked_local_branches']} local branches checked")
     return result
 
 

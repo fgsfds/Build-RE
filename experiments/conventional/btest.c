@@ -28,6 +28,11 @@ extern int deletesprite(short);
 extern void initspritelists(void);
 extern void rotatepoint(long, long, long, long, short, long *, long *);
 extern void clearallviews(unsigned long);
+extern void initksqrt(void);
+extern void squarerotatetile(short);
+extern long getceilzofslope(short, long, long);
+extern long getflorzofslope(short, long, long);
+extern long clipmove(long *, long *, long *, short *, long, long, long, long, long, unsigned char);
 extern long clippoly4(long, long, long, long);
 extern int clipinsidebox(long, long, short, long);
 extern void addclipline(long, long, long, long, short);
@@ -58,9 +63,10 @@ short sintable[2048];
 long curbrightness, ooption0;
 unsigned char *palookup[1], palette[768];
 unsigned char tablesloaded, britable[16][64];
-static int sqrtCalls;
-
-void initksqrt(void) { sqrtCalls++; }
+short radarang2[16], clipsectorlist[2], clipsectnum, hitwalls[4];
+long xyaspect, yxaspect, xdimenscale, xdimscale, horizycent;
+static long horizon[24], scaled[24];
+long *horizlookup, *horizlookup2;
 unsigned long randomseed;
 unsigned char moustat;
 short tilesizx[8], tilesizy[8];
@@ -74,10 +80,83 @@ short startumost[16], startdmost[16];
 
 static unsigned char arena[0x40010], pixels[16 * 8], loaded[8];
 static int timer, calls;
-static long angleWidth, aspectRatio;
 
-void makeradarang(long width) { angleWidth = width; }
-void setaspect(long aspect) { aspectRatio = aspect; }
+/* Supply only the collision inputs. clipmove and raytrace do the tracing
+ * and projection. This test wall leaves the projected point inside. */
+static int traces, nudges;
+
+void getcliplines(long x, long y, long z, long gx, long gy, short sector_id,
+                  long wall_gap, long ceiling_gap, long floor_gap, unsigned char mode) {
+    traces++;
+    if (x != 40 || y != 50 || z != 120 || sector_id != 0 ||
+        wall_gap != 1 || ceiling_gap != 2 || floor_gap != 3)
+        exit(82);
+    clipnum = 0;
+    clipsectnum = mode != 2;
+    clipsectorlist[0] = 0;
+    if (mode == 3) {
+        if (gx != 56 || gy != 18) exit(83);
+        addclipline(0, 32, 128, 32, 1209);
+    }
+}
+
+void keepaway(long *x, long *y, short line) {
+    if (line || *x != 56 || *y != 33) exit(84);
+    nudges++;
+}
+
+static int movement(void) {
+    long x, y, z = 120;
+    short s;
+
+    x = 40; y = 50; s = 0;
+    if (clipmove(&x, &y, &z, &s, 0, 0, 1, 2, 3, 1) || traces) return 85;
+    if (clipmove(&x, &y, &z, &s, -65536, 131072, 1, 2, 3, 1) ||
+        x != 36 || y != 58 || s != 0) return 86;
+    x = 40; y = 50;
+    if (clipmove(&x, &y, &z, &s, 128L << 14, 0, 1, 2, 3, 2) ||
+        x != 168 || y != 50 || s != 1) return 87;
+    x = 40; y = 50; s = 0;
+    if (clipmove(&x, &y, &z, &s, 16L << 14, -524288, 1, 2, 3, 3) != 1209 ||
+        x != 56 || y != 33 || s != 0 || z != 120 || traces != 3 || nudges != 1)
+        return 88;
+    return 0;
+}
+
+static int heights(void) {
+    sector[0].ceilingz = 1000;
+    sector[0].floorz = 4000;
+    if (getceilzofslope(0, 4, 7) != 1000 || getflorzofslope(0, 4, 7) != 4000) return 89;
+    sector[0].ceilingstat = sector[0].floorstat = 2;
+    sector[0].ceilingheinum = 128;
+    sector[0].floorheinum = -64;
+    /* Restore the horizontal baseline after the geometry test dragged it. */
+    wall[1].x = 128;
+    wall[1].y = 0;
+    if (getceilzofslope(0, 4, 7) != 1112 || getflorzofslope(0, 4, 7) != 3944)
+        return 90;
+    sector[0].ceilingstat = sector[0].floorstat = 0;
+    return 0;
+}
+
+static int transpose(void) {
+    unsigned char data[25];
+    int i;
+
+    for (i = 0; i < 25; ++i) data[i] = i;
+    tilesizx[7] = 5;
+    tilesizy[7] = 4;
+    waloff[7] = (long)data;
+    squarerotatetile(7);
+    for (i = 0; i < 25; ++i)
+        if (data[i] != i) return 91;
+    tilesizy[7] = 5;
+    squarerotatetile(7);
+    for (i = 0; i < 25; ++i)
+        if (data[i] != 5 * (i % 5) + i / 5) return 92;
+    waloff[7] = tilesizx[7] = tilesizy[7] = 0;
+    return 0;
+}
 
 static int sprite_lists(void) {
     int i;
@@ -216,15 +295,28 @@ static int display(void) {
     xdim = 16;
     ydim = 8;
     for (i = 0; i < 8; i++) ylookup[i] = i * 16;
+    horizlookup = horizon;
+    horizlookup2 = scaled;
+    horizycent = 12;
+    radarang[0] = 1234;
+    radarang[26] = 640;
+    radarang[27] = 832;
+    radarang2[12] = -1;
     setview(2, 1, 13, 7);
-    if (angleWidth != 12 || aspectRatio != 52428 || viewoffset != 18) return 41;
+    if (radarang2[0] != 19 || radarang2[1] != 11 || radarang2[12] != -1 ||
+        yxaspect != 52428 || xyaspect != 81921 || viewoffset != 18) return 41;
+    if (xdimenscale != 1966 || xdimscale != 2184560 ||
+        horizon[10] != -268435456 || horizon[12] != 268435456 ||
+        scaled[10] != 671080 || scaled[11] != 1342160 || scaled[12] != 671080)
+        return 93;
     if (xdimen != 12 || halfxdimen != 6 || ydimen != 7 || wx2 != (14L << 12)) return 42;
     for (i = 0; i < 16; i++) {
         if (startumost[i] != 1 || startdmost[i] != (i < 2 || i > 13 ? 0 : 8)) return 43;
     }
-    angleWidth = 0;
+    radarang2[0] = -1;
+    scaled[11] = -1;
     setview(1, 0, 12, 6);
-    if (angleWidth || startumost[1] || startdmost[12] != 7 || startdmost[13]) return 44;
+    if (radarang2[0] != -1 || scaled[11] != -1 || startumost[1] || startdmost[12] != 7 || startdmost[13]) return 44;
     clearallviews(9);
     clearview(3);
     if (timer || pixels[0]) return 21;
@@ -277,8 +369,9 @@ static int tables(void) {
     samples[9856] = 7;
     samples[sizeof(samples) - 1] = 9;
     if (write(file, samples, sizeof(samples)) != sizeof(samples) || close(file)) return 41;
+    sqrtable[1] = 0;
     loadtables();
-    if (remove("tables.dat") || !tablesloaded || sqrtCalls != 1) return 42;
+    if (remove("tables.dat") || !tablesloaded || sqrtable[1] != 1024) return 42;
     if (reciptable[0] != 0x7fffffff || reciptable[1] != 0x40000000 ||
         reciptable[1023] != 0x40000000 / 1023) return 43;
     /* The 386 masks the zero exponent's shift count to 24. */
@@ -288,8 +381,9 @@ static int tables(void) {
     if (sintable[0] != 17 || radarang[0] != 23 || radarang[319] != 31 ||
         radarang[320] != 16384) return 44;
     if (textfont[0] != 5 || smalltextfont[0] != 7 || britable[15][63] != 9) return 45;
+    sqrtable[1] = 17;
     loadtables();
-    if (sqrtCalls != 1) return 46;
+    if (sqrtable[1] != 17) return 46;
     return 0;
 }
 
@@ -475,9 +569,13 @@ int main(void) {
     numframes = totalclock = totalclocklock = 11;
     resettiming();
     if (numframes || totalclock || totalclocklock) return 31;
-    /* Only these entries are read. Exercise both table paths and negation. */
-    sqrtable[9] = 3 << 10;
-    sqrtable[1024] = 32U << 10;
+    /* Check every Q10 root against the midpoints between neighboring squares. */
+    initksqrt();
+    for (result = 0; result < 2048; ++result) {
+        long root = sqrtable[result];
+        long error = (unsigned long)root * root - ((unsigned long)result << 20);
+        if (error > root || error < -root) return 94;
+    }
     if (ksqrt(9) != 3 || ksqrt(-9) != 3 || ksqrt(4096) != 64) return 35;
     randomseed = 7;
     if (krand() != 148 || krand() != 3109) return 32;
@@ -489,6 +587,9 @@ int main(void) {
     if ((result = sprite_lists()) != 0) return result;
     if ((result = rotation()) != 0) return result;
     if ((result = geometry()) != 0) return result;
+    if ((result = movement()) != 0) return result;
+    if ((result = heights()) != 0) return result;
+    if ((result = transpose()) != 0) return result;
     if ((result = clipquad()) != 0) return result;
     if ((result = tiles()) != 0) return result;
     if ((result = display()) != 0) return result;

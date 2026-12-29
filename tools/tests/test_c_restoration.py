@@ -379,7 +379,7 @@ class CRestorationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 c_inline.certificate("original", obj, ranges)
 
-    def test_diagnostic_partition_preserves_c_and_marks_each_helper_once(self):
+    def test_single_diagnostic_preserves_c_and_marks_each_helper_once(self):
         first = '#pragma aux readpixel = "mov al,[edi]"\n'
         second = '#pragma aux setvmode = "int 10h"\n'
         body = 'void example(void) { setvmode(0x10); }\n'
@@ -388,14 +388,25 @@ class CRestorationTests(unittest.TestCase):
             self.assertTrue(unique_ends)
             return source.replace("aux ", "marked "), source.count("aux ")
 
-        sources = c_inline.diagnostic_sources("engine.c", first + second + body, instrument)
-        self.assertEqual(sources, [first.replace("aux ", "marked ") + second + body,
-                                   first + second.replace("aux ", "marked ") + body])
-        for partial in (first, second):
-            with self.assertRaisesRegex(ValueError, "partition"):
-                c_inline.diagnostic_sources("engine.c", partial, instrument)
-        self.assertEqual(c_inline.diagnostic_sources("other.c", first, instrument),
-                         [first.replace("aux ", "marked ")])
+        source = first + second + body
+        for name in ("engine.c", "other.c"):
+            self.assertEqual(c_inline.diagnostic_source(name, source, instrument),
+                             (first + second).replace("aux ", "marked ") + body)
+            with self.assertRaisesRegex(ValueError, "No measurable"):
+                c_inline.diagnostic_source(name, body, instrument)
+
+    def test_diagnostic_branch_widths_are_scoped_and_complete(self):
+        rows = [dict(public=name, original_size=2, marked_size=size)
+                for name, size in (("initksqrt_", 6), ("squarerotatetile_", 5))]
+        report = dict(widened_branches=rows, mismatches=[], inline=dict(ranges=[[2, 5]], split_prefixes=[]))
+        self.assertEqual(c_inline.measured_ranges("engine.c", report), [[2, 5]])
+        with self.assertRaises(ValueError):
+            c_inline.measured_ranges("other.c", report)
+        for bad in ([], rows[:1], rows[::-1], rows + rows, [dict(rows[0], marked_size=5), rows[1]]):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                c_inline.measured_ranges("engine.c", dict(report, widened_branches=bad))
+        with self.assertRaises(ValueError):
+            c_inline.measured_ranges("engine.c", dict(report, mismatches=[{}]))
 
     def test_inline_audit_keeps_port_intrinsics_separate_from_explicit_io(self):
         contract = ('#pragma aux port_word "outpw_";\n'

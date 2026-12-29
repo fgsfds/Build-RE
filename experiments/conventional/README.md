@@ -14,11 +14,11 @@ the default for all three releases.
 | [Recording and saves](replay.lnk) | 1,716 | 101 |
 | [RGB lookup](color.lnk) | 821 | 17 |
 | [HMI drivers and configuration](hmi.lnk) | 16,170 | 425 |
-| [Build C module](engine.lnk) | 12,109 | 444 |
+| [Build C module](engine.lnk) | 14,154 | 516 |
 | [Build rasterizer](#build-rasterizer) | 3,317 | 225 |
 | [Sequence renderer](frames.lnk), excluding angle routines | 1,770 | 112 |
 | [XMIDI driver](xmidi.lnk) | 6,589 | 50 |
-| Shared subtotal | 45,418 | 1,537 |
+| Shared subtotal | 47,463 | 1,609 |
 | [PowerSlave ports](engine.lnk) | 33 | 0 |
 | [Exhumed ports](engine_e.lnk) | 29 | 0 |
 | [Retail bubbles](bubbles.lnk) | 1,278 | 81 |
@@ -45,9 +45,9 @@ the default for all three releases.
 | [September CD audio](cdsept.lnk) | 3,884 | 185 |
 | [Retail map](automap.lnk) | 2,133 | 71 |
 | [September map](mapsept.lnk) | 2,172 | 71 |
-| **US retail** | **84,914** | **3,157** |
-| **Exhumed retail** | **85,922** | **3,182** |
-| **September release** | **85,171** | **3,153** |
+| **US retail** | **86,959** | **3,229** |
+| **Exhumed retail** | **87,967** | **3,254** |
+| **September release** | **87,216** | **3,225** |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -201,26 +201,33 @@ With all arrays in one unit, Watcom 10 placed `cachelock` before
 `filehandle` despite reordering the declarations. Linking [the file slots](../../src/c/grpslot.c)
 first restores the original public offsets within the cache storage.
 
-The [engine checker](../../tools/check_engine_link.py) verifies all 55
+The [engine checker](../../tools/check_engine_link.py) verifies all 62
 entries in the [engine object](../../src/c/engine.c), including
-66 calls and 444 absolute references. WLINK links the complete object
+71 calls and 515 absolute references. The operand in `makeradarang` at
+CODE offset 12,285 crosses the page boundary at 12,288. Its two records
+bring the total to 516. WLINK links the complete object
 with the cache, rasterizer, port library and [test driver](btest.c).
-WCC386 emits the thirteen [shared jumps](../../docs/C-RESTORATION-PROGRESS.md#shared-engine-returns)
+WCC386 emits the 23 [shared jumps](../../docs/C-RESTORATION-PROGRESS.md#shared-engine-returns)
 directly. The driver exercises the full 4,096-slot sprite lists, exhaustion,
 middle and head deletion, reuse of a free slot, negative rotation and
 rounding after two signed products. It also tests both the early exit
-and linear clear in `clearallviews`. It checks square roots
-with two table entries and three signed inputs. It also checks connected
-sectors, permanent tiles, cache invalidation, transparency, clipping and
-both font widths in a linear buffer. The viewport test checks the bounds
-of every column and observes the angle-table and aspect requests. VGA
-register writes and BIOS calls receive static verification only.
+and linear clear in `clearallviews`. It checks the rounding of all 2,048
+square roots and exercises both branches of the scaled lookup. Tile tests
+cover a nonsquare early return and a complete 5 by 5 transpose.
+
+The [movement and view tests](../../docs/C-RESTORATION-PROGRESS.md#sliding-movement-and-view-calculations)
+exercise zero movement, sector queues, fallback, wall sliding and signed
+slopes. The driver supplies a synthetic wall and checks the proposed point
+at the `keepaway` boundary. Neither `getcliplines` nor `keepaway` receives
+credit. The viewport tests check interpolated angles and reciprocal
+horizon values including the special center row and reuse on a second
+view. VGA register writes and BIOS calls receive static verification only.
 
 WLIB builds `rtport.lib` or `rtport_e.lib` from the three
 [port modules](../../docs/C-RESTORATION-PROGRESS.md#port-library-and-intrinsics).
 Both maps extract `outp`, `inp` and `outpw` in that order before the
 vendor runtime. The test checks `krecip` against the generated table.
-The cache begins at offset 12,125 in both engine links. Its 134 sites
+The cache begins at offset 14,170 in both engine links. Its 134 sites
 now need one record each. The subtotal counts the cache only once.
 
 The tile font test draws two synthetic glyphs from different rows
@@ -587,8 +594,8 @@ consume no precompiled code.
 | Image | CODE bytes | Source object bytes | Test driver | Runtime and layout |
 | --- | ---: | ---: | ---: | ---: |
 | `cache.exe` | 12,243 | 1,951 | 245 | 10,047 |
-| `engine.exe` | 35,759 | 17,550 | 7,598 | 10,611 |
-| `engine_e.exe` | 35,743 | 17,546 | 7,598 | 10,599 |
+| `engine.exe` | 39,119 | 19,595 | 8,927 | 10,597 |
+| `engine_e.exe` | 39,119 | 19,591 | 8,927 | 10,601 |
 | `bubbles.exe` | 9,107 | 1,278 | 1,778 | 6,051 |
 | `bubsept.exe` | 12,147 | 1,277 | 1,764 | 9,106 |
 | `events.exe` | 14,380 | 5,125 | 3,024 | 6,231 |
@@ -634,8 +641,8 @@ timestamps and record checksums can vary.
 | --- | ---: | --- |
 | `numerics.exe` | 28,188 | `8b79fc38eb2adb4a63b58b53a7717709ee3780379320db20dcf5cccf228e3c5d` |
 | `cache.exe` | 26,778 | `b3af743c577992975cc0732267dc7205eceafa4898b7b86f0117a4bf72c161ed` |
-| `engine.exe` | 60,188 | `de5c894cddcd84949ca1afec9b6b48409cae42b9e8388ef2887fb3f32e2c89bf` |
-| `engine_e.exe` | 60,188 | `bfa7b7e3e8933ad6ca276065172b4b876ac8c00ba1477ad5f2b2634a9cba2692` |
+| `engine.exe` | 65,308 | `5d7276c6c53cf132c2d3d2d900ab924ba68d7788945b22235756058df67df591` |
+| `engine_e.exe` | 65,308 | `1a6c0acab74d1231fbe846eb49dca3d094bc6c3b94f645a82bc2652a90c90168` |
 | `bubbles.exe` | 28,230 | `e329100a9d65b6668323c5536eb226336eca3a0515df70cc631b3942515ae91c` |
 | `bubsept.exe` | 28,274 | `7624c241138236c8f5f4e8cc9808b9d448b60e2cda9eccaf876b5826bd20bcd4` |
 | `events.exe` | 35,038 | `3cd0d38c7c801a435e4562cc4b3d7cbe9938a1b97132f54805233360e08f907e` |

@@ -1667,3 +1667,292 @@ void clearallviews(unsigned long color) {
     }
     faketimerhandler();
 }
+
+/* Adapted from Fate-RE (530a95c7) and Build ENGINE.C (88ffca1b).
+ * The short table stores square roots with ten fractional bits. */
+void initksqrt(void) {
+    unsigned long index, root, radicand;
+    /* Watcom keeps the prior estimate and the squared error in one register. */
+    long prior_or_error;
+
+    for (index = 0; index < 2048; ++index) {
+        root = 128;
+        radicand = index << 20;
+        /* Stop when consecutive integer Newton estimates differ by at most one. */
+        do {
+            prior_or_error = root;
+            root = (root + radicand / root) >> 1;
+        } while (prior_or_error - root + 1 > 2);
+
+        /* Compare neighboring squares using (root +/- 1)^2 - root^2. */
+        prior_or_error = root * root - radicand;
+        while (klabs(prior_or_error - 2 * root + 1) < klabs(prior_or_error)) {
+            prior_or_error += -(2 * root) + 1;
+            --root;
+        }
+        while (klabs(prior_or_error + 2 * root + 1) < klabs(prior_or_error)) {
+            prior_or_error += 2 * root + 1;
+            ++root;
+        }
+        sqrtable[index] = (unsigned short)root;
+    }
+}
+
+extern long mulscale16(long, long);
+#pragma aux mulscale16 = "imul ebx" "shrd eax,edx,16" \
+    parm nomemory [eax] [ebx] value [eax] modify exact [eax edx]
+
+extern short radarang2[];
+
+/* Interpolate the 320 angular intervals at the current view width. */
+void makeradarang(long width) {
+    long x, k, frac, pos, step;
+
+    step = divscale16(320, xdimen);
+    pos = 0;
+    for (x = 0; x < width; x++) {
+        frac = pos & 65535;
+        k = pos >> 16;
+        pos += step;
+        if (frac)
+            frac = mulscale16(radarang[k + 1] - radarang[k], frac);
+        radarang2[x] = (radarang[k] + frac) >> 6;
+    }
+}
+
+extern long divscale28(long x, long y);
+#pragma aux divscale28 = "mov edx,eax" "sar edx,31" "shld edx,eax,28" "shl eax,28" "idiv ebx" \
+    parm nomemory [eax] [ebx] value [eax] modify exact [eax edx]
+
+extern long xyaspect, yxaspect, xdimenscale, xdimscale;
+extern long horizycent, *horizlookup, *horizlookup2;
+extern long divscale32(long, long);
+#pragma aux divscale32 = "xor eax,eax" "idiv ebx" parm nomemory [edx] [ebx] value [eax] modify exact [eax edx]
+
+/* Rebuild the reciprocal horizon rows only when the ratio changes.
+ * The row just above the center has a separate upper limit. */
+void setaspect(long aspect) {
+    long old, i, scaleval;
+
+    old = xyaspect;
+    yxaspect = aspect;
+    xyaspect = divscale32(1, yxaspect);
+    xdimenscale = scale(xdimen, yxaspect, 320);
+    xdimscale = scale(320, xyaspect, xdimen);
+    if (xyaspect != old) {
+        scaleval = (unsigned long)xyaspect * 320;
+        horizlookup2[horizycent - 1] = divscale28(1L << 17, scaleval);
+        for (i = ydim * 3 - 1; i >= 0; --i) {
+            if (i != horizycent - 1) {
+                horizlookup[i] = divscale28(1, i - (horizycent - 1));
+                horizlookup2[i] = divscale16(klabs(horizlookup[i]), scaleval);
+            }
+        }
+    }
+}
+
+/* The inner loop exchanges two neighboring texels per iteration. */
+extern void swapchar(char *, char *);
+#pragma aux swapchar = "mov cl,[eax]" "mov ch,[ebx]" "mov [ebx],cl" "mov [eax],ch" \
+    parm [eax][ebx] modify exact [ecx]
+extern void swapchar2(char *, char *, long);
+#pragma aux swapchar2 = "add esi,ebx" "mov cx,[eax]" "mov dl,[ebx]" "mov [ebx],cl" \
+    "mov dh,[esi]" "mov [esi],ch" "mov [eax],dx" \
+    parm [eax][ebx][esi] modify exact [ecx edx esi]
+
+void squarerotatetile(short tile) {
+    long i, j, double_stride, width, height;
+    char *row, *column;
+
+    width = tilesizx[tile];
+    height = tilesizy[tile];
+    if (width == height) {
+        /* Walk back from the diagonal. An odd index needs one single swap
+           before the paired exchanges can transpose the remaining pixels. */
+        double_stride = width << 1;
+        for (i = width - 1; i >= 0; i--) {
+            row = (char *)(waloff[tile] + i * (width + 1));
+            column = row;
+            if (i & 1) {
+                row--;
+                column -= width;
+                swapchar(row, column);
+            }
+            for (j = (i >> 1) - 1; j >= 0; j--) {
+                row -= 2;
+                column -= double_stride;
+                swapchar2(row, column, width);
+            }
+        }
+    }
+}
+
+extern short clipsectnum, clipsectorlist[], hitwalls[];
+extern void keepaway(long *, long *, short);
+extern void getcliplines(long, long, long, long, long, short,
+                         long, long, long, unsigned char);
+
+extern long mulscale20(long, long);
+#pragma aux mulscale20 = "imul ebx" "shrd eax,edx,20" \
+    parm nomemory [eax] [ebx] value [eax] modify exact [eax edx]
+extern long divscale20(long x, long y);
+#pragma aux divscale20 = "mov edx,eax" "sar edx,31" "shld edx,eax,20" "shl eax,20" "idiv ebx" \
+    parm nomemory [eax] [ebx] value [eax] modify exact [eax edx]
+
+/* The three traces and corner test follow the Build collision loop.
+ * PowerSlave projects in Q20 and compares plain ceiling and floor heights.
+ * Use unsigned arithmetic where the 386 retains only the low 32 bits. */
+#define BOX_TRACES 3
+#define CLIP_DELTA(a, b) ((unsigned long)(a) - (unsigned long)(b))
+
+long clipmove(long *x, long *y, long *z, short *sectnum,
+              long xvect, long yvect, long walldist, long ceildist,
+              long flordist, unsigned char cliptype) {
+    long i, j, projection, distance;
+    long old_x, old_y, goalx, goaly, intx, inty, lx, ly, result;
+    short hitwall, count;
+
+    if ((xvect | yvect) == 0)
+        return 0;
+    result = 0;
+    old_x = xvect;
+    old_y = yvect;
+    goalx = (unsigned long)*x + (xvect >> 14);
+    goaly = (unsigned long)*y + (yvect >> 14);
+    getcliplines(*x, *y, *z, goalx, goaly, *sectnum,
+                 walldist, ceildist, flordist, cliptype);
+
+    count = BOX_TRACES;
+    do {
+        intx = goalx;
+        inty = goaly;
+        hitwall = raytrace(*x, *y, &intx, &inty);
+        if (hitwall >= 0) {
+            lx = CLIP_DELTA(clipx2[hitwall], clipx1[hitwall]);
+            ly = CLIP_DELTA(clipy2[hitwall], clipy1[hitwall]);
+            distance = (unsigned long)lx * lx + (unsigned long)ly * ly;
+            if (distance > 0) {
+                projection = CLIP_DELTA(goalx, intx) * lx + CLIP_DELTA(goaly, inty) * ly;
+                i = divscale20(projection, distance);
+                goalx = mulscale20(lx, i) + (unsigned long)intx;
+                goaly = mulscale20(ly, i) + (unsigned long)inty;
+            }
+
+            /* Opposing projections trap the point in a corner. */
+            projection = (unsigned long)lx * (old_x >> 6) + (unsigned long)ly * (old_y >> 6);
+            for (i = count + 1; i <= BOX_TRACES; ++i) {
+                j = hitwalls[i];
+                distance = CLIP_DELTA(clipx2[j], clipx1[j]) * (old_x >> 6);
+                distance += CLIP_DELTA(clipy2[j], clipy1[j]) * (old_y >> 6);
+                if ((projection ^ distance) < 0)
+                    return result;
+            }
+
+            keepaway(&goalx, &goaly, hitwall);
+            xvect = CLIP_DELTA(goalx, intx) << 14;
+            yvect = CLIP_DELTA(goaly, inty) << 14;
+            if ((long)count == BOX_TRACES)
+                result = clipobjectval[hitwall];
+            hitwalls[count] = hitwall;
+        }
+        --count;
+        *x = intx;
+        *y = inty;
+    } while ((xvect | yvect) != 0 && hitwall >= 0 && count > 0);
+
+    for (j = 0; j < clipsectnum; ++j) {
+        if (inside(*x, *y, clipsectorlist[j]) == 1) {
+            *sectnum = clipsectorlist[j];
+            return result;
+        }
+    }
+
+    /* Prefer a containing sector, then the smallest vertical gap. */
+    *sectnum = -1;
+    projection = 0x7fffffff;
+    for (j = numsectors - 1; j >= 0; --j) {
+        if (inside(*x, *y, j) == 1) {
+            distance = CLIP_DELTA(sector[j].ceilingz, *z);
+            if (distance > 0) {
+                if (distance < projection) {
+                    *sectnum = j;
+                    projection = distance;
+                }
+            } else {
+                distance = CLIP_DELTA(*z, sector[j].floorz);
+                if (distance <= 0) {
+                    *sectnum = j;
+                    return result;
+                }
+                if (distance < projection) {
+                    *sectnum = j;
+                    projection = distance;
+                }
+            }
+        }
+    }
+    return result;
+}
+#undef CLIP_DELTA
+#undef BOX_TRACES
+
+extern long dmulscale23(long, long, long, long);
+#pragma aux dmulscale23 = \
+    "imul ebx" \
+    "xchg esi, eax" \
+    "mov ebx, edx" \
+    "imul edi" \
+    "add eax, esi" \
+    "adc edx, ebx" \
+    "shrd eax, edx, 23" \
+    parm nomemory [eax][ebx][esi][edi] \
+    modify exact [eax ebx edx esi];
+
+/* The slope numerator is a signed 16-bit height. Watcom extends it
+ * in EAX after the word load, unlike the long projection above. */
+extern long slope_div(short x, long y);
+#pragma aux slope_div = "mov edx,eax" "sar edx,31" "shld edx,eax,20" "shl eax,20" "idiv ebx" \
+    parm nomemory [eax] [ebx] value [eax] modify exact [eax edx]
+
+/* Both height functions use the first directed wall as their baseline. */
+long getceilzofslope(short sectnum, long x, long y) {
+    long dx, dy, first, next, length, coefficient;
+
+    if (!(long)(short)(sector[sectnum].ceilingstat & 2))
+        return sector[sectnum].ceilingz;
+    first = sector[sectnum].wallptr;
+    next = wall[first].point2;
+    dx = (unsigned long)wall[next].x - wall[first].x;
+    dy = (unsigned long)wall[next].y - wall[first].y;
+    length = ksqrtasm((unsigned long)dx * dx + (unsigned long)dy * dy);
+    if (length == 0)
+        return sector[sectnum].ceilingz;
+
+    coefficient = slope_div(sector[sectnum].ceilingheinum, length);
+    dx *= (unsigned long)coefficient;
+    dy *= (unsigned long)coefficient;
+    return (unsigned long)sector[sectnum].ceilingz +
+        dmulscale23(dx, (unsigned long)y - wall[first].y,
+                    0UL - dy, (unsigned long)x - wall[first].x);
+}
+
+long getflorzofslope(short sectnum, long x, long y) {
+    long dx, dy, first, next, length, coefficient;
+
+    if (!(long)(short)(sector[sectnum].floorstat & 2))
+        return sector[sectnum].floorz;
+    first = sector[sectnum].wallptr;
+    next = wall[first].point2;
+    dx = (unsigned long)wall[next].x - wall[first].x;
+    dy = (unsigned long)wall[next].y - wall[first].y;
+    length = ksqrtasm((unsigned long)dx * dx + (unsigned long)dy * dy);
+    if (length == 0)
+        return sector[sectnum].floorz;
+
+    coefficient = slope_div(sector[sectnum].floorheinum, length);
+    dx *= (unsigned long)coefficient;
+    dy *= (unsigned long)coefficient;
+    return (unsigned long)sector[sectnum].floorz +
+        dmulscale23(dx, (unsigned long)y - wall[first].y,
+                    0UL - dy, (unsigned long)x - wall[first].x);
+}

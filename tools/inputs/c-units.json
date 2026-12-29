@@ -1014,9 +1014,16 @@
         "deletespritesect_",
         "deletespritestat_",
         "readpixel16_",
-        "clearallviews_"
+        "clearallviews_",
+        "initksqrt_",
+        "makeradarang_",
+        "setaspect_",
+        "squarerotatetile_",
+        "clipmove_",
+        "getceilzofslope_",
+        "getflorzofslope_"
       ],
-      "shared_returns": 13
+      "shared_returns": 23
     },
     {
       "name": "queen",

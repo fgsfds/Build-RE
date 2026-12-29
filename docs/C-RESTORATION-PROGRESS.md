@@ -9,30 +9,30 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 110,036 | 116,960 | 109,249 |
-| ASM to reconstruct | 321,678 | 318,962 | 317,306 |
-| ASM to keep | 15,169 | 15,215 | 15,169 |
-| WMAKE / WLINK | 84,914 | 85,922 | 85,171 |
+| Restored C | 111,775 | 118,699 | 110,988 |
+| ASM to reconstruct | 319,633 | 316,917 | 315,261 |
+| ASM to keep | 15,475 | 15,521 | 15,475 |
+| WMAKE / WLINK | 86,959 | 87,967 | 87,216 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **74.902% remains in assembly**
-including inline code. The retained assembly total includes 873 inline bytes in
-each PowerSlave release and 919 in Exhumed.
+Across all 1,339,744 instruction bytes, **74.513% remains in assembly**
+including inline code. The retained assembly total includes 1,179 inline bytes in
+each PowerSlave release and 1,225 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
 WMAKE / WLINK measures the overlapping share verified by the [thirty-three
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 3,157 for US retail, 3,182 for Exhumed
-and 3,153 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
+The native relocation counts are 3,229 for US retail, 3,254 for Exhumed
+and 3,225 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
 each have a separate program for every release. The bubble, calendar,
 engine, event, map, object, stream and text programs each cover two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings).
-Of the 256,007 bytes across the releases, 243,331 also count toward C.
-The 12,676 remaining bytes comprise 9,951 bytes of retained Build
+Of the 262,142 bytes across the releases, 248,548 also count toward C.
+The 13,594 remaining bytes comprise 9,951 bytes of retained Build
 rasterizer assembly, 639 bytes of HMI interrupt helpers,
-1,668 inline engine bytes, 366 inline map bytes, 44 bytes of DOS clock access,
+2,586 inline engine bytes, 366 inline map bytes, 44 bytes of DOS clock access,
 six bytes from Watcom stack allocations and the two-byte Exhumed video
 interrupt.
 The test drivers and precompiled runtime receive no credit. The complete
@@ -74,9 +74,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 111,861 | 445,051 | 110,036 |
-| Exhumed EU retail | 118,831 | 449,309 | 116,960 |
-| September 24 modified | 111,074 | 439,915 | 109,249 |
+| PowerSlave US retail | 113,906 | 445,051 | 111,775 |
+| Exhumed EU retail | 120,876 | 449,309 | 118,699 |
+| September 24 modified | 113,119 | 439,915 | 110,988 |
 
 The verifier counts the union of the matched spans. In each release
 952 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -544,11 +544,13 @@ mask and uses option 5 for four stereo banks in `clearallviews`.
 | `clearallviews` | 328 | 15 | 12 |
 | Total per release | 1,593 | 58 | 87 |
 
-Watcom shares a stack release, three register pops and `RET 12` between
-`rotatepoint` and `clipinsideboxline`. Twelve more branches enter the
-last five pops and return of `transmaskvline`. These assembler-local jumps
-have no OMF or LE fixups. Their displacements depend on which other
-functions the compiler includes.
+The current engine shares 23 branches across procedure boundaries.
+`rotatepoint` uses the stack release, three pops and `RET 12` of
+`clipinsideboxline`. Sixteen branches enter the last five pops and return
+of `transmaskvline`. Two from `squarerotatetile` also release its stack
+frame. Four from the two slope functions share the epilogue of `inside`.
+These internal jumps have no OMF or LE fixups. Their displacements depend
+on which other functions the compiler includes.
 
 The [return check](../tools/c_shared_returns.py) assembles the complete
 symbolic module in original order, then in compiler order with the remaining
@@ -558,6 +560,35 @@ Each shared jump must enter the same instruction in the same selected
 procedure with the same complete stack cleanup. Both the branch and exit
 must be free of fixups. All other bytes, including resolved OMF fields,
 still face the original comparison. Neither assembly is a WLINK input.
+
+### Sliding movement and view calculations
+
+Seven more [engine procedures](../src/c/engine.c) match each release under
+the same Watcom 10.0 GA flags. The [movement comparison](HISTORICAL-PORT-REVIEW.md#lameduke)
+found a closer fit in [Fate's clip lines](https://github.com/fgsfds/Fate-RE/blob/530a95c70998e78432403df379efe16d07fdf63a/src/engine/clip_lines.c).
+PowerSlave projects the remaining displacement onto the hit line with a
+20-bit fractional quotient. It stops at opposing projections and returns
+the first hit. Its last sector search compares plain ceiling and floor
+heights even when the separate slope queries would return different values.
+
+| Procedures | C | Inline | Absolute operands |
+| --- | ---: | ---: | ---: |
+| `clipmove` | 761 | 26 | 17 |
+| `getceilzofslope`, `getflorzofslope` | 392 | 152 | 28 |
+| `initksqrt` | 120 | 24 | 1 |
+| `makeradarang` | 111 | 20 | 5 |
+| `setaspect` | 199 | 60 | 17 |
+| `squarerotatetile` | 156 | 24 | 3 |
+| Total per release | 1,739 | 306 | 71 |
+
+The [height routines](https://github.com/fgsfds/Fate-RE/blob/530a95c70998e78432403df379efe16d07fdf63a/src/engine/slope_height.c)
+use PowerSlave's 37-byte sectors, signed 16-bit height numerator and
+20-bit division. The [square-root table](https://github.com/fgsfds/Fate-RE/blob/530a95c70998e78432403df379efe16d07fdf63a/src/engine/initksqrt.c)
+uses integer Newton steps followed by neighboring-square comparisons.
+At each view width PowerSlave interpolates 320 angular intervals.
+The reciprocal horizon tables change only with the aspect ratio.
+The [tile transpose](https://github.com/fgsfds/Fate-RE/blob/530a95c70998e78432403df379efe16d07fdf63a/src/engine/squarerotatetile.c)
+handles an odd last texel before paired exchanges.
 
 ### Port library and intrinsics
 
@@ -1113,7 +1144,7 @@ range into the verified function. It counts shared instructions once.
 
 | Module | Measured instructions per release | Bytes |
 | --- | --- | ---: |
-| [engine.c](../src/c/engine.c) | Six absolute values, DOS mouse calls, print screen, VGA mode, plane and palette writes, pixel access, fills, scaling, stereo copies, fixed-point division, square root, reciprocal, shade scaling, tile marking and two rotation products | 556 |
+| [engine.c](../src/c/engine.c) | Ten absolute values, DOS mouse calls, print screen, VGA mode, plane and palette writes, pixel access, fills, scaling, stereo copies, fixed-point division, square root, reciprocal, shade scaling, tile marking and rotation and slope products, tile swaps and horizon scaling | 862 |
 | [gtctm.c](../src/c/gtctm.c) | DOS date and time interrupts and register packing | 44 EU only |
 | [cdaudio.c](../src/c/cdaudio.c) | Video mode reset on a missing MSCDEX driver | 2 EU only |
 | [light.c](../src/c/light.c) | Five absolute values in `TintPalette` | 30 |

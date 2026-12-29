@@ -203,7 +203,8 @@ the specified build directory.
 
 After changing a unit with Watcom inline helpers or its local headers,
 regenerate the [inline measurements](C-RESTORATION-PROGRESS.md#inline-assembly).
-Use matching-decomp 2.5.245 or later and a Python environment with Capstone 5.
+Use matching-decomp with `marker-branches --allow-widening` and a Python
+environment with Capstone 5.
 Resolve `$scripts` as in [Matching-decomp](#matching-decomp).
 
 ```powershell
@@ -221,17 +222,18 @@ A bare external name alias has no instruction bytes. For a release-specific
 helper, place its single-line pragma alone under `#ifdef RELEASE_EU`,
 `RELEASE_US` or `RELEASE_SEPT`. The audit compares the inactive marked and
 ordinary objects and requires measurements for active helpers.
-Any instruction body still requires measurement. The engine uses two
-complete diagnostic copies marking disjoint sets of helpers to preserve
-a short branch in `qsetmode640350`. Watcom now emits the word writes
-through [its intrinsic](C-RESTORATION-PROGRESS.md#port-library-and-intrinsics).
-A separate substitution probe for these writes is no longer necessary.
+Any instruction body still requires measurement. One complete marked engine
+now covers all helpers. Only the diagnostic `initksqrt` conditional branch
+and the `squarerotatetile` jump grow from short to near. Check both
+destinations, conditions, ordinary offsets and ordered fixups. Any other
+widening fails. The normal object must still match without markers or
+changes to its branch encodings.
+
 The WAD audit expands the pinned DOS `malloc.h` and uses four-byte
 marker pairs to preserve the next function's alignment. The three-byte
-markers changed the padding after `WAD_AddFile`. Never run marked objects.
-Each copy must match the same unmodified object. Their inline ranges
-must be disjoint. Never link or run a marked object. The normal C verifier
-checks the saved evidence without requiring Capstone or plugin imports.
+markers changed the padding after `WAD_AddFile`. Never link or run a marked
+object. The normal C verifier checks the saved evidence without requiring
+Capstone or plugin imports.
 
 ## Historical linking
 

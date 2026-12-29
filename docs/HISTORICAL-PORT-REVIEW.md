@@ -141,6 +141,14 @@ address gave the correct size but six different register bytes in
 the earlier planar setup. Promoting the glyph to a long and adding its
 row offset separately matched all 701 bytes in each release.
 
+[Lot7P's adaptation of LameDuke movement](https://github.com/fgsfds/Lot7P-RE/blob/0278ac41c727dfc23246ac086f2158653593999f/src/c/clip_move.c)
+retains three traces, a corner check and the first hit. Its projection uses
+a square-root table and two seven-bit shifts. PowerSlave's `clipmove`
+instead divides by the squared length and slides with 20 fractional bits.
+The four-argument `raytrace` updates a proposed endpoint. The
+[matching movement code](C-RESTORATION-PROGRESS.md#sliding-movement-and-view-calculations)
+keeps the three-trace limit and the original flat-height fallback.
+
 The [December 1994 rasterizer](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/engine/A.ASM)
 shares 17 of PowerSlave's 25 public names. The placement of its four
 `EXTRN` declarations matters in TASM 3.1 with `/m2 /ml`. Outside a USE32
