@@ -142,15 +142,30 @@ the earlier planar setup. Promoting the glyph to a long and adding its
 row offset separately matched all 701 bytes in each release.
 
 The [December 1994 rasterizer](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/engine/A.ASM)
-shares 17 of PowerSlave's 25 public names. In a separate TASM 3.1
-`/m2 /ml` build, placing the four `EXTRN` declarations inside the USE32
-segment changes 39 word references to dword references. That gives
-3,547 bytes with 247 dword fixups. Five public spans have identical
-instruction bytes outside the operands and matching fixup locations.
-Only `mvlineasm1` (57 bytes) and `tvlineasm1` (67) also agree on all
-four targets, measured from the referenced public entries.
-All seven writes in `setpalookupaddress` and four of six writes in each
-horizontal shift setup address different instruction offsets.
+shares 17 of PowerSlave's 25 public names. The placement of its four
+`EXTRN` declarations matters in TASM 3.1 with `/m2 /ml`. Outside a USE32
+segment, 39 references are only 16 bits wide. Declaring the globals in
+the code segment makes them 32 bits wide but uses a code frame. That
+3,547-byte trial also emits CS overrides on data accesses. Giving the
+externals their own USE32 data segment and marking the accesses with
+`ds:` produced 3,508 bytes and 247 dword fixups.
+
+The second comparison matches eight full spans outside the operands.
+Check each fixup against the referenced public and its instruction field,
+including data symbols. Four spans agree across all three releases.
+
+| Routine | Bytes including padding | Distinct fixup sites |
+| --- | ---: | ---: |
+| `mvlineasm1` | 57 | 2 |
+| `tvlineasm1` | 67 | 2 |
+| `vlineasm4` | 308 | 18 |
+| `mvlineasm4` | 839 | 21 |
+
+The 1,271 bytes include 128 bytes between masked store paths. All seven
+writes in `setpalookupaddress`, four of six in each horizontal shift setup
+and nine of thirteen references in `thline` still select different targets.
+The [native PowerSlave build](../experiments/conventional/README.md#build-rasterizer)
+uses the project's own assembly throughout.
 
 [Deer's later rasterizer](https://github.com/fgsfds/Deer-RE/blob/74c20855eea094432d4840cee5d59e46a960ae22/src/build/a.asm)
 shares 24 names. Its 6,995-byte object has four matching prefixes after

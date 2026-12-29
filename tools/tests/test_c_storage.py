@@ -44,6 +44,25 @@ class StorageTests(unittest.TestCase):
     def check(self, fixups=()):
         verify_storage(self.debug, self.spans, 0, self.sections, self.pubs, fixups)
 
+    def test_explicit_frame_must_address_the_target_object(self):
+        # A TASM external declared inside _TEXT has a valid DGROUP offset,
+        # but WLINK emits a code relocation for it. Test both directions.
+        def resolve(frame, obj):
+            data = bytearray(4)
+            tables = {"descriptors": {0: (7, 0, obj, 100)}, "locals": {},
+                      "symbol_map": {}, "pub_map": {}, "bindings": {"_d": 100},
+                      "debug_globals": {"_d": {(obj, 100)}}}
+            fixup = Fixup(1, 0, 4, 9, False, (0, frame), (2, 1), 0)
+            _apply_code_fixup(data, fixup, 1, self.sections, 0, tables, [None, "_d"],
+                              "unit", "sample", set())
+            return bytes(data)
+
+        for frame, obj in ((1, 1), (2, 3), (4, 3)):
+            self.assertEqual(resolve(frame, obj), pack("<I", 100))
+        for frame, obj in ((1, 3), (2, 1), (0, 3), (5, 3)):
+            with self.subTest(frame=frame, obj=obj), self.assertRaisesRegex(ValueError, "segment frame"):
+                resolve(frame, obj)
+
     def test_segment_relative_statics_require_verified_storage_and_a_real_le_site(self):
         bases = verify_storage(self.debug, self.spans, 0, self.sections, self.pubs, [],
                                include_private=True)

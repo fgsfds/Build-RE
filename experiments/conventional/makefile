@@ -64,6 +64,8 @@ color.exe: rgb.obj coltest.obj color.lnk clib3r.lib
 hmiflags = $(cflags) /4r /od /d2 /i=.
 
 netasm.obj: netasm.asm makefile
+raster.obj: raster.asm makefile
+netasm.obj raster.obj:
     tasm /m2 /ml $*.asm,$@
 
 ipx.obj: ipx.c hminet.h hmiregs.h dos.h i86.h makefile
@@ -98,10 +100,12 @@ hmi.exe: $(hmiobjects) hmitest.obj hmi.lnk clib3r.lib
 engine.obj: engine.c build95.h buildaux.h cache1d.h makefile
 
 btest.obj: btest.c build95.h cache1d.h makefile
+rasttest.obj: rasttest.c makefile
+btest.obj rasttest.obj:
     $(cc) $*.c $(gameflags) /fo=$@
 
-engine.exe: engine.obj grpslot.obj cache1d.obj btest.obj engine.lnk rtport.lib clib3r.lib
-engine_e.exe: engine.obj grpslot.obj cache1d.obj btest.obj engine_e.lnk rtport_e.lib clib3r.lib
+engine.exe: engine.obj grpslot.obj cache1d.obj raster.obj rasttest.obj btest.obj engine.lnk rtport.lib clib3r.lib
+engine_e.exe: engine.obj grpslot.obj cache1d.obj raster.obj rasttest.obj btest.obj engine_e.lnk rtport_e.lib clib3r.lib
 engine.exe engine_e.exe:
     wlink @$*.lnk
 

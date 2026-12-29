@@ -68,10 +68,10 @@ TESTS = {
                 "966f0886d4a0673f9d50b38574d9fd2e6d6953b3bffec1a0bcc4de70135fec9b"),
     "objsept": ("objtest", "Object pools, sector movement and triggers passed",
                 "d8af5e30ecd9ca9394474fa506fb91f1b3d432802ca8f6d8bfe54124be7b37a2"),
-    "engine": ("btest", "Build geometry, tiles and display passed",
-               "ed4ae767d2f4c2715118734f2cf71516f6242d06e1a7212ee4f7ee1e59e48bdf"),
-    "engine_e": ("btest", "Build geometry, tiles and display passed",
-                 "61fc697a268ac4eb347e7410fc99088e1aee3cd9e1616e68a575560766cd4911"),
+    "engine": ("btest", "Build geometry, tiles, display and rasterizer passed",
+               "62c30641cc5c90f4cf74bbddc1f8c123b2dbaa40ee98371d6a9e06e9389df26c"),
+    "engine_e": ("btest", "Build geometry, tiles, display and rasterizer passed",
+                 "0c8800b349615b3c5014382edc58fd3a7449bbd06df364a9d09e61e413ae1068"),
     "hmi": ("hmitest", "HMI configuration passed",
             "e2c869d08293ac0bd40ed01e1abe616446ff3597baa530920548185ed5d69ecf"),
     "cache": ("ctest", "Cache wrap and locks passed",
@@ -188,7 +188,7 @@ def check_program(name, description, sources, check, *, extra_files=(), pins=Non
         require(log.count("Turbo Assembler  Version 3.1") == expected
                 and log.count("Warning messages:  None") == expected
                 and log.count("Error messages:    None") == expected, "Unclean TASM build")
-    count = 1 + sum(file.endswith(".c") for file in sources)
+    count = 1 + sum(file.endswith(".c") for file in (*sources, *extra_files))
     require(log.count("0 warnings, 0 errors") == count and "WATCOM Linker Version 10.0" in log
             and "Warning(" not in log, f"Expected {count} clean compiles and a clean Watcom 10.0 link")
     check(stage)

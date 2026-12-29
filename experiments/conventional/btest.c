@@ -1,4 +1,4 @@
-/* Standalone Build tests. The engine, cache and port modules are production C.
+/* Standalone Build tests. The rasterizer is assembled by TASM.
  * The arrays and callbacks below provide a small map and a linear display. */
 #include "build95.h"
 #include "cache1d.h"
@@ -270,35 +270,26 @@ static int tables(void) {
     return 0;
 }
 
-/* Test only the register interface to the two vertical rasterizers. */
+/* Exercise the engine's six-register calls into the real rasterizer. */
 extern void transmaskvline(long);
+extern void setvlinebpl(long);
+#pragma aux setvlinebpl parm [eax];
+extern void fixtransluscence(long);
+#pragma aux fixtransluscence parm [eax];
+extern int raster_tests(unsigned char *);
+
 long fpuasm, swall[4], lwall[4], globvis, globalshade, globalpal;
 long globalyscale, globalzd, globalhoriz, globalxpanning;
 short globalpicnum, globalshiftval, numpalookups;
 short uwall[4], dwall[4];
 unsigned char translucloaded;
-static int vertical;
-static unsigned char shades[4 * 256];
-
-#pragma aux mvlineasm1 parm [eax][ebx][ecx][edx][esi][edi];
-long mvlineasm1(long inc, long pal, long size, long pos, long src, long dest) {
-    if (vertical || inc != 0x2000000 || pos != inc + 19 ||
-        pal != (long)(shades + 768) || size != 0x308 ||
-        src != (long)(pixels + 32) || dest != (long)(pixels + 40)) exit(54);
-    vertical = 1;
-    return 0;
-}
-
-#pragma aux tvlineasm1 parm [eax][ebx][ecx][edx][esi][edi];
-long tvlineasm1(long inc, long pal, long size, long pos, long src, long dest) {
-    if (vertical != 1 || inc != 0x800000 || pos != inc + 19 ||
-        pal != (long)shades || size != 0x308 ||
-        src != (long)(pixels + 32) || dest != (long)(arena + 34)) exit(55);
-    vertical = 2;
-    return 0;
-}
+static unsigned char shades[4 * 256], blend[65536];
 
 static int masked_column(void) {
+    int i;
+    setvlinebpl(9);
+    fixtransluscence((long)blend);
+    for (i = 0; i < sizeof(pixels); i++) pixels[i] = arena[i] = 99;
     xdimen = 4;
     windowx1 = 2;
     windowy1 = 3;
@@ -313,7 +304,8 @@ static int masked_column(void) {
     swall[1] = 256;
     dwall[1] = 2;
     transmaskvline(1);
-    if (vertical) return 56;
+    for (i = 0; i < sizeof(pixels); i++)
+        if (pixels[i] != 99 || arena[i] != 99) return 56;
 
     /* The table test initialized the actual reciprocal table. Exercise
      * both lookup paths, both shade limits and both display layouts. */
@@ -325,7 +317,7 @@ static int masked_column(void) {
     globalyscale = 2;
     globalzd = 19;
     globalhoriz = 2;
-    globalshiftval = 8;
+    globalshiftval = 25;
     globalxpanning = 3;
     lwall[1] = 6 << 6;
     globalpicnum = 2;
@@ -337,15 +329,40 @@ static int masked_column(void) {
     frameplace = (long)pixels;
     chainplace = (long)arena;
     chainnumpages = 1;
+    /* Phases at steps 2^25 and 2^23 sample texels 1..4 in both
+     * layouts. Texel 255 leaves the existing background untouched. */
+    shades[2] = 2;
+    shades[7] = 7;
+    shades[8] = 8;
+    shades[768 + 2] = 50;
+    shades[768 + 7] = 55;
+    shades[768 + 8] = 56;
+    pixels[33] = 2;
+    pixels[34] = 255;
+    pixels[35] = 7;
+    pixels[36] = 8;
     transmaskvline(1);
-    if (vertical != 1) return 57;
+    for (i = 40; i < sizeof(pixels); i++) {
+        int expected = i == 40 ? 50 : i == 58 ? 55 : i == 67 ? 56 : 99;
+        if (pixels[i] != expected) return 57;
+    }
 
     swall[1] = 1024;
     chainnumpages = 2;
     globalshade = -6;
+    globalshiftval = 23;
     translucloaded = 1;
+    setvlinebpl(5);
+    arena[44] = 33;
+    blend[99 * 256 + 2] = 63;
+    blend[33 * 256 + 7] = 64;
+    blend[99 * 256 + 8] = 65;
     transmaskvline(1);
-    return vertical == 2 ? 0 : 58;
+    for (i = 0; i < sizeof(pixels); i++) {
+        int expected = i == 34 ? 63 : i == 44 ? 64 : i == 49 ? 65 : 99;
+        if (arena[i] != expected) return 58;
+    }
+    return 0;
 }
 
 /* The linear test observes dispatch without touching VGA ports. */
@@ -453,9 +470,10 @@ int main(void) {
     if ((result = display()) != 0) return result;
     if ((result = trace()) != 0) return result;
     if ((result = tables()) != 0) return result;
+    if ((result = raster_tests(blend)) != 0) return result;
     if ((result = masked_column()) != 0) return result;
     if ((result = masked_wall()) != 0) return result;
     if ((result = tile_text()) != 0) return result;
-    puts("Build geometry, tiles and display passed");
+    puts("Build geometry, tiles, display and rasterizer passed");
     return 0;
 }

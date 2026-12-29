@@ -14,9 +14,10 @@ the default for all three releases.
 | [Recording and saves](replay.lnk) | 1,716 | 101 |
 | [RGB lookup](color.lnk) | 821 | 17 |
 | [HMI drivers and configuration](hmi.lnk) | 16,170 | 425 |
-| [Build routines](engine.lnk), excluding cache and ports | 10,458 | 357 |
+| [Build C module](engine.lnk) | 10,458 | 357 |
+| [Build rasterizer](#build-rasterizer) | 3,317 | 225 |
 | [Sequence renderer](frames.lnk), excluding angle routines | 1,770 | 112 |
-| Shared subtotal | 33,861 | 1,175 |
+| Shared subtotal | 37,178 | 1,400 |
 | [PowerSlave ports](engine.lnk) | 33 | 0 |
 | [Exhumed ports](engine_e.lnk) | 29 | 0 |
 | [Retail bubbles](bubbles.lnk) | 1,278 | 81 |
@@ -39,9 +40,9 @@ the default for all three releases.
 | [September CD audio](cdsept.lnk) | 3,884 | 185 |
 | [Retail map](automap.lnk) | 2,133 | 71 |
 | [September map](mapsept.lnk) | 2,172 | 71 |
-| **US retail** | **70,457** | **2,714** |
-| **Exhumed retail** | **70,602** | **2,715** |
-| **September release** | **69,081** | **2,629** |
+| **US retail** | **73,774** | **2,939** |
+| **Exhumed retail** | **73,919** | **2,940** |
+| **September release** | **72,398** | **2,854** |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -58,7 +59,7 @@ files listed in [tools.json](tools.json) by basename, except for
 | --- | --- | --- |
 | `numerics.exe` | `random.c`, `trigdat.c`, `trigdat.h`, `ctstate.c`, `control.h`, `crc.c`, `crc.h`, `abs.c`, `crc16.c` | [numbers.lnk](numbers.lnk) |
 | `cache.exe` | `grpslot.c`, `grpslot.h`, `cache1d.c`, `cache1d.h` | [cache.lnk](cache.lnk), [ctest.c](ctest.c), Watcom 10.0 GA `LIB386\DOS\clib3r.lib` |
-| `engine.exe`, `engine_e.exe` | Cache sources and headers above plus `engine.c`, `build95.h`, `buildaux.h`, `inp.c`, `outp.c`, `outpw.c` | [engine.lnk](engine.lnk), [engine_e.lnk](engine_e.lnk), [btest.c](btest.c), `clib3r.lib` |
+| `engine.exe`, `engine_e.exe` | Cache sources and headers above plus `engine.c`, `build95.h`, `buildaux.h`, `inp.c`, `outp.c`, `outpw.c` | [engine.lnk](engine.lnk), [engine_e.lnk](engine_e.lnk), [raster.asm](raster.asm), [rasttest.c](rasttest.c), [btest.c](btest.c), `clib3r.lib`, Turbo Assembler 3.1 `TASM.EXE` |
 | `bubbles.exe` and `bubsept.exe` | `bubbles.c`, `build95.h`, `anims.h` | [bubbles.lnk](bubbles.lnk), [bubsept.lnk](bubsept.lnk), [bubtest.c](bubtest.c), `H\stdio.h`, `clib3r.lib` |
 | `events.exe` and `evsept.exe` | `runlist.c`, `runlist.h`, `channel.h`, `switch.c`, `switch.h`, `sound.h`, `build95.h`, `player.h`, `status.h` | [events.lnk](events.lnk), [evsept.lnk](evsept.lnk), [evtest.c](evtest.c), `H\stdarg.h`, `clib3r.lib` |
 | `objects.exe` and `objsept.exe` | `object.c`, `object.h`, `build95.h`, `player.h`, `channel.h`, `sound.h` | [objects.lnk](objects.lnk), [objsept.lnk](objsept.lnk), [objtest.c](objtest.c), `H\stdarg.h`, `clib3r.lib` |
@@ -77,7 +78,7 @@ files listed in [tools.json](tools.json) by basename, except for
 
 Copy the [verified vendor library](../../docs/RUNTIME-CONST-ALIGNMENT.md#archived-declarations-and-complete-contents)
 as `clib3r.lib` for the twenty-seven runnable targets. Copy their Watcom 10.0 GA
-headers and the HMI assembler by basename. Mount the isolated directory as drive
+headers and the assembler for the engine and HMI targets by basename. Mount the isolated directory as drive
 C in [DOSBox Staging](../../docs/RESTORATION-WORKFLOW.md#compiler-environment).
 Run the desired WMAKE command after setting the environment.
 
@@ -130,8 +131,8 @@ WMAKE command and validate the map, objects and output after WLINK exits.
 $fresh = [guid]::NewGuid().ToString('N')
 python -B tools/check_conventional.py --build "work/num-$fresh" --watcom $watcom --dosbox $dosbox
 python -B tools/check_cache_link.py --build "work/cache-$fresh" --watcom $watcom --dosbox $dosbox --run-test
-python -B tools/check_engine_link.py --build "work/engine-$fresh" --watcom $watcom --dosbox $dosbox --run-test
-python -B tools/check_engine_link.py --build "work/engine-e-$fresh" --watcom $watcom --dosbox $dosbox --run-test --target engine_e
+python -B tools/check_engine_link.py --build "work/engine-$fresh" --watcom $watcom --dosbox $dosbox --tasm $tasm --run-test
+python -B tools/check_engine_link.py --build "work/engine-e-$fresh" --watcom $watcom --dosbox $dosbox --tasm $tasm --run-test --target engine_e
 python -B tools/check_bubbles_link.py --build "work/bubbles-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_bubbles_link.py --target bubsept --build "work/bubsept-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_events_link.py --build "work/events-$fresh" --watcom $watcom --dosbox $dosbox --run-test
@@ -186,7 +187,7 @@ first restores the original public offsets within the cache storage.
 The [engine checker](../../tools/check_engine_link.py) verifies all 47
 entries in the current [engine object](../../src/c/engine.c), including
 65 calls and 357 absolute references. WLINK links the complete object
-with the cache, a port library and the [test driver](btest.c). Each routine also
+with the cache, rasterizer, port library and [test driver](btest.c). Each routine also
 matches at its original offset in the larger DOS engine. The driver supplies
 test arrays, a sprite slot, tile loads and a timer. It checks square roots
 with two table entries and three signed inputs. It also checks connected
@@ -209,9 +210,10 @@ transparent endpoints, replacement color and all interior pixels.
 
 The [masked column](../../docs/C-RESTORATION-PROGRESS.md#masked-wall-columns)
 test checks empty clips, both paths through the reciprocal table, both
-shade limits and linear and planar screen offsets. Driver callbacks
-validate the packed height and shift, palette, source, destination
-and texture step and position without touching display hardware.
+shade limits and linear and planar screen offsets. The restored C calls
+`mvlineasm1` and `tvlineasm1` with real six-register arguments. The test
+checks the drawn pixels, untouched background and gaps between rows at
+two pitches without touching display hardware.
 The wall test checks the opaque fallback, tile mask, empty tiles, lazy
 loading, flipped vertical scale and paired-column dispatch on a linear
 screen. It checks the timer at each exit. The two-column callback belongs
@@ -232,6 +234,33 @@ private variable as LPUBDEF and references it with LEXTDEF. The checker
 uses each OMF external index to distinguish the two scopes even when
 the map contains a public of the same name. The cache instructions
 and relocations count once across both builds.
+
+### Build rasterizer
+
+Both engine profiles assemble [raster.asm](raster.asm) from the same
+PowerSlave routines as [a.s](../../src/a.s). The original self-modifying
+instructions use symbolic labels for their immediate or displacement
+fields. The masked four-column loop indexes sixteen 32-byte store slots.
+The final slot needs no trailing alignment. TASM 3.1 shortens four close
+forward branches even with `near ptr`. The macros select the original
+386 near encodings and let the assembler calculate their distances.
+
+The [LameDuke comparison](../../docs/HISTORICAL-PORT-REVIEW.md#lameduke)
+identified a frame issue. Declaring the three scratch globals in `_TEXT`
+gave the right operand bytes but all 29 data relocations targeted LE
+object 1. An empty USE32 `_DATA` contribution gives WLINK the correct
+data frame. The 196 code references include 195 instruction fields and
+the store dispatch base. WLINK generates all 225 records in both links.
+At the original US placement one operand straddles a page and has a
+second record. All 3,457 bytes match, including 140 alignment bytes.
+
+The [direct tests](rasttest.c) cover every write mask, row padding,
+returned texture positions, paired columns, sprite and slope steps,
+and opaque, masked and translucent spans. The tests also exercise the
+alternate entries that reuse a previous setup. Together with the
+[engine calls](btest.c) they reach every public entry in memory buffers.
+
+### Events and supporting modules
 
 The [event programs](../../tools/check_events_link.py) link the run list
 and switches directly. Separate object names let both release profiles
@@ -489,8 +518,8 @@ consume no precompiled code.
 | Image | CODE bytes | Source object bytes | Test driver | Runtime and layout |
 | --- | ---: | ---: | ---: | ---: |
 | `cache.exe` | 12,243 | 1,951 | 245 | 10,047 |
-| `engine.exe` | 28,052 | 12,442 | 5,025 | 10,585 |
-| `engine_e.exe` | 28,052 | 12,438 | 5,025 | 10,589 |
+| `engine.exe` | 33,519 | 15,899 | 7,017 | 10,603 |
+| `engine_e.exe` | 33,519 | 15,895 | 7,017 | 10,607 |
 | `bubbles.exe` | 9,107 | 1,278 | 1,778 | 6,051 |
 | `bubsept.exe` | 12,147 | 1,277 | 1,764 | 9,106 |
 | `events.exe` | 14,380 | 5,125 | 3,024 | 6,231 |
@@ -531,8 +560,8 @@ timestamps and record checksums can vary.
 | --- | ---: | --- |
 | `numerics.exe` | 28,188 | `8b79fc38eb2adb4a63b58b53a7717709ee3780379320db20dcf5cccf228e3c5d` |
 | `cache.exe` | 26,778 | `b3af743c577992975cc0732267dc7205eceafa4898b7b86f0117a4bf72c161ed` |
-| `engine.exe` | 48,900 | `ed4ae767d2f4c2715118734f2cf71516f6242d06e1a7212ee4f7ee1e59e48bdf` |
-| `engine_e.exe` | 48,900 | `61fc697a268ac4eb347e7410fc99088e1aee3cd9e1616e68a575560766cd4911` |
+| `engine.exe` | 59,164 | `62c30641cc5c90f4cf74bbddc1f8c123b2dbaa40ee98371d6a9e06e9389df26c` |
+| `engine_e.exe` | 59,164 | `0c8800b349615b3c5014382edc58fd3a7449bbd06df364a9d09e61e413ae1068` |
 | `bubbles.exe` | 28,230 | `e329100a9d65b6668323c5536eb226336eca3a0515df70cc631b3942515ae91c` |
 | `bubsept.exe` | 28,274 | `7624c241138236c8f5f4e8cc9808b9d448b60e2cda9eccaf876b5826bd20bcd4` |
 | `events.exe` | 35,038 | `3cd0d38c7c801a435e4562cc4b3d7cbe9938a1b97132f54805233360e08f907e` |

@@ -450,6 +450,15 @@ def _apply_code_fixup(code, fixup, code_idx, secs, offset, tables, exts, unit_na
     def absolute(value, obj):
         if fixup.relative or site in reloc_sites:
             raise ValueError(f"{unit_name}: invalid or repeated absolute fixup at {site:#x}")
+        # With an explicit segment frame WLINK uses that segment's LE
+        # object even when the offset resolves to a different external.
+        # A USE32 declaration in the wrong segment can pass a byte check.
+        if fixup.frame[0] == 0:
+            index = fixup.frame[1]
+            section = secs[index] if 0 < index < len(secs) else None
+            selector = {"CODE": 1, "DATA": 3, "BSS": 3}.get(section["cls"]) if section else None
+            if selector != obj:
+                raise ValueError(f"{unit_name}: incompatible OMF segment frame at {site:#x}")
         value &= 0xFFFFFFFF
         descriptors = tables["descriptors"]
         if descriptors is not None:

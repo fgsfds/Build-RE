@@ -1,4 +1,4 @@
-"""Check the Build routines, cache and both DOS port library profiles."""
+"""Check the Build routines, rasterizer, cache and DOS port library profiles."""
 from functools import partial
 import json
 
@@ -7,7 +7,8 @@ from c_restoration import (
 )
 from check_cache_link import check_cache
 from wlink_coverage import verify_module
-from wlink_program import check_archive, check_program, ordered_modules, read_test_image
+from wlink_coverage import verify_module
+from wlink_program import check_alignment, check_archive, check_program, ordered_modules, read_test_image
 from wlink_verification import compare_object, contributions, require, verify_object
 
 
@@ -34,8 +35,14 @@ def check(stage, *, european=False):
     check_archive(text, "rtport_e.lib" if european else "rtport.lib", PORTS)
     stems = {"outp": "outp_e", "outpw": "outpw_e"} if european else None
     ports = ordered_modules(stage, image, text, symbols, PORTS, stems=stems)
-    verify_object(image, symbols, contributions(text, "btest.c"), (stage / "btest.obj").read_bytes())
     check_cache(stage, image, text, symbols)
+    raster = (stage / "raster.obj").read_bytes()
+    assembly = contributions(text, "raster.asm", required={"_TEXT", "_DATA"})
+    verify_object(image, symbols, assembly, raster)
+    require(assembly["_TEXT"][2] == 3457 and assembly["_DATA"][2] == 0, "Wrong rasterizer size")
+    drivers = ordered_modules(stage, image, text, symbols, ("rasttest", "btest"))
+    check_alignment(image, contributions(text, "cache1d.c"), assembly, 1)
+    check_alignment(image, assembly, drivers["rasttest"][1], 1)
     blob = (stage / "engine.obj").read_bytes()
     parts = contributions(text, "engine.c")
     verify_object(image, symbols, parts, blob)
@@ -47,6 +54,12 @@ def check(stage, *, european=False):
             continue
         info = {"loader": loader_records(release)}
         debug = restored_debug(release)
+        # Count the fixed-stride store tails, excluding padding between them.
+        coverage = verify_module(image, symbols, raster, assembly, {"name": "raster", "span": "a.s"},
+                                 release, info, spans[release], debug)
+        require(coverage == (3317, 225, 0, 225), "Unexpected rasterizer coverage")
+        print(f"{release} rasterizer: {coverage[0]} instruction bytes, "
+              f"{coverage[1]} WLINK LE relocations MATCH")
         for name, sizes in PORTS.items():
             result = verify_module(image, symbols, *ports[name], units[name], release, info,
                                    spans[release], debug)
@@ -62,5 +75,6 @@ def check(stage, *, european=False):
 
 
 if __name__ == "__main__":
-    check_program("engine", __doc__, SOURCES, check,
+    check_program("engine", __doc__, SOURCES, check, tasm=True,
+                  extra_files=("raster.asm", "rasttest.c"),
                   variants={"engine_e": partial(check, european=True)})
