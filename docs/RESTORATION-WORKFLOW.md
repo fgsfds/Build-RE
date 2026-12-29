@@ -310,6 +310,7 @@ These profiles qualify existing replacements, not the game's original compiler i
 | `watcom-9.5b-default` | `-4r -mf -s` |
 | `watcom-9.5b-noalias` | `-4r -mf -s -oa` |
 | `watcom-9.5b-386-default` | `-3r -mf -s` |
+| `watcom-9.5b-386-default-stack` | `-3r -mf` |
 | `watcom-9.5b` | `-4r -mf -s -ot -or` |
 | `watcom-9.5b-loops` | `-4r -mf -s -ot -or -ol` |
 | `watcom-9.5b-audiolib` | `-5r -mf -s -omaxnet` |

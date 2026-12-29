@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 import subprocess
 
-from omf_leaf import (PITCH_UNITS, DMA_PORT_UNITS, FX_DISPATCH_UNITS,
+from omf_leaf import (FLI_UNITS, fli_bindings, PITCH_UNITS, DMA_PORT_UNITS, FX_DISPATCH_UNITS,
                       AUDIO_SERVICES, AUDIO_SERVICE_HEADERS, AUDIO_SERVICE_SWITCHES,
                       DMA_PAIR, GAME_AUDIO, GAME_AUDIO_HEADERS,
                       GF1_NOTE_INIT, GF1_SCALE_NOTE, GF1_NOTE_LOOPS, GF1_MODULES, GF1_HEADERS,
@@ -70,6 +70,7 @@ LEGACY_PROFILES = {
     "watcom-9.5b-default": ("-4r", "-mf", "-s"),
     "watcom-9.5b-noalias": ("-4r", "-mf", "-s", "-oa"),
     "watcom-9.5b-386-default": ("-3r", "-mf", "-s"),
+    "watcom-9.5b-386-default-stack": ("-3r", "-mf"),
     "watcom-9.5b": LEGACY_FLAGS, "watcom-9.5b-386": LEGACY_386_FLAGS,
     "watcom-9.5b-loops": LEGACY_FLAGS + ("-ol",),
     "watcom-9.5b-audiolib": ("-5r", "-mf", "-s", "-omaxnet"),
@@ -498,7 +499,26 @@ def port_entry(stem):
                 profile="watcom-9.5b-386", size=size, sha256=digest)
 
 
+def fli_entry(stem, *, update=False):
+    size, header, retail_hash, update_hash = FLI_UNITS[stem]
+    entry = dict(source=f"src/c/{stem}.c", symbol=f"lot7p_{stem}_",
+                 profile="watcom-9.5b-386-default" if update else "watcom-9.5b-386-default-stack",
+                 size=size - (10 if update else 0), sha256=update_hash if update else retail_hash)
+    if header:
+        entry["headers"] = ["src/c/" + header]
+    calls = fli_bindings(stem, update)
+    if calls:
+        entry["rel32"] = [vars(c) for c in calls]
+    return entry
+
+
 REPLACEMENTS = {
+    "src/game/read_fli_frame.asm": fli_entry("read_fli_frame"),
+    "src/game/read_fli_frame_update.asm": fli_entry("read_fli_frame", update=True),
+    "src/game/decode_fli_byte_runs.asm": fli_entry("decode_fli_byte_runs"),
+    "src/game/decode_fli_byte_runs_update.asm": fli_entry("decode_fli_byte_runs", update=True),
+    "src/game/upload_fli_palette.asm": fli_entry("upload_fli_palette"),
+    "src/game/upload_fli_palette_update.asm": fli_entry("upload_fli_palette", update=True),
     "src/game/music_operation_316d0.asm": gf1_entry(GF1_NOTE_INIT),
     "src/game/music_operation_31c60.asm": gf1_entry(GF1_BEND),
     "src/game/music_operation_31f4c.asm": gf1_entry(GF1_VIBRATO_TICK),
@@ -5805,6 +5825,7 @@ def validate_inline_assembly(entry,source,headers=()):
     tail_calls = {
         "src/c/project_wall_span.c": "#pragma aux lot7p_return_span aborts parm [eax] modify exact []",
         "src/c/main_wrapper.c": "#pragma aux lot7p_exit aborts parm [eax] modify exact [eax edx]",
+        "src/c/read_fli_frame.c": "#pragma aux lot7p_exit aborts parm [eax] modify exact [eax edx]",
         "src/c/terminate_process_chain.c": "#pragma aux lot7p_exit_after_hooks aborts modify exact [eax edx]",
         "src/c/no_floating_point.c": "#pragma aux lot7p_runtime_fatal aborts parm [eax] [edx] modify exact [eax edx]",
         "src/c/clip_move.c": "#pragma aux lot7p_return_move aborts parm [eax] modify exact [eax]",

@@ -335,7 +335,8 @@
           "FREE_MEMORY": 2038,
           "TERMINATE_WITH_ERROR": 2001
         },
-        "types": {}
+        "types": {},
+        "source": "read_fli_frame_update"
       },
       {
         "version": "patched-1994-11-04",
@@ -353,7 +354,8 @@
           "FREE_MEMORY": 2034,
           "TERMINATE_WITH_ERROR": 1997
         },
-        "types": {}
+        "types": {},
+        "source": "read_fli_frame_update"
       }
     ]
   },
@@ -697,7 +699,8 @@
         },
         "values": {},
         "calls": {},
-        "types": {}
+        "types": {},
+        "source": "decode_fli_byte_runs_update"
       },
       {
         "version": "patched-1994-11-04",
@@ -709,7 +712,8 @@
         },
         "values": {},
         "calls": {},
-        "types": {}
+        "types": {},
+        "source": "decode_fli_byte_runs_update"
       }
     ]
   },
@@ -822,7 +826,8 @@
           "WRITE_PORT_BYTE": 321,
           "READ_PORT_BYTE": 335
         },
-        "types": {}
+        "types": {},
+        "source": "upload_fli_palette_update"
       },
       {
         "version": "patched-1994-11-04",
@@ -837,7 +842,8 @@
           "WRITE_PORT_BYTE": 317,
           "READ_PORT_BYTE": 331
         },
-        "types": {}
+        "types": {},
+        "source": "upload_fli_palette_update"
       }
     ]
   },

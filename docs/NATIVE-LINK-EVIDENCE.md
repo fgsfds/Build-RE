@@ -621,6 +621,21 @@ calls and the separate IPX call against the two exports in
 
 ## Map, palette and display
 
+Compile the three FLI helpers as 386 flat-model units with the default
+optimizer. Retail checks 44 bytes of stack for the frame reader, 40 for
+the byte-run decoder and 20 for the palette uploader. The update uses
+`-s` on the same C sources. Its manifest entries select the corresponding
+`_update.asm` wrappers. The decoder's second LEDATA begins at byte 172
+in retail and 173 in the update.
+
+Check the two calls from the player and the jump from the delta decoder
+to the reader's final six bytes. The reader reloads the allocated pointer
+from ESI for its second read and passes the palette flag as a signed word.
+The dispatcher starts after six CODE pointers. It requests 200 scanlines.
+Control 128 leaves the source cursor unchanged. A zero-length repeat
+still consumes the value byte. The uploader always transfers 256 triples
+and clears the overscan register.
+
 The profiling report exits twice through the ART loader's six-register
 return. Verify the ten 20-byte padded names in `engine_data` and the
 74-byte format block in `shared_data`, including both bar glyphs.

@@ -17,27 +17,6 @@ Next: inspect a period prebuilt `TASK_MAN` member with this encoding fingerprint
 before more register/flag variants. Evidence: `work/timer-limit-research/EVIDENCE.JSON`,
 `work/timer-encoding-research/EVIDENCE.md`.
 
-## FLI frame reader — retail 149 / patched 139 bytes (`read_fli_frame`)
-
-Retail-only `watcom-9.5b-386-stack` trials recover the 44-byte stack check and
-native register saves. A shared abort label reduces the main span from 172 to
-148 bytes, but argument scheduling differs. Empty register barriers recover some
-ordering and add spills; separating the cursor expression removes the count spill
-but spills the framebuffer instead, retaining 24 locals versus native 20. Preserve
-the six-byte return shared with the delta decoder. Next: period stack/register
-lifetime policy, using the existing `stream.h` ABI. Evidence:
-`work/fli-reader-research/EVIDENCE.JSON`, `work/fli-reader-lifetime-research/EVIDENCE.md`.
-
-## FLI byte-run decoder — retail 200 / patched 190 bytes (`decode_fli_byte_runs`)
-
-Retail includes a ten-byte stack-check prefix. Legal 10.5/9.01/9.5b/experimental
-10.0 trials emit 185–227 bytes with wrong frame, parameter homes and loop order.
-9.01 flat/time emits 195; an explicit guard emits 221; both retain EBP where
-the original uses ESP-relative homes. EBP-constrained E1122 partial objects are
-invalid. Preserve control 128's no-advance case, zero-repeat input advance and
-the dispatcher's 200-line count. Next: preserved FLI source/compiler context.
-Evidence: `work/fli-frame-research/`, `work/fli-byte-run-candidates/`.
-
 ## Task creation — 107 bytes (`create_task`)
 
 9.01 emits 106, first differing at `+3` with an EBP frame, priority spill and CDQ.

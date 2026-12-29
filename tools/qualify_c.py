@@ -13,7 +13,7 @@ from pathlib import Path
 
 from build_c import REPLACEMENTS, compile_replacements, bind_replacement, Rel32Fragment, Abs32Fragment, Mixed32Fragment
 from le import parse as parse_le
-from omf_leaf import (Abs32Binding, Mixed32Binding, FADE_TICK_TEMPLATE, FORMAT_PARSER_MODULE_TEMPLATE,
+from omf_leaf import (FLI_UNITS, fli_bindings, Abs32Binding, Mixed32Binding, FADE_TICK_TEMPLATE, FORMAT_PARSER_MODULE_TEMPLATE,
                       FX_DISPATCH_UNITS, AUDIO_SERVICES, AUDIO_SERVICE_SWITCHES, AUDIO_SERVICE_FRAGMENTS,
                       DMA_PAIR, GAME_AUDIO)
 from verify import (ART_RUNTIME_OFFSETS, COMMUNICATIONS_COPY_OFFSETS, ENGINE_DATA_LAYOUT,
@@ -11604,6 +11604,63 @@ def qualify(reference, replacements):
         _inputs.reset(token)
 
 
+def fli_layout(row, assembly, fragment):
+    """Select exactly the two programs for this complete compiler object."""
+    stem = row["source"]
+    size = FLI_UNITS[stem][0]
+    expected = [(v, p) for v in ("retail-1.00", "patched-1994-11-04")
+                for p in ("LAART000.DAT", "LTART000.DAT")]
+    if (row["size"] != size or row["fields"]
+            or [(e["version"], e["name"]) for e in row["editions"]] != expected):
+        raise ValueError("Incomplete FLI layout")
+    editions = []
+    for edition in row["editions"]:
+        update = edition["version"] == "patched-1994-11-04"
+        source = stem + ("_update" if update else "")
+        if (edition.get("source", stem) != source or edition["defines"] != {"PATCHED": int(update)}
+                or edition.get("size", size) != size - 10 * update or edition.get("fields")):
+            raise ValueError("Incorrect FLI edition or stack check")
+        if assembly != f"src/game/{source}.asm":
+            continue
+        calls = fli_bindings(stem, update)
+        if (len(fragment) != size - 10 * update or getattr(fragment, "bindings", ()) != calls
+                or set(edition["calls"]) != {c.define for c in calls}):
+            raise ValueError("Incorrect FLI object or external calls")
+        editions.append(edition)
+    if len(editions) != 2:
+        raise ValueError("Missing FLI edition")
+    return dict(row, size=len(fragment), editions=editions)
+
+
+def check_fli_entries(blob, pages, data_at, version, name, assembly, start, size):
+    """Anchor calls in both directions, including the delta decoder's shared exit."""
+    manifest = game_manifest()
+    image, = (im for im in manifest["images"] if (im["version"], im["program"]) == (version, name))
+    if complete_placement(image, manifest, assembly, size) != data_at + start:
+        raise ValueError("Wrong FLI placement")
+    update = version == "patched-1994-11-04"
+    shift = 10 if update else 0
+    dispatch = complete_placement(image, manifest, "src/game/dispatch_fli_chunks.asm", 152 - shift) - data_at
+    stem = Path(assembly).stem.removesuffix("_update")
+    if stem == "read_fli_frame":
+        player = complete_placement(image, manifest, "src/game/play_fli.asm", 285 if update else 247) - data_at
+        for site in ((117, 227) if update else (127, 214)):
+            direct_transfer(blob, pages, data_at, player + site, b"\xe8", start)
+        direct_transfer(blob, pages, data_at, start + 126 - shift, b"\xe8", dispatch + 24)
+        delta = complete_placement(image, manifest, "src/game/decode_fli_delta.asm", 290 - shift) - data_at
+        tail = start + size - 6
+        if blob[data_at+tail:data_at+tail+6] != bytes.fromhex("5d5f5e595bc3"):
+            raise ValueError("Incorrect FLI frame restore sequence")
+        direct_transfer(blob, pages, data_at, delta + 285 - shift, b"\xe9", tail)
+    elif stem == "decode_fli_byte_runs":
+        site = dispatch + 119 - shift
+        if blob[data_at+site-5:data_at+site] != bytes.fromhex("bbc8000000"):
+            raise ValueError("Changed FLI scanline count")
+        direct_transfer(blob, pages, data_at, site, b"\xe8", start)
+    else:
+        direct_transfer(blob, pages, data_at, dispatch + 92 - shift, b"\xe8", start)
+
+
 def _qualify(reference, replacements):
     from omf_leaf import MOUSE_UNITS, PROLOGUE_UNITS, SPACEWARE_UNITS
 
@@ -11633,10 +11690,15 @@ def _qualify(reference, replacements):
             continue
         if REPLACEMENTS[assembly].get("le_object", 1) != 1:
             raise ValueError("Unsupported C leaf LE object")
-        matches = [item for item in ENGINE_HELPER_LAYOUTS if item["source"] == Path(assembly).stem]
+        stem = Path(assembly).stem
+        if stem.removesuffix("_update") in FLI_UNITS:
+            stem = stem.removesuffix("_update")
+        matches = [item for item in ENGINE_HELPER_LAYOUTS if item["source"] == stem]
         if len(matches) != 1:
             raise ValueError(f"Expected one qualified helper layout for {assembly}")
         row = matches[0]
+        if stem in FLI_UNITS:
+            row = fli_layout(row, assembly, fragment)
         runtime_helper = row["source"] in RUNTIME_GETTERS or row["source"] in PORT_WRITERS
         dos_service = row["source"] in DOS_STARTS
         if dos_service:
@@ -11666,7 +11728,7 @@ def _qualify(reference, replacements):
             if (len(keys) != 4 or set(keys) != set(DOS_ORDER) or row["size"] != size
                     or any(ed.get("size", size) != size for ed in row["editions"])):
                 raise ValueError("Audio dispatch requires four complete editions")
-        physical_audit = dos_service or runtime_helper or voice_memory or row["source"] in (
+        physical_audit = stem in FLI_UNITS or dos_service or runtime_helper or voice_memory or row["source"] in (
             *FX_DISPATCH_UNITS, *AUDIO_SERVICES, *GAME_AUDIO,
             "build_pitch_table", "pitch_scale", "dma_program_transfer", "dma_current_address", "dma_remaining_count",
             "music_runtime_error_message", "initialize_runtime_callbacks", "shared_library_2dc8e",
@@ -11691,6 +11753,8 @@ def _qualify(reference, replacements):
             defines = dict(edition["calls"], CODE_BASE=start)
             defines.update(edition.get("defines", {}))
             expected_fixups, absolute_targets, mixed_relative_targets = {}, [], []
+            if stem in FLI_UNITS:
+                check_fli_entries(blob, pages, data_at, version, name, assembly, start, len(fragment))
             if row['source'] in CALLBACK_SETTER_SOURCES:qualify_callback_setter(fragment,row,edition,start,version,name,blob)
             if row['source'] in PORT_READER_SIZES:qualify_port_reader(fragment,row,edition,start,version,name,blob)
             if dos_service:
@@ -11746,6 +11810,8 @@ def _qualify(reference, replacements):
                                           if (item["version"], item["name"]) == (version, name))
                     target = (mapping[0] + mapping[3] - 0x40c4 + target_row["offset"]
                               + target_edition.get("offset_delta", 0))
+                    if stem == "read_fli_frame" and binding.define == "DISPATCH_FLI_CHUNKS":
+                        target += 24  # Six jump-table entries precede the callable public.
                     target_entry = REPLACEMENTS.get(binding.target_source)
                     if row["source"] == "music_operation_33e20" and binding.define == "FUNCTION_37528":
                         target = gf1_signed_target(binding, target_entry, blob, pages, data_at, target)

@@ -3478,7 +3478,10 @@ def verify_engine_helpers(blob, data_at, pages, nasm, work, version, name):
         # Local calls resolved by NASM labels still need named targets
         # for separately compiled C modules in the recorded manifest.
         symbols.update(block.get("local_calls", {}))
-        code = assemble(nasm, work, "game/" + block["source"],
+        # A release-specific source selects a different Watcom profile
+        # in the recorded manifest while sharing the assembly body.
+        source = edition.get("source", block["source"])
+        code = assemble(nasm, work, "game/" + source,
                         *(f"-D{symbol}={value}" for symbol, value in symbols.items()))
         label = f"{version}/{name} {block['source'].replace('_', ' ')}"
         if len(code) != edition.get("size", block["size"]):

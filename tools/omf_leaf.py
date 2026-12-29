@@ -2149,6 +2149,8 @@ def extract_support(blob, symbol, bindings):
 
 
 def extract_leaf(blob, symbol):
+    if symbol == "lot7p_decode_fli_byte_runs_":
+        return extract_fli(blob, symbol, ())
     if symbol in ENGINE_PUBLICS and not ENGINE_MODULES[ENGINE_PUBLICS[symbol]][1]:
         return extract_engine_module(blob, symbol, ())
     if symbol in LENGTH_PUBLICS:
@@ -6610,6 +6612,8 @@ def extract_relocatable_leaf(blob, symbol, declarations):
     bindings = rel32_bindings(declarations)
     if symbol in SUPPORT_PUBLICS or bindings in SUPPORT_OPERANDS:
         return extract_support(blob, symbol, bindings)
+    if symbol in {f"lot7p_{stem}_" for stem in FLI_UNITS}:
+        return extract_fli(blob, symbol, bindings)
     if symbol in DOS_PUBLICS or bindings in DOS_OPERANDS:
         return extract_dos_service(blob, symbol, bindings)
     if symbol == GF1_DETECT or bindings == GF1_MODULES[GF1_DETECT][1]:
@@ -7081,6 +7085,86 @@ def flat_records(code_size, attributes, sources, body, *, bss_size=0, bss_attrib
             (0x88, bytes.fromhex("809f6d61746833383772")),
             (0x88, bytes.fromhex("809f656d75333837")),
             (0x8a, b"\0")]
+
+
+# The release has a ten-byte stack probe. The update compiles the same
+# source with -s. Keep a separate object and checksum for each version.
+FLI_UNITS = {
+    "read_fli_frame": (149, "stream.h",
+        "40f9f3b8a98df6a2870df5b0bc68823546ce93e2b409312a0502318c1e3ec6c5",
+        "34e6dba7014ae8b55ce95c6068825fed7fce66a1030194d30b42e2422f9ab23a"),
+    "decode_fli_byte_runs": (200, None,
+        "b3b9a0391467ca8b7b1425ad718c85201ed4f41021e19bbf1b4c4751a4ff8d2f",
+        "b0581003ed9f0abd95c682e69b3edb343ad297d06a28f51c9b6e032cf373d4d1"),
+    "upload_fli_palette": (148, "voiceio.h",
+        "24547fe5538f59fafddbe8379da53995c6abbbc14492a8f3a24ee12bd29fd419",
+        "f659c2e3d72810e25e4970643c0a49b7e8658567760b1214520ceece9d2d1726"),
+}
+
+
+def fli_bindings(stem, update):
+    calls = [] if update else [Rel32Binding(6, "__CHK", "CHECK_STACK", "src/game/stack_probe.asm")]
+
+    def call(site, target, define, source=None):
+        calls.append(Rel32Binding(site - (10 if update else 0), f"lot7p_{target}_", define,
+                                  f"src/game/{source or target}.asm"))
+
+    if stem == "read_fli_frame":
+        call(45, "read_stream_items", "READ_ITEMS")
+        call(60, "exit", "TERMINATE_WITH_ERROR", "terminate_process_chain")
+        call(83, "allocate_memory", "ALLOCATE_MEMORY")
+        call(106, "read_stream_items", "READ_ITEMS")
+        call(127, "dispatch_fli_chunks", "DISPATCH_FLI_CHUNKS")
+        call(134, "release_memory", "FREE_MEMORY")
+    elif stem == "upload_fli_palette":
+        for site in (24, 48, 63, 78, 97, 112, 124, 139):
+            if site == 97:
+                call(site, "read_port_byte", "READ_PORT_BYTE")
+            else:
+                call(site, "write_port_byte", "WRITE_PORT_BYTE")
+    elif stem != "decode_fli_byte_runs":
+        raise ValueError("Unknown FLI public")
+    return tuple(calls)
+
+
+def fli_sources(stem):
+    header = FLI_UNITS[stem][1]
+    return ((b"C:\\" + header.encode("ascii"),) if header else ()) + (b"C:\\LEAF.C",)
+
+
+def fli_records(stem, update, code):
+    calls = fli_bindings(stem, update)
+    names = list(dict.fromkeys(c.symbol for c in calls))
+    body = []
+    if names:
+        body.append((0x8c, b"".join(named_record(s) + b"\0" for s in names)))
+    # Only the byte-run decoder crosses a LEDATA boundary.
+    cut = (173 if update else 172) if stem == "decode_fli_byte_runs" else len(code)
+    body.append((0xa1, b"\1" + bytes(4) + code[:cut]))
+    if calls:
+        body.append((0x9d, b"".join(bytes((0xa4, c.offset, 0x16, 2, names.index(c.symbol) + 1))
+                                      for c in calls)))
+    if cut < len(code):
+        body.append((0xa1, b"\1" + cut.to_bytes(4, "little") + code[cut:]))
+    body.append((0x91, b"\2\1" + named_record(f"lot7p_{stem}_") + bytes(5)))
+    return flat_records(len(code), 0x29, fli_sources(stem), body)
+
+
+def extract_fli(blob, symbol, bindings):
+    stem = symbol.removeprefix("lot7p_").removesuffix("_")
+    if stem not in FLI_UNITS or symbol != f"lot7p_{stem}_":
+        raise ValueError("Incorrect FLI public")
+    size, _, retail_hash, update_hash = FLI_UNITS[stem]
+    update = not bindings or bindings[0].symbol != "__CHK"
+    if bindings != fli_bindings(stem, update):
+        raise ValueError("Incorrect FLI external bindings")
+    records = read_legacy_flat_records(blob, fli_sources(stem))
+    code = b"".join(d[5:] for tag, d in records if tag == 0xa1)
+    if (len(code) != size - (10 if update else 0)
+            or sha256(code).hexdigest() != (update_hash if update else retail_hash)
+            or records != fli_records(stem, update, code)):
+        raise ValueError("Incorrect FLI code or OMF records")
+    return Rel32Fragment(code, bindings) if bindings else code
 
 
 PITCH_PUBLIC = "lot7p_build_pitch_table_"

@@ -21923,7 +21923,7 @@
       "size": 285
     },
     {
-      "source": "src/game/read_fli_frame.asm",
+      "source": "src/game/read_fli_frame_update.asm",
       "defines": [
         "-DREAD_ITEMS=1616",
         "-DALLOCATE_MEMORY=1094",
@@ -21955,7 +21955,7 @@
       "size": 142
     },
     {
-      "source": "src/game/decode_fli_byte_runs.asm",
+      "source": "src/game/decode_fli_byte_runs_update.asm",
       "defines": [
         "-DCODE_BASE=143803",
         "-DPATCHED=1"
@@ -21972,7 +21972,7 @@
       "size": 280
     },
     {
-      "source": "src/game/upload_fli_palette.asm",
+      "source": "src/game/upload_fli_palette_update.asm",
       "defines": [
         "-DWRITE_PORT_BYTE=321",
         "-DREAD_PORT_BYTE=335",
@@ -31907,7 +31907,7 @@
       "size": 285
     },
     {
-      "source": "src/game/read_fli_frame.asm",
+      "source": "src/game/read_fli_frame_update.asm",
       "defines": [
         "-DREAD_ITEMS=1612",
         "-DALLOCATE_MEMORY=1090",
@@ -31939,7 +31939,7 @@
       "size": 142
     },
     {
-      "source": "src/game/decode_fli_byte_runs.asm",
+      "source": "src/game/decode_fli_byte_runs_update.asm",
       "defines": [
         "-DCODE_BASE=112095",
         "-DPATCHED=1"
@@ -31956,7 +31956,7 @@
       "size": 280
     },
     {
-      "source": "src/game/upload_fli_palette.asm",
+      "source": "src/game/upload_fli_palette_update.asm",
       "defines": [
         "-DWRITE_PORT_BYTE=317",
         "-DREAD_PORT_BYTE=331",
