@@ -106,9 +106,9 @@ class ComponentTests(unittest.TestCase):
         from graph_text_modes import IDLE, VIDEO_INT, display_members, display_sites, tag_helpers
         history = audit.read(audit.HISTORY)
         sites = display_sites(history)
-        self.assertEqual(len(sites), 24)
+        self.assertEqual(len(sites), 25)
         self.assertEqual(sum(body == IDLE for *_, body in sites.values()), 1)
-        self.assertNotIn(0x987d6, sites)  # commented Cirrus probe
+        self.assertEqual(sites[0x987d6], ('svgainfo.obj', 'graphics/50', 'VideoInt', VIDEO_INT))
         image = bytearray(audit.CODE_END)
         for raw, (obj, owner, helper, body) in sites.items():
             image[raw:raw + 6] = IDLE if helper == 'Idle' else VIDEO_INT
@@ -130,6 +130,24 @@ class ComponentTests(unittest.TestCase):
         for change in (dict(member_sha256='changed'), dict(address='0x12345'), dict(status='absent')):
             with self.assertRaisesRegex(ValueError, 'member evidence'):
                 display_sites(dict(members=[dict(members[0], **change), *members[1:]]))
+
+    def test_masked_shift_is_a_matching_requirement_without_assembly_provenance(self):
+        from graph_text_modes import display_sites, tag_helpers
+        sites = display_sites(audit.read(audit.HISTORY))
+        row = dict(region='CODE', implementation='inline assembly', alternatives=['graphics/51'],
+                   object='vidmode.obj', raw_offset='0x9775a', bytes=2)
+        image = bytes(0x9775a) + b'\xd3\xe2'
+        tagged, = tag_helpers([row], image, sites=sites)
+        self.assertNotIn('historical_assembly', tagged)
+        self.assertEqual(tagged['required_assembly'], '386 masked shift count')
+        self.assertEqual(audit.next_step(dict(tagged, component='Watcom graphics')), 'retain matching assembly')
+        for change in (dict(implementation='compiler instructions'), dict(object='stdrows.obj'),
+                       dict(alternatives=['graphics/51', 'graphics/50']), dict(raw_offset='0x97759')):
+            altered = dict(row, **change)
+            self.assertEqual(list(tag_helpers([altered], image, sites=sites)), [altered])
+        for entry, data in ((row, image[:-1] + b'\xc2'), (dict(row, bytes=1), image)):
+            with self.assertRaisesRegex(ValueError, 'mode bit shift'):
+                list(tag_helpers([entry], data, sites=sites))
 
     def test_text_mode_helpers_must_match_their_member_and_exact_bytes(self):
         from graph_text_modes import FONT, VIDEO_INT, tag_helpers

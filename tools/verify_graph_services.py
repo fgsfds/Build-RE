@@ -8,7 +8,7 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_32
 
 from compare_exe import TARGET_SHA256
 from component_inventory import HISTORY, read, require
-from graph_text_modes import DISPLAY_SERVICES, HELPERS, display_members, display_sites
+from graph_text_modes import DISPLAY_SERVICES, HELPERS, MODE_SHIFT, display_members, display_sites
 from historical_crt import CODE_BASE, RAW_BIAS, sha
 from historical_vendor import PACKAGES
 from le_fixups import read_le_fixups
@@ -82,6 +82,16 @@ def verify(image, archive, survey, root):
         totals.update(members=1, code=len(linked), fixups=len(fixes), le=le)
         source = (root / 'c' / (row['member'][:-1] + '.c')).read_text(encoding='utf-8')
         sources.update(source.encode())
+        if row['ordinal'] == 51:
+            # _ValidMode is the first public. The instruction is a C shift
+            # in the later source, so it needs a separate matching decision.
+            ins = list(decoder.disasm(linked[:74], 0))
+            require(start + 0x24 == 0x9775a and 0 in entries and 74 in entries
+                    and sum(i.size for i in ins) == 74
+                    and [(i.address, bytes(i.bytes)) for i in ins if i.mnemonic == 'shl'] == [(0x24, MODE_SHIFT)]
+                    and all(f.offset >= 0x26 or f.offset + 4 <= 0x24 for f in fixes)
+                    and 'mode_test = 1L << mode;' in source, 'Changed GRAPH mode shift')
+            totals.update(matching_shift=len(MODE_SHIFT))
         for pos, helper, *lines in DISPLAY_SERVICES[row['ordinal']][1]:
             body = sites[start + pos][3]
             end = pos + len(body)
@@ -91,6 +101,13 @@ def verify(image, archive, survey, root):
             ins = list(decoder.disasm(linked[entry:end], entry))
             require(len(ins) >= 3 and ins[-3].address == pos and ins[-1].address + ins[-1].size == end,
                     'GRAPH helper crosses an instruction boundary')
+            if not lines:
+                # The upstream call is commented out. Check the live code
+                # in the earlier member, including both signed range tests.
+                require((row['ordinal'], pos, helper) == (50, 0x304, 'VideoInt')
+                        and linked[pos-14:pos] == bytes.fromhex('b8 ff120000 bb 80000000 30ed 31d2')
+                        and linked[end:end+17] == bytes.fromhex('663d 0200 7c10 663d 3100 7f0a b8 0c000000'),
+                        'Changed Cirrus BIOS call')
             for line in lines:
                 require(helper + '(' in source.splitlines()[line - 1].split('//')[0], 'Missing GRAPH call')
             totals.update(helpers=1, assembly=len(body))

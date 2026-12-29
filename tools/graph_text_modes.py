@@ -25,14 +25,15 @@ MODE_MEMBERS = {
 
 # Reviewed GRAPH 10.0a CODE offsets, relative to the member, and active
 # call sites in the pinned Open Watcom sources. Two palette branches
-# converge on one interrupt. The commented Cirrus probe does not qualify.
+# converge on one interrupt. Cirrus has no active caller in that revision.
+# Its arguments, service and result checks are present in member 50 itself.
 # These are ownership checks only. Neither build consumes this table.
 DISPLAY_SERVICES = {
     49: ('sysmtype.obj', ((0x00f, 'VideoInt', 82), (0x02c, 'VideoInt_bx', 84),
                           (0x0e9, 'VideoInt_cx', 143), (0x109, 'EGA_Memory', 144),
                           (0x184, 'GetVideoMode', 169), (0x26e, 'Idle', 237))),
     50: ('svgainfo.obj', ((0x02a, 'VideoInt', 81), (0x213, 'VideoInt_bx', 165),
-                          (0x235, 'VideoInt', 170))),
+                          (0x235, 'VideoInt', 170), (0x304, 'VideoInt'))),
     51: ('stdrows.obj', ((0x09f, 'VideoInt', 133), (0x0b0, 'GetVideoMode', 135))),
     56: ('vidmode.obj', ((0x0ea, 'EGA_Memory', 133),)),
     95: ('txtpos.obj', ((0x0b9, 'VideoInt', 86),)),
@@ -45,6 +46,7 @@ DISPLAY_SERVICES = {
     154: ('bkgcolor.obj', ((0x044, 'VideoInt', 72),)),
 }
 MEMBER_PINS = '80f53dd408b7d3ded08762a378171d14a00ea6d2147643ff3d5564e8074df3de'
+MODE_SHIFT = bytes.fromhex('d3 e2')
 
 
 def display_members(history):
@@ -76,10 +78,16 @@ def display_sites(history):
 
 
 def tag_helpers(rows, image, *, sites=None):
-    """Mark only complete BIOS calls, the cursor I/O delay and the 24-byte font loop."""
+    """Keep the mode shift separate from the historical assembly evidence."""
     for row in rows:
         if sites and row['region'] == 'CODE' and row['implementation'] == 'inline assembly':
             raw = int(row['raw_offset'], 16)
+            if (raw == 0x9775a and row.get('object') == 'vidmode.obj'
+                    and row.get('alternatives') == ['graphics/51']):
+                if row['bytes'] != len(MODE_SHIFT) or image[raw:raw+len(MODE_SHIFT)] != MODE_SHIFT:
+                    raise ValueError('Changed GRAPH mode bit shift')
+                yield dict(row, required_assembly='386 masked shift count')
+                continue
             if raw in sites:
                 obj, owner, helper, body = sites[raw]
                 if row.get('object') == obj and row.get('alternatives') == [owner]:

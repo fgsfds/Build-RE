@@ -9,7 +9,7 @@
   "inline_assembly": 13712,
   "standalone_assembly": 17159,
   "watcom100a_inline_delta": 1367,
-  "preserved_assembly": 30779,
+  "preserved_assembly": 30805,
   "unattributed": 0,
   "measured_routines": 7495,
   "unresolved_routines": 0,
@@ -1771,7 +1771,13 @@
     {
       "source": "src/runtime/graphics_adapter.c",
       "evidence": "tools/data/watcom-graphics-adapter-transfer.json",
-      "sha256": "22ac8192e4f9a3f9110d92dbbbe5789638a6c047fe0e6c2f2bd7c534b686b937"
+      "sha256": "22ac8192e4f9a3f9110d92dbbbe5789638a6c047fe0e6c2f2bd7c534b686b937",
+      "input_revisions": [
+        {
+          "evidence": "tools/data/watcom-graphics-adapter-inputs.json",
+          "sha256": "df03a5770fd8e4abebdacb8f70db540164a1db5efa824fab50ff206828f29ad5"
+        }
+      ]
     },
     {
       "source": "src/runtime/graphics_text_output.c",

@@ -44,6 +44,37 @@ class OriginalAssembly(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 helpers.tag([bad], self.image, self.pointers, self.history)
 
+    def test_network_boundaries_stop_before_compiler_output(self):
+        image = bytearray(self.image)
+        rows = []
+        for offset, obj, body in (
+                (0x164, 'initnet', b'\xcd\x7a'), (0x18e, 'initnet', b'\xcd\x2f'),
+                (0x265, 'initnet', b'\xcd\x7a'), (0x277, 'initnet', b'\xcd\x7a'),
+                (0x1b8f, 'netinitc', b'\xfc\x66\x8c\xd8'),
+                (0x2238, 'ipxsock', b'\xcd\x7a'), (0x224d, 'ipxsock', b'\xcd\x7a'),
+                (0x225f, 'ipxsock', b'\xcd\x7a')):
+            address = self.network + offset
+            start = address + helpers.RAW_BIAS
+            image[start:start+len(body)] = body
+            rows.append(dict(row(address, len(body), obj+'.obj'), alternatives=['multi/multi.obj']))
+        move = row(self.network + 0x1b93, 2, 'netinitc.obj', 'compiler instructions')
+        image[0x686bd:0x686bf] = b'\x8e\xc0'
+        with patch.object(helpers, 'MULTI_SHA', digest(image[-helpers.SIZE:])):
+            checked = [r.copy() for r in rows] + [move.copy()]
+            helpers.tag(checked, image, self.pointers, self.history)
+            self.assertEqual(checked[-1], move)
+            self.assertEqual(sum(r['bytes'] for r in checked if r.get('historical_assembly')), 18)
+            self.assertEqual([r['historical_helper'] for r in checked[:-1]],
+                             ['ipx_socket', 'ipx_detect', 'ipx_socket', 'ipx_socket',
+                              'forward_data_selector', 'ipx_socket', 'ipx_socket', 'ipx_socket'])
+            for change in (dict(bytes=6), dict(object='ipxsock.obj'), dict(alternatives=[])):
+                with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'MULTI helper'):
+                    helpers.tag([dict(rows[4], **change)], image, self.pointers, self.history)
+        image[0x66cb9] = 0x7a
+        with patch.object(helpers, 'MULTI_SHA', digest(image[-helpers.SIZE:])), \
+                self.assertRaisesRegex(ValueError, 'MULTI helper'):
+            helpers.tag(rows, image, self.pointers, self.history)
+
     def test_linked_bytes_and_intersecting_pointers(self):
         for addr in (self.video-4, self.video-3, self.video+49, self.network-3, self.network+helpers.SIZE-1):
             with self.subTest(site=addr), self.assertRaises(ValueError):

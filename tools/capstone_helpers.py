@@ -1,4 +1,4 @@
-"""Verify Fate's VGA and port I/O against the two Capstone releases.
+"""Verify Fate's VGA, port I/O and network services against the Capstone releases.
 
 The build audit checks the linked ranges and pre-reviewed instruction sites.
 Only the separate reproduction path needs donor files, WASM and rekit.
@@ -35,6 +35,17 @@ READS = {
     'sendlogon': ('joinnet', 8294, 236, (40, 50, 60)),
 }
 
+# Witchaven MULTI.OBJ publics, offsets within each public and bytes still
+# emitted inline. In simulateint the following MOV ES,AX is compiler output.
+NETWORK = {
+    'netoff': ('initnet', 337, 25, ((19, 'ipx_socket'),)),
+    'neton': ('initnet', 362, 962, ((36, 'ipx_detect'), (251, 'ipx_socket'), (269, 'ipx_socket'))),
+    'simulateint': ('netinitc', 6866, 208, ((189, 'forward_data_selector'),)),
+    'setsocket': ('ipxsock', 8714, 214, ((46, 'ipx_socket'), (67, 'ipx_socket'), (85, 'ipx_socket'))),
+}
+OPERATIONS = {'ipx_socket': b'\xcd\x7a', 'ipx_detect': b'\xcd\x2f',
+              'forward_data_selector': b'\xfc\x66\x8c\xd8'}
+
 
 def signature(value):
     return sha256(json.dumps(value, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
@@ -57,8 +68,11 @@ def tag(rows, image, pointers, history):
     """Never reclassify compiler output or the alignment before asmwaitvrt."""
     linked_ranges(image, pointers, history)
     video = VIDEO + RAW_BIAS
-    reads = {MULTI + RAW_BIAS + start + offset: unit + '.obj'
+    sites = {MULTI + RAW_BIAS + start + offset: (unit + '.obj', 'kinp', b'\xec')
              for unit, start, _, offsets in READS.values() for offset in offsets}
+    for unit, start, _, operations in NETWORK.values():
+        for offset, helper in operations:
+            sites[MULTI + RAW_BIAS + start + offset] = unit + '.obj', helper, OPERATIONS[helper]
     for row in rows:
         if row['region'] != 'CODE' or row['implementation'] != 'inline assembly':
             continue
@@ -70,11 +84,12 @@ def tag(rows, image, pointers, history):
                 raise ValueError('Unexpected VGA helper owner or boundary')
             row.update(historical_assembly=True, historical_helper='asmwaitvrt' if start < video + 23
                        else 'asmsetpalette', evidence='Witchaven WHASM.ASM and WHASM.OBJ')
-        elif start in reads:
-            if (row.get('object') != reads[start] or row.get('alternatives') != ['multi/multi.obj']
-                    or stop != start + 1 or image[start] != 0xec):
-                raise ValueError('Unexpected MULTI input site')
-            row.update(historical_assembly=True, historical_helper='kinp')
+        elif start in sites:
+            obj, helper, body = sites[start]
+            if (row.get('object') != obj or row.get('alternatives') != ['multi/multi.obj']
+                    or stop != start + len(body) or image[start:stop] != body):
+                raise ValueError('Unexpected MULTI helper site')
+            row.update(historical_assembly=True, historical_helper=helper)
 
 
 def verify_video(witch, tek):
@@ -158,7 +173,7 @@ def verify_reads(blob, source, match):
     segments, labels = read_object(blob, code_locals={br'C:\KENSTUFF\MULTI\multi.c': {'comhandler_'}})
     code = segments[1]['data']
     names = sorted((off, name) for seg, off, name in labels if seg == 1)
-    ranges = {name: (start, end-start) for (start, name), (end, _) in zip(names, names[1:])}
+    ranges = {name: (start, end-start) for (start, name), (end, _) in zip(names, names[1:] + [(SIZE, '')])}
     # Normalize the historical interrupt qualifier for the source parser.
     source = source.replace('void interrupt far', 'void __interrupt far')
     cs = Cs(CS_ARCH_X86, CS_MODE_32)
@@ -172,6 +187,23 @@ def verify_reads(blob, source, match):
         if (sum(i.size for i in insns) != size or reads != offsets
                 or any(f['site'] <= start + o < f['site']+4 for f in fields for o in offsets)):
             raise ValueError('Unexpected MULTI instructions in ' + name)
+    # The later MULTI.C routes even discovery and socket services through
+    # DPMI. Use the earlier object to decide which calls were direct.
+    for name, (_, start, size, operations) in NETWORK.items():
+        data = bytes(code[start:start+size])
+        insns = tuple(cs.disasm(data, 0))
+        controls = tuple(i.address for i in insns if i.mnemonic in ('int', 'cld'))
+        if (ranges.get(name+'_') != (start, size) or sum(i.size for i in insns) != size
+                or controls != tuple(offset for offset, _ in operations)):
+            raise ValueError('Unexpected MULTI service boundaries in ' + name)
+        for offset, helper in operations:
+            body = OPERATIONS[helper]
+            if helper == 'forward_data_selector':
+                body += b'\x8e\xc0'
+            end = offset + len(body)
+            if (data[offset:end] != body or not any(i.address == end for i in insns)
+                    or any(f['site'] < start+end and start+offset < f['site']+4 for f in fields)):
+                raise ValueError('Changed or relocated MULTI operation in ' + name)
 
 
 def compile_reads(directory, pragma):
@@ -224,7 +256,7 @@ def main():
     match, = donors.candidates(args.rekit, image, {'multi': obj}, per_public=False)['multi']
     verify_reads(obj.read_bytes(), source, match)
     compile_reads(args.build, pragma)
-    print('PASS: 8928 MULTI bytes, 623 fields, 16 IN instructions, five Watcom objects')
+    print('PASS: 8928 MULTI bytes, 623 fields, 16 IN instructions, seven direct interrupts, DF/ES repair')
     witch = assemble(args.tekwar, args.whaven, args.wasm)
     verify_video_alignment(witch, (args.build / 'vgapal.obj').read_bytes())
     print('PASS: entire WHASM.OBJ, two functions, 50 linked bytes, TekWar ECX control')

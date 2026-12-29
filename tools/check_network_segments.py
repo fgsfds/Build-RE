@@ -194,6 +194,7 @@ def check_calls(blob, exe):
     # happen to agree in one flat selector layout.
     for function, symbol, offset, original, changed, args in (
         (simulate, 'simulateint_', 0xbd, b'\xfc', b'\x90', (0x7a, True)),
+        (simulate, 'simulateint_', 0xbe, b'\x66\x8c\xd8', b'\x66\x8c\xc0', (0x7a, True)),
         (simulate, 'simulateint_', 0xc1, b'\x8e\xc0', b'\x90\x90', (0x7a, True)),
         (install, 'installbicomhandlers_', 0x10e, b'\x8c\xca', b'\x8c\xda', (0xc,)),
     ):

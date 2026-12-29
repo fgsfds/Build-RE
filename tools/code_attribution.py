@@ -27,7 +27,7 @@ def assembly_plan(spans):
                 or row['implementation'] not in ('standalone assembly', 'inline assembly',
                                                   'assembly table or alignment')):
             continue
-        if row.get('historical_assembly'):
+        if row.get('historical_assembly') or row.get('required_assembly'):
             keep += row['bytes']
         else:
             pending += row['bytes']

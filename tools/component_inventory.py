@@ -514,6 +514,8 @@ def next_step(row):
         return 'retain verified dependency'
     if row.get('historical_assembly'):
         return 'preserve original assembly'
+    if row.get('required_assembly'):
+        return 'retain matching assembly'
     if row.get('library_role') == 'alternative' or (
             'library_match' in row and kind in ('inline assembly', 'standalone assembly')):
         return 'qualify historical library'
@@ -670,7 +672,7 @@ def inventory(build, marker_path=None, *, watcom100a=False, watcom95=False):
     totals = defaultdict(Counter)
     roles = defaultdict(Counter)
     methods = defaultdict(Counter)
-    hand, work, original_helpers = Counter(), Counter(), Counter()
+    hand, required, work, original_helpers = Counter(), Counter(), Counter(), Counter()
     for row in final:
         part, n = row['region'], row['bytes']
         totals[part][row['implementation']] += n
@@ -681,13 +683,18 @@ def inventory(build, marker_path=None, *, watcom100a=False, watcom95=False):
             work[row['next_step']] += n
         if row.get('historical_assembly'):
             hand[row['implementation']] += n
+        if row.get('required_assembly'):
+            require(not row.get('historical_assembly') and row['implementation'] == 'inline assembly',
+                    'Conflicting evidence for matching assembly')
+            required[row['required_assembly']] += n
         if 'historical_helper' in row:
             original_helpers[row['historical_helper']] += n
     return dict(target_sha256=TARGET_SHA256, image_bytes=END, implementation=totals,
                 roles=roles, provenance=methods, comparison_library_code=candidates,
                 default_library_code=candidates if DEFAULT_PRECOMPILED_CODE else {},
                 selected_library_code=selected_libraries(final), library_matches=matches,
-                original_assembly_evidence=hand, math_assembly_evidence=math, crt_assembly_evidence=crt,
+                original_assembly_evidence=hand, required_assembly_evidence=required,
+                math_assembly_evidence=math, crt_assembly_evidence=crt,
                 reproduced_assembly_evidence=reproduced,
                 historical_helper_assembly=original_helpers, helper_ledger_sha256=digest(helper_data),
                 marker_report_sha256=digest(marker_path.read_bytes()) if marker_path else None,

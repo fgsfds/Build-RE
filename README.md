@@ -16,8 +16,8 @@ The source figures use the **Default (10.5)** build.
 | Measure | Share of CODE | Progress |
 | --- | ---: | --- |
 | Restored C | **91.257%** | `█████████████████████▉░░` |
-| ASM to reconstruct | **0.022%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
-| ASM to keep | **7.423%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
+| ASM to reconstruct | **0.016%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
+| ASM to keep | **7.429%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
 | WMAKE / WLINK | **86.889%** | `████████████████████▉░░░` |
 | Precompiled libraries | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
@@ -30,10 +30,11 @@ Of 414,639 CODE bytes, 17,159 standalone assembly bytes
 (3.307%) make up the remaining assembly.
 Together they account for **7.445%** (30,871 bytes).
 
-**ASM to keep** covers 30,779 bytes supported by [historical assembly](docs/RECONSTRUCTION.md#when-to-keep-assembly)
-or matching inline helpers, including their tables and alignment.
-**ASM to reconstruct** covers the remaining 92 bytes,
-including runtime code still under review for a verified library match.
+**ASM to keep** covers 30,805 bytes of [historical assembly](docs/RECONSTRUCTION.md#when-to-keep-assembly)
+and [required inline helpers](docs/RECONSTRUCTION.md#network-and-video-boundaries), including their tables and alignment.
+**ASM to reconstruct** covers the remaining 66 bytes.
+The 9.5b runtime builds 36 of those bytes from C.
+The rest are [zero fill between CODE contributions](docs/HISTORICAL-LINKING.md#zero-fill-between-code-contributions).
 WMAKE / WLINK measures the share compiled and linked in subsystem trials.
 It overlaps the source rows.
 
@@ -67,7 +68,7 @@ It produces 378,423 C instruction bytes (91.266%) and
 **30,835 assembly bytes (7.437%)**,
 including 17,151 standalone (4.136%)
 and 13,684 inline (3.300%).
-Of these, 56 bytes remain to reconstruct.
+Only 30 bytes of linker padding remain open in this profile.
 Precompiled libraries supply 0 CODE bytes (0%).
 
 </details>

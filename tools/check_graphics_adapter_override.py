@@ -39,6 +39,12 @@ def probe_machine(image, obj, state):
         ax = machine.reg_read(r.UC_X86_REG_AX)
         if number != 0x10 or ax not in (0x1a00, 0x6f00, 0x5f00, 0x12ff):
             raise ValueError('Unexpected display service')
+        params = tuple(machine.reg_read(reg) for reg in
+                       (r.UC_X86_REG_BX, r.UC_X86_REG_CX, r.UC_X86_REG_DX))
+        if params != (0x80 if ax == 0x12ff else 0, 0, 0):
+            raise ValueError(f'Wrong BIOS arguments for {ax:#x}: {params}')
+        # A BIOS may damage BP. Each service must protect the live frame.
+        machine.reg_write(r.UC_X86_REG_BP, 0xabcd)
         state['calls'].append(ax)
         if ax == 0x6f00:
             machine.reg_write(r.UC_X86_REG_BX, state.get('video7', 0))
@@ -119,6 +125,9 @@ def check(image, obj):
         result, calls = b
         if a != b or result != expected or (settings.get('override') and calls):
             raise ValueError(f'Adapter probe differs for {settings}')
+        if 'cirrus' in settings and calls != (0x1a00, 0x6f00, 0x5f00, 0x12ff) + (
+                () if expected else (ALLOC,)):
+            raise ValueError('Wrong Cirrus detection or VESA fallback sequence')
         if settings.get('allocate') and calls[-3:] != (ALLOC, BIOS, FREE):
             raise ValueError('Missing VESA buffer lifetime')
     return len(cases)

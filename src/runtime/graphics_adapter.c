@@ -7,9 +7,6 @@ extern int saved_bank_ax(int, int);
 #pragma aux saved_bank_ax = "" parm [edx] [eax] value [eax] modify exact [];
 extern unsigned char flag_cl(unsigned char);
 #pragma aux flag_cl = "" parm [cl] value [cl] modify exact [];
-extern short cirrus_bios(int, short, int, int);
-#pragma aux cirrus_bios = "push bp" "int 10h" "pop bp" \
-    parm [edx] [cx] [ebx] [eax] value [ax] modify exact [eax ebx ecx edx];
 extern unsigned saved_crtc_ax(unsigned);
 #pragma aux saved_crtc_ax = "" parm [eax] value [eax] modify exact [];
 extern unsigned short save_crtc_si(unsigned short);
@@ -48,12 +45,14 @@ extern unsigned inp(unsigned);
 extern unsigned outp(unsigned, unsigned);
 #pragma intrinsic(_fmemcmp, _fmemchr, inp, outp)
 
-extern short video_ax(int, int, int, int);
-extern short video_bx(int, int, int, int);
+/* Watcom loads these word arguments in AX, BX, CX, DX order. After
+ * the Tseng check CL is zero, so the Cirrus call clears only CH. */
+extern short video_ax(short dx, short cx, short bx, short ax);
+extern short video_bx(short dx, short cx, short bx, short ax);
 #pragma aux video_ax = "push bp" "int 10h" "pop bp" \
-    parm [eax] [edx] [ecx] [ebx] value [ax] modify exact [eax ebx ecx edx];
+    parm [dx] [cx] [bx] [ax] value [ax] modify exact [eax ebx ecx edx];
 #pragma aux video_bx = "push bp" "int 10h" "pop bp" \
-    parm [eax] [edx] [ecx] [ebx] value [bx] modify exact [eax ebx ecx edx];
+    parm [dx] [cx] [bx] [ax] value [bx] modify exact [eax ebx ecx edx];
 
 /* DX:EDI holds the scan start for Watcom _fmemchr. */
 extern Rom search_dx_edi(Rom);
@@ -72,7 +71,7 @@ short _SuperVGAType(void)
 
     if (_SVGAType)
         return type_ax(_SVGAType);
-    dcc = video_ax(0x1a00, 0, 0, 0);
+    dcc = video_ax(0, 0, 0, 0x1a00);
     if (dcc != 0x1a)
         return 0;
 
@@ -107,9 +106,9 @@ short _SuperVGAType(void)
     if (info[0] == 0x77 && info[1] == 0x11 &&
         info[2] == 0x99 && info[3] == 0x66)
         return type_ax(GENOA);
-    if (video_bx(0x6f00, 0, 0, 0) == 0x5637)
+    if (video_bx(0, 0, 0, 0x6f00) == 0x5637)
         return VIDEO_7;
-    if ((video_ax(0x5f00, 0, 0, 0) & 255) == 0x5f)
+    if ((video_ax(0, 0, 0, 0x5f00) & 255) == 0x5f)
         return CHIPS;
 
     outp(vga_port(0x3d4), 0x38);
@@ -141,7 +140,7 @@ short _SuperVGAType(void)
         return TSENG_3000;
     }
 
-    value = cirrus_bios(0, 0, 0x80, 0x12ff);
+    value = video_ax(0, 0, 0x80, 0x12ff);
     if (value >= 2 && value <= 0x31)
         return CIRRUS;
 

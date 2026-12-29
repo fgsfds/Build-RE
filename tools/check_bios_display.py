@@ -187,6 +187,22 @@ def exercise(code, name, calls, expected, *, request=0, preserve=0, flags=0, equ
     return 1
 
 
+def check_mode_bits(code):
+    """Exercise every AL with each possible source of the result."""
+    cpu = display_machine(code)
+    cpu.mem_write(FUNCTION_ADDRESSES[DETECT], b'\xb8\x01\x02\xa5\xa5\xc3')  # two distinct adapters
+    for mode in range(256):
+        bit = 1 << (mode % 32)
+        for primary, secondary, expected in ((bit, 0, 1), (0, bit, 1), (~bit & 0xffffffff, 0, 0)):
+            cpu.mem_write(DATA_OFFSETS['_adapter_mode_masks'], struct.pack('<3I', 0, primary, secondary))
+            cpu.reg_write(r.UC_X86_REG_ESP, STACK)
+            cpu.reg_write(r.UC_X86_REG_EAX, 0x5aa5ff00 | mode)
+            run_display(cpu, code[SUPPORT][0], 64)
+            if cpu.reg_read(r.UC_X86_REG_EAX) != expected:
+                raise ValueError(f'Wrong mode bit for {mode:#x}, masks {primary:#x}/{secondary:#x}')
+    return 256 * 3
+
+
 def check_modes(code):
     count = 0
     # Adapters 1 and 2 support disjoint mode sets. Check high input bits,
@@ -218,7 +234,7 @@ def check(exe, obj, clear, video, monitor):
         SET: obj, DETECT: monitor, LEGACY: monitor, CLEAR: clear, HERCULES: obj,
         SUPPORT: video, SET_HERCULES: video, RESET: video,
     })
-    count = check_text_cells(code) + check_hercules(code) + check_modes(code)
+    count = check_text_cells(code) + check_hercules(code) + check_modes(code) + check_mode_bits(code)
 
     def query(mode):
         return 0x10, (0xf00, 0, 0, 0), (0x5080 | mode,)

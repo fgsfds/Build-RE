@@ -328,12 +328,12 @@ sequence as inline assembly under one owner. The later Open Watcom
 [BIOS declarations](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/graphlib/h/gbios.h#L75-L92)
 and [cursor delay](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/graphlib/c/sysmtype.c#L62-L65)
 corroborate those instructions. Two palette paths share one interrupt.
-The [commented Cirrus probe](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/graphlib/c/svgainfo.c#L219)
-leaves the similar bytes at file offset `0x987d6` open.
+The [Cirrus service](#network-and-video-boundaries) adds one more interrupt.
+The earlier object contains its live caller.
 
 [Rechecking the evidence](RESTORATION-WORKFLOW.md#historical-runtime-ownership)
 compares 6,269 CODE bytes, 370 OMF operands and 288 LE targets in eleven
-members. Their 144 helper bytes remain assembly. The archive and upstream
+members. Their 150 BIOS and delay bytes remain assembly. The archive and upstream
 source serve only as comparison inputs for this check.
 
 ## Text window output
@@ -547,7 +547,8 @@ Use the [component inventory](BINARY-DEPENDENCIES.md#component-inventory)
 with a complete marker report. The README splits active standalone and
 inline assembly, including their tables and alignment, into two groups.
 
-- **ASM to keep** has positive historical evidence. Examples include
+- **ASM to keep** includes documented original assembly and the minimum
+  inline instructions required for a defined, exact implementation. Examples include
   Build's rasterizer object, matching inline helpers from `PRAGMAS.H`
   and HMI assembler modules. The [short Build helpers](ADDITIONAL-BUILD-SOURCES.md#tekwar-and-witchaven)
   also reproduce the complete calling objects. Twenty-three [Watcom assembly members](BINARY-DEPENDENCIES.md#watcom-assembly-evidence)
@@ -568,6 +569,42 @@ Prefer completing the module or its native link over chasing isolated
 register moves. The checkpoint recomputes both groups from active
 ownership and checks the bundled preservation count against the audit.
 Selected precompiled libraries are excluded from both groups.
+
+### Network and video boundaries
+
+The ten marked ranges below contain 26 bytes across five complete objects.
+Twenty-four bytes perform hardware or CPU state operations. Two bytes
+implement a C operation with the original 386 behavior. The inventory
+records those two bytes separately from evidence of historical assembly.
+None of the 26 bytes adds to the C total.
+
+| Owner | Bytes kept | Evidence |
+| --- | ---: | --- |
+| IPX initialization, shutdown and socket changes | 14 | One `INT 2Fh` and six `INT 7Ah` instructions in [MULTI.OBJ](BUILD-SOURCE-REFERENCES.md#networking-and-packet-provenance). C supplies the registers and checks AL. |
+| [Real-mode return](../src/network/simulateint.c) | 4 | Clear DF and read DS into AX after the DPMI call. Watcom generates the following two-byte load of ES. |
+| [Cirrus detection](../src/runtime/graphics_adapter.c) | 6 | GRAPH member 50 saves BP, invokes `INT 10h` and restores BP at member offset `0x304`. |
+| [Mode mask](../src/runtime/set_video_mode.c) | 2 | GRAPH member 51 shifts EDX by CL at offset `0x24`. The 386 uses only five count bits. |
+
+The [network check](../tools/capstone_helpers.py) verifies the donor publics,
+instruction boundaries, literal bytes and all 623 ordered fields in 8,928
+bytes. The [segment fixture](../tools/check_network_segments.py) returns
+with a dirty ES and DF. Reading ES instead of DS, skipping the clear
+or skipping the final ES load each breaks the repair.
+
+The [later Cirrus call](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/graphlib/c/svgainfo.c#L219-L222)
+is commented out. The 10.0a object sets AX to `0x12ff` and BX to `0x80`,
+clears CX and DX, and accepts AX from 2 through `0x31`. All four
+adapter calls share the same word arguments. The [fixture](../tools/check_graphics_adapter_override.py)
+checks the register inputs, overwrites BP and observes the VESA fallback.
+
+The [later C implementation](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/graphlib/c/setmode.c#L100-L106)
+clears bit 7 and shifts a one by the remaining count. For counts 32–127
+that shift is undefined in 32-bit C. Using an unsigned one and masking
+the count to 31 is defined, but changes the mask on DL or adds an AND.
+Rotating one changes the opcode. Trials with 9.5b, 10.0a and 10.5
+retained the two-byte shift helper. The [mode fixture](../tools/check_bios_display.py)
+checks all 256 low bytes against primary, secondary and unsupported masks.
+Revisit this helper if a defined expression reproduces the complete object.
 
 ### Watcom inline helpers
 

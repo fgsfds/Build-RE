@@ -537,7 +537,7 @@ class CoverageRendering(unittest.TestCase):
         for i in (0, 2, 3):
             self.assertEqual(with_library[i], without[i])
 
-    def test_assembly_plan_requires_original_evidence_and_excludes_default_libraries(self):
+    def test_assembly_plan_counts_required_helpers_once_and_excludes_default_libraries(self):
         kept = dict(region='CODE', implementation='inline assembly', bytes=7, historical_assembly=True)
         rows = [kept, dict(kept, implementation='standalone assembly', bytes=11),
                 dict(kept, implementation='assembly table or alignment', bytes=2),
@@ -545,7 +545,9 @@ class CoverageRendering(unittest.TestCase):
                 dict(kept, region='DATA'), dict(kept, implementation='compiler instructions'),
                 dict(kept, historical_assembly=False), dict(kept, implementation='compiler table or alignment'),
                 dict(region='CODE', implementation='standalone assembly', bytes=23, library_role='alternative')]
-        self.assertEqual(assembly_plan(rows), dict(keep=20, reconstruct=30))
+        rows.append(dict(region='CODE', implementation='inline assembly', bytes=2,
+                         required_assembly='386 masked shift count'))
+        self.assertEqual(assembly_plan(rows), dict(keep=22, reconstruct=30))
 
     def test_standalone_baseline_survives_a_later_inline_reduction(self):
         previous = dict(source_sha256=sha256(b'original').hexdigest(),
