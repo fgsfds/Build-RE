@@ -15,9 +15,9 @@ extern void finish_palette_lookup(void);
 #endif
 
 #ifndef FATE_RENDER_UNIT
-/* Both clears follow PRAGMAS.H clearbufbyte. The branch and count
-   calculations are C. The string stores and the two alignment tests keep
-   EAX at zero and advance EDI. Read EDI again after each possible store. */
+/* Both clears follow PRAGMAS.H clearbufbyte. Test the full unsigned
+   counts so 10.0a and 10.5 can both use TEST CL/BL without touching
+   the zero fill value in EAX. Read EDI again after each store. */
 extern unsigned long palette_clear_count(void);
 #pragma aux palette_clear_count = value [ecx] modify exact [];
 extern unsigned long palette_clear_address(void);
@@ -48,7 +48,7 @@ extern void align_palette_to_dword(unsigned long value, unsigned long address, u
 #define CLEAR_PALETTE_MEMORY(prefix) do { \
     unsigned long clear_address = palette_clear_address(); \
     if (palette_clear_count() >= 4UL) goto prefix##_bulk; \
-    if (!((unsigned char)palette_clear_count() & 1)) goto prefix##_small_words; \
+    if (!(palette_clear_count() & 1)) goto prefix##_small_words; \
     palette_store_byte(palette_clear_value(), clear_address); \
     prefix##_small_words: \
     palette_store_words(palette_clear_value(), palette_clear_address(), palette_clear_count() >> 1); \
@@ -58,10 +58,10 @@ extern void align_palette_to_dword(unsigned long value, unsigned long address, u
     align_palette_to_dword(palette_clear_value(), palette_clear_address(), palette_clear_count()); \
     keep_palette_clear_tail(palette_clear_count()); \
     palette_store_dwords(palette_clear_value(), palette_clear_address(), palette_clear_count() >> 2); \
-    if (!((unsigned char)palette_clear_tail() & 2)) goto prefix##_last_byte; \
+    if (!(palette_clear_tail() & 2)) goto prefix##_last_byte; \
     palette_store_word(palette_clear_value(), palette_clear_address()); \
     prefix##_last_byte: \
-    if (!((unsigned char)palette_clear_tail() & 1)) goto prefix##_done; \
+    if (!(palette_clear_tail() & 1)) goto prefix##_done; \
     palette_store_byte(palette_clear_value(), palette_clear_address()); \
     prefix##_done:; \
 } while (0)
@@ -69,16 +69,12 @@ extern void align_palette_to_dword(unsigned long value, unsigned long address, u
 extern void prepare_clear(unsigned long, unsigned long, unsigned long);
 #pragma aux prepare_clear = "" parm [edi][ecx][eax] modify exact [];
 
-/* Register constraints only. Watcom loads the components unsigned and
-   forms the bucket number with one LEA, including its padded origin. */
+/* Keep blue in EBX across the move of green to ESI. The lookup
+   reuses EBX for the red component. Neither helper emits instructions. */
 extern long green_scale(long);
 #pragma aux green_scale = "" parm [esi] value [esi] modify exact [];
-extern long component(long);
-#pragma aux component = "" parm [ebx] value [ebx] modify exact [];
-extern long bucket_bits(long);
-#pragma aux bucket_bits = "" parm [ecx] value [ecx] modify exact [];
-extern long bucket_bit(long);
-#pragma aux bucket_bit = "" parm [esi] value [esi] modify exact [];
+extern long lookup_ebx(long);
+#pragma aux lookup_ebx = "" parm [ebx] value [ebx] modify exact [];
 
 #endif
 
@@ -93,6 +89,7 @@ void initialize_color_lookup(int rscale, int gscale, int bscale)
 
     /* Successive odd increments generate (64 - i) squared. */
 #ifndef FATE_RENDER_UNIT
+    bscale = lookup_ebx(bscale);
     gscale = green_scale(gscale);
 #endif
     j = 0;
@@ -121,16 +118,13 @@ void initialize_color_lookup(int rscale, int gscale, int bscale)
        decrement of the integer cursor never forms a pointer before palette. */
     cursor = (unsigned long)&palette[768 - 3];
     for (; i >= 0; i--, cursor -= 3) {
-#ifdef FATE_RENDER_UNIT
         const unsigned char *rgb = (const unsigned char *)cursor;
+#ifdef FATE_RENDER_UNIT
         j = (rgb[0] >> 3) * PLANE + (rgb[1] >> 3) * ROW + (rgb[2] >> 3) + ORIGIN;
-        if (colhere[j >> 3] & pow2char[j & 7])
 #else
-        j = (component(((const unsigned char *)cursor)[1]) >> 3) * ROW
-          + (component(((const unsigned char *)cursor)[0]) >> 3) * PLANE
-          + (((const unsigned char *)cursor)[2] >> 3) + ORIGIN;
-        if (bucket_bits(colhere[j >> 3]) & bucket_bit(pow2char[j & 7]))
+        j = (lookup_ebx(rgb[0]) >> 3) * PLANE + (rgb[1] >> 3) * ROW + (rgb[2] >> 3) + ORIGIN;
 #endif
+        if (colhere[j >> 3] & pow2char[j & 7])
             colnext[i] = colhead[j];
         else
             colnext[i] = -1;

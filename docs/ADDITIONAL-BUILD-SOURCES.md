@@ -12,6 +12,58 @@ and never override Fate's exact machine code or LE relocations.
 | [commercial-game-sources/duke_nukem_3d](https://github.com/commercial-game-sources/duke_nukem_3d) | `e75bb067c0d3eba8f716b7781a5c5b6ec93cc2d4` | `BuildEngine.zip` contains `SRC.ZIP`, which contains `ENGINE.C` and headers. Engine C is byte-identical to the pinned vanilla reference. |
 | [NBlood/Blood-RE](https://github.com/NBlood/Blood-RE) | `4d4869a695a8799c2c564b53f8ef429dc3816599` | `3dfx/ENGINE.C` and headers; software engine is supplied as `build/ENGINE.LIB`, not corresponding software engine C in this tree. |
 
+## LameDuke reconstruction
+
+[missingno7/lameduke_recon](https://github.com/missingno7/lameduke_recon/tree/c5e398ba1df143079191ee95f732b01f1dc3414e)
+reconstructs an earlier Build revision. Its [toolchain notes](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/TOOLCHAIN.md#L3-L9)
+distinguish the compiler patch level from the installation directory.
+They identify 9.5 GA for most units, different flags by subsystem and
+10.0 for audio. Test each compiler against complete Fate objects before
+changing the build. No source or binaries from that project are linked here.
+
+- Use the [first differing operation](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/SYMPTOM_GUIDE.md#L3-L9)
+  to pick [small source experiments](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/tools/msearch/README.md#L13-L20).
+  Group identical outputs and protect adjacent matching functions.
+  In [Fate's palette unit](BUILD-SOURCE-REFERENCES.md#palette-initialization-search-and-brightness)
+  the first register moves and the width of a bit test mattered.
+  Both compilers now reproduce all 968 bytes and 45 ordered fixups.
+- The [IPX declarations](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/multi/multi.c#L117-L123) corroborate
+  the four-register interrupt ABI and the AX path for restoring ES.
+  Six declaration variants reproduced [Fate's socket routine](../src/fate/network_socket.c)
+  with all 214 bytes and 17 bindings on both compilers. None of three
+  simpler control-flow variants did. This evidence cannot identify the
+  original declaration. Keep the behavior tests and the C-generated
+  final move in [simulateint](../src/network/simulateint.c).
+- The [serial template](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/multi/realcom.asm#L11-L16) also occupies
+  384 bytes, but uses 4,096-byte rings. [Fate](../src/network/realcom.asm)
+  uses 16,384-byte rings and different escape values. Comparing the full
+  initialized templates, including zero fill, gives 200 differing bytes.
+- For [uninitialized globals](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/BSS_LAYOUT.md#L3-L12), begin with
+  the first declaration, including declarations in headers. Effective
+  symbol pages change from 22 slots starting at 18 in the tested 9.5b
+  kit to 25 starting at 20 in 10.0a and 10.5. The name ordering also
+  changes. Check public offsets in the actual OMF contribution before
+  relying on a prediction. See [cache declarations](../src/cache/cache.h)
+  and the [first file declarations](../src/cache/initgroupfile.c).
+
+### Cache declaration order
+
+With the flags of [cacheunit.c](../src/cache/cacheunit.c), compile separate
+prefixes ending just before the first declarations in `initgroupfile.c`
+and `uninitgroupfile.c`. Append 51 uniquely named uninitialized dwords
+(`cue_00` through `cue_50`) to each. Their public offsets identify the
+number of preceding slots modulo the page size without consulting the
+cache layout. The respective remainders are 3 and 22 for both 10.x kits
+and 9 and 6 for 9.5b.
+
+These measurements predict all eight cache globals in both the layout
+probe and the full unit. In 10.0a and 10.5, `groupfilpos` starts at
+`_BSS + 49416` and `fileoffs` at `+49420`. Moving the declaration of
+`fileoffs` below the line declaring `groupfil`, `groupfilpos` and
+`numfiles` exchanges the two offsets. With 9.5b, `fileoffs` stays at
+`+49412` and `groupfilpos` at `+49420` in both arrangements. Use the
+confirmed 10.x order for this 2,273-byte unit.
+
 ## TekWar and Witchaven
 
 [willtate/tekwar](https://github.com/willtate/tekwar/tree/6fc2e2b6832dba70a2688254aa7608336182915f/SRC)

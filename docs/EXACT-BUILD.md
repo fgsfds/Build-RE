@@ -350,6 +350,24 @@ keeps the original per-byte compiler and assembly attribution. The 9.5b
 objects turn 28 inline and eight standalone bytes into C, the same gain as
 the runtime profile alone. The earlier objects may still own other ranges.
 
+To include complete Build engine, cache and multiplayer objects, add the
+10.0a compiler kit. This runs three more isolated compilation batches.
+
+```powershell
+python experiments/probe_compiler_mix.py work/restoration-build --engine-kit work/historical-kit --out work/compiler-mix-engine
+```
+
+The experiment selects objects whose entire CODE contribution belongs
+to those three components. It compares ordinary 10.0a objects against
+the validated 10.5 build and independently compares marker builds under
+both compilers. Only source timestamps and equivalent external symbol
+record grouping are normalized for comparison. The linker receives the
+unaltered objects. All 69 additional objects match, including the
+[palette unit](BUILD-SOURCE-REFERENCES.md#palette-initialization-search-and-brightness)
+and [cache globals](ADDITIONAL-BUILD-SOURCES.md#cache-declaration-order).
+They contribute 76,775 bytes, bringing the total to 90,842 CODE bytes
+in 78 complete objects. There is no further change in assembly coverage.
+
 A control using all 13 registered 10.0a engine units and 10.5 game logic
 also matches the demo, but adds 1,367 inline bytes. The experiment rejects
 any loss of compiler-generated instructions or tables, checks the OMF

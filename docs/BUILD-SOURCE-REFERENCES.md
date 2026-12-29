@@ -573,15 +573,18 @@ and the return ABI. The [reader](../tools/check_loadtile.py) and
 ### Palette initialization, search and brightness
 
 [Palette initialization and search](../src/engine/initialize_color_lookup.c)
-follow `ENGINE.C` lines 9522–9602. Watcom 10.5 emits the adjacent
+follow `ENGINE.C` lines 9522–9602. Watcom 10.0a and 10.5 emit the adjacent
 `initialize_color_lookup_` and `getclosestcol_` bodies in one 968-byte
 object. Its 42 data fixups include a store through `_colscan - 4`. The
 index increments before this store. The first write reaches `colscan[0]`
 and the preceding dword stays intact. The two memory clears retain the
 alignment tests and string stores of `clearbufbyte`. C computes the
-counts, color distances, bucket chains and neighbor order. Watcom 10.0a
-emitted 1,008 bytes in the same trial, so both builds use 10.5 for this
-unit.
+counts, color distances, bucket chains and neighbor order. Keeping the
+blue weight in EBX, testing the full unsigned counts and constraining
+only the red component removes the extra 40 bytes that 10.0a emitted.
+The [search method](ADDITIONAL-BUILD-SOURCES.md#lameduke-reconstruction)
+preserved the neighboring search routine. The [compiler mix check](EXACT-BUILD.md#combining-compiler-versions-by-module)
+compares ordinary and marked object contents across both versions.
 
 [Fate's brightness path](../src/engine/setbrightness.c) writes the VGA DAC
 directly. The later `ENGINE.C` routine beginning at line 9666 calls
@@ -1292,7 +1295,8 @@ in [Lot7P's IPX initialization](https://github.com/fgsfds/Lot7P-RE/blob/a74c165e
 Initialization, shutdown and socket changes all pass the port in DX.
 All six calls match the Witchaven network object. Lot7P is a separate
 reconstruction, so the shared signature alone does not establish original
-source ownership.
+source ownership. A second [IPX comparison](ADDITIONAL-BUILD-SOURCES.md#lameduke-reconstruction)
+shows why the same instructions can follow from different declarations.
 
 [IPX setup](../src/network/ipxctx.c) allocates `ecbget` first and
 `ecbput` 48 bytes later. The two pointer loads in the
