@@ -46,8 +46,43 @@ with the page size measured for 10.5.
 
 The trial includes the 148 [arithmetic reviews](../tools/shared_engine_safety.py)
 and a compiler intrinsic for the 15 word-port writes. In this revision
-the mirror fill argument is `-1L`. Capacity, pointer, arithmetic and caller
-contracts still need review. Production keeps the pinned engine object.
+the mirror fill argument is `-1L`. Production keeps the pinned engine
+object while the remaining arithmetic, capacity and caller contracts
+are reviewed.
+
+### Sector queue and geometry
+
+Each of the six sector walks appends a nonnegative neighbor only after
+checking for duplicates. A valid 1,024-sector map can require 1,024
+words. The original BSS puts 512 words of `clipsectorlist` immediately
+before 256 DWORDs of `colnext`. The latter now has a second view of
+512 words. `queued_sector` computes the flat DOS byte address **before**
+converting it to a pointer to a word in either object. This relies on
+the verified Watcom memory model, alignment and BSS order. It preserves
+the observed overwrite of palette links. Reinitialize the palette graph
+before relying on the conditional color lookup proof after such a walk.
+The separate clip-line array still needs a capacity review.
+
+The local trial also makes low-32-bit arithmetic explicit in `hitscan`,
+`neartag`, `pushmove`, `getzrange` and `clipmove`. Operands are converted
+to unsigned long before potentially wrapping sums, products, differences,
+negations and left shifts. Results use the verified Watcom signed conversion.
+The remaining tile span and repeat products fit a signed long because
+the tile dimensions are shorts and repeats are bytes. Angle indices
+are masked or require the original 0 through 2047 angle range. The
+assembly helpers retain their original divide faults and absolute value
+of INT_MIN.
+
+With Unicorn 2.1.4, the [geometry check](../tools/check_engine_geometry.py)
+first qualifies the whole object and both placements. It then exercises
+31 calls per release on synthetic corridors, including every word written
+by the 1,024-sector walk, translated coordinates across the signed boundary,
+the truncated 24-bit intersection fraction and the register and stack ABI.
+Use a completed WMAKE stage or the unmarked object from the inline audit.
+
+```text
+python tools/check_engine_geometry.py work/core-a/engine.obj --dependencies work/analysis-deps
+```
 
 ### Local inline inventory
 

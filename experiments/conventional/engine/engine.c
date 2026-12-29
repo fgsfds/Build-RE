@@ -4,9 +4,10 @@
 // This file has been modified from Ken Silverman's original release
 
 /* EPB trial, Build revision 19961112. See docs/BUILD-SOURCE-REFERENCES.md.
- * Selected this revision's paths and the local DOS declarations. Retained
- * the 32-bit arithmetic changes from the separate engine review.
- * Pending bounds and inline review. Do not register as production C. */
+ * Selected this revision's paths and the local DOS declarations. Includes
+ * explicit DOS arithmetic and the shared sector queue and palette storage.
+ * Keep this under review until the remaining caller and memory contracts
+ * have been checked. */
 #define SUPERBUILD
 
 #define ENGINE
@@ -25,6 +26,21 @@
 #define MAXNODESPERLINE 42   //Warning: This depends on MAXYSAVES & MAXYDIM!
 #define MAXWALLSB 2048
 #define MAXCLIPDIST 1024
+
+/* Match the low 32 bits of the DOS arithmetic before signed comparisons.
+ * Watcom preserves the two's-complement bit pattern on conversion back
+ * to long. Every operand is evaluated once. Shift counts are in 0..31. */
+#define add32(a,b) ((long)((unsigned long)(a) + (unsigned long)(b)))
+#define sub32(a,b) ((long)((unsigned long)(a) - (unsigned long)(b)))
+#define mul32(a,b) ((long)((unsigned long)(a) * (unsigned long)(b)))
+#define shl32(a,n) ((long)((unsigned long)(a) << (n)))
+#define neg32(a)   ((long)(0UL - (unsigned long)(a)))
+
+/* klabs keeps the native INT_MIN result. The tile offset is a signed
+ * byte, multiplied by an unsigned repeat count before scaling by four. */
+#define manhattan32(x,y,x0,y0) add32(klabs(sub32(x,x0)), klabs(sub32(y,y0)))
+#define sprite_z_offset(tile,repeat) \
+    shl32((long)(signed char)((picanm[(tile)] >> 16) & 255) * (repeat), 2)
 
     //MUST CALL MALLOC THIS WAY TO FORCE CALLS TO KMALLOC!
 void *kmalloc(size_t size) { return(malloc(size)); }
@@ -184,7 +200,14 @@ char *transluc = NULL, paletteloaded = 0;
 static long rdist[129], gdist[129], bdist[129];
 static char colhere[((FASTPALGRIDSIZ+2)*(FASTPALGRIDSIZ+2)*(FASTPALGRIDSIZ+2))>>3];
 static char colhead[(FASTPALGRIDSIZ+2)*(FASTPALGRIDSIZ+2)*(FASTPALGRIDSIZ+2)];
-static long colnext[256];
+/* The worklist and the palette table are consecutive in the original
+ * flat BSS. Once the list fills, the next pending sectors occupy the
+ * same words used by the palette walk. Preserve the original alias. */
+static union {
+    long link[256];
+    short pending[MAXSECTORS - MAXCLIPNUM];
+} colnext;
+typedef char color_link_size[(sizeof(colnext) == 256 * sizeof(long)) ? 1 : -1];
 static char coldist[8] = {0,1,2,3,4,3,2,1};
 static long colscan[27];
 
@@ -194,6 +217,11 @@ long hitscangoalx = (1<<29)-1, hitscangoaly = (1<<29)-1;
 typedef struct { long x1, y1, x2, y2; } linetype;
 static linetype clipit[MAXCLIPNUM];
 static short clipsectorlist[MAXCLIPNUM], clipsectnum;
+/* At most one entry per sector. Compute the flat byte address first so
+ * the last 512 entries name colnext.pending and never form an invalid
+ * clipsectorlist pointer. The loader, word size and adjacency are ABI. */
+#define queued_sector(i) \
+    (*(short *)((unsigned long)clipsectorlist + (unsigned long)(i) * sizeof(short)))
 static short clipobjectval[MAXCLIPNUM];
 
 typedef struct
@@ -4429,10 +4457,10 @@ cansee(long x1, long y1, long z1, short sect1, long x2, long y2, long z2, short 
 
     x21 = (long)((unsigned long)x2-(unsigned long)x1); y21 = (long)((unsigned long)y2-(unsigned long)y1); z21 = (long)((unsigned long)z2-(unsigned long)z1);
 
-    clipsectorlist[0] = sect1; danum = 1;
+    queued_sector(0) = sect1; danum = 1;
     for(dacnt=0;dacnt<danum;dacnt++)
     {
-        dasectnum = clipsectorlist[dacnt]; sec = &sector[dasectnum];
+        dasectnum = queued_sector(dacnt); sec = &sector[dasectnum];
         for(cnt=sec->wallnum,wal=&wall[sec->wallptr];cnt>0;cnt--,wal++)
         {
             wal2 = &wall[wal->point2];
@@ -4456,11 +4484,11 @@ cansee(long x1, long y1, long z1, short sect1, long x2, long y2, long z2, short 
             getzsofslope((short)nexts,x,y,&cz,&fz);
             if ((z <= cz) || (z >= fz)) return(0);
 
-            for(i=danum-1;i>=0;i--) if (clipsectorlist[i] == nexts) break;
-            if (i < 0) clipsectorlist[danum++] = nexts;
+            for(i=danum-1;i>=0;i--) if (queued_sector(i) == nexts) break;
+            if (i < 0) queued_sector(danum++) = nexts;
         }
     }
-    for(i=danum-1;i>=0;i--) if (clipsectorlist[i] == sect2) return(1);
+    for(i=danum-1;i>=0;i--) if (queued_sector(i) == sect2) return(1);
     return(0);
 }
 
@@ -4488,45 +4516,45 @@ hitscan(long xs, long ys, long zs, short sectnum, long vx, long vy, long vz,
     dawalclipmask = (cliptype&65535);
     dasprclipmask = (cliptype>>16);
 
-    clipsectorlist[0] = sectnum;
+    queued_sector(0) = sectnum;
     tempshortcnt = 0; tempshortnum = 1;
     do
     {
-        dasector = clipsectorlist[tempshortcnt]; sec = &sector[dasector];
+        dasector = queued_sector(tempshortcnt); sec = &sector[dasector];
 
         x1 = 0x7fffffff;
         if (sec->ceilingstat&2)
         {
             wal = &wall[sec->wallptr]; wal2 = &wall[wal->point2];
-            dax = wal2->x-wal->x; day = wal2->y-wal->y;
-            i = nsqrtasm(dax*dax+day*day); if (i == 0) continue;
+            dax = sub32(wal2->x, wal->x); day = sub32(wal2->y, wal->y);
+            i = nsqrtasm(add32(mul32(dax, dax), mul32(day, day))); if (i == 0) continue;
             i = divscale15(sec->ceilingheinum,i);
-            dax *= i; day *= i;
+            dax = mul32(dax, i); day = mul32(day, i);
 
-            j = (vz<<8)-dmulscale15(dax,vy,-day,vx);
+            j = sub32(shl32(vz, 8), dmulscale15(dax,vy,neg32(day),vx));
             if (j != 0)
             {
-                i = ((sec->ceilingz-zs)<<8)+dmulscale15(dax,ys-wal->y,-day,xs-wal->x);
+                i = add32(shl32(sub32(sec->ceilingz, zs), 8), dmulscale15(dax,sub32(ys, wal->y),neg32(day),sub32(xs, wal->x)));
                 if (((i^j) >= 0) && ((klabs(i)>>1) < klabs(j)))
                 {
                     i = divscale30(i,j);
-                    x1 = xs + mulscale30(vx,i);
-                    y1 = ys + mulscale30(vy,i);
-                    z1 = zs + mulscale30(vz,i);
+                    x1 = add32(xs, mulscale30(vx,i));
+                    y1 = add32(ys, mulscale30(vy,i));
+                    z1 = add32(zs, mulscale30(vz,i));
                 }
             }
         }
         else if ((vz < 0) && (zs >= sec->ceilingz))
         {
-            z1 = sec->ceilingz; i = z1-zs;
-            if ((klabs(i)>>1) < -vz)
+            z1 = sec->ceilingz; i = sub32(z1, zs);
+            if ((klabs(i)>>1) < neg32(vz))
             {
                 i = divscale30(i,vz);
-                x1 = xs + mulscale30(vx,i);
-                y1 = ys + mulscale30(vy,i);
+                x1 = add32(xs, mulscale30(vx,i));
+                y1 = add32(ys, mulscale30(vy,i));
             }
         }
-        if ((x1 != 0x7fffffff) && (klabs(x1-xs)+klabs(y1-ys) < klabs((*hitx)-xs)+klabs((*hity)-ys)))
+        if ((x1 != 0x7fffffff) && (manhattan32(x1, y1, xs, ys) < manhattan32(*hitx, *hity, xs, ys)))
             if (inside(x1,y1,dasector) != 0)
             {
                 *hitsect = dasector; *hitwall = -1; *hitsprite = -1;
@@ -4537,35 +4565,35 @@ hitscan(long xs, long ys, long zs, short sectnum, long vx, long vy, long vz,
         if (sec->floorstat&2)
         {
             wal = &wall[sec->wallptr]; wal2 = &wall[wal->point2];
-            dax = wal2->x-wal->x; day = wal2->y-wal->y;
-            i = nsqrtasm(dax*dax+day*day); if (i == 0) continue;
+            dax = sub32(wal2->x, wal->x); day = sub32(wal2->y, wal->y);
+            i = nsqrtasm(add32(mul32(dax, dax), mul32(day, day))); if (i == 0) continue;
             i = divscale15(sec->floorheinum,i);
-            dax *= i; day *= i;
+            dax = mul32(dax, i); day = mul32(day, i);
 
-            j = (vz<<8)-dmulscale15(dax,vy,-day,vx);
+            j = sub32(shl32(vz, 8), dmulscale15(dax,vy,neg32(day),vx));
             if (j != 0)
             {
-                i = ((sec->floorz-zs)<<8)+dmulscale15(dax,ys-wal->y,-day,xs-wal->x);
+                i = add32(shl32(sub32(sec->floorz, zs), 8), dmulscale15(dax,sub32(ys, wal->y),neg32(day),sub32(xs, wal->x)));
                 if (((i^j) >= 0) && ((klabs(i)>>1) < klabs(j)))
                 {
                     i = divscale30(i,j);
-                    x1 = xs + mulscale30(vx,i);
-                    y1 = ys + mulscale30(vy,i);
-                    z1 = zs + mulscale30(vz,i);
+                    x1 = add32(xs, mulscale30(vx,i));
+                    y1 = add32(ys, mulscale30(vy,i));
+                    z1 = add32(zs, mulscale30(vz,i));
                 }
             }
         }
         else if ((vz > 0) && (zs <= sec->floorz))
         {
-            z1 = sec->floorz; i = z1-zs;
+            z1 = sec->floorz; i = sub32(z1, zs);
             if ((klabs(i)>>1) < vz)
             {
                 i = divscale30(i,vz);
-                x1 = xs + mulscale30(vx,i);
-                y1 = ys + mulscale30(vy,i);
+                x1 = add32(xs, mulscale30(vx,i));
+                y1 = add32(ys, mulscale30(vy,i));
             }
         }
-        if ((x1 != 0x7fffffff) && (klabs(x1-xs)+klabs(y1-ys) < klabs((*hitx)-xs)+klabs((*hity)-ys)))
+        if ((x1 != 0x7fffffff) && (manhattan32(x1, y1, xs, ys) < manhattan32(*hitx, *hity, xs, ys)))
             if (inside(x1,y1,dasector) != 0)
             {
                 *hitsect = dasector; *hitwall = -1; *hitsprite = -1;
@@ -4578,10 +4606,10 @@ hitscan(long xs, long ys, long zs, short sectnum, long vx, long vy, long vz,
             wal2 = &wall[wal->point2];
             x1 = wal->x; y1 = wal->y; x2 = wal2->x; y2 = wal2->y;
 
-            if ((x1-xs)*(y2-ys) < (x2-xs)*(y1-ys)) continue;
+            if (mul32(sub32(x1, xs), sub32(y2, ys)) < mul32(sub32(x2, xs), sub32(y1, ys))) continue;
             if (rintersect(xs,ys,zs,vx,vy,vz,x1,y1,x2,y2,&intx,&inty,&intz) == 0) continue;
 
-            if (klabs(intx-xs)+klabs(inty-ys) >= klabs((*hitx)-xs)+klabs((*hity)-ys)) continue;
+            if (manhattan32(intx, inty, xs, ys) >= manhattan32(*hitx, *hity, xs, ys)) continue;
 
             nextsector = wal->nextsector;
             if ((nextsector < 0) || (wal->cstat&dawalclipmask))
@@ -4599,8 +4627,8 @@ hitscan(long xs, long ys, long zs, short sectnum, long vx, long vy, long vz,
             }
 
             for(zz=tempshortnum-1;zz>=0;zz--)
-                if (clipsectorlist[zz] == nextsector) break;
-            if (zz < 0) clipsectorlist[tempshortnum++] = nextsector;
+                if (queued_sector(zz) == nextsector) break;
+            if (zz < 0) queued_sector(tempshortnum++) = nextsector;
         }
 
         for(z=headspritesect[dasector];z>=0;z=nextspritesect[z])
@@ -4613,26 +4641,26 @@ hitscan(long xs, long ys, long zs, short sectnum, long vx, long vy, long vz,
             switch(cstat&48)
             {
                 case 0:
-                    topt = vx*(x1-xs) + vy*(y1-ys); if (topt <= 0) continue;
-                    bot = vx*vx + vy*vy; if (bot == 0) continue;
+                    topt = add32(mul32(vx, sub32(x1, xs)), mul32(vy, sub32(y1, ys))); if (topt <= 0) continue;
+                    bot = add32(mul32(vx, vx), mul32(vy, vy)); if (bot == 0) continue;
 
-                    intz = zs+scale(vz,topt,bot);
+                    intz = add32(zs, scale(vz,topt,bot));
 
-                    i = (tilesizy[spr->picnum]*spr->yrepeat<<2);
-                    if (cstat&128) z1 += (i>>1);
-                    if (picanm[spr->picnum]&0x00ff0000) z1 -= ((long)((signed char)((picanm[spr->picnum]>>16)&255))*spr->yrepeat<<2);
-                    if ((intz > z1) || (intz < z1-i)) continue;
-                    topu = vx*(y1-ys) - vy*(x1-xs);
+                    i = (shl32(tilesizy[spr->picnum]*spr->yrepeat, 2));
+                    if (cstat&128) z1 = add32(z1, i>>1);
+                    if (picanm[spr->picnum]&0x00ff0000) z1 = sub32(z1, sprite_z_offset(spr->picnum, spr->yrepeat));
+                    if ((intz > z1) || (intz < sub32(z1, i))) continue;
+                    topu = sub32(mul32(vx, sub32(y1, ys)), mul32(vy, sub32(x1, xs)));
 
                     offx = scale(vx,topu,bot);
                     offy = scale(vy,topu,bot);
-                    dist = offx*offx + offy*offy;
-                    i = tilesizx[spr->picnum]*spr->xrepeat; i *= i;
+                    dist = add32(mul32(offx, offx), mul32(offy, offy));
+                    i = tilesizx[spr->picnum]*spr->xrepeat; i = mul32(i, i);
                     if (dist > (i>>7)) continue;
-                    intx = xs + scale(vx,topt,bot);
-                    inty = ys + scale(vy,topt,bot);
+                    intx = add32(xs, scale(vx,topt,bot));
+                    inty = add32(ys, scale(vy,topt,bot));
 
-                    if (klabs(intx-xs)+klabs(inty-ys) > klabs((*hitx)-xs)+klabs((*hity)-ys)) continue;
+                    if (manhattan32(intx, inty, xs, ys) > manhattan32(*hitx, *hity, xs, ys)) continue;
 
                     *hitsect = dasector; *hitwall = -1; *hitsprite = z;
                     *hitx = intx; *hity = inty; *hitz = intz;
@@ -4646,20 +4674,20 @@ hitscan(long xs, long ys, long zs, short sectnum, long vx, long vy, long vz,
                     k = spr->ang; l = spr->xrepeat;
                     dax = sintable[k&2047]*l; day = sintable[(k+1536)&2047]*l;
                     l = tilesizx[tilenum]; k = (l>>1)+xoff;
-                    x1 -= mulscale16(dax,k); x2 = x1+mulscale16(dax,l);
-                    y1 -= mulscale16(day,k); y2 = y1+mulscale16(day,l);
+                    x1 = sub32(x1, mulscale16(dax,k)); x2 = add32(x1, mulscale16(dax,l));
+                    y1 = sub32(y1, mulscale16(day,k)); y2 = add32(y1, mulscale16(day,l));
 
                     if ((cstat&64) != 0)   //back side of 1-way sprite
-                        if ((x1-xs)*(y2-ys) < (x2-xs)*(y1-ys)) continue;
+                        if (mul32(sub32(x1, xs), sub32(y2, ys)) < mul32(sub32(x2, xs), sub32(y1, ys))) continue;
 
                     if (rintersect(xs,ys,zs,vx,vy,vz,x1,y1,x2,y2,&intx,&inty,&intz) == 0) continue;
 
-                    if (klabs(intx-xs)+klabs(inty-ys) > klabs((*hitx)-xs)+klabs((*hity)-ys)) continue;
+                    if (manhattan32(intx, inty, xs, ys) > manhattan32(*hitx, *hity, xs, ys)) continue;
 
-                    k = ((tilesizy[spr->picnum]*spr->yrepeat)<<2);
-                    if (cstat&128) daz = spr->z+(k>>1); else daz = spr->z;
-                    if (picanm[spr->picnum]&0x00ff0000) daz -= ((long)((signed char)((picanm[spr->picnum]>>16)&255))*spr->yrepeat<<2);
-                    if ((intz < daz) && (intz > daz-k))
+                    k = (shl32(tilesizy[spr->picnum]*spr->yrepeat, 2));
+                    if (cstat&128) daz = add32(spr->z, k>>1); else daz = spr->z;
+                    if (picanm[spr->picnum]&0x00ff0000) daz = sub32(daz, sprite_z_offset(spr->picnum, spr->yrepeat));
+                    if ((intz < daz) && (intz > sub32(daz, k)))
                     {
                         *hitsect = dasector; *hitwall = -1; *hitsprite = z;
                         *hitx = intx; *hity = inty; *hitz = intz;
@@ -4668,14 +4696,14 @@ hitscan(long xs, long ys, long zs, short sectnum, long vx, long vy, long vz,
                 case 32:
                     if (vz == 0) continue;
                     intz = z1;
-                    if (((intz-zs)^vz) < 0) continue;
+                    if (((sub32(intz, zs))^vz) < 0) continue;
                     if ((cstat&64) != 0)
                         if ((zs > intz) == ((cstat&8)==0)) continue;
 
-                    intx = xs+scale(intz-zs,vx,vz);
-                    inty = ys+scale(intz-zs,vy,vz);
+                    intx = add32(xs, scale(sub32(intz, zs),vx,vz));
+                    inty = add32(ys, scale(sub32(intz, zs),vy,vz));
 
-                    if (klabs(intx-xs)+klabs(inty-ys) > klabs((*hitx)-xs)+klabs((*hity)-ys)) continue;
+                    if (manhattan32(intx, inty, xs, ys) > manhattan32(*hitx, *hity, xs, ys)) continue;
 
                     tilenum = spr->picnum;
                     xoff = (long)((signed char)((picanm[tilenum]>>8)&255))+((long)spr->xoffset);
@@ -4689,34 +4717,34 @@ hitscan(long xs, long ys, long zs, short sectnum, long vx, long vy, long vz,
                     yspan = tilesizy[tilenum]; yrepeat = spr->yrepeat;
 
                     dax = ((xspan>>1)+xoff)*xrepeat; day = ((yspan>>1)+yoff)*yrepeat;
-                    x1 += dmulscale16(sinang,dax,cosang,day)-intx;
-                    y1 += dmulscale16(sinang,day,-cosang,dax)-inty;
+                    x1 = add32(x1, sub32(dmulscale16(sinang,dax,cosang,day), intx));
+                    y1 = add32(y1, sub32(dmulscale16(sinang,day,-cosang,dax), inty));
                     l = xspan*xrepeat;
-                    x2 = x1 - mulscale16(sinang,l);
-                    y2 = y1 + mulscale16(cosang,l);
+                    x2 = sub32(x1, mulscale16(sinang,l));
+                    y2 = add32(y1, mulscale16(cosang,l));
                     l = yspan*yrepeat;
-                    k = -mulscale16(cosang,l); x3 = x2+k; x4 = x1+k;
-                    k = -mulscale16(sinang,l); y3 = y2+k; y4 = y1+k;
+                    k = neg32(mulscale16(cosang,l)); x3 = add32(x2, k); x4 = add32(x1, k);
+                    k = neg32(mulscale16(sinang,l)); y3 = add32(y2, k); y4 = add32(y1, k);
 
                     clipyou = 0;
                     if ((y1^y2) < 0)
                     {
-                        if ((x1^x2) < 0) clipyou ^= (x1*y2<x2*y1)^(y1<y2);
+                        if ((x1^x2) < 0) clipyou ^= (mul32(x1, y2)<mul32(x2, y1))^(y1<y2);
                         else if (x1 >= 0) clipyou ^= 1;
                     }
                     if ((y2^y3) < 0)
                     {
-                        if ((x2^x3) < 0) clipyou ^= (x2*y3<x3*y2)^(y2<y3);
+                        if ((x2^x3) < 0) clipyou ^= (mul32(x2, y3)<mul32(x3, y2))^(y2<y3);
                         else if (x2 >= 0) clipyou ^= 1;
                     }
                     if ((y3^y4) < 0)
                     {
-                        if ((x3^x4) < 0) clipyou ^= (x3*y4<x4*y3)^(y3<y4);
+                        if ((x3^x4) < 0) clipyou ^= (mul32(x3, y4)<mul32(x4, y3))^(y3<y4);
                         else if (x3 >= 0) clipyou ^= 1;
                     }
                     if ((y4^y1) < 0)
                     {
-                        if ((x4^x1) < 0) clipyou ^= (x4*y1<x1*y4)^(y4<y1);
+                        if ((x4^x1) < 0) clipyou ^= (mul32(x4, y1)<mul32(x1, y4))^(y4<y1);
                         else if (x4 >= 0) clipyou ^= 1;
                     }
 
@@ -4748,16 +4776,16 @@ neartag (long xs, long ys, long zs, short sectnum, short ange, short *neartagsec
     if (sectnum < 0) return(0);
     if ((tagsearch < 1) || (tagsearch > 3)) return(0);
 
-    vx = mulscale14(sintable[(ange+2560)&2047],neartagrange); xe = xs+vx;
-    vy = mulscale14(sintable[(ange+2048)&2047],neartagrange); ye = ys+vy;
+    vx = mulscale14(sintable[(ange+2560)&2047],neartagrange); xe = add32(xs, vx);
+    vy = mulscale14(sintable[(ange+2048)&2047],neartagrange); ye = add32(ys, vy);
     vz = 0; ze = 0;
 
-    clipsectorlist[0] = sectnum;
+    queued_sector(0) = sectnum;
     tempshortcnt = 0; tempshortnum = 1;
 
     do
     {
-        dasector = clipsectorlist[tempshortcnt];
+        dasector = queued_sector(tempshortcnt);
 
         startwall = sector[dasector].wallptr;
         endwall = startwall + sector[dasector].wallnum - 1;
@@ -4778,7 +4806,7 @@ neartag (long xs, long ys, long zs, short sectnum, short ange, short *neartagsec
             if ((tagsearch&2) && wal->hitag) good |= 2;
 
             if ((good == 0) && (nextsector < 0)) continue;
-            if ((x1-xs)*(y2-ys) < (x2-xs)*(y1-ys)) continue;
+            if (mul32(sub32(x1, xs), sub32(y2, ys)) < mul32(sub32(x2, xs), sub32(y1, ys))) continue;
 
             if (lintersect(xs,ys,zs,xe,ye,ze,x1,y1,x2,y2,&intx,&inty,&intz) == 1)
             {
@@ -4786,14 +4814,14 @@ neartag (long xs, long ys, long zs, short sectnum, short ange, short *neartagsec
                 {
                     if (good&1) *neartagsector = nextsector;
                     if (good&2) *neartagwall = z;
-                    *neartaghitdist = dmulscale14(intx-xs,sintable[(ange+2560)&2047],inty-ys,sintable[(ange+2048)&2047]);
+                    *neartaghitdist = dmulscale14(sub32(intx, xs),sintable[(ange+2560)&2047],sub32(inty, ys),sintable[(ange+2048)&2047]);
                     xe = intx; ye = inty; ze = intz;
                 }
                 if (nextsector >= 0)
                 {
                     for(zz=tempshortnum-1;zz>=0;zz--)
-                        if (clipsectorlist[zz] == nextsector) break;
-                    if (zz < 0) clipsectorlist[tempshortnum++] = nextsector;
+                        if (queued_sector(zz) == nextsector) break;
+                    if (zz < 0) queued_sector(tempshortnum++) = nextsector;
                 }
             }
         }
@@ -4809,32 +4837,32 @@ neartag (long xs, long ys, long zs, short sectnum, short ange, short *neartagsec
             {
                 x1 = spr->x; y1 = spr->y; z1 = spr->z;
 
-                topt = vx*(x1-xs) + vy*(y1-ys);
+                topt = add32(mul32(vx, sub32(x1, xs)), mul32(vy, sub32(y1, ys)));
                 if (topt > 0)
                 {
-                    bot = vx*vx + vy*vy;
+                    bot = add32(mul32(vx, vx), mul32(vy, vy));
                     if (bot != 0)
                     {
-                        intz = zs+scale(vz,topt,bot);
+                        intz = add32(zs, scale(vz,topt,bot));
                         i = tilesizy[spr->picnum]*spr->yrepeat;
-                        if (spr->cstat&128) z1 += (i<<1);
-                        if (picanm[spr->picnum]&0x00ff0000) z1 -= ((long)((signed char)((picanm[spr->picnum]>>16)&255))*spr->yrepeat<<2);
-                        if ((intz <= z1) && (intz >= z1-(i<<2)))
+                        if (spr->cstat&128) z1 = add32(z1, shl32(i, 1));
+                        if (picanm[spr->picnum]&0x00ff0000) z1 = sub32(z1, sprite_z_offset(spr->picnum, spr->yrepeat));
+                        if ((intz <= z1) && (intz >= sub32(z1, shl32(i, 2))))
                         {
-                            topu = vx*(y1-ys) - vy*(x1-xs);
+                            topu = sub32(mul32(vx, sub32(y1, ys)), mul32(vy, sub32(x1, xs)));
 
                             offx = scale(vx,topu,bot);
                             offy = scale(vy,topu,bot);
-                            dist = offx*offx + offy*offy;
-                            i = (tilesizx[spr->picnum]*spr->xrepeat); i *= i;
+                            dist = add32(mul32(offx, offx), mul32(offy, offy));
+                            i = (tilesizx[spr->picnum]*spr->xrepeat); i = mul32(i, i);
                             if (dist <= (i>>7))
                             {
-                                intx = xs + scale(vx,topt,bot);
-                                inty = ys + scale(vy,topt,bot);
-                                if (klabs(intx-xs)+klabs(inty-ys) < klabs(xe-xs)+klabs(ye-ys))
+                                intx = add32(xs, scale(vx,topt,bot));
+                                inty = add32(ys, scale(vy,topt,bot));
+                                if (manhattan32(intx, inty, xs, ys) < manhattan32(xe, ye, xs, ys))
                                 {
                                     *neartagsprite = z;
-                                    *neartaghitdist = dmulscale14(intx-xs,sintable[(ange+2560)&2047],inty-ys,sintable[(ange+2048)&2047]);
+                                    *neartaghitdist = dmulscale14(sub32(intx, xs),sintable[(ange+2560)&2047],sub32(inty, ys),sintable[(ange+2048)&2047]);
                                     xe = intx;
                                     ye = inty;
                                     ze = intz;
@@ -4995,27 +5023,27 @@ clipmove (long *x, long *y, long *z, short *sectnum,
     oxvect = xvect;
     oyvect = yvect;
 
-    goalx = (*x) + (xvect>>14);
-    goaly = (*y) + (yvect>>14);
+    goalx = add32(*x, xvect>>14);
+    goaly = add32(*y, yvect>>14);
 
     clipnum = 0;
 
-    cx = (((*x)+goalx)>>1);
-    cy = (((*y)+goaly)>>1);
+    cx = ((add32(*x, goalx))>>1);
+    cy = ((add32(*y, goaly))>>1);
         //Extra walldist for sprites on sector lines
-    gx = goalx-(*x); gy = goaly-(*y);
-    rad = nsqrtasm(gx*gx + gy*gy) + MAXCLIPDIST+walldist + 8;
-    xmin = cx-rad; ymin = cy-rad;
-    xmax = cx+rad; ymax = cy+rad;
+    gx = sub32(goalx, *x); gy = sub32(goaly, *y);
+    rad = add32(add32(nsqrtasm(add32(mul32(gx, gx), mul32(gy, gy))) + MAXCLIPDIST, walldist), 8);
+    xmin = sub32(cx, rad); ymin = sub32(cy, rad);
+    xmax = add32(cx, rad); ymax = add32(cy, rad);
 
     dawalclipmask = (cliptype&65535);        //CLIPMASK0 = 0x00010001
     dasprclipmask = (cliptype>>16);          //CLIPMASK1 = 0x01000040
 
-    clipsectorlist[0] = (*sectnum);
+    queued_sector(0) = (*sectnum);
     clipsectcnt = 0; clipsectnum = 1;
     do
     {
-        dasect = clipsectorlist[clipsectcnt++];
+        dasect = queued_sector(clipsectcnt++);
         sec = &sector[dasect];
         startwall = sec->wallptr; endwall = startwall + sec->wallnum;
         for(j=startwall,wal=&wall[startwall];j<endwall;j++,wal++)
@@ -5028,11 +5056,11 @@ clipmove (long *x, long *y, long *z, short *sectnum,
 
             x1 = wal->x; y1 = wal->y; x2 = wal2->x; y2 = wal2->y;
 
-            dx = x2-x1; dy = y2-y1;
-            if (dx*((*y)-y1) < ((*x)-x1)*dy) continue;  //If wall's not facing you
+            dx = sub32(x2, x1); dy = sub32(y2, y1);
+            if (mul32(dx, sub32(*y, y1)) < mul32(sub32(*x, x1), dy)) continue;  //If wall's not facing you
 
-            if (dx > 0) dax = dx*(ymin-y1); else dax = dx*(ymax-y1);
-            if (dy > 0) day = dy*(xmax-x1); else day = dy*(xmin-x1);
+            if (dx > 0) dax = mul32(dx, sub32(ymin, y1)); else dax = mul32(dx, sub32(ymax, y1));
+            if (dy > 0) day = mul32(dy, sub32(xmax, x1)); else day = mul32(dy, sub32(xmin, x1));
             if (dax >= day) continue;
 
             clipyou = 0;
@@ -5045,38 +5073,38 @@ clipmove (long *x, long *y, long *z, short *sectnum,
                 daz2 = getflorzofslope(wal->nextsector,dax,day);
 
                 sec2 = &sector[wal->nextsector];
-                if (daz2 < daz-(1<<8))
+                if (daz2 < sub32(daz, 1<<8))
                     if ((sec2->floorstat&1) == 0)
-                        if ((*z) >= daz2-(flordist-1)) clipyou = 1;
+                        if ((*z) >= sub32(daz2, sub32(flordist, 1))) clipyou = 1;
                 if (clipyou == 0)
                 {
                     daz = getceilzofslope((short)dasect,dax,day);
                     daz2 = getceilzofslope(wal->nextsector,dax,day);
-                    if (daz2 > daz+(1<<8))
+                    if (daz2 > add32(daz, 1<<8))
                         if ((sec2->ceilingstat&1) == 0)
-                            if ((*z) <= daz2+(ceildist-1)) clipyou = 1;
+                            if ((*z) <= add32(daz2, sub32(ceildist, 1))) clipyou = 1;
                 }
             }
 
             if (clipyou)
             {
                     //Add 2 boxes at endpoints
-                bsz = walldist; if (gx < 0) bsz = -bsz;
-                addclipline(x1-bsz,y1-bsz,x1-bsz,y1+bsz,(short)j+32768);
-                addclipline(x2-bsz,y2-bsz,x2-bsz,y2+bsz,(short)j+32768);
-                bsz = walldist; if (gy < 0) bsz = -bsz;
-                addclipline(x1+bsz,y1-bsz,x1-bsz,y1-bsz,(short)j+32768);
-                addclipline(x2+bsz,y2-bsz,x2-bsz,y2-bsz,(short)j+32768);
+                bsz = walldist; if (gx < 0) bsz = neg32(bsz);
+                addclipline(sub32(x1, bsz),sub32(y1, bsz),sub32(x1, bsz),add32(y1, bsz),(short)j+32768);
+                addclipline(sub32(x2, bsz),sub32(y2, bsz),sub32(x2, bsz),add32(y2, bsz),(short)j+32768);
+                bsz = walldist; if (gy < 0) bsz = neg32(bsz);
+                addclipline(add32(x1, bsz),sub32(y1, bsz),sub32(x1, bsz),sub32(y1, bsz),(short)j+32768);
+                addclipline(add32(x2, bsz),sub32(y2, bsz),sub32(x2, bsz),sub32(y2, bsz),(short)j+32768);
 
-                dax = walldist; if (dy > 0) dax = -dax;
-                day = walldist; if (dx < 0) day = -day;
-                addclipline(x1+dax,y1+day,x2+dax,y2+day,(short)j+32768);
+                dax = walldist; if (dy > 0) dax = neg32(dax);
+                day = walldist; if (dx < 0) day = neg32(day);
+                addclipline(add32(x1, dax),add32(y1, day),add32(x2, dax),add32(y2, day),(short)j+32768);
             }
             else
             {
                 for(i=clipsectnum-1;i>=0;i--)
-                    if (wal->nextsector == clipsectorlist[i]) break;
-                if (i < 0) clipsectorlist[clipsectnum++] = wal->nextsector;
+                    if (wal->nextsector == queued_sector(i)) break;
+                if (i < 0) queued_sector(clipsectnum++) = wal->nextsector;
             }
         }
 
@@ -5091,24 +5119,24 @@ clipmove (long *x, long *y, long *z, short *sectnum,
                 case 0:
                     if ((x1 >= xmin) && (x1 <= xmax) && (y1 >= ymin) && (y1 <= ymax))
                     {
-                        k = ((tilesizy[spr->picnum]*spr->yrepeat)<<2);
-                        if (cstat&128) daz = spr->z+(k>>1); else daz = spr->z;
-                        if (picanm[spr->picnum]&0x00ff0000) daz -= ((long)((signed char)((picanm[spr->picnum]>>16)&255))*spr->yrepeat<<2);
-                        if (((*z) < daz+ceildist) && ((*z) > daz-k-flordist))
+                        k = (shl32(tilesizy[spr->picnum]*spr->yrepeat, 2));
+                        if (cstat&128) daz = add32(spr->z, k>>1); else daz = spr->z;
+                        if (picanm[spr->picnum]&0x00ff0000) daz = sub32(daz, sprite_z_offset(spr->picnum, spr->yrepeat));
+                        if (((*z) < add32(daz, ceildist)) && ((*z) > sub32(sub32(daz, k), flordist)))
                         {
-                            bsz = (spr->clipdist<<2)+walldist; if (gx < 0) bsz = -bsz;
-                            addclipline(x1-bsz,y1-bsz,x1-bsz,y1+bsz,(short)j+49152);
-                            bsz = (spr->clipdist<<2)+walldist; if (gy < 0) bsz = -bsz;
-                            addclipline(x1+bsz,y1-bsz,x1-bsz,y1-bsz,(short)j+49152);
+                            bsz = add32(spr->clipdist<<2, walldist); if (gx < 0) bsz = neg32(bsz);
+                            addclipline(sub32(x1, bsz),sub32(y1, bsz),sub32(x1, bsz),add32(y1, bsz),(short)j+49152);
+                            bsz = add32(spr->clipdist<<2, walldist); if (gy < 0) bsz = neg32(bsz);
+                            addclipline(add32(x1, bsz),sub32(y1, bsz),sub32(x1, bsz),sub32(y1, bsz),(short)j+49152);
                         }
                     }
                     break;
                 case 16:
-                    k = ((tilesizy[spr->picnum]*spr->yrepeat)<<2);
-                    if (cstat&128) daz = spr->z+(k>>1); else daz = spr->z;
-                    if (picanm[spr->picnum]&0x00ff0000) daz -= ((long)((signed char)((picanm[spr->picnum]>>16)&255))*spr->yrepeat<<2);
-                    daz2 = daz-k;
-                    daz += ceildist; daz2 -= flordist;
+                    k = (shl32(tilesizy[spr->picnum]*spr->yrepeat, 2));
+                    if (cstat&128) daz = add32(spr->z, k>>1); else daz = spr->z;
+                    if (picanm[spr->picnum]&0x00ff0000) daz = sub32(daz, sprite_z_offset(spr->picnum, spr->yrepeat));
+                    daz2 = sub32(daz, k);
+                    daz = add32(daz, ceildist); daz2 = sub32(daz2, flordist);
                     if (((*z) < daz) && ((*z) > daz2))
                     {
                             //These lines get the 2 points of the rotated sprite
@@ -5119,34 +5147,34 @@ clipmove (long *x, long *y, long *z, short *sectnum,
                         k = spr->ang; l = spr->xrepeat;
                         dax = sintable[k&2047]*l; day = sintable[(k+1536)&2047]*l;
                         l = tilesizx[tilenum]; k = (l>>1)+xoff;
-                        x1 -= mulscale16(dax,k); x2 = x1+mulscale16(dax,l);
-                        y1 -= mulscale16(day,k); y2 = y1+mulscale16(day,l);
+                        x1 = sub32(x1, mulscale16(dax,k)); x2 = add32(x1, mulscale16(dax,l));
+                        y1 = sub32(y1, mulscale16(day,k)); y2 = add32(y1, mulscale16(day,l));
                         if (clipinsideboxline(cx,cy,x1,y1,x2,y2,rad) != 0)
                         {
                             dax = mulscale14(sintable[(spr->ang+256+512)&2047],walldist);
                             day = mulscale14(sintable[(spr->ang+256)&2047],walldist);
 
-                            if ((x1-(*x))*(y2-(*y)) >= (x2-(*x))*(y1-(*y)))   //Front
+                            if (mul32(sub32(x1, *x), sub32(y2, *y)) >= mul32(sub32(x2, *x), sub32(y1, *y)))   //Front
                             {
-                                addclipline(x1+dax,y1+day,x2+day,y2-dax,(short)j+49152);
+                                addclipline(add32(x1, dax),add32(y1, day),add32(x2, day),sub32(y2, dax),(short)j+49152);
                             }
                             else
                             {
                                 if ((cstat&64) != 0) continue;
-                                addclipline(x2-dax,y2-day,x1-day,y1+dax,(short)j+49152);
+                                addclipline(sub32(x2, dax),sub32(y2, day),sub32(x1, day),add32(y1, dax),(short)j+49152);
                             }
 
                                 //Side blocker
-                            if ((x2-x1)*((*x)-x1) + (y2-y1)*((*y)-y1) < 0)
-                                { addclipline(x1-day,y1+dax,x1+dax,y1+day,(short)j+49152); }
-                            else if ((x1-x2)*((*x)-x2) + (y1-y2)*((*y)-y2) < 0)
-                                { addclipline(x2+day,y2-dax,x2-dax,y2-day,(short)j+49152); }
+                            if (add32(mul32(sub32(x2, x1), sub32(*x, x1)), mul32(sub32(y2, y1), sub32(*y, y1))) < 0)
+                                { addclipline(sub32(x1, day),add32(y1, dax),add32(x1, dax),add32(y1, day),(short)j+49152); }
+                            else if (add32(mul32(sub32(x1, x2), sub32(*x, x2)), mul32(sub32(y1, y2), sub32(*y, y2))) < 0)
+                                { addclipline(add32(x2, day),sub32(y2, dax),sub32(x2, dax),sub32(y2, day),(short)j+49152); }
                         }
                     }
                     break;
                 case 32:
-                    daz = spr->z+ceildist;
-                    daz2 = spr->z-flordist;
+                    daz = add32(spr->z, ceildist);
+                    daz2 = sub32(spr->z, flordist);
                     if (((*z) < daz) && ((*z) > daz2))
                     {
                         if ((cstat&64) != 0)
@@ -5164,38 +5192,38 @@ clipmove (long *x, long *y, long *z, short *sectnum,
                         yspan = tilesizy[tilenum]; yrepeat = spr->yrepeat;
 
                         dax = ((xspan>>1)+xoff)*xrepeat; day = ((yspan>>1)+yoff)*yrepeat;
-                        rxi[0] = x1 + dmulscale16(sinang,dax,cosang,day);
-                        ryi[0] = y1 + dmulscale16(sinang,day,-cosang,dax);
+                        rxi[0] = add32(x1, dmulscale16(sinang,dax,cosang,day));
+                        ryi[0] = add32(y1, dmulscale16(sinang,day,-cosang,dax));
                         l = xspan*xrepeat;
-                        rxi[1] = rxi[0] - mulscale16(sinang,l);
-                        ryi[1] = ryi[0] + mulscale16(cosang,l);
+                        rxi[1] = sub32(rxi[0], mulscale16(sinang,l));
+                        ryi[1] = add32(ryi[0], mulscale16(cosang,l));
                         l = yspan*yrepeat;
-                        k = -mulscale16(cosang,l); rxi[2] = rxi[1]+k; rxi[3] = rxi[0]+k;
-                        k = -mulscale16(sinang,l); ryi[2] = ryi[1]+k; ryi[3] = ryi[0]+k;
+                        k = neg32(mulscale16(cosang,l)); rxi[2] = add32(rxi[1], k); rxi[3] = add32(rxi[0], k);
+                        k = neg32(mulscale16(sinang,l)); ryi[2] = add32(ryi[1], k); ryi[3] = add32(ryi[0], k);
 
                         dax = mulscale14(sintable[(spr->ang-256+512)&2047],walldist);
                         day = mulscale14(sintable[(spr->ang-256)&2047],walldist);
 
-                        if ((rxi[0]-(*x))*(ryi[1]-(*y)) < (rxi[1]-(*x))*(ryi[0]-(*y)))
+                        if (mul32(sub32(rxi[0], *x), sub32(ryi[1], *y)) < mul32(sub32(rxi[1], *x), sub32(ryi[0], *y)))
                         {
                             if (clipinsideboxline(cx,cy,rxi[1],ryi[1],rxi[0],ryi[0],rad) != 0)
-                                addclipline(rxi[1]-day,ryi[1]+dax,rxi[0]+dax,ryi[0]+day,(short)j+49152);
+                                addclipline(sub32(rxi[1], day),add32(ryi[1], dax),add32(rxi[0], dax),add32(ryi[0], day),(short)j+49152);
                         }
-                        else if ((rxi[2]-(*x))*(ryi[3]-(*y)) < (rxi[3]-(*x))*(ryi[2]-(*y)))
+                        else if (mul32(sub32(rxi[2], *x), sub32(ryi[3], *y)) < mul32(sub32(rxi[3], *x), sub32(ryi[2], *y)))
                         {
                             if (clipinsideboxline(cx,cy,rxi[3],ryi[3],rxi[2],ryi[2],rad) != 0)
-                                addclipline(rxi[3]+day,ryi[3]-dax,rxi[2]-dax,ryi[2]-day,(short)j+49152);
+                                addclipline(add32(rxi[3], day),sub32(ryi[3], dax),sub32(rxi[2], dax),sub32(ryi[2], day),(short)j+49152);
                         }
 
-                        if ((rxi[1]-(*x))*(ryi[2]-(*y)) < (rxi[2]-(*x))*(ryi[1]-(*y)))
+                        if (mul32(sub32(rxi[1], *x), sub32(ryi[2], *y)) < mul32(sub32(rxi[2], *x), sub32(ryi[1], *y)))
                         {
                             if (clipinsideboxline(cx,cy,rxi[2],ryi[2],rxi[1],ryi[1],rad) != 0)
-                                addclipline(rxi[2]-dax,ryi[2]-day,rxi[1]-day,ryi[1]+dax,(short)j+49152);
+                                addclipline(sub32(rxi[2], dax),sub32(ryi[2], day),sub32(rxi[1], day),add32(ryi[1], dax),(short)j+49152);
                         }
-                        else if ((rxi[3]-(*x))*(ryi[0]-(*y)) < (rxi[0]-(*x))*(ryi[3]-(*y)))
+                        else if (mul32(sub32(rxi[3], *x), sub32(ryi[0], *y)) < mul32(sub32(rxi[0], *x), sub32(ryi[3], *y)))
                         {
                             if (clipinsideboxline(cx,cy,rxi[0],ryi[0],rxi[3],ryi[3],rad) != 0)
-                                addclipline(rxi[0]+dax,ryi[0]+day,rxi[3]+day,ryi[3]-dax,(short)j+49152);
+                                addclipline(add32(rxi[0], dax),add32(ryi[0], day),add32(rxi[3], day),sub32(ryi[3], dax),(short)j+49152);
                         }
                     }
                     break;
@@ -5210,26 +5238,26 @@ clipmove (long *x, long *y, long *z, short *sectnum,
         intx = goalx; inty = goaly;
         if ((hitwall = raytrace(*x, *y, &intx, &inty)) >= 0)
         {
-            lx = clipit[hitwall].x2-clipit[hitwall].x1;
-            ly = clipit[hitwall].y2-clipit[hitwall].y1;
-            templong2 = lx*lx + ly*ly;
+            lx = sub32(clipit[hitwall].x2, clipit[hitwall].x1);
+            ly = sub32(clipit[hitwall].y2, clipit[hitwall].y1);
+            templong2 = add32(mul32(lx, lx), mul32(ly, ly));
             if (templong2 > 0)
             {
-                templong1 = (goalx-intx)*lx + (goaly-inty)*ly;
+                templong1 = add32(mul32(sub32(goalx, intx), lx), mul32(sub32(goaly, inty), ly));
 
                 if ((klabs(templong1)>>11) < templong2)
                     i = divscale20(templong1,templong2);
                 else
                     i = 0;
-                goalx = mulscale20(lx,i)+intx;
-                goaly = mulscale20(ly,i)+inty;
+                goalx = add32(mulscale20(lx,i), intx);
+                goaly = add32(mulscale20(ly,i), inty);
             }
 
             templong1 = dmulscale6(lx,oxvect,ly,oyvect);
             for(i=cnt+1;i<=clipmoveboxtracenum;i++)
             {
                 j = hitwalls[i];
-                templong2 = dmulscale6(clipit[j].x2-clipit[j].x1,oxvect,clipit[j].y2-clipit[j].y1,oyvect);
+                templong2 = dmulscale6(sub32(clipit[j].x2, clipit[j].x1),oxvect,sub32(clipit[j].y2, clipit[j].y1),oyvect);
                 if ((templong1^templong2) < 0)
                 {
                     updatesector(*x,*y,sectnum);
@@ -5238,8 +5266,8 @@ clipmove (long *x, long *y, long *z, short *sectnum,
             }
 
             keepaway(&goalx, &goaly, hitwall);
-            xvect = ((goalx-intx)<<14);
-            yvect = ((goaly-inty)<<14);
+            xvect = (shl32(sub32(goalx, intx), 14));
+            yvect = (shl32(sub32(goaly, inty), 14));
 
             if (cnt == clipmoveboxtracenum) retval = clipobjectval[hitwall];
             hitwalls[cnt] = hitwall;
@@ -5251,9 +5279,9 @@ clipmove (long *x, long *y, long *z, short *sectnum,
     } while (((xvect|yvect) != 0) && (hitwall >= 0) && (cnt > 0));
 
     for(j=0;j<clipsectnum;j++)
-        if (inside(*x,*y,clipsectorlist[j]) == 1)
+        if (inside(*x,*y,queued_sector(j)) == 1)
         {
-            *sectnum = clipsectorlist[j];
+            *sectnum = queued_sector(j);
             return(retval);
         }
 
@@ -5262,9 +5290,9 @@ clipmove (long *x, long *y, long *z, short *sectnum,
         if (inside(*x,*y,j) == 1)
         {
             if (sector[j].ceilingstat&2)
-                templong2 = (getceilzofslope((short)j,*x,*y)-(*z));
+                templong2 = (sub32(getceilzofslope((short)j,*x,*y), *z));
             else
-                templong2 = (sector[j].ceilingz-(*z));
+                templong2 = (sub32(sector[j].ceilingz, *z));
 
             if (templong2 > 0)
             {
@@ -5274,9 +5302,9 @@ clipmove (long *x, long *y, long *z, short *sectnum,
             else
             {
                 if (sector[j].floorstat&2)
-                    templong2 = ((*z)-getflorzofslope((short)j,*x,*y));
+                    templong2 = (sub32(*z, getflorzofslope((short)j,*x,*y)));
                 else
-                    templong2 = ((*z)-sector[j].floorz);
+                    templong2 = (sub32(*z, sector[j].floorz));
 
                 if (templong2 <= 0)
                 {
@@ -5363,12 +5391,12 @@ pushmove (long *x, long *y, long *z, short *sectnum,
     {
         bad = 0;
 
-        clipsectorlist[0] = *sectnum;
+        queued_sector(0) = *sectnum;
         clipsectcnt = 0; clipsectnum = 1;
         do
         {
             /*Push FACE sprites
-            for(i=headspritesect[clipsectorlist[clipsectcnt]];i>=0;i=nextspritesect[i])
+            for(i=headspritesect[queued_sector(clipsectcnt)];i>=0;i=nextspritesect[i])
             {
                 spr = &sprite[i];
                 if (((spr->cstat&48) != 0) && ((spr->cstat&48) != 48)) continue;
@@ -5401,14 +5429,14 @@ pushmove (long *x, long *y, long *z, short *sectnum,
                 }
             }*/
 
-            sec = &sector[clipsectorlist[clipsectcnt]];
+            sec = &sector[queued_sector(clipsectcnt)];
             if (dir > 0)
                 startwall = sec->wallptr, endwall = startwall + sec->wallnum;
             else
                 endwall = sec->wallptr, startwall = endwall + sec->wallnum;
 
             for(i=startwall,wal=&wall[startwall];i!=endwall;i+=dir,wal+=dir)
-                if (clipinsidebox(*x,*y,i,walldist-4) == 1)
+                if (clipinsidebox(*x,*y,i,sub32(walldist, 4)) == 1)
                 {
                     j = 0;
                     if (wal->nextsector < 0) j = 1;
@@ -5418,40 +5446,40 @@ pushmove (long *x, long *y, long *z, short *sectnum,
                         sec2 = &sector[wal->nextsector];
 
                             //Find closest point on wall (dax, day) to (*x, *y)
-                        dax = wall[wal->point2].x-wal->x;
-                        day = wall[wal->point2].y-wal->y;
-                        daz = dax*((*x)-wal->x) + day*((*y)-wal->y);
+                        dax = sub32(wall[wal->point2].x, wal->x);
+                        day = sub32(wall[wal->point2].y, wal->y);
+                        daz = add32(mul32(dax, sub32(*x, wal->x)), mul32(day, sub32(*y, wal->y)));
                         if (daz <= 0)
                             t = 0;
                         else
                         {
-                            daz2 = dax*dax+day*day;
+                            daz2 = add32(mul32(dax, dax), mul32(day, day));
                             if (daz >= daz2) t = (1<<30); else t = divscale30(daz,daz2);
                         }
-                        dax = wal->x + mulscale30(dax,t);
-                        day = wal->y + mulscale30(day,t);
+                        dax = add32(wal->x, mulscale30(dax,t));
+                        day = add32(wal->y, mulscale30(day,t));
 
-                        daz = getflorzofslope(clipsectorlist[clipsectcnt],dax,day);
+                        daz = getflorzofslope(queued_sector(clipsectcnt),dax,day);
                         daz2 = getflorzofslope(wal->nextsector,dax,day);
-                        if ((daz2 < daz-(1<<8)) && ((sec2->floorstat&1) == 0))
-                            if (*z >= daz2-(flordist-1)) j = 1;
+                        if ((daz2 < sub32(daz, 1<<8)) && ((sec2->floorstat&1) == 0))
+                            if (*z >= sub32(daz2, sub32(flordist, 1))) j = 1;
 
-                        daz = getceilzofslope(clipsectorlist[clipsectcnt],dax,day);
+                        daz = getceilzofslope(queued_sector(clipsectcnt),dax,day);
                         daz2 = getceilzofslope(wal->nextsector,dax,day);
-                        if ((daz2 > daz+(1<<8)) && ((sec2->ceilingstat&1) == 0))
-                            if (*z <= daz2+(ceildist-1)) j = 1;
+                        if ((daz2 > add32(daz, 1<<8)) && ((sec2->ceilingstat&1) == 0))
+                            if (*z <= add32(daz2, sub32(ceildist, 1))) j = 1;
                     }
                     if (j != 0)
                     {
-                        j = getangle(wall[wal->point2].x-wal->x,wall[wal->point2].y-wal->y);
+                        j = getangle(sub32(wall[wal->point2].x, wal->x),sub32(wall[wal->point2].y, wal->y));
                         dx = (sintable[(j+1024)&2047]>>11);
                         dy = (sintable[(j+512)&2047]>>11);
                         bad2 = 16;
                         do
                         {
-                            *x = (*x) + dx; *y = (*y) + dy;
+                            *x = add32(*x, dx); *y = add32(*y, dy);
                             bad2--; if (bad2 == 0) break;
-                        } while (clipinsidebox(*x,*y,i,walldist-4) != 0);
+                        } while (clipinsidebox(*x,*y,i,sub32(walldist, 4)) != 0);
                         bad = -1;
                         k--; if (k <= 0) return(bad);
                         updatesector(*x,*y,sectnum);
@@ -5459,8 +5487,8 @@ pushmove (long *x, long *y, long *z, short *sectnum,
                     else
                     {
                         for(j=clipsectnum-1;j>=0;j--)
-                            if (wal->nextsector == clipsectorlist[j]) break;
-                        if (j < 0) clipsectorlist[clipsectnum++] = wal->nextsector;
+                            if (wal->nextsector == queued_sector(j)) break;
+                        if (j < 0) queued_sector(clipsectnum++) = wal->nextsector;
                     }
                 }
 
@@ -6162,9 +6190,9 @@ getzrange(long x, long y, long z, short sectnum,
     }
 
         //Extra walldist for sprites on sector lines
-    i = walldist+MAXCLIPDIST+1;
-    xmin = x-i; ymin = y-i;
-    xmax = x+i; ymax = y+i;
+    i = add32(add32(walldist, MAXCLIPDIST), 1);
+    xmin = sub32(x, i); ymin = sub32(y, i);
+    xmax = add32(x, i); ymax = add32(y, i);
 
     getzsofslope(sectnum,x,y,ceilz,florz);
     *ceilhit = sectnum+16384; *florhit = sectnum+16384;
@@ -6172,12 +6200,12 @@ getzrange(long x, long y, long z, short sectnum,
     dawalclipmask = (cliptype&65535);
     dasprclipmask = (cliptype>>16);
 
-    clipsectorlist[0] = sectnum;
+    queued_sector(0) = sectnum;
     clipsectcnt = 0; clipsectnum = 1;
 
     do  //Collect sectors inside your square first
     {
-        sec = &sector[clipsectorlist[clipsectcnt]];
+        sec = &sector[queued_sector(clipsectcnt)];
         startwall = sec->wallptr; endwall = startwall + sec->wallnum;
         for(j=startwall,wal=&wall[startwall];j<endwall;j++,wal++)
         {
@@ -6192,29 +6220,29 @@ getzrange(long x, long y, long z, short sectnum,
                 if ((y1 < ymin) && (y2 < ymin)) continue;
                 if ((y1 > ymax) && (y2 > ymax)) continue;
 
-                dx = x2-x1; dy = y2-y1;
-                if (dx*(y-y1) < (x-x1)*dy) continue; //back
-                if (dx > 0) dax = dx*(ymin-y1); else dax = dx*(ymax-y1);
-                if (dy > 0) day = dy*(xmax-x1); else day = dy*(xmin-x1);
+                dx = sub32(x2, x1); dy = sub32(y2, y1);
+                if (mul32(dx, sub32(y, y1)) < mul32(sub32(x, x1), dy)) continue; //back
+                if (dx > 0) dax = mul32(dx, sub32(ymin, y1)); else dax = mul32(dx, sub32(ymax, y1));
+                if (dy > 0) day = mul32(dy, sub32(xmax, x1)); else day = mul32(dy, sub32(xmin, x1));
                 if (dax >= day) continue;
 
                 if (wal->cstat&dawalclipmask) continue;
                 sec = &sector[k];
                 if (editstatus == 0)
                 {
-                    if (((sec->ceilingstat&1) == 0) && (z <= sec->ceilingz+(3<<8))) continue;
-                    if (((sec->floorstat&1) == 0) && (z >= sec->floorz-(3<<8))) continue;
+                    if (((sec->ceilingstat&1) == 0) && (z <= add32(sec->ceilingz, 3<<8))) continue;
+                    if (((sec->floorstat&1) == 0) && (z >= sub32(sec->floorz, 3<<8))) continue;
                 }
 
-                for(i=clipsectnum-1;i>=0;i--) if (clipsectorlist[i] == k) break;
-                if (i < 0) clipsectorlist[clipsectnum++] = k;
+                for(i=clipsectnum-1;i>=0;i--) if (queued_sector(i) == k) break;
+                if (i < 0) queued_sector(clipsectnum++) = k;
 
-                if ((x1 < xmin+MAXCLIPDIST) && (x2 < xmin+MAXCLIPDIST)) continue;
-                if ((x1 > xmax-MAXCLIPDIST) && (x2 > xmax-MAXCLIPDIST)) continue;
-                if ((y1 < ymin+MAXCLIPDIST) && (y2 < ymin+MAXCLIPDIST)) continue;
-                if ((y1 > ymax-MAXCLIPDIST) && (y2 > ymax-MAXCLIPDIST)) continue;
-                if (dx > 0) dax += dx*MAXCLIPDIST; else dax -= dx*MAXCLIPDIST;
-                if (dy > 0) day -= dy*MAXCLIPDIST; else day += dy*MAXCLIPDIST;
+                if ((x1 < add32(xmin, MAXCLIPDIST)) && (x2 < add32(xmin, MAXCLIPDIST))) continue;
+                if ((x1 > sub32(xmax, MAXCLIPDIST)) && (x2 > sub32(xmax, MAXCLIPDIST))) continue;
+                if ((y1 < add32(ymin, MAXCLIPDIST)) && (y2 < add32(ymin, MAXCLIPDIST))) continue;
+                if ((y1 > sub32(ymax, MAXCLIPDIST)) && (y2 > sub32(ymax, MAXCLIPDIST))) continue;
+                if (dx > 0) dax = add32(dax, mul32(dx, MAXCLIPDIST)); else dax = sub32(dax, mul32(dx, MAXCLIPDIST));
+                if (dy > 0) day = sub32(day, mul32(dy, MAXCLIPDIST)); else day = add32(day, mul32(dy, MAXCLIPDIST));
                 if (dax >= day) continue;
 
                     //It actually got here, through all the continue's!!!
@@ -6228,7 +6256,7 @@ getzrange(long x, long y, long z, short sectnum,
 
     for(i=0;i<clipsectnum;i++)
     {
-        for(j=headspritesect[clipsectorlist[i]];j>=0;j=nextspritesect[j])
+        for(j=headspritesect[queued_sector(i)];j>=0;j=nextspritesect[j])
         {
             spr = &sprite[j];
             cstat = spr->cstat;
@@ -6240,14 +6268,14 @@ getzrange(long x, long y, long z, short sectnum,
                 switch(cstat&48)
                 {
                     case 0:
-                        k = walldist+(spr->clipdist<<2)+1;
-                        if ((klabs(x1-x) <= k) && (klabs(y1-y) <= k))
+                        k = add32(add32(walldist, spr->clipdist<<2), 1);
+                        if ((klabs(sub32(x1, x)) <= k) && (klabs(sub32(y1, y)) <= k))
                         {
                             daz = spr->z;
-                            k = ((tilesizy[spr->picnum]*spr->yrepeat)<<1);
-                            if (cstat&128) daz += k;
-                            if (picanm[spr->picnum]&0x00ff0000) daz -= ((long)((signed char)((picanm[spr->picnum]>>16)&255))*spr->yrepeat<<2);
-                            daz2 = daz - (k<<1);
+                            k = (shl32(tilesizy[spr->picnum]*spr->yrepeat, 1));
+                            if (cstat&128) daz = add32(daz, k);
+                            if (picanm[spr->picnum]&0x00ff0000) daz = sub32(daz, sprite_z_offset(spr->picnum, spr->yrepeat));
+                            daz2 = sub32(daz, shl32(k, 1));
                             clipyou = 1;
                         }
                         break;
@@ -6258,14 +6286,14 @@ getzrange(long x, long y, long z, short sectnum,
                         k = spr->ang; l = spr->xrepeat;
                         dax = sintable[k&2047]*l; day = sintable[(k+1536)&2047]*l;
                         l = tilesizx[tilenum]; k = (l>>1)+xoff;
-                        x1 -= mulscale16(dax,k); x2 = x1+mulscale16(dax,l);
-                        y1 -= mulscale16(day,k); y2 = y1+mulscale16(day,l);
-                        if (clipinsideboxline(x,y,x1,y1,x2,y2,walldist+1) != 0)
+                        x1 = sub32(x1, mulscale16(dax,k)); x2 = add32(x1, mulscale16(dax,l));
+                        y1 = sub32(y1, mulscale16(day,k)); y2 = add32(y1, mulscale16(day,l));
+                        if (clipinsideboxline(x,y,x1,y1,x2,y2,add32(walldist, 1)) != 0)
                         {
-                            daz = spr->z; k = ((tilesizy[spr->picnum]*spr->yrepeat)<<1);
-                            if (cstat&128) daz += k;
-                            if (picanm[spr->picnum]&0x00ff0000) daz -= ((long)((signed char)((picanm[spr->picnum]>>16)&255))*spr->yrepeat<<2);
-                            daz2 = daz-(k<<1);
+                            daz = spr->z; k = (shl32(tilesizy[spr->picnum]*spr->yrepeat, 1));
+                            if (cstat&128) daz = add32(daz, k);
+                            if (picanm[spr->picnum]&0x00ff0000) daz = sub32(daz, sprite_z_offset(spr->picnum, spr->yrepeat));
+                            daz2 = sub32(daz, shl32(k, 1));
                             clipyou = 1;
                         }
                         break;
@@ -6287,38 +6315,38 @@ getzrange(long x, long y, long z, short sectnum,
                         yspan = tilesizy[tilenum]; yrepeat = spr->yrepeat;
 
                         dax = ((xspan>>1)+xoff)*xrepeat; day = ((yspan>>1)+yoff)*yrepeat;
-                        x1 += dmulscale16(sinang,dax,cosang,day)-x;
-                        y1 += dmulscale16(sinang,day,-cosang,dax)-y;
+                        x1 = add32(x1, sub32(dmulscale16(sinang,dax,cosang,day), x));
+                        y1 = add32(y1, sub32(dmulscale16(sinang,day,-cosang,dax), y));
                         l = xspan*xrepeat;
-                        x2 = x1 - mulscale16(sinang,l);
-                        y2 = y1 + mulscale16(cosang,l);
+                        x2 = sub32(x1, mulscale16(sinang,l));
+                        y2 = add32(y1, mulscale16(cosang,l));
                         l = yspan*yrepeat;
-                        k = -mulscale16(cosang,l); x3 = x2+k; x4 = x1+k;
-                        k = -mulscale16(sinang,l); y3 = y2+k; y4 = y1+k;
+                        k = neg32(mulscale16(cosang,l)); x3 = add32(x2, k); x4 = add32(x1, k);
+                        k = neg32(mulscale16(sinang,l)); y3 = add32(y2, k); y4 = add32(y1, k);
 
-                        dax = mulscale14(sintable[(spr->ang-256+512)&2047],walldist+4);
-                        day = mulscale14(sintable[(spr->ang-256)&2047],walldist+4);
-                        x1 += dax; x2 -= day; x3 -= dax; x4 += day;
-                        y1 += day; y2 += dax; y3 -= day; y4 -= dax;
+                        dax = mulscale14(sintable[(spr->ang-256+512)&2047],add32(walldist, 4));
+                        day = mulscale14(sintable[(spr->ang-256)&2047],add32(walldist, 4));
+                        x1 = add32(x1, dax); x2 = sub32(x2, day); x3 = sub32(x3, dax); x4 = add32(x4, day);
+                        y1 = add32(y1, day); y2 = add32(y2, dax); y3 = sub32(y3, day); y4 = sub32(y4, dax);
 
                         if ((y1^y2) < 0)
                         {
-                            if ((x1^x2) < 0) clipyou ^= (x1*y2<x2*y1)^(y1<y2);
+                            if ((x1^x2) < 0) clipyou ^= (mul32(x1, y2)<mul32(x2, y1))^(y1<y2);
                             else if (x1 >= 0) clipyou ^= 1;
                         }
                         if ((y2^y3) < 0)
                         {
-                            if ((x2^x3) < 0) clipyou ^= (x2*y3<x3*y2)^(y2<y3);
+                            if ((x2^x3) < 0) clipyou ^= (mul32(x2, y3)<mul32(x3, y2))^(y2<y3);
                             else if (x2 >= 0) clipyou ^= 1;
                         }
                         if ((y3^y4) < 0)
                         {
-                            if ((x3^x4) < 0) clipyou ^= (x3*y4<x4*y3)^(y3<y4);
+                            if ((x3^x4) < 0) clipyou ^= (mul32(x3, y4)<mul32(x4, y3))^(y3<y4);
                             else if (x3 >= 0) clipyou ^= 1;
                         }
                         if ((y4^y1) < 0)
                         {
-                            if ((x4^x1) < 0) clipyou ^= (x4*y1<x1*y4)^(y4<y1);
+                            if ((x4^x1) < 0) clipyou ^= (mul32(x4, y1)<mul32(x1, y4))^(y4<y1);
                             else if (x4 >= 0) clipyou ^= 1;
                         }
                         break;
@@ -7005,7 +7033,7 @@ initfastcolorlookup(long rscale, long gscale, long bscale)
     for(i=255;i>=0;i--,pal1=(char *)((unsigned long)pal1-3UL))
     {
         j = (pal1[0]>>3)*FASTPALGRIDSIZ*FASTPALGRIDSIZ+(pal1[1]>>3)*FASTPALGRIDSIZ+(pal1[2]>>3)+FASTPALGRIDSIZ*FASTPALGRIDSIZ+FASTPALGRIDSIZ+1;
-        if (colhere[j>>3]&pow2char[j&7]) colnext[i] = colhead[j]; else colnext[i] = -1;
+        if (colhere[j>>3]&pow2char[j&7]) colnext.link[i] = colhead[j]; else colnext.link[i] = -1;
         colhead[j] = i;
         colhere[j>>3] |= pow2char[j&7];
     }
@@ -7048,7 +7076,7 @@ getclosestcol(long r, long g, long b)
                     if (dist < mindist) { mindist = dist; retcol = i; }
                 }
             }
-            i = colnext[i];
+            i = colnext.link[i];
         } while (i >= 0);
     }
     if (retcol >= 0) return(retcol);
