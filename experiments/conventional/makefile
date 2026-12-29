@@ -873,7 +873,7 @@ comhandl.obj : comhandl.c serport.h
 
 netinitc.obj : netinitc.c netuninc.c sendpack.c getpkt.c initcrc.c getcrc.c &
                convallo.c simint.c instbico.c uninstbc.c netctrl.c netregs.h netpkt.h
-    $(CC) netinitc.c $(CFLAGS) /dFATE_DOS_SHORT_NAMES /fo=$@
+    $(CC) netinitc.c $(CFLAGS) /dFATE_DOS_SHORT_NAMES /ms /fo=$@
 
 joinnet.obj : joinnet.c
 netready.obj : netready.c

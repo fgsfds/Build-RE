@@ -1932,6 +1932,13 @@ pointers retain their destinations, including the settings and serial port switc
 The packet unit has 15 direct branches into a shared compiler return.
 None requires a post-link change.
 
+With `/ms`, the 4,727-byte packet unit uses target frames for all 278
+fields. Relative to the flat build, only those frames change in the
+CODE layout comparison. The 32 calls, 245 DATA references and one CODE
+pointer still bind in the same order in both network trials. The
+[selector tests](../../tools/check_network_segments.py) exercise the
+resulting segment registers separately from the link checks.
+
 The cache contributes 281 initialized DATA bytes, 387 bytes of constants
 and 49,424 bytes of BSS. Its final pointer backs the first four bytes of
 the broadcast history guard. [netstate.c](netstate.c) reserves the next

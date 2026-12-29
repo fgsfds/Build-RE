@@ -4,7 +4,15 @@
 // This file has been modified from Ken Silverman's original release
 #include "netregs.h"
 void *memset(void *destination, int value, unsigned int count);
-#pragma aux fixregistersaftersimulate = "cld", "mov ax, ds", "mov es, ax"
+
+/* The real-mode interrupt can leave DF set and ES pointing outside
+ * DGROUP. Return the data selector in AX. Watcom supplies the move
+ * to ES through the small-model register parameter. */
+extern unsigned short forward_data_selector(void);
+#pragma aux forward_data_selector = "cld" "mov ax, ds" value [ax] modify exact [eax];
+extern void restore_extra_segment(unsigned short);
+#pragma aux restore_extra_segment = parm [es] modify exact [es];
+
 #pragma pack(1)
 struct rminfo {
     long EDI, ESI, EBP, ESP, EBX, EDX, ECX, EAX;
@@ -39,7 +47,7 @@ simulateint(char intnum, long daeax, long daebx, long daecx, long daedx, long da
 	regs.x.edi = FP_OFF(&RMI);
 	int386x(0x31,&regs,&regs,&sregs);
 
-	fixregistersaftersimulate();
+	restore_extra_segment(forward_data_selector());
 
 	return(RMI.EAX);
 }

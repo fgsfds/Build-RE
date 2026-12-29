@@ -182,6 +182,22 @@ class CompilerGroups(unittest.TestCase):
             position += LEAVES[symbol][1]
         self.assertEqual(position, 4727)
 
+    def test_packet_target_frames_require_the_complete_compiler_member(self):
+        from verify_c_leaf import bind_leaf_details
+
+        # A group with only the right public layout and size must not
+        # acquire permission to use the packet object's target frames.
+        names = b''.join(bytes([len(name)]) + name.encode('ascii') +
+                         offset.to_bytes(4, 'little') + b'\x00'
+                         for name, offset in NETWORK_PACKET_GROUP)
+        blob = record(0x96, b'\x05_TEXT\x04CODE')
+        blob += record(0x99, b'\x69' + (4727).to_bytes(4, 'little') + b'\x01\x02\x00')
+        blob += record(0xa1, b'\x01' + bytes(4 + 4727))
+        blob += record(0x91, b'\x00\x01' + names)
+        for name, _ in NETWORK_PACKET_GROUP:
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'small-model packet object'):
+                bind_leaf_details(blob, name, {})
+
     def test_clipped_and_unclipped_spans_form_one_member(self):
         self.assertEqual(GROUPS['gspan'], (251, ('_L1Fill_', '_L1ClipFill_')))
         self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['gspan'],

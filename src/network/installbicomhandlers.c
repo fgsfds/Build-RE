@@ -11,6 +11,7 @@ extern unsigned long orig_pm_off;
 #define COMCODEBYTES 384
 #define COMCODEOFFS 14
 void __interrupt __far comhandler(void);
+typedef void (__near *HandlerOffset)(void);
 extern volatile short *inbufplc, *inbufend, *outbufplc, *outbufend, *comport;
 extern volatile unsigned char *comtype, *comerror, *comresend, *incnt, *inbuf, *outbuf;
 extern char rmbuffer[COMCODEBYTES], conventional_memory_error[];
@@ -60,7 +61,10 @@ installbicomhandlers()
 
 		//Set new protected mode handler
 	r.x.eax = 0x2500+comvect;   /* DOS set vector (INT 0Ch) */
-	fh = (void far *)comhandler;
+	/* Both procedures live in the same CODE object. Widen the near
+	 * address with the current CS for DOS. Never call the interrupt
+	 * handler through the temporary near pointer. */
+	fh = (void far *)(HandlerOffset)comhandler;
 	r.x.edx = FP_OFF(fh);
 	sr.ds = FP_SEG(fh);      //DS:EDX == &handler
 	sr.es = 0;

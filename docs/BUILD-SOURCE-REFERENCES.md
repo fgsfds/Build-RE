@@ -1278,6 +1278,15 @@ clobber. The discovery result in ES:DI is unused here. The original
 consumes AL and leaves EDI volatile. The guest tests model the status
 and EDI, without simulating the real-mode driver or changing ES.
 
+The separate [packet unit](../src/network/netinitconnection.c) uses Watcom
+`/ms`. Lines 112–115 of `MULTI.C` clear DF and copy DS to ES with a stack
+pair. Fate and Witchaven's `MULTI.OBJ` use AX instead. In
+[simulateint](../src/network/simulateint.c) the pragma clears DF and reads
+DS into AX. Passing this result in ES reproduces the final move. The
+[serial installer](../src/network/installbicomhandlers.c) needs a CODE
+offset widened with the running CS. A far symbol under this model adds a
+selector relocation absent from the demo.
+
 The [socket helper](../src/network/ipxsock.h) follows the argument order
 in [Lot7P's IPX initialization](https://github.com/fgsfds/Lot7P-RE/blob/a74c165e4ec3c5dac5438518f23fe3c4d1e92713/src/c/ipx_init.c#L34-L35).
 Initialization, shutdown and socket changes all pass the port in DX.

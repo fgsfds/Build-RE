@@ -3270,6 +3270,20 @@ RADIX_OBJECTS = {
 HOOK_CALLBACKS = ('__hook387', '__unhook387')
 
 
+# /ms lets the interrupt wrapper return to the caller with ES restored.
+# The whole unit has 246 absolute fields and 32 relative calls.
+NETWORK_PACKET_GROUP = (
+    ('netinitconnection_', 0), ('netuninitconnection_', 374),
+    ('sendpacket_', 467), ('getpacket_', 1644),
+    ('initcrc_', 3073), ('getcrc_', 3162),
+    ('convalloc32_', 3234), ('simulateint_', 3299),
+    ('installbicomhandlers_', 3507), ('uninstallbicomhandlers_', 3882),
+    ('processreservedmessage_', 4008),
+)
+PACKET_PUBLICS = frozenset(name for name, _ in NETWORK_PACKET_GROUP)
+PACKET_DIGEST = '9a0d15b2a65cc5dc188ae5d4ff6f57394f6c5d5b6a27e8be17159f954e869bc6'
+
+
 # Whole small-model members whose target frames were independently
 # verified against the 10.0a OMF records. Include static code and DATA.
 import heap_growth_unit as _grow
@@ -3535,6 +3549,11 @@ def bind_leaf_details(blob, symbol, values, *, address=None, functions=None,
                     and public_name in LEAF_CONTEXT_RECORD_SHA256 and not flat_groups
                     and publics == ((seg, 0, public_name), *WHOLE_DGROUP_PUBLICS[public_name])
                     and len(code) == len(segments[seg]['data']))
+    packet = public_name in PACKET_PUBLICS and not flat_groups
+    if packet:
+        from omf_identity import content_digest
+        if content_digest(blob) != PACKET_DIGEST:
+            raise ValueError('Unexpected small-model packet object for ' + public_name)
     runtime_member = public_name in RUNTIME_OBJECTS
     if runtime_member:
         check_runtime_member(blob, public_name)
@@ -3681,7 +3700,7 @@ def bind_leaf_details(blob, symbol, values, *, address=None, functions=None,
         local_code = local_alphabet and is_code_pointer and name == '_Alphabet'
         # Verified small-model members use DGROUP for the string pool
         # and the target frame for external names, including CODE pointers.
-        member_frame = (hook or runtime_member) and (pooled or fix.frame == (5, None))
+        member_frame = (hook or runtime_member or packet) and (pooled or fix.frame == (5, None))
         if not (flat_frame or small_model_call or small_model_data or local_code or member_frame):
             raise ValueError('Unsupported leaf frame')
         if is_code_pointer and name in values:

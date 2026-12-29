@@ -400,7 +400,7 @@ network/startcom startcom
 network/output_queue_depth outqueue
 network/comhandler comhandl
 network/defaults netdefs
-network/netinitconnection netinitc /4r /s /or /bt=dos /dFATE_DOS_SHORT_NAMES
+network/netinitconnection netinitc /4r /s /or /bt=dos /dFATE_DOS_SHORT_NAMES /ms
 engine/transcol transcol
 engine/pallook pallook
 fate/sprite_creation sprmake /4r /s /or /bt=dos /dFATE_DOS_SHORT_NAMES

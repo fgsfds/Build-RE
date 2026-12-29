@@ -51,7 +51,7 @@ IMAGES = {
     LEGACY: (10832, 872, 88, 'a1e9314ac4cdfd1b0a6ba4393ec446bda1ea492a815d601c4444e246217233c0'),
     CLIB105: (11392, 873, 82, '91d3abc196c08a6c2a08138734f0b68c02a5f13dabffc9da579189aa45006f6a'),
 }
-SIGNATURE = '0f37851f152efbc68c1c10baa93e48acdba1914056145a88f60346a5da9d98ec'
+SIGNATURE = '5064afb85fc2a281b11881c18fa3e9f4588a76bbb2c12be67ff6c259990a51dd'
 
 
 def check_heap(info, demo, *, linked_rejections):

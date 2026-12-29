@@ -1,12 +1,12 @@
 {
   "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
-  "build_inventory_sha256": "15c4108ba3915e1124b58defe6c543b79a9206a9c2f3727059a5fec18c07b4d0",
-  "report_sha256": "77e5359071727354a6213d863037be2dbdee0ea7b07f274befc2d7dc183b2065",
+  "build_inventory_sha256": "3d67138c7121e325a144fa83b1b4097834cd3274257b136eb7d8731dc3d6afff",
+  "report_sha256": "08c2c5c61047c54e1c750a274df7057113256f89365c1af05f35f4035fa6b8eb",
   "method": "Fresh Watcom 10.5 marker comparison with distinct-end retry, checked segment overrides and packed banked switch. Counts use verified placements only. Older transfer records document individual changes.",
   "code_bytes": 414639,
-  "compiler_instructions": 378382,
+  "compiler_instructions": 378384,
   "compiler_tables_and_alignment": 5381,
-  "inline_assembly": 13717,
+  "inline_assembly": 13715,
   "standalone_assembly": 17159,
   "watcom100a_inline_delta": 1367,
   "preserved_assembly": 30779,
@@ -1090,6 +1090,11 @@
       "source": "src/engine/slope_height.c",
       "evidence": "tools/data/watcom-slope-return-transfer.json",
       "sha256": "6d0d108b5af53360021af2bf3d55a738983e50c8fa4901b4b443639ef07c739a"
+    },
+    {
+      "source": "src/network/simulateint.c",
+      "evidence": "tools/data/watcom-network-selector-transfer.json",
+      "sha256": "786be4945c68bd79c0eba2c0c65f0f5b1de127ad40dc353f7944de6e12e6d386"
     }
   ],
   "standalone_transfers": [

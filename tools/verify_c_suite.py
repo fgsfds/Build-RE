@@ -12,6 +12,7 @@ from le_fixups import read_le_fixups
 from match_objects import read_object
 from graphics_device_data import CGA_CODE, CGA_PRIVATE, bind_cga_devices
 from verify_c_leaf import (LEAVES, CONTROL_LEAVES, EMPTY_LEVEL_SCRIPTS, DATA_OFFSETS, PROCESS_MEMBERS,
+                           NETWORK_PACKET_GROUP,
                            GROUSCAN_SHADE_SHARED_LEAVES,
                            CLIPPOLY_OPPOSITE_SHARED_LEAVES,
                            CLIPPOLY_TOP_SHARED_LEAVES,
@@ -725,14 +726,6 @@ OBJECT_NAMES['receive_packets_'] = 'recvpkt'
 
 # Whole packet and driver unit. Direct jumps to the shared return already
 # have their final displacements in the compiler output.
-NETWORK_PACKET_GROUP = (
-    ('netinitconnection_', 0), ('netuninitconnection_', 374),
-    ('sendpacket_', 467), ('getpacket_', 1644),
-    ('initcrc_', 3073), ('getcrc_', 3162),
-    ('convalloc32_', 3234), ('simulateint_', 3299),
-    ('installbicomhandlers_', 3507), ('uninstallbicomhandlers_', 3882),
-    ('processreservedmessage_', 4008),
-)
 OBJECT_NAMES.update({symbol: 'netinitc' for symbol, _ in NETWORK_PACKET_GROUP})
 
 OBJECT_NAMES.update({'puzzle_tile_solution_': 'sectpuz',

@@ -36,7 +36,7 @@ ALIASES = {
     '_view_adjustment': '_player_horizon', '_map_sprite_type_by_status': '_frame_status_mask',
     '_show_2d_walls': '_show2dwall', '_show_2d_sprites': '_show2dsprite',
 }
-SIGNATURE = 'e2b1133997135017d89332dd19715c8ce076251eaadd2e1c367b7705177d4734'
+SIGNATURE = '1129ddeb45125c6a804f781a3fe14f767fc1b71e4f19092460b89917f9a26ae8'
 IMAGE = 'd800af8ea61ef1e77e38915769b527f8707666ed04a245f7ca2bd95a4d7fa9a2'
 
 

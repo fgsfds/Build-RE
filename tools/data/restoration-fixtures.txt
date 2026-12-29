@@ -207,6 +207,7 @@ check_gameplay_update --exe {exe} --build {build} | gamup
 # Assembly-only caller baseline, checked with the related sample queue/control unit.
 check_play_sound --exe {exe} --build {build} --output {build}/play-sound-behavior.json | audstart presgrp
 check_netsend --exe {exe} --object {build}/netsend.obj --output {build}/netsend-behavior.json | netsend
+check_network_segments {exe} {build}/netinitc.obj | netinitc
 check_sendpacket --exe {exe} --object {build}/netinitc.obj --output {build}/sendpacket-behavior.json | netinitc
 check_receivepacket --exe {exe} --production-object {build}/netinitc.obj --output {build}/receivepacket-behavior.json | netinitc
 check_netctrl --exe {exe} --object {build}/netinitc.obj --output {build}/netctrl-behavior.json | netinitc

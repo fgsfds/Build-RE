@@ -1375,6 +1375,14 @@ with simulated interrupts and a bounded low-memory buffer. The [UART
 tests](../tools/check_serial_init.py) run 38 cases with the shared IPX
 return from the object. Together they detect six deliberate mutations.
 
+The [packet marker comparison](../tools/data/watcom-network-selector-transfer.json)
+assigns the two bytes of `mov es,ax` to Watcom. The other four bytes of
+the interrupt repair remain inline. The [selector tests](../tools/check_network_segments.py)
+check all 11 functions, relocate the two affected entries and run them
+with two CS/DS pairs. The interrupt stub can return with DF set and ES
+pointing to another base. The serial stub checks both saved vectors and
+both replacements, including the offset of the protected handler.
+
 The [VESA BIOS unit](../src/fate/vesa_bios.c) groups the cleanup callback,
 buffer transfer, query and framebuffer mapping in their original 751 bytes.
 The [page controls](../src/fate/select_vesa_draw_page.c) group the 64-byte
@@ -2100,15 +2108,15 @@ The [heap field accessors](../src/runtime/heap_region_fields.c) establish native
 <!-- code-attribution:start -->
 | CODE attribution (bundled Watcom 10.5) | Bytes | Percent |
 | --- | ---: | ---: |
-| Compiler-generated instructions | 378,382 | 91.256% |
+| Compiler-generated instructions | 378,384 | 91.256% |
 | Compiler tables and alignment | 5,381 | 1.298% |
-| Inline assembly in C objects | 13,717 | 3.308% |
+| Inline assembly in C objects | 13,715 | 3.308% |
 | Standalone assembly, tables and alignment | 17,159 | 4.138% |
 | Precompiled libraries | 0 | 0.000% |
 | Unattributed code | 0 | 0.000% |
 | **Total CODE** | **414,639** | **100.000%** |
 
-**Remaining assembly is 30,876 bytes (7.446% of CODE).**
+**Remaining assembly is 30,874 bytes (7.446% of CODE).**
 This combines standalone and inline assembly from source. Precompiled libraries count separately.
 
 The audit accounts for every CODE byte, including tables and alignment.
