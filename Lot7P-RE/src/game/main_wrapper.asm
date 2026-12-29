@@ -1,0 +1,28 @@
+bits 32
+
+; Allocate runtime scratch space when the stack limit allows it, set the
+; heap growth size, call main, and pass its return value to the runtime exit routine.
+    push edx
+    push ebp
+    mov ebp, esp
+    mov edx, [SCRATCH_SIZE]
+    add edx, byte 3
+    and dl, 0xfc
+    call STACK_AVAILABLE
+    cmp edx, eax
+    jae short .no_scratch
+    mov eax, edx
+    sub esp, eax
+    mov eax, esp
+    jmp short .save_scratch
+.no_scratch:
+    xor eax, eax
+.save_scratch:
+    mov edx, [SCRATCH_SIZE]
+    add eax, edx
+    mov [SCRATCH_END], eax
+    call INITIALIZE_HEAP_GROWTH
+    mov edx, [GAME_ARGUMENT_VECTOR]
+    mov eax, [GAME_ARGUMENT_COUNT]
+    call GAME_MAIN
+    jmp near RUNTIME_EXIT
