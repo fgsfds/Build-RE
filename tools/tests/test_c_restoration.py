@@ -434,6 +434,16 @@ class CRestorationTests(unittest.TestCase):
             with self.subTest(changed=changed):
                 self.assertTrue(c_inline.has_inline_asm(changed))
 
+    def test_edx_clobber_does_not_hide_an_inline_body(self):
+        decl = "#pragma aux tzset modify [edx];"
+        self.assertFalse(c_inline.has_inline_asm(decl))
+        for changed in (decl.replace("modify", '= "nop" modify'),
+                        decl.replace("modify", "= 0x90 modify"),
+                        decl.replace(";", ' "nop";'), decl + "\n__asm nop",
+                        decl + "\n#pragma aux other = 0x90;"):
+            with self.subTest(changed=changed):
+                self.assertTrue(c_inline.has_inline_asm(changed))
+
     def test_nonreturning_declaration_has_no_inline_instructions(self):
         self.assertFalse(c_inline.has_inline_asm("#pragma aux __exit aborts;"))
         for directive in ('= "int 21h" aborts;', '= 0xcc aborts;', 'aborts = "nop";',

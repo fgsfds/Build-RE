@@ -166,10 +166,10 @@ def compare_operands(image, symbols, parts, reference, raw, fixups, externals, n
             obj, base = scope[externals[idx]]
         else:
             section = names.get(idx)
-            require(method == 0 and section in ("CONST", "_TEXT", "_DATA", "_BSS")
+            require(method == 0 and section in ("CONST", "CONST2", "_TEXT", "_DATA", "_BSS")
                     and section in parts, "Unexpected local reference")
             obj, base, length = parts[section]
-            if section in ("_DATA", "_BSS"):
+            if section != "_TEXT":
                 require(obj == 2 and not fixup.relative, "Invalid private data reference")
         target = base + unpack_from("<i", raw, off)[0] + fixup.displacement
         if method == 0:

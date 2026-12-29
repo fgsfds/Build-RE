@@ -312,3 +312,36 @@ automap.exe: map.obj mtest.obj automap.lnk clib3r.lib
 mapsept.exe: map_s.obj mtest_s.obj mapsept.lnk clib3r.lib
 automap.exe mapsept.exe:
     wlink @$*.lnk
+
+asctime.obj gmtime.obj localtim.obj timeutil.obj timetest.obj: rttime.h makefile
+    $(cc) $*.c $(rtflags) /fo=$@
+
+asctime.obj: asctime.c
+gmtime.obj: gmtime.c
+localtim.obj: localtim.c
+timeutil.obj: timeutil.c
+timetest.obj: timetest.c
+
+rtcal.lib: asctime.obj gmtime.obj localtim.obj timeutil.obj makefile
+    wlib -q -n $@ +asctime.obj +gmtime.obj +localtim.obj +timeutil.obj
+
+calendar.exe: timetest.obj rtcal.lib calendar.lnk clib3r.lib
+    wlink @calendar.lnk
+
+asctim_e.obj: asctime.c rttime.h makefile
+    $(cc) asctime.c $(rtflags_e) /fo=$@
+
+gmtime_e.obj: gmtime.c rttime.h makefile
+    $(cc) gmtime.c $(rtflags_e) /fo=$@
+
+localt_e.obj: localtim.c rttime.h makefile
+    $(cc) localtim.c $(rtflags_e) /fo=$@
+
+timeut_e.obj: timeutil.c rttime.h makefile
+    $(cc) timeutil.c $(rtflags_e) /fo=$@
+
+rtcal_e.lib: asctim_e.obj gmtime_e.obj localt_e.obj timeut_e.obj makefile
+    wlib -q -n $@ +asctim_e.obj +gmtime_e.obj +localt_e.obj +timeut_e.obj
+
+calend_e.exe: timetest.obj rtcal_e.lib calend_e.lnk clib3r.lib
+    wlink @calend_e.lnk

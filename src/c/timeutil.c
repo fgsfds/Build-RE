@@ -84,12 +84,20 @@ static int check_order(const struct tm *start, const struct tm *end, int year)
 
 static int time_less(const struct tm *, const struct tm *);
 
-/* Watcom keeps the first day of the month in EAX and compares the
- * previous matching weekday in EDX for the final week. */
+/* Both profiles load the month base into EAX. Exhumed keeps the
+ * previous weekday in EDX. PowerSlave sets up the first calendar
+ * argument in EAX before loading the boundary. */
 extern int month_start(int);
 #pragma aux month_start = "" parm nomemory [eax] value [eax] modify exact nomemory [];
+#ifdef RELEASE_EU
 extern int previous_match(int);
 #pragma aux previous_match = "" parm nomemory [edx] value [edx] modify exact nomemory [];
+#define calendar_arg(p) (p)
+#else
+#define previous_match(n) (n)
+extern const struct tm *calendar_arg(const struct tm *);
+#pragma aux calendar_arg = "" parm nomemory [eax] value [eax] modify exact nomemory [];
+#endif
 
 int __isindst(struct tm *date)
 {
@@ -103,7 +111,8 @@ int __isindst(struct tm *date)
 
     /* Use chronological order for the two boundaries. A season
      * spanning New Year needs the inverse of this interval. */
-    reversed = check_order(&__start_dst, &__end_dst, date->tm_year);
+    start = calendar_arg(&__start_dst);
+    reversed = check_order(start, &__end_dst, date->tm_year);
     if (reversed) {
         start = &__end_dst;
         end = &__start_dst;
@@ -152,8 +161,13 @@ int __isindst(struct tm *date)
                 check_time = 1;
         }
     }
-    if (check_time)
+    if (check_time) {
+#ifdef RELEASE_EU
         active = !time_less(date, start);
+#else
+        active = (unsigned char)!time_less(calendar_arg(date), start);
+#endif
+    }
 
     if (!active) {
         if (reversed)
@@ -169,17 +183,24 @@ int __isindst(struct tm *date)
             active = 0;
             today = date->tm_mday - (date->tm_wday + 7 - end->tm_wday) % 7;
             yesterday = date->tm_mday - 1 - (date->tm_wday + 6 - end->tm_wday) % 7;
-            if (end->tm_mday == 5) {
+#ifdef RELEASE_EU
+#define END_WEEK (end->tm_mday)
+#else
+            day = end->tm_mday;
+#define END_WEEK day
+#endif
+            if (END_WEEK == 5) {
                 if (today <= length - 7)
                     active = 1;
                 else if (previous_match(yesterday) <= length - 7)
                     at_end = 1;
             } else {
-                if (today < 7 * (end->tm_mday - 1) + 1)
+                if (today < 7 * (END_WEEK - 1) + 1)
                     active = 1;
-                else if (yesterday < 7 * (end->tm_mday - 1) + 1)
+                else if (yesterday < 7 * (END_WEEK - 1) + 1)
                     at_end = 1;
             }
+#undef END_WEEK
         }
     } else {
         day = end->tm_yday;
@@ -195,7 +216,7 @@ int __isindst(struct tm *date)
         }
     }
     if (at_end)
-        active = time_less(date, end);
+        active = time_less(calendar_arg(date), end);
     if (reversed)
         active = reversed - active;
     return date->tm_isdst = active;

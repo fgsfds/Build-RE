@@ -13,9 +13,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from check_color_link import verify_tables
 from check_controls_link import check_state
 from check_replay_link import expected_recording, expected_save, verify_outputs
-from check_streams_link import check_archive, check_output
+from check_calendar_link import MEMBERS as CALENDAR
+from check_streams_link import MEMBERS as STREAMS, check_output
 from omf_fixups import Fixup
-from wlink_program import check_alignment, run_test
+from wlink_program import check_alignment, check_archive, run_test
 from wlink_verification import compare_operands, contributions, verify_layout
 
 
@@ -46,15 +47,19 @@ class SubsystemTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_alignment(image, library, driver, 16)
 
-    def test_stream_archive_requires_each_restored_member_in_link_order(self):
-        rows = [f"Module: rtio.lib(C:\\{name}.c)" for name in
-                ("fopen", "flushall", "fclose", "ioexit", "allocfp")]
-        text = "\nModule: clib3r.lib(fgetc)\n".join(rows)
-        check_archive(text, "rtio.lib")
-        for invalid in (text.replace("rtio.lib", "clib3r.lib", 1), "\n".join(rows[::-1]),
-                        text + "\n" + rows[0], text.replace("allocfp.c", "allocfp.obj")):
-            with self.subTest(text=invalid), self.assertRaises(ValueError):
-                check_archive(invalid, "rtio.lib")
+    def test_archives_require_every_restored_member_in_link_order(self):
+        for library, members, names in (
+            ("rtio.lib", STREAMS, ("fopen", "flushall", "fclose", "ioexit", "allocfp")),
+            ("rtcal.lib", CALENDAR, ("localtim", "timeutil", "gmtime", "asctime")),
+            ("rtcal_e.lib", CALENDAR, ("localtim", "timeutil", "gmtime", "asctime")),
+        ):
+            rows = [f"Module: {library}(C:\\{name}.c)" for name in names]
+            text = "\nModule: clib3r.lib(fgetc)\n".join(rows)
+            check_archive(text, library, members)
+            for invalid in (text.replace(library, "clib3r.lib", 1), "\n".join(rows[::-1]),
+                            text + "\n" + rows[0], text.replace(".c)", ".obj)", 1)):
+                with self.subTest(text=invalid), self.assertRaises(ValueError):
+                    check_archive(invalid, library, members)
 
     def test_stream_contents_include_eof_marker_nul_and_ff(self):
         with TemporaryDirectory() as directory:
@@ -145,7 +150,7 @@ class SubsystemTests(unittest.TestCase):
             check_alignment(image, before, following, 0)
 
     def test_private_data_targets_stay_inside_their_own_contribution(self):
-        for section in ("_DATA", "_BSS"):
+        for section in ("CONST", "CONST2", "_DATA", "_BSS"):
             def check(addend=4, obj=2, target=104, relative=False):
                 raw = b"\xa1" + pack("<i", addend)
                 image = SimpleNamespace(payload=b"\xa1" + pack("<I", target),

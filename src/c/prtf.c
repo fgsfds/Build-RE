@@ -45,6 +45,22 @@ static void zupstr(unsigned char *);
         *ARG(type *) = f.count; \
 } while (0)
 
+/* PowerSlave prepares the three addresses in argument order and
+ * loads the state before an immediate padding character. These
+ * identities describe register use and emit no instructions. */
+#ifdef RELEASE_EU
+#define padding_state(p) (p)
+#else
+extern char *conversion_buffer(char *);
+#pragma aux conversion_buffer = "" parm nomemory [eax] value [eax] modify exact nomemory [];
+extern FormatState *conversion_state(FormatState *);
+#pragma aux conversion_state = "" parm nomemory [ebx] value [ebx] modify exact nomemory [];
+extern const char *empty_string(const char *);
+#pragma aux empty_string = "" parm nomemory [ecx] value [ecx] modify exact nomemory [];
+extern FormatState *padding_state(FormatState *);
+#pragma aux padding_state = "" parm nomemory [eax] value [eax] modify exact nomemory [];
+#endif
+
 static const char *getprintspecs(const char *, char **, FormatState *);
 static char __far *formstring(char *, char **, FormatState *, const char *);
 
@@ -81,7 +97,16 @@ int __prtf(void *destination, const char *format, char **args, PutCharacter writ
             continue;
         }
 
+#ifdef RELEASE_EU
         text = formstring(buffer, args, &f, &empty);
+#else
+        {
+            char *digits = conversion_buffer(buffer);
+            FormatState *state = conversion_state(&f);
+            const char *zero = empty_string(&empty);
+            text = formstring(digits, args, state, zero);
+        }
+#endif
         if (!HAS(LEFT) && FORMAT_BYTE(f.pad) == ' ')
             while (--f.width >= 0)
                 writer(&f, f.pad);
@@ -89,7 +114,7 @@ int __prtf(void *destination, const char *format, char **args, PutCharacter writ
         while (*prefix)
             writer(&f, *prefix++);
         while (f.precision_zeros--)
-            writer(&f, '0');
+            writer(padding_state(&f), '0');
         if (!HAS(LEFT) && FORMAT_BYTE(f.pad) != ' ')
             while (--f.width >= 0)
                 writer(&f, f.pad);
@@ -113,7 +138,7 @@ int __prtf(void *destination, const char *format, char **args, PutCharacter writ
         }
         if (HAS(LEFT) && f.width > 0)
             while (f.width--)
-                writer(&f, ' ');
+                writer(padding_state(&f), ' ');
     }
     return f.count;
 }

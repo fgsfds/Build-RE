@@ -9,27 +9,27 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 97,959 | 104,179 | 96,061 |
-| ASM to reconstruct | 333,662 | 331,694 | 330,401 |
+| Restored C | 99,420 | 104,179 | 97,522 |
+| ASM to reconstruct | 332,201 | 331,694 | 328,940 |
 | ASM to keep | 15,262 | 15,264 | 15,262 |
-| WMAKE / WLINK | 66,909 | 67,024 | 65,147 |
+| WMAKE / WLINK | 68,715 | 68,864 | 66,953 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **77.742% remains in assembly**
+Across all 1,339,744 instruction bytes, **77.524% remains in assembly**
 including inline code. The retained assembly total includes 966 inline bytes in
 each PowerSlave release and 968 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
-WMAKE / WLINK measures the overlapping share verified by the [twenty-three
+WMAKE / WLINK measures the overlapping share verified by the [twenty-five
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 2,583 for US retail, 2,584 for Exhumed
-and 2,473 for September. [CD audio](#cd-audio) has a separate program
-for each release. The bubble, event, map and stream programs each cover
-two profiles.
+The native relocation counts are 2,614 for US retail, 2,615 for Exhumed
+and 2,504 for September. [CD audio](#cd-audio) has a separate program
+for each release. The bubble, calendar, event, map and stream programs
+each cover two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings).
-Of the 199,080 bytes across the releases, 196,120 also count toward C.
+Of the 204,532 bytes across the releases, 201,572 also count toward C.
 The 2,960 remaining bytes comprise 639 bytes of HMI interrupt helpers,
 1,947 inline engine bytes, 366 inline map bytes, six bytes from Watcom
 stack allocations and the two-byte Exhumed video interrupt.
@@ -62,16 +62,15 @@ builds still use the assembly versions.
 ### Comparing the C verifier
 
 The [C verifier](../tools/c_restoration.py) checks 110 units. In all three
-releases, 61 match as whole CODE modules. The retail input modules also match in full.
-Exhumed additionally matches the complete `prtf`, `sprintf`, `efgfmt`,
-`localtim` and `timeutil` units.
+releases, 64 match as whole CODE modules. The retail input modules also match in full.
+Exhumed additionally matches the complete `prtf` and `efgfmt` units.
 Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 99,725 | 445,051 | 97,959 |
+| PowerSlave US retail | 101,186 | 445,051 | 99,420 |
 | Exhumed EU retail | 105,947 | 449,309 | 104,179 |
-| September 24 modified | 97,827 | 439,915 | 96,061 |
+| September 24 modified | 99,288 | 439,915 | 97,522 |
 
 The verifier counts the union of the matched spans. In each release
 800 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -139,11 +138,11 @@ exclude the existing 40-byte `vsprintf` match.
 | Verified C | US and September, each | Exhumed EU |
 | --- | ---: | ---: |
 | [printf](../src/c/printf.c), [fprintf](../src/c/fprintf.c) and [stream writer](../src/c/fprtf.c) | 217 | 211 |
-| [String writer](../src/c/sprintf.c) | 19 | 67 |
-| [Formatting engine](../src/c/prtf.c) and [floating output](../src/c/efgfmt.c) | 413 | 3,201 |
+| [String writer](../src/c/sprintf.c) | 67 | 67 |
+| [Formatting engine](../src/c/prtf.c) and [floating output](../src/c/efgfmt.c) | 1,054 | 3,201 |
 | [Scanner](../src/c/scnf.c) and [string input](../src/c/sscanf.c) | 246 | 2,703 |
-| **Instruction bytes** | **895** | **6,182** |
-| Verified code relocation records | 3 | 21 |
+| **Instruction bytes** | **1,584** | **6,182** |
+| Verified code relocation records | 4 | 21 |
 
 All three releases use a 28-byte [output state](../src/c/rtput.h) and
 a 20-byte [input state](../src/c/rtscan.h). EU promotes byte comparisons
@@ -152,6 +151,11 @@ callbacks. The scanner's eight-byte character mask passes the full
 storage check. Both memory writers have a private `mem_putc` at offset
 zero in their own modules. Empty register constraints and the segmented
 return declaration emit no inline instruction bytes.
+
+Both PowerSlave builds prepare the conversion buffer, formatter state
+and fallback string in that order. Loading the state before each padding
+character also matters. The 641-byte output driver and the complete
+string writer now match. The conversion body is still partial.
 
 ### Calendar and time
 
@@ -166,14 +170,22 @@ result buffer as verified storage.
 | --- | ---: | ---: |
 | Calendar formatter | 327 | 331 |
 | UTC conversion | 318 | 320 |
-| [Local time](../src/c/localtim.c) | 13 | 94 |
-| [Calendar rules](../src/c/timeutil.c) | 376 | 1,095 |
-| **Instruction bytes** | **1,034** | **1,840** |
-| Verified code relocation records | 15 | 31 |
+| [Local time](../src/c/localtim.c) | 94 | 94 |
+| [Calendar rules](../src/c/timeutil.c) | 1,067 | 1,095 |
+| **Instruction bytes** | **1,806** | **1,840** |
+| Verified code relocation records | 31 | 31 |
 
 The PowerSlave builds compare the day numbers of both daylight saving
-boundaries. Exhumed compares their months first. Only Exhumed currently
-matches the full daylight saving calculation and local time conversion.
+boundaries. Exhumed compares their months first. PowerSlave preserves the
+output pointer in ESI across `tzset` and keeps the end week in a local.
+Both [standalone library tests](../experiments/conventional/timetest.c)
+exercise the complete conversion and daylight routines.
+
+The Watcom 10.0a compiler with the same 10.0 GA headers and flags
+reproduced the original local-time register difference and missed the
+same daylight code. It also lost the US calendar formatter and both
+profiles of the stream writer. The 46 matched Build routines passed
+with either compiler. Keep 10.0 GA as the baseline for these modules.
 
 ### File streams
 

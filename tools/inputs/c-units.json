@@ -1705,14 +1705,7 @@
         "exhumed-eu-retail": "sprintf_eu.s",
         "powerslave-1996-09-24-modified": "sprintf_early.s"
       },
-      "functions": {
-        "powerslave-us-retail": [
-          "mem_putc_"
-        ],
-        "powerslave-1996-09-24-modified": [
-          "mem_putc_"
-        ]
-      }
+      "per_release": true
     },
     {
       "name": "fprtf",
@@ -1737,12 +1730,14 @@
       "per_release": true,
       "functions": {
         "powerslave-us-retail": [
+          "__prtf_",
           "evalflags_",
           "FixedPoint_Format_",
           "float_format_",
           "zupstr_"
         ],
         "powerslave-1996-09-24-modified": [
+          "__prtf_",
           "evalflags_",
           "FixedPoint_Format_",
           "float_format_",
@@ -1858,14 +1853,7 @@
         "powerslave-1996-09-24-modified": "localtim.s"
       },
       "verify_storage": true,
-      "functions": {
-        "powerslave-us-retail": [
-          "localtime_"
-        ],
-        "powerslave-1996-09-24-modified": [
-          "localtime_"
-        ]
-      }
+      "per_release": true
     },
     {
       "name": "timeutil",
@@ -1877,21 +1865,7 @@
         "powerslave-1996-09-24-modified": "timeutil.s"
       },
       "per_release": true,
-      "verify_storage": true,
-      "functions": {
-        "powerslave-us-retail": [
-          "__leapyear_",
-          "calc_yday_",
-          "check_order_",
-          "time_less_"
-        ],
-        "powerslave-1996-09-24-modified": [
-          "__leapyear_",
-          "calc_yday_",
-          "check_order_",
-          "time_less_"
-        ]
-      }
+      "verify_storage": true
     },
     {
       "name": "fopen",

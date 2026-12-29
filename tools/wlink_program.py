@@ -38,6 +38,10 @@ TESTS = {
                 "42c1cc9a5c6a2acf0159d531cc9340ee1368386c8aa1e0bcb94828f75dac96e8"),
     "streame": ("iotest", "Stream opening, closing and slot reuse passed",
                 "2746b213fbbc83c6727de818f1298b2629c239a6f482604185bd007c59a0f60e"),
+    "calendar": ("timetest", "Calendar, clock and daylight rules passed",
+                 "38e244f1d182df0b9d0950b3caf17886f0fa6a9ddb54fa1db8d46ee7dc190e57"),
+    "calend_e": ("timetest", "Calendar, clock and daylight rules passed",
+                 "49482d70239964d5fe132c3ffa3dcd799f7d353c3b45d412a45fd8c2ea361beb"),
     "automap": ("mtest", "Map visibility, projection and markers passed",
                 "184a64de9d7bcfaf761b86876e361931f7d89e20df6778091c1823fde953ac8e"),
     "mapsept": ("mtest", "Map visibility, projection and markers passed",
@@ -89,6 +93,13 @@ def read_test_image(stage, name):
     return image, text, symbols
 
 
+def check_archive(text, library, members):
+    prefix = f"Module: {library}("
+    actual = [line for line in text.splitlines() if line.startswith(prefix)]
+    expected = [f"{prefix}C:\\{name}.c)" for name in members]
+    require(actual == expected, f"Wrong archive members or order in {library}")
+
+
 def check_alignment(image, previous, following, alignment):
     """Only the shortest zero-filled gap may separate the two CODE contributions."""
     obj, start, size = previous["_TEXT"]
@@ -102,12 +113,13 @@ def check_alignment(image, previous, following, alignment):
                 "Nonzero CODE padding or unexpected relocation")
 
 
-def ordered_modules(stage, image, text, symbols, names, *, alignment=1):
+def ordered_modules(stage, image, text, symbols, names, *, alignment=1, stems=None):
     """Verify each complete C contribution and its placement in link order."""
     modules = {}
     previous = None
     for name in names:
-        blob = (stage / f"{name}.obj").read_bytes()
+        stem = stems.get(name, name) if stems else name
+        blob = (stage / f"{stem}.obj").read_bytes()
         parts = contributions(text, name + ".c")
         verify_object(image, symbols, parts, blob)
         obj, start, _ = parts["_TEXT"]

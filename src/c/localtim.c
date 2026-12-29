@@ -2,6 +2,12 @@
  * See docs/C-RESTORATION-PROGRESS.md. */
 #include "rttime.h"
 
+#ifndef RELEASE_EU
+/* Keep the result pointer in ESI across timezone setup. Exhumed
+ * reuses the incoming EDX for the first conversion. */
+#pragma aux tzset modify [edx];
+#endif
+
 struct tm *_localtime(const time_t *timer, struct tm *out)
 {
     time_t seconds;
