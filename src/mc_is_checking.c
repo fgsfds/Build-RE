@@ -43,12 +43,10 @@ uint8 mc_slow_active(void)
 {
     int active;
 
-    if (mc_enabled && mc_depth == 1) {
-        active = !(mc_flags0 & 2);
-        if (active)
-            goto enabled;
-    }
-    return checking_disabled();
-enabled:
+    if (!mc_enabled || mc_depth != 1)
+        return checking_disabled();
+    active = !(mc_flags0 & 2);
+    if (!active)
+        return checking_disabled();
     return checking_allowed();
 }

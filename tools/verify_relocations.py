@@ -52,8 +52,10 @@ def generate_sections(image, upstream, watcom_lib386, nasm, work, *, collect=Non
                       c_runner=verify_control.DEFAULT_C_RUNNER,
                       dosbox=verify_control.DEFAULT_DOSBOX, engine_units=(), build_objects=None,
                       audio_objects=None, runtime_objects=None, mact_objects=None, game_objects=None):
-    if game_objects is not None and set(game_objects) != set(game_layout.SOURCES.values()):
-        raise ValueError("Expected a complete set of WMAKE game units")
+    if game_objects is not None:
+        if set(game_objects) != set(game_layout.SOURCES.values()):
+            raise ValueError("Expected a complete set of WMAKE game units")
+        game_objects = game_layout.expand_game_objects(game_objects)
     if build_objects and engine_units:
         raise ValueError("Choose only one engine compiler")
     complete = link_enginera.complete_c_modules(build_objects)

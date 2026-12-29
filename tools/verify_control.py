@@ -17209,7 +17209,7 @@ C_COMPILE_OPTIONS = {
     "handle_noop": ("/of+", "/5r", "/otexan", "/zp1"),
     **{name: ("/os", "/zp1") for name in (
         "mc_tree_defaults", "mc_tree_formats", "mc_tree_messages", "mc_callbacks",
-        "mc_state", "mc_message_state",
+        "mc_state", "mc_message_state", "mc_handle_state", "mc_null_bss",
     )},
     **{name: ("/os", "/zp1") for name in (
         "mc_current_file", "mc_current_line", "mc_get_initial_file", "mc_get_initial_line",
@@ -18063,6 +18063,7 @@ C_COMPILE_INCLUDE_FILES = {
     )},
     "mc_make_tree_filename": MC_TREE_HEADERS,
     "mc_tree_defaults": MC_TREE_HEADERS,
+    "mc_handle_state": (("handles.h", "HANDLES.H"),),
     "mc_check_guards": MC_TRACK_HEADERS,
     "mc_lookup_allocation": (("mc_check_guards.c", "MCLOOK.C"),) + MC_TRACK_HEADERS,
     "mc_callbacks": MC_TRACK_HEADERS,
@@ -18202,7 +18203,7 @@ C_COMPILE_INCLUDE_FILES = {
     "mc_enter_preserved": (("mc_ensure_initialized.c", "MCOPS.C"),),
     **{name: MC_NULL_HEADERS for name in (
         "mc_near_pointer_small", "mc_check_access", "mc_reset_near_null",
-        "mc_reset_far_null", "mc_reset_nulls", "mc_check_nulls",
+        "mc_reset_far_null", "mc_reset_nulls", "mc_check_nulls", "mc_null_bss",
     )},
     "mc_far_pointer_small": (("mc_near_pointer_small.c", "MCPTR.C"),) + MC_NULL_HEADERS,
     "mc_allocation_size": (("mcblock.h", "MCBLOCK.H"), ("mcalloc.h", "MCALLOC.H")),
@@ -20552,6 +20553,7 @@ CONFIG_DEFAULT_ALIASES = {
 GAME_STATE_LAYOUTS = {
     "mc_state": (0xAB7D0, 197, 43),
     "mc_message_state": (0xAD2A4, 2, 2),
+    "mc_handle_state": (0xB4D44, 4, 1),
     "mc_tree_formats": (0xA82AA, 34, 4),
     "mc_tree_defaults": (0xAD3EC, 20, 5),
     "mc_callbacks": (0xAD42C, 12, 3),
@@ -20708,7 +20710,11 @@ PACKET_BSS = {
     "_lastpacketleng": (0xCF65A, 2),
     "_lastpacketfrom": (0xCF660, 2),
 }
-BSS_UNITS = {"game_bss": GAME_BSS, "packet_bss": PACKET_BSS}
+MC_NULL_BSS = {
+    "_mc_far_null_word": (0x23CABC, 2),
+    "_mc_near_null_word": (0x23CABE, 2),
+}
+BSS_UNITS = {"game_bss": GAME_BSS, "packet_bss": PACKET_BSS, "mc_null_bss": MC_NULL_BSS}
 C_DATA_UNITS = (*GAME_STATE_LAYOUTS, *BSS_UNITS, "config_text", *STRING_TABLES)
 
 
@@ -20930,7 +20936,6 @@ def remaining_data():
         (0xB4848, 56, ((0xC, b'\x1a'), (0x10, b'\x1a'), (0x14, b'\x1a'), (0x1C, b'\x1a'), (0x20, b'\x1a\xff'), (0x24, b'\x1a'), (0x28, b'\x1b'),), ((0x0, 1, 0x78A03), (0x4, 1, 0x78E27), (0x8, 3, 0x8C94), (0x2C, 1, 0x78EBE), (0x30, 1, 0x72965), (0x34, 1, 0x72965),)),
         (0xB49AA, 10, ((0x2, b'\x01'), (0x6, b'\x01'),), ()),
         (0xB4D35, 7, ((0x3, b'\x19'),), ()),
-        (0xB4D44, 4, (), ()),  # FtoS owns the preceding MaxPrec word.
     )
     for address, size, values, pointers in fields:
         payload = bytearray(size)

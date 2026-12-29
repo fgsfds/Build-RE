@@ -1390,6 +1390,48 @@
       "sites": 1,
       "wmake": true
     },
+    "MCCHECK": {
+      "start": "0x620e8",
+      "bytes": 92,
+      "sites": 7,
+      "wmake": true
+    },
+    "MCLOGEN": {
+      "start": "0x88d12",
+      "bytes": 31,
+      "sites": 3,
+      "wmake": true
+    },
+    "MCSMALL": {
+      "start": "0x73d7f",
+      "bytes": 32,
+      "sites": 2,
+      "wmake": true
+    },
+    "MCWORDS": {
+      "start": "0x8a876",
+      "bytes": 194,
+      "sites": 1,
+      "wmake": true
+    },
+    "MCNEAR": {
+      "start": "0x73657",
+      "bytes": 41,
+      "sites": 4,
+      "wmake": true
+    },
+    "MCFAR": {
+      "start": "0x73680",
+      "bytes": 41,
+      "sites": 4,
+      "wmake": true
+    },
+    "MCNULLS": {
+      "start": "0x7375f",
+      "bytes": 10,
+      "sites": 0,
+      "wmake": true
+    },
     "FX_MAN": {
       "start": "0x5eac0",
       "bytes": 2648,
@@ -2753,6 +2795,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "0dd3d2c37387480a386d8359adb61f10f75686a9c4b67b713ae11437367d1b02",
-  "trial_sha256": "dadbcc1e833c15c22862a0cf3a8e9ce5e7fbc536d0529717fe1ea86b53187ab4"
+  "sources_sha256": "ac8aecbf72c4d8b2fd4555e6793372f6fb39b056d87fbc818adf503c01713d30",
+  "trial_sha256": "59d13060aaf9f3c78597a127ddea7c869ed956b984b04f90c92cc239c3271544"
 }

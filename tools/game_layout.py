@@ -7,7 +7,7 @@ import verify_control as control
 from rdh import OBJECTS, ROOT
 
 
-# DOS basename -> standalone source. The producer needs no game addresses.
+# DOS basename -> translation unit. The producer needs no game addresses.
 UNITS = {
     "ACTOR": "actorfella",
     "CLRSPR": "clear_sprites",
@@ -238,6 +238,13 @@ UNITS = {
     "MCWAIT": "mc_wait_tick",
     "MCROCKET": "mc_rocket_mode",
     "MCRPTREC": "mc_reportable_record",
+    "MCCHECK": "mc_is_checking",
+    "MCLOGEN": "mc_logging_enabled",
+    "MCSMALL": "mc_near_pointer_small",
+    "MCWORDS": "insert_handle_words",
+    "MCNEAR": "mc_reset_near_null",
+    "MCFAR": "mc_reset_far_null",
+    "MCNULLS": "mc_reset_nulls",
 }
 
 # Data and BSS providers are required but earn no code credit.
@@ -248,6 +255,8 @@ STATE_UNITS = {
     "MCCBACK": "mc_callbacks",
     "MCSTATE": "mc_state",
     "MCMSGS": "mc_message_state",
+    "MCSTORE": "mc_handle_state",
+    "MCNULLV": "mc_null_bss",
     "CDTEXT": "cd_text", "CDDEF": "cd_defaults",
     "HUNTDATA": "hunt_state", "SCORDATA": "score_state", "SCOPDATA": "scope_state",
     "CFGSTATE": "game_configuration_defaults", "CONWORDS": "script_keywords",
@@ -257,6 +266,12 @@ STATE_UNITS = {
     "GAMEVARS": "game_bss", "GAMEDEF": "game_defaults", "HUNTDEF": "hunt_defaults",
 }
 SOURCES = {**UNITS, **STATE_UNITS}
+
+# WMAKE compiles each source once. The exact linker checks each entry separately.
+SHARED = {group[0][0]: group for group in control.SHARED_C_GROUPS if group[0][0] in UNITS.values()}
+MEMBERS = {stem: tuple(row[0] for row in SHARED[stem]) if stem in SHARED else (stem,)
+           for stem in UNITS.values()}
+CODE_STEMS = tuple(member for group in MEMBERS.values() for member in group)
 
 ALIASES = {
     "config_clock_": "clock_",
@@ -328,13 +343,18 @@ PROVIDERS = {
     r"game\sndfree.obj": ("USRHOOKS_FreeMem_",),
     r"game\mcmark.obj": ("mark_handle_store_",),
     r"game\mcstate.obj": (
-        "_mc_flags1", "_mc_guard_width", "_mc_total_added", "_mc_total_removed",
+        "_mc_flags0", "_mc_flags1", "_mc_near_extent", "_mc_far_extent", "_mc_guard_width", "_mc_total_added", "_mc_total_removed",
         "_mc_allocation_sequence", "_mc_add_count", "_mc_remove_count", "_mc_leaked_bytes",
         "_mc_initial_file", "_mc_initial_line", "_mc_operation", "_mc_file", "_mc_line",
         "_mc_last_operation", "_mc_suppressed", "_mc_status", "_mc_error_bits_value",
-        "_mc_active_record", "_mc_extra_flags", "_mc_last_source", "_mc_enabled", "_mc_depth",
+        "_mc_active_record", "_mc_trace_flags", "_mc_extra_flags", "_mc_last_source",
+        "_mc_enabled", "_mc_depth", "_mc_severity",
     ),
     r"game\mcmsgs.obj": ("_mc_message_busy",),
+    r"game\mcstore.obj": ("_active_handle",),
+    r"game\mcnullv.obj": ("_mc_far_null_word", "_mc_near_null_word"),
+    r"game\mcnear.obj": ("mc_reset_near_null_",),
+    r"game\mcfar.obj": ("mc_reset_far_null_",),
     r"crt\flush.obj": ("__flush_",),
     r"crt\nheapwal.obj": ("_nheapwalk_",),
     r"crt\strlen.obj": ("strlen_",),
@@ -466,15 +486,33 @@ def sources():
     return files
 
 
+def expand_game_objects(objects):
+    """Reuse the WMAKE object only for wrappers that still include its entire source."""
+    owners = {name: owner for owner, group in SHARED.items() for name, _, _ in group[1:]}
+    names = (*SHARED, *owners)
+    shared = control.shared_c_objects(
+        [ROOT / "src" / (name + ".c") for name in names],
+        {name: control.compiler_flags(name) for name in names}, control.C_COMPILE_INCLUDE_FILES)
+    if shared != owners:
+        raise ValueError("Shared game source or compiler flags differ")
+    return {**objects, **{name: objects[owner] for name, owner in owners.items()}}
+
+
 def placements():
-    """Resolve only registered game spans that require no correction or padding."""
+    """Require contiguous original spans, including every entry in a shared object."""
     spans = {name: (base, length) for name, base, length, _ in control.CODE}
     result = {}
-    for tag, name in UNITS.items():
-        if (name in control.C_CODE_PATCHES or name in control.C_FRAME_SLOT_PATCHES
-                or name in control.C_PADDING_SYMBOLS or name in control.SHARED_C_REFS):
-            raise ValueError(f"Not a complete unpatched game unit: {name}")
-        result[tag] = spans[name]
+    for tag, stem in UNITS.items():
+        base, size = spans[stem][0], 0
+        for name in MEMBERS[stem]:
+            if (name in control.C_CODE_PATCHES or name in control.C_FRAME_SLOT_PATCHES
+                    or name in control.C_PADDING_SYMBOLS
+                    or (name in control.SHARED_C_REFS) != (stem in SHARED)):
+                raise ValueError(f"Not a complete unpatched game unit: {name}")
+            if spans[name][0] != base + size:
+                raise ValueError(f"Non-contiguous native game entries: {stem}")
+            size += spans[name][1]
+        result[tag] = base, size
     return result
 
 
@@ -493,6 +531,8 @@ def bind_imports(tables):
 
 
 def entry_labels(tag):
+    if UNITS[tag] in SHARED:
+        return [(offset, label) for _, label, offset in SHARED[UNITS[tag]]]
     if tag in AUDIO_HOOKS:
         return [(0, AUDIO_HOOKS[tag])]
     if tag == "TEXTPAIR":
@@ -529,7 +569,7 @@ def check_code_imports(locations):
     for offset, symbol in names:
         if offset < engine.size:
             targets[symbol] = (1, engine.base + offset - OBJECTS[0].base)
-    for stem in UNITS.values():
+    for stem in CODE_STEMS:
         for symbol, target in control.C_SYMBOL_BINDINGS[stem].items():
             provider = ALIASES.get(symbol, symbol)
             if provider in targets and tuple(target) != targets[provider]:
@@ -598,7 +638,7 @@ def check_engine_data_imports():
     bindings = json.loads((ROOT / "tools/data/enginera-bindings.json").read_text(encoding="utf-8"))
     engine = bindings["ENGINE"]
     arrays = {name for name in PROVIDERS["engine.obj"] if name.startswith("_")}
-    for stem in UNITS.values():
+    for stem in CODE_STEMS:
         for symbol, target in control.C_SYMBOL_BINDINGS[stem].items():
             provider = ALIASES.get(symbol, symbol)
             if provider in arrays and list(target) != engine.get(provider):
@@ -614,7 +654,7 @@ def check_keyboard_imports(blob):
     for name in ("_KB_KeyDown", "_KB_LastScan"):
         obj, offset = row["bindings"][name]
         targets[name] = (obj, int(offset, 16))
-    for stem in UNITS.values():
+    for stem in CODE_STEMS:
         for symbol, target in control.C_SYMBOL_BINDINGS[stem].items():
             provider = ALIASES.get(symbol, symbol)
             if provider in PROVIDERS[r"mact\keyboard.obj"] and tuple(target) != targets.get(provider):
@@ -695,13 +735,20 @@ def original_modules(objects, audio):
                 or any(row["data"] for row in sections[2:])):
             raise ValueError(f"Unexpected game section: {stem}")
         check_entry(tag, labels, fields)
-        symbols = {key: list(value) for key, value in control.C_SYMBOL_BINDINGS[stem].items()}
+        if stem in SHARED:
+            # Also check all ordered OMF fields and cross-entry branches in the uncut object.
+            control.split_shared_c_context(stem, *control.parse_c_object(stem, blob))
+        symbols = {}
+        for member in MEMBERS[stem]:
+            for key, target in control.C_SYMBOL_BINDINGS[member].items():
+                if symbols.setdefault(key, list(target)) != list(target):
+                    raise ValueError(f"Conflicting shared game import: {stem} {key}")
         check_bss_imports(stem, symbols)
         if tag in PREFIX_DATA:
             symbols["@segment:_TEXT"] = [1, start - OBJECTS[0].base]
         if {name for _, _, name, _ in fields} != set(symbols):
             raise ValueError(f"Unexpected game imports: {stem}")
-        used.update(ALIASES.get(k, k) for k in control.C_SYMBOL_BINDINGS[stem])
+        used.update(ALIASES.get(k, k) for k in symbols if k != "@segment:_TEXT")
         yield tag, 1, start, symbols
     if used != {key for group in PROVIDERS.values() for key in group}:
         raise ValueError("Incomplete WLINK game provider map")

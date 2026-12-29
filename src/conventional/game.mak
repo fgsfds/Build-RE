@@ -52,7 +52,9 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       mcleak.obj mcmsgon.obj mcflush.obj mcinitno.obj mcfinno.obj &
       mcheap.obj mccmp.obj mcnest.obj mcactive.obj mclogon.obj &
       mcautofl.obj mcpath.obj mcwait.obj mcrocket.obj mcrptrec.obj &
-      mcstate.obj mcmsgs.obj &
+      mccheck.obj mclogen.obj mcsmall.obj mcwords.obj &
+      mcnear.obj mcfar.obj mcnulls.obj &
+      mcstate.obj mcmsgs.obj mcstore.obj mcnullv.obj &
       gamedef.obj cfgstate.obj inputdef.obj huntdef.obj &
       pktdef.obj pkttext.obj pktvars.obj &
       huntdata.obj scordata.obj scopdata.obj gamevars.obj .SYMBOLIC
@@ -120,10 +122,13 @@ sndfree.obj : sndfree.c usrhooks.h
 cfgdefs.obj : cfgdefs.c cfgvars.h fx_man.h sndcards.h player.h userdefs.h
     wcc386 cfgdefs.c $(CFLAGS) /fo=$@
 
-# MemCheck uses packed literals and size optimization, with two frame policies.
+# MemCheck uses size optimization. Some shared bodies require declaration order.
 MCFLAGS = /4r /s /or /os /zp1 /bt=dos
 MCFRAME = /4r /s /or /of+ /os /zp1 /bt=dos
 MCORDER = /4r /s /of+ /os /zp1 /bt=dos
+MCLOGFLAGS = /4r /s /os /bt=dos
+MCPTRFLAGS = /4r /s /os /zp1 /bt=dos
+MCNODE = /4r /s /of+ /os /ol /oa /zp1 /bt=dos
 mcguard.obj : mcguard.c mcblock.h
     wcc386 mcguard.c $(MCFRAME) /fo=$@
 mcfreeop.obj : mcfreeop.c mcblock.h
@@ -214,6 +219,24 @@ mcrocket.obj : mcrocket.c mcrun.h
     wcc386 mcrocket.c $(MCFLAGS) /fo=$@
 mcrptrec.obj : mcrptrec.c mcblock.h
     wcc386 mcrptrec.c $(MCORDER) /fo=$@
+mccheck.obj : mccheck.c mcrun.h
+    wcc386 mccheck.c $(MCFLAGS) /fo=$@
+mclogen.obj : mclogen.c mcstate.h mcrun.h
+    wcc386 mclogen.c $(MCLOGFLAGS) /fo=$@
+mcsmall.obj : mcsmall.c mcnull.h mcrun.h
+    wcc386 mcsmall.c $(MCPTRFLAGS) /fo=$@
+mcwords.obj : mcwords.c handles.h
+    wcc386 mcwords.c $(MCNODE) /fo=$@
+mcnear.obj : mcnear.c mcnull.h mcrun.h
+    wcc386 mcnear.c $(MCFRAME) /fo=$@
+mcfar.obj : mcfar.c mcnull.h mcrun.h
+    wcc386 mcfar.c $(MCFRAME) /fo=$@
+mcnulls.obj : mcnulls.c mcnull.h mcrun.h
+    wcc386 mcnulls.c $(MCFLAGS) /fo=$@
+mcstore.obj : mcstore.c handles.h
+    wcc386 mcstore.c $(MCFLAGS) /fo=$@
+mcnullv.obj : mcnullv.c mcnull.h mcrun.h
+    wcc386 mcnullv.c $(MCFLAGS) /fo=$@
 mcstate.obj : mcstate.c mcstate.h mcrun.h
     wcc386 mcstate.c $(MCFLAGS) /fo=$@
 mcmsgs.obj : mcmsgs.c mcstate.h mcrun.h

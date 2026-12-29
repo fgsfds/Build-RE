@@ -288,6 +288,21 @@ The [disk capability query](../src/mc_tree_disk_rocket.c) calls
 [the handle store](../src/mark_handle_store.c) directly. `MCTFMT.OBJ`
 supplies the [filename patterns](../src/mc_tree_formats.c).
 
+WMAKE builds the [checking flags](../src/mc_is_checking.c),
+[logging flags](../src/mc_logging_enabled.c),
+[near and far pointer tests](../src/mc_near_pointer_small.c) and
+[node edits](../src/insert_handle_words.c) as four complete objects with
+nine entries. Watcom shares branches across entry boundaries, including
+the Pascal return that removes the pointer argument. The verifier checks
+the public offsets, internal branches and ordered references before the
+exact linker uses the same object for each registered function.
+
+The [current store](../src/mc_handle_state.c) is an initialized null
+pointer at `0xb4d44`, following the runtime precision setting. The
+[far and near null words](../src/mc_null_bss.c) are two separate BSS
+reservations. [Reset](../src/mc_reset_nulls.c) calls the far check
+first and tail-calls the near check. Neither data object earns CODE credit.
+
 The [callback initializer](../src/mc_callbacks.c) in `MCCBACK.OBJ` names
 `_handle_noop` in `MCCALL.OBJ`. Watcom's game speed settings produce the
 single return instruction for the [two-argument callback](../src/handle_noop.c).

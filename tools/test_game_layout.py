@@ -14,7 +14,7 @@ import verify_relocations
 
 
 class GameLinkTests(TestCase):
-    def test_recipe_covers_exactly_the_standalone_units(self):
+    def test_recipe_covers_exactly_the_translation_units(self):
         src = conventional.sources()
         base = conventional.sources(mact=False)
         self.assertFalse(any(p.startswith(("GAME/", "GAME.")) for p in base))
@@ -27,9 +27,9 @@ class GameLinkTests(TestCase):
         self.assertIn("dointer.obj : dointer.c\n    wcc386 dointer.c $(INTERFLAGS) /fo=$@", recipe)
         interrupt_flags = recipe.split("CDINTFLAGS = ", 1)[1].splitlines()[0].split()
         self.assertIn("cdint.obj : cdint.c cdrom.h dpmireg.h\n    wcc386 cdint.c $(CDINTFLAGS) /fo=$@", recipe)
-        mc_flags = recipe.split("MCFLAGS = ", 1)[1].splitlines()[0].split()
-        frame_flags = recipe.split("MCFRAME = ", 1)[1].splitlines()[0].split()
-        ordered_flags = recipe.split("MCORDER = ", 1)[1].splitlines()[0].split()
+        policies = {"$(" + key + ")": values.split() for key, values in
+                    (line.split(" = ", 1) for line in recipe.splitlines()
+                     if line.startswith(("MC", "CFLAGS")) and " = " in line)}
         targets = recipe.split("all : ", 1)[1].split(".SYMBOLIC")[0].split()
         lines = src["TRIAL.RSP"].splitlines()
         self.assertIn("option caseexact", lines)
@@ -46,8 +46,7 @@ class GameLinkTests(TestCase):
                 command = "    wcc386 " + tag.lower() + ".c "
                 rule = next(line for line in recipe.splitlines() if line.startswith(command))
                 policy = rule.removeprefix(command).removesuffix(" /fo=$@")
-                expected = {"$(MCFLAGS)": mc_flags, "$(MCFRAME)": frame_flags,
-                            "$(MCORDER)": ordered_flags, "$(CFLAGS)": flags}[policy]
+                expected = policies[policy]
             self.assertEqual(expected, control.compiler_flags(stem))
             for name, alias in control.C_COMPILE_INCLUDE_FILES.get(stem, ()):
                 self.assertEqual(src["GAME/" + alias.upper()], (control.ROOT / "src" / name).read_text())
@@ -59,6 +58,52 @@ class GameLinkTests(TestCase):
                 game.placements()
         with self.assertRaisesRegex(ValueError, "complete set"):
             verify_relocations.generate_sections(None, None, None, None, None, game_objects={})
+
+    def test_shared_groups_keep_all_entries_and_use_one_object(self):
+        locations = game.placements()
+        objects = {stem: object() for stem in game.SOURCES.values()}
+        expanded = game.expand_game_objects(objects)
+        self.assertEqual(set(expanded), set(game.CODE_STEMS) | set(game.STATE_UNITS.values()))
+        for tag, start, size, entries in (
+                ("MCCHECK", 0x620E8, 92, [(0, "mc_is_checking_"), (55, "mc_slow_active_")]),
+                ("MCLOGEN", 0x88D12, 31, [(0, "mc_logging_enabled_"), (14, "mc_is_suppressed_"),
+                                         (22, "mc_has_severity_")]),
+                ("MCSMALL", 0x73D7F, 32, [(0, "MC_NEAR_POINTER_SMALL"), (20, "MC_FAR_POINTER_SMALL")]),
+                ("MCWORDS", 0x8A876, 194, [(0, "insert_handle_words_"), (123, "remove_handle_words_")])):
+            self.assertEqual(locations[tag], (start, size))
+            game.check_entry(tag, entries, [])
+            with self.assertRaisesRegex(ValueError, "entries"):
+                game.check_entry(tag, entries[:-1], [])
+            owner = game.UNITS[tag]
+            for member in game.MEMBERS[owner]:
+                self.assertIs(expanded[member], objects[owner])
+        with patch.dict(control.C_COMPILE_OPTIONS, {"mc_slow_active": ("/os",)}):
+            with self.assertRaisesRegex(ValueError, "compiler flags"):
+                game.expand_game_objects(objects)
+        with patch.dict(control.C_FRAME_SLOT_PATCHES, {"remove_handle_words": ()}):
+            with self.assertRaisesRegex(ValueError, "unpatched"):
+                game.placements()
+
+    def test_active_handle_and_null_words_have_distinct_storage(self):
+        self.assertEqual(control.GAME_STATE_LAYOUTS["mc_handle_state"], (0xB4D44, 4, 1))
+        handle = dict(name="_DATA", cls="DATA", data=bytes(4), initialized=bytes([1]) * 4)
+        obj = (b"", [], [], [None] * 4 + [handle], [(4, 0, "_active_handle")])
+        self.assertEqual(control.game_state_span("mc_handle_state", obj)[1:3], (0xB4D44, bytes(4)))
+        with patch.dict(control.C_SYMBOL_BINDINGS["insert_handle_words"], {"_active_handle": (3, 0x14D45)}):
+            with self.assertRaisesRegex(ValueError, "symbols"):
+                control.game_state_span("mc_handle_state", obj)
+        words = dict(name="_BSS", cls="BSS", data=bytes(4), initialized=bytes(4))
+        labels = [(5, 0, "_mc_far_null_word"), (5, 2, "_mc_near_null_word")]
+        compiled = (b"", [], [], [None] * 5 + [words], labels)
+        self.assertEqual(control.game_bss_size(compiled, "mc_null_bss"), 4)
+        for stem, symbol, address in (("mc_reset_near_null", "_mc_near_null_word", 0x23CABE),
+                                      ("mc_reset_far_null", "_mc_far_null_word", 0x23CABC)):
+            self.assertEqual(control.C_SYMBOL_BINDINGS[stem][symbol], (3, address))
+            with self.assertRaisesRegex(ValueError, "BSS target"):
+                game.check_bss_imports(stem, {symbol: (3, address ^ 2)})
+        words["initialized"] = bytes([1, 0, 0, 0])
+        with self.assertRaisesRegex(ValueError, "storage"):
+            control.game_bss_size(compiled, "mc_null_bss")
 
     def test_game_state_is_required_but_receives_no_code_credit(self):
         self.assertCountEqual(game.STATE_UNITS.values(), control.C_DATA_UNITS)
@@ -612,14 +657,14 @@ class GameLinkTests(TestCase):
 
     def test_game_bss_names_are_consistent_outside_the_native_link(self):
         for stem, symbols in control.C_SYMBOL_BINDINGS.items():
-            if stem not in game.UNITS.values():
+            if stem not in game.CODE_STEMS:
                 game.check_bss_imports(stem, symbols)
         with self.assertRaisesRegex(ValueError, "BSS target"):
             game.check_bss_imports("render_hunt_mirrors", {"_lockclock": (3, 0x216F64)})
 
     def test_game_bss_references_target_the_original_reservations(self):
         used = set()
-        for stem in game.UNITS.values():
+        for stem in game.CODE_STEMS:
             symbols = control.C_SYMBOL_BINDINGS[stem]
             game.check_bss_imports(stem, symbols)
             used.update(control.GAME_BSS.keys() & symbols.keys())
@@ -629,7 +674,7 @@ class GameLinkTests(TestCase):
                 game.check_bss_imports("clear_frags", {"_players": bad})
 
     def test_linked_providers_match_only_consumed_symbols(self):
-        used = {game.ALIASES.get(key, key) for name in game.UNITS.values()
+        used = {game.ALIASES.get(key, key) for name in game.CODE_STEMS
                 for key in control.C_SYMBOL_BINDINGS[name]}
         # The data initializer at 0xad42c supplies one additional CODE reference.
         used.add("_handle_noop")

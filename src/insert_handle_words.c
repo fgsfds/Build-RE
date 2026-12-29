@@ -2,14 +2,20 @@
 
 void insert_handle_words(struct handle_node *node, short slot, short width)
 {
+    enum { WORD_SIZE = sizeof(uint32), DATA_OFFSET = sizeof(*node) - sizeof(node->data) };
     short remaining = node->count;
-    uint32 *destination, *source;
+    unsigned char *destination, *source;
+
+    /* At slot zero the final decrement reaches the left child word.
+     * Keep both byte cursors inside the complete node. */
     if (remaining != slot) {
-        destination = node->data + (remaining + width - 1);
-        source = destination - width;
+        destination = (unsigned char *)node + DATA_OFFSET + (remaining + width - 1) * WORD_SIZE;
+        source = destination - width * WORD_SIZE;
         remaining -= slot;
         while (remaining--) {
-            *destination-- = *source--;
+            *(uint32 *)destination = *(uint32 *)source;
+            source -= WORD_SIZE;
+            destination -= WORD_SIZE;
         }
     }
     node->data[slot] = active_handle->key;

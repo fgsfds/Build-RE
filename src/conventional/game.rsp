@@ -285,6 +285,15 @@ file game\mcpath.obj
 file game\mcwait.obj
 file game\mcrocket.obj
 file game\mcrptrec.obj
+file game\mccheck.obj
+file game\mclogen.obj
+file game\mcsmall.obj
+file game\mcwords.obj
+file game\mcnear.obj
+file game\mcfar.obj
+file game\mcnulls.obj
+file game\mcstore.obj
+file game\mcnullv.obj
 file game\mcstate.obj
 file game\mcmsgs.obj
 file game\conwords.obj
