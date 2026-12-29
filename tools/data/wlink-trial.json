@@ -1468,6 +1468,24 @@
       "sites": 3,
       "wmake": true
     },
+    "MCORIGIN": {
+      "start": "0x63940",
+      "bytes": 36,
+      "sites": 5,
+      "wmake": true
+    },
+    "MCOPNAME": {
+      "start": "0x5ab7a",
+      "bytes": 77,
+      "sites": 5,
+      "wmake": true
+    },
+    "MCINITAL": {
+      "start": "0x63657",
+      "bytes": 106,
+      "sites": 4,
+      "wmake": true
+    },
     "FX_MAN": {
       "start": "0x5eac0",
       "bytes": 2648,
@@ -2831,6 +2849,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "85f2bd69487e419542e1635c0f17127e4ce577c1506e9c9ae282ac05067e4b9b",
-  "trial_sha256": "bafd367b4f1b1b69af7f9a21462363d53ca79819fd098ad6143bde9bb4b74617"
+  "sources_sha256": "d298c0d240cfa0ef8f0af61e0bc2d193864c2897ec7b25a4eb94dc50c364d3ed",
+  "trial_sha256": "4d51e6c1b70d516af8ed71ee0cae5fa4d44d5dfc418dcdba05408c43288d69c7"
 }

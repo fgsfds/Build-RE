@@ -1,6 +1,6 @@
 #include "mcblock.h"
 
-extern char *mc_destination_role, *mc_msg_bounds, *mc_msg_allocation;
+extern char *mc_destination_role, *mc_msg_bounds, *mc_msg_bounds_detail;
 extern uint8 mc_severity;
 void __pascal mc_raise(uint32);
 #pragma aux (__pascal) mc_raise modify exact [eax ecx]
@@ -19,7 +19,7 @@ uint32 __pascal mc_check_record_range(uint8 operation, struct mc_allocation *rec
 {
     uint32 result, end, offset, size, guard;
     result = 0;
-    offset = pointer - record->address;
+    offset = (uint32)pointer - (uint32)record->address;
     end = offset + length;
     size = record->size;
     guard = (record->flags & 0x400) ? 0 : mc_guard_width;
@@ -31,7 +31,7 @@ uint32 __pascal mc_check_record_range(uint8 operation, struct mc_allocation *rec
         mc_raise(12);
         mc_severity = 2;
         mc_report(mc_msg_bounds, mc_context(), length);
-        mc_report(mc_msg_allocation, mc_record_text(record));
+        mc_report(mc_msg_bounds_detail, mc_record_text(record));
         result = 4;
     }
     return result;

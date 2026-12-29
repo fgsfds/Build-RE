@@ -1,11 +1,10 @@
 #include "mctrack.h"
+#include "MCFAR.H"
 
 extern uint32 mc_remove_count;
 extern uint8 mc_flags0, mc_trace_flags, mc_fill_character;
 extern char mc_s_6d34[];
 
-void mc_far_fill(void __far *, uint32, uint32);
-#pragma aux mc_far_fill parm [eax dx] [ebx] [ecx] modify exact [eax ebx ecx edx]
 uint32 __pascal mc_tree_delete(uint32);
 #pragma aux (__pascal) mc_tree_delete modify exact [eax edx]
 uint32 __pascal mc_remove_allocation(struct mc_allocation *);
@@ -24,7 +23,7 @@ uint32 __pascal mc_remove_allocation(struct mc_allocation *record)
                 length = 0x8000;
                 if (length > record->size)
                     length = record->size;
-                mc_far_fill(record->address, mc_fill_character, length);
+                _fmemset(record->address, mc_fill_character, length);
             }
         }
         mc_trace_flags &= ~16;

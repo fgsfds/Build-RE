@@ -305,7 +305,14 @@ file game\mcheapv.obj
 file game\mcstkbss.obj
 file game\mcophook.obj
 file game\mcfnhook.obj
+file game\mcorigin.obj
+file game\mcopname.obj
+file game\mcinital.obj
+file game\mcrptstr.obj
 file game\mcstate.obj
+file game\mctrcstr.obj
+file game\mcopbuf.obj
+file game\mcrptbss.obj
 file game\mcmsgs.obj
 file game\conwords.obj
 file game\gamedef.obj

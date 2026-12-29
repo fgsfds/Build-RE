@@ -10043,8 +10043,8 @@ C_SYMBOL_BINDINGS = {
     'mc_operation_name': {
         '_mc_operation_buffer': (3, 2222780),
         '_mc_operation_names': (3, 48325),
-        'mc_far_copy_count_': (1, 338534),
-        'mc_far_length_': (1, 338509),
+        '_fmemcpy_': (1, 338534),
+        '_fstrlen_': (1, 338509),
     },
     'mc_stack_metric': {
         '_mc_flags0': (3, 47110),
@@ -10265,7 +10265,7 @@ C_SYMBOL_BINDINGS = {
         '_mc_report': (1, 406743),
         '_mc_report_phase': (3, 2354990),
         '_mc_severity': (3, 47251),
-        '_mc_source_role': (3, 46911),
+        '_mc_buffer_role': (3, 46911),
         '_mc_total_removed': (3, 47168),
     },
     'mc_report_allocations': {
@@ -10322,12 +10322,12 @@ C_SYMBOL_BINDINGS = {
         '_mc_s_9026': (3, 36902),
         '_mc_s_9034': (3, 36916),
         '_mc_s_9045': (3, 36933),
-        '_mc_s_b895': (3, 47253),
-        '_mc_s_b8c6': (3, 47302),
-        '_mc_s_b8dc': (3, 47324),
-        '_mc_s_b8e6': (3, 47334),
-        '_mc_s_b8f1': (3, 47345),
-        '_mc_s_b920': (3, 47392),
+        '_mc_trace_begin_text': (3, 47253),
+        '_mc_trace_end_text': (3, 47302),
+        '_mc_trace_frame_text': (3, 47324),
+        '_mc_trace_repeat_text': (3, 47334),
+        '_mc_trace_limit_text': (3, 47345),
+        '_mc_trace_invalid_text': (3, 47392),
         '_mc_trace_comment': (3, 2355684),
         '_mc_trace_depth': (3, 2355776),
         '_mc_trace_last_offset': (3, 2355768),
@@ -10662,9 +10662,9 @@ C_SYMBOL_BINDINGS = {
         'MC_USES_GUARDS': (1, 342284),
         '_mc_file': (3, 47209),
         '_mc_line': (3, 47213),
-        '_mc_realloc_count': (3, 47184),
+        '_mc_allocation_sequence': (3, 47184),
         '_mc_suppressed': (3, 47218),
-        'mc_far_fill_': (1, 416963),
+        '_fmemset_': (1, 416963),
     },
     'mc_add_allocation': {
         'MC_ADJUST_ALLOCATION': (1, 342610),
@@ -10704,7 +10704,7 @@ C_SYMBOL_BINDINGS = {
         '_mc_total_removed': (3, 47168),
         '_mc_trace_flags': (3, 47240),
         'mc_context_': (1, 342415),
-        'mc_far_fill_': (1, 416963),
+        '_fmemset_': (1, 416963),
     },
     'mc_find_record': {
         'MC_TREE_FIND': (1, 417408),
@@ -10910,7 +10910,7 @@ C_SYMBOL_BINDINGS = {
         'MC_RECORD_TEXT': (1, 342500),
         '_mc_destination_role': (3, 46879),
         '_mc_guard_width': (3, 47120),
-        '_mc_msg_allocation': (3, 46935),
+        '_mc_msg_bounds_detail': (3, 46935),
         '_mc_msg_bounds': (3, 46931),
         '_mc_report': (1, 406743),
         '_mc_severity': (3, 47251),
@@ -17211,6 +17211,7 @@ C_COMPILE_OPTIONS = {
         "mc_tree_defaults", "mc_tree_formats", "mc_tree_messages", "mc_callbacks",
         "mc_state", "mc_message_state", "mc_handle_state", "mc_null_bss",
         "mc_heap_state", "mc_operation_hooks", "mc_final_hook", "mc_stack_bss",
+        "mc_report_strings", "mc_trace_strings", "mc_operation_bss", "mc_report_bss",
     )},
     **{name: ("/os", "/zp1") for name in (
         "mc_current_file", "mc_current_line", "mc_get_initial_file", "mc_get_initial_line",
@@ -17902,6 +17903,8 @@ MENU_HEADER = (("menu.h", "MENU.H"),)
 MC_STACK_HEADERS = (("mcstack.h", "MCSTACK.H"), ("mcrun.h", "MCRUN.H"))
 MC_OP_HEADERS = (("mcops.h", "MCOPS.H"), ("mcrun.h", "MCRUN.H"))
 MC_FORMAT_HEADERS = (("mcformat.h", "MCFORMAT.H"), ("mcblock.h", "MCBLOCK.H"))
+MC_FAR_HEADERS = (("mcfar.h", "MCFAR.H"),)
+MC_LEAK_HEADERS = (("mcleak.h", "MCLEAK.H"), ("mcblock.h", "MCBLOCK.H"))
 MC_NULL_HEADERS = (("mcnull.h", "MCNULL.H"), ("mcrun.h", "MCRUN.H"))
 MC_TRACK_HEADERS = (("mcblock.h", "MCBLOCK.H"), ("mctrack.h", "MCTRACK.H"))
 MC_STATE_HEADERS = (("mcstate.h", "MCSTATE.H"), ("mcrun.h", "MCRUN.H"))
@@ -18016,6 +18019,7 @@ C_COMPILE_INCLUDE_FILES = {
     "mc_rocket_mode": (("mcrun.h", "MCRUN.H"),),
     "mc_report_formatted": (("mcrun.h", "MCRUN.H"),),
     "mc_set_final_callback": (("mcrun.h", "MCRUN.H"),),
+    "mc_trace_strings": (("mcnames.h", "MCNAMES.H"),),
     "mc_bootstrap_reset": MC_STACK_HEADERS,
     "mc_format": (("mcblock.h", "MCBLOCK.H"),),
     "mc_set_location": (("mcrun.h", "MCRUN.H"),),
@@ -18026,8 +18030,13 @@ C_COMPILE_INCLUDE_FILES = {
     )},
     **{name: MC_FORMAT_HEADERS for name in (
         "mc_context", "mc_describe_allocation", "mc_format_location", "mc_record_text",
-        "mc_origin_prefix", "mc_initialize_allocation",
+        "mc_origin_prefix", "mc_operation_bss",
     )},
+    "mc_operation_name": MC_FORMAT_HEADERS + MC_FAR_HEADERS,
+    "mc_report_bss": MC_LEAK_HEADERS,
+    "mc_report_allocations": MC_LEAK_HEADERS,
+    "mc_report_one_allocation": MC_LEAK_HEADERS + (("mcnames.h", "MCNAMES.H"),),
+    "mc_initialize_allocation": MC_FORMAT_HEADERS + MC_FAR_HEADERS,
     "mc_final_hook": (("mcrun.h", "MCRUN.H"),),
     "mc_mark_allocation": (("mcblock.h", "MCBLOCK.H"),),
     **{name: (("mcblock.h", "MCBLOCK.H"), ("mcalloc.h", "MCALLOC.H"))
@@ -18225,7 +18234,7 @@ C_COMPILE_INCLUDE_FILES = {
     "mc_check_record_range": (("mcblock.h", "MCBLOCK.H"),),
     "mc_checked_realloc": (("mcblock.h", "MCBLOCK.H"), ("mcalloc.h", "MCALLOC.H")),
     "mc_add_allocation": MC_TRACK_HEADERS,
-    "mc_remove_allocation": MC_TRACK_HEADERS,
+    "mc_remove_allocation": MC_TRACK_HEADERS + MC_FAR_HEADERS,
     "mc_find_record": (("mcblock.h", "MCBLOCK.H"),),
     "mc_free": (("mc_allocate.c", "MCHEAP.C"), ("mcblock.h", "MCBLOCK.H"), ("mcalloc.h", "MCALLOC.H")),
     "mc_free_compat": (("mc_pascal_allocate.c", "MCPHEAP.C"),
@@ -20332,188 +20341,6 @@ def library_messages():
     )
 
 
-def memcheck_report_data():
-    messages = (
-        b'argument',
-        b'source',
-        b'destination',
-        b'overwritten',
-        b'underwritten',
-        b'after',
-        b'at',
-        b'far',
-        b'near',
-        b'within',
-        b'buffer',
-        b'MemCheck V%x.%x Active (License: %s)',
-        b'Please run MCBRAND.EXE to initialize MemCheck!',
-        b'%s: %s %s before call...',
-        b'  %s is %s',
-        b'%s,len=%lu: overwrites destination...',
-        b'  destination is %s',
-        b'No %s for %s',
-        b'%s: NULL %s',
-        b'%s: invalid pointer 0x%p',
-        b'%s, size=%lu, #%lu: out of memory',
-        b'',
-        b'%s: %s NULL ptr assignment BEFORE call',
-        b'%s: must be called before any allocations',
-        b'',
-        b'%s,len=%lu: invalid stack %s...',
-        b'  %s pointer 0x%p is %u bytes below stack top',
-        b'%s,len=%lu: overwrites stack frame',
-        b'%s,len=%lu: source overlaps dest...',
-        b'  %s dest is 0x%p, source is 0x%p',
-        b'%s: internal msg "%s"',
-        b'%s,len=%lu: overwrites dest, size=%u',
-        b'Warning: DiskRocket options set, but DROCKET.LIB not linked!',
-        b'%s: internal msg "%s" (err=%d)',
-        b"Couldn't open files in specified DiskRocket directory!",
-        b'%s: invalid %s ptr 0x%p (GPF)',
-        b'%s: free of ptr 0x%p allocated with new',
-        b'MemCheck warning: configuration file not found!',
-        b'%s: invalid FILE ptr 0x%p',
-        b'%s: fopen failed',
-        b'%s: destination ptr 0x%p points to CODE',
-        b'%s: invalid %s heap ptr 0x%p',
-        b'  >>> MemCheck Tip: use erf_find_leaks() to track down leaking',
-        b"  >>> buffers reported 'after' a file & line location.  See the",
-        b'  >>> MemCheck Troubleshooting Appendix or Knowledge Base for details.',
-    )
-    trace_messages = (
-        b'  <<Stack trace begin>>  Use MCMAP to translate!',
-        b'  <<Stack trace end>>',
-        b'  (frame)',
-        b'  (repeat)',
-        b'  Warning: max trace depth reached (%u calls)\n',
-        b'  Warning: trace ended on an unrecognized stack frame.\n',
-    )
-    function_names = (
-        b'mc_startcheck',
-        b'mc_endcheck',
-        b'mc_check_buffers',
-        b'mc_check',
-        b'mc_register',
-        b'mc_unregister',
-        b'mc_set_alignsize',
-        b'mc_set_checkbytes',
-        b'mc_nullcheck',
-        b'mc_breakpoint',
-        b'mc_debug',
-        b'mc_set_location',
-        b'mc_stack_trace',
-        b'mc_report',
-        b'calloc',
-        b'free',
-        b'malloc',
-        b'memcpy',
-        b'memmove',
-        b'memset',
-        b'realloc',
-        b'sprintf',
-        b'strcat',
-        b'strcpy',
-        b'strncat',
-        b'strncpy',
-        b'vsprintf',
-        b'cgets',
-        b'delete',
-        b'farcalloc',
-        b'farfree',
-        b'farmalloc',
-        b'farrealloc',
-        b'getcwd',
-        b'memccpy',
-        b'movmem',
-        b'new',
-        b'setmem',
-        b'setvect',
-        b'stpcpy',
-        b'strdup',
-        b'strnset',
-        b'strset',
-        b'swab',
-        b'tempnam',
-        b'_cgets',
-        b'_dos_setvect',
-        b'_expand',
-        b'_fcalloc',
-        b'_fexpand',
-        b'_ffree',
-        b'_fmalloc',
-        b'_fmemccpy',
-        b'_fmemcpy',
-        b'_fmemmove',
-        b'_fmemset',
-        b'_fmovmem',
-        b'_fmsize',
-        b'_frealloc',
-        b'_fsetmem',
-        b'_fstrcat',
-        b'_fstrcpy',
-        b'_fstrdup',
-        b'_fstrncat',
-        b'_fstrncpy',
-        b'_fstrnset',
-        b'_fstrset',
-        b'_fullpath',
-        b'_getcwd',
-        b'_getdcwd',
-        b'_halloc',
-        b'_hfree',
-        b'_memccpy',
-        b'_msize',
-        b'_ncalloc',
-        b'_nexpand',
-        b'_nfree',
-        b'_nmalloc',
-        b'_nmsize',
-        b'_nrealloc',
-        b'_nstrdup',
-        b'_strdup',
-        b'_strnset',
-        b'_strset',
-        b'_swab',
-        b'_tempnam',
-        b'fopen',
-        b'_fsopen',
-        b'fclose',
-        b'freopen',
-        b'GlobalAlloc',
-        b'GlobalReAlloc',
-        b'GlobalFree',
-        b'GlobalDosAlloc',
-        b'GlobalDosFree',
-    )
-    # The preceding seed and tokenizer state belong to rand and strtok.
-    start = 0xAB234
-    payload = bytearray(4)
-    fixups = {}
-
-    def append_strings(strings):
-        offsets = []
-        for string in strings:
-            offsets.append(start + len(payload) - 0xA0000)
-            payload.extend(string + b"\0")
-        return offsets
-
-    def append_pointers(offsets):
-        for offset in offsets:
-            fixups[start + len(payload)] = (7, 0, 3, offset)
-            payload.extend(struct.pack("<I", offset))
-
-    append_pointers(append_strings(messages))
-    payload.extend(bytes(5))
-    head = ("memcheck_report_data", start, payload, fixups)
-
-    # mc_state owns the packed options and counters between these tables.
-    start, payload, fixups = 0xAB895, bytearray(), {}
-    append_strings(trace_messages)
-    append_pointers(append_strings(function_names))
-    payload.extend(bytes(7))
-    return head, ("memcheck_trace_data", start, payload, fixups)
-
-
 def code_alignment():
     ranges = (
         (0x50FD7, 9), (0x5AC6D, 3), (0x5DD38, 8), (0x5EA06, 10),
@@ -20563,7 +20390,9 @@ CONFIG_DEFAULT_ALIASES = {
 
 # Unit -> original address, size and number of independently bound data symbols.
 GAME_STATE_LAYOUTS = {
+    "mc_report_strings": (0xAB234, 1436, 37),
     "mc_state": (0xAB7D0, 197, 43),
+    "mc_trace_strings": (0xAB895, 1459, 7),
     "mc_message_state": (0xAD2A4, 2, 2),
     "mc_handle_state": (0xB4D44, 4, 1),
     "mc_final_hook": (0xABE48, 4, 1),
@@ -20736,6 +20565,12 @@ MC_STACK_BSS = {
 BSS_UNITS = {
     "game_bss": GAME_BSS, "packet_bss": PACKET_BSS,
     "mc_null_bss": MC_NULL_BSS, "mc_stack_bss": MC_STACK_BSS,
+    "mc_operation_bss": {"_mc_operation_buffer": (0x21EABC, 20)},
+    "mc_report_bss": {
+        "_mc_report_record": (0x23EF18, 22),
+        "_mc_report_phase": (0x23EF2E, 1),
+        "_mc_leak_count": (0x23EF2F, 4),
+    },
 }
 C_DATA_UNITS = (*GAME_STATE_LAYOUTS, *BSS_UNITS, "config_text", *STRING_TABLES)
 
@@ -20796,12 +20631,52 @@ MC_DATA_CALLBACKS = {
 }
 
 
+# Text start, number of writable pointer slots, final reserved bytes.
+# The trace module starts with six direct messages before its operation names.
+MC_TEXT_TABLES = {
+    "mc_report_strings": (4, 45, 5),
+    "mc_trace_strings": (195, 95, 7),
+}
+
+
+def mc_text_span(unit, part, fixups, externals):
+    """Resolve each LEXTDEF against its own module's packed LPUBDEF strings."""
+    address, size, _ = GAME_STATE_LAYOUTS[unit]
+    cursor, count, reserved = MC_TEXT_TABLES[unit]
+    table = size - reserved - 4 * count
+    data = bytearray(part["data"])
+    local = part["local_symbols"]
+    if (len(fixups) != count or len(externals) != count + 1 or externals[0] is not None
+            or len(set(externals)) != count + 1 or any(data[table:])
+            or (unit == "mc_report_strings" and any(data[:cursor]))):
+        raise ValueError(f"Unexpected {unit} pointer table")
+    fields = {}
+    for index, fix in enumerate(fixups, 1):
+        offset = table + 4 * (index - 1)
+        if (fix.segment != 4 or fix.offset != offset or fix.width != 4 or fix.location != 9
+                or fix.relative or fix.displacement or fix.frame != (1, 2)
+                or fix.target != (2, index) or local.get(externals[index]) != cursor):
+            raise ValueError(f"Unexpected {unit} pointer {index}")
+        target = address - OBJECTS[2].base + cursor
+        struct.pack_into("<I", data, offset, target)
+        fields[address + offset] = (7, 0, 3, target)
+        # Two unused report slots intentionally point at separate empty strings.
+        end = data.index(0, cursor, table)
+        if (end == cursor) != (unit == "mc_report_strings" and index in (22, 25)):
+            raise ValueError(f"Unexpected empty {unit} string at {index}")
+        cursor = end + 1
+    if cursor != table:
+        raise ValueError(f"Wrong {unit} string extent")
+    return unit, address, bytes(data), fields
+
+
 def game_state_span(unit, compiled):
     """Require one fully initialized block and every consumer's original offset."""
     address, size, count = GAME_STATE_LAYOUTS[unit]
     code, fixups, externals, sections, publics = compiled
     loaded = [(i, part) for i, part in enumerate(sections) if part and part["data"]]
-    if code or len(loaded) != 1 or (fixups and unit not in MC_DATA_CALLBACKS):
+    if (code or len(loaded) != 1
+            or (fixups and unit not in MC_DATA_CALLBACKS and unit not in MC_TEXT_TABLES)):
         raise ValueError(f"Unexpected code, relocation or extent in {unit}")
     number, part = loaded[0]
     if (part["name"] != "_DATA" or part["cls"] != "DATA"
@@ -20813,7 +20688,7 @@ def game_state_span(unit, compiled):
                "game_defaults": GAME_DEFAULT_ALIASES,
                "game_configuration_defaults": CONFIG_DEFAULT_ALIASES}.get(unit, {})
     expected = set()
-    for imports in C_SYMBOL_BINDINGS.values():
+    for imports in (*C_SYMBOL_BINDINGS.values(), memcheck_layout.ASM_IMPORTS):
         for label, (obj, off) in imports.items():
             if obj == 3 and start <= off < start + size:
                 expected.add((number, off - start, aliases.get(label, label)))
@@ -20822,6 +20697,8 @@ def game_state_span(unit, compiled):
     if (len(publics) != count or len({off for _, off, _ in publics}) != count
             or len({sym for _, _, sym in publics}) != count or set(publics) != expected):
         raise ValueError(f"{unit} symbols or references disagree")
+    if unit in MC_TEXT_TABLES:
+        return mc_text_span(unit, part, fixups, externals)
     data = bytes(part["data"])
     if unit in MC_DATA_CALLBACKS:
         symbol, routine, initial = MC_DATA_CALLBACKS[unit]
@@ -21414,7 +21291,7 @@ def static_data_spans():
     messages = library_messages()
     return (*code_alignment(), *remaining_data(), *game_object_defaults(),
             ("memcheck_startup_flags", 0xAABB4, struct.pack("<I", 256), {}),
-            *initialized_defaults(), *messages, *memcheck_report_data(),
+            *initialized_defaults(), *messages,
             ("memcheck_tree_alignment", 0xAD3E9, bytes(3), {}),
             ("device_dispatch_table", 0x10DF0, struct.pack("<6I", *dispatch), dispatch_fixups),
             ("packet_strings", 0xA0860, packet_strings, {}),
@@ -21595,18 +21472,29 @@ def _compile_batch(sources, compiler, runner, dosbox, flags, includes):
 
 
 def parse_c_object(name, blob):
-    sections, publics = read_object(blob, track_data=name in C_DATA_UNITS)
+    packed = name in MC_TEXT_TABLES
+    groups = [] if packed else None
+    sections, publics = read_object(blob, track_data=name in C_DATA_UNITS, groups=groups)
+    if packed:
+        if len(sections) != 5 or groups != [("DGROUP", (2, 3, 4)), ("FLAT", ())]:
+            raise ValueError(f"Unexpected {name} data groups")
+        _, labels = read_object(blob, include_static=True)
+        public = {key for _, _, key in publics}
+        if len({key for _, _, key in labels}) != len(labels) or any(i != 4 for i, _, _ in labels):
+            raise ValueError(f"Unexpected {name} labels")
+        sections[4]["local_symbols"] = {key: off for _, off, key in labels if key not in public}
     code_sections = [(index, section) for index, section in enumerate(sections)
                      if section and section["cls"] == "CODE"]
     if len(code_sections) != 1:
         raise ValueError(f"Expected one CODE section in {name}")
     segment, section = code_sections[0]
     fixups = read_fixups(blob)
-    # Both the string tables and the MemCheck callbacks point out of _DATA.
-    target_section = 4 if name in STRING_TABLES or name in MC_DATA_CALLBACKS else segment
+    # String tables and MemCheck callback slots contain pointers in _DATA.
+    target_section = 4 if packed or name in STRING_TABLES or name in MC_DATA_CALLBACKS else segment
     if any(fix.segment != target_section for fix in fixups):
         raise ValueError(f"Unexpected relocation section in {name}")
-    return bytes(section["data"]), fixups, read_externals(blob), sections, publics
+    externals = read_externals(blob, local_only=packed)
+    return bytes(section["data"]), fixups, externals, sections, publics
 
 
 def compile_c_spans(sources, compiler, runner, dosbox):

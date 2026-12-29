@@ -251,6 +251,9 @@ UNITS = {
     "MCSETVEC": "mc_set_vector",
     "MCSETHP": "mc_set_heap_handler",
     "MCSETFN": "mc_set_final_callback",
+    "MCORIGIN": "mc_origin_prefix",
+    "MCOPNAME": "mc_operation_name",
+    "MCINITAL": "mc_initialize_allocation",
 }
 
 # Data and BSS providers are required but earn no code credit.
@@ -267,6 +270,10 @@ STATE_UNITS = {
     "MCSTKBSS": "mc_stack_bss",
     "MCOPHOOK": "mc_operation_hooks",
     "MCFNHOOK": "mc_final_hook",
+    "MCRPTSTR": "mc_report_strings",
+    "MCTRCSTR": "mc_trace_strings",
+    "MCOPBUF": "mc_operation_bss",
+    "MCRPTBSS": "mc_report_bss",
     "CDTEXT": "cd_text", "CDDEF": "cd_defaults",
     "HUNTDATA": "hunt_state", "SCORDATA": "score_state", "SCOPDATA": "scope_state",
     "CFGSTATE": "game_configuration_defaults", "CONWORDS": "script_keywords",
@@ -367,6 +374,14 @@ PROVIDERS = {
     r"game\mcheapv.obj": ("_mc_heap_pending",),
     r"game\mcophook.obj": ("_mc_end_callback",),
     r"game\mcfnhook.obj": ("_mc_final_callback",),
+    r"game\mcrptstr.obj": ("_mc_normal_prefix", "_mc_suppressed_prefix", "_mc_nested_prefix"),
+    r"game\mctrcstr.obj": ("_mc_operation_names",),
+    r"game\mcopbuf.obj": ("_mc_operation_buffer",),
+    r"game\mcpath.obj": ("MC_BASENAME",),
+    r"game\mcguard.obj": ("MC_USES_GUARDS",),
+    r"crt\fstrlen.obj": ("_fstrlen_",),
+    r"crt\fmemcpy.obj": ("_fmemcpy_",),
+    r"crt\fmemset.obj": ("_fmemset_",),
     r"game\mcexnop.obj": ("mc_exception_noop_",),
     r"game\mcfinno.obj": ("mc_default_final_callback_",),
     r"crt\crwd386.obj": ("__STACKLOW", "__STACKTOP"),
@@ -557,7 +572,7 @@ def entry_labels(tag):
     if tag == "TEXTPAIR":
         return [(0, "draw_text_"), (312, "draw_text_with_apostrophe_")]
     if tag in ("MCGUARD", "MCFREEOP", "MCTERR", "MCAUTOFL", "MCPATH", "MCRPTREC",
-               "MCSETHP", "MCSETFN"):
+               "MCSETHP", "MCSETFN", "MCOPNAME", "MCINITAL"):
         return [(0, UNITS[tag].upper())]
     if tag == "MCCALL":
         return [(0, "_handle_noop")]

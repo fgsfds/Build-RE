@@ -286,10 +286,14 @@ def focused(args):
         shared.append("action_names")
     if any(name.startswith("mc_tree_") or name == "mc_make_tree_filename" for name in names):
         shared.extend(("mc_tree_messages", "mc_tree_formats", "mc_tree_defaults"))
-    for unit in ("mc_state", "mc_message_state"):
+    for unit in ("mc_state", "mc_message_state", *control.MC_TEXT_TABLES):
         address, size, _ = control.GAME_STATE_LAYOUTS[unit]
         if any(obj == 3 and address <= control.OBJECTS[2].base + offset < address + size
                for name in names for obj, offset in control.C_SYMBOL_BINDINGS.get(name, {}).values()):
+            shared.append(unit)
+    for unit, layout in control.BSS_UNITS.items():
+        if unit.startswith("mc_") and any(
+                layout.keys() & control.C_SYMBOL_BINDINGS.get(name, {}).keys() for name in names):
             shared.append(unit)
     if "handle_noop" in names:
         shared.append("mc_callbacks")

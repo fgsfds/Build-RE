@@ -163,11 +163,72 @@ class MemCheckRuntimeTests(unittest.TestCase):
                 with self.subTest(caller=caller, target=target):
                     self.assertEqual(control.C_SYMBOL_BINDINGS[caller][symbol], entries[target])
 
+    def test_packed_report_and_operation_pointers(self):
+        for unit, start, size, count, first, end in (
+                ("mc_report_strings", 0xAB234, 1436, 45, 4, 1251),
+                ("mc_trace_strings", 0xAB895, 1459, 95, 195, 1072)):
+            slots = [f"_word{i}" for i in range(count)]
+            raw = bytearray(size)
+            cursor = first
+            local, fixes, expected = {}, [], {}
+            for i, label in enumerate(slots):
+                local[label] = cursor
+                site = end + 4 * i
+                length = 0 if count == 45 and i in (21, 24) else 2
+                if i == count - 1:
+                    length = end - cursor - 1
+                raw[cursor:cursor + length] = b"x" * length
+                expected[start + site] = (7, 0, 3, start - 0xA0000 + cursor)
+                fixes.append(Fixup(4, site, 4, 9, False, (1, 2), (2, i + 1), 0))
+                cursor += length + 1
+            part = dict(data=raw, local_symbols=local)
+
+            def relocate(fields=fixes):
+                return control.mc_text_span(unit, part, fields, [None, *slots])
+
+            _, pointer, data, refs = relocate()
+            self.assertEqual((pointer, refs), (start, expected))
+            self.assertEqual(data[:end], raw[:end])
+            for site, (_, _, _, dest) in refs.items():
+                self.assertEqual(int.from_bytes(data[site-start:site-start+4], "little"), dest)
+            for change in (dict(segment=1), dict(location=1), dict(width=2), dict(displacement=1),
+                           dict(offset=end + 1), dict(relative=True), dict(frame=(1, 1)),
+                           dict(target=(2, 2)), dict(target=(0, 4))):
+                with self.subTest(unit=unit, change=change), self.assertRaisesRegex(ValueError, "pointer"):
+                    relocate([replace(fixes[0], **change), *fixes[1:]])
+            local[slots[1]] += 1
+            with self.assertRaisesRegex(ValueError, "pointer"):
+                relocate()
+            local[slots[1]] -= 1
+            raw[first] = 0
+            with self.assertRaisesRegex(ValueError, "empty"):
+                relocate()
+            raw[first] = ord("x")
+            raw[end] = 1
+            with self.assertRaisesRegex(ValueError, "pointer"):
+                relocate()
+
+    def test_local_omf_index_rejects_a_global_with_the_same_name(self):
+        record = b"\x06\0\3key\0\0"
+        self.assertEqual(control.read_externals(b"\xb4" + record, local_only=True), [None, "key"])
+        self.assertEqual(control.read_externals(b"\x8c" + record), [None, "key"])
+        with self.assertRaisesRegex(ValueError, "local OMF"):
+            control.read_externals(b"\x8c" + record, local_only=True)
+
+    def test_report_users_distinguish_roles_and_runtime_placements(self):
+        symbols = control.C_SYMBOL_BINDINGS
+        self.assertEqual(mc.ASM_IMPORTS["_mc_fault_cs"], (3, 0xB234))
+        self.assertEqual(symbols["mc_report_one_allocation"]["_mc_buffer_role"], (3, 0xB73F))
+        self.assertEqual(symbols["mc_check_record_range"]["_mc_msg_bounds_detail"], (3, 0xB757))
+        self.assertEqual(symbols["mc_report_one_allocation"]["_mc_msg_allocation"], (3, 0xB75B))
+        self.assertEqual(symbols["mc_operation_name"]["_fstrlen_"], (1, 0x52A4D))
+        self.assertEqual(symbols["mc_operation_name"]["_fmemcpy_"], (1, 0x52A66))
+        self.assertEqual(symbols["mc_initialize_allocation"]["_fmemset_"], (1, 0x65CC3))
+        self.assertEqual(control.BSS_UNITS["mc_operation_bss"]["_mc_operation_buffer"], (0x21EABC, 20))
+
     def test_options_and_counter_boundaries(self):
-        head, tail = control.memcheck_report_data()
-        self.assertEqual((head[1] + len(head[2]), tail[1]), (0xab7d0, 0xab895))
-        self.assertEqual((len(head[3]), len(tail[3])), (45, 95))
-        self.assertEqual(tail[1] + len(tail[2]), 0xabe48)
+        self.assertEqual(control.GAME_STATE_LAYOUTS["mc_report_strings"], (0xab234, 1436, 37))
+        self.assertEqual(control.GAME_STATE_LAYOUTS["mc_trace_strings"], (0xab895, 1459, 7))
         self.assertEqual(control.GAME_STATE_LAYOUTS["mc_final_hook"], (0xabe48, 4, 1))
         self.assertEqual(control.GAME_STATE_LAYOUTS["mc_heap_state"], (0xabe64, 8, 2))
         self.assertEqual(control.GAME_STATE_LAYOUTS["mc_operation_hooks"], (0xad34c, 8, 2))

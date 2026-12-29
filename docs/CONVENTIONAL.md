@@ -322,6 +322,24 @@ The [stack check](../src/mc_in_stack.c) uses the exclusive bounds
 [snapshot](../src/mc_stack_bss.c) separately from the four-byte flags.
 WLINK resolves `_mc_stack_state` to the low byte of `_mc_stack_flags`.
 
+The [report slots](../src/mc_report_strings.c) and
+[operation names](../src/mc_trace_strings.c) bracket the packed state.
+Watcom emits 45 and 95 local pointers in `_DATA`. Resolve each LEXTDEF
+against its own LPUBDEF and check the FLAT frame, including the separate
+empty report strings. The first word at `0xab234` holds the exception
+walker's saved code selector. The six trace labels precede the names.
+
+The [name lookup](../src/mc_operation_name.c) copies up to 19 characters
+into a [20-byte buffer](../src/mc_operation_bss.c). Its exact call uses
+the second copy of `_fmemcpy_` at `0x62a66`. The independent link uses
+the single `FMEMCPY.OBJ` above. The [allocation initializer](../src/mc_initialize_allocation.c)
+uses `FMEMSET.OBJ` for the entire packed 22-byte record. The
+[leak report](../src/mc_report_one_allocation.c) uses the same
+[operation list](../src/mcnames.h) as the name table. Its
+[27-byte work area](../src/mc_report_bss.c) starts at object 3 offset
+`0x23ef18`. The phase byte follows the record and the counter starts
+immediately after the phase byte.
+
 The packed [MemCheck state](../src/mc_state.c) runs from `0xab7d0` through
 `0xab894`. The two bulk resets start at `mc_flags0` and `mc_total_added`.
 The [entry checks](../tools/test_memcheck_runtime.py) distinguish the

@@ -386,6 +386,20 @@ class GameLinkTests(TestCase):
         self.assertEqual(control.C_SYMBOL_BINDINGS["mc_tree_disk_rocket"]["mark_handle_store_"],
                          (1, game.placements()["MCMARK"][0] - 0x10000))
 
+    def test_report_record_precedes_phase_and_unaligned_counter(self):
+        labels = [(5, 0, "_mc_report_record"), (5, 22, "_mc_report_phase"), (5, 23, "_mc_leak_count")]
+        data = dict(name="_BSS", cls="BSS", data=bytes(27), initialized=bytes(27))
+        obj = (b"", [], [], [None] * 5 + [data], labels)
+        self.assertEqual(control.game_bss_size(obj, "mc_report_bss"), 27)
+        for stem in ("mc_report_allocations", "mc_report_one_allocation", "mc_operation_name"):
+            game.check_bss_imports(stem, control.C_SYMBOL_BINDINGS[stem])
+        for _, offset, name in labels:
+            with self.assertRaisesRegex(ValueError, "BSS target"):
+                game.check_bss_imports("mc_report_one_allocation", {name: (3, 0x23EF19 + offset)})
+        labels[-1] = (5, 24, "_mc_leak_count")
+        with self.assertRaises(ValueError):
+            control.game_bss_size(obj, "mc_report_bss")
+
     def test_packed_tree_messages_have_eleven_ordered_pointers(self):
         offsets = (0x8178, 0x8181, 0x819C, 0x81BF, 0x81D9, 0x81FF,
                    0x822A, 0x8255, 0x826E, 0x8281, 0x829A)

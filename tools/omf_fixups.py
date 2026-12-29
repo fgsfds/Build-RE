@@ -135,7 +135,7 @@ def read_fixups(blob):
     return result
 
 
-def read_externals(blob):
+def read_externals(blob, *, local_only=False):
     """Read shared EXTDEF/LEXTDEF index space for a single ordinary object."""
     offset, names = 0, [None]
     while offset < len(blob):
@@ -147,6 +147,8 @@ def read_externals(blob):
         if blob[end-1] and sum(blob[offset:end]) & 255:
             raise ValueError('Invalid OMF checksum')
         if kind in (0x8c, 0xb4, 0xb5):
+            if local_only and kind == 0x8c:
+                raise ValueError("Expected a local OMF external")
             reader = Reader(blob[offset+3:end-1])
             while reader.pos < len(reader.data):
                 names.append(reader.name())

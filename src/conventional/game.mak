@@ -57,6 +57,8 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       mcstate.obj mcmsgs.obj mcstore.obj mcnullv.obj &
       mcendop.obj mcinstk.obj mcclrstk.obj mcsetvec.obj mcsethp.obj mcsetfn.obj &
       mcheapv.obj mcstkbss.obj mcophook.obj mcfnhook.obj &
+      mcorigin.obj mcopname.obj mcinital.obj mcrptstr.obj mctrcstr.obj mcopbuf.obj &
+      mcrptbss.obj &
       gamedef.obj cfgstate.obj inputdef.obj huntdef.obj &
       pktdef.obj pkttext.obj pktvars.obj &
       huntdata.obj scordata.obj scopdata.obj gamevars.obj .SYMBOLIC
@@ -260,6 +262,20 @@ mcophook.obj : mcophook.c mcops.h mcrun.h
     wcc386 mcophook.c $(MCFLAGS) /fo=$@
 mcfnhook.obj : mcfnhook.c mcrun.h
     wcc386 mcfnhook.c $(MCFLAGS) /fo=$@
+mcorigin.obj : mcorigin.c mcformat.h mcblock.h
+    wcc386 mcorigin.c $(MCFLAGS) /fo=$@
+mcopname.obj : mcopname.c mcformat.h mcblock.h mcfar.h
+    wcc386 mcopname.c $(MCORDER) /fo=$@
+mcinital.obj : mcinital.c mcformat.h mcblock.h mcfar.h
+    wcc386 mcinital.c $(MCORDER) /fo=$@
+mcrptstr.obj : mcrptstr.c
+    wcc386 mcrptstr.c $(MCFLAGS) /fo=$@
+mctrcstr.obj : mctrcstr.c mcnames.h
+    wcc386 mctrcstr.c $(MCFLAGS) /fo=$@
+mcrptbss.obj : mcrptbss.c mcleak.h mcblock.h
+    wcc386 mcrptbss.c $(MCFLAGS) /fo=$@
+mcopbuf.obj : mcopbuf.c mcformat.h mcblock.h
+    wcc386 mcopbuf.c $(MCFLAGS) /fo=$@
 mcstate.obj : mcstate.c mcstate.h mcrun.h
     wcc386 mcstate.c $(MCFLAGS) /fo=$@
 mcmsgs.obj : mcmsgs.c mcstate.h mcrun.h
