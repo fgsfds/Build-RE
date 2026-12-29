@@ -31,10 +31,10 @@
     }
   },
   "last_estimate": {
-    "rolling_whole_code_projection_active_days": 3.3,
+    "rolling_whole_code_projection_active_days": 2.8,
     "eta_window_intervals": 3,
-    "eta_anchor_utc": "2026-12-29T05:24:04+00:00",
-    "eta_window_seconds": 2613.0,
+    "eta_anchor_utc": "2026-12-29T05:36:59+00:00",
+    "eta_window_seconds": 2238.0,
     "eta_window_excluded_pause_seconds": 0,
     "eta_window_c_bytes_both_releases": 10004
   },
@@ -206,6 +206,7 @@
     {"observed_utc": "2026-12-29T05:24:04+00:00","kind": "production_conversion","c_bytes_both_releases": 166951},
     {"observed_utc": "2026-12-29T05:36:59+00:00","kind": "production_conversion","c_bytes_both_releases": 166951},
     {"observed_utc": "2026-12-29T05:56:14+00:00","kind": "research_checkpoint","c_bytes_both_releases": 166951},
-    {"observed_utc": "2026-12-29T06:07:37+00:00","kind": "production_conversion","c_bytes_both_releases": 176955}
+    {"observed_utc": "2026-12-29T06:07:37+00:00","kind": "production_conversion","c_bytes_both_releases": 176955},
+    {"observed_utc": "2026-12-29T06:14:17+00:00","kind": "research_checkpoint","c_bytes_both_releases": 176955}
   ]
 }

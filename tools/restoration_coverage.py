@@ -1,7 +1,6 @@
 """Audit linked EPB source instructions, C/inline risk, tables and opaque CODE spans."""
 import argparse
 from collections import Counter
-from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -76,11 +75,9 @@ def listing_counts(text, size, *, raster=False, fill_alignment=False, emulator=F
 
 
 def assemble_audit(nasm, scratch, source, bindings):
-    stem = sha256(json.dumps([source,bindings],sort_keys=True).encode()).hexdigest()[:16]
-    output, listing = scratch/(stem+'.bin'), scratch/(stem+'.lst')
-    if not listing.exists():
-        subprocess.run([nasm, '-f','bin',*(f'-D{k}={v}' for k,v in bindings.items()),
-                        '-l',listing,ROOT/'src'/(source+'.asm'),'-o',output],check=True)
+    output, listing = scratch/(source+'.bin'), scratch/(source+'.lst')
+    subprocess.run([nasm, '-f','bin',*(f'-D{k}={v}' for k,v in bindings.items()),
+                    '-l',listing,ROOT/'src'/(source+'.asm'),'-o',output],check=True)
     return listing_counts(listing.read_text(), output.stat().st_size)
 
 
@@ -170,10 +167,8 @@ def audit(build=None):
                     else:
                         section=select_section(placement,runtime[target])
                         replacements[(section['source'],section['address'])]=(row,placement)
-            for section in runtime[target]:
-                if section.get('object',1) not in (1,2):
-                    continue
-                parts=assemble_audit(nasm,scratch,section['source'],section['bindings'])
+            code_sections = (s for s in runtime[target] if s.get('object',1) in (1,2))
+            for section, parts in build_epb.assemble_sections(nasm, scratch, code_sections, assemble_audit):
                 if sum(parts.values()) != section['size']:
                     raise ValueError('Runtime listing size differs: '+section['source'])
                 replacement=replacements.get((section['source'],section['address']))
@@ -218,7 +213,7 @@ def audit(build=None):
                             from omf_fixups import read_externals, read_fixups
                             blob=(build/(unit['name']+'.obj')).read_bytes()
                             compiled=(*read_object(blob,include_locals=True), read_externals(blob), read_fixups(blob))
-                            audited=validate_inline_audit(unit,placement,compiled,row['size'])
+                            audited=validate_inline_audit(unit,placement,compiled,row['size'],staged=staged)
                             for span in placement['inline_assembly']['ranges']:
                                 name = span['declaration']
                                 if name in RETAINED_INLINE:

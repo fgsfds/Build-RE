@@ -154,14 +154,22 @@ def current_states(units, identity):
     return {unit.name: unit_state(unit, staged, identity) for unit in units}
 
 
-def is_current(build, name, state, previous):
+def current_object(build, name, state, previous):
+    """Return the exact byte string we hashed, or None for a stale object."""
     row = previous.get(name, {})
     output = build / (name + '.obj')
-    return (row.get('key') == state['key'] and output.is_file()
-            and digest(output) == row.get('object_sha256'))
+    if row.get('key') != state['key'] or not output.is_file():
+        return None
+    blob = output.read_bytes()
+    return blob if sha256(blob).hexdigest() == row.get('object_sha256') else None
+
+
+def is_current(build, name, state, previous):
+    return current_object(build, name, state, previous) is not None
 
 
 def assert_fresh(build, names=None):
+    """Verify shared tools once per request and return its checked object bytes."""
     previous = read_provenance(build)
     identity = tool_identity(TOOLS / 'inputs/watcom/binw',
                              TOOLS / 'inputs/dosbox-staging/dosbox.exe', '105')
@@ -173,13 +181,14 @@ def assert_fresh(build, names=None):
     if names is not None and set(names) - {unit.name for unit in all_units}:
         raise ValueError('Unknown objects requested for freshness validation')
     units = [unit for unit in all_units if names is None or unit.name in names]
-    states = current_states(units, identity)
-    stale = [unit.name for unit in units
-             if not is_current(build, unit.name, states[unit.name], previous['units'])]
+    staged = staged_sources(all_units)
+    checked = {unit.name: current_object(build, unit.name, unit_state(unit, staged, identity),
+                                         previous['units']) for unit in units}
+    stale = [name for name, blob in checked.items() if blob is None]
     if stale:
         raise ValueError('Stale/missing objects: ' + ', '.join(stale[:12])
                          + (' ...' if len(stale) > 12 else '') + '; recompile first')
-    return states
+    return checked
 
 
 def select_units(units, names):

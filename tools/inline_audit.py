@@ -132,10 +132,11 @@ def verify_audit(placement, module, size, sources):
     return count
 
 
-def validate_inline_audit(row, placement, module, size):
+def validate_inline_audit(row, placement, module, size, *, staged=None):
     if 'inline_assembly' not in placement:
         return None
-    staged = staged_sources(load_units())
+    if staged is None:
+        staged = staged_sources(load_units())
     paths = dependencies(ROOT/'src'/(row['source']+'.c'), staged)
     sources = {p: (ROOT/p).read_bytes() for p in paths}
     return verify_audit(placement, module, size, sources)

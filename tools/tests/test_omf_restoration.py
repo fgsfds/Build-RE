@@ -108,8 +108,11 @@ class HistoricalPlacementTests(unittest.TestCase):
                  {'name': 'o', 'targets': {'update': placement()}}]
         with patch.object(cr, 'registrations', return_value=units), \
              patch.object(cr, 'omf_original', return_value=(original, None)), \
-             patch.object(cr, 'bind_payload', return_value=(b'C', ())):
+             patch.object(cr, 'assert_fresh', return_value={'r': b'R', 'o': b'O'}) as fresh, \
+             patch.object(cr, '_bind_object', return_value=(b'C', ())) as bind:
             result = cr.replacements('update', [runtime], [], Path('.'), {})
+        fresh.assert_called_once_with(Path('.'), {'r', 'o'})
+        self.assertEqual([call.args[4] for call in bind.call_args_list], [b'R', b'O'])
         self.assertEqual(set(result), {('runtime', 65536), (SHA, 1, 65536)})
 
     def test_historical_replacement_requires_manifest(self):
@@ -147,7 +150,7 @@ class HistoricalPlacementTests(unittest.TestCase):
                 (build / 'unit.obj').write_bytes(blob)
                 original = dict(address=65536, section=1, size=4, object=1)
                 objects = [[4, 65536, 0, 1, 1, 0]]
-                with patch.object(cr, 'assert_fresh'):
+                with patch.object(cr, 'assert_fresh', return_value={'unit': blob}):
                     with self.assertRaisesRegex(ValueError, 'Unexpected public binding for helper'):
                         cr.bind_payload({'name': 'unit'},
                             placement(bindings={'helper': [1, 1]}), original, objects, build)

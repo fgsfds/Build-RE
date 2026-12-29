@@ -1,6 +1,7 @@
 """Build and verify both pinned DOS releases of Extreme Paintbrawl."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -9,6 +10,7 @@ from struct import iter_unpack
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from threading import get_ident
 
 import build_crt
 import build_raster
@@ -74,8 +76,26 @@ def hardware_span(nasm, scratch, version):
     return Span("hardware", (first - 1) * PAGE, payload, fixups)
 
 
+def assemble_sections(nasm, scratch, sections, action, compiled=None):
+    """Run independent NASM jobs, delivering results in original link order.
+
+    The same source can appear dozens of times with different defines. Each
+    worker owns a directory and finishes reading its files before reuse.
+    The independent listing audit also assembles the baselines replaced by C.
+    """
+    def one(section):
+        if compiled and (section['source'], section['address']) in compiled:
+            return section, None
+        folder = scratch / f"nasm-{get_ident()}"
+        folder.mkdir(exist_ok=True)
+        return section, action(nasm, folder, section['source'], section['bindings'])
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        return list(pool.map(one, sections))
+
+
 def runtime_spans(nasm, scratch, objects, sections, compiled=None):
-    for section in sections:
+    for section, payload in assemble_sections(nasm, scratch, sections, assemble, compiled):
         _, base, _, first, _, _ = objects[section.get("object", 1) - 1]
         offset = (first - 1) * PAGE + section["address"] - base
         source = section["source"]
@@ -84,7 +104,6 @@ def runtime_spans(nasm, scratch, objects, sections, compiled=None):
             payload, fixups = compiled[key]
             yield Span(source + " (C)", offset, payload, fixups)
             continue
-        payload = assemble(nasm, scratch, source, section["bindings"])
         if len(payload) != section["size"]:
             raise ValueError(f"{source} size differs")
         obj = section.get("pointerTable")

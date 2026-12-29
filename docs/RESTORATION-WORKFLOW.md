@@ -80,6 +80,13 @@ without the pilot for full coverage. Count startup and resume time together.
 Keep the full gate on frozen inputs. Check cheap independent pins first
 and never reuse a focused result as acceptance evidence.
 
+Each production link checks the shared tool hashes and provenance once.
+It checks every requested unit's source dependencies and object digest,
+then binds the same bytes it hashed. The next target takes a fresh snapshot.
+Independent NASM sections run in up to four private worker directories
+and return in manifest order. Coverage assembles listings independently,
+including the runtime baselines replaced by C. DOSBox stays serialized.
+
 The snapshot always contains full bindings, relocations and OMF placements.
 Without the plugin use `--details` for that depth. Compile related units
 once and test each registered placement with

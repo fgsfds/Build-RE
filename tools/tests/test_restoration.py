@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
+from threading import Barrier
 import unittest
 from unittest.mock import patch
 
@@ -119,6 +120,61 @@ class RegistrationTests(unittest.TestCase):
             self.assertTrue(rb.is_current(build, 'test', {'key': 'key'}, previous))
             obj.write_bytes(b'corrupted')
             self.assertFalse(rb.is_current(build, 'test', {'key': 'key'}, previous))
+
+    def test_checked_objects_are_scoped_to_one_link_and_never_reopened(self):
+        with TemporaryDirectory() as directory:
+            build = Path(directory)
+            (build / 'src').mkdir()
+            identity = {'compiler': 'test'}
+            units = [rb.Unit(n, n) for n in ('one', 'two')]
+            previous = {}
+            for unit in units:
+                (build / 'src' / unit.filename).write_text('int value;')
+                (build / (unit.name + '.obj')).write_bytes(unit.name.encode())
+            with patch.object(rb, 'ROOT', build), patch.object(rb, 'load_units', return_value=units), \
+                 patch.object(rb, 'tool_identity', return_value=identity) as tools:
+                for name, state in rb.current_states(units, identity).items():
+                    previous[name] = dict(key=state['key'], object_sha256=rb.digest(build/(name+'.obj')))
+                rb.write_json(build / 'build-provenance.json', dict(tools=identity, units=previous))
+                checked = rb.assert_fresh(build, {'one', 'two'})
+                tools.assert_called_once()
+                (build / 'two.obj').write_bytes(b'changed')
+                self.assertEqual(checked, {'one': b'one', 'two': b'two'})
+                with self.assertRaisesRegex(ValueError, 'Stale/missing objects: two'):
+                    rb.assert_fresh(build)
+                self.assertEqual(rb.assert_fresh(build, {'one'}), {'one': b'one'})
+                (build / 'src/one.c').write_text('int changed;')
+                with self.assertRaisesRegex(ValueError, 'one, two'):
+                    rb.assert_fresh(build)
+                with self.assertRaisesRegex(ValueError, 'Unknown objects'):
+                    rb.assert_fresh(build, {'unknown'})
+                tools.return_value = {'compiler': 'changed'}
+                with self.assertRaisesRegex(ValueError, 'tool provenance'):
+                    rb.assert_fresh(build)
+
+    def test_assembly_workers_isolate_repeated_sources_and_preserve_input_order(self):
+        barrier = Barrier(4, timeout=10)
+        sections = [dict(source='same', address=i, bindings={'PART': i}) for i in range(8)]
+
+        def assemble(nasm, folder, name, defines):
+            path = folder / (name + '.bin')
+            path.write_bytes(bytes([defines['PART']]))
+            barrier.wait()
+            return path.read_bytes()
+
+        with TemporaryDirectory() as directory:
+            result = build_epb.assemble_sections(None, Path(directory), iter(sections), assemble)
+        self.assertEqual(result, [(section, bytes([i])) for i, section in enumerate(sections)])
+
+    def test_assembly_worker_failure_aborts_batch(self):
+        def assemble(nasm, folder, name, defines):
+            if defines['PART'] == 3:
+                raise ValueError('NASM failed')
+            return b'x'
+
+        rows = [dict(source='same', address=i, bindings={'PART': i}) for i in range(6)]
+        with TemporaryDirectory() as directory, self.assertRaisesRegex(ValueError, 'NASM failed'):
+            build_epb.assemble_sections(None, Path(directory), rows, assemble)
 
     def test_transitive_header_change_invalidates_inputs(self):
         with TemporaryDirectory() as directory:

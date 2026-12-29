@@ -6,7 +6,7 @@ from link_omf import INPUTS, link_section, load_module, omf_key
 from le import PAGE
 from omf_sections import read_object
 from omf_fixups import read_externals, read_fixups
-from restoration_build import MANIFEST, assert_fresh, load_units
+from restoration_build import MANIFEST, assert_fresh, load_units, staged_sources
 from inline_audit import validate_schema as validate_inline_schema, validate_inline_audit
 
 
@@ -238,8 +238,11 @@ def validate_data_sections(placement, original, module, original_module, objects
 
 
 def bind_payload(row, placement, original, objects, build, original_module=None):
-    assert_fresh(build, [row['name']])
-    blob = (Path(build) / (row['name'] + '.obj')).read_bytes()
+    blob = assert_fresh(Path(build), [row['name']])[row['name']]
+    return _bind_object(row, placement, original, objects, blob, original_module)
+
+
+def _bind_object(row, placement, original, objects, blob, original_module, staged=None):
     # Local calls can use LEXTDEF/LPUBDEF names just like global calls. Their
     # registered addresses must agree with the compiled entries as well.
     sections, publics = read_object(blob, include_locals=True)
@@ -251,7 +254,7 @@ def bind_payload(row, placement, original, objects, build, original_module=None)
     validate_data_sections(placement, original, module, original_module, objects)
     if 'inline_assembly' in placement:
         instruction_count(placement, original['size'])
-    validate_inline_audit(row, placement, module, original['size'])
+    validate_inline_audit(row, placement, module, original['size'], staged=staged)
     linked_row = dict(original, section=placement['section'],
                       bindings=placement['bindings'], object=original.get('object', 1))
     payload, fixups = link_section(linked_row, module, objects)
@@ -309,14 +312,18 @@ def omf_original(placement, manifest, target):
 
 def replacements(target, sections, objects, build, manifest=None):
     result = {}
-    for row in registrations():
-        placement = row['targets'].get(target)
-        if placement is None:
-            continue
+    rows = [row for row in registrations() if target in row['targets']]
+    if manifest is None and any('omf' in row['targets'][target] for row in rows):
+        raise ValueError('OMF replacement requires the pinned object manifest')
+    if not rows:
+        return result
+    # Scope the snapshot to this one target. A new link rechecks every input.
+    checked = assert_fresh(Path(build), {row['name'] for row in rows})
+    staged = staged_sources(load_units())
+    for row in rows:
+        placement = row['targets'][target]
         original_module = None
         if 'omf' in placement:
-            if manifest is None:
-                raise ValueError('OMF replacement requires the pinned object manifest')
             original, original_module = omf_original(placement, manifest, target)
             key = omf_key(original)
         else:
@@ -324,5 +331,6 @@ def replacements(target, sections, objects, build, manifest=None):
             key = (original['source'], original['address'])
         if key in result:
             raise ValueError(f'Duplicate C section placement: {key}')
-        result[key] = bind_payload(row, placement, original, objects, build, original_module)
+        result[key] = _bind_object(row, placement, original, objects, checked[row['name']],
+                                   original_module, staged)
     return result
