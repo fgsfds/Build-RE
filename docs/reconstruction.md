@@ -86,6 +86,20 @@ The startup and emulator state blocks contain 73 and 122 zero bytes.
 The [runtime DATA source](../src/remaining_runtime.asm) still provides
 their storage in the exact build.
 
+The [checked x87 division module](../src/runtime/chipd32.asm) adapts
+[Deer-RE's CHIPD32](https://github.com/fgsfds/Deer-RE/blob/74c20855eea094432d4840cee5d59e46a960ae22/src/runtime/chipd32.asm).
+Both assemblers share the divisor check and register templates. WASM
+emits the three private procedures as LPUBDEF records. NASM keeps them
+local, so the exact build checks their listing offsets against the archive.
+The assemblers flush CODE and DATA32 in opposite orders. Compare the
+typed operands in order within each segment.
+
+The member owns 284 bytes of DATA32, including all 64 dispatch pointers.
+The exact build derives the DATA32 position from the existing CODE binding
+and resolves the pointers through the assembled object's FIXUPP records.
+The final pointer spans the initialized file extent and one loader-supplied
+zero byte. Both release layouts now omit the old hand-entered table.
+
 [Character sets](../src/runtime/rtbits.c) use Deer's C implementation and
 the original eight-byte CONST2 table. Both [strpbrk](../src/runtime/rtpbrk.c)
 and [strtok](../src/runtime/strtok.c) import its two symbols directly.
@@ -173,12 +187,18 @@ entry points and CRT imports before a native link can establish LE placement.
 ### Native core link
 
 The [core makefile](../experiments/conventional/core/makefile) links
-46 C and ten assembly modules. WMAKE uses WCC386, WASM, WLIB and WLINK 10.5,
+46 C and twelve assembly modules. WMAKE uses WCC386, WASM, WLIB and WLINK 10.5,
 with DOS/4G settings from the matching linker configuration. The WASM
 wrappers from [Deer-RE](https://github.com/fgsfds/Deer-RE/tree/f92aad47fa2489e12c03c1bb4b8cfbe80e80130b/src/conventional)
 share the NASM build's instruction includes. Both response files use the
 original relative order. Retail places `__stos` after `rtchr`. The update
 places it before `rtmemcpy`. All imports resolve within these objects.
+
+The [WASM division wrapper](../experiments/conventional/core/chipd32.asm)
+lists DGROUP in reverse because WASM 10.5 reverses the GRPDEF members.
+WLINK places DATA32 and emits the 64 data-to-code and seven code-to-data
+relocations itself. The verifier resolves both directions from the map
+and the compiled objects without using the production layout.
 
 `wmake game` compiles the two map tile classifiers. Their instructions,
 like the separate CRT port functions, are measured from the original

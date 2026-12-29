@@ -16,7 +16,8 @@ PLAIN = crtupper.obj crtlower.obj rtchr.obj rtncmp.obj rtncopy.obj &
         portword.obj irqoff.obj trimfrac.obj
 PACKED = strcpy.obj stricmp.obj strtok.obj rtpbrk.obj isatt.obj rtbits.obj
 ASM = __stos.obj cmp386.obj set386.obj chint386.obj intxa386.obj &
-      inirt386.obj amodf386.obj fdfs386.obj ini87386.obj i64ts386.obj
+      inirt386.obj amodf386.obj fdfs386.obj ini87386.obj i64ts386.obj &
+      gtime386.obj chipd32.obj
 OBJECTS = $(PLAIN) $(PACKED) $(ASM) gferror.obj mactmath.obj rtnan.obj &
           ltoa.obj rtstrlen.obj rtconcat.obj rtmemcpy.obj rtint.obj &
           rtintx.obj rtsegr.obj rtfarcpy.obj rtdiv.obj rtsearch.obj &
@@ -126,3 +127,5 @@ amodf386.obj : amodf386.inc
 fdfs386.obj : fdfs386.inc
 ini87386.obj : ini87386.inc
 i64ts386.obj : i64ts386.inc
+gtime386.obj : gtime386.inc
+chipd32.obj : divmain.inc divreg.inc

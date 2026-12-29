@@ -45,6 +45,7 @@ file portword.obj
 file chint386.obj
 file rtsearch.obj
 file rtpbrk.obj
+file gtime386.obj
 file blkhead.obj
 file rtdrive.obj
 file rttty.obj
@@ -54,6 +55,7 @@ file inirt386.obj
 file rtbits.obj
 file rtnicmp.obj
 file amodf386.obj
+file chipd32.obj
 file itoa.obj
 file fdfs386.obj
 file rtdebug.obj

@@ -100,7 +100,22 @@ def runtime_spans(nasm, scratch, objects, sections, compiled=None):
         yield Span(source, offset, payload, fixups)
 
 
-def build(nasm, scratch, target, version, sections, zero_fill, order, manifest, compiled=None):
+def initialized_tail(span, payload_size):
+    """Keep only the file-backed part of the last LE page.
+
+    The loader supplies the high zero byte of the last dispatch pointer.
+    Require the extent to agree with the natural end of initialized data.
+    """
+    if span.offset + len(span.payload) <= payload_size:
+        return span
+    initialized = span.payload.rstrip(b'\0')
+    if span.offset + len(initialized) != payload_size:
+        raise ValueError('Unexpected nonzero data or extent on final LE page')
+    return Span(span.name, span.offset, initialized, span.fixups)
+
+
+def build(nasm, scratch, target, version, sections, zero_fill, order, manifest, compiled=None,
+          runtime_data=()):
     objects = version["objects"]
     update = target == "update"
     data_offset = (objects[2][3] - 1) * PAGE
@@ -110,12 +125,14 @@ def build(nasm, scratch, target, version, sections, zero_fill, order, manifest, 
         *game_data_spans(nasm, scratch, data_offset, update),
         *(Span("zero fill", offset, bytes(size)) for offset, size in zero_fill),
         *runtime_spans(nasm, scratch, objects, sections, compiled),
+        *runtime_data,
         *(Span("inter-object padding", (first - 1) * PAGE + size, bytes(count * PAGE - size))
           for size, _, _, first, count, _ in objects[:-1]),
         *link_inputs(manifest, objects, target, compiled),
     ], key=lambda span: span.offset)
 
     payload_size = (sum(obj[4] for obj in objects) - 1) * PAGE + version["lastPage"]
+    spans[-1] = initialized_tail(spans[-1], payload_size)
     end = 0
     for span in spans:
         if span.offset != end or end + len(span.payload) > payload_size:
@@ -176,10 +193,10 @@ def main():
             try:
                 compiled = replacements(target, runtime[target], version["objects"], args.c_build, manifest)
                 build_raster.bind(raster, manifest, target, version["objects"], compiled)
-                build_crt.bind(runtime_modules, manifest, target, version["objects"], compiled)
+                _, runtime_data = build_crt.bind(runtime_modules, manifest, target, version["objects"], compiled)
                 outputs[target] = build(
                     nasm, Path(directory), target, version, runtime[target],
-                    zero_fill[target], order[target], manifest, compiled,
+                    zero_fill[target], order[target], manifest, compiled, runtime_data,
                 )
             except (OSError, ValueError, subprocess.CalledProcessError) as error:
                 parser.exit(1, f"{target}: {error}\n")

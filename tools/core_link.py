@@ -62,7 +62,7 @@ def inputs(rows, staged):
         if name in build_crt.SOURCES:
             wrapper = CORE / (name + '.asm')
             paths.add(wrapper)
-            for inc in re.findall(r'^include (\w+\.inc)$', wrapper.read_text(), re.M | re.I):
+            for inc in re.findall(r'^[ \t]*include (\w+\.inc)$', wrapper.read_text(), re.M | re.I):
                 paths.add(CORE / inc if (CORE / inc).is_file() else ROOT / 'src/runtime' / inc)
         else:
             unit = rows[unit_name(name)]

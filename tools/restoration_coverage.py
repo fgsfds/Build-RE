@@ -131,12 +131,12 @@ def runtime_audit(nasm, scratch, manifest, versions):
     modules = build_crt.assemble(nasm, scratch)
     keys = {}
     for target, version in versions.items():
-        keys[target] = build_crt.bind(modules, manifest, target, version['objects'], {})
+        keys[target], _ = build_crt.bind(modules, manifest, target, version['objects'], {})
     counts = {}
     for name, (blob, listing) in modules.items():
         code = read_object(blob)[0][build_crt.code_section(name)]['data']
         text = listing.read_text()
-        if name in ('dosinite', 'emu387'):
+        if name in ('dosinite', 'emu387', 'chipd32'):
             # Initialized DATA precedes the last switch to the CODE segment.
             text = text[text.rindex('segment _TEXT'):]
         counts[name] = listing_counts(text, len(code), fill_alignment=name in ('__stos', 'emu387'),

@@ -30,8 +30,9 @@ class RuntimeTests(unittest.TestCase):
         for target, version in self.versions.items():
             objects = version['objects']
             replacements = {}
-            keys = crt.bind(self.modules, self.manifest, target, objects, replacements)
+            keys, storage = crt.bind(self.modules, self.manifest, target, objects, replacements)
             self.assertEqual(len(keys), len(crt.SOURCES))
+            self.assertEqual([s.name for s in storage], ['chipd32 DATA32'])
             for name, source in crt.SOURCES.items():
                 with self.subTest(target=target, member=name):
                     row, = lookup(name)['omf_targets'][target]
@@ -61,6 +62,45 @@ class RuntimeTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'set386 OMF'):
                     crt.bind(self.modules, self.manifest, 'update', self.versions['update']['objects'], {})
 
+    def test_division_table_is_linked_from_the_assembled_member(self):
+        for target, version in self.versions.items():
+            objects = version['objects']
+            row = crt.placement(self.manifest, target, 'chipd32')
+            code_start = row['address'] - objects[row['object'] - 1][1]
+            _, (span,) = crt.bind(self.modules, self.manifest, target, objects, {})
+            self.assertEqual(len(span.payload), 284)
+            self.assertEqual([r[0] for r in span.fixups], list(range(28, 284, 4)))
+            for site, kind, flags, obj, address in span.fixups:
+                self.assertEqual((kind, flags, obj), (7, 16, row['object']))
+                self.assertTrue(code_start <= address < code_start + row['size'])
+                self.assertEqual(span.payload[site:site + 4], address.to_bytes(4, 'little'))
+            end = (sum(o[4] for o in objects) - 1) * build_epb.PAGE + version['lastPage']
+            stored = build_epb.initialized_tail(span, end)
+            self.assertEqual(stored.payload + b'\0', span.payload)
+            self.assertEqual(stored.fixups, span.fixups)
+            with self.assertRaisesRegex(ValueError, 'final LE page'):
+                build_epb.initialized_tail(replace(span, payload=stored.payload + b'\1'), end)
+            with self.assertRaisesRegex(ValueError, 'final LE page'):
+                build_epb.initialized_tail(span, end - 1)
+
+    def test_division_private_names_visibility_and_operand_order_are_checked(self):
+        blob, listing = self.modules['chipd32']
+        original = crt.inspect_module(blob)
+        (sections, labels, externals, fixups), publics, layout = original
+        identity = crt.division_identity(original, listing)
+        self.assertEqual(len(identity[1]) - len(publics), 3)
+        self.assertEqual(len(fixups), 71)
+        # NASM emits the 64 DATA32 fields after all seven CODE fields.
+        changed = [*fixups[:-2], fixups[-1], fixups[-2]]
+        altered = (sections, labels, externals, changed), publics, layout
+        self.assertNotEqual(crt.division_identity(altered, listing), identity)
+        self.assertNotEqual(crt.division_identity((original[0], publics[1:], layout), listing), identity)
+        with TemporaryDirectory() as tmp:
+            bad = Path(tmp) / 'wrong.lst'
+            bad.write_text(listing.read_text().replace('__fdivp_sti_st:', 'unrelated:'))
+            with self.assertRaisesRegex(ValueError, 'private procedure'):
+                crt.division_identity(original, bad)
+
     def test_exclude_decimal_powers_and_skipped_fill_gap(self):
         with patch.object(crt, 'assemble', return_value=self.modules):
             _, counts = coverage.runtime_audit(None, None, self.manifest, self.versions)
@@ -69,7 +109,8 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(counts['intxa386'], {'assembly': 990})
         self.assertEqual(counts['emu387'], {'assembly': 11136, 'data_or_padding': 1702})
         self.assertEqual(counts['dosinite'], {'assembly': 603})
-        self.assertEqual(sum(c['assembly'] for c in counts.values()), 14359)
+        self.assertEqual(counts['chipd32'], {'assembly': 1820})
+        self.assertEqual(sum(c['assembly'] for c in counts.values()), 16179)
 
     def test_emulator_operand_identity_keeps_frames_targets_and_order(self):
         blob, _ = self.modules['emu387']

@@ -11,17 +11,17 @@ The [README](../README.md#restoration) shows progress bars.
 | --- | ---: | ---: |
 | Measured CODE bytes | 643,225 | 632,339 |
 | Restored C instructions | 83,399 (12.966%) | 83,552 (13.213%) |
-| Standalone ASM | 335,394 (52.143%) | 324,353 (51.294%) |
+| Standalone ASM | 337,214 (52.426%) | 326,173 (51.582%) |
 | Audited inline ASM | 1,716 (0.267%) | 1,718 (0.272%) |
 | Unaudited mixed sections charged to ASM | 0 (0.000%) | 0 (0.000%) |
-| Total ASM | 337,110 (52.409%) | 326,071 (51.566%) |
+| Total ASM | 338,930 (52.692%) | 327,891 (51.854%) |
 | ASM to reconstruct | 316,745 (49.243%) | 305,706 (48.345%) |
-| ASM to keep | 20,365 (3.166%) | 20,365 (3.221%) |
-| Of which Watcom runtime ASM | 14,359 (2.232%) | 14,359 (2.271%) |
+| ASM to keep | 22,185 (3.449%) | 22,185 (3.508%) |
+| Of which Watcom runtime ASM | 16,179 (2.515%) | 16,179 (2.559%) |
 | Of which retained inline ASM | 260 (0.040%) | 260 (0.041%) |
-| Precompiled CODE | 222,716 (34.625%) | 222,716 (35.221%) |
-| WMAKE / WLINK instructions (overlapping) | 7,170 (1.115%) | 7,170 (1.134%) |
-| ASM as a share of source-owned instructions | 80.167% | 79.603% |
+| Precompiled CODE | 220,896 (34.342%) | 220,896 (34.933%) |
+| WMAKE / WLINK instructions (overlapping) | 9,043 (1.406%) | 9,043 (1.430%) |
+| ASM as a share of source-owned instructions | 80.253% | 79.693% |
 | Excluded table and padding bytes in audited sections | 9,501 | 9,344 |
 | Active placements | 197 | 198 |
 | Replaced historical sections | 154 | 155 |
@@ -34,7 +34,7 @@ The [README](../README.md#restoration) shows progress bars.
 | `Redneck-Rampage-RE/BUILD.LIB` | 119,771 | 119,771 |
 | `Redneck-Rampage-RE/mact/MACT386.LIB` | 13,256 | 13,256 |
 | `watcom-startup.obj` | 743 | 743 |
-| `watcom105-full/lib386/DOS/CLIB3R.LIB` | 5,079 | 5,079 |
+| `watcom105-full/lib386/DOS/CLIB3R.LIB` | 3,259 | 3,259 |
 | `watcom105-full/lib386/MATH387R.LIB` | 708 | 708 |
 | `watcom110c/lib386/math387r.lib` | 118 | 118 |
 

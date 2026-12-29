@@ -158,7 +158,10 @@ def verify_image(stage, image, controls, reloc):
         sections, _, _, operands = module
         bindings = {**exports, **private[name]}
         for fixup in operands:
-            check(fixup.segment == 1, 'Unhandled relocated data in ' + name)
+            check(0 < fixup.segment < len(sections) and
+                  sections[fixup.segment]['cls'] in ('CODE', 'DATA') and
+                  fixup.offset + fixup.width <= len(sections[fixup.segment]['data']),
+                  'Invalid relocated section or field in ' + name)
             method, index = fixup.target
             if method == 0:
                 seg, _, obj, offset, _ = layout[name][index - 1]
@@ -171,18 +174,17 @@ def verify_image(stage, image, controls, reloc):
                   (i != 1 and cls in ('DATA', 'BSS') and obj == 2), 'Unexpected segment owner')
             check(occupied[obj].isdisjoint(range(offset, offset + size)), 'Overlapping segments')
             occupied[obj].update(range(offset, offset + size))
-            if i == 1:
-                # Evaluate the qualified object at the observed map address,
-                # independently of the production address/relocation inventories.
+            if cls == 'BSS':
+                data = sections[i]['data']
+                check(not any(data), 'Initialized BSS in ' + name)
+                bss += size
+            else:
+                # Evaluate CODE and initialized DATA at the observed map addresses.
+                # No production placements or relocation inventories are consulted.
                 base = objects[obj - 1][1]
                 row = dict(section=i, address=base + offset, size=size, object=obj, bindings=bindings)
                 data, sites = link_section(row, module, objects)
                 expected.extend((obj, site - base, *record) for site, record in sites.items())
-            else:
-                data = sections[i]['data']
-                if cls == 'BSS':
-                    check(not any(data), 'Initialized BSS in ' + name)
-                    bss += size
             check(data == payloads[obj][offset:offset+size], f'{image} differs at {name}:{seg}')
     actual = [(r['object'], r['object_offset'], r['source_type'], r['flags'],
                r['target']['object'], r['target']['offset']) for r in reloc.extract(blob, 'le')]
