@@ -474,14 +474,17 @@ Module: crt\cstrt386.obj(CSTRT386.ASM)
         native = conventional.expected_scope()["modules"]
         recipe = full["CRT/MAKEFILE"]
         self.assertIn("$(WASM) -zq -3r -fo=$@ $*.asm", recipe)
-        for member, body in conventional.WASM_SHARED.items():
+        for member, bodies in conventional.WASM_SHARED.items():
             file = "CRT/" + member.upper() + ".ASM"
-            shared = "CRT/" + body.upper()
-            self.assertEqual(base[shared], full[shared])
-            self.assertIn(f'%include "{body}"', base[file])
-            self.assertIn(f"include {body}", full[file])
-            deps = body + (" rtseg.inc" if member in ("inirt386", "stk386", "clockxib") else "")
-            self.assertIn(f"{member}.obj : {member}.asm {deps}", full["CRT/MAKEFILE"])
+            for body in bodies:
+                shared = "CRT/" + body.upper()
+                self.assertEqual(base[shared], full[shared])
+                self.assertIn(f'%include "{body}"', base[file])
+                self.assertIn(f"include {body}", full[file])
+            deps = " ".join(bodies)
+            if member in ("inirt386", "stk386", "clockxib"):
+                deps += " rtseg.inc"
+            self.assertIn(f"{member}.obj : {member}.asm {deps}", recipe.splitlines())
             self.assertIn(member, conventional.host_assembly(False))
             self.assertNotIn(member, conventional.host_assembly(True))
             self.assertTrue(native[member.upper()]["wmake"])
@@ -519,6 +522,19 @@ Module: crt\cstrt386.obj(CSTRT386.ASM)
                 with self.assertRaisesRegex(ValueError, "complete runtime member"):
                     conventional.qualify_runtime(name, obj, bytes(renamed), wasm=True)
 
+    def test_wasm_preserves_dosinite_gate_selector_record(self):
+        path = conventional.INPUTS / "watcom/LIB386/MATH387R.LIB"
+        obj = dict(link_libraries.members(path.read_bytes()))["dosinite"]
+        # The library marks MOV CX, CS as data. Dropping this comment
+        # leaves the code, declarations and ordered relocations unchanged.
+        marker = bytes.fromhex("88 09 00 80 fd 73 01 0a 01 0d 01")
+        self.assertEqual(obj.count(marker), 1)
+        start = obj.index(marker)
+        stripped = obj[:start] + obj[start + len(marker) + 1:]
+        conventional.qualify_runtime("dosinite", obj, stripped, wasm=False)
+        with self.assertRaisesRegex(ValueError, "WASM dosinite"):
+            conventional.qualify_runtime("dosinite", obj, stripped, wasm=True)
+
     def test_runtime_assembly_credit_follows_the_actual_producer(self):
         sources = conventional.sources()
         native = conventional.expected_scope()["modules"]
@@ -527,6 +543,11 @@ Module: crt\cstrt386.obj(CSTRT386.ASM)
             self.assertIn("CRT/" + name + ".ASM", sources)
             self.assertNotIn("CRT/" + name + ".C", sources)
             self.assertEqual(native[name]["wmake"], member in conventional.WASM_RUNTIME)
+        self.assertEqual(set(conventional.host_assembly(True)), {"386inite", "emu387"})
+        self.assertEqual(native["CHIPD32"], {"start": "0x892b8", "wmake": True,
+                                            "bytes": 1820, "sites": 7})
+        self.assertEqual(native["DOSINITE"], {"start": "0x759de", "wmake": True,
+                                             "bytes": 603, "sites": 36})
         self.assertTrue(native["DOSRET"]["wmake"])
         self.assertEqual(native["I64TS386"], {"start": "0x890f0", "wmake": True,
                                                "bytes": 278, "data_bytes": 176, "sites": 0})

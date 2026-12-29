@@ -294,6 +294,12 @@ receive no code credit. NASM keeps the three internal procedures private.
 The verifier follows the near calls from the public entries and checks
 their targets against the archive's local labels.
 
+The [WASM source](../conventional/chipd32.asm), [division check](divmain.inc)
+and [register forms](divreg.inc) adapt [EPB-RE at 8ecc9114](https://github.com/fgsfds/EPB-RE/tree/8ecc911437032014cbb051710d7e9fad980028ad/src/runtime),
+which in turn used Deer-RE at `74c20855`. Deer declares `DGROUP` before
+`DATA32` to keep the archive's name indices. WASM emits the three private
+procedure records and reproduces the entire 2,742-byte object.
+
 [Nonlocal jumps](stjmp386.inc) save the return address and the caller's
 post-return stack pointer separately. The handler sees the target stack
 before the switch. On return the helper checks the saved ES, FS and GS
@@ -566,12 +572,20 @@ compares the integer with decimal powers, and formats four digits per
 division by 10,000. Its address helper calls across 22 pairs of 32-bit words in the code segment. The verifier checks the sentinels and powers
 of ten at offset `0x114`. Only 278 of the 454 bytes are instructions.
 
-[Startup and shutdown](dosinite.asm) and [x87 truncation](fchop.inc)
+[Startup and shutdown](dosinite.inc) and [x87 truncation](fchop.inc)
 adapt `fpu_startup.asm` and `chp.asm` from
 [Fate-RE at 013e1470](https://github.com/fgsfds/Fate-RE/tree/013e1470d6ab0e11d2302f23df760d5a6316d065/src/runtime).
 The original Deer objects verify the extender state, vector operands,
 code, publics and all external symbol references. The other math sources
 were reconstructed from the Watcom 10.5 objects used by Deer.
+
+The [WASM wrapper](../conventional/dosinite.asm) declares the four
+external routines outside the data segment. The seven external variables
+use `DGROUP`. The archive marks the three-byte `mov cx, cs` at
+`_TEXT:010A` as data. The wrapper spells out that instruction to preserve
+the range record and the split between the two code records. NASM emits
+the mnemonic. Both paths count it as executed code. The 73 bytes of
+extender state are separate from the 603 code bytes.
 
 ## Software x87 emulator
 

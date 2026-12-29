@@ -45,11 +45,12 @@ RUNTIME_SUPPORT = tuple(n.upper() for n in runtime_layout.LINK_ONLY)
 RUNTIME_INPUTS = RUNTIME + RUNTIME_DATA + RUNTIME_SUPPORT
 # Keep the native and bundled paths on the same instruction bodies.
 WASM_SHARED = {
-    runtime_layout.STARTUP: "crtentry.inc", "memalloc": "memalloc.inc",
-    "inirt386": "inirt.inc", "stk386": "stk.inc",
-    **{name: name + ".inc" for name in (
+    runtime_layout.STARTUP: ("crtentry.inc",), "memalloc": ("memalloc.inc",),
+    "inirt386": ("inirt.inc",), "stk386": ("stk.inc",),
+    "chipd32": ("divmain.inc", "divreg.inc"),
+    **{name: (name + ".inc",) for name in (
         "__mtherr", "__stos", "amodf386", "chint386", "clockxib", "cmp386",
-        "drive386", "error386", "fchop", "fdfs386", "file386", "i64ts386",
+        "dosinite", "drive386", "error386", "fchop", "fdfs386", "file386", "i64ts386",
         "ini87386", "intxa386", "io386", "log387", "modf387", "set386", "stjmp386")},
 }
 WASM_RUNTIME = (*WASM_SHARED, *runtime_layout.DATA_ASSEMBLY, "crwd386", "seg386")
@@ -81,7 +82,8 @@ def sources(*, mact=True):
         if mact and name in WASM_RUNTIME:
             path = RECIPES / path.name
         src["CRT/" + path.name.upper()] = path.read_text(encoding="ascii")
-    for include in ("rtinit.inc", *WASM_SHARED.values()):
+    includes = [path for bodies in WASM_SHARED.values() for path in bodies]
+    for include in ("rtinit.inc", *includes):
         src["CRT/" + include.upper()] = (runtime_layout.SOURCE / include).read_text(encoding="ascii")
     for name, path in runtime_layout.HEADERS.items():
         src["CRT/" + name.upper()] = path.read_text(encoding="ascii")

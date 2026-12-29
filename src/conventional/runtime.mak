@@ -6,10 +6,10 @@ MATHFLAGS = $(COMMON) /fpi87
 !ifdef WASM
 WASMOBJS = cstrt386.obj memalloc.obj inirt386.obj stk386.obj _8087386.obj &
            __mtherr.obj __stos.obj amodf386.obj argcv386.obj chint386.obj &
-           chipvar.obj clockxib.obj cmp386.obj crwd386.obj drive386.obj environ.obj &
-           error386.obj fchop.obj fdfs386.obj file386.obj fltused.obj i64ts386.obj &
-           ini87386.obj intxa386.obj io386.obj log387.obj modf387.obj seg386.obj &
-           set386.obj stinit.obj stjmp386.obj
+           chipd32.obj chipvar.obj clockxib.obj cmp386.obj crwd386.obj dosinite.obj &
+           drive386.obj environ.obj error386.obj fchop.obj fdfs386.obj file386.obj &
+           fltused.obj i64ts386.obj ini87386.obj intxa386.obj io386.obj log387.obj &
+           modf387.obj seg386.obj set386.obj stinit.obj stjmp386.obj
 !else
 WASMOBJS =
 !endif
@@ -53,10 +53,12 @@ __stos.obj : __stos.asm __stos.inc
 amodf386.obj : amodf386.asm amodf386.inc
 argcv386.obj : argcv386.asm rtseg.inc
 chint386.obj : chint386.asm chint386.inc
+chipd32.obj : chipd32.asm divmain.inc divreg.inc
 chipvar.obj : chipvar.asm
 clockxib.obj : clockxib.asm clockxib.inc rtseg.inc
 cmp386.obj : cmp386.asm cmp386.inc
 crwd386.obj : crwd386.asm
+dosinite.obj : dosinite.asm dosinite.inc
 drive386.obj : drive386.asm drive386.inc
 environ.obj : environ.asm rtseg.inc
 error386.obj : error386.asm error386.inc

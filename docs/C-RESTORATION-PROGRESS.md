@@ -34,9 +34,9 @@ when the original archive supplies the comparison data.
 ### Native build
 
 The WMAKE / WLINK bar measures the [verified native link](CONVENTIONAL.md).
-It overlaps the source categories. WMAKE built 315,904 bytes (61.978%) in
-450 units. WLINK placed 329,475 bytes (64.640%) including
-13,571 bytes assembled separately with NASM. The linked ranges
+It overlaps the source categories. WMAKE built 318,327 bytes (62.453%) in
+452 units. WLINK placed 329,475 bytes (64.640%) including
+11,148 bytes assembled separately with NASM. The linked ranges
 cover 14,373 of 24,141 distinct relocation sites in code (59.538%).
 The same site crossing a page boundary counts once. The second copies
 of `fmemcpy` and `strcpy`, 168 bytes of game tables and delimiters, 2,092 bytes of

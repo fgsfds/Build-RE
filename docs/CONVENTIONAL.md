@@ -53,8 +53,8 @@ Keep the compiler installations outside version control.
 The [runtime makefile](../src/conventional/runtime.mak) uses the bundled
 10.5 compiler with the original small-model options. WMAKE builds the
 runtime C and WASM sources in a separate directory. Before WMAKE starts,
-NASM supplies the Pentium division and DOS emulator support and both
-EMU387 objects. Those four objects earn only WLINK credit. The [response file](../src/conventional/trial.rsp)
+NASM supplies the two EMU387 members, `386INITE` and `EMU387`. These
+objects earn only WLINK credit. The [response file](../src/conventional/trial.rsp)
 names each object explicitly. The MACT recipe selects either 10.0 GA or
 10.5 per module. Apogee uses 10.0b, the Gravis C sources use 10.5 and Build uses
 11.0. TASM assembles the mixer and GF1 modules under WMAKE. The complete
@@ -86,9 +86,9 @@ the priority-3 XI record. Its [checked division routines](../src/runtime/chipd32
 use seven references to `DATA32`. WLINK resolves all 64 pointers back
 into `_TEXT`. Only the code ranges count toward the progress bars.
 
-With the MACT kit, WMAKE uses Watcom 10.5 WASM to rebuild 31 complete
+With the MACT kit, WMAKE uses Watcom 10.5 WASM to rebuild 33 complete
 CLIB3R and MATH387R objects. Compare every byte of each object, including
-record order, private labels and the absolute selector marker. Only 24
+record order, private labels and the absolute selector marker. Only 26
 of the objects contain code. The other seven define data, callbacks or
 a symbol. Without this kit, NASM supplies the same routines on the host.
 Both paths earn WLINK credit. WMAKE credit requires the WASM build.
@@ -96,8 +96,8 @@ Both paths earn WLINK credit. WMAKE credit requires the WASM build.
 The [runtime recipes](../src/conventional/runtime.mak) list every include
 dependency. Pass only the target stem with the assembly extension to WASM.
 WMAKE expands `$<` to the whole prerequisite list on these rules.
-The two assemblers share 23 instruction bodies, including the following
-startup routines.
+The two assemblers share instruction templates for 25 members. These
+include the startup and floating-point routines below.
 
 | Member | Shared instructions | WASM source |
 | --- | --- | --- |
@@ -105,6 +105,8 @@ startup routines.
 | Heap allocation and coalescing | [memalloc.inc](../src/runtime/memalloc.inc) | [memalloc.asm](../src/conventional/memalloc.asm) |
 | Initialization and shutdown | [inirt.inc](../src/runtime/inirt.inc) | [inirt386.asm](../src/conventional/inirt386.asm) |
 | Stack checks | [stk.inc](../src/runtime/stk.inc) | [stk386.asm](../src/conventional/stk386.asm) |
+| Pentium FDIV | [divmain.inc](../src/runtime/divmain.inc), [divreg.inc](../src/runtime/divreg.inc) | [chipd32.asm](../src/conventional/chipd32.asm) |
+| DOS x87 support | [dosinite.inc](../src/runtime/dosinite.inc) | [dosinite.asm](../src/conventional/dosinite.asm) |
 
 The trial checks that WLINK starts the image at `_cstart_`, verifies
 the 16-byte `BEGTEXT` segment separately and counts the three-byte trap with

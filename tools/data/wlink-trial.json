@@ -2215,7 +2215,7 @@
       "start": "0x759de",
       "bytes": 603,
       "sites": 36,
-      "wmake": false
+      "wmake": true
     },
     "CHK8087": {
       "start": "0x75c39",
@@ -2488,7 +2488,7 @@
       "start": "0x892b8",
       "bytes": 1820,
       "sites": 7,
-      "wmake": false
+      "wmake": true
     },
     "LEADZERO": {
       "start": "0x899d4",
@@ -2741,6 +2741,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "d2e4adbc9de1fb593c2b0470227894fe1ebe373abe28b7274db6821e5e6d79d0",
-  "trial_sha256": "729c027890313d7a3cd73c9243b51e0fbf989699ab606226c9b3c91534d26e4d"
+  "sources_sha256": "bcb7df28268347aee87c3f9d221d00e4d62dbd102cc67b48a84e3e9df05f9ce4",
+  "trial_sha256": "ce419d3d7fac39aa0185d6c9c42cadcf13b508b48b378d5d752046fceda40552"
 }

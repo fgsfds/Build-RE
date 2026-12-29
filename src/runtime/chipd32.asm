@@ -1,3 +1,4 @@
+; Shared with EPB-RE 8ecc9114, based on Deer-RE 74c20855.
 ; Watcom CLIB3R, CHIPD32. Checked x87 division for the Pentium FDIV erratum.
 ; Recover the operands at extended precision, test the divisor and scale
 ; both operands by the same factor when the lookup index is affected.
@@ -31,6 +32,10 @@ dispatch:
 %endrep
 
 segment _TEXT
+; Operand spelling shared with the Watcom assembler.
+%define ptr
+%define tbyte tword
+%define st(n) st %+ n
 ; Each extended operand occupies a 12-byte slot. The CALL to the
 ; common routine pushes another four bytes below this frame.
 frame_size equ 44
@@ -60,79 +65,7 @@ working_cw equ 32
 %endmacro
 
 fdiv_main_routine:
-    fld tword [esp + 4 + dividend]
-    fld tword [esp + 4 + divisor]
-.check:
-    mov eax, [esp + 4 + divisor + 4]
-    add eax, eax
-    jnc near .not_normal
-    xor eax, 0x0e000000
-    test eax, 0x0e000000
-    jz short .lookup
-    fdivp st1, st0
-    ret
-.lookup:
-    shr eax, 28
-    cmp byte [bad_divisors + eax], 0
-    jne short .candidate
-    fdivp st1, st0
-    ret
-.candidate:
-    mov eax, [esp + 4 + divisor + 8]
-    and eax, 0x7fff
-    jz short .plain
-    cmp eax, 0x7fff
-    je short .plain
-    extended_precision
-    mov eax, [esp + 4 + dividend + 8]
-    and eax, 0x7fff
-    cmp eax, 1
-    je short .small_dividend
-    scaled_divide scale_down
-.small_dividend:
-    scaled_divide scale_up
-
-.not_normal:
-    mov eax, [esp + 4 + divisor]
-    or eax, [esp + 4 + divisor + 4]
-    jnz short .nonzero
-.plain:
-    fdivp st1, st0
-    ret
-.nonzero:
-    mov eax, [esp + 4 + divisor + 8]
-    and eax, 0x7fff
-    jnz short .plain
-    extended_precision
-    mov eax, [esp + 4 + dividend + 8]
-    and eax, 0x7fff
-    jz short .zero_exponent
-    cmp eax, 0x7fff
-    je short .restore
-    mov eax, [esp + 4 + dividend + 4]
-    add eax, eax
-    jnc short .restore
-    jmp short .normalize
-.zero_exponent:
-    mov eax, [esp + 4 + dividend + 4]
-    add eax, eax
-    jc short .restore
-.normalize:
-    ; Probe a normalized copy. Keep the original divisor on the x87 stack.
-    fxch st1
-    fstp st0
-    fld st0
-    fmul dword [normalize]
-    fstp tword [esp + 4 + divisor]
-    fld tword [esp + 4 + dividend]
-    fxch st1
-    fwait
-    fldcw [esp + saved_cw]
-    jmp near .check
-.restore:
-    fldcw [esp + saved_cw]
-    fdivp st1, st0
-    ret
+    %include "divmain.inc"
 
 __fdiv_fpr:
     sub esp, frame_size
@@ -181,64 +114,13 @@ reverse_pop_0:
 %endif
 %endmacro
 
+%macro form_label 1
+%1 %+ _ %+ reg_index:
+%endmacro
+
 %macro register_forms 1
-div_top_%1:
-    fstp tword [esp + dividend]
-    exchange %1
-    fld st0
-    fstp tword [esp + divisor]
-    fstp tword [esp + saved_reg]
-    call fdiv_main_routine
-    exchange %1
-    fld tword [esp + saved_reg]
-    fxch st%1
-    finish
-invalid_a_%1:
-    invalid_form
-reverse_top_%1:
-    fstp tword [esp + divisor]
-    exchange %1
-    fstp tword [esp + dividend]
-    call fdiv_main_routine
-    exchange %1
-    fld tword [esp + dividend]
-    fxch st%1
-    finish
-invalid_b_%1:
-    invalid_form
-div_reg_%1:
-    fxch st%1
-    fstp tword [esp + dividend]
-    exchange %1
-    fld st0
-    fstp tword [esp + divisor]
-    fstp tword [esp + saved_reg]
-    call fdiv_main_routine
-    exchange %1
-    fld tword [esp + saved_reg]
-    finish
-div_pop_%1:
-    fstp tword [esp + divisor]
-    exchange %1
-    fstp tword [esp + dividend]
-    call fdiv_main_routine
-    exchange %1
-    finish
-reverse_reg_%1:
-    fstp tword [esp + dividend]
-    exchange %1
-    fstp tword [esp + divisor]
-    call fdiv_main_routine
-    exchange %1
-    fld tword [esp + dividend]
-    finish
-reverse_pop_%1:
-    fstp tword [esp + dividend]
-    exchange %1
-    fstp tword [esp + divisor]
-    call fdiv_main_routine
-    exchange %1
-    finish
+    %assign reg_index %1
+    %include "divreg.inc"
 %endmacro
 
 %assign i 1
