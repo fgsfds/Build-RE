@@ -20,6 +20,8 @@ The [unit registry](../tools/data/restoration-units.json) selects complete C
 replacements independently for each release.
 The [rasterizer](BUILD-SOURCE-REFERENCES.md#writable-rasterizer) builds
 directly with NASM in OMF mode and uses the existing section bindings.
+The [Watcom runtime sources](#watcom-runtime-sources) also produce complete
+OMF modules. Pinned versions of those members serve as comparison inputs.
 
 - [versions.json](../tools/inputs/versions.json) pins executable hashes, object layouts,
   entry points, and startup bindings.
@@ -42,6 +44,30 @@ directly with NASM in OMF mode and uses the existing section bindings.
   and its [BSD 2-Clause license](../tools/inputs/nasm/LICENSE).
 - [tools/inputs.sha256](../tools/inputs.sha256) pins NASM, WCC386, W32RUN
   and DOSBox Staging. The build checks these tools before use.
+
+### Watcom runtime sources
+
+The [runtime assembly list](../tools/build_crt.py) selects whole members of
+Watcom 10.5 CLIB3R and MATH387R. Their NASM wrappers and instruction
+includes come from [Deer-RE at f92aad4](https://github.com/fgsfds/Deer-RE/tree/f92aad47fa2489e12c03c1bb4b8cfbe80e80130b/src/runtime),
+including the Fate-RE fill, DOS and initializer routines credited there.
+EPB declares DGROUP even for empty data segments. Both releases check
+segment attributes, group membership and order, contents, public and local
+entries, external names and ordered typed fixups before linking from source.
+
+The assembly preserves the runtime's multi-entry register contracts.
+The fill routines share a pattern in EDX, the interrupt dispatchers index
+three-byte vector slots and the initializer walks the XI and YI boundaries.
+The math helpers use register pairs, x87 state or multiple Fortran and C
+entries. The six bytes between fill routines and the 176 bytes of decimal
+constants are outside the instruction counts. The NOP after INT3 executes
+when that handler returns.
+
+[Character sets](../src/runtime/rtbits.c) use Deer's C implementation and
+the original eight-byte CONST2 table. Both [strpbrk](../src/runtime/rtpbrk.c)
+and [strtok](../src/runtime/strtok.c) import its two symbols directly.
+WCC386 10.5 with the same small-model register flags reproduces the
+original target frames as well as the instructions.
 
 ## LE layout
 

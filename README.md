@@ -22,20 +22,20 @@ the build before C restoration.
 
 | Measure | Retail 1.0 | Update |
 | --- | ---: | ---: |
-| Restored C | **7.313%** `█▊░░░░░░░░░░░░░░░░░░░░░░` | **7.438%** `█▊░░░░░░░░░░░░░░░░░░░░░░` |
-| ASM to reconstruct | **49.186%** `███████████▊░░░░░░░░░░░░` | **48.317%** `███████████▋░░░░░░░░░░░░` |
-| ASM to keep | **0.929%** `▎░░░░░░░░░░░░░░░░░░░░░░░` | **0.945%** `▎░░░░░░░░░░░░░░░░░░░░░░░` |
+| Restored C | **7.315%** `█▊░░░░░░░░░░░░░░░░░░░░░░` | **7.440%** `█▊░░░░░░░░░░░░░░░░░░░░░░` |
+| ASM to reconstruct | **49.200%** `███████████▊░░░░░░░░░░░░` | **48.331%** `███████████▋░░░░░░░░░░░░` |
+| ASM to keep | **1.306%** `▍░░░░░░░░░░░░░░░░░░░░░░░` | **1.328%** `▍░░░░░░░░░░░░░░░░░░░░░░░` |
 | WMAKE / WLINK | **0.000%** `░░░░░░░░░░░░░░░░░░░░░░░░` | **0.000%** `░░░░░░░░░░░░░░░░░░░░░░░░` |
-| Precompiled libraries | **42.572%** `██████████▎░░░░░░░░░░░░░` | **43.300%** `██████████▍░░░░░░░░░░░░░` |
+| Precompiled libraries | **42.179%** `██████████▏░░░░░░░░░░░░░` | **42.901%** `██████████▎░░░░░░░░░░░░░` |
 
 <!-- code-attribution:end -->
 
 Each column uses that release's measured CODE bytes. **Restored C** counts
 compiler-generated instructions. Assembly includes standalone and inline
 instructions. **ASM to keep** covers the [hardware routines](src/hardware.asm),
-the [Build rasterizer](src/build/raster.asm) and audited inline helpers in
-the cache and network modules. Unreplaced library and startup code counts
-only as **Precompiled libraries**.
+the [Build rasterizer](src/build/raster.asm), [Watcom assembly](docs/reconstruction.md#watcom-runtime-sources)
+and audited inline helpers in the cache and network modules. Unreplaced
+library and startup code counts only as **Precompiled libraries**.
 
 **WMAKE / WLINK** tracks independently built and linked code. It overlaps
 the source categories. The [current build](docs/reconstruction.md#build-inputs)

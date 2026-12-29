@@ -179,7 +179,10 @@ Its repeated XCHG and NOP alignment sequences and skipped jump padding are
 excluded. The single NOP in the horizontal loop executes. Include only
 validated sites of the named Build helpers in `RETAINED_INLINE` for the
 cache and network modules. They remain inline assembly in the source counts.
-Charge every other standalone and inline byte to reconstruction pending review.
+Keep the [verified Watcom assembly](reconstruction.md#watcom-runtime-sources)
+for its original machine contracts. Recheck complete segment layout and fixups
+when adapting a runtime include. Charge all remaining standalone and inline
+instructions to reconstruction pending review.
 Precompiled CODE stays out of both assembly rows and C.
 
 ## Useful compiler rules

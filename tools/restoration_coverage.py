@@ -9,6 +9,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+import build_crt
 import build_epb
 import build_raster
 from c_restoration import registrations, select_section, select_omf_section, instruction_count
@@ -30,7 +31,7 @@ RETAINED_INLINE = {
 }
 
 
-def listing_counts(text, size, *, raster=False):
+def listing_counts(text, size, *, raster=False, fill_alignment=False):
     rows = []
     for line in text.splitlines():
         match = re.match(r'^\s*\d+ ([0-9A-F]{8}) ', line)
@@ -54,6 +55,8 @@ def listing_counts(text, size, *, raster=False):
         instruction_db = opcode == 'db' and re.match(
             r'^(?:mov|lea|cmp|test|add|sub|xor|and|or|jmp|call|push|pop|nop|f[a-z]+)\b', comment.strip(), re.I)
         category = 'assembly' if opcode not in DATA or instruction_db else 'data_or_padding'
+        if fill_alignment and opcode == 'nop' and comment.strip() == 'alignment':
+            category = 'data_or_padding'
         if raster:
             # NASM lists the expanded rr macro as one register instruction.
             # All TIMES forms in this module are alignment or jump padding.
@@ -119,6 +122,18 @@ def raster_audit(nasm, scratch, manifest, versions):
     return keys, parts
 
 
+def runtime_audit(nasm, scratch, manifest, versions):
+    modules = build_crt.assemble(nasm, scratch)
+    keys = {}
+    for target, version in versions.items():
+        keys[target] = build_crt.bind(modules, manifest, target, version['objects'], {})
+    counts = {}
+    for name, (blob, listing) in modules.items():
+        code = read_object(blob)[0][1]['data']
+        counts[name] = listing_counts(listing.read_text(), len(code), fill_alignment=name == '__stos')
+    return keys, counts
+
+
 def audit(build=None):
     build = Path(build) if build is not None else ROOT/'work/restoration-build'
     runtime=json.loads((TOOLS/'inputs/runtime-layout.json').read_text())
@@ -130,6 +145,7 @@ def audit(build=None):
     with TemporaryDirectory(prefix='epb-attribution-') as directory:
         scratch=Path(directory)
         raster_keys, raster = raster_audit(nasm, scratch, manifest, versions)
+        runtime_keys, runtime_counts = runtime_audit(nasm, scratch, manifest, versions)
         for target,version in versions.items():
             counts=Counter(); replacements={}; omf_replacements={}; omf_c_bytes=0
             precompiled=Counter()
@@ -168,6 +184,12 @@ def audit(build=None):
                         raise ValueError('Duplicate rasterizer replacement')
                     counts.update(raster)
                     continue
+                member = runtime_keys[target].get(omf_key(row))
+                if member:
+                    if omf_key(row) in omf_replacements:
+                        raise ValueError('Duplicate runtime replacement for ' + member)
+                    counts.update(runtime_counts[member])
+                    continue
                 entry=manifest['inputs'][row['sha256']]
                 path=TOOLS/'inputs/omf'/entry['file']
                 if path not in modules:
@@ -199,6 +221,8 @@ def audit(build=None):
             precompiled['watcom-startup.obj']=sum(len(s.payload) for s in build_epb.link_startup(version))
             counts['opaque_code']=sum(precompiled.values())
             breakdown[target] = {'hardware': dict(hardware), 'raster': dict(raster),
+                                 'runtime_assembly': {name: parts['assembly']
+                                                      for name, parts in runtime_counts.items()},
                                  'retained_inline': dict(sorted(retained_inline.items())),
                                  'precompiled': dict(sorted(precompiled.items()))}
             assembly=counts['assembly']+counts['inline_or_mixed_upper_bound']+counts['authored_inline_assembly']

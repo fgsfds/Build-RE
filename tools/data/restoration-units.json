@@ -2127,6 +2127,7 @@
   {
     "source": "runtime/rtbits",
     "name": "rtbits",
+    "flags": "/4r /s /or /ms /r /zp1 /5r /bt=dos",
     "targets": {
       "retail-1.0": {
         "omf": {
@@ -2136,11 +2137,15 @@
         "address": 687181,
         "section": 1,
         "bindings": {
-          "fill_memory_": [
+          "memset_": [
             1,
             604928
           ],
-          "_bit_masks": [
+          "__Bits": [
+            3,
+            31560
+          ],
+          "@segment:CONST2": [
             3,
             31560
           ]
@@ -2150,6 +2155,12 @@
             0,
             62
           ]
+        ],
+        "data_sections": [
+          {
+            "section": 3,
+            "omf_section": 3
+          }
         ]
       },
       "update": {
@@ -2160,11 +2171,15 @@
         "address": 676109,
         "section": 1,
         "bindings": {
-          "fill_memory_": [
+          "memset_": [
             1,
             593856
           ],
-          "_bit_masks": [
+          "__Bits": [
+            3,
+            31596
+          ],
+          "@segment:CONST2": [
             3,
             31596
           ]
@@ -2174,6 +2189,12 @@
             0,
             62
           ]
+        ],
+        "data_sections": [
+          {
+            "section": 3,
+            "omf_section": 3
+          }
         ]
       }
     }
@@ -2181,6 +2202,7 @@
   {
     "source": "runtime/rtpbrk",
     "name": "rtpbrk",
+    "flags": "/4r /s /or /ms /r /zp1 /5r /bt=dos",
     "targets": {
       "retail-1.0": {
         "omf": {
@@ -2190,11 +2212,11 @@
         "address": 673592,
         "section": 1,
         "bindings": {
-          "build_character_set_": [
+          "__setbits_": [
             1,
             621645
           ],
-          "_bit_masks": [
+          "__Bits": [
             3,
             31560
           ]
@@ -2214,11 +2236,11 @@
         "address": 662520,
         "section": 1,
         "bindings": {
-          "build_character_set_": [
+          "__setbits_": [
             1,
             610573
           ],
-          "_bit_masks": [
+          "__Bits": [
             3,
             31596
           ]

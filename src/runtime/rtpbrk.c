@@ -1,28 +1,26 @@
-/* Complete pinned CRT CODE section; no authored instructions. */
-extern void build_character_set(unsigned char *, const unsigned char *);
-#pragma aux build_character_set modify exact [eax edx];
-extern const unsigned char bit_masks[8];
-extern unsigned char al_byte(unsigned char);
-#pragma aux al_byte = parm [al] value [al] modify exact [];
-extern int edx_int(int);
-#pragma aux edx_int = parm [edx] value [edx] modify exact [];
-extern int eax_int(int);
-#pragma aux eax_int = parm [eax] value [eax] modify exact [];
-char *find_any(const unsigned char *text, const unsigned char *accept) {
-    unsigned char bits[32], byte;
-    int index, word, mask, mask_index;
-    build_character_set(bits,accept);
+/* The two scanners share __setbits and the CRT's CONST2 mask table. */
+extern void __setbits(unsigned char *, const unsigned char *);
+#pragma aux __setbits modify exact [eax edx];
+
+/* The mask is widened in EAX before TEST. No instructions in this pragma. */
+extern int mask_in_eax(int);
+#pragma aux mask_in_eax = parm [eax] value [eax] modify exact [];
+extern const unsigned char _Bits[8];
+
+char *strpbrk(const char *text, const char *accept)
+{
+    unsigned char bits[32], ch;
+    int entry;
+
+    __setbits(bits, (const unsigned char *)accept);
     goto check;
-next:
-    index = edx_int(byte) >> 3;
-    word = edx_int(bits[index]);
-    byte = al_byte(byte & 7);
-    mask_index = eax_int(byte);
-    mask = eax_int(al_byte(bit_masks[mask_index]));
-    if (word & mask) return (char *)text;
-    ++text;
+    do {
+        entry = bits[ch >> 3];
+        if (entry & mask_in_eax(_Bits[ch & 7]))
+            return (char *)text;
+        ++text;
 check:
-    byte = al_byte(*text);
-    if (byte) goto next;
+        ch = (unsigned char)*text;
+    } while (ch);
     return 0;
 }

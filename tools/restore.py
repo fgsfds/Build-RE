@@ -7,6 +7,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+import build_crt
 import build_epb
 import build_raster
 from c_restoration import registrations, bind_payload, select_section, omf_original
@@ -37,6 +38,10 @@ def context_record(name, details, units, runtime, manifest):
         matches = [dict(section, source_path='src/' + section['source'] + '.asm')
                    for section in sections if name == section['source']]
         omf_matches = []
+        for member, source in build_crt.SOURCES.items():
+            if name in (member, member + '.asm', 'runtime/' + member, source):
+                row = build_crt.placement(manifest, target, member)
+                omf_matches.append(dict(row, source_path=source, input=manifest['inputs'][row['sha256']]))
         if name in ('raster', 'build/raster', 'a.asm', build_raster.SOURCE):
             row = build_raster.placement(manifest, target)
             omf_matches.append(dict(row, source_path=build_raster.SOURCE,

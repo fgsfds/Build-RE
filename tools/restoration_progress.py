@@ -27,7 +27,8 @@ def measures(counts, breakdown):
     mixed = counts.get('inline_or_mixed_upper_bound', 0)
     assembly = standalone + inline + mixed
     opaque = counts['opaque_code']
-    retained = (breakdown['hardware']['assembly'], breakdown.get('raster', {}).get('assembly', 0))
+    retained = (breakdown['hardware']['assembly'], breakdown.get('raster', {}).get('assembly', 0),
+                *breakdown.get('runtime_assembly', {}).values())
     helpers = breakdown.get('retained_inline', {})
     keep = sum(retained) + sum(helpers.values())
     if (min(counts['c'], standalone, inline, mixed, opaque, *retained, *helpers.values()) < 0
@@ -101,6 +102,7 @@ def detail_tables(report, build):
             'Total ASM': share(assembly),
             'ASM to reconstruct': share(values['ASM to reconstruct']),
             'ASM to keep': share(values['ASM to keep']),
+            'Of which Watcom runtime ASM': share(sum(detail.get('runtime_assembly', {}).values())),
             'Of which retained inline ASM': share(sum(detail.get('retained_inline', {}).values())),
             'Precompiled CODE': share(c['opaque_code']),
             'ASM as a share of source-owned instructions': f"{assembly / c['source_owned_instruction_bytes']:.3%}",

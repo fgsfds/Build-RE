@@ -10,6 +10,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+import build_crt
 import build_raster
 from le import PAGE, Span, loader, pack_relocation_pages
 from link_omf import INPUTS, link_inputs, link_startup
@@ -170,10 +171,12 @@ def main():
     outputs = {}
     with TemporaryDirectory(prefix="epb-re-") as directory:
         raster, _ = build_raster.assemble(nasm, Path(directory))
+        runtime_modules = build_crt.assemble(nasm, Path(directory))
         for target, version in versions.items():
             try:
                 compiled = replacements(target, runtime[target], version["objects"], args.c_build, manifest)
                 build_raster.bind(raster, manifest, target, version["objects"], compiled)
+                build_crt.bind(runtime_modules, manifest, target, version["objects"], compiled)
                 outputs[target] = build(
                     nasm, Path(directory), target, version, runtime[target],
                     zero_fill[target], order[target], manifest, compiled,

@@ -37,11 +37,12 @@ def index(data, offset):
     return value, offset+1
 
 
-def read_object(blob, *, include_locals=False):
-    """Read global entries, optionally including LPUBDEF entries for C binding."""
+def read_object(blob, *, include_locals=False, with_layout=False):
+    """Optionally include LPUBDEF entries and the linker's SEGDEF/GRPDEF layout."""
     names = ['']
     segments = [None]
     publics = []
+    layout = []
     offset = 0
     metaware_386 = False
     while offset < len(blob):
@@ -72,6 +73,20 @@ def read_object(blob, *, include_locals=False):
             name, cursor = index(data, cursor)
             cls, cursor = index(data, cursor)
             segments.append(dict(name=names[name], cls=names[cls], data=bytearray(size)))
+            if with_layout:
+                overlay, cursor = index(data, cursor)
+                if data[0] >> 5 == 0 or cursor != len(data):
+                    raise ValueError('Unsupported OMF segment layout')
+                layout.append(('segment', data[0], names[overlay]))
+        elif with_layout and kind == 0x9a:
+            reader = Reader(data)
+            group = names[reader.index()]
+            members = []
+            while reader.pos < len(data):
+                if reader.number() != 0xff:
+                    raise ValueError('Unsupported OMF group member')
+                members.append(reader.index())
+            layout.append(('group', group, tuple(members)))
         elif kind in (0xa0, 0xa1, 0xa2, 0xa3):
             seg, cursor = index(data, 0)
             width = 4 if metaware_386 or kind & 1 else 2
@@ -97,4 +112,6 @@ def read_object(blob, *, include_locals=False):
                 type_index, cursor = index(data, cursor)
                 publics.append((seg, address, name))
         offset = end
+    if with_layout:
+        return segments, publics, layout
     return segments, publics
