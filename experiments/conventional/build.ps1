@@ -1030,6 +1030,14 @@ if ($graphicsTail) {
     $sources['experiments/conventional/fdfs386.asm'] = 'fdfs386.asm'
     $sources['experiments/conventional/grmath.asm'] = 'grmath.asm'
     $sources['experiments/conventional/rmath.lst'] = 'rmath.lst'
+    foreach ($part in 'cgapix', 'cgaspans', 'bitops', 'bitblit') {
+        $sources["src/runtime/$part.inc"] = "$part.inc"
+    }
+    $sources['src/runtime/graphics_bitmap_bits.c'] = 'gfxbits.c'
+    $sources['src/runtime/graphics_bitmap_masks.c'] = 'bmpmasks.c'
+    $sources['experiments/conventional/cgautils.asm'] = 'cgautils.asm'
+    $sources['experiments/conventional/bit.asm'] = 'bit.asm'
+    $sources['experiments/conventional/rtbits.lst'] = 'rtbits.lst'
     foreach ($unitName in 'fsi386', 'ifs386', 'fsfd386', 'dummyr') {
         $sources["experiments/conventional/$unitName.c"] = "$unitName.c"
     }
@@ -1356,7 +1364,10 @@ if ($isolated) {
             $members += 'setupdat', 'animdefs', 'ksqrt', 'getangle', 'mouse', 'vgapal', 'rtfmove', 'fronthst', 'grownear', 'sbrk386'
             $members += 'fmtsp', 'printfmt', 'prtf'
             if ($legacyLink) { $members += @(Read-ArchiveMembers 'rtgraph') }
-            if ($graphicsTail) { $members += @(Read-ArchiveMembers 'rmath') }
+            if ($graphicsTail) {
+                $members += @(Read-ArchiveMembers 'rtbits')
+                $members += @(Read-ArchiveMembers 'rmath')
+            }
             $objects = @($members | ForEach-Object { "$_.obj" })
         }
         if ($runtimeStartup) {
@@ -1375,7 +1386,7 @@ if ($isolated) {
                 'cstrt386' { 'cstrt386.asm' }
                 { $_ -in 'inirt386', 'find386', 'memalloc', 'argcv386', '_8087386',
                          'seg386', 'crwd386', 'stinit', 'environ', 'error386' } { "$object.asm" }
-                { $_ -in 'grmath', 'fdfs386' } { "$object.asm" }
+                { $_ -in 'grmath', 'fdfs386', 'cgautils', 'bit' } { "$object.asm" }
                 '386inite' { '386inite.asm' }
                 'fchop'    { 'fchop.asm' }
                 'dosinite' { 'dosinite.asm' }
@@ -1470,14 +1481,30 @@ $start.UseShellExecute = $false
 $start.CreateNoWindow = $true
 $start.EnvironmentVariables['SDL_VIDEODRIVER'] = 'dummy'
 $start.EnvironmentVariables['SDL_AUDIODRIVER'] = 'dummy'
-# Another build can start during staging. Only terminate our own timed-out process.
+$start.WindowStyle = [Diagnostics.ProcessWindowStyle]::Hidden
+# WMAKE stages are isolated. Serialize two launches from this checkout
+# and wait for a pending compiler run here, leaving sibling repos alone.
 $waiting = [Diagnostics.Stopwatch]::StartNew()
-while (Get-Process -Name 'DOSBox*' -ErrorAction SilentlyContinue) {
-    if ($waiting.Elapsed.TotalSeconds -ge 120) { throw 'Timed out waiting for DOSBox to exit.' }
-    Start-Sleep -Milliseconds 500
+$prefix = $root + [IO.Path]::DirectorySeparatorChar
+$lockFile = Join-Path $root 'work/wmake-dosbox.lock'
+$lock = $null
+while (!$lock) {
+    try {
+        $lock = [IO.File]::Open($lockFile, 'OpenOrCreate', 'ReadWrite', 'None')
+    } catch [IO.IOException] {
+        if (($_.Exception.HResult -band 0xffff) -ne 32 -or $waiting.Elapsed.TotalSeconds -ge 120) { throw }
+        Start-Sleep -Milliseconds 500
+    }
 }
-$process = [Diagnostics.Process]::Start($start)
+$process = $null
 try {
+    while (Get-Process -Name 'DOSBox*' -ErrorAction SilentlyContinue | Where-Object {
+        $_.Path -and $_.Path.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)
+    }) {
+        if ($waiting.Elapsed.TotalSeconds -ge 120) { throw 'Timed out waiting for DOSBox in this checkout.' }
+        Start-Sleep -Milliseconds 500
+    }
+    $process = [Diagnostics.Process]::Start($start)
     if (!$process.WaitForExit(120000)) {
         if (!$process.HasExited) { $process.Kill() }
         $process.WaitForExit()
@@ -1489,14 +1516,15 @@ try {
         throw "WMAKE failed. Inspect $stage\build.log"
     }
 } finally {
-    $process.Dispose()
+    if ($process) { $process.Dispose() }
+    $lock.Dispose()
 }
 $log = Join-Path $stage 'build.log'
 if (Select-String -LiteralPath $log -Pattern '^\s*(warning|(?:fatal )?error)[(!:]|[1-9][0-9]* (?:warnings?|errors?)\b') {
     throw "Reported tool diagnostic. Inspect $log"
 }
 if ($Tasm) {
-    $reports = if ($graphicsTail) { 3 } else { 1 }
+    $reports = if ($graphicsTail) { 5 } else { 1 }
     $assembly = Get-Content -LiteralPath $log
     foreach ($kind in 'Error', 'Warning') {
         if (@($assembly -match "^$kind messages:\s+None\s*$").Count -ne $reports) {
@@ -1547,7 +1575,7 @@ $required = switch ($Target) {
                 'hit100.obj', 'inside.obj', 'clipline.obj', 'clbox.obj', 'updsect.obj', 'getangle.obj' }
     'game'    { 'interp.obj', 'intdraw.obj' }
 }
-if ($graphicsTail) { $required += 'frontail.exe', 'frontail.map', 'graster.obj', 'rasdata.obj', 'rmath.lib' }
+if ($graphicsTail) { $required += 'frontail.exe', 'frontail.map', 'graster.obj', 'rasdata.obj', 'rmath.lib', 'rtbits.lib' }
 if ($SosLibrary) { $required += 'pcmsos.exe', 'pcmsos.map' }
 foreach ($name in $required) {
     if (!(Get-Item -LiteralPath (Join-Path $stage $name)).Length) { throw "Empty build output $name" }

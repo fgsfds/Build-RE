@@ -24,18 +24,19 @@ class CodeTableTests(unittest.TestCase):
         masks = bytes([255 >> i for i in range(8)] +
                       [256 - (128 >> i) for i in range(8)] +
                       [(2 << i) - 1 for i in range(8)])
-        public = (5, 0, '_bitmap_edge_masks')
+        public = (1, 0, '_bitmap_edge_masks')
         address = 0x73b48
         image = bytes(0x25600 + address) + masks
 
         def check(data=masks, symbol=public, extra=b'', fixups=(), pointers=None):
-            segments = [None] * 5 + [dict(name='_TEXT', cls='CODE', data=data), dict(data=extra)]
+            segments = [None, dict(name='_TEXT', cls='CODE', data=data), dict(data=extra)]
             with patch('verify_c_suite.read_object', return_value=(segments, [symbol])), \
                     patch('omf_fixups.read_fixups', return_value=fixups):
                 return verify_code_table('bmpmasks', b'obj', image, pointers or {})
 
         self.assertEqual(check(), masks)
-        for change in (dict(symbol=(5, 1, public[2])), dict(data=masks[:-1]), dict(data=masks[::-1]),
-                       dict(extra=b'x'), dict(fixups=[object()]), dict(pointers={address: 0x10000})):
+        for change in (dict(symbol=(1, 1, public[2])), dict(symbol=(5, 0, public[2])),
+                       dict(data=masks[:-1]), dict(data=masks[::-1]), dict(extra=b'x'),
+                       dict(fixups=[object()]), dict(pointers={address: 0x10000})):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 check(**change)

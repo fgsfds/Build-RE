@@ -12,7 +12,7 @@ class ObjectProvenance(TestCase):
 
         old = dict(spans=[row('first', '0'), row('other', '4')],
                    non_routine_code_spans=[row('first', '8')])
-        for change in ('none', 'add', 'table', 'merge', 'symbol'):
+        for change in ('none', 'add', 'table', 'merge', 'symbol', 'segment', 'offset'):
             with self.subTest(change=change):
                 new = deepcopy(old)
                 spans = new['spans']
@@ -22,6 +22,10 @@ class ObjectProvenance(TestCase):
                     spans[1]['object'] = 'first'
                 if change == 'table':
                     new['non_routine_code_spans'][0]['sha256'] = 'changed'
+                if change == 'segment':
+                    new['non_routine_code_spans'][0]['object_code_segment'] = 1
+                if change == 'offset':
+                    new['non_routine_code_spans'][0]['object_code_offset'] = 8
                 if change == 'symbol':
                     spans[0]['symbol'] = 'new_name'
                 for item in spans + new['non_routine_code_spans']:

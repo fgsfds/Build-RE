@@ -5427,7 +5427,7 @@ CODE_TABLES = {
                                          (160, '_x87_status_high_bytes'))),
     'packcols': ('graphics', 5, 0x71f5f, 4, ((0, '_packed_span_colors'),)),
     'gfplanes': ('graphics', 5, 0x7221b, 4, ((0, '_planar_color_pairs'),)),
-    'bmpmasks': ('graphics', 5, 0x73b48, 24, ((0, '_bitmap_edge_masks'),)),
+    'bmpmasks': ('graphics', 1, 0x73b48, 24, ((0, '_bitmap_edge_masks'),)),
 }
 
 

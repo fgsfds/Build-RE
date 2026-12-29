@@ -5,6 +5,14 @@
 ; Establish segment order before WLINK extracts the GRAPH library.
 graph_text SEGMENT BYTE PUBLIC USE32 'CODE'
 graph_text ENDS
+; The C mask table finishes GRAPH_TEXT. Keep the assembly callbacks
+; and C selectors together, then BitCopy, arithmetic and aligned raster.
+BITOPS_TEXT SEGMENT BYTE PUBLIC USE32 'CODE'
+BITOPS_TEXT ENDS
+BITCOPY_TEXT SEGMENT BYTE PUBLIC USE32 'CODE'
+BITCOPY_TEXT ENDS
+MATH_TEXT SEGMENT BYTE PUBLIC USE32 'CODE'
+MATH_TEXT ENDS
 
 RASTER_BSS SEGMENT DWORD PUBLIC USE32 'BSS'
 public _asm1

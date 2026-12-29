@@ -6,6 +6,7 @@ from pathlib import Path, PureWindowsPath
 import re
 
 import check_front_tail
+import check_graph_bits
 import check_graph_math
 import check_runtime_format
 import check_runtime_graphics
@@ -156,7 +157,9 @@ def verify(stage, rekit, reference, controls=None, *, crt=None, startup_control=
             'Wrong source-built graphics providers')
     require(not graph_control or key == LEGACY, '--compare-graph needs a 10.0a stage')
     require(not watcom95 or key == LEGACY, '--watcom95 needs a 10.0a GRAPH stage')
-    le = report(rekit, 'le-summary', image)
+    paired = raster_tail or (stage / 'frontail.exe').exists()
+    le = (check_front_tail.ordered_summary(stage, rekit, image) if paired
+          else report(rekit, 'le-summary', image))
     require(not le['issues'] and le['sha256'] == digest and
             (le['header_offset'], le['objects'], le['pages'], le['records'], le['unique_sites'],
              le['cross_page_sites']) == (header, 2, 17, records, records - 2, 2),
@@ -202,7 +205,7 @@ def verify(stage, rekit, reference, controls=None, *, crt=None, startup_control=
         graphics = check_runtime_graphics.verify(stage, rekit, reference, controls, digest,
                                                  control=graph_control, watcom95=watcom95)
     tail = None
-    if raster_tail or (stage / 'frontail.exe').exists():
+    if paired:
         require(key == LEGACY, 'The raster comparison needs a 10.0a stage')
         tail = check_front_tail.verify(stage, rekit, reference, le)
     return dict(sha256=digest, records=records, unique_sites=records - 2, signature=signature,
@@ -239,7 +242,8 @@ if __name__ == '__main__':
             runtime += check_runtime_graphics.MEMBERS
         extra = ()
         if results['raster_tail']:
-            extra = ('graster', 'rasdata', *(name for name, _ in check_graph_math.MEMBERS))
+            extra = ('graster', 'rasdata', *(name for name, _ in check_graph_math.MEMBERS),
+                     *(name for name, _ in check_graph_bits.MEMBERS))
         for unit in (*UNITS, *DIRECT, *DATA, 'fronthst', *extra, *(name for name, _ in runtime)):
             name = unit + '.obj'
             require((args.stage / name).read_bytes() == (args.repeat / name).read_bytes(), f'{name} changed')
@@ -252,6 +256,7 @@ if __name__ == '__main__':
         results['heap_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtheap.lib')
         if results['raster_tail']:
             results['arithmetic_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rmath.lib')
+            results['bitmap_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtbits.lib')
         if results['graphics']:
             results['graphics_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtgraph.lib')
     print(json.dumps(results, indent=2))

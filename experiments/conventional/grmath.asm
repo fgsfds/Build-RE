@@ -1,7 +1,7 @@
 ; TASM 3.1 uses the register-destination encoding throughout GRMATH.
 .386P
-GRAPH_TEXT SEGMENT BYTE PUBLIC USE32 'CODE'
-    ASSUME CS:GRAPH_TEXT
+MATH_TEXT SEGMENT BYTE PUBLIC USE32 'CODE'
+    ASSUME CS:MATH_TEXT
     EXTRN _GRF4UnderFlow:NEAR, _GRF4OverFlow:NEAR, _GRF4DivZero:NEAR
     PUBLIC _GR__FSS, _GR__FSA, _GR__FSM, _GR__FSD
 
@@ -22,5 +22,5 @@ adc_zero32 macro
 endm
 
     include grmath.inc
-GRAPH_TEXT ENDS
+MATH_TEXT ENDS
 END

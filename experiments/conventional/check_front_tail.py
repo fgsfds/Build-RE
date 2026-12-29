@@ -1,6 +1,7 @@
 """Verify the real GRAPH to A.ASM boundary in the optional paired front-end link."""
 import re
 
+import check_graph_bits
 import check_graph_math
 from check_raster import RASTER, check_raster_fields
 from verify import report, require
@@ -9,6 +10,25 @@ from verify import report, require
 IMAGE = 'bef41d465d89b9445a139edf1bc9374e8db0121be04e9d9bad123d6f1c74b3eb'
 # All three operands in the startup code denote the end of DGROUP's BSS.
 BSS_END = {0x4d21, 0x4d9e, 0x4dd2}
+
+
+def ordered_summary(stage, rekit, image):
+    # Only known stage inputs are read. The map establishes their encounter order.
+    files = ['setupdat.obj', 'front.lib', 'animdefs.obj', 'ksqrt.obj', 'getangle.obj', 'mouse.obj',
+             'vgapal.obj', 'rtfmove.obj', 'fronthst.obj', 'rtgraph.lib', 'rtstart.lib', 'rtheap.lib',
+             'rtprint.lib', 'lib386/dos/graph.lib', 'lib386/dos/clib3r.lib']
+    expected = 2189, 2187, 17, 2043
+    if image.name == 'frontail.exe':
+        files += ['graster.obj', 'rasdata.obj', 'rtbits.lib', 'rmath.lib']
+        expected = 2556, 2554, 18, 2393
+    summary = report(rekit, 'le-summary', image, '--wlink-map', image.with_suffix('.map'),
+                     '--wlink-100', *(stage / name for name in files))
+    order = summary['wlink_order']
+    require(order['model'] == '10.0' and order['match'] and not order['diagnostics']
+            and not order['encounter_order_differences'] and len(order['omf_sha256']) == len(files)
+            and (order['records'], order['omf_sites'], order['distinguishing_pages'],
+                 order['module_offset_differences']) == expected, 'Unexpected WLINK page order')
+    return summary
 
 
 def storage(rekit, stage, image, link):
@@ -53,7 +73,7 @@ def verify(stage, rekit, reference, front_le):
     require((stage / 'frontail.rsp').read_text('ascii').splitlines() ==
             ['system dos4g', 'name frontail.exe', 'option verbose', 'option map=frontail.map',
              '@frtunits.rsp', 'file rasdata.obj,graster.obj'], 'Unexpected raster link inputs')
-    le = report(rekit, 'le-summary', image)
+    le = ordered_summary(stage, rekit, image)
     require(not le['issues'] and le['sha256'] == IMAGE and
             (le['header_offset'], le['objects'], le['pages'], le['records'], le['unique_sites'],
              le['cross_page_sites']) == (10832, 2, 18, 2556, 2554, 2), 'Unexpected graphics tail image')
@@ -66,9 +86,16 @@ def verify(stage, rekit, reference, front_le):
     for (name, *_), module in zip(check_graph_math.UNITS, check_graph_math.NAMES, strict=True):
         index, = [i for i, row in enumerate(expected) if row.lower().endswith(rf'\graph.lib({name})')]
         expected[index] = f'rmath.lib({module})'
+    for name, replacements in check_graph_bits.SUBSTITUTIONS.items():
+        index, = [i for i, row in enumerate(expected) if row.lower().endswith(rf'\graph.lib({name})')]
+        expected[index:index + 1] = [f'rtbits.lib({module})' for module in replacements]
+    # WLINK resolves the mask import on the next library search. Its
+    # GRAPH_TEXT contribution precedes BITOPS_TEXT in the final layout.
+    expected.insert(expected.index('rmath.lib(dummyr)'), 'rtbits.lib(bmpmasks)')
     listing = link.read_text('ascii')
     require(modules.findall(listing) == expected, 'Front-end module selection or order changed')
     math = check_graph_math.verify(stage, rekit, reference, image, link, IMAGE)
+    bits = check_graph_bits.verify(stage, rekit, reference, image, link, le)
     start, end, providers = storage(rekit, stage, image, link)
     size, count, fields, _, demo = RASTER['raster']
     obj = stage / 'graster.obj'
@@ -102,10 +129,14 @@ def verify(stage, rekit, reference, front_le):
 
     code = re.findall(r'^(\w+)\s+CODE\s+0001:([\da-f]+)\s+([\da-f]+)\s*$',
                       listing, re.M | re.I)
-    require([s[0] for s in code] == ['BEGTEXT', '_TEXT', 'graph_text', 'RASTER_TEXT'],
-            'Unexpected segment order')
-    stop = int(code[2][1], 16) + int(code[2][2], 16)
-    require((int(code[3][1], 16), int(code[3][2], 16)) == (base, size) and
+    require([s[0] for s in code] == ['BEGTEXT', '_TEXT', 'graph_text', 'BITOPS_TEXT',
+                                    'BITCOPY_TEXT', 'MATH_TEXT', 'RASTER_TEXT'], 'Unexpected segment order')
+    pairs = [(int(start, 16), int(length, 16)) for _, start, length in code]
+    require(pairs[3:6] == [(0xc190, 205), (0xc25d, 157), (0xc2fa, 798)] and
+            all(start + length == next_start for (start, length), (next_start, _) in zip(pairs[2:5], pairs[3:6])),
+            'Bitmap and arithmetic members must be contiguous')
+    stop = sum(pairs[-2])
+    require(pairs[-1] == (base, size) and
             base == (stop + 15) & ~15 and base - stop == 8, 'Unexpected GRAPH alignment')
     prior = front.read_bytes()[front_le['layout']['data_pages_offset']:]
     data = image.read_bytes()[le['layout']['data_pages_offset']:]
@@ -127,5 +158,6 @@ def verify(stage, rekit, reference, front_le):
     require(suffix == 798, 'Incomplete GRAPH suffix')
     require(data[stop:base] == bytes(8) and data[stop - suffix:base] ==
             reference.read_bytes()[boundary - suffix - 8:boundary], 'Wrong GRAPH suffix or padding')
-    return dict(sha256=IMAGE, arithmetic=math, code=size, publics=count, records=le['records'], raster_fields=fields,
+    return dict(sha256=IMAGE, arithmetic=math, bitmap=bits, code=size, publics=count, records=le['records'],
+                raster_fields=fields, order_pages=le['wlink_order']['distinguishing_pages'],
                 providers=len(providers), bss=end - start, native_padding=base - stop)

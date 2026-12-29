@@ -18,7 +18,7 @@ The source figures use the **Default (10.5)** build.
 | Restored C | **91.261%** | `█████████████████████▉░░` |
 | ASM to reconstruct | **0.016%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 | ASM to keep | **7.425%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **87.151%** | `████████████████████▉░░░` |
+| WMAKE / WLINK | **87.457%** | `█████████████████████░░░` |
 | Precompiled libraries | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <details>
@@ -76,13 +76,13 @@ Precompiled libraries supply 0 CODE bytes (0%).
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built 361,363 distinct CODE bytes (87.151%).
-WLINK placed 361,363 of those bytes (87.151% of demo CODE)
+WMAKE built 362,631 distinct CODE bytes (87.457%).
+WLINK placed 362,631 of those bytes (87.457% of demo CODE)
 in isolated DOS/4G executables with native LE relocations.
 The table counts each demo byte once, even when several trials use it.
 
-The linked ranges contain **19,697 of 22,549 unique LE relocation
-sites in demo CODE (87.352%)**. This measures the
+The linked ranges contain **19,740 of 22,549 unique LE relocation
+sites in demo CODE (87.543%)**. This measures the
 subsystems tested with WLINK. The full executable still uses Python to
 place the objects and emit all 23,359 LE records. Cross-page records
 count once per site. The 801 sites outside CODE are excluded.
@@ -124,6 +124,7 @@ count once per site. The 801 sites outside CODE are excluded.
 | Startup callbacks, DOS searches and heap blocks | WLINK | 719 | 6 |
 | GRAPH drawing, text, state, palette and video | WLINK | 12,122 | 467 |
 | GRAPH narrowing and arithmetic | WLINK | 506 | 0 |
+| CGA pixels and bitmap transfers | WLINK | 1,268 | 43 |
 | Runtime state and initialization | WLINK | 38 | 3 |
 | Signed division and software conversions | WLINK | 348 | 0 |
 
@@ -179,7 +180,10 @@ Both calls to the break handler resolve to the same entry. WLINK
 emits all 45 heap sites without using the exact builder.
 The 10.0a front end also links 33 source-built GRAPH members with
 467 CODE sites. Their 156 device callbacks reside in DATA and are
-excluded from the CODE totals.
+excluded from the CODE totals. In the paired raster link, source
+also supplies six arithmetic members and both packed graphics
+drivers. WLINK emits all 43 driver sites and both callback pointers,
+bringing the paired link to 41 of 59 GRAPH members from source.
 The network trial includes
 the two engine heap wrappers and all 15 packet exits. The multiplayer
 trial links that same library to input, frame processing, packet reception,

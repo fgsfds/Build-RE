@@ -527,9 +527,10 @@ frontail : front.exe frontail.exe .SYMBOLIC
 GRAPHDEP = rtgraph.lib
 GRAPHLIB = library rtgraph.lib
 
-GRAPHBASE = /s /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text
+GRCOMMON = /s /ms /r /bt=dos /fpc /zp1 /zl /zld
+GRAPHBASE = $(GRCOMMON) /nt=graph_text
 GRAPHFLAGS = /3r $(GRAPHBASE)
-GRCONV = /4r $(GRAPHBASE) /or
+GRCONV = /4r $(GRCOMMON) /nt=math_text /or
 
 svgainfo.obj : svgainfo.c
     $(CC105) svgainfo.c $(GRAPHFLAGS) /orls /nm=svgainfor /fo=$@
@@ -711,6 +712,21 @@ graster.obj : raster.asm
 rasdata.obj : rasdata.asm
     tasm /ml rasdata.asm
 
+cgautils.obj : cgautils.asm cgapix.inc cgaspans.inc
+    tasm /ml cgautils.asm
+
+bit.obj : bit.asm bitops.inc bitblit.inc
+    tasm /ml bit.asm
+
+gfxbits.obj : gfxbits.c
+    $(CC105) gfxbits.c /4r $(GRCOMMON) /nt=bitops_text /or /nm=gfxbits /zdf /fo=$@
+
+bmpmasks.obj : bmpmasks.c
+    $(CC105) bmpmasks.c /4r $(GRAPHBASE) /or /nm=bmpmasks /fo=$@
+
+rtbits.lib : cgautils.obj bit.obj gfxbits.obj bmpmasks.obj rtbits.lst
+    $(AR) $@ /n /b @rtbits.lst
+
 fdfs386.obj : fdfs386.asm fdfs386.inc
     $(AS) -3r -fo=$@ fdfs386.asm
 
@@ -732,8 +748,8 @@ dummyr.obj : dummyr.c fltedge.c
 rmath.lib : fdfs386.obj grmath.obj fsi386.obj ifs386.obj fsfd386.obj dummyr.obj rmath.lst
     $(AR) $@ /n /b @rmath.lst
 
-frontail.exe : $(FRONTDEPS) rmath.lib rasdata.obj graster.obj frontail.rsp
-    $(LD) library rmath.lib $(GRAPHLIB) @frontail.rsp
+frontail.exe : $(FRONTDEPS) rtbits.lib rmath.lib rasdata.obj graster.obj frontail.rsp
+    $(LD) library rtbits.lib library rmath.lib $(GRAPHLIB) @frontail.rsp
 !endif
 
 # Preserve the cross-function epilogues and switch table alignment.

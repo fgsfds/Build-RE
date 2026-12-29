@@ -172,17 +172,16 @@ def check_units(trial, rekit, stage, image, controls=None, *, demo=False, check_
 
 
 def check_sections(stage, rekit, library, members, ordinals=None):
-    """WLIB adds a timestamp comment. Compare every initialized segment."""
+    """WLIB inserts member timestamps. Compare each initialized segment in one archive pass."""
     if ordinals is None:
         ordinals = range(1, len(members) + 1)
+    args = []
     for ordinal, (name, sections) in zip(ordinals, members, strict=True):
         for section, size, fields in sections:
-            part = report(rekit, 'diff', stage / (name + '.obj'), library,
-                          '--actual-member', str(ordinal), '--segment', section)
-            a, b = part['segments']
-            require(a == b and part['expected_size'] == size and part['bytes_equal']
-                    and part['relocations_equal'] and part['relocation_counts'] == [fields, fields],
-                    f'Different archive section {name}/{section}')
+            args.extend(('--check', str(ordinal), stage / (name + '.obj'), section, str(size), str(fields)))
+    batch = report(rekit, 'omf-sections', library, *args)
+    require(batch['match'] and len(batch['checks']) * 6 == len(args)
+            and all(row['match'] for row in batch['checks']), f'Different sections in {library.name}')
 
 
 def compare_archive(rekit, first, second, archive):

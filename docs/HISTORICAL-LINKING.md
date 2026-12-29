@@ -1127,7 +1127,7 @@ Its existing C contributions and ownership totals remain unchanged.
 GRMATH in the vendor library uses a MetaWare 80386 comment to mark
 32-bit offsets. TASM's Phar Lap mode gave the same instruction bytes,
 but WLINK 10.0 placed them in another LE object with 16-bit fields.
-Standard USE32 OMF puts them in the shared graphics segment. All seven
+Standard USE32 OMF keeps them in the main LE code object. All seven
 ordered rel32 jumps agree with the vendor records. Three target the
 underflow handler. Overflow and division by zero share the other
 handler.
@@ -1148,14 +1148,57 @@ division by zero pulled the member ahead of other graphics code and
 changed 837 existing CODE relocation targets. A C tail call instead
 gives the same result with two public names at offset three. This keeps
 the archive order and both BSS marker words. The control and paired
-images retain their previous hashes. The paired link supplies 39 of
-59 GRAPH members from source and selects the other 20 from the library.
+images retain their previous hashes.
 
 In the earlier 10.5 trial the four-member archive supplied three. The
 10.5 library requested its additional `_SetRows_` entry and supplied
 its own text-row member. That mixed image changed, so the bundled
 control retains the original graphics library. The exact build still
 uses source for all 33 modules in both profiles.
+
+### CGA and bitmap drivers
+
+[The pixel driver](../experiments/conventional/cgautils.asm) shares the
+plot, move, copy, span and scan instructions with the NASM control.
+The leading byte on each line fragment excludes the final return.
+TASM 3.1 shortens a near jump into the two-bit fill body, so the
+wrapper selects a full near jump with a label-relative operand.
+WLINK supplies every external and segment address.
+
+[The bitmap driver](../experiments/conventional/bit.asm) and two C
+objects reproduce the original 386-byte member. The 24-byte
+[mask table](../src/runtime/graphics_bitmap_masks.c) uses
+`__based(__segname("_CODE"))`. A named `data_seg` of class CODE
+put the table and its combined segment into DGROUP. The mask table
+now ends `GRAPH_TEXT`. The 53-byte assembly callbacks and 152-byte
+[C selectors and loops](../src/runtime/graphics_bitmap_bits.c)
+share `BITOPS_TEXT`, followed by 157 bytes of `BITCOPY_TEXT`.
+The [segment declarations](../experiments/conventional/rasdata.asm)
+put `MATH_TEXT` next. No segment is assigned an address.
+
+The [driver checks](../experiments/conventional/check_graph_bits.py)
+compare both original members, all 28 original entries, nine newly
+visible cross-object symbols, 43 absolute fields, three calls and both
+initial SS callbacks. In the linked trial, 1,952 pixel transfers exercise
+all four operations with separate DS, ES and SS. The paired build now
+replaces 41 of 59 GRAPH members. The other 18 remain trial dependencies.
+
+### WLINK 10.0 record order
+
+The order of externals can affect library selection even when all
+linked addresses agree. Declaring `BitAnd` before `BitCopy` pulled the
+selector object first. All targets and loaded bytes agreed, but 77
+record bytes changed. Declaring the blitter first restored the stream.
+
+On these trials, WLINK 10.0 visits module contributions in verbose map
+order. For each LEDATA record it visits absolute FIXUPP entries in
+reverse order. It groups complete records into 512-byte blocks for
+each page and writes the newest block first. A crossing field contributes
+one record to each page. The [paired check](../experiments/conventional/check_front_tail.py)
+predicts all 2,189 and 2,556 records from explicit stage inputs and the
+maps. Sorting by field offset within each contribution instead disagrees
+at 2,043 and 2,393 positions. These counts are evidence for this linker
+and input mix. The executable hashes and target checks remain independent.
 
 ## x87 library and fixup order
 

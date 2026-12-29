@@ -733,8 +733,8 @@
     {
       "kind": "compiler-placed graphics table",
       "object": "bmpmasks.obj",
-      "object_sha256": "a3f5625b39a18908da3504246a64529fae6109eeb6b251115c89ccad32cdec53",
-      "object_code_segment": 5,
+      "object_sha256": "60e46f019a0334aa197500df0d1ec2e6d2b76b843565e2f0130d57210185f22f",
+      "object_code_segment": 1,
       "object_code_offset": 0,
       "raw_offset": "0x99148",
       "loaded_address": "0x73b48",

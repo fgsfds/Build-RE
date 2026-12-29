@@ -24,7 +24,8 @@ def preserve_object_hashes(report, previous):
         for group in ("spans", "non_routine_code_spans"):
             for row in doc.get(group, []):
                 if "object_sha256" in row:
-                    key = (group, row["raw_offset"], row["sha256"], row.get("symbol"), row.get("kind"))
+                    key = (group, row["raw_offset"], row["sha256"], row.get("symbol"), row.get("kind"),
+                           row.get("object_code_segment"), row.get("object_code_offset"))
                     by_object.setdefault(row["object"], {})[key] = row
         return by_object
 

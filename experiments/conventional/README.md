@@ -41,8 +41,9 @@ and storage are test support. Some targets also supply temporary shared exits.
 Supply a Watcom 10.5 installation with the matching DOS tools, linker
 configuration, stub and math library. The [stage script](build.ps1)
 checks every external file by SHA-256. Set `$watcom` to the directory
-containing `BINW` and `LIB386`. Run from the checkout root with no other
-DOSBox process active.
+containing `BINW` and `LIB386`. Run from the checkout root. The launcher
+serializes WMAKE sessions and waits for any active DOSBox in this checkout.
+Other checkouts have separate stages and locks.
 
 ```powershell
 $watcom = 'C:\WATCOM'
@@ -67,8 +68,11 @@ Inspect `build.log` in the printed directory and `trial.map` next to each
 
 ## Verify after linking
 
-The optional [verifier](verify.py) uses Python 3.12 and matching-decomp
-2.5.169 or later. Set `$rekit` to that plugin's `scripts/rekit.py`.
+Use Python 3.12 and matching-decomp 2.5.261 or later for the complete
+set of checks. Older version numbers below describe individual features.
+The [common archive check](check_library.py) uses `omf-sections` to test
+all named initialized sections in one pass per archive. Set `$rekit` to
+the installed plugin's `scripts/rekit.py`.
 The first command needs no demo. The second also compares each restored
 object to a user-supplied, digest-checked copy of the released executable.
 
@@ -1688,7 +1692,18 @@ uninitialized marker words. WLINK selects these six members alongside
 the 33 C members in [rtgraph.lib](rtgraph.lst). The numeric trial
 already counts the last 292 bytes.
 
-Use matching-decomp 2.5.258 or later for named BSS segments. The
+The paired link also uses [rtbits.lib](rtbits.lst) for two historical
+GRAPH members. TASM assembles [CGA pixel operations](cgautils.asm)
+and [the bitmap callbacks and transfer](bit.asm). WCC386 10.5 builds
+[the selectors and byte loops](../../src/runtime/graphics_bitmap_bits.c)
+and [edge masks](../../src/runtime/graphics_bitmap_masks.c). The
+[driver check](check_graph_bits.py) verifies all 1,268 bytes against
+the demo, all 46 CODE bindings, both DATA callbacks and 1,952 pixel
+spans in the linked image. This check needs the pinned Unicorn package.
+
+Use matching-decomp 2.5.261 or later. The paired check also predicts
+[WLINK 10.0 record order](../../docs/HISTORICAL-LINKING.md#wlink-100-record-order)
+from the two sets of OMF inputs and verbose maps. The
 [check](check_front_tail.py) runs automatically when `frontail.exe`
 exists. `--raster-tail` also rejects a missing companion. This trial
 checks [the eight-byte alignment gap](../../docs/HISTORICAL-LINKING.md#zero-fill-between-code-contributions)
