@@ -6950,8 +6950,111 @@ def environment_lookup_targets(blob,manifest,version,name):
     return {'ENVIRONMENT_VECTOR':vector,'STRING_LENGTH':strings-data_at+124,'COMPARE_STRING_PREFIX':prefix-data_at}
 
 
+def audiolib_targets(fragment, unit, row, edition, start, defines, blob, pages, data_at, addresses, entries):
+    """Verify typed operands against independently located CODE and DATA owners."""
+    _, bindings, digest, _ = unit
+    if fragment.bindings != bindings or hashlib.sha256(fragment.data).hexdigest() != digest:
+        raise ValueError("Wrong AudioLib operands or code")
+    expected, fields, values, calls = {}, {}, {}, {}
+    absolute, relative = [], []
+    for binding in bindings:
+        key, offset = binding.define, binding.offset
+        record = dict(offset=offset, symbol=binding.symbol, target_source=binding.target_source)
+        if binding.kind == "rel32":
+            target = entries[key]
+            direct_transfer(blob, pages, data_at, start + offset - 1, b"\xe8", target)
+            calls[key] = target - start
+            relative.append(dict(record, code_offset=target))
+        else:
+            obj, target, width = addresses[key]
+            expected[offset] = (obj, target, width)
+            delta = target - start if obj == 1 else None
+            if obj == 2:
+                values[key] = target
+            field = dict(symbol=key, target=obj, width=width, delta=delta, sites=[])
+            fields.setdefault(key, field)["sites"].append(offset)
+            absolute.append(dict(record, target_object=obj, target_offset=target, record_width=width))
+
+    if (edition.get("fields", row["fields"]) != list(fields.values()) or edition["values"] != values
+            or edition["calls"] != calls or defines != dict(calls, CODE_BASE=start)):
+        raise ValueError("AudioLib operands disagree with the original layout")
+    defines.update({key: addresses[key][1] for key in fields})
+    return expected, absolute, relative
+
+
+def dma_port_targets(fragment, row, edition, start, version, name, defines, blob):
+    """The port table lives in CODE. Only the status slot belongs to DATA."""
+    from omf_leaf import DMA_PORT_UNITS
+
+    manifest, image = pinned_image(blob, (version, name))
+    _, pages, data_at = parse(blob)
+    anchors = dma_validator_targets(blob, manifest, version, name)
+    validator = complete_placement(image, manifest, "src/game/dma_validate_channel.asm", 56) - data_at
+    cursor = validator + 56
+    for stem, (_, _, _, size) in DMA_PORT_UNITS.items():
+        if complete_placement(image, manifest, f"src/game/{stem}.asm", size) != data_at + cursor:
+            raise ValueError("Wrong DMA module order")
+        if stem == row["source"] and start != cursor:
+            raise ValueError("Wrong DMA port entry")
+        cursor += size
+
+    addresses = {"DMA_CHANNELS": (1, anchors["DMA_CHANNELS"], 4), "DMA_ERROR": (2, anchors["DMA_ERROR"], 2)}
+    return audiolib_targets(fragment, DMA_PORT_UNITS[row["source"]], row, edition, start, defines,
+                            blob, pages, data_at, addresses, {"DMA_VALIDATE_CHANNEL": validator})
+
+
+def pitch_targets(fragment, row, edition, start, version, name, defines, blob):
+    """Cross-check the initializer against its reader and the actual CONST storage."""
+    from omf_leaf import PITCH_CONSTANTS, PITCH_STATE, PITCH_UNITS
+
+    manifest, image = pinned_image(blob, (version, name))
+    layout, pages, data_at = parse(blob)
+    data = data_at + layout.code_pages * 4096
+
+    def placed(source, size):
+        return complete_placement(image, manifest, source, size)
+
+    stem = row["source"]
+    initializer = placed("src/game/build_pitch_table.asm", 128) - data_at
+    reader = placed("src/game/pitch_scale.asm", 167) - data_at
+    if reader != initializer + 128 or start != (initializer if stem == "build_pitch_table" else reader):
+        raise ValueError("Wrong pitch initializer or lookup boundary")
+
+    constants = placed("src/game/shared_data.asm", 4008) + 2516
+    ready = placed(PITCH_STATE, 2372) + 124
+    if blob[constants:constants+24] != PITCH_CONSTANTS or blob[ready:ready+4] != bytes(4):
+        raise ValueError("Wrong pitch constant order or initial state")
+    require_no_intersecting_fixups(pages, constants - data_at, 24)
+    require_no_intersecting_fixups(pages, ready - data_at, 4)
+
+    # The zero-cent fast path and the indexed load must address the same
+    # uninitialized 12 x 25 dword array, independent of trailing BSS padding.
+    table = int.from_bytes(blob[data_at+reader+26:data_at+reader+30], "little")
+    stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
+    if table % 4 or not stored <= table <= layout.data_size - 12 * 25 * 4:
+        raise ValueError("Pitch table outside aligned BSS")
+    data_reference(blob, pages, data_at, reader + 9, b"\x83\x3d", ready - data, 2)
+    direct_transfer(blob, pages, data_at, reader + 16, b"\xe8", initializer)
+    data_reference(blob, pages, data_at, reader + 26, b"\xa1", table, 4)
+    data_reference(blob, pages, data_at, reader + 125, b"\x8b\xb4\x86", table, 4)
+
+    addresses = {"PITCH_TABLE_READY": (2, ready - data, 2), "PITCH_TABLE": (2, table, 4),
+                 "PITCH_EXPONENT_SCALE": (2, constants - data, 2),
+                 "PITCH_EXPONENT_BASE": (2, constants - data + 8, 2),
+                 "PITCH_FIXED_POINT_SCALE": (2, constants - data + 16, 2)}
+    entries = {"BUILD_PITCH_TABLE": initializer,
+               "FLOATING_POWER": placed("src/game/floating_power.asm", 293) - data_at,
+               "TRUNCATE_FLOATING_INTEGER": placed("src/game/truncate_floating_integer.asm", 31) - data_at}
+    return audiolib_targets(fragment, PITCH_UNITS[stem], row, edition, start, defines,
+                            blob, pages, data_at, addresses, entries)
+
+
 def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
-    """Resolve every callback and call in the observed scanner wrapper."""
+    """Resolve mixed absolute and self-relative references against each image."""
+    if row.get("source") in ("dma_program_transfer", "dma_current_address", "dma_remaining_count"):
+        return dma_port_targets(fragment, row, edition, start, version, name, defines, blob)
+    if row.get("source") in ("build_pitch_table", "pitch_scale"):
+        return pitch_targets(fragment, row, edition, start, version, name, defines, blob)
     if row.get('source') in ('voice_support_35c70','voice_support_35c94'):
         return voice_config_targets(fragment,row,edition,start,version,name,defines,blob)
     if row.get('source')=='find_environment_value':
@@ -10873,6 +10976,7 @@ def _qualify(reference, replacements):
         if row['source']=='fx_operation_05':require_fx05_editions(row)
         if row['source']=='fx_operation_11':require_fx11_editions(row)
         physical_audit = dos_service or runtime_helper or voice_memory or row["source"] in (
+            "build_pitch_table", "pitch_scale", "dma_program_transfer", "dma_current_address", "dma_remaining_count",
             "music_runtime_error_message", "initialize_runtime_callbacks", "shared_library_2dc8e",
             "shared_library_2dc62", "voice_support_35be8", "voice_support_35bfb", "available_stack_bytes",
             "voice_operation_30140", "voice_support_35c70", "voice_support_35c94", "fx_operation_01",

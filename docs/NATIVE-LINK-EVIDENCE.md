@@ -204,6 +204,15 @@ both open calls. The text reader discards CR and ends the current chunk
 at Ctrl-Z. It performs no seek to undo read-ahead. The raw-mode helper
 changes the descriptor flags before either device IOCTL.
 
+## AudioLib lists
+
+`LLMAN.OBJ` comes from `audio_list.c` with the 9.5b AudioLib profile.
+The two public entries are 40 bytes apart. Check both `RET 4` instructions
+and the alignment after insertion as part of the complete 130-byte object.
+The caller passes the node, head, tail and next offset in EAX, EDX, EBX
+and ECX, with the previous offset on the stack. Both functions accept
+packed pointer slots. Neither span has LE fixups.
+
 ## Gravis audio
 
 GF1NOTE uses 32 packed 33-byte voice records, four signed layer indices

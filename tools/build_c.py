@@ -9,7 +9,8 @@ import re
 from pathlib import Path
 import subprocess
 
-from omf_leaf import (GF1_NOTE_INIT, GF1_SCALE_NOTE, GF1_NOTE_LOOPS, GF1_MODULES, GF1_HEADERS,
+from omf_leaf import (PITCH_UNITS, DMA_PORT_UNITS,
+                      GF1_NOTE_INIT, GF1_SCALE_NOTE, GF1_NOTE_LOOPS, GF1_MODULES, GF1_HEADERS,
                       GF1_BEND, GF1_CALC_VIBRATO, GF1_VIBRATO_TICK, GF1_CALC_FC, GF1_STOP_NOTE_VOICE,
                       GF1_VOICE_STATUS, GF1_NOTE_STATUS, GF1_WAIT_NOTE_VOICE, GF1_STOP_NOTE,
                       GF1_SUSTAIN, GF1_NOTE_HANDLER, GF1_FORGET_PATCH, GF1_SILENCE_CHANNEL,
@@ -65,6 +66,7 @@ LEGACY_PROFILES = {
     "watcom-9.5b-386-default": ("-3r", "-mf", "-s"),
     "watcom-9.5b": LEGACY_FLAGS, "watcom-9.5b-386": LEGACY_386_FLAGS,
     "watcom-9.5b-loops": LEGACY_FLAGS + ("-ol",),
+    "watcom-9.5b-audiolib": ("-5r", "-mf", "-s", "-omaxnet"),
     "watcom-9.5b-386-frame": LEGACY_FRAME_FLAGS, "watcom-9.5b-386-stack": LEGACY_386_STACK_FLAGS,
     "watcom-9.5b-frame": LEGACY_486_FRAME_FLAGS,
 }
@@ -312,6 +314,16 @@ def dos_entry(stem):
     if ranges:
         result["inline_ranges"] = [list(span) for span in ranges]
     return result
+
+
+def audiolib_entry(stem):
+    source, units = ("pitch", PITCH_UNITS) if stem in PITCH_UNITS else ("dma_ports", DMA_PORT_UNITS)
+    public, bindings, digest, size = units[stem]
+    # Only the variable shifts in PITCH_GetScale require instruction forms.
+    shifts = [[151, 2], [157, 2]] if stem == "pitch_scale" else []
+    return dict(source=f"src/c/{source}.c", symbol=public, size=size, sha256=digest,
+                profile="watcom-9.5b-audiolib", mixed32=declared_external_operands(bindings),
+                inline_ranges=shifts)
 
 
 def voice_entry(symbol):
@@ -562,11 +574,18 @@ REPLACEMENTS = {
         "sha256": "506993abcf011418f36d46efe539039b08f1be117d3b868dd9055d93762face4"
 },
     "src/game/shared_library_2dbe0.asm": {
-        "source": "src/c/list_insert.c",
+        "source": "src/c/audio_list.c",
         "symbol": "lot7p_list_insert_",
-        "profile": "watcom-9.5b-386",
+        "profile": "watcom-9.5b-audiolib",
         "size": 40,
         "sha256": "f09dfe564d1341fa3f7ce7ebef67a884039d51c5e8c9d3006939f3ec5f1226de"
+    },
+    "src/game/shared_library_2dc08.asm": {
+        "source": "src/c/audio_list.c",
+        "symbol": "lot7p_list_remove_",
+        "profile": "watcom-9.5b-audiolib",
+        "size": 90,
+        "sha256": "0955f418ffa6444487e17959afbd5e429c444beaf0e9e7af85c33b9ab4fc6842"
     },
     "src/game/shared_library_2dc62.asm": {
         "source": "src/c/run_exit_callbacks.c",
@@ -854,6 +873,11 @@ REPLACEMENTS = {
         "size": 68,
         "sha256": "ffebba9724b0f1fce44b86e1da5bfab9db65788101dc27c26be0fd368e6bf6f5"
     },
+    "src/game/build_pitch_table.asm": audiolib_entry("build_pitch_table"),
+    "src/game/pitch_scale.asm": audiolib_entry("pitch_scale"),
+    "src/game/dma_program_transfer.asm": audiolib_entry("dma_program_transfer"),
+    "src/game/dma_current_address.asm": audiolib_entry("dma_current_address"),
+    "src/game/dma_remaining_count.asm": audiolib_entry("dma_remaining_count"),
     "src/game/find_environment_value.asm": {
         "source": "src/c/find_environment_value.c",
         "symbol": "lot7p_find_environment_value_",
@@ -5248,6 +5272,10 @@ def inline_form_key(entry):
     # Multiple public functions can share the same directives while
     # owning distinct spans and instruction ranges.
     source = entry.get("source")
+    if source == "src/c/pitch.c":
+        if entry.get("symbol") not in (unit[0] for unit in PITCH_UNITS.values()):
+            raise ValueError("Unsupported pitch public for shared object")
+        return source, entry["symbol"]
     for name, (group, _) in GF1_SHARED.items():
         if source == f"src/c/{name}.c":
             if entry.get("symbol") not in group:
@@ -5281,6 +5309,13 @@ def voice_inline_forms():
 
 
 INLINE_ASSEMBLY_FORMS.update(voice_inline_forms())
+for _stem in PITCH_UNITS:
+    _form = audiolib_entry(_stem)
+    INLINE_ASSEMBLY_FORMS[inline_form_key(_form)] = dict(_form, directives=[
+        '#pragma aux shift_down = "shr esi,cl" parm [esi] [cl] value [esi] modify exact [esi]',
+        '#pragma aux shift_up = "shl esi,cl" parm [esi] [cl] value [esi] modify exact [esi]',
+    ])
+
 for _symbol, _directive in (
         (GF1_POLL, '#pragma aux disable_voice_irq = "cli" modify exact []'),
         (GF1_MIDI_SERVICE, '#pragma aux interrupt_es = "push ds" "pop es" modify exact []')):

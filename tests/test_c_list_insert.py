@@ -11,27 +11,32 @@ from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 from build_c import REPLACEMENTS,c_attribution
-from omf_leaf import LIST_INSERT_PUBLIC,LIST_INSERT_TEMPLATE,list_insert_record_shape,extract_leaf
+from omf_leaf import LIST_INSERT_PUBLIC,LIST_INSERT_TEMPLATE,audio_list_records,extract_leaf
 from qualify_c import qualify
 from test_c_exit_callback_register import module
 
 NAME='src/game/shared_library_2dbe0.asm';ENTRY=REPLACEMENTS[NAME]
 
 class ListInsertTests(unittest.TestCase):
-    def test_complete_function_stack_cleanup_padding_and_companion(self):
-        shape=list_insert_record_shape();f=extract_leaf(module(shape),LIST_INSERT_PUBLIC)
+    def test_complete_functions_stack_cleanup_and_alignment(self):
+        shape=audio_list_records();f=extract_leaf(module(shape),LIST_INSERT_PUBLIC)
         self.assertEqual(len(shape),25);self.assertEqual(len(f),40)
         self.assertEqual(hashlib.sha256(f).hexdigest(),ENTRY['sha256'])
         self.assertEqual(f[:5],bytes.fromhex('568b742408'))
         self.assertEqual(f[-6:],bytes.fromhex('5ec204008bc0'))
         raw=next(data for tag,data in shape if tag==0xa1)
-        self.assertEqual(raw,b'\x01'+bytes(4)+f+b'\xc3')
+        removal = REPLACEMENTS["src/game/shared_library_2dc08.asm"]
+        second = extract_leaf(module(shape), removal["symbol"])
+        self.assertEqual(len(second), 90)
+        self.assertEqual(hashlib.sha256(second).hexdigest(), removal["sha256"])
+        self.assertEqual(second[-3:], b"\xc2\x04\0")
+        self.assertEqual(raw,b'\x01'+bytes(4)+f+second)
         public=next(data for tag,data in shape if tag==0x91)
         self.assertTrue(public.endswith((40).to_bytes(4,'little')+b'\0'))
         for symbol in ('other_','lot7p_list_insert_end_'):
             with self.assertRaises(ValueError):extract_leaf(module(shape),symbol)
     def test_reject_every_fixed_module_byte_and_record_boundary(self):
-        shape=list_insert_record_shape()
+        shape=audio_list_records()
         for i,(tag,data) in enumerate(shape):
             for j in range(len(data)):
                 variable_time=tag==0x88 and data[:2]==b'\x80\xe9' and len(data)==16 and 2<=j<6
@@ -45,8 +50,8 @@ class ListInsertTests(unittest.TestCase):
         raw=module(shape)
         for bad in (raw+b'\0',raw[:-1],raw[:-1]+bytes([raw[-1]^1])):
             with self.assertRaises(ValueError):extract_leaf(bad,LIST_INSERT_PUBLIC)
-    def test_reject_external_fixups_and_companion_boundary_shifts(self):
-        shape=list_insert_record_shape()
+    def test_reject_external_fixups_and_entry_boundary_shifts(self):
+        shape=audio_list_records()
         for record in ((0x8c,b'\x05other\0'),(0x9d,bytes.fromhex('e404160201'))):
             with self.assertRaises(ValueError):extract_leaf(module(shape[:-1]+[record]+shape[-1:]),LIST_INSERT_PUBLIC)
         i=next(i for i,(tag,_) in enumerate(shape) if tag==0x91)

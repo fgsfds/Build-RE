@@ -947,6 +947,10 @@ def verify(directory, compiled):
                     raise ValueError("Unexpected GF1 compiler public")
                 operands, writes = gf1.operands(fresh, start, GF_STATE, gf_targets)
                 fixups.extend(writes)
+            elif stem == "audio_list":
+                first = symbols[name].get("lot7p_list_insert_")
+                if first is None or symbols[name] != {"lot7p_list_insert_": first, "lot7p_list_remove_": first+40}:
+                    raise ValueError("Displaced AudioLib list public")
             elif stem == "gf1_detect_card":
                 if symbols[name] != {GF1_DETECT: start}:
                     raise ValueError("Unexpected GF1 detector public")

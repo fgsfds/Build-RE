@@ -52,6 +52,38 @@ and volatile cached error state, while preserving the recursive switch. Its
 compiler-generated jump table remains CODE data; its interior entry, internal
 relocations, padding and unplaced companion are qualified separately.
 
+[`src/c/dma_ports.c`](../src/c/dma_ports.c) adapts `DMA_SetupTransfer`,
+`DMA_GetCurrentPos` and `DMA_GetTransferCount` from the same Apogee source,
+also preserved in [LameDuke DMA.C](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/audiolib/dma.c).
+On 2026-12-29 the adaptation fixed the mode to Lot7P's auto-initialized
+read, used the shared descriptors, and made the length adjustment wrap
+at 32 bits. [EPB's port declarations and arithmetic](https://github.com/fgsfds/EPB-RE/blob/e6f0e8fc3304e80f2119339dda911c621316aea6/src/audio/dma.c)
+provided a comparison.
+
+## Apogee audio lists
+
+[`src/c/audio_list.c`](../src/c/audio_list.c) adapts `LL_AddNode` and
+`LL_RemoveNode` from [LameDuke LL_MAN.C](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/audiolib/ll_man.c).
+The 2026-12-29 changes use Lot7P's packed pointer slots and public names.
+Both this module and the DMA port routines retain the 1994 James R. Dose
+and 1994-1995 Apogee Software, Ltd. notices and the GPL-2.0-or-later terms.
+See [GPL version 2](GPL-2.0.txt).
+
+## Apogee pitch conversion
+
+[`src/c/pitch.c`](../src/c/pitch.c) adapts James R. Dose's `PITCH_Init` and
+`PITCH_GetScale` from [Apogee PITCH.C](https://github.com/icculus/duke3d/blob/f5145b2a745853fede7635d1a1704e69578809ea/source/audiolib/pitch.c).
+The [LameDuke reconstruction](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/audiolib/pitch.c)
+provides the active table-generation loop and fixed-point formula.
+Copyright (C) 1993 James R. Dose. All Rights Reserved.
+Copyright (C) 1994-1995 Apogee Software, Ltd.
+The adaptation retains the GPL-2.0-or-later terms and warranty disclaimer.
+See [GPL version 2](GPL-2.0.txt).
+
+Modified on 2026-12-29 to use Lot7P's shared table and readiness flag,
+Watcom's intrinsic power operation, and explicit wrapping subtraction.
+Two shifts preserve x86 count masking for pitches outside the usual range.
+
 ## Gravis UltraSound
 
 The note driver routines and `src/c/gf1note.h` adapt the packed voice,

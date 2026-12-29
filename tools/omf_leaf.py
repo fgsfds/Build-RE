@@ -544,34 +544,17 @@ def template_bytes(fragment):
 LIST_INSERT_PUBLIC='lot7p_list_insert_'
 LIST_INSERT_TEMPLATE=bytes.fromhex('568b742408c70406000000008d34088b0a890e85c974078b7424088d1c31890389025ec204008bc0')
 
-def list_insert_record_shape():
-    return [
-        (0x80,bytes.fromhex('09433a5c4c4541462e43')),
-        (0x88,bytes.fromhex('80aa4f53323230')),
-        (0x88,bytes.fromhex('809b33664f70')),
-        (0x88,bytes.fromhex('80fe44010043')),
-        (0x88,bytes.fromhex('80e90000000009433a5c4c4541462e43')),
-        (0x88,bytes.fromhex('80e9')),
-        (0x96,bytes.fromhex('0004434f444504444154410342535304464c4154064447524f5550')),
-        (0x96,bytes.fromhex('055f54455854')),
-        (0x99,bytes.fromhex('6929000000070201')),
-        (0x88,bytes.fromhex('80fe4f01')),
-        (0x96,bytes.fromhex('05434f4e5354')),
-        (0x99,bytes.fromhex('a900000000080301')),
-        (0x96,bytes.fromhex('06434f4e535432')),
-        (0x99,bytes.fromhex('a900000000090301')),
-        (0x96,bytes.fromhex('055f44415441')),
-        (0x99,bytes.fromhex('a9000000000a0301')),
-        (0x96,bytes.fromhex('045f425353')),
-        (0x99,bytes.fromhex('a9000000000b0401')),
-        (0x9a,bytes.fromhex('06ff02ff03ff04ff05')),
-        (0x9a,bytes.fromhex('05')),
-        (0xa1,bytes.fromhex('0100000000568b742408c70406000000008d34088b0a890e85c974078b7424088d1c31890389025ec204008bc0c3')),
-        (0x91,bytes.fromhex('0201126c6f7437705f6c6973745f696e736572745f0000000000166c6f7437705f6c6973745f696e736572745f656e645f2800000000')),
-        (0x88,bytes.fromhex('809f6d61746833383772')),
-        (0x88,bytes.fromhex('809f656d75333837')),
-        (0x8a,bytes.fromhex('00')),
-    ]
+LIST_REMOVE_PUBLIC = "lot7p_list_remove_"
+LIST_REMOVE_TEMPLATE = bytes.fromhex(
+    "56575583ec048b6c241489df8d1c288d3408833b0075068b1e891aeb0e8b"
+    "1301ca8914248b1c248b1689138d14088b328d1c2885f675068b138917eb"
+    "0601ee8b138916c7040100000000c704280000000083c4045d5f5ec20400"
+)
+
+
+def audio_list_records():
+    return framed_external_records(LIST_INSERT_PUBLIC, LIST_INSERT_TEMPLATE + LIST_REMOVE_TEMPLATE,
+                                   (), None, (b"C:\\LEAF.C",), (), exports=((LIST_REMOVE_PUBLIC, 40),))
 
 
 BINARY64_SPLIT_PUBLIC='lot7p_split_binary64_exponent_'
@@ -1799,9 +1782,9 @@ def extract_leaf(blob, symbol):
     if symbol==BINARY64_SPLIT_PUBLIC:
         check_legacy_flat_records(blob,binary64_split_record_shape())
         return BINARY64_SPLIT_TEMPLATE
-    if symbol==LIST_INSERT_PUBLIC:
-        check_legacy_flat_records(blob,list_insert_record_shape())
-        return LIST_INSERT_TEMPLATE
+    if symbol in (LIST_INSERT_PUBLIC, LIST_REMOVE_PUBLIC):
+        check_legacy_flat_records(blob, audio_list_records())
+        return LIST_INSERT_TEMPLATE if symbol == LIST_INSERT_PUBLIC else LIST_REMOVE_TEMPLATE
     if symbol == GF1_PHYSICAL:
         return extract_gf1(blob, symbol, ())
     if symbol == VOICE_ADDRESS_HALF_PUBLIC:
@@ -3264,6 +3247,9 @@ def pinned_mixed_bindings(records):
     if not isinstance(records, list) or not all(isinstance(item, dict) and type(item.get("offset")) is int
                                                 and type(item.get("symbol_addend", 0)) is int for item in records):
         return None
+    for _, bindings, _, _ in (*PITCH_UNITS.values(), *DMA_PORT_UNITS.values()):
+        if records == declared_external_operands(bindings):
+            return bindings
     for bindings in MATH_OPERANDS | SUPPORT_OPERANDS | PROLOGUE_OPERANDS | SPACEWARE_OPERANDS | MOUSE_OPERANDS:
         if len(bindings) == len(records) and records == declared_external_operands(bindings):
             return bindings
@@ -6508,7 +6494,7 @@ def named_record(value):
     return bytes([len(raw)]) + raw
 
 
-def flat_records(code_size, attributes, sources, body, *, bss_size=0, bss_attributes=0xa9):
+def flat_records(code_size, attributes, sources, body, *, bss_size=0, bss_attributes=0xa9, const_size=0):
     """A BSS size of None omits the segment. Zero keeps the empty segment."""
     bss = [] if bss_size is None else [
         (0x96, bytes.fromhex("045f425353")),
@@ -6525,7 +6511,7 @@ def flat_records(code_size, attributes, sources, body, *, bss_size=0, bss_attrib
             (0x99, bytes([attributes]) + code_size.to_bytes(4, "little") + b"\7\2\1"),
             (0x88, bytes.fromhex("80fe4f01")),
             (0x96, bytes.fromhex("05434f4e5354")),
-            (0x99, bytes.fromhex("a900000000080301")),
+            (0x99, b"\xa9" + const_size.to_bytes(4, "little") + b"\x08\3\1"),
             (0x96, bytes.fromhex("06434f4e535432")),
             (0x99, bytes.fromhex("a900000000090301")),
             (0x96, bytes.fromhex("055f44415441")),
@@ -6537,6 +6523,73 @@ def flat_records(code_size, attributes, sources, body, *, bss_size=0, bss_attrib
             (0x88, bytes.fromhex("809f6d61746833383772")),
             (0x88, bytes.fromhex("809f656d75333837")),
             (0x8a, b"\0")]
+
+
+PITCH_PUBLIC = "lot7p_build_pitch_table_"
+PITCH_SHA256 = "03ea036ef823f05f368f3c6b3268845d15fab3dc850fafbc7aee2b070344d7eb"
+# Watcom -om folds 1 / 300 one ULP below a correctly rounded division.
+PITCH_CONSTANTS = bytes.fromhex("4e1be8b4814e6b3f 0000000000000040 000000000000f040")
+PITCH_READY = "_lot7p_pitch_table_ready"
+PITCH_STATE = "src/game/runtime_file_and_opl_data.asm"
+PITCH_BINDINGS = (
+    Mixed32Binding("abs32", 10, PITCH_READY, "PITCH_TABLE_READY", PITCH_STATE),
+    Mixed32Binding("abs32", 41, "CONST", "PITCH_EXPONENT_SCALE", "src/game/shared_data.asm"),
+    Mixed32Binding("abs32", 47, "CONST", "PITCH_EXPONENT_BASE", "src/game/shared_data.asm", 8),
+    Mixed32Binding("rel32", 52, "IF@DPOW", "FLOATING_POWER", "src/game/floating_power.asm"),
+    Mixed32Binding("abs32", 58, "CONST", "PITCH_FIXED_POINT_SCALE", "src/game/shared_data.asm", 16),
+    Mixed32Binding("rel32", 63, "__CHP", "TRUNCATE_FLOATING_INTEGER", "src/game/truncate_floating_integer.asm"),
+    Mixed32Binding("abs32", 75, "_lot7p_pitch_table", "PITCH_TABLE", "src/game/pitch_scale.asm"),
+    Mixed32Binding("abs32", 109, PITCH_READY, "PITCH_TABLE_READY", PITCH_STATE),
+)
+
+
+PITCH_SCALE_PUBLIC = "lot7p_pitch_scale_"
+PITCH_SCALE_SHA256 = "adb148e61b41f48a273dcb3d7f63a3bb30faf285729e0192c6675113390a230f"
+PITCH_SCALE_BINDINGS = (
+    Mixed32Binding("abs32", 9, PITCH_READY, "PITCH_TABLE_READY", PITCH_STATE),
+    Mixed32Binding("rel32", 17, PITCH_PUBLIC, "BUILD_PITCH_TABLE", "src/game/build_pitch_table.asm"),
+    Mixed32Binding("abs32", 26, "_lot7p_pitch_table", "PITCH_TABLE", "src/game/pitch_scale.asm"),
+    Mixed32Binding("abs32", 125, "_lot7p_pitch_table", "PITCH_TABLE", "src/game/pitch_scale.asm"),
+)
+PITCH_UNITS = {
+    "build_pitch_table": (PITCH_PUBLIC, PITCH_BINDINGS, PITCH_SHA256, 128),
+    "pitch_scale": (PITCH_SCALE_PUBLIC, PITCH_SCALE_BINDINGS, PITCH_SCALE_SHA256, 167),
+}
+
+
+def pitch_records(code):
+    """One object with two publics. Watcom splits the second LEDATA at +172."""
+    def imports(*names):
+        return (0x8c, b"".join(named_record(name) + b"\0" for name in names))
+
+    publics = (b"\2\1" + named_record(PITCH_PUBLIC) + bytes(5) +
+               named_record(PITCH_SCALE_PUBLIC) + b"\x80" + bytes(4))
+    # 14 02 02 selects the local CONST segment. Watcom also emits an external
+    # for its own initializer. Only that call and the math calls are relative.
+    body = [imports(PITCH_READY, "IF@DPOW", "__CHP", "_lot7p_pitch_table", PITCH_PUBLIC),
+            (0xa1, b"\1" + bytes(4) + code[:172]),
+            (0x9d, bytes.fromhex("e40a160201 e429140202 e42f140202 a434160202 "
+                                 "e43a140202 a43f160203 e44b160204 e46d160201 "
+                                 "e489160201 a491160205 e49a160204")),
+            (0xa1, b"\1\xac\0\0\0" + code[172:]),
+            (0x9d, bytes.fromhex("e451160204")),
+            (0x91, publics),
+            (0xa1, b"\2" + bytes(4) + PITCH_CONSTANTS),
+            imports("_fltused_", "__init_387_emulator", "__8087")]
+    return flat_records(295, 0x69, (b"C:\\LEAF.C",), body, const_size=len(PITCH_CONSTANTS))
+
+
+def extract_pitch(blob, symbol, bindings):
+    records = read_legacy_flat_records(blob, (b"C:\\LEAF.C",))
+    code = b"".join(d[5:] for t, d in records if t == 0xa1 and d[:1] == b"\1")
+    if (records != pitch_records(code) or sha256(code[:128]).hexdigest() != PITCH_SHA256
+            or sha256(code[128:]).hexdigest() != PITCH_SCALE_SHA256):
+        raise ValueError("Wrong pitch code, constants or OMF records")
+    if symbol == PITCH_PUBLIC and bindings == PITCH_BINDINGS:
+        return Mixed32Fragment(code[:128], bindings)
+    if symbol == PITCH_SCALE_PUBLIC and bindings == PITCH_SCALE_BINDINGS:
+        return Mixed32Fragment(code[128:], bindings)
+    raise ValueError("Wrong pitch public or bindings")
 
 
 def fade_record_shape(symbol, external):
@@ -7669,6 +7722,55 @@ DMA_VALIDATE_BINDINGS=(
     Mixed32Binding(**{'kind': 'abs32', 'offset': 46, 'symbol': '_lot7p_dma_error', 'define': 'DMA_ERROR', 'target_source': 'src/game/runtime_file_and_opl_data.asm'}),
 )
 
+DMA_PORT_UNITS = {
+    "dma_program_transfer": (
+        "lot7p_dma_program_transfer_",
+        (Mixed32Binding("rel32", 12, DMA_VALIDATE_PUBLIC, "DMA_VALIDATE_CHANNEL", "src/game/dma_validate_channel.asm"),
+         replace(DMA_VALIDATE_BINDINGS[0], offset=42)),
+        "8f55c388e532e299fe144f96db0342eec3a2e4b307a4cc1520b65fa740b05e1e", 216),
+    "dma_current_address": (
+        "lot7p_dma_current_address_",
+        (Mixed32Binding("rel32", 6, DMA_VALIDATE_PUBLIC, "DMA_VALIDATE_CHANNEL", "src/game/dma_validate_channel.asm"),
+         replace(DMA_VALIDATE_BINDINGS[0], offset=21)),
+        "3b91d836b152bed3625771acfa553875f0fe3cb1563af573208ac6429c1c1d7b", 92),
+    "dma_remaining_count": (
+        "lot7p_dma_remaining_count_",
+        (replace(DMA_VALIDATE_BINDINGS[0], offset=34), replace(DMA_VALIDATE_BINDINGS[0], offset=51),
+         replace(DMA_VALIDATE_BINDINGS[1], offset=97)),
+        "e8af96f2098de98658829c41f04b68f97673f1c38d7c90f017b350e0dfe5284f", 107),
+}
+
+
+def dma_port_records(code):
+    publics, bindings = [], []
+    start = 0
+    for symbol, operands, _, size in DMA_PORT_UNITS.values():
+        publics.append((symbol, start))
+        bindings.extend(replace(b, offset=start+b.offset) for b in operands)
+        start += size
+    return framed_external_records(publics[0][0], code, bindings, None, (b"C:\\LEAF.C",),
+                                   (172, 347), exports=publics[1:])
+
+
+def extract_dma_port(blob, symbol, bindings):
+    records = read_legacy_flat_records(blob, (b"C:\\LEAF.C",))
+    code = b"".join(d[5:] for t, d in records if t == 0xa1 and d[:1] == b"\1")
+    if len(code) != 415 or records != dma_port_records(code):
+        raise ValueError("Wrong DMA port module or relocation records")
+    selected = None
+    start = 0
+    for public, operands, digest, size in DMA_PORT_UNITS.values():
+        part = code[start:start+size]
+        if sha256(part).hexdigest() != digest:
+            raise ValueError("Wrong DMA port function")
+        if public == symbol and operands == bindings:
+            selected = Mixed32Fragment(part, bindings)
+        start += size
+    if selected is None:
+        raise ValueError("Wrong DMA port public or bindings")
+    return selected
+
+
 def dma_validate_record_shape():
     shape=fade_record_shape(DMA_VALIDATE_PUBLIC,DMA_VALIDATE_BINDINGS[0].symbol)
     shape[8]=(0x99,bytes.fromhex('693b000000070201'))
@@ -8077,6 +8179,10 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if any(symbol == public or bindings == operands for public, operands, _, _ in DMA_PORT_UNITS.values()):
+        return extract_dma_port(blob, symbol, bindings)
+    if symbol in (PITCH_PUBLIC, PITCH_SCALE_PUBLIC) or bindings in (PITCH_BINDINGS, PITCH_SCALE_BINDINGS):
+        return extract_pitch(blob, symbol, bindings)
     if symbol in MOUSE_PUBLICS or bindings in MOUSE_OPERANDS:
         return extract_mouse(blob, symbol, bindings)
     if symbol in SPACEWARE_PUBLICS or bindings in SPACEWARE_OPERANDS:

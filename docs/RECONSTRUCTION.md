@@ -170,6 +170,7 @@ compiler or source. Retain copyright/license notices when adapting code; see
 | Source | Useful area |
 | --- | --- |
 | [Duke 3D Apogee audiolib](https://github.com/icculus/duke3d/tree/f5145b2a745853fede7635d1a1704e69578809ea/source/audiolib) | DMA, lists, tasks, pitch and music |
+| [LameDuke AudioLib](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/AUDIOLIB.md) | Pitch initialization, DMA port I/O, linked lists and compiler identification per library |
 | [Build engine](https://github.com/icculus/buildengine/blob/f3dce0a10bff90e1ed5cf8ec186b3731237a86da/engine.c) | `animateoffs` and engine algorithms |
 | [LSPGDX sectors](https://gitlab.com/m210/LSPGDX/-/blob/b77dd5ef07713e6dd6e83cb49eccb234dcb88fc1/core/src/ru/m210projects/LSP/Sectors.java) | Gameplay tag names |
 | [LSPGroup archive parser](https://github.com/atsb/NuBuildGDX/blob/main/src/ru/m210projects/LSP/Types/LSPGroup.java) | Resource/map offset tables |
@@ -177,6 +178,13 @@ compiler or source. Retain copyright/license notices when adapting code; see
 | [Watcom formatter source](https://github.com/open-watcom/open-watcom-v2/blob/b97dd4e41d5565caf7a114202961235caa070836/bld/clib/streamio/c/prtf.c) | Formatter structure and variadic flow |
 | [Open Watcom code generator](https://github.com/open-watcom/open-watcom-v2/tree/dc1725f92cab73f92deec27a8d18c70bd3c96cfc/bld/cg/intel) | Descendant allocation/alignment/LEA policy |
 | [Watcom 11.0c guide](https://openwatcom.org/ftp/archive/11.0c/docs/cuserguide.pdf#page=280) | Auxiliary declarations; verify effects on the actual older compiler |
+
+For pitch conversion, [compare the whole module](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/TRADE_METHODS.md)
+and its constant segment. Watcom 10.0 can reproduce the instructions with
+the doubles in a different order. Lot7P's 9.5b AudioLib profile and the
+plain readiness flag reproduce both publics, the ordered 24-byte pool and
+the call from `PITCH_GetScale` to `PITCH_Init`. The table and constants keep
+their existing storage owners. The x86 shifts count as inline assembly.
 
 Preserved Rise of the Triad `audiolib/SOURCE/DMA.C` at revision
 `6ab87f2e96d7b57ce81fe0ccfcae2c2ad48ff7e4` has the same relevant DMA bodies, but

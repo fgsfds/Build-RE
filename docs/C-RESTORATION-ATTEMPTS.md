@@ -110,17 +110,6 @@ invalid. Preserve control 128's no-advance case, zero-repeat input advance and
 the dispatcher's 200-line count. Next: preserved FLI source/compiler context.
 Evidence: `work/fli-frame-research/`, `work/fli-byte-run-candidates/`.
 
-## Audio list removal — 90 bytes (`shared_library_2dc08`)
-
-9.01/10.5 retain frames; 9.5b trials emit 92–98 bytes. Legal 386/volatile-snapshot
-variants both emit 94: at `+2` they omit EBP allocation and forward EDX into EBX
-instead of reloading the volatile stack slot. E1122 variants, including a partial
-89-byte object, are not near matches. Removal requires alias-sensitive rereads.
-Duke's `LL_RemoveNode` corroborates semantics; descendant compiler policy does
-not explain the period reload. Next: legal EBP allocation plus stack-read policy.
-Evidence: `work/list-remove-research/EVIDENCE.JSON`,
-`work/list-remove-volatile-policy/EVIDENCE.md`.
-
 ## Task creation — 107 bytes (`create_task`)
 
 9.01 emits 106, first differing at `+3` with an EBP frame, priority spill and CDQ.
@@ -160,35 +149,6 @@ At `+6` setup/saves differ; desired homes remain EAX record, EBX subindex, EDX
 address, ECX outer count. Next: period allocation/scheduling evidence; count and
 full-EAX callback contracts are resolved. Evidence:
 `work/voice-runtime-init-research/{EVIDENCE,BOUND-REVIEW}.JSON`.
-
-## DMA port routines — setup 216 / address 92 / count 107 bytes
-
-Duke/ROTT DMA sources match structure; native unsigned `inp`/`outp` declarations
-are confirmed by period CONIO.H. 9.5b-386 emits setup 208, address 92 with wrong
-homes at `+4`, and count 104 missing EDI save at `+4`. A combined module retains
-those failures. 486 targeting matches all 91 address-reader body bytes but emits
-five padding bytes instead of one NOP (span 96); size flags change the body.
-Next: original CPU scheduling/four-byte alignment and retained-width lifetimes.
-Setup also needs defined wrapped length arithmetic or proven bounds.
-Evidence: `work/dma-{current,count,module,port-header}-research/`.
-
-## Cents pitch scaling — 167 bytes (`pitch_scale`)
-
-The full-int model uses wrapped subtraction, normalized remainder 0..1199,
-12×25 indexing and masked shifts; INT_MIN is included in the accepted bounds
-analysis. 9.5b 386/486 emits 167/179 total CODE with companions at 164/176. First
-meaningful mismatch `+75`: wrong EDI/ESI quotient homes, IMUL versus LEA scaling
-and retained shift masks. Next: scheduling evidence without removing required
-masks or assuming caller pitch bounds. Evidence: `work/pitch-scale-research/EVIDENCE.JSON`.
-
-## Pitch table initializer — 128 bytes (`build_pitch_table`)
-
-The 12×25 table uses exact doubles 2, 65536 and LE bits `4e1be8b4814e6b3f`
-(one ULP below rounded 1/300). 386/486 `-ot`/`-ol` trials emit 111/127/147 total
-CODE. Removing `-ot` with `-4r -mf -s -or -ol` removes loop alignment and recovers
-the 126-byte body length, but ESI/EDI end/base homes differ at `+17` and the
-two-byte post-return NOP is missing. Next: allocation/alignment policy; preserve
-native x87 rounding and unsigned conversion. Evidence: `work/pitch-scale-research/EVIDENCE.JSON`.
 
 ## Real-mode driver wrapper — 43 bytes (`driver_function_20`)
 

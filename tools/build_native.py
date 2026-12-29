@@ -70,9 +70,10 @@ UNITS = {
     }),
     "w95": ("-3r -mf -s -ot -or", {
         "heapinit": "initialize_heap_growth", "gfdepth": "voice_critical_state",
-        "listadd": "list_insert", "inbyte": "read_port_byte",
+        "inbyte": "read_port_byte",
         "outbyte": "write_port_byte", "outword": "write_port_word", "inword": "read_port_word",
     }),
+    "w95-audio": ("-5r -mf -s -omaxnet", {"llman": "audio_list"}),
     "w95-engine": ("-4r -mf -s", {
         "tileoff": "tile_animation_offset", "crc": "packet_checksum",
         "inside": "point_in_sector", "adjacent": "neighbor_height",
