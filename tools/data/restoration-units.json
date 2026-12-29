@@ -24766,5 +24766,762 @@
         }
       }
     }
+  },
+  {
+    "name": "awe32",
+    "source": "audio/awe32",
+    "flags": "/omaxnet /zp4 /5r /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "fb00f745cc24486ed789ae24a3f1718b1cf68e82e81433898e6002e557379ee6",
+          "section": 1
+        },
+        "address": 618352,
+        "section": 1,
+        "bindings": {
+          "@segment:_TEXT": [
+            1,
+            552816
+          ],
+          "_AWE32_ErrorCode": [
+            3,
+            72864
+          ],
+          "@segment:CONST": [
+            3,
+            22004
+          ],
+          "BLASTER_ErrorString_": [
+            1,
+            545980
+          ],
+          "AWE32NOTEOFF": [
+            1,
+            457208
+          ],
+          "_NoteFlags": [
+            3,
+            2558056
+          ],
+          "AWE32NOTEON": [
+            1,
+            457496
+          ],
+          "AWE32POLYKEYPRESSURE": [
+            1,
+            459976
+          ],
+          "AWE32CHANNELPRESSURE": [
+            1,
+            459984
+          ],
+          "AWE32CONTROLLER": [
+            1,
+            458736
+          ],
+          "AWE32PROGRAMCHANGE": [
+            1,
+            459536
+          ],
+          "AWE32PITCHBEND": [
+            1,
+            460056
+          ],
+          "_wMpuBaseAddx": [
+            3,
+            2558312
+          ],
+          "_wSBCBaseAddx": [
+            3,
+            2558314
+          ],
+          "_spSound": [
+            3,
+            72564
+          ],
+          "_awe32SPad2Obj": [
+            3,
+            50040
+          ],
+          "_awe32SPad3Obj": [
+            3,
+            50404
+          ],
+          "_awe32SPad4Obj": [
+            3,
+            51800
+          ],
+          "_lBankSizes": [
+            3,
+            72608
+          ],
+          "AWE32DEFINEBANKSIZES": [
+            1,
+            445884
+          ],
+          "_awe32SPad1Obj": [
+            3,
+            49520
+          ],
+          "_awe32SPad5Obj": [
+            3,
+            52160
+          ],
+          "_awe32SPad6Obj": [
+            3,
+            53644
+          ],
+          "_awe32SPad7Obj": [
+            3,
+            64524
+          ],
+          "_awe32SoundPad": [
+            3,
+            48060
+          ],
+          "_wEMUBaseAddx": [
+            3,
+            2558316
+          ],
+          "BLASTER_GetCardSettings_": [
+            1,
+            550560
+          ],
+          "BLASTER_GetEnv_": [
+            1,
+            550044
+          ],
+          "AWE32DETECT": [
+            1,
+            450748
+          ],
+          "AWE32INITHARDWARE": [
+            1,
+            452956
+          ],
+          "AWE32INITMIDI": [
+            1,
+            453408
+          ],
+          "AWE32_Shutdown_": [
+            1,
+            555060
+          ],
+          "AWE32_LockEnd_": [
+            1,
+            553452
+          ],
+          "AWE32_NoteOff_": [
+            1,
+            552928
+          ],
+          "DPMI_LockMemoryRegion_": [
+            1,
+            543796
+          ],
+          "DPMI_LockMemory_": [
+            1,
+            543800
+          ],
+          "___midieng_ecode": [
+            1,
+            460676
+          ],
+          "___midieng_code": [
+            1,
+            453400
+          ],
+          "___nrpn_ecode": [
+            1,
+            445848
+          ],
+          "___nrpn_code": [
+            1,
+            443048
+          ],
+          "___midivar_edata": [
+            3,
+            48088
+          ],
+          "___midivar_data": [
+            3,
+            45696
+          ],
+          "___nrpnvar_edata": [
+            3,
+            44072
+          ],
+          "___nrpnvar_data": [
+            3,
+            42532
+          ],
+          "___embed_edata": [
+            3,
+            66956
+          ],
+          "___embed_data": [
+            3,
+            49516
+          ],
+          "ShutdownMPU_": [
+            1,
+            554040
+          ],
+          "AWE32TERMINATE": [
+            1,
+            453284
+          ],
+          "_awe32NumG": [
+            3,
+            45700
+          ],
+          "AWE32TOTALPATCHRAM": [
+            1,
+            445864
+          ],
+          "LoadSBK_": [
+            1,
+            554300
+          ],
+          "AWE32INITNRPN": [
+            1,
+            443056
+          ],
+          "memset_": [
+            1,
+            604928
+          ],
+          "DPMI_UnlockMemoryRegion_": [
+            1,
+            543888
+          ],
+          "DPMI_UnlockMemory_": [
+            1,
+            543892
+          ],
+          "_AWE32_Text": [
+            3,
+            22004
+          ],
+          "@segment:_DATA": [
+            3,
+            72564
+          ],
+          "@segment:_BSS": [
+            3,
+            2558056
+          ]
+        },
+        "instruction_ranges": [
+          [
+            32,
+            77
+          ],
+          [
+            112,
+            231
+          ],
+          [
+            344,
+            190
+          ],
+          [
+            536,
+            101
+          ],
+          [
+            640,
+            841
+          ],
+          [
+            1484,
+            139
+          ],
+          [
+            1624,
+            851
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 6,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/audio/awe32.c": "232405b32b97f48f87087c032b9853498f9057113b6bd869b949c2cbbb425612",
+            "src/audio/al_lock.h": "49e6147ac8023897155352728983479017fdca8ecea44ed566910a52849ee4f2",
+            "src/audio/al_i386.h": "7e463e08c1adb1d33466ed773b6f157fe881dc7ac76458c785bd1fde5fe20c7f",
+            "src/audio/blaster.h": "c2529311a6bfa46b72b022288215030941e7c249bed5f97e3c8a4ea62cbcdbe8",
+            "src/audio/awe32.h": "4eb47c1dc331aa334c550dc35bc714a88d2af34eb54bfb29ca5205216ae2d703",
+            "src/audio/aweabi.h": "2b1ad20671759afb01a8996065136f68aee9f46015eb794edeb1a9e87a1dc4c0"
+          },
+          "declarations": {
+            "src/audio/awe32.c:SetES": "bea984476af1482fc428cb228e534bbaaab0d0f27a5b8e5e3fbec2f9c23c91b4",
+            "src/audio/awe32.c:RestoreES": "3a161825038b1696b15a30e8100fba62dac909319efeae29549b7e8699f7486d"
+          },
+          "code_sha256": "7f528ae2728c36d6266bb36f1501567fad33adc0145834519e5c0387ceebf85a",
+          "ranges": [
+            {
+              "offset": 125,
+              "bytes": "31c0668cc0668cdb8ec3",
+              "declaration": "src/audio/awe32.c:SetES"
+            },
+            {
+              "offset": 166,
+              "bytes": "8ec0",
+              "declaration": "src/audio/awe32.c:RestoreES"
+            },
+            {
+              "offset": 213,
+              "bytes": "31c0668cc0668cdb8ec3",
+              "declaration": "src/audio/awe32.c:SetES"
+            },
+            {
+              "offset": 254,
+              "bytes": "8ec0",
+              "declaration": "src/audio/awe32.c:RestoreES"
+            },
+            {
+              "offset": 297,
+              "bytes": "31c0668cc0668cdb8ec3",
+              "declaration": "src/audio/awe32.c:SetES"
+            },
+            {
+              "offset": 337,
+              "bytes": "8ec0",
+              "declaration": "src/audio/awe32.c:RestoreES"
+            },
+            {
+              "offset": 349,
+              "bytes": "31c0668cc0668cdb8ec3",
+              "declaration": "src/audio/awe32.c:SetES"
+            },
+            {
+              "offset": 382,
+              "bytes": "8ec0",
+              "declaration": "src/audio/awe32.c:RestoreES"
+            },
+            {
+              "offset": 401,
+              "bytes": "31c0668cc0668cdb8ec3",
+              "declaration": "src/audio/awe32.c:SetES"
+            },
+            {
+              "offset": 524,
+              "bytes": "8ec0",
+              "declaration": "src/audio/awe32.c:RestoreES"
+            },
+            {
+              "offset": 541,
+              "bytes": "31c0668cc0668cdb8ec3",
+              "declaration": "src/audio/awe32.c:SetES"
+            },
+            {
+              "offset": 574,
+              "bytes": "8ec0",
+              "declaration": "src/audio/awe32.c:RestoreES"
+            },
+            {
+              "offset": 589,
+              "bytes": "31c0668cc0668cdb8ec3",
+              "declaration": "src/audio/awe32.c:SetES"
+            },
+            {
+              "offset": 629,
+              "bytes": "8ec0",
+              "declaration": "src/audio/awe32.c:RestoreES"
+            }
+          ]
+        }
+      },
+      "update": {
+        "omf": {
+          "sha256": "fb00f745cc24486ed789ae24a3f1718b1cf68e82e81433898e6002e557379ee6",
+          "section": 1
+        },
+        "address": 607280,
+        "section": 1,
+        "bindings": {
+          "@segment:_TEXT": [
+            1,
+            541744
+          ],
+          "_AWE32_ErrorCode": [
+            3,
+            73024
+          ],
+          "@segment:CONST": [
+            3,
+            22040
+          ],
+          "BLASTER_ErrorString_": [
+            1,
+            534908
+          ],
+          "AWE32NOTEOFF": [
+            1,
+            446136
+          ],
+          "_NoteFlags": [
+            3,
+            3153784
+          ],
+          "AWE32NOTEON": [
+            1,
+            446424
+          ],
+          "AWE32POLYKEYPRESSURE": [
+            1,
+            448904
+          ],
+          "AWE32CHANNELPRESSURE": [
+            1,
+            448912
+          ],
+          "AWE32CONTROLLER": [
+            1,
+            447664
+          ],
+          "AWE32PROGRAMCHANGE": [
+            1,
+            448464
+          ],
+          "AWE32PITCHBEND": [
+            1,
+            448984
+          ],
+          "_wMpuBaseAddx": [
+            3,
+            3154040
+          ],
+          "_wSBCBaseAddx": [
+            3,
+            3154042
+          ],
+          "_spSound": [
+            3,
+            72724
+          ],
+          "_awe32SPad2Obj": [
+            3,
+            50192
+          ],
+          "_awe32SPad3Obj": [
+            3,
+            50556
+          ],
+          "_awe32SPad4Obj": [
+            3,
+            51952
+          ],
+          "_lBankSizes": [
+            3,
+            72768
+          ],
+          "AWE32DEFINEBANKSIZES": [
+            1,
+            434812
+          ],
+          "_awe32SPad1Obj": [
+            3,
+            49672
+          ],
+          "_awe32SPad5Obj": [
+            3,
+            52312
+          ],
+          "_awe32SPad6Obj": [
+            3,
+            53796
+          ],
+          "_awe32SPad7Obj": [
+            3,
+            64676
+          ],
+          "_awe32SoundPad": [
+            3,
+            48212
+          ],
+          "_wEMUBaseAddx": [
+            3,
+            3154044
+          ],
+          "BLASTER_GetCardSettings_": [
+            1,
+            539488
+          ],
+          "BLASTER_GetEnv_": [
+            1,
+            538972
+          ],
+          "AWE32DETECT": [
+            1,
+            439676
+          ],
+          "AWE32INITHARDWARE": [
+            1,
+            441884
+          ],
+          "AWE32INITMIDI": [
+            1,
+            442336
+          ],
+          "AWE32_Shutdown_": [
+            1,
+            543988
+          ],
+          "AWE32_LockEnd_": [
+            1,
+            542380
+          ],
+          "AWE32_NoteOff_": [
+            1,
+            541856
+          ],
+          "DPMI_LockMemoryRegion_": [
+            1,
+            532724
+          ],
+          "DPMI_LockMemory_": [
+            1,
+            532728
+          ],
+          "___midieng_ecode": [
+            1,
+            449604
+          ],
+          "___midieng_code": [
+            1,
+            442328
+          ],
+          "___nrpn_ecode": [
+            1,
+            434776
+          ],
+          "___nrpn_code": [
+            1,
+            431976
+          ],
+          "___midivar_edata": [
+            3,
+            48240
+          ],
+          "___midivar_data": [
+            3,
+            45848
+          ],
+          "___nrpnvar_edata": [
+            3,
+            44224
+          ],
+          "___nrpnvar_data": [
+            3,
+            42684
+          ],
+          "___embed_edata": [
+            3,
+            67108
+          ],
+          "___embed_data": [
+            3,
+            49668
+          ],
+          "ShutdownMPU_": [
+            1,
+            542968
+          ],
+          "AWE32TERMINATE": [
+            1,
+            442212
+          ],
+          "_awe32NumG": [
+            3,
+            45852
+          ],
+          "AWE32TOTALPATCHRAM": [
+            1,
+            434792
+          ],
+          "LoadSBK_": [
+            1,
+            543228
+          ],
+          "AWE32INITNRPN": [
+            1,
+            431984
+          ],
+          "memset_": [
+            1,
+            593856
+          ],
+          "DPMI_UnlockMemoryRegion_": [
+            1,
+            532816
+          ],
+          "DPMI_UnlockMemory_": [
+            1,
+            532820
+          ],
+          "_AWE32_Text": [
+            3,
+            22040
+          ],
+          "@segment:_DATA": [
+            3,
+            72724
+          ],
+          "@segment:_BSS": [
+            3,
+            3153784
+          ]
+        },
+        "instruction_ranges": [
+          [
+            32,
+            77
+          ],
+          [
+            112,
+            231
+          ],
+          [
+            344,
+            190
+          ],
+          [
+            536,
+            101
+          ],
+          [
+            640,
+            841
+          ],
+          [
+            1484,
+            139
+          ],
+          [
+            1624,
+            851
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 6,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/audio/awe32.c": "232405b32b97f48f87087c032b9853498f9057113b6bd869b949c2cbbb425612",
+            "src/audio/al_lock.h": "49e6147ac8023897155352728983479017fdca8ecea44ed566910a52849ee4f2",
+            "src/audio/al_i386.h": "7e463e08c1adb1d33466ed773b6f157fe881dc7ac76458c785bd1fde5fe20c7f",
+            "src/audio/blaster.h": "c2529311a6bfa46b72b022288215030941e7c249bed5f97e3c8a4ea62cbcdbe8",
+            "src/audio/awe32.h": "4eb47c1dc331aa334c550dc35bc714a88d2af34eb54bfb29ca5205216ae2d703",
+            "src/audio/aweabi.h": "2b1ad20671759afb01a8996065136f68aee9f46015eb794edeb1a9e87a1dc4c0"
+          },
+          "declarations": {
+            "src/audio/awe32.c:SetES": "bea984476af1482fc428cb228e534bbaaab0d0f27a5b8e5e3fbec2f9c23c91b4",
+            "src/audio/awe32.c:RestoreES": "3a161825038b1696b15a30e8100fba62dac909319efeae29549b7e8699f7486d"
+          },
+          "code_sha256": "7f528ae2728c36d6266bb36f1501567fad33adc0145834519e5c0387ceebf85a",
+          "ranges": [
+            {
+              "offset": 125,
+              "bytes": "31c0668cc0668cdb8ec3",
+              "declaration": "src/audio/awe32.c:SetES"
+            },
+            {
+              "offset": 166,
+              "bytes": "8ec0",
+              "declaration": "src/audio/awe32.c:RestoreES"
+            },
+            {
+              "offset": 213,
+              "bytes": "31c0668cc0668cdb8ec3",
+              "declaration": "src/audio/awe32.c:SetES"
+            },
+            {
+              "offset": 254,
+              "bytes": "8ec0",
+              "declaration": "src/audio/awe32.c:RestoreES"
+            },
+            {
+              "offset": 297,
+              "bytes": "31c0668cc0668cdb8ec3",
+              "declaration": "src/audio/awe32.c:SetES"
+            },
+            {
+              "offset": 337,
+              "bytes": "8ec0",
+              "declaration": "src/audio/awe32.c:RestoreES"
+            },
+            {
+              "offset": 349,
+              "bytes": "31c0668cc0668cdb8ec3",
+              "declaration": "src/audio/awe32.c:SetES"
+            },
+            {
+              "offset": 382,
+              "bytes": "8ec0",
+              "declaration": "src/audio/awe32.c:RestoreES"
+            },
+            {
+              "offset": 401,
+              "bytes": "31c0668cc0668cdb8ec3",
+              "declaration": "src/audio/awe32.c:SetES"
+            },
+            {
+              "offset": 524,
+              "bytes": "8ec0",
+              "declaration": "src/audio/awe32.c:RestoreES"
+            },
+            {
+              "offset": 541,
+              "bytes": "31c0668cc0668cdb8ec3",
+              "declaration": "src/audio/awe32.c:SetES"
+            },
+            {
+              "offset": 574,
+              "bytes": "8ec0",
+              "declaration": "src/audio/awe32.c:RestoreES"
+            },
+            {
+              "offset": 589,
+              "bytes": "31c0668cc0668cdb8ec3",
+              "declaration": "src/audio/awe32.c:SetES"
+            },
+            {
+              "offset": 629,
+              "bytes": "8ec0",
+              "declaration": "src/audio/awe32.c:RestoreES"
+            }
+          ]
+        }
+      }
+    }
   }
 ]

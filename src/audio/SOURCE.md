@@ -1,7 +1,7 @@
 # AudioLib source attribution
 
 The GPL implementations of `pitch.c`, `sndsrc.c`, `fx_man.c`, `music.c`,
-`irq.c`, `gus.c` and `gusmidi.c`
+`irq.c`, `gus.c`, `gusmidi.c` and `awe32.c`
 and the AudioLib device and dispatch headers come from
 [Deer-RE’s AudioLib 1.1 sources](https://github.com/fgsfds/Deer-RE/tree/e76de06fa3f7fe843dc22d96234d06680244b874/src/audio)
 and the [Apogee version reconstruction](https://github.com/gamesrc-ver-recreation/audiolib/tree/c363124d376d373441a21b3304eb44d32c0a69f7/SOURCE).
@@ -46,6 +46,14 @@ The union in `_guswave.h` preserves both views of the same 216 bytes.
 In both releases the MIDI loaded flags immediately follow the two-pointer
 voice pool. The lookup for an unused mapping reads the high byte of the
 pool's end pointer, which is zero at the original DOS addresses.
+
+The AWE32 driver uses [Deer-RE's independent ABI declarations](https://github.com/fgsfds/Deer-RE/blob/e76de06fa3f7fe843dc22d96234d06680244b874/src/audio/aweabi.h).
+The vendor code and sound data remain external. Seven entry points save ES,
+set it to DS for the Pascal calls and restore it, for 84 inline bytes in total.
+The full-width port comparisons leave a missing port at `0xffff`. The
+initialization error falls through to the MPU message. Both messages
+remain in the original 154-byte pool. The packed packet is 42 bytes,
+followed by two alignment bytes before the bank sizes.
 
 `ll_man.c`, `dma.c` and `debugio.c` adapt the GPL Apogee sources from
 [LameDuke reconstruction](https://github.com/missingno7/lameduke_recon/tree/c5e398ba1df143079191ee95f732b01f1dc3414e/src/audiolib).
