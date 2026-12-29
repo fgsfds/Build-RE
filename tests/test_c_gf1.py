@@ -31,7 +31,8 @@ class GravisModules(unittest.TestCase):
                 self.assertEqual(len(fragment), qc.GF1_LAYOUT[stem][1])
                 loop = (public in (*omf.GF1_MEMORY, *omf.GF1_IRQ, omf.GF1_VOICE_INIT, omf.GF1_DMA_WAIT,
                                    omf.GF1_NOTE_INIT, omf.GF1_BEND, omf.GF1_SCALE_NOTE,
-                                   omf.GF1_VOICE_STATUS, omf.GF1_NOTE_STATUS,
+                                   omf.GF1_VOICE_STATUS, omf.GF1_NOTE_STATUS, omf.GF1_WAIT_NOTE_VOICE,
+                                   omf.GF1_STOP_NOTE, omf.GF1_SUSTAIN, omf.GF1_FORGET_PATCH, omf.GF1_SILENCE_CHANNEL,
                                    omf.GF1_PATCH_READ, omf.GF1_UPLOAD, omf.GF1_DOWN, omf.GF1_RESET, omf.GF1_DISPATCH))
                 profile = "watcom-10.5-gf1-loop" if loop else "watcom-10.5-gf1"
                 self.assertEqual(entry["profile"], profile)
@@ -164,6 +165,19 @@ class GravisModules(unittest.TestCase):
                                 ("music_operation_32540", {11: depth - 2056, 37: data + 64,
                                                            55: data + 66, 68: data + 70}),
                                 ("music_operation_325e0", {27: depth - 1002}),
+                                ("music_operation_32630", {27: depth - 2056, 47: data + 64, 65: data + 66,
+                                                           78: data + 70, 97: data + 66, 115: data + 70,
+                                                           138: data + 70, 167: depth - 744, 174: depth - 743,
+                                                           207: depth - 605, 217: depth - 36, 226: depth - 36}),
+                                ("music_operation_3272c", {29: depth - 1002, 64: depth - 1002, 86: depth - 2037}),
+                                ("music_operation_33300", {34: depth - 616, 43: depth - 616, 54: depth - 616,
+                                                           69: depth - 742, 77: depth - 744, 86: depth - 743,
+                                                           97: depth - 743, 118: depth - 4}),
+                                ("music_operation_3338c", {17: depth - 2056, 37: data + 64, 57: data + 66,
+                                                           72: data + 70, 95: data + 70}),
+                                ("music_operation_33908", {8: depth - 616}),
+                                ("music_operation_33a00", {17: depth - 2056, 51: depth - 4,
+                                                           60: depth - 2056, 94: depth - 4}),
                                 ("voice_operation_30a64", {13: data + 208, 25: depth - 2072, 67: depth - 2072,
                                                             82: depth - 2072, 121: depth - 2072}),
                                 ("voice_operation_30b10", {51: depth - 2072}),
@@ -330,10 +344,33 @@ class GravisModules(unittest.TestCase):
                     check()
                 pages[0].pop()
 
+    def test_note_callbacks_require_code_fixup_and_registration_call(self):
+        site, handler, install = 65, 120, 400
+        for op, argument in ((b"\xb8", b""), (b"\xba", b"\x8b\x45\xd8")):
+            code = bytearray(site - 1) + op + handler.to_bytes(4, "little") + argument
+            call = len(code)
+            code += b"\xe8" + (install - call - 5).to_bytes(4, "little")
+            record = (site, 1, handler, 4)
+
+            def check(*records):
+                qc.gf1_note_callback(code, [list(records)], 0, site, op, handler, install)
+
+            check(record)
+            for records in ((), (record, record), ((site, 2, handler, 4),), ((site, 1, handler, 2),),
+                            ((site, 1, handler + 1, 4),), (record, (call + 1, 1, install, 4))):
+                with self.assertRaises(ValueError):
+                    check(*records)
+            for pos in range(site - 1, len(code)):
+                code[pos] ^= 1
+                with self.assertRaises(ValueError):
+                    check(record)
+                code[pos] ^= 1
+
     def test_gf1_member_addends_must_match_the_compiled_object(self):
         for public, offset, member in ((omf.GF1_BEND, 75, 11), (omf.GF1_BEND, 189, 2),
                                        (omf.GF1_SCALE_NOTE, 69, 4), (omf.GF1_SCALE_NOTE, 53, 508),
-                                       (omf.GF1_NOTE_STATUS, 27, -2),
+                                       (omf.GF1_NOTE_STATUS, 27, -2), (omf.GF1_STOP_NOTE, 86, 19),
+                                       (omf.GF1_WAIT_NOTE_VOICE, 174, 1), (omf.GF1_SUSTAIN, 69, 2),
                                        (omf.GF1_DMA_STOP, 32, 1), (omf.GF1_VOICE_INIT, 52, 4),
                                        (omf.GF1_IRQ_SET, 41, 6), (omf.GF1_IRQ_SET, 48, 2),
                                        (omf.GF1_IRQ_REMOVE, 97, 6), (omf.GF1_IRQ_REMOVE, 112, 2),

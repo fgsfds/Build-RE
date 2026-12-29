@@ -80,16 +80,6 @@ the six-byte return shared with the delta decoder. Next: period stack/register
 lifetime policy, using the existing `stream.h` ABI. Evidence:
 `work/fli-reader-research/EVIDENCE.JSON`, `work/fli-reader-lifetime-research/EVIDENCE.md`.
 
-## Music note-selection clear — 56 bytes (`music_operation_33908`)
-
-Use the setter's packed 32-entry, stride-18 record with a volatile integer field.
-An earlier 54-byte body plus two padding bytes had wrong zero/base ordering and
-an incompatible nonvolatile pointer field. Type-correct 386-frame loops emit 48
-bytes with merged epilogues; a pointer-return constraint emits 52 with an extra
-ESI save. Cursor hints have not preserved both native returns and base-before-zero
-setup. Next: period loop/return lifetime evidence before further hints. Evidence:
-`work/music-note-updates-research/EVIDENCE.JSON`, `work/music-owner-research/EVIDENCE.JSON`.
-
 ## Music callback installer 0 — 180 bytes (`configure_music_callbacks_0`)
 
 `watcom-9.5b-386` emits 168–196 placed bytes. Register-only constraints recover
@@ -207,14 +197,3 @@ without a frame; `-or -of+` and an EDX identity emit 40 with EBP before __CHK
 instead of after GP saves. None preserves original SUB ESP,0/epilogue. Next:
 period prologue/frame policy, not synthetic stack effects.
 Evidence: `work/driver-wrapper-research/EVIDENCE.JSON`.
-
-## Music channel stop — 152 bytes (`music_operation_3338c`)
-
-The IRQ callback supplies indices 0–31 into 32 packed 33-byte records.
-9.5b-386-frame emits a 144-byte extent with swapped index/pointer homes and
-MOVZX loads; forced-zeroing unions spill and expand it to 216. The 486 frame
-profile recovers narrow loads but delays the BX home, reverses DATA-port/control
-reads, and places the companion at +160. Next: stage each volatile port read
-before its control read, then resolve allocation/zero-extension scheduling.
-Preserve the delay's [incoming-ZF contract](RECONSTRUCTION.md#c-porting-pitfalls).
-Evidence: `work/music-channel-stop-research/`.

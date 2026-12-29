@@ -862,6 +862,12 @@ GF1_LAYOUT = {
     "music_operation_323fc": (6668, 324, ("music_operation_3272c", 7484, 124, 41)),
     "music_operation_32540": (6992, 160, ("music_operation_325e0", 7152, 80, 41)),
     "music_operation_325e0": (7152, 80, ()),
+    "music_operation_32630": (7232, 252, ("music_operation_3272c", 7484, 124, 95)),
+    "music_operation_3272c": (7484, 124, ()),
+    "music_operation_33300": (10512, 140, ("music_operation_33b68", 12664, 682, 545, 590)),
+    "music_operation_3338c": (10652, 152, ()),
+    "music_operation_33908": (12056, 56, ("music_operation_31654", 3172, 112, 88)),
+    "music_operation_33a00": (12304, 117, ("music_operation_33b68", 12664, 682, 669)),
     "voice_support_357e0": (19952, 661, ("voice_support_35c22", 21042, 54, 44)),
     "voice_support_35728": (19768, 124, ("voice_support_357a4", 19892, 60, 44)),
     "voice_support_357a4": (19892, 60, ("voice_support_357e0", 19952, 661, 28, 626)),
@@ -1419,6 +1425,17 @@ def gf1_irq_fields(blob, pages, layout, data_at, key, placed, public, state):
         state(name, table + member, 2)
 
 
+def gf1_note_callback(blob, pages, data_at, site, opcode, target, install):
+    """Check the relocated handler and the call that registers it."""
+    pos = data_at + site
+    # When EDX receives the stop handler, EAX then loads the voice priority.
+    argument = b"\x8b\x45\xd8" if opcode == b"\xba" else b""
+    if blob[pos-1:pos+4+len(argument)] != opcode + target.to_bytes(4, "little") + argument:
+        raise ValueError("Wrong GF1 note callback")
+    require_canonical_page_fixups(pages, site - 1, 5 + len(argument), {1: (1, target, 4)})
+    direct_transfer(blob, pages, data_at, site + 4 + len(argument), b"\xe8", install)
+
+
 def gf1_note_fields(blob, pages, layout, data_at, key, manifest, image, placed, used, state):
     """Locate GF1NOTE independently of the assembly's per-edition definitions."""
     voice, _ = voice_critical_context(blob, manifest, *key)
@@ -1438,6 +1455,12 @@ def gf1_note_fields(blob, pages, layout, data_at, key, manifest, image, placed, 
     data_reference(blob, pages, data_at, adjust + 30, b"\xbb", voices, 4)
     data_reference(blob, pages, data_at, adjust + 50, b"\xbe", channels, 4)
     data_reference(blob, pages, data_at, play + 1543, b"\x66\x89\xb4\xc2", layers, 4)
+    # Note-on writes the key, channel and flags at the same voice index.
+    data_reference(blob, pages, data_at, play + 372, b"\x88\x0c\x85", notes + 1, 4)
+    data_reference(blob, pages, data_at, play + 384, b"\x88\x0c\x85", notes + 2, 4)
+    data_reference(blob, pages, data_at, play + 391, b"\x88\x14\x85", notes, 4)
+    setter = placed("music_operation_33940", 12112, 28)
+    data_reference(blob, pages, data_at, setter + 18, b"\x89\x1c\x45", channels + 6, 4)
     set_volume = placed("music_operation_31d34", 4932, 168)
     data_reference(blob, pages, data_at, set_volume + 65, b"\x66\x89\x14\x45", levels, 4)
     vibrato = placed("music_operation_31ddc", 5100, 352)
@@ -1468,7 +1491,10 @@ def gf1_note_fields(blob, pages, layout, data_at, key, manifest, image, placed, 
                            ("STATE_36E4", scale + 127 * 4)):
         if define in used:
             state(define, target, 2)
-    for define, target in (("MUSIC_CHANNELS", voices), ("STATE_F59BA", layers - 2),
+    for define, target in (("MUSIC_CHANNELS", voices), ("STATE_F55AF", voices + 19),
+                           ("STATE_F59BA", layers - 2), ("STATE_F5ABC", notes),
+                           ("STATE_F5ABD", notes + 1), ("STATE_F5ABE", notes + 2),
+                           ("MUSIC_NOTE_RECORDS", channels), ("VOICE_COUNT", depth - 4),
                            ("STATE_F5B3C", channels), ("STATE_F5B3E", channels + 2),
                            ("STATE_F5B47", channels + 11), ("STATE_F5D7C", levels),
                            ("STATE_F5D80", levels + 4), ("STATE_F5DA0", depth - 4)):
@@ -1479,6 +1505,7 @@ def gf1_note_fields(blob, pages, layout, data_at, key, manifest, image, placed, 
 def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     from build_c import gf1_entry
     from omf_leaf import (GF1_NOTES, GF1_NOTE_INIT, GF1_NOTE_STATUS, GF1_BEND, GF1_STOP_NOTE_VOICE,
+                          GF1_WAIT_NOTE_VOICE, GF1_STOP_NOTE, GF1_NOTE_HANDLER,
                           GF1_PUBLICS, GF1_MODULES, GF1_DETECT, GF1_CONTROL, GF1_STOP,
                           GF1_APPLY_VOLUME, GF1_TIMERS, GF1_WAVE, GF1_VOICE_INIT,
                           GF1_PIC, GF1_CONFIG, GF1_DMA_STOP, INTEGER_WRAPPER_SIGNED_OFFSET,
@@ -1508,6 +1535,14 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
         raise ValueError("Incorrect GF1 code or relocation declaration")
     if public == GF1_NOTE_INIT:
         startup_callback(blob, pages, layout, data_at, image, manifest, 12, 2, start)
+    elif public == GF1_STOP_NOTE:
+        play = placed("music_operation_327a8", 7608, 1576)
+        gf1_note_callback(blob, pages, data_at, play + 335, b"\xba", start,
+                          placed("voice_support_3618c", 22428, 368))
+    elif public == GF1_NOTE_HANDLER:
+        init = placed("music_operation_316d0", 3296, 216)
+        gf1_note_callback(blob, pages, data_at, init + 187, b"\xb8", start,
+                          placed("voice_support_35614", 19492, 56))
     elif public == GF1_NOTE_STATUS:
         # No surviving caller. Bound this entry by the two voice procedures.
         placed("music_operation_32540", delta - 160, 160)
@@ -1539,10 +1574,13 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
         placed("voice_support_35af8", delta + size, 137)
     if public == GF1_BEND:
         direct_transfer(blob, pages, data_at, placed("music_operation_33b68", 12664, 682) + 621, b"\xe8", start)
-    if public == GF1_STOP_NOTE_VOICE:
-        for owner, offset, extent, site in (("music_operation_3338c", 10652, 152, 121),
-                                            ("music_operation_33810", 11808, 248, 103),
-                                            ("music_operation_33a00", 12304, 117, 38)):
+    if public in (GF1_STOP_NOTE_VOICE, GF1_WAIT_NOTE_VOICE):
+        # Each of these paths calls stop before wait. The two MIDI loops
+        # check the active flags a second time before waiting.
+        for owner, offset, extent, stop, wait in (("music_operation_3338c", 10652, 152, 121, 128),
+                                                  ("music_operation_33810", 11808, 248, 103, 210),
+                                                  ("music_operation_33a00", 12304, 117, 38, 81)):
+            site = stop if public == GF1_STOP_NOTE_VOICE else wait
             direct_transfer(blob, pages, data_at, placed(owner, offset, extent) + site, b"\xe8", start)
     if public == GF1_DISPATCH:
         direct_transfer(blob, pages, data_at, placed("runtime_platform_37580", 27536, 124) + 84, b"\xe8", start)
@@ -1567,7 +1605,8 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
 
     out8, out16 = RUNTIME_HELPER_STARTS[key][3:]
     helpers = {**VOICE_HELPERS, "voice_support_35614": (19492, 56), "voice_support_3564c": (19548, 56),
-               "music_operation_320b4": (5828, 360), "fill_pattern": (out8 + 1006 - base, 140),
+               "music_operation_320a8": (5816, 12), "music_operation_320b4": (5828, 360),
+               "music_operation_32dd0": (9184, 1328), "fill_pattern": (out8 + 1006 - base, 140),
                "write_port_byte": (out8 - base, 14),
                "read_port_byte": (out8 + 14 - base, 8), "write_port_word": (out16 - base, 11),
                "voice_support_35b89": (20889, 20), "voice_support_35c58": (21096, 9),
@@ -7062,7 +7101,7 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
                 relative_targets.append(dict(offset=binding.offset,symbol=binding.symbol,target_source=binding.target_source,code_offset=target))
             continue
         if row.get('source')=='music_operation_33940':
-            if (binding.kind,binding.offset,binding.symbol,binding.define,binding.target_source,binding.symbol_addend)!=('abs32',18,'_lot7p_music_note_records','STATE_F5B42','src/game/music_operation_316d0.asm',6):
+            if (binding.kind,binding.offset,binding.symbol,binding.define,binding.target_source,binding.symbol_addend)!=('abs32',18,'_lot7p_note_channels','STATE_F5B42','src/game/music_operation_316d0.asm',6):
                 raise ValueError('Note field requires the canonical record base and exact +6 addend')
             base=music_note_record_base(blob,version,name);target=base+6
             if edition.get('values',{}).get(binding.define)!=target or (binding.define in defines and defines[binding.define]!=target):

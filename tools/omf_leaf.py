@@ -2104,6 +2104,12 @@ GF1_SCALE_NOTE = "lot7p_scaled_frequency_"
 GF1_STOP_NOTE_VOICE = "lot7p_stop_note_voice_"
 GF1_VOICE_STATUS = "lot7p_note_voice_active_"
 GF1_NOTE_STATUS = "lot7p_note_active_"
+GF1_WAIT_NOTE_VOICE = "lot7p_wait_note_voice_"
+GF1_STOP_NOTE = "lot7p_stop_note_"
+GF1_SUSTAIN = "lot7p_channel_sustain_"
+GF1_NOTE_HANDLER = "lot7p_note_voice_handler_"
+GF1_FORGET_PATCH = "lot7p_forget_patch_"
+GF1_SILENCE_CHANNEL = "lot7p_silence_channel_"
 GF1_NOTES = {
     "music_operation_316d0": GF1_NOTE_INIT,
     "music_operation_31c60": GF1_BEND,
@@ -2112,8 +2118,15 @@ GF1_NOTES = {
     "music_operation_323fc": GF1_STOP_NOTE_VOICE,
     "music_operation_32540": GF1_VOICE_STATUS,
     "music_operation_325e0": GF1_NOTE_STATUS,
+    "music_operation_32630": GF1_WAIT_NOTE_VOICE,
+    "music_operation_3272c": GF1_STOP_NOTE,
+    "music_operation_33300": GF1_SUSTAIN,
+    "music_operation_3338c": GF1_NOTE_HANDLER,
+    "music_operation_33908": GF1_FORGET_PATCH,
+    "music_operation_33a00": GF1_SILENCE_CHANNEL,
 }
-GF1_NOTE_LOOPS = (GF1_NOTE_INIT, GF1_BEND, GF1_SCALE_NOTE, GF1_VOICE_STATUS, GF1_NOTE_STATUS)
+GF1_NOTE_LOOPS = (GF1_NOTE_INIT, GF1_BEND, GF1_SCALE_NOTE, GF1_VOICE_STATUS, GF1_NOTE_STATUS,
+                  GF1_WAIT_NOTE_VOICE, GF1_STOP_NOTE, GF1_SUSTAIN, GF1_FORGET_PATCH, GF1_SILENCE_CHANNEL)
 GF1_DETECT = "lot7p_gf1_detect_card_"
 GF1_ADDRESS = "lot7p_gf1_set_address_"
 GF1_PHYSICAL = "lot7p_make_physical_address_"
@@ -2251,6 +2264,12 @@ GF1_HEADERS = {
     GF1_STOP_NOTE_VOICE: ("voiceirq.h", "voiceio.h", "gf1note.h"),
     GF1_VOICE_STATUS: ("voiceirq.h", "voiceio.h", "gf1note.h"),
     GF1_NOTE_STATUS: ("voiceirq.h", "gf1note.h"),
+    GF1_WAIT_NOTE_VOICE: ("voiceirq.h", "voiceio.h", "gf1note.h"),
+    GF1_STOP_NOTE: ("voiceirq.h", "gf1note.h"),
+    GF1_SUSTAIN: ("voiceirq.h", "gf1note.h"),
+    GF1_NOTE_HANDLER: ("voiceio.h", "gf1note.h"),
+    GF1_FORGET_PATCH: ("gf1note.h",),
+    GF1_SILENCE_CHANNEL: ("voiceirq.h", "gf1note.h"),
     GF1_DISPATCH: ("voiceio.h", "gf1irq.h"),
     GF1_MIDI: ("voiceio.h", "gf1irq.h"), GF1_POLL: ("voiceio.h",),
     GF1_CONFIG: ("gf1cfg.h",),
@@ -2317,7 +2336,8 @@ def gf1_voice_operands(*groups):
 
 # Watcom sign-extends a layer by loading the dword two bytes before
 # the selected short and shifting it right 16 bits.
-GF1_ADDENDS = {"STATE_F59BA": -2, "STATE_F5B3E": 2, "STATE_F5B47": 11,
+GF1_ADDENDS = {"STATE_F55AF": 19, "STATE_F5ABD": 1, "STATE_F5ABE": 2,
+               "STATE_F59BA": -2, "STATE_F5B3E": 2, "STATE_F5B47": 11,
                "STATE_34EC": 4, "STATE_36E4": 508,
                "VOICE_CALLBACK_SLOT_0": 4, "VOICE_CALLBACK_SLOT_1": 8,
                "VOICE_CALLBACK_SLOT_2": 12, "VOICE_CALLBACK_SLOT_3": 16,
@@ -2326,6 +2346,16 @@ GF1_ADDENDS = {"STATE_F59BA": -2, "STATE_F5B3E": 2, "STATE_F5B47": 11,
                "STATE_F5DF0": 4, "STATE_F5DDD": 1, "STATE_33E8": 6, "STATE_33E4": 2,
                "STATE_F5DCE": 2, "STATE_F5DD0": 4, "STATE_F5DD4": 8, "STATE_F5DD8": 12}
 GF1_OPERANDS = {
+    "FUNCTION_320A8": ("rel32", "music_operation_320a8", "music_operation_320a8"),
+    "FUNCTION_362FC": ("rel32", "release_voice", "voice_support_362fc"),
+    "MUSIC_OPERATION_323FC": ("rel32", "stop_note_voice", "music_operation_323fc"),
+    "MUSIC_OPERATION_32630": ("rel32", "wait_note_voice", "music_operation_32630"),
+    "MUSIC_OPERATION_32DD0": ("rel32", "note_off", "music_operation_32dd0"),
+    "MUSIC_NOTE_RECORDS": ("abs32", "note_channels", "music_operation_316d0"),
+    "STATE_F55AF": ("abs32", "note_voices", "music_operation_316d0"),
+    "STATE_F5ABC": ("abs32", "note_status", "music_operation_327a8"),
+    "STATE_F5ABD": ("abs32", "note_status", "music_operation_327a8"),
+    "STATE_F5ABE": ("abs32", "note_status", "music_operation_327a8"),
     "CODE_33424": ("abs32", "note_volume_handler", "music_operation_33424"),
     "CODE_3338C": ("abs32", "note_voice_handler", "music_operation_3338c"),
     "FUNCTION_23642": ("rel32", "write_port_byte", "write_port_byte"),
@@ -2550,6 +2580,60 @@ GF1_MODULES = {
             ("VOICE_SELECT_PORT", (37,)), ("WRITE_PORT_BYTE", (42, 60, 109)),
             ("VOICE_REGISTER_PORT", (55, 104)), ("VOICE_DATA_PORT", (68, 117)),
             ("FUNCTION_23650", (73, 122)), ("VOICE_LEAVE_CRITICAL", (82, 131, 145))), None),
+    GF1_WAIT_NOTE_VOICE: (
+        bytes.fromhex("5589e553515289c3669cfae80000000089d889c1c1e10501c181c100000000f64113010f84c400000031"
+                      "c089da66a100000000e80000000031c0ba8d00000066a100000000e80000000031c066a100000000e800"
+                      "000000a80374dd31c031d266a100000000e80000000031c0ba0300000066a100000000e800000000e800"
+                      "00000031c0ba0300000066a100000000e800000000c641130089d8c641160030d2e80000000088149d00"
+                      "00000088149d010000008b0180784700751c8a491d81e1ff0000008d1ccd0000000001cb803c5d0b0000"
+                      "00007417668b1500000000664a668915000000007505e800000000e800000000669d8d65f45a595b5dc3"),
+        gf1_voice_operands(
+            ("VOICE_ENTER_CRITICAL", (12,)), ("MUSIC_CHANNELS", (27,)),
+            ("VOICE_SELECT_PORT", (47,)), ("WRITE_PORT_BYTE", (52, 70, 102, 120, 143)),
+            ("VOICE_REGISTER_PORT", (65, 97)), ("VOICE_DATA_PORT", (78, 115, 138)),
+            ("FUNCTION_23650", (83,)), ("VOICE_IO_DELAY", (125,)), ("FUNCTION_362FC", (160,)),
+            ("STATE_F5ABC", (167,)), ("STATE_F5ABD", (174,)), ("STATE_F5B47", (207,)),
+            ("STATE_F5D80", (217, 226)), ("FUNCTION_320A8", (233,)), ("VOICE_LEAVE_CRITICAL", (238,))), "lot7p_wait_note_voice_end_"),
+    GF1_STOP_NOTE: (
+        bytes.fromhex("5589e55351525689c1669cfae80000000031d28d1c55000000008b84cbfeffffffc1f81083f8ff7405e8"
+                      "000000004283fa047cdf31d28d0455000000008b9cc8feffffffc1fb1083fbff741889d889dec1e005f6"
+                      "84061300000001740789d8e8000000004283fa047ccce800000000669d8d65f05e5a595b5dc38bc0"),
+        gf1_voice_operands(
+            ("VOICE_ENTER_CRITICAL", (13,)), ("STATE_F59BA", (29, 64)),
+            ("MUSIC_OPERATION_323FC", (42,)), ("STATE_F55AF", (86,)),
+            ("MUSIC_OPERATION_32630", (96,)), ("VOICE_LEAVE_CRITICAL", (107,))), "lot7p_stop_note_end_"),
+    GF1_SUSTAIN: (
+        bytes.fromhex("5589e5535189c1669cfa89cbe8000000008d04dd0000000001d801c085d2740980880000000001eb558a"
+                      "b00000000080e6fe31db88b000000000eb368d049d000000003a88020000007526f6800000000001741d"
+                      "80b80100000000741431d28a800100000088ca25ff000000e8000000004331c066a10000000039c372be"
+                      "e800000000669d8d65f8595b5dc3"),
+        gf1_voice_operands(
+            ("VOICE_ENTER_CRITICAL", (13,)), ("MUSIC_NOTE_RECORDS", (34, 43, 54)),
+            ("STATE_F5ABE", (69,)), ("STATE_F5ABC", (77,)), ("STATE_F5ABD", (86, 97)),
+            ("MUSIC_OPERATION_32DD0", (109,)), ("STATE_F5DA0", (118,)), ("VOICE_LEAVE_CRITICAL", (127,))), "lot7p_channel_sustain_end_"),
+    GF1_NOTE_HANDLER: (
+        bytes.fromhex("5589e553515289c389c1c1e10501c181c100000000f641130174718a511431c080e25f66a10000000088"
+                      "511489dae80000000031c031d266a100000000e80000000031c031d266a1000000008a5114e800000000"
+                      "e80000000031c031d266a1000000008a5114e800000000f6411308741480791b00740e89d8e800000000"
+                      "89d8e800000000b801000000eb0231c08d65f45a595b5dc38bc0"),
+        gf1_voice_operands(
+            ("MUSIC_CHANNELS", (17,)), ("VOICE_SELECT_PORT", (37,)),
+            ("WRITE_PORT_BYTE", (47, 62, 80, 103)), ("VOICE_REGISTER_PORT", (57,)),
+            ("VOICE_DATA_PORT", (72, 95)), ("VOICE_IO_DELAY", (85,)),
+            ("MUSIC_OPERATION_323FC", (122,)), ("MUSIC_OPERATION_32630", (129,))), "lot7p_note_voice_handler_end_"),
+    GF1_FORGET_PATCH: (
+        bytes.fromhex("5589e5535289c3b80000000031d283fa207c078d65f85a5b5dc33b58067507c74006000000004283c012"
+                      "83fa207ceb8d65f85a5b5dc38bc0"),
+        gf1_voice_operands(
+            ("MUSIC_NOTE_RECORDS", (8,))), "lot7p_forget_patch_end_"),
+    GF1_SILENCE_CHANNEL: (
+        bytes.fromhex("5589e553515289c1669cfae800000000bb0000000031d2eb16f6431301740c3a4b1d750789d0e8000000"
+                      "004283c32131c066a10000000039c272debb0000000031d2eb16f6431301740c3a4b1d750789d0e80000"
+                      "00004283c32131c066a10000000039c272dee800000000669d8d65f45a595b5dc3"),
+        gf1_voice_operands(
+            ("VOICE_ENTER_CRITICAL", (12,)), ("MUSIC_CHANNELS", (17, 60)),
+            ("MUSIC_OPERATION_323FC", (39,)), ("VOICE_COUNT", (51, 94)),
+            ("MUSIC_OPERATION_32630", (82,)), ("VOICE_LEAVE_CRITICAL", (103,))), None),
     GF1_NOTE_STATUS: (
         bytes.fromhex("5589e5535289c3669cfae80000000031d28d04dd000000008b9c50feffffffc1fb1083fbff740c89d0e8"
                       "000000006685c075064283fa047cd8e800000000669d83fa040f95c030e48d65f85a5b5dc390"),
@@ -3088,7 +3172,7 @@ def gf1_sources(symbol):
 
 def gf1_record_shape(symbol):
     cuts = {GF1_NOTE_INIT: (172,), GF1_BEND: (144,),
-            GF1_STOP_NOTE_VOICE: (157,), GF1_VOICE_STATUS: (86,),
+            GF1_STOP_NOTE_VOICE: (157,), GF1_VOICE_STATUS: (86,), GF1_WAIT_NOTE_VOICE: (129,),
             GF1_ADDRESS: (128,), GF1_FREQUENCY: (141,), GF1_CONTROL: (173, 345),
             GF1_APPLY_VOLUME: (140, 314), GF1_STOP: (172,), GF1_WAVE: (174,),
             GF1_CONFIG: (172,), GF1_UPLOAD: (173,), GF1_CLEAR: (173,), GF1_INIT: (137,),
@@ -7796,14 +7880,18 @@ def voice_address_half_record_shape():
     return shape
 
 
+NOTE_FIELD_SOURCES = (b"C:\\gf1note.h", b"C:\\LEAF.C")
+
+
 def note_field_record_shape(symbol, external):
-    """The only qualified nonzero compiler addend: note-array field +6."""
-    shape=fade_record_shape(symbol,external)
-    shape[8]=(0x99,bytes.fromhex('691c000000070201'))
-    raw=bytearray(NOTE_FIELD_TEMPLATE);raw[18:22]=(6).to_bytes(4,'little')
-    shape[21]=(0xa1,b'\1'+bytes(4)+raw)
-    shape[22]=(0x9d,bytes.fromhex('e412160201'))
-    return shape
+    """The 9.5b setter binds the same packed channel field as GF1NOTE."""
+    raw = bytearray(NOTE_FIELD_TEMPLATE)
+    raw[18:22] = (6).to_bytes(4, "little")
+    body = [(0x8c, named_record(external) + b"\0"),
+            (0xa1, b"\1" + bytes(4) + raw),
+            (0x9d, bytes.fromhex("e412160201")),
+            (0x91, b"\2\1" + named_record(symbol) + bytes(5))]
+    return flat_records(len(raw), 0x69, NOTE_FIELD_SOURCES, body)
 
 
 def cancel_fade_record_shape(symbol, pointer, remover):
@@ -8078,7 +8166,7 @@ def extract_mixed_leaf(blob, symbol, declarations):
         check_legacy_flat_records(blob,string_integer_record_shape())
         return Mixed32Fragment(STRING_INTEGER_TEMPLATE,bindings)
     if tuple((b.kind,b.offset,b.symbol_addend) for b in bindings)==(('abs32',18,6),):
-        check_legacy_flat_records(blob,note_field_record_shape(symbol,bindings[0].symbol))
+        check_legacy_flat_records(blob, note_field_record_shape(symbol, bindings[0].symbol), NOTE_FIELD_SOURCES)
         return Mixed32Fragment(NOTE_FIELD_TEMPLATE,bindings)
     if tuple((b.kind,b.offset) for b in bindings)==(('abs32',10),('abs32',18)):
         check_legacy_flat_records(blob,runtime_error_string_record_shape(symbol,bindings))

@@ -43,8 +43,10 @@ def fixture():
 
 class NoteFieldObjectTests(unittest.TestCase):
     def test_complete_module_pins_raw_addend_and_binds_physical_target_once(self):
-        self.assertEqual(len(SHAPE),27);self.assertEqual(sum(t==0x99 for t,d in SHAPE),5)
-        self.assertEqual(int.from_bytes(SHAPE[21][1][23:27],'little'),6)
+        self.assertEqual(len(SHAPE),28);self.assertEqual(sum(t==0x99 for t,d in SHAPE),5)
+        code, = [data[5:] for tag, data in SHAPE if tag == 0xa1]
+        self.assertEqual(int.from_bytes(code[18:22], "little"), 6)
+        self.assertEqual(BINDING[0]["symbol"], "_lot7p_note_channels")
         f=extract_mixed_leaf(module(),ENTRY['symbol'],BINDING)
         self.assertEqual(f.data,NOTE_FIELD_TEMPLATE);self.assertEqual(len(f),28)
         self.assertEqual(f.bindings[0].symbol_addend,6)
@@ -55,7 +57,7 @@ class NoteFieldObjectTests(unittest.TestCase):
     def test_every_fixed_module_record_byte_rejected(self):
         for i,(tag,data) in enumerate(SHAPE):
             for j in range(len(data)):
-                if i==4 and 2<=j<6:continue
+                if i in (4, 5) and 2 <= j < 6: continue
                 changed=bytearray(data);changed[j]^=1;shape=list(SHAPE);shape[i]=(tag,bytes(changed))
                 with self.subTest(record=i,byte=j),self.assertRaises(ValueError):
                     extract_mixed_leaf(module(shape),ENTRY['symbol'],BINDING)
