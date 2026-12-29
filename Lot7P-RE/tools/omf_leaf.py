@@ -2149,7 +2149,7 @@ def extract_support(blob, symbol, bindings):
 
 
 def extract_leaf(blob, symbol):
-    if symbol == "lot7p_decode_fli_byte_runs_":
+    if symbol in ("lot7p_decode_fli_byte_runs_", "lot7p_decode_fli_delta_"):
         return extract_fli(blob, symbol, ())
     if symbol in ENGINE_PUBLICS and not ENGINE_MODULES[ENGINE_PUBLICS[symbol]][1]:
         return extract_engine_module(blob, symbol, ())
@@ -3720,6 +3720,11 @@ def pinned_mixed_bindings(records):
     if not isinstance(records, list) or not all(isinstance(item, dict) and type(item.get("offset")) is int
                                                 and type(item.get("symbol_addend", 0)) is int for item in records):
         return None
+    for stem in ("play_fli", "dispatch_fli_chunks"):
+        for update in (False, True):
+            bindings = fli_bindings(stem, update)
+            if records == declared_external_operands(bindings):
+                return bindings
     for _, bindings, _, _ in (*PITCH_UNITS.values(), *DMA_PORT_UNITS.values(), *FX_DISPATCH_UNITS.values(),
                                 *AUDIO_SERVICES.values(), *GAME_AUDIO.values()):
         if records == declared_external_operands(bindings):
@@ -7087,84 +7092,188 @@ def flat_records(code_size, attributes, sources, body, *, bss_size=0, bss_attrib
             (0x8a, b"\0")]
 
 
-# The release has a ten-byte stack probe. The update compiles the same
-# source with -s. Keep a separate object and checksum for each version.
+# The player, frame reader, dispatcher, both decoders and palette uploader
+# form one translation unit. The six boundaries are fixed for each release.
+# Each tuple holds the complete span size and the unbound compiler digest.
 FLI_UNITS = {
-    "read_fli_frame": (149, "stream.h",
-        "40f9f3b8a98df6a2870df5b0bc68823546ce93e2b409312a0502318c1e3ec6c5",
-        "34e6dba7014ae8b55ce95c6068825fed7fce66a1030194d30b42e2422f9ab23a"),
-    "decode_fli_byte_runs": (200, None,
-        "b3b9a0391467ca8b7b1425ad718c85201ed4f41021e19bbf1b4c4751a4ff8d2f",
-        "b0581003ed9f0abd95c682e69b3edb343ad297d06a28f51c9b6e032cf373d4d1"),
-    "upload_fli_palette": (148, "voiceio.h",
-        "24547fe5538f59fafddbe8379da53995c6abbbc14492a8f3a24ee12bd29fd419",
-        "f659c2e3d72810e25e4970643c0a49b7e8658567760b1214520ceece9d2d1726"),
+    "play_fli": (
+        (247, "aafdf3b589798dc0677edefaec7c071fe8d304ffbc2540b04806e44e530be006"),
+        (285, "b5c2cef1effafad84e0ddcc7ca29226f361683b9ade46b16da150bb59871d4d3")),
+    "read_fli_frame": (
+        (149, "40f9f3b8a98df6a2870df5b0bc68823546ce93e2b409312a0502318c1e3ec6c5"),
+        (139, "34e6dba7014ae8b55ce95c6068825fed7fce66a1030194d30b42e2422f9ab23a")),
+    "dispatch_fli_chunks": (
+        (152, "986a29111b12846364bb5d1ab90ed7fc379e5e0ab861d77beba06174ad29cdf8"),
+        (142, "1005aa0f69d4d0cbb6a3e04c14fd3825baebcd1c4cfe7ebd801488a65bf643a1")),
+    "decode_fli_byte_runs": (
+        (200, "b3b9a0391467ca8b7b1425ad718c85201ed4f41021e19bbf1b4c4751a4ff8d2f"),
+        (190, "b0581003ed9f0abd95c682e69b3edb343ad297d06a28f51c9b6e032cf373d4d1")),
+    "decode_fli_delta": (
+        (290, "f56745df3dcd25a9473434a79bad6ad2dadcd4ff4ed1ee4afea94b6595399244"),
+        (280, "12854452b166acd7d1fc4e8c9653a2ca84703c21e0b2aa60da91f49d127c483e")),
+    "upload_fli_palette": (
+        (148, "24547fe5538f59fafddbe8379da53995c6abbbc14492a8f3a24ee12bd29fd419"),
+        (138, "f659c2e3d72810e25e4970643c0a49b7e8658567760b1214520ceece9d2d1726")),
 }
+FLI_SOURCES = (b"C:\\voiceio.h", b"C:\\stream.h", b"C:\\LEAF.C")
+
+
+def fli_source(stem, update):
+    return f"src/game/{stem}{'_update' if update else ''}.asm"
+
+
+def fli_spans(update):
+    start = 0
+    for stem, versions in FLI_UNITS.items():
+        size, digest = versions[update]
+        yield stem, start, size, digest
+        start += size
+
+
+class FliDispatch(SwitchTableFragment):
+    # Each target is relative to the first slot, 24 bytes before the public.
+    internal_targets = ((0, 84), (4, 99), (8, 138), (12, 138), (16, 110), (20, 126), (80, 0))
+
+
+class FliDispatchUpdate(SwitchTableFragment):
+    # The update omits the stack probe between the slots and the first push.
+    internal_targets = ((0, 74), (4, 89), (8, 128), (12, 128), (16, 100), (20, 116), (70, 0))
+
+
+FLI_DISPATCH = (FliDispatch, FliDispatchUpdate)
 
 
 def fli_bindings(stem, update):
-    calls = [] if update else [Rel32Binding(6, "__CHK", "CHECK_STACK", "src/game/stack_probe.asm")]
+    """Ordered external OMF operands for one span of the animation module."""
+    calls = []
+    shift = 10 if update else 0
 
     def call(site, target, define, source=None):
-        calls.append(Rel32Binding(site - (10 if update else 0), f"lot7p_{target}_", define,
-                                  f"src/game/{source or target}.asm"))
+        owner = source or target
+        symbol = "__CHK" if owner == "stack_probe" else f"lot7p_{target}_"
+        path = fli_source(owner, update and owner in FLI_UNITS)
+        if stem in ("play_fli", "dispatch_fli_chunks"):
+            calls.append(Mixed32Binding("rel32", site, symbol, define, path))
+        else:
+            calls.append(Rel32Binding(site, symbol, define, path))
 
-    if stem == "read_fli_frame":
-        call(45, "read_stream_items", "READ_ITEMS")
-        call(60, "exit", "TERMINATE_WITH_ERROR", "terminate_process_chain")
-        call(83, "allocate_memory", "ALLOCATE_MEMORY")
-        call(106, "read_stream_items", "READ_ITEMS")
-        call(127, "dispatch_fli_chunks", "DISPATCH_FLI_CHUNKS")
-        call(134, "release_memory", "FREE_MEMORY")
+    def data(site, target, owner):
+        calls.append(Mixed32Binding("abs32", site, "_lot7p_" + target.lower(), target,
+                                    f"src/game/{owner}.asm"))
+
+    if not update:
+        call(30 if stem == "dispatch_fli_chunks" else 6, "stack_probe", "CHECK_STACK")
+    if stem == "play_fli":
+        data(30 - shift, "READ_BINARY", "shared_data")
+        call(35 - shift, "open_stream", "OPEN_FILE")
+        call(72 - shift, "read_stream_items", "READ_ITEMS")
+        call(86 - shift, "close_stream", "CLOSE_FILE")
+        data(121 - shift, "FLI_FRAMEBUFFER", "engine_data")
+        call(128 - shift, "read_fli_frame", "READ_FLI_FRAME")
+        call(139 if update else 147, "seek_stream", "SEEK_FILE")
+        call(146 if update else 154, "tell_stream", "TELL_FILE")
+        call(178 if update else 186, "seek_stream", "SEEK_FILE")
+        if update:
+            call(192, "console_input_available", "FUNCTION_INPUT_STATUS")
+            call(203, "close_stream", "CLOSE_FILE")
+        call(215 if update else 202, "delay_milliseconds_thunk", "FUNCTION_DELAY")
+        data(221 if update else 208, "FLI_FRAMEBUFFER", "engine_data")
+        call(228 if update else 215, "read_fli_frame", "READ_FLI_FRAME")
+        if update:
+            call(237, "console_input_available", "FUNCTION_INPUT_STATUS")
+            call(248, "close_stream", "CLOSE_FILE")
+        call(268 if update else 230, "close_stream", "CLOSE_FILE")
+    elif stem == "read_fli_frame":
+        call(45 - shift, "read_stream_items", "READ_ITEMS")
+        call(60 - shift, "exit", "TERMINATE_WITH_ERROR", "terminate_process_chain")
+        call(83 - shift, "allocate_memory", "ALLOCATE_MEMORY")
+        call(106 - shift, "read_stream_items", "READ_ITEMS")
+        call(127 - shift, "dispatch_fli_chunks", "DISPATCH_FLI_CHUNKS")
+        call(134 - shift, "release_memory", "FREE_MEMORY")
+    elif stem == "dispatch_fli_chunks":
+        call(93 - shift, "upload_fli_palette", "UPLOAD_FLI_PALETTE")
+        call(104 - shift, "decode_fli_delta", "DECODE_FLI_DELTA")
+        call(120 - shift, "decode_fli_byte_runs", "DECODE_FLI_BYTE_RUNS")
+        call(134 - shift, "copy_bytes", "COPY_BYTES")
     elif stem == "upload_fli_palette":
         for site in (24, 48, 63, 78, 97, 112, 124, 139):
             if site == 97:
-                call(site, "read_port_byte", "READ_PORT_BYTE")
+                call(site - shift, "read_port_byte", "READ_PORT_BYTE")
             else:
-                call(site, "write_port_byte", "WRITE_PORT_BYTE")
-    elif stem != "decode_fli_byte_runs":
+                call(site - shift, "write_port_byte", "WRITE_PORT_BYTE")
+    elif stem not in ("decode_fli_byte_runs", "decode_fli_delta"):
         raise ValueError("Unknown FLI public")
     return tuple(calls)
 
 
-def fli_sources(stem):
-    header = FLI_UNITS[stem][1]
-    return ((b"C:\\" + header.encode("ascii"),) if header else ()) + (b"C:\\LEAF.C",)
+def fli_records(update, code):
+    """Regenerate the whole record sequence from its observed Watcom layout."""
+    publics = bytearray(b"\2\1")
+    fixups = []
+    for stem, start, _, _ in fli_spans(update):
+        entry = start
+        if stem == "dispatch_fli_chunks":
+            entry += 24
+            for site, delta in FLI_DISPATCH[update].internal_targets:
+                value = int.from_bytes(code[start+site:start+site+4], "little")
+                if value != start + delta:
+                    raise ValueError("Incorrect FLI switch target or table addend")
+                fixups.append((start + site, 0xe4, None))
+        publics += named_record(f"lot7p_{stem}_") + entry.to_bytes(4, "little") + b"\0"
+        for operand in fli_bindings(stem, update):
+            form = 0xe4 if getattr(operand, "kind", "rel32") == "abs32" else 0xa4
+            fixups.append((start + operand.offset, form, operand.symbol))
+    fixups.sort()
 
-
-def fli_records(stem, update, code):
-    calls = fli_bindings(stem, update)
-    names = list(dict.fromkeys(c.symbol for c in calls))
-    body = []
-    if names:
-        body.append((0x8c, b"".join(named_record(s) + b"\0" for s in names)))
-    # Only the byte-run decoder crosses a LEDATA boundary.
-    cut = (173 if update else 172) if stem == "decode_fli_byte_runs" else len(code)
-    body.append((0xa1, b"\1" + bytes(4) + code[:cut]))
-    if calls:
-        body.append((0x9d, b"".join(bytes((0xa4, c.offset, 0x16, 2, names.index(c.symbol) + 1))
-                                      for c in calls)))
-    if cut < len(code):
-        body.append((0xa1, b"\1" + cut.to_bytes(4, "little") + code[cut:]))
-    body.append((0x91, b"\2\1" + named_record(f"lot7p_{stem}_") + bytes(5)))
-    return flat_records(len(code), 0x29, fli_sources(stem), body)
+    # WCC introduces each external in the block containing its first use.
+    ends = ((175, 348, 522, 694, 868, 1040, 1174) if update else
+            (174, 347, 520, 694, 866, 1038, 1186))
+    names, body, first = [], [], 0
+    for end in ends:
+        old_count = len(names)
+        fields = bytearray()
+        for site, form, symbol in fixups:
+            if first <= site < end:
+                if symbol is None:
+                    # Target segment 1, with a CODE-relative addend in LEDATA.
+                    fields += bytes((form, site-first, 0x14, 2, 1))
+                else:
+                    if symbol not in names:
+                        names.append(symbol)
+                    fields += bytes((form, site-first, 0x16, 2, names.index(symbol)+1))
+        if len(names) > old_count:
+            body.append((0x8c, b"".join(named_record(s) + b"\0" for s in names[old_count:])))
+        body.append((0xa1, b"\1" + first.to_bytes(4, "little") + code[first:end]))
+        if fields:
+            body.append((0x9d, bytes(fields)))
+        first = end
+    body.append((0x91, bytes(publics)))
+    return flat_records(ends[-1], 0x29, FLI_SOURCES, body)
 
 
 def extract_fli(blob, symbol, bindings):
     stem = symbol.removeprefix("lot7p_").removesuffix("_")
     if stem not in FLI_UNITS or symbol != f"lot7p_{stem}_":
         raise ValueError("Incorrect FLI public")
-    size, _, retail_hash, update_hash = FLI_UNITS[stem]
     update = not bindings or bindings[0].symbol != "__CHK"
     if bindings != fli_bindings(stem, update):
         raise ValueError("Incorrect FLI external bindings")
-    records = read_legacy_flat_records(blob, fli_sources(stem))
+    records = read_legacy_flat_records(blob, FLI_SOURCES)
     code = b"".join(d[5:] for tag, d in records if tag == 0xa1)
-    if (len(code) != size - (10 if update else 0)
-            or sha256(code).hexdigest() != (update_hash if update else retail_hash)
-            or records != fli_records(stem, update, code)):
-        raise ValueError("Incorrect FLI code or OMF records")
-    return Rel32Fragment(code, bindings) if bindings else code
+    spans = list(fli_spans(update))
+    if len(code) != sum(n for _, _, n, _ in spans) or records != fli_records(update, code):
+        raise ValueError("Incorrect FLI module layout or OMF records")
+    for name, start, size, digest in spans:
+        span = code[start:start+size]
+        if sha256(span).hexdigest() != digest:
+            raise ValueError(f"Incorrect FLI compiler bytes for {name}")
+        if name == stem:
+            selected = span
+    if stem == "dispatch_fli_chunks":
+        return FLI_DISPATCH[update](selected, bindings)
+    if stem == "play_fli":
+        return Mixed32Fragment(selected, bindings)
+    return Rel32Fragment(selected, bindings) if bindings else selected
 
 
 PITCH_PUBLIC = "lot7p_build_pitch_table_"
@@ -8823,6 +8932,8 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if symbol in ("lot7p_play_fli_", "lot7p_dispatch_fli_chunks_"):
+        return extract_fli(blob, symbol, bindings)
     for stem, (public, operands, _, _) in GAME_AUDIO.items():
         if symbol == public or bindings == operands:
             return extract_game_audio(blob, stem, symbol, bindings)

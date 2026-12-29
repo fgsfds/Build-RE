@@ -21905,7 +21905,7 @@
       "size": 46
     },
     {
-      "source": "src/game/play_fli.asm",
+      "source": "src/game/play_fli_update.asm",
       "defines": [
         "-DOPEN_FILE=8109",
         "-DREAD_ITEMS=1901",
@@ -21936,7 +21936,7 @@
       "size": 139
     },
     {
-      "source": "src/game/dispatch_fli_chunks.asm",
+      "source": "src/game/dispatch_fli_chunks_update.asm",
       "defines": [
         "-DUPLOAD_FLI_PALETTE=612",
         "-DDECODE_FLI_DELTA=332",
@@ -21963,7 +21963,7 @@
       "size": 190
     },
     {
-      "source": "src/game/decode_fli_delta.asm",
+      "source": "src/game/decode_fli_delta_update.asm",
       "defines": [
         "-DFRAME_RETURN=-338",
         "-DCODE_BASE=143993",
@@ -31889,7 +31889,7 @@
       "size": 46
     },
     {
-      "source": "src/game/play_fli.asm",
+      "source": "src/game/play_fli_update.asm",
       "defines": [
         "-DOPEN_FILE=8170",
         "-DREAD_ITEMS=1897",
@@ -31920,7 +31920,7 @@
       "size": 139
     },
     {
-      "source": "src/game/dispatch_fli_chunks.asm",
+      "source": "src/game/dispatch_fli_chunks_update.asm",
       "defines": [
         "-DUPLOAD_FLI_PALETTE=612",
         "-DDECODE_FLI_DELTA=332",
@@ -31947,7 +31947,7 @@
       "size": 190
     },
     {
-      "source": "src/game/decode_fli_delta.asm",
+      "source": "src/game/decode_fli_delta_update.asm",
       "defines": [
         "-DFRAME_RETURN=-338",
         "-DCODE_BASE=112285",

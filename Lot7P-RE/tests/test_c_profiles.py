@@ -16,7 +16,8 @@ class CompilerProfileTests(unittest.TestCase):
     def setUp(self):
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
-        self.root = Path(temporary.name)
+        # Windows runners can spell TEMP with a short DOS directory name.
+        self.root = Path(temporary.name).resolve(strict=True)
         self.default = self.root / "default/binw/wcc386.exe"
         self.legacy = self.root / "legacy/binw/wcc386.exe"
         self.runtime = self.root / "runtime/binw/wcc386.exe"

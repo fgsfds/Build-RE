@@ -231,7 +231,8 @@
           "FUNCTION_INPUT_STATUS": 12109,
           "FUNCTION_DELAY": 12133
         },
-        "types": {}
+        "types": {},
+        "source": "play_fli_update"
       },
       {
         "version": "patched-1994-11-04",
@@ -275,7 +276,8 @@
           "FUNCTION_INPUT_STATUS": 12065,
           "FUNCTION_DELAY": 12089
         },
-        "types": {}
+        "types": {},
+        "source": "play_fli_update"
       }
     ]
   },
@@ -565,7 +567,8 @@
           "DECODE_FLI_BYTE_RUNS": 142,
           "COPY_BYTES": 9023
         },
-        "types": {}
+        "types": {},
+        "source": "dispatch_fli_chunks_update"
       },
       {
         "version": "patched-1994-11-04",
@@ -655,7 +658,8 @@
           "DECODE_FLI_BYTE_RUNS": 142,
           "COPY_BYTES": 8980
         },
-        "types": {}
+        "types": {},
+        "source": "dispatch_fli_chunks_update"
       }
     ]
   },
@@ -761,7 +765,8 @@
         "calls": {
           "FRAME_RETURN": -338
         },
-        "types": {}
+        "types": {},
+        "source": "decode_fli_delta_update"
       },
       {
         "version": "patched-1994-11-04",
@@ -775,7 +780,8 @@
         "calls": {
           "FRAME_RETURN": -338
         },
-        "types": {}
+        "types": {},
+        "source": "decode_fli_delta_update"
       }
     ]
   },

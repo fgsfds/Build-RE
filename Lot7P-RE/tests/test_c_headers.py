@@ -16,7 +16,8 @@ class HeaderInputTests(unittest.TestCase):
     def setUp(self):
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
-        self.root = Path(temporary.name)
+        # Windows runners can spell TEMP with a short DOS directory name.
+        self.root = Path(temporary.name).resolve(strict=True)
         (self.root/"src/c").mkdir(parents=True)
         self.header = self.root/"src/c/types.h"
         self.header.write_bytes(b"typedef unsigned char byte;\n")

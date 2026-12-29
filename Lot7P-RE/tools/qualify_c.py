@@ -11605,60 +11605,156 @@ def qualify(reference, replacements):
 
 
 def fli_layout(row, assembly, fragment):
-    """Select exactly the two programs for this complete compiler object."""
+    """Select both programs for the edition compiled into this module."""
+    from build_c import fli_entry
+    from omf_leaf import FLI_DISPATCH, fli_source
+
     stem = row["source"]
-    size = FLI_UNITS[stem][0]
-    expected = [(v, p) for v in ("retail-1.00", "patched-1994-11-04")
-                for p in ("LAART000.DAT", "LTART000.DAT")]
-    if (row["size"] != size or row["fields"]
-            or [(e["version"], e["name"]) for e in row["editions"]] != expected):
+    editions = row["editions"]
+    if (row["size"] != FLI_UNITS[stem][0][0]
+            or [(e["version"], e["name"]) for e in editions] != list(DOS_ORDER)):
         raise ValueError("Incomplete FLI layout")
-    editions = []
-    for edition in row["editions"]:
+    selected = []
+    for edition in editions:
         update = edition["version"] == "patched-1994-11-04"
-        source = stem + ("_update" if update else "")
-        if (edition.get("source", stem) != source or edition["defines"] != {"PATCHED": int(update)}
-                or edition.get("size", size) != size - 10 * update or edition.get("fields")):
+        size, _ = FLI_UNITS[stem][update]
+        path = fli_source(stem, update)
+        if (edition.get("source", stem) != Path(path).stem
+                or edition["defines"] != {"PATCHED": int(update)}
+                or edition.get("size", row["size"]) != size):
             raise ValueError("Incorrect FLI edition or stack check")
-        if assembly != f"src/game/{source}.asm":
+        if assembly != path:
             continue
-        calls = fli_bindings(stem, update)
-        if (len(fragment) != size - 10 * update or getattr(fragment, "bindings", ()) != calls
-                or set(edition["calls"]) != {c.define for c in calls}):
+        bindings = fli_bindings(stem, update)
+        kind = Rel32Fragment if bindings else bytes
+        if stem == "play_fli":
+            kind = Mixed32Fragment
+        elif stem == "dispatch_fli_chunks":
+            kind = FLI_DISPATCH[update]
+        calls = {b.define for b in bindings if getattr(b, "kind", "rel32") == "rel32"}
+        if stem == "decode_fli_delta":
+            calls.add("FRAME_RETURN")
+        if (type(fragment) is not kind or len(fragment) != size or set(edition["calls"]) != calls
+                or getattr(fragment, "bindings", ()) != bindings
+                or REPLACEMENTS[assembly] != fli_entry(stem, update=update)):
             raise ValueError("Incorrect FLI object or external calls")
-        editions.append(edition)
-    if len(editions) != 2:
+        selected.append(edition)
+    if len(selected) != 2:
         raise ValueError("Missing FLI edition")
-    return dict(row, size=len(fragment), editions=editions)
+    return dict(row, size=len(fragment), editions=selected)
+
+
+# Caller sizes and CALL opcodes in early_interface_controls, in DOS_ORDER.
+FLI_PLAYERS = ((5163, (0x128, 0x139, 0x23d)), (3795, (0x29e,)),
+               (5283, (0x2e7, 0x2f8, 0x31a)), (3902, (0x368,)))
 
 
 def check_fli_entries(blob, pages, data_at, version, name, assembly, start, size):
-    """Anchor calls in both directions, including the delta decoder's shared exit."""
+    """Check the intact object, its public entries and the decoder's shared exit."""
+    from omf_leaf import fli_source, fli_spans
+
     manifest = game_manifest()
     image, = (im for im in manifest["images"] if (im["version"], im["program"]) == (version, name))
-    if complete_placement(image, manifest, assembly, size) != data_at + start:
-        raise ValueError("Wrong FLI placement")
     update = version == "patched-1994-11-04"
+    positions = {}
+    if assembly not in {fli_source(s, update) for s in FLI_UNITS}:
+        raise ValueError("Unknown FLI assembly or release")
+    for stem, offset, length, _ in fli_spans(update):
+        path = fli_source(stem, update)
+        pos = complete_placement(image, manifest, path, length) - data_at
+        positions[stem] = pos
+        if pos != positions["play_fli"] + offset or (path == assembly and (pos, length) != (start, size)):
+            raise ValueError("Displaced FLI public or companion")
+    player = positions["play_fli"]
+    controls, calls = FLI_PLAYERS[DOS_ORDER.index((version, name))]
+    origin = complete_placement(image, manifest, "src/game/early_interface_controls.asm", controls) - data_at
+    for site in calls:
+        direct_transfer(blob, pages, data_at, origin + site, b"\xe8", player)
+    reader = positions["read_fli_frame"]
+    for site in ((117, 227) if update else (127, 214)):
+        direct_transfer(blob, pages, data_at, player + site, b"\xe8", reader)
+
     shift = 10 if update else 0
-    dispatch = complete_placement(image, manifest, "src/game/dispatch_fli_chunks.asm", 152 - shift) - data_at
-    stem = Path(assembly).stem.removesuffix("_update")
-    if stem == "read_fli_frame":
-        player = complete_placement(image, manifest, "src/game/play_fli.asm", 285 if update else 247) - data_at
-        for site in ((117, 227) if update else (127, 214)):
-            direct_transfer(blob, pages, data_at, player + site, b"\xe8", start)
-        direct_transfer(blob, pages, data_at, start + 126 - shift, b"\xe8", dispatch + 24)
-        delta = complete_placement(image, manifest, "src/game/decode_fli_delta.asm", 290 - shift) - data_at
-        tail = start + size - 6
-        if blob[data_at+tail:data_at+tail+6] != bytes.fromhex("5d5f5e595bc3"):
-            raise ValueError("Incorrect FLI frame restore sequence")
-        direct_transfer(blob, pages, data_at, delta + 285 - shift, b"\xe9", tail)
-    elif stem == "decode_fli_byte_runs":
-        site = dispatch + 119 - shift
-        if blob[data_at+site-5:data_at+site] != bytes.fromhex("bbc8000000"):
-            raise ValueError("Changed FLI scanline count")
-        direct_transfer(blob, pages, data_at, site, b"\xe8", start)
-    else:
-        direct_transfer(blob, pages, data_at, dispatch + 92 - shift, b"\xe8", start)
+    table = positions["dispatch_fli_chunks"]
+    direct_transfer(blob, pages, data_at, reader + 126 - shift, b"\xe8", table + 24)
+    for at, target in ((92, "upload_fli_palette"), (103, "decode_fli_delta"),
+                       (119, "decode_fli_byte_runs")):
+        direct_transfer(blob, pages, data_at, table + at - shift, b"\xe8", positions[target])
+    if blob[data_at+table+114-shift:data_at+table+119-shift] != bytes.fromhex("bbc8000000"):
+        raise ValueError("Changed FLI scanline count")
+    tail = table - 6
+    if blob[data_at+tail:data_at+table] != bytes.fromhex("5d5f5e595bc3"):
+        raise ValueError("Incorrect FLI frame restore sequence")
+    direct_transfer(blob, pages, data_at, positions["decode_fli_delta"] + 285 - shift, b"\xe9", tail)
+    return tail
+
+
+def fli_targets(fragment, row, edition, assembly, start, defines, blob):
+    """Resolve OMF calls, DATA operands and internal CODE addends independently."""
+    from omf_leaf import template_bytes
+
+    stem = row["source"]
+    version, name = key = edition["version"], edition["name"]
+    update = version == "patched-1994-11-04"
+    manifest, image = pinned_image(blob, key)
+    layout, pages, data_at = parse(blob)
+    tail = check_fli_entries(blob, pages, data_at, version, name, assembly, start, len(fragment))
+    if hashlib.sha256(template_bytes(fragment)).hexdigest() != FLI_UNITS[stem][update][1]:
+        raise ValueError("Incorrect FLI compiler digest")
+
+    def placed(source, size):
+        return complete_placement(image, manifest, source, size) - data_at
+
+    expected, fields, values, calls = {}, {}, {}, {}
+    absolute, relative = [], []
+    if stem == "decode_fli_delta":
+        # Watcom merges this exit without an external OMF operand.
+        calls["FRAME_RETURN"] = tail - start
+    for binding in getattr(fragment, "bindings", ()):
+        label, site, owner = binding.define, binding.offset, binding.target_source
+        record = dict(offset=site, symbol=binding.symbol, target_source=owner)
+        if getattr(binding, "kind", "rel32") == "rel32":
+            target_entry = REPLACEMENTS.get(owner)
+            if target_entry:
+                if (target_entry["symbol"] != binding.symbol or target_entry.get("kind", "code") != "code"
+                        or target_entry.get("le_object", 1) != 1):
+                    raise ValueError("Incorrect FLI call target symbol")
+                target = placed(owner, target_entry["size"]) + target_entry.get("entry_offset", 0)
+            else:
+                sizes = {"src/game/stack_probe.asm": 19, "src/game/delay_milliseconds_thunk.asm": 5}
+                target = placed(owner, sizes[owner])
+            opcode = b"\xe9" if label == "TERMINATE_WITH_ERROR" else b"\xe8"
+            direct_transfer(blob, pages, data_at, start+site-1, opcode, target)
+            calls[label] = target - start
+            relative.append(dict(record, code_offset=target))
+            continue
+        if label == "READ_BINARY":
+            length, offset, payload = 4008, 440, b"rb\0"
+        else:
+            length, offset, payload = 976, 956, struct.pack("<I", 0xa0000)
+        address = placed(owner, length) + offset
+        target = address - layout.code_pages * 4096
+        if (not 0 <= target <= min(layout.data_size, 0x10000)-len(payload)
+                or blob[data_at+address:data_at+address+len(payload)] != payload):
+            raise ValueError("Incorrect FLI mode string or initial VGA pointer")
+        require_no_intersecting_fixups(pages, address, len(payload))
+        expected[site] = (2, target, 2)
+        field = dict(symbol=label, target=2, width=2, delta=None, sites=[])
+        fields.setdefault(label, field)["sites"].append(site)
+        values[label] = target
+        absolute.append(dict(record, target_object=2, target_offset=target, record_width=2))
+    for site, delta in getattr(fragment, "internal_targets", ()):
+        label = f"TABLE_TARGET_{site // 4}" if site < 24 else "FLI_CHUNK_TABLE"
+        expected[site] = (1, start+delta, 4)
+        fields[label] = dict(symbol=label, target=1, width=4, delta=None, sites=[site])
+        values[label] = start + delta
+        absolute.append(dict(offset=site, symbol=label, internal=True, target_object=1,
+                             target_offset=start+delta, record_width=4))
+    if (edition.get("fields", row["fields"]) != list(fields.values()) or edition["values"] != values
+            or edition["calls"] != calls or defines != dict(calls, CODE_BASE=start, PATCHED=int(update))):
+        raise ValueError("Incorrect FLI fields, table targets or calls")
+    defines.update(values)
+    return expected, absolute, relative
 
 
 def _qualify(reference, replacements):
@@ -11753,11 +11849,12 @@ def _qualify(reference, replacements):
             defines = dict(edition["calls"], CODE_BASE=start)
             defines.update(edition.get("defines", {}))
             expected_fixups, absolute_targets, mixed_relative_targets = {}, [], []
-            if stem in FLI_UNITS:
-                check_fli_entries(blob, pages, data_at, version, name, assembly, start, len(fragment))
             if row['source'] in CALLBACK_SETTER_SOURCES:qualify_callback_setter(fragment,row,edition,start,version,name,blob)
             if row['source'] in PORT_READER_SIZES:qualify_port_reader(fragment,row,edition,start,version,name,blob)
-            if dos_service:
+            if stem in FLI_UNITS:
+                expected_fixups, absolute_targets, mixed_relative_targets = fli_targets(
+                    fragment, row, edition, assembly, start, defines, blob)
+            elif dos_service:
                 expected_fixups, absolute_targets = dos_service_targets(
                     fragment, row, edition, start, version, name, defines, blob)
             elif voice_memory:
@@ -11784,7 +11881,8 @@ def _qualify(reference, replacements):
                 require_expected_intersecting_fixups(pages, start, len(code), expected_fixups,
                                                      unique=isinstance(fragment, (Mixed32Fragment, Abs32Fragment)))
             relative_targets = mixed_relative_targets
-            if isinstance(fragment, Rel32Fragment) or ((dos_service or voice_memory) and isinstance(fragment, Mixed32Fragment)):
+            if stem not in FLI_UNITS and (isinstance(fragment, Rel32Fragment)
+                    or ((dos_service or voice_memory) and isinstance(fragment, Mixed32Fragment))):
                 for binding in fragment.bindings:
                     if isinstance(fragment, Mixed32Fragment) and binding.kind != "rel32":
                         continue
@@ -11810,8 +11908,6 @@ def _qualify(reference, replacements):
                                           if (item["version"], item["name"]) == (version, name))
                     target = (mapping[0] + mapping[3] - 0x40c4 + target_row["offset"]
                               + target_edition.get("offset_delta", 0))
-                    if stem == "read_fli_frame" and binding.define == "DISPATCH_FLI_CHUNKS":
-                        target += 24  # Six jump-table entries precede the callable public.
                     target_entry = REPLACEMENTS.get(binding.target_source)
                     if row["source"] == "music_operation_33e20" and binding.define == "FUNCTION_37528":
                         target = gf1_signed_target(binding, target_entry, blob, pages, data_at, target)
@@ -11835,6 +11931,10 @@ def _qualify(reference, replacements):
                                            for offset, target in sorted(expected_fixups.items())]))
             if physical_audit:
                 results[-1]['le_physical_fixup_records']=physical_fixups
+            if stem in FLI_UNITS:
+                constants = sum(n for _, n in REPLACEMENTS[assembly].get("data_ranges", []))
+                results[-1].update(c_instruction_bytes=len(code)-constants, c_data_bytes=constants,
+                                   inline_assembly_instruction_bytes=0)
             if (dos_service or voice_memory or row["source"] in GAME_AUDIO
                     or row["source"] in PORT_WRITERS or row["source"] in PORT_READER_SIZES):
                 inline = sum(n for _, n in REPLACEMENTS[assembly].get("inline_ranges", []))
