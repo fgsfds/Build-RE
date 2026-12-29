@@ -12,12 +12,14 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/usrhooks.c
  */
+#include "MCDEBUG.H"
+
 extern char source_name[];
-void debug_free(void *,char *,int);
-#pragma aux debug_free parm [eax] [edx] [ebx] modify exact [eax ebx edx]
+
 int user_free_memory(void *pointer)
 {
-    if (pointer==0) return -1;
-    debug_free(pointer,source_name,66);
+    if (!pointer)
+        return -1;
+    debug_free(pointer, source_name, 66);
     return 0;
 }

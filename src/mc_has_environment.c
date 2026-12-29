@@ -120,7 +120,7 @@ void mc_initialize_runtime(void)
     }
     mc_flags1 |= 2;
     if (mc_flags0 & 64) {
-        mc_start_runtime(mc_s_8121, 0, mc_initial_configuration);
+        mc_start_runtime(mc_s_8121, 0, mc_message_handler);
         mc_post_start();
         mc_bootstrap_noop();
     }

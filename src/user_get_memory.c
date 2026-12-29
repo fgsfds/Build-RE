@@ -12,13 +12,16 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/usrhooks.c
  */
+#include "MCDEBUG.H"
+
 extern char source_name[];
-void *debug_allocate(unsigned long,char *,int);
-#pragma aux debug_allocate parm [eax] [edx] [ebx] modify exact [eax]
-int user_get_memory(void **pointer,unsigned long size)
+
+int user_get_memory(void **pointer, unsigned long size)
 {
-    void *memory=debug_allocate(size,source_name,37);
-    if (memory==0) return -1;
-    *pointer=memory;
+    void *memory = debug_allocate(size, source_name, 37);
+
+    if (!memory)
+        return -1;
+    *pointer = memory;
     return 0;
 }

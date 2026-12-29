@@ -276,6 +276,18 @@ single return instruction for the [two-argument callback](../src/handle_noop.c).
 The caller removes the event and allocation record arguments. Check the
 12 data relocations separately from instruction coverage.
 
+The packed [MemCheck state](../src/mc_state.c) runs from `0xab7d0` through
+`0xab894`. The two bulk resets start at `mc_flags0` and `mc_total_added`.
+The [entry checks](../tools/test_memcheck_runtime.py) distinguish the
+[client and log recursion guards](../src/mc_message_state.c). The client
+guard also prevents a recursive null check during message dispatch.
+
+Watcom resolves the heap walker, stream flush, path length and timer
+against `NHEAPWAL`, `FLUSH`, `FLUSHALL`, `STRLEN` and `TIME`. The
+[default startup hook](../src/mc_default_initialization.c) has its own
+return at `0x88ebe`. Its initialized pointer at `0xb4874` is distinct from
+the exit record at `0xb4ea4`, which calls [shutdown](../src/mc_auto_stop.c).
+
 The game makefile builds `GAMEDEF.OBJ`, `CFGSTATE.OBJ`, `HUNTDEF.OBJ`, `HUNTDATA.OBJ`,
 `SCORDATA.OBJ`, `SCOPDATA.OBJ`, `INPUTDEF.OBJ`, `PKTDEF.OBJ`, `CDTEXT.OBJ`
 and `CDDEF.OBJ`.

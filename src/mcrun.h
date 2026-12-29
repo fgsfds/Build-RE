@@ -9,6 +9,7 @@ typedef unsigned uint32;
 
 struct mc_allocation;
 typedef void __cdecl mc_record_callback(uint32, struct mc_allocation *);
+typedef int __cdecl mc_message_callback(const char *);
 typedef void runtime_callback(void);
 #pragma aux runtime_callback modify exact [eax ebx ecx edx]
 
@@ -20,7 +21,8 @@ extern uint8 mc_override_autoinit, mc_override_profile, mc_override_validation;
 extern uint8 mc_override_logging, mc_override_trace, mc_override_flush;
 extern uint16 mc_override_frequency, mc_override_danger, mc_scan_frequency, mc_danger_zone;
 extern uint32 mc_stack_bottom, mc_stack_danger, mc_danger_bytes;
-extern uint32 mc_initial_configuration, mc_exception_handler, mc_error_bits_value;
+extern mc_message_callback *mc_message_handler;
+extern uint32 mc_exception_handler, mc_error_bits_value;
 extern uint32 mc_environment_tries, mc_initial_line, mc_line;
 extern uint16 mc_tree_pool, mc_brand_id;
 extern const char *mc_initial_file, *mc_file;
@@ -36,7 +38,7 @@ uint32 mc_has_environment(void);
 #pragma aux mc_has_environment modify exact [eax]
 void mc_initialize_runtime(void);
 #pragma aux mc_initialize_runtime modify exact [eax ebx ecx edx]
-void __pascal mc_start_runtime(const char *file, uint32 line, uint32 configuration);
+void __pascal mc_start_runtime(const char *file, uint32 line, mc_message_callback *handler);
 #pragma aux (__pascal) mc_start_runtime modify exact [eax ebx ecx edx]
 uint32 mc_stop_runtime(void);
 #pragma aux mc_stop_runtime modify exact [eax ebx ecx edx]
@@ -48,12 +50,14 @@ void mc_post_start(void);
 #pragma aux mc_post_start modify exact [eax ebx ecx edx]
 void mc_bootstrap_noop(void);
 #pragma aux mc_bootstrap_noop modify exact []
-uint32 __pascal mc_apply_runtime_setting(uint32);
+mc_message_callback *__pascal mc_set_message_handler(mc_message_callback *);
+void __pascal mc_message(const char *);
 void __pascal mc_install_exception_handler(uint32);
 void mc_fill_stack(void);
 #pragma aux mc_fill_stack modify exact [eax ebx ecx edx]
 void __cdecl mc_runtime_label(const char *, ...);
 void __pascal mc_set_source(const char *, uint32);
+#pragma aux (__pascal) mc_set_source modify exact [eax ebx ecx edx]
 void mc_reset_near_null(void);
 #pragma aux mc_reset_near_null modify exact []
 void mc_reset_far_null(void);

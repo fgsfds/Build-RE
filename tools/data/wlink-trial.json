@@ -1167,6 +1167,186 @@
       "sites": 0,
       "wmake": true
     },
+    "MCCURFIL": {
+      "start": "0x5ab56",
+      "bytes": 6,
+      "sites": 1,
+      "wmake": true
+    },
+    "MCCURLIN": {
+      "start": "0x5ab5c",
+      "bytes": 6,
+      "sites": 1,
+      "wmake": true
+    },
+    "MCIFILE": {
+      "start": "0x5ab62",
+      "bytes": 6,
+      "sites": 1,
+      "wmake": true
+    },
+    "MCILINE": {
+      "start": "0x5ab68",
+      "bytes": 6,
+      "sites": 1,
+      "wmake": true
+    },
+    "MCGETOP": {
+      "start": "0x5ab6e",
+      "bytes": 6,
+      "sites": 1,
+      "wmake": true
+    },
+    "MCGETST": {
+      "start": "0x5ab74",
+      "bytes": 6,
+      "sites": 1,
+      "wmake": true
+    },
+    "MCACTREC": {
+      "start": "0x5abe9",
+      "bytes": 6,
+      "sites": 1,
+      "wmake": true
+    },
+    "MCLASTS": {
+      "start": "0x5abef",
+      "bytes": 6,
+      "sites": 1,
+      "wmake": true
+    },
+    "MCLASTOP": {
+      "start": "0x5ab50",
+      "bytes": 6,
+      "sites": 1,
+      "wmake": true
+    },
+    "MCACOUNT": {
+      "start": "0x88cf4",
+      "bytes": 6,
+      "sites": 1,
+      "wmake": true
+    },
+    "MCADDED": {
+      "start": "0x88cfa",
+      "bytes": 6,
+      "sites": 1,
+      "wmake": true
+    },
+    "MCREMOV": {
+      "start": "0x88d00",
+      "bytes": 6,
+      "sites": 1,
+      "wmake": true
+    },
+    "MCALLOCN": {
+      "start": "0x88d06",
+      "bytes": 6,
+      "sites": 1,
+      "wmake": true
+    },
+    "MCFREEN": {
+      "start": "0x88d0c",
+      "bytes": 6,
+      "sites": 1,
+      "wmake": true
+    },
+    "MCERRORS": {
+      "start": "0x88d31",
+      "bytes": 6,
+      "sites": 1,
+      "wmake": true
+    },
+    "MCLEAK": {
+      "start": "0x88d37",
+      "bytes": 6,
+      "sites": 1,
+      "wmake": true
+    },
+    "MCMSGON": {
+      "start": "0x73490",
+      "bytes": 14,
+      "sites": 1,
+      "wmake": true
+    },
+    "MCFLUSH": {
+      "start": "0x5aedd",
+      "bytes": 16,
+      "sites": 0,
+      "wmake": true
+    },
+    "MCINITNO": {
+      "start": "0x88ebe",
+      "bytes": 1,
+      "sites": 0,
+      "wmake": true
+    },
+    "MCFINNO": {
+      "start": "0x62a8e",
+      "bytes": 1,
+      "sites": 0,
+      "wmake": true
+    },
+    "MCHEAP": {
+      "start": "0x75f93",
+      "bytes": 93,
+      "sites": 1,
+      "wmake": true
+    },
+    "MCCMP": {
+      "start": "0x8b313",
+      "bytes": 34,
+      "sites": 0,
+      "wmake": true
+    },
+    "MCNEST": {
+      "start": "0x62059",
+      "bytes": 24,
+      "sites": 2,
+      "wmake": true
+    },
+    "MCACTIVE": {
+      "start": "0x62071",
+      "bytes": 55,
+      "sites": 4,
+      "wmake": true
+    },
+    "MCLOGON": {
+      "start": "0x620a8",
+      "bytes": 64,
+      "sites": 5,
+      "wmake": true
+    },
+    "MCAUTOFL": {
+      "start": "0x81e7c",
+      "bytes": 41,
+      "sites": 3,
+      "wmake": true
+    },
+    "MCPATH": {
+      "start": "0x63632",
+      "bytes": 37,
+      "sites": 0,
+      "wmake": true
+    },
+    "MCWAIT": {
+      "start": "0x8246d",
+      "bytes": 30,
+      "sites": 0,
+      "wmake": true
+    },
+    "MCROCKET": {
+      "start": "0x5abf5",
+      "bytes": 15,
+      "sites": 1,
+      "wmake": true
+    },
+    "MCRPTREC": {
+      "start": "0x824d2",
+      "bytes": 42,
+      "sites": 1,
+      "wmake": true
+    },
     "FX_MAN": {
       "start": "0x5eac0",
       "bytes": 2648,
@@ -2528,6 +2708,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "f3d1eefb79bb3c104923f6a1edf598e4aa381832dbd6160b1749b015235ea496",
-  "trial_sha256": "92e26fffe8420950cfd25421f75a6830b1b5c458ef307c14289d81033968869b"
+  "sources_sha256": "db1bba259f5a6fe70acadcbb8ed6ebf5eee64986505a3134f96c0d5b442e2930",
+  "trial_sha256": "4792705071bd5187b5634de34246722002b0bd675b4dff54958ba286cfd6249c"
 }

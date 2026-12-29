@@ -1,11 +1,11 @@
 /* Restored from the pinned MemCheck trace and validation instructions; see docs/RDH.md. */
 #include "MCRUN.H"
 
-void __pascal mc_start_runtime(const char *file, uint32 line, uint32 configuration)
+void __pascal mc_start_runtime(const char *file, uint32 line, mc_message_callback *handler)
 {
     uint32 status;
-    if (configuration)
-        mc_apply_runtime_setting(configuration);
+    if (handler)
+        mc_set_message_handler(handler);
     if (++mc_reference_count != 1)
         return;
     mc_initialized = 1;

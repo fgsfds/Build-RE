@@ -20,8 +20,8 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   both complete [Build C objects](BUILD110.md), including the shared
   returns. The ENGINE and CACHE1D constraints below apply to the bundled
   compiler or the separate 11.0c profile.
-- With the bundled compiler, `code_75f93` matches using a packed 14-byte
-  heap entry with a 16:32 far block pointer and `/of+ /os`. The compiler
+- With the bundled compiler, `mc_validate_heap` matches using a packed 14-byte
+  heap entry with a 16:32 far block pointer and `/of+ /os /zp1`. The compiler
   supplies DS for the near allocation address. For `mc_checked_format`,
   use `/of+ /zp1 /5r /oxs` to reproduce the original scheduling.
 

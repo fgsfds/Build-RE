@@ -1,7 +1,5 @@
 /* Restored from the pinned MemCheck diagnostic instructions; see docs/RDH.md. */
-typedef unsigned char uint8;
-typedef unsigned uint32;
-extern uint8 mc_enabled, mc_suppressed, mc_severity;
+#include "MCSTATE.H"
 
 uint32 mc_logging_enabled(void);
 #pragma aux mc_logging_enabled modify exact [eax]

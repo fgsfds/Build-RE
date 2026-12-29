@@ -1,3 +1,5 @@
+#include "MCRUN.H"
+
 /* Watcom's _heapinfo carries a 16:32 far pointer even in the flat model. */
 #pragma pack(push, 1)
 typedef struct {
@@ -10,14 +12,13 @@ typedef char heap_entry_size[sizeof(HeapEntry) == 14 ? 1 : -1];
 
 enum { FREE_ENTRY = 1 };
 
-extern volatile unsigned char state_b889;
-extern int call_86b0a(HeapEntry *entry);
+int _nheapwalk(HeapEntry *entry);
 
-int code_75f93(unsigned address, unsigned mode)
+int mc_validate_heap(unsigned address, unsigned mode)
 {
     HeapEntry entry;
 
-    if (state_b889 & 2)
+    if (mc_extra_flags & 2)
         return -1;
 
     entry.block = 0;
@@ -27,7 +28,7 @@ int code_75f93(unsigned address, unsigned mode)
     if (!mode)
         return 1;
 
-    while (!call_86b0a(&entry)) {
+    while (!_nheapwalk(&entry)) {
         if (entry.block == (void *)address && entry.useflag != FREE_ENTRY)
             return 1;
     }

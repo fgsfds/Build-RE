@@ -201,6 +201,36 @@ UNITS = {
     "MCTCOUNT": "mc_tree_count",
     "MCTSTAT": "mc_tree_status",
     "MCCALL": "handle_noop",
+    "MCCURFIL": "mc_current_file",
+    "MCCURLIN": "mc_current_line",
+    "MCIFILE": "mc_get_initial_file",
+    "MCILINE": "mc_get_initial_line",
+    "MCGETOP": "mc_get_operation",
+    "MCGETST": "mc_get_status",
+    "MCACTREC": "mc_get_active_record",
+    "MCLASTS": "mc_get_last_source",
+    "MCLASTOP": "mc_get_last_operation",
+    "MCACOUNT": "mc_allocation_count",
+    "MCADDED": "mc_added_bytes",
+    "MCREMOV": "mc_removed_bytes",
+    "MCALLOCN": "mc_allocation_calls",
+    "MCFREEN": "mc_free_calls",
+    "MCERRORS": "mc_error_bits",
+    "MCLEAK": "mc_leak_bytes",
+    "MCMSGON": "mc_message_active",
+    "MCFLUSH": "mc_flush_stream",
+    "MCINITNO": "mc_default_initialization",
+    "MCFINNO": "mc_default_final_callback",
+    "MCHEAP": "mc_validate_heap",
+    "MCCMP": "default_handle_compare",
+    "MCNEST": "mc_is_nested",
+    "MCACTIVE": "mc_is_active",
+    "MCLOGON": "mc_is_logging",
+    "MCAUTOFL": "mc_log_autoflush",
+    "MCPATH": "mc_basename",
+    "MCWAIT": "mc_wait_tick",
+    "MCROCKET": "mc_rocket_mode",
+    "MCRPTREC": "mc_reportable_record",
 }
 
 # Data and BSS providers are required but earn no code credit.
@@ -209,6 +239,8 @@ STATE_UNITS = {
     "MCTDEF": "mc_tree_defaults",
     "MCTMSG": "mc_tree_messages",
     "MCCBACK": "mc_callbacks",
+    "MCSTATE": "mc_state",
+    "MCMSGS": "mc_message_state",
     "CDTEXT": "cd_text", "CDDEF": "cd_defaults",
     "HUNTDATA": "hunt_state", "SCORDATA": "score_state", "SCOPDATA": "scope_state",
     "CFGSTATE": "game_configuration_defaults", "CONWORDS": "script_keywords",
@@ -285,6 +317,18 @@ PROVIDERS = {
     r"game\sndalloc.obj": ("USRHOOKS_GetMem_",),
     r"game\sndfree.obj": ("USRHOOKS_FreeMem_",),
     r"game\mcmark.obj": ("mark_handle_store_",),
+    r"game\mcstate.obj": (
+        "_mc_flags1", "_mc_guard_width", "_mc_total_added", "_mc_total_removed",
+        "_mc_allocation_sequence", "_mc_add_count", "_mc_remove_count", "_mc_leaked_bytes",
+        "_mc_initial_file", "_mc_initial_line", "_mc_operation", "_mc_file", "_mc_line",
+        "_mc_last_operation", "_mc_suppressed", "_mc_status", "_mc_error_bits_value",
+        "_mc_active_record", "_mc_extra_flags", "_mc_last_source", "_mc_enabled", "_mc_depth",
+    ),
+    r"game\mcmsgs.obj": ("_mc_message_busy",),
+    r"crt\flush.obj": ("__flush_",),
+    r"crt\nheapwal.obj": ("_nheapwalk_",),
+    r"crt\strlen.obj": ("strlen_",),
+    r"crt\time.obj": ("time_",),
     r"game\mctmsg.obj": ("_mc_tree_error_strings",),
     r"game\mctdef.obj": ("_mc_tree_count_value", "_mc_tree_status_value"),
     r"game\mccall.obj": ("_handle_noop",),
@@ -429,7 +473,7 @@ def entry_labels(tag):
         return [(0, AUDIO_HOOKS[tag])]
     if tag == "TEXTPAIR":
         return [(0, "draw_text_"), (312, "draw_text_with_apostrophe_")]
-    if tag in ("MCGUARD", "MCFREEOP", "MCTERR"):
+    if tag in ("MCGUARD", "MCFREEOP", "MCTERR", "MCAUTOFL", "MCPATH", "MCRPTREC"):
         return [(0, UNITS[tag].upper())]
     if tag == "MCCALL":
         return [(0, "_handle_noop")]

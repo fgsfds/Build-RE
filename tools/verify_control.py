@@ -9438,11 +9438,11 @@ CODE_LAYOUT = (
     }),
     ('mc_bootstrap_noop', 0x8248b, 1, {
     }),
-    ('mc_apply_runtime_setting', 0x8248c, 27, {
+    ('mc_set_message_handler', 0x8248c, 27, {
         0x82490: (7, 16, 3, 84040),
         0x8249f: (7, 16, 3, 84040),
     }),
-    ('mc_get_runtime_setting', 0x824a7, 6, {
+    ('mc_get_message_handler', 0x824a7, 6, {
         0x824a8: (7, 16, 3, 84040),
     }),
     ('mc_is_free_operation', 0x824ad, 37, {
@@ -9672,14 +9672,14 @@ CODE_LAYOUT = (
         (0x8C606, 3, 0x14DF8), (0x8C616, 3, 0x14D50), (0x8C61D, 3, 0x14DF8),
     )}),
     link_align("code_5ab31", 0x5ab31, 2),
-    ("code_5ab32", 0x5AB32, 30, {}),
+    ("mc_note_source", 0x5AB32, 30, {}),
     ("mc_get_last_operation", 0x5AB50, 6, {0x5AB51: (7, 0, 3, 0xB871)}),
-    ("code_5ab56", 0x5AB56, 6, {0x5AB57: (7, 0, 3, 0xB869)}),
-    ("code_5ab5c", 0x5AB5C, 6, {0x5AB5D: (7, 0, 3, 0xB86D)}),
-    ("code_5ab62", 0x5AB62, 6, {0x5AB63: (7, 0, 3, 0xB860)}),
-    ("code_5ab68", 0x5AB68, 6, {0x5AB69: (7, 0, 3, 0xB864)}),
-    ("code_5ab6e", 0x5AB6E, 6, {0x5AB6F: (7, 0, 3, 0xB868)}),
-    ("code_5ab74", 0x5AB74, 6, {0x5AB75: (7, 0, 3, 0xB873)}),
+    ("mc_current_file", 0x5AB56, 6, {0x5AB57: (7, 0, 3, 0xB869)}),
+    ("mc_current_line", 0x5AB5C, 6, {0x5AB5D: (7, 0, 3, 0xB86D)}),
+    ("mc_get_initial_file", 0x5AB62, 6, {0x5AB63: (7, 0, 3, 0xB860)}),
+    ("mc_get_initial_line", 0x5AB68, 6, {0x5AB69: (7, 0, 3, 0xB864)}),
+    ("mc_get_operation", 0x5AB6E, 6, {0x5AB6F: (7, 0, 3, 0xB868)}),
+    ("mc_get_status", 0x5AB74, 6, {0x5AB75: (7, 0, 3, 0xB873)}),
     ('mc_operation_name', 0x5ab7a, 77, {
         0x5ab87: (7, 0, 3, 48325),
         0x5aba6: (7, 0, 3, 48325),
@@ -9691,10 +9691,10 @@ CODE_LAYOUT = (
         0x5ABCB: (7, 0, 3, 0xBE48), 0x5ABD6: (7, 16, 1, 0x52A8E),
         0x5ABE1: (7, 0, 3, 0xBE48),
     }),
-    ("code_5abe9", 0x5ABE9, 6, {0x5ABEA: (7, 0, 3, 0xB883)}),
-    ("code_5abef", 0x5ABEF, 6, {0x5ABF0: (7, 0, 3, 0xB88C)}),
+    ("mc_get_active_record", 0x5ABE9, 6, {0x5ABEA: (7, 0, 3, 0xB883)}),
+    ("mc_get_last_source", 0x5ABEF, 6, {0x5ABF0: (7, 0, 3, 0xB88C)}),
     ("mc_rocket_mode", 0x5ABF5, 15, {0x5ABF7: (7, 0, 3, 0xB807)}),
-    ("code_5aedd", 0x5AEDD, 16, {}),
+    ("mc_flush_stream", 0x5AEDD, 16, {}),
     link_align("code_5aeed_layout", 0x5aeed, 16),
     ("mc_checked_fill", 0x5BF59, 55, {}),
     ("mc_set_source", 0x5D849, 96,
@@ -9714,10 +9714,10 @@ CODE_LAYOUT = (
     )}),
     ("mc_checked_append", 0x5E403, 45, {}),
     ("mc_checked_copy", 0x5E9AB, 46, {}),
-    ("code_61223", 0x61223, 28, {}),
-    ("code_6123f", 0x6123F, 28, {}),
+    ("debug_allocate", 0x61223, 28, {}),
+    ("debug_free", 0x6123F, 28, {}),
     ("mc_fill", 0x61915, 74, {}),
-    ("code_61a22", 0x61A22, 75, {}),
+    ("mc_strncpy", 0x61A22, 75, {}),
     ("mc_copy", 0x61E3B, 81, {}),
     ("mc_exceptions", memcheck_layout.EXCEPTION_BASE, 186,
         {site: (7, 16 if target > 0xFFFF else 0, 3, target)
@@ -9748,28 +9748,28 @@ CODE_LAYOUT = (
                             for site, obj, target in (
         (0x641A3, 3, 0xB71F), (0x641B5, 3, 0xB71B),
     )}),
-    ("code_64231", 0x64231, 17, {}),
-    ("code_73490", 0x73490, 14,
+    ("mc_set_vector", 0x64231, 17, {}),
+    ("mc_message_active", 0x73490, 14,
         {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                             for site, obj, target in (
         (0x73492, 3, 0xD2A4),
     )}),
-    ("code_7349e", 0x7349E, 57,
+    ("mc_message", 0x7349E, 57,
         {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                             for site, obj, target in (
         (0x734A3, 3, 0xD2A4), (0x734AC, 3, 0xD2A4),
         (0x734B3, 3, 0xB893), (0x734BC, 3, 0xB893), (0x734C5, 3, 0x14848),
         (0x734CE, 3, 0xD2A4),
     )}),
-    ("code_734d7", 0x734D7, 135,
+    ("mc_report", 0x734D7, 135,
         {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                             for site, obj, target in (
         (0x7352B, 3, 0xD2A5), (0x73534, 3, 0xD2A5),
         (0x73547, 3, 0xD2A5),
     )}),
     ("stack386_padding", 0x735E9, 1, {}),
-    ("code_75f93", 0x75F93, 93, {0x75F9E: (7, 0, 3, 0xB889)}),
-    ("code_75ff0", 0x75FF0, 48, {
+    ("mc_validate_heap", 0x75F93, 93, {0x75F9E: (7, 0, 3, 0xB889)}),
+    ("mc_diagnostic", 0x75FF0, 48, {
         0x75FFC: (7, 0, 3, 0xB890), 0x76005: (7, 0, 3, 0xB887),
     }),
     ("mc_report_formatted", 0x76020, 91, {
@@ -9790,19 +9790,20 @@ CODE_LAYOUT = (
         (0x88DFB, 3, 0x8F43), (0x88E16, 3, 0x23F1ED),
     )}),
     ("mc_report_stack_margin", 0x88E27, 40, {0x88E3C: (7, 0, 3, 0x8F88)}),
-    ("code_88e92", 0x88E92, 45,
+    ("mc_auto_stop", 0x88E92, 44,
         {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                             for site, obj, target in (
         (0x88E9A, 3, 0xB888), (0x88EA1, 3, 0xB890), (0x88EAA, 3, 0xB806),
     )}),
+    ("mc_default_initialization", 0x88EBE, 1, {}),
     ("mc_trace_error", 0x8AC7C, 110,
         {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                             for site, obj, target in (
         (0x8ACB9, 3, 0xB891), (0x8ACD2, 3, 0x8FBC), (0x8ACDE, 3, 0x8FC6),
     )}),
-    ("code_8b2ec", 0x8B2EC, 23, {}),
-    ("code_8b303", 0x8B303, 16, {}),
-    ("code_8b313", 0x8B313, 34, {}),
+    ("allocate_handle_memory", 0x8B2EC, 23, {}),
+    ("release_handle_memory", 0x8B303, 16, {}),
+    ("default_handle_compare", 0x8B313, 34, {}),
     ("mc_print_line", 0x8B349, 21,
         {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                             for site, obj, target in (
@@ -9851,7 +9852,10 @@ C_SYMBOL_BINDINGS = {
     "uninitvesa": {'_VESABuf_len': (3, 41088), '_VESABuf_sel': (3, 41092), '_vesachecked': (3, 41100)},
     "setdacbits": {'_vgaInfo': (3, 1478376), 'DPMI_int86_': (1, 138873)},
     "vbe_getmodeinfo": {'VBE_callESDI_': (1, 139563)},
-    "code_5aedd": {'__flush__': (1, 0x52bae), 'flushall__': (1, 0x51ead)},
+    "mc_flush_stream": {
+        "__flush_": (1, 0x52BAE),
+        "flushall_": (1, 0x51EAD),
+    },
     "ExitVBEBuf": {
         '_VESABuf_sel': (3, 41092), '_ods': (3, 2195398),
         '_oes': (3, 2195400), '_oss': (3, 2195396),
@@ -10229,16 +10233,14 @@ C_SYMBOL_BINDINGS = {
         'mc_wait_tick_': (1, 468077),
         'mc_write_bytes_': (1, 407090),
     },
-    'mc_wait_tick': {
-        'mc_time_': (1, 494099),
-    },
+    "mc_wait_tick": {"time_": (1, 0x78A13)},
     'mc_bootstrap_noop': {
     },
-    'mc_apply_runtime_setting': {
-        '_mc_runtime_setting': (3, 84040),
+    'mc_set_message_handler': {
+        '_mc_message_handler': (3, 84040),
     },
-    'mc_get_runtime_setting': {
-        '_mc_runtime_setting': (3, 84040),
+    'mc_get_message_handler': {
+        '_mc_message_handler': (3, 84040),
     },
     'mc_is_free_operation': {
     },
@@ -10287,21 +10289,11 @@ C_SYMBOL_BINDINGS = {
         '_mc_extra_flags': (3, 47241),
         'mc_stack_trace_': (1, 407518),
     },
-    'mc_allocation_count': {
-        '_mc_allocation_sequence': (3, 47184),
-    },
-    'mc_added_bytes': {
-        '_mc_total_added': (3, 47164),
-    },
-    'mc_removed_bytes': {
-        '_mc_total_removed': (3, 47168),
-    },
-    'mc_allocation_calls': {
-        '_mc_add_count': (3, 47188),
-    },
-    'mc_free_calls': {
-        '_mc_remove_count': (3, 47192),
-    },
+    "mc_allocation_count": {"_mc_allocation_sequence": (3, 0xB850)},
+    "mc_added_bytes": {"_mc_total_added": (3, 0xB83C)},
+    "mc_removed_bytes": {"_mc_total_removed": (3, 0xB840)},
+    "mc_allocation_calls": {"_mc_add_count": (3, 0xB854)},
+    "mc_free_calls": {"_mc_remove_count": (3, 0xB858)},
     'mc_logging_enabled': {
         '_mc_enabled': (3, 47248),
     },
@@ -10311,12 +10303,8 @@ C_SYMBOL_BINDINGS = {
     'mc_has_severity': {
         '_mc_severity': (3, 47251),
     },
-    'mc_error_bits': {
-        '_mc_error_bits_value': (3, 47223),
-    },
-    'mc_leak_bytes': {
-        '_mc_leaked_bytes': (3, 47196),
-    },
+    "mc_error_bits": {"_mc_error_bits_value": (3, 0xB877)},
+    "mc_leak_bytes": {"_mc_leaked_bytes": (3, 0xB85C)},
     'mc_error_name': {
         '_mc_error_names': (3, 85220),
         '_mc_s_8ed2': (3, 36562),
@@ -10383,7 +10371,7 @@ C_SYMBOL_BINDINGS = {
     'mc_check_nulls': {
         'MC_ENTER': (1, 336224),
         '_mc_enabled': (3, 47248),
-        'mc_heap_is_empty_': (1, 406672),
+        'mc_message_active_': (1, 406672),
         'mc_heap_trace_': (1, 407209),
         'mc_leave_': (1, 336326),
     },
@@ -10435,7 +10423,7 @@ C_SYMBOL_BINDINGS = {
         '_mc_danger_zone': (3, 47158),
         '_mc_flags0': (3, 47110),
         '_mc_flags1': (3, 47111),
-        '_mc_initial_configuration': (3, 84040),
+        '_mc_message_handler': (3, 84040),
         '_mc_override_autoinit': (3, 84052),
         '_mc_override_danger': (3, 84072),
         '_mc_override_flush': (3, 43957),
@@ -10458,7 +10446,7 @@ C_SYMBOL_BINDINGS = {
         'mc_post_start_': (1, 508994),
     },
     'mc_start_runtime': {
-        'MC_APPLY_RUNTIME_SETTING': (1, 468108),
+        'MC_SET_MESSAGE_HANDLER': (1, 468108),
         'MC_ENTER': (1, 336224),
         'MC_INSTALL_EXCEPTION_HANDLER': (1, 335585),
         'MC_RAISE': (1, 342684),
@@ -10668,9 +10656,7 @@ C_SYMBOL_BINDINGS = {
     'mc_set_heap_handler': {
         '_mc_heap_pending': (3, 48740),
     },
-    'mc_basename': {
-        'mc_string_length_': (1, 334890),
-    },
+    "mc_basename": {"strlen_": (1, 0x51C2A)},
     'mc_initialize_allocation': {
         'MC_BASENAME': (1, 341554),
         'MC_USES_GUARDS': (1, 342284),
@@ -16539,9 +16525,9 @@ C_SYMBOL_BINDINGS = {
         "mc_walk_frames_": (1, 0x7C543),
         "mc_leave_": (1, 0x521C6),
     },
-    "code_75f93": {
-        "_state_b889": (3, 0xB889),
-        "call_86b0a_": (1, 0x76B0A),
+    "mc_validate_heap": {
+        "_mc_extra_flags": (3, 0xB889),
+        "_nheapwalk_": (1, 0x76B0A),
     },
     "mc_report_stack_margin": {
         "mc_log_flush_": (1, 0x71E58),
@@ -16555,48 +16541,46 @@ C_SYMBOL_BINDINGS = {
         "_action_names": (3, 0x93D0),
         "stricmp_": (1, 0x4AC26),
     },
-    "code_73490": {"_callback_active": (3, 0xD2A4)},
-    "code_7349e": {
-        "_callback_active": (3, 0xD2A4),
-        "_pending_count": (3, 0xB893),
-        "_callback_handler": (3, 0x14848),
+    "mc_message_active": {"_mc_message_busy": (3, 0xD2A4)},
+    "mc_message": {
+        "_mc_message_busy": (3, 0xD2A4),
+        "_mc_severity": (3, 0xB893),
+        "_mc_message_handler": (3, 0x14848),
     },
-    "code_734d7": {
-        "_initialization_active": (3, 0xD2A5),
-        "call_62682_": (1, 0x52682),
-        "call_63d72_": (1, 0x53D72),
-        "CALL_81E05": (1, 0x71E05),
-        "CODE_7349E": (1, 0x6349E),
+    "mc_report": {
+        "_mc_log_busy": (3, 0xD2A5),
+        "strcpy_": (1, 0x52682),
+        "vsprintf_": (1, 0x53D72),
+        "MC_LOG_WRITE": (1, 0x71E05),
+        "MC_MESSAGE": (1, 0x6349E),
     },
     "mc_set_final_callback": {
         "_mc_final_callback": (3, 0xBE48),
         "mc_default_final_callback_": (1, 0x52A8E),
     },
-    "code_5ab32": {
-        "CALL_5D849": (1, 0x4D849),
-        "CALL_62160": (1, 0x52160),
-        "call_621c6_": (1, 0x521C6),
+    "mc_note_source": {
+        "MC_SET_SOURCE": (1, 0x4D849),
+        "MC_ENTER": (1, 0x52160),
+        "mc_leave_": (1, 0x521C6),
     },
-    "mc_get_last_operation": {
-        "_mc_last_operation": (3, 0xB871),
-    },
-    "code_5ab56": {"_data_b869": (3, 0xB869)},
-    "code_5ab5c": {"_data_b86d": (3, 0xB86D)},
-    "code_5ab62": {"_data_b860": (3, 0xB860)},
-    "code_5ab68": {"_data_b864": (3, 0xB864)},
-    "code_5ab6e": {"_data_b868": (3, 0xB868)},
-    "code_5ab74": {"_data_b873": (3, 0xB873)},
-    "code_5abe9": {"_data_b883": (3, 0xB883)},
-    "code_5abef": {"_data_b88c": (3, 0xB88C)},
+    "mc_get_last_operation": {"_mc_last_operation": (3, 0xB871)},
+    "mc_current_file": {"_mc_file": (3, 0xB869)},
+    "mc_current_line": {"_mc_line": (3, 0xB86D)},
+    "mc_get_initial_file": {"_mc_initial_file": (3, 0xB860)},
+    "mc_get_initial_line": {"_mc_initial_line": (3, 0xB864)},
+    "mc_get_operation": {"_mc_operation": (3, 0xB868)},
+    "mc_get_status": {"_mc_status": (3, 0xB873)},
+    "mc_get_active_record": {"_mc_active_record": (3, 0xB883)},
+    "mc_get_last_source": {"_mc_last_source": (3, 0xB88C)},
     "mc_rocket_mode": {
         "_mc_flags1": (3, 0xB807),
     },
-    "code_75ff0": {
-        "CALL_62160": (1, 0x52160),
-        "_call_734d7": (1, 0x634D7),
-        "call_621c6_": (1, 0x521C6),
-        "_data_b890": (3, 0xB890),
-        "_data_b887": (3, 0xB887),
+    "mc_diagnostic": {
+        "MC_ENTER": (1, 0x52160),
+        "_mc_report": (1, 0x634D7),
+        "mc_leave_": (1, 0x521C6),
+        "_mc_enabled": (3, 0xB890),
+        "_mc_callback_depth": (3, 0xB887),
     },
     "mc_report_formatted": {
         "MC_ENTER": (1, 0x52160),
@@ -16646,7 +16630,10 @@ C_SYMBOL_BINDINGS = {
         "_cfg_looking": (3, 0x418),
     },
     "action_name": {"_action_names": (3, 0x93D0)},
-    "code_64231": {"call_76112_": (1, 0x66112), "call_73680_": (1, 0x63680)},
+    "mc_set_vector": {
+        "_dos_setvect_": (1, 0x66112),
+        "mc_reset_far_null_": (1, 0x63680),
+    },
     "mc_error_callback": {
         "_mc_trace_error": (1, 0x7AC7C),
     },
@@ -16654,14 +16641,14 @@ C_SYMBOL_BINDINGS = {
         "_mc_line_format": (3, 0x900C),
         "_printf": (1, 0x4AC04),
     },
-    "code_8b303": {"call_8bd8c_": (1, 0x7BD8C)},
-    "code_61223": {
-        "CALL_5D849": (1, 0x4D849),
-        "call_61ace_": (1, 0x51ACE),
+    "release_handle_memory": {"mc_free_forward_": (1, 0x7BD8C)},
+    "debug_allocate": {
+        "MC_SET_SOURCE": (1, 0x4D849),
+        "mc_allocate_": (1, 0x51ACE),
     },
-    "code_6123f": {
-        "CALL_5D849": (1, 0x4D849),
-        "call_61ba4_": (1, 0x51BA4),
+    "debug_free": {
+        "MC_SET_SOURCE": (1, 0x4D849),
+        "mc_free_": (1, 0x51BA4),
     },
     "mc_copy": {
         "mc_enter_preserved_": (1, 0x52228),
@@ -16670,12 +16657,12 @@ C_SYMBOL_BINDINGS = {
         "mc_write_bytes_": (1, 0x63632),
         "mc_leave_preserved_": (1, 0x5223C),
     },
-    "code_61a22": {
-        "CALL_62160": (1, 0x52160),
-        "call_6211f_": (1, 0x5211F),
-        "CALL_6236D": (1, 0x5236D),
-        "call_73388_": (1, 0x63388),
-        "call_621c6_": (1, 0x521C6),
+    "mc_strncpy": {
+        "MC_ENTER": (1, 0x52160),
+        "mc_slow_active_": (1, 0x5211F),
+        "MC_CHECK_BUFFERS": (1, 0x5236D),
+        "strncpy_": (1, 0x63388),
+        "mc_leave_": (1, 0x521C6),
     },
     "mc_fill": {
         "MC_ENTER": (1, 0x52160),
@@ -16700,13 +16687,16 @@ C_SYMBOL_BINDINGS = {
         "_mc_stack_flags": (3, 0x22EE80),
         "_mc_frame_segment": (3, 0xD35F),
     },
-    "code_88e92": {
+    "mc_auto_stop": {
         "_mc_trace_flags": (3, 0xB888),
         "_mc_enabled": (3, 0xB890),
         "_mc_flags0": (3, 0xB806),
         "mc_stop_runtime_": (1, 0x63CB4),
     },
-    "code_8b2ec": {"call_8bd7a_": (1, 0x7BD7A)},
+    "default_handle_compare": {},
+    "mc_default_initialization": {},
+    "mc_default_final_callback": {},
+    "allocate_handle_memory": {"mc_calloc16_": (1, 0x7BD7A)},
     "mc_checked_append": {
         "MC_SET_LOCATION": (1, 0x4D8A9),
         "mc_append_text_": (1, 0x54185),
@@ -16724,12 +16714,10 @@ C_PADDING_SYMBOLS = {
     "stack386_padding": {"_stack386_padding": 1},
     "mc_checked_append": {"_mc_checked_append_padding": 8},
     "mc_checked_fill": {"_mc_checked_fill_padding": 9},
-    "code_88e92": {"_code_88e92_tail": 1},
 }
 # Size-optimized library units that preserve the original instruction order.
 # Keep /or for the game, Build and runtime unless a complete unit proves otherwise.
 C_NO_REORDER = frozenset({
-    "mc_get_last_operation",
     "mc_print_line",
     "mc_error_callback",
     "mc_trace_error",
@@ -16737,7 +16725,6 @@ C_NO_REORDER = frozenset({
     "mc_trace_stack",
     "mc_log_stack_base",
     "mc_copy",
-    "mc_rocket_mode",
     "mc_report_formatted",
     "mc_set_final_callback",
     "mc_checked_append",
@@ -16749,7 +16736,7 @@ C_NO_REORDER = frozenset({
     "mc_set_location",
     "mc_set_source",
     "mc_calloc", "mc_realloc_compat", "mc_trace_event", "mc_heap_trace",
-    "code_88e92",
+    "mc_auto_stop",
     "mc_append_text",
     "mc_dispatch_stack_failure",
     "mc_has_environment",
@@ -16855,7 +16842,6 @@ C_NO_REORDER = frozenset({
 })
 C_COMPILE_OPTIONS = {
     "store_slot": ("/of+", "/5r", "/otexan", "/zp1"),
-    "mc_get_last_operation": ("/os", "/zp1", "/zgp"),
     "mc_print_line": ("/of+", "/os", "/zp1", "/zgp"),
     "mc_error_callback": ("/of+", "/os", "/zp1", "/zgp"),
     "mc_trace_error": ("/of+", "/os", "/zp1", "/zgp"),
@@ -16863,7 +16849,6 @@ C_COMPILE_OPTIONS = {
     "mc_trace_stack": ("/of+", "/os", "/zp1", "/zgp"),
     "mc_log_stack_base": ("/os", "/zp1", "/zgp"),
     "mc_copy": ("/of+", "/os", "/ol", "/zp1", "/zgp"),
-    "mc_rocket_mode": ("/os", "/zp1", "/zgp"),
     "mc_report_formatted": ("/of+", "/os", "/zp1", "/zgp"),
     "mc_set_final_callback": ("/of+", "/os", "/zp1", "/zgp"),
     "mc_checked_append": ("/of+", "/os", "/zp1", "/zgp"),
@@ -17079,8 +17064,8 @@ C_COMPILE_OPTIONS = {
     'mc_load_options_file': ('/of+', '/os', '/zp1'),
     'mc_wait_tick': ('/of+', '/os', '/zp1'),
     'mc_bootstrap_noop': ('/os', '/zp1'),
-    'mc_apply_runtime_setting': ('/of+', '/os', '/zp1'),
-    'mc_get_runtime_setting': ('/os', '/zp1'),
+    'mc_set_message_handler': ('/of+', '/os', '/zp1'),
+    'mc_get_message_handler': ('/os', '/zp1'),
     'mc_is_free_operation': ('/of+', '/os', '/zp1'),
     'mc_reportable_record': ('/of+', '/os', '/zp1'),
     'mc_report_one_allocation': ('/of+', '/os', '/zp1'),
@@ -17089,19 +17074,10 @@ C_COMPILE_OPTIONS = {
 
     'mc_banner': ('/of+', '/os'),
     'mc_refresh_stack_metric': ('/of+', '/os'),
-    'mc_allocation_count': ('/os',),
-    'mc_added_bytes': ('/os',),
-    'mc_removed_bytes': ('/os',),
-    'mc_allocation_calls': ('/os',),
-    'mc_free_calls': ('/os',),
     'mc_logging_enabled': ('/os',),
     'mc_is_suppressed': ('/os',),
     "mc_has_severity": ("/os",),
-    'mc_error_bits': ('/os',),
-    'mc_leak_bytes': ('/os',),
     'mc_error_name': ('/of+', '/os'),
-    'mc_calloc16': ('/of+', '/os'),
-    'mc_free_forward': ('/of+', '/os'),
     "mc_trace_event": ("/of+", "/os", "/zp1", "/zgp"),
 
     'mc_reset_near_null': ('/of+', '/os', '/zp1'),
@@ -17232,6 +17208,20 @@ C_COMPILE_OPTIONS = {
     "handle_noop": ("/of+", "/5r", "/otexan", "/zp1"),
     **{name: ("/os", "/zp1") for name in (
         "mc_tree_defaults", "mc_tree_formats", "mc_tree_messages", "mc_callbacks",
+        "mc_state", "mc_message_state",
+    )},
+    **{name: ("/os", "/zp1") for name in (
+        "mc_current_file", "mc_current_line", "mc_get_initial_file", "mc_get_initial_line",
+        "mc_get_operation", "mc_get_status", "mc_get_active_record", "mc_get_last_source",
+        "mc_get_last_operation", "mc_allocation_count", "mc_added_bytes", "mc_removed_bytes",
+        "mc_allocation_calls", "mc_free_calls", "mc_error_bits", "mc_leak_bytes",
+        "mc_rocket_mode", "mc_message_active", "mc_flush_stream", "mc_default_initialization",
+        "mc_default_final_callback",
+    )},
+    **{name: ("/of+", "/os", "/zp1") for name in (
+        "mc_validate_heap", "mc_report", "mc_message", "mc_diagnostic", "mc_note_source",
+        "mc_set_vector", "release_handle_memory", "debug_allocate", "debug_free", "mc_strncpy",
+        "default_handle_compare", "allocate_handle_memory", "mc_calloc16", "mc_free_forward",
     )},
     "create_handle_store": ("/of+", "/os", "/ol", "/oa", "/zp1"),
     'destroy_handle_store': ('/of+', '/os', '/zp1'),
@@ -17823,23 +17813,10 @@ C_COMPILE_OPTIONS = {
     "action_names": ("/of+", "/5r", "/otexan", "/zp1"),
     "config_text": ("/of+", "/5r", "/otexan", "/zp1"),
     "get_inc_angle": ("/of+", "/5r", "/otexan", "/zp1"),
-    "code_75f93": ("/of+", "/os"),
     "mc_exceptions": ("/of", "/os"),
     "action_lookup": ("/of+", "/5r", "/otexan", "/zp1"),
-    "code_734d7": ("/of+", "/os"),
-    "code_7349e": ("/of+", "/os"),
-    "code_73490": ("/os",),
-    "code_75ff0": ("/of+", "/os"),
-    "code_5ab32": ("/of+", "/os"),
     "analog_lookup": ("/of+", "/5r", "/otexan", "/zp1"),
-    "code_64231": ("/of+",),
-    "code_8b303": ("/of+",),
-    "code_61223": ("/of+",),
-    "code_6123f": ("/of+",),
-    "code_61a22": ("/of+", "/os"),
-    "code_8b313": ("/of+", "/os", "/zgp"),
-    "code_88e92": ("/of+",),
-    "code_8b2ec": ("/of+", "/os"),
+    "mc_auto_stop": ("/of+",),
 }
 
 # CONFIG.C shares one run of four-byte-rounded strings. Keep data outside
@@ -17922,6 +17899,7 @@ MENU_HEADER = (("menu.h", "MENU.H"),)
 MC_STACK_HEADERS = (("mcstack.h", "MCSTACK.H"), ("mcrun.h", "MCRUN.H"))
 MC_NULL_HEADERS = (("mcnull.h", "MCNULL.H"), ("mcrun.h", "MCRUN.H"))
 MC_TRACK_HEADERS = (("mcblock.h", "MCBLOCK.H"), ("mctrack.h", "MCTRACK.H"))
+MC_STATE_HEADERS = (("mcstate.h", "MCSTATE.H"), ("mcrun.h", "MCRUN.H"))
 MC_TREE_HEADERS = (("mctree.h", "MCTREE.H"), ("handles.h", "HANDLES.H"))
 DEBUG_TEXT_HEADER = (("dbgtext.h", "DBGTEXT.H"),)
 DEBUG_VARS_HEADER = (("dbgvar.h", "DBGVAR.H"),)
@@ -18012,7 +17990,6 @@ C_COMPILE_INCLUDE_FILES = {
     **{name: USER_HEADER for name in (
         "show_front_screens", "resize_view", "furthest_can_see_point",
     )},
-    "mc_get_last_operation": (("mcrun.h", "MCRUN.H"),),
     "mc_trace_error": (("mcrun.h", "MCRUN.H"),),
     "mc_report_stack_margin": (("mcrun.h", "MCRUN.H"),),
     "mc_trace_stack": (("mcrun.h", "MCRUN.H"),),
@@ -18028,16 +18005,38 @@ C_COMPILE_INCLUDE_FILES = {
        for name in ("mc_calloc", "mc_realloc_compat")},
     "mc_trace_event": (("mcrun.h", "MCRUN.H"),),
     "mc_heap_trace": MC_NULL_HEADERS,
-    "code_88e92": (("mcrun.h", "MCRUN.H"),),
+    **{name: (("mcrun.h", "MCRUN.H"), ("mcdebug.h", "MCDEBUG.H"))
+       for name in ("debug_allocate", "debug_free")},
+    "user_get_memory": (("mcdebug.h", "MCDEBUG.H"),),
+    "user_free_memory": (("mcdebug.h", "MCDEBUG.H"),),
+    "mc_auto_stop": (("mcrun.h", "MCRUN.H"),),
+    **{name: MC_STATE_HEADERS for name in (
+        "mc_current_file", "mc_current_line", "mc_get_initial_file", "mc_get_initial_line",
+        "mc_get_operation", "mc_get_status", "mc_get_active_record", "mc_get_last_source",
+        "mc_get_last_operation", "mc_allocation_count", "mc_added_bytes", "mc_removed_bytes",
+        "mc_allocation_calls", "mc_free_calls", "mc_error_bits", "mc_leak_bytes",
+        "mc_message_active", "mc_message", "mc_report", "mc_logging_enabled", "mc_state",
+        "mc_message_state",
+    )},
+    **{name: (("mcrun.h", "MCRUN.H"),) for name in (
+        "mc_note_source", "mc_strncpy", "mc_set_vector",
+        "mc_diagnostic", "mc_validate_heap", "mc_free_forward", "mc_calloc16",
+        "mc_set_message_handler", "mc_get_message_handler", "mc_is_nested", "mc_is_active",
+        "mc_is_logging", "mc_log_autoflush", "mc_wait_tick", "mc_basename",
+    )},
+    **{name: (("handles.h", "HANDLES.H"),) for name in (
+        "allocate_handle_memory", "release_handle_memory", "default_handle_compare",
+    )},
+    "mc_reportable_record": (("mcblock.h", "MCBLOCK.H"),),
     **{name: MC_STACK_HEADERS for name in (
         "mc_signal_stack_failure", "mc_mark_stack_failure", "mc_clear_stack_failure",
         "mc_stack_failed", "mc_set_stack_callback", "mc_get_stack_callback",
     )},
     "mc_dispatch_stack_failure": (("mc_stack_failed.c", "MCSTACK.C"),) + MC_STACK_HEADERS,
     "mc_has_environment": (("mcrun.h", "MCRUN.H"),),
-    "mc_has_severity": (("mc_logging_enabled.c", "MCFLAGS.C"),),
+    "mc_has_severity": (("mc_logging_enabled.c", "MCFLAGS.C"),) + MC_STATE_HEADERS,
     "mc_initialize_runtime": (("mc_has_environment.c", "MCENV.C"), ("mcrun.h", "MCRUN.H")),
-    "mc_is_suppressed": (("mc_logging_enabled.c", "MCFLAGS.C"),),
+    "mc_is_suppressed": (("mc_logging_enabled.c", "MCFLAGS.C"),) + MC_STATE_HEADERS,
     "mc_stack_trace": (("mc_stack_failed.c", "MCSTACK.C"),) + MC_STACK_HEADERS,
     "mc_start_runtime": (("mcrun.h", "MCRUN.H"),),
     "mc_stop_runtime": (("mcrun.h", "MCRUN.H"),),
@@ -20507,16 +20506,17 @@ def memcheck_report_data():
             payload.extend(struct.pack("<I", offset))
 
     append_pointers(append_strings(messages))
-    payload.extend(bytes(9))
-    payload.extend(struct.pack("<IH", 0xFABE05BB, 0xA801))
-    payload.extend(b"Xatrix Entertainment Inc.\0")
-    payload.extend(bytes(0x47) + b"\xfd" + bytes(0x59))
+    payload.extend(bytes(5))
+    head = ("memcheck_report_data", start, payload, fixups)
+
+    # mc_state owns the packed options and counters between these tables.
+    start, payload, fixups = 0xAB895, bytearray(), {}
     append_strings(trace_messages)
     append_pointers(append_strings(function_names))
     payload.extend(bytes(7))
     fixups[start + len(payload)] = (7, 16, 1, 0x52A8E)
     payload.extend(struct.pack("<II", 0x52A8E, 0))
-    return ("memcheck_report_data", start, payload, fixups)
+    return head, ("memcheck_trace_data", start, payload, fixups)
 
 
 def code_alignment():
@@ -20568,6 +20568,8 @@ CONFIG_DEFAULT_ALIASES = {
 
 # Unit -> original address, size and number of independently bound data symbols.
 GAME_STATE_LAYOUTS = {
+    "mc_state": (0xAB7D0, 197, 43),
+    "mc_message_state": (0xAD2A4, 2, 2),
     "mc_tree_formats": (0xA82AA, 34, 4),
     "mc_tree_defaults": (0xAD3EC, 20, 5),
     "mc_callbacks": (0xAD42C, 12, 3),
@@ -20742,6 +20744,14 @@ def game_bss_size(compiled):
     return size
 
 
+# Two bulk operations address the start of an entire reset range. Earlier
+# allocation and logging units name the same sequence and high-water mark.
+MC_STATE_ALIASES = {
+    "_mc_options": "_mc_flags0", "_mc_counters": "_mc_total_added",
+    "_mc_realloc_count": "_mc_allocation_sequence", "_mc_max_memory": "_mc_peak_bytes",
+}
+
+
 def game_state_span(unit, compiled):
     """Require one fully initialized block and every consumer's original offset."""
     address, size, count = GAME_STATE_LAYOUTS[unit]
@@ -20755,7 +20765,8 @@ def game_state_span(unit, compiled):
             or len(part["initialized"]) != size or not all(part["initialized"])):
         raise ValueError(f"Unexpected {unit} storage")
     start = address - OBJECTS[2].base
-    aliases = {"game_defaults": GAME_DEFAULT_ALIASES,
+    aliases = {"mc_state": MC_STATE_ALIASES,
+               "game_defaults": GAME_DEFAULT_ALIASES,
                "game_configuration_defaults": CONFIG_DEFAULT_ALIASES}.get(unit, {})
     expected = set()
     for imports in C_SYMBOL_BINDINGS.values():
@@ -20895,7 +20906,7 @@ def remaining_data():
         (0xA854A, 2), (0xA8555, 3), (0xA914E, 2), (0xA9251, 3),
         (0xA92C5, 3), (0xAA06D, 3), (0xAB095, 7), (0xAB0E0, 80),
         (0xAB15C, 32), (0xAB184, 12), (0xABE63, 9), (0xAC8FD, 3), (0xAD239, 3),
-        (0xAD2A4, 4), (0xAD444, 12), (0xB4685, 3), (0xB48FA, 6),
+        (0xAD2A6, 2), (0xAD444, 12), (0xB4685, 3), (0xB48FA, 6),
         (0xB4902, 2), (0xB490D, 3), (0xB4936, 2), (0xB4968, 4), (0xB4982, 2),
         (0xB49B5, 3), (0xB49BC, 4), (0xB4A52, 6), (0xB4A59, 3),
         (0xB4D49, 1), (0xB4D4B, 1), (0xB4D4D, 7), (0xB4FEC, 20),
@@ -21355,7 +21366,7 @@ def static_data_spans():
     return (*code_alignment(), *remaining_data(), *game_object_defaults(),
             ("network_delimiters", 0x2FDF0, b"\\-/\0", {}),
             ("memcheck_startup_flags", 0xAABB4, struct.pack("<I", 256), {}),
-            *initialized_defaults(), *messages, memcheck_report_data(),
+            *initialized_defaults(), *messages, *memcheck_report_data(),
             ("memcheck_tree_alignment", 0xAD3E9, bytes(3), {}),
             ("device_dispatch_table", 0x10DF0, struct.pack("<6I", *dispatch), dispatch_fixups),
             ("packet_strings", 0xA0860, packet_strings, {}),
@@ -22176,7 +22187,7 @@ SHARED_C_REFS = {
                               (433, "_mc_flags1", False), (441, "_mc_danger_zone", False),
                               (450, "_mc_scan_frequency", False), (458, "_mc_flags1", False),
                               (465, "_mc_flags0", False), (477, "_mc_s_8121", False),
-                              (485, "_mc_initial_configuration", False),
+                              (485, "_mc_message_handler", False),
                               (490, "MC_START_RUNTIME", True), (495, "mc_post_start_", True),
                               (500, "mc_bootstrap_noop_", True)),
     "mc_logging_enabled": ((2, "_mc_enabled", False),),

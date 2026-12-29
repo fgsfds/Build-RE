@@ -29,6 +29,7 @@ class GameLinkTests(TestCase):
         self.assertIn("cdint.obj : cdint.c cdrom.h dpmireg.h\n    wcc386 cdint.c $(CDINTFLAGS) /fo=$@", recipe)
         mc_flags = recipe.split("MCFLAGS = ", 1)[1].splitlines()[0].split()
         frame_flags = recipe.split("MCFRAME = ", 1)[1].splitlines()[0].split()
+        ordered_flags = recipe.split("MCORDER = ", 1)[1].splitlines()[0].split()
         targets = recipe.split("all : ", 1)[1].split(".SYMBOLIC")[0].split()
         lines = src["TRIAL.RSP"].splitlines()
         self.assertIn("option caseexact", lines)
@@ -45,7 +46,8 @@ class GameLinkTests(TestCase):
                 command = "    wcc386 " + tag.lower() + ".c "
                 rule = next(line for line in recipe.splitlines() if line.startswith(command))
                 policy = rule.removeprefix(command).removesuffix(" /fo=$@")
-                expected = {"$(MCFLAGS)": mc_flags, "$(MCFRAME)": frame_flags, "$(CFLAGS)": flags}[policy]
+                expected = {"$(MCFLAGS)": mc_flags, "$(MCFRAME)": frame_flags,
+                            "$(MCORDER)": ordered_flags, "$(CFLAGS)": flags}[policy]
             self.assertEqual(expected, control.compiler_flags(stem))
             for name, alias in control.C_COMPILE_INCLUDE_FILES.get(stem, ()):
                 self.assertEqual(src["GAME/" + alias.upper()], (control.ROOT / "src" / name).read_text())

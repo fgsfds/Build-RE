@@ -44,6 +44,13 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       mcguard.obj mcfreeop.obj mcexnop.obj mcbtnop.obj mcrpnop.obj &
       mcmark.obj mcdisk.obj mcterr.obj mctcount.obj mctstat.obj &
       mccall.obj mctfmt.obj mctdef.obj mctmsg.obj mccback.obj &
+      mccurfil.obj mccurlin.obj mcifile.obj mciline.obj mcgetop.obj &
+      mcgetst.obj mcactrec.obj mclasts.obj mclastop.obj mcacount.obj &
+      mcadded.obj mcremov.obj mcallocn.obj mcfreen.obj mcerrors.obj &
+      mcleak.obj mcmsgon.obj mcflush.obj mcinitno.obj mcfinno.obj &
+      mcheap.obj mccmp.obj mcnest.obj mcactive.obj mclogon.obj &
+      mcautofl.obj mcpath.obj mcwait.obj mcrocket.obj mcrptrec.obj &
+      mcstate.obj mcmsgs.obj &
       gamedef.obj cfgstate.obj inputdef.obj pktdef.obj huntdef.obj &
       huntdata.obj scordata.obj scopdata.obj gamevars.obj .SYMBOLIC
 
@@ -77,6 +84,7 @@ cfgdefs.obj : cfgdefs.c cfgvars.h fx_man.h sndcards.h player.h userdefs.h
 # MemCheck uses packed literals and size optimization, with two frame policies.
 MCFLAGS = /4r /s /or /os /zp1 /bt=dos
 MCFRAME = /4r /s /or /of+ /os /zp1 /bt=dos
+MCORDER = /4r /s /of+ /os /zp1 /bt=dos
 mcguard.obj : mcguard.c mcblock.h
     wcc386 mcguard.c $(MCFRAME) /fo=$@
 mcfreeop.obj : mcfreeop.c mcblock.h
@@ -107,6 +115,70 @@ mctmsg.obj : mctmsg.c
     wcc386 mctmsg.c $(MCFLAGS) /fo=$@
 mccback.obj : mccback.c mcblock.h mctrack.h
     wcc386 mccback.c $(MCFLAGS) /fo=$@
+mccurfil.obj : mccurfil.c mcstate.h mcrun.h
+    wcc386 mccurfil.c $(MCFLAGS) /fo=$@
+mccurlin.obj : mccurlin.c mcstate.h mcrun.h
+    wcc386 mccurlin.c $(MCFLAGS) /fo=$@
+mcifile.obj : mcifile.c mcstate.h mcrun.h
+    wcc386 mcifile.c $(MCFLAGS) /fo=$@
+mciline.obj : mciline.c mcstate.h mcrun.h
+    wcc386 mciline.c $(MCFLAGS) /fo=$@
+mcgetop.obj : mcgetop.c mcstate.h mcrun.h
+    wcc386 mcgetop.c $(MCFLAGS) /fo=$@
+mcgetst.obj : mcgetst.c mcstate.h mcrun.h
+    wcc386 mcgetst.c $(MCFLAGS) /fo=$@
+mcactrec.obj : mcactrec.c mcstate.h mcrun.h
+    wcc386 mcactrec.c $(MCFLAGS) /fo=$@
+mclasts.obj : mclasts.c mcstate.h mcrun.h
+    wcc386 mclasts.c $(MCFLAGS) /fo=$@
+mclastop.obj : mclastop.c mcstate.h mcrun.h
+    wcc386 mclastop.c $(MCFLAGS) /fo=$@
+mcacount.obj : mcacount.c mcstate.h mcrun.h
+    wcc386 mcacount.c $(MCFLAGS) /fo=$@
+mcadded.obj : mcadded.c mcstate.h mcrun.h
+    wcc386 mcadded.c $(MCFLAGS) /fo=$@
+mcremov.obj : mcremov.c mcstate.h mcrun.h
+    wcc386 mcremov.c $(MCFLAGS) /fo=$@
+mcallocn.obj : mcallocn.c mcstate.h mcrun.h
+    wcc386 mcallocn.c $(MCFLAGS) /fo=$@
+mcfreen.obj : mcfreen.c mcstate.h mcrun.h
+    wcc386 mcfreen.c $(MCFLAGS) /fo=$@
+mcerrors.obj : mcerrors.c mcstate.h mcrun.h
+    wcc386 mcerrors.c $(MCFLAGS) /fo=$@
+mcleak.obj : mcleak.c mcstate.h mcrun.h
+    wcc386 mcleak.c $(MCFLAGS) /fo=$@
+mcmsgon.obj : mcmsgon.c mcstate.h mcrun.h
+    wcc386 mcmsgon.c $(MCFLAGS) /fo=$@
+mcflush.obj : mcflush.c
+    wcc386 mcflush.c $(MCFLAGS) /fo=$@
+mcinitno.obj : mcinitno.c
+    wcc386 mcinitno.c $(MCFLAGS) /fo=$@
+mcfinno.obj : mcfinno.c
+    wcc386 mcfinno.c $(MCFLAGS) /fo=$@
+mcheap.obj : mcheap.c mcrun.h
+    wcc386 mcheap.c $(MCFRAME) /fo=$@
+mccmp.obj : mccmp.c handles.h
+    wcc386 mccmp.c $(MCFRAME) /fo=$@
+mcnest.obj : mcnest.c mcrun.h
+    wcc386 mcnest.c $(MCFLAGS) /fo=$@
+mcactive.obj : mcactive.c mcrun.h
+    wcc386 mcactive.c $(MCFLAGS) /fo=$@
+mclogon.obj : mclogon.c mcrun.h
+    wcc386 mclogon.c $(MCFLAGS) /fo=$@
+mcautofl.obj : mcautofl.c mcrun.h
+    wcc386 mcautofl.c $(MCFRAME) /fo=$@
+mcpath.obj : mcpath.c mcrun.h
+    wcc386 mcpath.c $(MCFRAME) /fo=$@
+mcwait.obj : mcwait.c mcrun.h
+    wcc386 mcwait.c $(MCFRAME) /fo=$@
+mcrocket.obj : mcrocket.c mcrun.h
+    wcc386 mcrocket.c $(MCFLAGS) /fo=$@
+mcrptrec.obj : mcrptrec.c mcblock.h
+    wcc386 mcrptrec.c $(MCORDER) /fo=$@
+mcstate.obj : mcstate.c mcstate.h mcrun.h
+    wcc386 mcstate.c $(MCFLAGS) /fo=$@
+mcmsgs.obj : mcmsgs.c mcstate.h mcrun.h
+    wcc386 mcmsgs.c $(MCFLAGS) /fo=$@
 
 .c.obj:
     wcc386 $< $(CFLAGS) /fo=$@

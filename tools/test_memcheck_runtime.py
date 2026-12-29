@@ -108,7 +108,7 @@ class MemCheckRuntimeTests(unittest.TestCase):
         self.assertEqual(setter["_mc_final_callback"], bindings["mc_stop_runtime"]["_mc_final_callback"])
         self.assertEqual(spans["mc_default_final_callback"], (0x62a8e, 1))
         self.assertEqual(setter["mc_default_final_callback_"], (1, 0x52a8e))
-        _, base, data, fixups = control.memcheck_report_data()
+        _, base, data, fixups = control.memcheck_report_data()[1]
         slot = setter["_mc_final_callback"][1] + 0xa0000
         self.assertEqual(fixups[slot], (7, 16, *setter["mc_default_final_callback_"]))
         self.assertEqual(int.from_bytes(data[slot - base:slot - base + 4], "little"), 0x52a8e)
@@ -120,6 +120,67 @@ class MemCheckRuntimeTests(unittest.TestCase):
         for symbol in ("_mc_callback_depth", "_mc_enabled", "_mc_report"):
             self.assertEqual(report[symbol], bindings["mc_start_runtime"][symbol])
 
+    def test_report_and_startup_callback_targets(self):
+        entries = {n: (a, size) for n, a, size, _ in control.CODE}
+        bindings = control.C_SYMBOL_BINDINGS
+        pointers = {site: field for _, _, _, fields in control.remaining_data()
+                    for site, field in fields.items()}
+        self.assertEqual(entries["mc_auto_stop"], (0x88e92, 44))
+        self.assertNotIn("mc_auto_stop", control.C_PADDING_SYMBOLS)
+        self.assertEqual(entries["mc_default_initialization"], (0x88ebe, 1))
+        for slot, target in ((0xb4ea6, "mc_auto_stop"), (0xb4874, "mc_default_initialization"),
+                             (0xb4848, "mc_error_callback")):
+            self.assertEqual(pointers[slot], (7, 16, 1, entries[target][0] - 0x10000))
+        self.assertEqual(bindings["mc_start_runtime"]["_mc_initialization_callback"], (3, 0x14874))
+        for name in ("mc_message", "mc_set_message_handler", "mc_get_message_handler",
+                     "mc_initialize_runtime"):
+            self.assertEqual(bindings[name]["_mc_message_handler"], (3, 0x14848))
+        self.assertEqual(bindings["mc_start_runtime"]["MC_SET_MESSAGE_HANDLER"], (1, 0x7248c))
+        self.assertEqual(bindings["mc_message_active"]["_mc_message_busy"], (3, 0xd2a4))
+        self.assertEqual(bindings["mc_message"]["_mc_message_busy"], (3, 0xd2a4))
+        self.assertEqual(bindings["mc_report"]["_mc_log_busy"], (3, 0xd2a5))
+        self.assertEqual(bindings["mc_check_nulls"]["mc_message_active_"], (1, 0x63490))
+
+    def test_diagnostic_and_allocator_calls(self):
+        entries = {n: (1, a - 0x10000) for n, a, _, _ in control.CODE}
+        calls = {
+            "mc_report": {"MC_LOG_WRITE": "mc_log_write", "MC_MESSAGE": "mc_message"},
+            "mc_note_source": {"MC_SET_SOURCE": "mc_set_source", "MC_ENTER": "mc_enter",
+                               "mc_leave_": "mc_leave"},
+            "mc_strncpy": {"MC_CHECK_BUFFERS": "mc_check_buffers", "mc_slow_active_": "mc_slow_active"},
+            "mc_diagnostic": {"_mc_report": "mc_report"},
+            "user_get_memory": {"debug_allocate_": "debug_allocate"},
+            "user_free_memory": {"debug_free_": "debug_free"},
+            "debug_allocate": {"MC_SET_SOURCE": "mc_set_source", "mc_allocate_": "mc_allocate"},
+            "debug_free": {"MC_SET_SOURCE": "mc_set_source", "mc_free_": "mc_free"},
+            "allocate_handle_memory": {"mc_calloc16_": "mc_calloc16"},
+            "release_handle_memory": {"mc_free_forward_": "mc_free_forward"},
+        }
+        for caller, targets in calls.items():
+            for symbol, target in targets.items():
+                with self.subTest(caller=caller, target=target):
+                    self.assertEqual(control.C_SYMBOL_BINDINGS[caller][symbol], entries[target])
+
+    def test_options_and_counter_boundaries(self):
+        head, tail = control.memcheck_report_data()
+        self.assertEqual((head[1] + len(head[2]), tail[1]), (0xab7d0, 0xab895))
+        self.assertEqual((len(head[3]), len(tail[3])), (45, 96))
+        self.assertEqual(control.GAME_STATE_LAYOUTS["mc_state"], (0xab7d0, 197, 43))
+        self.assertEqual(control.GAME_STATE_LAYOUTS["mc_message_state"], (0xad2a4, 2, 2))
+        reset = control.C_SYMBOL_BINDINGS["mc_bootstrap_reset"]
+        self.assertEqual(reset["_mc_options"], (3, 0xb806))
+        self.assertEqual(reset["_mc_counters"], (3, 0xb83c))
+        self.assertEqual(reset["_mc_enabled"], (3, reset["_mc_counters"][1] + 84))
+        labels = [(4, 0, "_mc_message_busy"), (4, 1, "_mc_log_busy")]
+        part = dict(name="_DATA", cls="DATA", data=bytes(2), initialized=b"\1\1")
+        obj = (b"", [], [None], [None] * 4 + [part], labels)
+        self.assertEqual(control.game_state_span("mc_message_state", obj)[1], 0xad2a4)
+        with self.assertRaisesRegex(ValueError, "symbols"):
+            control.game_state_span("mc_message_state", (*obj[:-1], [(i, 1 - p, n) for i, p, n in labels]))
+        part["initialized"] = b"\1\0"
+        with self.assertRaisesRegex(ValueError, "storage"):
+            control.game_state_span("mc_message_state", obj)
+
     def test_direct_entries(self):
         spans = {n: (a, size) for n, a, size, _ in control.CODE}
         # The entire RET 12 belongs to the Pascal startup routine.
@@ -127,7 +188,7 @@ class MemCheckRuntimeTests(unittest.TestCase):
         self.assertEqual(spans["mc_stop_runtime"], (0x73cb4, 203))
         self.assertEqual(spans["mc_stack_trace"], (0x737de, 105))
         self.assertEqual(spans["mc_dispatch_stack_failure"], (0x73847, 39))
-        for caller, target in (("code_88e92", "mc_stop_runtime"),
+        for caller, target in (("mc_auto_stop", "mc_stop_runtime"),
                                ("mc_signal_stack_failure", "mc_dispatch_stack_failure"),
                                ("mc_initialize_runtime", "mc_bootstrap_noop"),
                                ("mc_log_settings", "mc_append_text")):
@@ -143,7 +204,7 @@ class MemCheckRuntimeTests(unittest.TestCase):
             "mc_realloc_compat": {"MC_LOOKUP_ALLOCATION": "mc_lookup_allocation",
                                   "MC_REMOVE_ALLOCATION": "mc_remove_allocation"},
             "mc_trace_event": {"_mc_log_printf": "mc_log_printf", "mc_log_flush_": "mc_log_flush"},
-            "mc_heap_trace": {"MC_RAISE": "mc_raise", "_mc_report": "code_734d7"},
+            "mc_heap_trace": {"MC_RAISE": "mc_raise", "_mc_report": "mc_report"},
         }
         for name, calls in targets.items():
             with self.subTest(name=name):
@@ -163,7 +224,7 @@ class MemCheckRuntimeTests(unittest.TestCase):
             "mc_log_stack_base": {"main_": "main", "_mc_log_printf": "mc_log_printf"},
             "mc_trace_stack": {"MC_ENTER": "mc_enter", "mc_leave_": "mc_leave",
                                "mc_log_stack_base_": "mc_log_stack_base"},
-            "mc_report_stack_margin": {"mc_context_": "mc_context", "_mc_report": "code_734d7",
+            "mc_report_stack_margin": {"mc_context_": "mc_context", "_mc_report": "mc_report",
                                        "mc_log_flush_": "mc_log_flush"},
             "mc_trace_error": {"MC_TRACE_STACK": "mc_trace_stack", "MC_SET_SOURCE": "mc_set_source",
                                "mc_get_last_operation_": "mc_get_last_operation",
