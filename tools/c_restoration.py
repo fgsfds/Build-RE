@@ -6,6 +6,7 @@ from link_omf import INPUTS, link_section, load_module, omf_key
 from le import PAGE
 from omf_sections import read_object
 from omf_fixups import read_externals, read_fixups
+from omf_data import DataMember
 from restoration_build import MANIFEST, assert_fresh, load_units, staged_sources
 from inline_audit import validate_schema as validate_inline_schema, validate_inline_audit
 
@@ -19,6 +20,11 @@ def registrations():
             raise ValueError('Restoration unit needs explicit target placements')
         for target, placement in row['targets'].items():
             validate_inline_schema(placement)
+            if 'data_only' in placement and (
+                    placement['data_only'] is not True or
+                    set(placement) != {'omf', 'address', 'section', 'bindings', 'data_only'}
+                    or placement['bindings'] != {}):
+                raise ValueError('Literal DATA cannot carry code, bindings or secondary mappings')
             if ('source' in placement) == ('omf' in placement):
                 raise ValueError('Placement needs exactly one runtime source or OMF identity')
             if 'omf' in placement:
@@ -33,6 +39,8 @@ def registrations():
                         or not isinstance(placement.get('bindings'), dict)):
                     raise ValueError('Invalid pinned OMF placement identity')
                 key = (target, 'omf', identity['sha256'], identity['section'], placement['address'])
+                if placement.get('data_only') and placement['section'] != identity['section']:
+                    raise ValueError('Literal DATA must preserve the section index')
             else:
                 key = (target, 'runtime', placement['source'], placement.get('address'))
             compiled_ids, original_ids = set(), set()
@@ -243,6 +251,10 @@ def bind_payload(row, placement, original, objects, build, original_module=None)
 
 
 def _bind_object(row, placement, original, objects, blob, original_module, staged=None):
+    if placement.get('data_only'):
+        if not isinstance(original_module, DataMember):
+            raise ValueError('Literal DATA needs a pinned data member')
+        return original_module.bind(blob, original, objects)
     # Local calls can use LEXTDEF/LPUBDEF names just like global calls. Their
     # registered addresses must agree with the compiled entries as well.
     sections, publics = read_object(blob, include_locals=True)
@@ -302,6 +314,9 @@ def omf_original(placement, manifest, target):
     original = select_omf_section(placement, manifest['targets'][target])
     digest = original['sha256']
     entry = manifest['inputs'][digest]
+    if placement.get('data_only'):
+        return original, DataMember.read(INPUTS / 'omf' / entry['file'], original,
+                                         manifest['targets'][target])
     module = load_module(INPUTS / 'omf' / entry['file'], digest,
                          include_locals=bool(placement.get('bss_sections') or placement.get('data_sections')))
     if original['object'] not in (1, 2) or module[0][original['section']]['cls'] != 'CODE':

@@ -117,6 +117,19 @@ The register union and segment-record declarations now live in [`dosregs.h`](../
 
 ## GF1 records
 
+Four literal members reproduce the EPB AudioLib data directly in C.
+[GLOBALS](globals.c) supplies 38 bytes of port defaults and DMA selectors,
+plus 13 bytes of zero storage. The type of the unused zero-valued
+`gf1_pstatus` is inferred. No relocation identifies a pointee.
+[DIVISOR](divisor.c) stores the truncated hardware rate for each voice
+count. [VOLTAB](voltab.c) and [GF1SCALE](gf1scale.c) preserve the
+original integer lookup values, including the zero at key 127.
+
+The [data member check](../../tools/omf_data.py) compares the whole
+compiled object against its pinned counterpart and derives the positions
+from existing consumers in each release. These four members supply
+716 initialized bytes and no instructions or loader records.
+
 The ten functions in [GF1SOUND](gf1sound.c) are reconstructed from
 EPB's own object. The 32 pairs of state and control bytes precede the
 two 32-bit timing values. The public frequency divisor and private ramp

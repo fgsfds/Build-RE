@@ -126,7 +126,8 @@ def probe_unit(row, build, runtime, versions, manifest, nasm):
             module = None
             if 'omf' in placement:
                 section, module = omf_original(placement, manifest, target)
-                code, sites = link_section(section, module, versions[target]['objects'])
+                native = module.module if placement.get('data_only') else module
+                code, sites = link_section(section, native, versions[target]['objects'])
                 expected_code = bytes(code)
                 expected_fixups = tuple((site-section['address'], *record)
                                         for site, record in sorted(sites.items()))

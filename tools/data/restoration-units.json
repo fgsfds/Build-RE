@@ -31522,5 +31522,113 @@
         }
       }
     }
+  },
+  {
+    "name": "globals",
+    "source": "audio/globals",
+    "flags": "/5r /s /of+ /zl /bt=dos /d1 /otexan",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "4c5202c158820f83ed7b25d8bfc750813090b8f44cecfb29d2011584c55c13da",
+          "section": 4
+        },
+        "address": 854808,
+        "section": 4,
+        "bindings": {},
+        "data_only": true
+      },
+      "update": {
+        "omf": {
+          "sha256": "4c5202c158820f83ed7b25d8bfc750813090b8f44cecfb29d2011584c55c13da",
+          "section": 4
+        },
+        "address": 854968,
+        "section": 4,
+        "bindings": {},
+        "data_only": true
+      }
+    }
+  },
+  {
+    "name": "divisor",
+    "source": "audio/divisor",
+    "flags": "/5r /s /of+ /zl /bt=dos /d1 /otexan",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "89018bba66cbbe193209f1ead99b01ade09ccdb2ff96e22601ef70d872fdb9c3",
+          "section": 4
+        },
+        "address": 854756,
+        "section": 4,
+        "bindings": {},
+        "data_only": true
+      },
+      "update": {
+        "omf": {
+          "sha256": "89018bba66cbbe193209f1ead99b01ade09ccdb2ff96e22601ef70d872fdb9c3",
+          "section": 4
+        },
+        "address": 854916,
+        "section": 4,
+        "bindings": {},
+        "data_only": true
+      }
+    }
+  },
+  {
+    "name": "voltab",
+    "source": "audio/voltab",
+    "flags": "/5r /s /of+ /zl /bt=dos /d1 /otexan",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "04ebba7cb506c9e9d746cf1f6f3ad7ecc94565b327fd3855b967f15953fce548",
+          "section": 4
+        },
+        "address": 853616,
+        "section": 4,
+        "bindings": {},
+        "data_only": true
+      },
+      "update": {
+        "omf": {
+          "sha256": "04ebba7cb506c9e9d746cf1f6f3ad7ecc94565b327fd3855b967f15953fce548",
+          "section": 4
+        },
+        "address": 853776,
+        "section": 4,
+        "bindings": {},
+        "data_only": true
+      }
+    }
+  },
+  {
+    "name": "gf1scale",
+    "source": "audio/gf1scale",
+    "flags": "/5r /s /of+ /zl /bt=dos /d1 /otexan",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "bda3412ecb0640e4805c674bfd9e83946222a55de425e383575e7ca05311eb35",
+          "section": 4
+        },
+        "address": 854192,
+        "section": 4,
+        "bindings": {},
+        "data_only": true
+      },
+      "update": {
+        "omf": {
+          "sha256": "bda3412ecb0640e4805c674bfd9e83946222a55de425e383575e7ca05311eb35",
+          "section": 4
+        },
+        "address": 854352,
+        "section": 4,
+        "bindings": {},
+        "data_only": true
+      }
+    }
   }
 ]

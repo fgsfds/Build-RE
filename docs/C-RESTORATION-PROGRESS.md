@@ -5,7 +5,7 @@ The [README](../README.md#restoration) shows progress bars.
 
 <!-- code-attribution:start -->
 
-206 registered C units across both releases.
+210 registered C units across both releases.
 
 | Measure | Retail 1.0 | Update |
 | --- | ---: | ---: |
@@ -24,10 +24,10 @@ The [README](../README.md#restoration) shows progress bars.
 | WMAKE / WLINK instructions (overlapping) | 9,043 (1.407%) | 9,043 (1.431%) |
 | ASM as a share of source-owned instructions | 79.017% | 78.438% |
 | Excluded table and padding bytes in audited sections | 9,795 | 9,638 |
-| Active placements | 201 | 202 |
-| Replaced historical sections | 158 | 159 |
+| Active placements | 205 | 206 |
+| Replaced historical sections | 162 | 163 |
 | Placements with audited inline ASM | 65 | 66 |
-| Compiled CODE definitions | 869 | 870 |
+| Compiled CODE definitions | 887 | 888 |
 
 | Precompiled input | Retail CODE bytes | Update CODE bytes |
 | --- | ---: | ---: |

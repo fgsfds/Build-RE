@@ -45,6 +45,15 @@ class HistoricalPlacementTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'exactly one'):
             self.registrations([placement(source='runtime')])
 
+    def test_data_only_disallows_code_credit_and_remapping(self):
+        row = placement(data_only=True)
+        del row['instruction_ranges']
+        self.registrations([row])
+        for change in (dict(data_only=1), dict(instruction_ranges=[[0, 1]]),
+                       dict(section=2), dict(bindings={'_table': [3, 4]})):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'Literal DATA'):
+                self.registrations([dict(row, **change)])
+
     def test_invalid_historical_identity_rejected(self):
         for bad in [placement(omf={'sha256': 1, 'section': 1}),
                     placement(omf={'sha256': SHA, 'section': True}),

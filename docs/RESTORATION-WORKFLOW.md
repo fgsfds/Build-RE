@@ -157,7 +157,13 @@ The authoritative registry is [restoration-units.json](../tools/data/restoration
 
 - `source`: C path under `src/`, without `.c`; `name`: unique DOS alias, at most eight lowercase characters; `flags`: target-specific compiler profile.
 - Runtime placement: `source` identifies the NASM oracle; `address` disambiguates repeated placements. Outer `section` selects the compiled section.
-- Historical placement: `omf.sha256`, `omf.section` and `address` identify the original complete CODE section. Outer `section` still selects the compiled section. Original objects remain hash-checked probe oracles.
+- Historical placements use `omf.sha256`, `omf.section` and `address` to identify the original section. Outer `section` selects the compiled section. Original objects remain hash-checked probe oracles.
+- Use `data_only: true` only for an entire relocation-free data member. Keep
+  the same section index, empty bindings and no instruction ranges. The
+  compiler must reproduce all segment and group definitions, public names,
+  one complete initialized contribution and any zero storage. Existing
+  consumers must prove each base. Only the compiled DATA enters the file.
+  Such units earn no CODE credit.
 - `bindings`: LE object number and object-relative offset, not a virtual address. Own global/private entry bindings must agree with compiled offsets. Caller searches must cover both address conventions.
 - `instruction_ranges`: ordered `[offset,length]` pairs covering only audited instructions; gaps are tables/padding. No arbitrary leaf slices, startup overlays or unqualified multi-section composition.
 - `data_sections` pairs compiled and original sections. Require matching
