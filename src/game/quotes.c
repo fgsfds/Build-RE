@@ -27,21 +27,8 @@ Prepared for public release: 03/21/2003 - Charlie Wiederhold, 3D Realms
 /* EPB adaptation of GAME.C. Offsets come from EPB's packed records.
  * The four chat slots share storage with post_message in display.c. */
 #include "hudabi.h"
+#include "player.h"
 
-#pragma pack(push, 1)
-struct Player {
-    unsigned char before_fta[812];
-    short fta, ftq;
-    unsigned char before_mode[114];
-    unsigned char gm;
-    unsigned char before_palette[66];
-    unsigned char *palette;
-    unsigned char after_palette[13];
-};
-#pragma pack(pop)
-typedef char player_size[sizeof(struct Player) == 1014 ? 1 : -1];
-
-extern struct Player ps[];
 extern long screen_size, coop, multimode, fta_on;
 extern unsigned char text_changed, status_changed;
 extern short myconnectindex, screenpeek, connecthead, connectpoint2[];

@@ -156,6 +156,111 @@ def check_timer_and_peers(cpu, test, symbols, regs, word, handle):
                 'Peer order, clock or escape')
 
 
+def check_session(cpu, test, symbols, regs, word, buf):
+    """Use compiled keyboard and text code. Confine all DOS effects to hooks."""
+    from unicorn import UC_HOOK_CODE, UC_HOOK_INTR
+
+    read, write = cpu.mem_read, cpu.mem_write
+    write(symbols['_tile_width'] + 2 * 1025, struct.pack('<h', 10))
+    write(symbols['_totalclock'], struct.pack('<I', 8))
+    write(symbols['_sintable'] + 2 * 128, bytes(2))
+
+    def edit(keys, mode, limit, expected, result, sprites=()):
+        write(buf, bytes(48))
+        write(symbols['_inputloc'], bytes(2))
+        write(symbols['_Keyhead'], struct.pack('<I', 255))
+        write(symbols['_Keytail'], struct.pack('<I', (255 + len(keys)) & 255))
+        for i, key in enumerate(keys):
+            write(symbols['_KeyboardQueue'] + ((255 + i) & 255), bytes([key]))
+        value = test('strget', (10, 8, buf, limit, mode), sprites)
+        require(value & 65535 == result & 65535 and read(buf, len(expected) + 1) == expected + b'\0'
+                and read(symbols['_inputloc'], 2) == struct.pack('<h', len(expected)),
+                'Input length, case or return')
+
+    edit(b'\x08a\x08b\rc', 1, 30, b'B', 1)
+    edit(b'x\x1b', 1, 30, b'X', -1)
+    edit(b'\0\x01a\0\x68', 1, 30, b'A', 1)
+    edit(b'a' * 32 + b'\r', 1, 30, b'A' * 30, 1)
+    edit(b'b' * 21, 999, 19, b'B' * 19, 0)
+    glyph = (10 << 16, 8 << 16, 32768, 0, 1025, 1, 0, 26, 0, 0, 639, 479)
+
+    def cursor(x):
+        return (x << 16, 12 << 16, 32768, 0, 2814, 4, 0, 10, 0, 0, 639, 479)
+
+    edit(b'a', 1, 30, b'A', 0, [glyph, cursor(23)])
+    edit(b'a' * 40, 998, 40, b'A' * 40, 0, [cursor(18)])
+
+    log = []
+
+    def intercept(cpu, address, size, name):
+        a, d, b, _ = map(cpu.reg_read, regs)
+        if name == 'kopen4load':
+            require(a == symbols['_bin_name'] and d == 1, 'Text screen name')
+            cpu.reg_write(regs[0], handle & 0xffffffff)
+        elif name == 'kread':
+            require((a, d, b) == (handle, 0xb8000, 4000), 'Text mode destination')
+        elif name == 'kclose':
+            require(a == handle, 'Text screen handle')
+        elif name == 'unlink':
+            require(a == symbols['_temp_name'], 'Temporary name')
+        elif name == 'close_file':
+            require(a == buf, 'Replay stream')
+        elif name == 'exit_program':
+            require(a == 0, 'Exit status')
+        log.append(name)
+
+    def bios(cpu, number, data):
+        require(number == 0x10 and cpu.reg_read(regs[0]) == 3, 'BIOS video mode')
+        log.append('mode3')
+
+    cpu.hook_add(UC_HOOK_INTR, bios)
+    for name in ('kopen4load', 'kread', 'kclose', 'uninitmultiplayers', 'closedemowrite',
+                 'close_file', 'Shutdown', 'uninitgroupfile', 'unlink', 'exit_program'):
+        address = symbols[name + '_']
+        write(address, b'\xc3')
+        cpu.hook_add(UC_HOOK_CODE, intercept, name, address, address)
+    for handle in (-1, 7):
+        log.clear()
+        test('binscreen', (), [])
+        require(log == ['kopen4load'] + ([] if handle == -1 else ['kread', 'kclose']),
+                'Text screen reads')
+    write(symbols['_myconnectindex'], bytes(2))
+    write(symbols['_frecfilep'], struct.pack('<I', buf))
+    for mode, actions in enumerate(([], ['closedemowrite'], ['close_file'])):
+        log.clear()
+        write(symbols['_numplayers'], struct.pack('<h', 1 + int(mode != 0)))
+        write(symbols['_recstat'], struct.pack('<I', mode))
+        write(symbols['_escape_pressed'], b'\1')
+        write(symbols['_ps'] + 997, bytes(4))
+        write(buf, b'x\0' if mode else b'\0')
+        test('gameexit', (buf,), [])
+        require(log == (['uninitmultiplayers'] if mode else []) + actions
+                + ['Shutdown', 'mode3', 'uninitgroupfile', 'unlink', 'exit_program']
+                and word(symbols['_ps'] + 997) == (symbols['_palette'] if mode else 0),
+                'Exit order or palette')
+
+
+def check_clouds(test, symbols, read, write):
+    write(symbols['_screenpeek'], struct.pack('<h', 1))
+    write(symbols['_ps'] + 1014 + 664, struct.pack('<h', 2047))
+    write(symbols['_sintable'] + 2 * 511, struct.pack('<h', 1024))
+    write(symbols['_sintable'] + 2 * 2047, struct.pack('<h', -512))
+    write(symbols['_numclouds'], struct.pack('<h', 1))
+    write(symbols['_clouds'], struct.pack('<h', 3))
+    pan = symbols['_sector'] + 3 * 40 + 22
+    for now, update in ((92, True), (93, False), (100, False), (101, True)):
+        write(symbols['_cloudtotalclock'], struct.pack('<I', 100))
+        write(symbols['_totalclock'], struct.pack('<I', now))
+        write(symbols['_cloudx'], struct.pack('<h', 32767))
+        write(symbols['_cloudy'], bytes(2))
+        write(pan, b'xy')
+        test('moveclouds', (), [])
+        require(read(symbols['_cloudtotalclock'], 4) == struct.pack('<I', now + 6 if update else 100)
+                and read(symbols['_cloudx'], 2) == struct.pack('<h', -32767 if update else 32767)
+                and read(symbols['_cloudy'], 2) == struct.pack('<h', -1 if update else 0)
+                and read(pan, 2) == (b'\0\xff' if update else b'xy'), 'Cloud clock or panning')
+
+
 def check_quotes(cpu, test, symbols, regs, word):
     from unicorn import UC_HOOK_CODE
 
@@ -555,6 +660,8 @@ def check(target, objects, sections, rows, build, manifest):
         test('draw_frag_bar', (), bars, tuple(points), tuple(captions))
     check_display(test, symbols, read, write, arena + 0x400)
     check_timer_and_peers(cpu, test, symbols, regs, word, arena + 0x500)
+    check_session(cpu, test, symbols, regs, word, arena + 0x400)
+    check_clouds(test, symbols, read, write)
     check_quotes(cpu, test, symbols, regs, word)
     check_sync(cpu, test, symbols, regs, word)
     return calls
@@ -571,7 +678,7 @@ def main():
     layout = json.loads((INPUTS / 'runtime-layout.json').read_bytes())
     manifest = json.loads((INPUTS / 'omf/layout.json').read_bytes())
     sources = {'game/drawtile', 'game/hudtiles', 'game/hudammo', 'game/hudindic',
-               'game/quotes', 'game/netsync', 'game/keyboard',
+               'game/quotes', 'game/netsync', 'game/keyboard', 'game/session', 'game/clouds',
                'game/display', 'runtime/strfmt', 'runtime/ltoa', 'runtime/rtstrlen',
                'runtime/strcpy', 'runtime/crtupper'}
     for target, info in versions.items():

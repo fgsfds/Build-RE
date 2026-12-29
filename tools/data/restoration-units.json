@@ -24461,6 +24461,444 @@
     }
   },
   {
+    "name": "session",
+    "source": "game/session",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_sound_dispatch",
+        "address": 90096,
+        "section": 1,
+        "bindings": {
+          "_bin_name": [
+            3,
+            568
+          ],
+          "kopen4load_": [
+            1,
+            436270
+          ],
+          "kread_": [
+            1,
+            436576
+          ],
+          "kclose_": [
+            1,
+            437029
+          ],
+          "_myconnectindex": [
+            3,
+            2494998
+          ],
+          "_ps": [
+            3,
+            741120
+          ],
+          "_palette": [
+            3,
+            1837220
+          ],
+          "_numplayers": [
+            3,
+            2494996
+          ],
+          "leave_session_": [
+            1,
+            1824
+          ],
+          "uninitmultiplayers_": [
+            1,
+            440226
+          ],
+          "_recstat": [
+            3,
+            956327
+          ],
+          "closedemowrite_": [
+            1,
+            76336
+          ],
+          "_frecfilep": [
+            3,
+            32692
+          ],
+          "close_file_": [
+            1,
+            600073
+          ],
+          "Shutdown_": [
+            1,
+            71360
+          ],
+          "uninitgroupfile_": [
+            1,
+            436192
+          ],
+          "_temp_name": [
+            3,
+            580
+          ],
+          "unlink_": [
+            1,
+            600396
+          ],
+          "exit_program_": [
+            1,
+            600430
+          ],
+          "KB_KeyWaiting_": [
+            1,
+            585436
+          ],
+          "KB_Getch_": [
+            1,
+            585456
+          ],
+          "_inputloc": [
+            3,
+            32708
+          ],
+          "_KB_KeyDown": [
+            3,
+            2892672
+          ],
+          "ascii_upper_": [
+            1,
+            599757
+          ],
+          "game_text_": [
+            1,
+            576
+          ],
+          "_totalclock": [
+            3,
+            2380972
+          ],
+          "_sintable": [
+            3,
+            1802148
+          ],
+          "_ydim": [
+            3,
+            2380980
+          ],
+          "_xdim": [
+            3,
+            2380984
+          ],
+          "rotatesprite_": [
+            1,
+            399006
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            51
+          ],
+          [
+            64,
+            131
+          ],
+          [
+            208,
+            468
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/game/session.c": "d342eae3a83e44f4aba59bbbe2b059b46e9bfa1c38fbdfaffcdc590473e30c61",
+            "src/game/player.h": "6ce0e71d93f2714094da3cac832d4ff5e965cb28d8a557be7f5a9a5c3da3c67b",
+            "src/game/hudabi.h": "c81fd4aa91a17e0826326268acec93511f4b00b3a13386a3afac8394e15bc16d"
+          },
+          "declarations": {
+            "src/game/session.c:setvmode": "c36315bf1ad104d945a5ef5f85d6c98c6a76267264339b8e42dd18b55826ab1e"
+          },
+          "code_sha256": "1730b88537ce28fbc82ae7ae2b50c74bf0b2fa440fcff3699bb219c248bbae01",
+          "ranges": [
+            {
+              "offset": 168,
+              "bytes": "cd10",
+              "declaration": "src/game/session.c:setvmode"
+            }
+          ]
+        }
+      },
+      "update": {
+        "source": "game_sound_dispatch",
+        "address": 90032,
+        "section": 1,
+        "bindings": {
+          "_bin_name": [
+            3,
+            564
+          ],
+          "kopen4load_": [
+            1,
+            425198
+          ],
+          "kread_": [
+            1,
+            425504
+          ],
+          "kclose_": [
+            1,
+            425957
+          ],
+          "_myconnectindex": [
+            3,
+            3090726
+          ],
+          "_ps": [
+            3,
+            988960
+          ],
+          "_palette": [
+            3,
+            2432948
+          ],
+          "_numplayers": [
+            3,
+            3090724
+          ],
+          "leave_session_": [
+            1,
+            1824
+          ],
+          "uninitmultiplayers_": [
+            1,
+            429154
+          ],
+          "_recstat": [
+            3,
+            1204647
+          ],
+          "closedemowrite_": [
+            1,
+            77168
+          ],
+          "_frecfilep": [
+            3,
+            32732
+          ],
+          "close_file_": [
+            1,
+            589001
+          ],
+          "Shutdown_": [
+            1,
+            72240
+          ],
+          "uninitgroupfile_": [
+            1,
+            425120
+          ],
+          "_temp_name": [
+            3,
+            576
+          ],
+          "unlink_": [
+            1,
+            589324
+          ],
+          "exit_program_": [
+            1,
+            589358
+          ],
+          "KB_KeyWaiting_": [
+            1,
+            574364
+          ],
+          "KB_Getch_": [
+            1,
+            574384
+          ],
+          "_inputloc": [
+            3,
+            32748
+          ],
+          "_KB_KeyDown": [
+            3,
+            3488400
+          ],
+          "ascii_upper_": [
+            1,
+            588685
+          ],
+          "game_text_": [
+            1,
+            576
+          ],
+          "_totalclock": [
+            3,
+            2976700
+          ],
+          "_sintable": [
+            3,
+            2397876
+          ],
+          "_ydim": [
+            3,
+            2976708
+          ],
+          "_xdim": [
+            3,
+            2976712
+          ],
+          "rotatesprite_": [
+            1,
+            387934
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            51
+          ],
+          [
+            64,
+            131
+          ],
+          [
+            208,
+            468
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/game/session.c": "d342eae3a83e44f4aba59bbbe2b059b46e9bfa1c38fbdfaffcdc590473e30c61",
+            "src/game/player.h": "6ce0e71d93f2714094da3cac832d4ff5e965cb28d8a557be7f5a9a5c3da3c67b",
+            "src/game/hudabi.h": "c81fd4aa91a17e0826326268acec93511f4b00b3a13386a3afac8394e15bc16d"
+          },
+          "declarations": {
+            "src/game/session.c:setvmode": "c36315bf1ad104d945a5ef5f85d6c98c6a76267264339b8e42dd18b55826ab1e"
+          },
+          "code_sha256": "1730b88537ce28fbc82ae7ae2b50c74bf0b2fa440fcff3699bb219c248bbae01",
+          "ranges": [
+            {
+              "offset": 168,
+              "bytes": "cd10",
+              "declaration": "src/game/session.c:setvmode"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "clouds",
+    "source": "game/clouds",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_sound_dispatch",
+        "address": 91904,
+        "section": 1,
+        "bindings": {
+          "_totalclock": [
+            3,
+            2380972
+          ],
+          "_cloudtotalclock": [
+            3,
+            36208
+          ],
+          "_screenpeek": [
+            3,
+            953542
+          ],
+          "_ps": [
+            3,
+            741120
+          ],
+          "_sintable": [
+            3,
+            1802148
+          ],
+          "_cloudx": [
+            3,
+            270560
+          ],
+          "_cloudy": [
+            3,
+            270304
+          ],
+          "_clouds": [
+            3,
+            270048
+          ],
+          "_sector": [
+            3,
+            2327972
+          ],
+          "_numclouds": [
+            3,
+            953516
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            255
+          ]
+        ]
+      },
+      "update": {
+        "source": "game_sound_dispatch",
+        "address": 91840,
+        "section": 1,
+        "bindings": {
+          "_totalclock": [
+            3,
+            2976700
+          ],
+          "_cloudtotalclock": [
+            3,
+            36300
+          ],
+          "_screenpeek": [
+            3,
+            1201862
+          ],
+          "_ps": [
+            3,
+            988960
+          ],
+          "_sintable": [
+            3,
+            2397876
+          ],
+          "_cloudx": [
+            3,
+            502016
+          ],
+          "_cloudy": [
+            3,
+            501760
+          ],
+          "_clouds": [
+            3,
+            501504
+          ],
+          "_sector": [
+            3,
+            2923700
+          ],
+          "_numclouds": [
+            3,
+            1201836
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            255
+          ]
+        ]
+      }
+    }
+  },
+  {
     "name": "pdebug",
     "source": "game/pdebug",
     "flags": "/4r /s /ot /bt=dos",

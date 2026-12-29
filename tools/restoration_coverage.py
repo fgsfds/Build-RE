@@ -34,6 +34,7 @@ RETAINED_INLINE = {
     'src/build/cache1d.c:clearbuf', 'src/build/cache1d.c:mulscale32',
     'src/build/cache1d.c:setvmode',
     'src/game/hudammo.c:scale',
+    'src/game/session.c:setvmode',
     'src/runtime/chk8087.c:save_state', 'src/runtime/chk8087.c:restore_state',
     'src/runtime/chk8087.c:probe_control',
 }

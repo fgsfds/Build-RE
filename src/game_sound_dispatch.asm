@@ -1,6 +1,10 @@
-; Sound sample dispatch and bookkeeping.
+; Session cleanup, text input, chat dispatch and cloud scrolling.
 bits 32
 org START_ADDRESS
+%ifndef PART
+%define PART 0
+%endif
+%if PART = 0 || PART = 1
 
     push ebx
     push ecx
@@ -21,9 +25,9 @@ loc_002f:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    nop
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
+    db 0x90    ; alignment: nop
     push ebx
     push edx
     cmp byte [eax], 0
@@ -63,9 +67,9 @@ loc_009e:
     pop edx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    nop
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
+    db 0x90    ; alignment: nop
 loc_00d0:
     push esi
     push edi
@@ -221,8 +225,10 @@ loc_029c:
     pop edi
     pop esi
     ret 4
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
+%endif
+%if PART = 0 || PART = 2
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
     push ebx
     push ecx
     push edx
@@ -502,7 +508,11 @@ loc_0680:
     mov eax, 0xa0
     movsx edx, cx
     mov ecx, 0x1e
+%if PART = 0
     call loc_00d0
+%else
+    call STRGET
+%endif
     db 0x66, 0x3d, 0x01, 0x00    ; cmp ax, 1
     jne short loc_06d0
     xor bh, bh
@@ -552,6 +562,8 @@ loc_0706:
     pop ecx
     pop ebx
     ret
+%endif
+%if PART = 0 || PART = 3
     push ebx
     push ecx
     push edx
@@ -617,4 +629,7 @@ loc_0807:
     pop ecx
     pop ebx
     ret
-    nop
+%endif
+%if PART = 0 || PART = 4
+    db 0x90    ; alignment: nop
+%endif

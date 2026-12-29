@@ -279,6 +279,13 @@ release independently.
   transition screen. Keeping the three display routines together lets
   Watcom share their epilogue. The two network help messages have identical
   text at distinct addresses. Each release retains its own bindings.
+  The same source also informed [session.c](../src/game/session.c) and
+  [clouds.c](../src/game/clouds.c). EPB's exit path restores text mode
+  with the same two-byte BIOS interrupt as CACHE1D. The text editor uses
+  the keyboard queue and the upper-case helper. The intervening chat
+  dispatcher still differs in register allocation and remains in NASM.
+  [player.h](../src/game/player.h) shares the verified offsets for the
+  angle, quote fields, mode and palette across these units.
 - The earlier Duke AWE32.C omits InitMPU and starts lBankSizes at zero.
   EPB uses the [AudioLib 1.1 adaptation](../src/audio/SOURCE.md) with
   InitMPU and a starting value of 4050.

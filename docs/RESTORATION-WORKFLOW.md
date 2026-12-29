@@ -98,7 +98,7 @@ against the current objects. It exercises the two layouts, page decoder,
 shared call targets and allocation paths with synthetic data.
 
 For HUD or display changes, probe
-`drawtile hudtiles hudammo hudammou hudindic display quotes netsync keyboard strfmt ltoa rtstrlen strcpy crtupper` together and run
+`drawtile hudtiles hudammo hudammou hudindic display quotes netsync session clouds keyboard strfmt ltoa rtstrlen strcpy crtupper` together and run
 `python -B tools/check_hud.py --dependencies work/analysis-deps`.
 It checks the sprite arguments, palette lookup, scaling, inventory
 and weapon counters with the compiled formatting adapter. The layout
@@ -110,6 +110,8 @@ timer state, exit packets, quote priority and sync diagnostics. Both the
 keypress and 2,400-tick timeout take the shared return in the quote renderer.
 The keyboard queue runs as compiled. In-memory callbacks supply input and
 observe rendering, packet processing and timer scheduling.
+The same test covers typed input, cloud scrolling and the shutdown sequence.
+In-memory hooks intercept file operations, the BIOS interrupt and process exit.
 
 The snapshot always contains full bindings, relocations and OMF placements.
 Without the plugin use `--details` for that depth. Compile related units
