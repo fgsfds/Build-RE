@@ -5,28 +5,28 @@ The [README](../README.md#restoration) shows progress bars.
 
 <!-- code-attribution:start -->
 
-182 registered C units across both releases.
+185 registered C units across both releases.
 
 | Measure | Retail 1.0 | Update |
 | --- | ---: | ---: |
-| Measured CODE bytes | 645,512 | 634,634 |
-| Restored C instructions | 58,935 (9.130%) | 58,932 (9.286%) |
-| Standalone ASM | 324,304 (50.240%) | 313,427 (49.387%) |
-| Audited inline ASM | 1,594 (0.247%) | 1,596 (0.251%) |
+| Measured CODE bytes | 645,454 | 634,568 |
+| Restored C instructions | 59,338 (9.193%) | 59,491 (9.375%) |
+| Standalone ASM | 323,843 (50.173%) | 312,802 (49.294%) |
+| Audited inline ASM | 1,594 (0.247%) | 1,596 (0.252%) |
 | Unaudited mixed sections charged to ASM | 0 (0.000%) | 0 (0.000%) |
-| Total ASM | 325,898 (50.487%) | 315,023 (49.639%) |
-| ASM to reconstruct | 317,455 (49.179%) | 306,580 (48.308%) |
-| ASM to keep | 8,443 (1.308%) | 8,443 (1.330%) |
+| Total ASM | 325,437 (50.420%) | 314,398 (49.545%) |
+| ASM to reconstruct | 316,994 (49.112%) | 305,955 (48.215%) |
+| ASM to keep | 8,443 (1.308%) | 8,443 (1.331%) |
 | Of which Watcom runtime ASM | 2,437 (0.378%) | 2,437 (0.384%) |
 | Of which retained inline ASM | 260 (0.040%) | 260 (0.041%) |
-| Precompiled CODE | 260,679 (40.383%) | 260,679 (41.075%) |
-| WMAKE / WLINK instructions (overlapping) | 6,716 (1.040%) | 6,716 (1.058%) |
-| ASM as a share of source-owned instructions | 84.686% | 84.241% |
-| Excluded table and padding bytes in audited sections | 7,214 | 7,049 |
-| Active placements | 178 | 179 |
+| Precompiled CODE | 260,679 (40.387%) | 260,679 (41.080%) |
+| WMAKE / WLINK instructions (overlapping) | 6,716 (1.041%) | 6,716 (1.058%) |
+| ASM as a share of source-owned instructions | 84.579% | 84.089% |
+| Excluded table and padding bytes in audited sections | 7,272 | 7,115 |
+| Active placements | 180 | 181 |
 | Replaced historical sections | 143 | 144 |
 | Placements with audited inline ASM | 56 | 57 |
-| Compiled CODE definitions | 585 | 586 |
+| Compiled CODE definitions | 587 | 588 |
 
 | Precompiled input | Retail CODE bytes | Update CODE bytes |
 | --- | ---: | ---: |

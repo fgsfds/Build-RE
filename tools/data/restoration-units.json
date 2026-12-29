@@ -23839,5 +23839,162 @@
         }
       }
     }
+  },
+  {
+    "name": "drawtile",
+    "source": "game/drawtile",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_sprite_tiles",
+        "address": 77648,
+        "section": 1,
+        "bindings": {
+          "_my_index": [
+            3,
+            953542
+          ],
+          "_player_sectors": [
+            3,
+            741790
+          ],
+          "_window_x1": [
+            3,
+            2376140
+          ],
+          "_window_y1": [
+            3,
+            2376128
+          ],
+          "_window_x2": [
+            3,
+            2376136
+          ],
+          "_window_y2": [
+            3,
+            2376124
+          ],
+          "_sectors": [
+            3,
+            2327972
+          ],
+          "rotatesprite_": [
+            1,
+            399006
+          ]
+        }
+      },
+      "update": {
+        "source": "game_sprite_tiles",
+        "address": 77616,
+        "section": 1,
+        "bindings": {
+          "_my_index": [
+            3,
+            1201862
+          ],
+          "_player_sectors": [
+            3,
+            989630
+          ],
+          "_window_x1": [
+            3,
+            2971868
+          ],
+          "_window_y1": [
+            3,
+            2971856
+          ],
+          "_window_x2": [
+            3,
+            2971864
+          ],
+          "_window_y2": [
+            3,
+            2971852
+          ],
+          "_sectors": [
+            3,
+            2923700
+          ],
+          "rotatesprite_": [
+            1,
+            387934
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "ssret",
+    "source": "game/sndscan",
+    "flags": "/4r /s /ot /bt=dos /dGAME_UPDATE=0",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_sound_sprite_slots",
+        "address": 93664,
+        "section": 1,
+        "bindings": {
+          "_sprites": [
+            3,
+            1837988
+          ],
+          "_headspritestat": [
+            3,
+            2380994
+          ],
+          "_nextspritestat": [
+            3,
+            1767332
+          ],
+          "sprite_action_a_": [
+            1,
+            161648
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "ssupd",
+    "source": "game/sndscan",
+    "flags": "/4r /s /ot /bt=dos /dGAME_UPDATE=1",
+    "targets": {
+      "update": {
+        "source": "game_sound_sprite_slots",
+        "address": 94096,
+        "section": 1,
+        "bindings": {
+          "_sprites": [
+            3,
+            2433716
+          ],
+          "_sound_enabled": [
+            3,
+            188376
+          ],
+          "find_sound_owner_a_": [
+            1,
+            28432
+          ],
+          "find_sound_owner_b_": [
+            1,
+            28496
+          ],
+          "sprite_action_a_": [
+            1,
+            150752
+          ],
+          "sprite_action_b_": [
+            1,
+            150240
+          ],
+          "deletesprite_": [
+            1,
+            360437
+          ]
+        }
+      }
+    }
   }
 ]

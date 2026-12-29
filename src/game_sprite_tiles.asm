@@ -140,8 +140,7 @@ loc_01b4:
 %endif
 
 %if PART = 0 || PART = 2
-    lea eax, [dword eax + 0]
-    db 0x8b, 0xd2    ; mov edx, edx
+    db 0x8d, 0x80, 0, 0, 0, 0, 0x8b, 0xd2  ; alignment after return
 %endif
 
 %if PART = 0 || PART = 3
@@ -270,9 +269,7 @@ loc_035f:
 %endif
 
 %if PART = 0 || PART = 4
-    lea eax, [dword eax + 0]
-    lea edx, [dword edx + 0]
-    nop
+    db 0x8d, 0x80, 0, 0, 0, 0, 0x8d, 0x92, 0, 0, 0, 0, 0x90  ; alignment after return
 %endif
 
 %if PART = 0 || PART = 5
@@ -331,6 +328,7 @@ loc_038d:
     pop edi
     pop esi
     ret 4
-    lea eax, [dword eax + 0]
-    lea edx, [dword edx + 0]
+%endif
+%if PART = 0 || PART = 6
+    db 0x8d, 0x80, 0, 0, 0, 0, 0x8d, 0x92, 0, 0, 0, 0  ; alignment after return
 %endif

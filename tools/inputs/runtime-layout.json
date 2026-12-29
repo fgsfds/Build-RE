@@ -5854,7 +5854,7 @@
     {
       "source": "game_sprite_tiles",
       "address": 77648,
-      "size": 176,
+      "size": 164,
       "bindings": {
         "START_ADDRESS": "0x12f50",
         "LINK_ADDRESS_1": "0x959d8",
@@ -5919,6 +5919,16 @@
           2376140
         ]
       ]
+    },
+    {
+      "source": "game_sprite_tiles",
+      "address": 77812,
+      "size": 12,
+      "bindings": {
+        "START_ADDRESS": "0x12ff4",
+        "PART": 6
+      },
+      "relocations": []
     },
     {
       "source": "game_hud_tiles",
@@ -10654,7 +10664,7 @@
     {
       "source": "game_sound_sprite_slots",
       "address": 93664,
-      "size": 240,
+      "size": 239,
       "bindings": {
         "START_ADDRESS": "0x16de0",
         "GAME_UPDATE": 0,
@@ -10684,6 +10694,17 @@
           1837988
         ]
       ]
+    },
+    {
+      "source": "game_sound_sprite_slots",
+      "address": 93903,
+      "size": 1,
+      "bindings": {
+        "START_ADDRESS": "0x16ecf",
+        "PART": 6,
+        "GAME_UPDATE": 0
+      },
+      "relocations": []
     },
     {
       "source": "game_sprite_effect_update",
@@ -105035,7 +105056,7 @@
     {
       "source": "game_sprite_tiles",
       "address": 77616,
-      "size": 176,
+      "size": 164,
       "bindings": {
         "START_ADDRESS": "0x12f30",
         "LINK_ADDRESS_1": "0xd21f8",
@@ -105100,6 +105121,16 @@
           2971868
         ]
       ]
+    },
+    {
+      "source": "game_sprite_tiles",
+      "address": 77780,
+      "size": 12,
+      "bindings": {
+        "START_ADDRESS": "0x12fd4",
+        "PART": 6
+      },
+      "relocations": []
     },
     {
       "source": "game_hud_tiles",
@@ -110136,7 +110167,7 @@
     {
       "source": "game_sound_sprite_slots",
       "address": 94096,
-      "size": 400,
+      "size": 395,
       "bindings": {
         "START_ADDRESS": "0x16f90",
         "GAME_UPDATE": 1,
@@ -110159,6 +110190,17 @@
           188376
         ]
       ]
+    },
+    {
+      "source": "game_sound_sprite_slots",
+      "address": 94491,
+      "size": 5,
+      "bindings": {
+        "START_ADDRESS": "0x1711b",
+        "PART": 6,
+        "GAME_UPDATE": 1
+      },
+      "relocations": []
     },
     {
       "source": "game_sprite_effect_update",
