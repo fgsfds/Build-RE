@@ -43,12 +43,12 @@ python verify.py PowerSlave
 ## Work on one game
 
 ```powershell
-git clone --sparse E:\MyApps\Build-RE E:\MyApps\Build-EPB
-cd E:\MyApps\Build-EPB
+git clone --sparse https://github.com/fgsfds/Build-RE.git Build-EPB
+cd Build-EPB
 git sparse-checkout set EPB-RE
 python verify.py EPB
 ```
 
-Each imported history is preserved under `<project>/main` and `<project>/assembly`, for example `Fate-RE/assembly`. These snapshots use the original directory layout. Use `git log Fate-RE/main -- tools` to examine earlier tooling changes. Keep the private reference archive and matching-decomp outside this repository.
+Each imported history is preserved under `<project>/main` and `<project>/assembly`, for example `Fate-RE/assembly`. These snapshots use the original directory layout. Use `git log origin/Fate-RE/main -- tools` to examine earlier tooling changes. Keep the private reference archive and matching-decomp outside this repository.
 
 Follow the [shared instructions](AGENTS.md) and the selected project's restoration workflow. After updating its measured tables, run `python progress.py` and `python progress.py --check`. The index reuses the project bars and percentages without rounding or averaging releases.

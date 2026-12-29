@@ -20,7 +20,7 @@ project check. Keep private tools, references and generated files local
 to the game. Never assume other games are checked out. Treat namespaced
 import branches as historical snapshots. Update the root progress table
 with python progress.py after changing measured coverage. Check it in a
-complete checkout before committing. This pilot has no publication target.
+complete checkout before committing. Publish authorized changes to fgsfds/Build-RE only.
 
 ## Final acceptance
 
