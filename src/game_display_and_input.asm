@@ -2,13 +2,20 @@
 bits 32
 org START_ADDRESS
 
-    lea eax, [dword eax + 0]
-    db 0x8b, 0xd2    ; mov edx, edx
+%ifndef PART
+%define PART 0
+%endif
+
+%if PART = 0 || PART = 1
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [dword eax + 0]
+    db 0x8b, 0xd2    ; alignment: mov edx, edx
+%endif
+%if PART = 0 || PART = 2
 advance_clock_counter:
     mov eax, dword [TOTAL_CLOCK]
     inc dword [TOTAL_CLOCK]
     ret
-    db 0x8d, 0x44, 0x20, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x44, 0x20, 0x00    ; alignment: lea eax, [eax]
     push ebx
     push ecx
     push edx
@@ -23,8 +30,8 @@ advance_clock_counter:
     pop ecx
     pop ebx
     ret
-    lea eax, [dword eax + 0]
-    lea edx, [byte edx + 0]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [dword eax + 0]
+    db 0x8d, 0x52, 0x00    ; alignment: lea edx, [byte edx + 0]
     push ebx
     push edx
     mov edx, dword [TIMER_TASK]
@@ -39,9 +46,9 @@ loc_10223:
     pop edx
     pop ebx
     ret
-    lea eax, [dword eax + 0]
-    lea edx, [dword edx + 0]
-    nop
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [dword eax + 0]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [dword edx + 0]
+    db 0x90    ; alignment: nop
 draw_game_text:
     push esi
     push edi
@@ -161,7 +168,7 @@ loc_10362:
     pop edi
     pop esi
     ret 4
-    lea eax, [byte eax + 0]
+    db 0x8d, 0x40, 0x00    ; alignment: lea eax, [byte eax + 0]
     push esi
     push edi
     push ebp
@@ -263,8 +270,8 @@ loc_10468:
 loc_10475:
     inc esi
     jmp near loc_103e5
-    lea eax, [byte eax + 0]
-    db 0x8b, 0xc9    ; mov ecx, ecx
+    db 0x8d, 0x40, 0x00    ; alignment: lea eax, [byte eax + 0]
+    db 0x8b, 0xc9    ; alignment: mov ecx, ecx
     push esi
     push edi
     push ebp
@@ -389,7 +396,7 @@ loc_105b3:
     pop edi
     pop esi
     ret 4
-    db 0x8b, 0xc0    ; mov eax, eax
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
     push esi
     push edi
     push ebp
@@ -449,9 +456,9 @@ loc_1063a:
     pop edi
     pop esi
     ret 4
-    lea eax, [dword eax + 0]
-    lea edx, [byte edx + 0]
-    db 0x8b, 0xdb    ; mov ebx, ebx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [dword eax + 0]
+    db 0x8d, 0x52, 0x00    ; alignment: lea edx, [byte edx + 0]
+    db 0x8b, 0xdb    ; alignment: mov ebx, ebx
     push esi
     push edi
     push ebp
@@ -512,8 +519,8 @@ loc_106cc:
     pop edi
     pop esi
     ret 8
-    lea eax, [dword eax + 0]
-    lea edx, [byte edx + 0]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [dword eax + 0]
+    db 0x8d, 0x52, 0x00    ; alignment: lea edx, [byte edx + 0]
     push esi
     push edi
     sub esp, 0xc
@@ -533,9 +540,9 @@ loc_106cc:
     pop edi
     pop esi
     ret
-    lea eax, [dword eax + 0]
-    lea edx, [dword edx + 0]
-    db 0x8b, 0xc0    ; mov eax, eax
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [dword eax + 0]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [dword edx + 0]
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
     push ebx
     push ecx
     push edx
@@ -587,7 +594,7 @@ loc_10798:
     pop ecx
     pop ebx
     ret
-    lea eax, [byte eax + 0]
+    db 0x8d, 0x40, 0x00    ; alignment: lea eax, [byte eax + 0]
     push ebx
     push ecx
     push edx
@@ -618,4 +625,7 @@ loc_107d5:
     pop ecx
     pop ebx
     ret
-    lea eax, [byte eax + 0]
+%endif
+%if PART = 0 || PART = 3
+    db 0x8d, 0x40, 0x00    ; alignment: lea eax, [byte eax + 0]
+%endif

@@ -1,4 +1,4 @@
-"""Optional CPU checks of the linked HUD and sprintf adapter on synthetic data."""
+"""Optional CPU checks of the linked HUD and display routines on synthetic data."""
 import argparse
 import json
 from pathlib import Path
@@ -48,6 +48,112 @@ def link(cpu, rows, target, sections, objects, build, manifest):
             if segment == placement['section']:
                 symbol(name, section['address'] + offset)
     return symbols
+
+
+def check_display(test, symbols, read, write, buf):
+    """Drive the real case conversion, integer formatting and four-slot copy."""
+    def tile(x, glyph, scale, shade, palette, flags):
+        return (x << 16, -4 << 16, scale, 0, glyph, shade, palette, flags, 0, 0, 639, 479)
+
+    write(symbols['_tile_width'] + 2 * 1025, struct.pack('<hh', 11, 18))
+    write(buf, b'A B1C\0')
+    # The '1' fails EPB's range check even though the original still
+    # includes digit advance code. The two renderers share a return.
+    for x in (160, -3):
+        left = 151 if x == 160 else x
+        calls = [tile(left, 1025, 32768, 253, 0, -2),
+                 tile(left + 10, 1026, 32768, 253, 0, -2)]
+        require(test('game_text', (x, -4, buf, 253, -2), calls) == left + 19, 'Half width')
+        left = 143 if x == 160 else x
+        calls = [tile(left, 1025, 65536, 250, 200, 26),
+                 tile(left + 16, 1026, 65536, 250, 200, 26)]
+        require(test('game_text_palette', (x, -4, buf, 250, 200), calls) == left + 34,
+                'Full width')
+    for index, start, end in ((0, 160, 160), (1, 155, 171), (-1, 143, 177)):
+        calls = [tile(start, 1025, 65536, 4, int(index == 0), 26)]
+        if index:
+            calls.append(tile(start + 16, 1026, 65536, 4, int(index == 1), 26))
+        require(test('game_text_part', (160, -4, buf, 4, index), calls) == end, 'Highlight')
+    for value in (-2147483648, 0, 2147483647):
+        test('game_number', (160, 0, value, 1), [])
+    for shaded in (False, True):
+        write(buf, b'a !\0')
+        shade, base = (235, 3072) if shaded else (0, 1025)
+        calls = [tile(2, base + 32, 65536, shade, 97, 254),
+                 tile(11, base, 65536, shade, 97, 254)]
+        if shaded:
+            cursor = test('mini_text_shaded', (2, -4, buf, shade, 97, 254), calls)
+        else:
+            cursor = test('mini_text', (2, -4, buf, 97, 254), calls,
+                          captions=((2, 0xfffffffc, b'a !', 97, 254),))
+        require(cursor == 15 and read(buf, 4) == b'A !\0', 'In-place uppercase')
+
+    slots = symbols['_messages']
+    for n in (0, 1, 2, 126, 127):
+        labels = [b'A', b'BC', b'D' * 127, b'EF']
+        write(slots, b''.join(s.ljust(128, b'\0') for s in labels))
+        write(symbols['_lifetime'], struct.pack('<4h', 1, -1, 8, 9))
+        write(symbols['_text_changed'], b'\0')
+        text = b'x' * n
+        write(buf, text + b'\0')
+        test('post_message', (buf,), [])
+        result = [bytes(read(slots + 128 * i, 128)).split(b'\0')[0] for i in range(4)]
+        require(result == [text] + labels[:3] and read(symbols['_text_changed'], 1) == b'\1'
+                and read(symbols['_lifetime'], 8) == struct.pack('<4h', 180, 1, -1, 8),
+                'Message queue')
+
+
+def check_timer_and_peers(cpu, test, symbols, regs, word, handle):
+    from unicorn import UC_HOOK_CODE
+
+    read, write = cpu.mem_read, cpu.mem_write
+    timer, clock = symbols['_timer_handle'], symbols['_totalclock']
+    log = []
+
+    def record(cpu, address, size, name):
+        a, d, b, c = map(cpu.reg_read, regs)
+        if name == 'TS_ScheduleTask':
+            log.append((name, a, d, b, c))
+            cpu.reg_write(regs[0], handle)
+        elif name == 'TS_Terminate':
+            log.append((name, a))
+        elif name == 'getpackets':
+            write(clock, struct.pack('<I', (word(clock) + 1) & 0xffffffff))
+        elif name == 'sendpacket':
+            require(d == symbols['_packbuf'] and b == 1 and read(d, 1) == b'\x7f',
+                    'Leave packet payload')
+            log.append(a)
+        else:
+            log.append((name, word(timer)))
+
+    for name in ('TS_ScheduleTask', 'TS_Dispatch', 'TS_Terminate', 'TS_Shutdown',
+                 'getpackets', 'sendpacket'):
+        address = symbols[name + '_']
+        write(address, b'\xc3')
+        cpu.hook_add(UC_HOOK_CODE, record, name, address, address)
+
+    test('start_game_timer', (), [])
+    write(clock, b'\xff' * 4)
+    test('advance_clock_counter', (handle,), [])
+    require(word(clock) == 0, 'Clock wrap')
+    test('stop_game_timer', (), [])
+    test('stop_game_timer', (), [])
+    require(log == [('TS_ScheduleTask', symbols['advance_clock_counter_'], 120, 1, 0),
+                    ('TS_Dispatch', handle), ('TS_Terminate', handle),
+                    ('TS_Shutdown', 0), ('TS_Shutdown', 0)], 'Timer lifecycle')
+
+    write(symbols['_myconnectindex'], struct.pack('<h', 1))
+    write(symbols['_connecthead'], struct.pack('<h', 2))
+    write(symbols['_connectpoint2'], struct.pack('<3h', -1, 0, 1))
+    for escape, ticks in ((False, 32), (True, 4)):
+        log.clear()
+        write(symbols['_escape_pressed'], bytes([escape]))
+        write(symbols['_ready2send'], b'\1')
+        write(clock, struct.pack('<i', -2))
+        test('leave_session', (), [])
+        require(log == ([] if escape else [2, 0] * 8)
+                and read(symbols['_ready2send'], 1) == b'\0' and word(clock) == ticks - 2,
+                'Peer order, clock or escape')
 
 
 def check(target, objects, sections, rows, build, manifest):
@@ -109,15 +215,16 @@ def check(target, objects, sections, rows, build, manifest):
             x, y, buf, color = args
             text = bytes(read(buf, 32)).split(b'\0')[0]
             labels.append((x, y, text, color, word(reg(UC_X86_REG_ESP) + 4)))
-            cpu.reg_write(UC_X86_REG_EAX, 0xbadf00d)
         else:
             drawn.append(args + struct.unpack('<8I', read(reg(UC_X86_REG_ESP) + 4, 32)))
             for r in regs:
                 cpu.reg_write(r, 0xbadf00d)
 
-    for name, pop in (('format_engine_', 0), ('rotatesprite_', 32), ('mini_text_', 4)):
+    for name, pop in (('format_engine_', 0), ('rotatesprite_', 32), ('mini_text_', None)):
         address = symbols[name]
-        write(address, struct.pack('<BH', 0xc2, pop))
+        # Observe calls to mini_text and allow the compiled routine to draw each glyph.
+        if pop is not None:
+            write(address, struct.pack('<BH', 0xc2, pop))
         cpu.hook_add(UC_HOOK_CODE, external, name, address, address)
 
     state = cpu.context_save()
@@ -146,6 +253,7 @@ def check(target, objects, sections, rows, build, manifest):
         require(drawn == [tuple(v & 0xffffffff for v in d) for d in expected],
                 f'{name}{args} drew {drawn}')
         calls += 1
+        return reg(UC_X86_REG_EAX)
 
     for flags in range(256):
         x, y = 257 * flags - 50000, 10000 - flags * 96
@@ -301,7 +409,14 @@ def check(target, objects, sections, rows, build, manifest):
             captions.append((x + 67, y, str(points[-1]).encode(), color, 154))
         bars = [(319 if i else 0, (8 * i) << 16, 65600, 0, 2465, 0, 0, 218, 0, 0, 639, 479)
                 for i in range(1 + max(order, default=0) // 4)]
+        for x, y, text, color, flags in captions:
+            for glyph in text:
+                bars.append((x << 16, y << 16, 65536, 0, 1025 + glyph - 33, 0, color, flags,
+                             0, 0, 639, 479))
+                x += 4
         test('draw_frag_bar', (), bars, tuple(points), tuple(captions))
+    check_display(test, symbols, read, write, arena + 0x400)
+    check_timer_and_peers(cpu, test, symbols, regs, word, arena + 0x500)
     return calls
 
 
@@ -316,7 +431,8 @@ def main():
     layout = json.loads((INPUTS / 'runtime-layout.json').read_bytes())
     manifest = json.loads((INPUTS / 'omf/layout.json').read_bytes())
     sources = {'game/drawtile', 'game/hudtiles', 'game/hudammo', 'game/hudindic',
-               'runtime/strfmt', 'runtime/ltoa', 'runtime/rtstrlen'}
+               'game/display', 'runtime/strfmt', 'runtime/ltoa', 'runtime/rtstrlen',
+               'runtime/strcpy', 'runtime/crtupper'}
     for target, info in versions.items():
         rows = [r for r in registrations() if target in r['targets'] and r['source'] in sources]
         require(len(rows) == len(sources) and {r['source'] for r in rows} == sources,

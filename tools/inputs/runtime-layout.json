@@ -1356,7 +1356,7 @@
     {
       "source": "game_display_and_input",
       "address": 65992,
-      "size": 1592,
+      "size": 8,
       "bindings": {
         "START_ADDRESS": "0x101c8",
         "TOTAL_CLOCK": "0x2454ac",
@@ -1382,276 +1382,345 @@
         "LINK_ADDRESS_21": "0xa2765",
         "LINK_ADDRESS_22": "0x16be0",
         "LINK_ADDRESS_23": "0x16be2",
-        "LINK_ADDRESS_24": "0xe982d"
+        "LINK_ADDRESS_24": "0xe982d",
+        "PART": 1
+      },
+      "relocations": []
+    },
+    {
+      "source": "game_display_and_input",
+      "address": 66000,
+      "size": 1581,
+      "bindings": {
+        "START_ADDRESS": "0x101d0",
+        "TOTAL_CLOCK": "0x2454ac",
+        "TS_SCHEDULE_TASK": "0x884a4",
+        "TIMER_TASK": "0x7fbc",
+        "TS_DISPATCH": "0x8861c",
+        "TS_TERMINATE": "0x885ac",
+        "TS_SHUTDOWN": "0x88434",
+        "TILE_WIDTHS": "0x1a7c24",
+        "SCREEN_HEIGHT": "0x2454b4",
+        "SCREEN_WIDTH": "0x2454b8",
+        "ROTATE_SPRITE": "0x7169e",
+        "TO_UPPER": "0xa26cd",
+        "LINK_ADDRESS_12": "0xa274a",
+        "LINK_ADDRESS_13": "0xe983a",
+        "LINK_ADDRESS_14": "0x2c2381",
+        "LINK_ADDRESS_15": "0x261210",
+        "LINK_ADDRESS_16": "0xbbe60",
+        "LINK_ADDRESS_17": "0x261216",
+        "LINK_ADDRESS_18": "0x7b7ee",
+        "LINK_ADDRESS_19": "0x261108",
+        "LINK_ADDRESS_20": "0x169e0",
+        "LINK_ADDRESS_21": "0xa2765",
+        "LINK_ADDRESS_22": "0x16be0",
+        "LINK_ADDRESS_23": "0x16be2",
+        "LINK_ADDRESS_24": "0xe982d",
+        "PART": 2
       },
       "relocations": [
         [
-          9,
+          1,
           7,
           16,
           3,
           2380972
         ],
         [
-          15,
+          7,
           7,
           16,
           3,
           2380972
         ],
         [
-          38,
+          30,
           7,
           0,
           1,
           464
         ],
         [
-          50,
+          42,
           7,
           0,
           3,
           32700
         ],
         [
-          76,
+          68,
           7,
           0,
           3,
           32700
         ],
         [
-          95,
+          87,
           7,
           0,
           3,
           32700
         ],
         [
-          220,
+          212,
           7,
           16,
           3,
           1735716
         ],
         [
-          305,
+          297,
           7,
           16,
           3,
           2380980
         ],
         [
-          312,
+          304,
           7,
           16,
           3,
           2380984
         ],
         [
-          389,
+          381,
           7,
           16,
           3,
           1735716
         ],
         [
-          522,
+          514,
           7,
           16,
           3,
           1735716
         ],
         [
-          594,
+          586,
           7,
           16,
           3,
           2380980
         ],
         [
-          601,
+          593,
           7,
           16,
           3,
           2380984
         ],
         [
-          679,
+          671,
           7,
           16,
           3,
           1735716
         ],
         [
-          786,
+          778,
           7,
           16,
           3,
           1735716
         ],
         [
-          880,
+          872,
           7,
           16,
           3,
           2380984
         ],
         [
-          886,
+          878,
           7,
           16,
           3,
           2380980
         ],
         [
-          987,
+          979,
           7,
           16,
           3,
           1735716
         ],
         [
-          1066,
+          1058,
           7,
           16,
           3,
           2380980
         ],
         [
-          1073,
+          1065,
           7,
           16,
           3,
           2380984
+        ],
+        [
+          1197,
+          7,
+          16,
+          3,
+          2380980
         ],
         [
           1205,
           7,
           16,
           3,
-          2380980
-        ],
-        [
-          1213,
-          7,
-          16,
-          3,
           2380984
         ],
         [
-          1378,
+          1370,
           7,
           16,
           3,
           956474
         ],
         [
-          1394,
+          1386,
           7,
           16,
           3,
           2380972
         ],
         [
-          1403,
+          1395,
           7,
           16,
           3,
           2380972
         ],
         [
-          1418,
+          1410,
           7,
           16,
           3,
           2892673
         ],
         [
-          1430,
+          1422,
           7,
           16,
           3,
           2494992
         ],
         [
-          1436,
+          1428,
           7,
           16,
           3,
           769632
         ],
         [
-          1445,
+          1437,
           7,
           16,
           3,
           2494998
         ],
         [
-          1459,
+          1451,
           7,
           16,
           3,
           769632
         ],
         [
-          1474,
+          1466,
           7,
           16,
           3,
           2494728
         ],
         [
-          1518,
+          1510,
           7,
           16,
           3,
           92640
         ],
         [
-          1523,
+          1515,
           7,
           16,
           3,
           92640
+        ],
+        [
+          1529,
+          7,
+          16,
+          3,
+          93152
         ],
         [
           1537,
           7,
           16,
           3,
-          93152
-        ],
-        [
-          1545,
-          7,
-          16,
-          3,
           93154
         ],
         [
-          1554,
+          1546,
           7,
           16,
           3,
           92640
         ],
         [
-          1575,
+          1567,
           7,
           16,
           3,
           93152
         ],
         [
-          1581,
+          1573,
           7,
           16,
           3,
           956461
         ]
       ]
+    },
+    {
+      "source": "game_display_and_input",
+      "address": 67581,
+      "size": 3,
+      "bindings": {
+        "START_ADDRESS": "0x107fd",
+        "TOTAL_CLOCK": "0x2454ac",
+        "TS_SCHEDULE_TASK": "0x884a4",
+        "TIMER_TASK": "0x7fbc",
+        "TS_DISPATCH": "0x8861c",
+        "TS_TERMINATE": "0x885ac",
+        "TS_SHUTDOWN": "0x88434",
+        "TILE_WIDTHS": "0x1a7c24",
+        "SCREEN_HEIGHT": "0x2454b4",
+        "SCREEN_WIDTH": "0x2454b8",
+        "ROTATE_SPRITE": "0x7169e",
+        "TO_UPPER": "0xa26cd",
+        "LINK_ADDRESS_12": "0xa274a",
+        "LINK_ADDRESS_13": "0xe983a",
+        "LINK_ADDRESS_14": "0x2c2381",
+        "LINK_ADDRESS_15": "0x261210",
+        "LINK_ADDRESS_16": "0xbbe60",
+        "LINK_ADDRESS_17": "0x261216",
+        "LINK_ADDRESS_18": "0x7b7ee",
+        "LINK_ADDRESS_19": "0x261108",
+        "LINK_ADDRESS_20": "0x169e0",
+        "LINK_ADDRESS_21": "0xa2765",
+        "LINK_ADDRESS_22": "0x16be0",
+        "LINK_ADDRESS_23": "0x16be2",
+        "LINK_ADDRESS_24": "0xe982d",
+        "PART": 3
+      },
+      "relocations": []
     },
     {
       "source": "game_intro_table",
@@ -100199,7 +100268,7 @@
     {
       "source": "game_display_and_input",
       "address": 65992,
-      "size": 1592,
+      "size": 8,
       "bindings": {
         "START_ADDRESS": "0x101c8",
         "TOTAL_CLOCK": "0x2d6bbc",
@@ -100225,276 +100294,345 @@
         "LINK_ADDRESS_21": "0x9fc25",
         "LINK_ADDRESS_22": "0x16cd0",
         "LINK_ADDRESS_23": "0x16cd2",
-        "LINK_ADDRESS_24": "0x12622d"
+        "LINK_ADDRESS_24": "0x12622d",
+        "PART": 1
+      },
+      "relocations": []
+    },
+    {
+      "source": "game_display_and_input",
+      "address": 66000,
+      "size": 1581,
+      "bindings": {
+        "START_ADDRESS": "0x101d0",
+        "TOTAL_CLOCK": "0x2d6bbc",
+        "TS_SCHEDULE_TASK": "0x85964",
+        "TIMER_TASK": "0x7fe4",
+        "TS_DISPATCH": "0x85adc",
+        "TS_TERMINATE": "0x85a6c",
+        "TS_SHUTDOWN": "0x858f4",
+        "TILE_WIDTHS": "0x239334",
+        "SCREEN_HEIGHT": "0x2d6bc4",
+        "SCREEN_WIDTH": "0x2d6bc8",
+        "ROTATE_SPRITE": "0x6eb5e",
+        "TO_UPPER": "0x9fb8d",
+        "LINK_ADDRESS_12": "0x9fc0a",
+        "LINK_ADDRESS_13": "0x12623a",
+        "LINK_ADDRESS_14": "0x353a91",
+        "LINK_ADDRESS_15": "0x2f2920",
+        "LINK_ADDRESS_16": "0xf8680",
+        "LINK_ADDRESS_17": "0x2f2926",
+        "LINK_ADDRESS_18": "0x78cae",
+        "LINK_ADDRESS_19": "0x2f2818",
+        "LINK_ADDRESS_20": "0x16a80",
+        "LINK_ADDRESS_21": "0x9fc25",
+        "LINK_ADDRESS_22": "0x16cd0",
+        "LINK_ADDRESS_23": "0x16cd2",
+        "LINK_ADDRESS_24": "0x12622d",
+        "PART": 2
       },
       "relocations": [
         [
-          9,
+          1,
           7,
           16,
           3,
           2976700
         ],
         [
-          15,
+          7,
           7,
           16,
           3,
           2976700
         ],
         [
-          38,
+          30,
           7,
           0,
           1,
           464
         ],
         [
-          50,
+          42,
           7,
           0,
           3,
           32740
         ],
         [
-          76,
+          68,
           7,
           0,
           3,
           32740
         ],
         [
-          95,
+          87,
           7,
           0,
           3,
           32740
         ],
         [
-          220,
+          212,
           7,
           16,
           3,
           2331444
         ],
         [
-          305,
+          297,
           7,
           16,
           3,
           2976708
         ],
         [
-          312,
+          304,
           7,
           16,
           3,
           2976712
         ],
         [
-          389,
+          381,
           7,
           16,
           3,
           2331444
         ],
         [
-          522,
+          514,
           7,
           16,
           3,
           2331444
         ],
         [
-          594,
+          586,
           7,
           16,
           3,
           2976708
         ],
         [
-          601,
+          593,
           7,
           16,
           3,
           2976712
         ],
         [
-          679,
+          671,
           7,
           16,
           3,
           2331444
         ],
         [
-          786,
+          778,
           7,
           16,
           3,
           2331444
         ],
         [
-          880,
+          872,
           7,
           16,
           3,
           2976712
         ],
         [
-          886,
+          878,
           7,
           16,
           3,
           2976708
         ],
         [
-          987,
+          979,
           7,
           16,
           3,
           2331444
         ],
         [
-          1066,
+          1058,
           7,
           16,
           3,
           2976708
         ],
         [
-          1073,
+          1065,
           7,
           16,
           3,
           2976712
+        ],
+        [
+          1197,
+          7,
+          16,
+          3,
+          2976708
         ],
         [
           1205,
           7,
           16,
           3,
-          2976708
-        ],
-        [
-          1213,
-          7,
-          16,
-          3,
           2976712
         ],
         [
-          1378,
+          1370,
           7,
           16,
           3,
           1204794
         ],
         [
-          1394,
+          1386,
           7,
           16,
           3,
           2976700
         ],
         [
-          1403,
+          1395,
           7,
           16,
           3,
           2976700
         ],
         [
-          1418,
+          1410,
           7,
           16,
           3,
           3488401
         ],
         [
-          1430,
+          1422,
           7,
           16,
           3,
           3090720
         ],
         [
-          1436,
+          1428,
           7,
           16,
           3,
           1017472
         ],
         [
-          1445,
+          1437,
           7,
           16,
           3,
           3090726
         ],
         [
-          1459,
+          1451,
           7,
           16,
           3,
           1017472
         ],
         [
-          1474,
+          1466,
           7,
           16,
           3,
           3090456
         ],
         [
-          1518,
+          1510,
           7,
           16,
           3,
           92800
         ],
         [
-          1523,
+          1515,
           7,
           16,
           3,
           92800
+        ],
+        [
+          1529,
+          7,
+          16,
+          3,
+          93392
         ],
         [
           1537,
           7,
           16,
           3,
-          93392
-        ],
-        [
-          1545,
-          7,
-          16,
-          3,
           93394
         ],
         [
-          1554,
+          1546,
           7,
           16,
           3,
           92800
         ],
         [
-          1575,
+          1567,
           7,
           16,
           3,
           93392
         ],
         [
-          1581,
+          1573,
           7,
           16,
           3,
           1204781
         ]
       ]
+    },
+    {
+      "source": "game_display_and_input",
+      "address": 67581,
+      "size": 3,
+      "bindings": {
+        "START_ADDRESS": "0x107fd",
+        "TOTAL_CLOCK": "0x2d6bbc",
+        "TS_SCHEDULE_TASK": "0x85964",
+        "TIMER_TASK": "0x7fe4",
+        "TS_DISPATCH": "0x85adc",
+        "TS_TERMINATE": "0x85a6c",
+        "TS_SHUTDOWN": "0x858f4",
+        "TILE_WIDTHS": "0x239334",
+        "SCREEN_HEIGHT": "0x2d6bc4",
+        "SCREEN_WIDTH": "0x2d6bc8",
+        "ROTATE_SPRITE": "0x6eb5e",
+        "TO_UPPER": "0x9fb8d",
+        "LINK_ADDRESS_12": "0x9fc0a",
+        "LINK_ADDRESS_13": "0x12623a",
+        "LINK_ADDRESS_14": "0x353a91",
+        "LINK_ADDRESS_15": "0x2f2920",
+        "LINK_ADDRESS_16": "0xf8680",
+        "LINK_ADDRESS_17": "0x2f2926",
+        "LINK_ADDRESS_18": "0x78cae",
+        "LINK_ADDRESS_19": "0x2f2818",
+        "LINK_ADDRESS_20": "0x16a80",
+        "LINK_ADDRESS_21": "0x9fc25",
+        "LINK_ADDRESS_22": "0x16cd0",
+        "LINK_ADDRESS_23": "0x16cd2",
+        "LINK_ADDRESS_24": "0x12622d",
+        "PART": 3
+      },
+      "relocations": []
     },
     {
       "source": "game_intro_table",
