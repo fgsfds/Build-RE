@@ -1,0 +1,6 @@
+system dos4g
+name objsept.exe
+option map=objsept.map,verbose
+option nodefaultlibs
+file object_s.obj,objtes_s.obj
+library clib3r.lib

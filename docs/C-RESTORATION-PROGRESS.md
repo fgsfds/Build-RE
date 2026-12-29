@@ -9,27 +9,27 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 100,354 | 105,109 | 98,362 |
-| ASM to reconstruct | 331,418 | 330,915 | 328,251 |
+| Restored C | 101,513 | 106,268 | 100,115 |
+| ASM to reconstruct | 330,259 | 329,756 | 326,498 |
 | ASM to keep | 15,111 | 15,113 | 15,111 |
-| WMAKE / WLINK | 68,820 | 68,965 | 67,058 |
+| WMAKE / WLINK | 70,457 | 70,602 | 69,081 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **77.322% remains in assembly**
+Across all 1,339,744 instruction bytes, **77.018% remains in assembly**
 including inline code. The retained assembly total includes 815 inline bytes in
 each PowerSlave release and 817 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
-WMAKE / WLINK measures the overlapping share verified by the [twenty-six
+WMAKE / WLINK measures the overlapping share verified by the [twenty-eight
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 2,620 for US retail, 2,621 for Exhumed
-and 2,510 for September. [CD audio](#cd-audio) has a separate program
-for each release. The bubble, calendar, engine, event, map and stream programs
-each cover two profiles.
+The native relocation counts are 2,714 for US retail, 2,715 for Exhumed
+and 2,629 for September. [CD audio](#cd-audio) has a separate program
+for each release. The bubble, calendar, engine, event, map, object and
+stream programs each cover two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings).
-Of the 204,843 bytes across the releases, 202,336 also count toward C.
+Of the 210,140 bytes across the releases, 207,633 also count toward C.
 The 2,507 remaining bytes comprise 639 bytes of HMI interrupt helpers,
 1,494 inline engine bytes, 366 inline map bytes, six bytes from Watcom
 stack allocations and the two-byte Exhumed video interrupt.
@@ -68,9 +68,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 101,969 | 445,051 | 100,354 |
-| Exhumed EU retail | 106,726 | 449,309 | 105,109 |
-| September 24 modified | 99,977 | 439,915 | 98,362 |
+| PowerSlave US retail | 103,128 | 445,051 | 101,513 |
+| Exhumed EU retail | 107,885 | 449,309 | 106,268 |
+| September 24 modified | 101,730 | 439,915 | 100,115 |
 
 The verifier counts the union of the matched spans. In each release
 800 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -750,6 +750,32 @@ record has separate sprite and clock run handles. Three empty register
 declarations preserve Watcom's register choices and emit no instructions.
 The behavior draws on [PCExhumed grenade.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/grenade.cpp)
 under [GPL version 2](../licenses/GPL-2.0.txt).
+
+## Objects and moving sectors
+
+[object.c](../src/c/object.c) adapts [PCExhumed object.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/object.cpp).
+Every entry in the current C file matches in its release. The original
+module has additional functions that still use assembly.
+
+| Verified object code | US | EU | September |
+| --- | ---: | ---: | ---: |
+| Public entries | 21 | 21 | 21 |
+| C instruction bytes | 1,637 | 1,637 | 2,023 |
+| LE records | 94 | 94 | 119 |
+
+The DOS [records](../src/c/object.h) use eight bytes per trail and
+16 per moving sector. Wall switches allocate backwards from 4,096 and
+return an index tagged with `0x70000`. The handler accepts a frame
+equal to the stored count. `CheckSectorSprites` returns a short. A gap
+exactly as high as the sprite causes no damage. `MoveSectorSprites`
+leaves sprites with status 200 in place.
+
+September initializes fewer counters and builds traps with two optional
+wall pictures and a minimum interval of five ticks. Retail has a separate
+screen explosion effect. Its trap builder still differs in register and
+stack allocation. Only September receives credit for `BuildTrap`.
+The [native tests](../experiments/conventional/README.md#objects-and-moving-sectors)
+exercise these paths against synthetic data.
 
 ## Switches
 

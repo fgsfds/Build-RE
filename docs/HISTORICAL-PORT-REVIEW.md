@@ -141,6 +141,23 @@ address gave the correct size but six different register bytes in
 the earlier planar setup. Promoting the glyph to a long and adding its
 row offset separately matched all 701 bytes in each release.
 
+The [December 1994 rasterizer](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/engine/A.ASM)
+shares 17 of PowerSlave's 25 public names. In a separate TASM 3.1
+`/m2 /ml` build, placing the four `EXTRN` declarations inside the USE32
+segment changes 39 word references to dword references. That gives
+3,547 bytes with 247 dword fixups. Five public spans have identical
+instruction bytes outside the operands and matching fixup locations.
+Only `mvlineasm1` (57 bytes) and `tvlineasm1` (67) also agree on all
+four targets, measured from the referenced public entries.
+All seven writes in `setpalookupaddress` and four of six writes in each
+horizontal shift setup address different instruction offsets.
+
+[Deer's later rasterizer](https://github.com/fgsfds/Deer-RE/blob/74c20855eea094432d4840cee5d59e46a960ae22/src/build/a.asm)
+shares 24 names. Its 6,995-byte object has four matching prefixes after
+excluding operands. Each has at least one different target. Retain the
+original rasterizer as assembly. Compare both the target label and
+the instruction field it modifies before sharing a helper.
+
 Three techniques transfer to the remaining work.
 
 - **Shared returns.** Compare the branch target and the containing

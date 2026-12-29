@@ -1,6 +1,6 @@
 # Conventional Watcom build
 
-The [makefile](makefile) builds twenty-six DOS/4G targets.
+The [makefile](makefile) builds twenty-eight DOS/4G targets.
 WCC386 and Turbo Assembler produce relocatable OMF objects. WLINK uses ordered
 response files to place them and emit the LE fixups. The build uses
 only source, the historical tools and the vendor runtime for the
@@ -24,6 +24,8 @@ the default for all three releases.
 | [Retail events](events.lnk) | 4,586 | 283 |
 | [Retail input and network](packets.lnk), excluding recording | 1,552 | 95 |
 | [September events](evsept.lnk) | 4,440 | 275 |
+| [Retail objects](objects.lnk) | 1,637 | 94 |
+| [September objects](objsept.lnk) | 2,023 | 119 |
 | [PowerSlave streams](streams.lnk), US and September | 1,285 | 22 |
 | [Exhumed streams](streame.lnk) | 1,375 | 22 |
 | [PowerSlave calendar](calendar.lnk), US and September | 1,806 | 31 |
@@ -37,9 +39,9 @@ the default for all three releases.
 | [September CD audio](cdsept.lnk) | 3,884 | 185 |
 | [Retail map](automap.lnk) | 2,133 | 71 |
 | [September map](mapsept.lnk) | 2,172 | 71 |
-| **US retail** | **68,820** | **2,620** |
-| **Exhumed retail** | **68,965** | **2,621** |
-| **September release** | **67,058** | **2,510** |
+| **US retail** | **70,457** | **2,714** |
+| **Exhumed retail** | **70,602** | **2,715** |
+| **September release** | **69,081** | **2,629** |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -59,6 +61,7 @@ files listed in [tools.json](tools.json) by basename, except for
 | `engine.exe`, `engine_e.exe` | Cache sources and headers above plus `engine.c`, `build95.h`, `buildaux.h`, `inp.c`, `outp.c`, `outpw.c` | [engine.lnk](engine.lnk), [engine_e.lnk](engine_e.lnk), [btest.c](btest.c), `clib3r.lib` |
 | `bubbles.exe` and `bubsept.exe` | `bubbles.c`, `build95.h`, `anims.h` | [bubbles.lnk](bubbles.lnk), [bubsept.lnk](bubsept.lnk), [bubtest.c](bubtest.c), `H\stdio.h`, `clib3r.lib` |
 | `events.exe` and `evsept.exe` | `runlist.c`, `runlist.h`, `channel.h`, `switch.c`, `switch.h`, `sound.h`, `build95.h`, `player.h`, `status.h` | [events.lnk](events.lnk), [evsept.lnk](evsept.lnk), [evtest.c](evtest.c), `H\stdarg.h`, `clib3r.lib` |
+| `objects.exe` and `objsept.exe` | `object.c`, `object.h`, `build95.h`, `player.h`, `channel.h`, `sound.h` | [objects.lnk](objects.lnk), [objsept.lnk](objsept.lnk), [objtest.c](objtest.c), `H\stdarg.h`, `clib3r.lib` |
 | `packets.exe` | `input.c`, `net.c`, `record.c`, `input.h`, `net.h`, `player.h`, `status.h`, `record.h`, `save.h`, `build95.h` | [packets.lnk](packets.lnk), [pkttest.c](pkttest.c), `H\string.h`, `H\stdio.h`, `clib3r.lib` |
 | `frames.exe` | `sequence.c`, `trigdat.c`, `sequence.h`, `trigdat.h`, `sound.h`, `build95.h` | [frames.lnk](frames.lnk), [sqtest.c](sqtest.c), `clib3r.lib` |
 | `controls.exe` | `keyboard.c`, `keyboard.h`, `control.c`, `control.h` | [controls.lnk](controls.lnk), [ktest.c](ktest.c), `H\dos.h`, `H\i86.h`, `H\conio.h`, `clib3r.lib` |
@@ -73,7 +76,7 @@ files listed in [tools.json](tools.json) by basename, except for
 | `hmi.exe` | `ipx.c`, `ipx_mono.c`, `vinit.c`, `vdata.c`, `profile.c`, `netbios.c`, `netnow.c`, `hmiini.h`, `hminet.h`, `hmiregs.h`, `hmisos.h` | [hmi.lnk](hmi.lnk), [hmitest.c](hmitest.c), [netasm.asm](netasm.asm), `H\dos.h`, `H\i86.h`, `H\stdio.h`, `clib3r.lib`, Turbo Assembler 3.1 `TASM.EXE` |
 
 Copy the [verified vendor library](../../docs/RUNTIME-CONST-ALIGNMENT.md#archived-declarations-and-complete-contents)
-as `clib3r.lib` for the twenty-five runnable targets. Copy their Watcom 10.0 GA
+as `clib3r.lib` for the twenty-seven runnable targets. Copy their Watcom 10.0 GA
 headers and the HMI assembler by basename. Mount the isolated directory as drive
 C in [DOSBox Staging](../../docs/RESTORATION-WORKFLOW.md#compiler-environment).
 Run the desired WMAKE command after setting the environment.
@@ -90,6 +93,8 @@ wmake -h bubbles.exe
 wmake -h bubsept.exe
 wmake -h events.exe
 wmake -h evsept.exe
+wmake -h objects.exe
+wmake -h objsept.exe
 wmake -h packets.exe
 wmake -h frames.exe
 wmake -h scripts.exe
@@ -131,6 +136,8 @@ python -B tools/check_bubbles_link.py --build "work/bubbles-$fresh" --watcom $wa
 python -B tools/check_bubbles_link.py --target bubsept --build "work/bubsept-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_events_link.py --build "work/events-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_events_link.py --target evsept --build "work/evsept-$fresh" --watcom $watcom --dosbox $dosbox --run-test
+python -B tools/check_objects_link.py --build "work/objects-$fresh" --watcom $watcom --dosbox $dosbox --run-test
+python -B tools/check_objects_link.py --target objsept --build "work/objsept-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_packets_link.py --build "work/packets-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_scripts_link.py --build "work/scripts-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_controls_link.py --build "work/controls-$fresh" --watcom $watcom --dosbox $dosbox --run-test
@@ -328,6 +335,21 @@ reads synthetic network and audio settings, checks flags, numbers and
 device fields, and writes an INI section. It checks the entire 492-byte
 file. It calls no network or audio drivers.
 
+### Objects and moving sectors
+
+The [checker](../../tools/check_objects_link.py) verifies all 21 public
+entries in each [object module](../../src/c/object.c), 18 retail calls
+or 21 September calls, and one tail jump to `D3PlayFX`. WLINK places all
+94 retail or 119 September code references. The [driver](objtest.c)
+supplies the world, sound and dispatch callbacks. Only September links
+the restored trap builder. Retail checks its callers through a callback.
+
+The tests cover clearance and crushing, stationary sprites, the wall
+picture limit and inclusive frame check, both object pools, trail reuse,
+channel allocation, movement speeds and drip delay. September exercises
+a two-wall fire trap, an arrow trap and the minimum trigger interval.
+Retail checks the screen explosion and all 30 spark requests.
+
 ### Bubble effects
 
 The [bubble check](../../tools/check_bubbles_link.py) verifies all eight
@@ -459,7 +481,7 @@ They are test dependencies only.
 
 ## Runtime and layout
 
-The twenty-five standalone tests link Watcom's `clib3r.lib` conventionally.
+The twenty-seven standalone tests link Watcom's `clib3r.lib` conventionally.
 The CRT supplies `_cstart_` and a 4 KiB stack. Only the matching instructions
 in the first table receive credit. The [full builds](../../docs/C-RESTORATION-PROGRESS.md#measured-coverage)
 consume no precompiled code.
@@ -473,6 +495,8 @@ consume no precompiled code.
 | `bubsept.exe` | 12,147 | 1,277 | 1,764 | 9,106 |
 | `events.exe` | 14,380 | 5,125 | 3,024 | 6,231 |
 | `evsept.exe` | 14,227 | 4,979 | 3,019 | 6,229 |
+| `objects.exe` | 10,444 | 1,637 | 2,752 | 6,055 |
+| `objsept.exe` | 11,100 | 2,023 | 3,023 | 6,054 |
 | `packets.exe` | 14,239 | 2,189 | 2,403 | 9,647 |
 | `frames.exe` | 13,603 | 2,288 | 2,205 | 9,110 |
 | `controls.exe` | 16,468 | 4,540 | 1,411 | 10,517 |
@@ -497,7 +521,7 @@ contributions with the map, checks symbolic call destinations and validates
 the LE sites, classes, widths, targets and signed addends. Compact DGROUP
 placements can shorten the stored target field to 16 bits. The relocated
 operand is still 32 bits. The C verifier independently checks each release's
-original field widths and addresses. All twenty-six targets use two LE objects.
+original field widths and addresses. All twenty-eight targets use two LE objects.
 The full releases require three, including the real-mode handler.
 
 Independent fresh builds reproduced these complete files. OMF dependency
@@ -513,6 +537,8 @@ timestamps and record checksums can vary.
 | `bubsept.exe` | 28,274 | `7624c241138236c8f5f4e8cc9808b9d448b60e2cda9eccaf876b5826bd20bcd4` |
 | `events.exe` | 35,038 | `3cd0d38c7c801a435e4562cc4b3d7cbe9938a1b97132f54805233360e08f907e` |
 | `evsept.exe` | 35,070 | `b9da87d01430a5f832907ca014ae191ff1527060ed01d9771e36d8ce77bc54f0` |
+| `objects.exe` | 29,306 | `966f0886d4a0673f9d50b38574d9fd2e6d6953b3bffec1a0bcc4de70135fec9b` |
+| `objsept.exe` | 30,054 | `d8af5e30ecd9ca9394474fa506fb91f1b3d432802ca8f6d8bfe54124be7b37a2` |
 | `packets.exe` | 33,462 | `fec3abc16a0b334c9aed6d9bfce080f11a7f69cb52f47ca280b1057ecec6efce` |
 | `frames.exe` | 45,194 | `fed42f24b9db19aef1018cd007f3818fc6754d738cd905abe343293a01d7f8a3` |
 | `controls.exe` | 37,950 | `94e3ef4c7f6c179eef71331a10b6f277878ced22ed25b4269f316da023e51d37` |

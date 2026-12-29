@@ -366,3 +366,21 @@ rtport.lib: inp.obj outp.obj outpw.obj makefile
 
 rtport_e.lib: inp.obj outp_e.obj outpw_e.obj makefile
     wlib -q -n $@ +inp.obj +outp_e.obj +outpw_e.obj
+
+objhdr = object.h build95.h player.h channel.h sound.h stdarg.h makefile
+
+object.obj: object.c $(objhdr)
+objtest.obj: objtest.c $(objhdr)
+object.obj objtest.obj:
+    $(cc) $*.c $(gameflags) /fo=$@
+
+object_s.obj: object.c $(objhdr)
+    $(cc) object.c $(septflags) /fo=$@
+
+objtes_s.obj: objtest.c $(objhdr)
+    $(cc) objtest.c $(septflags) /fo=$@
+
+objects.exe: object.obj objtest.obj objects.lnk clib3r.lib
+objsept.exe: object_s.obj objtes_s.obj objsept.lnk clib3r.lib
+objects.exe objsept.exe:
+    wlink @$*.lnk
