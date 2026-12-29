@@ -140,17 +140,23 @@ compiles them alongside the other C units.
 
 | Source | Original address | Bytes | Public globals |
 | --- | --- | ---: | ---: |
+| [hunt_log_text.c](../src/hunt_log_text.c) | `0xa3db4` | 672 | 29 |
+| [hunt_sound_text.c](../src/hunt_sound_text.c) | `0xa4054` | 776 | 32 |
+| [trophy_text.c](../src/trophy_text.c) | `0xa435c` | 672 | 28 |
+| [hunt_action_text.c](../src/hunt_action_text.c) | `0xa45fc` | 1,664 | 56 |
+| [hunt_world_text.c](../src/hunt_world_text.c) | `0xa4c7c` | 768 | 29 |
+| [hunt_status_text.c](../src/hunt_status_text.c) | `0xa4f7c` | 804 | 29 |
 | [game_defaults.c](../src/game_defaults.c) | `0xa9370` | 92 | 22 |
 | [game_configuration_defaults.c](../src/game_configuration_defaults.c) | `0xa94a0` | 656 | 23 |
 | [input_defaults.c](../src/input_defaults.c) | `0xa99d4` | 16 | 4 |
-| [packet_defaults.c](../src/packet_defaults.c) | `0xa9e34` | 12 | 3 |
+| [packet_defaults.c](../src/packet_defaults.c) | `0xa9e30` | 16 | 4 |
 | [hunt_defaults.c](../src/hunt_defaults.c) | `0xaa258` | 168 | 12 |
-| [score_state.c](../src/score_state.c) | `0xaa300` | 144 | 14 |
+| [score_state.c](../src/score_state.c) | `0xaa300` | 148 | 15 |
 | [scope_state.c](../src/scope_state.c) | `0xaa394` | 40 | 9 |
 | [hunt_state.c](../src/hunt_state.c) | `0xaaab0` | 260 | 34 |
 
 Each object must supply exactly one fully initialized `_DATA` block.
-Check every name and offset against its consumers, then compare all 1,388
+Check every name and offset against its consumers, then compare all 6,752
 bytes. In the configuration block, the menu and demo input cursors
 share the word at `0xa969c`. The board and script filenames each have
 128 bytes. Keep the original credit strings and their terminators.
@@ -160,10 +166,19 @@ The four sound lists supply 17, 18, 18 and 14 sound numbers to
 [the level loader](../src/configure_hunt_level.c). Include the alignment
 after the fourth list, the packed score table and the water waveform.
 The menu reads the low word of the four-byte hunt request value.
-Reject code, fixups and holes. The four bytes at `0xaa390` remain a
-separate relocated pointer to the score text buffer.
+Reject code and holes. Only the score state has a relocation. Its final
+pointer at `0xaa390` targets the writable 44-byte array at `0xa435c`.
+Both [initials entry](../src/edit_score_initials.c) and
+[the hunt summary](../src/show_hunt_summary.c) write into this buffer.
+Keep the four empty trophy text slots and the separate weapon diagnostics
+even when the strings match.
 
 ## Uninitialized game storage
+
+[hunt_bss.c](../src/hunt_bss.c) reserves 12,692 bytes for the log handle,
+twenty packed hit records and three arrays of 1,024 ceiling heights. Each
+fire routine saves and restores sector heights in its own array. Verify the
+five original addresses separately from the order of the Watcom BSS symbols.
 
 [game_bss.c](../src/game_bss.c) reserves 465,814 bytes in 118 public variables.
 The WMAKE object adds two bytes after the short globals to align the settings

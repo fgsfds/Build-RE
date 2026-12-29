@@ -2,7 +2,7 @@
 #include "SOUNDTBL.H"
 #include "WEAPONS.H"
 
-extern const char trace1[],notice_text[];
+extern const char preload_trace[], preload_sound_error[];
 void trace_player_index(short,const char *);
 #pragma aux trace_player_index modify exact [eax]
 extern unsigned short sound_list0[17],sound_list1[18],sound_list2[18],sound_list3[14];
@@ -43,13 +43,13 @@ void configure_hunt_level(int which)
         for (i = 0; i < count; i++, list = list_si(list) + 1) {
             unsigned short number = number_ax(*list);
             if (number > 500)
-                print_notice(notice_text);
+                print_notice(preload_sound_error);
             else if (number > 0 && !sounds[number].pointer) {
                 load_sound(number);
                 total += sound_sizes[number];
             }
         }
-    trace_player_index(myconnectindex, trace1);
+    trace_player_index(myconnectindex, preload_trace);
     switch (players[myconnectindex].range_weapon) {
         case 0:
             if (!sounds[1].pointer) {

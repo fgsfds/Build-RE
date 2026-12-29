@@ -402,6 +402,14 @@ verify each block at its WLINK location and in the
 scope initializer import globals from these objects. Only their executable
 code and its relocations contribute to the bars.
 
+The six [hunt text blocks](EXACT-BUILD.md#hunting-state) provide 203
+named arrays from the log filename and audio diagnostics through the
+score screens, weapon messages, tracks and status bar. `SCORDATA.OBJ`
+imports `_score_scratch` from `TROPTXT.OBJ`. Check that WLINK resolves the
+pointer to this array and the exact link restores the relocation at
+`0xaa390`. `HUNTVARS.OBJ` supplies uninitialized storage for the log,
+trophy hits and three weapons' saved sector heights.
+
 [Text entry](../src/read_text_entry.c) and [the frame-rate toggle](../src/toggle_tics.c)
 use the configuration block. The [slider](../src/bar.c) and text entry share
 MACT's 128-byte key array. Compare the scan array, last scan and both

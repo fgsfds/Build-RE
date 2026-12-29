@@ -20,3 +20,4 @@ unsigned new_rank = 0;
 int rank_cursor = 0;
 unsigned char initials[3] = {'A', 'A', 'A'};
 int rank_clock = 0;
+char *score_text_buffer = score_scratch;

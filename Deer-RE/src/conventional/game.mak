@@ -71,6 +71,8 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       mnudefs.obj mnustate.obj fogdefs.obj weapdefs.obj textfile.obj &
       gamedef.obj cfgstate.obj inputdef.obj huntdef.obj &
       pktdef.obj pkttext.obj pktvars.obj &
+      hlogtxt.obj hsndtxt.obj troptxt.obj hacttxt.obj &
+      hwldtxt.obj hststxt.obj huntvars.obj &
       huntdata.obj scordata.obj scopdata.obj gamevars.obj .SYMBOLIC
 
 # Level entry and the shared DPMI transfer buffer.

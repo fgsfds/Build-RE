@@ -1,7 +1,7 @@
 /* Restored from the original Deer RDH.EXE instructions. See docs/RDH.md. */
 #include "WEAPONS.H"
 
-extern const char trace1[], trace2[], trace3[], trace4[];
+extern const char new_spot_trace1[], new_spot_trace2[], new_spot_trace3[], new_spot_trace4[];
 void trace_sprite(struct sprite_record *, const char *);
 #pragma aux trace_sprite modify exact [eax]
 void trace_sector(struct sector_record *, const char *);
@@ -24,13 +24,13 @@ int find_new_spot(short i)
     struct sprite_record *s;
     struct sector_record *q;
 
-    check_sprite(i, trace1);
+    check_sprite(i, new_spot_trace1);
     s = keep_sprite(&sprites[i]);
-    trace_sprite(s, trace2);
+    trace_sprite(s, new_spot_trace2);
     if (!random_spot(&x, &y, &sect))
         return 0;
-    trace_sector_index(sect, trace3);
-    trace_sector(&sectors[sect], trace4);
+    trace_sector_index(sect, new_spot_trace3);
+    trace_sector(&sectors[sect], new_spot_trace4);
     q = &sectors[sect];
 
     /* Deer compares the pointer itself with the two numeric constants. */

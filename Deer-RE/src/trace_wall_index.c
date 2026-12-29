@@ -1,6 +1,6 @@
 /* Restored from the original Deer RDH.EXE instructions; see docs/RDH.md. */
 extern short numwalls;
-extern const char error_text[];
+extern const char wall_index_error[];
 void print_notice(const char *);
 #pragma aux print_notice modify exact [eax]
 void game_exit(const char *);
@@ -10,6 +10,6 @@ void trace_wall_index(short,const char *);
 void trace_wall_index(short index,const char *text) {
     if(index<0 || index>=numwalls) {
         print_notice(text);
-        game_exit(error_text);
+        game_exit(wall_index_error);
     }
 }

@@ -25,7 +25,7 @@ typedef char score_table_check[sizeof(struct score_table) == 91 ? 1 : -1];
 typedef char hit_stride_check[sizeof(struct hit_record) == 20 ? 1 : -1];
 
 extern struct score_table high_scores;
-extern struct hit_record hits[];
+extern struct hit_record hits[20];
 
 extern unsigned current_5635, current_4945, current_6658, current_4260, current_score;
 extern unsigned count_5635, count_4945, new_rank, hit_count;
@@ -60,8 +60,8 @@ int read_scores(int, void *, unsigned);
 int close_scores(int);
 #pragma aux close_scores modify exact [eax]
 
-extern char *text_buffer;
-extern const char source_name[];
+extern char score_scratch[44], *score_text_buffer;
+extern const char trophy_source[];
 void __pascal debug_line(unsigned, unsigned);
 #pragma aux (__pascal) debug_line modify exact [eax ebx ecx edx]
 int __cdecl format_text(char *, const char *, ...);

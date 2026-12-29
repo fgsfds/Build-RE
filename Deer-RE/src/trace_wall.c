@@ -1,6 +1,6 @@
 /* Restored from the original Deer RDH.EXE instructions; see docs/RDH.md. */
 struct wall {int x,y;short point2,nextwall,nextsector,cstat,picnum,overpicnum;char tail[12];};
-extern const char error_text[];
+extern const char wall_pointer_error[];
 void print_notice(const char *);
 #pragma aux print_notice modify exact [eax]
 void game_exit(const char *);
@@ -10,6 +10,6 @@ void trace_wall(struct wall *,const char *);
 void trace_wall(struct wall * index,const char *text) {
     if(!index) {
         print_notice(text);
-        game_exit(error_text);
+        game_exit(wall_pointer_error);
     }
 }

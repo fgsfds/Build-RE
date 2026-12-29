@@ -5,11 +5,11 @@ struct sprite {
     short sectnum,statnum,ang,owner,xvel,yvel,zvel,lotag,hitag,extra;
 };
 extern struct sprite sprites[4096];
-extern const char context_text[];
+extern const char tree_trace[];
 void trace_sprite_index(short,const char *);
 #pragma aux trace_sprite_index modify exact [eax]
 int is_blocking_sprite(short i) {
-    trace_sprite_index(i,context_text);
+    trace_sprite_index(i,tree_trace);
     switch(sprites[i].picnum) {
         case 984:
         case 985:

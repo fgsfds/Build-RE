@@ -388,6 +388,13 @@ file game\pkttext.obj
 file game\pktvars.obj
 file game\huntdef.obj
 file game\huntdata.obj
+file game\hlogtxt.obj
+file game\hsndtxt.obj
+file game\troptxt.obj
+file game\hacttxt.obj
+file game\hwldtxt.obj
+file game\hststxt.obj
+file game\huntvars.obj
 file game\scordata.obj
 file game\scopdata.obj
 file game\mnudefs.obj

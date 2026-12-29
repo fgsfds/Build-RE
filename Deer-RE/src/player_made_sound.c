@@ -3,7 +3,7 @@ struct player {char prefix[0x214];int posx,posy;char gap[0xdc];short i;char tail
 extern struct player players[16];
 extern short view_player;
 extern int ambient_sound;
-extern const char trace1[];
+extern const char ambient_loop_trace[];
 void trace_player_index(short,const char *);
 #pragma aux trace_player_index modify exact [eax]
 void play_sound(short);
@@ -15,7 +15,7 @@ short sprite_index_ax(short);
 void player_made_sound(int);
 #pragma aux player_made_sound modify exact [eax]
 void player_made_sound(int type) {
-    trace_player_index(view_player,trace1);
+    trace_player_index(view_player,ambient_loop_trace);
     switch(type) {
         case 0:
         sprite_sound(83,sprite_index_ax(players[view_player].i));

@@ -286,6 +286,13 @@ UNITS = {
 
 # Data and BSS providers are required but earn no code credit.
 STATE_UNITS = {
+    "HLOGTXT": "hunt_log_text",
+    "HSNDTXT": "hunt_sound_text",
+    "TROPTXT": "trophy_text",
+    "HACTTXT": "hunt_action_text",
+    "HWLDTXT": "hunt_world_text",
+    "HSTSTXT": "hunt_status_text",
+    "HUNTVARS": "hunt_bss",
     "MCHPMSG": "mc_heap_text",
     "MCLGMSG": "mc_log_text",
     "MCDPMSG": "mc_exception_text",

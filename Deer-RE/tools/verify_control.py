@@ -12369,8 +12369,8 @@ C_SYMBOL_BINDINGS = {
         '_rank_cursor': (3, 41860),
         "_high_scores": (3, 0xA310),
         '_score_format': (3, 17608),
-        '_source_name': (3, 17592),
-        '_text_buffer': (3, 41872),
+        '_trophy_source': (3, 17592),
+        '_score_text_buffer': (3, 41872),
         '_top_five': (3, 17580),
         '_totalclock': (3, 2191228),
         'draw_text_': (1, 6384),
@@ -12399,9 +12399,9 @@ C_SYMBOL_BINDINGS = {
         '_range_format': (3, 17856),
         '_screen_height': (3, 2191236),
         '_screen_width': (3, 2191240),
-        '_source_name': (3, 17592),
+        '_trophy_source': (3, 17592),
         '_summary_tile': (3, 41732),
-        '_text_buffer': (3, 41872),
+        '_score_text_buffer': (3, 41872),
         '_trip_heading': (3, 17636),
         '_turkey_format': (3, 17748),
         'draw_text_': (1, 6384),
@@ -14022,13 +14022,13 @@ C_SYMBOL_BINDINGS = {
         '_sound_list1': (3, 41610),
         '_sound_list2': (3, 41646),
         '_sound_list3': (3, 41682),
-        '_notice_text': (3, 16904),
+        '_preload_sound_error': (3, 16904),
         'print_notice_': (1, 267020),
         '_sounds': (3, 776648),
         'load_sound_': (1, 112320),
         '_sound_sizes': (3, 127824),
         '_myconnectindex': (3, 849502),
-        '_trace1': (3, 16948),
+        '_preload_trace': (3, 16948),
         'trace_player_index_': (1, 267272),
         '_players': (3, 572944),
         '_log_text': (3, 16968),
@@ -14044,10 +14044,10 @@ C_SYMBOL_BINDINGS = {
 
     'player_step_sound': {
         'get_hunt_pause_': (1, 275948),
-        '_trace1': (3, 16708),
+        '_footstep_trace1': (3, 16708),
         'trace_player_index_': (1, 267272),
         '_players': (3, 572944),
-        '_trace2': (3, 16736),
+        '_footstep_trace2': (3, 16736),
         'trace_player_': (1, 267340),
         '_sectors': (3, 2138216),
         'step_ready_': (1, 293440),
@@ -14056,21 +14056,21 @@ C_SYMBOL_BINDINGS = {
         '_headspritesect': (3, 2193294),
         '_nextspritesect': (3, 1617768),
         '_sprites': (3, 1643368),
-        '_trace3': (3, 16764),
+        '_footstep_trace3': (3, 16764),
         'trace_sprite_': (1, 267236),
         '_last_step_sprite': (3, 41572),
         'touch_feedback_': (1, 303696),
     },
 
     'animal_call_sound': {
-        '_trace1': (3, 16792),
+        '_touch_sprite_trace1': (3, 16792),
         'trace_player_index_': (1, 267272),
         '_players': (3, 572944),
-        '_trace2': (3, 16820),
+        '_touch_sprite_trace2': (3, 16820),
         'trace_player_': (1, 267340),
-        '_trace3': (3, 16848),
+        '_touch_sprite_trace3': (3, 16848),
         'trace_sprite_index_': (1, 267192),
-        '_trace4': (3, 16876),
+        '_touch_sprite_trace4': (3, 16876),
         '_sprites': (3, 1643368),
         'trace_sprite_': (1, 267236),
         'is_blocking_sprite_': (1, 267656),
@@ -14080,16 +14080,16 @@ C_SYMBOL_BINDINGS = {
     },
     'limit_sprite_count': {
         '_sprites': (3, 1643368),
-        '_trace1': (3, 16984),
+        '_keep_sprite_trace': (3, 16984),
         'trace_sprite_index_': (1, 267192),
         'game_random_': (1, 266208),
         'delete_sprite_': (1, 200397),
     },
 
     'player_fired_gun_near': {
-        '_trace1': (3, 16556),
+        '_sound_check_trace1': (3, 16556),
         'trace_sprite_': (1, 267236),
-        '_trace2': (3, 16580),
+        '_sound_check_trace2': (3, 16580),
         'trace_player_index_': (1, 267272),
         '_sounds': (3, 776648),
     },
@@ -14127,10 +14127,10 @@ C_SYMBOL_BINDINGS = {
     },
     'ambient_loop': {
         '_view_player': (3, 783714),
-        '_trace1': (3, 16468),
+        '_ambient_poll_trace': (3, 16468),
         'trace_player_index_': (1, 267272),
         '_ambient_sound': (3, 41564),
-        '_notice_text': (3, 16496),
+        '_ambient_index_error': (3, 16496),
         'print_notice_': (1, 267020),
         '_sounds': (3, 776648),
         '_players': (3, 572944),
@@ -14138,7 +14138,7 @@ C_SYMBOL_BINDINGS = {
     },
     'player_made_sound': {
         '_view_player': (3, 783714),
-        '_trace1': (3, 16532),
+        '_ambient_loop_trace': (3, 16532),
         'trace_player_index_': (1, 267272),
         '_players': (3, 572944),
         'sprite_sound_': (1, 114860),
@@ -14157,17 +14157,17 @@ C_SYMBOL_BINDINGS = {
         'play_sound_': (1, 114236),
     },
     'footstep_sound': {
-        '_trace1': (3, 16604),
+        '_sound_source_trace1': (3, 16604),
         'trace_sprite_': (1, 267236),
-        '_trace2': (3, 16628),
+        '_sound_source_trace2': (3, 16628),
         'trace_player_index_': (1, 267272),
         '_players': (3, 572944),
         '_sounds': (3, 776648),
     },
     'player_touched_sprite': {
-        '_trace1': (3, 16652),
+        '_gun_near_trace1': (3, 16652),
         'trace_sprite_': (1, 267236),
-        '_trace2': (3, 16680),
+        '_gun_near_trace2': (3, 16680),
         'trace_player_index_': (1, 267272),
         '_sounds': (3, 776648),
         '_players': (3, 572944),
@@ -14179,7 +14179,7 @@ C_SYMBOL_BINDINGS = {
     },
 
     'wall_normal': {
-        '_context_text': (3, 16224),
+        '_wall_normal_trace': (3, 16224),
         'trace_wall_index_': (1, 267376),
         '_walls': (3, 1828200),
         'get_angle_': (1, 177404),
@@ -14190,15 +14190,15 @@ C_SYMBOL_BINDINGS = {
         'inside_': (1, 177218),
     },
     'find_new_spot': {
-        '_trace1': (3, 16372),
+        '_new_spot_trace1': (3, 16372),
         'check_sprite_': (1, 267192),
         '_sprites': (3, 1643368),
-        '_trace2': (3, 16396),
+        '_new_spot_trace2': (3, 16396),
         'trace_sprite_': (1, 267236),
         'random_spot_': (1, 268204),
-        '_trace3': (3, 16420),
+        '_new_spot_trace3': (3, 16420),
         'trace_sector_index_': (1, 267456),
-        '_trace4': (3, 16444),
+        '_new_spot_trace4': (3, 16444),
         '_sectors': (3, 2138216),
         'trace_sector_': (1, 267500),
         'set_sprite_': (1, 199533),
@@ -14207,7 +14207,7 @@ C_SYMBOL_BINDINGS = {
 
     'draw_player_debug': {
         '_myconnectindex': (3, 849502),
-        '_source_name': (3, 15796),
+        '_hunt_log_source': (3, 15796),
         '_players': (3, 572944),
         '_debug': (3, 0x218060),
         'DEBUG_LOCATION': (1, 317513),
@@ -14224,7 +14224,7 @@ C_SYMBOL_BINDINGS = {
         '_debug_format4': (3, 15900),
     },
     'open_log': {
-        '_source_name': (3, 15796),
+        '_hunt_log_source': (3, 15796),
         'DEBUG_LINE': (1, 305970),
         '_open_mode': (3, 15924),
         '_log_name': (3, 15928),
@@ -14233,13 +14233,13 @@ C_SYMBOL_BINDINGS = {
     },
     'close_log': {
         '_log_file': (3, 2195604),
-        '_source_name': (3, 15796),
+        '_hunt_log_source': (3, 15796),
         'DEBUG_LINE': (1, 305970),
         'close_file_': (1, 318453),
     },
     'print_notice': {
         '_log_file': (3, 2195604),
-        '_source_name': (3, 15796),
+        '_hunt_log_source': (3, 15796),
         'DEBUG_LINE': (1, 305970),
         '_notice_format': (3, 15940),
         '_print_file': (1, 335500),
@@ -14247,58 +14247,58 @@ C_SYMBOL_BINDINGS = {
     },
     'print_notice_pair': {
         '_log_file': (3, 2195604),
-        '_source_name': (3, 15796),
+        '_hunt_log_source': (3, 15796),
         'DEBUG_LINE': (1, 305970),
         '_pair_format': (3, 15948),
         '_print_file': (1, 335500),
     },
     'change_sprite_stat': {
-        '_context_text': (3, 15956),
+        '_stat_change_trace': (3, 15956),
         'trace_sprite_index_': (1, 267192),
         'engine_change_stat_': (1, 201048),
     },
     'trace_sprite_index': {
         'print_notice_': (1, 267020),
-        '_error_text': (3, 15984),
+        '_sprite_index_error': (3, 15984),
         'game_exit_': (1, 20264),
     },
     'trace_sprite': {
         'print_notice_': (1, 267020),
-        '_error_text': (3, 16012),
+        '_sprite_pointer_error': (3, 16012),
         'game_exit_': (1, 20264),
     },
     'trace_player_index': {
         '_connecthead': (3, 849496),
         '_connectpoint2': (3, 849216),
         'print_notice_': (1, 267020),
-        '_error_text': (3, 16040),
+        '_player_index_error': (3, 16040),
         'game_exit_': (1, 20264),
     },
     'trace_player': {
         'print_notice_': (1, 267020),
-        '_error_text': (3, 16068),
+        '_player_pointer_error': (3, 16068),
         'game_exit_': (1, 20264),
     },
     'trace_wall_index': {
         '_numwalls': (3, 2195404),
         'print_notice_': (1, 267020),
-        '_error_text': (3, 16096),
+        '_wall_index_error': (3, 16096),
         'game_exit_': (1, 20264),
     },
     'trace_wall': {
         'print_notice_': (1, 267020),
-        '_error_text': (3, 16124),
+        '_wall_pointer_error': (3, 16124),
         'game_exit_': (1, 20264),
     },
     'trace_sector_index': {
         '_numsectors': (3, 2195406),
         'print_notice_': (1, 267020),
-        '_error_text': (3, 16152),
+        '_sector_index_error': (3, 16152),
         'game_exit_': (1, 20264),
     },
     'trace_sector': {
         'print_notice_': (1, 267020),
-        '_error_text': (3, 16180),
+        '_sector_pointer_error': (3, 16180),
         'game_exit_': (1, 20264),
     },
     'debug_abort': {
@@ -14307,7 +14307,7 @@ C_SYMBOL_BINDINGS = {
     'is_tree': {
     },
     'is_blocking_sprite': {
-        '_context_text': (3, 16208),
+        '_tree_trace': (3, 16208),
         'trace_sprite_index_': (1, 267192),
         '_sprites': (3, 1643368),
     },
@@ -14317,17 +14317,17 @@ C_SYMBOL_BINDINGS = {
         '_sprites': (3, 1643368),
     },
     'check_wall': {
-        '_trace1': (3, 16244),
+        '_escape_wall_trace1': (3, 16244),
         'trace_wall_index_': (1, 267376),
         '_walls': (3, 1828200),
-        '_trace2': (3, 16276),
+        '_escape_wall_trace2': (3, 16276),
         'trace_wall_': (1, 267420),
     },
     'check_sector': {
-        '_trace1': (3, 16308),
+        '_escape_sector_trace1': (3, 16308),
         'trace_sector_index_': (1, 267456),
         '_sectors': (3, 2138216),
-        '_trace2': (3, 16340),
+        '_escape_sector_trace2': (3, 16340),
         'trace_sector_': (1, 267500),
     },
 
@@ -16845,6 +16845,13 @@ C_COMPILE_OPTIONS = {
     "menu_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
     "menu_state": ("/of+", "/5r", "/otexan", "/zp1"),
     "fog_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
+    "hunt_log_text": ("/of+", "/5r", "/otexan", "/zp1"),
+    "hunt_sound_text": ("/of+", "/5r", "/otexan", "/zp1"),
+    "trophy_text": ("/of+", "/5r", "/otexan", "/zp1"),
+    "hunt_action_text": ("/of+", "/5r", "/otexan", "/zp1"),
+    "hunt_world_text": ("/of+", "/5r", "/otexan", "/zp1"),
+    "hunt_status_text": ("/of+", "/5r", "/otexan", "/zp1"),
+    "hunt_bss": ("/of+", "/5r", "/otexan", "/zp1"),
     "weapon_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
     "text_screen": ("/of+", "/5r", "/otexan", "/zp1"),
     "input_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
@@ -17913,7 +17920,7 @@ TROPHY_UNITS = (
     "check_high_score", "copy_score_record", "edit_score_initials", "has_trophy_hit",
     "insert_high_score", "is_trophy_eligible", "load_best_scores", "random_score_fraction",
     "record_trophy_hit", "reset_trophy_scores", "save_best_scores", "set_hunt_score",
-    "show_hunt_summary", "score_state",
+    "show_hunt_summary", "score_state", "trophy_text", "hunt_bss",
 )
 
 
@@ -20277,6 +20284,12 @@ CONFIG_DEFAULT_ALIASES = {
 
 # Unit -> original address, size and number of independently bound data symbols.
 GAME_STATE_LAYOUTS = {
+    "hunt_log_text": (0xA3DB4, 672, 29),
+    "hunt_sound_text": (0xA4054, 776, 32),
+    "trophy_text": (0xA435C, 672, 28),
+    "hunt_action_text": (0xA45FC, 1664, 56),
+    "hunt_world_text": (0xA4C7C, 768, 29),
+    "hunt_status_text": (0xA4F7C, 804, 29),
     "mc_heap_text": (0xA6CE8, 204, 9),
     "mc_log_text": (0xA8568, 1080, 52),
     "mc_exception_text": (0xA89A0, 756, 23),
@@ -20310,7 +20323,7 @@ GAME_STATE_LAYOUTS = {
     "packet_text": (0xA3A94, 16, 2),
     "packet_defaults": (0xA9E30, 16, 4),
     "hunt_defaults": (0xAA258, 168, 12),
-    "score_state": (0xAA300, 144, 14),
+    "score_state": (0xAA300, 148, 15),
     "scope_state": (0xAA394, 40, 9),
     "hunt_state": (0xAAAB0, 260, 34),
     "cd_defaults": (0xAABB8, 4, 1),
@@ -20476,6 +20489,13 @@ MC_STACK_BSS = {
 BSS_UNITS = {
     "game_bss": GAME_BSS, "packet_bss": PACKET_BSS,
     "level_bss": {"_level_names": (0xBD144, 44 * 33)},
+    "hunt_bss": {
+        "_log_file": (0x218094, 4),
+        "_hits": (0x2180E0, 20 * 20),
+        "_shotgun_saved_ceiling": (0x21B290, 1024 * 4),
+        "_rifle_saved_ceiling": (0x21C2A0, 1024 * 4),
+        "_pistol_saved_ceiling": (0x21D2B0, 1024 * 4),
+    },
     "mc_null_bss": MC_NULL_BSS, "mc_stack_bss": MC_STACK_BSS,
     "mc_context_bss": {"_mc_context_buffer": (0x22EF70, 80)},
     "mc_log_bss": {"_mc_log_stream": (0x23EEFC, 4), "_mc_log_initialized": (0x23EF00, 1)},
@@ -20603,7 +20623,8 @@ def game_state_span(unit, compiled):
     code, fixups, externals, sections, publics = compiled
     loaded = [(i, part) for i, part in enumerate(sections) if part and part["data"]]
     if (code or len(loaded) != 1
-            or (fixups and unit not in MC_DATA_CALLBACKS and unit not in MC_TEXT_TABLES)):
+            or (fixups and unit != "score_state" and unit not in MC_DATA_CALLBACKS
+                and unit not in MC_TEXT_TABLES)):
         raise ValueError(f"Unexpected code, relocation or extent in {unit}")
     number, part = loaded[0]
     if (part["name"] != "_DATA" or part["cls"] != "DATA"
@@ -20616,7 +20637,8 @@ def game_state_span(unit, compiled):
                "menu_state": {"_escape_held": "_escape_latch", "_previous_menu_short": "_previous_menu"},
                "game_defaults": GAME_DEFAULT_ALIASES,
                "game_configuration_defaults": CONFIG_DEFAULT_ALIASES}.get(unit, {})
-    expected = set()
+    # The first trophy array has a data initializer as its only consumer.
+    expected = {(number, 0, "_score_scratch")} if unit == "trophy_text" else set()
     for imports in (*C_SYMBOL_BINDINGS.values(), memcheck_layout.ASM_IMPORTS):
         for label, (obj, off) in imports.items():
             if obj == 3 and start <= off < start + size:
@@ -20629,6 +20651,22 @@ def game_state_span(unit, compiled):
     if unit in MC_TEXT_TABLES:
         return mc_text_span(unit, part, fixups, externals)
     data = bytes(part["data"])
+    if unit == "score_state":
+        # The score screens write through the last pointer into the writable
+        # array at the start of TROPTXT. The setup reader has a different buffer.
+        if (number != 4 or externals != [None, "_score_scratch"] or len(fixups) != 1
+                or data[-4:] != bytes(4)):
+            raise ValueError("Unexpected trophy score pointer")
+        fix = fixups[0]
+        if (fix.segment != number or fix.relative or fix.offset != size - 4 or fix.displacement
+                or fix.width != 4 or fix.location != 9
+                or fix.frame != (1, 2) or fix.target != (2, 1)):
+            raise ValueError("Unexpected trophy score relocation")
+        target = GAME_STATE_LAYOUTS["trophy_text"][0] - OBJECTS[2].base
+        fields = {address + fix.offset: (7, 0, 3, target)}
+        data = link_c_span(unit, address, data, fixups, externals, fields,
+                           bindings={"_score_scratch": (3, target)})
+        return unit, address, data, fields
     if unit in MC_DATA_CALLBACKS:
         symbol, routine, initial = MC_DATA_CALLBACKS[unit]
         if (number != 4 or externals != [None, symbol] or len(fixups) != 1
@@ -20650,7 +20688,6 @@ def game_state_span(unit, compiled):
 def game_object_defaults():
     yield "before_action_pointers", 0xA93CC, bytes(4), {}
     yield "hunt_data_alignment", 0xAA255, bytes(3), {}
-    yield "score_text_pointer", 0xAA390, struct.pack("<I", 0x435C), {0xAA390: (7, 0, 3, 0x435C)}
 
 
 def remaining_data():
@@ -20958,149 +20995,6 @@ def static_data_spans():
     )
     level_entry_strings = b"".join(message + bytes(4 - len(message) % 4)
                                     for message in level_entry_messages)
-    diagnostic_messages = (
-        b"rrgh.c", b" 0] PLR X       : %05d", b" 1] PLR Y       : %05d",
-        b" 2] PLR ANG     : %05d", b" 3] UPDTE STSBR : %05d", b" 4] PLR HORIZ   : %05d",
-        b"w+t", b"rrgh.log", b"%s \n", b"%s %d\n", b"rrgh_changespritestat 01",
-        *(b"rrgh_verify" + kind + b" failed" for kind in (
-            b"sprindex", b"sprptr", b"plrindex", b"plrptr", b"wallindex", b"wallptr",
-            b"sectindex", b"sectptr",
-        )),
-        b"rrgh_isatree 01", b"rrgh_wallnormal 01", b"ghcons_isanimalescapewall 01",
-        b"ghcons_isanimalescapewall 02", b"ghcons_isanimalescapesect 01",
-        b"ghcons_isanimalescapesect 02",
-        *(f"ghcons_findnewspot {step:02d}".encode("ascii") for step in range(1, 5)),
-    )
-    diagnostic_strings = b"".join(message + bytes(4 - len(message) % 4)
-                                   for message in diagnostic_messages)
-    hunt_messages = (
-        b"ghsound_ambientlooppoll 1", b"ghsound_ambientlooppoll bad index",
-        b"ghsound_ambientloop 1",
-        *(b"ghsound_pmadesound " + n for n in (b"31", b"32", b"01", b"02")),
-        b"ghsound_pfiredgunnear 01", b"ghsound_pfiredgunnear 02",
-        *(f"ghsound_footstepsound {n:02d}".encode("ascii") for n in range(1, 4)),
-        *(f"ghsound_plrtouchedsprite {n:02d}".encode("ascii") for n in range(1, 5)),
-        b"ERROR: ghsound_preload: sndnum out of range", b"ghsound_preload 01",
-        b"sound total ", b"ghprelvl_randkeep 01", b"[]", b"level ",
-        b"NOTICE: deleting floating sprite ",
-        *(b" " * 24 + axis + b" " for axis in (b"x", b"y", b"z")),
-        b"                     sect ", b"numsectors: ", b"numwalls: ",
-        b"spritecount: ", b"tilemem: ", b"num tiles cached: ",
-    )
-    hunt_strings = b"".join(message + bytes(4 - len(message) % 4) for message in hunt_messages)
-    trophy_messages = (
-        b" " * 42, b"scores",
-        b"ghtrophy_savebestscores cant open scores", b"ghtrophy_savebestscores err write scores",
-        b"ghtrophy_loadbestscores cant open scores", b"ghtrophy_loadbestscores err read scores",
-        b"ghtrophy_isakill 01", b"ghtrophy_isakill 02", b"ghtrophy_addkill 03",
-        b"ghtrophy_addkill 04", b"ghtrophy_rscopysrcdest null ptr", b"TOP FIVE",
-        b"ghtrophy.c", b"%c", b"%5d", b"", b"PRESS ESC WHEN DONE",
-        b"SO FAR IN THIS HUNTIN' TRIP...", b"YOUR BEST TOTALS TO DATE...", b"",
-        b"BEST DEER:    %2d PTS", b"BEST BOAR:    %3d  LB", b"MOST TURKEYS: %2d    ",
-        b"MOST DUCKS:   %2d    ", b"YEAH BABY !", b"", b"NICE WORK !", b"",
-        b"GOOD JOB !", b"KEEP TRYIN' !", b"BEST RANGE SCORE: %5d",
-        b"ghrender_preparescope: delta < 0",
-    )
-    trophy_strings = b"".join(message + bytes(4 - len(message) % 4) for message in trophy_messages)
-    hunt_action_messages = [
-        b"ghrender_movewatersprites: bad watersprite sprnum",
-        b"ghrender_movewatersprites: currepeat out of range",
-    ]
-    for weapon in (b"shtgn", b"rifle", b"pistol"):
-        prefix = b"gh" + weapon
-        hunt_action_messages.append(prefix + b"_setmode 01")
-        if weapon == b"pistol":
-            hunt_action_messages.append(b"ghpistol_setmode: pistolloaded at 0")
-        hunt_action_messages.extend((
-            prefix + b"_fire 03", prefix + b"_fire 04",
-            b"WARNING: " + prefix + b"_fire hitsect < 0",
-            prefix + b"_fire 08", b"ERROR: hit spr with cstat 32768",
-            prefix + b"_fire 09", b"ERROR: hit spr in REST_AREA sector",
-            b"ERROR: " + prefix + b"_draw bad index",
-            b"ERROR: " + prefix + b"_render bad index",
-            b"ERROR: " + prefix + b"_render bobcnt out of bounds",
-        ))
-    hunt_action_messages.extend((
-        b"ERROR: ghbow_setmode ", b"ghbow_setmode 01", b"ghbow_fire 03", b"ghbow_fire 04",
-        b"ERROR: ghbow_draw bad index", b"ERROR: ghbow_render bad index",
-        b"ERROR: ghbow_render bobcnt out of bounds", b"ghprecip 05",
-        b"ghprecip_snowfall: bad sectnum", b"changespritesect failed",
-    ))
-    for animal in (b"deer", b"boar"):
-        tracks = b"ghtrax_" + animal + b"trax"
-        hunt_action_messages.extend((
-            b"ghtrax_getoldest" + animal + b"trax: oldest trax at ",
-            tracks + b": insertsprite failed", b" " * 17 + b"set maxtrax" + animal + b" to",
-            tracks + b": invalid oldest trax sprite", tracks + b" 01",
-        ))
-    hunt_action_strings = b"".join(message + bytes(4 - len(message) % 4)
-                                     for message in hunt_action_messages)
-    hunt_world_messages = (
-        b'not enuff sprites left for deer and boar trax',
-        b'ghtrax_isplrupwind 03',
-        b'ghtrax_isplrupwind 04',
-        b'ghtrax_isplrupwind 01',
-        b'ghtrax_isplrupwind 02',
-        b'ghtrax_leavetrax 01',
-        b'ghtrax_leavetrax 02',
-        b'ghtrax_leavetrax 05',
-        b'ghtrax_leavetrax 06',
-        b'ghtrax_deerdroppings: insertsprite failed',
-        b'ghtrax_deerdroppings 01',
-        b'ghtrax_boardroppings: insertsprite failed',
-        b'ghtrax_boardroppings 01',
-        b'ghtrax_leavedroppings 10',
-        b'ghtrax_leavedroppings 11',
-        b'ghtrax_leavedroppings 12',
-        b'ghtrax_leavedroppings 13',
-        b'ghtarget_runningclock 01',
-        b'ghtarget_move 01',
-        b'ghtarget_setanimal 01',
-        b'ghtarget_hit 01',
-        b'ghtarget_hit 02',
-        b'ghtarget_hit 03',
-        b'WARNING: ghtarget_hit: spr not in track',
-        b'gharrow_move 01',
-        b'gharrow_spawnarrow 01',
-        b'gharrow_spawnarrow 02',
-        b'gharrow_spawnarrow: insertsprite failed',
-        b'gharrow_spawnarrow: null sprptr',
-    )
-    hunt_world_strings = b"".join(message + bytes(4 - len(message) % 4)
-                                  for message in hunt_world_messages)
-    hunt_status_messages = (
-        b'ERROR: ghstatbr_registerkillinfo bad pic range',
-        b'ERROR: ghstatbr_registerkillinfo neg points',
-        b'ghstatbr_drawammotype 01',
-        b'ghstatbr_render 01',
-        b'ghdeploy_isdownwind 01',
-        b'ghdeploy_isdownwind 02',
-        b'ghdeploy_bias 01',
-        b'ghdeploy_bias 02',
-        b'ghdeploy_bias 03',
-        b'ghdeploy_bias 04',
-        b'ghdeploy_move 07',
-        b'ghdeploy_move DEPLOYED bad sect',
-        b'ghdeploy_move 01',
-        b'ghdeploy_move TOSS bad sect',
-        b'ghdeploy_move 09',
-        b'ghdeploy_drop 01',
-        b'ghdeploy_drop 02',
-        b'ERROR: ghdeploy_drop bad plrsectr',
-        b'ghdeploy_drop: insertsprite failed',
-        b'ghdeploy_drop: null sprptr',
-        b'ghdeploy_plrtouchedsprite 08',
-        b'ghdeploy_plrtouchedsprite 09',
-        b'ghdeploy_plrtouchedsprite 10',
-        b'ghdeploy_plrtouchedsprite 1',
-        b'ghmumble_randomsayit bad sndnum',
-        b'ghmumble_randomsayit 01',
-        b'nosightings mumble',
-        b'GHEXCEPTION',
-        b'There was an error running deer huntin. Please check log file.',
-    )
-    hunt_status_strings = b"".join(message + bytes(4 - len(message) % 4)
-                                   for message in hunt_status_messages)
     dispatch = (0x14F9, 0x150F, 0x1505, 0x152D, 0x150F, 0x150F)
     dispatch_fixups = {0x10DF0 + 4 * index: (7, 0, 1, target)
                        for index, target in enumerate(dispatch)}
@@ -21135,13 +21029,7 @@ def static_data_spans():
             ("player_input_strings", 0xA3204, player_input_strings, {}),
             ("audio_level_strings", 0xA32F0, audio_level_strings, {}),
             ("level_entry_strings", 0xA3474, level_entry_strings, {}),
-            ("dpmi_source_name", 0xA3A8C, b"dpmi.c\0\0", {}),
-            ("diagnostic_strings", 0xA3DB4, diagnostic_strings, {}),
-            ("hunt_audio_strings", 0xA4054, hunt_strings, {}),
-            ("trophy_render_strings", 0xA435C, trophy_strings, {}),
-            ("hunt_action_strings", 0xA45FC, hunt_action_strings, {}),
-            ("hunt_world_strings", 0xA4C7C, hunt_world_strings, {}),
-            ("hunt_status_strings", 0xA4F7C, hunt_status_strings, {}))
+            ("dpmi_source_name", 0xA3A8C, b"dpmi.c\0\0", {}))
 
 
 @contextmanager
@@ -21311,8 +21199,9 @@ def parse_c_object(name, blob):
         raise ValueError(f"Expected one CODE section in {name}")
     segment, section = code_sections[0]
     fixups = read_fixups(blob)
-    # String tables and MemCheck callback slots contain pointers in _DATA.
-    target_section = 4 if packed or name in STRING_TABLES or name in MC_DATA_CALLBACKS else segment
+    # These C initializers contain pointers in _DATA.
+    data_pointers = packed or name in STRING_TABLES or name in MC_DATA_CALLBACKS or name == "score_state"
+    target_section = 4 if data_pointers else segment
     if any(fix.segment != target_section for fix in fixups):
         raise ValueError(f"Unexpected relocation section in {name}")
     externals = read_externals(blob, local_only=packed)

@@ -6,13 +6,13 @@ struct sector {
  char visibility,filler;short lotag,hitag,extra;
 };
 extern struct sector sectors[1024];
-extern const char trace1[],trace2[];
+extern const char escape_sector_trace1[], escape_sector_trace2[];
 void trace_sector_index(short,const char *);
 #pragma aux trace_sector_index modify exact [eax]
 void trace_sector(struct sector *,const char *);
 #pragma aux trace_sector modify exact [eax]
 int check_sector(short i) {
-    trace_sector_index(i,trace1);
-    trace_sector(&sectors[i],trace2);
+    trace_sector_index(i,escape_sector_trace1);
+    trace_sector(&sectors[i],escape_sector_trace2);
     return sectors[i].hitag==2001;
 }

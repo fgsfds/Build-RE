@@ -3,7 +3,7 @@
 #include "SOUNDTBL.H"
 #include "WEAPONS.H"
 
-extern const char trace1[],trace2[];
+extern const char sound_source_trace1[], sound_source_trace2[];
 void trace_player_index(short,const char *);
 #pragma aux trace_player_index modify exact [eax]
 void trace_sprite(struct sprite_record *,const char *);
@@ -11,8 +11,8 @@ void trace_sprite(struct sprite_record *,const char *);
 int footstep_sound(struct sprite_record *s, short player)
 {
     int dx, dy, distance;
-    trace_sprite(s, trace1);
-    trace_player_index(player, trace2);
+    trace_sprite(s, sound_source_trace1);
+    trace_player_index(player, sound_source_trace2);
     dx = klabs(players[player].posx - s->x);
     dy = klabs(players[player].posy - s->y);
     distance = dx + dy;

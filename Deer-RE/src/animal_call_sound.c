@@ -2,7 +2,7 @@
 #include "SOUNDTBL.H"
 #include "WEAPONS.H"
 
-extern const char trace1[],trace2[];
+extern const char touch_sprite_trace1[], touch_sprite_trace2[];
 void trace_player_index(short,const char *);
 #pragma aux trace_player_index modify exact [eax]
 void trace_sprite(struct sprite_record *,const char *);
@@ -10,7 +10,7 @@ void trace_sprite(struct sprite_record *,const char *);
 int sprite_sound(unsigned short,short);
 #pragma aux sprite_sound modify exact [eax edx]
 extern int level;
-extern const char trace3[],trace4[];
+extern const char touch_sprite_trace3[], touch_sprite_trace4[];
 void trace_player(struct player_record *,const char *);
 #pragma aux trace_player modify exact [eax]
 void trace_sprite_index(short,const char *);
@@ -22,10 +22,10 @@ short sprite_index_ax(short);
 /* The zero-byte AX identity retains the original short sprite-index load. */
 void animal_call_sound(short i, short player)
 {
-    trace_player_index(player, trace1);
-    trace_player(&players[player], trace2);
-    trace_sprite_index(i, trace3);
-    trace_sprite(&sprites[i], trace4);
+    trace_player_index(player, touch_sprite_trace1);
+    trace_player(&players[player], touch_sprite_trace2);
+    trace_sprite_index(i, touch_sprite_trace3);
+    trace_sprite(&sprites[i], touch_sprite_trace4);
     if (is_blocking_sprite(i))
         switch (level) {
             case 0:

@@ -5,7 +5,7 @@ struct sector {
  short floorpicnum,floorheinum;signed char floorshade;unsigned char floorpal,floorxpanning,floorypanning;
  char visibility,filler;short lotag,hitag,extra;
 };
-extern const char error_text[];
+extern const char sector_pointer_error[];
 void print_notice(const char *);
 #pragma aux print_notice modify exact [eax]
 void game_exit(const char *);
@@ -15,6 +15,6 @@ void trace_sector(struct sector *,const char *);
 void trace_sector(struct sector * index,const char *text) {
     if(!index) {
         print_notice(text);
-        game_exit(error_text);
+        game_exit(sector_pointer_error);
     }
 }

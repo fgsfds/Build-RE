@@ -44,18 +44,18 @@ void show_hunt_summary(int mode)
         draw_text(4, 104, trip_heading, 0);
     else
         draw_text(4, 104, best_heading, 0);
-    debug_line((unsigned)source_name, 671);
-    format_text(text_buffer, deer_format, deer);
-    draw_text(8, 122, text_buffer, 0);
-    debug_line((unsigned)source_name, 673);
-    format_text(text_buffer, boar_format, boar);
-    draw_text(8, 136, text_buffer, 0);
-    debug_line((unsigned)source_name, 675);
-    format_text(text_buffer, turkey_format, turkeys);
-    draw_text(8, 150, text_buffer, 0);
-    debug_line((unsigned)source_name, 677);
-    format_text(text_buffer, duck_format, ducks);
-    draw_text(8, 164, text_buffer, 0);
+    debug_line((unsigned)trophy_source, 671);
+    format_text(score_text_buffer, deer_format, deer);
+    draw_text(8, 122, score_text_buffer, 0);
+    debug_line((unsigned)trophy_source, 673);
+    format_text(score_text_buffer, boar_format, boar);
+    draw_text(8, 136, score_text_buffer, 0);
+    debug_line((unsigned)trophy_source, 675);
+    format_text(score_text_buffer, turkey_format, turkeys);
+    draw_text(8, 150, score_text_buffer, 0);
+    debug_line((unsigned)trophy_source, 677);
+    format_text(score_text_buffer, duck_format, ducks);
+    draw_text(8, 164, score_text_buffer, 0);
     if (mode == 0) {
         unsigned count = count_in_esi(count_5635);
         count += count_4945;
@@ -76,9 +76,9 @@ void show_hunt_summary(int mode)
         draw_text(8, 182, praise_none, 0);
         return;
     } else {
-        debug_line((unsigned)source_name, 696);
-        format_text(text_buffer, range_format, range);
-        draw_text(8, 182, text_buffer, 0);
+        debug_line((unsigned)trophy_source, 696);
+        format_text(score_text_buffer, range_format, range);
+        draw_text(8, 182, score_text_buffer, 0);
     }
 done:;
 }

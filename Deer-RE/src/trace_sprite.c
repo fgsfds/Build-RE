@@ -4,7 +4,7 @@ struct sprite {
     unsigned char xrepeat,yrepeat;signed char xoffset,yoffset;
     short sectnum,statnum,ang,owner,xvel,yvel,zvel,lotag,hitag,extra;
 };
-extern const char error_text[];
+extern const char sprite_pointer_error[];
 void print_notice(const char *);
 #pragma aux print_notice modify exact [eax]
 void game_exit(const char *);
@@ -14,6 +14,6 @@ void trace_sprite(struct sprite *,const char *);
 void trace_sprite(struct sprite * index,const char *text) {
     if(!index) {
         print_notice(text);
-        game_exit(error_text);
+        game_exit(sprite_pointer_error);
     }
 }

@@ -2,7 +2,7 @@
 #include "HUNTABS.H"
 #include "WEAPONS.H"
 
-extern const char trace1[],trace2[];
+extern const char footstep_trace1[], footstep_trace2[];
 void trace_player_index(short,const char *);
 #pragma aux trace_player_index modify exact [eax]
 void trace_sprite(struct sprite_record *,const char *);
@@ -10,7 +10,7 @@ void trace_sprite(struct sprite_record *,const char *);
 int sprite_sound(unsigned short,short);
 #pragma aux sprite_sound modify exact [eax edx]
 extern int level;
-extern const char trace3[];
+extern const char footstep_trace3[];
 void trace_player(struct player_record *,const char *);
 #pragma aux trace_player modify exact [eax]
 short sprite_index_ax(short);
@@ -50,9 +50,9 @@ void player_step_sound(short player, int step)
     short tag;
     if (get_hunt_pause())
         return;
-    trace_player_index(player, trace1);
+    trace_player_index(player, footstep_trace1);
     p = &players[player];
-    trace_player(p, trace2);
+    trace_player(p, footstep_trace2);
     tag = sector_tag_dx(sectors[p->cursectnum].hitag);
     q = player_cx(p);
     if (tag == 2003) {
@@ -123,7 +123,7 @@ void player_step_sound(short player, int step)
     for (i = headspritesect[sector_index_si(q->cursectnum)]; i >= 0; i = next) {
         s = &sprites[i];
         next = nextspritesect[i];
-        trace_sprite(s, trace3);
+        trace_sprite(s, footstep_trace3);
         switch ((unsigned short)s->picnum) {
             case 998:
             case 999:

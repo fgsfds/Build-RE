@@ -36,19 +36,19 @@ void edit_score_initials(void)
     y = 44;
     if (new_rank) {
         if (!blink || rank_cursor != 0) {
-            debug_line((unsigned)source_name, 482);
-            format_text(text_buffer, character_format, initials[0]);
-            draw_text(x + 0, y + (new_rank - 1) * spacing, text_buffer, 0);
+            debug_line((unsigned)trophy_source, 482);
+            format_text(score_text_buffer, character_format, initials[0]);
+            draw_text(x + 0, y + (new_rank - 1) * spacing, score_text_buffer, 0);
         }
         if (!blink || rank_cursor != 1) {
-            debug_line((unsigned)source_name, 486);
-            format_text(text_buffer, character_format, initials[1]);
-            draw_text(x + 14, y + (new_rank - 1) * spacing, text_buffer, 0);
+            debug_line((unsigned)trophy_source, 486);
+            format_text(score_text_buffer, character_format, initials[1]);
+            draw_text(x + 14, y + (new_rank - 1) * spacing, score_text_buffer, 0);
         }
         if (!blink || rank_cursor != 2) {
-            debug_line((unsigned)source_name, 490);
-            format_text(text_buffer, character_format, initials[2]);
-            draw_text(x + 28, y + (new_rank - 1) * spacing, text_buffer, 0);
+            debug_line((unsigned)trophy_source, 490);
+            format_text(score_text_buffer, character_format, initials[2]);
+            draw_text(x + 28, y + (new_rank - 1) * spacing, score_text_buffer, 0);
         }
         switch (new_rank) {
             case 1:
@@ -79,75 +79,75 @@ void edit_score_initials(void)
         }
     }
     if (new_rank != 1) {
-        debug_line((unsigned)source_name, 526);
-        format_text(text_buffer, character_format, high_scores.rank_one.initials[0]);
-        draw_text(x + 0, y + 0 * spacing, text_buffer, 0);
-        debug_line((unsigned)source_name, 528);
-        format_text(text_buffer, character_format, high_scores.rank_one.initials[1]);
-        draw_text(x + 14, y + 0 * spacing, text_buffer, 0);
-        debug_line((unsigned)source_name, 530);
-        format_text(text_buffer, character_format, high_scores.rank_one.initials[2]);
-        draw_text(x + 28, y + 0 * spacing, text_buffer, 0);
+        debug_line((unsigned)trophy_source, 526);
+        format_text(score_text_buffer, character_format, high_scores.rank_one.initials[0]);
+        draw_text(x + 0, y + 0 * spacing, score_text_buffer, 0);
+        debug_line((unsigned)trophy_source, 528);
+        format_text(score_text_buffer, character_format, high_scores.rank_one.initials[1]);
+        draw_text(x + 14, y + 0 * spacing, score_text_buffer, 0);
+        debug_line((unsigned)trophy_source, 530);
+        format_text(score_text_buffer, character_format, high_scores.rank_one.initials[2]);
+        draw_text(x + 28, y + 0 * spacing, score_text_buffer, 0);
     }
-    debug_line((unsigned)source_name, 533);
-    format_text(text_buffer, score_format, high_scores.rank_one.score);
-    draw_text(x + 74, y + 0 * spacing, text_buffer, 0);
+    debug_line((unsigned)trophy_source, 533);
+    format_text(score_text_buffer, score_format, high_scores.rank_one.score);
+    draw_text(x + 74, y + 0 * spacing, score_text_buffer, 0);
     if (new_rank != 2) {
-        debug_line((unsigned)source_name, 540);
-        format_text(text_buffer, character_format, high_scores.rank_two.initials[0]);
-        draw_text(x + 0, y + 1 * spacing, text_buffer, 0);
-        debug_line((unsigned)source_name, 542);
-        format_text(text_buffer, character_format, high_scores.rank_two.initials[1]);
-        draw_text(x + 14, y + 1 * spacing, text_buffer, 0);
-        debug_line((unsigned)source_name, 544);
-        format_text(text_buffer, character_format, high_scores.rank_two.initials[2]);
-        draw_text(x + 28, y + 1 * spacing, text_buffer, 0);
+        debug_line((unsigned)trophy_source, 540);
+        format_text(score_text_buffer, character_format, high_scores.rank_two.initials[0]);
+        draw_text(x + 0, y + 1 * spacing, score_text_buffer, 0);
+        debug_line((unsigned)trophy_source, 542);
+        format_text(score_text_buffer, character_format, high_scores.rank_two.initials[1]);
+        draw_text(x + 14, y + 1 * spacing, score_text_buffer, 0);
+        debug_line((unsigned)trophy_source, 544);
+        format_text(score_text_buffer, character_format, high_scores.rank_two.initials[2]);
+        draw_text(x + 28, y + 1 * spacing, score_text_buffer, 0);
     }
-    debug_line((unsigned)source_name, 547);
-    format_text(text_buffer, score_format, high_scores.rank_two.score);
-    draw_text(x + 74, y + 1 * spacing, text_buffer, 0);
+    debug_line((unsigned)trophy_source, 547);
+    format_text(score_text_buffer, score_format, high_scores.rank_two.score);
+    draw_text(x + 74, y + 1 * spacing, score_text_buffer, 0);
     if (new_rank != 3) {
-        debug_line((unsigned)source_name, 554);
-        format_text(text_buffer, character_format, high_scores.rank_three.initials[0]);
-        draw_text(x + 0, y + 2 * spacing, text_buffer, 0);
-        debug_line((unsigned)source_name, 556);
-        format_text(text_buffer, character_format, high_scores.rank_three.initials[1]);
-        draw_text(x + 14, y + 2 * spacing, text_buffer, 0);
-        debug_line((unsigned)source_name, 558);
-        format_text(text_buffer, character_format, high_scores.rank_three.initials[2]);
-        draw_text(x + 28, y + 2 * spacing, text_buffer, 0);
+        debug_line((unsigned)trophy_source, 554);
+        format_text(score_text_buffer, character_format, high_scores.rank_three.initials[0]);
+        draw_text(x + 0, y + 2 * spacing, score_text_buffer, 0);
+        debug_line((unsigned)trophy_source, 556);
+        format_text(score_text_buffer, character_format, high_scores.rank_three.initials[1]);
+        draw_text(x + 14, y + 2 * spacing, score_text_buffer, 0);
+        debug_line((unsigned)trophy_source, 558);
+        format_text(score_text_buffer, character_format, high_scores.rank_three.initials[2]);
+        draw_text(x + 28, y + 2 * spacing, score_text_buffer, 0);
     }
-    debug_line((unsigned)source_name, 561);
-    format_text(text_buffer, score_format, high_scores.rank_three.score);
-    draw_text(x + 74, y + 2 * spacing, text_buffer, 0);
+    debug_line((unsigned)trophy_source, 561);
+    format_text(score_text_buffer, score_format, high_scores.rank_three.score);
+    draw_text(x + 74, y + 2 * spacing, score_text_buffer, 0);
     if (new_rank != 4) {
-        debug_line((unsigned)source_name, 568);
-        format_text(text_buffer, character_format, high_scores.rank_four.initials[0]);
-        draw_text(x + 0, y + 3 * spacing, text_buffer, 0);
-        debug_line((unsigned)source_name, 570);
-        format_text(text_buffer, character_format, high_scores.rank_four.initials[1]);
-        draw_text(x + 14, y + 3 * spacing, text_buffer, 0);
-        debug_line((unsigned)source_name, 572);
-        format_text(text_buffer, character_format, high_scores.rank_four.initials[2]);
-        draw_text(x + 28, y + 3 * spacing, text_buffer, 0);
+        debug_line((unsigned)trophy_source, 568);
+        format_text(score_text_buffer, character_format, high_scores.rank_four.initials[0]);
+        draw_text(x + 0, y + 3 * spacing, score_text_buffer, 0);
+        debug_line((unsigned)trophy_source, 570);
+        format_text(score_text_buffer, character_format, high_scores.rank_four.initials[1]);
+        draw_text(x + 14, y + 3 * spacing, score_text_buffer, 0);
+        debug_line((unsigned)trophy_source, 572);
+        format_text(score_text_buffer, character_format, high_scores.rank_four.initials[2]);
+        draw_text(x + 28, y + 3 * spacing, score_text_buffer, 0);
     }
-    debug_line((unsigned)source_name, 575);
-    format_text(text_buffer, score_format, high_scores.rank_four.score);
-    draw_text(x + 74, y + 3 * spacing, text_buffer, 0);
+    debug_line((unsigned)trophy_source, 575);
+    format_text(score_text_buffer, score_format, high_scores.rank_four.score);
+    draw_text(x + 74, y + 3 * spacing, score_text_buffer, 0);
     if (new_rank != 5) {
-        debug_line((unsigned)source_name, 582);
-        format_text(text_buffer, character_format, high_scores.rank_five.initials[0]);
-        draw_text(x + 0, y + 4 * spacing, text_buffer, 0);
-        debug_line((unsigned)source_name, 584);
-        format_text(text_buffer, character_format, high_scores.rank_five.initials[1]);
-        draw_text(x + 14, y + 4 * spacing, text_buffer, 0);
-        debug_line((unsigned)source_name, 586);
-        format_text(text_buffer, character_format, high_scores.rank_five.initials[2]);
-        draw_text(x + 28, y + 4 * spacing, text_buffer, 0);
+        debug_line((unsigned)trophy_source, 582);
+        format_text(score_text_buffer, character_format, high_scores.rank_five.initials[0]);
+        draw_text(x + 0, y + 4 * spacing, score_text_buffer, 0);
+        debug_line((unsigned)trophy_source, 584);
+        format_text(score_text_buffer, character_format, high_scores.rank_five.initials[1]);
+        draw_text(x + 14, y + 4 * spacing, score_text_buffer, 0);
+        debug_line((unsigned)trophy_source, 586);
+        format_text(score_text_buffer, character_format, high_scores.rank_five.initials[2]);
+        draw_text(x + 28, y + 4 * spacing, score_text_buffer, 0);
     }
-    debug_line((unsigned)source_name, 589);
-    format_text(text_buffer, score_format, high_scores.rank_five.score);
-    draw_text(x + 74, y + 4 * spacing, text_buffer, 0);
+    debug_line((unsigned)trophy_source, 589);
+    format_text(score_text_buffer, score_format, high_scores.rank_five.score);
+    draw_text(x + 74, y + 4 * spacing, score_text_buffer, 0);
     if (keys[33] || keys[1]) {
         keys[33] = 0;
         keys[1] = 0;

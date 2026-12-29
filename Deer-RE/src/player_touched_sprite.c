@@ -3,7 +3,7 @@
 #include "SOUNDTBL.H"
 #include "WEAPONS.H"
 
-extern const char trace1[],trace2[];
+extern const char gun_near_trace1[], gun_near_trace2[];
 void trace_player_index(short,const char *);
 #pragma aux trace_player_index modify exact [eax]
 void trace_sprite(struct sprite_record *,const char *);
@@ -11,8 +11,8 @@ void trace_sprite(struct sprite_record *,const char *);
 int player_touched_sprite(struct sprite_record *s, short player)
 {
     int dx, dy;
-    trace_sprite(s, trace1);
-    trace_player_index(player, trace2);
+    trace_sprite(s, gun_near_trace1);
+    trace_player_index(player, gun_near_trace2);
     if (sounds[2].count)
         return 1;
     if (sounds[4].count)

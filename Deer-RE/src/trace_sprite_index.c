@@ -1,5 +1,5 @@
 /* Restored from the original Deer RDH.EXE instructions; see docs/RDH.md. */
-extern const char error_text[];
+extern const char sprite_index_error[];
 void print_notice(const char *);
 #pragma aux print_notice modify exact [eax]
 void game_exit(const char *);
@@ -9,6 +9,6 @@ void trace_sprite_index(short,const char *);
 void trace_sprite_index(short index,const char *text) {
     if(index<0 || index>=4096) {
         print_notice(text);
-        game_exit(error_text);
+        game_exit(sprite_index_error);
     }
 }

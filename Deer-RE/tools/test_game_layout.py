@@ -1150,9 +1150,6 @@ class GameLinkTests(TestCase):
         hunt = ("random_initialized ambient_sound last_ambient_clock last_step_sprite "
                 "sound_list0 sound_list1 sound_list2 sound_list3 hunt_key_step "
                 "hunt_pause hunt_request hunt_request_value").split()
-        scores = ("hit_count summary_tile count_5635 count_4945 high_scores current_5635 "
-                  "current_4945 current_6658 current_4260 current_score new_rank rank_cursor "
-                  "initials rank_clock").split()
         scope = ("water_wave water_phase water_count scope_prepared scope_width scope_height "
                  "scope_offset view_width view_height").split()
         for unit, address, size, names, offsets in (
@@ -1185,7 +1182,6 @@ class GameLinkTests(TestCase):
                 ("packet_defaults", 0xA9E30, 16,
                  ["inlastpacket", "timeoutcount", "resendagaincount", "bakpacketplc"], [0, 4, 8, 12]),
                 ("hunt_defaults", 0xAA258, 168, hunt, [0, 4, 8, 12, 16, 50, 86, 122, 152, 156, 160, 164]),
-                ("score_state", 0xAA300, 144, scores, [0, 4, 8, 12, 16, *range(108, 144, 4)]),
                 ("scope_state", 0xAA394, 40, scope, [0, *range(8, 40, 4)])):
             with self.subTest(unit=unit):
                 symbols = [(1, offset, "_" + name) for name, offset in zip(names, offsets)]
@@ -1211,6 +1207,98 @@ class GameLinkTests(TestCase):
                 for change in (dict(data=bytes(size - 1)), dict(initialized=b"\1" * (size - 1) + b"\0")):
                     with patch.dict(part, change), self.assertRaisesRegex(ValueError, "storage"):
                         control.game_state_span(unit, compiled)
+
+    def test_trophy_buffer_pointer_follows_the_packed_score_table(self):
+        names = ("hit_count summary_tile count_5635 count_4945 high_scores current_5635 "
+                 "current_4945 current_6658 current_4260 current_score new_rank rank_cursor "
+                 "initials rank_clock score_text_buffer").split()
+        offsets = [0, 4, 8, 12, 16, *range(108, 148, 4)]
+        labels = [(4, offset, "_" + name) for name, offset in zip(names, offsets)]
+        part = dict(name="_DATA", cls="DATA", data=bytes(148), initialized=b"\1" * 148)
+        fix = Fixup(4, 144, 4, 9, False, (1, 2), (2, 1), 0)
+
+        def resolve(fields=(fix,), target="_score_scratch"):
+            compiled = (b"", fields, [None, target], [None] * 4 + [part], labels)
+            return control.game_state_span("score_state", compiled)
+
+        self.assertEqual(resolve(), ("score_state", 0xAA300, bytes(144) + struct.pack("<I", 0x435C),
+                                     {0xAA390: (7, 0, 3, 0x435C)}))
+        for stem in ("edit_score_initials", "show_hunt_summary"):
+            self.assertEqual(control.C_SYMBOL_BINDINGS[stem]["_score_text_buffer"], (3, 0xA390))
+        self.assertEqual(control.C_SYMBOL_BINDINGS["read_setup"]["_text_buffer"], (3, 0x8BCC0))
+        for fields in ((), (fix, fix)):
+            with self.assertRaisesRegex(ValueError, "score pointer"):
+                resolve(fields)
+        with self.assertRaisesRegex(ValueError, "score pointer"):
+            resolve(target="_text_buffer")
+        for change in (dict(offset=140), dict(displacement=1), dict(target=(0, 4)), dict(relative=True),
+                       dict(frame=(1, 1)), dict(segment=1), dict(width=2), dict(location=1)):
+            with self.assertRaisesRegex(ValueError, "score relocation"):
+                resolve([replace(fix, **change)])
+        with patch.dict(part, {"data": bytes(147) + b"\1"}), self.assertRaisesRegex(ValueError, "score pointer"):
+            resolve()
+        with patch.dict(part, {"initialized": b"\1" * 147 + b"\0"}), self.assertRaisesRegex(ValueError, "storage"):
+            resolve()
+        labels[-1] = (4, 140, "_score_text_buffer")
+        with self.assertRaisesRegex(ValueError, "symbols"):
+            resolve()
+
+    def test_hunt_text_labels_keep_separate_addresses(self):
+        # Equal strings for the three weapons are separate globals. Log and
+        # trophy callers also used to give different source files one name.
+        for stem, symbol, offset in (
+                ("print_notice", "_hunt_log_source", 0x3DB4),
+                ("trace_sector", "_sector_pointer_error", 0x3F34),
+                ("ambient_loop", "_ambient_index_error", 0x4070),
+                ("show_hunt_summary", "_trophy_source", 0x44B8),
+                ("fire_hunt_shotgun", "_shotgun_cstat_error", 0x46CC),
+                ("fire_hunt_rifle", "_rifle_cstat_error", 0x47F4),
+                ("fire_hunt_pistol", "_pistol_cstat_error", 0x494C),
+                ("hit_range_target", "_target_hit_sector_error", 0x4ECC),
+                ("cd_error_handler", "_cd_failure_exit", 0x5260)):
+            self.assertEqual(control.C_SYMBOL_BINDINGS[stem][symbol], (3, offset))
+        cursor = 0xA3DB4
+        for tag, size, count in (("HLOGTXT", 672, 29), ("HSNDTXT", 776, 32), ("TROPTXT", 672, 28),
+                                 ("HACTTXT", 1664, 56), ("HWLDTXT", 768, 29), ("HSTSTXT", 804, 29)):
+            unit = game.STATE_UNITS[tag]
+            self.assertEqual(control.GAME_STATE_LAYOUTS[unit], (cursor, size, count))
+            start = cursor - 0xA0000
+            labels = {(4, pos - start, name) for imports in control.C_SYMBOL_BINDINGS.values()
+                      for name, (obj, pos) in imports.items() if obj == 3 and start <= pos < start + size}
+            if tag == "TROPTXT":
+                labels.add((4, 0, "_score_scratch"))
+            self.assertEqual(len(labels), count)
+            self.assertTrue(all(offset % 4 == 0 for _, offset, _ in labels))
+            part = dict(name="_DATA", cls="DATA", data=bytes(size), initialized=b"\1" * size)
+            publics = sorted(labels)
+            compiled = (b"", [], [None], [None] * 4 + [part], publics)
+            self.assertEqual(control.game_state_span(unit, compiled), (unit, cursor, bytes(size), {}))
+            publics[0], publics[1] = (4, publics[0][1], publics[1][2]), (4, publics[1][1], publics[0][2])
+            with self.assertRaisesRegex(ValueError, "symbols"):
+                control.game_state_span(unit, compiled)
+            cursor += size
+        self.assertEqual(cursor, 0xA52A0)
+
+    def test_hunt_bss_reserves_twenty_hits_and_three_ceiling_arrays(self):
+        layout = control.BSS_UNITS["hunt_bss"]
+        self.assertEqual(layout["_log_file"], (0x218094, 4))
+        self.assertEqual(layout["_hits"], (0x2180E0, 400))
+        for stem in ("has_trophy_hit", "record_trophy_hit", "reset_trophy_scores"):
+            self.assertEqual(control.C_SYMBOL_BINDINGS[stem]["_hits"], (3, 0x2180E0))
+        for weapon, pos in (("shotgun", 0x21B290), ("rifle", 0x21C2A0), ("pistol", 0x21D2B0)):
+            symbol = "_" + weapon + "_saved_ceiling"
+            self.assertEqual(layout[symbol], (pos, 4096))
+            self.assertEqual(control.C_SYMBOL_BINDINGS["fire_hunt_" + weapon][symbol], (3, pos))
+        part = dict(name="_BSS", cls="BSS", data=bytes(12692), initialized=bytes(12692))
+        labels = [(5, 0, "_log_file"), (5, 4, "_hits"), (5, 404, "_shotgun_saved_ceiling"),
+                  (5, 4500, "_rifle_saved_ceiling"), (5, 8596, "_pistol_saved_ceiling")]
+        compiled = (b"", [], [None], [None] * 5 + [part], labels)
+        self.assertEqual(control.game_bss_size(compiled, "hunt_bss"), 12692)
+        with patch.dict(layout, {"_hits": (0x218094, 400)}), self.assertRaisesRegex(ValueError, "reservation"):
+            control.game_bss_size(compiled, "hunt_bss")
+        labels[-1] = (5, 8592, "_pistol_saved_ceiling")
+        with self.assertRaisesRegex(ValueError, "offset"):
+            control.game_bss_size(compiled, "hunt_bss")
 
     def test_weapon_frames_and_ammo_share_the_packed_state(self):
         # Four dwords precede each weapon's optional first-use flag and frames.

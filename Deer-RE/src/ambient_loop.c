@@ -4,7 +4,7 @@
 
 extern short view_player;
 extern int ambient_sound;
-extern const char trace1[],notice_text[];
+extern const char ambient_poll_trace[], ambient_index_error[];
 void trace_player_index(short,const char *);
 #pragma aux trace_player_index modify exact [eax]
 int sprite_sound(unsigned short,short);
@@ -15,10 +15,10 @@ unsigned short ambient_number_bx(unsigned short);
 #pragma aux ambient_number_bx = parm nomemory [bx] value [bx] modify exact [];
 void ambient_loop(void)
 {
-    trace_player_index(view_player, trace1);
+    trace_player_index(view_player, ambient_poll_trace);
     if (ambient_sound) {
         if (ambient_sound < 0 || ambient_sound > 500)
-            print_notice(notice_text);
+            print_notice(ambient_index_error);
         else if (!sounds[ambient_sound].count)
             sprite_sound(ambient_number_bx((unsigned short)ambient_sound),
                          sprite_index_ax(players[view_player].i));
