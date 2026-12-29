@@ -219,10 +219,12 @@ contents, map ownership and all 256 vectors. Every instruction outside
 a symbolic operand must match exactly. Resolve each field and relative
 target in the linked layout and independently in every original placement.
 Check record width in each layout, including writes across a page boundary.
-A full fixup buffer can move a later group of WLINK records ahead of an
-earlier group on the same page. Require the exact page directory and all
-physical records with multiplicity. The original image still requires
-every byte, including the original loader record order.
+For this response file, contributions arrive in address order per object.
+Follow [EPB's WLINK rule](https://github.com/fgsfds/EPB-RE/blob/eb83600202bd6a9c99fa7612c89fa515a4d26bc1/tools/le.py)
+on each page. Fill 512-byte blocks with whole seven- or nine-byte records.
+Emit the newest block first and preserve the order inside each block.
+Require the exact page directory and physical record sequence in the
+trial. Check every original image independently, including loader order.
 See `native/linked.json` for the WLINK offsets and resolved operands.
 Exclude the exit harness, extra restore paths, BSS, gaps, unplaced companions
 and additional aliases of a single public. Keep the exact build until every

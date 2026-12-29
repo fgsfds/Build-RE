@@ -248,16 +248,27 @@ class NativeEngine(unittest.TestCase):
             with self.assertRaises(ValueError):
                 native.loader_records(bad, 4100, 0x20000)
 
-    def test_record_order_does_not_change_the_target_or_page(self):
+    def test_reordered_records_are_rejected_even_within_a_page(self):
         one = bytes.fromhex("07000200020300")
         two = bytes.fromhex("07001000020300")
         three = bytes.fromhex("07002000020500")
         header = pack("<III", 0, 14, 21)
         expected = native.loader_records([(2, 3), (16, 3), (4128, 5)], 4200, 6)
-        native.check_loader_records(header + two + one + three, expected, 2)
-        for bad in (two + two + three, one + three + two, one + two, two + three + one):
+        native.check_loader_records(header + one + two + three, expected, 2)
+        for bad in (two + one + three, two + two + three, one + three + two, one + two, two + three + one):
             with self.assertRaises(ValueError):
                 native.check_loader_records(header + bad, expected, 2)
+
+    def test_wlink_prepends_whole_blocks_and_restarts_on_the_next_page(self):
+        # 68 narrow and four wide writes exactly fill the first block.
+        fields = [(4*i, i if i < 68 or i >= 72 else 65536+i) for i in range(148)]
+        fields.append((4094, 19))
+        records = [pack("<BBhB", 7, 16 if t > 65535 else 0, s, 2) +
+                   t.to_bytes(4 if t > 65535 else 2, "little") for s, t in fields]
+        expected = (pack("<III", 0, 1051, 1058) +
+                    b"".join(records[145:] + records[72:145] + records[:72]) +
+                    pack("<BBhBH", 7, 0, -2, 2, 19))
+        self.assertEqual(native.loader_records(fields, 4100, 70000), expected)
 
     def test_wall_conditional_and_fallback_returns_share_one_native_target(self):
         fragment = omf.EngineExitFragment(*omf.ENGINE_MODULES["drag_point"])

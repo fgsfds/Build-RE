@@ -4,35 +4,60 @@ from hashlib import sha256
 from struct import pack
 
 from omf_leaf import (GF1_SHARED, NOTE_FIELD_TEMPLATE, VOICE_CALLBACK_EXPORTS, VOICE_CALLBACK_SLOTS, VOICE_INIT_BINDINGS,
+                      VOICE_STARTUP_BINDINGS, VOICE_STARTUP_TEMPLATE,
                       Mixed32Binding, Mixed32Fragment, Rel32Fragment,
-                      named_record, read_legacy_flat_records)
+                      flat_records, named_record, read_legacy_flat_records)
 
 
 # Initialized state is emitted before either module's BSS. The DMA table
 # shares its parent with the saved vectors and MIDI tables in both builds.
 GF_DATA = {
-    "_lot7p_voice_ports": 0, "_lot7p_voice_status_port": 2, "_lot7p_timer_control": 4, "_lot7p_timer_data": 6,
+    "_lot7p_voice_ports": 0, "_lot7p_mixer_port": 0, "_lot7p_voice_status_port": 2,
+    "_lot7p_timer_control": 4, "_lot7p_timer_data": 6, "_lot7p_irq_dma_port": 8, "_lot7p_control_port": 10,
     "_lot7p_midi_status_port": 12, "_lot7p_midi_data_port": 14, "_lot7p_voice_page_port": 16,
     "_lot7p_voice_select_port": 18, "_lot7p_voice_address_port": 20, "_lot7p_voice_data_port": 22,
-    "_lot7p_voice_value_port": 24, "_lot7p_voice_busy": 28, "_lot7p_dma_page_bytes": 32,
-    "_lot7p_voice_init_data": 820, "_lot7p_timer_init_data": 821, "_lot7p_voice_interrupt_depth": 824,
-    "_lot7p_voice_callback_words": 828, "_lot7p_gf1_rates": 872, "_lot7p_voice_state": 876,
-    "_lot7p_gf1_log_table": 940, "_lot7p_gf1_scale_table": 988, "_lot7p_midi_service_depth": 1500,
+    "_lot7p_voice_value_port": 24, "_lot7p_voice_index_bytes": 26, "_lot7p_voice_interrupt_depth": 36,
+    "_lot7p_voice_callback_words": 40, "_lot7p_gf1_rates": 84, "_lot7p_voice_state": 88,
+    "_lot7p_voice_startup_state": 152, "_lot7p_voice_busy": 152,
+    "_lot7p_irq_latch": 156, "_lot7p_dma_page_bytes": 172,
+    "_lot7p_voice_startup_active": 960, "_lot7p_timer_init_data": 961, "_lot7p_voice_init_data": 962,
+    "_lot7p_gf1_log_table": 964, "_lot7p_gf1_scale_table": 1012, "_lot7p_midi_service_depth": 1524,
 }
 GF_BSS = {
     "_lot7p_voice_records": 0, "_lot7p_dma_voice": 7072,
     "_lot7p_voice_runtime_flag_0": 7074, "_lot7p_voice_runtime_flag_1": 7075,
     "_lot7p_voice_count": 7076, "_lot7p_voice_pending_flags": 7078, "_lot7p_voice_critical_depth": 7080,
     "_lot7p_voice_transfer": 7084, "_lot7p_voice_dma_state": 7100, "_lot7p_voice_slots": 7104,
-    "_lot7p_active_voices": 7488, "_lot7p_voice_dma": 7492, "_lot7p_voice_selector_first": 7526,
-    "_lot7p_voice_selector_second": 7527, "_lot7p_midi_irq": 7528, "_lot7p_gf1_irq": 7529,
+    "_lot7p_active_voices": 7488, "_lot7p_voice_dma": 7492, "_lot7p_mixer_mask": 7526,
+    "_lot7p_voice_selector_first": 7527, "_lot7p_voice_selector_second": 7528,
+    "_lot7p_midi_irq": 7529, "_lot7p_gf1_irq": 7530,
     "_lot7p_voice_io_state": 7532, "_lot7p_adlib_control": 7532, "_lot7p_timer_mask": 7536,
     "_lot7p_note_voices": 7540, "_lot7p_layer_voices": 8596, "_lot7p_note_status": 8852,
     "_lot7p_note_channels": 8980, "_lot7p_gf1_synth_volume": 9556, "_lot7p_vibrato_voice_count": 9560,
 }
-GF_STORED, GF_ZERO = 1504, 9564
-GF_DATA_CUT = 1012   # WASM starts another LEDATA after six frequencies.
+GF_STORED, GF_ZERO = 1528, 9564
+GF_DATA_CUT = 1012   # WASM starts another LEDATA at the frequency table.
 TABLE_SHA256 = "904efa13f318574af13730498c834dddfff916cdd46d4e2a4a01bba8ab1f78af"
+
+
+INIT_ENTRIES = ("lot7p_voice_support_35cbc_", "lot7p_gf1_voice_init_", "lot7p_gf1_timer_init_")
+INIT_TABLE = "_lot7p_gf1_startup_tail"
+INIT_SIZE = 6 * len(INIT_ENTRIES)
+
+
+def initializer_records():
+    """The three zero-priority entries are in _DATA. Each imports one CODE public."""
+    body = [(0x8c, b"".join(named_record(name) + b"\0" for name in INIT_ENTRIES)),
+            (0xa1, b"\4" + bytes(4 + INIT_SIZE)),
+            (0x9d, bytes.fromhex("e402160201 e408160202 e40e160203")),
+            (0x91, b"\1\4" + named_record(INIT_TABLE) + bytes(5))]
+    return flat_records(0, 0x29, (b"C:\\LEAF.C",), body, data_size=INIT_SIZE)
+
+
+def startup_table(base, targets):
+    initial = b"".join(pack("<BBI", 0, 0, targets[name]) for name in INIT_ENTRIES)
+    links = tuple((base + 6 * i + 2, targets[name]) for i, name in enumerate(INIT_ENTRIES))
+    return initial, links
 
 
 def state_symbols(data, bss):
@@ -66,11 +91,14 @@ def initial_state(blob):
             raise ValueError("Displaced or truncated GF1 DATA")
         data += record[3:]
     ports = (544, 550, 552, 553, 555, 559, 800, 801, 802, 803, 804, 805, 807)
-    if (data[:32] != pack("<14HI", *ports, 0, 1) or data[820:872] != bytes(52)
-            or sha256(data[32:820]).hexdigest() != TABLE_SHA256):
+    dma = bytes((0, 1, 0, 2, 0, 3, 4, 5))
+    irq = bytes((0, 0, 1, 3, 0, 2, 0, 4, 0, 0, 0, 5, 6, 0, 0, 7))
+    if (data[:84] != pack("<13H", *ports) + dma + bytes(50)
+            or data[152:172] != pack("<I", 1) + irq or data[960:964] != bytes(4)
+            or sha256(data[172:960]).hexdigest() != TABLE_SHA256):
         raise ValueError("Incorrect GF1 initial ports, flags or lookup tables")
-    check_rates(data[872:940])
-    check_pitch_tables(data[940:])
+    check_rates(data[84:152])
+    check_pitch_tables(data[964:])
     return data
 
 
@@ -153,6 +181,10 @@ def assembly_records(module):
 
 
 C_MODULES = {
+    "gfiface": {"lot7p_set_voice_interface_": 0, "lot7p_set_voice_interface_end_": 404},
+    "gfdma1": {"lot7p_voice_configure_first_": 0, "lot7p_voice_configure_first_end_": 36},
+    "gfdma2": {"lot7p_voice_configure_second_": 0, "lot7p_voice_configure_second_end_": 40},
+    "gfdinit": {"lot7p_voice_support_35cbc_": 0, "lot7p_voice_startup_end_": 96},
     "gfvcalc": {"lot7p_calculate_vibrato_": 0, "lot7p_calculate_vibrato_end_": 360},
     "gfvib": {"lot7p_do_note_vibrato_": 16, "lot7p_do_note_vibrato_end_": 336},
     "gfbend": {"lot7p_channel_pitch_bend_": 0, "lot7p_channel_pitch_bend_end_": 212},
@@ -241,12 +273,17 @@ def check_companions(code, targets):
     # Check padding and trailing helpers before excluding them from coverage.
     filler = targets["lot7p_reset_voice_critical_state_"] + 19
     # The older installer and callback companions return zero. The others only restore EBP.
-    tails = [targets[public] for module, exports in C_MODULES.items() if module not in ("gfinit", "gfflags")
+    startup = targets["lot7p_voice_startup_end_"]
+    if code[startup-4:startup] != bytes.fromhex("8d442000"):
+        raise ValueError("Incorrect DMA initializer alignment")
+    zero_modules = {"gfinit", "gfflags", "gfdma1", "gfdma2", "gfdinit"}
+    tails = [targets[public] for module, exports in C_MODULES.items() if module not in zero_modules
              for public in exports if public.endswith(("_end_", "_tail_"))]
     word = targets["lot7p_word_read_end_"]
     if code[word-3:word+3] != bytes.fromhex("8d400031c0c3"):
         raise ValueError("Incorrect GF1 word read alignment or companion")
-    for symbol in ("lot7p_voice_init_end_", "lot7p_voice_flag_end_",
+    for symbol in ("lot7p_voice_init_end_", "lot7p_voice_flag_end_", "lot7p_voice_startup_end_",
+                   "lot7p_voice_configure_first_end_", "lot7p_voice_configure_second_end_",
                    "lot7p_callback_store_end_", "lot7p_callback_other_end_"):
         zero = targets[symbol]
         if code[zero:zero+9] != bytes.fromhex("5589e531c089ec5dc3"):
@@ -255,7 +292,7 @@ def check_companions(code, targets):
         raise ValueError("Incorrect GF1 alignment or companion")
 
 
-def operands(fragment, start, state, targets):
+def operands(fragment, start, state, targets, code_fixups=None):
     result, fixups = [], []
     for binding in fragment.bindings:
         site, name = binding.offset, binding.symbol
@@ -264,6 +301,15 @@ def operands(fragment, start, state, targets):
             if name not in targets or addend or fragment.data[site-1] != 0xe8:
                 raise ValueError("Invalid GF1 call target")
             value = targets[name] - (start + site + 4)
+        elif name == "lot7p_voice_startup_callback_":
+            # The pointer passed in EAX to the callback installer is an
+            # absolute CODE reference. The installer's own CALL is relative.
+            if (code_fixups is None or type(fragment) is not Mixed32Fragment or site != 61
+                    or fragment.bindings != VOICE_STARTUP_BINDINGS or fragment.data != VOICE_STARTUP_TEMPLATE
+                    or name not in targets or name in state):
+                raise ValueError("Incorrect GF1 DMA callback operand")
+            value = targets[name]
+            code_fixups.append((start + site, value))
         else:
             members = {"_lot7p_voice_slots": (0, 4), "_lot7p_voice_dma_state": (0, 1),
                        "_lot7p_voice_transfer": (0, 2, 4, 8, 12),

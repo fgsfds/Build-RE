@@ -53,7 +53,13 @@ def fixture():
         pieces.append(dict(assembly=len(assemblies),start=0,size=size,offset=start));assemblies.append(dict(source='src/game/'+source+'.asm',size=size))
     m=dict(assemblies=assemblies,images=[dict(version='unit',program='test',pieces=pieces)])
     l=SimpleNamespace(code_size=4096,code_pages=1,data_pages=1,final_page_size=4096,data_size=8192)
-    return bytes(blob),l,[[],[],[]],m,anchors
+    pieces.append(dict(assembly=len(assemblies), start=0, size=92, offset=820))
+    assemblies.append(dict(source="src/game/voice_support_35cbc.asm", size=92))
+    pieces.append(dict(assembly=len(assemblies), start=0, size=95, offset=8192-95))
+    assemblies.append(dict(source="src/game/callback_records.asm", size=96))
+    site = 8192 - 95 + 13*6 + 2
+    blob[site:site+4] = (820).to_bytes(4, "little")
+    return bytes(blob), l, [[], [(site-4096, 1, 820, 4)], []], m, anchors
 class VoiceStartupPlacementTests(unittest.TestCase):
     def call(self,b,l,p,m,a):
         with patch('qualify_c.TARGETS',{('unit','test'):hashlib.sha256(b).hexdigest()}),patch('qualify_c.parse',return_value=(l,p,0)),patch('qualify_c.voice_initializer_targets',return_value={'STATE_32FC':152}),patch('qualify_c.music_note_record_base',return_value=5000),patch('qualify_c.VOICE_STARTUP_CODE_ANCHORS',{('unit','test'):a}):
@@ -73,6 +79,23 @@ class VoiceStartupPlacementTests(unittest.TestCase):
         with self.assertRaises(ValueError):self.call(b,l,p,bad,a)
         bad=copy.copy(l);bad.code_size=500
         with self.assertRaises(ValueError):self.call(b,bad,p,m,a)
+    def test_dma_startup_uses_complete_entry_with_priority_zero(self):
+        blob, layout, pages, manifest, anchors = fixture()
+        record = len(blob) - 95 + 13*6
+        for site in range(record, record+6):
+            bad = bytearray(blob)
+            bad[site] ^= 1
+            with self.assertRaises(ValueError):
+                self.call(bytes(bad), layout, pages, manifest, anchors)
+        for fixups in ([], [(record+2-4096, 2, 820, 4)], [(record+2-4096, 1, 820, 2)]):
+            with self.assertRaises(ValueError):
+                self.call(blob, layout, [[], fixups, []], manifest, anchors)
+        for name, value in (("offset", 821), ("start", 1), ("size", 91)):
+            changed = copy.deepcopy(manifest)
+            changed["images"][0]["pieces"][4][name] = value
+            with self.assertRaises(ValueError):
+                self.call(blob, layout, pages, changed, anchors)
+
     def test_every_intersecting_data_and_bss_loader_write_rejected(self):
         b,l,p,m,a=fixture()
         for start,size in [(4096+1148,1),(4096+264,4),(4096+5621,1),(4096+5622,1)]:

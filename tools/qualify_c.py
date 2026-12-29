@@ -3308,6 +3308,8 @@ def voice_startup_targets(blob,manifest,version,name):
         targets[aliases[source]]=start
     if set(targets)!=set(('STATE_36EC','STATE_336C','STATE_F5DA9','STATE_F5DAA',*aliases.values())):
         raise ValueError('Incomplete startup CODE roles')
+    begin = complete_placement(images[0], manifest, "src/game/voice_support_35cbc.asm", 92) - data_at
+    startup_callback(blob, pages, layout, data_at, images[0], manifest, 13, 0, begin)
     return targets
 
 

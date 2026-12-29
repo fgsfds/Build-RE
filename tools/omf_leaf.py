@@ -7052,7 +7052,7 @@ def named_record(value):
     return bytes([len(raw)]) + raw
 
 
-def flat_records(code_size, attributes, sources, body, *, bss_size=0, bss_attributes=0xa9, const_size=0):
+def flat_records(code_size, attributes, sources, body, *, bss_size=0, bss_attributes=0xa9, const_size=0, data_size=0):
     """A BSS size of None omits the segment. Zero keeps the empty segment."""
     bss = [] if bss_size is None else [
         (0x96, bytes.fromhex("045f425353")),
@@ -7073,7 +7073,7 @@ def flat_records(code_size, attributes, sources, body, *, bss_size=0, bss_attrib
             (0x96, bytes.fromhex("06434f4e535432")),
             (0x99, bytes.fromhex("a900000000090301")),
             (0x96, bytes.fromhex("055f44415441")),
-            (0x99, bytes.fromhex("a9000000000a0301")),
+            (0x99, b"\xa9" + data_size.to_bytes(4, "little") + b"\x0a\3\1"),
             *bss,
             (0x9a, bytes.fromhex("06ff02ff03ff04ff05" if bss else "06ff02ff03ff04")),
             (0x9a, bytes.fromhex("05")),
@@ -7681,7 +7681,8 @@ def voice_config_first_record_shape():
         (0x8c,bytes.fromhex('185f6c6f7437705f766f6963655f696e6465785f6279746573001e6c6f7437705f636f6e6669677572655f766f6963655f6368616e6e656c5f00')),
         (0xa1,bytes.fromhex('01000000005589e55280b800000000007504b003eb0b89c231c0e80000000030c08d65fc5a5dc38bc05589e531c089ec5dc3')),
         (0x9d,bytes.fromhex('e406160201a416160202')),
-        (0x91,bytes.fromhex('02011c6c6f7437705f766f6963655f636f6e6669677572655f66697273745f00000000001a6c6f7437705f766f6963655f636f6e6669677572655f656e645f2400000000')),
+        (0x91, b"\x02\x01" + named_record("lot7p_voice_configure_first_") + bytes(5) +
+         named_record("lot7p_voice_configure_first_end_") + bytes((36, 0, 0, 0, 0))),
         (0x88,bytes.fromhex('809f6d61746833383772')),
         (0x88,bytes.fromhex('809f656d75333837')),
         (0x8a,bytes.fromhex('00')),
@@ -7716,7 +7717,8 @@ def voice_config_second_record_shape():
         (0x8c,bytes.fromhex('185f6c6f7437705f766f6963655f696e6465785f6279746573001e6c6f7437705f636f6e6669677572655f766f6963655f6368616e6e656c5f00')),
         (0xa1,bytes.fromhex('01000000005589e55280b800000000007504b003eb0e89c2b801000000e80000000030c08d65fc5a5dc38d40005589e531c089ec5dc3')),
         (0x9d,bytes.fromhex('e406160201a419160202')),
-        (0x91,bytes.fromhex('02011d6c6f7437705f766f6963655f636f6e6669677572655f7365636f6e645f00000000001a6c6f7437705f766f6963655f636f6e6669677572655f656e645f2800000000')),
+        (0x91, b"\x02\x01" + named_record("lot7p_voice_configure_second_") + bytes(5) +
+         named_record("lot7p_voice_configure_second_end_") + bytes((40, 0, 0, 0, 0))),
         (0x88,bytes.fromhex('809f6d61746833383772')),
         (0x88,bytes.fromhex('809f656d75333837')),
         (0x8a,bytes.fromhex('00')),

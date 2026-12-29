@@ -13,4 +13,4 @@ unsigned char lot7p_voice_configure_first(unsigned index)
     lot7p_configure_voice_channel(0,lot7p_voice_index_late(index));
     return 0;
 }
-int lot7p_voice_configure_end(void){return 0;}
+int lot7p_voice_configure_first_end(void) { return 0; }

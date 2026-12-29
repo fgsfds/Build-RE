@@ -10,6 +10,7 @@ import native_gf1 as gf1
 from build_c import REPLACEMENTS, extract_compiled, template_bytes
 from build_native import UNITS
 from omf_leaf import (MidiTracksFragment, VibratoFragment, VoiceResetFragment, VoiceIncrementFragment, VoiceFlagFragment,
+                      VoiceConfigFirstFragment, VoiceConfigSecondFragment,
                       GF1_DETECT, GF1_MODULES, SUPPORT_EXPORTS, MATH_EXPORTS, MathFragment,
                       INTEGER_WRAPPER_PUBLIC, INTEGER_WRAPPER_SIGNED_PUBLIC, INTEGER_WRAPPER_SIGNED_OFFSET,
                       check_decimal_returns, check_heap_module, check_x87_member,
@@ -221,7 +222,8 @@ def io_initial(base):
 
 
 # The last, empty paragraph-aligned vector BSS fixes the class alignment.
-BSS_START = (IO_BASE + len(io_initial(0)) + 15) & ~15
+GF_BOOT_BASE = IO_BASE + len(io_initial(0))
+BSS_START = (GF_BOOT_BASE + gf1.INIT_SIZE + 15) & ~15
 HEAP_STATE = {**HEAP_DATA, **{k: BSS_START + v for k, v in HEAP_BSS.items()}}
 GF_STATE = gf1.state_symbols(len(HEAP_INITIAL), BSS_START + 8)
 RT_ZERO = BSS_START + 8 + gf1.GF_ZERO
@@ -304,16 +306,16 @@ def heap_operands(fragment, start, targets):
     return tuple(operands), writes
 
 
-def loader_records(fixups, code_size, state_size, stored=0, data_fixups=(), code_fixups=()):
+def loader_records(fixups, code_size, state_size, stored=0, data_fixups=(), code_fixups=(), data_code_fixups=()):
     """Validate the source and destination object independently for every LE write."""
     if not 0 <= stored <= state_size:
         raise ValueError("Native DATA exceeds its object")
     code_pages = (code_size + 4095) // 4096
-    pages = [bytearray() for _ in range(code_pages + (stored + 4095) // 4096)]
+    pages = [[] for _ in range(code_pages + (stored + 4095) // 4096)]
     # Most CODE fields address DATA. The two interrupt table addresses
     # and protected-mode callback addresses point back into CODE.
     text = [(s, 2, t) for s, t in fixups] + [(s, 1, t) for s, t in code_fixups]
-    data = [(s, 2, t) for s, t in data_fixups]
+    data = [(s, 2, t) for s, t in data_fixups] + [(s, 1, t) for s, t in data_code_fixups]
     for entries, limit, first in ((text, code_size, 0), (data, stored, code_pages)):
         last = -4
         for site, obj, target in sorted(entries):
@@ -323,43 +325,36 @@ def loader_records(fixups, code_size, state_size, stored=0, data_fixups=(), code
             last = site
             wide = target >= 0x10000
             for page in range(site // 4096, (site + 3) // 4096 + 1):
-                record = pages[first + page]
-                record.extend(pack("<BBhB", 7, 16 if wide else 0, site - 4096 * page, obj))
-                record.extend(target.to_bytes(4 if wide else 2, "little"))
+                field = pack("<BBhB", 7, 16 if wide else 0, site - 4096 * page, obj)
+                pages[first + page].append(field + target.to_bytes(4 if wide else 2, "little"))
+    # In this response file the CODE and DATA contributions each arrive
+    # in address order. WLINK prepends a new 512-byte block when the next
+    # complete record would overflow. Within a block it preserves order.
     offsets, data = bytearray(4), bytearray()
     for records in pages:
-        data.extend(records)
+        blocks = [bytearray()]
+        for record in records:
+            if len(blocks[-1]) + len(record) > 512:
+                blocks.append(bytearray())
+            blocks[-1].extend(record)
+        for block in reversed(blocks):
+            data.extend(block)
         offsets.extend(pack("<I", len(data)))
     return offsets + data
 
 
 def check_loader_records(actual, expected, count):
-    """A full WLINK fixup buffer can put later writes first on the same page.
-    Require the exact directory and every complete record, including multiplicity.
-    """
+    """Match the complete directory and the physical order of every page."""
     size = (count + 1) * 4
-    if len(actual) != len(expected) or actual[:size] != expected[:size]:
+    if len(actual) != len(expected) or len(actual) < size or actual[:size] != expected[:size]:
         raise ValueError("Incorrect native fixup directory")
-
-    def page_records(data, start, end):
-        records = []
-        while start < end:
-            if start + 7 > end or data[start] != 7 or data[start+1] not in (0, 16):
-                raise ValueError("Invalid native fixup class or record length")
-            stop = start + (9 if data[start+1] else 7)
-            if stop > end:
-                raise ValueError("Truncated native fixup")
-            records.append(data[start:stop])
-            start = stop
-        return sorted(records)
-
     for page in range(count):
         begin, end = unpack_from("<II", expected, 4 * page)
-        if page_records(actual, size+begin, size+end) != page_records(expected, size+begin, size+end):
-            raise ValueError(f"Changed native loader write on page {page+1}")
+        if actual[size+begin:size+end] != expected[size+begin:size+end]:
+            raise ValueError(f"Changed native loader write or order on page {page+1}")
 
 
-def trial_code(blob, fixups=(), state_size=0, initial=b"", data_fixups=(), code_fixups=()):
+def trial_code(blob, fixups=(), state_size=0, initial=b"", data_fixups=(), code_fixups=(), data_code_fixups=()):
     """Verify the WLINK code pages, zero-fill objects and every loader record."""
     if blob[:2] != b"MZ" or len(blob) < 64:
         raise ValueError("Missing native trial MZ header")
@@ -392,7 +387,11 @@ def trial_code(blob, fixups=(), state_size=0, initial=b"", data_fixups=(), code_
                    state_size, state_at, 0x2043, code_pages + 1, data_pages, 0,
                    4096, stack_at, 0x2043, count + 1, 0, 0)
     table, pages, records = [base + field(i) for i in (0x40, 0x48, 0x68)]
-    expected = loader_records(fixups, size, state_size, len(stored), data_fixups, code_fixups)
+    # WLINK elides the high zero bytes of the last startup pointer. They
+    # belong to the initialized image and are present after zero-fill.
+    if (len(initial) + 4095) // 4096 != data_pages:
+        raise ValueError("Missing initialized DATA page")
+    expected = loader_records(fixups, size, state_size, len(initial), data_fixups, code_fixups, data_code_fixups)
     imports = records + len(expected)
     if (blob[table:pages] != objects or not pages + count * 4 <= records < imports < at
             or blob[pages:pages+4*count] != b"".join(pack(">I", i << 8) for i in range(1, count+1))
@@ -415,7 +414,7 @@ def linked_symbols(text):
                 raise ValueError("Duplicate WLINK module")
             result[name] = {}
         elif public:
-            if not result or public[3] in names or public[1] != ("0002" if name in ("engstate", "hpstate", "gfstate", "rtstate", "iostate") else "0001"):
+            if not result or public[3] in names or public[1] != ("0002" if name in ("engstate", "gfboots", "hpstate", "gfstate", "rtstate", "iostate") else "0001"):
                 raise ValueError("Unowned, misplaced or duplicate WLINK public")
             result[name][public[3]] = int(public[2], 16)
             names.add(public[3])
@@ -734,7 +733,7 @@ def gf1_port_transfers(fragment, start, symbols):
 
 RELOCATABLE = (EngineFragment, EngineExitFragment, Rel32Fragment, Abs32Fragment, Mixed32Fragment, MathFragment,
                VoiceResetFragment, VoiceIncrementFragment, VoiceFlagFragment, VibratoFragment,
-               MidiTracksFragment)
+               MidiTracksFragment, VoiceConfigFirstFragment, VoiceConfigSecondFragment)
 
 
 @dataclass(frozen=True)
@@ -880,7 +879,11 @@ def verify(directory, compiled):
     check_legacy_flat_records(io_object, io_records, ())
     if symbols["iostate"] != IO_STATE:
         raise ValueError("Incorrect file table or stream ownership")
+    check_legacy_flat_records((directory / "GFBOOTS.OBJ").read_bytes(), gf1.initializer_records())
+    if symbols["gfboots"] != {gf1.INIT_TABLE: GF_BOOT_BASE}:
+        raise ValueError("Incorrect GF1 startup table ownership or offset")
     gf_targets = gf1.code_symbols(symbols)
+    startup, startup_links = gf1.startup_table(GF_BOOT_BASE, gf_targets)
     heap_targets = heap_symbols(symbols)
     state_size = (ENGINE_BASE + sum(STATE.values()) + 15) & ~15
     code = (directory / "TRIAL.EXE").read_bytes()
@@ -959,7 +962,7 @@ def verify(directory, compiled):
         else:
             claim(source, begin, fresh)
     for name, stem in modules.items():
-        if name == "engstate":
+        if name in ("engstate", "gfboots"):
             continue
         entries = {s: e for s, e in REPLACEMENTS.items()
                    if e["source"] == f"src/c/{stem}.c" and Path(s).stem == ALIASES.get(stem, Path(s).stem)}
@@ -1004,7 +1007,7 @@ def verify(directory, compiled):
                         raise ValueError("Displaced GF1 phase table or entry")
                     start -= 16
                     code_fixups.extend((start + site, start + delta) for site, delta in fresh.internal_targets)
-                operands, writes = gf1.operands(fresh, start, GF_STATE, gf_targets)
+                operands, writes = gf1.operands(fresh, start, GF_STATE, gf_targets, code_fixups)
                 fixups.extend(writes)
             elif stem == "audio_list":
                 first = symbols[name].get("lot7p_list_insert_")
@@ -1038,9 +1041,9 @@ def verify(directory, compiled):
                 raise ValueError(f"Unverified WLINK operands in {source}")
             claim(source, start, template_bytes(fresh), operands)
 
-    initial = HEAP_INITIAL + gf_initial + RT_INITIAL + io_initial(IO_BASE)
+    initial = HEAP_INITIAL + gf_initial + RT_INITIAL + io_initial(IO_BASE) + startup
     links = HEAP_LINKS + tuple((IO_BASE + site, IO_BASE + target) for site, target in IO_LINKS)
-    text = trial_code(code, fixups, state_size, initial, links, code_fixups)
+    text = trial_code(code, fixups, state_size, initial, links, code_fixups, startup_links)
     if len(text) != max(occupied) + 1:
         raise ValueError("Unexpected trailing native CODE outside the last heap entry")
     if text[:7] != bytes.fromhex("b8004c0000cd21"):

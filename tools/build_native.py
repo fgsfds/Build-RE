@@ -80,7 +80,7 @@ UNITS = {
         "animreg": "animation_register", "animstep": "animation_advance",
         "crcinit": "init_packet_checksum", "sprites": "sprite_lists",
         "drag": "drag_point", "sectinp": "sector_and_input",
-        "artcache": "tile_cache", "engstate": "engine_state",
+        "artcache": "tile_cache", "engstate": "engine_state", "gfboots": "gf1_initializers",
         "angle": "angle_and_sqrt", "pltext": "draw_planar_text", "screen": "screen_text_and_projection",
         "vgaline": "draw_vga_line", "mapgrid": "draw_map_grid", "keys": "keyboard_axes",
         "vgamodes": "vga_modes", "remap": "remap_palette", "effect": "setup_effect_palette",
@@ -94,6 +94,7 @@ UNITS = {
     "w95-frame": ("-3r -mf -s -ot -or -of+", {
         "half": "voice_support_35a80", "midi": "music_operation_316c4",
         "vecget": "runtime_vector_get", "tmroff": "music_operation_320a8",
+        "gfdma1": "voice_support_35c70", "gfdma2": "voice_support_35c94",
         "gfinit": "initialize_voice_callbacks", "gfidle": "voice_is_idle",
         "gfslots9": "gf1_callbacks", "gfflags": "voice_operation_30140",
         "gfpatch": "music_operation_33940",
@@ -101,9 +102,11 @@ UNITS = {
         "callback": "set_voice_callback", "altcb": "set_voice_callback_alternate",
     }),
     "w95-frame4": ("-4r -mf -s -ot -or -of+", {
+        "gfdinit": "voice_support_35cbc",
         "gfread": "voice_read", "gfwrite": "voice_write", "gfprio": "add_voice_priority",
     }),
     "w105-gf1": ("-5r -mf -s -of+ -otexan", {
+        "gfiface": "set_voice_interface",
         "gf1detct": "gf1_detect_card", "gf1pack": "make_physical_address",
         "gfdma": "gf1_dma", "gfstop": "stop_voice_dma", "gfpic": "acknowledge_pic",
         "gfxsetup": "start_dram_transfer", "gfxnext": "voice_startup_callback",
@@ -134,7 +137,7 @@ UNITS = {
 }
 HEADERS = ("sigtostr.h", "utostr.h", "heapreg.h", "dpmireg.h", "dosheap.h", "dosregs.h", "doswrite.h", "floatfmt.h", "fmtstate.h", "formatcb.h", "scanctx.h", "maptypes.h", "animlist.h",
            "artio.h", "dsp.h", "gameaud.h", "mapio.h", "netnodes.h", "vectors.h",
-           "stream.h", "strglob.h", "engtabs.h", "palettes.h", "sprlist.h", "tileart.h", "voiceio.h", "voiceirq.h", "gfslots.h", "gf1irq.h", "gf1xfer.h", "gf1card.h", "gfvoice.h", "gf1note.h")
+           "stream.h", "strglob.h", "engtabs.h", "palettes.h", "sprlist.h", "tileart.h", "voiceio.h", "voiceirq.h", "gfslots.h", "gf1irq.h", "gf1xfer.h", "gf1card.h", "gf1drv.h", "gfvoice.h", "gf1note.h")
 ASSEMBLY = {
     "dosgtime": ("get_dos_date", "get_dos_time"),
     "idigits": ("_lot7p_integer_digits",), "ldigits": ("_lot7p_long_digits",),

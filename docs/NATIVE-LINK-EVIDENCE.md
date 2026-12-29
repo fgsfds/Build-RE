@@ -42,9 +42,10 @@ The native heap uses [hpstate.asm](../src/conventional/hpstate.asm).
 The head and anchor name one pointer. The sentinel's previous pointer
 also names the last free block. Verify that all three initial links target
 the sentinel and that its previous and next links stay inside the
-40-byte record. WLINK places 68 bytes of heap DATA before the 1,504 bytes
-from [gfstate.asm](../src/conventional/gfstate.asm). The interrupt depth
-and 11 callback dwords occupy offsets 824 through 871 within GF1 DATA.
+40-byte record. WLINK places 68 bytes of heap DATA before the 1,528 bytes
+from [gfstate.asm](../src/conventional/gfstate.asm). Within GF1 DATA the
+13 port words precede the DMA latch bytes at +26. The interrupt depth
+and 11 callback dwords occupy offsets 36 through 83.
 The next 68 bytes hold 14 zero words, the integer rates `617400 / n`
 for 14 through 32 voices and a zero alignment word. Check the table
 against both frequency routines and the waveform update. Rate index 2
@@ -89,8 +90,8 @@ and the extra node slot in the engine BSS.
 
 Heap, GF1, argument and file BSS occupy 8, 9,564, 12 and 4 bytes in that
 order. The framed vector wrapper contributes an empty paragraph-aligned
-BSS segment. WLINK starts BSS at 2,512, immediately after DATA. Engine
-arrays follow at 12,100. The timer wrapper uses the same instructions
+BSS segment. The three packed startup records end at 2,554. WLINK places
+BSS at 2,560 after six alignment bytes. Engine arrays follow at 12,148. The timer wrapper uses the same instructions
 and calls a distinct GF1 public. Verify CODE padding separately
 from stored DATA and project loader writes relative to each object.
 
@@ -297,7 +298,7 @@ After the voice rates, verify 12 rounded Q10 semitone ratios and 127
 truncated millihertz frequencies relative to A440. Note 127 is zero.
 Interpolation at 127 also reads the MIDI service depth at +512 from
 the start of the scale. Check its five references in the MIDI handler.
-WASM splits GF1 DATA at offset 1,012, after six frequencies.
+WASM splits GF1 DATA at offset 1,012, before the first frequency.
 
 In CODE, the vibrato tick starts 16
 bytes after the four phase destinations begin. Check those four loader
@@ -314,6 +315,22 @@ before the GF1 semaphore increment and the alignment companions listed
 in `native_gf1.py`. The AdLib control byte shares the low byte of the
 voice I/O state. Both GF1 timers use the selector at offset 168 in
 [gf1_callbacks.c](../src/c/gf1_callbacks.c).
+
+Check the eight DMA and sixteen IRQ latch bytes, including zero for
+unavailable selections. Compare the [EPB DMA table](https://github.com/fgsfds/EPB-RE/blob/58ae6627978beb381eb5af1d331b94f3ad3a3a25/src/audio/globals.c).
+The C byte views allow a full zero-extended index. The compact link
+preserves the hardware ranges. Bytes beyond those ranges can belong to
+different neighboring fields. The DMA busy flag at +152 is also the
+startup result. The IRQ selectors start at +156 and page ports at +172.
+
+The [EPB startup entries](https://github.com/fgsfds/EPB-RE/blob/eb83600202bd6a9c99fa7612c89fa515a4d26bc1/src/audio/gfentry.inc)
+give the six-byte layout. Check entries 13–15 of Lot7P's zero-based
+table against the DMA, voice and timer initializers. Each has a zero flag,
+priority zero and one CODE address. In the trial, verify the three OMF
+fixups and DATA-to-CODE loader writes at 2,538, 2,544 and 2,550. The
+loader supplies the final pointer's two high zero bytes. Check the
+absolute callback at DMA startup +61 separately from the relative call
+at +66. Exclude the table and alignment helpers from instruction credit.
 
 The seven callback installers compile together with 9.5b. Verify the
 two CODE records split at 174, the six entries in the first PUBDEF and
