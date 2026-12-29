@@ -1,0 +1,45 @@
+name: Build and verify Lot7P
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Lot7P-RE/**'
+      - '.github/workflows/lot7p.yml'
+      - '*.py'
+      - '*.md'
+      - '.gitattributes'
+      - '.gitignore'
+  pull_request:
+    paths:
+      - 'Lot7P-RE/**'
+      - '.github/workflows/lot7p.yml'
+      - '*.py'
+      - '*.md'
+      - '.gitattributes'
+      - '.gitignore'
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: Lot7P-RE
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: Lot7P-RE
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check restoration index
+        run: python ../progress.py --check
+      - name: Run assembly tests and verify five files
+        run: |
+          $env:LOT7P_TEST_NASM = (Resolve-Path tools/inputs/nasm/nasm.exe).Path
+          python -B -m unittest discover -s tests
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -B tools/build_game.py work/out --nasm $env:LOT7P_TEST_NASM

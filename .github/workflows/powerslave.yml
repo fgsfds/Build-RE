@@ -2,7 +2,22 @@ name: Build and verify PowerSlave / Exhumed
 
 on:
   push:
-    branches: ['**']
+    branches: [main]
+    paths:
+      - 'PowerSlave-RE/**'
+      - '.github/workflows/powerslave.yml'
+      - '*.py'
+      - '*.md'
+      - '.gitattributes'
+      - '.gitignore'
+  pull_request:
+    paths:
+      - 'PowerSlave-RE/**'
+      - '.github/workflows/powerslave.yml'
+      - '*.py'
+      - '*.md'
+      - '.gitattributes'
+      - '.gitignore'
   workflow_dispatch:
     inputs:
       full_rebuild:
@@ -13,6 +28,9 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: PowerSlave-RE
 jobs:
   verify-source:
     runs-on: windows-2022
@@ -21,9 +39,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          sparse-checkout: PowerSlave-RE
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Check restoration index
+        run: python ../progress.py --check
+      - name: Build all three images from source
+        run: python -B tools/build_source_only.py --out work/source-only
       - name: Assemble and verify reconstructed spans for all three releases
         run: python -B tools/verify_source.py
       - name: Check symbolic module relocation validation
@@ -39,6 +62,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          sparse-checkout: PowerSlave-RE
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -48,7 +72,7 @@ jobs:
           repository: fgsfds/dos-build-exe-archive
           ref: 3e80a423c6048ced9f042f59ec1fd99a2ac90809
           token: ${{ secrets.DOS_ARCHIVE_READ_TOKEN }}
-          path: reference/dos-build-exe-archive
+          path: PowerSlave-RE/reference/dos-build-exe-archive
           persist-credentials: false
           sparse-checkout: binaries/powerslave-exhumed
       - name: Verify all three complete DOS executables

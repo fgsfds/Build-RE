@@ -22,17 +22,24 @@ shared `75.EXE` launcher build entirely from tracked source.
 
 ## Build
 
+For the full Windows check, put each compiler and its companion files
+under the corresponding local directory in this project. Use
+`work/watcom105/binw`, `work/watcom901/binw` and `work/watcom95b/binw`.
+Each directory must contain wcc386.exe. Place DOSBox Staging and its DLLs in
+work/dosbox-staging. See [pinned tools](docs/TOOLCHAIN-RECOVERY.md).
+The Windows [NASM 3.02 license](tools/inputs/nasm/LICENSE) accompanies the assembler.
+
 Requires Python 3.10+ and NASM. Assembly mode needs no original binaries:
 
 ```text
-python tools/build_game.py work/out --nasm <nasm>
+python tools/build_game.py work/out --nasm tools/inputs/nasm/nasm.exe
 ```
 
 For C mode, also supply the pinned Watcom 10.5, 9.01 and 9.5b tools and DOSBox
 Staging 0.83.1. Each compiler must be named `wcc386.exe` under `binw`:
 
 ```text
-python tools/build_game.py work/out --nasm <nasm> --wcc386 <watcom105>/binw/wcc386.exe --wcc386-901 <watcom901>/binw/wcc386.exe --wcc386-95b <watcom95b>/binw/wcc386.exe --dosbox <dosbox>
+python tools/build_game.py work/out --nasm tools/inputs/nasm/nasm.exe --wcc386 <watcom105>/binw/wcc386.exe --wcc386-901 <watcom901>/binw/wcc386.exe --wcc386-95b <watcom95b>/binw/wcc386.exe --dosbox <dosbox>
 ```
 
 The builder checks tool identities and every complete output hash, then writes
@@ -44,7 +51,7 @@ no silent assembly fallback. See [tool recovery](docs/TOOLCHAIN-RECOVERY.md).
 The reference directory must contain `retail-1.00` and `patched-1994-11-04`:
 
 ```text
-python tools/verify.py <references> --nasm <nasm>
+python tools/verify.py <references> --nasm tools/inputs/nasm/nasm.exe
 python -m unittest discover -s tests
 ```
 

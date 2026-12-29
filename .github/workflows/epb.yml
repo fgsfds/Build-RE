@@ -2,12 +2,30 @@ name: Build and verify EPB
 
 on:
   push:
-    branches: ['**']
+    branches: [main]
+    paths:
+      - 'EPB-RE/**'
+      - '.github/workflows/epb.yml'
+      - '*.py'
+      - '*.md'
+      - '.gitattributes'
+      - '.gitignore'
+  pull_request:
+    paths:
+      - 'EPB-RE/**'
+      - '.github/workflows/epb.yml'
+      - '*.py'
+      - '*.md'
+      - '.gitattributes'
+      - '.gitignore'
   workflow_dispatch:
 
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: EPB-RE
 jobs:
   build:
     runs-on: windows-2022
@@ -18,9 +36,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          sparse-checkout: EPB-RE
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Check restoration index
+        run: python ../progress.py --check
       - name: Test tooling and verify both GAME.EXE versions
         run: python tools/restore.py validate --full
       - name: Check README progress against the verified builds

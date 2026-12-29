@@ -1,9 +1,10 @@
-"""Follow one public main push without blocking the next research batch."""
+"""Follow one Build-RE main push without blocking the next research batch."""
 import argparse
 import json
+import os
 import re
 import time
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 
 def select_run(runs, sha):
@@ -15,12 +16,16 @@ def select_run(runs, sha):
 def watch(sha, timeout=1800):
     if not re.fullmatch('[0-9a-f]{40}', sha):
         raise ValueError('Supply the full pushed commit SHA')
-    url = ('https://api.github.com/repos/fgsfds/Fate-RE/actions/workflows/build.yml/runs'
+    repo = os.getenv("GITHUB_REPOSITORY", "fgsfds/Build-RE")
+    url = (f'https://api.github.com/repos/{repo}/actions/workflows/fate.yml/runs'
            f'?event=push&branch=main&head_sha={sha}')
+    request = Request(url)
+    if token := os.getenv("GITHUB_TOKEN"):
+        request.add_header("Authorization", "Bearer " + token)
     deadline = time.monotonic() + timeout
     previous = None
     while time.monotonic() < deadline:
-        with urlopen(url, timeout=30) as stream:
+        with urlopen(request, timeout=30) as stream:
             run = select_run(json.load(stream)['workflow_runs'], sha)
         state = (run['status'], run['conclusion'], run['html_url']) if run else ('pending',)
         if state != previous:

@@ -2,12 +2,30 @@ name: Build and verify Deer
 
 on:
   push:
-    branches: ['**']
+    branches: [main]
+    paths:
+      - 'Deer-RE/**'
+      - '.github/workflows/deer.yml'
+      - '*.py'
+      - '*.md'
+      - '.gitattributes'
+      - '.gitignore'
+  pull_request:
+    paths:
+      - 'Deer-RE/**'
+      - '.github/workflows/deer.yml'
+      - '*.py'
+      - '*.md'
+      - '.gitattributes'
+      - '.gitignore'
   workflow_dispatch:
 
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: Deer-RE
 jobs:
   build:
     runs-on: windows-2022
@@ -16,9 +34,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          sparse-checkout: Deer-RE
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Check restoration index
+        run: python ../progress.py --check
       - name: Test restoration tools
         run: python -m unittest discover -s tools -p "test_*.py"
       - name: Build and verify

@@ -42,10 +42,21 @@ def main():
         run("tools/restore.py", "validate", "--full")
         run("tools/restoration_coverage.py", "--check")
     elif game == "Fate":
-        run("tools/verify_ci_build.py", "--jobs", "4", "--full")
+        from time import time_ns
+        options = []
+        if (project / "work/ci-build").exists():
+            options = ["--build", f"work/verify-{time_ns()}"]
+        run("tools/verify_ci_build.py", "--jobs", "4", "--full", *options)
     elif game == "Lot7P":
-        nasm = project / "work/nasm/nasm.exe"
+        nasm = project / "tools/inputs/nasm/nasm.exe"
         env["LOT7P_TEST_NASM"] = str(nasm.resolve(strict=True))
+        for key, tool in {
+            "WCC386": "watcom105/binw/wcc386.exe",
+            "WCC386_901": "watcom901/binw/wcc386.exe",
+            "WCC386_95B": "watcom95b/binw/wcc386.exe",
+            "DOSBOX": "dosbox-staging/dosbox.exe",
+        }.items():
+            env["LOT7P_TEST_" + key] = str((project / "work" / tool).resolve(strict=True))
         tests("tests")
         run("tools/build_game.py", "work/out", "--nasm", str(nasm),
             "--wcc386", "work/watcom105/binw/wcc386.exe",
@@ -64,4 +75,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

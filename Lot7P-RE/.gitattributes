@@ -5,3 +5,5 @@
 *.json text eol=lf
 # Preserve the upstream license text, including its trailing spaces.
 LICENSES/GPL-2.0.txt text eol=lf whitespace=-blank-at-eol
+/tools/inputs/nasm/LICENSE -text -whitespace
+/tools/inputs/nasm/nasm.exe binary
