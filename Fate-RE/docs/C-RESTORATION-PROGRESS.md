@@ -926,6 +926,17 @@ the [gameplay fixture](../tools/check_gameplay_update.py) runs 32 cases
 plus 128 register checks on the actual sector lookup. Both also reject
 mutations in the complete objects.
 
+The [door records](../src/fate/doorrec.h) now have a single layout across
+the board loaders, activation, gameplay and save slots. Five loops in
+the gameplay update replace jumps, and six register constraints are
+unnecessary. The [loader checks](../tools/check_board_loader.py) feed
+the live records into the activation dispatcher. They cover all 26
+table rows with guards, slot zero, registration 31, the rejected 32nd
+entry, signed center calculations after wraparound and saved active
+flags. Initial setup preserves the active word. A fresh destination
+clears it, and a modified map keeps the saved tables. The instruction
+and fixup inventories are unchanged.
+
 [Mouse scaling](../src/fate/mouse_scale.c) uses one compound assignment
 per axis. Watcom 10.0a and 10.5 generate all 61 bytes, including the
 eight x87 bytes previously supplied inline. The [test](../tools/check_mouse_scale.py)

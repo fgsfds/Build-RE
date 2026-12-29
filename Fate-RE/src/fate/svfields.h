@@ -7,11 +7,12 @@
 #include "syncin.h"
 #include "sprtmpl.h"
 
+/* Keep record types here and the array declarations in file order below.
+ * Watcom uses declaration order when laying out the host's uninitialized data. */
+#include "doorrec.h"
+
 /* Fixed GAMEDATA records. The extents are the serialized array lengths,
  * even when the active player, sprite or level count is smaller. */
-typedef struct { short id, active; } SavedDoor;
-typedef struct { long x, y; } SavedCenter;
-typedef struct { short left, middle, right; } SavedIcons;
 typedef struct { short sprite; unsigned short target; } SavedTrigger;
 
 /* Player positions, view, movement and controls. */
@@ -62,10 +63,8 @@ extern volatile long totalclock;
 extern long actor_clock, randomseed, last_sequence_clock, ticks_per_step, last_step_clock;
 extern unsigned long last_tick, save_state_287e74, loop_last_tick, last_frame_tick;
 extern char board_filename[80], level_names[27][20];
-extern short level_sector_count[26];
-extern SavedDoor level_sector_ids[26][32];
-extern SavedCenter level_sector_x[26][32];
-extern SavedIcons level_left_icon[26];
+#include "doorreg.h"
+extern LevelIcons level_left_icon[26];
 extern short left_icon, middle_icon, right_icon;
 extern short activation_sprite_count, activation_sprite_index[16];
 extern unsigned char activation_counter[16], modified_levels[26];

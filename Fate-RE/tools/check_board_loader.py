@@ -11,6 +11,7 @@ from check_start_hook import DS, image
 from check_compiled_runs import check_runs, instructions, targets
 from verify_c_leaf import DATA_OFFSETS, FUNCTION_ADDRESSES
 import board_loader
+import check_sector_activation as activation
 from board_loader import ENTRY
 
 SHUTDOWN = ('uninitmultiplayers', 'shutdown_step_b', 'shutdown_step_d', 'shutdown_step_e',
@@ -28,8 +29,8 @@ def cases(initial):
         for marker in range(4):
             yield dict(marker=marker, width=(0, 320, 1023, 65535)[marker])
         yield dict(tags=(0,), chain=(0,))
-        yield dict(tags=(6,) * 31)
-        yield dict(tags=(6,) * 32, error='door')
+        yield dict(tags=(6,) * 31, board=25)
+        yield dict(tags=(6,) * 32, error='door', board=0)
         yield dict(error='missing')
         return
     yield {}
@@ -38,8 +39,8 @@ def cases(initial):
     yield dict(start=(0, 7), number=99, modified=255, marker=3)
     yield dict(number=0, start=(1, 2), modified=1, held=True, marker=0)
     yield dict(tags=(0,), chain=())
-    yield dict(tags=(6,) * 31, number=3)
-    yield dict(tags=(6,) * 32, error='door')
+    yield dict(tags=(6,) * 31, number=3, board=25)
+    yield dict(tags=(6,) * 32, error='door', board=0)
     yield dict(tags=(6,) * 32, modified=1)
     yield dict(number=8, error='default')
     yield dict(start=(5, 6), error='custom')
@@ -49,32 +50,88 @@ def d(name):
     return DS + DATA_OFFSETS['_' + name]
 
 
+# Seed every board, including unused slot zero. Adjacent rows are canaries.
+DOOR_FIELDS = (('level_sector_count', 2), ('level_sector_ids', 128), ('level_sector_x', 256))
+
+
+def door_tables(board, initial, modified, tags=()):
+    counts, ids, centers = (bytearray(b'\x5a' * (26 * stride)) for _, stride in DOOR_FIELDS)
+    doors = [i for i, tag in enumerate(tags) if tag in DOORS]
+    pack_into('<h', counts, 2 * board, 17 if modified else len(doors))
+    rows = []
+    if not modified:
+        # The 32nd registration increments the count, then reports an error
+        # before either array is touched. Initial setup preserves active.
+        for slot, sector in enumerate(doors[:31], 1):
+            active = 0x5a5a if initial else 0
+            x, y = door_center(sector)
+            pack_into('<hh', ids, board * 128 + 4 * slot, sector, active)
+            pack_into('<ii', centers, board * 256 + 8 * slot, x, y)
+            rows.append((sector, tags[sector], x, y, active))
+    return (counts, ids, centers), rows
+
+
+def door_center(i):
+    # Four signed vertices with a fractional average. At the last slot the
+    # large coordinates wrap the accumulator before the signed division.
+    return (-64, 64) if i == 30 else (-300 - 29 * i, 1100 + 17 * i)
+
+
+def check_door_tables(cpu, expected):
+    for (name, stride), data in zip(DOOR_FIELDS, expected, strict=True):
+        assert len(data) == 26 * stride
+        actual = cpu.mem_read(d(name), len(data))
+        assert actual == data, (name, next(i for i, (a, b) in enumerate(zip(actual, data)) if a != b))
+
+
+def check_activation(cpu, code, board, rows):
+    """Consume the loader's live records without rewriting any game data."""
+    cpu.mem_write(activation.ENTRY, code)
+    for slot, (sector, kind, x, y, active) in enumerate(rows, 1):
+        cpu.mem_write(STACK, pack('<I', STOP))
+        cpu.reg_write(reg.UC_X86_REG_ESP, STACK)
+        cpu.reg_write(reg.UC_X86_REG_EAX, sector)
+        cpu.emu_start(activation.ENTRY, activation.DISPATCH, count=900)
+        assert cpu.reg_read(reg.UC_X86_REG_EIP) == activation.DISPATCH
+        assert cpu.reg_read(reg.UC_X86_REG_ESP) == STACK - 80
+        frame = unpack('<14i', cpu.mem_read(STACK - 80, 56))
+        assert frame[0] == sector and frame[2:4] == (y, x)
+        assert frame[10:] == (4 * sector + 4, 4 * sector, sector + 1, slot)
+        assert cpu.reg_read(reg.UC_X86_REG_EDI) == kind
+        assert cpu.reg_read(reg.UC_X86_REG_ECX) == 115 + bool(active) + 2 * (board > 5)
+
+
 def watch_loader(cpu, hook, entry, end, blocks):
     """Keep every external callback and collect instruction coverage once per image."""
+    handles = []
+
+    def watch(*args, **kwargs):
+        handles.append(cpu.hook_add(*args, **kwargs))
+
     if not blocks:
-        cpu.hook_add(UC_HOOK_BLOCK, hook)
-        return
-    cpu.hook_add(UC_HOOK_BLOCK, hook, begin=0, end=entry - 1)
-    cpu.hook_add(UC_HOOK_BLOCK, hook, begin=end, end=0xffffffff)
+        watch(UC_HOOK_BLOCK, hook)
+        return handles
+    watch(UC_HOOK_BLOCK, hook, begin=0, end=entry - 1)
+    watch(UC_HOOK_BLOCK, hook, begin=end, end=0xffffffff)
     # The same sprite clearing loops run thousands of times. Only missing
     # instructions can extend the union of previously observed blocks.
     cursor = entry
     for lo, hi in sorted(blocks):
         if cursor < lo:
-            cpu.hook_add(UC_HOOK_CODE, hook, begin=cursor, end=lo - 1)
+            watch(UC_HOOK_CODE, hook, begin=cursor, end=lo - 1)
         cursor = max(cursor, hi)
     if cursor < end:
-        cpu.hook_add(UC_HOOK_CODE, hook, begin=cursor, end=end - 1)
+        watch(UC_HOOK_CODE, hook, begin=cursor, end=end - 1)
+    return handles
 
 
-def scenario(memory, code, names, blocks, entry, number=-1, start=(0, 0), angle=1023, modified=0,
+def scenario(memory, code, names, blocks, entry, activation_code, board=1, number=-1, start=(0, 0), angle=1023, modified=0,
              held=False, marker=0, error=None, tags=TAGS, chain=(1, 4, 0), width=320):
     initial = entry != ENTRY
     cpu = Uc(UC_ARCH_X86, UC_MODE_32)
     cpu.mem_map(0, len(memory))
     cpu.mem_write(0, memory)
     cpu.mem_write(entry, code)
-    board = 1
     custom = all(start)
     calls = []
     for address, name in names.items():
@@ -106,6 +163,8 @@ def scenario(memory, code, names, blocks, entry, number=-1, start=(0, 0), angle=
     put(d('current_board'), 'b', board)
     put(d('map_mode'), 'h', int(held))
     put(d('button_latch_disabled'), 'h', -8)
+    for name, stride in DOOR_FIELDS:
+        cpu.mem_write(d(name), b'\x5a' * (26 * stride))
     put(d('level_sector_count') + 2 * board, 'h', 0 if initial else 17)
     put(d('player_horizon'), 'I', 0x87655432)
     put(d('frame_player_height'), 'I', 0x1234abcd)
@@ -122,6 +181,8 @@ def scenario(memory, code, names, blocks, entry, number=-1, start=(0, 0), angle=
     cpu.mem_write(d('sintable'), pack('<2048h', *(
         (i * 853 + 160) % 32768 - 16384 for i in range(2048))))
 
+    z_start = -0x7ffffff0 if marker == 1 else -16384
+
     def load_board():
         # All sprite tags are cleared before load. The default board also
         # clears extra after the file populates the sprite table.
@@ -133,18 +194,22 @@ def scenario(memory, code, names, blocks, entry, number=-1, start=(0, 0), angle=
         for i, tag in enumerate(tags):
             s = d('sector') + 40 * i
             put(s, 'hhii', 4 * i, 4, -8192, 9000 - i * 888)
-            put(s + 34, 'h', tag)
+            put(s + 34, 'hH', tag, 0xab00 | (i + 1))
+            cx, cy = -300, 1100
+            if tag in DOORS:
+                cx, cy = ((0x3fffffc0, -0x3fffffc0) if i == 30 else door_center(i))
             span = 10000 if i == 0 else 200
             for j, (x, y) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))):
                 w = d('wall') + 32 * (4 * i + j)
-                put(w, 'iihhh', -300 + x * span, 1100 + y * span,
+                skew = int(tag in DOORS and j == 0)
+                put(w, 'iihhh', cx + x * span - skew, cy + y * span + 3 * skew,
                     4 * i + (j + 1) % 4, (j + 2) % 4, 0)
                 put(w + 26, 'h', 3 if tag == 12 and j == marker else int(i == j))
         cpu.mem_write(d('sprite'), bytes(4096 * 44))
         for index, pic, lo, hi in ((1, 933, 3, 16), (3, 934, 100, 1), (6, 935, 0x103, 0x10f),
                                    (8, 936, -156, 0), (15, 937, 4, 5), (4095, 938, 0, 0)):
             s = d('sprite') + 44 * index
-            put(s + 8, 'ihh', -16384, 4, pic)
+            put(s + 8, 'ihh', z_start if index == 3 else -16384, 4, pic)
             put(s + 21, 'B', 255 if index == 3 else 19)
             put(s + 38, 'hhh', lo, hi, -1)
             put(d('tilesizy') + pic * 2, 'h', 77 if pic == 934 else -16)
@@ -245,8 +310,13 @@ def scenario(memory, code, names, blocks, entry, number=-1, start=(0, 0), angle=
         calls.append(('text_mode', 3))
 
     cpu.hook_add(UC_HOOK_INTR, bios)
-    watch_loader(cpu, hook, entry, entry + len(code), blocks)
+    handles = watch_loader(cpu, hook, entry, entry + len(code), blocks)
     cpu.emu_start(entry, STOP, count=500000)
+    for handle in handles:
+        cpu.hook_del(handle)
+    loaded_tags = tags if error in (None, 'door') else ()
+    expected, rows = door_tables(board, initial, modified, loaded_tags)
+    check_door_tables(cpu, expected)
     if error == 'missing':
         assert tuple(n for n, v in calls) == ('loadboard', *SHUTDOWN, 'text_mode', 'printf', 'exit')
     elif error:
@@ -279,7 +349,8 @@ def scenario(memory, code, names, blocks, entry, number=-1, start=(0, 0), angle=
             assert cpu.mem_read(d(destination), 64) == cpu.mem_read(d(source), 4) * 16
         assert get(d('activation_sprite_count'), 'h') == 4
         assert unpack('<4h', cpu.mem_read(d('activation_sprite_index') + 2, 8)) == (3, 6, 8, 15)
-        assert get(d('sprite') + 44 * 3 + 8, 'i') == -16384 - (0 if modified else 255 * 77 * 2)
+        z = z_start - (0 if modified else 255 * 77 * 2)
+        assert get(d('sprite') + 44 * 3 + 8, 'I') == z & 0xffffffff
         assert get(d('sprite') + 44 * 3 + 12, 'h') == (4 if modified else 0x185)
         assert get(d('slime_sound_count') + 32, 'h') == 0
         if 12 in tags:
@@ -287,10 +358,12 @@ def scenario(memory, code, names, blocks, entry, number=-1, start=(0, 0), angle=
             assert get(d('drag_dy'), 'h') == (-16, -16, 16, 16)[marker]
             assert get(d('rotating_x'), 'i') == -300
             assert get(d('rotating_y'), 'i') == 1100
+        check_activation(cpu, activation_code, board, rows)
+        check_door_tables(cpu, expected)
     return calls, sha256(cpu.mem_read(DS, 0x300000)).hexdigest()
 
 
-def trace(memory, code, entry=ENTRY):
+def trace(memory, code, entry, activation_code):
     common = ('sprintf', 'loadboard', 'report_game_error', 'restore_board_actor_sprites',
               'setinterpolation', 'register_pan_sector', 'init_crush_bank', 'activate_initial_crushers')
     initial = entry != ENTRY
@@ -300,7 +373,8 @@ def trace(memory, code, entry=ENTRY):
     names = {FUNCTION_ADDRESSES[name + '_']: name for name in common + extra}
     assert set(names) == set(targets(code, entry))
     blocks = set()
-    out = [scenario(memory, code, names, blocks, entry, **case) for case in cases(initial)]
+    out = [scenario(memory, code, names, blocks, entry, activation_code, **case)
+           for case in cases(initial)]
     missed = [(hex(pc), m) for pc, _, m, _ in instructions(code, entry)
               if not any(lo <= pc < hi for lo, hi in blocks)]
     assert not missed, missed
@@ -312,13 +386,14 @@ def check(executable, build, layout=board_loader):
     initial = entry != ENTRY
     counts = (8, 763, 243, 26) if initial else (11, 775, 259, 27)
     memory = image(executable)
-    expected = trace(memory, memory[entry:entry + length], entry)
+    doors = activation.bind_images(executable, build, memory)
+    expected = trace(memory, memory[entry:entry + length], entry, doors['reference'])
     assert len(expected) == counts[0]
     placed, candidates, objects = check_runs(
         executable, memory, build, layout, counts[1:],
         extra_load=None if initial else d('rotating_sector_count'))
     for unit, code in candidates.items():
-        actual = trace(memory, code, entry)
+        actual = trace(memory, code, entry, doors['placed'])
         for i, (left, right) in enumerate(zip(expected, actual, strict=True)):
             assert left == right, (unit, i, left, right)
     print(f'PASS: {len(expected)} cases per image, all instructions, modeled calls and final data, '

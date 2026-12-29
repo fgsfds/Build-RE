@@ -240,8 +240,8 @@ def run_motion(m, kind, state):
     assert m.mem_read(speeds, 8) == pack('<ii', *next_speed)
 
 
-def check(executable, build):
-    original = image(executable)
+def bind_images(executable, build, original):
+    """Check all segments and references before executing a linked caller."""
     pointers = read_le_fixups(executable)['pointers']
     objects = {name: (build / (name + '.obj')).read_bytes() for name in PUBLICS}
     data = {name: DS + addr for name, addr in DATA_OFFSETS.items()}
@@ -272,7 +272,12 @@ def check(executable, build):
         restored.extend(loaded)
     assert count == 141 and bytes(restored) == original[ENTRY:ENTRY + LENGTH]
 
-    sources = [('reference', original[ENTRY:ENTRY + LENGTH]), ('placed', bytes(restored)), *whole.items()]
+    return {'reference': original[ENTRY:ENTRY + LENGTH], 'placed': bytes(restored), **whole}
+
+
+def check(executable, build):
+    original = image(executable)
+    sources = bind_images(executable, build, original).items()
     for unit, source in sources:
         for case in ALL_CASES + HEIGHT_CASES + PANEL_CASES:
             machine = Uc(UC_ARCH_X86, UC_MODE_32)

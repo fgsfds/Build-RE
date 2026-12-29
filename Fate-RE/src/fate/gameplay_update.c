@@ -1,18 +1,14 @@
 #include "boardids.h"
 #include "bsprite.h"
 #include "bgeom.h"
+#include "doorreg.h"
 
 /* Apply inventory overrides, advance gameplay, and carry out level transitions. */
 typedef unsigned long GameplayWord;
-#pragma pack(1)
-typedef struct { short value, active; } GameplaySectorWord;
-typedef struct { GameplayWord x, y; } GameplaySectorCoordinate;
-typedef struct { short left, middle, right; } GameplayLevelIcons;
-#pragma pack()
 
-typedef char sector_word_size[sizeof(GameplaySectorWord) == 4 ? 1 : -1];
-typedef char coordinate_size[sizeof(GameplaySectorCoordinate) == 8 ? 1 : -1];
-typedef char level_icon_stride[sizeof(GameplayLevelIcons) == 6 ? 1 : -1];
+typedef char sector_word_size[sizeof(RegisteredDoor) == 4 ? 1 : -1];
+typedef char coordinate_size[sizeof(DoorCenter) == 8 ? 1 : -1];
+typedef char level_icon_stride[sizeof(LevelIcons) == 6 ? 1 : -1];
 
 extern unsigned char inventory_override_request;
 extern short inventory_override, previous_override;
@@ -25,14 +21,11 @@ extern short saved_effect_count, saved_status_flag;
 extern volatile GameplayWord game_clock;
 extern GameplayWord last_step_clock, last_sequence_clock;
 extern short advance_clock;
-/* Each trigger has a sector and an active flag, with coordinates in a parallel table. */
-extern GameplaySectorWord level_sector_ids[][32];
-extern GameplaySectorCoordinate level_sector_x[][32];
 extern GameplayWord player_x, player_y;
 extern signed char destination_level, loaded_level;
 extern unsigned char modified_levels[];
-extern short level_sector_count[], player_sector, special_sector;
-extern GameplayLevelIcons level_icons[];
+extern short player_sector, special_sector;
+extern LevelIcons level_icons[];
 extern const char mod_extension[];
 extern short destination_entry;
 extern GameplayWord destination_x, destination_y;
@@ -107,15 +100,11 @@ void update_gameplay(void)
         previous_override = inventory_override;
         if (inventory_override != 0) {
             saved_status_right = status_right_tenths;
-            index = 1;
-            goto check_save_item;
-        save_item:
-            saved_item_enabled[slot] = item_enabled[slot];
-            saved_item_stock[slot] = item_stock[slot];
-            saved_item_alternate_stock[slot] = item_alternate_stock[slot];
-            ++index;
-        check_save_item:
-            if ((slot = gameplay_eax((short)index)) <= 8) goto save_item;
+            for (index = 1; (slot = index) <= 8; ++index) {
+                saved_item_enabled[slot] = item_enabled[slot];
+                saved_item_stock[slot] = item_stock[slot];
+                saved_item_alternate_stock[slot] = item_alternate_stock[slot];
+            }
             saved_left_icon = left_icon;
             saved_middle_icon = middle_icon;
             saved_right_icon = right_icon;
@@ -123,15 +112,11 @@ void update_gameplay(void)
             saved_status_flag = status_flag;
         } else {
             status_right_tenths = saved_status_right;
-            index = 1;
-            goto check_restore_item;
-        restore_item:
-            item_enabled[slot] = saved_item_enabled[slot];
-            item_stock[slot] = saved_item_stock[slot];
-            item_alternate_stock[slot] = saved_item_alternate_stock[slot];
-            ++index;
-        check_restore_item:
-            if ((slot = gameplay_eax((short)index)) <= 8) goto restore_item;
+            for (index = 1; (slot = index) <= 8; ++index) {
+                item_enabled[slot] = saved_item_enabled[slot];
+                item_stock[slot] = saved_item_stock[slot];
+                item_alternate_stock[slot] = saved_item_alternate_stock[slot];
+            }
             refresh_inventory();
             left_icon = saved_left_icon;
             middle_icon = saved_middle_icon;
@@ -145,14 +130,11 @@ void update_gameplay(void)
         index = 1;
         nearby = gameplay_edi(1);
         stock = gameplay_edx(250);
-        goto check_grant_item;
-    grant_item:
-        item_enabled[slot] = (short)nearby;
-        item_stock[slot] = (short)stock;
-        item_alternate_stock[slot] = (short)stock;
-        index += nearby;
-    check_grant_item:
-        if ((slot = gameplay_eax((short)index)) <= 3) goto grant_item;
+        for (; (slot = index) <= 3; index += nearby) {
+            item_enabled[slot] = (short)nearby;
+            item_stock[slot] = (short)stock;
+            item_alternate_stock[slot] = (short)stock;
+        }
         left_icon = 1;
         middle_icon = 1;
         right_icon = 1;
@@ -167,47 +149,39 @@ void update_gameplay(void)
         advance_clock = (short)gameplay_ecx(0);
     }
     check_teleport_terminals();
-    index = 1;
-    goto check_sector_count;
-check_sector_trigger:
-    column = gameplay_ecx(index);
-    sector_id = level_sector_ids[stock][sector_column(column)].value;
-    trigger_y = (GameplayWord)(long)sector_id;
-    tag = sector[(long)trigger_y].hitag;
-    tag &= 255;
-    if (gameplay_eax(tag) != 1)
-        goto advance_sector;
-    trigger_x = level_sector_x[stock][column].x;
-    trigger_y = level_sector_x[stock][column].y;
-    nearby = 0;
-    if (labs((long)(trigger_x - player_x)) < 1500 &&
-        labs((long)(trigger_y - player_y)) < 1500)
-        nearby = 1;
-    actor = 0;
-    goto check_actor_count;
-check_actor_distance:
-    if (actor_enabled[actor_index] != ACTOR_DISABLED &&
-        (column = (int)actor_board[actor_index]) == (int)current_level) {
-        sprite_index = actor_sprite_index[actor_index];
-        if (labs((long)(trigger_x - sprite[sprite_index].x)) < 1500 &&
-            labs((long)(trigger_y - sprite[sprite_index].y)) < 1500)
+    /* Refresh the board before each slot, including after activate_sector. */
+    for (index = 1; index <= level_sector_count[stock = current_level]; ++index) {
+        column = gameplay_ecx(index);
+        sector_id = level_sector_ids[stock][sector_column(column)].id;
+        /* Watcom reuses the sector number's word for the door Y coordinate. */
+        trigger_y = (GameplayWord)(long)sector_id;
+        tag = sector[(long)trigger_y].hitag;
+        tag &= 255;
+        if (gameplay_eax(tag) != 1)
+            continue;
+        trigger_x = level_sector_x[stock][column].x;
+        trigger_y = level_sector_x[stock][column].y;
+        nearby = 0;
+        if (labs((long)(trigger_x - player_x)) < 1500 &&
+            labs((long)(trigger_y - player_y)) < 1500)
             nearby = 1;
+        for (actor = 0; (actor_index = (short)actor) <= ACTOR_SLOTS - 1; ++actor) {
+            if (actor_enabled[actor_index] != ACTOR_DISABLED &&
+                (column = (int)actor_board[actor_index]) == (int)current_level) {
+                sprite_index = actor_sprite_index[actor_index];
+                if (labs((long)(trigger_x - sprite[sprite_index].x)) < 1500 &&
+                    labs((long)(trigger_y - sprite[sprite_index].y)) < 1500)
+                    nearby = 1;
+            }
+        }
+        if (gameplay_eax(nearby) == 1) {
+            if (level_sector_ids[current_level][index].active == 0)
+                activate_sector(sector_id);
+        } else {
+            if (gameplay_eax(level_sector_ids[current_level][index].active) == 1)
+                activate_sector(sector_id);
+        }
     }
-    ++actor;
-check_actor_count:
-    if ((actor_index = gameplay_eax((short)actor)) <= ACTOR_SLOTS - 1) goto check_actor_distance;
-    if (gameplay_eax(nearby) == 1) {
-        if (level_sector_ids[current_level][(short)index].active == 0)
-            activate_sector(sector_id);
-    } else {
-        if (gameplay_eax(level_sector_ids[(int)gameplay_edx((unsigned)(int)current_level)][gameplay_eax((short)index)].active) == 1)
-            activate_sector(sector_id);
-    }
-advance_sector:
-    ++index;
-check_sector_count:
-    stock = (unsigned)(int)current_level;
-    if ((short)index <= level_sector_count[stock]) goto check_sector_trigger;
     update_sector_events();
     tag = sector[player_sector].hitag;
     tag &= 0x400;

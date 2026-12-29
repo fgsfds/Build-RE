@@ -3,22 +3,9 @@
 // See ../engine/BUILDLIC.TXT for license info.
 // Door motion adapted from GAME.C operatesector, with the registered
 // centers, lock checks, active state, speeds and sounds used here.
-#pragma pack(1)
-struct door_sector {
-    short wallptr, wallnum;
-    long ceilingz, floorz;
-    char attributes[22];
-    short lotag, hitag, extra;
-};
-struct door_wall {
-    long x,y;
-    short point2;
-    char attributes[16];
-    short lotag, hitag, extra;
-};
-#pragma pack()
-extern struct door_sector sector[];
-extern struct door_wall wall[];
+#include "bgeom.h"
+#include "doorreg.h"
+
 extern long animategoal[], animatevel[];
 extern const char door_sound[];
 extern int getanimationgoal(long);
@@ -26,12 +13,7 @@ extern int setanimation(long *, long, long, long);
 extern int nextsectorneighborz(short, long, long, long);
 extern unsigned long krand(void);
 extern void play_positioned_sound(const char *, int, int, long *, long *, int);
-struct sector_slot { short id, active; };
-extern struct sector_slot level_sector_ids[][32];
 extern signed char current_board;
-extern short level_sector_count[];
-struct position { long x, y; };
-extern struct position level_sector_x[][32];
 extern short left_icon, middle_icon, right_icon;
 extern void play_sound(int sound, long x, long y, int repeat);
 extern void select_item(int);

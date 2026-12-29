@@ -379,7 +379,7 @@ floupd.obj : floupd.c floatnew.c bsprite.h bgeom.h
 telterm.obj : telterm.c terminal.h
 savboard.obj : savboard.c disboard.c bsprite.h boardids.h boardini.h
     $(CC) savboard.c $(CFLAGS) /dFATE_DOS_SHORT_NAMES /fo=$@
-gamup.obj : gamup.c bsprite.h bgeom.h boardids.h boardini.h
+gamup.obj : gamup.c bsprite.h bgeom.h boardids.h boardini.h doorreg.h doorrec.h
 # These two adjacent functions use the Watcom 486 register convention
 # without /or. Both access the same actor, tile and sprite records.
 ACTORFLAGS = /4r /s /bt=dos
@@ -462,7 +462,7 @@ sprlists.obj : sprlists.c initspr.c insert.c sprchang.c bsprite.h
 krecip.obj : krecip.c
 actstate.obj : actstate.c actstate.h acttempl.h
 svtext.obj : svtext.c svtext.h
-SVHEADERS = svfields.h syncin.h boardini.h actstate.h acttempl.h bsprite.h sprtmpl.h
+SVHEADERS = svfields.h syncin.h boardini.h actstate.h acttempl.h bsprite.h sprtmpl.h doorreg.h doorrec.h
 loadslot.obj : svgame.c svtext.h bgeom.h $(SVHEADERS)
     $(CC) svgame.c $(CFLAGS) /dLOAD_GAME /fo=$@
 saveslot.obj : svgame.c svtext.h bgeom.h $(SVHEADERS)

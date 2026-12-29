@@ -27,49 +27,12 @@ typedef short StartAngle;
 #define SLOT_INPUT
 #endif
 
-typedef unsigned long BoardWord;
-typedef struct { BoardWord x, y, z; } BoardPosition;
+#include "boardmap.h"
 
-#pragma pack(1)
-typedef struct {
-    short wallptr, wallnum;
-    long ceilingz, floorz;
-    unsigned char surfaces[22];
-    short lotag, hitag, extra;
-} Sector;
-
-typedef struct {
-    long x, y;
-    short point2, nextwall, nextsector;
-    unsigned char surface[12];
-    short lotag, hitag, extra;
-} Wall;
-
-typedef struct {
-    long x, y, z;
-    short cstat, picnum;
-    signed char shade;
-    unsigned char pal, clipdist, filler, xrepeat, yrepeat;
-    signed char xoffset, yoffset;
-    short sectnum, statnum, ang, owner, xvel, yvel, zvel, lotag, hitag, extra;
-} Sprite;
-
-typedef struct { unsigned char forward, strafe, turn; short buttons; } Input;
-#pragma pack()
-typedef char check_strides[sizeof(Sector) == 40 && sizeof(Wall) == 32 &&
-                           sizeof(Sprite) == 44 && sizeof(Input) == 5 ? 1 : -1];
-
-typedef struct { short id, active; } Door;
-typedef struct { long x, y; } Center;
-extern Door level_sector_ids[26][32];
-extern Center level_sector_x[26][32];
-extern short level_sector_count[];
-extern char error_buffer[];
 extern const char door_limit_message[], destination_map_extension[], modified_map_extension[];
 extern const char numbered_board_extension[], custom_start_missing_board[];
 extern const char default_start_missing_board[], level_names[][20];
 extern char board_filename[];
-extern signed char current_board;
 extern short trigger_count, map_mode, button_latch_disabled, held_sprite;
 extern short map_x, map_scale_or_y, player_sector[];
 extern SLOT_INPUT short player_angle[];
@@ -78,41 +41,16 @@ extern short actor_sprite_index[], sprite_actor_index[], player_sprite[];
 extern short frame_previous_sector[], frame_old_angle[], board_state_7494c[], board_state_1cf6c[];
 extern BoardWord board_state_62edc[], frame_old_x[], frame_old_y[], frame_old_z[];
 extern BoardWord frame_old_horizon[], frame_old_height[];
-extern short activation_sprite_count, board_state_7deca, activation_sprite_index[];
-extern unsigned char activation_counter[];
 extern short sintable[], connecthead, connectpoint2[];
-extern short tilesizy[], numsectors, numwalls;
-extern Sprite sprite[];
-extern Sector sector[];
-extern Wall wall[];
-extern unsigned char message_length, board_state_3d02, input_mode;
-extern long randomseed, animatecnt, numinterpolations;
-extern long input_read_index, input_frame, event_write_index, received_write_index, event_read_index;
-extern Input previous_local_input, previous_input[], frame_current_input[], current_input[];
-extern short fountain_wall[], fountain_count[], slime_sound_count[];
-extern short teleport_count, wall_pan_count, floor_pan_count, drag_count;
-extern short swing_count, rotating_sector_count, subway_count, pan_sector_count, pan_wall_count;
-extern short floor_pan_sectors[], teleport_sectors[], wall_pan_sectors[], pan_walls[];
-extern short drag_dx[], drag_dy[], drag_sectors[];
-extern long drag_min_x[], drag_min_y[], drag_max_x[], drag_max_y[], drag_z[];
-extern short rotating_sectors[], rotating_angle[];
-extern long rotating_x[], rotating_y[], rotating_wall_x[][16], rotating_wall_y[][16];
-
 extern char *strcpy(char *, const char *);
 #pragma aux strcpy parm [eax] [edx] value [eax] modify exact [eax edx];
 extern char *strcat(char *, const char *);
 #pragma aux strcat parm [eax] [edx] value [eax] modify exact [eax];
-extern int sprintf(char *, const char *, ...);
-#pragma aux sprintf parm caller [] value [eax] modify exact [eax edx];
 extern int loadboard(const char *, SLOT_INPUT BoardWord *, SLOT_INPUT BoardWord *,
                     SLOT_INPUT BoardWord *, SLOT_INPUT short *, short *);
 #pragma aux loadboard parm routine [eax] [edx] [ebx] [ecx] value [eax] modify exact [eax ebx ecx edx];
-extern void report_game_error(const char *);
-#pragma aux report_game_error parm [eax] modify exact [eax];
 extern void updatesector(BoardWord, BoardWord, short *);
 #pragma aux updatesector parm [eax] [edx] [ebx] modify exact [eax ebx edx];
-extern void restore_board_actor_sprites(void);
-#pragma aux restore_board_actor_sprites modify exact [eax];
 extern int lookup_type_index(short);
 #pragma aux lookup_type_index parm [eax] value [eax] modify exact [eax];
 extern short spawn_sprite_at_position(short, const BoardPosition *, short);
@@ -121,15 +59,6 @@ extern void set_sprite_motion(int, BoardWord, BoardWord, int, int, int, int);
 #pragma aux set_sprite_motion parm routine [eax] [edx] [ebx] [ecx] modify exact [eax ebx ecx edx];
 extern void initialize_board_entry(short);
 #pragma aux initialize_board_entry parm [eax] modify exact [eax];
-
-extern void setinterpolation(long *);
-#pragma aux setinterpolation parm [eax] modify exact [eax];
-extern void register_pan_sector(int);
-#pragma aux register_pan_sector parm [eax] modify exact [eax];
-extern void init_crush_bank(int);
-#pragma aux init_crush_bank parm [eax] modify exact [eax];
-extern void activate_initial_crushers(int);
-#pragma aux activate_initial_crushers parm [eax] modify exact [eax];
 
 /* Empty identities constrain Watcom's register allocator. */
 extern long keep_eax(long), keep_ebx(long), keep_edi(long), keep_esi(long);
@@ -324,10 +253,11 @@ mirror_check:
         case 71: case 72: case 73:
         case 81: case 82: case 83:
         case 161: case 162: case 163:
+            /* Modified maps keep their saved registrations and centers. */
             if (modified)
                 break;
             ++level_sector_count[current_board];
-            if ((long)level_sector_count[current_board] > 31) {
+            if ((long)level_sector_count[current_board] > DOOR_SLOTS - 1) {
                 sprintf(error_buffer, door_limit_message, current_board);
                 report_game_error(error_buffer);
             }
@@ -335,11 +265,12 @@ mirror_check:
             level_sector_ids[current_board][level_sector_count[current_board]].active = 0;
             first = sector[index].wallptr;
             end = first + sector[index].wallnum;
+            /* Sum as 32-bit words before signed division toward zero. */
             center_x = 0;
             center_y = 0;
             for (j = first; j < end; ++j) {
-                center_x += wall[j].x;
-                center_y += wall[j].y;
+                center_x = (long)((BoardWord)center_x + wall[j].x);
+                center_y = (long)((BoardWord)center_y + wall[j].y);
             }
 #if !defined(BOARD_PLAYERS) && !defined(BOARD_PIVOT) && !defined(BOARD_TAGS)
 #ifdef BOARD_CENTER
@@ -479,7 +410,8 @@ mirror_check:
     if (!modified) {
         for (index = 0; index < 4096; ++index) {
             if ((long)(short)(sprite[index].lotag & 255) == 100) {
-                sprite[index].z -= sprite[index].yrepeat * tilesizy[sprite[index].picnum] * 2;
+                /* Unsigned multiplication keeps the Z adjustment modulo 2^32. */
+                sprite[index].z -= sprite[index].yrepeat * tilesizy[sprite[index].picnum] * 2U;
                 sprite[index].cstat = (long)sprite[index].cstat | 0x181L;
             }
         }
