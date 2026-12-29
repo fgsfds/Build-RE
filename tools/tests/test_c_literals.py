@@ -12,6 +12,29 @@ from c_restoration import RELEASE_DEFINES, load_manifest, restored_debug
 
 
 class LiteralTests(unittest.TestCase):
+    def test_binary64_requires_verified_complete_storage_and_owner(self):
+        for release in RELEASE_DEFINES:
+            for group in literals.math_runtime_data.math_groups(release):
+                if group.selector not in (1, 2, 3):
+                    continue
+                debug = SimpleNamespace(segments=(
+                    (0, 1, 2, ((8, 1), (8, 2))),
+                    (group.origin, 3, 3, ((8, 1),)),
+                ))
+
+                def resolve(data=group.body, site=1, offset=0, base=group.origin):
+                    segment = dict(name="CONST", data=data)
+                    return literals.resolve_literal(release, debug, site, segment, offset, verified_base=base)
+
+                self.assertEqual(resolve(), group.origin)
+                for bad in (dict(site=8), dict(offset=1), dict(offset=-1), dict(data=group.body[:-1]),
+                            dict(data=group.body + b"1"), dict(data=bytes(8)), dict(base=group.origin + 1)):
+                    with self.subTest(group=group.selector, bad=bad), self.assertRaises(ValueError):
+                        resolve(**bad)
+                if group.selector == 1:
+                    with self.assertRaises(ValueError):
+                        resolve(base=None)
+
     def test_shared_keyboard_strings_have_one_site_per_address(self):
         for release in RELEASE_DEFINES:
             names = literals.keyboard_names.restored_names(release)

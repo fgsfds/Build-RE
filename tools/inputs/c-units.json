@@ -7,6 +7,7 @@
     "dosbox_staging_sha256": "c519d2bea066a11fae2c3c5baab4ec7c08db5b92200aa7dd7bc348682262e59e",
     "dosbox_sha256": "dcfd46fa521f5ce89dce3bf026056f3a1d15533f80321ee887403e30d7949f5e"
   },
+  "wcc100b_sha256": "2b6672b7cb109452a31cb7fd6bf6776f518f43466f66dc3efd8365708fd243c6",
   "units": [
     {
       "name": "random",
@@ -1696,6 +1697,156 @@
       "source": "frexp.c",
       "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
       "span": "frexp.s"
+    },
+    {
+      "name": "scale",
+      "source": "scale.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpi87 /of /oi /ol",
+      "span": {
+        "powerslave-us-retail": "scale.s",
+        "exhumed-eu-retail": "scale_eu.s",
+        "powerslave-1996-09-24-modified": "scale.s"
+      },
+      "per_release": true,
+      "verify_const2": true,
+      "compiler_profiles": {
+        "exhumed-eu-retail": "10.0b-fpd"
+      }
+    },
+    {
+      "name": "nan_inf",
+      "source": "nan_inf.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpi87",
+      "span": {
+        "powerslave-us-retail": "nan_inf.s",
+        "exhumed-eu-retail": "nan_inf_eu.s",
+        "powerslave-1996-09-24-modified": "nan_inf_early.s"
+      },
+      "per_release": true,
+      "verify_storage": true
+    },
+    {
+      "name": "floor",
+      "source": "floor.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpi87 /of",
+      "span": {
+        "powerslave-us-retail": "floor.s",
+        "exhumed-eu-retail": "floor_eu.s",
+        "powerslave-1996-09-24-modified": "floor_early.s"
+      },
+      "verify_storage": true
+    },
+    {
+      "name": "leadzero",
+      "source": "leadzero.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpi87 /of",
+      "span": {
+        "exhumed-eu-retail": "leadzero.s"
+      },
+      "verify_storage": true,
+      "verified_releases": [
+        "exhumed-eu-retail"
+      ],
+      "per_release": true
+    },
+    {
+      "name": "ftos",
+      "source": "ftos.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpi87 /of /ol",
+      "span": {
+        "powerslave-us-retail": "ftos.s",
+        "exhumed-eu-retail": "ftos_eu.s",
+        "powerslave-1996-09-24-modified": "ftos.s"
+      },
+      "per_release": true,
+      "verify_storage": true,
+      "functions": {
+        "powerslave-us-retail": [
+          "_SetMaxPrec_",
+          "DoFFormat_",
+          "AdjField_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "_SetMaxPrec_",
+          "DoFFormat_",
+          "AdjField_"
+        ]
+      }
+    },
+    {
+      "name": "cvt",
+      "source": "cvt.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpi87 /of",
+      "span": {
+        "exhumed-eu-retail": "cvt_eu.s"
+      },
+      "verified_releases": [
+        "exhumed-eu-retail"
+      ],
+      "per_release": true
+    },
+    {
+      "name": "strtod",
+      "source": "strtod.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpi87 /of /ol",
+      "span": {
+        "powerslave-us-retail": "strtod.s",
+        "powerslave-1996-09-24-modified": "strtod.s"
+      },
+      "verified_releases": [
+        "powerslave-us-retail",
+        "powerslave-1996-09-24-modified"
+      ],
+      "per_release": true
+    },
+    {
+      "name": "log87e",
+      "source": "log87e.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpi87 /of",
+      "span": {
+        "exhumed-eu-retail": "log87e.s"
+      },
+      "verified_releases": [
+        "exhumed-eu-retail"
+      ],
+      "per_release": true
+    },
+    {
+      "name": "matherr",
+      "source": "matherr.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpi87 /of",
+      "span": {
+        "exhumed-eu-retail": "matherr.s"
+      },
+      "verified_releases": [
+        "exhumed-eu-retail"
+      ],
+      "per_release": true
+    },
+    {
+      "name": "math2err",
+      "source": "math2err.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpi87 /of",
+      "span": {
+        "exhumed-eu-retail": "math2err.s"
+      },
+      "verify_storage": true,
+      "verified_releases": [
+        "exhumed-eu-retail"
+      ],
+      "per_release": true
+    },
+    {
+      "name": "_matherr",
+      "source": "_matherr.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpi87 /of",
+      "span": {
+        "exhumed-eu-retail": "_matherr.s"
+      },
+      "verified_releases": [
+        "exhumed-eu-retail"
+      ],
+      "per_release": true
     },
     {
       "name": "strerror",

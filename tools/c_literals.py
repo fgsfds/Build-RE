@@ -6,6 +6,7 @@ import crossversion_debug_data
 import diagnostics_state_data
 import file_input_data
 import keyboard_names
+import math_runtime_data
 import miles_debug_data
 import miles_protocol_data
 import plain_text_data
@@ -118,6 +119,17 @@ def resolve_literal(release, debug, code_site, segment, addend, *, verified_base
                 or module_at(debug, 3, verified_base, len(data)) != module_at(debug, 1, code_site, 1)):
             raise ValueError("Unverified CONST2 reference")
         return verified_base + addend
+    # Watcom also stores binary64 operands in CONST. Only admit an entire
+    # typed scalar after the object's storage and owner have been proved.
+    if (segment["name"] == "CONST" and verified_base is not None
+            and release in math_runtime_data.RELEASES):
+        for field in math_runtime_data.math_groups(release):
+            if field.selector not in (1, 2, 3) or field.origin != verified_base:
+                continue
+            if (addend != 0 or data != field.body or len(data) != 8
+                    or module_at(debug, 3, verified_base, len(data)) != module_at(debug, 1, code_site, 1)):
+                raise ValueError("Invalid binary64 CONST reference")
+            return verified_base
     # Watcom may leave up to three nonzero buffer bytes after a NUL when
     # aligning the next string. Never include this residue in the string.
     if (segment["name"] != "CONST" or not 0 <= addend < len(data)

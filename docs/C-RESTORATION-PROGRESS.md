@@ -9,13 +9,13 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 107,318 | 112,892 | 106,531 |
-| ASM to reconstruct | 324,454 | 323,088 | 320,082 |
+| Restored C | 108,443 | 115,367 | 107,656 |
+| ASM to reconstruct | 323,329 | 320,613 | 318,957 |
 | ASM to keep | 15,111 | 15,157 | 15,111 |
 | WMAKE / WLINK | 83,263 | 84,271 | 83,520 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **75.612% remains in assembly**
+Across all 1,339,744 instruction bytes, **75.259% remains in assembly**
 including inline code. The retained assembly total includes 815 inline bytes in
 each PowerSlave release and 861 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
@@ -63,18 +63,20 @@ builds still use the assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) lists 126 units. It checks
-124 for each PowerSlave build and all 126 for Exhumed. In all three
-releases, 78 match as whole CODE modules. The retail input modules
-and the September network module also match in full.
-Exhumed additionally matches complete `prtf`, `efgfmt`, `gtctm` and `mktime`.
+The [C verifier](../tools/c_restoration.py) lists 137 units. It checks
+129 for each PowerSlave build and 136 for Exhumed. In all three releases,
+81 match as whole CODE modules. The retail input modules, September network
+module and both PowerSlave `strtod` modules also match in full.
+Exhumed additionally matches complete `prtf`, `efgfmt`, `gtctm`, `mktime`
+and eight more [floating-point units](#floating-point-runtime). That gives
+83 / 93 / 83 whole modules in US / EU / September order.
 Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 109,085 | 445,051 | 107,318 |
-| Exhumed EU retail | 114,705 | 449,309 | 112,892 |
-| September 24 modified | 108,298 | 439,915 | 106,531 |
+| PowerSlave US retail | 110,210 | 445,051 | 108,443 |
+| Exhumed EU retail | 117,180 | 449,309 | 115,367 |
+| September 24 modified | 109,423 | 439,915 | 107,656 |
 
 The verifier counts the union of the matched spans. In each release
 952 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -160,6 +162,43 @@ Both PowerSlave builds prepare the conversion buffer, formatter state
 and fallback string in that order. Loading the state before each padding
 character also matters. The 641-byte output driver and the complete
 string writer now match. The conversion body is still partial.
+
+### Floating-point runtime
+
+The [Deer runtime](https://github.com/fgsfds/Deer-RE/tree/1a00eddddc0f5f2791ec8e26519231eec9e100ce/src/runtime)
+and its [compiler rules](https://github.com/fgsfds/Deer-RE/blob/1a00eddddc0f5f2791ec8e26519231eec9e100ce/src/conventional/runtime.mak)
+provided the starting point for the math functions. The
+[Lot7P decimal parser](https://github.com/fgsfds/Lot7P-RE/blob/98dcca6d838cbfe82de840c81af8dd7f3046e9ea/src/c/parse_floating_text.c)
+and [x87 return convention](https://github.com/fgsfds/Lot7P-RE/blob/98dcca6d838cbfe82de840c81af8dd7f3046e9ea/src/c/floating_power_stack.c)
+helped recover the input conversion and sign handling. Each entry below
+counts C instructions after the OMF code, target and fixup checks.
+
+| Source group | US | EU | September |
+| --- | ---: | ---: | ---: |
+| `scale` | 296 | 350 | 296 |
+| `nan_inf` and `floor` | 192 | 206 | 192 |
+| `strtod` | 425 | 0 | 425 |
+| `ftos` | 212 | 968 | 212 |
+| `leadzero`, `cvt` | 0 | 534 | 0 |
+| `log87e`, `matherr`, `math2err`, `_matherr` | 0 | 417 | 0 |
+| Total | 1,125 | 2,475 | 1,125 |
+
+- The PowerSlave [scaler](../src/c/scale.c) divides directly. In Exhumed
+  the [10.0b profile](RESTORATION-WORKFLOW.md#compiler-environment) checks the low bit
+  of `___chipbug` before two x87 divisions and calls `__fdiv_m64` when set.
+  Native loader references rise from nine to thirteen. All three objects
+  reproduce the 32 bytes of binary64 limits.
+- [PowerSlave input](../src/c/strtod.c) accepts D and E exponents in either
+  case and bounds the adjusted exponent at -325 and 308. Exhumed accepts
+  E/e and includes the significant digit count in range checks. Its parser
+  is still open. PowerSlave [output](../src/c/ftos.c) covers only
+  `_SetMaxPrec_`, `DoFFormat_` and `AdjField_`. Exhumed matches the whole unit.
+- Storage checks cover the infinity and NaN labels, initial precision 17
+  and the 23 math names with their pointer table. Binary64 `CONST`
+  references require the exact scalar, owning module, verified storage base
+  and zero addend. `floor` and `leadzero` each use their own -1.0.
+  [Callback handling](../src/c/_matherr.c) earns CODE credit only. Its
+  external callback storage and redirected constants remain separate.
 
 ### Integer conversion and strings
 

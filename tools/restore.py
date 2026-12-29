@@ -70,6 +70,9 @@ def brief_context(row):
         tag, macro = cr.RELEASE_DEFINES[release]
         selection = "whole" if functions is None else f"{len(functions)} functions"
         flags = f" /d{macro}" if row["unit"].get("per_release") else ""
+        compiler, extra = cr.compiler_profile(row["unit"], release)
+        if extra:
+            flags = f" {compiler} {extra}{flags}"
         parts.append(f"{tag}{flags} {span['source']} offset={span['offset']:#x} "
                      f"span={span['size']} {selection}")
     return " | ".join(parts)

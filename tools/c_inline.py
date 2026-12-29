@@ -60,6 +60,9 @@ REGISTER_ONLY = re.compile(
     r"|= parm (?:nomemory )?\[(?P<reg>e[abcd]x|esi|edi|ch|al|bl)\] value \[(?P=reg)\] modify exact \[\]"
     r"|= parm \[edx\] value \[edx\] modify exact \[edx\]"
     r"|= parm nomemory \[dl\] value \[edx\] modify exact \[\]"
+    r"|= parm nomemory \[edx\] value \[edx\] modify exact nomemory \[\]"
+    r"|= parm \[(?P<math>bx|8087)\] value \[(?P=math)\] modify exact \[\]"
+    r'|"\*"(?: parm \[eax\] \[edx\](?: value \[eax\])? modify exact \[eax edx\])?'
     r");[ \t]*$", re.M,
 )
 

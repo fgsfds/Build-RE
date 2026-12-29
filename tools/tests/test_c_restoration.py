@@ -101,6 +101,57 @@ class CRestorationTests(unittest.TestCase):
             header.write_bytes(b"int z;")
             self.assertNotEqual(key, c_restoration.unit_cache_key(unit, {}, source_dir=root))
 
+    def test_division_compiler_is_scoped_to_explicit_release_objects(self):
+        us, eu, sept = c_restoration.RELEASE_DEFINES
+        unit = dict(name="scale", per_release=True, compiler_profiles={eu: "10.0b-fpd"})
+        self.assertEqual(c_restoration.compiler_profile(unit, eu), ("wcc100b", "/fpd"))
+        for r in (us, sept):
+            self.assertEqual(c_restoration.compiler_profile(unit, r), ("wcc386", ""))
+        for invalid in (dict(per_release=False), dict(compiler_profiles={eu: "unrecognized"}),
+                        dict(compiler_profiles={"unknown": "10.0b-fpd"}),
+                        dict(verified_releases=[us], span={us: "scale.s"}), dict(compiler_profiles=[eu])):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                c_restoration.compiler_profile(dict(unit, **invalid), eu)
+
+    def test_division_compiler_rechecked_before_cache_hits(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(c_restoration, "ROOT", Path(temp)):
+            root = Path(temp)
+            path = root / "work" / "toolchain" / "wcc100b.exe"
+            path.parent.mkdir(parents=True)
+            manifest = dict(wcc100b_sha256=sha256(b"compiler").hexdigest(), compiler={})
+            with self.assertRaises(FileNotFoundError):
+                c_restoration.checked_wcc100b(manifest)
+            path.write_bytes(b"compiler")
+            self.assertEqual(c_restoration.checked_wcc100b(manifest), path)
+            eu = "exhumed-eu-retail"
+            unit = dict(name="scale", source="scale.c", per_release=True, verified_releases=[eu],
+                        span={eu: "scale_eu.s"}, compiler_profiles={eu: "10.0b-fpd"})
+            (root / "scale.c").write_text("int scale;")
+            (root / "H").mkdir()
+            (root / "H" / "malloc.h").write_bytes(b"header")
+            header = sha256(b"header").hexdigest()
+            build = root / "work" / "cached"
+            build.mkdir()
+            obj = build / "scale_e.obj"
+            obj.write_bytes(b"object")
+            pin = dict(name="Watcom C32 10.0b", wcc386_sha256=manifest["wcc100b_sha256"],
+                       headers={"malloc.h": header})
+            key = c_restoration.unit_cache_key(unit, pin, "/fpd /dRELEASE_EU", source_dir=root)
+            (build / "c-provenance.json").write_text(json.dumps({"scale_e": [key, c_restoration.digest(obj)]}))
+
+            def cached():
+                return c_restoration._compile_units([unit], build, root, None, manifest, False, root)
+
+            with (patch.object(c_restoration, "SYSTEM_HEADERS", ["malloc.h"]),
+                  patch.object(c_inline, "MALLOC_HEADER_SHA256", header),
+                  patch.object(c_restoration, "verify_toolchain", return_value=(None, None, None)),
+                  patch.object(c_restoration, "run_dosbox_batch") as runner):
+                self.assertEqual(cached(), {("scale", eu): obj})
+                path.write_bytes(b"changed")
+                with self.assertRaisesRegex(ValueError, "10.0b"):
+                    cached()
+                runner.assert_not_called()
+
     def test_manifest_loads(self):
         manifest = c_restoration.load_manifest()
         self.assertIn("compiler", manifest)
@@ -389,6 +440,11 @@ class CRestorationTests(unittest.TestCase):
                        '"strlen_" modify exact [eax]', "= parm [eax] [edx] modify exact []",
                        "= parm [ebx] [eax] value [ebx] modify exact []",
                        "= value [edi] modify exact []", "= parm [edx] modify exact []",
+                       '"*" parm [eax] [edx] value [eax] modify exact [eax edx]',
+                       '"*" parm [eax] [edx] modify exact [eax edx]',
+                       "= parm nomemory [edx] value [edx] modify exact nomemory []",
+                       "= parm [8087] value [8087] modify exact []",
+                       "= parm [bx] value [bx] modify exact []",
                        "= parm [cl] value [ecx] modify exact []",
                        "= parm [dl] value [edx] modify exact []",
                        "= parm nomemory [al] value [al] modify exact []",
@@ -404,6 +460,8 @@ class CRestorationTests(unittest.TestCase):
     def test_external_name_only_is_not_an_inline_body(self):
         alias = '#pragma aux cinema "track_";'
         self.assertFalse(c_inline.has_inline_asm(alias))
+        self.assertFalse(c_inline.has_inline_asm('#pragma aux decimal "*";'))
+        self.assertTrue(c_inline.has_inline_asm('#pragma aux decimal "*" = "fchs";'))
         for change in ('#pragma aux cinema = "nop";', '#pragma aux cinema "track_" = 0x90;',
                        alias + '\n#pragma aux extra = "ret";', alias + '\n_asm nop'):
             with self.subTest(change=change):

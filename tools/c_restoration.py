@@ -99,6 +99,29 @@ def resolve_span_name(unit, release):
     return span
 
 
+def compiler_profile(unit, release):
+    """Limit compiler changes to explicitly identified release objects."""
+    profiles = unit.get("compiler_profiles", {})
+    if (not isinstance(profiles, dict)
+            or (profiles and not unit.get("per_release"))
+            or not set(profiles) <= set(unit_releases(unit))
+            or any(v != "10.0b-fpd" for v in profiles.values())):
+        raise ValueError(f"{unit['name']}: invalid compiler profile")
+    if release in profiles:
+        return "wcc100b", "/fpd"
+    return "wcc386", ""
+
+
+def checked_wcc100b(manifest):
+    """The division compiler is needed only for members built with /fpd."""
+    path = ROOT / "work" / "toolchain" / "wcc100b.exe"
+    if not path.is_file():
+        raise FileNotFoundError(f"Provide Watcom C32 10.0b WCC386.EXE as {path}")
+    if digest(path) != manifest["wcc100b_sha256"]:
+        raise ValueError("SHA-256 mismatch for Watcom C32 10.0b")
+    return path
+
+
 def compile_targets_for_unit(unit):
     releases = unit_releases(unit)
     if unit.get("per_release"):
@@ -219,20 +242,33 @@ def _compile_units(units, build_dir, watcom_dir, dosbox_path, manifest, clean, s
     dirty = []
     stems = set()
     obj_map = {}
+    wcc100b = None
     for unit in units:
         for release, obj_stem, extra_define in compile_targets_for_unit(unit):
             if not re.fullmatch(r"[a-zA-Z0-9_-]{1,8}", obj_stem) or obj_stem.lower() in stems:
                 raise ValueError(f"Invalid or duplicate DOS object name {obj_stem!r}")
             stems.add(obj_stem.lower())
             inputs = {name: audio_random_data.SOURCE_PINS[name] for name in unit.get("published_headers", ())}
-            key = unit_cache_key(unit, pin, extra_define, source_dir=source_dir, headers=project | inputs)
+            compiler, extra_flags = compiler_profile(unit, release)
+            selected = pin
+            if compiler == "wcc100b":
+                if wcc100b is None:
+                    wcc100b = checked_wcc100b(manifest)
+                selected = dict(pin, name="Watcom C32 10.0b", wcc386_sha256=manifest["wcc100b_sha256"])
+            options = " ".join(x for x in (extra_flags, extra_define) if x)
+            key = unit_cache_key(unit, selected, options, source_dir=source_dir, headers=project | inputs)
             obj = build_dir / f"{obj_stem}.obj"
             obj_map[(unit["name"], release)] = obj
             if not obj.is_file() or prov.get(obj_stem) != [key, digest(obj)]:
-                dirty.append((unit, obj_stem, extra_define, key))
+                dirty.append((unit, obj_stem, options, key, compiler))
 
     if dirty:
         shutil.copy2(wcc, build_dir / "wcc386.exe")
+        if wcc100b is not None:
+            staged = build_dir / "wcc100b.exe"
+            shutil.copy2(wcc100b, staged)
+            if digest(staged) != manifest["wcc100b_sha256"]:
+                raise ValueError("Watcom C32 10.0b changed during staging")
         shutil.copy2(w32, build_dir / "w32run.exe")
         h_dst = build_dir / "H"
         h_dst.mkdir(exist_ok=True)
@@ -246,26 +282,28 @@ def _compile_units(units, build_dir, watcom_dir, dosbox_path, manifest, clean, s
         cmds = ["@echo off", "SET INCLUDE=C:\\H"]
         for header in sorted(source_dir.glob("*.h")):
             shutil.copy2(header, build_dir / header.name)
-        for unit, obj_stem, extra_define, _ in dirty:
+        for unit, obj_stem, options, _, compiler in dirty:
             src_file = source_dir / unit["source"]
             shutil.copy2(src_file, build_dir / unit["source"])
-            flags = f"{unit['flags']} {extra_define}".strip()
+            flags = f"{unit['flags']} {options}".strip()
             for ext in ("obj", "log", "err"):
                 (build_dir / f"{obj_stem}.{ext}").unlink(missing_ok=True)
             cmds.extend([
                 f"echo {obj_stem}>active.txt",
-                f"wcc386 {unit['source']} {flags} /fo={obj_stem}.obj > {obj_stem}.log",
+                f"{compiler} {unit['source']} {flags} /fo={obj_stem}.obj > {obj_stem}.log",
                 "if errorlevel 1 goto failed",
                 f"if not exist {obj_stem}.obj goto failed",
             ])
         cmds.extend(["echo PASS>done.txt", "goto done", ":failed", "echo FAIL>done.txt", ":done"])
         (build_dir / "compile.bat").write_text("\r\n".join(cmds) + "\r\n", encoding="ascii", newline="")
         run_dosbox_batch(dosbox, build_dir)
-        for unit, obj_stem, _, key in dirty:
+        for unit, obj_stem, _, key, compiler in dirty:
             obj = build_dir / f"{obj_stem}.obj"
             log = (build_dir / f"{obj_stem}.log").read_text(errors="replace")
+            if compiler == "wcc100b" and "Compiler  Version 10.0b" not in log:
+                raise RuntimeError(f"Wrong Watcom compiler for {obj_stem}")
             if not obj.stat().st_size or not re.search(r"\b0 errors\b", log):
-                raise RuntimeError(f"wcc386 failed for {unit['source']} ({obj_stem}):\n{log}")
+                raise RuntimeError(f"{compiler} failed for {unit['source']} ({obj_stem}):\n{log}")
             prov[obj_stem] = [key, digest(obj)]
         prov_path.write_text(json.dumps(prov, indent=2) + "\n", encoding="utf-8")
 

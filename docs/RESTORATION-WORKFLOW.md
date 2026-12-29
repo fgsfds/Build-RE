@@ -123,7 +123,16 @@ python -B "$scripts/audit_inline_assembly.py" $files
 
 The [manifest](../tools/inputs/c-units.json) pins Watcom C/C++32 10.0 GA
 (`BINB/wcc386.exe`, `BIN/w32run.exe`) and records flags per unit. Supply the
-matching `H` headers. The optional 10.0a library in the
+matching `H` headers. One additional compiler is required for the full
+C verifier and any probe including `scale`. Supply Watcom C/C++32 10.0b
+`WCC386.EXE` as `work/toolchain/wcc100b.exe` with SHA-256
+`2b6672b7cb109452a31cb7fd6bf6776f518f43466f66dc3efd8365708fd243c6`.
+It shares the pinned DOS extender. Only Exhumed's `scale_e.obj` uses this
+compiler with `/fpd` for the [division checks](C-RESTORATION-PROGRESS.md#floating-point-runtime).
+The verifier checks its hash even on cache hits. The exact assembly build
+does not require it.
+
+The optional 10.0a library in the
 [reference comparison](EXACT-BUILD.md#build-and-compare-the-full-executables)
 is a separate input.
 
