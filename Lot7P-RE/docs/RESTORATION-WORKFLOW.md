@@ -175,7 +175,7 @@ gates below decide production credit.
    neither originals nor `verify.py`/`le.py`. Require every pinned whole-file hash.
 6. Audit code/data/inline-assembly attribution, update current coverage, and prove
    the committed inputs equal the verified inputs. Sign and publish as directed
-   by [AGENTS.md](../AGENTS.md); verify the remote SHA and observe
+   by [AGENTS.md](../../AGENTS.md); verify the remote SHA and observe
    [exact-SHA CI](#publication).
 
 No prefix, equal-size object, old build, synthetic fixture or private probe grants
@@ -457,4 +457,4 @@ The last 16 bytes of `communications_interrupts` also appear as
 jump to +596. Count the PIC output at +595 once as inline assembly and
 the other 15 bytes once as compiler instructions.
 
-Follow the [documentation rules](../AGENTS.md#documentation-rules) for tracked prose.
+Follow the [documentation rules](../../AGENTS.md#documentation-rules) for tracked prose.

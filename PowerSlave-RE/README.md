@@ -4,12 +4,9 @@ Byte-identical reconstruction of the DOS versions of PowerSlave and Exhumed.
 All three executables build from tracked assembly and metadata. Playing the
 games requires the original game data.
 
-## Restoration
+[Build-RE](../README.md) · [Workflow](docs/RESTORATION-WORKFLOW.md) · Assembly snapshot `PowerSlave-RE/assembly`
 
-**100% binary match.** All 2,456,316 bytes match across the three releases.
-[`main`](https://github.com/fgsfds/PowerSlave-RE/tree/main) contains the C
-reconstruction. [`assembly`](https://github.com/fgsfds/PowerSlave-RE/tree/assembly)
-preserves the original assembly baseline.
+## Restoration
 
 <!-- code-attribution:start -->
 
@@ -23,31 +20,20 @@ preserves the original assembly baseline.
 
 <!-- code-attribution:end -->
 
-Each column uses the instruction bytes in that executable. The September 24
-column covers the modified 1996 build. Restored C matches Watcom output.
-The exact builds still use assembly for those ranges. WMAKE / WLINK measures
-native linking separately and overlaps the source categories. The
-[final historical build](docs/RESTORATION-WORKFLOW.md#historical-linking)
-must use as much readable C as possible, keep justified assembly and
-reproduce all three files without Python or precompiled code.
-
-See [instruction counts by release](docs/C-RESTORATION-PROGRESS.md#measured-coverage)
-and the [restoration workflow](docs/RESTORATION-WORKFLOW.md).
-
 ## Build
 
 Use Python 3.10 or newer. Windows builds use the bundled NASM and GNU tools.
 See [tool setup](docs/EXACT-BUILD.md) for other platforms.
 
 ```sh
-python -B tools/build_source_only.py --out out/source-only
+python -B tools/build_source_only.py --out work/source-only
 ```
 
 The [source-only builder](docs/INDEPENDENT-BUILD.md) needs no original
 executables. It checks size, CRC32 and SHA-256 for all three releases before
 writing any executable under its release directory.
 
-| Release | Output under `out/source-only/` | CRC32 |
+| Release | Output under `work/source-only/` | CRC32 |
 | --- | --- | --- |
 | PowerSlave US retail | `powerslave-us-retail/PS.EXE` | `BEBF9963` |
 | Exhumed EU retail | `exhumed-eu-retail/EX.EXE` | `08B4E9A2` |

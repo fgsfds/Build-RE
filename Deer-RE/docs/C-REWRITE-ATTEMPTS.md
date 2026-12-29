@@ -3,7 +3,7 @@
 This retry index records reusable findings and unresolved constraints.
 Source and [verifier metadata](../tools/verify_control.py) define current flags,
 bindings and guards; scratch paths refer to ignored local evidence. Follow the
-[documentation rules](../AGENTS.md#documentation-rules) and keep current coverage
+[documentation rules](../../AGENTS.md#documentation-rules) and keep current coverage
 and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
 
 ## Reusable compiler and verifier findings

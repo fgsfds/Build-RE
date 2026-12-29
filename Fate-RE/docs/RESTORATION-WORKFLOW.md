@@ -603,7 +603,7 @@ the first data write and a shared return.
 - `validation.json`: completed exact/full scope; check freshness before reuse.
 - `engine.bat`: complete compiler plan, even after a focused probe.
 
-Follow the [project instructions](../AGENTS.md) when saving findings.
+Follow the [project instructions](../../AGENTS.md) when saving findings.
 
 ## Reusing compiler fragments
 

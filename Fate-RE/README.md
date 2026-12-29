@@ -4,12 +4,9 @@ Reconstruction of the October 18, 1996 DOS demo of Fate.
 
 AI performed the entire restoration. The original game and engine are the work of their credited authors.
 
-## Restoration
+[Build-RE](../README.md) · [Workflow](docs/RESTORATION-WORKFLOW.md) · Assembly snapshot `Fate-RE/assembly`
 
-**100% binary match.** The rebuilt DOS executable matches all 741,347 bytes
-of the demo, including 23,359 LE relocation records. Source recovery continues
-on `main`. The table shows each measure as a share of the demo's CODE segment.
-The source figures use the **Default (10.5)** build.
+## Restoration
 
 <!-- code-attribution:start -->
 
@@ -204,17 +201,6 @@ for commands, verification results and the [relocation count](experiments/conven
 
 </details>
 <!-- code-attribution:end -->
-
-The `assembly` branch preserves the earlier assembly reconstruction.
-
-## Project goals
-
-Recover as much readable C as the original ABI and bytes allow. Keep
-justified assembly. All three exact build profiles use **0% precompiled library CODE**.
-The custom packer and recovered DOS stub still need replacement. The
-[final WMAKE/WLINK build](docs/HISTORICAL-LINKING.md#default-build-acceptance)
-must build all code from source without Python, emit LE relocations natively
-and pass independent byte and regression checks.
 
 ## Build and documentation
 

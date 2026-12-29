@@ -257,7 +257,7 @@ construction. Keep Python available for verification.
 
 ## Acceptance
 
-Freeze source, tools and manifests at the [checkpoint](../AGENTS.md).
+Freeze source, tools and manifests at the [checkpoint](../../AGENTS.md).
 For a C batch run the verifier once from a fresh directory with the qualified
 runner. Inspect whole units, selected entries, aliases, shared tails and
 tables in all three releases. Verify full bytes and symbolic fixups including
@@ -361,7 +361,7 @@ failures distinct. The integrator verifies the current push and decides
 whether to rerun. Never delegate credentials or publishing.
 
 Stage only intended files. Check the staged diff and whitespace, exclude
-private inputs and build outputs, and [sign authorized commits](../AGENTS.md).
+private inputs and build outputs, and [sign authorized commits](../../AGENTS.md).
 Serialize signing and verify the signature. Push the verified commit to
 `origin/main` when authorized and confirm the remote tip.
 

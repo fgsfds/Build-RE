@@ -3,11 +3,22 @@
 Work in English on `main` unless directed otherwise. Preserve assembly
 branches and unrelated changes. Maintenance leaves paused goals paused.
 
-Use [matching-decomp@decomp-tools](docs/RESTORATION-WORKFLOW.md#matching-decomp)
+Use matching-decomp@decomp-tools (§ matching-decomp)
 on demand. Use `match-binary` for source and `verify-reconstruction` for
 checks. Load other skills only for the current question. Fix reusable
 gaps in the plugin with game-agnostic tests. Reinstall and verify the
 tested release when authorized.
+
+## Working in Build-RE
+
+Select a single game directory from [the index](README.md). All section
+references here refer to that game's docs/RESTORATION-WORKFLOW.md.
+Run game commands from that directory. Use the root verify.py for a full
+project check. Keep private tools, references and generated files local
+to the game. Never assume other games are checked out. Treat namespaced
+import branches as historical snapshots. Update the root progress table
+with python progress.py after changing measured coverage. Check it in a
+complete checkout before committing. This pilot has no publication target.
 
 ## Final acceptance
 
@@ -22,10 +33,10 @@ bindings and regressions independently.
 
 ## Working loop
 
-- Follow [project checks](docs/RESTORATION-WORKFLOW.md#project-checks).
-  [Plan a batch](docs/RESTORATION-WORKFLOW.md#plan-a-batch). Check sibling
+- Follow project checks (§ project-checks).
+  Plan a batch (§ plan-a-batch). Check sibling
   work read-only and preserve licenses and attribution.
-- [Batch context lookups and probes](docs/RESTORATION-WORKFLOW.md#focused-attempts).
+- Batch context lookups and probes (§ focused-attempts).
   Use short diagnostics first. Keep full evidence in ignored `work/`.
   Run small families together. Sample large ones only when an early
   match can end the search. Keep unvisited candidates explicit.
@@ -39,13 +50,13 @@ bindings and regressions independently.
 ## Coordination
 
 Use scripts for CI status, links, counts, hashes, matches and fixups.
-For ambiguous failures, use the [global ci_reader](docs/RESTORATION-WORKFLOW.md#read-only-triage)
+For ambiguous failures, use the global ci_reader (§ read-only-triage)
 when delegation is authorized. Verify its findings. The integrator owns
 edits, compilers, acceptance, metrics and publication.
 
 Sign authorized commits as `fgsfds <4870330+fgsfds@users.noreply.github.com>`
 with `141D19E46490A9B1`. Verify signatures. After authorized pushes check
-the remote tip and [CI for that SHA](docs/RESTORATION-WORKFLOW.md#publication).
+the remote tip and CI for that SHA (§ publication).
 Resolve failures before publishing again.
 
 ## Documentation rules
