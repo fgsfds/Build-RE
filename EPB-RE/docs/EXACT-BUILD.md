@@ -4,7 +4,7 @@ Use Windows and Python 3.12 to reproduce the CI build. The build uses the
 Python standard library, bundled NASM 3.02 and the pinned Watcom compiler
 under windowless DOSBox Staging. The C build requires the Windows runner.
 
-Run this command from the repository root:
+Run this command from `EPB-RE`:
 
 ```sh
 python tools/build_epb.py
@@ -26,7 +26,7 @@ for the input layouts and provenance.
 For [C restoration](RESTORATION-WORKFLOW.md) acceptance, run
 `python tools/restore.py validate`. This invokes the same production build
 and records source, tool and output identities under `work/restoration-build/`.
-For tooling changes, reproduce [CI](../.github/workflows/build.yml) with
+For tooling changes, reproduce [CI](../../.github/workflows/epb.yml) with
 the following commands.
 
 ```powershell

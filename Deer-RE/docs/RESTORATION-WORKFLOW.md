@@ -1,6 +1,6 @@
 # Matching C restoration workflow
 
-Work from the repository root on `main` with Python 3.12. Read
+Work from `Deer-RE` on `main` with Python 3.12. Read
 [the exact build guide](EXACT-BUILD.md) for the pinned Watcom 10.5 inputs.
 Keep the independent original in ignored scratch. Never use a rebuilt
 image as its own reference.
@@ -33,7 +33,7 @@ both target preservation and rejection of unexpected encodings.
 Use [focused batches](#check-several-changes-together) with `--reuse-checks`.
 The [full checkpoint](CONVENTIONAL.md#run-a-full-checkpoint) needs
 `--watcom110`, `--apogee` and `--mact` with `batch --finish`. Check
-[Fate-RE](https://github.com/fgsfds/Fate-RE) each batch. Compare the
+[Fate-RE](../../Fate-RE/README.md) each batch. Compare the
 [pinned sources](EXACT-BUILD.md#input-provenance) with
 [vanilla Duke3D](https://github.com/fabiensanglard/vanilla_duke3D),
 [Duke Nukem 3D](https://github.com/videogamepreservation/dukenukem3d),
@@ -232,7 +232,7 @@ Poll with a watcher or API. Keep missing workflows, skipped jobs and
 failures distinct. The integrator verifies the current push and decides
 whether to rerun. Never delegate credentials or publishing.
 
-Check [Build and verify Deer](../.github/workflows/build.yml) and its `build` job.
+Check [Build and verify Deer](../../.github/workflows/deer.yml) and its `build` job.
 For authorized pushes query the exact SHA with the GitHub API. Follow
 pagination for push runs, jobs in the current attempt, check runs and
 commit statuses. If results are unexpectedly empty, compare `head_sha` in

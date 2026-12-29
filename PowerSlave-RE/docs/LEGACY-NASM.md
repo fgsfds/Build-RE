@@ -42,7 +42,7 @@ from the `2026-11-01-Build` release at commit
 
 Download the two pinned archives into `work/word-prefix-backend/`, retaining
 the filenames shown above. With PowerShell 7, Git, tar and Python 3.11 or later,
-run from the repository root:
+run from `PowerSlave-RE`:
 
 ```powershell
 New-Item -ItemType Directory -Force work/legacy-nasm-build | Out-Null

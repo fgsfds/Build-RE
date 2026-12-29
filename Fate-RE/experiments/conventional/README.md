@@ -2017,7 +2017,7 @@ storage and a formatter callback. Both network targets use the same
 refer to the receive block `_ecbget` directly. Do not run these executables.
 
 Use matching-decomp 2.5.211 or newer and the pinned Python dependencies
-for the optional verification. Run from the repository root. Repeat with
+for the optional verification. Run from `Fate-RE`. Repeat with
 `-Watcom100a $watcom100a` on **both** build commands for the earlier kit.
 
 ```powershell

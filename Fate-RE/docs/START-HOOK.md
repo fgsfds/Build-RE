@@ -44,7 +44,7 @@ on later invocations. In the original map, wall 761 uses tile 1672 and sector
 
 ## Verification
 
-Run the bounded fixtures with Unicorn 2.1.4 from the repository root, using
+Run the bounded fixtures with Unicorn 2.1.4 from `Fate-RE`, using
 `$original` from the [build guide](EXACT-BUILD.md).
 
 ```powershell

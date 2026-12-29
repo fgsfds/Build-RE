@@ -1,6 +1,6 @@
 # Exact C restoration
 
-Restore on `main`. Keep both pinned executables exact, including LE relocation sites, classes, targets and order. The Watcom 10.5 startup identifies one library member. Determine compiler and flags per module from [measured evidence](reconstruction.md#build-inputs).
+Work in `EPB-RE` on `main`. Keep both pinned executables exact, including LE relocation sites, classes, targets and order. The Watcom 10.5 startup identifies one library member. Determine compiler and flags per module from [measured evidence](reconstruction.md#build-inputs).
 
 Follow the repository [documentation policy](../../AGENTS.md#documentation-rules) for note scope, brevity and evidence placement.
 
@@ -279,7 +279,7 @@ Poll with a watcher or API. Keep missing workflows, skipped jobs and
 failures distinct. The integrator verifies the current push and decides
 whether to rerun. Never delegate credentials or publishing.
 
-Check [Build and verify EPB](../.github/workflows/build.yml) and its `build` job.
+Check [Build and verify EPB](../../.github/workflows/epb.yml) and its `build` job.
 For authorized pushes query the exact SHA with the GitHub API. Follow
 pagination for push runs, jobs in the current attempt, check runs and
 commit statuses. If results are unexpectedly empty, compare `head_sha` in

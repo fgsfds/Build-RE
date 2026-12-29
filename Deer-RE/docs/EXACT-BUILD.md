@@ -2,7 +2,7 @@
 
 For discovery, Ghidra and integration, use the [restoration workflow](RESTORATION-WORKFLOW.md).
 
-On 64-bit Windows, run from the repository root with Python 3.10 or later on PATH.
+On 64-bit Windows, run from `Deer-RE` with Python 3.10 or later on PATH.
 The build compiles C spans with the bundled Watcom 10.5 DOS compiler in DOSBox;
 DOSBox is used for compilation only.
 
@@ -14,7 +14,7 @@ The script checks the [input hashes](../tools/inputs.sha256), builds
 `work/ci-build/RDH.EXE`, and verifies its [pinned file size and SHA-256](RDH.md).
 
 On other platforms, supply your own NASM executable. Run the command from
-the repository root.
+`Deer-RE`.
 
 ```sh
 python tools/build_rdh.py tools/inputs/rides-again/dos-stub.bin tools/inputs/rides-again tools/inputs/watcom/LIB386 RDH.EXE --nasm /usr/bin/nasm
@@ -22,9 +22,9 @@ python tools/build_rdh.py tools/inputs/rides-again/dos-stub.bin tools/inputs/rid
 
 ## Comparing with an original copy
 
-The standard build and [GitHub Actions](../.github/workflows/build.yml) use
+The standard build and [GitHub Actions](../../.github/workflows/deer.yml) use
 the pinned size and SHA-256. To inspect the layout against an independently
-supplied original, run from the repository root:
+supplied original, run from `Deer-RE`:
 
 ```powershell
 $original = 'C:/path/to/original/RDH.EXE'

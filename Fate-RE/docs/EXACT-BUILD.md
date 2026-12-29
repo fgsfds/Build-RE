@@ -1,6 +1,6 @@
 # Reproducing the October 1996 FATE.EXE
 
-On 64-bit Windows, run from the repository root with 64-bit Python 3.12 on PATH,
+On 64-bit Windows, run from `Fate-RE` with 64-bit Python 3.12 on PATH,
 as used in CI. PowerShell is optional for the exact build.
 
 ```powershell
@@ -741,7 +741,7 @@ $env:PYTHONPATH = "tools;<dependency-cache-directory>"
 python -m unittest discover -s tools/tests -q
 ```
 
-The [build workflow](../.github/workflows/build.yml) always checks the bundled
+The [build workflow](../../.github/workflows/fate.yml) always checks the bundled
 inputs and verifies the freshly rebuilt executable against the pinned size and
 SHA-256. Source/documentation-only pushes use exact mode. Tooling/configuration
 changes, first pushes, and manual workflow runs use `--full`, adding Python tests,

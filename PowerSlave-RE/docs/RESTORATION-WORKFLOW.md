@@ -1,10 +1,10 @@
 # Matching C restoration workflow
 
-Work on `main` with 64-bit Python 3.12. Preserve the complete assembly
-reconstruction on `assembly`. The workflow follows the batching and verification
-practices of [Fate-RE](https://github.com/fgsfds/Fate-RE),
-[Deer-RE](https://github.com/fgsfds/Deer-RE) and
-[Lot7P-RE](https://github.com/fgsfds/Lot7P-RE). Use PowerSlave's own commands,
+Run game commands from `PowerSlave-RE` on `main` with 64-bit Python 3.12.
+The workflow follows the batching and verification
+practices of [Fate-RE](../../Fate-RE/README.md),
+[Deer-RE](../../Deer-RE/README.md) and
+[Lot7P-RE](../../Lot7P-RE/README.md). Use PowerSlave's own commands,
 compiler profiles and release metadata.
 
 ## Matching-decomp
@@ -24,7 +24,8 @@ If the plugin is unavailable, use local checks and flag missing evidence.
 
 ## Project checks
 
-Preserve `assembly`, `restoration/assembly` and the assembly sources for
+Preserve `PowerSlave-RE/assembly`, `PowerSlave-RE/restoration/assembly`
+and the assembly sources for
 the [independent constructor](INDEPENDENT-BUILD.md). Resolve each span,
 wrapper, shared tail, table and function selection for US, EU and September.
 Trace OMF symbols and addends to LE sites, classes, widths and targets,
@@ -365,7 +366,7 @@ private inputs and build outputs, and [sign authorized commits](../../AGENTS.md)
 Serialize signing and verify the signature. Push the verified commit to
 `origin/main` when authorized and confirm the remote tip.
 
-Follow [GitHub Actions](../.github/workflows/build.yml), check runs and
+Follow [GitHub Actions](../../.github/workflows/powerslave.yml), check runs and
 statuses for the exact pushed SHA through completion, including pagination
 and attempts. Keep run IDs and results in scratch. Continue independent work
 while checks run if the task is active. Resolve failures before publishing

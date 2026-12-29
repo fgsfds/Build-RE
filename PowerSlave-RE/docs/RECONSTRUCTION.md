@@ -709,14 +709,11 @@ source-generated Watcom debug trailer supplies module names and original
 addresses for the verified spans and library bindings.
 [Watcom debug format](https://github.com/open-watcom/open-watcom-v2/blob/master/bld/watcom/h/wdbginfo.h)
 
-Fate-RE supplied the shared stub and the basis for `initksqrt`. EPB-RE
-supplied the OMF decoders and the three-object LE packing pattern. Deer-RE
-supplied the OMF archive traversal and library-linking approach. Lot7P-RE
-supplied the reference-assisted verification model.
-[Fate-RE](https://github.com/fgsfds/Fate-RE) Â·
-[EPB-RE](https://github.com/fgsfds/EPB-RE) Â·
-[Deer-RE](https://github.com/fgsfds/Deer-RE) Â·
-[Lot7P-RE](https://github.com/fgsfds/Lot7P-RE)
+[Fate](../../Fate-RE/README.md) supplied the shared stub and the basis for
+`initksqrt`. [EPB](../../EPB-RE/README.md) supplied the OMF decoders and the
+three-object LE packing pattern. [Deer](../../Deer-RE/README.md) supplied
+the OMF archive traversal and library-linking approach.
+[Lot7P](../../Lot7P-RE/README.md) supplied the reference-assisted verification model.
 
 Gameplay was not verified. The DOSBox `-HELP` smoke test stalled on
 the original US retail executable with the minimal test files.

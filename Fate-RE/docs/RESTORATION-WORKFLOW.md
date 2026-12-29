@@ -1,6 +1,6 @@
 # Matching C restoration workflow
 
-Run from the repository root with 64-bit Python 3.12 and pinned tools.
+Run from `Fate-RE` with 64-bit Python 3.12 and pinned tools.
 Use windowless DOSBox, serialize launches owned by this checkout, and confirm
 exit before another launch. Leave isolated builds for other repos alone.
 Skip gameplay smoke for the current restoration goal.
@@ -113,7 +113,7 @@ If the plugin is unavailable, use local checks and flag missing evidence.
 ## Project checks
 
 Compare the bundled 10.5 build and the mixed 10.5/10.0a build when
-available. Check [Deer-RE](https://github.com/fgsfds/Deer-RE) for reusable
+available. Check [Deer-RE](../../Deer-RE/README.md) for reusable
 Build work each batch. Check [ownership](BINARY-DEPENDENCIES.md) and
 [inline evidence](RECONSTRUCTION.md#inline-assembly-audit). Keep the exact
 demo build through [native link acceptance](HISTORICAL-LINKING.md#default-build-acceptance).

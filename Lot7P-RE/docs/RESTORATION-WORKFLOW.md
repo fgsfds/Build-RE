@@ -1,7 +1,7 @@
 # Matching C restoration workflow
 
-Work on `main` with Python 3.12. Keep the completed assembly reconstruction on
-`assembly`. Keep reference files outside production inputs.
+Work in `Lot7P-RE` on `main` with Python 3.12. The original assembly history
+is on `Lot7P-RE/assembly`. Keep reference files outside production inputs.
 
 ## Matching-decomp
 
@@ -29,8 +29,8 @@ readonly mask uses `_TEXT`/CODE and a leading underscore.
 
 Use [pinned profiles](#pinned-compiler-profiles) and a focused
 `batch --reuse-checks` before [acceptance](#acceptance) with `batch --finish`.
-Check [Deer-RE](https://github.com/fgsfds/Deer-RE) and
-[Fate-RE](https://github.com/fgsfds/Fate-RE) at checkpoints. See
+Check [Deer-RE](../../Deer-RE/README.md) and
+[Fate-RE](../../Fate-RE/README.md) at checkpoints. See
 [guidance origins](AGENT-GUIDANCE-ORIGIN.md).
 
 Use the [TekWar and Witchaven comparisons](RECONSTRUCTION.md#tekwar-and-witchaven)
@@ -82,8 +82,8 @@ integration. Keep the project's pinned compiler runner and release checks.
 
 ## Plan a batch
 
-Copy your local paths into ignored `work/restore.json`. Paths resolve from the
-repository root. Use independent pinned originals, including both copies of
+Copy your local paths into ignored `work/restore.json`. Relative paths start in
+`Lot7P-RE`. Use independent pinned originals, including both copies of
 `75.EXE`. See [tool recovery](TOOLCHAIN-RECOVERY.md) for the Watcom siblings.
 
 ```json
@@ -407,7 +407,9 @@ Poll with a watcher or API. Keep missing workflows, skipped jobs and
 failures distinct. The integrator verifies the current push and decides
 whether to rerun. Never delegate credentials or publishing.
 
-There is no tracked Actions workflow. Report empty check lists as no checks.
+The [Lot7P workflow](../../.github/workflows/lot7p.yml) tests the assembly
+build and verifies all five files. Use the [root verifier](../../verify.py)
+with the local compiler kits for the additional C checks.
 For authorized pushes query the exact SHA with the GitHub API. Follow
 pagination for push runs, jobs in the current attempt, check runs and
 commit statuses. If results are unexpectedly empty, compare `head_sha` in

@@ -174,7 +174,7 @@ exact build. Put the tools on the DOS path and run `wmake all` there.
 The response order is reversed because this librarian prepends members.
 
 After validating the exact build, compare the loose objects and archive from
-the repository root with the matching-decomp plugin installed.
+`EPB-RE` with the matching-decomp plugin installed.
 
 ```text
 python experiments/conventional/verify.py work/<stage> --rekit <plugin>/scripts/rekit.py

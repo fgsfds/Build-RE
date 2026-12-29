@@ -16,7 +16,7 @@ platforms must build that variant and set `POWERSLAVE_NASM_LEGACY`.
 The [independent constructor](INDEPENDENT-BUILD.md) reproduces all three
 executables from tracked source without original files or a raw DOS stub.
 It checks every size, CRC32 and SHA-256 before writing accepted executables.
-Run these commands from the repository root.
+Run these commands from `PowerSlave-RE`.
 
 ```sh
 python -B tools/build_source_only.py --out out/source-only
@@ -27,7 +27,7 @@ The source verifier assembles 500,714 unique game-object production bytes for
 US retail, 504,928 for EU retail and 496,070 for the September target. It
 checks the resulting spans
 against their [pinned sizes and SHA-256 hashes](../tools/inputs/source-spans.json).
-The [GitHub Actions workflow](../.github/workflows/build.yml) runs the
+The [GitHub Actions workflow](../../.github/workflows/powerslave.yml) runs the
 same command on pushes. This check needs only this repository. It also generates and verifies the full
 129,127 / 130,426 / 128,334-byte Watcom debug trailers. These are metadata, not
 instruction-coverage credit. See [full debug layout](WATCOM-DEBUG.md) and
