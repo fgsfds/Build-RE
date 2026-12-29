@@ -3798,6 +3798,9 @@ def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attr
 # The engine's NASM units use layout anchors shared by multiple arrays.
 # Keep OMF symbols distinct. A field offset is supplied by the compiler.
 ENGINE_ARRAYS = {
+    "_lot7p_hit_lines": ("SECTOR_QUEUE", 0xe68, "clip_move"),
+    "_lot7p_clip_objects": ("SECTOR_QUEUE", -0x2400, "clip_build"),
+    "_lot7p_queue_count": ("SECTOR_COUNT", -0x2c, "clip_build"),
     "_lot7p_clip_count": ("SECTOR_COUNT", -0x22, "clip_build"),
     "_lot7p_clip_x1": ("SECTOR_QUEUE", -0x2000, "clip_build"),
     "_lot7p_clip_x2": ("SECTOR_QUEUE", -0x1800, "clip_build"),
@@ -4119,6 +4122,7 @@ PROJECT_FIELDS = {
 
 
 ENGINE_ARGUMENTS = {
+    "clip_move": {"SECTOR_QUEUE", "SECTOR_COUNT"},
     "clip_trace": {"SECTOR_QUEUE", "SECTOR_COUNT"},
     "project_wall_span": set(PROJECT_FIELDS) | {"PROJECT_WALL_RETURN"},
     "draw_rooms": set(ROOM_FIELDS) | {"PATCH_DRAW_TABLE", "UPDATE_SECTOR", "SCAN_VISIBLE_SECTORS",
@@ -4193,6 +4197,8 @@ SERIAL_HANDLER = Mixed32Binding("abs32", 153, "lot7p_serial_handler_", "SERIAL_H
 IPX_HANDLER = Mixed32Binding("abs32", 432, "lot7p_ipx_receive_interrupt_", "TIMER_HANDLER",
                              "src/game/communications_interrupts.asm")
 ENGINE_CALLS = {
+    "clip_move": {"BUILD_CLIP_LINES": 0x349, "TRACE_CLIP_LINES": 0xd8a,
+                  "NUDGE_FROM_CLIP_LINE": 0xc2b, "POINT_IN_SECTOR": -0x4cc3, "MOVE_RETURN": -0x323},
     "clip_trace": {"TRACE_RETURN": -0x8a63},
     "draw_rooms": {"UPDATE_SECTOR": 0xca94, "SCAN_VISIBLE_SECTORS": 0x461, "COMPARE_WALL_GROUPS": 0x935,
                    "DRAW_WALL_GROUP": 0xa2a, "DRAW_PORTAL_WALLS": 0x187a},
@@ -4280,6 +4286,36 @@ def sprite_operands():
 
 
 ENGINE_MODULES = {
+    "clip_move": (
+        bytes.fromhex("56575583ec2850525131d2895424248b4424448b4c244809c80f84220300008b74244489cf89f0c1f80e8b"
+                      "5424088b1201c28954241c89c8c1f80e8b5424048b1201c28954241831c08a442458508b6c2458558b4424"
+                      "58508b542458528b4424100fbf00508b4c242c518b1b8b54241c8b128b4424208b008b4c2434e800000000"
+                      "31d28954242cc7442430030000008b4424448b6c244809e80f841502000066837c242c000f8c0902000066"
+                      "837c2430000f8efd0100008d442410508d442418508b54240c8b128b4424108b008b5c244c89e9e8000000"
+                      "008944242c6685c00f8cb2010000988b2c85000000002b2c85000000008b1485000000008b1c8500000000"
+                      "29da8954240c89ea0fafd58b44240c0fafc001d009c074317902f7d80fbdc883f90b7d0f8b048500000000"
+                      "c1e80ae91600000080e90980e1fed3e88b048500000000d0e9d3e0c1e80a89c189eac1e20e89d0c1fa1ff7"
+                      "f989c38b54240cc1e20e89d0c1fa1ff7f98b54241c2b5424140fafd3895424208b5424182b5424100fafd0"
+                      "03542420c1fa070fafdac1fb07895c24440fafc2c1f8078944244889f0c1f8060fafe889f8c1f8060faf44"
+                      "240c01c5896c24280fbf542430eb5b0fbf0455000000008b1c85000000008b0c850000000029cb89d989f3"
+                      "c1fb060fafcb8b1c85000000002b1c850000000089f8c1f8060fafc301c1837c2428000f9cc025ff000000"
+                      "89c385c90f9cc025ff00000039c30f85250100004283fa037e9f8b442444c1f80e8b54241401c28954241c"
+                      "8b442448c1f80e8b54241001c2895424180fbf4c242c8d44241c8d54241889cbe8000000008b44241c2b44"
+                      "2414c1e00e894424448b4424182b442410c1e00e8944244866837c243003750c0fbf044d00000000894424"
+                      "240fbf4424308b54242c66891445000000008b4424148b54240889028b4424108b5424048902ff4c2430e9"
+                      "dbfdffffbf0100000031c9eb308d34090fbf9e000000008b5424048b128b4424088b00e80000000083f801"
+                      "750f668b86000000008b1424668902eb51410fbf050000000039c17cc56683ff01753131c9eb220fbfd98b"
+                      "5424048b128b4424088b00e80000000083f80175088b0424668908eb1a410fbf050000000039c17cd36683"
+                      "ff0175088b042466c700ffff8b44242483c434e900000000"),
+        engine_calls({"clip_x2": (233, 456), "clip_x1": (240, 463), "clip_y2": (247, 482),
+                      "clip_y1": (254, 489), "sqrt_table": (297, 320), "hit_lines": (449, 659),
+                      "clip_objects": (638,), "sector_queue": (707, 736), "queue_count": (752,),
+                      "sector_count": (807,)},
+                     ("build_clip_lines", "BUILD_CLIP_LINES", "clip_build", (125,)),
+                     ("trace_clip_lines", "TRACE_CLIP_LINES", "clip_trace", (212,)),
+                     ("nudge_from_clip_line", "NUDGE_FROM_CLIP_LINE", "clip_trace", (592,)),
+                     ("point_in_sector", "POINT_IN_SECTOR", "point_in_sector", (724, 786)),
+                     ("return_move", "MOVE_RETURN", "near_tag", (837,)))),
     "clip_trace": (
         bytes.fromhex("5156575583ec1089c1895c240831db895c240431ed0fbf4424088b1c85000000003b1c85000000007e05bd"
                       "010000000fbf4424088b1c85000000003b1c85000000007d05bdffffffff0fbf4424088b1c85000000003b"
@@ -5684,9 +5720,11 @@ def engine_anchors(stem, defines):
     if stem in ENGINE_ARGUMENTS:
         if values.keys() != ENGINE_ARGUMENTS[stem]:
             raise ValueError("Missing or unexpected engine state or runtime target")
-        if stem == "clip_trace":
+        if stem in ("clip_move", "clip_trace"):
             if values["SECTOR_COUNT"] - values["SECTOR_QUEUE"] != 0xd5e42:
                 raise ValueError("Inconsistent clip array and count anchors")
+            if stem == "clip_move":
+                values["MAP_VERSION"] = values["SECTOR_QUEUE"] + 0xd4d4c
             return values
         if stem in ("draw_rooms", "project_wall_span"):
             if stem == "draw_rooms":
@@ -5812,7 +5850,7 @@ def engine_opcode(binding):
         return b"\x0f\x8d"
     if binding.define == "RETURN_GREATER":
         return b"\x0f\x8f"
-    if binding.define in ("RETURN_SAVED", "CAPTURE_RETURN", "TRACE_RETURN"):
+    if binding.define in ("RETURN_SAVED", "CAPTURE_RETURN", "TRACE_RETURN", "MOVE_RETURN"):
         return b"\xe9"
     return b"\xe8"
 
@@ -5908,6 +5946,7 @@ ENGINE_HEADERS = {
     "tile_copy": ("tileart.h",),
 }
 ENGINE_RECORD_CUTS = {
+                      "clip_move": (177, 351, 523, 697),
                       "clip_trace": (172, 345, 518, 693, 866),
                       "project_wall_span": (174, 353, 531, 708, 883),
                       "draw_rooms": (94, 269, 441, 560, 735, 913),

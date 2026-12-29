@@ -8279,6 +8279,12 @@ CACHE_SITES = tuple(sorted((site, name, 0) for name, group in CACHE_FIELDS for s
 
 
 ENGINE_SPANS = {
+    "clip_move": (0x1738, 841, (
+        (233, "clip_x2", 0), (240, "clip_x1", 0), (247, "clip_y2", 0), (254, "clip_y1", 0),
+        (297, "sqrt_table", 0), (320, "sqrt_table", 0), (449, "hit_lines", 0),
+        (456, "clip_x2", 0), (463, "clip_x1", 0), (482, "clip_y2", 0), (489, "clip_y1", 0),
+        (638, "clip_objects", 0), (659, "hit_lines", 0), (707, "sector_queue", 0),
+        (736, "sector_queue", 0), (752, "queue_count", 0), (807, "sector_count", 0))),
     "clip_trace": (0x2363, 938, (
         (29, "clip_x2", 0), (36, "clip_x1", 0), (55, "clip_x2", 0), (62, "clip_x1", 0),
         (81, "clip_y2", 0), (88, "clip_y1", 0), (110, "clip_y2", 0), (117, "clip_y1", 0),
@@ -8682,6 +8688,9 @@ PLANAR_PALETTE = bytes(21 if color == 6 and bit == 2 else
 
 # Anchor, displacement, byte length, LE target width, independent instruction or stored data.
 ENGINE_STATE = {
+    "hit_lines": ("SECTOR_QUEUE", 0xe68, 8, 4, "clip_move", 841, 659, b"\x66\x89\x14\x45"),
+    "clip_objects": ("SECTOR_QUEUE", -0x2400, 1024, 4, "clip_build", 2274, 973, b"\x66\x89\x14\x6d"),
+    "queue_count": ("SECTOR_COUNT", -0x2c, 2, 4, "clip_build", 2274, 178, b"\x66\xc7\x05"),
     "clip_count": ("SECTOR_COUNT", -0x22, 2, 4, "clip_build", 2274, 15, b"\x66\x89\x15"),
     "clip_x1": ("SECTOR_QUEUE", -0x2000, 2048, 4, "clip_build", 2274, 931, b"\x89\x14\xad"),
     "clip_x2": ("SECTOR_QUEUE", -0x1800, 2048, 4, "clip_build", 2274, 945, b"\x89\x1c\xad"),
@@ -8906,6 +8915,7 @@ ENGINE_STATE = {
 # access in the same object. The ART header's reported count is read
 # once and never consumed. Check that request separately.
 ENGINE_PRIVATE_SITES = {
+    "hit_lines": (449, b"\x0f\xbf\x04\x55"),
     "view_sector": (512, b"\x8b\x1d"),
     "turn_axis": (88, b"\x8b\x0d"), "strafe_axis": (182, b"\x8b\x35"), "forward_axis": (274, b"\x8b\x1d"),
     "engine_seed": (529, b"\xa3"),
@@ -9089,6 +9099,13 @@ MOVEMENT_CALLERS = {
 
 # Operand site, opcode, public, binding, complete target placement and entry.
 ENGINE_TRANSFERS = {
+    "clip_move": (
+        (125, b"\xe8", "build_clip_lines", "BUILD_CLIP_LINES", "clip_build", 2274, 0),
+        (212, b"\xe8", "trace_clip_lines", "TRACE_CLIP_LINES", "clip_trace", 938, 351),
+        (592, b"\xe8", "nudge_from_clip_line", "NUDGE_FROM_CLIP_LINE", "clip_trace", 938, 0),
+        (724, b"\xe8", "point_in_sector", "POINT_IN_SECTOR", "point_in_sector", 224, 0),
+        (786, b"\xe8", "point_in_sector", "POINT_IN_SECTOR", "point_in_sector", 224, 0),
+        (837, b"\xe9", "return_move", "MOVE_RETURN", "near_tag", 1535, 1529)),
     "clip_trace": (
         (262, b"\x0f\x8f", "return_nudge", "RETURN_GREATER", "draw_flat_planes", 2148, 2140),
         (934, b"\xe9", "return_trace", "TRACE_RETURN", "draw_wall_columns", 2801, 2795)),
@@ -9762,10 +9779,47 @@ def keyboard_edges(blob, pages, data_at, position, key, start):
         data_reference(blob, pages, data_at, first + offset, b"\xa0", MAP_LOAD_LAYOUT[key][6] + axis, 4)
 
 
+# Player array bases and call opcodes. The update has two slots per
+# coordinate, the release has four. The sector array is always separate.
+CLIP_PLAYERS = {
+    ("retail-1.00", "LAART000.DAT"): (0x493c, 16, 0x872c, (28025, 28331, 28987)),
+    ("patched-1994-11-04", "LAART000.DAT"): (0x704c, 8, 0xae34, (27799, 28103, 28767)),
+    ("retail-1.00", "LTART000.DAT"): (0x4f9c, 16, 0x8dc4, (444, 861)),
+    ("patched-1994-11-04", "LTART000.DAT"): (0x71b0, 8, 0xafdc, (444, 861)),
+}
+
+
+def clip_move_callers(blob, pages, data_at, position, key, start):
+    # Check all pointer arguments to the no-alias movement routine.
+    base, stride, sector, calls = CLIP_PLAYERS[key]
+    player = MOVEMENT_CALLERS[key][:2] if key[1] == "LAART000.DAT" else ("prologue_player", 5959)
+    for site, back in zip(calls, (30, 26, 25)[-len(calls):], strict=True):
+        call = position(*player) + site
+        direct_transfer(blob, pages, data_at, call, b"\xe8", start)
+        data_reference(blob, pages, data_at, call - back, b"\x81\xc1" if back == 26 else b"\xb9", sector, 2)
+        for n, opcode in enumerate((b"\x05", b"\xba", b"\xbb")):
+            data_reference(blob, pages, data_at, call - 4 - 7*n, opcode, base + stride*n, 2)
+
+    # Sprite X/Y are adjacent dwords. The two remaining pointers select
+    # different stack locals. The exit restores three registers and pops
+    # the six stack arguments common to all callers.
+    move = position("sprite_movement", 372) + 242
+    direct_transfer(blob, pages, data_at, move, b"\xe8", start)
+    data_reference(blob, pages, data_at, move - 17, b"\xb8", MAP_LOAD_LAYOUT[key][-1], 4)
+    for site, code in ((move - 13, "01f08d50048d5c241c8d4c2424"),
+                       (position("near_tag", 1535) + 1529, "5d5f5ec21800")):
+        expected = bytes.fromhex(code)
+        if blob[data_at+site:data_at+site+len(expected)] != expected:
+            raise ValueError("Wrong clip movement arguments or shared return")
+        require_no_intersecting_fixups(pages, site, len(expected))
+
+
 def movement_edges(blob, pages, data_at, position, key, stem, start, fragment):
     caller, length, setter, mover, drag, previous = MOVEMENT_CALLERS[key]
     if stem in NETWORK_CALLERS:
         network_edges(blob, pages, data_at, position, key, stem, start)
+    elif stem == "clip_move":
+        clip_move_callers(blob, pages, data_at, position, key, start)
     elif stem == "clip_trace":
         # With -oa the two output addresses must be independent. The trace
         # pushes &y then &x, so the second LEA includes a four-byte bias.
@@ -10011,7 +10065,7 @@ def engine_layout(key, stem):
         anchors["STRING_LENGTH"] = SCREEN_STRLEN[key]
     if stem == "screen_capture":
         anchors.update(MODE_HEIGHT=ENGINE_DATA_LAYOUT[key][0] + 219, CAPTURE_NAME=IPX_INIT_LAYOUT[key][0] - 0x4c)
-    if stem in ("can_see", "clip_trace"):
+    if stem in ("can_see", "clip_move", "clip_trace"):
         anchors["SECTOR_QUEUE"] = mapping[6] - 0xd4d4c
     if stem == "report_profile":
         anchors.update(ENGINE_LABELS=ENGINE_DATA_LAYOUT[key][0], ROW_FORMAT=IPX_INIT_LAYOUT[key][0] - 0x96,

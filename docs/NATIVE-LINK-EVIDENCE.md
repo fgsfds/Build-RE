@@ -467,6 +467,19 @@ anchor. Check array offsets and LE widths against another original user,
 including the checksum initializer and the ART loader. Retain the
 [Build license and attribution](../LICENSES/README.md#build-engine).
 
+[clip_move.c](../src/c/clip_move.c) uses `watcom-9.5b-noalias`. The
+campaign passes three separate player coordinate arrays at three calls.
+The prologue does so at two. Array spacing is 16 bytes in the release
+and 8 in the update. The sprite caller passes adjacent X and Y fields
+and separate Z and sector locals. Verify all four pointers at every call.
+
+The wall builder writes the object and endpoint arrays. Movement alone
+reads and writes the three-hit history, using indices 3 through 1. Check
+both sites against the queue base. The sign test goes through EAX and EBX
+using empty register contracts. Count only the 53-byte square root and
+the three-byte frame release as inline assembly. The exit at `near_tag`
++1529 pops three registers and returns with RET 24.
+
 Use `watcom-9.5b-noalias` for both entries in
 [clip_trace.c](../src/c/clip_trace.c). Check the caller before using
 `-oa`. At the call to +351, `clip_move` pushes the addresses of its Y

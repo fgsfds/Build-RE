@@ -208,10 +208,12 @@ their existing Lot7P instructions between NASM and WASM.
 
 ## Build engine
 
-`src/c/clip_trace.c` adapts Ken Silverman's `keepaway` and `raytrace` from
+`src/c/clip_move.c` and `src/c/clip_trace.c` adapt Ken Silverman's
+`clipmove`, `keepaway` and `raytrace` from
 [LameDuke ENGINE.C](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/src/engine/ENGINE.C).
 Lot7P uses four parallel endpoint arrays, explicit 32-bit wrapping
-arithmetic and separate shared returns in the plane and column renderers.
+arithmetic and shared returns in the renderer and tag search. Sliding
+uses the table square root and two signed divisions by the wall length.
 See the [Build source license](../BUILDLIC.TXT).
 
 `src/c/tile_animation_offset.c` adapts Ken Silverman's `animateoffs` from

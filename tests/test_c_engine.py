@@ -50,7 +50,7 @@ class EngineModules(unittest.TestCase):
         for public, stem in omf.ENGINE_PUBLICS.items():
             with self.subTest(stem=stem):
                 entry = build_c.REPLACEMENTS[f"src/game/{stem}.asm"]
-                flags = ("-4r", "-mf", "-s") + (("-oa",) if stem == "clip_trace" else ())
+                flags = ("-4r", "-mf", "-s") + (("-oa",) if stem in ("clip_move", "clip_trace") else ())
                 self.assertEqual(build_c.PROFILE_FLAGS[entry["profile"]], flags)
                 shape = omf.engine_record_shape(public)
                 raw = module(shape)
@@ -62,7 +62,7 @@ class EngineModules(unittest.TestCase):
                           "setup_effect_palette": 7, "angle_and_sqrt": 71, "engine_shutdown": 3,
                           "setup_copy_display": 27, "set_vesa_mode": 8,
                           "setup_display": 48, "copy_display_buffer": 59, "measure_retrace": 94,
-                          "project_wall_span": 131, "clip_trace": 47,
+                          "project_wall_span": 131, "clip_trace": 47, "clip_move": 56,
                           "draw_rooms": 35,
                           "load_map_file": 7, "save_map_file": 3,
                           "dos_memory_and_interrupt": 7, "serial_init_and_ipx_shutdown": 21,
@@ -97,6 +97,72 @@ class EngineModules(unittest.TestCase):
                     wrong["mixed32" if mixed else "abs32"][0][field] = value
                     with self.assertRaises(ValueError):
                         build_c.extract_compiled(raw, wrong)
+
+    def test_clip_move_geometry_and_return(self):
+        stem = "clip_move"
+        entry = build_c.engine_entry(stem)
+        source = (build_c.ROOT / entry["source"]).read_bytes()
+        build_c.validate_inline_assembly(entry, source)
+        for instruction in (b"bsr ecx, eax", b"add esp,52", b"aborts parm [eax]"):
+            with self.assertRaises(ValueError):
+                build_c.validate_inline_assembly(entry, source.replace(instruction, b"nop"))
+        fragment = omf.EngineExitFragment(*omf.ENGINE_MODULES[stem])
+        self.assertEqual(entry["inline_ranges"], [[278, 53], [833, 3]])
+        root = omf.ENGINE_MODULES["angle_and_sqrt"][0][233:286]
+        self.assertEqual(fragment.data[278:331], root)
+        self.assertEqual(fragment.data[833:837], bytes.fromhex("83c434e9"))
+        args = ["-DSECTOR_QUEUE=92036", "-DSECTOR_COUNT=968134"]
+        code = fragment.bind(args)
+        with self.assertRaises(ValueError):
+            fragment.bind([args[0], "-DSECTOR_COUNT=968136"])
+        for sites, value in (((297, 320), 92036 + 0x51bf0), ((449, 659), 92036 + 0xe68),
+                             ((638,), 92036 - 0x2400), ((707, 736), 92036),
+                             ((752,), 968134 - 44), ((807,), 968134)):
+            for site in sites:
+                self.assertEqual(int.from_bytes(code[site:site+4], "little"), value)
+        for site, target in ((125, 841), (212, 841+2274+351), (592, 841+2274),
+                             (724, -0x4cc3), (786, -0x4cc3), (837, -0x323)):
+            self.assertEqual(site + 4 + int.from_bytes(code[site:site+4], "little", signed=True), target)
+
+    def test_clip_move_callers_check_player_sprite_and_stack_ownership(self):
+        key = ("retail-1.00", "LTART000.DAT")
+        blob = bytearray(0x6000)
+        pages = [[] for _ in range(6)]
+        start = 0x5000
+        owners = {("prologue_player", 5959): 0, ("sprite_movement", 372): 0x2000,
+                  ("near_tag", 1535): start - 0x323 - 1529}
+
+        def pointer(site, opcode, value, width):
+            blob[site-len(opcode):site] = opcode
+            blob[site:site+4] = value.to_bytes(4, "little")
+            pages[site//4096].append((site % 4096, 2, value, width))
+
+        sprite = 0x2000 + 242
+        for call in (444, 861, sprite):
+            blob[call:call+5] = b"\xe8" + (start-call-5).to_bytes(4, "little")
+        for call in (444, 861):
+            pointer(call - 4, b"\x05", 0x4f9c, 2)
+            pointer(call - 11, b"\xba", 0x4fac, 2)
+            pointer(call - 18, b"\xbb", 0x4fbc, 2)
+        pointer(444 - 26, b"\x81\xc1", 0x8dc4, 2)
+        pointer(861 - 25, b"\xb9", 0x8dc4, 2)
+        pointer(sprite - 17, b"\xb8", 0x9b494, 4)
+        blob[sprite-13:sprite] = bytes.fromhex("01f08d50048d5c241c8d4c2424")
+        tail = start - 0x323
+        blob[tail:tail+6] = bytes.fromhex("5d5f5ec21800")
+
+        def check(data):
+            qc.clip_move_callers(data, pages, 0, lambda name, size: owners[name, size], key, start)
+
+        check(blob)
+        for site in (418, 426, 433, 440, 445, 836, 862, sprite-17, sprite-5, sprite-1, sprite+1, tail+4):
+            bad = blob.copy()
+            bad[site] ^= 4
+            with self.assertRaises(ValueError, msg=site):
+                check(bad)
+        pages[0].pop()
+        with self.assertRaises(ValueError):
+            check(blob)
 
     def test_clip_arrays_and_inline_operations(self):
         stem = "clip_trace"

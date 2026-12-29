@@ -209,8 +209,12 @@ def engine_entry(stem):
                  sha256=hashlib.sha256(code).hexdigest(), profile="watcom-9.5b-default")
     if bindings:
         entry["mixed32" if stem in ENGINE_MIXED else "abs32"] = declared_external_operands(bindings)
-    if stem == "clip_trace":
+    if stem in ("clip_move", "clip_trace"):
         entry["profile"] = "watcom-9.5b-noalias"
+    if stem == "clip_move":
+        # BSR square root and the local frame release.
+        entry["inline_ranges"] = [[278, 53], [833, 3]]
+    if stem == "clip_trace":
         # Six absolute values, two signed scales and the shared return's frame release.
         entry["inline_ranges"] = [[150, 6], [172, 6], [685, 4], [711, 4], [821, 6],
                                   [835, 6], [854, 6], [872, 6], [930, 3]]
@@ -5203,6 +5207,7 @@ REPLACEMENTS = {
     "src/game/load_map.asm": engine_entry("load_map"),
     "src/game/engine_shutdown.asm": engine_entry("engine_shutdown"),
     "src/game/set_vesa_mode.asm": engine_entry("set_vesa_mode"),
+    "src/game/clip_move.asm": engine_entry("clip_move"),
     "src/game/clip_trace.asm": engine_entry("clip_trace"),
     "src/game/project_wall_span.asm": engine_entry("project_wall_span"),
     "src/game/draw_rooms.asm": engine_entry("draw_rooms"),
@@ -5641,6 +5646,11 @@ INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     'value [eax] modify exact [eax ebx ecx edx]',
     *INLINE_ASSEMBLY_FORMS["src/c/angle_and_sqrt.c"]["directives"],
 ])
+_form = engine_entry("clip_move")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux release_move = "add esp,52" parm [eax] value [eax] modify exact []',
+    INLINE_ASSEMBLY_FORMS["src/c/angle_and_sqrt.c"]["directives"][1],
+])
 _form = engine_entry("clip_trace")
 INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     INLINE_ASSEMBLY_FORMS["src/c/angle_and_sqrt.c"]["directives"][0],
@@ -5797,6 +5807,7 @@ def validate_inline_assembly(entry,source,headers=()):
         "src/c/main_wrapper.c": "#pragma aux lot7p_exit aborts parm [eax] modify exact [eax edx]",
         "src/c/terminate_process_chain.c": "#pragma aux lot7p_exit_after_hooks aborts modify exact [eax edx]",
         "src/c/no_floating_point.c": "#pragma aux lot7p_runtime_fatal aborts parm [eax] [edx] modify exact [eax edx]",
+        "src/c/clip_move.c": "#pragma aux lot7p_return_move aborts parm [eax] modify exact [eax]",
         "src/c/can_see.c": "#pragma aux lot7p_return_visibility aborts parm [eax] modify exact [eax]",
         "src/c/ipx_nodes.c": "#pragma aux lot7p_return_node aborts parm [eax] modify exact []",
         "src/c/prepare_serial_buffers.c": "#pragma aux lot7p_return_serial aborts parm [ecx] modify exact []",

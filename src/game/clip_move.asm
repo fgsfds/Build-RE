@@ -9,7 +9,7 @@ bits 32
 %define TRACE_CLIP_LINES 0xd8a
 %define NUDGE_FROM_CLIP_LINE 0xc2b
 %define POINT_IN_SECTOR (-0x4cc3)
-%define RETURN_POP_28 (-0x323)
+%define RETURN_POP_24 (-0x323)
 
 ; Trace a fixed-point XY movement through the clip lines, sliding along
 ; a hit line and keeping the first collision object for the caller.
@@ -275,4 +275,4 @@ clip_move:
     mov eax, [esp + 0x24]
 .return:
     add esp, 0x34
-    jmp near RETURN_POP_28
+    jmp near RETURN_POP_24
