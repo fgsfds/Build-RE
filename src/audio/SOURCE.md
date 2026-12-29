@@ -113,4 +113,39 @@ The GUS wrappers `gusuart.c`, `gusdma.c`, `gustimer.c` and `gusirq.c` are recons
 
 The register union and segment-record declarations now live in [`dosregs.h`](../runtime/dosregs.h), shared by `dpmi.c` and the reconstructed CRT `int386`/`int386x` wrappers. The header retains the Apogee/Dose attribution, GPL terms and reference to the supplied license. Additional target-width and signed-word checks qualify the same native layout. Moving the declarations leaves DPMI's complete 410-byte CODE, seven authored selector-store bytes and 33 LE sites unchanged; its source/header audit pins are refreshed. The two CRT wrapper implementations are reconstructed directly from EPB's pinned Watcom objects, rather than copied from Duke's DPMI implementation.
 
-`useropts.c` adapts the GPL AudioLib `USER.C` reconstruction at Duke revision `69037cb710a2017f55da983754fc72e225789cc0`, `src/audio/user.c`, originally sourced from gamesrc-ver-recreation/audiolib `c363124d376d373441a21b3304eb44d32c0a69f7`. Original notices remain; the adaptation supplies compiler declarations and instruction-free register identities. Its source records the CRT vector/sentinel contract.
+`useropts.c` adapts the GPL AudioLib `USER.C` reconstruction at Duke revision `69037cb710a2017f55da983754fc72e225789cc0`, `src/audio/user.c`, originally sourced from gamesrc-ver-recreation/audiolib `c363124d376d373441a21b3304eb44d32c0a69f7`. The original notices remain. Declaring the promoted prefix character before the loop index in the first helper and after the pointer in the second recovers both functions without register pragmas. The source records the CRT vector and null sentinel contract.
+
+## Assembly
+
+The [AudioLib 1.1 sources in Deer-RE](https://github.com/fgsfds/Deer-RE/tree/e76de06fa3f7fe843dc22d96234d06680244b874/src/audio)
+supply the GPL mixer and reverb routines. See [COPYING](COPYING). The
+19960116 selection uses the earlier fast 8-bit reverb loop.
+The NASM adaptation shares [register encodings](../regreg.inc) with the
+rasterizer. Its writable loops patch immediates and displacements at run
+time. MIX_OPERAND is the original placeholder for a four-byte field.
+The 16-bit input, 16-bit mono loop uses the long conditional exit.
+
+| Member | Entries | Instructions in bytes | Alignment | FLAT fixups |
+| --- | ---: | ---: | ---: | ---: |
+| [MVREVERB](mvreverb.asm) | 4 | 143 | 8 | 2 |
+| [MV_MIX](mv_mix.asm) | 4 | 894 | 7 | 56 |
+| [MV_MIX16](mv_mix16.asm) | 4 | 968 | 3 | 57 |
+
+[The object check](../../tools/build_audio.py) compares both symbol sets,
+segment and group definitions, imports, every byte and each typed fixup
+at its operand offset. TASM groups some fixups by target. NASM emits them
+in site order. The original objects serve as comparison inputs for these
+members. The fresh NASM objects supply the linked bytes and relocations.
+
+`MV_Mix16BitStereo16` adds both channel contributions to the previous
+right sample. The mono pair loops skip an odd final sample. The mono
+position includes the next sample or pair already fetched by the loop.
+The [optional CPU checks](../../tools/check_audio_mix.py) verify those
+behaviors, clipped output, guard bytes, fractional rates and reverb
+shifts using synthetic buffers.
+
+The inline counts also retain the original AWE32 ES saves and restores,
+IRQ stack normalization, SoundScape stack switches and the interrupt
+helpers in GUS MIDI and SoundScape. Their instruction bodies match the
+corresponding AudioLib sources and INTERRUP.H. They account for 151
+bytes across 31 expansions per release.

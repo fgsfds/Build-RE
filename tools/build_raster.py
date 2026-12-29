@@ -1,8 +1,6 @@
 """Assemble Build's writable rasterizer as one relocatable OMF module."""
-from pathlib import Path
-import subprocess
-
 from link_omf import INPUTS, link_section, load_module, omf_key
+from omf_asm import assemble as assemble_members
 from omf_fixups import read_externals, read_fixups
 from omf_sections import read_object
 
@@ -18,10 +16,7 @@ def placement(manifest, target):
 
 
 def assemble(nasm, scratch):
-    source = Path(__file__).resolve().parents[1] / SOURCE
-    obj, listing = scratch / 'raster.obj', scratch / 'raster.lst'
-    subprocess.run([nasm, '-Werror', '-f', 'obj', '-o', obj, '-l', listing, source], check=True)
-    blob = obj.read_bytes()
+    blob, listing = assemble_members(nasm, scratch, {'raster': SOURCE})['raster']
     module = (*read_object(blob), read_externals(blob), read_fixups(blob))
     return module, listing
 

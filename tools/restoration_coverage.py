@@ -8,6 +8,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+import build_audio
 import build_crt
 import build_epb
 import build_raster
@@ -21,9 +22,13 @@ from inline_audit import has_inline, validate_inline_audit
 DATA = {'db','dw','dd','dq','dt','do','dy','dz','incbin','resb','resw','resd','resq'}
 
 
-# Matched hand-written helpers in the historical Build headers and MMULTI.
+# Hand-written helpers matched to the Build and AudioLib sources.
 # Count only sites that passed the complete source, code and operand audit.
 RETAINED_INLINE = {
+    'src/audio/awe32.c:SetES', 'src/audio/awe32.c:RestoreES',
+    'src/audio/irq.c:fixebp',
+    'src/audio/sndscape.c:GetStack', 'src/audio/sndscape.c:SetStack',
+    'src/audio/al_intr.h:DisableInterrupts', 'src/audio/al_intr.h:RestoreInterrupts',
     'src/build/mmulti.c:longcall', 'src/build/mmulti.c:copybuf',
     'src/build/cache1d.c:copybuf', 'src/build/cache1d.c:copybufbyte',
     'src/build/cache1d.c:clearbuf', 'src/build/cache1d.c:mulscale32',
@@ -31,7 +36,7 @@ RETAINED_INLINE = {
 }
 
 
-def listing_counts(text, size, *, raster=False, fill_alignment=False, emulator=False):
+def listing_counts(text, size, *, tasm=False, fill_alignment=False, emulator=False):
     rows = []
     for line in text.splitlines():
         match = re.match(r'^\s*\d+ ([0-9A-F]{8}) ', line)
@@ -61,9 +66,9 @@ def listing_counts(text, size, *, raster=False, fill_alignment=False, emulator=F
             category = 'assembly'
         if fill_alignment and opcode in ('nop', 'xchg') and comment.strip() == 'alignment':
             category = 'data_or_padding'
-        if raster:
+        if tasm:
             # NASM lists the expanded rr macro as one register instruction.
-            # All TIMES forms in this module are alignment or jump padding.
+            # These TIMES forms in the rasterizer and mixers are padding.
             if opcode == 'db' and code.startswith('db (op_%1)') and end-address == 2:
                 category = 'assembly'
             elif opcode == 'times' and code.endswith((' nop', ' xchg ebx, ebx')):
@@ -115,13 +120,24 @@ def runtime_c_counts(row, placement, parts, build, inline):
 
 def raster_audit(nasm, scratch, manifest, versions):
     module, listing = build_raster.assemble(nasm, scratch)
-    parts = listing_counts(listing.read_text(), len(module[0][1]['data']), raster=True)
+    parts = listing_counts(listing.read_text(), len(module[0][1]['data']), tasm=True)
     keys = {}
     for target, version in versions.items():
         replacements = {}
         build_raster.bind(module, manifest, target, version['objects'], replacements)
         keys[target], = replacements
     return keys, parts
+
+
+def audio_audit(nasm, scratch, manifest, versions):
+    modules = build_audio.assemble(nasm, scratch)
+    keys = {target: build_audio.bind(modules, manifest, target, version['objects'], {})
+            for target, version in versions.items()}
+    counts = {}
+    for name, (blob, listing) in modules.items():
+        code = read_object(blob)[0][1]['data']
+        counts[name] = listing_counts(listing.read_text(), len(code), tasm=True)
+    return keys, counts
 
 
 def runtime_audit(nasm, scratch, manifest, versions):
@@ -152,6 +168,7 @@ def audit(build=None):
     with TemporaryDirectory(prefix='epb-attribution-') as directory:
         scratch=Path(directory)
         raster_keys, raster = raster_audit(nasm, scratch, manifest, versions)
+        audio_keys, audio_counts = audio_audit(nasm, scratch, manifest, versions)
         runtime_keys, runtime_counts = runtime_audit(nasm, scratch, manifest, versions)
         listings = {}
         for target,version in versions.items():
@@ -192,6 +209,12 @@ def audit(build=None):
                         raise ValueError('Duplicate rasterizer replacement')
                     counts.update(raster)
                     continue
+                member = audio_keys[target].get(omf_key(row))
+                if member:
+                    if omf_key(row) in omf_replacements:
+                        raise ValueError('Duplicate audio replacement for ' + member)
+                    counts.update(audio_counts[member])
+                    continue
                 member = runtime_keys[target].get(omf_key(row))
                 if member:
                     if omf_key(row) in omf_replacements:
@@ -229,6 +252,8 @@ def audit(build=None):
             precompiled['watcom-startup.obj']=sum(len(s.payload) for s in build_epb.link_startup(version))
             counts['opaque_code']=sum(precompiled.values())
             breakdown[target] = {'hardware': dict(hardware), 'raster': dict(raster),
+                                 'audio_assembly': {name: parts['assembly']
+                                                    for name, parts in audio_counts.items()},
                                  'runtime_assembly': {name: parts['assembly']
                                                       for name, parts in runtime_counts.items()},
                                  'retained_inline': dict(sorted(retained_inline.items())),

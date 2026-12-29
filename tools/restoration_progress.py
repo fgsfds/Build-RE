@@ -28,6 +28,7 @@ def measures(counts, breakdown):
     assembly = standalone + inline + mixed
     opaque = counts['opaque_code']
     retained = (breakdown['hardware']['assembly'], breakdown.get('raster', {}).get('assembly', 0),
+                *breakdown.get('audio_assembly', {}).values(),
                 *breakdown.get('runtime_assembly', {}).values())
     helpers = breakdown.get('retained_inline', {})
     keep = sum(retained) + sum(helpers.values())
@@ -104,6 +105,7 @@ def detail_tables(report, build):
             'ASM to reconstruct': share(values['ASM to reconstruct']),
             'ASM to keep': share(values['ASM to keep']),
             'Of which Watcom runtime ASM': share(sum(detail.get('runtime_assembly', {}).values())),
+            'Of which standalone AudioLib ASM': share(sum(detail.get('audio_assembly', {}).values())),
             'Of which retained inline ASM': share(sum(detail.get('retained_inline', {}).values())),
             'Precompiled CODE': share(c['opaque_code']),
             'WMAKE / WLINK instructions (overlapping)': share(values['WMAKE / WLINK']),

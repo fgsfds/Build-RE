@@ -4,37 +4,37 @@
   "sample_format": "C totals count both releases. Preserve zero-credit checkpoints; derive interval duration and gain from adjacent timestamps/totals. Detailed build evidence is in Git history, the registry and scratch reports.",
   "current_targets": {
     "retail-1.0": {
-      "assembly": 337214,
-      "data_or_padding": 9708,
+      "assembly": 339219,
+      "data_or_padding": 9726,
       "c": 88401,
       "authored_inline_assembly": 1761,
-      "opaque_code": 215642,
+      "opaque_code": 213619,
       "c_from_omf": 84695,
-      "source_owned_instruction_bytes": 427376,
-      "code_and_opaque_bytes": 643018,
-      "assembly_percent_of_source_owned": 79.315404,
-      "assembly_percent_of_code_and_opaque": 52.716254,
-      "opaque_percent": 33.53592
+      "source_owned_instruction_bytes": 429381,
+      "code_and_opaque_bytes": 643000,
+      "assembly_percent_of_source_owned": 79.411991,
+      "assembly_percent_of_code_and_opaque": 53.029549,
+      "opaque_percent": 33.22224
     },
     "update": {
-      "assembly": 326173,
-      "data_or_padding": 9551,
+      "assembly": 328178,
+      "data_or_padding": 9569,
       "c": 88554,
       "authored_inline_assembly": 1763,
-      "opaque_code": 215642,
+      "opaque_code": 213619,
       "c_from_omf": 84722,
-      "source_owned_instruction_bytes": 416490,
-      "code_and_opaque_bytes": 632132,
-      "assembly_percent_of_source_owned": 78.738025,
-      "assembly_percent_of_code_and_opaque": 51.877772,
-      "opaque_percent": 34.113445
+      "source_owned_instruction_bytes": 418495,
+      "code_and_opaque_bytes": 632114,
+      "assembly_percent_of_source_owned": 78.839891,
+      "assembly_percent_of_code_and_opaque": 52.196439,
+      "opaque_percent": 33.794379
     }
   },
   "last_estimate": {
-    "rolling_whole_code_projection_active_days": 2.8,
+    "rolling_whole_code_projection_active_days": 2.5,
     "eta_window_intervals": 3,
-    "eta_anchor_utc": "2026-12-29T05:36:59+00:00",
-    "eta_window_seconds": 2238.0,
+    "eta_anchor_utc": "2026-12-29T05:56:14+00:00",
+    "eta_window_seconds": 1992.0,
     "eta_window_excluded_pause_seconds": 0,
     "eta_window_c_bytes_both_releases": 10004
   },
@@ -207,6 +207,7 @@
     {"observed_utc": "2026-12-29T05:36:59+00:00","kind": "production_conversion","c_bytes_both_releases": 166951},
     {"observed_utc": "2026-12-29T05:56:14+00:00","kind": "research_checkpoint","c_bytes_both_releases": 166951},
     {"observed_utc": "2026-12-29T06:07:37+00:00","kind": "production_conversion","c_bytes_both_releases": 176955},
-    {"observed_utc": "2026-12-29T06:14:17+00:00","kind": "research_checkpoint","c_bytes_both_releases": 176955}
+    {"observed_utc": "2026-12-29T06:14:17+00:00","kind": "research_checkpoint","c_bytes_both_releases": 176955},
+    {"observed_utc": "2026-12-29T06:29:26+00:00","kind": "production_conversion","c_bytes_both_releases": 176955}
   ]
 }

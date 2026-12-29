@@ -240,6 +240,7 @@ class InlineAuditTests(unittest.TestCase):
                     patch.object(coverage, 'read_object', return_value=self.module[:2]), \
                     patch.object(coverage, 'assemble_audit', return_value={}), \
                     patch.object(coverage, 'raster_audit', return_value=({'update': None}, {})), \
+                    patch.object(coverage, 'audio_audit', return_value=({'update': {}}, {})), \
                     patch.object(coverage, 'runtime_audit', return_value=({'update': {}}, {})), \
                     patch.object(coverage.core_link, 'coverage', return_value={'update': 0}), \
                     patch.object(coverage, 'validate_inline_audit', return_value=7), \

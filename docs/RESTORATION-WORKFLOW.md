@@ -87,6 +87,10 @@ Independent NASM sections run in up to four private worker directories
 and return in manifest order. Coverage assembles listings independently,
 including the runtime baselines replaced by C. DOSBox stays serialized.
 
+For AudioLib mixer changes, run `python -B tools/check_audio_mix.py --dependencies work/analysis-deps`
+with Unicorn installed there. It exercises all twelve entries at both
+release addresses. It uses no game data or audio devices.
+
 The snapshot always contains full bindings, relocations and OMF placements.
 Without the plugin use `--details` for that depth. Compile related units
 once and test each registered placement with

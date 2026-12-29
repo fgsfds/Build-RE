@@ -48,6 +48,8 @@ class ProgressTests(unittest.TestCase):
         detail = data['breakdown']['retail-1.0']
         detail.update(native_link=45, runtime_assembly={'fills': 4})
         self.assertEqual(list(progress.measures(counts, detail).values()), [20, 16, 9, 45, 55])
+        detail.update(audio_assembly={'mix': 3})
+        self.assertEqual(list(progress.measures(counts, detail).values()), [20, 13, 12, 45, 55])
         for bad in (-1, 46):
             detail['native_link'] = bad
             with self.assertRaises(ValueError):

@@ -12,6 +12,7 @@ import sys
 from tempfile import TemporaryDirectory
 from threading import get_ident
 
+import build_audio
 import build_crt
 import build_raster
 from le import PAGE, Span, loader, pack_relocation_pages
@@ -207,11 +208,13 @@ def main():
     outputs = {}
     with TemporaryDirectory(prefix="epb-re-") as directory:
         raster, _ = build_raster.assemble(nasm, Path(directory))
+        audio_modules = build_audio.assemble(nasm, Path(directory))
         runtime_modules = build_crt.assemble(nasm, Path(directory))
         for target, version in versions.items():
             try:
                 compiled = replacements(target, runtime[target], version["objects"], args.c_build, manifest)
                 build_raster.bind(raster, manifest, target, version["objects"], compiled)
+                build_audio.bind(audio_modules, manifest, target, version["objects"], compiled)
                 _, runtime_data = build_crt.bind(runtime_modules, manifest, target, version["objects"], compiled)
                 outputs[target] = build(
                     nasm, Path(directory), target, version, runtime[target],

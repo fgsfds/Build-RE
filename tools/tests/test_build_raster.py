@@ -33,7 +33,7 @@ class RasterTests(unittest.TestCase):
         self.assertEqual(len(self.module[1]), 44)
         self.assertEqual(len(self.module[2][1:]), 17)
         self.assertEqual(len(raster.absolute_operands(self.module)), 402)
-        self.assertEqual(listing_counts(self.listing, 6037, raster=True),
+        self.assertEqual(listing_counts(self.listing, 6037, tasm=True),
                          {'assembly': 5536, 'data_or_padding': 501})
         for target in ('retail-1.0', 'update'):
             row = raster.placement(self.manifest, target)
