@@ -32,7 +32,7 @@ RETAINED_INLINE = {
 }
 
 
-def listing_counts(text, size, *, raster=False, fill_alignment=False):
+def listing_counts(text, size, *, raster=False, fill_alignment=False, emulator=False):
     rows = []
     for line in text.splitlines():
         match = re.match(r'^\s*\d+ ([0-9A-F]{8}) ', line)
@@ -56,7 +56,11 @@ def listing_counts(text, size, *, raster=False, fill_alignment=False):
         instruction_db = opcode == 'db' and re.match(
             r'^(?:mov|lea|cmp|test|add|sub|xor|and|or|jmp|call|push|pop|nop|f[a-z]+)\b', comment.strip(), re.I)
         category = 'assembly' if opcode not in DATA or instruction_db else 'data_or_padding'
-        if fill_alignment and opcode == 'nop' and comment.strip() == 'alignment':
+        if emulator and code.strip() in {'db op_%1', 'db op_%1 + 1', 'db 0x66',
+                                         'db 0xc0 | (id_%2 << 3) | id_%3'}:
+            # The rr macro emits the prefix, opcode and register ModR/M.
+            category = 'assembly'
+        if fill_alignment and opcode in ('nop', 'xchg') and comment.strip() == 'alignment':
             category = 'data_or_padding'
         if raster:
             # NASM lists the expanded rr macro as one register instruction.
@@ -130,8 +134,13 @@ def runtime_audit(nasm, scratch, manifest, versions):
         keys[target] = build_crt.bind(modules, manifest, target, version['objects'], {})
     counts = {}
     for name, (blob, listing) in modules.items():
-        code = read_object(blob)[0][1]['data']
-        counts[name] = listing_counts(listing.read_text(), len(code), fill_alignment=name == '__stos')
+        code = read_object(blob)[0][build_crt.code_section(name)]['data']
+        text = listing.read_text()
+        if name in ('dosinite', 'emu387'):
+            # Initialized DATA precedes the last switch to the CODE segment.
+            text = text[text.rindex('segment _TEXT'):]
+        counts[name] = listing_counts(text, len(code), fill_alignment=name in ('__stos', 'emu387'),
+                                      emulator=name == 'emu387')
     return keys, counts
 
 

@@ -67,4 +67,26 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(counts['__stos'], {'assembly': 157, 'data_or_padding': 6})
         self.assertEqual(counts['i64ts386'], {'assembly': 278, 'data_or_padding': 176})
         self.assertEqual(counts['intxa386'], {'assembly': 990})
-        self.assertEqual(sum(c['assembly'] for c in counts.values()), 2437)
+        self.assertEqual(counts['emu387'], {'assembly': 11136, 'data_or_padding': 1702})
+        self.assertEqual(counts['dosinite'], {'assembly': 603})
+        self.assertEqual(sum(c['assembly'] for c in counts.values()), 14359)
+
+    def test_emulator_operand_identity_keeps_frames_targets_and_order(self):
+        blob, _ = self.modules['emu387']
+        candidate = crt.inspect_module(blob)
+        (sections, labels, externals, fixups), publics, layout = candidate
+        identity = crt.emulator_identity(candidate)
+        self.assertEqual(len(fixups), 692)
+        self.assertEqual(sum(f.relative for f in fixups), 292)
+        first = fixups[0]
+        for changed in (replace(first, displacement=first.displacement + 1),
+                        replace(first, relative=True), replace(first, frame=(1, 1)),
+                        replace(first, target=(0, 1))):
+            altered = (sections, labels, externals, [changed, *fixups[1:]])
+            self.assertNotEqual(identity, crt.emulator_identity((altered, publics, layout)))
+        for invalid in ([first, first], [fixups[1], first], [replace(first, segment=1)],
+                        [replace(first, width=2)], [replace(first, offset=12836)]):
+            with self.assertRaisesRegex(ValueError, 'fixup range'):
+                crt.emulator_identity(((sections, labels, externals, invalid), publics, layout))
+        # Neither the comparison view nor the linker may edit source operands.
+        self.assertEqual(candidate, crt.inspect_module(blob))

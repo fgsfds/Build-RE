@@ -29513,5 +29513,84 @@
         }
       }
     }
+  },
+  {
+    "name": "d_getvec",
+    "source": "runtime/d_getvec",
+    "flags": "/4r /s /or /ms /r /zp1 /5r /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "c02a9bf4165de3cd3cad7fec0d1b710bf898f15c69c03b9866408afcf7948152",
+          "section": 1
+        },
+        "address": 671307,
+        "section": 1,
+        "bindings": {
+          "__Extender": [
+            3,
+            82962
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            50
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/runtime/d_getvec.c": "8bd8ead2bcf1b4bec0c5ae448a1f578509afdaec824ef7975265f7274a0b642e"
+          },
+          "declarations": {
+            "src/runtime/d_getvec.c:read_vector": "197c2d17ee9a34134cb82bd49aa59100b165c0db7b02792597e9241c9656e4a3"
+          },
+          "code_sha256": "9e0a42c1e9c17105297fd065ec6f8f58da9d551e225c28a82acee45fa1b315b0",
+          "ranges": [
+            {
+              "offset": 39,
+              "bytes": "06cd218cc20789d8",
+              "declaration": "src/runtime/d_getvec.c:read_vector"
+            }
+          ]
+        }
+      },
+      "update": {
+        "omf": {
+          "sha256": "c02a9bf4165de3cd3cad7fec0d1b710bf898f15c69c03b9866408afcf7948152",
+          "section": 1
+        },
+        "address": 660235,
+        "section": 1,
+        "bindings": {
+          "__Extender": [
+            3,
+            83122
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            50
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/runtime/d_getvec.c": "8bd8ead2bcf1b4bec0c5ae448a1f578509afdaec824ef7975265f7274a0b642e"
+          },
+          "declarations": {
+            "src/runtime/d_getvec.c:read_vector": "197c2d17ee9a34134cb82bd49aa59100b165c0db7b02792597e9241c9656e4a3"
+          },
+          "code_sha256": "9e0a42c1e9c17105297fd065ec6f8f58da9d551e225c28a82acee45fa1b315b0",
+          "ranges": [
+            {
+              "offset": 39,
+              "bytes": "06cd218cc20789d8",
+              "declaration": "src/runtime/d_getvec.c:read_vector"
+            }
+          ]
+        }
+      }
+    }
   }
 ]

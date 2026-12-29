@@ -48,7 +48,7 @@ OMF modules. Pinned versions of those members serve as comparison inputs.
 ### Watcom runtime sources
 
 The [runtime assembly list](../tools/build_crt.py) selects whole members of
-Watcom 10.5 CLIB3R and MATH387R. Their NASM wrappers and instruction
+Watcom 10.5 CLIB3R, MATH387R and EMU387. Their NASM wrappers and instruction
 includes come from [Deer-RE at f92aad4](https://github.com/fgsfds/Deer-RE/tree/f92aad47fa2489e12c03c1bb4b8cfbe80e80130b/src/runtime),
 including the Fate-RE fill, DOS and initializer routines credited there.
 EPB declares DGROUP even for empty data segments. Both releases check
@@ -62,6 +62,29 @@ The math helpers use register pairs, x87 state or multiple Fortran and C
 entries. The six bytes between fill routines and the 176 bytes of decimal
 constants are outside the instruction counts. The NOP after INT3 executes
 when that handler returns.
+
+The DOS [date and time](../src/runtime/gtime386.asm) entry points adapt
+[PowerSlave-RE](https://github.com/fgsfds/PowerSlave-RE/blob/17bb5665f42330badd2987c937a215ab1e651c12/src/gtime386.s).
+The [directory searches](../src/runtime/find386.asm) follow
+[Fate-RE](https://github.com/fgsfds/Fate-RE/blob/59df3ddd31325e1bf59b1d59d17e5768def93d81/experiments/conventional/find386.asm).
+The Intel extender copies a 43-byte disk transfer area. The
+[vector reader](../src/runtime/d_getvec.c) follows Deer's CLIB3R source
+with an eight-byte ES and interrupt boundary.
+
+The x87 [startup](../src/runtime/dosinite.asm), [software emulator](../src/runtime/emu387.asm)
+and operand comparison adapt [Deer-RE's Watcom reconstruction](https://github.com/fgsfds/Deer-RE/tree/74c20855eea094432d4840cee5d59e46a960ae22/src/runtime).
+The emulator has 692 typed fixups. The 292 relative operands resolve
+in CODE and the other 400 produce LE sites. Compare each in-place signed
+DWORD plus the FIXUPP displacement while keeping the frame, target and
+site order. Only the comparison view combines the two parts. The linker
+receives the assembler's original object. NASM lists the three INT 7
+entry points in address order.
+
+The instruction count excludes 1,700 bytes of emulator constants and
+dispatch tables plus the two-byte alignment before the first table.
+The startup and emulator state blocks contain 73 and 122 zero bytes.
+The [runtime DATA source](../src/remaining_runtime.asm) still provides
+their storage in the exact build.
 
 [Character sets](../src/runtime/rtbits.c) use Deer's C implementation and
 the original eight-byte CONST2 table. Both [strpbrk](../src/runtime/rtpbrk.c)
