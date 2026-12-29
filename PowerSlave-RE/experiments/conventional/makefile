@@ -140,6 +140,20 @@ evtest_s.obj: evtest.c $(testhdr) makefile
 evsept.exe: runlis_s.obj switch_s.obj evtest_s.obj evsept.lnk clib3r.lib
     wlink @evsept.lnk
 
+flyhdr = flying.h build95.h makefile
+
+wasp.obj: wasp.c $(flyhdr)
+    $(cc) $*.c $(gameflags) /fo=$@
+
+queen.obj: queen.c $(flyhdr)
+    $(cc) $*.c $(gameflags) /fo=$@
+
+flytest.obj: flytest.c $(flyhdr)
+    $(cc) $*.c $(gameflags) /fo=$@
+
+flying.exe: wasp.obj queen.obj flytest.obj flying.lnk clib3r.lib
+    wlink @flying.lnk
+
 actorhdr = actors.h build95.h anims.h sequence.h makefile
 
 mummy.obj: mummy.c actors.h build95.h makefile

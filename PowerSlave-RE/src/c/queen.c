@@ -1,20 +1,11 @@
-typedef struct {
-    unsigned char raw[16];
-} QueenEggRec;
-
-extern short QueenCount;
-extern short nEggFree[10];
-extern short nEggsFree;
-extern QueenEggRec QueenEgg[10];
-
-extern void DestroyEgg(short nEgg);
+#include "flying.h"
 
 void InitQueens(void) {
     int i;
     QueenCount = 1;
     for (i = 0; i < 10; i++) {
         nEggFree[i] = (short)i;
-        *(short *)&QueenEgg[i].raw[8] = -1;
+        QueenEgg[i].nRun = -1;
     }
     nEggsFree = (short)i;
 }
@@ -30,8 +21,20 @@ int GrabEgg(void) {
 void DestroyAllEggs(void) {
     int i;
     for (i = 0; i < 10; i++) {
-        if (*(short *)&QueenEgg[i].raw[8] > -1) {
+        if (QueenEgg[i].nRun > -1) {
             DestroyEgg((short)i);
         }
+    }
+}
+
+void SetHeadVel(short spr) {
+    short angle = sprite[spr].ang;
+
+    if (headVelShift >= 0) {
+        sprite[spr].xvel = sintable[(angle + 512) & 2047] >> FLIGHT_SHIFT(headVelShift);
+        sprite[spr].yvel = sintable[angle & 2047] >> FLIGHT_SHIFT(headVelShift);
+    } else {
+        sprite[spr].xvel = (unsigned)sintable[(angle + 512) & 2047] << FLIGHT_SHIFT(-headVelShift);
+        sprite[spr].yvel = (unsigned)sintable[angle & 2047] << FLIGHT_SHIFT(-headVelShift);
     }
 }

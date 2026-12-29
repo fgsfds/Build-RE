@@ -9,28 +9,28 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 137,935 | 144,875 | 137,148 |
-| ASM to reconstruct | 293,308 | 290,576 | 288,936 |
+| Restored C | 138,255 | 145,195 | 137,468 |
+| ASM to reconstruct | 292,988 | 290,256 | 288,616 |
 | ASM to keep | 15,640 | 15,686 | 15,640 |
-| WMAKE / WLINK | 116,202 | 117,226 | 116,458 |
+| WMAKE / WLINK | 116,680 | 117,704 | 116,936 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **68.654% remains in assembly**
+Across all 1,339,744 instruction bytes, **68.582% remains in assembly**
 including inline code. The retained assembly total includes 1,344 inline bytes in
 each PowerSlave release and 1,390 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
-WMAKE / WLINK measures the overlapping share verified by the [thirty-eight
+WMAKE / WLINK measures the overlapping share verified by the [thirty-nine
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 4,815 for US retail, 4,840 for Exhumed
-and 4,811 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
+The native relocation counts are 4,846 for US retail, 4,871 for Exhumed
+and 4,842 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
 each have a separate program for every release. The actor, bubble, calendar,
 engine, event, file, map, object, stream and text programs each cover two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings)
 and the XMIDI driver in the [audio tests](#miles-audio-tracing).
-Of the 349,886 bytes across the releases, 335,743 also count toward C.
+Of the 351,320 bytes across the releases, 337,177 also count toward C.
 The 14,143 remaining bytes comprise 9,951 bytes of retained Build
 rasterizer assembly, 639 bytes of HMI interrupt helpers,
 2,868 inline engine bytes, 366 inline map bytes, 213 bytes of DOS file services,
@@ -76,9 +76,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 140,243 | 445,051 | 137,935 |
-| Exhumed EU retail | 147,229 | 449,309 | 144,875 |
-| September 24 modified | 139,456 | 439,915 | 137,148 |
+| PowerSlave US retail | 140,563 | 445,051 | 138,255 |
+| Exhumed EU retail | 147,549 | 449,309 | 145,195 |
+| September 24 modified | 139,776 | 439,915 | 137,468 |
 
 The verifier counts the union of the matched spans. In each release
 964 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -1037,6 +1037,21 @@ flushes at most 101. The port accesses have static verification only.
 In September, `TweakChecksum` returns after 26 bytes. Three alignment
 bytes and four [dispatch pointers](HISTORICAL-PORT-REVIEW.md#lameduke)
 precede `SendSerialMove`. Those 19 bytes earn no instruction credit.
+
+## Enemy flight
+
+The [wasp](../src/c/wasp.c) and [queen head](../src/c/queen.c) each
+have a 160-byte horizontal velocity routine with 11 absolute references.
+Both read a 2,048-entry sine table with a quarter-turn offset for X.
+The two modules use distinct speed variables named `nVelShift` in the
+original debug data. The [C manifest](../tools/inputs/c-units.json)
+maps each variable to its own module's address.
+
+The [offline test](../experiments/conventional/README.md#enemy-flight)
+also exercises the existing wasp initialization and queen egg routines.
+The egg run index occupies bytes 8 and 9 of each 16-byte slot. Together
+the six functions account for 478 native instruction bytes per release.
+The remaining flight behavior and egg destruction still use assembly.
 
 ## Enemy spawning
 

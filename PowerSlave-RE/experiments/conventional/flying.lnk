@@ -1,0 +1,6 @@
+system dos4g
+name flying.exe
+option map=flying.map,verbose
+option nodefaultlibs
+file wasp.obj,queen.obj,flytest.obj
+library clib3r.lib

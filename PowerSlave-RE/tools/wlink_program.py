@@ -84,6 +84,8 @@ TESTS = {
                "10dffc18152f05fd78a36eea9bc42b853ef4462ebcb90e0a01f44c54813e6fd4"),
     "engine_e": ("btest", "Build geometry, tiles, display and rasterizer passed",
                  "b130b09640f25a87c115a6a105cd9a0f4c03ca73928e705743588413a8c0eee3"),
+    "flying": ("flytest", "Wasp and queen flight and egg pool checks passed",
+               "f9fa5df96a3581a743c4765d5fb9e134c7d665acc25070c3464795bca2c9e264"),
     "actors": ("acttest", "Mummy and fish spawning, combat range and cleanup passed",
                 "570f42e7debbbe20a69cd1d309a2f49737a33f7100c8cc0b045e2ef538df3020"),
     "actsept": ("acttest", "Mummy and fish spawning, combat range and cleanup passed",

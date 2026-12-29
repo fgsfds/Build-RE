@@ -1048,8 +1048,12 @@
       "functions": [
         "InitQueens_",
         "GrabEgg_",
-        "DestroyAllEggs_"
-      ]
+        "DestroyAllEggs_",
+        "SetHeadVel_"
+      ],
+      "symbol_map": {
+        "_headVelShift": "_nVelShift"
+      }
     },
     {
       "name": "bullet",
@@ -1142,8 +1146,12 @@
         "powerslave-1996-09-24-modified": "wasp_early.s"
       },
       "functions": [
-        "InitWasps_"
-      ]
+        "InitWasps_",
+        "SetWaspVel_"
+      ],
+      "symbol_map": {
+        "_waspVelShift": "_nVelShift"
+      }
     },
     {
       "name": "spider",
