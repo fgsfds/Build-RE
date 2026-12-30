@@ -1,4 +1,5 @@
 """Match complete WLINK driver objects to individual demo procedures."""
+import hmi_hardware
 from le_fixups import pointer_range
 
 
@@ -112,6 +113,17 @@ def verify_calls(positions, demo):
         for symbol, address, size, _ in entries:
             targets[symbol] = (address if demo else base) - 0x10000
             base += size
+    for symbol, pair in hmi_hardware.destinations().items():
+        targets[symbol] = pair[0 if demo else 1] - 0x10000
+    targets['query_extender_'] = targets['query_windows_version_']
+    targets['release_exchange_block_'] = targets['release_dos_selector_']
+    targets['read_driver_image_'] = targets['_dos_read_']
+    # Five earlier entries have no direct callers in the archive. Two have
+    # alternate names above. The timer vector is installed through pointers.
+    for name in ('query_dpmi_memory_', 'query_windows_version_', 'release_dos_selector_',
+                 'get_audio_data_selector_', 'get_audio_code_selector_', 'timer_irq_',
+                 '_dos_read_', '_dos_write_', 'dos_search_status_'):
+        del targets[name]
     calls = []
     for name, position in positions.items():
         for field in position['bindings']:
@@ -119,9 +131,10 @@ def verify_calls(positions, demo):
             if target not in targets:
                 continue
             if (not field['relative'] or field['object'] != 1 or field['addend']
-                    or field['inferred_base'] != targets[target]):
+                    or field['inferred_base'] != targets[target] or field['offset'] != targets[target]):
                 raise ValueError(f'Wrong HMI call target for {target}')
             calls.append((name, field['site'], target))
-    if len(calls) != 36 or len({target for _, _, target in calls}) != 17:
+    if (len(calls) != 124 or len({(name, site) for name, site, _ in calls}) != 124
+            or {target for _, _, target in calls} != targets.keys()):
         raise ValueError('Unexpected set of HMI bridge calls')
     return calls

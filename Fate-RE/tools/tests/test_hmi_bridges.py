@@ -2,6 +2,7 @@
 from copy import deepcopy
 import unittest
 
+from hmi_hardware import MODULES
 from hmi_bridges import BRIDGES, check_procedure, ranges, verify_calls
 
 
@@ -60,12 +61,24 @@ class DriverBindings(unittest.TestCase):
                 calls.append((symbol, native, original))
                 native += size
         # A synthetic set with the same number of distinct and repeated calls.
-        selected = calls[:17] * 2 + calls[:2]
+        selected = calls[:17]
+        native, entries = MODULES['hmiprot']
+        for symbol, original, size, _ in entries:
+            if symbol != 'timer_irq_':
+                selected.append((symbol, native, original))
+            native += size
+        selected.extend([('query_extender_', 0x1647c, 0x669a0),
+                         ('release_exchange_block_', 0x16499, 0x669fe),
+                         ('read_driver_image_', 0x16b0c, 0x6e666)])
+        self.assertEqual(len(selected), 37)
+        selected = selected * 3 + selected[:13]
         sites = []
         for demo in (True, False):
             fields = [dict(target={'external': k}, relative=True, object=1, addend=0,
                            inferred_base=(src if demo else dst) - 0x10000, site=5 * n)
                       for n, (k, dst, src) in enumerate(selected)]
+            for field in fields:
+                field['offset'] = field['inferred_base']
             sites.append(verify_calls({'driver': {'bindings': fields}}, demo))
             for n in range(len(fields)):
                 wrong = deepcopy(fields)
@@ -74,4 +87,11 @@ class DriverBindings(unittest.TestCase):
                     verify_calls({'driver': {'bindings': wrong}}, demo)
             with self.assertRaisesRegex(ValueError, 'set of HMI'):
                 verify_calls({'driver': {'bindings': fields[1:]}}, demo)
+            duplicate = [dict(fields[0], site=fields[1]['site']), *fields[1:]]
+            with self.assertRaisesRegex(ValueError, 'set of HMI'):
+                verify_calls({'driver': {'bindings': duplicate}}, demo)
+            for change in [dict(offset=1), dict(addend=1), dict(object=2), dict(relative=False)]:
+                invalid = [dict(fields[0], **change), *fields[1:]]
+                with self.assertRaisesRegex(ValueError, 'call target'):
+                    verify_calls({'driver': {'bindings': invalid}}, demo)
         self.assertEqual(*sites)

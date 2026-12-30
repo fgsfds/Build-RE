@@ -89,7 +89,7 @@ def trials():
     yield units(check_updates.UNITS) + units(check_updates.INPUT)
     yield (units(check_updates.ENTRY) + units(check_updates.SLOTS) + units(check_updates.RECIPROCAL)
            + units({k: check_updates.DIRECT[k] for k in ('ksqrt', 'krand', 'sprlists')}))
-    yield units(check_hmi.CODE) + check_hmi.hmi_bridges.ranges()
+    yield units(check_hmi.CODE) + check_hmi.hmi_bridges.ranges() + check_hmi.hmi_hardware.ranges()
     # syncplay reuses the complete netlink archive and both engine heap entries.
     yield units(check_syncplay.UNITS)
     # Only the continuous playback block and the CRT RNG add new ranges.

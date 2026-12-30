@@ -14,6 +14,7 @@ from verify import DEMO, report, require
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools'))
 import hmi_bridges
+import hmi_hardware
 from le_fixups import read_le_fixups
 
 
@@ -38,23 +39,25 @@ DATA = {'timstate': (8252, 0x20280, 0x944f8), 'hmidata': (1384, 0x222bc, 0x96534
         'dmstate': (250, 0x22824, 0x96b0c), 'mixstate': (72, 0x22920, 0x96c08)}
 LITERALS = {'hmiimage': (11, 0x20004, 0x81e80), 'hmindet': (11, 0x20010, 0x81ef0),
             'hmidata': (562, 0x2001c, 0x81c4c)}
-CRT = ('strcpy', 'set386', 'fmemcpy', 'memcpy', 'strcat', 'open', 'read', 'lseek', 'close',
-       'nmalloc', 'nfree', 'getenv', 'cstrt386', '__stos', 'isatt', 'seterrno', 'dosret',
+DIRECT = (*hmi_bridges.BRIDGES, *hmi_hardware.MODULES)
+CRT = ('dosret', 'strcpy', 'set386', 'fmemcpy', 'memcpy', 'strcat', 'open', 'read', 'lseek', 'close',
+       'nmalloc', 'nfree', 'getenv', 'cstrt386', 'seterrno', 'crwd386', '__stos', 'isatt',
        'umaskval', 'iomode', 'iob', '_clse', 'memalloc', 'grownear', 'nmemneed', 'heapmod',
-       'environ', 'strnicmp', 'cmain386', 'inirt386', 'seg386', 'crwd386', 'errno', 'stinit',
+       'environ', 'strnicmp', 'cmain386', 'inirt386', 'seg386', 'errno', 'stinit',
        'minreal', 'heapen', 'sbrk386', 'amblksiz', 'stack386', 'cinit', '___argc',
        'exit', 'initfile', 'ioexit', 'xmsg', 'allocfp', 'fclose', 'enterdb', 'gtpid', 'flush',
        'ftell', 'remove', 'qwrit', 'tell', 'unlnk')
 IMAGES = {
-    LEGACY: (10832, 12, 1324, '6b1878fd582952398ca79e8312dc978826509b61493b1cbc85fba058955f209a'),
-    CLIB105: (11392, 12, 1325, '63fea56d2a3c593490539c8dc60f9f606b1f9f843cd9e54a398cd247553a6414'),
+    LEGACY: (10832, 12, 1371, '81887461d18fb13a9c49512ec38b4c153ad938cadaf542044fb98f320faf72c4'),
+    CLIB105: (11392, 12, 1372, '5cb2f184f2e966a439f2236d8290ddb660a9bd20904a38abe784bbde5171cc9d'),
 }
 
 
 def check_objects(stage, rekit, controls):
     lib = stage / 'hmi.lib'
-    scopes = batch_scopes(rekit, lib, UNITS, controls, direct=hmi_bridges.BRIDGES)
-    require(signature(scopes) == '6ab75775ae6e4a5e964510132c968e2b70763b0ce83bab3b322dc5969a5e3ba9',
+    scopes = batch_scopes(rekit, lib, UNITS, controls, direct=DIRECT,
+                          experimental=('hmiprot', 'dosio'))
+    require(signature(scopes) == '788dee7f65e888aaaab98f6668f8f30d249759e47e8752d4dcc8236fd4055643',
             'HMI CODE, publics or ordered fixups changed')
     pcm = batch_scopes(rekit, stage / 'pcm.lib', check_pcm.UNITS, controls,
                        direct=SERVICE, experimental=SERVICE)
@@ -143,8 +146,9 @@ def placements(stage, rekit, image, scopes, strings, demo=False):
         link_map = stage / 'hmi.map'
         modules = re.findall(r'^Module: .*?clib3r\.lib\(([^)]+)\)', link_map.read_text('ascii'), re.I | re.M)
         require(tuple(modules) == CRT, 'Unexpected CRT selection')
-        opts = [stage / (name + '.obj') for name in hmi_bridges.BRIDGES]
-        opts.extend([stage / 'hmihost.obj', '--wlink-map', link_map, '--require-clean-map'])
+        opts = [stage / (name + '.obj') for name in DIRECT]
+        opts.extend([stage / 'hmihost.obj', '--wlink-aliases', stage / 'hmi.rsp',
+                     '--wlink-map', link_map, '--require-clean-map'])
     for name in DATA:
         opts.extend(['--with-data-segment', '2', '_DATA', stage / (name + '.obj')])
     scan = report(rekit, 'omf-candidates', image, lib, stage / 'pcm.lib', stage / 'mixserv.obj',
@@ -159,11 +163,12 @@ def placements(stage, rekit, image, scopes, strings, demo=False):
     else:
         proof = scan['wlink_map']
         require(not proof['diagnostics'] and not proof['unsupported_inputs'] and
-                (proof['supported_placements'], proof['public_names'], proof['referenced_names']) == (27, 336, 301),
+                (proof['supported_placements'], proof['public_names'], proof['referenced_names']) == (30, 337, 317),
                 'Incomplete HMI map evidence')
         host, = support[-1]['matches']
         position, = host['placements']
-        require(host['segment']['size'] == 453 and position['address'] == 0x164cf
+        require(host['segment']['size'] == 33 and position['address'] == 0x16b50
+                and [p['name'] for p in host['publics']] == ['main_']
                 and not position['bindings'] and position['wlink']['supported'],
                 'Changed HMI link host')
 
@@ -196,11 +201,12 @@ def placements(stage, rekit, image, scopes, strings, demo=False):
             proof = module['peer_data']
             claims = proof['evidence']
             # The lock and detector objects give the same proof in both
-            # images. Native driver calls add eleven independently bound sites.
+            # images. Native driver calls add 22 independently bound sites.
             expected = {(1, 6): [0, 0, 0, 0, 246, 246], (1, 10): [228, 232, 236, 236, 236, 240]}
             if not demo:
                 expected.update({(5, None): [228, 232, 236, 240], (7, None): [84, 88, 92, 96],
-                                 (8, None): [92], (9, None): [100, 100]})
+                                 (8, None): [92], (9, None): [100, 100],
+                                 (12, None): [4, 4, 84] + [148] * 5 + [244] * 3})
             actual = {}
             for claim in claims:
                 key = claim['input'], claim.get('member')
@@ -241,16 +247,23 @@ def verify(stage, rekit, reference, controls=None, *, crt=None, startup_control=
     data = {row['name']: (address + row['offset'], native - 0x20000 + row['offset'])
             for name, (_, native, address) in DATA.items()
             for row in scopes[name]['symbols'] if not row['local']}
-    hmi_bridges.verify_bridges(support[:-1], scopes, data, demo, image.read_bytes(),
-                               le['layout']['data_pages']['offset'], read_le_fixups(demo)['pointers'])
-    bridges = hmi_bridges.ranges()
+    split = len(hmi_bridges.BRIDGES)
+    page = le['layout']['data_pages']['offset']
+    native = image.read_bytes()
+    pointers = read_le_fixups(demo)['pointers']
+    hmi_bridges.verify_bridges(support[:split], scopes, data, demo, native, page, pointers)
+    hmi_hardware.verify(support[split:-1], scopes, data, demo, native, page, pointers, key == LEGACY)
+    # Count the shared DOS reader, writer and status helper for this link.
+    # The cross-trial report credits those entries to streams only.
+    bridges = hmi_bridges.ranges() + hmi_hardware.ranges(include_shared=True)
     startup = check_runtime_startup.verify(stage, rekit, reference, controls, 'hmi', key, digest,
                                            crt=crt, control=startup_control)
     return dict(sha256=digest, records=records, bridge_calls=len(calls),
                 code=sum(s[0] for s in CODE.values()) + sum(s[1] for s in bridges),
                 publics=sum(s[1] for s in CODE.values()) + len(bridges),
                 absolute=sum(s[2] for s in CODE.values()) + sum(s[2] for s in bridges),
-                relative=sum(s[3] for s in CODE.values()), initialized=sum(s[0] for s in DATA.values()),
+                relative=sum(s[3] for s in CODE.values()) + len(hmi_hardware.CALLS),
+                initialized=sum(s[0] for s in DATA.values()),
                 constants=sum(s[0] for s in LITERALS.values()),
                 data_sites=sum(scopes[name]['relocations'] for name in DATA), runtime_members=len(CRT), startup=startup,
                 linked=linked, demo=original)
@@ -270,7 +283,7 @@ if __name__ == '__main__':
                      crt=args.compare_crt, startup_control=args.compare_startup)
     if args.repeat:
         require(not args.stage.samefile(args.repeat), 'Choose a second stage')
-        for unit in (*CODE, *DATA, *hmi_bridges.BRIDGES, 'hmihost', 'hmimark', 'tvnoop'):
+        for unit in (*CODE, *DATA, *DIRECT, 'hmihost', 'hmimark', 'tvnoop'):
             name = unit + '.obj'
             require((args.stage / name).read_bytes() == (args.repeat / name).read_bytes(), f'{name} changed')
         require(results == verify(args.repeat, args.rekit, args.reference), 'Changed HMI build')

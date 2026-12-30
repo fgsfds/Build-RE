@@ -8,5 +8,9 @@ file mixserv.obj
 file pcm.lib
 file timstate.obj,hmidata.obj,dmstate.obj,mixstate.obj
 file audiocmd.obj,windi.obj,gdt.obj,sdc.obj,qwin.obj,rds.obj,audcmds.obj
-file hmihost.obj
+file hmiprot.obj,dosio.obj,dossstat.obj,hmihost.obj
 library rtstart.lib
+alias query_extender_=query_windows_version_
+alias release_exchange_block_=release_dos_selector_
+alias read_driver_image_=_dos_read_
+alias set_dos_errno_=__set_errno_dos_

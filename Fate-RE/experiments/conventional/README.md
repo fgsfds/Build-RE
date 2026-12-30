@@ -1985,9 +1985,9 @@ describes the expected differences.
 WCC386 10.5 builds the 11 complete C modules with `/3r /s /od /bt=dos`.
 [WLIB](hmi.lst) stores the last addition first. [WLINK](hmi.rsp) reads
 the archive as a file and places all 78 functions in physical member
-order from `0x10010` to `0x132ec` exclusive. The [host](hmihost.c) now leaves 14
-driver entries to their original routines. It still supplies temporary
-callbacks for the other hardware interfaces. **Do not run this image.**
+order from `0x10010` to `0x132ec` exclusive. The [host](hmihost.c)
+provides only `main`. All hardware, driver and DOS reader calls link to
+real procedures. **Do not run this image.**
 
 Use matching-decomp 2.5.222 or newer for verification. Add
 `-Watcom100a work/historical-kit` to both builds to switch to the older
@@ -2006,34 +2006,43 @@ WASM reads it through [mixserv.asm](mixserv.asm) and emits 43 symbolic
 fields for WLINK. Five driver callbacks call that service. It selects
 the input and output loops from [pcm.lib](#linked-pcm-mixer).
 
-The [verifier](check_hmi.py) checks 25,549 CODE bytes, 1,130 absolute
-fields and 191 relative fields. These totals include the 10,408 PCM bytes
-counted in the earlier trial. The HMI group adds 15,141 distinct bytes
-and 490 CODE sites.
+The [verifier](check_hmi.py) checks 27,212 CODE bytes, 1,177 absolute
+fields and 194 relative fields. The HMI group adds 16,736 distinct bytes
+and 537 CODE sites. The earlier PCM and stream trials already account
+for 10,408 and 68 bytes respectively.
 
 The seven driver objects and the IRQ object use `/4r /s /or /bt=dos`.
 Together they contain 22 procedures and 953 bytes. The demo places the
 PIT helper and DOS buffer allocator before their siblings. WLINK keeps
 each object intact. The [procedure comparison](../../tools/hmi_bridges.py)
-follows each public to its original address. It checks every instruction
-byte and resolves 14 DATA operands by their named targets in both images.
-All 36 calls to 17 hardware procedures reach their original providers.
-The other five procedures are verified directly at their public entries.
-The archive, mixer and DATA comparison still verifies all 296 shared
-external names. The native map now checks 301 referenced names.
+checks the instructions and 14 named DATA operands at their original
+addresses. It follows 124 calls to 37 external names in both images,
+including aliases for the extender query, selector release and DOS read.
+The archive, mixer and DATA comparison verifies 296 shared external
+names. The native map checks 317 referenced names.
+
+[WASM](hmiprot.asm) supplies 18 protected-mode driver and timer entries
+in 1,595 bytes. The [hardware checks](../../tools/hmi_hardware.py)
+follow 45 DATA operands, both pointers to the IRQ entry and its call to
+`__GETDS`. The DOS and DPMI vector paths share the same IRQ stack.
+The shared [DOS reader and writer](dosio.asm) and their
+[status helper](../../src/runtime/dos_search_status.c) add two calls.
+The status helper uses the selected runtime's DOS error entry. The
+complete assembly procedures overlap C fragments in the exact build.
+The source attribution for that build stays unchanged.
 
 The driver, timer and mixer objects supply 9,958 bytes of initialized
 data. The linker inserts two bytes of alignment after the driver exchange
 block. Two filenames and the pooled messages add 584 bytes of constants.
 WLINK emits 30 pointers for the IRQ stack, 24 messages and five services.
 Twelve lock and detector references identify the 250-byte zero-filled
-block at six public offsets. The direct driver objects supply eleven
+block at six public offsets. The direct driver objects supply 22
 more references. Both checks retain the individual sites and providers.
 
 | WLINK and runtime | LE records | Unique sites | Repeat executable SHA-256 |
 | --- | ---: | ---: | --- |
-| 10.5 | 1,325 | 1,323 | `63fea56d2a3c593490539c8dc60f9f606b1f9f843cd9e54a398cd247553a6414` |
-| 10.0 and 10.0a | 1,324 | 1,322 | `6b1878fd582952398ca79e8312dc978826509b61493b1cbc85fba058955f209a` |
+| 10.5 | 1,372 | 1,370 | `5cb2f184f2e966a439f2236d8290ddb660a9bd20904a38abe784bbde5171cc9d` |
+| 10.0 and 10.0a | 1,371 | 1,369 | `81887461d18fb13a9c49512ec38b4c153ad938cadaf542044fb98f320faf72c4` |
 
 Each link selects 54 CRT members and [environment setup](#source-built-dos-startup).
 Two relocations cross page boundaries. Repeat builds reproduced the loose

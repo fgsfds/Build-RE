@@ -983,6 +983,7 @@ hmidata.obj : hmidata.c hmidrv.h hmitimer.h timdata.h
 dmstate.obj : dmstate.c
 mixstate.obj : mixstate.c mixstate.h
 mixserv.obj : mixserv.asm mixbody.inc
+hmiprot.obj : hmiprot.asm
 hmihost.obj : hmihost.c
     $(CC) hmihost.c /4r /s /od /bt=dos /fo=$@
 
@@ -992,6 +993,7 @@ hmi.lib : timercb.obj hmictrl.obj drvinit.obj audstart.obj audctrl.obj &
 
 hmi.exe : hmi.lib timerirq.obj hmimark.obj tvnoop.obj mixserv.obj pcm.lib &
           audiocmd.obj windi.obj gdt.obj sdc.obj qwin.obj rds.obj audcmds.obj &
+          hmiprot.obj dosio.obj dossstat.obj &
           timstate.obj hmidata.obj dmstate.obj mixstate.obj hmihost.obj rtstart.lib hmi.rsp
     $(LD) @hmi.rsp
 

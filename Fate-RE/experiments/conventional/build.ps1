@@ -291,6 +291,10 @@ if ($Target -eq 'hmi') {
         'src/runtime/hmitimer.h' = 'hmitimer.h'
         'src/runtime/timdata.h' = 'timdata.h'
         'experiments/conventional/hmihost.c' = 'hmihost.c'
+        'experiments/conventional/hmiprot.asm' = 'hmiprot.asm'
+        'experiments/conventional/dosio.asm' = 'dosio.asm'
+        'src/runtime/dosio.inc' = 'dosio.inc'
+        'src/runtime/dos_search_status.c' = 'dossstat.c'
         'experiments/conventional/hmi.lst' = 'hmi.lst'
         'experiments/conventional/hmi.rsp' = 'hmi.rsp'
     }
@@ -1401,7 +1405,8 @@ if ($isolated) {
         if ($Target -eq 'hmi') {
             $members += 'timerirq', 'hmimark', 'tvnoop', 'timstate', 'hmidata', 'hmihost',
                         'dmstate', 'mixstate', 'mixserv', 'pcminput', 'pcmaudio',
-                        'audiocmd', 'windi', 'gdt', 'sdc', 'qwin', 'rds', 'audcmds'
+                        'audiocmd', 'windi', 'gdt', 'sdc', 'qwin', 'rds', 'audcmds',
+                        'hmiprot', 'dosio', 'dossstat'
             $objects = @($members | ForEach-Object { "$_.obj" })
         }
         if ($Target -eq 'menus') {
@@ -1453,7 +1458,7 @@ if ($isolated) {
                 '386inite' { '386inite.asm' }
                 'fchop'    { 'fchop.asm' }
                 'dosinite' { 'dosinite.asm' }
-                'mixserv'  { 'mixserv.asm' }
+                { $_ -in 'mixserv', 'hmiprot', 'dosio' } { "$object.asm" }
                 default    { "$object.c" }
             }
             Assert-UnitInputs $object (Get-UnitInputs $source)
