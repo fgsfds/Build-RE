@@ -112,7 +112,7 @@ For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu spawn render renderu gamedef tokens parser condefs condefsu player playeru overlays overlayu premap premapu prelevel prelevu entry entryu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu spawn render renderu gamedef tokens parser condefs condefsu conparse execute player playeru overlays overlayu premap premapu prelevel prelevu entry entryu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_weapons.py --dependencies work/analysis-deps --build work/actprobe
@@ -126,6 +126,7 @@ python -B tools/check_render.py --dependencies work/analysis-deps --build work/a
 python -B tools/check_gamedef.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_parser.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_condefs.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_execute.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_player.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_overlays.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_premap.py --dependencies work/analysis-deps --build work/actprobe
@@ -290,6 +291,26 @@ The previous listings counted 110 retail and 94 update bytes of sign
 extension and string stores as data. Expressing those instructions
 directly and excluding 50 retail and 55 update bytes of alignment
 increases the code denominator by 60 retail and 39 update bytes.
+
+The [actor execution check](../tools/check_execute.py) runs 39
+synthetic calls per release. It checks action timing, bad sectors,
+deletion, refused pickups and sleep transitions after movement. The
+retail interpreter adds 110 calls covering block exits, state recursion,
+score counters, inventory, weapon records, range checks and the real
+`execute` to `parse` to `parseifelse` path. The script words are
+synthetic. No sound plays and no game launches. The update still calls
+its original assembly interpreter. Test its executor with a checked
+`parse` substitute.
+
+The [interpreter and caller test](../tools/tests/test_execute.py)
+pins the three retail switches, their 138 CODE pointers, two recursive
+calls, two conditional tail transfers and four incoming actor calls
+per release. Retail `parse` adds 14,948 C bytes and keeps 58 Build
+helper bytes in assembly. Each `execute` adds 732 C bytes and keeps
+12 helper bytes. The retail listing now recognizes 240 sign-extension
+bytes and excludes 10 bytes of interpreter alignment. Both releases
+exclude eight zero bytes following `execute`. The code denominator
+rises by 222 bytes in retail and falls by eight in the update.
 
 The [palette and map check](../tools/check_overhead.py) runs both
 functions directly and from `displayrest`. It supplies simulated VGA

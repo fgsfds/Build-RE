@@ -1,4 +1,4 @@
-; Player interaction dispatch by case index in LE object 1.
+; GAMEDEF.C parse. Opcodes 2 through 117, then two inventory switches (0 through 10).
 bits 32
 
 %if !GAME_UPDATE

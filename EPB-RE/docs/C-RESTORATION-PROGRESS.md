@@ -5,29 +5,29 @@ The [README](../README.md#restoration) shows progress bars.
 
 <!-- code-attribution:start -->
 
-264 registered C units across both releases.
+266 registered C units across both releases.
 
 | Measure | Retail 1.0 | Update |
 | --- | ---: | ---: |
-| Measured CODE bytes | 641,947 | 631,010 |
-| Restored C instructions | 231,550 (36.070%) | 232,397 (36.829%) |
-| Standalone ASM | 196,506 (30.611%) | 184,756 (29.279%) |
-| Audited inline ASM | 3,979 (0.620%) | 3,945 (0.625%) |
+| Measured CODE bytes | 642,169 | 631,002 |
+| Restored C instructions | 247,230 (38.499%) | 233,129 (36.946%) |
+| Standalone ASM | 180,978 (28.182%) | 184,004 (29.161%) |
+| Audited inline ASM | 4,049 (0.631%) | 3,957 (0.627%) |
 | Unaudited mixed sections charged to ASM | 0 (0.000%) | 0 (0.000%) |
-| Total ASM | 200,485 (31.231%) | 188,701 (29.905%) |
-| ASM to reconstruct | 173,709 (27.060%) | 161,961 (25.667%) |
-| ASM to keep | 26,776 (4.171%) | 26,740 (4.238%) |
-| Of which Watcom runtime ASM | 16,179 (2.520%) | 16,179 (2.564%) |
+| Total ASM | 185,027 (28.813%) | 187,961 (29.788%) |
+| ASM to reconstruct | 158,181 (24.632%) | 161,209 (25.548%) |
+| ASM to keep | 26,846 (4.181%) | 26,752 (4.240%) |
+| Of which Watcom runtime ASM | 16,179 (2.519%) | 16,179 (2.564%) |
 | Of which standalone AudioLib ASM | 2,279 (0.355%) | 2,279 (0.361%) |
-| Of which retained inline ASM | 2,572 (0.401%) | 2,536 (0.402%) |
-| Precompiled CODE | 209,912 (32.699%) | 209,912 (33.266%) |
-| WMAKE / WLINK instructions (overlapping) | 17,476 (2.722%) | 17,476 (2.770%) |
-| ASM as a share of source-owned instructions | 46.405% | 44.812% |
-| Excluded table and padding bytes in audited sections | 10,758 | 10,652 |
-| Active placements | 244 | 245 |
+| Of which retained inline ASM | 2,642 (0.411%) | 2,548 (0.404%) |
+| Precompiled CODE | 209,912 (32.688%) | 209,912 (33.266%) |
+| WMAKE / WLINK instructions (overlapping) | 17,476 (2.721%) | 17,476 (2.770%) |
+| ASM as a share of source-owned instructions | 42.805% | 44.637% |
+| Excluded table and padding bytes in audited sections | 10,536 | 10,660 |
+| Active placements | 246 | 246 |
 | Replaced historical sections | 164 | 165 |
-| Placements with audited inline ASM | 85 | 86 |
-| Compiled CODE definitions | 1115 | 1117 |
+| Placements with audited inline ASM | 87 | 87 |
+| Compiled CODE definitions | 1117 | 1118 |
 
 | Precompiled input | Retail CODE bytes | Update CODE bytes |
 | --- | ---: | ---: |

@@ -1,6 +1,11 @@
-; Interaction feedback and screen drawing.
+; GAMEDEF.C execute followed by eight zero bytes and display helpers.
+; PART=0 is the original span, PART=1 is execute, PART=2 the remainder.
 bits 32
 org START_ADDRESS
+%ifndef PART
+%define PART 0
+%endif
+%if PART = 0 || PART = 1
 
     push esi
     push edi
@@ -236,10 +241,9 @@ loc_02e4:
     pop edi
     pop esi
     ret
-    add byte [eax], al
-    add byte [eax], al
-    add byte [eax], al
-    add byte [eax], al
+%endif
+%if PART = 0 || PART = 2
+    times 8 db 0    ; alignment between units
     xor eax, eax
     db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
     db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
@@ -348,3 +352,4 @@ loc_03a0:
     pop ecx
     ret
     db 0x8b, 0xc0    ; mov eax, eax
+%endif

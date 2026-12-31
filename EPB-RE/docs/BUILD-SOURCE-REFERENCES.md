@@ -391,6 +391,18 @@ release independently.
   flag before the movement and shading tests. Keep the inactive branches
   in the update object. The numerical helpers follow the existing Build
   `klabs`, `ksgn` and `mulscale` register declarations.
+- [execute.c](../src/game/execute.c) and [conparse.c](../src/game/conparse.c)
+  adapt the same Enhanced Duke `GAMEDEF.C` under its GPL notice.
+  Both releases skip four words of actor metadata, update animation,
+  and treat kill flag 2 differently from flag 1. The retail interpreter
+  dispatches opcodes 2 through 117 with separate inventory tables.
+  EPB removed the original fall logic in retail and added the two
+  100-point score increments. Opcode 115 leaves the cursor in place.
+  These slots can be checked directly with synthetic words despite
+  the joined spelling and empty keyword slots in the compiler.
+  The update retains its distinct team and locator paths in assembly.
+  The Build absolute value and sign helpers follow
+  [actabs.h](../src/game/actabs.h) and [actsign.h](../src/game/actsign.h).
 - [overhead.c](../src/game/overhead.c) adapts `palto` and `drawoverheadmap`
   from Duke 1.3D's GPL-2.0-or-later `src/game/menues.c` (Git blob
   `1425724abe3f3ca400f97361d6b6c0c37e571876`). The two bodies also
