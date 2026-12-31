@@ -126,15 +126,24 @@ def watch_loader(cpu, hook, entry, end, blocks):
 
 
 def scenario(memory, code, names, blocks, entry, activation_code, board=1, number=-1, start=(0, 0), angle=1023, modified=0,
-             held=False, marker=0, error=None, tags=TAGS, chain=(1, 4, 0), width=320):
-    initial = entry != ENTRY
+             held=False, marker=0, error=None, tags=TAGS, chain=(1, 4, 0), width=320,
+             *, initial=None, helpers=None):
+    if initial is None:
+        initial = entry != ENTRY
     cpu = Uc(UC_ARCH_X86, UC_MODE_32)
     cpu.mem_map(0, len(memory))
     cpu.mem_write(0, memory)
     cpu.mem_write(entry, code)
     custom = all(start)
     calls = []
+    # A native trial can supply real callees at their linked addresses.
+    # Preserve the entry observations and execute their own return paths.
+    linked = {}
     for address, name in names.items():
+        if helpers and name in helpers:
+            cpu.mem_write(address, helpers[name])
+            linked[address] = address + len(helpers[name])
+            continue
         pop = {'loadboard': 8, 'set_sprite_motion': 12}.get(name)
         cpu.mem_write(address, pack('<BH', 0xc2, pop) if pop else b'\xc3')
 
@@ -217,6 +226,8 @@ def scenario(memory, code, names, blocks, entry, activation_code, board=1, numbe
     def hook(uc, pc, size, _):
         if entry <= pc < entry + len(code):
             blocks.add((pc, pc + size))
+            return
+        if any(lo < pc < hi for lo, hi in linked.items()):
             return
         name = names[pc]
         a, b, c, e = (uc.reg_read(r) for r in ARGS)
@@ -363,17 +374,19 @@ def scenario(memory, code, names, blocks, entry, activation_code, board=1, numbe
     return calls, sha256(cpu.mem_read(DS, 0x300000)).hexdigest()
 
 
-def trace(memory, code, entry, activation_code):
+def trace(memory, code, entry, activation_code, *, initial=None, functions=FUNCTION_ADDRESSES, helpers=None):
     common = ('sprintf', 'loadboard', 'report_game_error', 'restore_board_actor_sprites',
               'setinterpolation', 'register_pan_sector', 'init_crush_bank', 'activate_initial_crushers')
-    initial = entry != ENTRY
+    if initial is None:
+        initial = entry != ENTRY
     extra = ((*SHUTDOWN, 'printf', 'exit', 'initialize_board_sprite_state', 'finalize_board_state')
              if initial else ('strcpy', 'strcat', 'updatesector', 'lookup_type_index',
                               'spawn_sprite_at_position', 'set_sprite_motion', 'initialize_board_entry'))
-    names = {FUNCTION_ADDRESSES[name + '_']: name for name in common + extra}
+    names = {functions[name + '_']: name for name in common + extra}
     assert set(names) == set(targets(code, entry))
     blocks = set()
-    out = [scenario(memory, code, names, blocks, entry, activation_code, **case)
+    out = [scenario(memory, code, names, blocks, entry, activation_code,
+                    initial=initial, helpers=helpers, **case)
            for case in cases(initial)]
     missed = [(hex(pc), m) for pc, _, m, _ in instructions(code, entry)
               if not any(lo <= pc < hi for lo, hi in blocks)]

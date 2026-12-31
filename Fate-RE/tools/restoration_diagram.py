@@ -61,6 +61,7 @@ LINKED = (
     ('Horizontal movement, collision, turn and look', 78 + 3 + 64 + 449 + 15 + 121 + 165 + 200, 65 + 11),
     ('Sector activation and level puzzle', 3079 + 474 + 458, 141 + 31 + 28),
     ('Actor movement and targeting', 2241 + 2550 + 1515 + 1718, 132 + 156 + 83 + 89),
+    ('Initial and destination board loaders', 3259 + 3204, 259 + 243),
 )
 ARCHIVED = ()
 
@@ -173,6 +174,9 @@ def trial_details(total):
         'Seventeen compiler contexts supply 175 nonoverlapping instruction',
         'ranges across four routines. Repeated code, helpers and the isolated',
         'test entry add no coverage. The CPU tests model external services.',
+        'The board loader trial adds 6,463 bytes and 502 sites across the',
+        'initial map and destination paths. Both loaders link the real pan',
+        'registration and interpolation routines. The tests supply map data.',
         'The startup link builds 86 of 87 runtime members from source. Adding',
         'WCC386 9.5b for `strcat` builds all 87 and lets WLINK disable default',
         'libraries. Both versions reproduce the 10.0a control. The file and',

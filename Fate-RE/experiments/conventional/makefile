@@ -13,6 +13,69 @@ GAME = interp.obj intdraw.obj
 BUILD = ksqrt.obj krand.obj slphgt.obj
 SUPPORT = host.obj state.obj returns.obj
 
+!ifdef MAPLINK
+# Initial and destination loaders share map state, pan and interpolation.
+mapload : mapload.exe .SYMBOLIC
+boardset.obj : boardset.c boardmap.h bgeom.h bsprite.h syncin.h doorreg.h doorrec.h copybuf.h
+    $(CC) boardset.c $(CFLAGS) /nm=boardset /fo=$@
+bsslots.obj : boardset.c boardmap.h bgeom.h bsprite.h syncin.h doorreg.h doorrec.h copybuf.h
+    $(CC) boardset.c $(CFLAGS) /dSETUP_SLOTS /nm=bsslots /fo=$@
+bsdepth.obj : boardset.c boardmap.h bgeom.h bsprite.h syncin.h doorreg.h doorrec.h copybuf.h
+    $(CC) boardset.c $(CFLAGS) /dSETUP_DEPTH /nm=bsdepth /fo=$@
+bswalls.obj : boardset.c boardmap.h bgeom.h bsprite.h syncin.h doorreg.h doorrec.h copybuf.h
+    $(CC) boardset.c $(CFLAGS) /dSETUP_WALLS /nm=bswalls /fo=$@
+bscenter.obj : boardset.c boardmap.h bgeom.h bsprite.h syncin.h doorreg.h doorrec.h copybuf.h
+    $(CC) boardset.c $(CFLAGS) /dSETUP_CENTER /nm=bscenter /fo=$@
+bsmode.obj : boardset.c boardmap.h bgeom.h bsprite.h syncin.h doorreg.h doorrec.h copybuf.h
+    $(CC) boardset.c $(CFLAGS) /dSETUP_MODE /nm=bsmode /fo=$@
+bsheight.obj : boardset.c boardmap.h bgeom.h bsprite.h syncin.h doorreg.h doorrec.h copybuf.h
+    $(CC) boardset.c $(CFLAGS) /dSETUP_HEIGHT /nm=bsheight /fo=$@
+bsangle.obj : boardset.c boardmap.h bgeom.h bsprite.h syncin.h doorreg.h doorrec.h copybuf.h
+    $(CC) boardset.c $(CFLAGS) /dSETUP_ANGLE /nm=bsangle /fo=$@
+destload.obj : destload.c boardmap.h bgeom.h bsprite.h syncin.h doorreg.h doorrec.h
+    $(CC) destload.c $(CFLAGS) /nm=destload /fo=$@
+destavg.obj : destload.c boardmap.h bgeom.h bsprite.h syncin.h doorreg.h doorrec.h
+    $(CC) destload.c $(CFLAGS) /dBOARD_CENTER /nm=destavg /fo=$@
+destaxis.obj : destload.c boardmap.h bgeom.h bsprite.h syncin.h doorreg.h doorrec.h
+    $(CC) destload.c $(CFLAGS) /dBOARD_PIVOT /nm=destaxis /fo=$@
+destcopy.obj : destload.c boardmap.h bgeom.h bsprite.h syncin.h doorreg.h doorrec.h
+    $(CC) destload.c $(CFLAGS) /dBOARD_PLAYERS /nm=destcopy /fo=$@
+desttags.obj : destload.c boardmap.h bgeom.h bsprite.h syncin.h doorreg.h doorrec.h
+    $(CC) destload.c $(CFLAGS) /dBOARD_TAGS /nm=desttags /fo=$@
+panreg.obj : panreg.c
+interp.obj : interp.c
+maphost.obj : maphost.asm
+strstart.obj : strstart.asm
+bm00.obj : mapstate.asm
+    $(AS) -3r -dBM00 -fo=$@ mapstate.asm
+bm01.obj : mapstate.asm
+    $(AS) -3r -dBM01 -fo=$@ mapstate.asm
+bm02.obj : mapstate.asm
+    $(AS) -3r -dBM02 -fo=$@ mapstate.asm
+bm03.obj : mapstate.asm
+    $(AS) -3r -dBM03 -fo=$@ mapstate.asm
+bm04.obj : mapstate.asm
+    $(AS) -3r -dBM04 -fo=$@ mapstate.asm
+bm05.obj : mapstate.asm
+    $(AS) -3r -dBM05 -fo=$@ mapstate.asm
+bm06.obj : mapstate.asm
+    $(AS) -3r -dBM06 -fo=$@ mapstate.asm
+bm07.obj : mapstate.asm
+    $(AS) -3r -dBM07 -fo=$@ mapstate.asm
+bm08.obj : mapstate.asm
+    $(AS) -3r -dBM08 -fo=$@ mapstate.asm
+bm09.obj : mapstate.asm
+    $(AS) -3r -dBM09 -fo=$@ mapstate.asm
+bm10.obj : mapstate.asm
+    $(AS) -3r -dBM10 -fo=$@ mapstate.asm
+
+mapload.exe : boardset.obj bsslots.obj bsdepth.obj bswalls.obj bscenter.obj bsmode.obj &
+              bsheight.obj bsangle.obj destload.obj destavg.obj destaxis.obj destcopy.obj &
+              desttags.obj panreg.obj interp.obj maphost.obj bm00.obj bm01.obj &
+              bm02.obj bm03.obj bm04.obj bm05.obj bm06.obj bm07.obj &
+              bm08.obj bm09.obj bm10.obj strstart.obj mapload.rsp
+    $(LD) @mapload.rsp
+!else
 !ifdef ACTLINK
 # Each profile is compiled in multiple contexts. Distinct module names
 # let the map identify the owner of every selected interval.
@@ -1374,6 +1437,8 @@ engunit.obj : engunit.c bgeom.h dmul14.h scale4.h bufbyte.h vgaport.h &
 
 native.lib : engunit.obj
     $(AR) native.lib /n /b +engunit.obj
+
+!endif
 
 !endif
 

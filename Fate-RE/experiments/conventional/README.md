@@ -1397,6 +1397,48 @@ service calls and resulting state with the original under the same
 synthetic inputs. The two helpers execute. The other nine services are
 intercepted, including the sector query and sound calls.
 
+## Board loading
+
+The `mapload` trial links both loaders to the same [pan registration](../../src/fate/pan_sector_registration.c)
+and [interpolation](../../src/fate/interpolation.c) routines. WMAKE builds
+each full compiler context separately. WLINK uses [explicit objects](mapload.rsp)
+with default libraries disabled.
+
+| Original routine | Full contexts | Matched ranges | CODE bytes | Unique LE sites |
+| --- | ---: | ---: | ---: | ---: |
+| [Destination board](../../src/fate/board_loader.c) | 5 | 54 | 3,259 | 259 |
+| [Initial board](../../src/fate/board_setup.c) | 8 | 71 | 3,204 | 243 |
+
+The [storage declarations](mapstate.asm) reserve uninitialized space at
+118 original data offsets. Eleven contributions keep each label within
+the assembler's offset limit. The trial contains no map files or game
+data. The fixture loads the user's reference data and supplies synthetic
+geometry, player lists, sprites and door records. The [23 external
+services](maphost.asm) have distinct trap addresses. Starting the DOS
+program exits without loading a board.
+
+The [checker](check_mapload.py) validates all 3,272 ordered loader writes
+and 345 relative calls, including those outside the selected ranges.
+Only the original 6,463 bytes and 502 sites count. The [execution
+comparison](map_cases.py) runs 11 destination and eight initial cases
+per corresponding compiler context, including missing files, modified
+boards and the door limit. It executes the linked pan and interpolation
+helpers, checks callback order and arguments, compares a digest of the
+complete data region and passes live door records to the original sector
+activation code. File access and external engine services are modeled.
+
+Run two fresh builds with each linker. `--controls` also checks the
+15 C objects against the exact build.
+
+```powershell
+$a = .\experiments\conventional\build.ps1 -Watcom $watcom -Target mapload
+$b = .\experiments\conventional\build.ps1 -Watcom $watcom -Target mapload
+python experiments/conventional/check_mapload.py $a $rekit --repeat $b --reference work/reference.exe --controls work/exact
+$c = .\experiments\conventional\build.ps1 -Watcom $watcom -Target mapload -Watcom100a $kit
+$d = .\experiments\conventional\build.ps1 -Watcom $watcom -Target mapload -Watcom100a $kit
+python experiments/conventional/check_mapload.py $c $rekit --repeat $d --reference work/reference.exe --controls work/exact
+```
+
 ## Actor movement and targeting
 
 The `actors` target connects the actor dispatcher, common update,

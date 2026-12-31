@@ -1,0 +1,10 @@
+system dos4g
+name mapload.exe
+option verbose
+option map=mapload.map
+option nodefaultlibs
+file boardset.obj,bsslots.obj,bsdepth.obj,bswalls.obj,bscenter.obj,bsmode.obj
+file bsheight.obj,bsangle.obj,destload.obj,destavg.obj,destaxis.obj,destcopy.obj
+file desttags.obj,panreg.obj,interp.obj,maphost.obj,bm00.obj,bm01.obj
+file bm02.obj,bm03.obj,bm04.obj,bm05.obj,bm06.obj,bm07.obj
+file bm08.obj,bm09.obj,bm10.obj,strstart.obj

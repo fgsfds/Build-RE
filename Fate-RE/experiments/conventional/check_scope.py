@@ -33,6 +33,7 @@ import check_players
 import check_motion
 import check_sectors
 import check_actors
+import check_mapload
 import check_gamecore
 from check_geometry import BLOCK, GEOMETRY
 from check_palette import PALETTE
@@ -131,6 +132,7 @@ def trials():
     yield check_motion.RANGES
     yield check_sectors.RANGES
     yield check_actors.RANGES
+    yield check_mapload.RANGES
 
 
 def verify(image):

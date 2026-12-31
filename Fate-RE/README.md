@@ -15,7 +15,7 @@ AI performed the entire restoration. The original game and engine are the work o
 | Restored C | **91.261%** | `█████████████████████▉░░` |
 | ASM to reconstruct | **0.016%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 | ASM to keep | **7.425%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **94.104%** | `██████████████████████▋░` |
+| WMAKE / WLINK | **95.663%** | `███████████████████████░` |
 | Precompiled libraries | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <details>
@@ -73,13 +73,13 @@ Precompiled libraries supply 0 CODE bytes (0%).
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built 390,192 distinct CODE bytes (94.104%).
-WLINK placed 390,192 of those bytes (94.104% of demo CODE)
+WMAKE built 396,655 distinct CODE bytes (95.663%).
+WLINK placed 396,655 of those bytes (95.663% of demo CODE)
 in isolated DOS/4G executables with native LE relocations.
 The table counts each demo byte once, even when several trials use it.
 
-The linked ranges contain **21,192 of 22,549 unique LE relocation
-sites in demo CODE (93.982%)**. This measures the
+The linked ranges contain **21,694 of 22,549 unique LE relocation
+sites in demo CODE (96.208%)**. This measures the
 subsystems tested with WLINK. The full executable still uses Python to
 place the objects and emit all 23,359 LE records. Cross-page records
 count once per site. The 801 sites outside CODE are excluded.
@@ -131,6 +131,7 @@ count once per site. The 801 sites outside CODE are excluded.
 | Horizontal movement, collision, turn and look | WLINK | 1,095 | 76 |
 | Sector activation and level puzzle | WLINK | 4,011 | 200 |
 | Actor movement and targeting | WLINK | 8,024 | 460 |
+| Initial and destination board loaders | WLINK | 6,463 | 502 |
 
 Each demo byte counts once. The three interpolation link orders use the same
 objects. The slope, collision and geometry trials reuse the 823-byte
@@ -179,6 +180,9 @@ The actor trial links the dispatcher, patrols, movement and targeting.
 Seventeen compiler contexts supply 175 nonoverlapping instruction
 ranges across four routines. Repeated code, helpers and the isolated
 test entry add no coverage. The CPU tests model external services.
+The board loader trial adds 6,463 bytes and 502 sites across the
+initial map and destination paths. Both loaders link the real pan
+registration and interpolation routines. The tests supply map data.
 The startup link builds 86 of 87 runtime members from source. Adding
 WCC386 9.5b for `strcat` builds all 87 and lets WLINK disable default
 libraries. Both versions reproduce the 10.0a control. The file and
