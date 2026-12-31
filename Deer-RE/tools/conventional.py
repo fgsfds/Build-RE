@@ -765,8 +765,8 @@ def read_measurements(measurements=None, src=None):
                 raise ValueError(f"Audio helper overlaps retained {gap.symbol}")
             size -= gap.length
         if name in audio_layout.PARTIAL_ASM:
-            first, last = audio_layout.port_range(name, code, fields, publics)
-            size = last - first
+            ranges = audio_layout.port_ranges(name, code, fields, publics)
+            size = sum(last - first for first, last in ranges)
         assembly = size if name in AUDIO_ASM + audio_layout.PARTIAL_ASM else 0
         totals[name] = {"bytes": size, "compiler": size - assembly - inline, "data_bytes": data,
                         "assembly": assembly, "inline": inline, "expansions": len(sites)}

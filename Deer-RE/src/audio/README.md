@@ -3,8 +3,8 @@
 The 21 Apogee C modules and three assembler modules supply the Apogee driver,
 sound manager, MIDI interface, software mixer and reverb used in Deer 1.06.
 The exact build also uses nineteen complete Gravis modules, 28 of the
-29 procedures in GF1NOTE, three of the four in GF1PATCH, the first
-1,116 bytes of MIDIENG and the complete AWE32 hardware code. The remaining
+29 procedures in GF1NOTE, three of the four in GF1PATCH, 1,556
+bytes of MIDIENG and the complete AWE32 hardware code. The remaining
 Gravis and Creative code comes from the library. This directory contains
 no sound banks or game assets.
 
@@ -34,10 +34,16 @@ opaque fields.
 
 ## Creative AWE32
 
-[MIDI setup and voice control](midieng.asm) rebuilds a prefix of the
+[MIDI setup and voice control](midieng.asm) rebuilds two ranges in the
 MetaWare High C 2.5k member `midieng.c` in `AUDIO_WF.LIB`. Initialization
-sets up sixteen 30-byte channel records and calls the original program
-selector for each one. The archive supplies that selector and DATA.
+sets up sixteen 30-byte channel records and calls the program selector
+for each one. The archive supplies DATA and the intervening code.
+
+The program selector scans up to 64 bank slots. Channel 9 chooses the
+highest percussion program at or below the request, keeping the later
+entry on a tie. Other channels take the first exact match in the selected
+bank. Both searches can fall back to bank zero. The caller ignores the
+status returned in AX.
 
 TASM 3.1 assembles the four register routines together with their
 Pascal stack interface. The selector occupies a four-byte slot above the

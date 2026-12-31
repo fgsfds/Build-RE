@@ -13,7 +13,7 @@ No test host or test executable contributes bytes to the game.
 WMAKE also builds 28 procedures from [GF1NOTE](../src/audio/gf1note.c)
 and three from [GF1PATCH](../src/audio/gf1patch.c). The exact link places
 them around the original note-on and patch loading procedures. TASM builds
-the [MIDIENG prefix](../src/audio/midieng.asm) and all the
+the [MIDIENG routines](../src/audio/midieng.asm) and all the
 [HARDWARE code](../src/audio/hardware.asm). Both Creative members retain
 their library DATA. WLINK resolves the four complete members from the
 library, so these partial objects earn no historical build credit.
@@ -703,11 +703,12 @@ Use all three kits with `--write` to refresh the joint WLINK report.
    The three compiled procedures contribute 383 bytes and 18 fixups.
    The complete member must reproduce all 1,555 bytes and 41 fixups.
 
-   For MIDIENG the verifier places the first 1,116 bytes of TASM code,
-   through the private parameter updater at 0x3f8. It checks seven exports
-   and 16 near calls, including the call to the program selector at 0x17f8
-   and the caller of the next private routine at 0x45c. The 30 absolute
-   fields include one local DATA reference and 29 external references.
+   For MIDIENG the verifier places the first 1,116 bytes at offset zero
+   and the following 440 bytes at 0x17f8, the program selector's original
+   entry point. The selector ends at 0x19b0. The archive supplies the
+   intervening code and switch tables. The verifier checks eight exports,
+   16 direct calls and 41 ordered absolute fields. The selector contributes
+   nine references to the channel records and two to the bank table.
    MetaWare takes the external frame from its target and TASM names FLAT.
    The verifier checks both encodings, all 7,284 bytes and 227 ordered
    fields. The archive still supplies the 1,424-byte DATA section.

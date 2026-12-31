@@ -288,19 +288,29 @@ class AudioTrialTests(TestCase):
         code, fields, labels, _ = audio_layout.link.read_section(original, 1)
         externals = ["_awe32SoundPad", "_awe32Scratch", "_awe32MIDIChannel",
                      "_awe32BaseAddx", "_awe32NumG", "_awe32GChannel", "_awe32SFont"]
-        sites = [(at, rel, None if sym == "@segment:_DATA" else externals.index(sym) + 1)
-                 for at, rel, sym, _ in fields if at < 0x45c]
+        sites = []
+        for at, rel, sym, _ in fields:
+            if at < 0x45c:
+                packed = at
+            elif 0x17f8 <= at < 0x19b0:
+                packed = 0x45c + at - 0x17f8
+            else:
+                continue
+            sites.append((packed, rel, None if sym == "@segment:_DATA" else externals.index(sym) + 1))
         exports = [row for row in labels[::-1] if row[0] < 0x45c]
-        options = dict(body=code[:0x45c], sites=sites, externals=externals, exports=exports)
+        exports.append((0x45c, "AWE32PROGRAMCHANGE"))
+        options = dict(body=code[:0x45c] + code[0x17f8:0x19b0], sites=sites,
+                       externals=externals, exports=exports)
         return original, code, fields, labels, options
 
-    def test_creative_midi_prefix(self):
+    def test_creative_midi_prefix_and_program(self):
         self.assertNotIn("MIDIENG", conventional.TRIAL_MODULES)
         self.assertIn("MIDIENG", conventional.TRIAL_INPUTS)
         original, code, fields, labels, options = self.midieng_fixture()
-        self.assertEqual(audio_layout.port_range("MIDIENG", code, fields, labels), (0, 1116))
-        self.assertEqual([at for at, _ in options["exports"]], [620, 504, 384, 280, 176, 8, 0])
-        self.assertEqual(len(options["sites"]), 30)
+        self.assertEqual(audio_layout.port_ranges("MIDIENG", code, fields, labels),
+                         ((0, 1116), (0x17f8, 0x19b0)))
+        self.assertEqual([at for at, _ in options["exports"]], [620, 504, 384, 280, 176, 8, 0, 1116])
+        self.assertEqual(len(options["sites"]), 41)
         self.assertEqual([at for at, _, target in options["sites"] if target == 4],
                          [195, 299, 403, 523])
         self.assertEqual([add for at, _, _, add in fields if 0x3f8 <= at < 0x45c], [0, 16, 8])
@@ -310,17 +320,17 @@ class AudioTrialTests(TestCase):
 
     def test_creative_midi_rejects_changed_boundaries_and_calls(self):
         _, code, fields, labels, _ = self.midieng_fixture()
-        for address in (0, 8, 0xb0, 0x26c, 0x17f8):
+        for address in (0, 8, 0xb0, 0x26c, 0x17f8, 0x19b0):
             changed = [row for row in labels if row[0] != address]
             with self.subTest(address=address), self.assertRaisesRegex(ValueError, "entry points"):
-                audio_layout.port_range("MIDIENG", code, fields, changed)
+                audio_layout.port_ranges("MIDIENG", code, fields, changed)
         for offset in (0x9d, 0x2dc, 0x30c, 0x3da, 0x718, 0x7ba, 0x93e, 0x966):
             changed = bytearray(code)
             changed[offset] ^= 1
             with self.subTest(offset=offset), self.assertRaisesRegex(ValueError, "internal call"):
-                audio_layout.port_range("MIDIENG", changed, fields, labels)
+                audio_layout.port_ranges("MIDIENG", changed, fields, labels)
         with self.assertRaisesRegex(ValueError, "internal call"):
-            audio_layout.port_range("MIDIENG", code, fields + [(0x93e, True, "call", 0)], labels)
+            audio_layout.port_ranges("MIDIENG", code, fields + [(0x93e, True, "call", 0)], labels)
 
     def test_creative_midi_rejects_changed_operands_and_code(self):
         original, _, _, _, options = self.midieng_fixture()
@@ -336,19 +346,35 @@ class AudioTrialTests(TestCase):
             changed[i] = (at, rel, 1 if target != 1 else 2)
             with self.subTest(rebound=at):
                 reject(sites=changed)
-        for offset in (2, 23, 27, 65, 195, 0x2c7, 0x3ca, 0x427, 0x452, 0x45b):
+        for offset in (2, 23, 27, 65, 195, 0x2c7, 0x3ca, 0x427, 0x452, 0x45b, 1116, 1164, 1248, 1538, 1555):
             changed = bytearray(options["body"])
             changed[offset] ^= 1
             with self.subTest(code=offset):
                 reject(body=changed)
         reject(frame=2)
         reject(group="OTHER")
-        reject(width=1117)
+        reject(width=1557)
         reject(exports=options["exports"][1:])
         reject(externals=options["externals"][::-1])
         reject(sites=sites[:-1])
         reject(sites=[sites[1], sites[0], *sites[2:]])
-        reject(sites=sites[:-1] + [(0x451, True, 7)])
+        reject(sites=sites[:-1] + [(1538, True, 3)])
+        reject(exports=options["exports"][:-1] + [(1117, "AWE32PROGRAMCHANGE")])
+        reject(body=options["body"][:1116], sites=sites[:30], exports=options["exports"][:-1])
+
+    def test_creative_midi_selector_fields_keep_their_order_and_extent(self):
+        _, code, fields, labels, options = self.midieng_fixture()
+        selector = [row for row in fields if 0x17f8 <= row[0] < 0x19b0]
+        self.assertEqual([row[3] for row in selector], [20, 18, 16, 0, 292, 16, 0, 18, 292, 16, 0])
+        self.assertEqual([at for at, _, _ in options["sites"][30:]],
+                         [1164, 1181, 1194, 1201, 1248, 1334, 1341, 1423, 1444, 1531, 1538])
+        swapped = fields[:]
+        first = swapped.index(selector[0])
+        swapped[first:first + 2] = selector[1::-1]
+        for bad in (swapped, fields + [(0x17f7, False, "_awe32Scratch", 0)],
+                    fields + [(0x19af, False, "_awe32Scratch", 0)]):
+            with self.assertRaisesRegex(ValueError, "selector operands"):
+                audio_layout.port_ranges("MIDIENG", code, bad, labels)
 
     def hardware_fixture(self):
         row = conventional.audio_layout_rows(partial=True)["HARDWARE"]
@@ -366,7 +392,7 @@ class AudioTrialTests(TestCase):
         self.assertNotIn("HARDWARE", conventional.TRIAL_MODULES)
         self.assertIn("HARDWARE", conventional.TRIAL_INPUTS)
         original, code, fields, labels, options = self.hardware_fixture()
-        self.assertEqual(audio_layout.port_range("HARDWARE", code, fields, labels), (0, 2660))
+        self.assertEqual(audio_layout.port_ranges("HARDWARE", code, fields, labels), ((0, 2660),))
         self.assertEqual([at for at, _ in labels], [0, 8, 0x8a8, 0x9f0, 0xa5c])
         self.assertEqual(len(fields), 154)
         self.assertEqual(sum(rel for _, rel, _, _ in fields), 111)
@@ -384,7 +410,7 @@ class AudioTrialTests(TestCase):
             changed = bytearray(code)
             changed[offset] ^= 1
             with self.subTest(offset=offset), self.assertRaisesRegex(ValueError, "HARDWARE"):
-                audio_layout.port_range("HARDWARE", changed, fields, labels)
+                audio_layout.port_ranges("HARDWARE", changed, fields, labels)
         sites = options["sites"]
         for at, rel, target in ((2, False, 1), (0x65, True, 6), (0x2b8, True, None),
                                 (0x5a1, False, 6), (0x63a, True, 1), (0x925, False, 4)):
@@ -518,7 +544,7 @@ class AudioTrialTests(TestCase):
         result = conventional.read_measurements(ledger)
         self.assertEqual(sum(r["expansions"] for r in result.values()), 285)
         self.assertEqual(sum(r["data_bytes"] for r in result.values()), 97)
-        self.assertEqual(result["MIDIENG"], {"bytes": 1116, "compiler": 0, "assembly": 1116,
+        self.assertEqual(result["MIDIENG"], {"bytes": 1556, "compiler": 0, "assembly": 1556,
                                              "data_bytes": 0, "inline": 0, "expansions": 0})
         self.assertEqual(result["HARDWARE"], {"bytes": 2660, "compiler": 0, "assembly": 2660,
                                               "data_bytes": 0, "inline": 0, "expansions": 0})
@@ -529,7 +555,7 @@ class AudioTrialTests(TestCase):
                    pinned_object_code_bytes_unattributed=100000, runtime_sections={},
                    watcom100b_runtime_sections=scale)
         new = conventional.coverage(old, result)
-        self.assertEqual(restoration_coverage.counts(new), (89864, 0, 958, 6112, 0, 3066))
+        self.assertEqual(restoration_coverage.counts(new), (89864, 0, 958, 6552, 0, 2626))
         self.assertEqual(new["runtime_sections"], scale)
         self.assertNotIn("watcom100b_runtime_sections", new)
         self.assertEqual(old["pinned_object_code_bytes_unattributed"], 100000)

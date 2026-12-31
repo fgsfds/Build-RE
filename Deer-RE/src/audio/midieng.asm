@@ -23,9 +23,8 @@ ___midieng_code:
         ret
         nop
 
-; AWE32PROGRAMCHANGE is local to this member, beyond the rebuilt
-; prefix. Its public address and this near call are checked at link time.
-AWE32PROGRAMCHANGE equ ___midieng_code+17f8h
+; INITMIDI calls the program selector at its address after placement.
+program_address equ ___midieng_code+17f8h
 
 AWE32INITMIDI:
         push    ebp
@@ -65,7 +64,7 @@ next_channel:
         mov     word ptr _awe32MIDIChannel[eax+18],bx
         mov     word ptr _awe32MIDIChannel[eax+20],si
         push    0
-        call    AWE32PROGRAMCHANGE
+        call    program_address
         inc     ebp
         cmp     bp,16
         jb      short next_channel
@@ -401,6 +400,189 @@ check_parameter:
 parameter_done:
         pop     esi
         ret     12
+        nop
+        nop
+        nop
+
+; TASM appends the program selector to the rebuilt prefix. The exact
+; linker places this complete procedure at program_address, leaving the
+; intervening note handlers and controller dispatch in the archive.
+        public  AWE32PROGRAMCHANGE
+channel_offset  equ 28h
+slot_index      equ 24h
+bank_pointer    equ 20h
+wanted_bank     equ 1ch
+drum_program    equ 18h
+drum_slot       equ 14h
+no_match        equ 10h
+preset_bank     equ 0ch
+program_arg     equ 30h
+channel_arg     equ 34h
+bank_table      equ _awe32Scratch+124h
+
+; The channel number wraps at sixteen. Apply any pending bank before
+; resetting both selection words in the 30-byte channel record.
+AWE32PROGRAMCHANGE:
+        sub     esp,20h
+        push    edi
+        push    esi
+        push    ebx
+        mov     cx,1
+        mov     dx,[esp+channel_arg]
+        and     dx,0fh
+        movzx   eax,dx
+        mov_reg esi,eax
+        shl     esi,4
+        mov     [esp+channel_offset],esi
+        sub     [esp+channel_offset],eax
+        mov     eax,[esp+channel_offset]
+        shl     eax,1
+        mov     [esp+channel_offset],eax
+        mov     ax,word ptr _awe32MIDIChannel[eax+20]
+        cmp     ax,0ffffh
+        je      short reset_selection
+        mov     esi,[esp+channel_offset]
+        mov     word ptr _awe32MIDIChannel[esi+18],ax
+reset_selection:
+        sub     esi,esi
+        mov     eax,[esp+channel_offset]
+        mov     word ptr _awe32MIDIChannel[eax+16],si
+        mov     word ptr _awe32MIDIChannel[eax],si
+        cmp     dl,9
+        jne     melodic_channel
+
+; Drum presets use bank 128. Keep the greatest program no higher than
+; the request. A later equal program replaces the earlier selection.
+        mov     ax,[esp+program_arg]
+        mov     [esp+drum_program],eax
+        sub     eax,eax
+        mov     dword ptr [esp+drum_slot],0
+        jmp     short scan_drum_slot
+        nop
+next_drum_slot:
+        mov     [esp+drum_slot],edx
+scan_drum_slot:
+        movzx   edx,word ptr [esp+drum_slot]
+        mov     edx,bank_table[edx*4]
+        mov     [esp+bank_pointer],edx
+        and     edx,edx
+        jz      short advance_drum_slot
+        sub     edi,edi
+        mov     edx,[esp+bank_pointer]
+        mov     esi,[edx]
+        mov     dl,[esi+1]
+        cmp     dl,0ffh
+        je      short advance_drum_slot
+        mov     [esp+preset_bank],edx
+        mov_reg ebx,esi
+        mov_reg edx,eax
+        mov     eax,[esp+drum_slot]
+        mov     [esp+slot_index],eax
+        jmp     short test_drum
+        nop
+        nop
+next_drum:
+        mov     [esp+preset_bank],edx
+        mov_reg edx,eax
+test_drum:
+        cmp     byte ptr [esp+preset_bank],80h
+        jne     short keep_drum
+        movzx   eax,byte ptr [ebx]
+        cmp     ax,[esp+drum_program]
+        ja      short keep_drum
+        cmp     al,dl
+        jb      short keep_drum
+        mov     edx,[esp+channel_offset]
+        mov     ecx,[esp+slot_index]
+        mov     word ptr _awe32MIDIChannel[edx+16],cx
+        mov     word ptr _awe32MIDIChannel[edx],di
+        mov     ecx,[esp+bank_pointer]
+        mov     esi,[ecx]
+        sub     ecx,ecx
+        jmp     short advance_drum
+        nop
+keep_drum:
+        mov_reg eax,edx
+advance_drum:
+        inc     edi
+        movzx   edx,di
+        lea     ebx,[esi+edx*4]
+        mov     dl,[esi+edx*4+1]
+        cmp     dl,0ffh
+        jne     short next_drum
+        mov     edx,[esp+slot_index]
+        mov     [esp+drum_slot],edx
+advance_drum_slot:
+        mov     dx,[esp+drum_slot]
+        inc     edx
+        cmp     dx,64
+        jl      next_drum_slot
+        mov_reg eax,ecx
+        and     al,al
+        jz      program_done
+        mov     [esp+no_match],eax
+try_bank_zero:
+        sub     ecx,ecx
+        jmp     short scan_bank
+melodic_channel:
+        mov     [esp+no_match],ecx
+        mov     cx,word ptr _awe32MIDIChannel[eax+18]
+
+; The ordinary search accepts the first exact match. Each four-byte
+; record contains program and bank bytes. Bank FFh ends the list.
+scan_bank:
+        mov     bx,[esp+program_arg]
+        sub     eax,eax
+        mov     [esp+wanted_bank],ecx
+scan_slot:
+        movzx   eax,ax
+        mov     edx,bank_table[eax*4]
+        and     edx,edx
+        jz      short advance_slot
+        sub     ecx,ecx
+        mov     edi,[edx]
+        mov     dl,[edi+1]
+        cmp     dl,0ffh
+        je      short advance_slot
+        mov_reg esi,edi
+test_preset:
+        movzx   edx,dl
+        cmp     dx,[esp+wanted_bank]
+        jne     short advance_preset
+        movzx   edx,byte ptr [esi]
+        cmp     dx,bx
+        je      short select_preset
+advance_preset:
+        inc     ecx
+        movzx   ecx,cx
+        lea     esi,[edi+ecx*4]
+        mov     dl,[edi+ecx*4+1]
+        cmp     dl,0ffh
+        jne     short test_preset
+advance_slot:
+        inc     eax
+        ax_imm8 cmp,ax,64
+        jl      short scan_slot
+        cmp     word ptr [esp+wanted_bank],0
+        jne     short try_bank_zero
+        mov     eax,[esp+no_match]
+        jmp     short program_done
+        nop
+        nop
+        nop
+select_preset:
+        mov     edx,[esp+channel_offset]
+        mov     word ptr _awe32MIDIChannel[edx+16],ax
+        mov     word ptr _awe32MIDIChannel[edx],cx
+        sub     eax,eax
+
+; AX is zero for a match and one for a miss. The driver ignores it.
+program_done:
+        pop     ebx
+        pop     esi
+        pop     edi
+        add     esp,20h
+        ret     8
         nop
         nop
         nop
