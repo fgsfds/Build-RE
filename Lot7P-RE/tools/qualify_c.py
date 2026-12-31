@@ -885,6 +885,7 @@ GF1_LAYOUT = {
     "voice_support_357e0": (19952, 661, ("voice_support_35c22", 21042, 54, 44)),
     "voice_support_35728": (19768, 124, ("voice_support_357a4", 19892, 60, 44)),
     "voice_support_357a4": (19892, 60, ("voice_support_357e0", 19952, 661, 28, 626)),
+    "runtime_platform_37580": (27536, 124, ()),
     "runtime_platform_375fc": (27660, 126, ()),
     "music_operation_33f20": (13616, 224, ("music_operation_34580", 15248, 797, 178, 680, 736)),
     "music_operation_34020": (13872, 48, ("music_operation_34050", 13920, 176, 150)),
@@ -1344,6 +1345,8 @@ def gf1_dispatch_fields(blob, pages, layout, data_at, key, manifest, placed, use
             if name == "STATE_32F8":
                 data_reference(blob, pages, data_at, init + 80, b"\x89\x15", data + offset, 2)
             state(name, data + offset, 2)
+    if "STATE_F5DA4" in used:
+        state("STATE_F5DA4", context["VOICE_CRITICAL_DEPTH"], 4)
     if "STATE_F5DA2" in used:
         state("STATE_F5DA2", context["VOICE_PENDING_FLAGS"], 4)
     if used & {"STATE_F5DAB", "STATE_F5DAC"}:
@@ -1609,7 +1612,7 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
                           GF1_PIC, GF1_CONFIG, GF1_DMA_STOP, INTEGER_WRAPPER_SIGNED_OFFSET,
                           GF1_DMA, GF1_DMA_CONFIG, GF1_DMA_WAIT, GF1_MEMORY, GF1_IRQ, GF1_PATCH_READ,
                           GF1_TRANSFERS, GF1_XFER_START, GF1_CLEAR, GF1_CARD, GF1_DRIVER, GF1_VECTORS,
-                          GF1_INTERRUPT_ENTRIES, GF1_MIDI_SERVICE, GF1_MIDI, GF1_DISPATCH)
+                          GF1_INTERRUPT_ENTRIES, GF1_SERVICE, GF1_MIDI_SERVICE, GF1_MIDI, GF1_DISPATCH)
 
     key = version, name
     base = VOICE_BASE[key]
@@ -1666,11 +1669,12 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     elif public in GF1_IRQ:
         first = placed("runtime_platform_36e0c", 25628, 152)
         gf1_group_entries(blob, pages, data_at, placed, GF1_IRQ, first, "IRQ")
-    elif public == GF1_MIDI_SERVICE:
+    elif public in (GF1_SERVICE, GF1_MIDI_SERVICE):
         install = placed("music_operation_34020", 13872, 48)
         entries = {name: address for name, _, address in gf1_vector_fields(blob, pages, data_at, placed, install)}
-        if entries["CODE_375FC"] != start:
-            raise ValueError("MIDI handler does not own the installed vector")
+        vector = "CODE_37580" if public == GF1_SERVICE else "CODE_375FC"
+        if entries[vector] != start:
+            raise ValueError("Interrupt handler does not own the installed vector")
     elif public == GF1_VOICE_INIT:
         startup_callback(blob, pages, layout, data_at, image, manifest, 14, 0, start)
     elif caller:
@@ -1754,7 +1758,7 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
         if getattr(b, "kind", "rel32") != "rel32":
             continue
         owner = Path(b.target_source).stem
-        if owner == "runtime_entry" and public == GF1_MIDI_SERVICE:
+        if owner == "runtime_entry" and public in (GF1_SERVICE, GF1_MIDI_SERVICE):
             target = gf1_getds(blob, pages, data_at, layout, image, manifest, b)
         else:
             target = placed(owner, *helpers[owner])
@@ -12001,7 +12005,7 @@ def _qualify(reference, replacements):
                         manifest=game_manifest()
                         relative_targets.append(scan_float_relative_target(fragment,binding,row,defines,start,blob,manifest,version,name))
                         continue
-                    if row["source"] == "runtime_platform_375fc" and binding.symbol == "__GETDS":
+                    if row["source"] in ("runtime_platform_37580", "runtime_platform_375fc") and binding.symbol == "__GETDS":
                         # gf1_targets checks the internal startup entry and its selector fixup.
                         target = start + defines[binding.define]
                         direct_transfer(blob, pages, data_at, start + binding.offset - 1, b"\xe8", target)

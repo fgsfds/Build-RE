@@ -187,9 +187,10 @@ uses its own interrupt service addresses and preserves the requested
 voice count while resetting all 32 voices. The loader shares the
 ULTRASND record in `src/c/gf1cfg.h` with the parser.
 
-`src/c/midi_irq_service.c` adapts the MIDI entry in
+`src/c/gf1_irq_service.c` and `src/c/midi_irq_service.c` adapt both entries in
 [Deer's GF1WISR](https://github.com/fgsfds/Deer-RE/blob/e679ca2bba12d7a3b322bd258971bed47b257951/src/audio/gf1wisr.c).
-Lot7P keeps the nesting counter in its shared initialized data and
+The GF1 entry uses the voice critical depth and defers nested requests on bit 1.
+The MIDI entry keeps its nesting counter in shared initialized data and
 dispatches through callback words 9 and 10. Watcom generates the
 interrupt frame and the call to `__GETDS`.
 

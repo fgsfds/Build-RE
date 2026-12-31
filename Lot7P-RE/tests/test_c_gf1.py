@@ -471,6 +471,14 @@ class GravisModules(unittest.TestCase):
             instructions = [b"\x66\x9c\xfa", b"\x66\x9d"] if inline else []
             if public in (omf.GF1_TIMER_ON1, omf.GF1_TIMER_ON2, omf.GF1_XFER_START, omf.GF1_QUEUE):
                 instructions.append(b"\x66\x9d")
+            if public == omf.GF1_SERVICE:
+                self.assertEqual(entry["inline_ranges"], [[74, 2], [76, 24]])
+                instructions = [b"\x1e\x07", code[76:100]]
+                self.assertEqual(code[74:76], instructions[0])
+                self.assertEqual(code[98:100], b"\x75\xe8")
+                for inst in (b"push ds", b"pop es", b"and word", b"call lot7p", b"test word", b"jnz short"):
+                    with self.assertRaises(ValueError):
+                        build_c.validate_inline_assembly(entry, source.replace(inst, b"nop"), headers)
             if public in (omf.GF1_POLL, omf.GF1_MIDI_SERVICE):
                 poll = public == omf.GF1_POLL
                 instructions = [b"\xfa"] if poll else [b"\x1e\x07"]

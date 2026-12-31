@@ -24,7 +24,7 @@ from omf_leaf import (FLI_UNITS, fli_bindings, PITCH_UNITS, DMA_PORT_UNITS, FX_D
                       GF1_UNLOAD_PATCH,
                       GF1_START, GF1_APPLY_VOLUME, GF1_STOP, GF1_WAVE, GF1_SHARED, GF1_SHARED_SOURCE, GF1_TIMER_INIT,
                       GF1_TIMER_ON1, GF1_TIMER_ON2, GF1_TIMER_OFF1, GF1_TIMER_OFF2,
-                      GF1_MIDI, GF1_POLL, GF1_MIDI_SERVICE, GF1_DISPATCH,
+                      GF1_MIDI, GF1_POLL, GF1_SERVICE, GF1_MIDI_SERVICE, GF1_DISPATCH,
                       GF1_CLEAR, GF1_VECTORS, GF1_INIT, GF1_DOWN, GF1_LOAD, GF1_UNLOAD,
                       GF1_INTERFACE, GF1_RESET,
                       GF1_CONFIG, GF1_PIC, GF1_VOICE_INIT, GF1_DMA_STOP,
@@ -484,6 +484,8 @@ def gf1_entry(public):
         entry["inline_ranges"] = [[7, 1]]  # CLI before reading the status port
     if public == GF1_REQUEST:
         entry["inline_ranges"] = [[96, 1], [118, 1]]  # DS around the application callback
+    if public == GF1_SERVICE:
+        entry["inline_ranges"] = [[74, 2], [76, 24]]  # ES setup and pending loop
     if public == GF1_MIDI_SERVICE:
         entry["inline_ranges"] = [[71, 2]]  # push ds / pop es
     if public in GF1_GUARDS:
@@ -596,6 +598,7 @@ REPLACEMENTS = {
     "src/game/voice_support_35728.asm": gf1_entry(GF1_MIDI),
     "src/game/voice_support_357a4.asm": gf1_entry(GF1_POLL),
     "src/game/voice_support_357e0.asm": gf1_entry(GF1_DISPATCH),
+    "src/game/runtime_platform_37580.asm": gf1_entry(GF1_SERVICE),
     "src/game/runtime_platform_375fc.asm": gf1_entry(GF1_MIDI_SERVICE),
     "src/game/music_operation_33e20.asm": gf1_entry(GF1_CONFIG),
     "src/game/music_operation_33f20.asm": gf1_entry(GF1_CLEAR),
@@ -5449,6 +5452,13 @@ for _symbol, _directive in (
         (GF1_MIDI_SERVICE, '#pragma aux interrupt_es = "push ds" "pop es" modify exact []')):
     _form = gf1_entry(_symbol)
     INLINE_ASSEMBLY_FORMS[inline_form_key(_form)] = dict(_form, directives=[_directive])
+
+
+_form = gf1_entry(GF1_SERVICE)
+INLINE_ASSEMBLY_FORMS[inline_form_key(_form)] = dict(_form, directives=[
+    '#pragma aux interrupt_es = "push ds" "pop es" modify exact []',
+    '#pragma aux service_pending =     "service_again:"     "and word ptr lot7p_voice_pending_flags, -3"     "call lot7p_process_interrupt"     "test word ptr lot7p_voice_pending_flags, 2"     "jnz short service_again"     modify exact [eax]',
+])
 
 
 # Pin each literal DOS instruction sequence separately from register-only contracts.

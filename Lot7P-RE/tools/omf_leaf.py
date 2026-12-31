@@ -2569,9 +2569,10 @@ GF1_DMA_MASK = "lot7p_mask_voice_dma_"
 GF1_DMA_WAIT = "lot7p_wait_voice_dma_"
 GF1_MIDI = "lot7p_process_midi_interrupt_"
 GF1_POLL = "lot7p_poll_voice_irq_"
+GF1_SERVICE = "lot7p_gf1_irq_service_"
 GF1_MIDI_SERVICE = "lot7p_midi_irq_service_"
 GF1_DISPATCH = "lot7p_process_interrupt_"
-GF1_INTERRUPT_ENTRIES = (GF1_MIDI, GF1_POLL, GF1_MIDI_SERVICE, GF1_DISPATCH)
+GF1_INTERRUPT_ENTRIES = (GF1_MIDI, GF1_POLL, GF1_SERVICE, GF1_MIDI_SERVICE, GF1_DISPATCH)
 GF1_CLEAR = "lot7p_clear_voice_interrupts_"
 GF1_VECTORS = "lot7p_install_voice_vectors_"
 GF1_INIT = "lot7p_initialize_voice_card_"
@@ -2615,6 +2616,7 @@ GF1_PUBLICS = {
     "voice_support_357e0": GF1_DISPATCH,
     "voice_support_35728": GF1_MIDI,
     "voice_support_357a4": GF1_POLL,
+    "runtime_platform_37580": GF1_SERVICE,
     "runtime_platform_375fc": GF1_MIDI_SERVICE,
     "music_operation_33f20": GF1_CLEAR,
     "music_operation_34020": GF1_VECTORS,
@@ -2877,6 +2879,7 @@ GF1_OPERANDS = {
     "STATE_32DC": ("abs32", "irq_dma_port", "runtime_voice_music_fpu_data"),
     "STATE_32DE": ("abs32", "control_port", "runtime_voice_music_fpu_data"),
     "STATE_32EE": ("abs32", "voice_index_bytes", "runtime_voice_music_fpu_data"),
+    "STATE_F5DA4": ("abs32", "voice_critical_depth", "voice_support_35bfb"),
     "STATE_F5DA2": ("abs32", "voice_pending_flags", "voice_support_35c22"),
     "STATE_F5DA8": ("abs32", "mixer_mask", "music_operation_3429c"),
     "STATE_F5DAB": ("abs32", "midi_irq", "music_operation_34050"),
@@ -3265,6 +3268,14 @@ GF1_MODULES = {
         gf1_voice_operands(
             ("STATE_32D6", (10,)), ("STATE_F5DAB", (23,)), ("STATE_F5DAC", (29,)),
             ("FUNCTION_23650", (15,)), ("FUNCTION_35728", (45,))), "lot7p_poll_voice_irq_end_"),
+    GF1_SERVICE: (
+        bytes.fromhex("601e060fa00fa889e5fce80000000030e4a00000000025ffff0000e80000000066833d00000000007413668b1d0000000080"
+                      "cb0266891d00000000eb3466a10000000066ff05000000001e0766832500000000fde80000000066f70500000000020075e8"
+                      "66a10000000066ff0d000000000fa90fa1071f61cf8d4000"),
+        gf1_voice_operands(
+            ("STATE_F5DAC", (18,)), ("STATE_F5DA4", (35, 63, 70, 102, 109)),
+            ("STATE_F5DA2", (45, 55, 79, 92)), ("FUNCTION_25848", (11,)), ("FUNCTION_36F28", (28,)),
+            ("FUNCTION_357E0", (85,))), "lot7p_gf1_irq_service_end_"),
     GF1_MIDI_SERVICE: (
         bytes.fromhex("601e060fa00fa889e5fce80000000030e4a00000000025ffff0000e800000000833d0000000000741366"
                       "8b150000000080ca0866891500000000eb3aa100000000ff05000000001e07668b1d0000000080e3f766"
@@ -3844,7 +3855,7 @@ def gf1_record_shape(symbol, candidate=None):
         records = framed_external_records(symbol, code, bindings, tail, gf1_sources(symbol), cuts.get(symbol, ()),
                                           entry_offset=16 if phase_table else 0,
                                           internal=VibratoFragment.internal_targets if phase_table else (),
-                                          bss_size=None if symbol in (GF1_PIC, GF1_MIDI_SERVICE) else 0,
+                                          bss_size=None if symbol in (GF1_PIC, GF1_SERVICE, GF1_MIDI_SERVICE) else 0,
                                           bss_attributes=0x69 if symbol == GF1_VECTORS else 0xa9)
     # Watcom 10.5 puts _TEXT in the same LNAMES record as DGROUP.
     index = next(i for i, (tag, _) in enumerate(records) if tag == 0x96)
