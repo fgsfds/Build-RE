@@ -112,7 +112,7 @@ For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame player playeru overlays overlayu premap premapu prelevel prelevu entry entryu sector overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame player playeru overlays overlayu premap premapu prelevel prelevu entry entryu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_weapons.py --dependencies work/analysis-deps --build work/actprobe
@@ -128,6 +128,7 @@ python -B tools/check_entry.py --dependencies work/analysis-deps --build work/ac
 python -B tools/check_sector.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_operate.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_hits.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_spritehits.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_overhead.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_transport.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_combat.py --dependencies work/analysis-deps --build work/actprobe
@@ -289,12 +290,22 @@ per release. It uses synthetic wall, sprite and player records to check
 key selection, DIP combinations, four-way switches, exit tags, cooldowns
 and signed knockback. Real sector routines activate linked groups and
 process wall impacts. Sound, debris, random, angle, sector lookup and
-sprite creation calls are intercepted. The [boundary test](../tools/tests/test_sector.py)
-verifies 180 retail and 169 update callers, all 121 direct calls, both
-dispatch tables and 595 ordered loader sites. It pins the 3,661- and
-8,865-byte prefixes, both shared returns, all five wall hit stack
-cleanups and 14,533 C bytes per release. It also rejoins all five
-assembly controls at their original addresses.
+sprite creation calls are intercepted.
+
+The [sprite-hit and elevator check](../tools/check_spritehits.py)
+runs 237 calls per release with the real sprite classifier. Synthetic
+cases cover breakable objects, fragment order, the weapon slot change,
+damage and wake-up order, movement limits, water proxies, camera release
+and elevator groups with multiple sources. External sound, spawning,
+movement, shooting and random calls are intercepted.
+
+The [sector boundary test](../tools/tests/test_sector.py) verifies
+185 retail and 173 update callers, 242 and 248 direct calls, both
+dispatch tables and 819 and 825 ordered loader sites respectively.
+It pins the 3,661-, 8,865- and 14,953-byte prefixes, both shared
+returns, all five wall hit stack cleanups and 20,721 retail and
+20,974 update C bytes. It also rejoins all five assembly controls
+at their original addresses.
 
 The [transporter check](../tools/check_transport.py) covers player and
 projectile transfers, multiplayer frag credit, jetpack controls, water

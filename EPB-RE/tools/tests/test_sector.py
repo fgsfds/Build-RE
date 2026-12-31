@@ -26,8 +26,9 @@ class SectorTests(unittest.TestCase):
             'operateactivators_', 'operatemasterswitches_', 'operateforcefields_',
             'checkhitswitch_', 'activatebysector_', 'breakwall_',
             'checkhitwall_', 'checkplayerhurt_', 'checkhitceiling_',
+            'checkhitsprite_', 'alignwarpelevators_',
         )
-        ranges = [
+        common = [
             [0, 466], [480, 305], [800, 113], [976, 30], [1008, 47], [1056, 93],
             [1152, 35], [1200, 45], [1248, 343], [1600, 225], [1840, 712], [2560, 40],
             [2608, 137], [2752, 198], [2960, 325], [3296, 365],
@@ -38,6 +39,8 @@ class SectorTests(unittest.TestCase):
         cases = {
             'retail-1.0': (
                 0x53220,
+                'c5295a55426ba34bd2aab3f87b4210ff2b524c919bee4d5dea301ba287c8d2e6',
+                '4d3c5bdd671c5507ced5233793092debde393a613fcecbe042bb207ac31f397d',
                 'f09524a06031dd60a8a9ae7471f62f0f49dfef5968aa2778001fae891bf63f68',
                 '5bdf7831f501351f4a416b1d4b2d492efb25bb7c412fd4acf3e343493244a6b1',
                 '09b30b1c956cc2b63c92d3e6320341ef4915fd93079d15630b4cdf32a3ecf91d',
@@ -83,9 +86,13 @@ class SectorTests(unittest.TestCase):
                     (0x27c80, 0x2caf8, 0x3018d, 0x569a2),
                     (0x4d167,),
                     (0x27b45, 0x2cb5f, 0x2cb7f),
+                    (0x27db3, 0x2811b, 0x2c840, 0x2e304),
+                    (0x52f6e,),
                 ]),
             'update': (
                 0x505d0,
+                '58b85118b996b7e49d0a57178d1737fdfeaa0f2be4329913523c70a5ce6efb7f',
+                '1dfeda6493121f676920f075b9ac22ab1b2ddb2853abd3b39029d53a571137c2',
                 'a83a01d611b0240e351a380410700bb9f35bda99748430803cedf5f015da0a25',
                 'd4d86bea042babff3135233b43a61bbf492d98fcfec80d87c85e6eec5fd75741',
                 '041c4bc3b34b02dd168fe3a07da2c752b65697d912861309cb373d2682c5842b',
@@ -130,6 +137,8 @@ class SectorTests(unittest.TestCase):
                     (0x28030, 0x2d04b, 0x53d52),
                     (0x4a319,),
                     (0x27ef5, 0x2d0b3, 0x2d0d3),
+                    (0x28163, 0x284cb, 0x2cc0f),
+                    (0x50313,),
                 ]),
         }
         layout = json.loads((INPUTS / 'runtime-layout.json').read_bytes())
@@ -138,6 +147,7 @@ class SectorTests(unittest.TestCase):
         for target, case in cases.items():
             base, code_hash, sites_hash, *prefixes, callers = case
             update = target == 'update'
+            ranges = common + [[14960, 6231 if update else 5978], [21200 if update else 20944, 210]]
             with self.subTest(target=target), TemporaryDirectory() as directory:
                 scratch = Path(directory)
                 cache = {}
@@ -167,8 +177,9 @@ class SectorTests(unittest.TestCase):
                 body, = [r for r in layout[target] if r['address'] == base]
                 code = assemble(body)
                 sites = body['relocations']
-                self.assertEqual((len(code), len(sites)), (14953, 595))
-                for length, count in [(8865, 426), (3661, 191)]:
+                self.assertEqual((len(code), len(sites)),
+                                 (21410, 825) if update else (21154, 819))
+                for length, count in [(14953, 595), (8865, 426), (3661, 191)]:
                     self.assertEqual(sha256(code[:length]).hexdigest(), prefixes.pop(0))
                     self.assertEqual(sum(r[0] < length for r in sites), count)
                     old = json.dumps([base, length, sites[:count]], separators=(',', ':'))
@@ -178,7 +189,7 @@ class SectorTests(unittest.TestCase):
                 serial = json.dumps([base, len(code), sites], separators=(',', ':'))
                 self.assertEqual(sha256(serial.encode('ascii')).hexdigest(), sites_hash)
                 self.assertEqual(unit['instruction_ranges'], ranges)
-                self.assertEqual(sum(map(len, callers)), 169 if update else 180)
+                self.assertEqual(sum(map(len, callers)), 173 if update else 185)
                 for name, (off, n), addresses in zip(names, ranges, callers, strict=True):
                     self.assertEqual(symbols[name], [1, base + off - 0x10000])
                     if name == 'operaterespawns_':
@@ -194,6 +205,15 @@ class SectorTests(unittest.TestCase):
                         for pos in (0x334b, 0x33a6, 0x3470, 0x34e0, 0x3537):
                             self.assertEqual(code[pos:pos + 3].hex(), 'c20800')
                         self.assertEqual(off + n, 0x353a)
+                    elif name == 'alignwarpelevators_':
+                        # The empty-list branch reuses the restore/return
+                        # at the end of checkhitceiling. The tail loops back.
+                        pos = off + 15
+                        self.assertEqual(code[pos:pos + 2].hex(), '0f8c')
+                        exit_pc = pos + 6 + struct.unpack_from('<i', code, pos + 2)[0]
+                        self.assertEqual(exit_pc, 0x3a63)
+                        self.assertEqual(code[exit_pc:exit_pc + 6].hex(), '5f5e5a595bc3')
+                        self.assertEqual(code[off + n - 5:off + n].hex(), 'e93affffff')
                     else:
                         self.assertEqual(code[off + n - 1], 0xc3)
                     for pc in addresses:
@@ -222,6 +242,63 @@ class SectorTests(unittest.TestCase):
                     for pos in positions:
                         check_call(base + pos, symbols[name][1] + 0x10000)
 
+                # Check every outgoing sprite-hit call in both layouts.
+                for name, retail_sites, update_sites in [
+                        ('spawn_',
+                         (0x3e13, 0x3fde, 0x4309, 0x43de, 0x4623, 0x46e7, 0x475a, 0x478f, 0x4936,
+                          0x4993, 0x4d5f),
+                         (0x3e16, 0x3fe8, 0x4324, 0x43fa, 0x4649, 0x4716, 0x478e, 0x47c8, 0x4a23,
+                          0x4a7f, 0x4e58)),
+                        ('deletesprite_',
+                         (0x3e1c, 0x3f3e, 0x41ac, 0x43e5, 0x44a7, 0x4563, 0x4b40, 0x4c37),
+                         (0x3e20, 0x3f47, 0x41b8, 0x4401, 0x44c6, 0x4581, 0x4c2d, 0x4d2a)),
+                        ('getangle_', (0x3eb4,), (0x3eb9,)),
+                        ('play_sprite_sound_',
+                         (0x3edc, 0x41a5, 0x4233, 0x4453, 0x447b, 0x44ca, 0x452f, 0x453b, 0x4550,
+                          0x4592, 0x464e, 0x46f5, 0x4768, 0x479d, 0x47df, 0x4821, 0x4863, 0x4898,
+                          0x4985, 0x4b8c),
+                         (0x3ee1, 0x41b1, 0x4244, 0x4471, 0x449a, 0x44e9, 0x454c, 0x4558, 0x456e,
+                          0x45b2, 0x4676, 0x4725, 0x479d, 0x487f, 0x48c4, 0x4909, 0x494e, 0x4983,
+                          0x4a71, 0x4c7c)),
+                        ('krand_',
+                         (0x3eea, 0x404b, 0x405d, 0x406d, 0x407d, 0x408d, 0x4127, 0x4139, 0x4149,
+                          0x4159, 0x4250, 0x425d, 0x426d, 0x427d, 0x4296, 0x42a2, 0x42b1, 0x4347,
+                          0x4359, 0x4369, 0x4379, 0x4408, 0x4480, 0x46a7, 0x471a, 0x49c5, 0x49e0,
+                          0x49fb, 0x4a16, 0x4a31, 0x4a4c, 0x4a67, 0x4a87, 0x4ba9, 0x4bb6, 0x4bc6,
+                          0x4bd6, 0x4bef, 0x4bfb, 0x4c0b, 0x4db1),
+                         (0x3eef, 0x4055, 0x4067, 0x4077, 0x4087, 0x4097, 0x4132, 0x4144, 0x4154,
+                          0x4164, 0x426b, 0x4278, 0x4288, 0x4298, 0x42b1, 0x42bd, 0x42cc, 0x4364,
+                          0x4376, 0x4386, 0x4396, 0x4425, 0x449f, 0x46d4, 0x474c, 0x47e4, 0x47f6,
+                          0x4806, 0x4816, 0x4826, 0x4ab2, 0x4acd, 0x4ae8, 0x4b03, 0x4b1e, 0x4b39,
+                          0x4b54, 0x4b74, 0x4c98, 0x4ca5, 0x4cb5, 0x4cc5, 0x4cde, 0x4cea, 0x4cf9,
+                          0x4ea8)),
+                        ('lotsofglass_',
+                         (0x3f35, 0x446b, 0x44a0, 0x44d6, 0x455c, 0x45a0, 0x4682),
+                         (0x3f3d, 0x4489, 0x44bf, 0x44f5, 0x457a, 0x45c1, 0x46ad)),
+                        ('EGS_',
+                         (0x40bd, 0x418b, 0x42cf, 0x43be, 0x4c1e),
+                         (0x40c7, 0x4196, 0x42ea, 0x43db, 0x4856, 0x4d12)),
+                        ('lotsofmoney_', (0x4422,), (0x443f,)),
+                        ('lotsofcolourglass_', (0x4447,), (0x4465,)),
+                        ('shoot_',
+                         (0x44fa, 0x49db, 0x49f6, 0x4a11, 0x4a2c, 0x4a47, 0x4a62, 0x4a82, 0x4aa4,
+                          0x4e38, 0x4e44, 0x4e50, 0x4e5c),
+                         (0x4519, 0x4ac8, 0x4ae3, 0x4afe, 0x4b19, 0x4b34, 0x4b4f, 0x4b6f, 0x4b91,
+                          0x4f2f, 0x4f3b, 0x4f47, 0x4f53)),
+                        ('guts_',
+                         (0x4ab7, 0x4acf, 0x4ae7, 0x4aff, 0x4b17, 0x4b2f),
+                         (0x4ba4, 0x4bbc, 0x4bd4, 0x4bec, 0x4c04, 0x4c1c)),
+                        ('sound_', (0x4b39,), (0x4c26,)),
+                        ('badguy_', (0x4cbd,), (0x4db4,)),
+                        ('pushmove_', (0x4f2f,), (0x5028,)),
+                        ('changespritesect_', (0x4f51,), (0x5049,)),
+                        ('changespritestat_', (0x4f6e,), (0x5067,)),
+                        ('updatesector_', (0x510c,), (0x520a,)),
+                        ('setpal_', (0x5113,), (0x5211,)),
+                ]:
+                    for pos in (update_sites if update else retail_sites):
+                        check_call(base + pos, symbols[name][1] + 0x10000)
+
                 # The twelve entries cover tags 15 through 26. The CS override
                 # reads the table in object 1. Every destination is in this function.
                 text = base - 0x10000
@@ -248,9 +325,11 @@ class SectorTests(unittest.TestCase):
 
                 kept = retained_counts(unit, {'authored_inline_assembly': 60})
                 self.assertEqual(kept, {'src/game/actabs.h:klabs': 60})
-                self.assertEqual(instruction_count(unit, len(code)) - sum(kept.values()), 14533)
+                self.assertEqual(instruction_count(unit, len(code)) - sum(kept.values()),
+                                 20974 if update else 20721)
                 self.assertEqual(assemble_audit(nasm, scratch, body['source'], body['bindings']),
-                                 {'assembly': 14593, 'data_or_padding': 360})
+                                 {'assembly': 21034 if update else 20781,
+                                  'data_or_padding': 376 if update else 373})
                 offsets = [0x51b, 0x546, 0x576, 0x5c9, 0x5da, 0x5f0, 0x6b9, 0x6cd, 0x6e1, 0xd71]
                 for span, off in zip(unit['inline_assembly']['ranges'], offsets, strict=True):
                     self.assertEqual(span['offset'], off)
@@ -264,7 +343,13 @@ class SectorTests(unittest.TestCase):
                                     'operatesectors_', '_cyclers', '_numcyclers')),
                         ('combat', ('_hittype', 'setinterpolation_', 'stopinterpolation_', 'FTA_')),
                         ('prelevel', ('spawn_', '_cyclers', '_numcyclers')),
-                        ('entry', ('_monsters_off',)),
+                        ('entry', ('_monsters_off', 'alignwarpelevators_')),
+                        ('actors', ('checkhitsprite_', 'changespritestat_', 'lotsofmoney_',
+                                    'sound_', 'guts_', 'deletesprite_')),
+                        ('combat', ('checkhitsprite_', '_actor_flags', 'badguy_', 'changespritesect_')),
+                        ('prelevel', ('_player_skill', '_sample_state')),
+                        ('premap', ('setpal_',)),
+                        ('sndstop', ('_sample_state',)),
                         ('prelevel', ('_numwalls', '_volume_number', '_level_number', '_from_bonus')),
                         ('effects', ('lotsofglass_', 'lotsofcolourglass_', 'ceilingglass_',
                                      'EGS_', 'updatesector_')),
@@ -283,20 +368,21 @@ class SectorTests(unittest.TestCase):
 
                 self.assertEqual(symbols['_m_level_number'], [3, 0x1261d7 if update else 0xe97d7])
 
+                self.assertEqual(symbols['badguy_'][1] + 0x10000, place('sprclass')['address'])
+                self.assertEqual(symbols['shoot_'], [1, (0x45b50 if update else 0x48740) - 0x10000])
+                self.assertEqual(symbols['pushmove_'], [1, (0x6baa4 if update else 0x6e5e4) - 0x10000])
+                self.assertEqual(symbols['_actorscrptr'], [3, 0xea3f8 if update else 0xab198])
+                self.assertEqual(symbols['_freezerhurtowner'], [3, 0x8dbc if update else 0x8d60])
+
                 # Reassemble the five original controls at their own origins,
                 # including the padding right outside this Watcom object.
                 left, = [r for r in layout[target] if r['address'] + r['size'] == base]
                 right, = [r for r in layout[target] if r['address'] == base + len(code)]
                 self.assertEqual(assemble(left), bytes(13 if update else 2))
                 self.assertEqual(code[3661:3664], bytes.fromhex('8d4000'))
-                self.assertEqual(right['size'], 6459 if update else 6203)
-                # The warp elevator loop still jumps into the last six
-                # bytes of checkhitceiling when its sprite list is empty.
-                pos = 3756 + (0x4433 if update else 0x4333) - len(code)
-                suffix = assemble(right)
-                self.assertEqual(suffix[pos:pos + 2].hex(), '0f8c')
-                self.assertEqual(pos + 6 + struct.unpack_from('<i', suffix, pos + 2)[0], -6)
-                self.assertEqual(code[-6:].hex(), '5f5e5a595bc3')
+                self.assertEqual(assemble(right), bytes.fromhex('8bc0'))
+                self.assertEqual(assemble_audit(nasm, scratch, right['source'], right['bindings']),
+                                 {'data_or_padding': 2})
                 for name, params, data in [
                         (left['source'], {'PART': 6, 'START_ADDRESS': hex(left['address'])},
                          assemble(left) + code[:916]),

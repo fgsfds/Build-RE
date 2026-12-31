@@ -7157,6 +7157,74 @@
           "checkhitceiling_": [
             1,
             289200
+          ],
+          "deletesprite_": [
+            1,
+            371509
+          ],
+          "_sample_state": [
+            3,
+            947664
+          ],
+          "_actorscrptr": [
+            3,
+            700824
+          ],
+          "lotsofmoney_": [
+            1,
+            100368
+          ],
+          "shoot_": [
+            1,
+            231232
+          ],
+          "guts_": [
+            1,
+            100752
+          ],
+          "sound_": [
+            1,
+            305792
+          ],
+          "badguy_": [
+            1,
+            11232
+          ],
+          "_actor_flags": [
+            3,
+            612824
+          ],
+          "pushmove_": [
+            1,
+            386532
+          ],
+          "changespritesect_": [
+            1,
+            371959
+          ],
+          "changespritestat_": [
+            1,
+            372030
+          ],
+          "_freezerhurtowner": [
+            3,
+            36192
+          ],
+          "setpal_": [
+            1,
+            228608
+          ],
+          "_player_skill": [
+            3,
+            956387
+          ],
+          "checkhitsprite_": [
+            1,
+            289936
+          ],
+          "alignwarpelevators_": [
+            1,
+            295920
           ]
         },
         "instruction_ranges": [
@@ -7267,11 +7335,19 @@
           [
             14224,
             729
+          ],
+          [
+            14960,
+            5978
+          ],
+          [
+            20944,
+            210
           ]
         ],
         "inline_assembly": {
           "sources": {
-            "src/game/sector.c": "165b9751c3d75bc43aef6758351fa0fba39de44fec9b7907cab5d3f88561c3ae",
+            "src/game/sector.c": "07af3374948df48642877956d2e7c5ea0774443aaef450cde70350a7fc8fa370",
             "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
             "src/game/player.h": "ad4986644b4afacd793feee9ffc41b84213e8095426fef6876a9d3d67471a7be",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23",
@@ -7282,7 +7358,7 @@
           "declarations": {
             "src/game/actabs.h:klabs": "c050c3f77bbb406d798a090b09b6c67470727c2bc57b08fd9ea3b64641e8b7b8"
           },
-          "code_sha256": "ef764cb31c56108d47a0f4ce5d40069ea8c219f2967cc103a59024a668f39565",
+          "code_sha256": "6f1a1a57a4d8cf367c01a8ef4fac004b2ae89563ef7958dce4b197dc6624b2a0",
           "ranges": [
             {
               "offset": 1307,
@@ -7336,7 +7412,14 @@
             }
           ]
         }
-      },
+      }
+    }
+  },
+  {
+    "name": "sectoru",
+    "source": "game/sector",
+    "flags": "/4r /s /ot /or /bt=dos /dGAME_UPDATE",
+    "targets": {
       "update": {
         "source": "game_sector",
         "address": 329168,
@@ -7677,6 +7760,74 @@
           "checkhitceiling_": [
             1,
             277856
+          ],
+          "deletesprite_": [
+            1,
+            360437
+          ],
+          "_sample_state": [
+            3,
+            1195984
+          ],
+          "_actorscrptr": [
+            3,
+            959480
+          ],
+          "lotsofmoney_": [
+            1,
+            101344
+          ],
+          "shoot_": [
+            1,
+            219984
+          ],
+          "guts_": [
+            1,
+            101728
+          ],
+          "sound_": [
+            1,
+            294720
+          ],
+          "badguy_": [
+            1,
+            11200
+          ],
+          "_actor_flags": [
+            3,
+            860664
+          ],
+          "pushmove_": [
+            1,
+            375460
+          ],
+          "changespritesect_": [
+            1,
+            360887
+          ],
+          "changespritestat_": [
+            1,
+            360958
+          ],
+          "_freezerhurtowner": [
+            3,
+            36284
+          ],
+          "setpal_": [
+            1,
+            217648
+          ],
+          "_player_skill": [
+            3,
+            1204707
+          ],
+          "checkhitsprite_": [
+            1,
+            278592
+          ],
+          "alignwarpelevators_": [
+            1,
+            284832
           ]
         },
         "instruction_ranges": [
@@ -7787,11 +7938,19 @@
           [
             14224,
             729
+          ],
+          [
+            14960,
+            6231
+          ],
+          [
+            21200,
+            210
           ]
         ],
         "inline_assembly": {
           "sources": {
-            "src/game/sector.c": "165b9751c3d75bc43aef6758351fa0fba39de44fec9b7907cab5d3f88561c3ae",
+            "src/game/sector.c": "07af3374948df48642877956d2e7c5ea0774443aaef450cde70350a7fc8fa370",
             "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
             "src/game/player.h": "ad4986644b4afacd793feee9ffc41b84213e8095426fef6876a9d3d67471a7be",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23",
@@ -7802,7 +7961,7 @@
           "declarations": {
             "src/game/actabs.h:klabs": "c050c3f77bbb406d798a090b09b6c67470727c2bc57b08fd9ea3b64641e8b7b8"
           },
-          "code_sha256": "ef764cb31c56108d47a0f4ce5d40069ea8c219f2967cc103a59024a668f39565",
+          "code_sha256": "cfbc673f5617ac1a175a383705d4ba21f3d2c7cadc488d3fc2c5b3faa9fdf31e",
           "ranges": [
             {
               "offset": 1307,

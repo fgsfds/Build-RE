@@ -284,7 +284,8 @@ def check(target, objects, sections, rows, build):
     # Both Watcom switch tables have their own local _TEXT binding.
     # The premap and sector objects must still share the active counts.
     premap = 'premapu' if target == 'update' else 'premap'
-    require(sym['sector/@segment:_TEXT'] == sym['callsound_'] and
+    unit = 'sectoru' if target == 'update' else 'sector'
+    require(sym[unit + '/@segment:_TEXT'] == sym['callsound_'] and
             sym[premap + '/@segment:_TEXT'] == sym['pickrandomspot_'] and
             sym['callsound_'] != sym['pickrandomspot_'], 'Distinct text bases')
     require(call('setanimation', 18, floor, 22000, 7) == 0, 'Goal before reset')
@@ -310,7 +311,7 @@ def main():
     versions = json.loads((INPUTS / 'versions.json').read_bytes())
     layout = json.loads((INPUTS / 'runtime-layout.json').read_bytes())
     for target, info in versions.items():
-        names = ({'sector', 'combatu', 'premapu'} if target == 'update' else
+        names = ({'sectoru', 'combatu', 'premapu'} if target == 'update' else
                  {'sector', 'combat', 'premap'})
         rows = [r for r in registrations() if target in r['targets'] and r['name'] in names]
         require(len(rows) == len(names) and {r['name'] for r in rows} == names,

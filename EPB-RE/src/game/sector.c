@@ -1827,3 +1827,638 @@ char checkhitceiling(short sector_id)
 
     return 0;
 }
+
+/* Sprite hits. These names follow the inherited tile and sound IDs. */
+#define POOLBALLHIT 8
+#define SQUISHED 69
+#define BPANNEL1 341
+#define PANNEL1 342
+#define PANNEL2 343
+#define FANSHADOW 412
+#define FANSHADOWBROKE 416
+#define SATELITE 516
+#define FUELPOD 517
+#define DOMELITE 551
+#define CHAIR1 556
+#define CHAIR2 557
+#define BROKENCHAIR 559
+#define WATERFOUNTAIN 563
+#define WATERFOUNTAINBROKE 567
+#define TOILET 569
+#define STALL 571
+#define STALLBROKE 573
+#define GRATE1 595
+#define BGRATE1 596
+#define SOLARPANNEL 602
+#define ANTENNA 607
+#define TOILETBROKE 615
+#define PIPE2 616
+#define PIPE1B 617
+#define PIPE3 618
+#define PIPE1 619
+#define CAMERA1 621
+#define PIPE2B 633
+#define VACUUM 669
+#define SCALE 678
+#define CHAIR3 680
+#define CAMERALIGHT 685
+#define MOVIECAMERA 686
+#define IVUNIT 689
+#define POT1 694
+#define POT2 695
+#define POT3 697
+#define PIPE3B 700
+#define WAITTOBESEATED 716
+#define STATUE 753
+#define VASE 765
+#define SUSHIPLATE1 768
+#define SUSHIPLATE2 769
+#define SUSHIPLATE3 774
+#define SUSHIPLATE4 779
+#define SUSHIPLATE5 792
+#define STATUEFLASH 869
+#define STRIPEBALL 901
+#define QUEBALL 902
+#define TREE1 908
+#define TREE2 910
+#define TOILETWATER 921
+#define CACTUSBROKE 939
+#define BROKEFIREHYDRENT 950
+#define BOX 951
+#define BOTTLE1 954
+#define BOTTLE2 955
+#define BOTTLE3 956
+#define BOTTLE4 957
+#define HYDROPLANT 969
+#define OCEANSPRITE1 971
+#define OCEANSPRITE2 972
+#define OCEANSPRITE3 973
+#define OCEANSPRITE4 974
+#define OCEANSPRITE5 975
+#define CONE 978
+#define HANGLIGHT 979
+#define TIRE 990
+#define PIPE5 994
+#define PIPE6 995
+#define PIPE4 996
+#define PIPE4B 997
+#define BROKEHYDROPLANT 1003
+#define PIPE5B 1005
+#define BOTTLE5 1012
+#define BOTTLE6 1013
+#define BOTTLE8 1014
+#define BOTTLE7 1025
+#define CIRCLEPANNEL 1113
+#define CIRCLEPANNELBROKE 1114
+#define BOTTLE10 1157
+#define BOTTLE11 1158
+#define BOTTLE12 1159
+#define BOTTLE13 1160
+#define BOTTLE14 1161
+#define BOTTLE15 1162
+#define BOTTLE16 1163
+#define BOTTLE17 1164
+#define BOTTLE18 1165
+#define BOTTLE19 1166
+#define PIPE6B 1260
+#define MONK 1352
+#define SPACEMARINE 1353
+#define LUKE 1354
+#define INDY 1355
+#define FETUS 1358
+#define FETUSBROKE 1359
+#define PLAYERONWATER 1420
+#define SHARK 1550
+#define FIRELASER 1625
+#define FREEZEBLAST 1641
+#define SHRINKSPARK 1646
+#define DRONE 1880
+#define COMMANDER 1920
+#define RECON 1960
+#define TANK 1975
+#define JIBS1 2245
+#define JIBS2 2250
+#define JIBS3 2255
+#define JIBS4 2260
+#define JIBS5 2265
+#define BURNING 2270
+#define JIBS6 2286
+#define BLOODSPLAT1 2296
+#define BLOODSPLAT3 2297
+#define BLOODSPLAT2 2298
+#define BLOODSPLAT4 2299
+#define SMALLSMOKE 2329
+#define ROTATEGUN 2360
+#define GREENSLIME 2370
+#define SCRAP1 2400
+#define SCRAP3 2408
+#define FORCESPHERE 2590
+#define SHOTSPARK1 2595
+#define BOSS1 2630
+#define BOSS2 2710
+#define BOSS3 2760
+#define PANNEL3 4099
+#define BPANNEL3 4100
+#define TRIPODCAMERA 4444
+#define GENERICPOLE2 4465
+#define BOSS4 4740
+#define JURYGUY 4943
+#define MAXSECTORS 1024
+#define SLEEPTIME 1536
+#define CLIPMASK0 0x10001
+#ifdef GAME_UPDATE
+#define SHOTGUN_WEAPON 10
+#else
+#define SHOTGUN_WEAPON 7
+#endif
+extern void lotsofmoney(spritetype *, short);
+extern void shoot(short, short);
+extern short badguy(spritetype *);
+extern unsigned char actor_flags[];
+extern long *actorscrptr[], player_skill;
+extern char freezerhurtowner;
+extern int sound(short);
+extern void guts(spritetype *, short, short, short);
+extern int pushmove(long *, long *, long *, short *, long, long, long, unsigned long);
+extern int changespritesect(short, short), changespritestat(short, short);
+extern void setpal(struct Player *);
+
+/* The target number is masked before dispatch. The incoming sprite
+ * and the owner and script references used by its branch must be valid. */
+void checkhitsprite(short i, short source)
+{
+    short j, k, p;
+    spritetype *s;
+
+    i &= (MAXSPRITES - 1);
+
+    switch (sprite[i].picnum) {
+    case OCEANSPRITE1:
+    case OCEANSPRITE2:
+    case OCEANSPRITE3:
+    case OCEANSPRITE4:
+    case OCEANSPRITE5:
+        spawn(i, SMALLSMOKE);
+        deletesprite(i);
+        break;
+    case QUEBALL:
+    case STRIPEBALL:
+        if (sprite[source].picnum == QUEBALL || sprite[source].picnum == STRIPEBALL) {
+            sprite[source].xvel = (sprite[i].xvel >> 1) + (sprite[i].xvel >> 2);
+            sprite[source].ang -= (sprite[i].ang * 2) + 1024;
+            sprite[i].ang = getangle(sprite[i].x - (unsigned long)sprite[source].x,
+                                     sprite[i].y - (unsigned long)sprite[source].y) -
+                            512;
+            if (sample_state[POOLBALLHIT].count < 2)
+                play_sprite_sound(POOLBALLHIT, i);
+        } else {
+            if (krand() & 3) {
+                sprite[i].xvel = 164;
+                sprite[i].ang = sprite[source].ang;
+            } else {
+                lotsofglass(i, -1, 3);
+                deletesprite(i);
+            }
+        }
+        break;
+    case TREE1:
+    case TREE2:
+    case TIRE:
+    case CONE:
+    case BOX:
+        switch (sprite[source].picnum) {
+        case RADIUSEXPLOSION:
+        case RPG:
+        case FIRELASER:
+        case HYDRENT:
+        case HEAVYHBOMB:
+            if (hittype[i].temp_data[0] == 0) {
+                sprite[i].cstat &= ~257;
+                hittype[i].temp_data[0] = 1;
+                spawn(i, BURNING);
+            }
+            break;
+        }
+        break;
+    case CACTUS:
+        switch (sprite[source].picnum) {
+        case RADIUSEXPLOSION:
+        case RPG:
+        case FIRELASER:
+        case HYDRENT:
+        case HEAVYHBOMB:
+            for (k = 0; k < 64; k++) {
+                j = EGS(sprite[i].sectnum, sprite[i].x, sprite[i].y,
+                        sprite[i].z - (unsigned long)(krand() % (48 << 8)), SCRAP3 + (krand() & 3),
+                        -8, 48, 48, krand() & 2047, (krand() & 63) + 64,
+                        -(krand() & 4095) - (sprite[i].zvel >> 2), i, 5);
+                sprite[j].pal = 8;
+            }
+
+            if (sprite[i].picnum == CACTUS)
+                sprite[i].picnum = CACTUSBROKE;
+            sprite[i].cstat &= ~257;
+
+            break;
+        }
+        break;
+
+    case HANGLIGHT:
+    case GENERICPOLE2:
+        for (k = 0; k < 6; k++)
+            EGS(sprite[i].sectnum, sprite[i].x, sprite[i].y, sprite[i].z - (8UL << 8),
+                SCRAP1 + (krand() & 15), -8, 48, 48, krand() & 2047, (krand() & 63) + 64,
+                -(krand() & 4095) - (sprite[i].zvel >> 2), i, 5);
+        play_sprite_sound(GLASS_HEAVYBREAK, i);
+        deletesprite(i);
+        break;
+
+    case FANSPRITE:
+        sprite[i].picnum = FANSPRITEBROKE;
+        sprite[i].cstat &= (65535 - 257);
+        if (sector[sprite[i].sectnum].floorpicnum == FANSHADOW)
+            sector[sprite[i].sectnum].floorpicnum = FANSHADOWBROKE;
+
+        play_sprite_sound(GLASS_HEAVYBREAK, i);
+        s = &sprite[i];
+        for (j = 0; j < 16; j++)
+            RANDOM_SCRAP(s, i);
+
+        break;
+    case WATERFOUNTAIN:
+    case WATERFOUNTAIN + 1:
+    case WATERFOUNTAIN + 2:
+    case WATERFOUNTAIN + 3:
+        sprite[i].picnum = WATERFOUNTAINBROKE;
+        spawn(i, TOILETWATER);
+        break;
+    case SATELITE:
+    case FUELPOD:
+    case SOLARPANNEL:
+    case ANTENNA:
+        /* The script supplies the impact strength to ignore. */
+        if (sprite[source].extra != *actorscrptr[SHOTSPARK1]) {
+            for (j = 0; j < 15; j++)
+                EGS(sprite[i].sectnum, sprite[i].x, sprite[i].y,
+                    sector[sprite[i].sectnum].floorz - (12UL << 8) - (j << 9),
+                    SCRAP1 + (krand() & 15), -8, 64, 64, krand() & 2047, (krand() & 127) + 64,
+                    -(krand() & 511) - 256, i, 5);
+            spawn(i, EXPLOSION2);
+            deletesprite(i);
+        }
+        break;
+    case BOTTLE1:
+    case BOTTLE2:
+    case BOTTLE3:
+    case BOTTLE4:
+    case BOTTLE5:
+    case BOTTLE6:
+    case BOTTLE8:
+    case BOTTLE10:
+    case BOTTLE11:
+    case BOTTLE12:
+    case BOTTLE13:
+    case BOTTLE14:
+    case BOTTLE15:
+    case BOTTLE16:
+    case BOTTLE17:
+    case BOTTLE18:
+    case BOTTLE19:
+    case WATERFOUNTAINBROKE:
+    case DOMELITE:
+    case SUSHIPLATE1:
+    case SUSHIPLATE2:
+    case SUSHIPLATE3:
+    case SUSHIPLATE4:
+    case SUSHIPLATE5:
+    case WAITTOBESEATED:
+    case VASE:
+    case STATUEFLASH:
+    case STATUE:
+        if (sprite[i].picnum == BOTTLE10)
+            lotsofmoney(&sprite[i], 4 + (krand() & 3));
+        else if (sprite[i].picnum == STATUE || sprite[i].picnum == STATUEFLASH) {
+            lotsofcolourglass(i, -1, 40);
+            play_sprite_sound(GLASS_HEAVYBREAK, i);
+        } else if (sprite[i].picnum == VASE)
+            lotsofglass(i, -1, 40);
+
+        play_sprite_sound(GLASS_BREAKING, i);
+        sprite[i].ang = krand() & 2047;
+        lotsofglass(i, -1, 8);
+        deletesprite(i);
+        break;
+    case FETUS:
+        sprite[i].picnum = FETUSBROKE;
+        play_sprite_sound(GLASS_BREAKING, i);
+        lotsofglass(i, -1, 10);
+        break;
+    case FETUSBROKE:
+        for (j = 0; j < 48; j++) {
+            shoot(i, BLOODSPLAT1);
+            sprite[i].ang += 333;
+        }
+        play_sprite_sound(GLASS_HEAVYBREAK, i);
+        play_sprite_sound(SQUISHED, i);
+        /* Fall through for the glass and sprite removal. */
+    case BOTTLE7:
+        play_sprite_sound(GLASS_BREAKING, i);
+        lotsofglass(i, -1, 10);
+        deletesprite(i);
+        break;
+    case HYDROPLANT:
+        sprite[i].picnum = BROKEHYDROPLANT;
+        play_sprite_sound(GLASS_BREAKING, i);
+        lotsofglass(i, -1, 10);
+        break;
+
+    case FORCESPHERE:
+        sprite[i].xrepeat = 0;
+        hittype[sprite[i].owner].temp_data[0] = 32;
+        hittype[sprite[i].owner].temp_data[1] = !hittype[sprite[i].owner].temp_data[1];
+        hittype[sprite[i].owner].temp_data[2] += 1UL;
+        spawn(i, EXPLOSION2);
+        break;
+
+    case BROKEHYDROPLANT:
+        if (sprite[i].cstat & 1) {
+            play_sprite_sound(GLASS_BREAKING, i);
+            sprite[i].z += 16UL << 8;
+            sprite[i].cstat = 0;
+            lotsofglass(i, -1, 5);
+        }
+        break;
+
+    case TOILET:
+        sprite[i].picnum = TOILETBROKE;
+        sprite[i].cstat |= (krand() & 1) << 2;
+        sprite[i].cstat &= ~257;
+        spawn(i, TOILETWATER);
+        play_sprite_sound(GLASS_BREAKING, i);
+        break;
+
+    case STALL:
+        sprite[i].picnum = STALLBROKE;
+        sprite[i].cstat |= (krand() & 1) << 2;
+        sprite[i].cstat &= ~257;
+        spawn(i, TOILETWATER);
+        play_sprite_sound(GLASS_HEAVYBREAK, i);
+        break;
+
+    case HYDRENT:
+        sprite[i].picnum = BROKEFIREHYDRENT;
+        spawn(i, TOILETWATER);
+
+#ifdef GAME_UPDATE
+        /* Only the update emits the five additional hydrant fragments. */
+        for (k = 0; k < 5; k++) {
+            j = EGS(sprite[i].sectnum, sprite[i].x, sprite[i].y,
+                    sprite[i].z - (unsigned long)(krand() % (48 << 8)), SCRAP3 + (krand() & 3), -8,
+                    48, 48, krand() & 2047, (krand() & 63) + 64,
+                    -(krand() & 4095) - (sprite[i].zvel >> 2), i, 5);
+            sprite[j].pal = 2;
+        }
+#endif
+        play_sprite_sound(GLASS_HEAVYBREAK, i);
+        break;
+
+    case GRATE1:
+        sprite[i].picnum = BGRATE1;
+        sprite[i].cstat &= (65535 - 256 - 1);
+        play_sprite_sound(VENT_BUST, i);
+        break;
+
+    case CIRCLEPANNEL:
+        sprite[i].picnum = CIRCLEPANNELBROKE;
+        sprite[i].cstat &= (65535 - 256 - 1);
+        play_sprite_sound(VENT_BUST, i);
+        break;
+    case PANNEL1:
+    case PANNEL2:
+        sprite[i].picnum = BPANNEL1;
+        sprite[i].cstat &= (65535 - 256 - 1);
+        play_sprite_sound(VENT_BUST, i);
+        break;
+    case PANNEL3:
+        sprite[i].picnum = BPANNEL3;
+        sprite[i].cstat &= (65535 - 256 - 1);
+        play_sprite_sound(VENT_BUST, i);
+        break;
+    case PIPE1:
+    case PIPE2:
+    case PIPE3:
+    case PIPE4:
+    case PIPE5:
+    case PIPE6:
+        switch (sprite[i].picnum) {
+        case PIPE1:
+            sprite[i].picnum = PIPE1B;
+            break;
+        case PIPE2:
+            sprite[i].picnum = PIPE2B;
+            break;
+        case PIPE3:
+            sprite[i].picnum = PIPE3B;
+            break;
+        case PIPE4:
+            sprite[i].picnum = PIPE4B;
+            break;
+        case PIPE5:
+            sprite[i].picnum = PIPE5B;
+            break;
+        case PIPE6:
+            sprite[i].picnum = PIPE6B;
+            break;
+        }
+
+        j = spawn(i, STEAM);
+        sprite[j].z = sector[sprite[i].sectnum].floorz - (32UL << 8);
+        break;
+
+    case MONK:
+    case LUKE:
+    case INDY:
+    case JURYGUY:
+        play_sprite_sound(sprite[i].lotag, i);
+        spawn(i, sprite[i].hitag);
+        /* Fall through to the common health check. */
+    case SPACEMARINE:
+        sprite[i].extra -= sprite[source].extra;
+        if (sprite[i].extra > 0)
+            break;
+        sprite[i].ang = krand() & 2047;
+        shoot(i, BLOODSPLAT1);
+        sprite[i].ang = krand() & 2047;
+        shoot(i, BLOODSPLAT2);
+        sprite[i].ang = krand() & 2047;
+        shoot(i, BLOODSPLAT3);
+        sprite[i].ang = krand() & 2047;
+        shoot(i, BLOODSPLAT4);
+        sprite[i].ang = krand() & 2047;
+        shoot(i, BLOODSPLAT1);
+        sprite[i].ang = krand() & 2047;
+        shoot(i, BLOODSPLAT2);
+        sprite[i].ang = krand() & 2047;
+        shoot(i, BLOODSPLAT3);
+        sprite[i].ang = krand() & 2047;
+        shoot(i, BLOODSPLAT4);
+        guts(&sprite[i], JIBS1, 1, myconnectindex);
+        guts(&sprite[i], JIBS2, 2, myconnectindex);
+        guts(&sprite[i], JIBS3, 3, myconnectindex);
+        guts(&sprite[i], JIBS4, 4, myconnectindex);
+        guts(&sprite[i], JIBS5, 1, myconnectindex);
+        guts(&sprite[i], JIBS3, 6, myconnectindex);
+        sound(SQUISHED);
+        deletesprite(i);
+        break;
+    case CHAIR1:
+    case CHAIR2:
+        sprite[i].picnum = BROKENCHAIR;
+        sprite[i].cstat = 0;
+        break;
+    case CHAIR3:
+    case MOVIECAMERA:
+    case SCALE:
+    case VACUUM:
+    case CAMERALIGHT:
+    case IVUNIT:
+    case POT1:
+    case POT2:
+    case POT3:
+    case TRIPODCAMERA:
+        play_sprite_sound(GLASS_HEAVYBREAK, i);
+        s = &sprite[i];
+        for (j = 0; j < 16; j++)
+            RANDOM_SCRAP(s, i);
+        deletesprite(i);
+        break;
+    /* A water proxy redirects the remaining checks to its owner. */
+    case PLAYERONWATER:
+        i = sprite[i].owner;
+        /* Fall through. */
+    default:
+        if ((sprite[i].cstat & 16) && sprite[i].hitag == 0 && sprite[i].lotag == 0 &&
+            sprite[i].statnum == 0)
+            break;
+
+        if ((sprite[source].picnum == FREEZEBLAST || sprite[source].owner != i) &&
+            sprite[i].statnum != 4) {
+            if (badguy(&sprite[i]) == 1) {
+                if (sprite[source].picnum == RPG)
+                    sprite[source].extra *= 2;
+
+                if ((sprite[i].picnum != DRONE) && (sprite[i].picnum != ROTATEGUN) &&
+                    (sprite[i].picnum != COMMANDER) &&
+                    (sprite[i].picnum < GREENSLIME || sprite[i].picnum > GREENSLIME + 7) &&
+                    sprite[source].picnum != FREEZEBLAST && actor_flags[sprite[i].picnum] == 0) {
+                    j = spawn(source, JIBS6);
+                    if (sprite[source].pal == 6)
+                        sprite[j].pal = 6;
+                    sprite[j].z += (4UL << 8);
+                    sprite[j].xvel = 16;
+                    sprite[j].xrepeat = sprite[j].yrepeat = 24;
+                    sprite[j].ang += 32 - (krand() & 63);
+                }
+
+                j = sprite[source].owner;
+
+                if (j >= 0 && sprite[j].picnum == APLAYER && sprite[i].picnum != ROTATEGUN &&
+                    sprite[i].picnum != DRONE)
+                    if (ps[sprite[j].yvel].curr_weapon == SHOTGUN_WEAPON) {
+                        shoot(i, BLOODSPLAT3);
+                        shoot(i, BLOODSPLAT1);
+                        shoot(i, BLOODSPLAT2);
+                        shoot(i, BLOODSPLAT4);
+                    }
+
+                if (sprite[i].picnum != TANK && sprite[i].picnum != BOSS1 &&
+                    sprite[i].picnum != BOSS4 && sprite[i].picnum != BOSS2 &&
+                    sprite[i].picnum != BOSS3 && sprite[i].picnum != RECON &&
+                    sprite[i].picnum != ROTATEGUN) {
+                    if ((sprite[i].cstat & 48) == 0)
+                        sprite[i].ang = (sprite[source].ang + 1024) & 2047;
+                    sprite[i].xvel = -(sprite[source].extra * 4);
+                    j = sprite[i].sectnum;
+                    pushmove(&sprite[i].x, &sprite[i].y, &sprite[i].z, &j, 128L, (4L << 8),
+                             (4L << 8), CLIPMASK0);
+                    if (j != sprite[i].sectnum && j >= 0 && j < MAXSECTORS)
+                        changespritesect(i, j);
+                }
+
+                if (sprite[i].statnum == 2) {
+                    changespritestat(i, 1);
+                    hittype[i].timetosleep = SLEEPTIME;
+                }
+                if ((sprite[i].xrepeat < 24 || sprite[i].picnum == SHARK) &&
+                    sprite[source].picnum == SHRINKSPARK)
+                    return;
+            }
+
+            if (sprite[i].statnum != 2) {
+                if (sprite[source].picnum == FREEZEBLAST &&
+                    ((sprite[i].picnum == APLAYER && sprite[i].pal == 1) ||
+                     (freezerhurtowner == 0 && sprite[source].owner == i)))
+                    return;
+
+                hittype[i].picnum = sprite[source].picnum;
+                hittype[i].extra += sprite[source].extra;
+                hittype[i].ang = sprite[source].ang;
+                hittype[i].owner = sprite[source].owner;
+            }
+
+            /* A player hit releases remote camera control before the
+             * shrink check. Skill scales the incoming sprite after
+             * the hit record has already accumulated its damage. */
+            if (sprite[i].statnum == 10) {
+                p = sprite[i].yvel;
+                if (ps[p].newowner >= 0) {
+                    ps[p].newowner = -1;
+                    ps[p].posx = ps[p].oposx;
+                    ps[p].posy = ps[p].oposy;
+                    ps[p].posz = ps[p].oposz;
+                    ps[p].ang = ps[p].oang;
+
+                    updatesector(ps[p].posx, ps[p].posy, &ps[p].cursectnum);
+                    setpal(&ps[p]);
+
+                    j = headspritestat[1];
+                    while (j >= 0) {
+                        if (sprite[j].picnum == CAMERA1)
+                            sprite[j].yvel = 0;
+                        j = nextspritestat[j];
+                    }
+                }
+
+                if (sprite[i].xrepeat < 24 && sprite[source].picnum == SHRINKSPARK)
+                    return;
+
+                if (sprite[hittype[i].owner].picnum != APLAYER && player_skill >= 3)
+                    sprite[source].extra += (sprite[source].extra >> 1);
+            }
+        }
+        break;
+    }
+}
+
+/* Copy both heights from shaded warp effectors to the entire group.
+ * Later sources in list order may already have been updated. */
+void alignwarpelevators(void)
+{
+    short i, j;
+
+    i = headspritestat[3];
+    while (i >= 0) {
+        if (sprite[i].lotag == 17 && sprite[i].shade > 16) {
+            j = headspritestat[3];
+            while (j >= 0) {
+                if (sprite[j].lotag == 17 && i != j && sprite[i].hitag == sprite[j].hitag) {
+                    sector[sprite[j].sectnum].floorz = sector[sprite[i].sectnum].floorz;
+                    sector[sprite[j].sectnum].ceilingz = sector[sprite[i].sectnum].ceilingz;
+                }
+
+                j = nextspritestat[j];
+            }
+        }
+        i = nextspritestat[i];
+    }
+}

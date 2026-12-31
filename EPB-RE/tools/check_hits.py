@@ -389,7 +389,8 @@ def main():
     versions = json.loads((INPUTS / 'versions.json').read_bytes())
     layout = json.loads((INPUTS / 'runtime-layout.json').read_bytes())
     for target, info in versions.items():
-        names = {'sector', 'picclass', 'quotes', 'combatu' if target == 'update' else 'combat'}
+        names = ({'sectoru', 'picclass', 'quotes', 'combatu'} if target == 'update' else
+                 {'sector', 'picclass', 'quotes', 'combat'})
         rows = [r for r in registrations() if target in r['targets'] and r['name'] in names]
         require(len(rows) == len(names) and {r['name'] for r in rows} == names,
                 'Missing or ambiguous switch unit')

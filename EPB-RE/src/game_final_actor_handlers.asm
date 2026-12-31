@@ -1,16 +1,12 @@
 ; Actor behavior and game-state handlers.
-; OPERATOR_PART=1 supplies operatesectors through checkhitceiling.
-; OPERATOR_PART=2 selects the remaining handlers, including alignment.
+; OPERATOR_PART=1 supplies operatesectors through alignwarpelevators.
+; OPERATOR_PART=2 selects only the final alignment.
 %ifndef OPERATOR_PART
 %define OPERATOR_PART 0
 %endif
 %if OPERATOR_PART != 1
 bits 32
 org START_ADDRESS
-%endif
-%if OPERATOR_PART = 2
-; The warp elevator loop returns through checkhitceiling's epilogue.
-loc_2bb7 equ START_ADDRESS - 6
 %endif
 
 %if GAME_UPDATE
@@ -3169,10 +3165,8 @@ loc_2bb7:
     pop ecx
     pop ebx
     ret
-%endif
-%if OPERATOR_PART != 1
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    nop
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x90    ; alignment: nop
     push ebx
     push ecx
     push esi
@@ -3521,7 +3515,7 @@ loc_30a9:
     pop ebx
     ret
 loc_30d9:
-    db 0x66, 0x3d, 0x1a, 0x00    ; cmp ax, 0x1a
+    cmp ax, strict word 0x1a
     jb near loc_4412
     jbe short loc_30ef
     cmp ax, 0x3d5
@@ -3570,7 +3564,7 @@ loc_314a:
     pop ebx
     ret
 loc_317a:
-    db 0x66, 0x3d, 0x1a, 0x00    ; cmp ax, 0x1a
+    cmp ax, strict word 0x1a
     jb near loc_4412
     jbe short loc_3190
     cmp ax, 0x3d5
@@ -3593,7 +3587,7 @@ loc_3197:
     call 0x6dc5f
     xor ah, ah
     and al, 0x3f
-    db 0x05, 0x40, 0x00, 0x00, 0x00    ; add eax, 0x40
+    add eax, strict dword 0x40
     cwde
     push eax
     call 0x6dc5f
@@ -3665,7 +3659,7 @@ loc_3274:
     call 0x6dc5f
     xor ah, ah
     and al, 0x3f
-    db 0x05, 0x40, 0x00, 0x00, 0x00    ; add eax, 0x40
+    add eax, strict dword 0x40
     cwde
     push eax
     call 0x6dc5f
@@ -3756,7 +3750,7 @@ loc_33b2:
     call 0x6dc5f
     xor ah, ah
     and al, 0x3f
-    db 0x05, 0x40, 0x00, 0x00, 0x00    ; add eax, 0x40
+    add eax, strict dword 0x40
     cwde
     push eax
     call 0x6dc5f
@@ -3838,7 +3832,7 @@ loc_34ad:
     call 0x6dc5f
     xor ah, ah
     and al, 0x7f
-    db 0x05, 0x40, 0x00, 0x00, 0x00    ; add eax, 0x40
+    add eax, strict dword 0x40
     cwde
     push eax
     call 0x6dc5f
@@ -3892,7 +3886,7 @@ loc_3563:
     call 0x6dc5f
     xor ah, ah
     and al, 3
-    db 0x05, 0x04, 0x00, 0x00, 0x00    ; add eax, 4
+    add eax, strict dword 4
     mov ebx, 0x2522b4
     cwde
     add ebx, edx
@@ -4171,7 +4165,7 @@ loc_3926:
     call 0x6dc5f
     xor ah, ah
     and al, 0x3f
-    db 0x05, 0x40, 0x00, 0x00, 0x00    ; add eax, 0x40
+    add eax, strict dword 0x40
     cwde
     push eax
     call 0x6dc5f
@@ -4506,7 +4500,7 @@ loc_3ddf:
     call 0x6dc5f
     xor ah, ah
     and al, 0x3f
-    db 0x05, 0x40, 0x00, 0x00, 0x00    ; add eax, 0x40
+    add eax, strict dword 0x40
     cwde
     push eax
     call 0x6dc5f
@@ -4580,7 +4574,7 @@ loc_3eed:
     je near loc_4412
     add eax, 0x2522b4
     call 0x12bc0
-    db 0x66, 0x3d, 0x01, 0x00    ; cmp ax, 1
+    cmp ax, strict word 1
     jne near loc_420c
     movsx eax, si
     imul eax, eax, 0x2c
@@ -4664,7 +4658,7 @@ loc_4015:
     sub eax, edx
     lea eax, [eax*4]
     sub eax, edx
-    db 0x66, 0x83, 0x3c, 0x45, 0x32, 0x1a, 0x0f, 0x00, 0x0a    ; cmp word [eax*2 + 0xf1a32], 0xa
+    cmp word [nosplit eax*2 + 0xf1a32], 0xa
     jne short loc_40ac
     mov edx, 0x8f9
     mov eax, ebx
@@ -4845,7 +4839,7 @@ loc_4370:
     mov word [eax + 0x2522d6], bx
 loc_4393:
     movsx eax, word [esp]
-    db 0x66, 0x8b, 0x04, 0x45, 0xb4, 0x0e, 0x24, 0x00    ; mov ax, word [eax*2 + 0x240eb4]
+    mov ax, word [nosplit eax*2 + 0x240eb4]
     jmp short loc_4370
 loc_43a1:
     movsx eax, word [esp + 4]
@@ -4883,8 +4877,8 @@ loc_4412:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment: lea edx, [edx]
     push ebx
     push ecx
     push edx
@@ -4928,13 +4922,15 @@ loc_4461:
     mov dword [eax*8 + 0x2c9cb8], ebx
 loc_44d6:
     movsx edx, dx
-    db 0x66, 0x8b, 0x14, 0x55, 0xb4, 0x0e, 0x24, 0x00    ; mov dx, word [edx*2 + 0x240eb4]
+    mov dx, word [nosplit edx*2 + 0x240eb4]
     jmp near loc_4461
 loc_44e6:
     movsx esi, si
-    db 0x66, 0x8b, 0x34, 0x75, 0xb4, 0x0e, 0x24, 0x00    ; mov si, word [esi*2 + 0x240eb4]
+    mov si, word [nosplit esi*2 + 0x240eb4]
     jmp near loc_4430
-    db 0x8b, 0xc0    ; mov eax, eax
+%endif
+%if OPERATOR_PART != 1
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
 %endif
 %else
 %if OPERATOR_PART != 2
@@ -8092,10 +8088,8 @@ loc_2bb7:
     pop ecx
     pop ebx
     ret
-%endif
-%if OPERATOR_PART != 1
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    nop
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x90    ; alignment: nop
     push ebx
     push ecx
     push esi
@@ -8444,7 +8438,7 @@ loc_30a0:
     pop ebx
     ret
 loc_30d0:
-    db 0x66, 0x3d, 0x1a, 0x00    ; cmp ax, 0x1a
+    cmp ax, strict word 0x1a
     jb near loc_4315
     jbe short loc_30e6
     cmp ax, 0x3d5
@@ -8493,7 +8487,7 @@ loc_3140:
     pop ebx
     ret
 loc_3170:
-    db 0x66, 0x3d, 0x1a, 0x00    ; cmp ax, 0x1a
+    cmp ax, strict word 0x1a
     jb near loc_4315
     jbe short loc_3186
     cmp ax, 0x3d5
@@ -8516,7 +8510,7 @@ loc_318d:
     call 0x7079f
     xor ah, ah
     and al, 0x3f
-    db 0x05, 0x40, 0x00, 0x00, 0x00    ; add eax, 0x40
+    add eax, strict dword 0x40
     cwde
     push eax
     call 0x7079f
@@ -8588,7 +8582,7 @@ loc_3269:
     call 0x7079f
     xor ah, ah
     and al, 0x3f
-    db 0x05, 0x40, 0x00, 0x00, 0x00    ; add eax, 0x40
+    add eax, strict dword 0x40
     cwde
     push eax
     call 0x7079f
@@ -8671,7 +8665,7 @@ loc_3397:
     call 0x7079f
     xor ah, ah
     and al, 0x3f
-    db 0x05, 0x40, 0x00, 0x00, 0x00    ; add eax, 0x40
+    add eax, strict dword 0x40
     cwde
     push eax
     call 0x7079f
@@ -8753,7 +8747,7 @@ loc_3490:
     call 0x7079f
     xor ah, ah
     and al, 0x7f
-    db 0x05, 0x40, 0x00, 0x00, 0x00    ; add eax, 0x40
+    add eax, strict dword 0x40
     cwde
     push eax
     call 0x7079f
@@ -8807,7 +8801,7 @@ loc_3547:
     call 0x7079f
     xor ah, ah
     and al, 3
-    db 0x05, 0x04, 0x00, 0x00, 0x00    ; add eax, 4
+    add eax, strict dword 4
     mov ebx, 0x1c0ba4
     cwde
     add ebx, edx
@@ -9366,7 +9360,7 @@ loc_3cf0:
     call 0x7079f
     xor ah, ah
     and al, 0x3f
-    db 0x05, 0x40, 0x00, 0x00, 0x00    ; add eax, 0x40
+    add eax, strict dword 0x40
     cwde
     push eax
     call 0x7079f
@@ -9439,7 +9433,7 @@ loc_3df7:
     je near loc_4315
     add eax, 0x1c0ba4
     call 0x12be0
-    db 0x66, 0x3d, 0x01, 0x00    ; cmp ax, 1
+    cmp ax, strict word 1
     jne near loc_4112
     movsx eax, si
     imul eax, eax, 0x2c
@@ -9523,7 +9517,7 @@ loc_3f1e:
     sub eax, edx
     lea eax, [eax*4]
     sub eax, edx
-    db 0x66, 0x83, 0x3c, 0x45, 0x12, 0x52, 0x0b, 0x00, 0x07    ; cmp word [eax*2 + 0xb5212], 7
+    cmp word [nosplit eax*2 + 0xb5212], 7
     jne short loc_3fb5
     mov edx, 0x8f9
     mov eax, ebx
@@ -9704,7 +9698,7 @@ loc_4272:
     mov word [eax + 0x1c0bc6], bx
 loc_4297:
     movsx eax, word [esp + 4]
-    db 0x66, 0x8b, 0x04, 0x45, 0xa4, 0xf7, 0x1a, 0x00    ; mov ax, word [eax*2 + 0x1af7a4]
+    mov ax, word [nosplit eax*2 + 0x1af7a4]
     jmp short loc_4272
 loc_42a6:
     movsx eax, word [esp]
@@ -9742,7 +9736,7 @@ loc_4315:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
     push ebx
     push ecx
     push edx
@@ -9786,12 +9780,14 @@ loc_4361:
     mov dword [eax*8 + 0x2385a8], ebx
 loc_43d6:
     movsx edx, dx
-    db 0x66, 0x8b, 0x14, 0x55, 0xa4, 0xf7, 0x1a, 0x00    ; mov dx, word [edx*2 + 0x1af7a4]
+    mov dx, word [nosplit edx*2 + 0x1af7a4]
     jmp near loc_4361
 loc_43e6:
     movsx esi, si
-    db 0x66, 0x8b, 0x34, 0x75, 0xa4, 0xf7, 0x1a, 0x00    ; mov si, word [esi*2 + 0x1af7a4]
+    mov si, word [nosplit esi*2 + 0x1af7a4]
     jmp near loc_4330
-    db 0x8b, 0xc0    ; mov eax, eax
+%endif
+%if OPERATOR_PART != 1
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
 %endif
 %endif
