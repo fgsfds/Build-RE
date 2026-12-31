@@ -112,7 +112,7 @@ For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu spawn render renderu gamedef tokens parser player playeru overlays overlayu premap premapu prelevel prelevu entry entryu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu spawn render renderu gamedef tokens parser condefs condefsu player playeru overlays overlayu premap premapu prelevel prelevu entry entryu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_weapons.py --dependencies work/analysis-deps --build work/actprobe
@@ -125,6 +125,7 @@ python -B tools/check_spawn.py --dependencies work/analysis-deps --build work/ac
 python -B tools/check_render.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_gamedef.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_parser.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_condefs.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_player.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_overlays.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_premap.py --dependencies work/analysis-deps --build work/actprobe
@@ -271,6 +272,24 @@ Exclude the existing 476-byte dispatch table and 24 bytes of internal
 alignment. The two bytes after `transnum` and four after `passone` are
 also alignment. These corrections reduce the code denominator by 30
 bytes per release.
+
+The [loader and actor check](../tools/check_condefs.py) runs 13
+synthetic loader calls per release, including one complete call into
+the first pass. File, console and keyboard calls use test doubles.
+Another 49 retail and 50 update calls cover projectile filtering,
+direction and visibility scans, steering, movement cadence, collision
+results, floor and ceiling limits and both script branch exits.
+The [boundary test](../tools/tests/test_condefs.py) checks the old
+assembly cuts, 73 retail and 72 update incoming transfers, the two
+tail jumps to `parse`, default filenames and all 247 retail and 204
+update loader records.
+
+The eight routines add 4,983 retail and 4,230 update C instruction
+bytes. Keep 135 retail and 115 update Build helper bytes in assembly.
+The previous listings counted 110 retail and 94 update bytes of sign
+extension and string stores as data. Expressing those instructions
+directly and excluding 50 retail and 55 update bytes of alignment
+increases the code denominator by 60 retail and 39 update bytes.
 
 The [palette and map check](../tools/check_overhead.py) runs both
 functions directly and from `displayrest`. It supplies simulated VGA

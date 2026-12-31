@@ -1,6 +1,8 @@
-; Sector state and effects.
+; GAMEDEF.C loadefs and dodge. PART=4 follows copydefaultcons.
 bits 32
+%ifndef PART
 org START_ADDRESS
+%endif
 
 %if GAME_UPDATE
     push ebx
@@ -27,10 +29,10 @@ loc_0034:
     call 0x9c3b0
     and eax, 0xff
     cmp eax, 0x79
-    je short loc_0051
+    je short copy_prompt_yes
     cmp eax, 0x59
     jne short loc_0060
-loc_0051:
+copy_prompt_yes:
     mov eax, 0x2374
     call 0x9ffa7
     call 0x36de0
@@ -71,7 +73,7 @@ loc_0094:
     mov ecx, 0x1000
     mov byte [eax + ebp - 2], 0
     xor eax, eax
-    db 0xf3, 0xab    ; rep stosd dword es:[edi], eax
+    rep stosd
     mov ecx, 0x1000
     mov edi, 0xd21f8
     xor edx, edx
@@ -79,32 +81,33 @@ loc_0094:
     jae short loc_0104
     test cl, 1
     je short loc_00fd
-    db 0xaa    ; stosb byte es:[edi], al
+    stosb
 loc_00fd:
     shr ecx, 1
-    db 0xf3, 0x66, 0xab    ; rep stosw word es:[edi], ax
+    rep    ; Preserve Watcom's F3 before the 66 operand-size prefix.
+    stosw
     jmp short loc_012f
 loc_0104:
     test edi, 1
     je short loc_010e
-    db 0xaa    ; stosb byte es:[edi], al
+    stosb
     dec ecx
 loc_010e:
     test edi, 2
     je short loc_011b
-    db 0x66, 0xab    ; stosw word es:[edi], ax
+    stosw
     sub ecx, 2
 loc_011b:
     mov ebx, ecx
     shr ecx, 2
-    db 0xf3, 0xab    ; rep stosd dword es:[edi], eax
+    rep stosd
     test bl, 2
     je short loc_0129
-    db 0x66, 0xab    ; stosw word es:[edi], ax
+    stosw
 loc_0129:
     test bl, 1
     je short loc_012f
-    db 0xaa    ; stosb byte es:[edi], al
+    stosb
 loc_012f:
     mov ebx, 0xd3a0c
     mov dword [0x1239b0], edx
@@ -248,9 +251,9 @@ loc_030c:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    db 0x8b, 0xc0    ; mov eax, eax
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
     push ebx
     push ecx
     push edx
@@ -268,13 +271,13 @@ loc_030c:
     movsx eax, word [eax + 0x1c]
     add eax, 0x200
     and eax, 0x7ff
-    db 0x0f, 0xbf, 0x04, 0x45, 0xb4, 0x96, 0x24, 0x00    ; movsx eax, word [eax*2 + 0x2496b4]
+    movsx eax, word [nosplit eax*2 + 0x2496b4]
     mov dword [esp + 0xc], eax
     mov eax, dword [esp + 0x14]
     mov ax, word [eax + 0x1c]
     and ah, 7
     cwde
-    db 0x0f, 0xbf, 0x04, 0x45, 0xb4, 0x96, 0x24, 0x00    ; movsx eax, word [eax*2 + 0x2496b4]
+    movsx eax, word [nosplit eax*2 + 0x2496b4]
     mov dx, word [0x2d6bda]
     mov dword [esp + 8], eax
     jmp near loc_04a3
@@ -323,9 +326,9 @@ loc_03eb:
     and esi, 0x7ff
     cwde
     mov ebp, dword [esp + 4]
-    db 0x0f, 0xbf, 0x34, 0x75, 0xb4, 0x96, 0x24, 0x00    ; movsx esi, word [esi*2 + 0x2496b4]
+    movsx esi, word [nosplit esi*2 + 0x2496b4]
     add edi, ebp
-    db 0x0f, 0xbf, 0x04, 0x45, 0xb4, 0x96, 0x24, 0x00    ; movsx eax, word [eax*2 + 0x2496b4]
+    movsx eax, word [nosplit eax*2 + 0x2496b4]
     test edi, edi
     jl short loc_0498
     mov edi, esi
@@ -371,8 +374,8 @@ loc_04ae:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xd2    ; mov edx, edx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8b, 0xd2    ; alignment: mov edx, edx
 %else
     push ebx
     push ecx
@@ -398,10 +401,10 @@ loc_0034:
     call 0x9eef0
     and eax, 0xff
     cmp eax, 0x79
-    je short loc_0051
+    je short copy_prompt_yes
     cmp eax, 0x59
     jne short loc_0060
-loc_0051:
+copy_prompt_yes:
     mov eax, 0x2364
     call 0xa2a43
     call 0x39870
@@ -442,7 +445,7 @@ loc_0094:
     mov ecx, 0x1000
     mov byte [eax + ebp - 2], 0
     xor eax, eax
-    db 0xf3, 0xab    ; rep stosd dword es:[edi], eax
+    rep stosd
     mov ecx, 0x1000
     mov edi, 0x959d8
     xor edx, edx
@@ -450,32 +453,33 @@ loc_0094:
     jae short loc_0104
     test cl, 1
     je short loc_00fd
-    db 0xaa    ; stosb byte es:[edi], al
+    stosb
 loc_00fd:
     shr ecx, 1
-    db 0xf3, 0x66, 0xab    ; rep stosw word es:[edi], ax
+    rep    ; Preserve Watcom's F3 before the 66 operand-size prefix.
+    stosw
     jmp short loc_012f
 loc_0104:
     test edi, 1
     je short loc_010e
-    db 0xaa    ; stosb byte es:[edi], al
+    stosb
     dec ecx
 loc_010e:
     test edi, 2
     je short loc_011b
-    db 0x66, 0xab    ; stosw word es:[edi], ax
+    stosw
     sub ecx, 2
 loc_011b:
     mov ebx, ecx
     shr ecx, 2
-    db 0xf3, 0xab    ; rep stosd dword es:[edi], eax
+    rep stosd
     test bl, 2
     je short loc_0129
-    db 0x66, 0xab    ; stosw word es:[edi], ax
+    stosw
 loc_0129:
     test bl, 1
     je short loc_012f
-    db 0xaa    ; stosb byte es:[edi], al
+    stosb
 loc_012f:
     mov ebx, 0x971ec
     mov dword [0xe6fb0], edx
@@ -643,13 +647,13 @@ loc_031a:
     movsx eax, word [eax + 0x1c]
     add eax, 0x200
     and eax, 0x7ff
-    db 0x0f, 0xbf, 0x04, 0x45, 0xa4, 0x7f, 0x1b, 0x00    ; movsx eax, word [eax*2 + 0x1b7fa4]
+    movsx eax, word [nosplit eax*2 + 0x1b7fa4]
     mov dword [esp + 8], eax
     mov eax, ebp
     mov ax, word [eax + 0x1c]
     and ah, 7
     cwde
-    db 0x0f, 0xbf, 0x04, 0x45, 0xa4, 0x7f, 0x1b, 0x00    ; movsx eax, word [eax*2 + 0x1b7fa4]
+    movsx eax, word [nosplit eax*2 + 0x1b7fa4]
     mov dx, word [0x2454ca]
     mov dword [esp + 0xc], eax
     jmp near loc_044b
@@ -678,9 +682,9 @@ loc_0378:
     and ah, 7
     and esi, 0x7ff
     cwde
-    db 0x0f, 0xbf, 0x34, 0x75, 0xa4, 0x7f, 0x1b, 0x00    ; movsx esi, word [esi*2 + 0x1b7fa4]
+    movsx esi, word [nosplit esi*2 + 0x1b7fa4]
     add edi, dword [esp]
-    db 0x0f, 0xbf, 0x04, 0x45, 0xa4, 0x7f, 0x1b, 0x00    ; movsx eax, word [eax*2 + 0x1b7fa4]
+    movsx eax, word [nosplit eax*2 + 0x1b7fa4]
     test edi, edi
     jl short loc_0440
     mov edi, esi
@@ -709,7 +713,7 @@ loc_041e:
     sub edi, eax
     mov al, 1
     mov word [ebp + 0x1c], di
-    jmp short loc_0456
+    jmp short dodge_return
 loc_0440:
     movsx eax, dx
     db 0x66, 0x8b, 0x14, 0x45, 0xa4, 0xf7, 0x1a, 0x00    ; mov dx, word [eax*2 + 0x1af7a4]
@@ -717,7 +721,7 @@ loc_044b:
     test dx, dx
     jge near loc_0378
     xor al, al
-loc_0456:
+dodge_return:
     add esp, 0x14
     pop ebp
     pop edi

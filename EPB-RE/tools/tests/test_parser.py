@@ -147,9 +147,13 @@ class ParserTests(unittest.TestCase):
                 self.assertEqual(assemble('game_sector_dispatch_table', first), body[:476])
                 self.assertEqual(assemble('game_sector_transitions', first), body[476:2907])
                 tail = sections[parser + 6748]
-                rest = assemble(tail['source'], tail['bindings'])
-                self.assertEqual((tail['size'], rest[:4].hex()), (180, '8d442000'))
-                second = dict(tail['bindings'], PART=0, START_ADDRESS=hex(parser + 2907))
+                lead = assemble(tail['source'], tail['bindings'])
+                self.assertEqual((tail['size'], lead.hex()), (4, '8d442000'))
+                loader = sections[parser + 6752]
+                rest = lead + assemble(loader['source'], loader['bindings'])[:176]
+                old = dict(loader['bindings'], PART=2, START_ADDRESS=hex(parser + 6748))
+                self.assertEqual(assemble('game_sector_interactions', old), rest)
+                second = dict(loader['bindings'], PART=0, START_ADDRESS=hex(parser + 2907))
                 for k, v in defs.items():
                     if k.startswith('PARSER_TAIL_'):
                         second[k.replace('PARSER_TAIL_', 'LINK_ADDRESS_')] = v

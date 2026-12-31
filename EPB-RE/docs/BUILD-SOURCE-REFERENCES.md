@@ -375,6 +375,22 @@ release independently.
   cannot succeed with these bindings. The restored parser preserves the
   original filename terminator in the level-name table, the extra write
   after a full quote and the signed interpretation of diagnostic lines.
+- [condefs.c](../src/game/condefs.c) and [condefsu.c](../src/game/condefsu.c)
+  select the retail and update variants of eight further `GAMEDEF.C`
+  routines under the same Enhanced Duke GPL notice.
+  [conload.h](../src/game/conload.h) preserves the original stream
+  failure tests and the different warning and error key waits. Retail
+  calls `gameexit` after formatting the internal script error. The
+  update returns with the message in the buffer. Its `clearbuf` contract
+  matches [mapcopy.h](../src/game/mapcopy.h) and it uses
+  [mapclear.h](../src/game/mapclear.h) for the actor-type bytes.
+  [aimove.h](../src/game/aimove.h) retains the signed angle tests,
+  native movement flags, ray order and script branch tail calls. Retail
+  uses the player and decoy steering code. The update checks two tile
+  families, follows a sprite pointer for the second and clears the actor
+  flag before the movement and shading tests. Keep the inactive branches
+  in the update object. The numerical helpers follow the existing Build
+  `klabs`, `ksgn` and `mulscale` register declarations.
 - [overhead.c](../src/game/overhead.c) adapts `palto` and `drawoverheadmap`
   from Duke 1.3D's GPL-2.0-or-later `src/game/menues.c` (Git blob
   `1425724abe3f3ca400f97361d6b6c0c37e571876`). The two bodies also

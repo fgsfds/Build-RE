@@ -1,6 +1,8 @@
-; GAMEDEF.C parsecommand, second fragment, passone and the next helper.
+; GAMEDEF.C parsecommand, second fragment, passone and copydefaultcons.
 ; PART=0 is the original fragment. PART=1 is included by the preceding
-; parser fragment. PART=2 keeps the following helper separate.
+; parser fragment. PART=2 is the old copydefaultcons span. PART=3 keeps
+; its leading alignment and PART=4 joins the eight functions through
+; parseifelse in original order.
 bits 32
 %ifndef PART
 %define PART 0
@@ -1279,8 +1281,10 @@ loc_0eff:
     pop edx
     ret
 %endif
-%if PART = 0 || PART = 2
+%if PART = 0 || PART = 2 || PART = 3
     db 0x8d, 0x44, 0x20, 0x00    ; alignment: lea eax, [eax]
+%endif
+%if PART = 0 || PART = 2 || PART = 4
     push ebx
     push ecx
     push edx
@@ -1345,6 +1349,10 @@ loc_0f96:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment: lea edx, [edx]
+%endif
+%if PART = 4
+%include "game_sector_effects.asm"
+%include "game_player_use_dispatch.asm"
 %endif
