@@ -383,6 +383,18 @@ release independently.
   Both set its ammo to 32,000. The update's slot 18 aliases the first
   palette pointer byte. The expanded control identifies 28 additional
   bytes of instructions and separates 54 bytes of alignment.
+- [entry.c](../src/game/entry.c) adapts the last four routines of
+  Enhanced Duke's `PREMAP.C`. The update animates a loading wheel, adds
+  a tick per frame to its deadline and waits for a key on a board error.
+  Retail displays its loading message only during demo playback. Both
+  prepare a marked level name on the stack and pass a separate global
+  map pointer to the board loader. Both strip the pistol on hazardous
+  floors, using slot 6 in retail and slot 9 in the update.
+  [Map copy](../src/game/mapcopy.h) adapts `clearbuf` and `copybufbyte`
+  from the same Build `PRAGMAS.H` as the map clear. Six byte clears,
+  one byte copy and three doubleword clears account for 433 retained
+  inline bytes. The assembly control identifies 98 more instruction
+  bytes and separates 27 retail and 37 update alignment bytes.
 - [matchio.c](../src/game/matchio.c) comes from EPB's own file routines,
   their call sites and the file names in object 3. Each `game.dat` roster
   has eight 71-byte records. Both versions write 20 bytes to `return.dat`

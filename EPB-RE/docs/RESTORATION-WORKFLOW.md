@@ -112,7 +112,7 @@ For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame player playeru overlays overlayu premap premapu prelevel prelevu overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame player playeru overlays overlayu premap premapu prelevel prelevu entry entryu overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_weapons.py --dependencies work/analysis-deps --build work/actprobe
@@ -124,6 +124,7 @@ python -B tools/check_overlays.py --dependencies work/analysis-deps --build work
 python -B tools/check_premap.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_prelevel.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_newgame.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_entry.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_overhead.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_transport.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_combat.py --dependencies work/analysis-deps --build work/actprobe
@@ -251,6 +252,18 @@ pins 21 callers and 35 outgoing calls for the six additional functions.
 The combined section has 5,106 instruction bytes, 54 bytes of alignment
 and 289 ordered loader sites. A fourth 61-byte Build clear handles the
 frag matrix. The six routines add 2,560 C bytes per release.
+
+The [level-entry check](../tools/check_entry.py) runs ten normal
+returns and one intercepted missing-board exit per release. Scripted
+clock changes distinguish the update's moving deadline from a fixed
+timeout. Other checks cover every byte of the 40,960-byte input FIFO,
+local prediction, player modes, hazardous floor starts and the first
+interpolation snapshot. No map, playback, rendering, keyboard or
+network service runs. The [boundary test](../tools/tests/test_entry.py)
+checks 15 callers, 42 retail and 45 update outgoing calls, and 143
+retail and 142 update ordered loader sites. The four routines add
+1,724 retail and 1,714 update C bytes after the Build helpers and
+alignment are excluded.
 
 The [transporter check](../tools/check_transport.py) covers player and
 projectile transfers, multiplayer frag credit, jetpack controls, water

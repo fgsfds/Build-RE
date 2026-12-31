@@ -5639,6 +5639,1178 @@
     }
   },
   {
+    "source": "game/entry",
+    "name": "entry",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_final_player_updates",
+        "address": 338336,
+        "section": 1,
+        "bindings": {
+          "_recstat": [
+            3,
+            956327
+          ],
+          "_myconnectindex": [
+            3,
+            2494998
+          ],
+          "_ps": [
+            3,
+            741120
+          ],
+          "_palette": [
+            3,
+            1837220
+          ],
+          "palto_": [
+            1,
+            222496
+          ],
+          "_screen_size": [
+            3,
+            955211
+          ],
+          "vscrn_": [
+            1,
+            264752
+          ],
+          "clearview_": [
+            1,
+            419733
+          ],
+          "nextpage_": [
+            1,
+            345424
+          ],
+          "KB_FlushKeyboardQueue_": [
+            1,
+            585596
+          ],
+          "_ydim": [
+            3,
+            2380980
+          ],
+          "_xdim": [
+            3,
+            2380984
+          ],
+          "rotatesprite_": [
+            1,
+            399006
+          ],
+          "_loading_text": [
+            3,
+            12556
+          ],
+          "menutext_": [
+            1,
+            202256
+          ],
+          "_myminlag": [
+            3,
+            307680
+          ],
+          "_syncvaltail": [
+            3,
+            934664
+          ],
+          "_syncvaltottail": [
+            3,
+            934692
+          ],
+          "_syncstat": [
+            3,
+            956454
+          ],
+          "_bufferjitter": [
+            3,
+            36204
+          ],
+          "_fakemovefifoplc": [
+            3,
+            934820
+          ],
+          "_movefifosendplc": [
+            3,
+            946732
+          ],
+          "_movefifoplc": [
+            3,
+            936816
+          ],
+          "_avgbits": [
+            3,
+            939172
+          ],
+          "_avghorz": [
+            3,
+            939196
+          ],
+          "_avgavel": [
+            3,
+            939192
+          ],
+          "_avgsvel": [
+            3,
+            939184
+          ],
+          "_avgfvel": [
+            3,
+            939188
+          ],
+          "_mymaxlag": [
+            3,
+            934668
+          ],
+          "_otherminlag": [
+            3,
+            934676
+          ],
+          "_loc": [
+            3,
+            947652
+          ],
+          "_sync": [
+            3,
+            918112
+          ],
+          "_inputfifo": [
+            3,
+            802048
+          ],
+          "_movefifoend": [
+            3,
+            321432
+          ],
+          "_syncvalhead": [
+            3,
+            307744
+          ],
+          "_omyx": [
+            3,
+            934852
+          ],
+          "_myx": [
+            3,
+            934844
+          ],
+          "_omyy": [
+            3,
+            934856
+          ],
+          "_myy": [
+            3,
+            934840
+          ],
+          "_omyz": [
+            3,
+            934848
+          ],
+          "_myz": [
+            3,
+            934836
+          ],
+          "_myzvel": [
+            3,
+            934824
+          ],
+          "_myyvel": [
+            3,
+            934828
+          ],
+          "_myxvel": [
+            3,
+            934832
+          ],
+          "_omyang": [
+            3,
+            953530
+          ],
+          "_myang": [
+            3,
+            953528
+          ],
+          "_omyhoriz": [
+            3,
+            953520
+          ],
+          "_myhoriz": [
+            3,
+            953518
+          ],
+          "_omyhorizoff": [
+            3,
+            953532
+          ],
+          "_myhorizoff": [
+            3,
+            953522
+          ],
+          "_mycursectnum": [
+            3,
+            953524
+          ],
+          "_myjumpingcounter": [
+            3,
+            953526
+          ],
+          "_myjumpingtoggle": [
+            3,
+            956464
+          ],
+          "_myonground": [
+            3,
+            956465
+          ],
+          "_myhardlanding": [
+            3,
+            956462
+          ],
+          "_myreturntocenter": [
+            3,
+            956458
+          ],
+          "_m_recstat": [
+            3,
+            956351
+          ],
+          "_m_respawn_monsters": [
+            3,
+            956343
+          ],
+          "_respawn_monsters": [
+            3,
+            956315
+          ],
+          "_m_respawn_items": [
+            3,
+            956339
+          ],
+          "_respawn_items": [
+            3,
+            956319
+          ],
+          "_m_respawn_inventory": [
+            3,
+            956347
+          ],
+          "_respawn_inventory": [
+            3,
+            956323
+          ],
+          "_m_monsters_off": [
+            3,
+            956355
+          ],
+          "_monsters_off": [
+            3,
+            956331
+          ],
+          "_m_coop": [
+            3,
+            955203
+          ],
+          "_coop": [
+            3,
+            955207
+          ],
+          "_m_marker": [
+            3,
+            956399
+          ],
+          "_marker": [
+            3,
+            956403
+          ],
+          "_m_ffire": [
+            3,
+            956363
+          ],
+          "_ffire": [
+            3,
+            956367
+          ],
+          "FX_StopAllSounds_": [
+            1,
+            543380
+          ],
+          "clearsoundlocks_": [
+            1,
+            307840
+          ],
+          "FX_SetReverb_": [
+            1,
+            542692
+          ],
+          "dofrontscreens_": [
+            1,
+            272800
+          ],
+          "_volume_number": [
+            3,
+            956395
+          ],
+          "_level_number": [
+            3,
+            956391
+          ],
+          "_level_file_names": [
+            3,
+            313008
+          ],
+          "wrap_strlen_": [
+            1,
+            600048
+          ],
+          "_map_name": [
+            3,
+            141100
+          ],
+          "loadboard_": [
+            1,
+            340657
+          ],
+          "_map_error": [
+            3,
+            12568
+          ],
+          "_tempbuf": [
+            3,
+            770208
+          ],
+          "sprintf_": [
+            1,
+            599993
+          ],
+          "gameexit_": [
+            1,
+            24624
+          ],
+          "_gotpic": [
+            3,
+            1766564
+          ],
+          "prelevel_": [
+            1,
+            267632
+          ],
+          "alignwarpelevators_": [
+            1,
+            295920
+          ],
+          "resetpspritevars_": [
+            1,
+            270688
+          ],
+          "_cachedebug": [
+            3,
+            41943
+          ],
+          "_automapping": [
+            3,
+            2385293
+          ],
+          "cacheit_": [
+            1,
+            264080
+          ],
+          "_level_music": [
+            3,
+            12588
+          ],
+          "playmusic_": [
+            1,
+            303776
+          ],
+          "opendemowrite_": [
+            1,
+            75536
+          ],
+          "_connecthead": [
+            3,
+            2494992
+          ],
+          "_sprite": [
+            3,
+            1837988
+          ],
+          "_sector": [
+            3,
+            2327972
+          ],
+          "resetweapons_": [
+            1,
+            266640
+          ],
+          "resetinventory_": [
+            1,
+            266896
+          ],
+          "_connectpoint2": [
+            3,
+            2494728
+          ],
+          "resetmys_": [
+            1,
+            273536
+          ],
+          "setpal_": [
+            1,
+            228608
+          ],
+          "flushperms_": [
+            1,
+            398989
+          ],
+          "_everyothertime": [
+            3,
+            956455
+          ],
+          "_global_random": [
+            3,
+            953546
+          ],
+          "_last_level": [
+            3,
+            955131
+          ],
+          "clearfifo_": [
+            1,
+            273104
+          ],
+          "_numinterpolations": [
+            3,
+            36216
+          ],
+          "_curipos": [
+            3,
+            295392
+          ],
+          "_bakipos": [
+            3,
+            245472
+          ],
+          "_restorepalette": [
+            3,
+            141127
+          ],
+          "flushpackets_": [
+            1,
+            441900
+          ],
+          "waitforeverybody_": [
+            1,
+            272640
+          ],
+          "_playerquitflag": [
+            3,
+            618968
+          ],
+          "drawbackground_": [
+            1,
+            32560
+          ],
+          "displayrooms_": [
+            1,
+            33824
+          ],
+          "clearfrags_": [
+            1,
+            272144
+          ],
+          "resettimevars_": [
+            1,
+            272288
+          ],
+          "enterlevel_": [
+            1,
+            273792
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            293
+          ],
+          [
+            304,
+            432
+          ],
+          [
+            736,
+            250
+          ],
+          [
+            992,
+            1182
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/game/entry.c": "d5c5b73e14139b25b93b68fc5b607f05088ab127234f764ae19f7d8d095da9a7",
+            "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
+            "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23",
+            "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
+            "src/game/player.h": "2e4d12e650680061669d598f4154e8d823b5fe623cbeb9feb6237c3ab70856cf",
+            "src/game/mapclear.h": "99c848798af4b45fc2ec1ee332c415e3981cb143deecc18397fb2fef192f50ea",
+            "src/game/mapcopy.h": "c289526f2ffde16682ccc8cf102192556c527c7d67864e9737290d3b656db9c6",
+            "src/game/gameio.h": "9ee21fc92b2bb11bc18c3ac62701901727ca5073457b0f642c03cf34160ec70c"
+          },
+          "declarations": {
+            "src/game/mapclear.h:clearbufbyte": "009a8f45186a0d42e171da16723112c34714acac6d5620a090a1cdf406b3c259",
+            "src/game/mapcopy.h:clearbuf": "7ee4fd8945f33bef6c1f48d331693bf37213ec867df4e55869b068fbf5cfea6f",
+            "src/game/mapcopy.h:copybufbyte": "f7c46ea9ced8c35081827d83b578968db70dfb0a3ba0797b606224d20fcd0b3e"
+          },
+          "code_sha256": "a37999f6bca33fd9d8ba9d4c8ae88cb3b1c9be62429c06c3badb6137e8126855",
+          "ranges": [
+            {
+              "offset": 413,
+              "bytes": "83f904730df6c1017401aad1e9f366abeb2bf7c7010000007402aa49f7c702000000740566ab83e90289cbc1e902f3abf6c302740266abf6c3017401aa",
+              "declaration": "src/game/mapclear.h:clearbufbyte"
+            },
+            {
+              "offset": 486,
+              "bytes": "83f904730df6c1017401aad1e9f366abeb2bf7c7010000007402aa49f7c702000000740566ab83e90289cbc1e902f3abf6c302740266abf6c3017401aa",
+              "declaration": "src/game/mapclear.h:clearbufbyte"
+            },
+            {
+              "offset": 559,
+              "bytes": "83f904730df6c1017401aad1e9f366abeb2bf7c7010000007402aa49f7c702000000740566ab83e90289cbc1e902f3abf6c302740266abf6c3017401aa",
+              "declaration": "src/game/mapclear.h:clearbufbyte"
+            },
+            {
+              "offset": 632,
+              "bytes": "83f904730df6c1017401aad1e9f366abeb2bf7c7010000007402aa49f7c702000000740566ab83e90289cbc1e902f3abf6c302740266abf6c3017401aa",
+              "declaration": "src/game/mapclear.h:clearbufbyte"
+            },
+            {
+              "offset": 705,
+              "bytes": "f3ab",
+              "declaration": "src/game/mapcopy.h:clearbuf"
+            },
+            {
+              "offset": 717,
+              "bytes": "f3ab",
+              "declaration": "src/game/mapcopy.h:clearbuf"
+            },
+            {
+              "offset": 729,
+              "bytes": "f3ab",
+              "declaration": "src/game/mapcopy.h:clearbuf"
+            },
+            {
+              "offset": 1234,
+              "bytes": "83f904730df6c1017401a4d1e9f366a5eb2bf7c7010000007402a449f7c702000000740566a583e90289cbc1e902f3a5f6c302740266a5f6c3017401a4",
+              "declaration": "src/game/mapcopy.h:copybufbyte"
+            },
+            {
+              "offset": 1418,
+              "bytes": "83f904730df6c1017401aad1e9f366abeb2bf7c7010000007402aa49f7c702000000740566ab83e90289cbc1e902f3abf6c302740266abf6c3017401aa",
+              "declaration": "src/game/mapclear.h:clearbufbyte"
+            },
+            {
+              "offset": 2058,
+              "bytes": "83f904730df6c1017401aad1e9f366abeb2bf7c7010000007402aa49f7c702000000740566ab83e90289cbc1e902f3abf6c302740266abf6c3017401aa",
+              "declaration": "src/game/mapclear.h:clearbufbyte"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "source": "game/entry",
+    "name": "entryu",
+    "flags": "/4r /s /ot /or /bt=dos /dGAME_UPDATE",
+    "targets": {
+      "update": {
+        "source": "game_final_player_updates",
+        "address": 326992,
+        "section": 1,
+        "bindings": {
+          "_totalclock": [
+            3,
+            2976700
+          ],
+          "_myconnectindex": [
+            3,
+            3090726
+          ],
+          "_palette": [
+            3,
+            2432948
+          ],
+          "_ps": [
+            3,
+            988960
+          ],
+          "palto_": [
+            1,
+            211536
+          ],
+          "_screen_size": [
+            3,
+            1203531
+          ],
+          "vscrn_": [
+            1,
+            253328
+          ],
+          "clearview_": [
+            1,
+            408661
+          ],
+          "_ydim": [
+            3,
+            2976708
+          ],
+          "_xdim": [
+            3,
+            2976712
+          ],
+          "rotatesprite_": [
+            1,
+            387934
+          ],
+          "_loading_text": [
+            3,
+            12596
+          ],
+          "tag_line_": [
+            1,
+            191648
+          ],
+          "nextpage_": [
+            1,
+            334352
+          ],
+          "KB_FlushKeyboardQueue_": [
+            1,
+            574524
+          ],
+          "_myminlag": [
+            3,
+            543232
+          ],
+          "_syncvaltail": [
+            3,
+            1182992
+          ],
+          "_syncvaltottail": [
+            3,
+            1183012
+          ],
+          "_syncstat": [
+            3,
+            1204775
+          ],
+          "_bufferjitter": [
+            3,
+            36296
+          ],
+          "_fakemovefifoplc": [
+            3,
+            1183140
+          ],
+          "_movefifosendplc": [
+            3,
+            1195052
+          ],
+          "_movefifoplc": [
+            3,
+            1186588
+          ],
+          "_avgbits": [
+            3,
+            1187492
+          ],
+          "_avghorz": [
+            3,
+            1187516
+          ],
+          "_avgavel": [
+            3,
+            1187512
+          ],
+          "_avgsvel": [
+            3,
+            1187504
+          ],
+          "_avgfvel": [
+            3,
+            1187508
+          ],
+          "_mymaxlag": [
+            3,
+            1182976
+          ],
+          "_otherminlag": [
+            3,
+            1182980
+          ],
+          "_loc": [
+            3,
+            1195972
+          ],
+          "_sync": [
+            3,
+            1166432
+          ],
+          "_inputfifo": [
+            3,
+            1050368
+          ],
+          "_movefifoend": [
+            3,
+            860600
+          ],
+          "_syncvalhead": [
+            3,
+            555584
+          ],
+          "_omyx": [
+            3,
+            1183172
+          ],
+          "_myx": [
+            3,
+            1183164
+          ],
+          "_omyy": [
+            3,
+            1183176
+          ],
+          "_myy": [
+            3,
+            1183160
+          ],
+          "_omyz": [
+            3,
+            1183168
+          ],
+          "_myz": [
+            3,
+            1183156
+          ],
+          "_myzvel": [
+            3,
+            1183144
+          ],
+          "_myyvel": [
+            3,
+            1183148
+          ],
+          "_myxvel": [
+            3,
+            1183152
+          ],
+          "_omyang": [
+            3,
+            1201842
+          ],
+          "_myang": [
+            3,
+            1201850
+          ],
+          "_omyhoriz": [
+            3,
+            1201846
+          ],
+          "_myhoriz": [
+            3,
+            1201844
+          ],
+          "_omyhorizoff": [
+            3,
+            1201852
+          ],
+          "_myhorizoff": [
+            3,
+            1201848
+          ],
+          "_mycursectnum": [
+            3,
+            1201838
+          ],
+          "_myjumpingcounter": [
+            3,
+            1201840
+          ],
+          "_myjumpingtoggle": [
+            3,
+            1204784
+          ],
+          "_myonground": [
+            3,
+            1204785
+          ],
+          "_myhardlanding": [
+            3,
+            1204782
+          ],
+          "_myreturntocenter": [
+            3,
+            1204780
+          ],
+          "_m_recstat": [
+            3,
+            1204671
+          ],
+          "_recstat": [
+            3,
+            1204647
+          ],
+          "_m_respawn_monsters": [
+            3,
+            1204663
+          ],
+          "_respawn_monsters": [
+            3,
+            1204635
+          ],
+          "_m_respawn_items": [
+            3,
+            1204659
+          ],
+          "_respawn_items": [
+            3,
+            1204639
+          ],
+          "_m_respawn_inventory": [
+            3,
+            1204667
+          ],
+          "_respawn_inventory": [
+            3,
+            1204643
+          ],
+          "_m_monsters_off": [
+            3,
+            1204675
+          ],
+          "_monsters_off": [
+            3,
+            1204651
+          ],
+          "_m_coop": [
+            3,
+            1203523
+          ],
+          "_coop": [
+            3,
+            1203527
+          ],
+          "_m_marker": [
+            3,
+            1204719
+          ],
+          "_marker": [
+            3,
+            1204723
+          ],
+          "_m_ffire": [
+            3,
+            1204683
+          ],
+          "_ffire": [
+            3,
+            1204687
+          ],
+          "FX_StopAllSounds_": [
+            1,
+            532308
+          ],
+          "clearsoundlocks_": [
+            1,
+            296768
+          ],
+          "FX_SetReverb_": [
+            1,
+            531620
+          ],
+          "dofrontscreens_": [
+            1,
+            261456
+          ],
+          "_volume_number": [
+            3,
+            1204715
+          ],
+          "_level_number": [
+            3,
+            1204711
+          ],
+          "_level_file_names": [
+            3,
+            561024
+          ],
+          "wrap_strlen_": [
+            1,
+            588976
+          ],
+          "_map_name": [
+            3,
+            190892
+          ],
+          "loadboard_": [
+            1,
+            329585
+          ],
+          "_map_error": [
+            3,
+            12604
+          ],
+          "_tempbuf": [
+            3,
+            1018048
+          ],
+          "sprintf_": [
+            1,
+            588921
+          ],
+          "getch_": [
+            1,
+            593316
+          ],
+          "gameexit_": [
+            1,
+            24560
+          ],
+          "_gotpic": [
+            3,
+            2362292
+          ],
+          "prelevel_": [
+            1,
+            256288
+          ],
+          "alignwarpelevators_": [
+            1,
+            284832
+          ],
+          "resetpspritevars_": [
+            1,
+            259344
+          ],
+          "_cachedebug": [
+            3,
+            42095
+          ],
+          "_automapping": [
+            3,
+            2981021
+          ],
+          "cacheit_": [
+            1,
+            252656
+          ],
+          "_level_music": [
+            3,
+            12624
+          ],
+          "playmusic_": [
+            1,
+            292704
+          ],
+          "opendemowrite_": [
+            1,
+            76368
+          ],
+          "_connecthead": [
+            3,
+            3090720
+          ],
+          "_sprite": [
+            3,
+            2433716
+          ],
+          "_sector": [
+            3,
+            2923700
+          ],
+          "resetweapons_": [
+            1,
+            255120
+          ],
+          "resetinventory_": [
+            1,
+            255552
+          ],
+          "_connectpoint2": [
+            3,
+            3090456
+          ],
+          "resetmys_": [
+            1,
+            262176
+          ],
+          "setpal_": [
+            1,
+            217648
+          ],
+          "flushperms_": [
+            1,
+            387917
+          ],
+          "_everyothertime": [
+            3,
+            1204777
+          ],
+          "_global_random": [
+            3,
+            1201866
+          ],
+          "_last_level": [
+            3,
+            1203451
+          ],
+          "clearfifo_": [
+            1,
+            261744
+          ],
+          "_numinterpolations": [
+            3,
+            36308
+          ],
+          "_curipos": [
+            3,
+            543296
+          ],
+          "_bakipos": [
+            3,
+            476928
+          ],
+          "_restorepalette": [
+            3,
+            190919
+          ],
+          "flushpackets_": [
+            1,
+            430828
+          ],
+          "waitforeverybody_": [
+            1,
+            261296
+          ],
+          "_playerquitflag": [
+            3,
+            866808
+          ],
+          "drawbackground_": [
+            1,
+            33312
+          ],
+          "displayrooms_": [
+            1,
+            34576
+          ],
+          "clearfrags_": [
+            1,
+            260800
+          ],
+          "resettimevars_": [
+            1,
+            260944
+          ],
+          "enterlevel_": [
+            1,
+            262432
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            278
+          ],
+          [
+            288,
+            432
+          ],
+          [
+            720,
+            250
+          ],
+          [
+            976,
+            1187
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/game/entry.c": "d5c5b73e14139b25b93b68fc5b607f05088ab127234f764ae19f7d8d095da9a7",
+            "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
+            "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23",
+            "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
+            "src/game/player.h": "2e4d12e650680061669d598f4154e8d823b5fe623cbeb9feb6237c3ab70856cf",
+            "src/game/mapclear.h": "99c848798af4b45fc2ec1ee332c415e3981cb143deecc18397fb2fef192f50ea",
+            "src/game/mapcopy.h": "c289526f2ffde16682ccc8cf102192556c527c7d67864e9737290d3b656db9c6",
+            "src/game/gameio.h": "9ee21fc92b2bb11bc18c3ac62701901727ca5073457b0f642c03cf34160ec70c"
+          },
+          "declarations": {
+            "src/game/mapclear.h:clearbufbyte": "009a8f45186a0d42e171da16723112c34714acac6d5620a090a1cdf406b3c259",
+            "src/game/mapcopy.h:clearbuf": "7ee4fd8945f33bef6c1f48d331693bf37213ec867df4e55869b068fbf5cfea6f",
+            "src/game/mapcopy.h:copybufbyte": "f7c46ea9ced8c35081827d83b578968db70dfb0a3ba0797b606224d20fcd0b3e"
+          },
+          "code_sha256": "aed3240d9e907b91bc385732b26716e3030277b8da53b8f4621c3de1fb1dba8a",
+          "ranges": [
+            {
+              "offset": 397,
+              "bytes": "83f904730df6c1017401aad1e9f366abeb2bf7c7010000007402aa49f7c702000000740566ab83e90289cbc1e902f3abf6c302740266abf6c3017401aa",
+              "declaration": "src/game/mapclear.h:clearbufbyte"
+            },
+            {
+              "offset": 470,
+              "bytes": "83f904730df6c1017401aad1e9f366abeb2bf7c7010000007402aa49f7c702000000740566ab83e90289cbc1e902f3abf6c302740266abf6c3017401aa",
+              "declaration": "src/game/mapclear.h:clearbufbyte"
+            },
+            {
+              "offset": 543,
+              "bytes": "83f904730df6c1017401aad1e9f366abeb2bf7c7010000007402aa49f7c702000000740566ab83e90289cbc1e902f3abf6c302740266abf6c3017401aa",
+              "declaration": "src/game/mapclear.h:clearbufbyte"
+            },
+            {
+              "offset": 616,
+              "bytes": "83f904730df6c1017401aad1e9f366abeb2bf7c7010000007402aa49f7c702000000740566ab83e90289cbc1e902f3abf6c302740266abf6c3017401aa",
+              "declaration": "src/game/mapclear.h:clearbufbyte"
+            },
+            {
+              "offset": 689,
+              "bytes": "f3ab",
+              "declaration": "src/game/mapcopy.h:clearbuf"
+            },
+            {
+              "offset": 701,
+              "bytes": "f3ab",
+              "declaration": "src/game/mapcopy.h:clearbuf"
+            },
+            {
+              "offset": 713,
+              "bytes": "f3ab",
+              "declaration": "src/game/mapcopy.h:clearbuf"
+            },
+            {
+              "offset": 1218,
+              "bytes": "83f904730df6c1017401a4d1e9f366a5eb2bf7c7010000007402a449f7c702000000740566a583e90289cbc1e902f3a5f6c302740266a5f6c3017401a4",
+              "declaration": "src/game/mapcopy.h:copybufbyte"
+            },
+            {
+              "offset": 1407,
+              "bytes": "83f904730df6c1017401aad1e9f366abeb2bf7c7010000007402aa49f7c702000000740566ab83e90289cbc1e902f3abf6c302740266abf6c3017401aa",
+              "declaration": "src/game/mapclear.h:clearbufbyte"
+            },
+            {
+              "offset": 2047,
+              "bytes": "83f904730df6c1017401aad1e9f366abeb2bf7c7010000007402aa49f7c702000000740566ab83e90289cbc1e902f3abf6c302740266abf6c3017401aa",
+              "declaration": "src/game/mapclear.h:clearbufbyte"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
     "source": "game/sound_owner",
     "name": "slotaret",
     "flags": "/4r /s /ot /bt=dos /dSTRIDE=16 /dSLOT_FAMILY=0",

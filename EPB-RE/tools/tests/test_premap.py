@@ -114,11 +114,14 @@ class PremapTests(unittest.TestCase):
                 left, = [r for r in layout[target] if r['address'] + r['size'] == base]
                 right, = [r for r in layout[target] if r['address'] == base + size]
                 after = table + 4 * len(dest)
-                tail, = [r for r in layout[target]
-                         if r['address'] == right['address'] + right['size']]
+                pieces = sorted((r for r in layout[target] if r['source'] == right['source']
+                                 and right['address'] <= r['address'] < right['address'] + 8260),
+                                key=lambda r: r['address'])
+                suffix = b''.join(map(assemble, pieces))
+                self.assertEqual(len(suffix), 8260)
                 for part, start, expected in [
                         (left, left['address'], assemble(left) + code[:table]),
-                        (right, base + after, code[after:] + assemble(right) + assemble(tail))]:
+                        (right, base + after, code[after:] + suffix)]:
                     self.assertEqual(build_epb.assemble(
                         nasm, scratch, part['source'],
                         {'START_ADDRESS': hex(start), 'GAME_UPDATE': int(update)}), expected)
