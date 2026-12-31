@@ -1,4 +1,4 @@
-"""Check register choices in actor movement and script execution."""
+"""Check instruction pairs for actor movement, scripts and vertical columns."""
 from dataclasses import dataclass, replace
 from pathlib import Path
 import struct
@@ -30,6 +30,22 @@ SCRIPT_DISPATCH = struct.Struct("<179I")
 # Each guard records the Watcom offset, compiled length and placed length.
 # Charge complete instructions, including unchanged bytes within each guard.
 LAYOUTS = {
+    # The column loops contain no OMF operands. Zero placed lengths
+    # check the removed stack instructions without charging any output.
+    "vlineasm1": Layout(
+        source="vline_layout.asm",
+        size=58, fields=0, calls=0, internal=0, operands=0,
+        guards=(
+            (1, 7, 0), (19, 3, 3), (31, 10, 2),
+            (42, 3, 4), (47, 4, 3), (53, 4, 0),
+        )),
+    "mvlineasm1": Layout(
+        source="mvline_layout.asm",
+        size=48, fields=0, calls=0, internal=0, operands=0,
+        guards=(
+            (1, 6, 0), (9, 3, 0), (14, 2, 3), (22, 5, 6),
+            (29, 1, 2), (36, 5, 6), (43, 4, 0),
+        )),
     "move_actor": Layout(
         source="move_actor_layout.asm",
         size=3237, fields=197, calls=27, internal=0, operands=5,
@@ -65,6 +81,11 @@ def assemble(name, nasm):
 
 def check_fields(name, text, fields, names, expected, relative, internal=0):
     """Require nonoverlapping 32-bit FLAT references in compiler order."""
+    if not expected:
+        if fields or relative or internal or names != [None]:
+            raise ValueError(f"Unexpected {name} fields")
+        return
+
     def valid_target(f):
         if f.target == (0, 1):
             return not f.relative

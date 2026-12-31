@@ -168,3 +168,60 @@ class ScriptActorLayoutTests(unittest.TestCase):
         self.fields[0] = replace(self.fields[0], target=(2, 1))
         with self.assertRaisesRegex(ValueError, "fields"):
             self.place()
+
+
+@unittest.skipUnless(os.name == "nt", "requires the pinned Windows NASM")
+class ColumnLayoutTests(unittest.TestCase):
+    def test_whole_columns_keep_writable_operands_and_reject_new_fields(self):
+        from hashlib import sha256
+        from link_enginera import qualify_raster
+
+        original = (control.INPUTS / "rides-again/enginera/A.OBJ").read_bytes()
+        text, refs, labels, _ = qualify_raster(original, original)
+        offsets = {key: pos for pos, key in labels}
+        # Digests of the independent, unmodified compiler outputs.
+        for name, guards, patches, digest in (
+                ("vlineasm1", [(12, 15), (24, 26), (27, 31), (33, 36)], [6, 17, 14, 14],
+                 "da4d085e1942c300ff35e7728ef2d4741023ea22171e531dcea06dba99e23225"),
+                ("mvlineasm1", [(5, 8), (14, 20), (22, 24), (30, 36)], [26, 7],
+                 "9bfa75da13308ce84bc1976fb59e964a2d12a8c1449ebfe5f28fb1cb9714f398")):
+            with self.subTest(name=name):
+                start = offsets[name + "_"]
+                end = start + 39
+                self.assertNotIn(name, control.C_CODE_PATCHES)
+                self.assertFalse(any(p < end and p + 4 > start for p, *_ in refs))
+                self.assertEqual([t - start for _, _, key, t in refs
+                                  if key == "@segment:CODE" and start <= t < end], patches)
+                blob = layout.assemble(name, control.INPUTS / "nasm/nasm.exe")
+                parts = layout.pairs(name, blob)
+                target = bytes(text[start:end])
+                # Reverse only the measured changes, preserving every
+                # compiler instruction between them from A.OBJ.
+                code = bytearray()
+                cursor = 0
+                written = []
+                for at, before, after, left, right in parts:
+                    self.assertFalse(left or right)
+                    self.assertGreaterEqual(at, len(code))
+                    pos = cursor + at - len(code)
+                    code.extend(target[cursor:pos])
+                    code.extend(before)
+                    cursor = pos + len(after)
+                    self.assertEqual(after, target[pos:cursor])
+                    if after:
+                        written.append((pos, cursor))
+                code.extend(target[cursor:])
+                self.assertEqual(written, guards)
+                self.assertEqual(sha256(code).hexdigest(), digest)
+                self.assertEqual(layout.place(name, code, [], [None], blob), (target, []))
+                with self.assertRaisesRegex(ValueError, "fields"):
+                    layout.place(name, code, [], [None, "_unexpected"], blob)
+                with self.assertRaisesRegex(ValueError, "fields"):
+                    field = Fixup(1, 1, 4, 9, False, (1, 2), (0, 1), 0)
+                    layout.place(name, code, [field], [None], blob)
+                for at, before, *_ in parts:
+                    for i in range(at, at + len(before)):
+                        changed = code.copy()
+                        changed[i] ^= 1
+                        with self.subTest(pos=i), self.assertRaisesRegex(ValueError, "encoding"):
+                            layout.place(name, changed, [], [None], blob)

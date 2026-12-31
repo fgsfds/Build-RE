@@ -476,6 +476,18 @@ once under `module_assembly_bytes_upper_bound`. A missing or incorrect
 assembler fails a source build. Standalone object inspection without NASM
 can still read the pinned file.
 
+The [opaque](../src/vlineasm1.c) and [masked](../src/mvlineasm1.c)
+column loops sample the old phase and replace only the low byte of the
+shifted index. A transparent texel still advances the masked phase and
+destination. Watcom emits 27 and 22 of the 39 original bytes respectively.
+The [opaque](../src/vline_layout.asm) and [masked](../src/mvline_layout.asm)
+instruction pairs guard the rest, including the shifts that Watcom folds
+away when the initial count is 32. Setup writes these counts at A+04eeh
+and A+0517h. The stride operands remain in the compiler instructions.
+Both empty register constraints emit zero bytes.
+[Tests](../tools/test_actor_layout.py) check the raw compiler digests,
+guard boundaries, writable offsets and absence of relocation fields.
+
 ## C replacements inside pinned Build objects
 
 Registered CODE entries may replace complete intervals inside CACHE1D, ENGINE

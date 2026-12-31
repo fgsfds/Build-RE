@@ -16886,8 +16886,8 @@ C_COMPILE_OPTIONS = {
 
     'rmhlineasm4': (),
 
-    'vlineasm1': ('/5r', '/otexan'),
-    'mvlineasm1': (),
+    'vlineasm1': ('/3r', '/otexan'),
+    'mvlineasm1': ('/otexan',),
     'tvlineasm1': ('/5r', '/otexan'),
     'prohlineasm4': ('/5r', '/otexan'),
 
@@ -18601,22 +18601,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("740c8a818888888888878888888829eb4f75ce5d"), {}, {}, {}),
     ),
 
-    # vlineasm1: complete-instruction register allocation and branch layout.
-    'vlineasm1': (
-        (bytes.fromhex("83ec0489c5891c2489d0"),
-         bytes.fromhex("89dd"), {}, {}, {}),
-        (bytes.fromhex("31db89c28a1c0630d209da8b1c24"),
-         bytes.fromhex("89d3c1eb20"), {}, {}, {}),
-        (bytes.fromhex("01da4901e88a12881785c975df83c4045dc3"),
-         bytes.fromhex("8a1c1e01c2498a5c1d00881f75e75d89d0c3"), {}, {}, {}),
-    ),
-    # mvlineasm1: complete-instruction register allocation and branch layout.
-    'mvlineasm1': (
-        (bytes.fromhex("5089dd89d031db8a1c0689c230d209da80faff74058a142a88178b1424"),
-         bytes.fromhex("89dd89d3c1eb208a1c1e80fbff74068a5c1d00881f01c2"), {}, {}, {}),
-        (bytes.fromhex("4901d083f9ff75da83c4045dc3"),
-         bytes.fromhex("83e90173e05d89d0c3"), {}, {}, {}),
-    ),
     # tvlineasm1: complete-instruction register allocation and branch layout.
     'tvlineasm1': (
         (bytes.fromhex("83ec0489042489dd89d0"),

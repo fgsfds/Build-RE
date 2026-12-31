@@ -1,3 +1,7 @@
+/* "Build Engine & Tools" Copyright (c) 1993-1997 Ken Silverman
+ * Ken Silverman's official web site: "http://www.advsys.net/ken"
+ * See the included license file "BUILDLIC.TXT" for license info.
+ * This file has been modified from Ken Silverman's original release */
 /* Adapted from Ken Silverman's A.ASM (1993-1997), as distributed in
  * NBlood/Redneck-Rampage-RE revision 4109fb04260eaaddf9ccfcd5ef42bcd355b5f353.
  * See BUILDLIC.TXT and docs/EXACT-BUILD.md for source and license provenance. */
@@ -15,19 +19,31 @@ typedef char renderer_column_long_is_32[(sizeof(long)==4)?1:-1];
 #ifndef COLUMN_INITIAL_STRIDE
 #define COLUMN_INITIAL_STRIDE 320
 #endif
-unsigned long vlineasm1(unsigned long inc,unsigned long palette,unsigned long count,unsigned long plc,unsigned long texture,unsigned long dest);
+
+/* These empty constraints keep the index in EBX and the phase in EDX. */
+unsigned long column_result(unsigned long);
+#pragma aux column_result = parm nomemory [edx] value [edx] modify exact nomemory [];
+unsigned long column_index(unsigned long);
+#pragma aux column_index = parm nomemory [ebx] value [ebx] modify exact nomemory [];
+
+unsigned long vlineasm1(unsigned long inc, unsigned long palette, unsigned long count,
+                        unsigned long plc, unsigned long texture, unsigned long dest);
 #pragma aux vlineasm1 parm [eax][ebx][ecx][edx][esi][edi] modify exact [eax ebx ecx edx edi]
-unsigned long vlineasm1(unsigned long inc,unsigned long palette,unsigned long count,unsigned long plc,unsigned long texture,unsigned long dest)
+unsigned long vlineasm1(unsigned long inc, unsigned long palette, unsigned long count,
+                        unsigned long plc, unsigned long texture, unsigned long dest)
 {
     unsigned long index;
-    ++count;dest-=COLUMN_INITIAL_STRIDE;
+
+    ++count;
+    dest -= COLUMN_INITIAL_STRIDE;
     do {
-        index=plc>>(COLUMN_SHIFT&31);
-        dest+=COLUMN_STRIDE;
-        /* MOV BL preserves the index above its low byte. */
-        index=(index&0xffffff00UL)|*(const unsigned char *)(texture+index);
-        plc+=inc;--count;
-        *(volatile unsigned char *)dest=*(const unsigned char *)(palette+index);
-    } while(count);
-    return plc;
+        index = column_index(plc >> (COLUMN_SHIFT & 31));
+        dest += COLUMN_STRIDE;
+        /* MOV BL preserves the upper 24 bits of the shifted index. */
+        *(unsigned char *)&index = *(volatile unsigned char *)(texture + index);
+        plc += inc;
+        --count;
+        *(volatile unsigned char *)dest = *(volatile unsigned char *)(palette + index);
+    } while (count);
+    return column_result(plc);
 }
