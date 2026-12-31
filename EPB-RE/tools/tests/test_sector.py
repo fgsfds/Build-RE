@@ -26,7 +26,7 @@ class SectorTests(unittest.TestCase):
             'operateactivators_', 'operatemasterswitches_', 'operateforcefields_',
             'checkhitswitch_', 'activatebysector_', 'breakwall_',
             'checkhitwall_', 'checkplayerhurt_', 'checkhitceiling_',
-            'checkhitsprite_', 'alignwarpelevators_',
+            'checkhitsprite_', 'alignwarpelevators_', 'cheatkeys_', 'checksectors_',
         )
         common = [
             [0, 466], [480, 305], [800, 113], [976, 30], [1008, 47], [1056, 93],
@@ -39,6 +39,8 @@ class SectorTests(unittest.TestCase):
         cases = {
             'retail-1.0': (
                 0x53220,
+                '6da3942b578336adca86c3a2fb703e8cbd8307d1fa0e8a95de7a734e84311050',
+                '786b02735467fc668d127c5cba53d4fb2f6d7e2b0ae7e7f3f468a9e3573627cb',
                 'c5295a55426ba34bd2aab3f87b4210ff2b524c919bee4d5dea301ba287c8d2e6',
                 '4d3c5bdd671c5507ced5233793092debde393a613fcecbe042bb207ac31f397d',
                 'f09524a06031dd60a8a9ae7471f62f0f49dfef5968aa2778001fae891bf63f68',
@@ -87,10 +89,12 @@ class SectorTests(unittest.TestCase):
                     (0x4d167,),
                     (0x27b45, 0x2cb5f, 0x2cb7f),
                     (0x27db3, 0x2811b, 0x2c840, 0x2e304),
-                    (0x52f6e,),
+                    (0x52f6e,), (0x24869,), (0x24881,),
                 ]),
             'update': (
                 0x505d0,
+                'b6d0af9fe156fc570e6b910d9d512a85e9bf1d4427f90973cb193366c9283e0e',
+                '73b97a240c576102193680b70946bdbfba2eac31f223c7b2e783d2a7ce6c1982',
                 '58b85118b996b7e49d0a57178d1737fdfeaa0f2be4329913523c70a5ce6efb7f',
                 '1dfeda6493121f676920f075b9ac22ab1b2ddb2853abd3b39029d53a571137c2',
                 'a83a01d611b0240e351a380410700bb9f35bda99748430803cedf5f015da0a25',
@@ -138,7 +142,7 @@ class SectorTests(unittest.TestCase):
                     (0x4a319,),
                     (0x27ef5, 0x2d0b3, 0x2d0d3),
                     (0x28163, 0x284cb, 0x2cc0f),
-                    (0x50313,),
+                    (0x50313,), (0x24ba9,), (0x24bc1,),
                 ]),
         }
         layout = json.loads((INPUTS / 'runtime-layout.json').read_bytes())
@@ -148,6 +152,8 @@ class SectorTests(unittest.TestCase):
             base, code_hash, sites_hash, *prefixes, callers = case
             update = target == 'update'
             ranges = common + [[14960, 6231 if update else 5978], [21200 if update else 20944, 210]]
+            keys = 21584 if update else 21312
+            ranges += [[keys, 3052], [keys + 3056, 3623]]
             with self.subTest(target=target), TemporaryDirectory() as directory:
                 scratch = Path(directory)
                 cache = {}
@@ -178,8 +184,9 @@ class SectorTests(unittest.TestCase):
                 code = assemble(body)
                 sites = body['relocations']
                 self.assertEqual((len(code), len(sites)),
-                                 (21410, 825) if update else (21154, 819))
-                for length, count in [(14953, 595), (8865, 426), (3661, 191)]:
+                                 (28263, 1064) if update else (27991, 1055))
+                previous = (21410, 825) if update else (21154, 819)
+                for length, count in [previous, (14953, 595), (8865, 426), (3661, 191)]:
                     self.assertEqual(sha256(code[:length]).hexdigest(), prefixes.pop(0))
                     self.assertEqual(sum(r[0] < length for r in sites), count)
                     old = json.dumps([base, length, sites[:count]], separators=(',', ':'))
@@ -189,7 +196,7 @@ class SectorTests(unittest.TestCase):
                 serial = json.dumps([base, len(code), sites], separators=(',', ':'))
                 self.assertEqual(sha256(serial.encode('ascii')).hexdigest(), sites_hash)
                 self.assertEqual(unit['instruction_ranges'], ranges)
-                self.assertEqual(sum(map(len, callers)), 173 if update else 185)
+                self.assertEqual(sum(map(len, callers)), 175 if update else 187)
                 for name, (off, n), addresses in zip(names, ranges, callers, strict=True):
                     self.assertEqual(symbols[name], [1, base + off - 0x10000])
                     if name == 'operaterespawns_':
@@ -299,6 +306,29 @@ class SectorTests(unittest.TestCase):
                     for pos in (update_sites if update else retail_sites):
                         check_call(base + pos, symbols[name][1] + 0x10000)
 
+                # All 61 calls in the final pair have the same relative
+                # position in both releases, starting at cheatkeys.
+                for name, positions in [
+                        ('FTA_', (0xa7, 0x21c, 0x263, 0x413, 0x965, 0xa34, 0xa66, 0xbc3, 0xc65)),
+                        ('MUSIC_Pause_', (0x126,)), ('FX_StopAllSounds_', (0x12b,)),
+                        ('clearsoundlocks_', (0x130,)), ('MUSIC_Continue_', (0x140,)),
+                        ('setpal_', (0x1ea, 0x16c8, 0x1790)),
+                        ('play_sprite_sound_', (
+                            0x202, 0x250, 0xa45, 0xa51, 0xaf7, 0xb72, 0xb9a, 0xdc8, 0xf69,
+                            0x1400, 0x14c5, 0x15e2, 0x15fc, 0x1754, 0x1849, 0x1863)),
+                        ('addweapon_', (0x608, 0x8f3)), ('EGS_', (0x9e2,)),
+                        ('checkavailinven_', (0xae6,)), ('FX_StopSound_', (0xb4d,)),
+                        ('release_sound_', (0xb57,)), ('stop_last_voice_', (0xba4, 0xbb0)),
+                        ('lotsofmoney_', (0xe37,)), ('hitawall_', (0xf0e, 0x14d7)),
+                        ('neartag_', (0xfeb, 0x103b, 0x10b0, 0x1125, 0x11a6)),
+                        ('isanunderoperator_', (0x12b3, 0x1998)), ('hitasprite_', (0x1338,)),
+                        ('checkhitswitch_', (0x1368, 0x1a09)), ('krand_', (0x160b, 0x182e)),
+                        ('updatesector_', (0x16c1,)), ('hits_', (0x181c,)),
+                        ('isadoorwall_', (0x1894,)), ('isanearoperator_', (0x1903,)),
+                        ('operatesectors_', (0x1955, 0x19ef))]:
+                    for pos in positions:
+                        check_call(base + keys + pos, symbols[name][1] + 0x10000)
+
                 # The twelve entries cover tags 15 through 26. The CS override
                 # reads the table in object 1. Every destination is in this function.
                 text = base - 0x10000
@@ -319,18 +349,42 @@ class SectorTests(unittest.TestCase):
                 pointers.extend([3664 + 4 * i, 7, 16, 1, text + off] for i, off in enumerate(doors))
                 pointers.append([0xef8, 7, 16, 1, text + 3664])
                 self.assertEqual(code[0xef4:0xef8].hex(), '2eff2495')
+                # Use, cycle and describe an inventory item, then select
+                # a weapon. The update adds three empty slot targets.
+                table = previous[0] + 2
+                self.assertEqual(code[previous[0]:table].hex(), '8bc0')
+                jumps = []
+                for pc, register, offsets in [
+                        (0x19d, 0x85, (0x1ba, 0x1c1, 0x1ac, 0x1a5, 0x1b3)),
+                        (0x2e3, 0x8d, (0x371, 0x371, 0x329, 0x34a, 0x2eb, 0x38d, 0x30c, 0x3a9)),
+                        (0x3da, 0x85, (0x3e2, 0x3e9, 0x3f0, 0x3f7, 0x3fe, 0x405, 0x40c)),
+                        (0x71d, 0x8d, (0x725,) + (0x8f8,) * (8 if update else 5) +
+                         (0x72e, 0x763, 0x798, 0x7cd, 0x8bf, 0x86c, 0x802, 0x8d9, 0x837,
+                          0x89d, 0x86c))]:
+                    op = struct.pack('<4BI', 0x2e, 0xff, 0x24, register, text + table)
+                    self.assertEqual(code[keys + pc:keys + pc + 8], op)
+                    jumps.append([keys + pc + 4, 7, 16, 1, text + table])
+                    for off in offsets:
+                        self.assertEqual(struct.unpack_from('<I', code, table)[0], text + keys + off)
+                        pointers.append([table, 7, 16, 1, text + keys + off])
+                        table += 4
+                pointers.extend(jumps)
+                self.assertEqual(code[table:keys].hex(),
+                                 '8d80000000008d9200000000' if update else '8d80000000008bd2')
+                self.assertEqual(code[keys + 3052:keys + 3056].hex(), '8d442000')
                 self.assertEqual([r for r in sites if r[3] == 1], pointers)
                 self.assertEqual(code[992:996].hex(), '2eff2485')
                 self.assertEqual(code[1000:1006].hex(), 'b001c330c0c3')
 
-                kept = retained_counts(unit, {'authored_inline_assembly': 60})
-                self.assertEqual(kept, {'src/game/actabs.h:klabs': 60})
+                kept = retained_counts(unit, {'authored_inline_assembly': 78})
+                self.assertEqual(kept, {'src/game/actabs.h:klabs': 78})
                 self.assertEqual(instruction_count(unit, len(code)) - sum(kept.values()),
-                                 20974 if update else 20721)
+                                 27631 if update else 27378)
                 self.assertEqual(assemble_audit(nasm, scratch, body['source'], body['bindings']),
-                                 {'assembly': 21034 if update else 20781,
-                                  'data_or_padding': 376 if update else 373})
+                                 {'assembly': 27709 if update else 27456,
+                                  'data_or_padding': 554 if update else 535})
                 offsets = [0x51b, 0x546, 0x576, 0x5c9, 0x5da, 0x5f0, 0x6b9, 0x6cd, 0x6e1, 0xd71]
+                offsets.extend(keys + delta for delta in (0xe5c, 0xe71, 0x1821))
                 for span, off in zip(unit['inline_assembly']['ranges'], offsets, strict=True):
                     self.assertEqual(span['offset'], off)
                     self.assertEqual(code[off:off + 6].hex(), span['bytes'])
@@ -343,7 +397,16 @@ class SectorTests(unittest.TestCase):
                                     'operatesectors_', '_cyclers', '_numcyclers')),
                         ('combat', ('_hittype', 'setinterpolation_', 'stopinterpolation_', 'FTA_')),
                         ('prelevel', ('spawn_', '_cyclers', '_numcyclers')),
-                        ('entry', ('_monsters_off', 'alignwarpelevators_')),
+                        ('entry', ('_monsters_off', 'alignwarpelevators_', '_sync',
+                                   'FX_StopAllSounds_', 'clearsoundlocks_')),
+                        ('session', ('_KB_KeyDown',)),
+                        ('sndfile', ('_music_enabled',)),
+                        ('quotes', ('_text_changed', '_status_changed')),
+                        ('premap', ('_pause_on',)),
+                        ('combat', ('addweapon_', 'checkavailinven_')),
+                        ('player', ('hitawall_', 'hitasprite_', 'hits_')),
+                        ('prelevel', ('_lockout', '_secretlevel', '_max_player_health', '_coop')),
+                        ('sndstop', ('FX_StopSound_', 'release_sound_')),
                         ('actors', ('checkhitsprite_', 'changespritestat_', 'lotsofmoney_',
                                     'sound_', 'guts_', 'deletesprite_')),
                         ('combat', ('checkhitsprite_', '_actor_flags', 'badguy_', 'changespritesect_')),
@@ -374,15 +437,23 @@ class SectorTests(unittest.TestCase):
                 self.assertEqual(symbols['_actorscrptr'], [3, 0xea3f8 if update else 0xab198])
                 self.assertEqual(symbols['_freezerhurtowner'], [3, 0x8dbc if update else 0x8d60])
 
-                # Reassemble the five original controls at their own origins,
+                for name, retail, patch in [
+                        ('_cashman', 0xe8d7e, 0x12577e), ('_neartagsprite', 0xe8cbe, 0x1256c0),
+                        ('_neartagwall', 0xe8cc2, 0x1256c4), ('_neartagsector', 0xe8cc4, 0x1256be),
+                        ('_neartaghitdist', 0xe4450, 0x1213fc)]:
+                    self.assertEqual(symbols[name], [3, patch if update else retail])
+                for name, retail, patch in [('neartag_', 0x6c23c, 0x696fc),
+                                            ('MUSIC_Continue_', 0x8bfb3, 0x89473),
+                                            ('MUSIC_Pause_', 0x8bfb8, 0x89478)]:
+                    self.assertEqual(symbols[name], [1, (patch if update else retail) - 0x10000])
+
+                # Reassemble the seven original controls at their own origins,
                 # including the padding right outside this Watcom object.
                 left, = [r for r in layout[target] if r['address'] + r['size'] == base]
                 right, = [r for r in layout[target] if r['address'] == base + len(code)]
                 self.assertEqual(assemble(left), bytes(13 if update else 2))
                 self.assertEqual(code[3661:3664], bytes.fromhex('8d4000'))
-                self.assertEqual(assemble(right), bytes.fromhex('8bc0'))
-                self.assertEqual(assemble_audit(nasm, scratch, right['source'], right['bindings']),
-                                 {'data_or_padding': 2})
+                self.assertEqual(len(assemble(right)), 601)
                 for name, params, data in [
                         (left['source'], {'PART': 6, 'START_ADDRESS': hex(left['address'])},
                          assemble(left) + code[:916]),
@@ -391,8 +462,12 @@ class SectorTests(unittest.TestCase):
                          code[964:3664]),
                         ('game_final_dispatch_tables', {'TABLE': 4 if update else 3},
                          code[3664:3756]),
-                        (right['source'], {'START_ADDRESS': hex(base + 3756)},
-                         code[3756:] + assemble(right))]:
+                        ('game_final_actor_handlers', {'START_ADDRESS': hex(base + 3756)},
+                         code[3756:previous[0] + 2]),
+                        ('game_final_dispatch_tables', {'TABLE': 5 if update else 4},
+                         code[previous[0] + 2:table]),
+                        (right['source'], {'PART': 1, 'START_ADDRESS': hex(base + table)},
+                         code[table:] + assemble(right))]:
                     params['GAME_UPDATE'] = int(update)
                     self.assertEqual(build_epb.assemble(nasm, scratch, name, params), data)
 

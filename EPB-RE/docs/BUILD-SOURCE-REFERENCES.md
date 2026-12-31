@@ -395,7 +395,7 @@ release independently.
   one byte copy and three doubleword clears account for 433 retained
   inline bytes. The assembly control identifies 98 more instruction
   bytes and separates 27 retail and 37 update alignment bytes.
-- [sector.c](../src/game/sector.c) adapts 29 routines from the GPL
+- [sector.c](../src/game/sector.c) adapts 31 routines from the GPL
   release of Enhanced Duke's `SECTOR.C` (SHA-256
   `21deb87be73eb07ce55cf510483aca946e4eca7fc5642a54708c5dc080f71f39`).
   The source keeps the original credits and notice. The local Duke
@@ -432,12 +432,24 @@ release independently.
   before the higher difficulty levels scale the projectile. Warp
   effectors with shade above 16 copy both heights in list order,
   including to other potential sources in the group.
-  The [assembly control](../src/game_sector.asm) preserves both tables
-  (48 and 92 bytes) plus 233 retail or 236 update alignment bytes.
-  The sections contain 21,154 and 21,410 bytes respectively. Of the
-  20,781 and 21,034 instruction bytes, ten copies of
-  [Build's absolute value](../src/game/actabs.h) account for 60 retained
-  inline bytes per release. Two alignment bytes follow each object.
+  The final two routines read the packed ten-byte [input record](../src/game/gameio.h).
+  The pause and inventory latch occupies a word at player offset 894.
+  A zero weapon request wraps the unsigned slot to the byte immediately
+  before the ownership array. The [player layout](../src/game/player.h)
+  exposes this byte and all 20 slots together so the addition wraps
+  before indexing. Weapon cycling still uses ten positions in both games.
+  The update shifts most weapon numbers by three. The grow flag tests
+  a sign-extended short, even though its bit lies above the stored word.
+  Sector interactions check tags before the use key. The camera queries
+  its saved position once. Local use retries at two greater heights
+  before testing high tags. These handlers read four bytes of
+  `max_player_health`, while the actor and start routines read its low word.
+  The [assembly control](../src/game_sector.asm) preserves six tables
+  (288 retail and 300 update bytes) and 247 and 254 alignment bytes.
+  The sections contain 27,991 and 28,263 bytes respectively. Of the
+  27,456 and 27,709 instruction bytes, thirteen copies of
+  [Build's absolute value](../src/game/actabs.h) account for 78 retained
+  inline bytes per release.
 - [matchio.c](../src/game/matchio.c) comes from EPB's own file routines,
   their call sites and the file names in object 3. Each `game.dat` roster
   has eight 71-byte records. Both versions write 20 bytes to `return.dat`

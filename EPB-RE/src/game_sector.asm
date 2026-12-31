@@ -1,4 +1,4 @@
-; Watcom emits two dispatch tables in this object. Keep both tables
+; Watcom emits six dispatch tables in this object. Keep the tables
 ; and the alignment before their functions in their original order.
 bits 32
 org START_ADDRESS
@@ -14,5 +14,15 @@ org START_ADDRESS
 %undef TABLE
 %define TABLE (GAME_UPDATE + 3)
 %include "game_final_dispatch_tables.asm"
-%define OPERATOR_PART 1
 %include "game_final_actor_handlers.asm"
+
+%undef TABLE
+%define TABLE (GAME_UPDATE + 4)
+%include "game_final_dispatch_tables.asm"
+
+%undef PART
+%define PART 1
+%define FIRST_PART 1
+session_start:
+%define ORIGINAL_START_ADDRESS session_start
+%include "game_final_session_handlers.asm"

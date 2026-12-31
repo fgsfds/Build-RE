@@ -4,7 +4,7 @@
 %ifndef OPERATOR_PART
 %define OPERATOR_PART 0
 %endif
-%if OPERATOR_PART != 1
+%ifndef SECTOR_UNIT
 bits 32
 org START_ADDRESS
 %endif

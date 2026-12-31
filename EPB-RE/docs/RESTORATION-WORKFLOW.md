@@ -129,6 +129,7 @@ python -B tools/check_sector.py --dependencies work/analysis-deps --build work/a
 python -B tools/check_operate.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_hits.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_spritehits.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_interact.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_overhead.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_transport.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_combat.py --dependencies work/analysis-deps --build work/actprobe
@@ -299,13 +300,26 @@ damage and wake-up order, movement limits, water proxies, camera release
 and elevator groups with multiple sources. External sound, spawning,
 movement, shooting and random calls are intercepted.
 
+The [interaction check](../tools/check_interact.py) runs 194 retail
+and 198 update calls. It tests input edges, inventory and weapon choice,
+sector tags, wall and sprite queries, camera control and door activation.
+The actual grant and interpolation routines run on synthetic state.
+External music, sound, messages, sprite creation and geometry queries
+are intercepted.
+
 The [sector boundary test](../tools/tests/test_sector.py) verifies
-185 retail and 173 update callers, 242 and 248 direct calls, both
-dispatch tables and 819 and 825 ordered loader sites respectively.
-It pins the 3,661-, 8,865- and 14,953-byte prefixes, both shared
-returns, all five wall hit stack cleanups and 20,721 retail and
-20,974 update C bytes. It also rejoins all five assembly controls
-at their original addresses.
+187 retail and 175 update callers, 303 and 309 direct calls, six
+dispatch tables and 1,055 and 1,064 ordered loader sites respectively.
+It pins each earlier prefix, both shared returns, all five wall hit
+stack cleanups and 27,378 retail and 27,631 update C bytes. It rejoins
+seven assembly controls at their original addresses.
+
+The last two handlers contribute 6,657 C bytes and 18 retained inline
+bytes in each release. The previous control counted seven eight-byte
+indexed `movsx` instructions as data. Spelling them as instructions
+adds 56 code bytes. Recognizing 12 retail and 16 update alignment
+bytes offsets part of this change. The net code denominator rises by
+44 retail and 40 update bytes. The four new tables were already data.
 
 The [transporter check](../tools/check_transport.py) covers player and
 projectile transfers, multiplayer frag credit, jetpack controls, water

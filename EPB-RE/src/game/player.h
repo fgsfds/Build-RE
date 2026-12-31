@@ -94,7 +94,7 @@ struct Player {
     short timebeforeexit, customexitsound;
     unsigned char before_weapreccnt[32];
     short weapreccnt;
-    unsigned char before_rotscrnang[2];
+    short interface_toggle_flag;
     short rotscrnang;
     short dead_flag, show_empty_weapon;
     short scuba_amount, jetpack_amount, steroids_amount;
@@ -104,7 +104,7 @@ struct Player {
     short weapon_pos, frag_ps, transporter_hold;
     short last_full_weapon, footprintshade;
     short boot_amount;
-    unsigned char before_gm[4];
+    long scream_voice;
     unsigned char gm, on_warping_sector;
     unsigned char footprintcount, hbomb_on;
     unsigned char jumping_toggle;
@@ -119,14 +119,21 @@ struct Player {
     unsigned char footprintpal;
     unsigned char heat_on;
     unsigned char holster_weapon;
-    unsigned char falling_counter;
-    /* The update clears slot 18 in resetweapons and sets 19 on the
-     * first grant of weapon 14. They alias palette bytes 0 and 1. */
+    /* A zero weapon request reads the preceding byte. This view
+     * lets the unsigned index wrap before the array access. */
     union {
-        unsigned char gotweapon[20];
+        unsigned char selection_flags[21];
         struct {
-            unsigned char before_refresh_inventory[17], refresh_inventory;
-            unsigned char *palette;
+            unsigned char falling_counter;
+            /* The update clears slot 18 in resetweapons and sets 19 on the
+             * first grant of weapon 14. They alias palette bytes 0 and 1. */
+            union {
+                unsigned char gotweapon[20];
+                struct {
+                    unsigned char before_refresh_inventory[17], refresh_inventory;
+                    unsigned char *palette;
+                };
+            };
         };
     };
     unsigned char toggle_key_flag;

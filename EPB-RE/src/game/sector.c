@@ -31,6 +31,7 @@ Prepared for public release: 03/21/2003 - Charlie Wiederhold, 3D Realms
  * The original source notice above is retained with the GPL header. */
 #include "actors.h"
 #include "actabs.h"
+#include "gameio.h"
 #include "wallanim.h"
 
 #define MUSICANDSFX 5
@@ -1967,10 +1968,11 @@ char checkhitceiling(short sector_id)
 #define SLEEPTIME 1536
 #define CLIPMASK0 0x10001
 #ifdef GAME_UPDATE
-#define SHOTGUN_WEAPON 10
+#define SLOT_SHIFT 3
 #else
-#define SHOTGUN_WEAPON 7
+#define SLOT_SHIFT 0
 #endif
+#define SHOTGUN_WEAPON (7 + SLOT_SHIFT)
 extern void lotsofmoney(spritetype *, short);
 extern void shoot(short, short);
 extern short badguy(spritetype *);
@@ -2460,5 +2462,829 @@ void alignwarpelevators(void)
             }
         }
         i = nextspritestat[i];
+    }
+}
+
+/* Synchronized keys and map interactions. */
+#define SHORT_CIRCUIT 21
+#define DUKE_URINATE 28
+#define DUKE_DRINKING 36
+#define FLUSH_TOILET 79
+#define NUKEBUTTON 142
+#define DUKE_SEARCH2 207
+#define DUKE_SEARCH 209
+#define MONITOR_ACTIVE 212
+#define VIEWSCREEN2 499
+#define VIEWSCREEN 502
+#define NAKED1 603
+#define PLUG 1069
+#define PODFEM1 1294
+#define FEM1 1312
+#define FEM2 1317
+#define FEM3 1321
+#define FEM5 1323
+#define FEM4 1325
+#define FEM6 1334
+#define FEM8 1336
+#define FEM7 1395
+#define FEM9 3450
+#define FEM10 4864
+#define TOUGHGAL 4866
+#define MODE_TYPE 16
+extern long lockout, coop, max_player_health, neartaghitdist;
+extern short secretlevel, neartagsector, neartagwall, neartagsprite;
+extern char cashman;
+extern volatile unsigned char KB_KeyDown[];
+extern long hits(short), hitasprite(short, short *), hitawall(struct Player *, short *);
+extern int neartag(long, long, long, short, short, short *, short *, short *, long *, long, char);
+
+#define DUKE_JETPACK_ON 49
+#define DUKE_JETPACK_IDLE 50
+#define DUKE_JETPACK_OFF 51
+#define TELEPORTER 70
+#define NITEVISION_ONOFF 213
+#define DUKE_USEMEDKIT 216
+#define DUKE_TAKEPILLS 217
+#define DUKE_SCREAM 245
+#define KNEE_WEAPON 0
+#define PISTOL_WEAPON (6 + SLOT_SHIFT)
+#define CHAINGUN_WEAPON (8 + SLOT_SHIFT)
+#define RPG_WEAPON (9 + SLOT_SHIFT)
+#define HANDBOMB_WEAPON (10 + SLOT_SHIFT)
+#define SHRINKER_WEAPON (11 + SLOT_SHIFT)
+#define DEVISTATOR_WEAPON (12 + SLOT_SHIFT)
+#define TRIPBOMB_WEAPON (13 + SLOT_SHIFT)
+#define FREEZE_WEAPON (14 + SLOT_SHIFT)
+#define HANDREMOTE_WEAPON (15 + SLOT_SHIFT)
+#define GROW_WEAPON (16 + SLOT_SHIFT)
+#define NUMPAGES 1
+extern short pause_on;
+extern unsigned char text_changed, status_changed;
+extern int music_enabled;
+extern void MUSIC_Continue(void), MUSIC_Pause(void), FX_StopAllSounds(void), clearsoundlocks(void);
+extern int FX_StopSound(int);
+extern void release_sound(int), addweapon(struct Player *, short), checkavailinven(struct Player *);
+
+void cheatkeys(short player_id)
+{
+    short i, k;
+    char icon;
+    unsigned long buttons, selection;
+    struct Player *p;
+
+    buttons = sync[player_id].bits;
+    p = &ps[player_id];
+
+    if (p->cheat_phase == 1)
+        return;
+
+    i = p->aim_mode;
+    p->aim_mode = (buttons >> 23) & 1;
+    if (p->aim_mode < i)
+        p->return_to_center = 9;
+
+    if ((buttons & (1 << 22)) && p->quick_kick == 0)
+        if (p->curr_weapon != KNEE_WEAPON || p->kickback_pic == 0) {
+            p->quick_kick = 14;
+            FTA(80, p);
+        }
+
+    if (!(buttons & ((15 << 8) | (1 << 12) | (1 << 15) | (1 << 16) | (1 << 22) | (1 << 19) |
+                     (1 << 20) | (1 << 21) | (1 << 24) | (1 << 25) | (1 << 27) | (1 << 28) |
+                     (1 << 29) | (1 << 30) | (1UL << 31))))
+        p->interface_toggle_flag = 0;
+    else if (p->interface_toggle_flag == 0 && (buttons & (1 << 17)) == 0) {
+        p->interface_toggle_flag = 1;
+
+        if (buttons & (1 << 21)) {
+            KB_KeyDown[0x59] = 0;
+            pause_on = !pause_on;
+            if (pause_on == 1 && buttons & (1 << 5))
+                pause_on = 2;
+            if (pause_on) {
+                MUSIC_Pause();
+                FX_StopAllSounds();
+                clearsoundlocks();
+            } else {
+                if (music_enabled)
+                    MUSIC_Continue();
+                text_changed = NUMPAGES;
+                status_changed = NUMPAGES;
+            }
+        }
+
+        if (pause_on)
+            return;
+
+        if (sprite[p->i].extra <= 0)
+            return;
+
+        if (buttons & (1 << 30) && p->newowner == -1) {
+            switch (p->inven_icon) {
+            case 4:
+                buttons |= (1 << 25);
+                break;
+            case 3:
+                buttons |= (1 << 24);
+                break;
+            case 5:
+                buttons |= (1 << 15);
+                break;
+            case 1:
+                buttons |= (1 << 16);
+                break;
+            case 2:
+                buttons |= (1 << 12);
+                break;
+            }
+        }
+
+        if (buttons & (1 << 15) && p->heat_amount > 0) {
+            p->heat_on = !p->heat_on;
+            setpal(p);
+            p->inven_icon = 5;
+            play_sprite_sound(NITEVISION_ONOFF, p->i);
+            FTA(106 + (!p->heat_on), p);
+        }
+
+        if ((buttons & (1 << 12))) {
+            if (p->steroids_amount == 400) {
+                p->steroids_amount--;
+                play_sprite_sound(DUKE_TAKEPILLS, p->i);
+                p->inven_icon = 2;
+                FTA(12, p);
+            }
+
+            return;
+        }
+
+        if (p->newowner == -1)
+            if (buttons & (1 << 20) || buttons & (1 << 27) || p->refresh_inventory) {
+                p->invdisptime = 26 * 2;
+
+                if (buttons & (1 << 27))
+                    k = 1;
+                else
+                    k = 0;
+
+                if (p->refresh_inventory)
+                    p->refresh_inventory = 0;
+                icon = p->inven_icon;
+
+                i = 0;
+            next_icon:
+                if (i < 9) {
+                    i++;
+
+                    switch (icon) {
+                    case 4:
+                        if (p->jetpack_amount > 0 && i > 1)
+                            break;
+                        if (k)
+                            icon = 5;
+                        else
+                            icon = 3;
+                        goto next_icon;
+                    case 6:
+                        if (p->scuba_amount > 0 && i > 1)
+                            break;
+                        if (k)
+                            icon = 7;
+                        else
+                            icon = 5;
+                        goto next_icon;
+                    case 2:
+                        if (p->steroids_amount > 0 && i > 1)
+                            break;
+                        if (k)
+                            icon = 3;
+                        else
+                            icon = 1;
+                        goto next_icon;
+                    case 3:
+                        if (p->holoduke_amount > 0 && i > 1)
+                            break;
+                        if (k)
+                            icon = 4;
+                        else
+                            icon = 2;
+                        goto next_icon;
+                    case 0:
+                    case 1:
+                        if (p->firstaid_amount > 0 && i > 1)
+                            break;
+                        if (k)
+                            icon = 2;
+                        else
+                            icon = 7;
+                        goto next_icon;
+                    case 5:
+                        if (p->heat_amount > 0 && i > 1)
+                            break;
+                        if (k)
+                            icon = 6;
+                        else
+                            icon = 4;
+                        goto next_icon;
+                    case 7:
+                        if (p->boot_amount > 0 && i > 1)
+                            break;
+                        if (k)
+                            icon = 1;
+                        else
+                            icon = 6;
+                        goto next_icon;
+                    }
+                } else
+                    icon = 0;
+
+                p->inven_icon = icon;
+
+                switch (icon) {
+                case 1:
+                    FTA(3, p);
+                    break;
+                case 2:
+                    FTA(90, p);
+                    break;
+                case 3:
+                    FTA(91, p);
+                    break;
+                case 4:
+                    FTA(88, p);
+                    break;
+                case 5:
+                    FTA(101, p);
+                    break;
+                case 6:
+                    FTA(89, p);
+                    break;
+                case 7:
+                    FTA(6, p);
+                    break;
+                }
+            }
+
+        /* Zero wraps to ULONG_MAX. Adding one before indexing
+         * selection_flags reads falling_counter in that case. */
+        selection = ((buttons & (15 << 8)) >> 8) - 1;
+
+        if (selection > 0 && p->kickback_pic > 0)
+            p->wantweaponfire = selection;
+
+        if (p->last_pissed_time <= (26 * 218) && p->show_empty_weapon == 0 &&
+            p->kickback_pic == 0 && p->quick_kick == 0 && sprite[p->i].xrepeat > 32 &&
+            p->access_incs == 0 && p->knee_incs == 0) {
+            if ((p->weapon_pos == 0 || (p->holster_weapon && p->weapon_pos == -9))) {
+                /* Next and previous still cycle ten original slots. */
+                if (selection == 10 || selection == 11) {
+                    k = p->curr_weapon;
+                    selection = (selection == 10 ? -1 : 1);
+                    i = 0;
+
+                    while ((k >= 0 && k < 10) ||
+                           (k == GROW_WEAPON && (p->subweapon & (1 << GROW_WEAPON)))) {
+                        if (k == GROW_WEAPON) {
+                            if (selection == -1)
+                                k = 5;
+                            else
+                                k = 7;
+                        } else {
+                            k += selection;
+                            if (k == 6 && p->subweapon & (1 << GROW_WEAPON))
+                                k = GROW_WEAPON;
+                        }
+
+                        if (k == -1)
+                            k = 9;
+                        else if (k == 10)
+                            k = 0;
+
+                        if (p->gotweapon[k] && p->ammo_amount[k] > 0) {
+                            if (k == SHRINKER_WEAPON && p->subweapon & (1 << GROW_WEAPON))
+                                k = GROW_WEAPON;
+                            selection = k;
+                            break;
+                        } else if (k == GROW_WEAPON && p->ammo_amount[GROW_WEAPON] == 0 &&
+                                   p->gotweapon[SHRINKER_WEAPON] &&
+                                   p->ammo_amount[SHRINKER_WEAPON] > 0) {
+                            selection = SHRINKER_WEAPON;
+                            p->subweapon &= ~(1 << GROW_WEAPON);
+                            break;
+                        } else if (k == SHRINKER_WEAPON && p->ammo_amount[SHRINKER_WEAPON] == 0 &&
+                                   p->gotweapon[SHRINKER_WEAPON] &&
+                                   p->ammo_amount[GROW_WEAPON] > 0) {
+                            selection = GROW_WEAPON;
+                            p->subweapon |= (1 << GROW_WEAPON);
+                            break;
+                        }
+
+                        i++;
+                        if (i == 10) {
+                            addweapon(p, KNEE_WEAPON);
+                            break;
+                        }
+                    }
+                }
+
+                k = -1;
+
+                if (selection == HANDBOMB_WEAPON && p->ammo_amount[HANDBOMB_WEAPON] == 0) {
+                    k = headspritestat[1];
+                    while (k >= 0) {
+                        if (sprite[k].picnum == HEAVYHBOMB && sprite[k].owner == p->i) {
+                            p->gotweapon[HANDBOMB_WEAPON] = 1;
+                            selection = HANDREMOTE_WEAPON;
+                            break;
+                        }
+                        k = nextspritestat[k];
+                    }
+                }
+
+                if (selection == SHRINKER_WEAPON) {
+                    if (screenpeek == player_id)
+                        status_changed = NUMPAGES;
+
+                    if (p->curr_weapon != GROW_WEAPON && p->curr_weapon != SHRINKER_WEAPON) {
+                        if (p->ammo_amount[GROW_WEAPON] > 0) {
+                            if ((p->subweapon & (1 << GROW_WEAPON)) == (1 << GROW_WEAPON))
+                                selection = GROW_WEAPON;
+                            else if (p->ammo_amount[SHRINKER_WEAPON] == 0) {
+                                selection = GROW_WEAPON;
+                                p->subweapon |= (1 << GROW_WEAPON);
+                            }
+                        } else if (p->ammo_amount[SHRINKER_WEAPON] > 0)
+                            p->subweapon &= ~(1 << GROW_WEAPON);
+                    } else if (p->curr_weapon == SHRINKER_WEAPON) {
+                        p->subweapon |= (1 << GROW_WEAPON);
+                        selection = GROW_WEAPON;
+                    } else
+                        p->subweapon &= ~(1 << GROW_WEAPON);
+                }
+
+                if (p->holster_weapon) {
+                    buttons |= 1 << 19;
+                    p->weapon_pos = -9;
+                } else if (p->selection_flags[1UL + selection] && p->curr_weapon != selection)
+                    switch (selection) {
+                    case KNEE_WEAPON:
+                        addweapon(p, KNEE_WEAPON);
+                        break;
+                    case PISTOL_WEAPON:
+                        if (p->ammo_amount[PISTOL_WEAPON] == 0)
+                            if (p->show_empty_weapon == 0) {
+                                p->last_full_weapon = p->curr_weapon;
+                                p->show_empty_weapon = 32;
+                            }
+                        addweapon(p, PISTOL_WEAPON);
+                        break;
+                    case SHOTGUN_WEAPON:
+                        if (p->ammo_amount[SHOTGUN_WEAPON] == 0 && p->show_empty_weapon == 0) {
+                            p->last_full_weapon = p->curr_weapon;
+                            p->show_empty_weapon = 32;
+                        }
+                        addweapon(p, SHOTGUN_WEAPON);
+                        break;
+                    case CHAINGUN_WEAPON:
+                        if (p->ammo_amount[CHAINGUN_WEAPON] == 0 && p->show_empty_weapon == 0) {
+                            p->last_full_weapon = p->curr_weapon;
+                            p->show_empty_weapon = 32;
+                        }
+                        addweapon(p, CHAINGUN_WEAPON);
+                        break;
+                    case RPG_WEAPON:
+                        if (p->ammo_amount[RPG_WEAPON] == 0)
+                            if (p->show_empty_weapon == 0) {
+                                p->last_full_weapon = p->curr_weapon;
+                                p->show_empty_weapon = 32;
+                            }
+                        addweapon(p, RPG_WEAPON);
+                        break;
+                    case DEVISTATOR_WEAPON:
+                        if (p->ammo_amount[DEVISTATOR_WEAPON] == 0 && p->show_empty_weapon == 0) {
+                            p->last_full_weapon = p->curr_weapon;
+                            p->show_empty_weapon = 32;
+                        }
+                        addweapon(p, DEVISTATOR_WEAPON);
+                        break;
+                    case FREEZE_WEAPON:
+                        if (p->ammo_amount[FREEZE_WEAPON] == 0 && p->show_empty_weapon == 0) {
+                            p->last_full_weapon = p->curr_weapon;
+                            p->show_empty_weapon = 32;
+                        }
+                        addweapon(p, FREEZE_WEAPON);
+                        break;
+                    case GROW_WEAPON:
+                    case SHRINKER_WEAPON:
+                        if (p->ammo_amount[selection] == 0 && p->show_empty_weapon == 0) {
+                            p->show_empty_weapon = 32;
+                            p->last_full_weapon = p->curr_weapon;
+                        }
+
+                        addweapon(p, selection);
+                        break;
+                    case HANDREMOTE_WEAPON:
+                        if (k >= 0) {
+                            p->curr_weapon = HANDREMOTE_WEAPON;
+                            p->last_weapon = -1;
+                            p->weapon_pos = 10;
+                        }
+                        break;
+                    case HANDBOMB_WEAPON:
+                        if (p->ammo_amount[HANDBOMB_WEAPON] > 0 && p->gotweapon[HANDBOMB_WEAPON])
+                            addweapon(p, HANDBOMB_WEAPON);
+                        break;
+                    case TRIPBOMB_WEAPON:
+                        if (p->ammo_amount[TRIPBOMB_WEAPON] > 0 && p->gotweapon[TRIPBOMB_WEAPON])
+                            addweapon(p, TRIPBOMB_WEAPON);
+                        break;
+                    }
+            }
+
+            if (buttons & (1 << 19)) {
+                if (p->curr_weapon > KNEE_WEAPON) {
+                    if (p->holster_weapon == 0 && p->weapon_pos == 0) {
+                        p->holster_weapon = 1;
+                        p->weapon_pos = -1;
+                        FTA(73, p);
+                    } else if (p->holster_weapon == 1 && p->weapon_pos == -9) {
+                        p->holster_weapon = 0;
+                        p->weapon_pos = 10;
+                        FTA(74, p);
+                    }
+                }
+            }
+        }
+
+        if (buttons & (1 << 24) && p->newowner == -1) {
+            if (p->holoduke_on == -1) {
+                if (p->holoduke_amount > 0) {
+                    p->inven_icon = 3;
+
+                    p->holoduke_on = i = EGS(p->cursectnum, p->posx, p->posy, p->posz + (30UL << 8),
+                                             APLAYER, -64, 0, 0, p->ang, 0, 0, -1, 10);
+                    hittype[i].temp_data[3] = hittype[i].temp_data[4] = 0;
+                    sprite[i].yvel = player_id;
+                    sprite[i].extra = 0;
+                    FTA(47, p);
+                } else
+                    FTA(49, p);
+                play_sprite_sound(TELEPORTER, p->holoduke_on);
+            } else {
+                play_sprite_sound(TELEPORTER, p->holoduke_on);
+                p->holoduke_on = -1;
+                FTA(48, p);
+            }
+        }
+
+        if (buttons & (1 << 16)) {
+            if (p->firstaid_amount > 0 && sprite[p->i].extra < max_player_health) {
+                /* Reuse the unsigned selection for the missing health. */
+                selection = max_player_health - sprite[p->i].extra;
+
+                if (p->firstaid_amount > selection) {
+                    p->firstaid_amount -= selection;
+                    sprite[p->i].extra = max_player_health;
+                    p->inven_icon = 1;
+                } else {
+                    sprite[p->i].extra += p->firstaid_amount;
+                    p->firstaid_amount = 0;
+                    checkavailinven(p);
+                }
+                play_sprite_sound(DUKE_USEMEDKIT, p->i);
+            }
+        }
+
+        if (buttons & (1 << 25) && p->newowner == -1) {
+            if (p->jetpack_amount > 0) {
+                p->jetpack_on = !p->jetpack_on;
+                if (p->jetpack_on) {
+                    p->inven_icon = 4;
+                    if (p->scream_voice > 0) {
+                        FX_StopSound(p->scream_voice);
+                        release_sound(DUKE_SCREAM);
+                        p->scream_voice = 0;
+                    }
+
+                    play_sprite_sound(DUKE_JETPACK_ON, p->i);
+
+                    FTA(52, p);
+                } else {
+                    p->hard_landing = 0;
+                    p->poszv = 0;
+                    play_sprite_sound(DUKE_JETPACK_OFF, p->i);
+                    stop_last_voice(DUKE_JETPACK_IDLE);
+                    stop_last_voice(DUKE_JETPACK_ON);
+                    FTA(53, p);
+                }
+            } else
+                FTA(50, p);
+        }
+
+        if (buttons & (1 << 28) && p->one_eighty_count == 0)
+            p->one_eighty_count = -1024;
+    }
+}
+
+/* Check sector entry tags before processing use-key edges. */
+void checksectors(short player_id)
+{
+    long i = -1, hitdist;
+    struct Player *p;
+    short j, hitwall;
+
+    p = &ps[player_id];
+
+    switch (sector[p->cursectnum].lotag) {
+    case 32767:
+        sector[p->cursectnum].lotag = 0;
+        FTA(9, p);
+        p->secret_rooms++;
+        return;
+    case -1:
+        for (i = connecthead; i >= 0; i = connectpoint2[i])
+            ps[i].gm = MODE_EOL;
+        sector[p->cursectnum].lotag = 0;
+        if (from_bonus) {
+            level_number = from_bonus;
+            m_level_number = level_number;
+            from_bonus = 0;
+        } else {
+            level_number += 1UL;
+            if ((volume_number && level_number > 10) || level_number > 5)
+                level_number = 0;
+            m_level_number = level_number;
+        }
+        return;
+    case -2:
+        sector[p->cursectnum].lotag = 0;
+        p->timebeforeexit = 26 * 8;
+        p->customexitsound = sector[p->cursectnum].hitag;
+        return;
+    default:
+        if (sector[p->cursectnum].lotag >= 10000 && sector[p->cursectnum].lotag < 16383) {
+            if (player_id == screenpeek || coop == 1)
+                play_sprite_sound(sector[p->cursectnum].lotag - 10000, p->i);
+            sector[p->cursectnum].lotag = 0;
+        }
+        break;
+    }
+
+    if (p->gm & MODE_TYPE || sprite[p->i].extra <= 0)
+        return;
+
+    if (cashman && sync[player_id].bits & (1 << 29))
+        lotsofmoney(&sprite[p->i], 2);
+
+    if (p->newowner >= 0) {
+        if (klabs(sync[player_id].svel) > 768 || klabs(sync[player_id].fvel) > 768) {
+            i = -1;
+            goto clear_cameras;
+        }
+    }
+
+    if (!(sync[player_id].bits & (1 << 29)) && !(sync[player_id].bits & (1UL << 31)))
+        p->toggle_key_flag = 0;
+    else if (!p->toggle_key_flag) {
+        if ((sync[player_id].bits & (1UL << 31))) {
+            if (p->newowner >= 0) {
+                i = -1;
+                goto clear_cameras;
+            }
+            return;
+        }
+
+        neartagsprite = -1;
+        p->toggle_key_flag = 1;
+        hitwall = -1;
+
+        i = hitawall(p, &hitwall);
+
+        if (i < 1280 && hitwall >= 0 && wall[hitwall].overpicnum == MIRROR)
+            if (wall[hitwall].lotag > 0 && sample_state[wall[hitwall].lotag].count == 0 &&
+                player_id == screenpeek) {
+                play_sprite_sound(wall[hitwall].lotag, p->i);
+                return;
+            }
+
+        if (hitwall >= 0 && (wall[hitwall].cstat & 16) && wall[hitwall].lotag)
+            return;
+
+        /* A remote camera gets one query from the saved position.
+         * At the player's position retry higher, then include high tags. */
+        if (p->newowner >= 0)
+            neartag(p->oposx, p->oposy, p->oposz, sprite[p->i].sectnum, p->oang, &neartagsector,
+                    &neartagwall, &neartagsprite, &neartaghitdist, 1280L, 1);
+        else {
+            neartag(p->posx, p->posy, p->posz, sprite[p->i].sectnum, p->oang, &neartagsector,
+                    &neartagwall, &neartagsprite, &neartaghitdist, 1280L, 1);
+            if (neartagsprite == -1 && neartagwall == -1 && neartagsector == -1)
+                neartag(p->posx, p->posy, p->posz + (8UL << 8), sprite[p->i].sectnum, p->oang,
+                        &neartagsector, &neartagwall, &neartagsprite, &neartaghitdist, 1280L, 1);
+            if (neartagsprite == -1 && neartagwall == -1 && neartagsector == -1)
+                neartag(p->posx, p->posy, p->posz + (16UL << 8), sprite[p->i].sectnum, p->oang,
+                        &neartagsector, &neartagwall, &neartagsprite, &neartaghitdist, 1280L, 1);
+            if (neartagsprite == -1 && neartagwall == -1 && neartagsector == -1) {
+                neartag(p->posx, p->posy, p->posz + (16UL << 8), sprite[p->i].sectnum, p->oang,
+                        &neartagsector, &neartagwall, &neartagsprite, &neartaghitdist, 1280L, 3);
+                if (neartagsprite >= 0) {
+                    switch (sprite[neartagsprite].picnum) {
+                    case FEM1:
+                    case FEM2:
+                    case FEM3:
+                    case FEM4:
+                    case FEM5:
+                    case FEM6:
+                    case FEM7:
+                    case FEM8:
+                    case FEM9:
+                    case FEM10:
+                    case PODFEM1:
+                    case NAKED1:
+                    case STATUE:
+                    case TOUGHGAL:
+                        return;
+                    }
+                }
+
+                neartagsprite = -1;
+                neartagwall = -1;
+                neartagsector = -1;
+            }
+        }
+
+        if (p->newowner == -1 && neartagsprite == -1 && neartagsector == -1 && neartagwall == -1)
+            if (isanunderoperator(sector[sprite[p->i].sectnum].lotag))
+                neartagsector = sprite[p->i].sectnum;
+
+        if (neartagsector >= 0 && (sector[neartagsector].lotag & 16384))
+            return;
+
+        if (neartagsprite == -1 && neartagwall == -1)
+            if (sector[p->cursectnum].lotag == 2) {
+                hitdist = hitasprite(p->i, &neartagsprite);
+                if (hitdist > 1280)
+                    neartagsprite = -1;
+            }
+
+        if (neartagsprite >= 0) {
+            if (checkhitswitch(player_id, neartagsprite, 1))
+                return;
+
+            switch (sprite[neartagsprite].picnum) {
+            case TOILET:
+            case STALL:
+                if (p->last_pissed_time == 0) {
+                    if (lockout == 0)
+                        play_sprite_sound(DUKE_URINATE, p->i);
+
+                    p->last_pissed_time = 26 * 220;
+                    p->transporter_hold = 29 * 2;
+                    if (p->holster_weapon == 0) {
+                        p->holster_weapon = 1;
+                        p->weapon_pos = -1;
+                    }
+                    if (sprite[p->i].extra <= (max_player_health - (max_player_health / 10))) {
+                        sprite[p->i].extra += max_player_health / 10;
+                        p->last_extra = sprite[p->i].extra;
+                    } else if (sprite[p->i].extra < max_player_health)
+                        sprite[p->i].extra = max_player_health;
+                } else if (sample_state[FLUSH_TOILET].count == 0)
+                    play_sprite_sound(FLUSH_TOILET, p->i);
+                return;
+
+            case NUKEBUTTON:
+                hitawall(p, &j);
+                if (j >= 0 && wall[j].overpicnum == 0)
+                    if (hittype[neartagsprite].temp_data[0] == 0) {
+                        hittype[neartagsprite].temp_data[0] = 1;
+                        sprite[neartagsprite].owner = p->i;
+                        p->buttonpalette = sprite[neartagsprite].pal;
+                        if (p->buttonpalette)
+                            secretlevel = sprite[neartagsprite].lotag;
+                        else
+                            secretlevel = 0;
+                    }
+                return;
+            case WATERFOUNTAIN:
+                if (hittype[neartagsprite].temp_data[0] != 1) {
+                    hittype[neartagsprite].temp_data[0] = 1;
+                    sprite[neartagsprite].owner = p->i;
+
+                    if (sprite[p->i].extra < max_player_health) {
+                        sprite[p->i].extra++;
+                        play_sprite_sound(DUKE_DRINKING, p->i);
+                    }
+                }
+                return;
+            case PLUG:
+                play_sprite_sound(SHORT_CIRCUIT, p->i);
+                sprite[p->i].extra -= 2 + (krand() & 3);
+                p->pals[0] = 48;
+                p->pals[1] = 48;
+                p->pals[2] = 64;
+                p->pals_time = 32;
+                break;
+            case VIEWSCREEN:
+            case VIEWSCREEN2: {
+                i = headspritestat[1];
+
+                while (i >= 0) {
+                    if (sprite[i].picnum == CAMERA1 && sprite[i].yvel == 0 &&
+                        sprite[neartagsprite].hitag == sprite[i].lotag) {
+                        sprite[i].yvel = 1;
+                        play_sprite_sound(MONITOR_ACTIVE, neartagsprite);
+
+                        sprite[neartagsprite].owner = i;
+                        sprite[neartagsprite].yvel = 1;
+
+                        j = p->cursectnum;
+                        p->cursectnum = sprite[i].sectnum;
+                        setpal(p);
+                        p->cursectnum = j;
+
+                        p->newowner = i;
+                        return;
+                    }
+                    i = nextspritestat[i];
+                }
+            }
+
+                /* Leaving a camera also clears other cameras in use. */
+            clear_cameras:
+                if (i < 0) {
+                    p->posx = p->oposx;
+                    p->posy = p->oposy;
+                    p->posz = p->oposz;
+                    p->ang = p->oang;
+                    p->newowner = -1;
+
+                    updatesector(p->posx, p->posy, &p->cursectnum);
+                    setpal(p);
+
+                    i = headspritestat[1];
+                    while (i >= 0) {
+                        if (sprite[i].picnum == CAMERA1)
+                            sprite[i].yvel = 0;
+                        i = nextspritestat[i];
+                    }
+                } else if (p->newowner >= 0)
+                    p->newowner = -1;
+
+                if (KB_KeyDown[1])
+                    KB_KeyDown[1] = 0;
+
+                return;
+            }
+        }
+
+        if ((sync[player_id].bits & (1 << 29)) == 0)
+            return;
+        else if (p->newowner >= 0) {
+            i = -1;
+            goto clear_cameras;
+        }
+
+        if (neartagwall == -1 && neartagsector == -1 && neartagsprite == -1)
+            if (klabs(hits(p->i)) < 512) {
+                if ((krand() & 255) < 16)
+                    play_sprite_sound(DUKE_SEARCH2, p->i);
+                else
+                    play_sprite_sound(DUKE_SEARCH, p->i);
+                return;
+            }
+
+        if (neartagwall >= 0) {
+            if (wall[neartagwall].lotag > 0 && isadoorwall(wall[neartagwall].picnum)) {
+                if (hitwall == neartagwall || hitwall == -1)
+                    checkhitswitch(player_id, neartagwall, 0);
+                return;
+            } else if (p->newowner >= 0) {
+                i = -1;
+                goto clear_cameras;
+            }
+        }
+
+        if (neartagsector >= 0 && (sector[neartagsector].lotag & 16384) == 0 &&
+            isanearoperator(sector[neartagsector].lotag)) {
+            i = headspritesect[neartagsector];
+            while (i >= 0) {
+                if (sprite[i].picnum == ACTIVATOR || sprite[i].picnum == MASTERSWITCH)
+                    return;
+                i = nextspritesect[i];
+            }
+            operatesectors(neartagsector, p->i);
+        } else if ((sector[sprite[p->i].sectnum].lotag & 16384) == 0) {
+            if (isanunderoperator(sector[sprite[p->i].sectnum].lotag)) {
+                i = headspritesect[sprite[p->i].sectnum];
+                while (i >= 0) {
+                    if (sprite[i].picnum == ACTIVATOR || sprite[i].picnum == MASTERSWITCH)
+                        return;
+                    i = nextspritesect[i];
+                }
+                operatesectors(sprite[p->i].sectnum, p->i);
+            } else
+                checkhitswitch(player_id, neartagwall, 0);
+        }
     }
 }
