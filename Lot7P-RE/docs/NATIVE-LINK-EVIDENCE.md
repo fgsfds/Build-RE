@@ -334,6 +334,24 @@ arguments and every recalculation request. All five runs agreed on the
 31,453 events, including 512 starts and 134 stops, the channel bytes,
 the counter, the restored interrupt flag and the preserved registers.
 
+The [note volume callback](../src/c/note_volume_handler.c) advances or
+resumes an envelope, handles sustain and tremolo, and restores the loop
+boundary when the envelope ends. The note initializer passes its
+address at offset 173 to the volume callback installer. Verify the CODE
+relocation and the following call together. Within the callback, WLINK
+resolves 33 calls and 33 data references across six compiler records.
+The channel tremolo depth lies 14 bytes into each 18-byte record.
+The paired byte-register constraint preserves both cleared values until
+the new control and flags are ready. It emits no instructions. All 1,004
+bytes come from C.
+
+For each campaign and prologue image, 6,144 synthetic cases matched
+the native link. Each run checked all 33 call sites, 92,094 intercepted
+I/O and delay events, the exact sequence of writes to each voice, the
+return code, saved registers, stack and interrupt flag. The cases include
+410 inactive voices, 4,123 ramps, 1,433 envelope ends and 178 sustain
+events. Of the sustain events, 133 exercised tremolo.
+
 [Silence patch notes](../src/c/silence_patch_notes.c) runs two passes
 inside one critical section. The first stops each active voice whose
 wave belongs to any layer of the patch. The second checks the active

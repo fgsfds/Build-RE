@@ -172,6 +172,25 @@ class NativeGF1(unittest.TestCase):
         with self.assertRaises(ValueError):
             gf1.operands(install, stage, {**native.GF_STATE, omf.GF1_VIBRATO_TICK: entry}, targets, [])
 
+    def test_volume_callback_reads_channel_tremolo_and_latches_port_writes(self):
+        from test_c_gf1 import level_fixture
+
+        public = omf.GF1_VOLUME_HANDLER
+        targets = gf1.code_symbols(gf_map())
+        start = targets[public]
+        fragment = omf.Mixed32Fragment(level_fixture(public), omf.GF1_MODULES[public][1])
+        fields, writes = gf1.operands(fragment, start, native.GF_STATE, targets)
+        self.assertEqual((len(fields), len(writes)), (66, 33))
+        self.assertEqual(dict(writes)[start + 556], native.GF_STATE["_lot7p_note_channels"] + 14)
+        self.assertEqual([i for i, symbol, _ in fields if symbol == "lot7p_voice_io_delay_"], [92, 448, 959])
+        for site, symbol, value in fields:
+            if symbol in targets:
+                self.assertEqual(start + site + 4 + value, targets[symbol])
+            bad = bytearray(fragment.data)
+            bad[site] ^= 1
+            with self.assertRaises(ValueError):
+                gf1.operands(replace(fragment, data=bytes(bad)), start, native.GF_STATE, targets)
+
     def test_patch_silence_rereads_both_globals_before_waiting(self):
         from test_c_gf1 import level_fixture
 
@@ -317,7 +336,7 @@ class NativeGF1(unittest.TestCase):
                        "calculate_vibrato_end", "do_note_vibrato_end", "set_vibrato_end", "channel_pitch_bend_end", "balance_end",
                        "tremolo_end", "voice_volume_end", "channel_volume_end", "synth_volume_end",
                        "scaled_frequency_end",
-                       "calculate_frequency_end", "note_voice_handler_end", "note_active_end",
+                       "calculate_frequency_end", "note_voice_handler_end", "note_volume_handler_end", "note_active_end",
                        "silence_patch_notes_end", "wait_note_voice_end", "stop_note_end", "forget_patch_end",
                        "update_frequency_end", "set_voice_frequency_end", "stop_voice_end", "split_stereo_end",
                        "reset_voice_buffers_end", "gf1_voice_init_end", "voice_dma_remaining_end", "start_dram_transfer_end",

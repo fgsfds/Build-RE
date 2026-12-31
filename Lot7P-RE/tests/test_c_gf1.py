@@ -21,6 +21,14 @@ from test_c_note_field import module
 
 def level_fixture(public=omf.GF1_SYNTH_VOLUME):
     """Synthetic instructions for testing the IRQ guards, addends and call sites."""
+    if public == omf.GF1_VOLUME_HANDLER:
+        code = bytearray(1004)
+        code[556] = 14
+        for site in (51, 69, 87, 92, 110, 128, 141, 273, 298, 316, 342, 367, 385,
+                     410, 425, 443, 448, 581, 594, 644, 662, 680, 698, 716, 734,
+                     770, 795, 901, 918, 936, 954, 959, 977):
+            code[site-1] = 0xe8
+        return bytes(code)
     if public == omf.GF1_PARAMETER:
         code = bytearray(682)
         for site in (238, 460, 475, 521, 545, 590, 604, 621, 642, 654, 669):
@@ -199,6 +207,30 @@ class GravisModules(unittest.TestCase):
         for bad in ([[], []], [[(site, 2, flag + 4, 4)], []], [pages[0], [(flag+448, 2, 0, 2)]]):
             with self.assertRaises(ValueError):
                 check(image, bad)
+
+    def test_volume_callback_operands_cross_six_code_records(self):
+        public = omf.GF1_VOLUME_HANDLER
+        entry = build_c.REPLACEMENTS["src/game/music_operation_33424.asm"]
+        self.assertEqual(entry, build_c.gf1_entry(public))
+        self.assertEqual(entry["profile"], "watcom-10.5-gf1")
+        self.assertEqual(build_c.c_byte_kinds(entry).count(1), 1004)
+        self.assertEqual(qc.GF1_LAYOUT["music_operation_33424"], (10804, 1004, ()))
+        pin, fields, tail = omf.GF1_MODULES[public]
+        self.assertEqual((pin.size, len(fields), tail), (1004, 66, "lot7p_note_volume_handler_end_"))
+        self.assertEqual([(f.offset, f.symbol_addend) for f in fields if f.symbol_addend], [(556, 14)])
+        self.assertEqual([f.offset for f in fields if f.symbol == "lot7p_read_port_word_"], [141, 594])
+        self.assertEqual([f.offset for f in fields if f.symbol == "lot7p_write_port_word_"], [298, 367, 410])
+        code = level_fixture(public)
+        test_pin = omf.CodeDigest(len(code), sha256(code).hexdigest())
+        with patch.dict(omf.GF1_MODULES, {public: (test_pin, fields, tail)}):
+            shape = omf.gf1_record_shape(public, code)
+            self.assertEqual([len(data)-5 for t, data in shape if t == 0xa1], [172, 174, 174, 174, 174, 143])
+            obj = module(shape)
+            for i, field in enumerate(fields):
+                wrong = list(fields)
+                wrong[i] = replace(field, offset=field.offset + 1)
+                with self.assertRaises(ValueError):
+                    omf.extract_gf1(obj, public, tuple(wrong))
 
     def test_patch_silence_has_two_scans_and_one_critical_section(self):
         public = omf.GF1_SILENCE_PATCH

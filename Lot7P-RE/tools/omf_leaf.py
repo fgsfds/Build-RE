@@ -2496,6 +2496,7 @@ GF1_NOTE_STATUS = "lot7p_note_active_"
 GF1_WAIT_NOTE_VOICE = "lot7p_wait_note_voice_"
 GF1_STOP_NOTE = "lot7p_stop_note_"
 GF1_SUSTAIN = "lot7p_channel_sustain_"
+GF1_VOLUME_HANDLER = "lot7p_note_volume_handler_"
 GF1_NOTE_HANDLER = "lot7p_note_voice_handler_"
 GF1_FORGET_PATCH = "lot7p_forget_patch_"
 GF1_SILENCE_CHANNEL = "lot7p_silence_channel_"
@@ -2519,6 +2520,7 @@ GF1_NOTES = {
     "music_operation_32630": GF1_WAIT_NOTE_VOICE,
     "music_operation_3272c": GF1_STOP_NOTE,
     "music_operation_33300": GF1_SUSTAIN,
+    "music_operation_33424": GF1_VOLUME_HANDLER,
     "music_operation_3338c": GF1_NOTE_HANDLER,
     "music_operation_33908": GF1_FORGET_PATCH,
     "music_operation_33b68": GF1_PARAMETER,
@@ -2690,6 +2692,7 @@ GF1_HEADERS = {
     GF1_WAIT_NOTE_VOICE: ("voiceirq.h", "voiceio.h", "gf1note.h"),
     GF1_STOP_NOTE: ("voiceirq.h", "gf1note.h"),
     GF1_SUSTAIN: ("voiceirq.h", "gf1note.h"),
+    GF1_VOLUME_HANDLER: ("voiceio.h", "gf1note.h"),
     GF1_NOTE_HANDLER: ("voiceio.h", "gf1note.h"),
     GF1_FORGET_PATCH: ("gf1note.h",),
     GF1_SILENCE_CHANNEL: ("voiceirq.h", "gf1note.h"),
@@ -2767,7 +2770,7 @@ def gf1_voice_operands(*groups):
 # the selected short and shifting it right 16 bits.
 GF1_ADDENDS = {"STATE_F55AF": 19, "STATE_F5ABD": 1, "STATE_F5ABE": 2,
                "STATE_F59BA": -2, "STATE_F5B3D": 1, "STATE_F5B3E": 2,
-               "STATE_F5B46": 10, "STATE_F5B47": 11, "STATE_F5D7A": -2,
+               "STATE_F5B46": 10, "STATE_F5B47": 11, "STATE_F5B4A": 14, "STATE_F5D7A": -2,
                "STATE_34EC": 4, "STATE_36E4": 508,
                "VOICE_CALLBACK_SLOT_0": 4, "VOICE_CALLBACK_SLOT_1": 8,
                "VOICE_CALLBACK_SLOT_2": 12, "VOICE_CALLBACK_SLOT_3": 16,
@@ -2824,6 +2827,7 @@ GF1_OPERANDS = {
     "STATE_F5B3D": ("abs32", "note_channels", "music_operation_316d0"),
     "STATE_F5B3E": ("abs32", "note_channels", "music_operation_316d0"),
     "STATE_F5B46": ("abs32", "note_channels", "music_operation_316d0"),
+    "STATE_F5B4A": ("abs32", "note_channels", "music_operation_316d0"),
     "STATE_F5B47": ("abs32", "note_channels", "music_operation_316d0"),
     "STATE_F5D7A": ("abs32", "gf1_synth_volume", "music_operation_316d0"),
     "STATE_F5D7C": ("abs32", "gf1_synth_volume", "music_operation_316d0"),
@@ -3173,6 +3177,21 @@ GF1_MODULES = {
             ("VOICE_ENTER_CRITICAL", (13,)), ("MUSIC_NOTE_RECORDS", (34, 43, 54)),
             ("STATE_F5ABE", (69,)), ("STATE_F5ABC", (77,)), ("STATE_F5ABD", (86, 97)),
             ("MUSIC_OPERATION_32DD0", (109,)), ("STATE_F5DA0", (118,)), ("VOICE_LEAVE_CRITICAL", (127,))), "lot7p_channel_sustain_end_"),
+    GF1_VOLUME_HANDLER: (
+        CodeDigest(1004, "3b16e990c5434aba396413107dfd529e75d50bc02a4b98463a983c673493d08d"),
+        gf1_voice_operands(
+            ("MUSIC_CHANNELS", (15,)),
+            ("VOICE_SELECT_PORT", (43,)),
+            ("WRITE_PORT_BYTE", (51, 69, 87, 110, 128, 273, 316, 342, 385, 425,
+                                 443, 581, 644, 662, 680, 698, 716, 734, 770, 795, 901, 918, 936, 954, 977)),
+            ("VOICE_REGISTER_PORT", (64, 123, 268, 311, 337, 380, 420, 576, 639, 675, 711, 757, 896, 931)),
+            ("VOICE_DATA_PORT", (82, 105, 435, 458, 654, 690, 726, 790, 911, 946, 969)),
+            ("VOICE_IO_DELAY", (92, 448, 959)),
+            ("STATE_32E8", (136, 293, 362, 405, 589)),
+            ("READ_PORT_WORD", (141, 594)),
+            ("FUNCTION_25F7E", (298, 367, 410)),
+            ("STATE_F5B4A", (556,))),
+        "lot7p_note_volume_handler_end_"),
     GF1_NOTE_HANDLER: (
         bytes.fromhex("5589e553515289c389c1c1e10501c181c100000000f641130174718a511431c080e25f66a10000000088"
                       "511489dae80000000031c031d266a100000000e80000000031c031d266a1000000008a5114e800000000"
@@ -3790,6 +3809,7 @@ class VibratoFragment(SwitchTableFragment):
 def gf1_record_shape(symbol, candidate=None):
     cuts = {GF1_VIBRATO_TICK: (173,), GF1_CALC_VIBRATO: (173, 345),
             GF1_CALC_TREMOLO: (174,), GF1_CHANGE_VOLUME: (173, 329, 501, 673, 846, 1020),
+            GF1_VOLUME_HANDLER: (172, 346, 520, 694, 868),
             GF1_SILENCE_PATCH: (173,),
             GF1_SET_VIBRATO: (172, 346),
             GF1_PARAMETER: (176, 354, 526),

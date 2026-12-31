@@ -204,6 +204,7 @@ C_MODULES = {
     "gfscale": {"lot7p_scaled_frequency_": 0, "lot7p_scaled_frequency_end_": 120},
     "gfcalc": {"lot7p_calculate_frequency_": 0, "lot7p_calculate_frequency_end_": 64},
     "gfnstop": {"lot7p_stop_note_voice_": 0},
+    "gfvolirq": {"lot7p_note_volume_handler_": 0, "lot7p_note_volume_handler_end_": 1004},
     "gfnirq": {"lot7p_note_voice_handler_": 0, "lot7p_note_voice_handler_end_": 152},
     "gfncheck": {"lot7p_note_voice_active_": 0},
     "gfnstat": {"lot7p_note_active_": 0, "lot7p_note_active_end_": 80},
@@ -338,7 +339,7 @@ def operands(fragment, start, state, targets, code_fixups=None):
                        "_lot7p_voice_transfer": (0, 2, 4, 8, 12),
                        "_lot7p_voice_callback_words": range(0, 44, 4),
                        "_lot7p_layer_voices": (-2,), "_lot7p_note_voices": (0, 19),
-                       "_lot7p_note_status": (0, 1), "_lot7p_note_channels": (0, 1, 2, 6, 10, 11),
+                       "_lot7p_note_status": (0, 1), "_lot7p_note_channels": (0, 1, 2, 6, 10, 11, 14),
                        "_lot7p_gf1_scale_table": (0, 4, 508), "_lot7p_gf1_synth_volume": (-2, 0)}
             # 9.5b normalizes the patch, initializer and installer addends
             # into bindings. The 10.5 objects keep them in the code.

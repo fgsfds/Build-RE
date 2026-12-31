@@ -124,6 +124,7 @@ UNITS = {
         "gfwave": "gf1_update_waveform", "gffreq": "update_frequency",
         "gfrate": "set_voice_frequency", "gfhalt": "stop_voice",
         "gfvcalc": "calculate_vibrato", "gfchange": "change_voice_volume",
+        "gfvolirq": "note_volume_handler",
         "gfcalc": "calculate_frequency", "gfnstop": "stop_note_voice", "gfnirq": "note_voice_handler",
     }),
     "w105-gf1-loop": ("-5r -mf -s -of+ -ot -or", {

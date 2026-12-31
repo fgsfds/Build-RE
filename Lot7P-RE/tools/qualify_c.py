@@ -875,6 +875,7 @@ GF1_LAYOUT = {
     "music_operation_32630": (7232, 252, ("music_operation_3272c", 7484, 124, 95)),
     "music_operation_3272c": (7484, 124, ()),
     "music_operation_33300": (10512, 140, ("music_operation_33b68", 12664, 682, 545, 590)),
+    "music_operation_33424": (10804, 1004, ()),
     "music_operation_3338c": (10652, 152, ()),
     "music_operation_33908": (12056, 56, ("music_operation_31654", 3172, 112, 88)),
     "music_operation_3395c": (12140, 164, ("music_operation_33b68", 12664, 682, 475, 654)),
@@ -1590,7 +1591,8 @@ def gf1_note_fields(blob, pages, layout, data_at, key, manifest, image, placed, 
                            ("STATE_F5B3C", channels), ("STATE_F5B3D", channels + 1),
                            ("STATE_F5B3E", channels + 2), ("STATE_F5B46", channels + 10),
                            ("STATE_F5D7A", levels - 2),
-                           ("STATE_F5B47", channels + 11), ("STATE_F5D7C", levels),
+                           ("STATE_F5B47", channels + 11), ("STATE_F5B4A", channels + 14),
+                           ("STATE_F5D7C", levels),
                            ("STATE_F5D80", levels + 4), ("STATE_F5DA0", depth - 4)):
         if define in used:
             state(define, target, 4)
@@ -1601,7 +1603,7 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     from omf_leaf import (CodeDigest, GF1_NOTES, GF1_NOTE_INIT, GF1_NOTE_STATUS, GF1_BEND, GF1_MIDI_BEND, GF1_PARAMETER,
                           GF1_STOP_NOTE_VOICE,
                           GF1_CHANGE_VOLUME, GF1_CALC_TREMOLO, GF1_VIBRATO_TICK, GF1_CALC_VIBRATO, VibratoFragment,
-                          GF1_WAIT_NOTE_VOICE, GF1_STOP_NOTE, GF1_NOTE_HANDLER,
+                          GF1_WAIT_NOTE_VOICE, GF1_STOP_NOTE, GF1_NOTE_HANDLER, GF1_VOLUME_HANDLER,
                           GF1_PUBLICS, GF1_MODULES, GF1_DETECT, GF1_CONTROL, GF1_STOP, GF1_REQUEST, GF1_REFILL,
                           GF1_APPLY_VOLUME, GF1_TIMERS, GF1_WAVE, GF1_VOICE_INIT, GF1_UNLOAD_PATCH,
                           GF1_PIC, GF1_CONFIG, GF1_DMA_STOP, INTEGER_WRAPPER_SIGNED_OFFSET,
@@ -1643,6 +1645,10 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
         installer = placed("music_operation_3208c", 5788, 28)
         gf1_note_callback(blob, pages, data_at, installer + 10, b"\xb8", start + 16,
                           placed("runtime_platform_37184", 26516, 196))
+    elif public == GF1_VOLUME_HANDLER:
+        init = placed("music_operation_316d0", 3296, 216)
+        gf1_note_callback(blob, pages, data_at, init + 173, b"\xb8", start,
+                          placed("voice_support_3564c", 19548, 56))
     elif public == GF1_NOTE_HANDLER:
         init = placed("music_operation_316d0", 3296, 216)
         gf1_note_callback(blob, pages, data_at, init + 187, b"\xb8", start,
