@@ -58,6 +58,7 @@ LINKED = (
     ('Runtime state and initialization', 38, 3),
     ('Signed division and software conversions', 56 + 60 + 72 + 43 + 17 + 86 + 14, 0),
     ('Player movement, interaction and weapon input', 1387 + 1186 + 441, 101 + 83 + 40),
+    ('Horizontal movement, collision, turn and look', 78 + 3 + 64 + 449 + 15 + 121 + 165 + 200, 65 + 11),
 )
 ARCHIVED = ()
 
@@ -158,7 +159,10 @@ def trial_details(total):
         'for boards 3 and 4 are excluded.',
         'The player trial links vertical movement and pose, interaction and weapon',
         'input. Its three bodies cover 3,014 consecutive demo bytes and 224 sites.',
-        'The tally excludes the private stack frames, test bridge and callbacks.',
+        'A second link adds 1,095 bytes and 76 sites from the start of the routine.',
+        'Together the links cover 4,109 of 4,166 bytes. The 57 remaining bytes',
+        'include the original prologue and two runs with different stack layouts.',
+        'The tally excludes private stack frames, test bridges and service traps.',
         'The startup link builds 86 of 87 runtime members from source. Adding',
         'WCC386 9.5b for `strcat` builds all 87 and lets WLINK disable default',
         'libraries. Both versions reproduce the 10.0a control. The file and',

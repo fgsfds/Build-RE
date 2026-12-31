@@ -1325,9 +1325,10 @@ also requires an exact match with archive member 337 after linking.
 
 ## Linked player phases
 
-The `players` target links three consecutive bodies from the player
+The `players` target creates two DOS/4G executables. The first,
+`players.exe`, links three consecutive bodies from the player
 motion routine, plus the real random number and absolute value helpers.
-Both builds use WCC386 and WASM 10.5. The [response](players.rsp) disables
+Both links use WCC386 and WASM 10.5. The [first response](players.rsp) disables
 default libraries and resolves `absolute_long_` to `labs_`. DOS enters
 the [exit stub](strstart.asm). Run the player code only through the
 [isolated CPU cases](player_cases.py).
@@ -1355,9 +1356,31 @@ order of all 226 native loader writes. Both links place the same 3,126
 CODE bytes. The 10.0 linker orders 213 records differently from a sort
 by address.
 
+The second executable, [motion.exe](motion.rsp), tests the first 1,152
+bytes of the same player routine. Its [bridge](walkhost.asm) calls the
+four [movement functions](../../src/fate/player_motion.c) and the
+[keyboard turn](../../src/fate/player_turn.c). The deferred path skips
+keyboard movement and restores the Z pointer before collision. A negative
+status takes the shared return after the mouse angle update.
+
+| Object | Demo start | Linked object offset | Credited bytes | LE sites |
+| --- | ---: | ---: | ---: | ---: |
+| Movement, collision and look | `0x2b3f6` | `0x005b` | 895 | 65 |
+| Keyboard turn | `0x2b700` | `0x0414` | 200 | 11 |
+
+The [movement checker](check_motion.py) verifies the order and targets of
+all 81 loader writes, including five in private code. It compares eight
+[exact ranges](../../tools/player_move_layout.py) with the demo, allowing
+only the checked operands to change. The 57 excluded demo bytes contain
+the shared prologue and stack operations around the deferred and collision
+paths. The check runs 146 cases through the linked bridge and the original
+routine. It compares player state, the saved buttons, stack cleanup and
+arguments to the four intercepted movement services. DOS starts at the
+same exit stub as the first executable.
+
 Use the checkout's Python dependencies including Unicorn. Supply two
 clean stages for each linker. The optional `--controls` directory holds
-the five C objects from exact reconstruction.
+the seven C objects from exact reconstruction.
 
 ```powershell
 $a = .\experiments\conventional\build.ps1 -Watcom $watcom -Target players
@@ -1368,7 +1391,7 @@ $d = .\experiments\conventional\build.ps1 -Watcom $watcom -Target players -Watco
 python experiments/conventional/check_players.py $c $rekit --repeat $d --reference work/reference.exe --controls work/exact
 ```
 
-The 64 cases cover all 16 player indices and reach 456 distinct
+The 64 `players.exe` cases cover all 16 player indices and reach 456 distinct
 instructions in the credited bodies. They compare instruction paths,
 service calls and resulting state with the original under the same
 synthetic inputs. The two helpers execute. The other nine services are

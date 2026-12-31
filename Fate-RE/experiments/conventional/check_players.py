@@ -1,4 +1,4 @@
-"""Verify three player phases in the demo and in a library-free DOS/4G link."""
+"""Verify the player routine across two library-free DOS/4G links."""
 import argparse
 from hashlib import sha256
 import json
@@ -211,6 +211,15 @@ def main():
         require((cfg.stage / obj).read_bytes() == (cfg.repeat / obj).read_bytes(), f'Changed object {obj}')
     from player_cases import check
     result['cpu'] = check(cfg.reference, inputs)
+    import check_motion
+    motion, frame = check_motion.verify(cfg.stage, cfg.rekit, cfg.reference, cfg.controls)
+    require(check_motion.verify(cfg.repeat, cfg.rekit, cfg.reference, cfg.controls) == (motion, frame),
+            'Changed repeated movement link')
+    for name in check_motion.OBJECTS:
+        obj = name + '.obj'
+        require((cfg.stage / obj).read_bytes() == (cfg.repeat / obj).read_bytes(), f'Changed object {obj}')
+    require(motion['linker'] == result['linker'], 'Mixed linker versions')
+    result['motion'] = dict(motion, cpu=check_motion.check(cfg.reference, frame))
     print(json.dumps(result, indent=2))
 
 

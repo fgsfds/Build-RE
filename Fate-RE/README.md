@@ -15,7 +15,7 @@ AI performed the entire restoration. The original game and engine are the work o
 | Restored C | **91.261%** | `█████████████████████▉░░` |
 | ASM to reconstruct | **0.016%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 | ASM to keep | **7.425%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **90.937%** | `█████████████████████▉░░` |
+| WMAKE / WLINK | **91.202%** | `█████████████████████▉░░` |
 | Precompiled libraries | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <details>
@@ -73,13 +73,13 @@ Precompiled libraries supply 0 CODE bytes (0%).
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built 377,062 distinct CODE bytes (90.937%).
-WLINK placed 377,062 of those bytes (90.937% of demo CODE)
+WMAKE built 378,157 distinct CODE bytes (91.202%).
+WLINK placed 378,157 of those bytes (91.202% of demo CODE)
 in isolated DOS/4G executables with native LE relocations.
 The table counts each demo byte once, even when several trials use it.
 
-The linked ranges contain **20,456 of 22,549 unique LE relocation
-sites in demo CODE (90.718%)**. This measures the
+The linked ranges contain **20,532 of 22,549 unique LE relocation
+sites in demo CODE (91.055%)**. This measures the
 subsystems tested with WLINK. The full executable still uses Python to
 place the objects and emit all 23,359 LE records. Cross-page records
 count once per site. The 801 sites outside CODE are excluded.
@@ -128,6 +128,7 @@ count once per site. The 801 sites outside CODE are excluded.
 | Runtime state and initialization | WLINK | 38 | 3 |
 | Signed division and software conversions | WLINK | 348 | 0 |
 | Player movement, interaction and weapon input | WLINK | 3,014 | 224 |
+| Horizontal movement, collision, turn and look | WLINK | 1,095 | 76 |
 
 Each demo byte counts once. The three interpolation link orders use the same
 objects. The slope, collision and geometry trials reuse the 823-byte
@@ -164,7 +165,10 @@ the identical abs and labs bodies by their call targets. Temporary callbacks
 for boards 3 and 4 are excluded.
 The player trial links vertical movement and pose, interaction and weapon
 input. Its three bodies cover 3,014 consecutive demo bytes and 224 sites.
-The tally excludes the private stack frames, test bridge and callbacks.
+A second link adds 1,095 bytes and 76 sites from the start of the routine.
+Together the links cover 4,109 of 4,166 bytes. The 57 remaining bytes
+include the original prologue and two runs with different stack layouts.
+The tally excludes private stack frames, test bridges and service traps.
 The startup link builds 86 of 87 runtime members from source. Adding
 WCC386 9.5b for `strcat` builds all 87 and lets WLINK disable default
 libraries. Both versions reproduce the 10.0a control. The file and

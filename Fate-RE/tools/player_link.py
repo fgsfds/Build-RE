@@ -39,3 +39,17 @@ def check_bridge(code, entry, targets):
     for at, target in zip((6, 18, 26), targets, strict=True):
         if entry + at + 4 + unpack_from('<i', body, at)[0] != target:
             raise ValueError('Wrong player call')
+
+
+def check_walk_frame(body, targets):
+    """Check both stack paths, the early return and the four service boundaries."""
+    if (len(body) != 91 or body[:10] != bytes.fromhex('53 51 52 56 57 55 83 ec 14 e8') or
+            body[14:18] != bytes.fromhex('83 ec 04 e8') or
+            body[22:42] != bytes.fromhex('eb 11 8b 04 24 89 44 24 10 0f bf c6 89 44 24 08 83 c4 04 e8') or
+            body[46:50] != bytes.fromhex('83 c4 0c e8') or body[54:58] != bytes.fromhex('83 ec 18 e8') or
+            body[62:77] != bytes.fromhex('eb 03 83 c4 04 83 c4 18 5d 5f 5e 5a 59 5b c3') or
+            body[77:] != bytes.fromhex('cc c2 18 00 cc c2 10 00 cc c2 18 00 cc c3')):
+        raise ValueError('Changed walk frame or service boundary')
+    for at, target in zip((10, 18, 42, 50, 58), targets, strict=True):
+        if at + 4 + unpack_from('<i', body, at)[0] != target:
+            raise ValueError('Wrong walk frame call')

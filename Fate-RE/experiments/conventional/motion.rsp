@@ -1,0 +1,6 @@
+system dos4g
+name motion.exe
+option verbose
+option map=motion.map
+option nodefaultlibs
+file walkhost.obj,pmotion.obj,pturn.obj,strstart.obj

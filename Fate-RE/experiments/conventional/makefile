@@ -204,7 +204,14 @@ startup.exe : .SYMBOLIC
 !ifdef PLAYLINK
 # Call the three player continuations with a common frame. As with the
 # numeric trial, the DOS entry exits without invoking the test code.
-players : players.exe .SYMBOLIC
+players : players.exe motion.exe .SYMBOLIC
+
+pmotion.obj : pmotion.c plgeom.h
+pturn.obj : pturn.c
+walkhost.obj : walkhost.asm
+
+motion.exe : walkhost.obj pmotion.obj pturn.obj strstart.obj motion.rsp
+    $(LD) @motion.rsp
 
 pvpose.obj : pvpose.c plgeom.h
     $(CC) pvpose.c /3r /s /or /bt=dos /fo=$@

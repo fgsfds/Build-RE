@@ -5,7 +5,7 @@ import unittest
 import bind_player_activation_sections as use
 import bind_player_vertical_pose as pose
 import bind_player_weapon_sections as weapon
-from player_link import check_bridge, check_storage
+from player_link import check_bridge, check_storage, check_walk_frame
 
 
 class PlayerLink(unittest.TestCase):
@@ -47,3 +47,21 @@ class PlayerLink(unittest.TestCase):
             bad[i] ^= 1
             with self.assertRaises(ValueError, msg=i):
                 check_bridge(bad, entry, targets)
+
+    def test_walk_calls_deferred_path_tail_and_traps(self):
+        raw = bytearray.fromhex(
+            '53 51 52 56 57 55 83 ec 14 e8 00000000 83 ec 04 e8 00000000 eb 11 '
+            '8b 04 24 89 44 24 10 0f bf c6 89 44 24 08 83 c4 04 e8 00000000 '
+            '83 c4 0c e8 00000000 83 ec 18 e8 00000000 eb 03 83 c4 04 83 c4 18 '
+            '5d 5f 5e 5a 59 5b c3 cc c2 18 00 cc c2 10 00 cc c2 18 00 cc c3')
+        targets = (91, 267, 717, 1044, 878)
+        for at, target in zip((10, 18, 42, 50, 58), targets, strict=True):
+            pack_into('<i', raw, at, target - (at + 4))
+        check_walk_frame(raw, targets)
+        for i in range(len(raw)):
+            altered = raw.copy()
+            altered[i] ^= 1
+            with self.subTest(offset=i), self.assertRaises(ValueError):
+                check_walk_frame(altered, targets)
+        with self.assertRaises(ValueError):
+            check_walk_frame(raw, targets[:-1])

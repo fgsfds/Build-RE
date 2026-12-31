@@ -612,8 +612,13 @@ if ($Target -in 'slopes', 'geometry') {
     }
 }
 if ($Target -eq 'players') {
-    $orderedUnits = 'pvpose', 'pactiv', 'pweap', 'krand', 'labs', 'plframe', 'plworld', 'strstart'
+    $orderedUnits = 'pvpose', 'pactiv', 'pweap', 'krand', 'labs', 'plframe', 'plworld', 'strstart',
+                    'pmotion', 'pturn', 'walkhost'
     $sources = @{
+        'src/fate/player_motion.c' = 'pmotion.c'
+        'src/fate/player_turn.c' = 'pturn.c'
+        'experiments/conventional/walkhost.asm' = 'walkhost.asm'
+        'experiments/conventional/motion.rsp' = 'motion.rsp'
         'src/fate/player_vertical_pose.c' = 'pvpose.c'
         'src/fate/player_activation_motion.c' = 'pactiv.c'
         'src/fate/player_weapon_tail.c' = 'pweap.c'
@@ -1713,6 +1718,7 @@ $required = switch ($Target) {
     'walls'   { 'walls.lib', 'wallunit.obj' }
     { $_ -in 'scripts', 'streams', 'strings', 'numeric', 'players' } {
         "$Target.exe", "$Target.map"
+        if ($Target -eq 'players') { 'motion.exe', 'motion.map' }
         foreach ($unit in $orderedUnits) { "$unit.obj" }
     }
     'paths'   { 'paths.exe', 'paths.map', 'paths.lib', 'pathhost.obj', 'brdpath.obj', 'navdata.obj',
