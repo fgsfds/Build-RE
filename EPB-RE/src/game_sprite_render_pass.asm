@@ -1,6 +1,19 @@
-; Prepare temporary sprite records for rendering.
+; GAME.C animatesprites, with weapon and actor dispatch tables.
+; PART=0 assembles the original pass. PART=1 joins its two tables
+; and any leading alignment. PART=2 selects the trailing alignment.
 bits 32
 org START_ADDRESS
+
+%ifndef PART
+%define PART 0
+%endif
+%if PART = 1
+%include "game_sprite_render_table.asm"
+%if GAME_UPDATE
+%include "game_sprite_render_alignment.asm"
+%endif
+%endif
+%if PART != 2
 
     push esi
     push edi
@@ -124,7 +137,7 @@ loc_01bd:
     sar eax, 8
     and eax, 7
     mov edx, eax
-    db 0x66, 0x3d, 0x04, 0x00    ; cmp ax, 4
+    cmp ax, strict word 4
     jle short loc_01f4
     mov eax, 8
     mov bh, byte [ecx + 0xc]
@@ -338,7 +351,7 @@ loc_04f0:
     je short loc_054d
     jmp short loc_055a
 loc_0508:
-    db 0x66, 0x3d, 0x01, 0x00    ; cmp ax, 1
+    cmp ax, strict word 1
     jne short loc_055a
     cmp word [ecx + 0x26], 0x1b
     jne short loc_053b
@@ -649,7 +662,7 @@ loc_0999:
     je near loc_13e0
     jmp near loc_07d5
 loc_09b4:
-    db 0x66, 0x3d, 0x64, 0x00    ; cmp ax, 0x64
+    cmp ax, strict word 0x64
     jb short loc_09df
     jbe near loc_0bdb
     cmp ax, 0x1f3
@@ -659,7 +672,7 @@ loc_09b4:
     je near loc_0c07
     jmp near loc_07d5
 loc_09df:
-    db 0x66, 0x3d, 0x2e, 0x00    ; cmp ax, 0x2e
+    cmp ax, strict word 0x2e
     je near loc_0be7
     jmp near loc_07d5
 loc_09ee:
@@ -856,7 +869,7 @@ loc_0c99:
     sar edx, 0x1f
     idiv ebx
     mov edx, eax
-    db 0x66, 0x3d, 0x06, 0x00    ; cmp ax, 6
+    cmp ax, strict word 6
     jle short loc_0ce8
     mov eax, 0xc
     mov bh, byte [ecx + 0xc]
@@ -1048,9 +1061,9 @@ loc_0f6d:
     mov ax, word [nosplit eax*2 + LINK_ADDRESS_57]
     dec eax
 %if GAME_UPDATE
-    db 0x66, 0x3d, 0x07, 0x00    ; cmp ax, 7
+    cmp ax, strict word 7
 %else
-    db 0x66, 0x3d, 0x04, 0x00    ; cmp ax, 4
+    cmp ax, strict word 4
 %endif
     ja short loc_0ff2
     and eax, 0xffff
@@ -1120,7 +1133,7 @@ loc_1094:
     sar eax, 8
     and eax, 7
     mov edx, eax
-    db 0x66, 0x3d, 0x04, 0x00    ; cmp ax, 4
+    cmp ax, strict word 4
     jle short loc_10d8
     mov eax, 8
     mov bh, byte [ecx + 0xc]
@@ -1210,7 +1223,7 @@ loc_11c4:
     add eax, ebx
     mov ax, word [eax*8 + LINK_ADDRESS_69]
     and ah, 7
-    db 0x66, 0x3d, 0x01, 0x00    ; cmp ax, 1
+    cmp ax, strict word 1
     je short loc_1275
     movsx edx, word [edx + LINK_ADDRESS_33]
     lea eax, [edx*8]
@@ -1355,7 +1368,7 @@ loc_13e0:
     sar eax, 7
     and eax, 7
     mov edx, eax
-    db 0x66, 0x3d, 0x03, 0x00    ; cmp ax, 3
+    cmp ax, strict word 3
     jle near loc_1522
     or byte [ecx + 0xc], 4
     mov eax, 7
@@ -1402,7 +1415,7 @@ loc_13e0:
     sar edx, 0x1f
     idiv dword [esp + 4]
     mov edx, eax
-    db 0x66, 0x3d, 0x06, 0x00    ; cmp ax, 6
+    cmp ax, strict word 6
     jle short loc_1522
     mov eax, 0xc
     sub eax, edx
@@ -1504,12 +1517,12 @@ loc_1638:
     add eax, ebx
     mov ax, word [eax*8 + LINK_ADDRESS_69]
     xor ah, ah
-    db 0x66, 0x3d, 0x02, 0x00    ; cmp ax, 2
+    cmp ax, strict word 2
     jg short loc_1693
     mov ax, word [esi + 0x1a]
-    db 0x66, 0x3d, 0x04, 0x00    ; cmp ax, 4
+    cmp ax, strict word 4
     je short loc_1693
-    db 0x66, 0x3d, 0x05, 0x00    ; cmp ax, 5
+    cmp ax, strict word 5
     je short loc_1693
     mov ax, word [esi + 0xe]
     cmp ax, 0x758
@@ -1809,7 +1822,7 @@ loc_1af9:
     sar eax, 8
     and eax, 7
     mov edx, eax
-    db 0x66, 0x3d, 0x04, 0x00    ; cmp ax, 4
+    cmp ax, strict word 4
     jle short loc_1b30
     mov eax, 8
     mov bl, byte [ecx + 0xc]
@@ -1854,4 +1867,7 @@ loc_1b85:
     pop edi
     pop esi
     ret
-    lea eax, [byte eax + 0]
+%endif
+%if PART != 1
+    db 0x8d, 0x40, 0x00    ; alignment: lea eax, [eax + 0]
+%endif

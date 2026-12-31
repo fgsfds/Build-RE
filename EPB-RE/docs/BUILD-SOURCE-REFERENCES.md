@@ -345,6 +345,16 @@ release independently.
   status 3 even though `se40code` recognizes it.
   The sector-effector dispatch and two inline `klabs` calls account
   for 148 table bytes and 12 retained assembly bytes per release.
+  [render.c](../src/game/render.c) adapts both passes of
+  `animatesprites` from the same Enhanced Duke `GAME.C`. Lighting and
+  marker rules precede interpolation, actor views and temporary copies.
+  EPB applies the bright projectile branch to tiles 637 and 2605.
+  The visibility flash still depends on the displayed tile being 1890.
+  The update shares weapon icons across slots 1 and 2, 5 and 6, and
+  7 and 8. Separate case assignments let Watcom reuse the same stores.
+  An unlisted positive weapon retains the copied tile. The small icon
+  uses slot 10 in retail and 13 in the update. Shadow copies alone
+  reserve the last two sorted slots. Both types of copy have status 99.
 - [overhead.c](../src/game/overhead.c) adapts `palto` and `drawoverheadmap`
   from Duke 1.3D's GPL-2.0-or-later `src/game/menues.c` (Git blob
   `1425724abe3f3ca400f97361d6b6c0c37e571876`). The two bodies also

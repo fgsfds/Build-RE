@@ -3248,6 +3248,530 @@
     }
   },
   {
+    "source": "game/render",
+    "name": "render",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_sprite_render_pass",
+        "address": 120560,
+        "section": 1,
+        "bindings": {
+          "@segment:_TEXT": [
+            1,
+            55024
+          ],
+          "_tsprite": [
+            3,
+            2280868
+          ],
+          "_sprite": [
+            3,
+            1837988
+          ],
+          "badguy_": [
+            1,
+            11232
+          ],
+          "_sector": [
+            3,
+            2327972
+          ],
+          "_marker": [
+            3,
+            956403
+          ],
+          "_lockout": [
+            3,
+            955215
+          ],
+          "_spritesortcnt": [
+            3,
+            2380968
+          ],
+          "_recstat": [
+            3,
+            956327
+          ],
+          "_totalclock": [
+            3,
+            2380972
+          ],
+          "_ps": [
+            3,
+            741120
+          ],
+          "_hittype": [
+            3,
+            322008
+          ],
+          "_actorscrptr": [
+            3,
+            700824
+          ],
+          "_screenpeek": [
+            3,
+            953542
+          ],
+          "getangle_": [
+            1,
+            349848
+          ],
+          "getincangle_": [
+            1,
+            160944
+          ],
+          "ldist_": [
+            1,
+            276128
+          ],
+          "_display_mirror": [
+            3,
+            956469
+          ],
+          "_sintable": [
+            3,
+            1802148
+          ],
+          "_camsprite": [
+            3,
+            953544
+          ],
+          "rand_": [
+            1,
+            600540
+          ],
+          "_myconnectindex": [
+            3,
+            2494998
+          ],
+          "_numplayers": [
+            3,
+            2494996
+          ],
+          "_myx": [
+            3,
+            934844
+          ],
+          "_omyx": [
+            3,
+            934852
+          ],
+          "_myy": [
+            3,
+            934840
+          ],
+          "_omyy": [
+            3,
+            934856
+          ],
+          "_myz": [
+            3,
+            934836
+          ],
+          "_omyz": [
+            3,
+            934848
+          ],
+          "_myang": [
+            3,
+            953528
+          ],
+          "_omyang": [
+            3,
+            953530
+          ],
+          "_mycursectnum": [
+            3,
+            953524
+          ],
+          "_multimode": [
+            3,
+            956383
+          ],
+          "_showweapons": [
+            3,
+            955122
+          ],
+          "memcpy_": [
+            1,
+            600592
+          ],
+          "_camerasprite": [
+            3,
+            955127
+          ],
+          "_tilesizx": [
+            3,
+            1735716
+          ],
+          "_shadows": [
+            3,
+            955179
+          ],
+          "_lastvisinc": [
+            3,
+            1035376
+          ],
+          "_restorepalette": [
+            3,
+            141127
+          ],
+          "animatesprites_": [
+            1,
+            55072
+          ]
+        },
+        "instruction_ranges": [
+          [
+            48,
+            7069
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/game/render.c": "7088f3ab9ab180d0243414c278d4f5b735397b5a8078b40cea7024e793f61123",
+            "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
+            "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23",
+            "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
+            "src/game/player.h": "89d0d441fdedd1d7575232ff7ba460e0bdeb438786f270f88f51eb0b54874b33",
+            "src/game/actabs.h": "050b9082de0ebd22716f99869b284ee5bc8cf6c04623fd2f2417633041537187",
+            "src/game/actmul.h": "b3976319710eeb5cb78bab1f667227fc2d5e0f291eb4fec31e868323ec537c95"
+          },
+          "declarations": {
+            "src/game/actabs.h:klabs": "c050c3f77bbb406d798a090b09b6c67470727c2bc57b08fd9ea3b64641e8b7b8",
+            "src/game/actmul.h:mulscale16": "2c2a48d52931a54513283673bcadcf85602fa1a8456c834dc834e4e71f25b6c7"
+          },
+          "code_sha256": "0c8da337ca278e1cfeffb21f8a217a1b932dfc4ccd36d922cc03123c6ca649e1",
+          "ranges": [
+            {
+              "offset": 1531,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 1580,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 1629,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 1754,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 1777,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 1801,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 2763,
+              "bytes": "85c07902f7d8",
+              "declaration": "src/game/actabs.h:klabs"
+            },
+            {
+              "offset": 3500,
+              "bytes": "85c07902f7d8",
+              "declaration": "src/game/actabs.h:klabs"
+            },
+            {
+              "offset": 3653,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 3687,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 3720,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 3778,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "source": "game/render",
+    "name": "renderu",
+    "flags": "/4r /s /ot /or /bt=dos /dGAME_UPDATE",
+    "targets": {
+      "update": {
+        "source": "game_sprite_render_pass",
+        "address": 121424,
+        "section": 1,
+        "bindings": {
+          "@segment:_TEXT": [
+            1,
+            55888
+          ],
+          "_tsprite": [
+            3,
+            2876596
+          ],
+          "_sprite": [
+            3,
+            2433716
+          ],
+          "badguy_": [
+            1,
+            11200
+          ],
+          "_sector": [
+            3,
+            2923700
+          ],
+          "_marker": [
+            3,
+            1204723
+          ],
+          "_lockout": [
+            3,
+            1203535
+          ],
+          "_spritesortcnt": [
+            3,
+            2976696
+          ],
+          "_recstat": [
+            3,
+            1204647
+          ],
+          "_totalclock": [
+            3,
+            2976700
+          ],
+          "_ps": [
+            3,
+            988960
+          ],
+          "_hittype": [
+            3,
+            569528
+          ],
+          "_actorscrptr": [
+            3,
+            959480
+          ],
+          "_screenpeek": [
+            3,
+            1201862
+          ],
+          "getangle_": [
+            1,
+            338776
+          ],
+          "getincangle_": [
+            1,
+            150048
+          ],
+          "ldist_": [
+            1,
+            264784
+          ],
+          "_display_mirror": [
+            3,
+            1204789
+          ],
+          "_sintable": [
+            3,
+            2397876
+          ],
+          "_camsprite": [
+            3,
+            1201864
+          ],
+          "rand_": [
+            1,
+            589632
+          ],
+          "_myconnectindex": [
+            3,
+            3090726
+          ],
+          "_numplayers": [
+            3,
+            3090724
+          ],
+          "_myx": [
+            3,
+            1183164
+          ],
+          "_omyx": [
+            3,
+            1183172
+          ],
+          "_myy": [
+            3,
+            1183160
+          ],
+          "_omyy": [
+            3,
+            1183176
+          ],
+          "_myz": [
+            3,
+            1183156
+          ],
+          "_omyz": [
+            3,
+            1183168
+          ],
+          "_myang": [
+            3,
+            1201850
+          ],
+          "_omyang": [
+            3,
+            1201842
+          ],
+          "_mycursectnum": [
+            3,
+            1201838
+          ],
+          "_multimode": [
+            3,
+            1204703
+          ],
+          "_showweapons": [
+            3,
+            1203442
+          ],
+          "memcpy_": [
+            1,
+            589684
+          ],
+          "_camerasprite": [
+            3,
+            1203447
+          ],
+          "_tilesizx": [
+            3,
+            2331444
+          ],
+          "_shadows": [
+            3,
+            1203499
+          ],
+          "_lastvisinc": [
+            3,
+            1382944
+          ],
+          "_restorepalette": [
+            3,
+            190919
+          ],
+          "animatesprites_": [
+            1,
+            55952
+          ]
+        },
+        "instruction_ranges": [
+          [
+            64,
+            7069
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/game/render.c": "7088f3ab9ab180d0243414c278d4f5b735397b5a8078b40cea7024e793f61123",
+            "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
+            "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23",
+            "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
+            "src/game/player.h": "89d0d441fdedd1d7575232ff7ba460e0bdeb438786f270f88f51eb0b54874b33",
+            "src/game/actabs.h": "050b9082de0ebd22716f99869b284ee5bc8cf6c04623fd2f2417633041537187",
+            "src/game/actmul.h": "b3976319710eeb5cb78bab1f667227fc2d5e0f291eb4fec31e868323ec537c95"
+          },
+          "declarations": {
+            "src/game/actabs.h:klabs": "c050c3f77bbb406d798a090b09b6c67470727c2bc57b08fd9ea3b64641e8b7b8",
+            "src/game/actmul.h:mulscale16": "2c2a48d52931a54513283673bcadcf85602fa1a8456c834dc834e4e71f25b6c7"
+          },
+          "code_sha256": "913086e6a0a4a09e02bc064d6c23e088a6cc57e9c119873770659ae49e27b6aa",
+          "ranges": [
+            {
+              "offset": 1547,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 1596,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 1645,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 1770,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 1793,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 1817,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 2779,
+              "bytes": "85c07902f7d8",
+              "declaration": "src/game/actabs.h:klabs"
+            },
+            {
+              "offset": 3516,
+              "bytes": "85c07902f7d8",
+              "declaration": "src/game/actabs.h:klabs"
+            },
+            {
+              "offset": 3669,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 3703,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 3736,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 3794,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
     "source": "game/frame",
     "name": "frame",
     "flags": "/4r /s /ot /or /bt=dos",

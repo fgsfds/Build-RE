@@ -112,7 +112,7 @@ For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu spawn player playeru overlays overlayu premap premapu prelevel prelevu entry entryu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu spawn render renderu player playeru overlays overlayu premap premapu prelevel prelevu entry entryu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_weapons.py --dependencies work/analysis-deps --build work/actprobe
@@ -122,6 +122,7 @@ python -B tools/check_frame.py --dependencies work/analysis-deps --build work/ac
 python -B tools/check_rooms.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_create.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_spawn.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_render.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_player.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_overlays.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_premap.py --dependencies work/analysis-deps --build work/actprobe
@@ -222,6 +223,20 @@ It includes a 148-byte table, 12 bytes of leading alignment and two
 six-byte Build helpers. Another two alignment bytes follow the object.
 The table was already excluded. Correcting the alignment reduces the
 measured instruction count by 14 bytes per release.
+
+The [temporary sprite check](../tools/check_render.py) runs 116
+`animatesprites` calls per release. It covers all weapon and actor
+dispatch slots, out-of-range defaults, interpolation, owner effects,
+mirror and camera state, icon and shadow order, and the 1,022-sprite
+shadow cutoff. It uses synthetic records and checked calls without art,
+a renderer or gameplay. The [boundary test](../tools/tests/test_render.py)
+checks five callers and all 15 outgoing calls per release. Retail has
+204 loader sites and the update has 207. The 7,069 instruction bytes
+include two `klabs` and ten `mulscale16` sites, leaving 6,997 C bytes per
+release. The two tables occupy 48 retail and 60 update bytes already
+excluded from code. The update also has four alignment bytes before
+entry. Three alignment bytes follow both functions. Excluding alignment
+reduces the code denominator by three retail and seven update bytes.
 
 The [palette and map check](../tools/check_overhead.py) runs both
 functions directly and from `displayrest`. It supplies simulated VGA
