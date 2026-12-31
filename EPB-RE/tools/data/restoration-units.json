@@ -2739,6 +2739,515 @@
     }
   },
   {
+    "source": "game/spawn",
+    "name": "spawn",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_sprite_initialization",
+        "address": 103040,
+        "section": 1,
+        "bindings": {
+          "@segment:_TEXT": [
+            1,
+            37504
+          ],
+          "_sprite": [
+            3,
+            1837988
+          ],
+          "EGS_": [
+            1,
+            36720
+          ],
+          "_hittype": [
+            3,
+            322008
+          ],
+          "_sector": [
+            3,
+            2327972
+          ],
+          "wallswitchcheck_": [
+            1,
+            37344
+          ],
+          "_multimode": [
+            3,
+            956383
+          ],
+          "_coop": [
+            3,
+            955207
+          ],
+          "changespritestat_": [
+            1,
+            372030
+          ],
+          "_impact_damage": [
+            3,
+            946236
+          ],
+          "_actorscrptr": [
+            3,
+            700824
+          ],
+          "_player_skill": [
+            3,
+            956387
+          ],
+          "_actortype": [
+            3,
+            612824
+          ],
+          "_monsters_off": [
+            3,
+            956331
+          ],
+          "makeitfall_": [
+            1,
+            161648
+          ],
+          "_myconnectindex": [
+            3,
+            2494998
+          ],
+          "_ps": [
+            3,
+            741120
+          ],
+          "setsprite_": [
+            1,
+            370726
+          ],
+          "krand_": [
+            1,
+            395167
+          ],
+          "getceilzofslope_": [
+            1,
+            422593
+          ],
+          "getflorzofslope_": [
+            1,
+            422815
+          ],
+          "badguy_": [
+            1,
+            11232
+          ],
+          "ssp_": [
+            1,
+            100160
+          ],
+          "_lasermode": [
+            3,
+            956459
+          ],
+          "updatesector_": [
+            1,
+            387479
+          ],
+          "insertspriteq_": [
+            1,
+            100256
+          ],
+          "_sintable": [
+            3,
+            1802148
+          ],
+          "_tempwallptr": [
+            3,
+            140636
+          ],
+          "_msx": [
+            3,
+            926464
+          ],
+          "_msy": [
+            3,
+            918272
+          ],
+          "_headspritestat": [
+            3,
+            2380994
+          ],
+          "_nextspritestat": [
+            3,
+            1767332
+          ],
+          "_connecthead": [
+            3,
+            2494992
+          ],
+          "getangle_": [
+            1,
+            349848
+          ],
+          "check_fta_sounds_": [
+            1,
+            10928
+          ],
+          "getglobalz_": [
+            1,
+            161136
+          ],
+          "_camerashitable": [
+            3,
+            956460
+          ],
+          "setinterpolation_": [
+            1,
+            95184
+          ],
+          "_recstat": [
+            3,
+            956327
+          ],
+          "_wall": [
+            3,
+            2018724
+          ],
+          "nextsectorneighborz_": [
+            1,
+            372101
+          ],
+          "_numplayers": [
+            3,
+            2494996
+          ],
+          "FindDistance2D_": [
+            1,
+            582912
+          ],
+          "labs_": [
+            1,
+            600527
+          ],
+          "_lonely_effector": [
+            3,
+            708
+          ],
+          "_tempbuf": [
+            3,
+            770208
+          ],
+          "sprintf_": [
+            1,
+            599993
+          ],
+          "gameexit_": [
+            1,
+            24624
+          ],
+          "_moving_overflow": [
+            3,
+            764
+          ],
+          "_missing_subway": [
+            3,
+            804
+          ],
+          "callsound_": [
+            1,
+            274976
+          ],
+          "setsectinterpolate_": [
+            1,
+            101408
+          ],
+          "spawn_": [
+            1,
+            37664
+          ]
+        },
+        "instruction_ranges": [
+          [
+            160,
+            17358
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/game/spawn.c": "108b15bec55cd7b6c9a1138937db717fb2ea4adb3af067187ed79677fc3d17a4",
+            "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
+            "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23",
+            "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
+            "src/game/player.h": "89d0d441fdedd1d7575232ff7ba460e0bdeb438786f270f88f51eb0b54874b33",
+            "src/game/actabs.h": "050b9082de0ebd22716f99869b284ee5bc8cf6c04623fd2f2417633041537187"
+          },
+          "declarations": {
+            "src/game/actabs.h:klabs": "c050c3f77bbb406d798a090b09b6c67470727c2bc57b08fd9ea3b64641e8b7b8"
+          },
+          "code_sha256": "18aba808ac2df2fc75932f515bf0a75fd002f55a90580cde5ce158145ea126df",
+          "ranges": [
+            {
+              "offset": 13350,
+              "bytes": "85c07902f7d8",
+              "declaration": "src/game/actabs.h:klabs"
+            },
+            {
+              "offset": 13387,
+              "bytes": "85c07902f7d8",
+              "declaration": "src/game/actabs.h:klabs"
+            }
+          ]
+        }
+      },
+      "update": {
+        "source": "game_sprite_initialization",
+        "address": 103904,
+        "section": 1,
+        "bindings": {
+          "@segment:_TEXT": [
+            1,
+            38368
+          ],
+          "_sprite": [
+            3,
+            2433716
+          ],
+          "EGS_": [
+            1,
+            37584
+          ],
+          "_hittype": [
+            3,
+            569528
+          ],
+          "_sector": [
+            3,
+            2923700
+          ],
+          "wallswitchcheck_": [
+            1,
+            38208
+          ],
+          "_multimode": [
+            3,
+            1204703
+          ],
+          "_coop": [
+            3,
+            1203527
+          ],
+          "changespritestat_": [
+            1,
+            360958
+          ],
+          "_impact_damage": [
+            3,
+            1194568
+          ],
+          "_actorscrptr": [
+            3,
+            959480
+          ],
+          "_player_skill": [
+            3,
+            1204707
+          ],
+          "_actortype": [
+            3,
+            860664
+          ],
+          "_monsters_off": [
+            3,
+            1204651
+          ],
+          "makeitfall_": [
+            1,
+            150752
+          ],
+          "_myconnectindex": [
+            3,
+            3090726
+          ],
+          "_ps": [
+            3,
+            988960
+          ],
+          "setsprite_": [
+            1,
+            359654
+          ],
+          "krand_": [
+            1,
+            384095
+          ],
+          "getceilzofslope_": [
+            1,
+            411521
+          ],
+          "getflorzofslope_": [
+            1,
+            411743
+          ],
+          "badguy_": [
+            1,
+            11200
+          ],
+          "ssp_": [
+            1,
+            101136
+          ],
+          "_lasermode": [
+            3,
+            1204773
+          ],
+          "updatesector_": [
+            1,
+            376407
+          ],
+          "insertspriteq_": [
+            1,
+            101232
+          ],
+          "_sintable": [
+            3,
+            2397876
+          ],
+          "_tempwallptr": [
+            3,
+            190428
+          ],
+          "_msx": [
+            3,
+            1174784
+          ],
+          "_msy": [
+            3,
+            1166592
+          ],
+          "_headspritestat": [
+            3,
+            2976722
+          ],
+          "_nextspritestat": [
+            3,
+            2363060
+          ],
+          "_connecthead": [
+            3,
+            3090720
+          ],
+          "getangle_": [
+            1,
+            338776
+          ],
+          "check_fta_sounds_": [
+            1,
+            10928
+          ],
+          "getglobalz_": [
+            1,
+            150240
+          ],
+          "_camerashitable": [
+            3,
+            1204776
+          ],
+          "setinterpolation_": [
+            1,
+            96128
+          ],
+          "_recstat": [
+            3,
+            1204647
+          ],
+          "_wall": [
+            3,
+            2614452
+          ],
+          "nextsectorneighborz_": [
+            1,
+            361029
+          ],
+          "_numplayers": [
+            3,
+            3090724
+          ],
+          "FindDistance2D_": [
+            1,
+            571840
+          ],
+          "labs_": [
+            1,
+            589619
+          ],
+          "_lonely_effector": [
+            3,
+            704
+          ],
+          "_tempbuf": [
+            3,
+            1018048
+          ],
+          "sprintf_": [
+            1,
+            588921
+          ],
+          "gameexit_": [
+            1,
+            24560
+          ],
+          "_moving_overflow": [
+            3,
+            760
+          ],
+          "_missing_subway": [
+            3,
+            800
+          ],
+          "callsound_": [
+            1,
+            263632
+          ],
+          "setsectinterpolate_": [
+            1,
+            102384
+          ],
+          "spawn_": [
+            1,
+            38528
+          ]
+        },
+        "instruction_ranges": [
+          [
+            160,
+            17358
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/game/spawn.c": "108b15bec55cd7b6c9a1138937db717fb2ea4adb3af067187ed79677fc3d17a4",
+            "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
+            "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23",
+            "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
+            "src/game/player.h": "89d0d441fdedd1d7575232ff7ba460e0bdeb438786f270f88f51eb0b54874b33",
+            "src/game/actabs.h": "050b9082de0ebd22716f99869b284ee5bc8cf6c04623fd2f2417633041537187"
+          },
+          "declarations": {
+            "src/game/actabs.h:klabs": "c050c3f77bbb406d798a090b09b6c67470727c2bc57b08fd9ea3b64641e8b7b8"
+          },
+          "code_sha256": "18aba808ac2df2fc75932f515bf0a75fd002f55a90580cde5ce158145ea126df",
+          "ranges": [
+            {
+              "offset": 13350,
+              "bytes": "85c07902f7d8",
+              "declaration": "src/game/actabs.h:klabs"
+            },
+            {
+              "offset": 13387,
+              "bytes": "85c07902f7d8",
+              "declaration": "src/game/actabs.h:klabs"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
     "source": "game/frame",
     "name": "frame",
     "flags": "/4r /s /ot /or /bt=dos",

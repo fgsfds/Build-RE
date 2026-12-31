@@ -332,6 +332,19 @@ release independently.
   Allocation retains the special size for tile 17 and the different
   player dimensions in each release. The script can replace tile 17's
   initial strength. The map bit uses the sector from the new sprite.
+  [spawn.c](../src/game/spawn.c) adapts the complete `spawn` routine
+  from the same Enhanced Duke source. The inherited names describe
+  code paths. No art or game data is needed. EPB uses player tile 532.
+  Tiles 570, 572, 826 and 828 join the actor path. Tiles 3744 and 3747
+  join the pickups. Tiles 13, 569 and 571 take the default path.
+  The water-drip test guards only status 10 with a nonnegative parent
+  check. Its second test reads status 1 from the preceding sprite for
+  a map spawn. The flat DOS address preserves that behavior.
+  Moving sectors store each wall offset before checking the count.
+  Status 15 receives effectors 40, 41, 43, 44 and 45. Tag 42 goes to
+  status 3 even though `se40code` recognizes it.
+  The sector-effector dispatch and two inline `klabs` calls account
+  for 148 table bytes and 12 retained assembly bytes per release.
 - [overhead.c](../src/game/overhead.c) adapts `palto` and `drawoverheadmap`
   from Duke 1.3D's GPL-2.0-or-later `src/game/menues.c` (Git blob
   `1425724abe3f3ca400f97361d6b6c0c37e571876`). The two bodies also

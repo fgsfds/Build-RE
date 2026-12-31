@@ -1,9 +1,19 @@
-; Initialize sprite state based on tile number.
+; GAME.C spawn, including the 37 sector-effector dispatch pointers.
+; PART=0 assembles the original function block. PART=1 joins its
+; preceding table. PART=2 selects just the final alignment.
 bits 32
 org START_ADDRESS
 
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
+%ifndef PART
+%define PART 0
+%endif
+%if PART = 1
+%include "game_sprite_initialization_table.asm"
+%endif
+%if PART != 2
+
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
     push ebx
     push ecx
     push esi
@@ -1013,9 +1023,9 @@ loc_0fe7:
     jbe near loc_1ad9
     jmp near loc_04da
 loc_1010:
-    db 0x66, 0x3d, 0x2c, 0x00    ; cmp ax, 0x2c
+    cmp ax, strict word 0x2c
     jb near loc_10f3
-    db 0x66, 0x3d, 0x31, 0x00    ; cmp ax, 0x31
+    cmp ax, strict word 0x31
     jbe near loc_2c94
     cmp ax, 0xa0
     jb short loc_109a
@@ -1047,64 +1057,64 @@ loc_108b:
     je near loc_1b63
     jmp near loc_04da
 loc_109a:
-    db 0x66, 0x3d, 0x3c, 0x00    ; cmp ax, 0x3c
+    cmp ax, strict word 0x3c
     jb short loc_10d0
     jbe near loc_2d1d
-    db 0x66, 0x3d, 0x64, 0x00    ; cmp ax, 0x64
+    cmp ax, strict word 0x64
     jb short loc_10c1
     jbe near loc_2c94
     cmp ax, 0x8e
     je near loc_145a
     jmp near loc_04da
 loc_10c1:
-    db 0x66, 0x3d, 0x3d, 0x00    ; cmp ax, 0x3d
+    cmp ax, strict word 0x3d
     je near loc_2c94
     jmp near loc_04da
 loc_10d0:
-    db 0x66, 0x3d, 0x33, 0x00    ; cmp ax, 0x33
+    cmp ax, strict word 0x33
     jb near loc_04da
-    db 0x66, 0x3d, 0x39, 0x00    ; cmp ax, 0x39
+    cmp ax, strict word 0x39
     jbe near loc_2c94
-    db 0x66, 0x3d, 0x3b, 0x00    ; cmp ax, 0x3b
+    cmp ax, strict word 0x3b
     je near loc_2c94
     jmp near loc_04da
 loc_10f3:
-    db 0x66, 0x3d, 0x08, 0x00    ; cmp ax, 8
+    cmp ax, strict word 8
     jb short loc_1158
     jbe near loc_27ef
-    db 0x66, 0x3d, 0x1a, 0x00    ; cmp ax, 0x1a
+    cmp ax, strict word 0x1a
     jb short loc_113f
     jbe near loc_2b40
-    db 0x66, 0x3d, 0x25, 0x00    ; cmp ax, 0x25
+    cmp ax, strict word 0x25
     jb short loc_1130
     jbe near loc_2c94
-    db 0x66, 0x3d, 0x28, 0x00    ; cmp ax, 0x28
+    cmp ax, strict word 0x28
     jb near loc_04da
-    db 0x66, 0x3d, 0x2a, 0x00    ; cmp ax, 0x2a
+    cmp ax, strict word 0x2a
     jbe near loc_2c94
     jmp near loc_04da
 loc_1130:
-    db 0x66, 0x3d, 0x1d, 0x00    ; cmp ax, 0x1d
+    cmp ax, strict word 0x1d
     jbe near loc_2c94
     jmp near loc_04da
 loc_113f:
-    db 0x66, 0x3d, 0x09, 0x00    ; cmp ax, 9
+    cmp ax, strict word 9
     jbe near loc_21be
-    db 0x66, 0x3d, 0x15, 0x00    ; cmp ax, 0x15
+    cmp ax, strict word 0x15
     jb near loc_04da
     jmp near loc_2c94
 loc_1158:
-    db 0x66, 0x3d, 0x03, 0x00    ; cmp ax, 3
+    cmp ax, strict word 3
     jb short loc_1183
     jbe near loc_26ea
-    db 0x66, 0x3d, 0x05, 0x00    ; cmp ax, 5
+    cmp ax, strict word 5
     jb near loc_1193
     jbe near loc_21c4
-    db 0x66, 0x3d, 0x06, 0x00    ; cmp ax, 6
+    cmp ax, strict word 6
     je near loc_2a5a
     jmp near loc_04da
 loc_1183:
-    db 0x66, 0x3d, 0x01, 0x00    ; cmp ax, 1
+    cmp ax, strict word 1
     jb near loc_04da
     jbe near loc_2f3d
 loc_1193:
@@ -2041,7 +2051,7 @@ loc_1d1c:
     and al, 1
     xor ah, ah
     shl eax, 2
-    db 0x05, 0x20, 0x00, 0x00, 0x00    ; add eax, 0x20
+    add eax, strict dword 0x20
     mov word [esi + 0xc], ax
     mov ax, word [ebx + LINK_ADDRESS_54]
     mov word [esi + 0x1c], ax
@@ -2526,7 +2536,7 @@ loc_2337:
     mov byte [esi + 0x14], al
     mov ax, word [LINK_ADDRESS_37]
     mov word [esp + 0x1c], ax
-    db 0x66, 0x3d, 0x02, 0x00    ; cmp ax, 2
+    cmp ax, strict word 2
     jne short loc_2359
     xor edx, edx
     mov word [esp + 0x1c], dx
@@ -3528,7 +3538,7 @@ loc_2f3d:
     or cl, 0x80
     mov ax, word [esi + 0x26]
     mov byte [esi + 0xd], cl
-    db 0x66, 0x3d, 0x24, 0x00    ; cmp ax, 0x24
+    cmp ax, strict word 0x24
     ja near loc_4138
     and eax, 0xffff
     jmp dword cs:[eax*4 + LINK_ADDRESS_93]
@@ -4639,32 +4649,32 @@ loc_40eb:
     mov word [eax*8 + LINK_ADDRESS_122], dx
 loc_4138:
     mov ax, word [esi + 0x26]
-    db 0x66, 0x3d, 0x0b, 0x00    ; cmp ax, 0xb
+    cmp ax, strict word 0xb
     jb short loc_4182
     jbe near loc_41e3
-    db 0x66, 0x3d, 0x0f, 0x00    ; cmp ax, 0xf
+    cmp ax, strict word 0xf
     jb short loc_4177
-    db 0x66, 0x3d, 0x10, 0x00    ; cmp ax, 0x10
+    cmp ax, strict word 0x10
     jbe near loc_41e3
-    db 0x66, 0x3d, 0x1a, 0x00    ; cmp ax, 0x1a
+    cmp ax, strict word 0x1a
     jb near loc_41eb
     jbe near loc_41e3
-    db 0x66, 0x3d, 0x1e, 0x00    ; cmp ax, 0x1e
+    cmp ax, strict word 0x1e
     je near loc_41d9
     jmp near loc_41eb
 loc_4177:
-    db 0x66, 0x3d, 0x0e, 0x00    ; cmp ax, 0xe
+    cmp ax, strict word 0xe
     je short loc_419a
     jmp near loc_41eb
 loc_4182:
-    db 0x66, 0x3d, 0x05, 0x00    ; cmp ax, 5
+    cmp ax, strict word 5
     jb short loc_4192
     jbe short loc_41e3
-    db 0x66, 0x3d, 0x06, 0x00    ; cmp ax, 6
+    cmp ax, strict word 6
     je short loc_419a
     jmp short loc_41eb
 loc_4192:
-    db 0x66, 0x3d, 0x01, 0x00    ; cmp ax, 1
+    cmp ax, strict word 1
     jbe short loc_41e3
     jmp short loc_41eb
 loc_419a:
@@ -4694,13 +4704,13 @@ loc_41eb:
     movsx eax, di
     imul eax, eax, 0x2c
     mov ax, word [eax + LINK_ADDRESS_41]
-    db 0x66, 0x3d, 0x28, 0x00    ; cmp ax, 0x28
+    cmp ax, strict word 0x28
     jb short loc_4228
-    db 0x66, 0x3d, 0x29, 0x00    ; cmp ax, 0x29
+    cmp ax, strict word 0x29
     jbe short loc_4210
-    db 0x66, 0x3d, 0x2b, 0x00    ; cmp ax, 0x2b
+    cmp ax, strict word 0x2b
     jb short loc_4228
-    db 0x66, 0x3d, 0x2d, 0x00    ; cmp ax, 0x2d
+    cmp ax, strict word 0x2d
     ja short loc_4228
 loc_4210:
     mov edx, 0xf
@@ -4878,4 +4888,7 @@ loc_43cf:
     pop ecx
     pop ebx
     ret
-    db 0x8b, 0xc0    ; mov eax, eax
+%endif
+%if PART != 1
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
+%endif

@@ -112,7 +112,7 @@ For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu player playeru overlays overlayu premap premapu prelevel prelevu entry entryu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu spawn player playeru overlays overlayu premap premapu prelevel prelevu entry entryu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_weapons.py --dependencies work/analysis-deps --build work/actprobe
@@ -121,6 +121,7 @@ python -B tools/check_flags.py --dependencies work/analysis-deps --build work/ac
 python -B tools/check_frame.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_rooms.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_create.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_spawn.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_player.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_overlays.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_premap.py --dependencies work/analysis-deps --build work/actprobe
@@ -208,6 +209,19 @@ and 42 update callers and checks the error text and ordered loader
 records. These units add 845 and 946 C bytes. Excluding the original
 alignment between functions reduces the respective measured instruction
 totals by 19 and 30 bytes.
+
+The [spawn check](../tools/check_spawn.py) links the real `EGS`
+and `wallswitchcheck` with `spawn`. Each release runs 102 calls and
+three map errors. It exercises all 37 sector-effector entries, tags
+outside that range, script and palette gates, player starts, crane
+pairing, the water-drip read before slot zero and the last legal wall
+count. The [boundary test](../tools/tests/test_spawn.py) checks 55
+retail and 42 update callers, all 145 calls from `spawn` and 482 ordered
+loader sites. The 17,518-byte object adds 17,346 C bytes per release.
+It includes a 148-byte table, 12 bytes of leading alignment and two
+six-byte Build helpers. Another two alignment bytes follow the object.
+The table was already excluded. Correcting the alignment reduces the
+measured instruction count by 14 bytes per release.
 
 The [palette and map check](../tools/check_overhead.py) runs both
 functions directly and from `displayrest`. It supplies simulated VGA
