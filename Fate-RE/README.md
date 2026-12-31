@@ -15,7 +15,7 @@ AI performed the entire restoration. The original game and engine are the work o
 | Restored C | **91.261%** | `█████████████████████▉░░` |
 | ASM to reconstruct | **0.016%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 | ASM to keep | **7.425%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **90.211%** | `█████████████████████▋░░` |
+| WMAKE / WLINK | **90.937%** | `█████████████████████▉░░` |
 | Precompiled libraries | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <details>
@@ -73,13 +73,13 @@ Precompiled libraries supply 0 CODE bytes (0%).
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built 374,048 distinct CODE bytes (90.211%).
-WLINK placed 374,048 of those bytes (90.211% of demo CODE)
+WMAKE built 377,062 distinct CODE bytes (90.937%).
+WLINK placed 377,062 of those bytes (90.937% of demo CODE)
 in isolated DOS/4G executables with native LE relocations.
 The table counts each demo byte once, even when several trials use it.
 
-The linked ranges contain **20,232 of 22,549 unique LE relocation
-sites in demo CODE (89.725%)**. This measures the
+The linked ranges contain **20,456 of 22,549 unique LE relocation
+sites in demo CODE (90.718%)**. This measures the
 subsystems tested with WLINK. The full executable still uses Python to
 place the objects and emit all 23,359 LE records. Cross-page records
 count once per site. The 801 sites outside CODE are excluded.
@@ -127,6 +127,7 @@ count once per site. The 801 sites outside CODE are excluded.
 | GRAPH coordinates, cursor, configuration and video drivers | WLINK | 4,594 | 268 |
 | Runtime state and initialization | WLINK | 38 | 3 |
 | Signed division and software conversions | WLINK | 348 | 0 |
+| Player movement, interaction and weapon input | WLINK | 3,014 | 224 |
 
 Each demo byte counts once. The three interpolation link orders use the same
 objects. The slope, collision and geometry trials reuse the 823-byte
@@ -161,6 +162,9 @@ movement routine. Board restoration and sequence advancement share a sequence ta
 Sector panning and sprite events share the game error handler. The trial distinguishes
 the identical abs and labs bodies by their call targets. Temporary callbacks
 for boards 3 and 4 are excluded.
+The player trial links vertical movement and pose, interaction and weapon
+input. Its three bodies cover 3,014 consecutive demo bytes and 224 sites.
+The tally excludes the private stack frames, test bridge and callbacks.
 The startup link uses 58 source-built runtime members. The 27 in the state
 library supply 474 CODE bytes. The other trials already cover 436 of them.
 The entry, exit, DOS EXEC and file startup members add 551 CODE bytes

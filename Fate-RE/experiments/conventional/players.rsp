@@ -1,0 +1,7 @@
+system dos4g
+name players.exe
+option verbose
+option map=players.map
+option nodefaultlibs
+alias absolute_long_=labs_
+file pvpose.obj,pactiv.obj,pweap.obj,krand.obj,labs.obj,plframe.obj,plworld.obj,strstart.obj

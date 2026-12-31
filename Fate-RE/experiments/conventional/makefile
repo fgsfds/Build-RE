@@ -199,6 +199,25 @@ startup.exe : .SYMBOLIC
 # GRAPH providers are all visible. Parse only the requested subsystem.
 !ifndef SCRLINK
 !ifndef GRAPH100
+!ifdef PLAYLINK
+# Call the three player continuations with a common frame. As with the
+# numeric trial, the DOS entry exits without invoking the test code.
+players : players.exe .SYMBOLIC
+
+pvpose.obj : pvpose.c plgeom.h
+    $(CC) pvpose.c /3r /s /or /bt=dos /fo=$@
+pactiv.obj : pactiv.c plgeom.h
+    $(CC) pactiv.c /3r /s /or /bt=dos /fo=$@
+pweap.obj : pweap.c
+labs.obj : labs.c
+    $(CC) labs.c $(RT3FLAGS) /nm=labs /fo=$@
+plframe.obj : plframe.asm
+plworld.obj : plworld.asm
+
+players.exe : pvpose.obj pactiv.obj pweap.obj krand.obj labs.obj plframe.obj plworld.obj strstart.obj players.rsp
+    $(LD) @players.rsp
+!endif
+
 paths : paths.exe routes.exe .SYMBOLIC
 
 # Keep each board entry intact without coalescing common instruction tails.

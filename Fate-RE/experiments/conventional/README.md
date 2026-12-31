@@ -7,7 +7,8 @@ links seven consecutive functions from one archive member. The
 archive members with either of two runtimes. The [slope trial](#linked-slope-renderer)
 links the entire sloped-plane renderer with three source-built peers. The
 [startup target](#startup-and-gameplay-archive) links twelve consecutive
-game objects in demo order and fifteen source-built runtime members. The
+game objects in demo order and 58 source-built runtime members. The
+[player trial](#linked-player-phases) covers movement, interaction and weapon input. The
 [front-end target](#linked-presentation-sound-and-settings) links the
 continuous block from interpolation through video settings. The
 [PCM target](#linked-pcm-mixer) links two complete mixer modules. The
@@ -1300,6 +1301,57 @@ python experiments/conventional/check_streams.py $a $rekit --watcom95 --repeat $
 Each link has 182 LE records. The checks cover the same 7,331 CODE
 bytes, 129 calls and 54 absolute references. The 10.0a comparison
 also requires an exact match with archive member 337 after linking.
+
+## Linked player phases
+
+The `players` target links three consecutive bodies from the player
+motion routine, plus the real random number and absolute value helpers.
+Both builds use WCC386 and WASM 10.5. The [response](players.rsp) disables
+default libraries and resolves `absolute_long_` to `labs_`. DOS enters
+the [exit stub](strstart.asm). Run the player code only through the
+[isolated CPU cases](player_cases.py).
+
+| Object | Demo start | Linked offset | Credited bytes | LE sites | Calls |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Vertical movement and pose](../../src/fate/player_vertical_pose.c) | `0x2b86d` | `0x0003` | 1,387 | 101 | 12 |
+| [Interaction](../../src/fate/player_activation_motion.c) | `0x2bdd8` | `0x0575` | 1,186 | 83 | 16 |
+| [Weapon input](../../src/fate/player_weapon_tail.c) | `0x2c27a` | `0x0a1b` | 441 | 40 | 2 |
+
+The [bridge](plframe.asm) gives each body the same stack pointer and
+player index. The first return address temporarily occupies the event
+slot at +20. The bridge restores the event before interaction and keeps
+the input at +24 through weapon handling. The original motion routine
+falls through both boundaries. Its 3,014 bytes exclude 15 private frame
+bytes, the bridge, nine service traps and the two previously counted
+helpers. Two additional LE sites belong to the random seed.
+
+The [board storage](plworld.asm) starts a separate BSS contribution
+after the 4,096 sprites. This keeps offsets within the DOS assembler's
+16-bit public records. The [checker](check_players.py) verifies the full
+array extents, both shared player fields and the wall alias after the
+2,048 sine entries. It checks every original and linked operand and the
+order of all 226 native loader writes. Both links place the same 3,126
+CODE bytes. The 10.0 linker orders 213 records differently from a sort
+by address.
+
+Use the checkout's Python dependencies including Unicorn. Supply two
+clean stages for each linker. The optional `--controls` directory holds
+the five C objects from exact reconstruction.
+
+```powershell
+$a = .\experiments\conventional\build.ps1 -Watcom $watcom -Target players
+$b = .\experiments\conventional\build.ps1 -Watcom $watcom -Target players
+python experiments/conventional/check_players.py $a $rekit --repeat $b --reference work/reference.exe --controls work/exact
+$c = .\experiments\conventional\build.ps1 -Watcom $watcom -Target players -Watcom100a $kit
+$d = .\experiments\conventional\build.ps1 -Watcom $watcom -Target players -Watcom100a $kit
+python experiments/conventional/check_players.py $c $rekit --repeat $d --reference work/reference.exe --controls work/exact
+```
+
+The 64 cases cover all 16 player indices and reach 456 distinct
+instructions in the credited bodies. They compare instruction paths,
+service calls and resulting state with the original under the same
+synthetic inputs. The two helpers execute. The other nine services are
+intercepted, including the sector query and sound calls.
 
 ## Linked board paths
 
