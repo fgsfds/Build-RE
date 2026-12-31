@@ -64,6 +64,7 @@ LINKED = (
     ('Initial and destination board loaders', 3259 + 3204, 259 + 243),
     ('Sprite motion, sequences and projectiles', 1159 + 1017 + 1347 + 1817 + 1343 + 834 + 1263,
      97 + 50 + 40 + 56 + 80 + 13 + 64),
+    ('Gameplay frame and menu entries', 3376 + 326 + 6 + 1191, 217 + 13 + 35),
 )
 ARCHIVED = ()
 
@@ -182,6 +183,9 @@ def trial_details(total):
         'The sprite trial covers 8,780 bytes and 400 sites. The tests check',
         'the projectile switch, path choices, encounter triggers and moving',
         'sprites using complete compiler outputs and modeled engine calls.',
+        'The display trial covers 4,899 bytes and 265 sites across five',
+        'frame layouts and six menu layouts. The two separately compiled',
+        'height additions remain outside this count.',
         'The startup link builds 86 of 87 runtime members from source. Adding',
         'WCC386 9.5b for `strcat` builds all 87 and lets WLINK disable default',
         'libraries. Both versions reproduce the 10.0a control. The file and',

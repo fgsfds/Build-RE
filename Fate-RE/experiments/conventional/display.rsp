@@ -1,0 +1,15 @@
+system dos4g
+name display.exe
+option verbose
+option map=display.map
+option nodefaultlibs
+file entdraw.obj,menurwy.obj,mnplain.obj,mnstep.obj,mncenter.obj,mnslider.obj
+file mnspace.obj,mntoggle.obj,mnright.obj,mnrowadv.obj,mnhgtsum.obj,mntgrght.obj
+file mnframe.obj,mnreturn.obj,mnfocus.obj,mnswitch.obj,mnbar.obj,mnlabel.obj
+file mnloop.obj,frcamera.obj,frselect.obj,frover.obj,frviews.obj,frcheck.obj
+file rhud.obj,rview.obj,rviewfld.obj,vwzfld.obj,vport.obj,vpcase.obj
+file closehit.obj,rfinish.obj,rmid.obj,rsetup.obj,rcamera.obj,rcamfld.obj
+file rangle.obj,rangsum.obj,rselect.obj,rworld.obj,rtimed.obj,rparam.obj
+file rclip.obj,rweapon.obj,rlisten.obj,rsector.obj,rlfinish.obj,viewcall.obj
+file vd00.obj,vd01.obj,vd02.obj,vd03.obj,vd04.obj,vd05.obj
+file vd06.obj,vd07.obj,vd08.obj,vd09.obj,strstart.obj

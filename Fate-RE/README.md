@@ -15,7 +15,7 @@ AI performed the entire restoration. The original game and engine are the work o
 | Restored C | **91.261%** | `█████████████████████▉░░` |
 | ASM to reconstruct | **0.016%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 | ASM to keep | **7.425%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **97.780%** | `███████████████████████▌` |
+| WMAKE / WLINK | **98.962%** | `███████████████████████▊` |
 | Precompiled libraries | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <details>
@@ -73,13 +73,13 @@ Precompiled libraries supply 0 CODE bytes (0%).
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built 405,435 distinct CODE bytes (97.780%).
-WLINK placed 405,435 of those bytes (97.780% of demo CODE)
+WMAKE built 410,334 distinct CODE bytes (98.962%).
+WLINK placed 410,334 of those bytes (98.962% of demo CODE)
 in isolated DOS/4G executables with native LE relocations.
 The table counts each demo byte once, even when several trials use it.
 
-The linked ranges contain **22,094 of 22,549 unique LE relocation
-sites in demo CODE (97.982%)**. This measures the
+The linked ranges contain **22,359 of 22,549 unique LE relocation
+sites in demo CODE (99.157%)**. This measures the
 subsystems tested with WLINK. The full executable still uses Python to
 place the objects and emit all 23,359 LE records. Cross-page records
 count once per site. The 801 sites outside CODE are excluded.
@@ -133,6 +133,7 @@ count once per site. The 801 sites outside CODE are excluded.
 | Actor movement and targeting | WLINK | 8,024 | 460 |
 | Initial and destination board loaders | WLINK | 6,463 | 502 |
 | Sprite motion, sequences and projectiles | WLINK | 8,780 | 400 |
+| Gameplay frame and menu entries | WLINK | 4,899 | 265 |
 
 Each demo byte counts once. The three interpolation link orders use the same
 objects. The slope, collision and geometry trials reuse the 823-byte
@@ -187,6 +188,9 @@ registration and interpolation routines. The tests supply map data.
 The sprite trial covers 8,780 bytes and 400 sites. The tests check
 the projectile switch, path choices, encounter triggers and moving
 sprites using complete compiler outputs and modeled engine calls.
+The display trial covers 4,899 bytes and 265 sites across five
+frame layouts and six menu layouts. The two separately compiled
+height additions remain outside this count.
 The startup link builds 86 of 87 runtime members from source. Adding
 WCC386 9.5b for `strcat` builds all 87 and lets WLINK disable default
 libraries. Both versions reproduce the 10.0a control. The file and

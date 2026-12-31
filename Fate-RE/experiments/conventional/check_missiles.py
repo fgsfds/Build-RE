@@ -1,20 +1,13 @@
 """Qualify sprite motion, encounters and projectiles in a connected DOS/4G program."""
-import argparse
-from collections import Counter
-from hashlib import sha256
-import json
 from pathlib import Path
-from struct import unpack_from
 import sys
 
-from verify import DEMO, report, require
+from verify import require
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools'))
-from le_fixups import read_le_fixups
 from match_objects import read_object
-from verify_c_leaf import (CODE_OFFSETS, DATA_OFFSETS, FUNCTION_ADDRESSES, LEAVES, LEAF_CODE_SLICES,
-                           bind_leaf_details, bind_section_branches, parsed_leaf_object,
-                           verify_leaf_relocations)
+from verify_c_leaf import DATA_OFFSETS, FUNCTION_ADDRESSES
+from linked_contexts import Trial, run_checks
 
 IMAGES = {
     11392: '0f70f1cff7823d5aba90194202f157c235a17312716205180026a234d7cc34b3',
@@ -133,199 +126,12 @@ def storage(stage, body):
     return result
 
 
-def loader(stage, rekit):
-    path = stage / 'missiles.exe'
-    blob = path.read_bytes()
-    header = unpack_from('<I', blob, 60)[0]
-    link_map = stage / 'missiles.map'
-    require(sha256(blob).hexdigest() == IMAGES.get(header) and not list(stage.rglob('*.lib'))
-            and '.lib(' not in link_map.read_text('ascii').lower(), 'Unknown sprite link or library')
-    options = ['--wlink-map', link_map]
-    if header == 10832:
-        options.extend(['--wlink-100', *(stage / (name + '.obj') for name in OBJECTS)])
-    else:
-        for name, (_, _, count, _) in UNITS.items():
-            if count:
-                options.extend(['--wlink-omf', stage / (name + '.obj')])
-    le = report(rekit, 'le-summary', path, *options)
-    order = le['wlink_order']
-    require(not le['issues'] and not order['diagnostics'] and order['match'] and le['sha256'] == IMAGES[header]
-            and le['target_widths'] == {'2': 304, '4': 1300}
-            and (le['pages'], le['objects'], le['records'], le['unique_sites']) == (10, 3, 1604, 1603)
-            and order['records'] == 1604 and order['model'] == ('10.0' if header == 10832 else '10.5'),
-            'Changed sprite loader writes')
-    first = header + unpack_from('<I', blob, header + 0x40)[0]
-    require([unpack_from('<2I', blob, first + 24*i) for i in range(3)] ==
-            [(SIZE, BASE), (BSS, 0x20000), (8192, 0x2b0000)], 'Unexpected sprite address space')
-    page = le['layout']['data_pages']
-    raw = blob[page['offset']:page['offset'] + page['bytes']]
-    require(len(raw) == page['bytes'] == SIZE, 'Unexpected loader CODE extent')
-    return le, raw
-
-
-def ranges(unit):
-    public = UNITS[unit][3]
-    for key, (name, start, end, extent) in LEAF_CODE_SLICES.items():
-        if name in public:
-            raw, length = LEAVES[key]
-            offset = public[name]
-            require(0 <= start < end <= extent and offset + extent <= UNITS[unit][1]
-                    and end - start == length, f'Wrong sprite range {key}')
-            yield key, offset + start, raw - 0x25600, length
-
-
-def coverage(selected):
-    # Each original instruction and LE site must belong to exactly one context.
-    require(len(selected) == 283 and len(UNITS) == 31, 'Missing sprite context or slice')
-    blocks = sorted(selected, reverse=True)
-    for address, size, count in RANGES:
-        cursor, sites = address, 0
-        while blocks and blocks[-1][0] < address + size:
-            at, length, fields = blocks.pop()
-            require(cursor == at and length > 0, f'Sprite gap or overlap at {cursor:#x}')
-            cursor += length
-            sites += fields
-        require((cursor, sites) == (address + size, count), f'Sprite coverage changed at {address:#x}')
-    require(not blocks, 'Extra sprite slice')
-
-
-def check_unit(name, blob, match, native, demo, pointers, symbols):
-    """Check every linked fixup, including those outside the credited intervals."""
-    pos, = match['placements']
-    start, size, absolute, public = UNITS[name]
-    require(sha256(blob).hexdigest() == match['sha256'] and pos['wlink']['supported']
-            and (pos['address'], pos['offset'], match['segment']['size']) == (BASE + start, start, size)
-            and {p['name']: p['offset'] for p in match['publics'] if p['segment'] == 1} == public
-            and pos['fixup_order']['unique_sites'] == absolute, f'{name} changed position')
-    writes, calls = {}, {}
-    for row in pos['bindings']:
-        place = start + row['site']
-        key = row['target'].get('external')
-        require(start <= place <= start + size - 4, f'{name} split operand')
-        if key is None:
-            require(row['target'] == dict(segment=1, name='_TEXT', size=size, **{'class': 'CODE'})
-                    and not row['relative'] and row['object'] == 1 and 0 <= row['addend'] < size,
-                    f'Bad local CODE operand in {name}')
-            base = start
-            writes[place] = (1, start + row['addend'])
-        elif row['relative']:
-            base = ENTRY[key]
-            require(row['object'] == 1 and not row['addend']
-                    and native[place-1] == 0xe8
-                    and place + 4 + unpack_from('<i', native, place)[0] == base, f'{name} changed call to {key}')
-            calls[place] = key
-        else:
-            base = symbols[key]
-            target = base + row['addend']
-            require(row['object'] == 2 and 0 <= target < BSS, f'{name} changed global {key}')
-            writes[place] = (2, target)
-        if not row['relative']:
-            require(unpack_from('<I', native, place)[0] == writes[place][1], f'Changed LE word in {name}')
-        require((row['inferred_base'], row['offset']) == (base, base + row['addend']),
-                f'{name} redirected {key}')
-    require(len(writes) == absolute and len(calls) + absolute == len(pos['bindings']), f'{name} missing fixup')
-    selected = []
-    for symbol, offset, address, length in ranges(name):
-        original = demo[address+0x25600:address+0x25600+length]
-        code_refs = {}
-        expected, refs = bind_leaf_details(blob, symbol, DATA_OFFSETS, address=address,
-                                           functions=FUNCTION_ADDRESSES, absolute_code=CODE_OFFSETS,
-                                           code_bindings=code_refs)
-        verify_leaf_relocations(expected, refs, pointers, address, code_bindings=code_refs)
-        require(expected == original, f'{symbol} changed demo bytes')
-        first = start + offset
-        # Encounter blocks have two layouts. Check the linked branch
-        # opcode and compiled destination before comparing the same
-        # destination in the demo. Neither executable is rewritten.
-        label, lo, hi, extent = LEAF_CODE_SLICES[symbol]
-        base = first - lo
-        routine = bytearray(native[base:base+extent])
-        operands = {at - base + i for at in (*calls, *writes) for i in range(4)}
-        bind_section_branches(routine, label, address - lo, FUNCTION_ADDRESSES, operands, lo, hi)
-        part = routine[lo:hi]
-        fields = {}
-        for bind in pos['bindings']:
-            rel = bind['site'] - offset
-            if rel+4 <= 0 or rel >= length:
-                continue
-            require(0 <= rel <= length-4, f'{symbol} split fixup')
-            key = bind['target'].get('external')
-            if key is None:
-                fields[rel] = TABLES[name] - BASE + bind['addend']
-                require(fields[rel] == code_refs[rel], f'{symbol} redirected table')
-            elif bind['relative']:
-                require(address + rel + 4 + unpack_from('<i', original, rel)[0] == FUNCTION_ADDRESSES[key],
-                        f'{symbol} wrong original destination')
-            else:
-                fields[rel] = DATA_OFFSETS[key] + bind['addend']
-            part[rel:rel+4] = original[rel:rel+4]
-        require(part == original and fields == refs, f'{symbol} changed literal, branch or data')
-        selected.append((address, length, len(refs)))
-    return writes, calls, selected
-
-
-def verify(stage, rekit, reference, controls=None):
-    demo = reference.read_bytes()
-    require(sha256(demo).hexdigest() == DEMO, 'Unknown reference')
-    pointers = read_le_fixups(demo)['pointers']
-    le, body = loader(stage, rekit)
-    symbols = storage(stage, body)
-    objects = [stage / (name + '.obj') for name in UNITS]
-    proof = report(rekit, 'omf-candidates', stage / 'missiles.exe', *objects, '--companions',
-                   '--min-literal-bytes', '5', '--fixup-order', '--wlink-map', stage / 'missiles.map',
-                   '--require-clean-map')
-    link = proof['wlink_map']
-    require(proof['image_sha256'] == le['sha256'] and not link['unsupported_inputs'] and not link['diagnostics']
-            and (link['supported_placements'], link['public_names'], link['referenced_names']) == (31, 34, 125),
-            'Incomplete sprite map')
-    writes, calls, slices = {}, {}, []
-    for obj, item in zip(objects, proof['inputs'], strict=True):
-        blob = obj.read_bytes()
-        if controls:
-            require(parsed_leaf_object(blob) == parsed_leaf_object((controls / obj.name).read_bytes()),
-                    f'Exact build differs for {obj.name}')
-        match, = item['matches']
-        data, branches, chosen = check_unit(obj.stem, blob, match, body, demo, pointers, symbols)
-        writes.update(data)
-        calls.update(branches)
-        slices.extend(chosen)
-    coverage(slices)
-    relocations = report(rekit, 'relocs', stage / 'missiles.exe')
-    # The field at 0x4ffe crosses a 4 KiB page. Each page must carry
-    # its own record, but the loader adds the base to the same word.
-    expected = Counter(writes.keys())
-    expected[0x4ffe] += 1
-    require(len(writes) == 1603 and len(relocations) == 1604 and len(calls) == 405
-            and Counter(r['object_offset'] for r in relocations) == expected
-            and sorted((r['page'], r['page_offset']) for r in relocations if r['object_offset'] == 0x4ffe)
-            == [(4, 4094), (5, -2)]
-            and all(r['object'] == 1 and r['kind'] == 'LE:7' and r['width'] == 4 and not r['addend']
-                    and r['target'] == dict(zip(('object', 'offset'), writes[r['object_offset']]))
-                    for r in relocations), 'Unaccounted sprite relocations or calls')
-    return (dict(image=le['sha256'], code=sum(n for _, n, _ in RANGES), sites=sum(k for _, _, k in RANGES),
-                 records=len(relocations), linked_sites=len(writes), branches=len(calls),
-                 linker=le['wlink_order']['model']), (body, writes, calls, symbols))
-
-
-def main():
-    args = argparse.ArgumentParser(description=__doc__)
-    args.add_argument('stage', type=Path)
-    args.add_argument('rekit', type=Path)
-    args.add_argument('--reference', type=Path, required=True)
-    args.add_argument('--repeat', type=Path, required=True)
-    args.add_argument('--controls', type=Path, required=True)
-    cfg = args.parse_args()
-    require(cfg.repeat.resolve() != cfg.stage.resolve(), 'Use a fresh stage for the second build')
-    result, inputs = verify(cfg.stage, cfg.rekit, cfg.reference, cfg.controls)
-    require(verify(cfg.repeat, cfg.rekit, cfg.reference, cfg.controls) == (result, inputs),
-            'Changed repeated sprite link')
-    for unit in OBJECTS:
-        obj = unit + '.obj'
-        require((cfg.stage / obj).read_bytes() == (cfg.repeat / obj).read_bytes(), f'Changed object {obj}')
-    from shot_cases import check
-    result['cpu'] = check(cfg.reference, inputs, cfg.controls)
-    print(json.dumps(result, indent=2))
+TRIAL = Trial('missiles', IMAGES, SIZE, BSS, UNITS, OBJECTS, ENTRY, TABLES, RANGES, storage,
+              widths={'2': 304, '4': 1300}, page_count=10, site_count=1603, branch_count=405,
+              interval_count=283, map_counts=(31, 34, 125), min_literal=5, data=DATA_OFFSETS,
+              functions=FUNCTION_ADDRESSES, split_sites=(0x4ffe,))
 
 
 if __name__ == '__main__':
-    main()
+    from shot_cases import check
+    run_checks(TRIAL, __doc__, check)

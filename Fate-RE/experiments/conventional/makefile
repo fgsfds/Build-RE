@@ -13,6 +13,144 @@ GAME = interp.obj intdraw.obj
 BUILD = ksqrt.obj krand.obj slphgt.obj
 SUPPORT = host.obj state.obj returns.obj
 
+!ifdef VIEWLINK
+# Gameplay frame, viewport, overlay and menu passes.
+display : display.exe .SYMBOLIC
+entdraw.obj : entdraw.c
+    $(CC) entdraw.c $(CFLAGS) /nm=entdraw /fo=$@
+menurwy.obj : menurwy.c
+    $(CC) menurwy.c $(CFLAGS) /nm=menurwy /fo=$@
+mnplain.obj : mnplain.c
+    $(CC) mnplain.c $(CFLAGS) /nm=mnplain /fo=$@
+mnstep.obj : mnstep.c
+    $(CC) mnstep.c $(CFLAGS) /nm=mnstep /fo=$@
+mncenter.obj : mncenter.c
+    $(CC) mncenter.c $(CFLAGS) /nm=mncenter /fo=$@
+mnslider.obj : mnslider.c
+    $(CC) mnslider.c $(CFLAGS) /nm=mnslider /fo=$@
+mnspace.obj : mnspace.c
+    $(CC) mnspace.c $(CFLAGS) /nm=mnspace /fo=$@
+mntoggle.obj : mntoggle.c
+    $(CC) mntoggle.c $(CFLAGS) /nm=mntoggle /fo=$@
+mnright.obj : mnright.c
+    $(CC) mnright.c $(CFLAGS) /nm=mnright /fo=$@
+mnrowadv.obj : mnrowadv.c
+    $(CC) mnrowadv.c $(CFLAGS) /nm=mnrowadv /fo=$@
+mnhgtsum.obj : mnhgtsum.c
+    $(CC) mnhgtsum.c $(CFLAGS) /nm=mnhgtsum /fo=$@
+mntgrght.obj : mntgrght.c
+    $(CC) mntgrght.c $(CFLAGS) /nm=mntgrght /fo=$@
+mnframe.obj : mnframe.c
+    $(CC) mnframe.c $(CFLAGS) /nm=mnframe /fo=$@
+mnreturn.obj : mnreturn.c menutext.c drawsml.c menudraw.c drawintr.c &
+               animint.c menusect.h showintr.c menurec.h
+    $(CC) mnreturn.c $(CFLAGS) /dPASS_RETURN /dFATE_DOS_SHORT_NAMES /nm=mnreturn /fo=$@
+mnfocus.obj : mnreturn.c menutext.c drawsml.c menudraw.c drawintr.c &
+               animint.c menusect.h showintr.c menurec.h
+    $(CC) mnreturn.c $(CFLAGS) /dPASS_FOCUS /nm=mnfocus /fo=$@
+mnswitch.obj : mnreturn.c menutext.c drawsml.c menudraw.c drawintr.c &
+               animint.c menusect.h showintr.c menurec.h
+    $(CC) mnreturn.c $(CFLAGS) /dPASS_SWITCH /nm=mnswitch /fo=$@
+mnbar.obj : mnreturn.c menutext.c drawsml.c menudraw.c drawintr.c &
+               animint.c menusect.h showintr.c menurec.h
+    $(CC) mnreturn.c $(CFLAGS) /dPASS_SLIDER /nm=mnbar /fo=$@
+mnlabel.obj : mnreturn.c menutext.c drawsml.c menudraw.c drawintr.c &
+               animint.c menusect.h showintr.c menurec.h
+    $(CC) mnreturn.c $(CFLAGS) /dPASS_TOGGLE /nm=mnlabel /fo=$@
+mnloop.obj : mnreturn.c menutext.c drawsml.c menudraw.c drawintr.c &
+               animint.c menusect.h showintr.c menurec.h
+    $(CC) mnreturn.c $(CFLAGS) /dPASS_LOOP /nm=mnloop /fo=$@
+frcamera.obj : frcamera.c
+    $(CC) frcamera.c $(CFLAGS) /dFRAME_CAMERA /nm=frcamera /fo=$@
+frselect.obj : frcamera.c
+    $(CC) frcamera.c $(CFLAGS) /dFRAME_SELECTION /nm=frselect /fo=$@
+frover.obj : frcamera.c
+    $(CC) frcamera.c $(CFLAGS) /dFRAME_OVERLAY /nm=frover /fo=$@
+frviews.obj : frcamera.c
+    $(CC) frcamera.c $(CFLAGS) /dFRAME_VIEWS /nm=frviews /fo=$@
+frcheck.obj : frcamera.c
+    $(CC) frcamera.c $(CFLAGS) /dFRAME_GRID_CHECK /nm=frcheck /fo=$@
+rhud.obj : rhud.c
+    $(CC) rhud.c $(CFLAGS) /nm=rhud /fo=$@
+rview.obj : rview.c
+    $(CC) rview.c $(CFLAGS) /nm=rview /fo=$@
+rviewfld.obj : rviewfld.c
+    $(CC) rviewfld.c $(CFLAGS) /nm=rviewfld /fo=$@
+vwzfld.obj : rviewfld.c
+    $(CC) rviewfld.c $(CFLAGS) /dFATE_WORLD_Z_FIELDS /nm=vwzfld /fo=$@
+vport.obj : vport.c
+    $(CC) vport.c $(CFLAGS) /nm=vport /fo=$@
+vpcase.obj : vpcase.c
+    $(CC) vpcase.c $(CFLAGS) /nm=vpcase /fo=$@
+closehit.obj : closehit.c
+    $(CC) closehit.c $(CFLAGS) /nm=closehit /fo=$@
+rfinish.obj : rfinish.c
+    $(CC) rfinish.c $(CFLAGS) /nm=rfinish /fo=$@
+rmid.obj : rmid.c
+    $(CC) rmid.c $(CFLAGS) /nm=rmid /fo=$@
+rsetup.obj : rsetup.c
+    $(CC) rsetup.c $(CFLAGS) /nm=rsetup /fo=$@
+rcamera.obj : rcamera.c
+    $(CC) rcamera.c $(CFLAGS) /nm=rcamera /fo=$@
+rcamfld.obj : rcamfld.c
+    $(CC) rcamfld.c $(CFLAGS) /nm=rcamfld /fo=$@
+rangle.obj : rangle.c
+    $(CC) rangle.c $(CFLAGS) /nm=rangle /fo=$@
+rangsum.obj : rangsum.c
+    $(CC) rangsum.c $(CFLAGS) /nm=rangsum /fo=$@
+rselect.obj : rselect.c
+    $(CC) rselect.c $(CFLAGS) /nm=rselect /fo=$@
+rworld.obj : rworld.c
+    $(CC) rworld.c $(CFLAGS) /nm=rworld /fo=$@
+rtimed.obj : rtimed.c
+    $(CC) rtimed.c $(CFLAGS) /nm=rtimed /fo=$@
+rparam.obj : rparam.c
+    $(CC) rparam.c $(CFLAGS) /nm=rparam /fo=$@
+rclip.obj : rclip.c
+    $(CC) rclip.c $(CFLAGS) /nm=rclip /fo=$@
+rweapon.obj : rweapon.c
+    $(CC) rweapon.c $(CFLAGS) /nm=rweapon /fo=$@
+rlisten.obj : rlisten.c
+    $(CC) rlisten.c $(CFLAGS) /nm=rlisten /fo=$@
+rsector.obj : rsector.c
+    $(CC) rsector.c $(CFLAGS) /nm=rsector /fo=$@
+rlfinish.obj : rlfinish.c
+    $(CC) rlfinish.c $(CFLAGS) /nm=rlfinish /fo=$@
+viewcall.obj : viewcall.asm
+strstart.obj : strstart.asm
+vd00.obj : viewdata.asm
+    $(AS) -3r -dVD00 -fo=$@ viewdata.asm
+vd01.obj : viewdata.asm
+    $(AS) -3r -dVD01 -fo=$@ viewdata.asm
+vd02.obj : viewdata.asm
+    $(AS) -3r -dVD02 -fo=$@ viewdata.asm
+vd03.obj : viewdata.asm
+    $(AS) -3r -dVD03 -fo=$@ viewdata.asm
+vd04.obj : viewdata.asm
+    $(AS) -3r -dVD04 -fo=$@ viewdata.asm
+vd05.obj : viewdata.asm
+    $(AS) -3r -dVD05 -fo=$@ viewdata.asm
+vd06.obj : viewdata.asm
+    $(AS) -3r -dVD06 -fo=$@ viewdata.asm
+vd07.obj : viewdata.asm
+    $(AS) -3r -dVD07 -fo=$@ viewdata.asm
+vd08.obj : viewdata.asm
+    $(AS) -3r -dVD08 -fo=$@ viewdata.asm
+vd09.obj : viewdata.asm
+    $(AS) -3r -dVD09 -fo=$@ viewdata.asm
+
+display.exe : entdraw.obj menurwy.obj mnplain.obj mnstep.obj mncenter.obj mnslider.obj &
+              mnspace.obj mntoggle.obj mnright.obj mnrowadv.obj mnhgtsum.obj mntgrght.obj &
+              mnframe.obj mnreturn.obj mnfocus.obj mnswitch.obj mnbar.obj mnlabel.obj &
+              mnloop.obj frcamera.obj frselect.obj frover.obj frviews.obj frcheck.obj &
+              rhud.obj rview.obj rviewfld.obj vwzfld.obj vport.obj vpcase.obj &
+              closehit.obj rfinish.obj rmid.obj rsetup.obj rcamera.obj rcamfld.obj &
+              rangle.obj rangsum.obj rselect.obj rworld.obj rtimed.obj rparam.obj &
+              rclip.obj rweapon.obj rlisten.obj rsector.obj rlfinish.obj viewcall.obj &
+              vd00.obj vd01.obj vd02.obj vd03.obj vd04.obj vd05.obj &
+              vd06.obj vd07.obj vd08.obj vd09.obj strstart.obj display.rsp
+    $(LD) @display.rsp
+!else
 !ifdef SHOTLINK
 # Sprite physics, path selection, projectiles, encounters and sequences.
 missiles : missiles.exe .SYMBOLIC
@@ -1532,6 +1670,8 @@ engunit.obj : engunit.c bgeom.h dmul14.h scale4.h bufbyte.h vgaport.h &
 
 native.lib : engunit.obj
     $(AR) native.lib /n /b +engunit.obj
+
+!endif
 
 !endif
 

@@ -1397,6 +1397,42 @@ service calls and resulting state with the original under the same
 synthetic inputs. The two helpers execute. The other nine services are
 intercepted, including the sector query and sound calls.
 
+## Gameplay frame and menu entries
+
+The `display` trial links 47 complete compiler objects using
+[WLINK with library search disabled](display.rsp). Five gameplay frame
+layouts contribute 3,376 original bytes and 217 loader sites. The menu
+layouts contribute 1,523 bytes and 48 sites. Two height additions in
+separate sections occupy the nine bytes between the menu ranges.
+
+The [display checker](check_display.py) and the [sprite checker](check_missiles.py)
+use the same [object and loader checks](linked_contexts.py). For each
+object the linker map must select exactly one placement. In particular
+the five bytes of `vwzfld` occur elsewhere in the image. The map resolves
+the ambiguity. The display trial verifies 585 original ranges and every
+operand across the complete linked objects, including 2,056 absolute
+operands, 417 calls, ten jumps and one conditional branch. Ten calls use
+the arithmetic helpers local to `rsetup`.
+
+The [execution checks](display_cases.py) run 65 cases for each frame
+layout and 34 for each of six menu layouts. They load the linked switch
+tables and test the branches against synthetic game and menu state.
+The shared menu return follows the text helpers in `mnreturn`. The
+fixture keeps its original epilogue available when it runs the menu
+pass in isolation. Every credited menu instruction from these six
+layouts must execute. Other services use [distinct addresses](viewcall.asm)
+and the fixtures model their effects. The executable exits directly
+outside the fixtures.
+
+```powershell
+$a = .\experiments\conventional\build.ps1 -Watcom $watcom -Target display
+$b = .\experiments\conventional\build.ps1 -Watcom $watcom -Target display
+python experiments/conventional/check_display.py $a $rekit --repeat $b --reference work/reference.exe --controls work/exact
+$c = .\experiments\conventional\build.ps1 -Watcom $watcom -Target display -Watcom100a $kit
+$d = .\experiments\conventional\build.ps1 -Watcom $watcom -Target display -Watcom100a $kit
+python experiments/conventional/check_display.py $c $rekit --repeat $d --reference work/reference.exe --controls work/exact
+```
+
 ## Sprite motion, sequences and projectiles
 
 The `missiles` trial links 31 complete Watcom objects against [shared

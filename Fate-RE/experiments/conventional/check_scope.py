@@ -34,6 +34,7 @@ import check_motion
 import check_sectors
 import check_actors
 import check_mapload
+import check_display
 import check_missiles
 import check_gamecore
 from check_geometry import BLOCK, GEOMETRY
@@ -135,6 +136,7 @@ def trials():
     yield check_actors.RANGES
     yield check_mapload.RANGES
     yield check_missiles.RANGES
+    yield check_display.RANGES
 
 
 def verify(image):

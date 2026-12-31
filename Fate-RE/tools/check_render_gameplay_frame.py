@@ -325,11 +325,13 @@ def run(guest, *, players=1, ratio=31876, mode=3, network=False, backend=0,
     assert read('cursor_mode', 'B') == (255 if extras and direct else 0)
 
 
-def exercise(base, code, unit=None):
+def exercise(base, code, unit=None, *, linked=None):
     import frame_layout as layout
     expected = layout.INSTRUCTIONS[unit] if unit else 844
     seen = set()
     calls = {FUNCTION_ADDRESSES[symbol]: symbol[:-1] for symbol in gameplay_frame().calls}
+    if linked is not None:
+        calls = {linked[name + '_']: name for name in calls.values()}
     guest = TraceGuest(base, code, calls, prefix=PREFIX, seen=seen)
     for index, case in enumerate(cases(), 1):
         try:

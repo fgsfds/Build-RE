@@ -132,7 +132,7 @@ def linked_body(executable):
         code[offset:offset+4]=pack('<I',target)
     return bytes(code)
 
-def exercise(code,case,*,unit=None,visited=None):
+def exercise(code,case,*,unit=None,visited=None,linked=None):
     m=Machine(Contract(ENTRY,STOP,STACK,8),code,
               (Region('entries',HEAP,0x2000),Region('menu_y',DS+0x12ddc,4)),code_address=TABLE)
     m.add_code(RETURN,bytes.fromhex('5d5f5ec20400'))
@@ -216,8 +216,11 @@ def exercise(code,case,*,unit=None,visited=None):
         def trace(_cpu,address,size,_context):
             visited.update(range(address-ENTRY,address-ENTRY+size))
         m.cpu.hook_add(UC_HOOK_CODE,trace,begin=ENTRY,end=TABLE+len(code)-1)
-    m.stub(LENGTH,length)
-    for address,callback,cleanup in ((TEXT,text,4),(TILE,tile,32)):
+    measure, draw, rotate = LENGTH, TEXT, TILE
+    if linked is not None:
+        measure, draw, rotate = (linked[k] for k in ('strlen_', 'draw_menu_text_', 'rotatesprite_'))
+    m.stub(measure,length)
+    for address,callback,cleanup in ((draw,text,4),(rotate,tile,32)):
         m.add_code(address,b'\xc2'+pack('<H',cleanup))
         m.stubs[address]=callback
     m.run(dict(eax=u32(case['selected']),edx=0x76540000|(case.get('count',len(pointers))&0xffff),
