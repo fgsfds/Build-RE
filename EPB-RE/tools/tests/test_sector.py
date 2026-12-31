@@ -1,0 +1,205 @@
+"""Pin the EPB sector routines, callers, under-operator table and ordered LE sites."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import struct
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import build_epb
+from c_restoration import instruction_count, registrations
+from link_omf import INPUTS
+from restoration_coverage import assemble_audit, retained_counts
+
+
+class SectorTests(unittest.TestCase):
+    def test_sector(self):
+        names = (
+            'callsound_', 'check_activator_motion_', 'isadoorwall_',
+            'isanunderoperator_', 'isanearoperator_', 'checkcursectnums_',
+            'ldist_', 'dist_', 'findplayer_',
+            'findotherplayer_', 'doanimations_', 'getanimationgoal_',
+            'setanimation_', 'animatecamsprite_', 'animatewalls_',
+            'activatewarpelevators_',
+        )
+        ranges = [
+            [0, 466], [480, 305], [800, 113], [976, 30], [1008, 47], [1056, 93],
+            [1152, 35], [1200, 45], [1248, 343], [1600, 225], [1840, 712], [2560, 40],
+            [2608, 137], [2752, 198], [2960, 325], [3296, 365],
+        ]
+        cases = {
+            'retail-1.0': (
+                0x53220,
+                '76bf4a33e11b83fbf48e0e2334374f89d27aff12e0860e7280f0f483130226d1',
+                'e2f48f965c2fa820cecac14701567436906d0b3d4e26cc597984922a289a1665',
+                [
+                    (0x1d4b6, 0x32127, 0x32256, 0x34985, 0x349b8, 0x3562b, 0x36a19, 0x36b3f,
+                     0x36c83, 0x36dc2, 0x36f24, 0x36fbf, 0x3707a, 0x370e4, 0x53a75, 0x54152,
+                     0x541ba, 0x5462f, 0x547b2, 0x54864, 0x54966, 0x54a1b, 0x54aeb, 0x54bb8,
+                     0x54d31, 0x54e05, 0x54e19, 0x54eec, 0x55309, 0x5534f),
+                    (0x2c211, 0x557ff),
+                    (0x55615, 0x55e47, 0x561b0, 0x59df4),
+                    (0x4d366, 0x4d3db, 0x59813, 0x59ef8),
+                    (0x3de63, 0x4d384, 0x59e63),
+                    (0x2a808, 0x2c0ba, 0x2c171, 0x2c1d1, 0x2d7e6, 0x2d80c),
+                    (0x1e1da, 0x1e218, 0x29de5, 0x2e201, 0x2ed72, 0x2fa0f, 0x2faa8, 0x31560,
+                     0x323a6, 0x328a4, 0x330b5, 0x33d07, 0x33d5c, 0x36887, 0x48b0f),
+                    (0x27d63, 0x27e63, 0x29f1b, 0x2a005, 0x2edd3, 0x327b3, 0x327dc, 0x4d653,
+                     0x53d74),
+                    (0x28e85, 0x2a7a6, 0x2aa03, 0x2ab4f, 0x2aef7, 0x2bb84, 0x2bc98, 0x2bd74,
+                     0x2c3e3, 0x2e35c, 0x2e4d4, 0x2ea81, 0x2f0a7, 0x2fe98, 0x306fb, 0x30c3c,
+                     0x31308, 0x31864, 0x31a4d, 0x329ff, 0x339b6, 0x33c23, 0x360b5, 0x363d2,
+                     0x36852, 0x48a8b, 0xa5813),
+                    (0x299ef,),
+                    (0x248cd,),
+                    (0x33fbb, 0x342b8, 0x3590b, 0x541cb, 0x54736, 0x547c3, 0x54a2c),
+                    (0x543fc, 0x54419, 0x54448, 0x54493, 0x544b1, 0x54575, 0x54590, 0x545b8,
+                     0x545dc, 0x545f6, 0x54621, 0x547a3, 0x54843, 0x54856, 0x5495a, 0x54a0f,
+                     0x54ad7, 0x54b24, 0x54b6a, 0x54ba0),
+                    (0x18527,),
+                    (0x248e5,),
+                    (0x34c52, 0x546b1, 0x546c1, 0x546d6, 0x546ea, 0x5470e, 0x54721),
+                ]),
+            'update': (
+                0x505d0,
+                '073a813143f7b4fd87f7137dfc6d24835f9f1761d78c37e5d24aed339ae19a8f',
+                'e02b76a8eaadefdcd9b5b915a5a250f99bbebe7c24fe72a9731f7769a2b96a7e',
+                [
+                    (0x1d816, 0x2f697, 0x2f7c6, 0x31ef5, 0x31f28, 0x32b9b, 0x33f89, 0x340af,
+                     0x341f3, 0x34332, 0x34494, 0x3452f, 0x345ea, 0x34654, 0x50e25, 0x51502,
+                     0x5156a, 0x519df, 0x51b62, 0x51c14, 0x51d16, 0x51dcb, 0x51e9b, 0x51f68,
+                     0x520e1, 0x521b5, 0x521c9, 0x5229c, 0x526b9, 0x526ff),
+                    (0x2c5e1, 0x52baf),
+                    (0x529c5, 0x531f7, 0x53560, 0x572b4),
+                    (0x4a52b, 0x4a5a3, 0x56cd3, 0x573b8),
+                    (0x3b130, 0x4a54d, 0x57323),
+                    (0x2abd8, 0x2c48a, 0x2c541, 0x2c5a1, 0x2dd46, 0x2dd6c),
+                    (0x19297, 0x1e54a, 0x1e588, 0x2a1b5, 0x2ead0, 0x2f916, 0x2fe14, 0x30625,
+                     0x31277, 0x312cc, 0x33df7, 0x39172, 0x391d2, 0x3bc2e, 0x3bc67, 0x45ac2,
+                     0x45b22),
+                    (0x28113, 0x28213, 0x2a2eb, 0x2a3d5, 0x2fd23, 0x2fd4c, 0x4a81b, 0x51124),
+                    (0x29255, 0x2ab76, 0x2add3, 0x2af1f, 0x2b2c7, 0x2bf54, 0x2c068, 0x2c144,
+                     0x2c7b3, 0x2e1a5, 0x2e878, 0x2edd4, 0x2efbd, 0x2ff6f, 0x30f26, 0x31193,
+                     0x33625, 0x33942, 0x33dc2),
+                    (0x29dbf,),
+                    (0x24c0d,),
+                    (0x3152b, 0x31828, 0x32e7b, 0x5157b, 0x51ae6, 0x51b73, 0x51ddc),
+                    (0x517ac, 0x517c9, 0x517f8, 0x51843, 0x51861, 0x51925, 0x51940, 0x51968,
+                     0x5198c, 0x519a6, 0x519d1, 0x51b53, 0x51bf3, 0x51c06, 0x51d0a, 0x51dbf,
+                     0x51e87, 0x51ed4, 0x51f1a, 0x51f50),
+                    (0x18817,),
+                    (0x24c25,),
+                    (0x321c2, 0x51a61, 0x51a71, 0x51a86, 0x51a9a, 0x51abe, 0x51ad1),
+                ]),
+        }
+        layout = json.loads((INPUTS / 'runtime-layout.json').read_bytes())
+        units = registrations()
+        nasm = build_epb.bundled_nasm() if sys.platform == 'win32' else 'nasm'
+        for target, case in cases.items():
+            base, code_hash, sites_hash, callers = case
+            update = target == 'update'
+            with self.subTest(target=target), TemporaryDirectory() as directory:
+                scratch = Path(directory)
+                cache = {}
+
+                def place(name):
+                    row, = [r for r in units if r['source'] == 'game/' + name
+                            and target in r['targets']]
+                    return row['targets'][target]
+
+                def assemble(part):
+                    at = part['address']
+                    if at not in cache:
+                        cache[at] = build_epb.assemble(nasm, scratch, part['source'], part['bindings'])
+                    return cache[at]
+
+                def check_call(pc, dest):
+                    caller, = [r for r in layout[target]
+                               if r['address'] <= pc < r['address'] + r['size']]
+                    image = assemble(caller)
+                    pos = pc - caller['address']
+                    self.assertEqual(image[pos], 0xe8)
+                    self.assertEqual(pc + 5 + struct.unpack_from('<i', image, pos + 1)[0], dest)
+
+                unit = place('sector')
+                symbols = unit['bindings']
+                self.assertEqual(unit['address'], base)
+                body, = [r for r in layout[target] if r['address'] == base]
+                code = assemble(body)
+                sites = body['relocations']
+                self.assertEqual((len(code), len(sites)), (3661, 191))
+                self.assertEqual(sha256(code).hexdigest(), code_hash)
+                serial = json.dumps([base, len(code), sites], separators=(',', ':'))
+                self.assertEqual(sha256(serial.encode('ascii')).hexdigest(), sites_hash)
+                self.assertEqual(unit['instruction_ranges'], ranges)
+                self.assertEqual(sum(map(len, callers)), 131 if update else 138)
+                for name, (off, n), addresses in zip(names, ranges, callers, strict=True):
+                    self.assertEqual(symbols[name], [1, base + off - 0x10000])
+                    self.assertEqual(code[off + n - 1], 0xc3)
+                    for pc in addresses:
+                        check_call(pc, base + off)
+
+                for name, positions in [('play_sprite_sound_', (0xab, 0x147, 0xddb)),
+                                        ('stop_last_voice_', (0xcf, 0x184)),
+                                        ('FindDistance2D_', (0x499,)), ('FindDistance3D_', (0x4d2,)),
+                                        ('stopinterpolation_', (0x78a,)), ('callsound_', (0x855,)),
+                                        ('setinterpolation_', (0xaab,)), ('dist_', (0xb54,)),
+                                        ('xyzmirror_', (0xb6e,)), ('krand_', (0xc8a, 0xc99))]:
+                    for pos in positions:
+                        check_call(base + pos, symbols[name][1] + 0x10000)
+
+                # The twelve entries cover tags 15 through 26. The CS override
+                # reads the table in object 1. Every destination is in this function.
+                text = base - 0x10000
+                self.assertEqual(symbols['@segment:_TEXT'], [1, text])
+                under = {15, 16, 17, 18, 19, 22, 26}
+                targets = tuple(text + (0x3e8 if k in under else 0x3eb) for k in range(15, 27))
+                self.assertEqual(struct.unpack_from('<12I', code, 916), targets)
+                pointers = [[916 + 4 * i, 7, 16, 1, dest] for i, dest in enumerate(targets)]
+                pointers.append([996, 7, 16, 1, text + 916])
+                self.assertEqual([r for r in sites if r[3] == 1], pointers)
+                self.assertEqual(code[992:996].hex(), '2eff2485')
+                self.assertEqual(code[1000:1006].hex(), 'b001c330c0c3')
+
+                kept = retained_counts(unit, {'authored_inline_assembly': 60})
+                self.assertEqual(kept, {'src/game/actabs.h:klabs': 60})
+                self.assertEqual(instruction_count(unit, len(code)) - sum(kept.values()), 3419)
+                self.assertEqual(assemble_audit(nasm, scratch, body['source'], body['bindings']),
+                                 {'assembly': 3479, 'data_or_padding': 182})
+                offsets = [0x51b, 0x546, 0x576, 0x5c9, 0x5da, 0x5f0, 0x6b9, 0x6cd, 0x6e1, 0xd71]
+                for span, off in zip(unit['inline_assembly']['ranges'], offsets, strict=True):
+                    self.assertEqual(span['offset'], off)
+                    self.assertEqual(code[off:off + 6].hex(), span['bytes'])
+                    self.assertEqual(span['bytes'], '85c07902f7d8')
+
+                for name, fields in [
+                        ('actors', ('_soundm', 'play_sprite_sound_', 'findplayer_', 'findotherplayer_',
+                                    'check_activator_motion_', 'checkcursectnums_', 'ldist_', 'dist_')),
+                        ('combat', ('_hittype', 'setinterpolation_', 'stopinterpolation_')),
+                        ('prelevel', ('_animwall', '_numanimwalls', '_sector', '_ps')),
+                        ('premap', ('_animatecnt', '_camsprite', '_screenpeek')),
+                        ('entry', ('_myz', '_myzvel', '_movefifoplc', '_myconnectindex'))]:
+                    for field in fields:
+                        self.assertEqual(symbols[field], place(name)['bindings'][field])
+                self.assertEqual(symbols['stop_last_voice_'][1] + 0x10000, place('sndstop')['address'])
+
+                # Reassemble the three original controls at their own origins,
+                # including the padding right outside this Watcom object.
+                left, = [r for r in layout[target] if r['address'] + r['size'] == base]
+                right, = [r for r in layout[target] if r['address'] == base + len(code)]
+                self.assertEqual(assemble(left), bytes(13 if update else 2))
+                self.assertEqual(assemble(right), bytes.fromhex('8d4000'))
+                for name, params, data in [
+                        (left['source'], {'PART': 6, 'START_ADDRESS': hex(left['address'])},
+                         assemble(left) + code[:916]),
+                        ('game_final_dispatch_tables', {'TABLE': 3 if update else 2}, code[916:964]),
+                        (right['source'], {'START_ADDRESS': hex(base + 964)},
+                         code[964:] + assemble(right))]:
+                    params['GAME_UPDATE'] = int(update)
+                    self.assertEqual(build_epb.assemble(nasm, scratch, name, params), data)
+
+
+if __name__ == '__main__':
+    unittest.main()

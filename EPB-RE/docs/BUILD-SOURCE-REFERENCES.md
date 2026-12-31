@@ -395,6 +395,23 @@ release independently.
   one byte copy and three doubleword clears account for 433 retained
   inline bytes. The assembly control identifies 98 more instruction
   bytes and separates 27 retail and 37 update alignment bytes.
+- [sector.c](../src/game/sector.c) adapts 16 routines from the GPL
+  release of Enhanced Duke's `SECTOR.C` (SHA-256
+  `21deb87be73eb07ce55cf510483aca946e4eca7fc5642a54708c5dc080f71f39`).
+  The source keeps the original credits and notice. The local Duke
+  1.3D reconstruction (`src/game/sector.c`, SHA-256
+  `66fb5619844fca364ffa913448ecb853cb851bfd0439f3642c82edf3949e9709`)
+  also supplied a comparison. EPB returns the sound tag, accepts door
+  tile 4391 and adds one to the horizontal distance. Only masked
+  force fields animate. [Animated wall records](../src/game/wallanim.h)
+  share their six-byte layout with prelevel. A clamped floor still moves
+  riders and sprites by a full step. The interpolation count is 32-bit,
+  though `enterlevel` narrows its loop index to a signed short.
+  The [assembly control](../src/game_sector.asm) retains the 48-byte
+  operator table and identifies 137 alignment bytes inside and after
+  the compiler section. Six indexed loads restore 48 instruction bytes
+  to the count. Ten copies of [Build's absolute value](../src/game/actabs.h)
+  contribute 60 retained inline bytes per release.
 - [matchio.c](../src/game/matchio.c) comes from EPB's own file routines,
   their call sites and the file names in object 3. Each `game.dat` roster
   has eight 71-byte records. Both versions write 20 bytes to `return.dat`

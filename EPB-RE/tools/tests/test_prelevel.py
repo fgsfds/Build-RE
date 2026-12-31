@@ -108,11 +108,13 @@ class PrelevelTests(unittest.TestCase):
                     self.assertTrue(strings.startswith(b'\nToo many ' + message, offset))
 
                 # Rejoin the previous section. The level entry caller is in its tail.
-                pieces = sorted((r for r in layout[target] if r['source'] == body['source']
+                pieces = sorted((r for r in layout[target] if r['source'] in (body['source'], 'game_sector')
                                  and base <= r['address'] < base + 8260), key=lambda r: r['address'])
                 sites = [[r['address'] - base + k, *rest]
-                         for r in pieces for k, *rest in r['relocations']]
-                joined = b''.join(map(assemble, pieces))
+                         for r in pieces for k, *rest in r['relocations']
+                         if r['address'] - base + k < 8260]
+                self.assertEqual(pieces[-1]['address'], base + 7344)
+                joined = b''.join(map(assemble, pieces[:-1])) + assemble(pieces[-1])[:916]
                 self.assertEqual(len(joined), 8260)
                 check_span(joined, sites, full_hash, full_sites_hash)
                 check_call(joined, caller - base, base)

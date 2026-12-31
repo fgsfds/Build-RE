@@ -42,6 +42,10 @@ def link(cpu, rows, target, sections, objects, build, manifest):
             struct.pack_into('<I', image, site, value & 0xffffffff)
         cpu.mem_write(section['address'], bytes(image))
         for name, (obj, offset) in placement['bindings'].items():
+            # A segment base belongs to its own object. Distinct switch
+            # tables can both refer to a local _TEXT without sharing it.
+            if name.startswith('@segment:'):
+                name = row['name'] + '/' + name
             symbol(name, objects[obj - 1][1] + offset)
         _, publics = read_object((build / (row['name'] + '.obj')).read_bytes())
         for segment, offset, name in publics:

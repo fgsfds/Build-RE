@@ -114,10 +114,12 @@ class PremapTests(unittest.TestCase):
                 left, = [r for r in layout[target] if r['address'] + r['size'] == base]
                 right, = [r for r in layout[target] if r['address'] == base + size]
                 after = table + 4 * len(dest)
-                pieces = sorted((r for r in layout[target] if r['source'] == right['source']
+                pieces = sorted((r for r in layout[target] if r['source'] in (right['source'], 'game_sector')
                                  and right['address'] <= r['address'] < right['address'] + 8260),
                                 key=lambda r: r['address'])
-                suffix = b''.join(map(assemble, pieces))
+                # The last 916 bytes now start the sector unit.
+                self.assertEqual(pieces[-1]['address'], right['address'] + 7344)
+                suffix = b''.join(map(assemble, pieces[:-1])) + assemble(pieces[-1])[:916]
                 self.assertEqual(len(suffix), 8260)
                 for part, start, expected in [
                         (left, left['address'], assemble(left) + code[:table]),

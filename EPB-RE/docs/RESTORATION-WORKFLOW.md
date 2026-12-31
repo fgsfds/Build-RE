@@ -112,7 +112,7 @@ For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame player playeru overlays overlayu premap premapu prelevel prelevu entry entryu overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame player playeru overlays overlayu premap premapu prelevel prelevu entry entryu sector overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_weapons.py --dependencies work/analysis-deps --build work/actprobe
@@ -125,6 +125,7 @@ python -B tools/check_premap.py --dependencies work/analysis-deps --build work/a
 python -B tools/check_prelevel.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_newgame.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_entry.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_sector.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_overhead.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_transport.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_combat.py --dependencies work/analysis-deps --build work/actprobe
@@ -264,6 +265,18 @@ checks 15 callers, 42 retail and 45 update outgoing calls, and 143
 retail and 142 update ordered loader sites. The four routines add
 1,724 retail and 1,714 update C bytes after the Build helpers and
 alignment are excluded.
+
+The [sector check](../tools/check_sector.py) exercises 1,128 calls per
+release, including every low-byte operator tag with and without high
+flags. It links sector, premap and combat together. Each object has its
+own local segment base. Shared symbols still require identical addresses.
+Synthetic fixtures exercise sound latches, player selection, movement
+limits, interpolation, camera ownership, wall panning and elevator
+groups. Sound, mirror, random and distance calls are intercepted.
+The [boundary test](../tools/tests/test_sector.py) verifies 138 retail
+and 131 update callers, all 14 outgoing calls, the 12 operator targets
+and 191 ordered loader sites. It rejoins the three previous controls
+and counts 3,419 C bytes per release.
 
 The [transporter check](../tools/check_transport.py) covers player and
 projectile transfers, multiplayer frag credit, jetpack controls, water

@@ -180,7 +180,8 @@ def check(target, objects, sections, rows, build):
         for key in ('everyothertime', 'cachedebug', 'automapping', 'restorepalette'):
             write(key, 46, 'B')
         write('global_random', 765, 'h')
-        write('numinterpolations', 3, 'h')
+        # The counter is 32-bit. Entry narrows the loop index to a short.
+        write('numinterpolations', 0x10003)
         put(sym['_curipos'], 'III', 0x520000, 0x520008, 0x520004)
         put(0x520000, 'iii', 944, -21, 7833)
         put(sym['_bakipos'], 'iiii', 0, 0, 0, -777)

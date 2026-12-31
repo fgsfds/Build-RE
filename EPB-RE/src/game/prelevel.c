@@ -28,6 +28,7 @@ Prepared for public release: 03/21/2003 - Charlie Wiederhold, 3D Realms
 #include "actors.h"
 #include "mapclear.h"
 #include "starts.h"
+#include "wallanim.h"
 
 #define MAXPLAYERS 16
 #define MAX_WEAPONS 17
@@ -86,7 +87,6 @@ Prepared for public release: 03/21/2003 - Charlie Wiederhold, 3D Realms
 #define FANSPRITE 407
 #define FANSHADOW 412
 #define MIRROR 560
-#define W_FORCEFIELD 663
 #define LIGHTSWITCH2 712
 #define POWERSWITCH1 860
 #define LOCKSWITCH1 862
@@ -98,17 +98,8 @@ Prepared for public release: 03/21/2003 - Charlie Wiederhold, 3D Realms
 #define BLANKSCREEN 1293
 #define FEMPIC3 1298
 
-#pragma pack(push, 1)
-struct AnimatedWall {
-    short wallnum;
-    long tag;
-};
-#pragma pack(pop)
-typedef char animwall_size[sizeof(struct AnimatedWall) == 6 ? 1 : -1];
-
-extern struct AnimatedWall animwall[];
 extern unsigned char show2dsector[128], show2dwall[1024], show2dsprite[512];
-extern short numsectors, numwalls, numclouds, numcyclers, numanimwalls, mirrorcnt;
+extern short numsectors, numwalls, numclouds, numcyclers, mirrorcnt;
 extern short clouds[], mirrorsector[], mirrorwall[], cyclers[][6];
 extern long waloff[], lockout;
 extern char too_many_cyclers[], too_many_switches[], too_many_mirrors[], too_many_walls[];
