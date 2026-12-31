@@ -35,8 +35,12 @@ $unit = switch ($Target) {
 }
 $archiveOnly = $unit -or $Target -eq 'gamecore'
 $graphicsTail = $Target -eq 'frontend' -and $Watcom100a -and $PSBoundParameters.ContainsKey('Tasm')
-if (($Target -eq 'render' -or $graphicsTail) -ne $PSBoundParameters.ContainsKey('Tasm')) {
-    throw 'Supply -Tasm for render or optionally for frontend with -Watcom100a.'
+$callbacks = $DataOrder -and $Target -eq 'startup'
+if ($callbacks -and (!$Watcom100a -or $Watcom95)) {
+    throw 'The startup DATA comparison uses -Watcom100a with the standard 10.5 runtime objects.'
+}
+if (($Target -eq 'render' -or $graphicsTail -or $callbacks) -ne $PSBoundParameters.ContainsKey('Tasm')) {
+    throw 'Supply -Tasm for render, startup -DataOrder or optionally for frontend with -Watcom100a.'
 }
 if ($Watcom95 -and $Target -notin 'strings', 'streams', 'startup' -and
         ($Target -ne 'frontend' -or -not $Watcom100a)) {
@@ -51,8 +55,8 @@ if ($Target -in 'walls', 'collide', 'render', 'syncplay' -and [string]::IsNullOr
 if ($Target -notin 'walls', 'movement', 'editor', 'palette', 'frontend', 'menus', 'hmi', 'netlink', 'syncplay', 'slopes', 'geometry', 'gamecore', 'startup', 'collide', 'render', 'defaults', 'updates', 'scripts', 'streams', 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload', 'missiles', 'display', 'panel', 'joins', 'marks', 'paths' -and $PSBoundParameters.ContainsKey('Watcom100a')) {
     throw "The $Target target does not accept -Watcom100a."
 }
-if ($DataOrder -and $Target -notin 'menus', 'frontend') {
-    throw 'Use -DataOrder with menus or frontend.'
+if ($DataOrder -and $Target -notin 'menus', 'frontend', 'startup') {
+    throw 'Use -DataOrder with menus, frontend or startup.'
 }
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
 $inputs = Join-Path $root 'tools/inputs'
@@ -1565,6 +1569,16 @@ if ($graphicsTail -or $Target -eq 'numeric') {
         'src/runtime/float_edge_cases.c' = 'fltedge.c'
     }
 }
+if ($callbacks) {
+    foreach ($file in '386inite.asm', 'emu387.asm', 'bit.asm', 'initord.rsp') {
+        $sources["experiments/conventional/$file"] = $file
+    }
+    foreach ($file in 'hook387.c', 'bitops.inc', 'bitblit.inc') {
+        $sources["src/runtime/$file"] = $file
+    }
+    $sources['src/runtime/fpu_startup.asm'] = 'dosinite.asm'
+    $sources['src/runtime/graphics_bitmap_masks.c'] = 'bmpmasks.c'
+}
 if ($DataOrder -and $Target -eq 'menus') {
     $sources['experiments/conventional/joined.c'] = 'joined.c'
 }
@@ -1772,6 +1786,11 @@ if ($isolated) {
             $objects = @($members | ForEach-Object { "$_.obj" })
         }
         if ($Target -eq 'startup') {
+            if ($callbacks) {
+                $callbacksIn = '386inite', 'emu387', 'dosinite', 'hook387', 'bit', 'bmpmasks'
+                $members += $callbacksIn
+                $objects += @($callbacksIn | ForEach-Object { "$_.obj" })
+            }
             $members += 'ksqrt', 'sprdefs', 'gchost', 'cstrt386'
             $objects += 'cstrt386.obj'
             $runtimeArchives = @('rtproc', 'rtbase', 'rtstate', 'rtlife', 'rtsvc', 'rtfile')
@@ -1832,7 +1851,7 @@ if ($isolated) {
         Assert-UnitInputs $unit $files.Name
     }
 }
-if ($DataOrder) {
+if ($DataOrder -and !$callbacks) {
     # Derive a second response from the control. Keep every other input,
     # library, alias and link option in place.
     function Replace-Directive([string]$Text, [string]$Old, [string]$New) {
@@ -1866,7 +1885,7 @@ if ($DataOrder) {
     New-Item -ItemType Directory -Path (Join-Path $stage 'order') | Out-Null
     $rsp | Set-Content -LiteralPath (Join-Path $stage 'ordered.rsp') -Encoding ASCII
 }
-if ($Target -eq 'menus' -or $graphicsTail) {
+if ($Target -eq 'menus' -or $graphicsTail -or $callbacks) {
     # The pinned NASM is a Windows binary. Both WMAKE processes read the
     # same rules. All compilation, library creation and linking stay in DOS.
     New-Item -ItemType Directory -Path (Join-Path $stage 'binnt') | Out-Null
@@ -1874,14 +1893,16 @@ if ($Target -eq 'menus' -or $graphicsTail) {
     Copy-PinnedInput (Join-Path $inputs 'nasm/nasm.exe') 'binnt/nasm.exe' '04ec2385879f7e1c45dbe76c4020970555de48eeb97c23f59620ede061328f51'
     Push-Location -LiteralPath $stage
     try {
-        $asmTarget = if ($graphicsTail) { 'videoasm' } else { 'menuasm' }
+        $asmTarget = if ($callbacks) { 'initasm' } elseif ($graphicsTail) { 'videoasm' } else { 'menuasm' }
         & .\binnt\wmake.exe $asmTarget *> nasm.log
         if ($LASTEXITCODE -ne 0) {
             throw "NASM build failed. Inspect $stage\nasm.log"
         }
         # WLIB puts each input's DOS file time into the archive. Use the same
         # reproducible stage time as the source files before building it.
-        $asmObjects = if ($graphicsTail) {
+        $asmObjects = if ($callbacks) {
+            '386inite.obj', 'emu387.obj', 'dosinite.obj'
+        } elseif ($graphicsTail) {
             $videoUnits | ForEach-Object { "$_.obj" }
         } else {
             '386inite.obj', 'emu387.obj', 'dosinite.obj', 'fchop.obj', 'stk386.obj', '__stos.obj', 'ini87386.obj'
@@ -1895,7 +1916,7 @@ if ($Target -eq 'menus' -or $graphicsTail) {
 }
 $dosPath = if ($legacyLink) { 'C:\BINW;C:\BINB;Z:\' } else { 'C:\BINW;Z:\' }
 $makeTarget = if ($SosLibrary) { 'pcmpair' } elseif ($graphicsTail) { 'frontail' } else { $Target }
-if ($DataOrder) {
+if ($DataOrder -and !$callbacks) {
     $makeTarget = if ($Target -eq 'menus') { 'menuord' } elseif ($graphicsTail) { 'tailord' } else { 'frontord' }
 }
 if ($Watcom95) {
@@ -1904,7 +1925,8 @@ if ($Watcom95) {
     if ($Target -ne 'frontend') { $dosPath += ';C:\BIN95' }
     $makeTarget += ' CC95=bin95\wcc386'
 }
-if ($Target -eq 'startup') { $makeTarget += ' RTPROC=1' }
+if ($callbacks) { $makeTarget = 'initord' }
+elseif ($Target -eq 'startup') { $makeTarget += ' RTPROC=1' }
 if ($Target -eq 'marks') { $makeTarget += ' MARKLINK=1' }
 if ($Target -eq 'joins') { $makeTarget += ' JOINLINK=1' }
 if ($Target -eq 'panel') { $makeTarget += ' PNLLINK=1' }
@@ -2059,8 +2081,9 @@ $required = switch ($Target) {
     'game'    { 'interp.obj', 'intdraw.obj' }
 }
 if ($graphicsTail) { $required += 'frontail.exe', 'frontail.map', 'graster.obj', 'rasdata.obj', 'rmath.lib', 'rtbits.lib', 'rtvideo.lib', 'rtview.lib' }
+if ($callbacks) { $required += 'joined.exe', 'joined.map' }
 if ($SosLibrary) { $required += 'pcmsos.exe', 'pcmsos.map' }
-if ($DataOrder) {
+if ($DataOrder -and !$callbacks) {
     $required += "order/$ordered.exe", "order/$ordered.map"
     $required += @($extra.Keys | ForEach-Object { "$_.obj" })
 }

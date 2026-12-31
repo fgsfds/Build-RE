@@ -1467,6 +1467,14 @@ vgautils.obj : vgautils.asm rr.inc vgapix.inc
 svgautil.obj : svgautil.asm rr.inc vgapage.inc svgapage.inc svgamove.inc svgadraw.inc
     $(NASM) -o $@ svgautil.asm
 
+# Reuse the same CRT, graphics and emulator rules in a second startup link.
+initasm : 386inite.obj emu387.obj dosinite.obj .SYMBOLIC
+
+initord : hook387.obj initord.rsp .SYMBOLIC
+    wmake startup.exe RTPROC=1 CRT100=1 CC105=$(CC105)
+    wmake bit.obj bmpmasks.obj GRAPH100=1 CC105=$(CC105)
+    $(LD) @startup.rsp name joined.exe option map=joined.map @initord.rsp @rtlink.rsp
+
 menuasm : 386inite.obj emu387.obj dosinite.obj fchop.obj stk386.obj __stos.obj ini87386.obj .SYMBOLIC
 
 stk386.obj : stk386.asm

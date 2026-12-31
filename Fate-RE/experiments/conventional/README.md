@@ -800,6 +800,31 @@ Compiling the host alone with `/od` preserved all 33 addresses. Neither
 the host nor the vendor members receive source credit. Replacing the
 host with real providers and matching the complete layout remain open.
 
+### Startup and bitmap callback order
+
+To include the two bitmap operations and the six modules that register
+initializers and finalizers, add `-DataOrder` to a 10.0a startup build
+with TASM. Keep the standard 10.5 runtime objects for this comparison.
+The ordinary startup and control images are built in the same stage.
+
+```powershell
+$options = @{ Target = 'startup'; Watcom = $watcom; Watcom100a = 'work/historical-kit'
+              Tasm = $tasm; DataOrder = $true }
+$a = .\experiments\conventional\build.ps1 @options
+$b = .\experiments\conventional\build.ps1 @options
+python experiments/conventional/check_gamecore.py $a $rekit --startup --reference work/reference.exe --controls work/exact --compare-crt work/historical-kit/lib386/dos/clib3r.lib --repeat $b
+python experiments/conventional/check_startup_order.py $a $rekit --reference work/reference.exe --repeat $b
+```
+
+WLINK stores all six XI entries before the two YI entries. It visits
+each module's fixups together, so the x87 and standard stream finalizers
+follow their respective initializers in the loader records. The two
+bitmap operations follow in reverse order within one LEDATA record.
+The [extra inputs](initord.rsp) keep that sequence without editing any
+object or executable. The checker verifies all ten priorities or slots,
+pointer values and LE targets. The extra link contains 979 LE records
+and adds no unique CODE bytes. Do not run this test image.
+
 ## Provenance and open work
 
 The bundled DOS WCC386 uses `/4r /s /or /bt=dos` for restored sources.

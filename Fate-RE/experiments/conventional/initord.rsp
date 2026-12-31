@@ -1,0 +1,3 @@
+file argcv386.obj,386inite.obj,_8087386.obj,stinit.obj
+file stk386.obj,environ.obj,bit.obj
+file bmpmasks.obj,emu387.obj,dosinite.obj,hook387.obj
