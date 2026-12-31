@@ -13,10 +13,10 @@ No test host or test executable contributes bytes to the game.
 WMAKE also builds 28 procedures from [GF1NOTE](../src/audio/gf1note.c)
 and three from [GF1PATCH](../src/audio/gf1patch.c). The exact link places
 them around the original note-on and patch loading procedures. TASM builds
-four [AWE32 register routines](../src/audio/midieng.asm) and a private
-[voice setup routine](../src/audio/hardware.asm) from two more partial
-members. WLINK resolves all four complete members from the library, so
-the partial objects earn no historical build credit.
+four [AWE32 register routines](../src/audio/midieng.asm) and all the
+[HARDWARE code](../src/audio/hardware.asm). Both Creative members retain
+their library DATA. WLINK resolves the four complete members from the
+library, so these partial objects earn no historical build credit.
 
 ## Local inputs
 
@@ -710,11 +710,12 @@ Use all three kits with `--write` to refresh the joint WLINK report.
    both encodings, then checks all 7,284 bytes and 227 ordered fields.
    The archive still supplies the 1,424-byte DATA section.
 
-   HARDWARE contains a private procedure at [0x590, 0x6bc). Both original
-   callers must still reach its start. TASM supplies two calls to AWE32REGW,
-   twelve to AWE32REGDW and one absolute base-port operand. The verifier
-   checks the call destinations by symbol and preserves the sequence of
-   relative and absolute operands across all 154 fields and 2,660 bytes.
+   For HARDWARE the verifier checks all five exports, 13 internal calls
+   and 2,660 bytes of CODE. Its 154 ordered OMF fields include 111 calls
+   to the register routines, 25 absolute external operands and 18 local
+   references to DATA. The local references use the FLAT frame in both
+   objects. They address the two boundary markers and the 128-word banks
+   at offsets 4 and 260 in the original 520-byte DATA section.
    The exact build verifies the entire final payload, including padding.
 5. The inline audit first compiles every assembly helper in isolation.
    Two marker builds locate the actual expansions in optimized code and

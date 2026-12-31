@@ -1,4 +1,5 @@
 """Qualify AUDIO_WF members independently of debug and source locations."""
+from collections import Counter
 from dataclasses import dataclass, replace
 
 import link_enginera as link
@@ -139,14 +140,53 @@ def awe_switch_data(name, code, fields, publics):
     return sum(end - start for start, end in ranges)
 
 
-# MIDIENG has four adjacent public port procedures. HARDWARE has a private
-# voice setup procedure called by AWE32INITHARDWARE and AWE32TERMINATE.
+# The archive supplies the remaining MIDIENG code and both DATA sections.
 AWE_REGISTER_ENTRIES = ((0xB0, "AWE32REGW"), (0x118, "AWE32REGRW"),
                         (0x180, "AWE32REGDW"), (0x1F8, "AWE32REGRDW"))
 AWE_AFTER_REGISTERS = (0x26C, "___awe32AllocGChannel")
 AWE_BASE = "_awe32BaseAddx"
 AWE_WORD = "AWE32REGW"
 AWE_PAIR = "AWE32REGDW"
+AWE_READ = "AWE32REGRW"
+HARDWARE_ENTRIES = [(0, "___hardware_code"), (8, "AWE32DETECT"),
+                    (0x8a8, "AWE32INITHARDWARE"), (0x9f0, "AWE32TERMINATE"),
+                    (0xa5c, "___hardware_ecode")]
+HARDWARE_DATA = "@segment:_DATA"
+
+
+def check_hardware(code, fields, publics):
+    """Check the original callers, markers, registers and table operands."""
+    if (len(code) != 2660 or publics != HARDWARE_ENTRIES or code[0x6bb] != 0xc3
+            or code[0x58e:0x590] != bytes((0xc3, 0x90))):
+        raise ValueError("Unexpected HARDWARE entry points")
+
+    # Internal near calls are resolved by the assembler. Detect probes the
+    # card at two possible bases. Both init and terminate set up voices.
+    calls = ((0x23, 0x5c), (0x3d, 0x5c), (0x1f4, 0xd8), (0x332, 0xd8),
+             (0x790, 0xd8), (0x80e, 0xd8), (0x8e0, 0x110), (0x8e5, 0x1f0),
+             (0x8ea, 0x278), (0x8f9, 0x590), (0x8fe, 0x6bc), (0xa4a, 0xd8),
+             (0xa4f, 0x590))
+    for caller, target in calls:
+        after = caller + 5
+        if (code[caller] != 0xe8 or after + int.from_bytes(
+                code[caller + 1:after], "little", signed=True) != target
+                or any(at < after and at + 4 > caller for at, *_ in fields)):
+            raise ValueError("Unexpected HARDWARE internal call")
+
+    # The markers bound two adjacent 128-word banks at DATA+4 and DATA+260.
+    # Compare the complete ordered sites against TASM in port_section.
+    counts = Counter((relative, sym, addend) for _, relative, sym, addend in fields)
+    if (counts != {(True, AWE_READ, 0): 21, (True, AWE_WORD, 0): 51,
+                   (True, AWE_PAIR, 0): 39, (False, AWE_BASE, 0): 6,
+                   (False, HARDWARE_DATA, 0): 1, (False, HARDWARE_DATA, 4): 8,
+                   (False, HARDWARE_DATA, 260): 8, (False, HARDWARE_DATA, 516): 1,
+                   (False, "_awe32NumG", 0): 2, (False, "_awe32DramSize", 0): 1,
+                   (False, "_awe32GChannel", 0): 4, (False, "_awe32GChannel", 14): 4,
+                   (False, "_awe32Scratch", 0x124): 8}
+            or fields[0] != (2, False, HARDWARE_DATA, 0)
+            or fields[-1] != (0xa5e, False, HARDWARE_DATA, 516)
+            or any(a[0] + 4 > b[0] for a, b in zip(fields, fields[1:]))):
+        raise ValueError("Unexpected HARDWARE operands")
 
 
 def port_range(name, code, fields, publics):
@@ -157,36 +197,22 @@ def port_range(name, code, fields, publics):
         if len(code) != 7284 or entries != [*AWE_REGISTER_ENTRIES, AWE_AFTER_REGISTERS]:
             raise ValueError("Unexpected MIDIENG register range")
         refs = [(offset + 19, False, AWE_BASE, 0) for offset, _ in AWE_REGISTER_ENTRIES]
+        if [row for row in fields if row[0] < end and row[0] + 4 > start] != refs:
+            raise ValueError("Unexpected MIDIENG port operands")
     elif name == "HARDWARE":
-        start, end = 0x590, 0x6bc
-        if (len(code) != 2660 or any(start <= at < end for at, _ in publics)
-                or code[start - 2:start] != b"\xc3\x90" or code[end - 1] != 0xc3):
-            raise ValueError("Unexpected HARDWARE voice setup range")
-        for caller in (0x8f9, 0xa4f):
-            after = caller + 5
-            if (code[caller] != 0xe8 or after + int.from_bytes(
-                    code[caller + 1:after], "little", signed=True) != start
-                    or any(at < after and at + 4 > caller for at, *_ in fields)):
-                raise ValueError("Unexpected HARDWARE voice setup call")
-        # Each voice gets one word and five dword writes before polling.
-        # The last two dword writes follow the direct port sequence.
-        calls = (0x11, 0x1d, 0x2c, 0x38, 0x41, 0x50, 0x5b, 0x6a, 0x79, 0x88, 0x94, 0xa3)
-        refs = [(start + off, True, AWE_WORD if off in (0x11, 0x5b) else AWE_PAIR, 0)
-                for off in calls]
-        refs.append((start + 0xaa, False, AWE_BASE, 0))
-        refs.extend((start + off, True, AWE_PAIR, 0) for off in (0x117, 0x123))
+        check_hardware(code, fields, publics)
+        start, end, refs = 0, len(code), fields
     else:
         raise ValueError(f"Unknown AWE port member: {name}")
-    if ([row for row in fields if row[0] < end and row[0] + 4 > start] != refs
-            or any(code[at:at + 4] != bytes(4) or relative and code[at - 1] != 0xe8
-                   for at, relative, *_ in refs)):
+    if any(code[at:at + 4] != addend.to_bytes(4, "little") or relative and code[at - 1] != 0xe8
+           for at, relative, _, addend in refs):
         raise ValueError(f"Unexpected {name} port operands")
     return start, end
 
 
 def port_section(name, original, candidate):
-    """Place only TASM's port procedures. Keep the archive's DATA and other CODE."""
-    code, fields, publics, _ = link.read_section(original, 1)
+    """Place TASM's code over the matching range and retain the archive's DATA."""
+    code, fields, publics, source = link.read_section(original, 1)
     start, end = port_range(name, code, fields, publics)
     groups = []
     sections, labels = omf_contributions.read_object(candidate, include_static=True, groups=groups)
@@ -194,20 +220,28 @@ def port_section(name, original, candidate):
     layout = [(s["name"], s["cls"], s["attributes"], len(s["data"])) for s in sections[1:]]
     externals = [None, AWE_BASE]
     if name == "HARDWARE":
-        externals.extend((AWE_WORD, AWE_PAIR))
+        if len(source) != 3 or source[2]["name"] != "_DATA" or len(source[2]["data"]) != 520:
+            raise ValueError("Unexpected HARDWARE table storage")
+        externals.extend(("_awe32DramSize", "_awe32NumG", "_awe32GChannel", "_awe32Scratch",
+                          AWE_WORD, AWE_PAIR, AWE_READ))
     if (layout != [("_TEXT", "CODE", 0xA9, end - start), ("_DATA", "DATA", 0xA9, 0)]
             or groups != [("FLAT", ()), ("DGROUP", (2,))]
             or omf_contributions.read_externals(candidate) != externals
             or labels != [(1, at, symbol) for at, symbol in names]):
         raise ValueError(f"Unexpected {name} port object")
 
-    # MetaWare F5 takes the frame from the external. TASM F1 names the empty
-    # FLAT group. Resolve the EXTDEF numbers by name and preserve each USE32
-    # offset's mode (self-relative for calls, absolute for the base port).
+    # MetaWare F5 takes the frame from the external. TASM F1 names the
+    # empty FLAT group. Local DATA references already use F1 in both
+    # objects and must retain their segment, addend and absolute mode.
     symbols = omf_contributions.read_externals(original)
     expected = []
     for f in omf_contributions.read_fixups(original):
         if f.segment != 1 or not start <= f.offset < end:
+            continue
+        if name == "HARDWARE" and f.target == (0, 2):
+            if f.frame != (1, 1) or f.displacement or f.relative:
+                raise ValueError("Unexpected HARDWARE DATA fixup")
+            expected.append(f)
             continue
         if (f.frame != (5, None) or f.displacement or f.target[0] != 2
                 or symbols[f.target[1]] not in externals[1:]):
@@ -217,8 +251,8 @@ def port_section(name, original, candidate):
     if omf_contributions.read_fixups(candidate) != expected:
         raise ValueError(f"Unexpected {name} port fixups")
 
-    # TASM emits publics out of address order. Check the four exports
-    # (or no exports for the private entry), then retain MetaWare's order.
+    # TASM emits publics out of address order. Check every export,
+    # then retain the order from the original member.
     exports = [(start + pos, symbol) for pos, symbol in sorted(names)]
     entries = [row for row in publics if start <= row[0] < end]
     linked = ([row for row in fields if row[0] < start]

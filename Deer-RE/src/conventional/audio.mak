@@ -103,7 +103,7 @@ gf1note.obj : gf1note.c gf1drv.h gf1abi.h
 gf1patch.obj : gf1patch.c gf1drv.h gf1abi.h
     $(GF1CC) /otxan gf1patch.c /fo=$@
 
-# Only the port routines. WLINK still needs both full members.
+# WLINK uses both full members. The exact build retains their library DATA.
 midieng.obj : midieng.asm awereg.inc
     tasm /t /ml midieng.asm,$@
 
