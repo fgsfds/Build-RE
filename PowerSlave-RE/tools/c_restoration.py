@@ -756,6 +756,30 @@ def _following_dispatch_start(tables, code, publics, start, end):
             # CMP DI,imm8 / JA / XOR EAX,EAX / MOV AX,DI / SHL EAX,2 / JMP CS:[EAX+disp32]
             lo, branch = site - 21, site - 17
             bound = unpack_from("<b", code, lo + 3)[0]
+        elif site - 23 >= lower and (
+                code[site - 23:site - 19] == b"\x66\x83\x7c\x24"
+                or code[site - 11:site - 5] == b"\x31\xc0\x66\x8b\x44\x24"):
+            # FuncWasp compares the action on the stack and reloads that
+            # same word into zero-extended EAX for the scaled jump.
+            lo, branch = site - 23, site - 17
+            ops = code[lo:site]
+            if (ops[:4] != b"\x66\x83\x7c\x24" or ops[4] != ops[18]
+                    or ops[12:18] != b"\x31\xc0\x66\x8b\x44\x24"
+                    or ops[19:] != b"\x2e\xff\x24\x85"):
+                return 0
+            bound = unpack_from("<b", ops, 5)[0]
+        elif site - 28 >= lower and (
+                code[site - 28:site - 25] == b"\x66\x83\xfb"
+                or code[site - 18:site - 10] == b"\x31\xc0\x66\x89\xd8\x8b\x5c\x24"):
+            # FuncSet copies the checked BX into EAX before reusing EBX
+            # for the frame flag. The flag must leave the index intact.
+            lo, branch = site - 28, site - 24
+            ops = code[lo:site]
+            if (ops[:3] != b"\x66\x83\xfb"
+                    or ops[10:18] != b"\x31\xc0\x66\x89\xd8\x8b\x5c\x24"
+                    or ops[19:] != b"\x30\xff\x80\xe3\x80\x2e\xff\x24\x85"):
+                return 0
+            bound = unpack_from("<b", ops, 3)[0]
         elif spilled:
             # WCC saves EDX, checks DX, then reloads it zero-extended. It
             # spills the scaled index while testing a separate frame flag.

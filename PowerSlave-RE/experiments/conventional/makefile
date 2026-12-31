@@ -180,16 +180,19 @@ creature.exe: spider.obj rat.obj lavadude.obj crtest.obj creature.lnk clib3r.lib
 spider_s.obj: spider.c $(creathdr)
     $(cc) spider.c $(septflags) /fo=$@
 
+rat_s.obj: rat.c $(creathdr)
+    $(cc) rat.c $(septflags) /fo=$@
+
 lava_s.obj: lavadude.c $(creathdr)
     $(cc) lavadude.c $(septflags) /fo=$@
 
 crtest_s.obj: crtest.c $(creathdr)
     $(cc) crtest.c $(septflags) /fo=$@
 
-crsept.exe: spider_s.obj rat.obj lava_s.obj crtest_s.obj crsept.lnk clib3r.lib
+crsept.exe: spider_s.obj rat_s.obj lava_s.obj crtest_s.obj crsept.lnk clib3r.lib
     wlink @crsept.lnk
 
-spawnhdr = spawns.h actors.h build95.h makefile
+spawnhdr = spawns.h actors.h sequence.h build95.h makefile
 
 anubis.obj: anubis.c $(spawnhdr)
     $(cc) $*.c $(gameflags) /fo=$@
@@ -224,7 +227,7 @@ lion_s.obj: lion.c $(spawnhdr)
 rex_s.obj: rex.c $(spawnhdr)
     $(cc) rex.c $(septflags) /fo=$@
 
-set_s.obj: set.c $(spawnhdr)
+set_s.obj: set.c $(spawnhdr) stdio.h
     $(cc) set.c $(septflags) /fo=$@
 
 roach_s.obj: roach.c $(spawnhdr)
@@ -233,7 +236,7 @@ roach_s.obj: roach.c $(spawnhdr)
 spwnsept.exe: anubis_s.obj lion_s.obj rex_s.obj set_s.obj scorp.obj roach_s.obj spawntst.obj spwnsept.lnk clib3r.lib
     wlink @spwnsept.lnk
 
-flyhdr = flying.h build95.h makefile
+flyhdr = flying.h actors.h build95.h makefile
 
 wasp.obj: wasp.c $(flyhdr)
     $(cc) $*.c $(gameflags) /fo=$@
@@ -246,6 +249,12 @@ flytest.obj: flytest.c $(flyhdr)
 
 flying.exe: wasp.obj queen.obj flytest.obj flying.lnk clib3r.lib
     wlink @flying.lnk
+
+wasp_s.obj: wasp.c $(flyhdr)
+    $(cc) wasp.c $(septflags) /fo=$@
+
+flysept.exe: wasp_s.obj queen.obj flytest.obj flysept.lnk clib3r.lib
+    wlink @flysept.lnk
 
 actorhdr = actors.h build95.h anims.h sequence.h makefile
 

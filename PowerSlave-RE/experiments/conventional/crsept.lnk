@@ -2,5 +2,5 @@ system dos4g
 name crsept.exe
 option map=crsept.map,verbose
 option nodefaultlibs
-file spider_s.obj,rat.obj,lava_s.obj,crtest_s.obj
+file spider_s.obj,rat_s.obj,lava_s.obj,crtest_s.obj
 library clib3r.lib

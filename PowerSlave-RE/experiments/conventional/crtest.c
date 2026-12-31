@@ -9,6 +9,7 @@ sectortype sector[4];
 spritetype sprite[12];
 RunRec RunData[25600];
 ActorRec SpiderList[MAX_SPIDERS];
+RatRec RatList[MAX_RATS];
 LavaRec LavaList[MAX_LAVA];
 short SpiderCount, SpiderSprite, LavaCount, LavaSprite, nCreaturesLeft;
 short ActionSeq[9][2], SeqOffsets[64], sintable[2048];
@@ -49,13 +50,17 @@ short HeadRun(void) {
 }
 
 short GrabTimeSlot(short slot) {
-    CHECK(step == 2 && slot == 3);
+    CHECK(step == 2 && slot == 3 && stat != 108);
     step = 3;
     return 7;
 }
 
 short AddRunRec(short head, int value) {
     CHECK(value == expectedRun);
+    if (stat == 108 && step == 2) {
+        CHECK(samples == 2);
+        step = 3;
+    }
     CHECK((step == 3 && head == 200) || (step == 4 && head == NewRun));
     ++step;
     return step == 4 ? 600 : 601;
@@ -146,6 +151,10 @@ int RandomLong(void) {
 }
 
 int RandomSize(short bits) {
+    if (stat == 108) {
+        CHECK(step == 2 && ((samples == 0 && bits == 5) || (samples == 1 && bits == 3)));
+        return ++samples == 1 ? 29 : 6;
+    }
     if (bits == 5) {
         CHECK(spr == 3 && samples >= 1 && samples <= 3);
         ++samples;
@@ -304,10 +313,51 @@ static void testRats(void) {
     search(2, 6, 1, 1);
 }
 
+static void testRatSpawns(void) {
+    int i;
+    stat = 108;
+    for (i = 0; i < MAX_RATS; i++) {
+        short angle = (i & 2) ? -1 : 1722;
+        RatRec *r = &RatList[i];
+        spritetype *s;
+
+        spr = 1 + (i & 1);
+        s = &sprite[spr];
+        s->x = s->y = s->z = 33;
+        s->ang = angle;
+        s->sectnum = 2;
+        s->xvel = s->yvel = s->zvel = s->xoffset = s->yoffset = 9;
+        s->extra = s->hitag = 5;
+        r->reserved = r->frame = 11;
+        expectedRun = 0x240000 | i;
+        step = samples = 0;
+        /* A map sprite keeps the angle read before changing status,
+         * but takes the coordinates from changespritestat. */
+        CHECK(BuildRat(spr == 1 ? -2 : spr, 165000, -230001, 9812, 1,
+                       spr == 1 ? angle : 7) == 0);
+        CHECK(nRatCount == i + 1 && step == 5 && nCreaturesLeft == 120);
+        CHECK(r->frame == 0 && r->action == (angle < 0 ? 4 : 2));
+        CHECK(r->nSprite == spr && r->target == -1 && r->nRunRec == 601);
+        CHECK(r->timer == 29 && r->count == 6 && r->reserved == 11);
+        CHECK(s->statnum == 108 && s->sectnum == spr && s->ang == angle);
+        CHECK(s->x == (spr == 1 ? 165000 : 0) && s->y == (spr == 1 ? -230001 : 0));
+        CHECK(s->z == (spr == 1 ? 9812 : 0) && s->pal == sector[spr].ceilingpal);
+        CHECK(s->xrepeat == 50 && s->yrepeat == 50 && s->clipdist == 30);
+        CHECK(s->cstat == 257 && s->shade == -12 && s->picnum == 1);
+        CHECK(!(s->xvel || s->yvel || s->zvel || s->xoffset || s->yoffset));
+        CHECK(s->lotag == 201 && s->owner == 600 && !s->hitag && s->extra == -1);
+    }
+    step = -1;
+    CHECK(BuildRat(-1, 0, 0, 0, 1, 1) == -1 && nRatCount == MAX_RATS);
+    CHECK(BuildRat(2, 0, 0, 0, 1, 1) == -1 && nRatCount == MAX_RATS);
+    CHECK(nCreaturesLeft == 120 && step == -1);
+}
+
 int main(void) {
     testPools();
     testLimbs();
     testRats();
-    puts("Spider, lava, debris and rat food tests passed");
+    testRatSpawns();
+    puts("Spider, lava, debris, rat spawning and food tests passed");
     return 0;
 }

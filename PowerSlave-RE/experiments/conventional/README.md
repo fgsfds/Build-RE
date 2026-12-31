@@ -1,6 +1,6 @@
 # Conventional Watcom build
 
-The [makefile](makefile) builds forty-five DOS/4G targets.
+The [makefile](makefile) builds forty-six DOS/4G targets.
 WCC386 and Turbo Assembler produce relocatable OMF objects. WLINK uses ordered
 response files to place them and emit the LE fixups. The build uses
 only source, the historical tools and the vendor runtime for the
@@ -19,16 +19,17 @@ the default for all three releases.
 | [Sequence renderer](frames.lnk), excluding angle routines | 1,770 | 112 |
 | [XMIDI driver](xmidi.lnk) | 6,589 | 50 |
 | [Miles tracing and sample service](ailtrace.lnk), excluding XMIDI | 22,262 | 1,230 |
-| [Enemy flight](flying.lnk) | 569 | 37 |
-| Shared subtotal | 75,207 | 3,126 |
+| Shared subtotal | 74,638 | 3,089 |
+| [Retail enemy flight](flying.lnk) | 1,217 | 86 |
+| [September enemy flight](flysept.lnk) | 1,217 | 86 |
 | [PowerSlave ports](engine.lnk) | 33 | 0 |
 | [Exhumed ports](engine_e.lnk) | 29 | 0 |
 | [Retail grenades](grenades.lnk) | 2,840 | 196 |
 | [September grenades](grensept.lnk) | 2,839 | 196 |
-| [Retail spiders, rat food and lava](creature.lnk) | 2,277 | 161 |
-| [September spiders, rat food and lava](crsept.lnk) | 2,271 | 161 |
-| [Retail enemy pools](spawns.lnk) | 3,511 | 277 |
-| [September enemy pools](spwnsept.lnk) | 3,509 | 277 |
+| [Retail spiders, rats and lava](creature.lnk) | 2,795 | 199 |
+| [September spiders, rats and lava](crsept.lnk) | 2,789 | 199 |
+| [Retail enemy pools](spawns.lnk) | 4,328 | 334 |
+| [September enemy pools](spwnsept.lnk) | 4,326 | 334 |
 | [Retail enemy spawning](actors.lnk) | 2,454 | 133 |
 | [September enemy spawning](actsept.lnk) | 2,452 | 133 |
 | [Retail bubbles](bubbles.lnk) | 1,278 | 81 |
@@ -57,9 +58,9 @@ the default for all three releases.
 | [September CD audio](cdsept.lnk) | 3,884 | 185 |
 | [Retail map](automap.lnk) | 2,133 | 71 |
 | [September map](mapsept.lnk) | 2,172 | 71 |
-| **US retail** | **126,534** | **5,519** |
-| **Exhumed retail** | **127,558** | **5,544** |
-| **September release** | **126,780** | **5,515** |
+| **US retail** | **128,517** | **5,663** |
+| **Exhumed retail** | **129,541** | **5,688** |
+| **September release** | **128,763** | **5,659** |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -79,8 +80,8 @@ files listed in [tools.json](tools.json) by basename, except for
 | `engine.exe`, `engine_e.exe` | Cache sources and headers above plus `engine.c`, `build95.h`, `buildaux.h`, `engvideo.h`, `inp.c`, `outp.c`, `outpw.c` | [engine.lnk](engine.lnk), [engine_e.lnk](engine_e.lnk), [raster.asm](raster.asm), [rasttest.c](rasttest.c), [btest.c](btest.c), `H\dos.h`, `H\i86.h`, `clib3r.lib`, Turbo Assembler 3.1 `TASM.EXE` |
 | `grenades.exe` and `grensept.exe` | `grenade.c`, `grenade.h`, `build95.h`, `anims.h`, `player.h`, `sequence.h`, `sound.h` | [grenades.lnk](grenades.lnk), [grensept.lnk](grensept.lnk), [grentest.c](grentest.c), `H\stdio.h`, `clib3r.lib` |
 | `creature.exe` and `crsept.exe` | `spider.c`, `rat.c`, `lavadude.c`, `creature.h`, `actors.h`, `build95.h`, `sequence.h` | [creature.lnk](creature.lnk), [crsept.lnk](crsept.lnk), [crtest.c](crtest.c), `clib3r.lib` |
-| `spawns.exe` and `spwnsept.exe` | `anubis.c`, `lion.c`, `rex.c`, `set.c`, `scorp.c`, `roach.c`, `spawns.h`, `actors.h`, `build95.h` | [spawns.lnk](spawns.lnk), [spwnsept.lnk](spwnsept.lnk), [spawntst.c](spawntst.c), `clib3r.lib` |
-| `flying.exe` | `wasp.c`, `queen.c`, `flying.h`, `build95.h` | [flying.lnk](flying.lnk), [flytest.c](flytest.c), `clib3r.lib` |
+| `spawns.exe` and `spwnsept.exe` | `anubis.c`, `lion.c`, `rex.c`, `set.c`, `scorp.c`, `roach.c`, `spawns.h`, `actors.h`, `sequence.h`, `build95.h` | [spawns.lnk](spawns.lnk), [spwnsept.lnk](spwnsept.lnk), [spawntst.c](spawntst.c), `H\stdio.h`, `clib3r.lib` |
+| `flying.exe` and `flysept.exe` | `wasp.c`, `queen.c`, `flying.h`, `actors.h`, `build95.h` | [flying.lnk](flying.lnk), [flysept.lnk](flysept.lnk), [flytest.c](flytest.c), `clib3r.lib` |
 | `actors.exe` and `actsept.exe` | `mummy.c`, `fish.c`, `actors.h`, `build95.h`, `buildaux.h`, `anims.h`, `sequence.h` | [actors.lnk](actors.lnk), [actsept.lnk](actsept.lnk), [acttest.c](acttest.c), `clib3r.lib` |
 | `bubbles.exe` and `bubsept.exe` | `bubbles.c`, `build95.h`, `anims.h` | [bubbles.lnk](bubbles.lnk), [bubsept.lnk](bubsept.lnk), [bubtest.c](bubtest.c), `H\stdio.h`, `clib3r.lib` |
 | `events.exe` and `evsept.exe` | `runlist.c`, `runlist.h`, `channel.h`, `switch.c`, `switch.h`, `sound.h`, `build95.h`, `player.h`, `status.h` | [events.lnk](events.lnk), [evsept.lnk](evsept.lnk), [evtest.c](evtest.c), `H\stdarg.h`, `clib3r.lib` |
@@ -123,6 +124,7 @@ wmake -h crsept.exe
 wmake -h spawns.exe
 wmake -h spwnsept.exe
 wmake -h flying.exe
+wmake -h flysept.exe
 wmake -h actors.exe
 wmake -h actsept.exe
 wmake -h bubbles.exe
@@ -183,6 +185,7 @@ python -B tools/check_creature_link.py --target crsept --build "work/crsept-$fre
 python -B tools/check_spawns_link.py --build "work/spawns-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_spawns_link.py --target spwnsept --build "work/spwnsept-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_flying_link.py --build "work/flying-$fresh" --watcom $watcom --dosbox $dosbox --run-test
+python -B tools/check_flying_link.py --target flysept --build "work/flysept-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_actors_link.py --build "work/actors-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_actors_link.py --target actsept --build "work/actsept-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_bubbles_link.py --build "work/bubbles-$fresh" --watcom $watcom --dosbox $dosbox --run-test
@@ -535,8 +538,8 @@ monochrome monitor.
 
 ### Spiders, rat food and lava
 
-The [checker](../../tools/check_creature_link.py) verifies nine functions,
-38 calls and 161 native LE records per release. It checks both actor
+The [checker](../../tools/check_creature_link.py) verifies ten functions,
+46 calls and 199 native LE records per release. It checks the three actor
 pools, the lava action table and the rat and food storage against the
 original debug symbols. Exhumed places a FIFO index between its 50 body
 slots and 75 chunk slots. The other releases store the lists together.
@@ -546,13 +549,16 @@ new and existing sprites, then checks both exhausted counters. It
 exercises the debris velocities, animation, shade cutoff and removal
 order. Nine food searches cover missing entries, invisible chunks,
 body picture selection and the two sight lines. The test supplies
-the map, sequence results, random draws and engine callbacks.
+the map, sequence results, random draws and engine callbacks. It also
+fills all 50 rat slots. The rat cases check negative and positive
+angles, both creation paths, the two random samples and the unchanged
+counter after two failed allocations.
 
 ### Enemy pools
 
 The [checker](../../tools/check_spawns_link.py) verifies six constructors,
-their initializers and `GoRoach`, including 42 calls and 277 native LE records
-per release. It checks the original pool extents, including the lion's run
+their initializers, `GoRoach`, `BuildSoul` and `FuncSoul`. Each release
+matches 57 calls and 334 native LE records. It checks the original pool extents, including the lion's run
 handles and the Rex, Set and scorpion channels. It also checks that each
 linked array fits inside the driver's BSS without overlapping another
 public symbol. The September roach constructor is two bytes shorter.
@@ -565,12 +571,17 @@ channel arrays and two failed allocations per pool. Wrapped angles and
 signed sine samples distinguish the two separate shifts in roach movement
 from a single rounded product.
 
+A Set soul uses a separate run record. Its test checks the initial
+height, three random draws, ignored messages, unknown message, wrapping
+phase, growth limit and return to a different parent sprite.
+
 ### Enemy flight
 
-The [checker](../../tools/check_flying_link.py) matches two wasp and
-five queen routines against all three releases, including 37 native
-LE records and the call to `DestroyEgg`. It checks the original and
-linked egg pool boundaries and keeps the two speed variables separate.
+The [checker](../../tools/check_flying_link.py) matches three wasp and
+five queen routines, including 10 calls and 86 native LE records per
+release. The September constructor uses its own object. The checker
+verifies the original 3,204-byte wasp block and the complete 7,789-byte
+driver BSS, including both speed controls and the egg pool.
 
 The [test](flytest.c) supplies a sparse sine table and a callback that
 records which eggs the queen removes. It checks wrapped angles, signed
@@ -579,7 +590,9 @@ of vertical velocity. Three body speeds exercise `SetQueenSpeed` while
 the head and wasp controls retain their own values. A shift count of 101
 checks the 386's five-bit count mask. The egg checks exhaust all ten slots,
 verify the empty pool result and check that a second cleanup skips every
-inactive egg.
+inactive egg. The wasp cases fill 100 slots using map sprites and
+both sizes of new sprites. The small wasps skip one random draw and
+deal half damage. Failed spawns leave both counters unchanged.
 
 ### Enemy spawning
 
@@ -788,11 +801,12 @@ consume no precompiled code.
 | `engine_e.exe` | 49,049 | 24,504 | 12,893 | 11,652 |
 | `grenades.exe` | 14,307 | 2,840 | 5,405 | 6,062 |
 | `grensept.exe` | 17,347 | 2,839 | 5,405 | 9,103 |
-| `creature.exe` | 12,995 | 2,277 | 4,663 | 6,055 |
-| `crsept.exe` | 12,995 | 2,271 | 4,665 | 6,059 |
-| `spawns.exe` | 13,491 | 3,511 | 3,915 | 6,065 |
-| `spwnsept.exe` | 13,475 | 3,509 | 3,915 | 6,051 |
-| `flying.exe` | 8,227 | 569 | 1,606 | 6,052 |
+| `creature.exe` | 14,771 | 2,795 | 5,910 | 6,066 |
+| `crsept.exe` | 14,755 | 2,789 | 5,912 | 6,054 |
+| `spawns.exe` | 16,595 | 4,328 | 6,039 | 6,228 |
+| `spwnsept.exe` | 16,595 | 4,326 | 6,039 | 6,230 |
+| `flying.exe` | 10,819 | 1,217 | 3,539 | 6,063 |
+| `flysept.exe` | 10,819 | 1,217 | 3,539 | 6,063 |
 | `actors.exe` | 14,531 | 2,454 | 6,018 | 6,059 |
 | `actsept.exe` | 14,531 | 2,452 | 6,020 | 6,059 |
 | `bubbles.exe` | 9,107 | 1,278 | 1,778 | 6,051 |
@@ -833,7 +847,7 @@ contributions with the map, checks symbolic call destinations and validates
 the LE sites, classes, widths, targets and signed addends. Compact DGROUP
 placements can shorten the stored target field to 16 bits. The relocated
 operand is still 32 bits. The C verifier independently checks each release's
-original field widths and addresses. All forty-five targets use two LE objects.
+original field widths and addresses. All forty-six targets use two LE objects.
 The full releases require three, including the real-mode handler.
 
 Independent fresh builds reproduced these complete files. OMF dependency
@@ -847,11 +861,12 @@ timestamps and record checksums can vary.
 | `engine_e.exe` | 77,784 | `b130b09640f25a87c115a6a105cd9a0f4c03ca73928e705743588413a8c0eee3` |
 | `grenades.exe` | 37,646 | `30a46d5b15dac30237b290a238f53816fe90247d6f8d6c20e08f55e54b168480` |
 | `grensept.exe` | 41,786 | `f3f71ab1922075d2364bbe327691e07f859288aa108b170910d5297262a3a13e` |
-| `creature.exe` | 35,546 | `e2ad8115e2f4da445ac24d1ac695612ffc9cf42a9c012239664150dc2a9cf474` |
-| `crsept.exe` | 35,546 | `4f72df09a3d468cba366d2f4784ba6fdcd6324ec9ebdec8a863b7009515200f0` |
-| `spawns.exe` | 36,834 | `6c23523172c0601bfd67c50414723043466f44cd2cf0d903d0f93916e6574076` |
-| `spwnsept.exe` | 36,834 | `2f68e01fff07deef226d17ceac96b5487fee69d75da1fed74f07ff8a312e1755` |
-| `flying.exe` | 27,546 | `53f40d3742bd9699f0f8dfb5fe9443368837f6ac3974a58fa128dad943964436` |
+| `creature.exe` | 37,598 | `c88c467d72dbba7adacbe4be1d8c196937e5e197743576d4fa5ed4f19ad2db3d` |
+| `crsept.exe` | 37,598 | `30c58939d0d037282d38513ef66daa6703b8d0c5c5582ee1f0523caede85ed25` |
+| `spawns.exe` | 44,498 | `3fb1d508122d4fd99969829647d3fc927b85c040969931e2be7ec54be966238b` |
+| `spwnsept.exe` | 44,498 | `1c3dd95da3de6511bba3e97c6864415510ed5eddd4ee38c50192970548135ba2` |
+| `flying.exe` | 30,046 | `9ab704528e13b50bcfc658198e5dad109ad8d0e47dd7cfeb88bb4c8524ac98f0` |
+| `flysept.exe` | 30,046 | `3f3e70f38bc9d4a1f1b0e3167545fc2a69a39e198a2e545847e1085f95ac89ac` |
 | `actors.exe` | 37,354 | `6c37bd97d911a8537e9b7e16bdd7c487e3b5c2c42a9b6f8ca6323770d4d6f076` |
 | `actsept.exe` | 37,362 | `cb7e65ea8c345c09f98b56d92099a298a2a36835d9105576e40b3e8d60e609f4` |
 | `bubbles.exe` | 28,230 | `e329100a9d65b6668323c5536eb226336eca3a0515df70cc631b3942515ae91c` |

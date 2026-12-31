@@ -1233,8 +1233,10 @@
       "functions": [
         "InitRats_",
         "SetRatVel_",
+        "BuildRat_",
         "FindFood_"
-      ]
+      ],
+      "per_release": true
     },
     {
       "name": "wasp",
@@ -1247,11 +1249,13 @@
       },
       "functions": [
         "InitWasps_",
-        "SetWaspVel_"
+        "SetWaspVel_",
+        "BuildWasp_"
       ],
       "symbol_map": {
         "_waspVelShift": "_nVelShift"
-      }
+      },
+      "per_release": true
     },
     {
       "name": "spider",
@@ -1391,7 +1395,9 @@
       },
       "functions": [
         "InitSets_",
-        "BuildSet_"
+        "BuildSet_",
+        "BuildSoul_",
+        "FuncSoul_"
       ],
       "per_release": true
     },

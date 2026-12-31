@@ -782,6 +782,45 @@ class CRestorationTests(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 check(**bad)
 
+    def test_scaled_switch_uses_the_checked_stack_word_or_bx(self):
+        base = 0x10003
+        unit = {"name": "demo", "span": "demo.s", "functions": ["prior_"]}
+        prior = b"\x31\xc0\x40\xc3"
+        obj = build_synthetic_obj(prior, publics=(("prior_", 0),))
+
+        def check(pattern, changes=()):
+            dispatch = bytearray.fromhex(pattern)
+            for i, value in changes:
+                dispatch[i] = value
+            site = 12 + len(dispatch)
+            code = (prior + pack("<II", base + site + 4, base + site + 5) + dispatch
+                    + pack("<I", base + 4) + b"\xc3\xc3\xc3\xc3")
+            rows = [[i, 7, 16, 1, base + n, base // 4096] for i, n in
+                    ((4, site + 4), (8, site + 5), (site, 4))]
+            span = dict(source="demo.s", offset=base, size=len(code), sha256=sha256(code).hexdigest(),
+                        relocations=rows, data_ranges=[dict(offset=4, size=8, kind="dispatch_targets")])
+            debug = FakeDebug([(base + off, 1, 0, 0, name) for off, name in
+                               ((0, b"prior_"), (12, b"switch_"), (site + 7, b"after_"))])
+            info = {"references": {"demo.s": code}, "loader": [(base + i, *d) for i, *d in rows]}
+            return c_restoration.link_code_section(obj, unit, "demo", info, {"extra_sources": [span]}, debug)
+
+        stack = ("66 83 7c 24 0c 01 0f 87 11 00 00 00 "
+                 "31 c0 66 8b 44 24 0c 2e ff 24 85")
+        bx = ("66 83 fb 01 0f 87 18 00 00 00 "
+              "31 c0 66 89 d8 8b 5c 24 14 30 ff 80 e3 80 2e ff 24 85")
+        for pattern in (stack, bx):
+            self.assertEqual(check(pattern), (prior, len(prior)))
+        self.assertEqual(check(stack, ((4, 16), (18, 16))), (prior, len(prior)))
+        for pattern, changes in (
+            (stack, ((2, 0x74), (4, 8), (5, 2), (5, 255), (7, 0x86), (8, 18),
+                     (12, 0x90), (18, 4), (22, 0x8d))),
+            (bx, ((2, 0xfa), (3, 2), (3, 255), (5, 0x86), (6, 25), (10, 0x90), (14, 0xc8),
+                  (16, 0x44), (20, 0xc0), (22, 0xe0), (27, 0x8d))),
+        ):
+            for change in changes:
+                with self.subTest(pattern=pattern, change=change), self.assertRaises(ValueError):
+                    check(pattern, (change,))
+
     def test_switch_index_reloaded_after_a_frame_flag_test(self):
         base = 0x10003
         unit = {"name": "demo", "span": "demo.s", "functions": ["prior_"]}

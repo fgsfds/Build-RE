@@ -17,7 +17,8 @@ class SpawnLayoutTests(unittest.TestCase):
     def test_driver_pools_are_complete_and_disjoint(self):
         sizes = {"_AnubisList": 1280, "_LionList": 640, "_RexList": 800, "_SetList": 160,
                  "_ScorpList": 80, "_RoachList": 1600, "_MoveHook": 80, "_RexChan": 100,
-                 "_SetChan": 20, "_ScorpChan": 10}
+                 "_SetChan": 20, "_ScorpChan": 10, "_RunData": 204800, "_SeqOffsets": 128,
+                 "_sintable": 4096, "_sprite": 172, "_sector": 111}
         for base in (0, 0x1234):
             symbols = {}
             offset = base

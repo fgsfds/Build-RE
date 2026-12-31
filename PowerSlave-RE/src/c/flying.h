@@ -3,6 +3,18 @@
 
 #include "build95.h"
 
+#define MAX_WASPS 100
+
+typedef struct {
+    short health, frame, action, nSprite;
+    short nRunRec, target, timer, phase;
+    short step, speed, state, damage;
+    short reserved[4];
+} WaspRec;
+
+typedef char WaspRecordSize[sizeof(WaspRec) == 32 ? 1 : -1];
+extern WaspRec WaspList[MAX_WASPS];
+
 typedef struct {
     unsigned char prefix[8];
     short nRun;
@@ -27,6 +39,7 @@ extern short waspVelShift, headVelShift;
 
 void InitWasps(void);
 void SetWaspVel(short spr);
+int BuildWasp(short spr, long x, long y, long z, short sect, short angle);
 void InitQueens(void);
 int GrabEgg(void);
 void DestroyEgg(short nEgg);

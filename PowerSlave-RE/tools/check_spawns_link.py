@@ -1,11 +1,11 @@
-"""Verify six enemy constructors and roach movement in the retail and September DOS programs."""
+"""Verify six enemy pools, roach movement and Set souls in the DOS programs."""
 from functools import partial
 import json
 
 from c_restoration import INPUTS, RELEASE_DEFINES, load_manifest, loader_context, restored_debug
 from c_storage import address_ranges, module_at
 from wlink_coverage import verify_module
-from wlink_program import check_program, ordered_modules, read_test_image
+from wlink_program import STDIO, check_program, ordered_modules, read_test_image
 from wlink_verification import require
 
 
@@ -14,11 +14,11 @@ ACTORS = {
     "anubis": (80, 626, 49),
     "lion": (40, 548, 44),
     "rex": (50, 539, 43),
-    "set": (10, 563, 45),
+    "set": (10, 1380, 102),
     "scorp": (5, 553, 45),
     "roach": (100, 682, 51),
 }
-SOURCES = tuple(name + ".c" for name in ACTORS) + ("spawns.h", "actors.h", "build95.h")
+SOURCES = tuple(name + ".c" for name in ACTORS) + ("spawns.h", "actors.h", "sequence.h", "build95.h")
 SEPTEMBER = {name: name + "_s" for name in ACTORS if name != "scorp"}
 
 
@@ -56,6 +56,8 @@ def check_native_pools(symbols, bss):
     for name in ("rex", "set", "scorp"):
         lengths["_" + name.title() + "Chan"] = ACTORS[name][0] * 2
     lengths["_MoveHook"] = ACTORS["lion"][0] * 2
+    lengths.update({"_RunData": 25600 * 8, "_SeqOffsets": 64 * 2, "_sintable": 2048 * 2,
+                    "_sprite": 4 * 43, "_sector": 3 * 37})
     for name, length in lengths.items():
         entry, start = symbols[name]
         require(entry == obj and base <= start and start + length <= base + size,
@@ -83,9 +85,11 @@ def check(stage, *, september=False):
                 size -= 2
             coverage = verify_module(image, symbols, *modules[actor], units[actor], release, info,
                                      spans[release], debug, partial=True)
-            require(coverage == (size, records, 7, records), f"Unexpected {actor} coverage")
-            print(f"{release} {actor}: {size} instruction bytes, {records} native LE records, 7 calls MATCH")
+            calls = 22 if actor == "set" else 7
+            require(coverage == (size, records, calls, records), f"Unexpected {actor} coverage")
+            print(f"{release} {actor}: {size} instruction bytes, {records} native LE records, {calls} calls MATCH")
 
 
 if __name__ == "__main__":
-    check_program("spawns", __doc__, SOURCES, check, variants={"spwnsept": partial(check, september=True)})
+    check_program("spawns", __doc__, SOURCES, check, pins=STDIO,
+                  variants={"spwnsept": partial(check, september=True)})

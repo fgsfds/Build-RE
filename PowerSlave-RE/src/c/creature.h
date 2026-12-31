@@ -5,6 +5,16 @@
 #include "actors.h"
 #include "sequence.h"
 
+#define MAX_RATS 50
+
+typedef struct {
+    short frame, action, nSprite, nRunRec;
+    short target, timer, count, reserved;
+} RatRec;
+
+typedef char RatRecordSize[sizeof(RatRec) == 16 ? 1 : -1];
+extern RatRec RatList[MAX_RATS];
+
 #define MAX_SPIDERS 100
 #define MAX_LAVA 20
 
@@ -32,6 +42,11 @@ void InitSpider(void);
 int BuildSpider(short spr, long x, long y, long z, short sect, short angle);
 void InitRats(void);
 void SetRatVel(short nSprite);
+#ifdef RELEASE_SEPT
+int BuildRat(short spr, long x, long y, long z, short sect, short angle);
+#else
+int BuildRat(short spr, long x, long y, long z, int sect, short angle);
+#endif
 short FindFood(short spr);
 void InitLava(void);
 int BuildLavaLimb(short parent, short index, unsigned height);

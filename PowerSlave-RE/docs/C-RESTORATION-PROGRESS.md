@@ -9,29 +9,29 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 148,915 | 155,855 | 147,986 |
-| ASM to reconstruct | 282,298 | 279,566 | 278,068 |
+| Restored C | 150,898 | 157,838 | 149,969 |
+| ASM to reconstruct | 280,315 | 277,583 | 276,085 |
 | ASM to keep | 15,670 | 15,716 | 15,670 |
-| WMAKE / WLINK | 126,534 | 127,558 | 126,780 |
+| WMAKE / WLINK | 128,517 | 129,541 | 128,763 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **66.206% remains in assembly**
+Across all 1,339,744 instruction bytes, **65.762% remains in assembly**
 including inline code. The retained assembly total includes 1,374 inline bytes in
 each PowerSlave release and 1,420 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
-WMAKE / WLINK measures the overlapping share verified by the [forty-five
+WMAKE / WLINK measures the overlapping share verified by the [forty-six
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 5,519 for US retail, 5,544 for Exhumed
-and 5,515 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
+The native relocation counts are 5,663 for US retail, 5,688 for Exhumed
+and 5,659 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
 each have a separate program for every release. The actor, bubble, calendar,
-creature, engine, event, file, grenade, map, object, spawn, stream and text
-programs each cover two profiles.
+creature, engine, event, file, flight, grenade, map, object, spawn, stream
+and text programs each cover two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings)
 and the XMIDI driver in the [audio tests](#miles-audio-tracing).
-Of the 380,872 bytes across the releases, 366,693 also count toward C.
+Of the 386,821 bytes across the releases, 372,642 also count toward C.
 The 14,179 remaining bytes comprise 9,951 bytes of retained Build
 rasterizer assembly, 639 bytes of HMI interrupt helpers,
 2,868 inline engine bytes, 366 inline map bytes, 213 bytes of DOS file services,
@@ -77,9 +77,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 151,253 | 445,051 | 148,915 |
-| Exhumed EU retail | 158,239 | 449,309 | 155,855 |
-| September 24 modified | 150,324 | 439,915 | 147,986 |
+| PowerSlave US retail | 153,236 | 445,051 | 150,898 |
+| Exhumed EU retail | 160,222 | 449,309 | 157,838 |
+| September 24 modified | 152,307 | 439,915 | 149,969 |
 
 The verifier counts the union of the matched spans. In each release
 964 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -1092,17 +1092,24 @@ precede `SendSerialMove`. Those 19 bytes earn no instruction credit.
 | Function | Retail C bytes | September C bytes | Absolute references |
 | --- | ---: | ---: | ---: |
 | [BuildSpider](../src/c/spider.c) | 494 | 494 | 40 |
+| [BuildRat](../src/c/rat.c) | 518 | 518 | 38 |
 | [FindFood](../src/c/rat.c) | 316 | 316 | 18 |
 | [BuildLavaLimb](../src/c/lavadude.c) | 406 | 401 | 28 |
 | [FuncLavaLimb](../src/c/lavadude.c) | 297 | 296 | 17 |
 | [BuildLava](../src/c/lavadude.c) | 509 | 509 | 41 |
-| Total | 2,022 | 2,016 | 144 |
+| Total | 2,540 | 2,534 | 182 |
 
-The two constructors allocate slots in ascending order. They save a map
+The spider and lava constructors allocate ascending slots. They save a map
 sprite's coordinates and angle before changing its status. Spiders keep
 the old height. Lava enemies start on the sector floor. The debris handler
 moves and shades each piece, then removes it on impact or once its shade
 exceeds 100.
+
+`BuildRat` uses 50 ascending slots and checks capacity before increasing
+the counter. On a map sprite it reads the old angle before changing status.
+A negative angle selects action 4. Other angles select action 2. Both
+versions read a 16-bit sector from the stack. The retail compiler keeps
+Z in EBP and the September compiler keeps Y there.
 
 Rats try one random chunk before looking for a player body. The first
 sight line starts halfway to the ceiling, with signed division toward
@@ -1113,8 +1120,8 @@ The [native tests](../experiments/conventional/README.md#spiders-rat-food-and-la
 also cover the three initializers and `SetRatVel`, adding 255 bytes and 17
 LE records to the linked totals. The switch tables after `BuildSpider`,
 `FindFood` and `BuildLava` belong to the following updates. Their 20
-pointers and alignment bytes receive no C credit. The main updates and
-`BuildRat` remain in assembly.
+pointers and alignment bytes receive no C credit. The main actor updates
+remain in assembly.
 
 ## Enemy pools
 
@@ -1145,6 +1152,15 @@ For each velocity component the roach shifts the signed sine sample right
 by one and three bits separately, then subtracts the second result from
 the first. This preserves the rounding for negative samples.
 
+[`BuildSoul` and `FuncSoul`](../src/c/set.c) add 396 and 421 bytes.
+Their 57 absolute references and 15 calls include the September
+`printf` diagnostic and its retail `DebugOut` counterpart. A soul stores
+the Set index in its high tag and moves with a wrapping 2,048-step
+phase. When bit 16 of the move result is set, the soul returns to the
+current parent's position at half sprite height and restarts its growth.
+The next 12 pointers form the `FuncSet` switch. The verifier checks
+the range of BX and its transfer to EAX before the frame flag reuses BX.
+
 ## Enemy flight
 
 The [wasp](../src/c/wasp.c) and [queen head](../src/c/queen.c) each
@@ -1158,9 +1174,17 @@ The [offline test](../experiments/conventional/README.md#enemy-flight)
 also exercises the existing wasp initialization and queen egg routines.
 The egg run index occupies bytes 8 and 9 of each 16-byte slot.
 `SetQueenSpeed` uses the body speed argument to shift each sine sample
-right by `2 - speed`. Its 91 bytes and six absolute references bring
-the seven flight and egg routines to 569 native instruction bytes and
-37 LE records per release.
+right by `2 - speed`. It contributes 91 bytes and six absolute references.
+
+`BuildWasp` adds 648 bytes and 49 absolute references. Its 100 records
+fill 3,200 bytes immediately before `nVelShift`. Sprite argument -2
+selects the smaller wasp, halves the damage and replaces the first
+random draw with a 60-tick timer. The EDI declaration emits no code.
+September uses a different assertion line and keeps Z in EBP
+where retail keeps Y. Both profiles link eight routines covering 1,217 instruction
+bytes and 86 native LE records. The seven pointers after `RET 8`
+belong to `FuncWasp`. Its switch reloads the same stack word used in
+the unsigned bounds check.
 
 ## Enemy spawning
 

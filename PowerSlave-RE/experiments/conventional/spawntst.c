@@ -1,13 +1,17 @@
 /* Spawn each class through its real DOS object, using an in-memory map. */
 #include "spawns.h"
+#include "sequence.h"
 
 extern int puts(const char *);
+extern int strcmp(const char *, const char *);
 extern void exit(int);
 #define CHECK(test) do { if (!(test)) { puts(#test); exit(1); } } while (0)
 
 sectortype sector[3];
 spritetype sprite[4];
 short sintable[2048];
+RunRec RunData[25600];
+short SeqOffsets[64];
 ActorRec AnubisList[MAX_ANUBIS], LionList[MAX_LION], RexList[MAX_REX];
 SetRec SetList[MAX_SET];
 ScorpRec ScorpList[MAX_SCORP];
@@ -17,7 +21,7 @@ short AnubisCount, AnubisSprite, nAnubisDrum, LionCount, RexCount;
 short SetCount, ScorpCount, RoachCount, RoachSprite, nCreaturesLeft;
 short NewRun = 531;
 
-enum { ANUBIS, LION, REX, SET, SCORP, ROACH };
+enum { ANUBIS, LION, REX, SET, SCORP, ROACH, SOUL };
 static struct {
     short capacity, stat, clip, width, height;
     int tag;
@@ -51,8 +55,13 @@ void __assert(int expression, const char *text, const char *file, int line) {
 }
 
 int insertsprite(short sect, short stat) {
-    CHECK(spr == 1 && step == 0 && sect == 1 && stat == classes[kind].stat);
-    CHECK(poolCount() == slot);
+    CHECK(step == 0 && sect == 1);
+    if (kind == SOUL) {
+        CHECK(spr == 3 && stat == 0);
+    } else {
+        CHECK(spr == 1 && stat == classes[kind].stat);
+        CHECK(poolCount() == slot);
+    }
     step = 1;
     sprite[spr].sectnum = sect;
     sprite[spr].statnum = stat;
@@ -81,13 +90,22 @@ short HeadRun(void) {
 
 short GrabTimeSlot(short time) {
     CHECK(step == 2 && time == 3 && sprite[spr].lotag == 78);
-    CHECK(sprite[spr].hitag == 0 && sprite[spr].extra == -1);
+    if (kind == SOUL) {
+        CHECK(sprite[spr].hitag == slot && !sprite[spr].extra);
+    } else {
+        CHECK(sprite[spr].hitag == 0 && sprite[spr].extra == -1);
+    }
     step = 3;
     return -1;
 }
 
 short AddRunRec(short head, int run) {
     CHECK(run == expectedRun && nCreaturesLeft == total);
+    if (kind == SOUL) {
+        CHECK(step == 3 && head == NewRun);
+        step = 4;
+        return 402;
+    }
     if (step == 3) {
         CHECK(head == 77);
         step = 4;
@@ -192,6 +210,126 @@ static void checkRoachVelocity(void) {
     CHECK(sprite[1].xvel == 3 && sprite[1].yvel == 0);
 }
 
+static int samples, motion, diagnostics;
+
+short GetSeqPicnum(short group, short offset, short frame) {
+    CHECK(step == 1 && group == 48 && offset == 75 && !frame && !samples);
+    return 394;
+}
+
+int RandomSize(short bits) {
+    CHECK(step == 1);
+    if (++samples == 1) {
+        CHECK(bits == 11);
+        return 2047;
+    }
+    if (samples == 2) {
+        CHECK(bits == 10);
+        return 788;
+    }
+    CHECK(samples == 3 && bits == 8);
+    return 190;
+}
+
+int GetSpriteHeight(int id) {
+    if (step == 1) {
+        CHECK(id == spr && samples == 2);
+        return 913;
+    }
+    CHECK(step == 4 && id == 2 && motion == 4);
+    return 4037;
+}
+
+void MoveSequence(short id, short seq, short frame) {
+    CHECK(id == spr && seq == 781 && !frame && (motion == 0 || motion == 2));
+    motion++;
+}
+
+int movesprite(short id, int dx, int dy, int dz, int ceiling, int floor, int mask) {
+    CHECK(id == spr && dz == -1044 && ceiling == 5120 && !floor && !mask);
+    CHECK(sprite[id].xrepeat == 32);
+    if (motion == 1) {
+        CHECK(dx == -4794 && dy == 782 && sprite[id].extra == 0);
+        CHECK(sprite[id].yrepeat == 28);
+        motion++;
+        return 0x20000;
+    }
+    CHECK(motion == 3 && dx == 2397 && dy == -391 && sprite[id].extra == 8);
+    CHECK(sprite[id].yrepeat == 28);
+    motion++;
+    return 0x10003;
+}
+
+void mychangespritesect(short id, short sect) {
+    CHECK(motion == 4 && id == spr && sect == 2);
+    sprite[id].sectnum = sect;
+    motion++;
+}
+
+void DebugOut(const char *fmt, ...) {
+    CHECK(kind == SOUL && !strcmp(fmt, "unknown msg %d for Soul\n"));
+    diagnostics++;
+}
+
+/* The September dispatcher prints its diagnostic directly. */
+int printf(const char *fmt, ...) {
+    DebugOut(fmt);
+    return 0;
+}
+
+static void checkSoul(void) {
+    spritetype *s = &sprite[3];
+    kind = SOUL;
+    slot = 8;
+    spr = 3;
+    step = 0;
+    expectedRun = 0x230000 | spr;
+    SetList[slot].nSprite = 1;
+    sprite[1].sectnum = 1;
+    sprite[1].x = 81007;
+    sprite[1].y = -90111;
+    sector[1].ceilingz = -85109;
+    fill(s, sizeof(*s));
+    CHECK(BuildSoul(slot) == 0x230000 && step == 4 && samples == 3);
+    CHECK(!s->statnum && s->sectnum == 1 && s->picnum == 394 && s->ang == 2047);
+    CHECK(s->x == 81007 && s->y == -90111 && s->z == -85109 - 913 + 8192 + 190 * 256);
+    CHECK(s->cstat == (short)0x8000 && s->shade == -127 && !s->pal && s->clipdist == 5);
+    CHECK(s->xrepeat == 1 && s->yrepeat == 1 && !s->xoffset && !s->yoffset);
+    CHECK(!s->xvel && !s->yvel && s->zvel == -1044 && s->owner == 402);
+    CHECK(s->lotag == 78 && s->hitag == slot && !s->extra);
+
+    RunData[89].value = expectedRun;
+    SeqOffsets[48] = 706;
+    FuncSoul(0x80000, 9, 89);
+    FuncSoul(0x90011, 9, 89);
+    FuncSoul(0xa0000, 9, 89);
+    CHECK(!motion && !diagnostics);
+    FuncSoul(0x30221, 9, 89);
+    CHECK(!motion && diagnostics == 1);
+
+    /* Wrap the phase, then stop growing at width 32. Only bit 16
+     * of the move result sends the soul back to its current parent. */
+    s->xrepeat = 31;
+    s->yrepeat = 27;
+    s->extra = 2040;
+    sintable[511] = 2397;
+    sintable[2047] = -391;
+    sintable[512] = -129;
+    sintable[520] = 128;
+    FuncSoul(0x820043, 0, 89);
+    CHECK(motion == 2 && s->cstat == (short)0x8000 && s->sectnum == 1);
+    SetList[slot].nSprite = 2;
+    sprite[2].sectnum = 2;
+    sprite[2].x = -37003;
+    sprite[2].y = 477;
+    sprite[2].z = 179003;
+    FuncSoul(0x20000, 0, 89);
+    CHECK(motion == 5 && diagnostics == 1 && s->sectnum == 2 && !s->cstat);
+    CHECK(s->xrepeat == 1 && s->yrepeat == 1 && s->extra == 8 && s->zvel == -1044);
+    CHECK(s->x == -37003 && s->y == 477 && s->z == 179003 - 2018);
+    CHECK(s->owner == 402 && s->hitag == slot && nCreaturesLeft == total);
+}
+
 int main(void) {
     short option;
 
@@ -234,6 +372,7 @@ int main(void) {
     }
     CHECK(total == 285 && sprite[0].x == 0 && sprite[3].x == 0);
     checkRoachVelocity();
-    puts("Six enemy pools, 285 spawns, exhaustion and roach movement passed");
+    checkSoul();
+    puts("Enemy pools, 285 spawns, roach movement and soul tests passed");
     return 0;
 }

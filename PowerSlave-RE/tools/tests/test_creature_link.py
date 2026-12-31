@@ -23,7 +23,8 @@ class CreatureStorageTests(unittest.TestCase):
                     check_original_storage(replace(debug, globals=changed))
 
     def test_driver_arrays_are_complete_and_disjoint(self):
-        sizes = {"_SpiderList": 1600, "_LavaList": 320, "_ActionSeq": 36, "_nBodySprite": 100,
+        sizes = {"_SpiderList": 1600, "_RatList": 800, "_LavaList": 320, "_ActionSeq": 36,
+                 "_nBodySprite": 100,
                  "_nChunkSprite": 150, "_sintable": 4096, "_RunData": 204800, "_SeqOffsets": 128,
                  "_sprite": 516, "_sector": 148}
         base = 0x1234

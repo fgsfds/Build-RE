@@ -57,6 +57,8 @@ void InitRexs(void);
 int BuildRex(short spr, long x, long y, long z, short sect, short angle, short channel);
 void InitSets(void);
 int BuildSet(short spr, long x, long y, long z, short sect, short angle, short channel);
+int BuildSoul(short enemy);
+void FuncSoul(int message, int damage, short run);
 void InitScorp(void);
 int BuildScorp(short spr, long x, long y, long z, short sect, short angle, short channel);
 void InitRoachs(void);

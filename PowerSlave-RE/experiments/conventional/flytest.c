@@ -1,10 +1,14 @@
 /* Exercise both enemy modules against a sparse Build sine table. */
+#include "actors.h"
 #include "flying.h"
 
 extern int puts(const char *);
 extern void exit(int);
 #define CHECK(test) do { if (!(test)) { puts(#test); exit(1); } } while (0)
 
+sectortype sector[3];
+WaspRec WaspList[MAX_WASPS];
+short NewRun = 567, nCreaturesLeft;
 spritetype sprite[4];
 short sintable[2048];
 short nWaspCount, QueenCount;
@@ -101,12 +105,112 @@ static void checkVelocity(void) {
     CHECK(sprite[0].xvel == 137 && sprite[3].yvel == 255);
 }
 
+static int step, slot, small;
+static short spr;
+
+void __assert(int expr, const char *text, const char *file, int line) {
+    puts(text);
+    exit(2);
+}
+
+int insertsprite(short sect, short status) {
+    CHECK(nWaspCount == slot + 1 && !step && spr == 1 && sect == 1 && status == 107);
+    sprite[1].sectnum = sect;
+    sprite[1].statnum = status;
+    step = 1;
+    return 1;
+}
+
+int changespritestat(short id, short status) {
+    CHECK(nWaspCount == slot + 1 && !step && id == 2 && spr == 2 && status == 107);
+    sprite[2].ang = 0;
+    sprite[2].statnum = status;
+    step = 1;
+    return 0;
+}
+
+short HeadRun(void) {
+    CHECK(step == 1);
+    step = 2;
+    return 411;
+}
+
+short GrabTimeSlot(short time) {
+    CHECK(step == 2 && time == 3 && sprite[spr].lotag == 412);
+    step = 3;
+    return -1;
+}
+
+int RandomSize(short bits) {
+    if (bits == 5) {
+        CHECK(!small && step == 3);
+        step = 4;
+        return 21;
+    }
+    CHECK(bits == 7 && step == (small ? 3 : 4));
+    step = 5;
+    return 115;
+}
+
+short AddRunRec(short head, int run) {
+    CHECK(nCreaturesLeft == slot && run == (0x1e0000 | slot));
+    if (step == 5) {
+        CHECK(head == 411);
+        step = 6;
+        return 501;
+    }
+    CHECK(step == 6 && head == NewRun && sprite[spr].owner == 501);
+    step = 7;
+    return 601;
+}
+
+static void checkSpawns(void) {
+    sector[1].ceilingpal = 17;
+    sector[2].ceilingpal = 184;
+    for (slot = 0; slot < MAX_WASPS; slot++) {
+        WaspRec *w = &WaspList[slot];
+        spritetype *s;
+
+        step = 0;
+        small = slot % 3 == 0;
+        spr = slot % 3 == 2 ? 2 : 1;
+        s = &sprite[spr];
+        s->x = -63100;
+        s->y = 12401;
+        s->z = -531;
+        s->ang = 1245;
+        s->sectnum = 2;
+        s->xvel = s->yvel = s->zvel = s->xoffset = s->yoffset = 11;
+        s->hitag = s->extra = 8;
+        w->action = w->frame = w->phase = w->speed = w->state = 44;
+        w->reserved[0] = w->reserved[3] = 29;
+        CHECK(BuildWasp(small ? -2 : spr == 1 ? -1 : 2, -72, 219000, 811, 1, 1553) == spr);
+        CHECK(step == 7 && nCreaturesLeft == slot + 1 && nWaspCount == nCreaturesLeft);
+        CHECK(!w->action && !w->frame && !w->phase && !w->speed && !w->state);
+        CHECK(w->health == 800 && w->target == -1 && w->nSprite == spr && w->nRunRec == 601);
+        CHECK(w->step == 242 && w->damage == (small ? 5 : 10) && w->timer == (small ? 60 : 21));
+        CHECK(w->reserved[0] == 29 && w->reserved[3] == 29);
+        CHECK(s->statnum == 107 && s->sectnum == spr && s->ang == (spr == 1 ? 1553 : 1245));
+        CHECK(s->x == (spr == 1 ? -72 : -63100) && s->y == (spr == 1 ? 219000 : 12401));
+        CHECK(s->z == (spr == 1 ? 811 : -531) && s->pal == sector[spr].ceilingpal);
+        CHECK(s->xrepeat == (small ? 20 : 50) && s->yrepeat == s->xrepeat);
+        CHECK(s->cstat == 257 && s->clipdist == 70 && s->shade == -12 && s->picnum == 1);
+        CHECK(!(s->xvel || s->yvel || s->zvel || s->xoffset || s->yoffset));
+        CHECK(s->lotag == 412 && s->owner == 501 && !s->hitag && s->extra == -1);
+    }
+    step = -1;
+    CHECK(BuildWasp(-2, 0, 0, 0, 1, 0) == -1 && nWaspCount == MAX_WASPS);
+    CHECK(BuildWasp(2, 0, 0, 0, 1, 0) == -1 && nWaspCount == MAX_WASPS);
+    CHECK(nCreaturesLeft == MAX_WASPS && step == -1);
+}
+
 int main(void) {
     nWaspCount = 37;
     InitWasps();
     CHECK(nWaspCount == 0);
     checkEggs();
     checkVelocity();
-    puts("Wasp and queen movement and egg pool checks passed");
+    checkSpawns();
+    puts("Wasp spawning, queen eggs and flight checks passed");
     return 0;
 }

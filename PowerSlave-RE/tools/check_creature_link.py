@@ -10,9 +10,9 @@ from wlink_verification import require
 
 
 # WLINK order, retail / September CODE bytes, native LE records, direct calls.
-MODULES = {"spider": (520, 520, 42, 7), "rat": (519, 519, 31, 6), "lavadude": (1238, 1232, 88, 25)}
+MODULES = {"spider": (520, 520, 42, 7), "rat": (1037, 1037, 69, 14), "lavadude": (1238, 1232, 88, 25)}
 SOURCES = tuple(name + ".c" for name in MODULES) + ("creature.h", "actors.h", "build95.h", "sequence.h")
-SEPTEMBER = {"spider": "spider_s", "lavadude": "lava_s", "crtest": "crtest_s"}
+SEPTEMBER = {"spider": "spider_s", "rat": "rat_s", "lavadude": "lava_s", "crtest": "crtest_s"}
 
 
 def check_original_storage(debug):
@@ -46,7 +46,8 @@ def check_original_storage(debug):
 def check_driver_storage(symbols, bss):
     obj, base, size = bss
     require(obj == 2, "Wrong driver BSS object")
-    arrays = {"_SpiderList": 1600, "_LavaList": 320, "_ActionSeq": 36, "_nBodySprite": 100,
+    arrays = {"_SpiderList": 1600, "_RatList": 800, "_LavaList": 320, "_ActionSeq": 36,
+              "_nBodySprite": 100,
               "_nChunkSprite": 150, "_sintable": 4096, "_RunData": 204800, "_SeqOffsets": 128,
               "_sprite": 12 * 43, "_sector": 4 * 37}
     for name, length in arrays.items():
