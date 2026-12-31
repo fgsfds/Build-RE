@@ -6,7 +6,7 @@
 #pragma pack(push, 1)
 struct Player {
     long zoom;
-    unsigned char before_loogiex[8];
+    long exitx, exity;
     long loogiex[64], loogiey[64], numloogs;
     long loogcnt;
     long posx, posy, posz;

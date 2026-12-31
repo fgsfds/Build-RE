@@ -363,6 +363,17 @@ release independently.
   meanings remain uncertain. The [NASM control](../src/game_premap.asm)
   retains the original switch position and excludes 45 retail and
   52 update bytes of alignment from the measured instruction totals.
+- [prelevel.c](../src/game/prelevel.c) follows the same `PREMAP.C`
+  through sector initialization, both sprite passes, switch activation,
+  animated walls and mirrors. The city sky starts at tile 88 in EPB.
+  The fan path changes the flags of wall zero. The tech and broken
+  screen cases have no effect. The [map clear](../src/game/mapclear.h)
+  comes from Build's `clearbufbyte` in Enhanced Duke's `PRAGMAS.H`
+  (SHA-256 `f314037a6069fbb38fed91d0510fabe40b872bf6910fa88c0acb3719b84a1de8`).
+  Three copies contribute 183 retained inline bytes in each release.
+  The [assembly control](../src/game_final_player_updates.asm) spells
+  out the string stores and the indexed mirror-sector read, restoring
+  44 bytes to each measured instruction total.
 - [matchio.c](../src/game/matchio.c) comes from EPB's own file routines,
   their call sites and the file names in object 3. Each `game.dat` roster
   has eight 71-byte records. Both versions write 20 bytes to `return.dat`
