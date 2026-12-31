@@ -1852,3 +1852,46 @@ archive\trial.exe : $(GAME) engine.lib $(SUPPORT) archive.rsp common.rsp
 # Same explicit objects in the order observed in archive\trial.map.
 replay\trial.exe : $(GAME) $(BUILD) $(SUPPORT) replay.rsp common.rsp
     $(LD) @replay.rsp
+
+# Alternate DATA contributions. Keep the control link and its map intact.
+SPLITFLAGS = $(CFLAGS) /dFATE_DOS_SHORT_NAMES /dFATE_SPLIT_DATA
+
+joined.obj : joined.c menudefs.c capmain.c menurows.h menurec.h
+    $(CC) joined.c $(CFLAGS) /dFATE_DOS_SHORT_NAMES /fo=$@
+
+demo.obj : cfgmenu.c menurows.h menurec.h mousedef.c
+    $(CC) cfgmenu.c $(SPLITFLAGS) /dFATE_DEMO /fo=$@
+
+help.obj : cfgmenu.c menurows.h menurec.h mousedef.c
+    $(CC) cfgmenu.c $(SPLITFLAGS) /dFATE_HELP /fo=$@
+
+mcap.obj : cfgmenu.c menurows.h menurec.h mousedef.c
+    $(CC) cfgmenu.c $(SPLITFLAGS) /dFATE_MOUSE_LABELS /fo=$@
+
+mset.obj : cfgmenu.c menurows.h menurec.h mousedef.c
+    $(CC) cfgmenu.c $(SPLITFLAGS) /dFATE_MOUSE_SETTINGS /fo=$@
+
+diff.obj : dlgstate.c menurows.h menurec.h gameset.h
+    $(CC) dlgstate.c $(SPLITFLAGS) /dFATE_DIFFICULTY /fo=$@
+
+audio.obj : dlgstate.c menurows.h menurec.h gameset.h
+    $(CC) dlgstate.c $(SPLITFLAGS) /dFATE_AUDIO /fo=$@
+
+limits.obj : dlgstate.c menurows.h menurec.h gameset.h
+    $(CC) dlgstate.c $(SPLITFLAGS) /dFATE_LIMITS /fo=$@
+
+setup.obj : setupdat.c viddefs.h
+    $(CC) setupdat.c $(SPLITFLAGS) /dFATE_SETUP /fo=$@
+
+video.obj : setupdat.c viddefs.h
+    $(CC) setupdat.c $(SPLITFLAGS) /dFATE_VIDEO /fo=$@
+
+menuord : menus.exe joined.obj demo.obj help.obj mcap.obj mset.obj &
+          diff.obj audio.obj limits.obj ordered.rsp .SYMBOLIC
+    $(LD) @ordered.rsp
+
+frontord : front.exe setup.obj video.obj ordered.rsp ordunits.rsp .SYMBOLIC
+    $(LD) $(GRAPHLIB) @ordered.rsp
+
+tailord : frontail setup.obj video.obj ordered.rsp ordunits.rsp .SYMBOLIC
+    $(LD) @ordered.rsp

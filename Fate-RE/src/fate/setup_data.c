@@ -2,6 +2,7 @@
 #include "viddefs.h"
 
 #pragma data_seg("CONST", "DATA")
+#if !defined(FATE_SPLIT_DATA) || defined(FATE_SETUP)
 const char timer_init_error[] = "inittimer() : Failed to init timer system!";
 const char timer_callback_error[] = "inittimer() : Failed to register game timer!";
 const char remove_timer_error[] = "uninittimer() : Failed to remove game timer!";
@@ -37,7 +38,9 @@ const unsigned char hex_digits[] = "0123456789ABCDEF";
 const char configuration_true[] = "YES";
 const char configuration_true_output[] = "Yes";
 const char configuration_false_output[] = "No";
+#endif
 
+#if !defined(FATE_SPLIT_DATA) || defined(FATE_VIDEO)
 const char video_option[] = "VIDMODE";
 const char question_option[] = "?";
 const char help_option[] = "HELP";
@@ -82,15 +85,19 @@ const char command_line_title[] = "FATE command line options:\n";
 const char command_line_format[] = "     /%-16s %s\n";
 const char map_extension[] = ".MAP";
 const char extension_separator[] = ".";
+#endif
 #pragma data_seg()
 
+#if !defined(FATE_SPLIT_DATA) || defined(FATE_SETUP)
 const unsigned char *hex_digit_set = hex_digits;
 unsigned long hex_place_values[] = {
     1UL, 1UL << 4, 1UL << 8, 1UL << 12,
     1UL << 16, 1UL << 20, 1UL << 24, 1UL << 28
 };
 long fade_level = 255;
+#endif
 
+#if !defined(FATE_SPLIT_DATA) || defined(FATE_VIDEO)
 const char *command_line_switches[] = {video_option, question_option, help_option};
 const char *command_line_descriptions[] = {video_description, help_description, help_description};
 const char *video_mode_names[] = {
@@ -110,3 +117,4 @@ long text_height = 200;
 int selected_cd_track = 0;
 short active_cd_track = 0;
 static short cd_padding = 0;
+#endif

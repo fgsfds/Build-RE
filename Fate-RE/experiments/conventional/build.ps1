@@ -6,7 +6,8 @@ param(
     [ValidateNotNullOrEmpty()][string]$Watcom100a,
     [ValidateNotNullOrEmpty()][string]$Watcom95,
     [ValidateNotNullOrEmpty()][string]$Tasm,
-    [ValidateNotNullOrEmpty()][string]$SosLibrary
+    [ValidateNotNullOrEmpty()][string]$SosLibrary,
+    [switch]$DataOrder
 )
 # Stage an isolated DOS filesystem. WMAKE owns compilation, archiving and linking.
 $ErrorActionPreference = 'Stop'
@@ -49,6 +50,9 @@ if ($Target -in 'walls', 'collide', 'render', 'syncplay' -and [string]::IsNullOr
 }
 if ($Target -notin 'walls', 'movement', 'editor', 'palette', 'frontend', 'menus', 'hmi', 'netlink', 'syncplay', 'slopes', 'geometry', 'gamecore', 'startup', 'collide', 'render', 'defaults', 'updates', 'scripts', 'streams', 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload', 'missiles', 'display', 'panel', 'joins', 'marks', 'paths' -and $PSBoundParameters.ContainsKey('Watcom100a')) {
     throw "The $Target target does not accept -Watcom100a."
+}
+if ($DataOrder -and $Target -notin 'menus', 'frontend') {
+    throw 'Use -DataOrder with menus or frontend.'
 }
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
 $inputs = Join-Path $root 'tools/inputs'
@@ -1561,6 +1565,9 @@ if ($graphicsTail -or $Target -eq 'numeric') {
         'src/runtime/float_edge_cases.c' = 'fltedge.c'
     }
 }
+if ($DataOrder -and $Target -eq 'menus') {
+    $sources['experiments/conventional/joined.c'] = 'joined.c'
+}
 if (@($sources.Values | Sort-Object -Unique).Count -ne $sources.Count) {
     throw 'Conflicting DOS source names'
 }
@@ -1825,6 +1832,40 @@ if ($isolated) {
         Assert-UnitInputs $unit $files.Name
     }
 }
+if ($DataOrder) {
+    # Derive a second response from the control. Keep every other input,
+    # library, alias and link option in place.
+    function Replace-Directive([string]$Text, [string]$Old, [string]$New) {
+        if ([regex]::Matches($Text, [regex]::Escape($Old)).Count -ne 1) {
+            throw "Expected one WLINK directive containing '$Old'"
+        }
+        $Text.Replace($Old, $New)
+    }
+    $ordered = if ($Target -eq 'menus') { 'menus' } elseif ($graphicsTail) { 'frontail' } else { 'front' }
+    $rsp = Get-Content -LiteralPath (Join-Path $stage "$ordered.rsp") -Raw
+    $rsp = Replace-Directive $rsp "name $ordered.exe" "name order\$ordered.exe"
+    $rsp = Replace-Directive $rsp "option map=$ordered.map" "option map=order\$ordered.map"
+    if ($Target -eq 'menus') {
+        $extra = @{ 'joined' = 'joined'; 'demo' = 'cfgmenu'; 'help' = 'cfgmenu'
+                    'mcap' = 'cfgmenu'; 'mset' = 'cfgmenu'; 'diff' = 'dlgstate'
+                    'audio' = 'dlgstate'; 'limits' = 'dlgstate' }
+        $rsp = Replace-Directive $rsp 'menudefs.obj' 'joined.obj'
+        $rsp = Replace-Directive $rsp 'file capmain.obj' ''
+        $rsp = Replace-Directive $rsp 'cfgmenu.obj' 'demo.obj,help.obj,mcap.obj,mset.obj'
+        $rsp = Replace-Directive $rsp 'dlgstate.obj' 'diff.obj,audio.obj,limits.obj'
+    } else {
+        $extra = @{ 'setup' = 'setupdat'; 'video' = 'setupdat' }
+        $units = Get-Content -LiteralPath (Join-Path $stage 'frtunits.rsp') -Raw
+        Replace-Directive $units 'file setupdat.obj' 'file setup.obj,video.obj' |
+            Set-Content -LiteralPath (Join-Path $stage 'ordunits.rsp') -Encoding ASCII
+        $rsp = Replace-Directive $rsp '@frtunits.rsp' '@ordunits.rsp'
+    }
+    foreach ($name in $extra.Keys) {
+        Assert-UnitInputs $name (Get-UnitInputs ($extra[$name] + '.c'))
+    }
+    New-Item -ItemType Directory -Path (Join-Path $stage 'order') | Out-Null
+    $rsp | Set-Content -LiteralPath (Join-Path $stage 'ordered.rsp') -Encoding ASCII
+}
 if ($Target -eq 'menus' -or $graphicsTail) {
     # The pinned NASM is a Windows binary. Both WMAKE processes read the
     # same rules. All compilation, library creation and linking stay in DOS.
@@ -1854,6 +1895,9 @@ if ($Target -eq 'menus' -or $graphicsTail) {
 }
 $dosPath = if ($legacyLink) { 'C:\BINW;C:\BINB;Z:\' } else { 'C:\BINW;Z:\' }
 $makeTarget = if ($SosLibrary) { 'pcmpair' } elseif ($graphicsTail) { 'frontail' } else { $Target }
+if ($DataOrder) {
+    $makeTarget = if ($Target -eq 'menus') { 'menuord' } elseif ($graphicsTail) { 'tailord' } else { 'frontord' }
+}
 if ($Watcom95) {
     # The front end already stages DOS/4GW. Keep the 10.5 compiler
     # environment unchanged when selecting the separate scroll compiler.
@@ -2016,6 +2060,10 @@ $required = switch ($Target) {
 }
 if ($graphicsTail) { $required += 'frontail.exe', 'frontail.map', 'graster.obj', 'rasdata.obj', 'rmath.lib', 'rtbits.lib', 'rtvideo.lib', 'rtview.lib' }
 if ($SosLibrary) { $required += 'pcmsos.exe', 'pcmsos.map' }
+if ($DataOrder) {
+    $required += "order/$ordered.exe", "order/$ordered.map"
+    $required += @($extra.Keys | ForEach-Object { "$_.obj" })
+}
 foreach ($name in $required) {
     if (!(Get-Item -LiteralPath (Join-Path $stage $name)).Length) { throw "Empty build output $name" }
 }

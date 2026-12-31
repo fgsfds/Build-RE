@@ -2270,6 +2270,44 @@ checks [the eight-byte alignment gap](../../docs/HISTORICAL-LINKING.md#zero-fill
 and all raster operands. The separate renderer trial checks the 130
 call sites. The two trials cover the same 5,055 bytes.
 
+## Menu and setup DATA order
+
+Add `-DataOrder` to the `menus` or `frontend` build to link a second image
+and map under `order\` in the same stage. Keep the usual checks on the
+first image. The [DATA check](check_data_order.py) also needs a second
+fresh stage with identical options.
+
+```powershell
+$options = @{ Watcom = $watcom; Watcom100a = $old; Target = 'menus'; DataOrder = $true }
+$a = .\experiments\conventional\build.ps1 @options
+$b = .\experiments\conventional\build.ps1 @options
+python experiments/conventional/check_menus.py $a $rekit --reference work/reference.exe --controls work/exact --repeat $b
+python experiments/conventional/check_data_order.py $a $rekit --reference work/reference.exe --repeat $b
+```
+
+For the front end set `Target = 'frontend'` and run `check_front.py` in
+place of `check_menus.py`. With 10.0a, add `Tasm = $tasm` to include
+the raster tail and pass `--raster-tail` to `check_front.py`. Omit the
+older kit and TASM for a 10.5-only comparison.
+
+The [main menu unit](joined.c) combines defaults with the caption records.
+The same C declarations supply seven separate dialog contributions and
+two setup contributions. WMAKE rebuilds these units and WLINK writes both
+images directly. The ordinary build still compiles each complete file.
+
+| Link | DATA | CONST | Public names | Pointer fields | 10.0a positions moved | File bytes changed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Menus | 1,628 | 960 | 118 | 65 | 55 | 136 |
+| Front end, with or without the raster tail | 148 | 1,380 | 85 | 13 | 13 | 25 |
+
+WLINK 10.0 reverses fixups within each LEDATA record. The verifier
+accounts for the linker's reversed 512-byte blocks on each page before
+comparing the fields with their order in the demo. The native images
+have different page boundaries. All changes stay within the LE fixup
+records. The targets, mapped public addresses, initialized bytes and
+local definitions agree across the two layouts. WLINK 10.5 produces
+identical images for both layouts. This experiment adds no CODE coverage.
+
 ## Linked menus and save slots
 
 WCC386 builds [text selection](../../src/fate/text_selection.c),

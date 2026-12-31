@@ -1,5 +1,7 @@
 """Check source-built GRAPH members, private line calls and device callbacks."""
 from hashlib import sha256
+from pathlib import Path
+import sys
 
 from check_library import check_sections
 from verify import DEMO, report, require
@@ -164,10 +166,19 @@ def verify(stage, rekit, reference, controls, digest, *, control=None, watcom95=
             (sha256((stage / 'txtscrl.obj').read_bytes()).hexdigest() == scroll['sha256']) == watcom95,
             'Choose the matching --watcom95 profile for scrollwr')
     if controls:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools'))
+        try:
+            from omf_identity import content_digest
+        finally:
+            sys.path.pop(0)
         for name, _ in MEMBERS:
             obj = name + '.obj'
             path = controls / 'wat95' / obj if watcom95 and name == 'txtscrl' else controls / obj
-            require((stage / obj).read_bytes() == path.read_bytes(), f'Changed exact object {obj}')
+            left, right = (stage / obj).read_bytes(), path.read_bytes()
+            # As in grega, WCC386 can flush EXTDEF between two complete names.
+            # Both grsvga layouts must preserve the exact ordered OMF content.
+            require(left == right or name == 'grsvga' and content_digest(left) == content_digest(right),
+                    f'Changed exact object {obj}')
     if control:
         diff = report(rekit, 'le-summary', image, '--compare', control)['comparison']
         require(diff['identical'], 'Changed front end relative to 10.0a GRAPH')
