@@ -414,6 +414,11 @@ release independently.
   reads VGA status twice or more. These helpers and the existing
   `klabs` and `mulscale16` account for 501 assembly bytes per release.
   EPB uses tile 2567 for the laser and starts the player icon at 1400.
+- [menutext.c](../src/game/menutext.c) adapts the large menu font from
+  Enhanced Duke 1.5 `MENUES.C` under GPL-2.0-or-later, SHA-256
+  `1dfa05b4c4a19ff7c13eb613f3f8c19e835dff7abbe9cea72d5f81b30cb12b48`.
+  EPB uses tile 1025 for the first letter. The next renderer jumps into
+  the final eleven bytes to restore registers and remove the string argument.
 - [animplay.c](../src/game/animplay.c) adapts the Enhanced Duke 1.5
   `MENUES.C` driver and eight event handlers (GPL-2.0-or-later, SHA-256
   `1dfa05b4c4a19ff7c13eb613f3f8c19e835dff7abbe9cea72d5f81b30cb12b48`).

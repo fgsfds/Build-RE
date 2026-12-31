@@ -1,6 +1,11 @@
 ; Game interface text and input display.
 bits 32
 org START_ADDRESS
+; PART 0 assembles the original UI region. PART 2 is menutext.
+%ifndef PART
+%define PART 0
+%endif
+%if PART = 0 || PART = 1
 
     push esi
     push edi
@@ -404,7 +409,7 @@ loc_0636:
     push ebx
     xor ecx, ecx
     xor ebx, ebx
-    call loc_09b0
+    call START_ADDRESS + 0x9b0
     call LINK_ADDRESS_33
     xor ah, ah
     mov byte [LINK_ADDRESS_34], ah
@@ -429,6 +434,8 @@ loc_067c:
     db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
     db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
     db 0x8b, 0xc0    ; mov eax, eax
+%endif
+%if PART = 0 || PART = 2
     push esi
     push edi
     push ebp
@@ -734,6 +741,12 @@ loc_099a:
     pop edi
     pop esi
     ret 4
+%endif
+%if PART = 3
+    ; The next renderer shares the final eleven bytes of menutext.
+    loc_099a equ START_ADDRESS - 11
+%endif
+%if PART = 0 || PART = 3
     db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
     db 0x8d, 0x52, 0x00    ; lea edx, [edx]
     db 0x8b, 0xdb    ; mov ebx, ebx
@@ -1509,3 +1522,4 @@ loc_125f:
     pop ecx
     pop ebx
     ret
+%endif

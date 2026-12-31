@@ -6663,6 +6663,75 @@
     }
   },
   {
+    "source": "game/menutext",
+    "name": "menutext",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_ui_text",
+        "address": 267792,
+        "section": 1,
+        "bindings": {
+          "toupper_": [
+            1,
+            599757
+          ],
+          "rotatesprite_": [
+            1,
+            399006
+          ],
+          "_tilesizx": [
+            3,
+            1735716
+          ],
+          "_ydim": [
+            3,
+            2380980
+          ],
+          "_xdim": [
+            3,
+            2380984
+          ],
+          "menutext_": [
+            1,
+            202256
+          ]
+        }
+      },
+      "update": {
+        "source": "game_ui_text",
+        "address": 256384,
+        "section": 1,
+        "bindings": {
+          "toupper_": [
+            1,
+            588685
+          ],
+          "rotatesprite_": [
+            1,
+            387934
+          ],
+          "_tilesizx": [
+            3,
+            2331444
+          ],
+          "_ydim": [
+            3,
+            2976708
+          ],
+          "_xdim": [
+            3,
+            2976712
+          ],
+          "menutext_": [
+            1,
+            190848
+          ]
+        }
+      }
+    }
+  },
+  {
     "source": "game/frame",
     "name": "frame",
     "flags": "/4r /s /ot /or /bt=dos",
