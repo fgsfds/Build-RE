@@ -105,7 +105,7 @@ extern void DoSubRunRec(short nRun);
 #endif
 extern void SubRunRec(short nRun);
 extern void MoveSequence(short nSprite, short nSeq, short nFrame);
-extern void PlotSequence(short nSprite, short nSeq, short nFrame, short nFlags);
+extern short PlotSequence(short nSprite, short nSeq, short nFrame, short nFlags);
 extern short GrabTimeSlot(short nSlot);
 extern void DebugOut(const char *fmt, ...);
 extern void bail2dos(const char *fmt, ...);

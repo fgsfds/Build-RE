@@ -16,7 +16,7 @@ the default for all three releases.
 | [HMI drivers and configuration](hmi.lnk) | 16,170 | 425 |
 | [Build C module](engine.lnk) | 19,067 | 766 |
 | [Build rasterizer](#build-rasterizer) | 3,317 | 225 |
-| [Sequence renderer](frames.lnk), excluding angle routines | 1,770 | 112 |
+| [Sequence renderer](frames.lnk), excluding angle routines | 2,604 | 181 |
 | [XMIDI driver](xmidi.lnk) | 6,589 | 50 |
 | [Miles tracing and sample service](ailtrace.lnk), excluding XMIDI | 22,262 | 1,230 |
 | Shared subtotal | 74,638 | 3,089 |
@@ -61,9 +61,9 @@ the default for all three releases.
 | [September CD audio](cdsept.lnk) | 3,884 | 185 |
 | [Retail map](automap.lnk) | 2,133 | 71 |
 | [September map](mapsept.lnk) | 2,172 | 71 |
-| **US retail** | **136,551** | **6,203** |
-| **Exhumed retail** | **137,578** | **6,227** |
-| **September release** | **136,794** | **6,197** |
+| **US retail** | **137,385** | **6,272** |
+| **Exhumed retail** | **138,412** | **6,296** |
+| **September release** | **137,628** | **6,266** |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -475,14 +475,18 @@ file. It checks double close, slot reuse, allocation past the static table
 and Exhumed's response to an invalid reopen mode. The host independently
 checks the three bytes in `STREAM.DAT` after the test exits.
 
-The [sequence checker](../../tools/check_frames_link.py) verifies all 14
+The [sequence checker](../../tools/check_frames_link.py) verifies all 15
 restored sequence entries and the shared angle module for each release.
-Together they account for 2,288 instruction bytes, 120 native LE records
-and 17 calls. The numeric target already covers 518 bytes and eight records.
+Together they account for 3,122 instruction bytes, 189 native LE records
+and 18 calls. The numeric target already covers 518 bytes and eight records.
 The [driver](sqtest.c) supplies synthetic frame and chunk tables. It checks
 sequence loading, tile caching, sprite flips, status and weapon drawing,
 underwater pilot light suppression and local or spatial sound callbacks.
-It uses no game assets or audio devices.
+For `PlotSequence` it checks all eight directions, chunk order, lighting,
+flips, the first tile returned in AX, the floor threshold, minimum shadow
+width and multiplayer suppression. The checker verifies sprite and sector
+strides in each release and checks the driver's array bounds against the
+linker map. The tests use no game assets or audio devices.
 
 The [recording checker](../../tools/check_replay_link.py) covers all five
 recording and three save functions, 67 calls and 101 data references.
@@ -840,10 +844,10 @@ consume no precompiled code.
 | `cache.exe` | 12,243 | 1,951 | 245 | 10,047 |
 | `engine.exe` | 49,049 | 24,508 | 12,893 | 11,648 |
 | `engine_e.exe` | 49,049 | 24,504 | 12,893 | 11,652 |
-| `grenades.exe` | 14,307 | 2,840 | 5,405 | 6,062 |
-| `grensept.exe` | 17,347 | 2,839 | 5,405 | 9,103 |
-| `creature.exe` | 14,771 | 2,795 | 5,910 | 6,066 |
-| `crsept.exe` | 14,755 | 2,789 | 5,912 | 6,054 |
+| `grenades.exe` | 14,323 | 2,840 | 5,417 | 6,066 |
+| `grensept.exe` | 17,363 | 2,839 | 5,417 | 9,107 |
+| `creature.exe` | 14,771 | 2,795 | 5,922 | 6,054 |
+| `crsept.exe` | 14,771 | 2,789 | 5,924 | 6,058 |
 | `spawns.exe` | 16,595 | 4,328 | 6,039 | 6,228 |
 | `spwnsept.exe` | 16,595 | 4,326 | 6,039 | 6,230 |
 | `hud.exe` | 18,148 | 4,588 | 4,361 | 9,199 |
@@ -851,10 +855,10 @@ consume no precompiled code.
 | `hudsept.exe` | 18,148 | 4,586 | 4,361 | 9,201 |
 | `flying.exe` | 18,723 | 3,584 | 9,074 | 6,065 |
 | `flysept.exe` | 18,707 | 3,583 | 9,064 | 6,060 |
-| `actors.exe` | 14,531 | 2,454 | 6,018 | 6,059 |
-| `actsept.exe` | 14,531 | 2,452 | 6,020 | 6,059 |
-| `bubbles.exe` | 9,107 | 1,278 | 1,778 | 6,051 |
-| `bubsept.exe` | 12,147 | 1,277 | 1,764 | 9,106 |
+| `actors.exe` | 14,547 | 2,454 | 6,030 | 6,063 |
+| `actsept.exe` | 14,547 | 2,452 | 6,032 | 6,063 |
+| `bubbles.exe` | 9,123 | 1,278 | 1,790 | 6,055 |
+| `bubsept.exe` | 12,163 | 1,277 | 1,776 | 9,110 |
 | `events.exe` | 17,116 | 5,665 | 5,216 | 6,235 |
 | `evsept.exe` | 16,963 | 5,519 | 5,211 | 6,233 |
 | `objects.exe` | 10,444 | 1,637 | 2,752 | 6,055 |
@@ -862,7 +866,7 @@ consume no precompiled code.
 | `packets.exe` | 20,925 | 3,577 | 4,760 | 12,588 |
 | `pkteu.exe` | 21,037 | 3,589 | 4,867 | 12,581 |
 | `pktsept.exe` | 17,119 | 3,658 | 3,777 | 9,684 |
-| `frames.exe` | 13,603 | 2,288 | 2,205 | 9,110 |
+| `frames.exe` | 16,147 | 3,122 | 3,906 | 9,119 |
 | `controls.exe` | 16,468 | 4,540 | 1,411 | 10,517 |
 | `automap.exe` | 9,828 | 2,133 | 1,638 | 6,057 |
 | `mapsept.exe` | 9,844 | 2,172 | 1,608 | 6,064 |
@@ -903,10 +907,10 @@ timestamps and record checksums can vary.
 | `cache.exe` | 26,778 | `b3af743c577992975cc0732267dc7205eceafa4898b7b86f0117a4bf72c161ed` |
 | `engine.exe` | 77,784 | `10dffc18152f05fd78a36eea9bc42b853ef4462ebcb90e0a01f44c54813e6fd4` |
 | `engine_e.exe` | 77,784 | `b130b09640f25a87c115a6a105cd9a0f4c03ca73928e705743588413a8c0eee3` |
-| `grenades.exe` | 37,646 | `30a46d5b15dac30237b290a238f53816fe90247d6f8d6c20e08f55e54b168480` |
-| `grensept.exe` | 41,786 | `f3f71ab1922075d2364bbe327691e07f859288aa108b170910d5297262a3a13e` |
-| `creature.exe` | 37,598 | `c88c467d72dbba7adacbe4be1d8c196937e5e197743576d4fa5ed4f19ad2db3d` |
-| `crsept.exe` | 37,598 | `30c58939d0d037282d38513ef66daa6703b8d0c5c5582ee1f0523caede85ed25` |
+| `grenades.exe` | 37,646 | `470937da720a55deb095cb9b51a12b04631342cb99626dbf7d824ca50200dc84` |
+| `grensept.exe` | 41,786 | `404e2137fec7dc612642944afee26486e899b1aa1c564506326df3a810408a2e` |
+| `creature.exe` | 37,598 | `26455606d087c4f8f962328f957c168e8a3a34c571dbe1459d3ea9ab02550493` |
+| `crsept.exe` | 37,598 | `3f194b3e36d5772ad7af0dfe0db8be9d4113fdb94d687c5c853ffedc1614a05e` |
 | `spawns.exe` | 44,498 | `3fb1d508122d4fd99969829647d3fc927b85c040969931e2be7ec54be966238b` |
 | `spwnsept.exe` | 44,498 | `1c3dd95da3de6511bba3e97c6864415510ed5eddd4ee38c50192970548135ba2` |
 | `hud.exe` | 40,794 | `08ec46d2e796f61efbe301945e9ad559f68db973bc8e97c20b4eeabac1225064` |
@@ -914,10 +918,10 @@ timestamps and record checksums can vary.
 | `hudsept.exe` | 40,794 | `81d40794081676bdc0c56b9d016c9893d2925e789d57450c01aab7b4899c87c5` |
 | `flying.exe` | 45,938 | `8734b2cd58f6dcfa53da739f3de0aa9be0376a79e08b05bb4da68d0e292420d1` |
 | `flysept.exe` | 45,938 | `11365ef4ebd2fceef972a7d4cf77ca7d30023d29b32f2de3ded0eadc485ac33b` |
-| `actors.exe` | 37,354 | `6c37bd97d911a8537e9b7e16bdd7c487e3b5c2c42a9b6f8ca6323770d4d6f076` |
-| `actsept.exe` | 37,362 | `cb7e65ea8c345c09f98b56d92099a298a2a36835d9105576e40b3e8d60e609f4` |
-| `bubbles.exe` | 28,230 | `e329100a9d65b6668323c5536eb226336eca3a0515df70cc631b3942515ae91c` |
-| `bubsept.exe` | 28,274 | `7624c241138236c8f5f4e8cc9808b9d448b60e2cda9eccaf876b5826bd20bcd4` |
+| `actors.exe` | 37,354 | `737442047d689d11d785c8ba1c765349914010436d4d0f07165994af664044df` |
+| `actsept.exe` | 37,362 | `a1dab72c0f100527492c91af5498ebc9a5bc2c7b6152f02dbc8db883d071417c` |
+| `bubbles.exe` | 28,230 | `b4cd2fbf388a6efa1ee1e661811a39f7c4b1ad4c766e10052c42ac45ba52c301` |
+| `bubsept.exe` | 28,274 | `4d9952a7d63f0cef72ce49500e95101ef56f0b74178ee476aa46b225363e6aa3` |
 | `events.exe` | 41,382 | `9775e4c606f52145f143ab9d2a464fffbc2af2438edeb52e9a194420e5d83710` |
 | `evsept.exe` | 41,410 | `71ed6645cc1d0ea1f6f0288375ac6396552ba0534af0e43bcffc73b1c95ad785` |
 | `objects.exe` | 29,306 | `966f0886d4a0673f9d50b38574d9fd2e6d6953b3bffec1a0bcc4de70135fec9b` |
@@ -925,7 +929,7 @@ timestamps and record checksums can vary.
 | `packets.exe` | 45,188 | `e20a2d974358680c40ca5f7d2ad882647948ab480b72c7a63e7731d9972c3dc8` |
 | `pkteu.exe` | 45,268 | `245877790adeaa8da271c1ca451a066bd49fc486bde661b930227c1fbc07b74f` |
 | `pktsept.exe` | 39,602 | `315a560bee9df0a1d65345a1f7f1783158e54390b992fa392f32a525d8660643` |
-| `frames.exe` | 45,194 | `fed42f24b9db19aef1018cd007f3818fc6754d738cd905abe343293a01d7f8a3` |
+| `frames.exe` | 47,506 | `70e9350abf5dd3a0bd183e20539c615aa31781c13a039ce7a6799047e12c7bb5` |
 | `controls.exe` | 37,950 | `c4d8ad0f9fd99090bf59a72ff534c5dafbf1287bd89f9961bdd8b31be8b2563f` |
 | `automap.exe` | 26,906 | `184a64de9d7bcfaf761b86876e361931f7d89e20df6778091c1823fde953ac8e` |
 | `mapsept.exe` | 26,890 | `018c15d49dfb9379cfabd93b0e4246471c6ed1e18cae6cae2ed9a3a84acedbcc` |

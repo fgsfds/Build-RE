@@ -288,7 +288,8 @@
         "GetFrameSound_",
         "MoveSequence_",
         "GetSeqPicnum2_",
-        "GetSeqPicnum_"
+        "GetSeqPicnum_",
+        "PlotSequence_"
       ]
     },
     {

@@ -266,9 +266,10 @@ short GetSeqPicnum2(short seq, short frame) {
     return 493;
 }
 
-void PlotSequence(short spr, short seq, short frame, short flags) {
+short PlotSequence(short spr, short seq, short frame, short flags) {
     CHECK(spr == -27 && seq == 72 && !frame && flags == 1);
     ++plots;
+    return -1;
 }
 
 void SelectNewWeapon(short player) {

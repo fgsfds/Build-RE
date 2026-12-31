@@ -66,7 +66,9 @@ extern short nPilotLightCount;
 extern short nFontFirstChar;
 extern short tilesizx[], tilesizy[];
 extern long picanm[];
-extern int initx, inity;
+extern int initx, inity, initz;
+extern int nCamerax, nCameray, spritesortcnt, nNetPlayerCount;
+extern short eyelevel[];
 extern short ReadSequence(const char *name);
 extern int printf(const char *, ...);
 
@@ -312,4 +314,91 @@ short GetSeqPicnum(short nSeq, short nOffset, short nFrame) {
     nFrame += SeqBase[nOffset];
     nSeq = FrameBase[nFrame];
     return ChunkPict[nSeq];
+}
+
+short PlotSequence(short nSprite, short nSeq, short nFrame, short nFlags) {
+    short direction;
+    short frame, chunk, count;
+    short tile, owner;
+    int base;
+    signed char shade;
+    int flag;
+
+    direction = GetMyAngle((int)((unsigned)nCamerax - tsprite[nSprite].x),
+                           (int)((unsigned)nCameray - tsprite[nSprite].y));
+    flag = nFlags & 1;
+    if (flag)
+        direction = 0;
+    else
+        direction = ((tsprite[nSprite].ang - direction + 128) & 2047) >> 8;
+    /* Lighting comes from the unrotated frame. The selected octant
+     * supplies its own chunk list. */
+    frame = nFrame + SeqBase[nSeq];
+    nFrame += SeqBase[nSeq + direction];
+    chunk = FrameBase[nFrame];
+    count = FrameSize[nFrame];
+    shade = tsprite[nSprite].shade;
+    flag = FrameFlag[frame] & 4;
+    if (flag)
+        shade -= 100;
+
+    tile = ChunkPict[chunk];
+    flag = nFlags & 0x100;
+    if (flag)
+        base = -3;
+    else
+        base = 100;
+    owner = tsprite[nSprite].owner;
+
+    /* The renderer reserves a sorted sprite for each chunk. The
+     * original entry becomes the shadow or is hidden by owner -1. */
+    while (--count >= 0) {
+        tsprite[spritesortcnt].x = tsprite[nSprite].x;
+        tsprite[spritesortcnt].y = tsprite[nSprite].y;
+        tsprite[spritesortcnt].z = tsprite[nSprite].z;
+        tsprite[spritesortcnt].shade = shade;
+        tsprite[spritesortcnt].pal = tsprite[nSprite].pal;
+        tsprite[spritesortcnt].xrepeat = tsprite[nSprite].xrepeat;
+        tsprite[spritesortcnt].yrepeat = tsprite[nSprite].yrepeat;
+        tsprite[spritesortcnt].ang = tsprite[nSprite].ang;
+        tsprite[spritesortcnt].owner = tsprite[nSprite].owner;
+        tsprite[spritesortcnt].sectnum = tsprite[nSprite].sectnum;
+        tsprite[spritesortcnt].cstat = tsprite[nSprite].cstat | 0x80;
+        tsprite[spritesortcnt].statnum = count + base + 1;
+        flag = ChunkFlag[chunk] & 1;
+        if (flag) {
+            tsprite[spritesortcnt].xoffset = ChunkXpos[chunk];
+            tsprite[spritesortcnt].cstat |= 4;
+        } else {
+            tsprite[spritesortcnt].xoffset = -ChunkXpos[chunk];
+        }
+        tsprite[spritesortcnt].yoffset = -ChunkYpos[chunk];
+        tsprite[spritesortcnt].picnum = ChunkPict[chunk];
+        chunk++;
+        spritesortcnt++;
+    }
+
+    flag = tsprite[nSprite].cstat & 0x101;
+    if (flag && ((int)sprite[owner].statnum != 100 || nNetPlayerCount == 0)) {
+        long floor = sector[tsprite[nSprite].sectnum].floorz;
+        if (floor > (int)((unsigned)initz + eyelevel[nLocalPlayer])) {
+            short width;
+            tsprite[nSprite].picnum = nShadowPic;
+            width = tilesizx[tile] * 32 / nShadowWidth;
+            width -= (long)((unsigned long)floor - tsprite[nSprite].z) >> 10;
+            if ((int)width < 1)
+                width = 1;
+            tsprite[nSprite].cstat = 0x22;
+            tsprite[nSprite].z = (long)((unsigned long)floor + 1);
+            tsprite[nSprite].xrepeat = tsprite[nSprite].yrepeat = width;
+            tsprite[nSprite].statnum = -3;
+            tsprite[nSprite].pal = 0;
+        } else {
+            tsprite[nSprite].owner = -1;
+        }
+    } else {
+        tsprite[nSprite].owner = -1;
+    }
+    /* AX reports the first chunk even after replacing the picture. */
+    return tile;
 }

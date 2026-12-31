@@ -9,13 +9,13 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 157,092 | 164,035 | 156,160 |
-| ASM to reconstruct | 274,097 | 271,362 | 269,870 |
+| Restored C | 157,926 | 164,869 | 156,994 |
+| ASM to reconstruct | 273,263 | 270,528 | 269,036 |
 | ASM to keep | 15,694 | 15,740 | 15,694 |
-| WMAKE / WLINK | 136,551 | 137,578 | 136,794 |
+| WMAKE / WLINK | 137,385 | 138,412 | 137,628 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **64.375% remains in assembly**
+Across all 1,339,744 instruction bytes, **64.188% remains in assembly**
 including inline code. The retained assembly total includes 1,398 inline bytes in
 each PowerSlave release and 1,444 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
@@ -23,8 +23,8 @@ and consumes no precompiled code.
 
 WMAKE / WLINK measures the overlapping share verified by the [forty-nine
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 6,203 for US retail, 6,227 for Exhumed
-and 6,197 for September. [CD audio](#cd-audio), [packet handling](#input-and-packet-handling)
+The native relocation counts are 6,272 for US retail, 6,296 for Exhumed
+and 6,266 for September. [CD audio](#cd-audio), [packet handling](#input-and-packet-handling)
 and the [HUD](#inventory-and-status) each have a separate program for
 every release. The actor, bubble, calendar,
 creature, engine, event, file, flight, grenade, map, object, spawn, stream
@@ -32,7 +32,7 @@ and text programs each cover two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings)
 and the XMIDI driver in the [audio tests](#miles-audio-tracing).
-Of the 410,923 bytes across the releases, 396,672 also count toward C.
+Of the 413,425 bytes across the releases, 399,174 also count toward C.
 The 14,251 remaining bytes comprise 9,951 bytes of retained Build
 rasterizer assembly, 639 bytes of HMI interrupt helpers,
 2,868 inline engine bytes, 366 inline map bytes, 213 bytes of DOS file services,
@@ -79,9 +79,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 159,454 | 445,051 | 157,092 |
-| Exhumed EU retail | 166,443 | 449,309 | 164,035 |
-| September 24 modified | 158,522 | 439,915 | 156,160 |
+| PowerSlave US retail | 160,288 | 445,051 | 157,926 |
+| Exhumed EU retail | 167,277 | 449,309 | 164,869 |
+| September 24 modified | 159,356 | 439,915 | 156,994 |
 
 The verifier counts the union of the matched spans. In each release
 964 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -1411,12 +1411,19 @@ The [shared sequence interface](../src/c/sequence.h) returns
 tile numbers, flags and sound IDs in AX. [MoveSequence](../src/c/sequence.c)
 tests the signed sentinel before passing the unsigned sound ID to playback.
 
-The [sequence object](../src/c/sequence.c) matches 14 of 17 entries,
-1,770 instruction bytes and 112 LE records per release. Watcom shares
+The [sequence object](../src/c/sequence.c) matches 15 of 17 entries,
+2,604 instruction bytes and 181 LE records per release. Watcom shares
 the frame and tile lookups in `GetFirstSeqPicnum` with `GetSeqPicnum`
 and `GetSeqPicnum2`. Both jumps depend on the layout of the intervening
 drawing routines. `LoadSequences` initializes 78 file offsets and clears
-the font tile offsets. The reader and both plot routines remain in assembly.
+the font tile offsets.
+
+`PlotSequence` selects one of eight directions but reads the lighting
+flag from the base frame. It sorts the rotated chunks, applies flips and
+reuses the original sprite for a floor shadow when visible. AX returns the
+first tile even when the renderer hides the original or changes its picture.
+The 834-byte routine has 69 data references and one call to `GetMyAngle`.
+`ReadSequence` and `PlotArrowSequence` remain in assembly.
 The C implementation adapts [PCExhumed sequence.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/sequence.cpp)
 under [GPL version 2](../licenses/GPL-2.0.txt).
 

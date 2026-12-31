@@ -171,9 +171,10 @@ int movesprite(short id, int dx, int dy, int dz, int ceiling, int floor, int mas
     return collision;
 }
 
-void PlotSequence(short id, short seq, short frame, short flags) {
+short PlotSequence(short id, short seq, short frame, short flags) {
     CHECK(id == -19 && seq == 732 && !frame && flags == 1);
     ++plots;
+    return -1;
 }
 
 #ifdef RELEASE_SEPT

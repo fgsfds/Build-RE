@@ -223,9 +223,10 @@ short GetSeqPicnum2(short seq, short frame) {
     return 1950 + frame;
 }
 
-void PlotSequence(short view, short seq, short frame, short flags) {
+short PlotSequence(short view, short seq, short frame, short flags) {
     CHECK(view == -32767 && seq == 62 && frame == 1 && flags == 1);
     draws++;
+    return -1;
 }
 
 int Gravity(short spr) {

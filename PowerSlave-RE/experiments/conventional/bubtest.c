@@ -97,9 +97,10 @@ void MoveSequence(short spr, short seq, short frame) {
     moves++;
 }
 
-void PlotSequence(short spr, short seq, short frame, short flags) {
+short PlotSequence(short spr, short seq, short frame, short flags) {
     CHECK(spr == 1 && seq == 3 && frame == (moves & 1) && flags == 1);
     plots++;
+    return -1;
 }
 
 #ifdef RELEASE_SEPT
