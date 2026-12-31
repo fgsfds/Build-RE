@@ -59,6 +59,7 @@ LINKED = (
     ('Signed division and software conversions', 56 + 60 + 72 + 43 + 17 + 86 + 14, 0),
     ('Player movement, interaction and weapon input', 1387 + 1186 + 441, 101 + 83 + 40),
     ('Horizontal movement, collision, turn and look', 78 + 3 + 64 + 449 + 15 + 121 + 165 + 200, 65 + 11),
+    ('Sector activation and level puzzle', 3079 + 474 + 458, 141 + 31 + 28),
 )
 ARCHIVED = ()
 
@@ -163,6 +164,10 @@ def trial_details(total):
         'Together the links cover 4,109 of 4,166 bytes. The 57 remaining bytes',
         'include the original prologue and two runs with different stack layouts.',
         'The tally excludes private stack frames, test bridges and service traps.',
+        'The sector trial connects the board puzzle to the door dispatcher,',
+        'neighbor lookup, animation and interpolation. Two compiler contexts',
+        'cover each full routine in complementary ranges. Only 4,011 distinct',
+        'original bytes and 200 sites count. Five external services are intercepted.',
         'The startup link builds 86 of 87 runtime members from source. Adding',
         'WCC386 9.5b for `strcat` builds all 87 and lets WLINK disable default',
         'libraries. Both versions reproduce the 10.0a control. The file and',

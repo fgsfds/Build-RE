@@ -1,0 +1,8 @@
+system dos4g
+name sectors.exe
+option verbose
+option map=sectors.map
+option nodefaultlibs
+alias absolute_long_=labs_
+file puzact.obj,sectpuz.obj,actsect.obj,actframe.obj,anim.obj,interp.obj
+file neighz.obj,krand.obj,labs.obj,doorhost.obj,doorwrld.obj,strstart.obj

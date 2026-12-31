@@ -201,6 +201,26 @@ startup.exe : .SYMBOLIC
 # GRAPH providers are all visible. Parse only the requested subsystem.
 !ifndef SCRLINK
 !ifndef GRAPH100
+!ifdef DOORLINK
+# The puzzle and sector functions each have two exact compiler contexts.
+sectors : sectors.exe .SYMBOLIC
+puzact.obj : sectpuz.c bgeom.h bsprite.h trigger.h
+    $(CC) sectpuz.c $(CFLAGS) /dPUZZLE_ACTIVATION_CONTEXT=1 /nm=puzact /fo=$@
+sectpuz.obj : sectpuz.c bgeom.h bsprite.h trigger.h
+actsect.obj : actsect.c bgeom.h doorreg.h doorrec.h
+actframe.obj : actsect.c bgeom.h doorreg.h doorrec.h
+    $(CC) actsect.c $(CFLAGS) /dACTIVATION_FRAME /nm=actframe /fo=$@
+neighz.obj : neighz.c bgeom.h
+labs.obj : labs.c
+    $(CC) labs.c $(RT3FLAGS) /nm=labs /fo=$@
+doorhost.obj : doorhost.asm
+doorwrld.obj : doorwrld.asm
+
+sectors.exe : puzact.obj sectpuz.obj actsect.obj actframe.obj anim.obj interp.obj &
+              neighz.obj krand.obj labs.obj doorhost.obj doorwrld.obj strstart.obj sectors.rsp
+    $(LD) @sectors.rsp
+!endif
+
 !ifdef PLAYLINK
 # Call the three player continuations with a common frame. As with the
 # numeric trial, the DOS entry exits without invoking the test code.

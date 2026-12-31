@@ -1397,6 +1397,54 @@ service calls and resulting state with the original under the same
 synthetic inputs. The two helpers execute. The other nine services are
 intercepted, including the sector query and sound calls.
 
+## Sector activation and level puzzle
+
+The `sectors` target links the [board puzzle](../../src/fate/level_sector_puzzle.c)
+directly to [sector activation](../../src/fate/sector_activation.c). Each
+routine has two complete compiler configurations. WLINK resolves the three
+activation calls in each puzzle object to the regular dispatcher. The CPU
+checks also enter the second dispatcher directly. The original code uses
+parts of both configurations.
+
+| Original range | Source of matched instructions | Bytes | Unique LE sites |
+| --- | --- | ---: | ---: |
+| `0x1daea` through `0x1dcc3` | Puzzle activation context | 474 | 31 |
+| `0x1dcc4` through `0x1de8d` | Regular puzzle tail | 458 | 28 |
+| `0x28710` through `0x29316` | [Ten dispatcher blocks](../../tools/sector_activation.py) | 3,079 | 141 |
+
+The [response file](sectors.rsp) disables default libraries and binds
+`absolute_long_` to `labs_`. Both configurations share the same world,
+animation, interpolation and random state. The height search jumps to a
+[seven-byte return](doorhost.asm) that matches its original shared exit.
+The [wall and sector arrays](doorwrld.asm) follow the sprites in a new
+storage contribution so the assembler can represent both public offsets.
+
+The [checker](check_sectors.py) accounts for every branch fixup and all
+438 loader records. The pointer at offset `0xfff` needs one record in each
+of two pages. Its two records refer to a single site. There are 437 sites in
+the link, of which 200 belong to the twelve credited ranges. The five helper
+objects already have native coverage. Repeated contexts and test code add
+no credit.
+
+Run two clean builds for each linker. The optional `--controls` directory
+contains the nine C objects from the exact build.
+
+```powershell
+$a = .\experiments\conventional\build.ps1 -Watcom $watcom -Target sectors
+$b = .\experiments\conventional\build.ps1 -Watcom $watcom -Target sectors
+python experiments/conventional/check_sectors.py $a $rekit --repeat $b --reference work/reference.exe --controls work/exact
+$c = .\experiments\conventional\build.ps1 -Watcom $watcom -Target sectors -Watcom100a $kit
+$d = .\experiments\conventional\build.ps1 -Watcom $watcom -Target sectors -Watcom100a $kit
+python experiments/conventional/check_sectors.py $c $rekit --repeat $d --reference work/reference.exe --controls work/exact
+```
+
+The [CPU checks](sector_cases.py) run 129 puzzle scenarios and 96 direct
+door scenarios per configuration. They compare call order, animation
+pointers, player and board data, saved registers and stack cleanup against
+the demo. The checks intercept two sound calls, item selection, sprite
+removal and effect creation. The DOS entry point exits without playing
+the game.
+
 ## Linked board paths
 
 The `paths` target compiles all 25 board initializers in

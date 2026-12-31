@@ -841,7 +841,9 @@ class CoverageRendering(unittest.TestCase):
         runtime += 7 + 1 + 11 + 3 + 16  # labs, FPE return, common init and heap callbacks
         runtime += 56 + (0x73fe8 - 0x73ec4)  # div and the contiguous conversion block
         players = 0x2c433 - 0x2b3ed - 9 - (0x62 - 0x57) - (0x72 - 0x65) - (0x29a - 0x282)
-        self.assertEqual(linked, players + runtime + emulator + strings + streams + scripts + playback + other_links +
+        sectors = (0x29317 - 0x28710) + (0x1de8e - 0x1daea)
+        self.assertEqual(linked, sectors + players + runtime + emulator + strings + streams + scripts +
+                         playback + other_links +
                          collision - 823 +
                          13259 + 1886 + geometry + renderer +
                          startup + frontend + menus + network + 5055 + drawing + updates + slots + hmi + multiplayer)
@@ -849,11 +851,12 @@ class CoverageRendering(unittest.TestCase):
         details = trial_details(414639)
         self.assertIn(f'{linked:,} of those bytes', details)
         self.assertIn(f'{compiled:,} distinct CODE bytes', details)
-        self.assertIn('91.202%).\nWLINK placed', details)
-        self.assertIn('91.202% of demo CODE', details)
+        self.assertIn('92.169%).\nWLINK placed', details)
+        self.assertIn('92.169% of demo CODE', details)
         self.assertIn('| Map editor | WLINK | 6,596 | 124 |', details)
         self.assertIn('| Player movement, interaction and weapon input | WLINK | 3,014 | 224 |', details)
         self.assertIn('| Horizontal movement, collision, turn and look | WLINK | 1,095 | 76 |', details)
+        self.assertIn('| Sector activation and level puzzle | WLINK | 4,011 | 200 |', details)
         self.assertIn('| GRAPH drawing, text, state, palette and video | WLINK | 12,122 | 467 |', details)
         self.assertIn('| GRAPH narrowing and arithmetic | WLINK | 506 | 0 |', details)
         self.assertIn('| CGA pixels and bitmap transfers | WLINK | 1,268 | 43 |', details)
@@ -884,8 +887,8 @@ class CoverageRendering(unittest.TestCase):
         self.assertIn('| Startup callbacks, DOS searches and heap blocks | WLINK | 719 | 6 |', details)
         self.assertIn('| Near-heap growth and program break | WLINK | 1,824 | 45 |', details)
         self.assertIn('| Multiplayer gameplay and input | WLINK | 14,211 | 836 |', details)
-        self.assertIn('20,532 of 22,549 unique LE relocation', details)
-        self.assertIn('sites in demo CODE (91.055%)', details)
+        self.assertIn('20,732 of 22,549 unique LE relocation', details)
+        self.assertIn('sites in demo CODE (91.942%)', details)
         self.assertIn('| Cache, networking and DPMI | WLINK | 11,891 | 709 |', details)
         self.assertIn('| Presentation, sound and settings | WLINK | 12,888 | 576 |', details)
         self.assertIn('| Startup and gameplay | WLINK | 4,497 | 274 |', details)

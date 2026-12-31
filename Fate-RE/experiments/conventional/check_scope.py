@@ -31,6 +31,7 @@ import check_netlink
 import check_numeric
 import check_players
 import check_motion
+import check_sectors
 import check_gamecore
 from check_geometry import BLOCK, GEOMETRY
 from check_palette import PALETTE
@@ -127,6 +128,7 @@ def trials():
     yield check_numeric.RANGES
     yield check_players.RANGES
     yield check_motion.RANGES
+    yield check_sectors.RANGES
 
 
 def verify(image):

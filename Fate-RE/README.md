@@ -15,7 +15,7 @@ AI performed the entire restoration. The original game and engine are the work o
 | Restored C | **91.261%** | `█████████████████████▉░░` |
 | ASM to reconstruct | **0.016%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 | ASM to keep | **7.425%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **91.202%** | `█████████████████████▉░░` |
+| WMAKE / WLINK | **92.169%** | `██████████████████████▏░` |
 | Precompiled libraries | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <details>
@@ -73,13 +73,13 @@ Precompiled libraries supply 0 CODE bytes (0%).
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built 378,157 distinct CODE bytes (91.202%).
-WLINK placed 378,157 of those bytes (91.202% of demo CODE)
+WMAKE built 382,168 distinct CODE bytes (92.169%).
+WLINK placed 382,168 of those bytes (92.169% of demo CODE)
 in isolated DOS/4G executables with native LE relocations.
 The table counts each demo byte once, even when several trials use it.
 
-The linked ranges contain **20,532 of 22,549 unique LE relocation
-sites in demo CODE (91.055%)**. This measures the
+The linked ranges contain **20,732 of 22,549 unique LE relocation
+sites in demo CODE (91.942%)**. This measures the
 subsystems tested with WLINK. The full executable still uses Python to
 place the objects and emit all 23,359 LE records. Cross-page records
 count once per site. The 801 sites outside CODE are excluded.
@@ -129,6 +129,7 @@ count once per site. The 801 sites outside CODE are excluded.
 | Signed division and software conversions | WLINK | 348 | 0 |
 | Player movement, interaction and weapon input | WLINK | 3,014 | 224 |
 | Horizontal movement, collision, turn and look | WLINK | 1,095 | 76 |
+| Sector activation and level puzzle | WLINK | 4,011 | 200 |
 
 Each demo byte counts once. The three interpolation link orders use the same
 objects. The slope, collision and geometry trials reuse the 823-byte
@@ -169,6 +170,10 @@ A second link adds 1,095 bytes and 76 sites from the start of the routine.
 Together the links cover 4,109 of 4,166 bytes. The 57 remaining bytes
 include the original prologue and two runs with different stack layouts.
 The tally excludes private stack frames, test bridges and service traps.
+The sector trial connects the board puzzle to the door dispatcher,
+neighbor lookup, animation and interpolation. Two compiler contexts
+cover each full routine in complementary ranges. Only 4,011 distinct
+original bytes and 200 sites count. Five external services are intercepted.
 The startup link builds 86 of 87 runtime members from source. Adding
 WCC386 9.5b for `strcat` builds all 87 and lets WLINK disable default
 libraries. Both versions reproduce the 10.0a control. The file and
