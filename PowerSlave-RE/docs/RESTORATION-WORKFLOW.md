@@ -313,12 +313,14 @@ python -B tools/restoration_coverage.py
 ```
 
 With Unicorn 2.1.4 available, run the optional
-[player checks](C-RESTORATION-PROGRESS.md#isolated-player-checks) on
+[player](C-RESTORATION-PROGRESS.md#isolated-player-checks) and
+[cinema checks](C-RESTORATION-PROGRESS.md#map-cinematics) on
 the objects from the same build. These isolate the verified routines
 and substitute external calls. They never start the game.
 
 ```powershell
 python -B tools/check_player_actions.py $fresh
+python -B tools/check_cinema.py "$fresh/PAUL.OBJ"
 ```
 
 The C verifier, source verifier, independent build and largest data tests

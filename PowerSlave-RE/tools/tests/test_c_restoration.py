@@ -740,13 +740,20 @@ class CRestorationTests(unittest.TestCase):
         obj = build_synthetic_obj(prior, publics=(("prior_", 0),))
 
         def check(*, cmp1=2, cmp2=1, split=16, opcode=0xa0, shift=2, branch=15,
-                  bound=74, target=47, extra=None, mutate=None):
+                  bound=74, target=47, extra=None, mutate=None, eax=False):
             code = (prior + pack("<5I", base + target, *([base + 73] * 4))
                     + b"\x66\x3d" + pack("<H", cmp1) + b"\x0f\x87" + pack("<i", 13)
                     + b"\x25\xff\xff\0\0\x2e\xff\x24\x85" + pack("<I", base + 4) + b"\xc3"
                     + b"\x66\x83\xff" + bytes([cmp2]) + b"\x0f\x87" + pack("<i", branch)
                     + b"\x31\xc0\x66\x89\xf8\xc1\xe0" + bytes([shift, 0x2e, 0xff, opcode])
                     + pack("<I", base + split) + b"\xc3" + pack("<I", base + 4))
+            if eax:
+                # Keep both relocation sites fixed while changing the index forms.
+                def jump(bound, offset):
+                    return (b"\x83\xf8" + bytes([bound]) + b"\x0f\x87"
+                            + pack("<i", offset) + b"\x2e\xff\x24\x85")
+                code = (code[:24] + b"\x90" * 6 + jump(cmp1, 8) + code[43:48]
+                        + b"\x90" * 8 + jump(cmp2, branch - 7) + code[69:])
             rows = [[i, 7, 16, 1, base + n, base // 4096] for i, n in
                     ((4, target), (8, 73), (12, 73), (16, 73), (20, 73), (43, 4), (69, split))]
             if extra:
@@ -763,8 +770,11 @@ class CRestorationTests(unittest.TestCase):
 
         self.assertEqual(check(), (prior, len(prior)))
         self.assertEqual(check(cmp1=1, cmp2=2, split=12), (prior, len(prior)))
+        self.assertEqual(check(eax=True), (prior, len(prior)))
         for bad in (dict(cmp1=1), dict(cmp2=2), dict(cmp2=0xff), dict(split=12),
                     dict(split=17), dict(shift=3), dict(opcode=0x90), dict(branch=16),
+                    dict(eax=True, cmp1=1), dict(eax=True, cmp2=0xff), dict(eax=True, split=8),
+                    dict(eax=True, branch=16), dict(eax=True, mutate=lambda rows: rows.pop(-1)),
                     dict(target=3), dict(bound=73), dict(extra=74),
                     dict(mutate=lambda rows: rows[-1].__setitem__(2, 0)),
                     dict(mutate=lambda rows: rows.pop(-1)), dict(mutate=lambda rows: rows.pop(-2)),

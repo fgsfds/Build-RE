@@ -9,13 +9,13 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 146,090 | 153,030 | 145,184 |
-| ASM to reconstruct | 285,153 | 282,421 | 280,900 |
+| Restored C | 146,654 | 153,594 | 145,726 |
+| ASM to reconstruct | 284,589 | 281,857 | 280,358 |
 | ASM to keep | 15,640 | 15,686 | 15,640 |
 | WMAKE / WLINK | 125,219 | 126,243 | 125,466 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **66.837% remains in assembly**
+Across all 1,339,744 instruction bytes, **66.712% remains in assembly**
 including inline code. The retained assembly total includes 1,344 inline bytes in
 each PowerSlave release and 1,390 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
@@ -77,9 +77,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 148,398 | 445,051 | 146,090 |
-| Exhumed EU retail | 155,384 | 449,309 | 153,030 |
-| September 24 modified | 147,492 | 439,915 | 145,184 |
+| PowerSlave US retail | 148,962 | 445,051 | 146,654 |
+| Exhumed EU retail | 155,948 | 449,309 | 153,594 |
+| September 24 modified | 148,034 | 439,915 | 145,726 |
 
 The verifier counts the union of the matched spans. In each release
 964 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -977,12 +977,31 @@ verify every instruction, call and relocation in each CD object. The
 isolated driver tests the track limits and offline paths without accessing
 a CD drive.
 
+## Engine setup and diagnostics
+
+Five [engine setup and cleanup routines](../src/c/init.c) match 266
+instruction bytes and 15 absolute relocations per release. `InstallEngine`
+selects the high-resolution mode when the width exceeds 320 or the height
+exceeds 200. `ClearSectorsUsed` resets the 128-byte sector mask.
+`ResetEngine` rereads the timer after clearing it.
+`RemoveEngine` ends in a tail jump to `uninitgroupfile`.
+
+`DeleteAllSprites` saves each successor before deleting the current sprite.
+The [deletion wrapper](../src/c/ruins.c) resets the selected target when
+it deletes that sprite. The original diagnostic checks for indices below
+zero or above 4,096. The 61-byte wrapper and the 42-byte password range
+reset match all releases. Both retail builds also match the 22-byte
+brightness adjustment. The [lava diagnostic](../src/c/view.c) matches
+92 bytes per release. It starts with five slots when the screen has no
+sorted sprites and extends the scan for each lava tile it reports.
+
 ## Map cinematics
 
-Four [cinema routines](../src/c/paul.c) match 188 instruction bytes and
-five absolute relocations per release. The [scene tables](TIMEZONE-SCENE-DATA.md)
-use one-based levels. `CheckBeforeScene` (61 bytes) records each scene after
-playing it. Level 20 goes straight to the final sequence.
+Six [menu and cinema routines](../src/c/paul.c) match 269 instruction
+bytes and eight absolute relocations per release. The
+[scene tables](TIMEZONE-SCENE-DATA.md) use one-based levels.
+`CheckBeforeScene` (61 bytes) records each scene after playing it. Level
+20 goes straight to the final sequence.
 
 `showmap` (76 bytes) fades the screen and checks the requested level before
 drawing the map. Level 11 is special. Its scene plays only if the map
@@ -992,16 +1011,19 @@ for empty entries and tail-jumps to the cinema for other entries.
 `CheckForEscape` (31 bytes) reads a key only when one is waiting and tests
 the signed low byte for 27.
 
-The optional [behavior check](../tools/check_cinema.py) runs the four
+`ResetZoom` (24 bytes) clears the menu zoom and plays the sound in slot
+31 with a pitch offset of zero. `DoCinemaText` (57 bytes) redraws the
+text until the low word returned by `AdvanceCinemaText` is zero.
+Two seven-entry jump tables for `GoToTheCinema` follow the return.
+The verifier checks their bounds and excludes both tables from C credit.
+
+The optional [behavior check](../tools/check_cinema.py) runs the six
 verified functions in isolation with Unicorn 2.1.4. It uses the restored
 scene tables and substitutes calls to the display, cinema and keyboard.
-Each release covers 40 map paths, all 20 post-level lookups and all 256
-key bytes with and without pending input. Run it after the C build,
-using the object path from that build.
-
-```powershell
-python -B tools/check_cinema.py work/c-build/PAUL.OBJ
-```
+Each release covers the zoom reset, three text loops, 40 map paths,
+all 20 post-level lookups and all 256 key bytes with and without pending
+input. See the [acceptance workflow](RESTORATION-WORKFLOW.md#acceptance)
+for the command.
 
 ## Input and packet handling
 

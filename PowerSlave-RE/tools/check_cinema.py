@@ -1,4 +1,4 @@
-"""Exercise the four verified Watcom cinema routines without starting a game."""
+"""Exercise the six verified Watcom menu and cinema routines without starting a game."""
 import argparse
 import json
 from pathlib import Path
@@ -6,7 +6,7 @@ from struct import pack, unpack
 
 from unicorn import Uc, UC_ARCH_X86, UC_HOOK_CODE, UC_MODE_32, UC_PROT_EXEC, UC_PROT_READ
 from unicorn.x86_const import UC_X86_REG_EAX as EAX, UC_X86_REG_EDX as EDX, UC_X86_REG_EBX as EBX
-from unicorn.x86_const import UC_X86_REG_EIP as EIP, UC_X86_REG_ESP as ESP
+from unicorn.x86_const import UC_X86_REG_EIP as EIP, UC_X86_REG_ESP as ESP, UC_X86_REG_ECX as ECX
 
 import c_restoration as cr
 from timezone_scene_data import fields
@@ -14,9 +14,11 @@ from timezone_scene_data import fields
 CODE = 0x400000
 STOP = CODE + 0xff000
 STACK = 0x800000
-ROUTINES = ("CheckBeforeScene_", "showmap_", "DoAfterCinemaScene_", "CheckForEscape_")
+ROUTINES = ("ResetZoom_", "DoCinemaText_", "CheckBeforeScene_",
+            "showmap_", "DoAfterCinemaScene_", "CheckForEscape_")
 CALLS = ("DoLastLevelCinema_", "GoToTheCinema_", "FadeOut_", "EraseScreen_", "GrabPalette_",
-         "BlackOut_", "DrawTheMap_", "KB_KeyWaiting_", "KB_Getch_")
+         "BlackOut_", "DrawTheMap_", "KB_KeyWaiting_", "KB_Getch_", "PlayLocalSound_",
+         "ReadyCinemaText_", "overwritesprite_", "AdvanceCinemaText_", "WaitVBL_", "nextpage_")
 
 
 def check(actual, expected):
@@ -47,8 +49,9 @@ def exercise(obj, unit, release, spans):
     check(entries, set())
 
     # Direct operands are still relative to the data object, mapped at zero.
-    data = ("_nBeforeScene", "_nAfterScene", "_nCinemaSeen", "_overscanindex")
-    for page in {names[n] & ~4095 for n in data}:
+    data = ("_nBeforeScene", "_nAfterScene", "_nCinemaSeen", "_overscanindex",
+            "_zoomsize", "_StaticSound", "_cinematile")
+    for page in {names[n] & ~4095 for n in data} | {(names["_StaticSound"] + 62) & ~4095}:
         cpu.mem_map(page, 4096)
     for group, name in enumerate(("_nBeforeScene", "_nAfterScene")):
         scenes = fields("cinema_scene_fields", release, group)
@@ -60,8 +63,10 @@ def exercise(obj, unit, release, spans):
         if address not in stubs:
             return
         name = stubs[address]
+        sp = machine.reg_read(ESP)
+        cleanup = 0
         event = (name,)
-        if name in ("GoToTheCinema_", "FadeOut_", "EraseScreen_"):
+        if name in ("GoToTheCinema_", "FadeOut_", "EraseScreen_", "ReadyCinemaText_"):
             event += (machine.reg_read(EAX),)
         if name == "DrawTheMap_":
             event += tuple(machine.reg_read(reg) for reg in (EAX, EDX, EBX))
@@ -70,10 +75,18 @@ def exercise(obj, unit, release, spans):
             machine.reg_write(EAX, waiting)
         if name == "KB_Getch_":
             machine.reg_write(EAX, 0xfeed0000 | key)
+        if name == "PlayLocalSound_":
+            event += (machine.reg_read(EAX), machine.reg_read(EDX))
+        if name == "overwritesprite_":
+            event += tuple(machine.reg_read(reg) for reg in (EAX, EDX, EBX, ECX))
+            event += unpack("<II", machine.mem_read(sp + 4, 8))
+            cleanup = 8
+        if name == "AdvanceCinemaText_":
+            # Only AX controls the loop. Leave nonzero bits in the high word.
+            machine.reg_write(EAX, 0xfeed0000 | next(results))
         log.append(event)
-        sp = machine.reg_read(ESP)
         machine.reg_write(EIP, unpack("<I", machine.mem_read(sp, 4))[0])
-        machine.reg_write(ESP, sp + 4)
+        machine.reg_write(ESP, sp + 4 + cleanup)
 
     log = []
     cpu.hook_add(UC_HOOK_CODE, callback)
@@ -87,6 +100,20 @@ def exercise(obj, unit, release, spans):
         cpu.emu_start(names[name], STOP, count=200)
         check((cpu.reg_read(EIP), cpu.reg_read(ESP)), (STOP, STACK))
         return cpu.reg_read(EAX)
+
+    cpu.mem_write(names["_zoomsize"], pack("<i", 997))
+    cpu.mem_write(names["_StaticSound"] + 62, pack("<H", 0xf113))
+    invoke("ResetZoom_")
+    check(log, [("PlayLocalSound_", 0xf113, 0)])
+    check(cpu.mem_read(names["_zoomsize"], 4), bytes(4))
+
+    cpu.mem_write(names["_cinematile"], pack("<h", 282))
+    frame = [("overwritesprite_", 0, 0, 282, 0, 2, 0),
+             ("AdvanceCinemaText_",), ("WaitVBL_",), ("nextpage_",)]
+    for steps in ([0], [1, 0], [0xffff, 1, 0]):
+        results = iter(steps)
+        invoke("DoCinemaText_", 0xdead0005)
+        check(log, [("ReadyCinemaText_", 5)] + frame * len(steps))
 
     fade = [("FadeOut_", 0), ("EraseScreen_", 249), ("GrabPalette_",), ("BlackOut_",)]
     for level in range(1, 21):
@@ -123,4 +150,5 @@ if __name__ == "__main__":
     spans = json.loads((cr.INPUTS / "source-spans.json").read_bytes())
     for release in cr.RELEASE_DEFINES:
         exercise(obj, unit, release, spans[release])
-        print(release, "40 map paths, 20 after-scenes and 512 keyboard cases passed")
+        print(release, "zoom reset, three text loops, 40 map paths, 20 after-scenes",
+              "and 512 keyboard cases passed")

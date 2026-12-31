@@ -736,44 +736,50 @@ def _following_dispatch_start(tables, code, publics, start, end):
             or code[first - 1] == 0xa5:
         return end
 
-    # A contiguous pointer run may contain two switches. An explicit AX
+    # A contiguous pointer run may contain two switches. A recognized
     # bound limits the first one, even if the other relocation is missing.
-    # CMP AX,imm16 / JA / AND EAX,0xffff / JMP CS:[EAX*4+disp32]
-    bounded = (first - 19 >= end and code[first - 19:first - 17] == b"\x66\x3d"
-               and code[first - 15:first - 13] == b"\x0f\x87"
-               and code[first - 9:first] == b"\x25\xff\xff\0\0\x2e\xff\x24\x85")
-    if not bounded:
-        return stop if len(users) == 1 else end
-
-    def valid_switch(lo, site):
+    def switch_size(site, lower):
+        if (site - 13 >= lower and code[site - 13:site - 11] == b"\x83\xf8"
+                and code[site - 4:site] == b"\x2e\xff\x24\x85"):
+            # CMP EAX,imm8 / JA / JMP CS:[EAX*4+disp32]
+            lo, branch = site - 13, site - 10
+            bound = unpack_from("<b", code, lo + 2)[0]
+        elif (site - 19 >= lower and code[site - 19:site - 17] == b"\x66\x3d"
+              and code[site - 9:site] == b"\x25\xff\xff\0\0\x2e\xff\x24\x85"):
+            # CMP AX,imm16 / JA / AND EAX,0xffff / JMP CS:[EAX*4+disp32]
+            lo, branch = site - 19, site - 15
+            bound = unpack_from("<H", code, lo + 2)[0]
+        elif (site - 21 >= lower and code[site - 21:site - 18] == b"\x66\x83\xff"
+              and code[site - 11:site] == b"\x31\xc0\x66\x89\xf8\xc1\xe0\x02\x2e\xff\xa0"):
+            # CMP DI,imm8 / JA / XOR EAX,EAX / MOV AX,DI / SHL EAX,2 / JMP CS:[EAX+disp32]
+            lo, branch = site - 21, site - 17
+            bound = unpack_from("<b", code, lo + 3)[0]
+        else:
+            return None
+        if bound < 1 or code[branch:branch + 2] != b"\x0f\x87":
+            return 0
         if any(r["offset"] < site + 4 and r["offset"] + r["size"] > lo for r in ranges):
-            return False
+            return 0
         if any(p != site and lo < p + 4 and p < site + 4 for p in desc):
-            return False
+            return 0
         # JA rel32 must reach code in the same following public.
-        default = lo + 10 + unpack_from("<i", code, lo + 6)[0]
-        return site + 4 <= default < limit and not any(
-            r["offset"] <= default < r["offset"] + r["size"] for r in ranges)
+        default = branch + 6 + unpack_from("<i", code, branch + 2)[0]
+        if not site + 4 <= default < limit or any(
+                r["offset"] <= default < r["offset"] + r["size"] for r in ranges):
+            return 0
+        return 4 * (bound + 1)
 
-    count = unpack_from("<H", code, first - 17)[0] + 1
-    split = table + 4 * count
-    if count < 2 or not valid_switch(first - 19, first):
-        return end
+    size = switch_size(first, end)
+    if size is None:
+        return stop if len(users) == 1 else end
+    split = table + size
     if len(users) == 1:
         return stop if split == end else end
-
     second = max(users)
-    if first + 4 > second - 21 or second + 4 > limit or code_pointer(second) != split:
+    if not size or second + 4 > limit or code_pointer(second) != split:
         return end
-    # CMP DI,imm8 / JA / XOR EAX,EAX / MOV AX,DI / SHL EAX,2 / JMP CS:[EAX+disp32]
-    if (code[second - 21:second - 18] != b"\x66\x83\xff"
-            or code[second - 17:second - 15] != b"\x0f\x87"
-            or code[second - 11:second] != b"\x31\xc0\x66\x89\xf8\xc1\xe0\x02\x2e\xff\xa0"):
-        return end
-    count = unpack_from("<b", code, second - 18)[0] + 1
-    if count < 2 or split + 4 * count != end or not valid_switch(second - 21, second):
-        return end
-    return stop
+    tail = switch_size(second, first + 4)
+    return stop if tail and split + tail == end else end
 
 
 def link_code_functions(obj_bytes, unit, release, target_info, release_spans, debug,

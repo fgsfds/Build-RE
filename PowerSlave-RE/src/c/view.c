@@ -26,6 +26,11 @@ extern short barpages;
 extern short bgpages;
 extern short bClip;
 
+extern int spritesortcnt;
+extern spritetype tsprite[];
+extern long waloff[];
+extern int printf(const char *fmt, ...);
+
 extern void *memset(void *dst, int c, unsigned int n);
 extern void MySetPalette(void *pal);
 extern void EraseScreen(int color);
@@ -139,4 +144,24 @@ void Clip(void) {
         MaskStatus();
     }
     bClip = 1;
+}
+
+void TestLava(const char *where) {
+    int i;
+    short n;
+
+    if (!spritesortcnt) {
+        n = 5;
+    } else {
+        n = (short)spritesortcnt;
+    }
+    /* The diagnostic examines one more slot for every lava sprite it
+     * logs. The sorted list needs space for those trailing slots. */
+    for (i = 0; i < (int)n; i++) {
+        short pic = tsprite[i].picnum;
+        if ((int)pic == 2651) {
+            printf("%s: Lava sprite on screen (picnum=%d loc=%d)\n", where, pic, (int)waloff[pic]);
+            n++;
+        }
+    }
 }

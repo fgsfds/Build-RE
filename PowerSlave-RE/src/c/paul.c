@@ -1,5 +1,6 @@
 #include "build95.h"
 #include "keyboard.h"
+#include "sound.h"
 
 extern void *memset(void *dst, int c, unsigned int n);
 extern void *fopen(const char *path, const char *mode);
@@ -24,6 +25,13 @@ extern int playCinemaTrack(short track, int loop);
 #pragma aux playCinemaTrack "playCDtrack_";
 extern void FadeToWhite(void);
 extern void GoToTheCinema(int nScene);
+extern short cinematile;
+extern short AdvanceCinemaText(void);
+extern void WaitVBL(void);
+extern void nextpage(void);
+extern void overwritesprite(long x, long y, short tilenum, signed char shade,
+                            unsigned char stat, unsigned char dapalnum);
+
 extern int strcmp(const char *s1, const char *s2);
 
 typedef struct {
@@ -46,6 +54,7 @@ extern unsigned char energytile[];
 extern long totalclock;
 extern long keytimer;
 extern GameStat GameStats;
+extern int zoomsize;
 extern int linecount;
 extern char *gString[];
 extern short nLeft[];
@@ -215,4 +224,21 @@ int CheckForEscape(void) {
     if (KB_KeyWaiting() && (int)(signed char)KB_Getch() == 27)
         return 1;
     return 0;
+}
+
+void ResetZoom(void) {
+    zoomsize = 0;
+    PlayLocalSound(StaticSound[31], 0);
+}
+
+void DoCinemaText(short screen) {
+    int more;
+
+    ReadyCinemaText(screen);
+    do {
+        overwritesprite(0, 0, cinematile, 0, 2, 0);
+        more = AdvanceCinemaText();
+        WaitVBL();
+        nextpage();
+    } while (more);
 }

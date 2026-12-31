@@ -26,6 +26,10 @@ extern short nCDTrackLength;
 extern void *vcrfp;
 extern short bPlayback;
 extern short besttarget;
+extern short nFirstPassword, nPasswordCount;
+extern short nCodeMin, nCodeMax, nCodeIndex;
+extern long visibility;
+extern int deletesprite(short spr);
 extern RaStruct Ra[];
 extern int nLocalPlayer;
 extern char sPlayerInput[];
@@ -274,5 +278,27 @@ void FinishLevel(void) {
     if ((int)levelnum == 20) {
         DoCredits();
         nPlayerLives[0] = 0;
+    }
+}
+
+void ResetPassword(void) {
+    nCodeMin = nFirstPassword;
+    nCodeMax = nFirstPassword + nPasswordCount - 1;
+    nCodeIndex = 0;
+}
+
+/* Only retail exposes this brightness control. */
+void mysetbrightness(signed char brightness) {
+    visibility = 2048 - 512 * brightness;
+}
+
+void mydeletesprite(short spr) {
+    /* The original check uses a strict upper comparison. */
+    if (spr < 0 || (int)spr > 4096) {
+        bail2dos("bad sprite value %d handed to mydeletesprite\n", spr);
+    }
+    deletesprite(spr);
+    if (spr == besttarget) {
+        besttarget = -1;
     }
 }
