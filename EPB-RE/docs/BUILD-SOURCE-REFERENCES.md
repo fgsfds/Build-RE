@@ -314,6 +314,17 @@ release independently.
   reads VGA status twice or more. These helpers and the existing
   `klabs` and `mulscale16` account for 501 assembly bytes per release.
   EPB uses tile 2567 for the laser and starts the player icon at 1400.
+- [animplay.c](../src/game/animplay.c) adapts the Enhanced Duke 1.5
+  `MENUES.C` driver and eight event handlers (GPL-2.0-or-later, SHA-256
+  `1dfa05b4c4a19ff7c13eb613f3f8c19e835dff7abbe9cea72d5f81b30cb12b48`).
+  The donor names describe the cues. EPB supplies the numeric identifiers
+  and uses the primary [LPF decoder](../src/mact/ANIMLIB.md). Watcom
+  shares a return across two handlers and emits a conditional tail jump
+  to `FX_StopAllSounds`. The five short arrays after the driver match
+  `aimstats`, knee positions, knuckle frames and the tip and access
+  offsets in Enhanced Duke's `PLAYER.C` (SHA-256
+  `fb81176351f0dea1cf6c572908c55cd04e86c155593117a4da4ef0d47e391706`).
+  The player routines reference each array separately.
 - [matchio.c](../src/game/matchio.c) comes from EPB's own file routines,
   their call sites and the file names in object 3. Each `game.dat` roster
   has eight 71-byte records. Both versions write 20 bytes to `return.dat`

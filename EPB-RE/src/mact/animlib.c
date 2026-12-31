@@ -14,29 +14,7 @@
  */
 /* Combined and adapted for EPB on 2026-12-29. See ANIMLIB.md. */
 
-typedef unsigned char byte;
-typedef unsigned short uint16;
-struct file_header {
-    unsigned id;
-    uint16 maxLps, nLps;
-    unsigned nRecords;
-    char remainder[116];
-};
-struct page_descriptor {
-    uint16 baseRecord, nRecords, nBytes;
-};
-struct anim_state {
-    uint16 framecount;
-    struct file_header lpheader;
-    struct page_descriptor LpArray[256];
-    uint16 curlpnum;
-    struct page_descriptor curlp;
-    uint16 thepage[0x8000];
-    byte imagebuffer[0x10000];
-    byte *buffer;
-    byte pal[768];
-    int currentframe;
-};
+#include "animlib.h"
 
 /* Both copies call the primary entry points. Only the definitions and
  * their own data symbols use the second namespace. */
@@ -52,15 +30,13 @@ struct anim_state {
 #define num_frames_name secondary_num_frames_name
 #define draw_anim_name secondary_draw_anim_name
 #define get_palette_name secondary_get_palette_name
-typedef char state_size[sizeof(struct anim_state) == 0x20994 ? 1 : -1];
 #else
 #define ENTRY(name) name
-typedef char state_size[sizeof(struct anim_state) == 0x20992 ? 1 : -1];
 #endif
-typedef char header_size[sizeof(struct file_header) == 128 ? 1 : -1];
-typedef char descriptor_size[sizeof(struct page_descriptor) == 6 ? 1 : -1];
 
+#ifdef ANIM_SECONDARY
 extern struct anim_state *anim;
+#endif
 extern int anim_started;
 extern char anim_error_format[];
 extern const char find_page_name[], load_page_name[], render_frame_name[], draw_frame_name[],

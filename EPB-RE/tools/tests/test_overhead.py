@@ -43,29 +43,35 @@ class OverheadTests(unittest.TestCase):
                 start = place['address']
                 source = place['source']
                 symbols = place['bindings']
-                body, tail = [s for s in layout[target] if s['source'] == source]
+                body, *tail = [s for s in layout[target] if s['source'] == source]
                 self.assertEqual((body['address'], body['size']), (start, 4324))
-                self.assertEqual((tail['address'], tail['size']), (start + 4324, 1780))
+                self.assertEqual([p['size'] for p in tail], [12, 1497, 151, 120])
+                end = start + 4324
+                for part in tail:
+                    self.assertEqual(part['address'], end)
+                    end += part['size']
+                self.assertEqual(end, start + 6104)
                 self.assertEqual(place['instruction_ranges'], [[0, 310], [320, 4004]])
                 self.assertEqual(symbols['palto_'], [1, start - 0x10000])
                 self.assertEqual(symbols['drawoverheadmap_'], [1, start + 320 - 0x10000])
                 code = assemble(body)
-                full = code + assemble(tail)
+                full = code + b''.join(assemble(p) for p in tail)
                 original = dict(body['bindings'])
                 del original['PART']
                 self.assertEqual(build_epb.assemble(nasm, scratch, source, original), full)
                 self.assertEqual(sha256(full).hexdigest(), block_hash)
                 self.assertEqual((code[309], code[-1]), (0xc3, 0xc3))
-                self.assertEqual((len(body['relocations']), len(tail['relocations'])), (99, 39))
-                records = body['relocations'] + [
-                    [len(code) + offset, *fields] for offset, *fields in tail['relocations']]
+                self.assertEqual(len(body['relocations']), 99)
+                records = list(body['relocations'])
+                for part in tail:
+                    records.extend([part['address'] - start + offset, *fields]
+                                   for offset, *fields in part['relocations'])
+                self.assertEqual(len(records), 138)
                 serial = json.dumps([start, 6104, records], separators=(',', ':'))
                 self.assertEqual(sha256(serial.encode('ascii')).hexdigest(), sites_hash)
 
                 self.assertEqual(assemble_audit(nasm, scratch, source, body['bindings']),
                                  {'assembly': 4314, 'data_or_padding': 10})
-                self.assertEqual(assemble_audit(nasm, scratch, source, tail['bindings']),
-                                 {'assembly': 1761, 'data_or_padding': 19})
                 spans = place['inline_assembly']['ranges']
                 self.assertEqual(len(spans), 39)
                 for span in spans:

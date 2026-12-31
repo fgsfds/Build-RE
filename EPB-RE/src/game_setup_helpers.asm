@@ -1,5 +1,6 @@
 ; Palette fade, overhead map, animation and game helpers.
-; PART=1 ends at drawoverheadmap's final return. PART=2 starts at alignment.
+; PART selects the palette and map (1), alignment (2), animation driver (3),
+; player tables (4) or the start of the panel routine (5).
 bits 32
 org START_ADDRESS
 
@@ -7,7 +8,7 @@ org START_ADDRESS
 %define PART 0
 %endif
 
-%if PART != 2
+%if PART == 0 || PART == 1
     sub esp, 0x310
     mov byte [esp + 0x308], al
     mov byte [esp + 0x30c], dl
@@ -1205,9 +1206,11 @@ loc_10c6:
     pop esi
     ret
 %endif
-%if PART != 1
+%if PART == 0 || PART == 2
     db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
     db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
+%endif
+%if PART == 0 || PART == 3
 loc_10f0:
     push edx
     mov edx, dword [LINK_ADDRESS_48]
@@ -1343,8 +1346,8 @@ loc_1241:
 loc_1246:
     pop edx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xd2    ; mov edx, edx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8b, 0xd2    ; alignment: mov edx, edx
 loc_1250:
     cmp eax, 1
     jb short loc_125c
@@ -1359,9 +1362,9 @@ loc_125d:
 loc_1267:
     mov eax, 0xe
     jmp near LINK_ADDRESS_49
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
+    db 0x8d, 0x40, 0x00    ; alignment: lea eax, [eax]
 loc_1280:
     cmp eax, 0xc
     jb short loc_1294
@@ -1384,8 +1387,8 @@ loc_12a3:
 loc_12ad:
     mov eax, 0x16f
     jmp near LINK_ADDRESS_49
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment: lea edx, [edx]
 loc_12c0:
     cmp eax, 7
     jb short loc_12d4
@@ -1411,15 +1414,15 @@ loc_12ed:
 loc_12f7:
     mov eax, 0x16e
     jmp near LINK_ADDRESS_49
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
+    db 0x8d, 0x40, 0x00    ; alignment: lea eax, [eax]
 loc_1310:
     cmp eax, 0xa
     jne short loc_12d3
     mov eax, 0x170
     jmp near LINK_ADDRESS_49
-    nop
+    db 0x90    ; alignment: nop
 loc_1320:
     cmp eax, 3
     jb short loc_132c
@@ -1434,9 +1437,9 @@ loc_132d:
 loc_1337:
     mov eax, 0x180
     jmp near LINK_ADDRESS_49
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
+    db 0x8d, 0x40, 0x00    ; alignment: lea eax, [eax]
 loc_1350:
     cmp eax, 0x14
     jb short loc_1368
@@ -1459,8 +1462,8 @@ loc_1377:
 loc_1381:
     mov eax, 0x181
     jmp near LINK_ADDRESS_49
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xc9    ; mov ecx, ecx
+    db 0x8d, 0x40, 0x00    ; alignment: lea eax, [eax]
+    db 0x8b, 0xc9    ; alignment: mov ecx, ecx
 loc_1390:
     cmp eax, 0x28
     jb short loc_139d
@@ -1482,7 +1485,7 @@ loc_13ac:
 loc_13c0:
     mov eax, 0x189
     jmp near LINK_ADDRESS_49
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
     push ebx
     push ecx
     push esi
@@ -1739,59 +1742,27 @@ loc_16c0:
     pop ecx
     pop ebx
     ret
-    add byte [eax], al
-    add byte [eax], al
-    add byte [eax], al
-    add byte [edx], cl
-    add byte [0x2000100], cl
-    add byte [eax], al
-    add al, bh
-    db 0xff, 0xf0    ; push eax
-    jmp eax
-    db 0xff, 0xc0    ; inc eax
-    db 0xff, 0xac, 0xff, 0x94, 0xff, 0x94, 0xff    ; jmp ptr [edi + edi*8 - 0x6b006c]
-    xchg esp, eax
-    db 0xff
-    mov eax, 0xf8ffe0ff
-    inc dword [eax]
-    add byte [ecx], al
-    add byte [edx], al
-    add byte [edx], al
-    add byte [ebx], al
-    add byte [ebx], al
-    add byte [ebx], al
-    add byte [edx], al
-    add byte [edx], al
-    add byte [ecx], al
-    add byte [eax], al
-    add byte [eax], al
-    add al, bh
-    db 0xff, 0xf0    ; push eax
-    jmp eax
-    db 0xff, 0xc0    ; inc eax
-    db 0xff, 0xac, 0xff, 0x94, 0xff, 0x94, 0xff    ; jmp ptr [edi + edi*8 - 0x6b006c]
-    xchg esp, eax
-    call dword [edi + edi*8 - 0x6b006c]
-    xchg esp, eax
-    call dword [edi + edi*8 - 0x6b006c]
-    mov al, byte [0xc0ffb8ff]
-    jmp eax
-    db 0xff, 0xf0    ; push eax
-    inc dword [eax]
-    add al, bh
-    db 0xff, 0xf0    ; push eax
-    jmp eax
-    db 0xff, 0xc0    ; inc eax
-    db 0xff, 0xac, 0xff, 0x94, 0xff, 0x94, 0xff    ; jmp ptr [edi + edi*8 - 0x6b006c]
-    xchg esp, eax
-    call dword [edi + edi*8 - 0x6b006c]
-    xchg esp, eax
-    call dword [edi + edi*8 - 0x6b006c]
-    mov al, byte [0xc0ffb8ff]
-    jmp eax
-    db 0xff, 0xf0    ; push eax
-    dec dword [ebp + 0x80]
-    add byte [ebx + 0x51], dl
+%endif
+%if PART == 0 || PART == 4
+    times 7 db 0
+aimstats:
+    dw 10, 13, 1, 2
+knee_y:
+    dw 0, -8, -16, -32, -64, -84, -108, -108, -108, -72, -32, -8
+knuckle_frames:
+    dw 0, 1, 2, 2, 3, 3, 3, 2, 2, 1, 0
+tip_y:
+    dw 0, -8, -16, -32, -64, -84, -108, -108, -108, -108, -108
+    dw -108, -108, -108, -108, -108, -96, -72, -64, -32, -16
+access_y:
+    dw 0, -8, -16, -32, -64, -84, -108, -108, -108, -108, -108
+    dw -108, -108, -108, -108, -108, -96, -72, -64, -32, -16
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+%endif
+%if PART == 0 || PART == 5
+    ; The return remains in the following game_setup_variant section.
+    push ebx
+    push ecx
     mov ebx, dword [LINK_ADDRESS_74]
     add eax, 0x14
     add edx, 0xa

@@ -92,10 +92,21 @@ with Unicorn installed there. It exercises all twelve entries at both
 release addresses. It uses no game data or audio devices.
 
 For [animation library](../src/mact/ANIMLIB.md) changes, probe
-`animlib animaux` together. Run
-`python -B tools/check_animlib.py --dependencies work/analysis-deps`
-against the current objects. It exercises the two layouts, page decoder,
-shared call targets and allocation paths with synthetic data.
+`animplay animlib animaux` together. Run both checks against the current objects.
+
+```text
+python -B tools/check_animlib.py --dependencies work/analysis-deps
+python -B tools/check_animplay.py --dependencies work/analysis-deps
+```
+
+The [decoder check](../tools/check_animlib.py) exercises both layouts,
+page decoding, shared calls and allocation. The
+[driver check](../tools/check_animplay.py) links the primary decoder
+and tests the cue order, cache reuse, clock steps and early exits with
+synthetic records. It intercepts all file, video and sound calls. The
+[boundary test](../tools/tests/test_animplay.py) checks ten callers,
+the eight direct cue calls, the shared return and the five player table
+references. Keep the tables and alignment out of the instruction count.
 
 For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.

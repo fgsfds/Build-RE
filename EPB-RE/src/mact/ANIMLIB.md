@@ -33,3 +33,13 @@ and little-endian packed fields. The [isolated checks](../../tools/check_animlib
 exercise both layouts and all entry points with synthetic buffers. They
 intercept MACT error, allocation and release calls and the external CRT
 copy. The intrinsic copy and every call between the modules run directly.
+
+The [EPB driver](../game/animplay.c) and both library builds share
+[animlib.h](animlib.h). The driver's allocation reserves the packed
+primary state followed immediately by the file bytes. Its lock and
+cache key refer to tile `6141 - type`. An early key press clears the
+started flag and drops the lock to 1, even before the file opens.
+An open failure leaves the lock alone. The
+[driver checks](../../tools/check_animplay.py) distinguish these paths
+and trace palette output, frame timing and the eight event handlers
+with synthetic records and no media devices.

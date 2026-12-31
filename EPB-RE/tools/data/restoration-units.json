@@ -2636,6 +2636,415 @@
     }
   },
   {
+    "source": "game/animplay",
+    "name": "animplay",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_setup_helpers",
+        "address": 292368,
+        "section": 1,
+        "bindings": {
+          "_volume_number": [
+            3,
+            956395
+          ],
+          "sound_": [
+            1,
+            305792
+          ],
+          "FX_StopAllSounds_": [
+            1,
+            543380
+          ],
+          "KB_FlushKeyboardQueue_": [
+            1,
+            585596
+          ],
+          "KB_KeyWaiting_": [
+            1,
+            585436
+          ],
+          "kopen4load_": [
+            1,
+            436270
+          ],
+          "kfilelength_": [
+            1,
+            436964
+          ],
+          "_walock": [
+            3,
+            1760420
+          ],
+          "_anim": [
+            3,
+            42524
+          ],
+          "_lastanimhack": [
+            3,
+            36856
+          ],
+          "allocache_": [
+            1,
+            434248
+          ],
+          "_tilesizy": [
+            3,
+            1748004
+          ],
+          "_tilesizx": [
+            3,
+            1735716
+          ],
+          "kread_": [
+            1,
+            436576
+          ],
+          "kclose_": [
+            1,
+            437029
+          ],
+          "anim_load_": [
+            1,
+            442640
+          ],
+          "anim_num_frames_": [
+            1,
+            442880
+          ],
+          "anim_get_palette_": [
+            1,
+            443024
+          ],
+          "_tempbuf": [
+            3,
+            770208
+          ],
+          "VBE_setPalette_": [
+            1,
+            319714
+          ],
+          "_totalclock": [
+            3,
+            2380972
+          ],
+          "_ototalclock": [
+            3,
+            939180
+          ],
+          "getpackets_": [
+            1,
+            2048
+          ],
+          "anim_draw_frame_": [
+            1,
+            442912
+          ],
+          "_waloff": [
+            3,
+            1775524
+          ],
+          "_ydim": [
+            3,
+            2380980
+          ],
+          "_xdim": [
+            3,
+            2380984
+          ],
+          "rotatesprite_": [
+            1,
+            399006
+          ],
+          "nextpage_": [
+            1,
+            345424
+          ],
+          "endanimvol41_": [
+            1,
+            227392
+          ],
+          "endanimvol42_": [
+            1,
+            227440
+          ],
+          "endanimvol43_": [
+            1,
+            227504
+          ],
+          "intro42animsounds_": [
+            1,
+            227376
+          ],
+          "intro4animsounds_": [
+            1,
+            227232
+          ],
+          "first4animsounds_": [
+            1,
+            227296
+          ],
+          "logoanimsounds_": [
+            1,
+            227184
+          ],
+          "endanimsounds_": [
+            1,
+            226832
+          ],
+          "anim_free_": [
+            1,
+            442848
+          ],
+          "playanm_": [
+            1,
+            227568
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            344
+          ],
+          [
+            352,
+            33
+          ],
+          [
+            400,
+            55
+          ],
+          [
+            464,
+            65
+          ],
+          [
+            544,
+            15
+          ],
+          [
+            560,
+            33
+          ],
+          [
+            608,
+            59
+          ],
+          [
+            672,
+            58
+          ],
+          [
+            736,
+            761
+          ]
+        ]
+      },
+      "update": {
+        "source": "game_setup_helpers",
+        "address": 281408,
+        "section": 1,
+        "bindings": {
+          "_volume_number": [
+            3,
+            1204715
+          ],
+          "sound_": [
+            1,
+            294720
+          ],
+          "FX_StopAllSounds_": [
+            1,
+            532308
+          ],
+          "KB_FlushKeyboardQueue_": [
+            1,
+            574524
+          ],
+          "KB_KeyWaiting_": [
+            1,
+            574364
+          ],
+          "kopen4load_": [
+            1,
+            425198
+          ],
+          "kfilelength_": [
+            1,
+            425892
+          ],
+          "_walock": [
+            3,
+            2356148
+          ],
+          "_anim": [
+            3,
+            42676
+          ],
+          "_lastanimhack": [
+            3,
+            36960
+          ],
+          "allocache_": [
+            1,
+            423176
+          ],
+          "_tilesizy": [
+            3,
+            2343732
+          ],
+          "_tilesizx": [
+            3,
+            2331444
+          ],
+          "kread_": [
+            1,
+            425504
+          ],
+          "kclose_": [
+            1,
+            425957
+          ],
+          "anim_load_": [
+            1,
+            431568
+          ],
+          "anim_num_frames_": [
+            1,
+            431808
+          ],
+          "anim_get_palette_": [
+            1,
+            431952
+          ],
+          "_tempbuf": [
+            3,
+            1018048
+          ],
+          "VBE_setPalette_": [
+            1,
+            308642
+          ],
+          "_totalclock": [
+            3,
+            2976700
+          ],
+          "_ototalclock": [
+            3,
+            1187500
+          ],
+          "getpackets_": [
+            1,
+            2048
+          ],
+          "anim_draw_frame_": [
+            1,
+            431840
+          ],
+          "_waloff": [
+            3,
+            2371252
+          ],
+          "_ydim": [
+            3,
+            2976708
+          ],
+          "_xdim": [
+            3,
+            2976712
+          ],
+          "rotatesprite_": [
+            1,
+            387934
+          ],
+          "nextpage_": [
+            1,
+            334352
+          ],
+          "endanimvol41_": [
+            1,
+            216432
+          ],
+          "endanimvol42_": [
+            1,
+            216480
+          ],
+          "endanimvol43_": [
+            1,
+            216544
+          ],
+          "intro42animsounds_": [
+            1,
+            216416
+          ],
+          "intro4animsounds_": [
+            1,
+            216272
+          ],
+          "first4animsounds_": [
+            1,
+            216336
+          ],
+          "logoanimsounds_": [
+            1,
+            216224
+          ],
+          "endanimsounds_": [
+            1,
+            215872
+          ],
+          "anim_free_": [
+            1,
+            431776
+          ],
+          "playanm_": [
+            1,
+            216608
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            344
+          ],
+          [
+            352,
+            33
+          ],
+          [
+            400,
+            55
+          ],
+          [
+            464,
+            65
+          ],
+          [
+            544,
+            15
+          ],
+          [
+            560,
+            33
+          ],
+          [
+            608,
+            59
+          ],
+          [
+            672,
+            58
+          ],
+          [
+            736,
+            761
+          ]
+        ]
+      }
+    }
+  },
+  {
     "source": "game/sound_owner",
     "name": "slotaret",
     "flags": "/4r /s /ot /bt=dos /dSTRIDE=16 /dSLOT_FAMILY=0",
