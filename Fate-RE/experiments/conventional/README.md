@@ -523,7 +523,7 @@ It ends before the mouse-held sprite update, which still uses several
 compiler contexts. The result is an independently buildable WLIB archive.
 The `startup` target links that archive with Build's `ksqrt`, the initialized
 sprite templates, a link-only host, `rtproc.lib`, `rtbase.lib`,
-`rtstate.lib`, `rtlife.lib` and Watcom startup.
+`rtstate.lib`, `rtlife.lib`, `rtsvc.lib` and `rtentry.lib`.
 A second link in `control/` uses the toolchain libraries directly.
 
 ```powershell
@@ -585,10 +585,10 @@ of 20,480-byte libraries differed only in twelve WLIB timestamps.
 Use matching-decomp 2.5.243 or newer. Run the following in the repository
 root after preparing the pinned Watcom kit. Add `-Watcom100a work/historical-kit`
 to both build lines for the historical game compiler and linker. Both
-profiles use WCC386 10.5 for `rtproc` and `rtlife` and WASM 10.5 for the fifteen
-assembly members. The state library uses the selected game compiler. The staging script sets
+profiles use WCC386 10.5 for `rtproc`, `rtlife` and `rtsvc` and WASM 10.5 for
+the sixteen assembly members. The state library uses the selected game compiler. The staging script sets
 `RTPROC=1` to keep DOS WMAKE within its capacity. In the stage, use
-`wmake startup RTPROC=1` and add `CC105=bin105\wcc386` for the older kit.
+`wmake startup RTPROC=1` and add `CC105=bin105\wcc386 CRT100=1` for the older kit.
 Add `--compare-crt work/historical-kit/lib386/dos/clib3r.lib` to the
 verification command to compare all initialized sections against 10.0a.
 
@@ -606,12 +606,27 @@ resolves 102 relative fields and emits 274 native absolute LE sites
 in the 4,497-byte region. The separate Build control already counts
 `ksqrt` in the baseline. The verified range ends before that object.
 
-The startup check reports a separate 16-byte vendor prefix. In both
-libraries the `BEGTEXT` segment of `cstrt386` supplies the trap and its
-padding at `0x10000`, with `___begtext` at offset 3 and no fixups.
-The segment matches once in the demo and once in each linked image.
-The WLINK map confirms its placement. The source total excludes this
-prefix. The exact build still uses the NASM trap.
+The [entry check](check_runtime_entry.py) requires the complete
+WASM object to match its own toolchain's `cstrt386`. The two versions
+differ in segment alignment and year. The 16-byte `BEGTEXT` trap
+and its padding start at `0x10000`, with `___begtext` at offset 3.
+The remaining 727 CODE bytes include 31 absolute fields and three
+relative calls. Check the LE entry point and both WLINK-generated BSS
+limits. The exact build still uses the NASM trap.
+
+The [services check](check_runtime_services.py) follows the ten members
+of [rtsvc.lib](rtsvc.lst) in the same program. These 5,413 CODE bytes
+use 81 absolute and 57 relative fields. The 47 external names resolve
+to 46 targets. Only the two allocation names coincide. Check the private
+argument splitter, x87 callbacks, both formatting callbacks, the heap's
+high reserve word and both calls to the same break adjustment entry.
+The floating-point fallback contributes a 36-byte diagnostic and two
+pointers to its private handler. Require both writes in loader order.
+For the interleaved heap writes in the two links and the x87 writes
+in the demo, compare the actual ordered sites and targets.
+
+The smaller links already account for all 6,156 bytes from these two
+archives. Combining them adds no new bytes to the total.
 
 The [process check](check_runtime_process.py) follows all twelve members
 from [rtproc.lst](rtproc.lst) through WLIB and WLINK. It verifies the
@@ -739,22 +754,22 @@ counts for each profile.
 
 | Game WCC386 / WLINK | Vendor + restored members | EXE bytes | All LE records | SHA-256 |
 | --- | ---: | ---: | ---: | --- |
-| 10.5 / 10.5 | 40 + 47 | 42,042 | 525 | `1e5b61d094f40583da68332d14cda2ed184f623e84b97fca346810c3a2e94a4a` |
+| 10.5 / 10.5 | 29 + 58 | 42,042 | 525 | `5542f4f640467b80fdcb0ffb56c4352fe078f52cb46575469479f82b02aa7282` |
 | 10.5 / 10.5 control | 98 + 0 | 47,012 | 596 | `179e276a47c22c0dbbaf5bceb248c9c4c267dc87b0a185af0c997295d4b2cd2c` |
-| 10.0a / 10.0 | 40 + 47 | 41,018 | 524 | `393df5c78499cb0cd3ef1eef00e912f6232a0b9b39dbabb3d3fdd4e979b4e7db` |
+| 10.0a / 10.0 | 29 + 58 | 41,018 | 524 | `393df5c78499cb0cd3ef1eef00e912f6232a0b9b39dbabb3d3fdd4e979b4e7db` |
 
 Both profiles reproduced their own executable in two fresh stages.
 The 10.0a control has the same hash and uses 87 vendor members. The 10.5
 control also pulls in `mbncnt`, `mbscat`, `mbconv`, `isdbcs`, `mbtype`,
 `mbsinc`, `strncat`, `strncpy`, `intr`, `inirmsel` and `intxa386`.
 Using the source libraries drops those eleven dependencies, changing
-record pages 0 through 7. Against that control, 208 bindings appear, 279
-disappear and 301 change targets.
+record pages 0 through 7. Against that control, 210 bindings appear, 281
+disappear and 300 change targets.
 The blast object's `/fpi87` requests `lib386/noemu387.lib`. Both kits
 contain the same file pinned in [build.ps1](build.ps1). Omitting it
 produced WLINK warning 1008 with an otherwise identical 10.5 executable.
-Both restored maps select `fchop` from `rtstate.lib` and 40 members from
-CLIB3R, including `cstrt386`. No emulation library member enters this trial.
+Both restored maps select `fchop` from `rtstate.lib` and 29 members from
+CLIB3R. The startup entry comes from `rtentry.lib`. No emulation library member enters this trial.
 
 **Do not run this image.** [gchost.c](gchost.c) supplies provisional
 storage and 33 stand-in callbacks. With `/os`, both compilers folded all

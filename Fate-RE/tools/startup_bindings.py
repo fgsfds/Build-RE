@@ -85,3 +85,53 @@ def check_hooks(fields):
         and p['frame'] == 'target' and p['displacement'] == 0 and p['stored'] == '00000000'
         and not p['relative'] and not p['addend'] and p['kind'] == 'OMF:9' and p['width'] == 4
         for p in pointers), 'Changed CRT callback table')
+
+
+# WLINK flushes pending fixups between LEDATA writes. In the two ranges
+# below it also interleaves writes from other modules on the same page.
+# Offsets are relative to the owning function in the selected layout.
+INTERLEAVED = {
+    ('chk8087', 'demo'): (99, (13, 126, 120, 111, 81, 71, 60, 46, 38, 32, 26, 21)),
+    ('grownear', '10.0a'): (55, (1125, 1116, 1100, 1084, 1060, 1393, 1363, 1354, 1345,
+                                 173, 70, 36, 23, 17, 4, 459, 421, 691, 594, 588, 572, 553, 536,
+                                 862, 842, 829, 720, 701, 1044, 1022, 1013, 1004, 1177)),
+    ('grownear', '10.5'): (57, (1022, 1044, 1060, 1084, 1100, 1116, 1125, 1177, 1345,
+                                1354, 1363, 1393, 4, 17, 23, 36, 70, 173, 421, 459, 536,
+                                553, 572, 588, 594, 691, 701, 720, 829, 842, 862, 1004, 1013)),
+}
+
+
+def check_service_order(relocations, positions, table, *, demo, legacy):
+    """Check CODE site order and both DATA callbacks in loader order."""
+    layout = 'demo' if demo else ('10.0a' if legacy else '10.5')
+    mode = 'reverse_within_blocks' if demo or legacy else 'input'
+    for name, pos in positions.items():
+        order = pos['fixup_order']
+        fields = {b['site']: dict(object=b['object'], offset=b['offset'])
+                  for b in pos['bindings'] if not b['relative']}
+        require(order['unique_sites'] == len(fields), f'Incomplete {name} absolute bindings')
+        pages = order['pages']
+        special = INTERLEAVED.get((name, layout))
+        if special:
+            count, expected = special
+            sites = []
+            for r in relocations:
+                site = r['site'] - pos['address']
+                if site in fields and r['object'] == 1:
+                    require(r['kind'] == 'LE:7' and r['width'] == 4 and not r['addend']
+                            and r['target'] == fields[site], f'Changed {name} target')
+                    sites.append(site)
+            require(len(pages) == 1 and pages[0]['interleaved'] == count
+                    and pages[0]['fields'] == len(fields) == len(expected) and tuple(sites) == expected,
+                    f'Changed interleaved {name} fixups')
+        else:
+            require(sum(p['fields'] for p in pages) == len(fields)
+                    and all(mode in p['compatible'] and not p['interleaved'] for p in pages),
+                    f'Changed {name} loader order')
+    callbacks = [r for r in relocations if r['object'] == 2 and
+                 table - r['width'] < r['object_offset'] < table + 8]
+    expected = [table + 4, table] if demo or legacy else [table, table + 4]
+    require([r['object_offset'] for r in callbacks] == expected
+            and all(r['kind'] == 'LE:7' and r['width'] == 4 and not r['addend']
+                    and r['target'] == dict(object=1, offset=positions['noefgfmt']['offset'])
+                    for r in callbacks), 'Wrong startup service callback order or target')

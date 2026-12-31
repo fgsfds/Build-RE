@@ -14,6 +14,28 @@ LOCAL_CALLS = [('__unlink_', 0), ('__unlink_', 0), ('__LinkUpNewMHeap_', 416),
                ('__CreateNewNHeap_', 821), ('__AdjustAmount_', 1320), ('__LinkUpNewMHeap_', 416)]
 
 
+def check_fields(positions):
+    local, brk_calls, addends = [], [], []
+    for name in ('grownear', 'sbrk386'):
+        pos = positions[name]
+        bindings = pos['bindings']
+        for b in bindings:
+            target = b['target']
+            if b['addend']:
+                addends.append((name, b['site'], target.get('external'), b['addend']))
+            require(b['frame'] == 'target'
+                    and b['object'] == (1 if b['relative'] else 2), 'Wrong heap binding')
+            if target.get('local'):
+                require(name == 'grownear' and b['relative'], 'Unexpected private target')
+                local.append((target['external'], b['offset'] - pos['offset']))
+            if target.get('external') == '__brk_':
+                brk_calls.append((name, b['offset']))
+    require(local == LOCAL_CALLS, 'Changed private heap calls')
+    require(addends == [('grownear', 691, '___minreal', 2)], 'Expected only the high reserve word')
+    entry = positions['sbrk386']['offset'] + 191
+    require(brk_calls == [('grownear', entry), ('sbrk386', entry)], 'Calls must share the real __brk')
+
+
 def verify(stage, rekit, reference, controls, runtime, digest, *, crt=None, control=None):
     archive = stage / 'rtheap.lib'
     image = stage / 'front.exe'
@@ -47,7 +69,7 @@ def verify(stage, rekit, reference, controls, runtime, digest, *, crt=None, cont
                 and source['counts']['modules'] == 2
                 and source['counts']['compared'] == source['counts']['placements'] == 2
                 and not proof['correlations']['conflicts'], 'Incomplete comparison of heap members')
-        addresses, local, brk_calls, addends = {}, [], [], []
+        addresses, positions = {}, {}
         for num, (member, expected, part) in enumerate(zip(MEMBERS, RANGES, source['matches'], strict=True), 1):
             name, sections = member
             address, size, sites = expected
@@ -64,21 +86,8 @@ def verify(stage, rekit, reference, controls, runtime, digest, *, crt=None, cont
                 require(pos['address'] == address, f'Wrong {name} demo address')
             else:
                 require(pos['wlink']['supported'], f'Missing {name} map evidence')
-            for b in bindings:
-                target = b['target']
-                if b['addend']:
-                    addends.append((name, b['site'], target.get('external'), b['addend']))
-                require(b['frame'] == 'target'
-                        and b['object'] == (1 if b['relative'] else 2), 'Wrong heap binding')
-                if target.get('local'):
-                    require(name == 'grownear' and b['relative'], 'Unexpected private target')
-                    local.append((target['external'], b['offset'] - pos['offset']))
-                if target.get('external') == '__brk_':
-                    brk_calls.append((name, b['offset']))
-        require(local == LOCAL_CALLS, 'Changed private heap calls')
-        require(addends == [('grownear', 691, '___minreal', 2)], 'Expected only the high reserve word')
-        entry = addresses['sbrk386'] - proof['base'] + 191
-        require(brk_calls == [('grownear', entry), ('sbrk386', entry)], 'Calls must share the real __brk')
+            positions[name] = pos
+        check_fields(positions)
         if demo:
             info = proof['provider_comparison']
             require(info['equal'] and info['control_sha256'] == digest and info['external_names'] ==

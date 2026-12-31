@@ -1,0 +1,10 @@
+-+prtf.obj
+-+fmtsp.obj
+-+sbrk386.obj
+-+grownear.obj
+-+xmsg.obj
+-+noefgfmt.obj
+-+fprtf.obj
+-+setenvp.obj
+-+initargv.obj
+-+chk8087.obj

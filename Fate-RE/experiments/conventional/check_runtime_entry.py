@@ -29,8 +29,8 @@ def check_order(pos, expected, fields):
             'Changed startup LEDATA boundaries')
 
 
-def verify(stage, rekit, reference, key, digest, control=None):
-    image, archive = stage / 'menus.exe', stage / 'rtentry.lib'
+def verify(stage, rekit, reference, key, digest, control=None, *, trial='menus'):
+    image, archive = stage / (trial + '.exe'), stage / 'rtentry.lib'
     ordinal, expected = MEMBERS[key]
     obj = stage / 'cstrt386.obj'
     require(sha256(obj.read_bytes()).hexdigest() == expected, 'Changed WASM startup object')
@@ -45,7 +45,7 @@ def verify(stage, rekit, reference, key, digest, control=None):
 
     def placement(exe, demo):
         opts = (['--compare-providers', image] if demo else
-                ['--wlink-map', stage / 'menus.map', '--wlink-bss-bounds',
+                ['--wlink-map', stage / (trial + '.map'), '--wlink-bss-bounds',
                  '--require-clean-map', '--require-all-members'])
         proof = report(rekit, 'omf-candidates', exe, archive, '--all-code', '--fixup-order', *opts)
         source, = proof['inputs']

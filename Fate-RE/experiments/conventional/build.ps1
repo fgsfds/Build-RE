@@ -980,6 +980,22 @@ if ($Target -in 'gamecore', 'startup') {
         $sources['experiments/conventional/rtproc.lst'] = 'rtproc.lst'
         $sources['experiments/conventional/rtbase.lst'] = 'rtbase.lst'
         $sources['experiments/conventional/rtlife.lst'] = 'rtlife.lst'
+        $sources['experiments/conventional/rtlink.rsp'] = 'rtlink.rsp'
+        $sources['experiments/conventional/rtsvc.lst'] = 'rtsvc.lst'
+        $sources['src/runtime/crtentry.inc'] = 'crtentry.inc'
+        $sources['experiments/conventional/cstrt386.asm'] = 'cstrt386.asm'
+        $sources['src/runtime/spawn_fpu_callbacks.c'] = 'chk8087.c'
+        $sources['src/runtime/initialize_arguments.c'] = 'initargv.c'
+        $sources['src/runtime/environment_copy.c'] = 'setenvp.c'
+        $sources['src/runtime/format_stream.c'] = 'fprtf.c'
+        $sources['src/runtime/float_fallback.c'] = 'noefgfmt.c'
+        $sources['src/runtime/fatal_error.c'] = 'xmsg.c'
+        $sources['src/runtime/near_heap_growth.c'] = 'grownear.c'
+        $sources['src/runtime/adjust_break.c'] = 'sbrk386.c'
+        $sources['src/runtime/rtbreak.h'] = 'rtbreak.h'
+        $sources['src/runtime/rtput.h'] = 'rtput.h'
+        $sources['src/runtime/format_sprintf.c'] = 'fmtsp.c'
+        $sources['src/runtime/format_engine.c'] = 'prtf.c'
         $sources['src/runtime/c_runtime_main.c'] = 'cmain386.c'
         $sources['src/runtime/dos_exit.c'] = 'exit.c'
         $sources['experiments/conventional/spawn386.asm'] = 'spawn386.asm'
@@ -1423,8 +1439,9 @@ if ($isolated) {
             $objects = @($members | ForEach-Object { "$_.obj" })
         }
         if ($Target -eq 'startup') {
-            $members += 'ksqrt', 'sprdefs', 'gchost'
-            foreach ($archive in 'rtproc', 'rtbase', 'rtstate', 'rtlife') {
+            $members += 'ksqrt', 'sprdefs', 'gchost', 'cstrt386'
+            $objects += 'cstrt386.obj'
+            foreach ($archive in 'rtproc', 'rtbase', 'rtstate', 'rtlife', 'rtsvc') {
                 $order = @(Read-ArchiveMembers $archive)
                 $members += $order
                 $objects += @($order | ForEach-Object { "$_.obj" })
@@ -1515,7 +1532,7 @@ if ($Watcom95) {
 }
 if ($Target -eq 'startup') { $makeTarget += ' RTPROC=1' }
 if ($Target -eq 'scripts') { $makeTarget += ' SCRLINK=1' }
-if ($legacyLink -and $Target -eq 'menus') { $makeTarget += ' CRT100=1' }
+if ($legacyLink -and $Target -in 'menus', 'startup') { $makeTarget += ' CRT100=1' }
 if ($legacyLink -and $Target -eq 'frontend') { $makeTarget += ' GRAPH100=1' }
 if ($legacyLink -and ($runtimeStartup -or $Target -in 'updates', 'startup')) {
     # Reproduce the verified small-model library objects with 10.5
@@ -1647,7 +1664,7 @@ $required = switch ($Target) {
     'menus' { 'menus.exe', 'menus.map', 'menus.lib', 'hooks.lib', 'lib386/dos/emu387.lib', 'lib386/math387r.lib', 'rtstart.lib', 'rtasm.lib', 'rtentry.lib'; $objects }
     'frontend' { 'front.exe', 'front.map', 'front.lib', 'rtstart.lib', 'rtheap.lib', 'rtprint.lib'; if ($legacyLink) { 'rtgraph.lib', 'rtdos.lib' }; $objects }
     'gamecore' { 'gamecore.lib'; $objects }
-    'startup' { 'startup.exe', 'startup.map', 'control/startup.exe', 'control/startup.map', 'gamecore.lib', 'rtproc.lib', 'rtbase.lib', 'rtstate.lib', 'rtlife.lib', 'ksqrt.obj', 'sprdefs.obj', 'gchost.obj'; $objects }
+    'startup' { 'startup.exe', 'startup.map', 'control/startup.exe', 'control/startup.map', 'gamecore.lib', 'rtproc.lib', 'rtbase.lib', 'rtstate.lib', 'rtlife.lib', 'rtsvc.lib', 'rtentry.lib', 'ksqrt.obj', 'sprdefs.obj', 'gchost.obj'; $objects }
     'movement' { 'movement.lib', 'moveunit.obj' }
     'render' { 'render.exe', 'render.map', 'render.lib', 'cacheunt.obj', 'raster.obj', 'rot100.obj', 'clipfour.obj', 'map100.obj', 'rndhost.obj', 'returns.obj', 'render.obj',
                'exitcb.obj', 'exitreg.obj', 'vidmsgs.obj', 'sectwall.obj', 'align.obj',

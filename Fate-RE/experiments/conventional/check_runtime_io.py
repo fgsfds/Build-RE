@@ -18,6 +18,28 @@ RANGES = ((0x603a8, 52, 1), (0x603de, 43, 1), (0x6316b, 150, 1), (0x6747f, 18, 1
 CONTROL105 = '335d2f705ade16561c877308e0cb3254150cb738786f894a31b1e67f8e96ebc1'
 
 
+def check_callbacks(formatter, fallback, fatal, diagnostic, offset):
+    # Both callback routines have local OMF names. Only the owners' DATA
+    # and the main formatter entry are visible to other modules.
+    callback, = [b for b in formatter['bindings'] if not b['relative']]
+    require(callback['target'] == dict(external='file_putc_', local=True) and not callback['addend']
+            and callback['object'] == 1 and callback['offset'] == formatter['offset'], 'Wrong stream callback')
+    message, table = fallback['companions']
+    require((message['status'], message['object'], message['offset'], message['segment']['size']) ==
+            ('bytes_equal', 2, diagnostic, 36) and
+            message['sha256'] == sha256(b'Floating-point support not loaded\r\n\0').hexdigest(),
+            'Wrong floating-point diagnostic')
+    require((table['status'], table['object'], table['offset'], table['segment']['size']) ==
+            ('callback_table', 2, offset, 8)
+            and [b['site'] for b in table['bindings']] == [0, 4]
+            and all(b['object'] == 1 and b['offset'] == fallback['offset'] and not b['addend']
+                    and b['target'] == dict(external='_no_support_loaded_', local=True)
+                    for b in table['bindings']), 'Wrong private printf/scanf callbacks')
+    call, = [b for b in fallback['bindings'] if b['relative']]
+    require(call['offset'] == fatal['offset'] + 5 and call['target']['external'] == '__fatal_runtime_error_',
+            'Wrong error handler')
+
+
 def placements(stage, rekit, image, archive, digest, *, demo=False, legacy=False):
     options = (['--compare-providers', stage / 'updates.exe'] if demo else
                ['--wlink-map', stage / 'updates.map', '--require-clean-map', '--require-all-members'])
@@ -55,26 +77,8 @@ def placements(stage, rekit, image, archive, digest, *, demo=False, legacy=False
     require(all(b['target']['external'] == '__Extender' and b['object'] == 2 and not b['addend'] for b in vectors)
             and vectors[0]['offset'] == vectors[1]['offset'] and (not demo or vectors[0]['offset'] == 0x1449a),
             'DOS vector services disagree on the extender')
-    # Both callback routines have local OMF names. Only the owners' DATA
-    # and the main formatter entry are visible to other modules.
-    callback, = [b for b in formatter['bindings'] if not b['relative']]
-    require(callback['target'] == dict(external='file_putc_', local=True) and not callback['addend']
-            and callback['object'] == 1 and callback['offset'] == formatter['offset'], 'Wrong stream callback')
-    message, table = fallback['companions']
-    require((message['status'], message['object'], message['offset'], message['segment']['size']) ==
-            ('bytes_equal', 2, 0x1e8c if demo else 0x2bc, 36) and
-            message['sha256'] == sha256(b'Floating-point support not loaded\r\n\0').hexdigest(),
-            'Wrong floating-point diagnostic')
-    offset = 0x173d0 if demo else (0x2538 if legacy else 0x2524)
-    require((table['status'], table['object'], table['offset'], table['segment']['size']) ==
-            ('callback_table', 2, offset, 8)
-            and [b['site'] for b in table['bindings']] == [0, 4]
-            and all(b['object'] == 1 and b['offset'] == fallback['offset'] and not b['addend']
-                    and b['target'] == dict(external='_no_support_loaded_', local=True)
-                    for b in table['bindings']), 'Wrong private printf/scanf callbacks')
-    call, = [b for b in fallback['bindings'] if b['relative']]
-    require(call['offset'] == fatal['offset'] + 5 and call['target']['external'] == '__fatal_runtime_error_',
-            'Wrong error handler')
+    check_callbacks(formatter, fallback, fatal, 0x1e8c if demo else 0x2bc,
+                    0x173d0 if demo else (0x2538 if legacy else 0x2524))
     return [p['address'] for p in found]
 
 

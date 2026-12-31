@@ -1,9 +1,9 @@
-"""Negative controls for the source-built exit hooks and DOS EXEC state."""
+"""Negative controls for the startup callbacks, DOS EXEC state and service fixups."""
 from copy import deepcopy
 from struct import pack, pack_into
 import unittest
 
-from startup_bindings import check_hooks, check_storage, stored_data
+from startup_bindings import check_hooks, check_service_order, check_storage, stored_data
 
 
 class StartupData(unittest.TestCase):
@@ -68,3 +68,50 @@ class StartupData(unittest.TestCase):
                     check_hooks(bad)
         with self.assertRaises(ValueError):
             check_hooks(fields[:-1])
+
+
+class ServiceOrder(unittest.TestCase):
+    def setUp(self):
+        self.callbacks = [dict(site=0x20000 + address, object=2, object_offset=address,
+                               width=4, kind='LE:7', target=dict(object=1, offset=400), addend=0)
+                          for address in (96, 100)]
+        self.positions = {'noefgfmt': dict(offset=400, address=0x10190,
+                                         bindings=[dict(site=4, relative=False, object=2, offset=96)],
+                                         fixup_order=dict(unique_sites=1, pages=[
+                                             dict(fields=1, compatible=['input', 'reverse_within_blocks'],
+                                                  interleaved=0)]))}
+
+    def test_loader_callback_order_depends_on_linker(self):
+        for demo, legacy in ((False, False), (True, True), (False, True)):
+            rows = self.callbacks[::-1] if demo or legacy else self.callbacks
+            check_service_order(rows, self.positions, 96, demo=demo, legacy=legacy)
+            for bad in (rows[::-1], rows[:1], rows + rows[:1], [dict(rows[0], width=2), rows[1]],
+                        [dict(rows[0], target=dict(object=1, offset=401)), rows[1]]):
+                with self.assertRaises(ValueError):
+                    check_service_order(bad, self.positions, 96, demo=demo, legacy=legacy)
+
+    def test_reject_unexplained_interleaving_and_incomplete_heap_fields(self):
+        page = self.positions['noefgfmt']['fixup_order']['pages'][0]
+        for change in (dict(fields=0), dict(interleaved=1), dict(compatible=['reverse_within_blocks'])):
+            bad = deepcopy(self.positions)
+            bad['noefgfmt']['fixup_order']['pages'][0] = dict(page, **change)
+            with self.assertRaises(ValueError):
+                check_service_order(self.callbacks, bad, 96, demo=False, legacy=False)
+        self.positions['grownear'] = dict(self.positions['noefgfmt'], fixup_order=dict(
+            unique_sites=1, pages=[dict(page, interleaved=57)]))
+        with self.assertRaisesRegex(ValueError, 'interleaved grownear'):
+            check_service_order(self.callbacks, self.positions, 96, demo=False, legacy=False)
+
+    def test_interleaved_x87_targets_must_follow_demo_order(self):
+        offsets = [13, 126, 120, 111, 81, 71, 60, 46, 38, 32, 26, 21]
+        self.positions['chk8087'] = dict(address=0x13000, bindings=[
+            dict(site=i, relative=False, object=2, offset=3*i) for i in sorted(offsets)],
+            fixup_order=dict(unique_sites=12, pages=[dict(fields=12, interleaved=99, compatible=[])]))
+        fields = [dict(site=0x13000+i, object=1, kind='LE:7', width=4, addend=0,
+                       target=dict(object=2, offset=3*i)) for i in offsets]
+        rows = fields + self.callbacks[::-1]
+        check_service_order(rows, self.positions, 96, demo=True, legacy=True)
+        for changed in (rows[1:2] + rows[:1] + rows[2:], rows[1:],
+                        [dict(rows[0], target=rows[1]['target'])] + rows[1:]):
+            with self.assertRaises(ValueError):
+                check_service_order(changed, self.positions, 96, demo=True, legacy=True)

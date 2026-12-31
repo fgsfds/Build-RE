@@ -26,11 +26,21 @@ CONTROL105 = {
 }
 
 
+def check_private(trial, pos):
+    ordinal, _, _, private = TRIALS[trial]
+    name, _ = MEMBERS[ordinal - 1]
+    bindings = pos['bindings']
+    local = [b for b in bindings if b['target'].get('local')]
+    require([(b['target']['external'], b['offset'] - pos['offset']) for b in local] == private
+            and all(not b['addend'] and b['object'] == 1 and b['relative'] == (trial == 'front')
+                    for b in local), f'Changed private startup targets for {name}')
+
+
 def verify(stage, rekit, reference, controls, trial, runtime, digest, *, crt=None, control=None):
     archive = stage / 'rtstart.lib'
     image = stage / (trial + '.exe')
     link = stage / (trial + '.map')
-    ordinal, publics, externals, private = TRIALS[trial]
+    ordinal, publics, externals, _ = TRIALS[trial]
     name, sections = MEMBERS[ordinal - 1]
     address, size, sites = RANGES[ordinal - 1]
     fields = sections[0][2]
@@ -71,10 +81,7 @@ def verify(stage, rekit, reference, controls, trial, runtime, digest, *, crt=Non
                 and part['literal_bytes'] == size - 4 * fields and len(bindings) == fields
                 and sum(not b['relative'] for b in bindings) == sites and not pos['companions'],
                 f'Changed CODE or fixups for {name}')
-        local = [b for b in bindings if b['target'].get('local')]
-        require([(b['target']['external'], b['offset'] - pos['offset']) for b in local] == private
-                and all(not b['addend'] and b['object'] == 1 and b['relative'] == (trial == 'front')
-                        for b in local), f'Changed private startup targets for {name}')
+        check_private(trial, pos)
         if demo:
             info = proof['provider_comparison']
             require(pos['address'] == address and info['equal'] and info['control_sha256'] == digest

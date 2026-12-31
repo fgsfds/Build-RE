@@ -155,7 +155,7 @@ def trial_details(total):
         'Sector panning and sprite events share the game error handler. The trial distinguishes',
         'the identical abs and labs bodies by their call targets. Temporary callbacks',
         'for boards 3 and 4 are excluded.',
-        'The startup link uses 47 source-built runtime members. The 27 in the state',
+        'The startup link uses 58 source-built runtime members. The 27 in the state',
         'library supply 474 CODE bytes. The other trials already cover 436 of them.',
         'The entry, exit, DOS EXEC and file startup members add 551 CODE bytes',
         'and 39 absolute fields. Three exit hooks initially share a single return.',

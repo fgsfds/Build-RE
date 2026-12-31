@@ -132,20 +132,26 @@ Replace those providers before treating the startup path as runnable.
 
 WLINK selects twelve process and path members from `rtproc.lib`, three
 WASM modules from `rtbase.lib`, 27 state and startup members from
-`rtstate.lib` and five members from `rtlife.lib`. The [entry and exit
+`rtstate.lib`, five members from `rtlife.lib`, ten from `rtsvc.lib` and
+the startup entry from `rtentry.lib`. The [entry and exit
 check](../experiments/conventional/check_runtime_life.py) follows the
 three exit pointers, the DOS EXEC parameter block and the stream table.
-The remaining 40 vendor members all come from CLIB3R.
+The [services check](../experiments/conventional/check_runtime_services.py)
+combines the argument and environment setup, heap growth, string and
+stream formatting, floating-point fallback and error handler. Together
+with the [entry object](../experiments/conventional/check_runtime_entry.py)
+they bring 6,156 bytes from separate trials into the startup link.
+The remaining 29 vendor members all come from CLIB3R.
 The startup archive supplies `__CHP` from source, so the restored
 link selects no MATH387R member.
-A control link omits all four source libraries.
+A control link omits all six source-built runtime libraries.
 Under 10.0a the two outputs are identical, including all 524 LE records.
 With 10.5, selecting the restored members removes eleven additional
 runtime dependencies and reduces the record count from 596 to 525. The
 [process check](../experiments/conventional/check_runtime_process.py)
 verifies both maps and every initialized section of the source archive.
-Both profiles use WCC386 10.5 for `rtproc` and `rtlife` and WASM 10.5 for
-assembly. The [state check](../experiments/conventional/check_runtime_state.py)
+Both profiles use WCC386 10.5 for `rtproc`, `rtlife` and `rtsvc` and
+WASM 10.5 for assembly. The [state check](../experiments/conventional/check_runtime_state.py)
 compares all 27 members. WCC386 10.0a and 10.5 produced identical objects
 for all sixteen C units with the chosen flags. This test does not identify
 the original compiler version.

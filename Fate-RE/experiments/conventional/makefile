@@ -70,6 +70,41 @@ ksqrt.obj : ksqrt.c
 gchost.obj : gchost.c
     $(CC) gchost.c /4r /s /od /bt=dos /fo=$@
 
+# Shared by the startup and subsystem links. WCC386 10.5 builds
+# these small-model CRT members with either version of WLINK.
+RTFLAGS = $(STRINGFLAGS) /or /zp1
+
+chk8087.obj : chk8087.c
+    $(CC105) chk8087.c $(RTFLAGS) /nm=chk8087 /fo=$@
+initargv.obj : initargv.c
+    $(CC105) initargv.c $(RTFLAGS) /ola /nm=initargv /fo=$@
+setenvp.obj : setenvp.c
+    $(CC105) setenvp.c $(RTFLAGS) /ola /nm=setenvp /fo=$@
+fprtf.obj : fprtf.c rtstream.h
+    $(CC105) fprtf.c $(RTFLAGS) /nm=fprtf /fo=$@
+noefgfmt.obj : noefgfmt.c
+    $(CC105) noefgfmt.c $(RTFLAGS) /nm=noefgfmt /fo=$@
+xmsg.obj : xmsg.c
+    $(CC105) xmsg.c $(RTFLAGS) /nm=xmsg /fo=$@
+grownear.obj : grownear.c rtbreak.h
+    $(CC105) grownear.c $(RTFLAGS) /nm=grownear /ol /fo=$@
+sbrk386.obj : sbrk386.c rtbreak.h
+    $(CC105) sbrk386.c $(RTFLAGS) /nm=sbrk386 /ol /fo=$@
+fmtsp.obj : fmtsp.c rtput.h
+    $(CC105) fmtsp.c $(RT3FLAGS) /nm=sprintf /fo=$@
+prtf.obj : prtf.c
+    $(CC105) prtf.c $(RT3FLAGS) /nm=prtf /fo=$@
+
+# WASM preserves the CRT data-in-code boundaries used by WLINK 10.0.
+!ifndef CRT100
+ENTRYFLAGS = -dCRT105
+!endif
+cstrt386.obj : cstrt386.asm crtentry.inc
+    $(AS) -3r $(ENTRYFLAGS) -fo=$@ cstrt386.asm
+
+rtentry.lib : cstrt386.obj
+    $(AR) $@ /n /b -+cstrt386.obj
+
 # Keep DOS WMAKE from parsing unrelated rules for the startup link.
 !ifdef RTPROC
 # DOS child process, path and environment support. The stack probe is
@@ -147,9 +182,14 @@ memalloc.obj : memalloc.asm memalloc.inc
 rtbase.lib : inirt386.obj find386.obj memalloc.obj rtbase.lst
     $(AR) $@ /n /b @rtbase.lst
 
-startup.exe : gamecore.lib ksqrt.obj sprdefs.obj gchost.obj rtproc.lib rtbase.lib rtstate.lib rtlife.lib startup.rsp
+rtsvc.lib : chk8087.obj initargv.obj setenvp.obj fprtf.obj noefgfmt.obj xmsg.obj &
+            grownear.obj sbrk386.obj fmtsp.obj prtf.obj rtsvc.lst
+    $(AR) $@ /n /b @rtsvc.lst
+
+startup.exe : gamecore.lib ksqrt.obj sprdefs.obj gchost.obj rtproc.lib rtbase.lib &
+              rtstate.lib rtlife.lib rtsvc.lib rtentry.lib startup.rsp rtlink.rsp
     $(LD) @startup.rsp name control\startup.exe option map=control\startup.map
-    $(LD) @startup.rsp name startup.exe option map=startup.map library rtproc.lib,rtbase.lib,rtstate.lib,rtlife.lib
+    $(LD) @startup.rsp name startup.exe option map=startup.map @rtlink.rsp
 
 !else
 startup.exe : .SYMBOLIC
@@ -496,30 +536,15 @@ uphost.obj : uphost.c inithost.c boardini.h objseq.h crush.h syncin.h kbdvect.h
 updates.lib : pickup.obj wanim.obj sprview.obj tagcode.obj hitdisp.obj updates.lst
     $(AR) updates.lib /n /b @updates.lst
 
-# Keep WCC386 10.5 for the small-model runtime in both link trials.
-RTFLAGS = $(STRINGFLAGS) /or /zp1
-
 d_getvec.obj : d_getvec.c
     $(CC105) d_getvec.c $(RTFLAGS) /nm=d_getvec /fo=$@
 d_setvec.obj : d_setvec.c
     $(CC105) d_setvec.c $(RTFLAGS) /nm=d_setvec /fo=$@
-fprtf.obj : fprtf.c rtstream.h
-    $(CC105) fprtf.c $(RTFLAGS) /nm=fprtf /fo=$@
-noefgfmt.obj : noefgfmt.c
-    $(CC105) noefgfmt.c $(RTFLAGS) /nm=noefgfmt /fo=$@
-xmsg.obj : xmsg.c
-    $(CC105) xmsg.c $(RTFLAGS) /nm=xmsg /fo=$@
 
 rtsrc.lib : d_getvec.obj d_setvec.obj fprtf.obj noefgfmt.obj xmsg.obj
     $(AR) $@ /n /b -+xmsg.obj -+noefgfmt.obj -+fprtf.obj -+d_setvec.obj -+d_getvec.obj
 
 # Each consumer resolves its own startup entry through WLINK library search.
-chk8087.obj : chk8087.c
-    $(CC105) chk8087.c $(RTFLAGS) /nm=chk8087 /fo=$@
-initargv.obj : initargv.c
-    $(CC105) initargv.c $(RTFLAGS) /ola /nm=initargv /fo=$@
-setenvp.obj : setenvp.c
-    $(CC105) setenvp.c $(RTFLAGS) /ola /nm=setenvp /fo=$@
 
 rtstart.lib : chk8087.obj initargv.obj setenvp.obj
     $(AR) $@ /n /b -+setenvp.obj -+initargv.obj -+chk8087.obj
@@ -691,22 +716,11 @@ GRAPHDEP =
 GRAPHLIB =
 !endif
 
-grownear.obj : grownear.c rtbreak.h
-    $(CC105) grownear.c $(RTFLAGS) /nm=grownear /ol /fo=$@
-
-sbrk386.obj : sbrk386.c rtbreak.h
-    $(CC105) sbrk386.c $(RTFLAGS) /nm=sbrk386 /ol /fo=$@
-
 rtheap.lib : grownear.obj sbrk386.obj
     $(AR) $@ /n /b -+sbrk386.obj -+grownear.obj
 
-# All three string formatting members use the same 386 register ABI.
-fmtsp.obj : fmtsp.c rtput.h
-    $(CC105) fmtsp.c $(RT3FLAGS) /nm=sprintf /fo=$@
 printfmt.obj : printfmt.c rtput.h
     $(CC105) printfmt.c $(RT3FLAGS) /nm=vsprintf /fo=$@
-prtf.obj : prtf.c
-    $(CC105) prtf.c $(RT3FLAGS) /nm=prtf /fo=$@
 
 rtprint.lib : fmtsp.obj printfmt.obj prtf.obj
     $(AR) $@ /n /b -+prtf.obj -+printfmt.obj -+fmtsp.obj
@@ -900,16 +914,6 @@ __stos.obj : __stos.asm rtfill.inc
 
 ini87386.obj : ini87386.asm ini87386.inc
     $(NASM) -o $@ ini87386.asm
-
-# WASM preserves the CRT data-in-code boundaries used by WLINK 10.0.
-!ifndef CRT100
-ENTRYFLAGS = -dCRT105
-!endif
-cstrt386.obj : cstrt386.asm crtentry.inc
-    $(AS) -3r $(ENTRYFLAGS) -fo=$@ cstrt386.asm
-
-rtentry.lib : cstrt386.obj
-    $(AR) $@ /n /b -+cstrt386.obj
 
 rtasm.lib : stk386.obj __stos.obj ini87386.obj
     $(AR) $@ /n /b -+ini87386.obj -+__stos.obj -+stk386.obj

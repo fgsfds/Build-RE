@@ -8,8 +8,10 @@ import re
 
 from check_library import CLIB105, LEGACY, batch_scopes, compare_archive
 import check_runtime_base
+import check_runtime_entry
 import check_runtime_life
 import check_runtime_process
+import check_runtime_services
 import check_runtime_state
 from check_runtime_text import check_runtime_text
 from check_storage import check_data, data_scopes
@@ -24,8 +26,8 @@ DATA_SIGNATURE = '1e6c12ed391a6ce8932ccbcb1cabdd2d403418fe0e614e23a1b38cfd9e5db8
 START, SIZE, ABSOLUTE = 0x10010, 4497, 274
 # Pinned CLIB3R -> linked image, native LE records and selected runtime members.
 IMAGES = {
-    CLIB105: ('1e5b61d094f40583da68332d14cda2ed184f623e84b97fca346810c3a2e94a4a', 525, 40, 0xb0),
-    LEGACY: ('393df5c78499cb0cd3ef1eef00e912f6232a0b9b39dbabb3d3fdd4e979b4e7db', 524, 40, 0xb0),
+    CLIB105: ('5542f4f640467b80fdcb0ffb56c4352fe078f52cb46575469479f82b02aa7282', 525, 29, 0xb0),
+    LEGACY: ('393df5c78499cb0cd3ef1eef00e912f6232a0b9b39dbabb3d3fdd4e979b4e7db', 524, 29, 0xb0),
 }
 
 
@@ -83,10 +85,10 @@ def check_templates(code, addresses):
             'Changed interaction or sprite references')
 
 
-def check_trap(rekit, clib, image, demo, link_map):
-    """Prove the vendor prefix separately from the twelve source objects."""
+def check_trap(rekit, archive, image, demo, link_map):
+    """Prove the source-built prefix separately from the twelve source objects."""
     for exe, options in ((demo, ()), (image, ('--wlink-map', link_map, '--require-clean-map'))):
-        scan = report(rekit, 'omf-candidates', exe, clib, '--segment', 'BEGTEXT', *options)
+        scan = report(rekit, 'omf-candidates', exe, archive, '--segment', 'BEGTEXT', *options)
         match, = scan['inputs'][0]['matches']
         placement, = match['placements']
         segment = match['segment']
@@ -114,8 +116,8 @@ def check_startup(stage, rekit, layouts, demo_layout, comparison, reference, dem
     require(le['sha256'] == digest and not le['issues'] and
             le['records'] == le['unique_sites'] == records, 'Changed DOS/4G executable or LE records')
     runtime = [(lib, member) for lib, member in check_runtime_process.providers(link_map)
-               if lib not in ('rtproc', 'rtbase', 'rtstate', 'rtlife')]
-    require(len(runtime) == count and ('clib3r', 'cstrt386') in runtime and
+               if lib not in check_runtime_process.SOURCE_LIBRARIES]
+    require(len(runtime) == count and ('clib3r', 'cstrt386') not in runtime and
             all(lib == 'clib3r' for lib, member in runtime),
             'Unexpected CRT or math providers')
     result = report(rekit, 'omf-candidates', image, stage / 'gamecore.lib', stage / 'ksqrt.obj',
@@ -148,7 +150,9 @@ def check_startup(stage, rekit, layouts, demo_layout, comparison, reference, dem
         require(pos['wlink']['supported'] and (pos['address'], match['segment']['size']) == (start, size),
                 'Unexpected Build or link-only support placement')
     return dict(sha256=digest, records=records, runtime_members=count, aliases=len(aliases),
-                vendor_prefix=check_trap(rekit, clib, image, demo, link_map),
+                prefix=check_trap(rekit, stage / 'rtentry.lib', image, demo, link_map),
+                entry=check_runtime_entry.verify(stage, rekit, demo, library, digest, trial='startup'),
+                services=check_runtime_services.verify(stage, rekit, demo, controls, library, digest, crt),
                 base=check_runtime_base.verify(stage, rekit, demo, digest, crt),
                 state=check_runtime_state.verify(stage, rekit, demo, controls, digest, crt),
                 life=check_runtime_life.verify(stage, rekit, demo, digest, crt),
@@ -213,6 +217,9 @@ if __name__ == '__main__':
         if args.startup:
             units += ('ksqrt', 'sprdefs', 'gchost') + tuple(x[0] for x in check_runtime_process.MEMBERS)
             units += check_runtime_base.NAMES + check_runtime_state.NAMES + check_runtime_life.NAMES
+            units += check_runtime_services.OBJECTS + ('cstrt386',)
+            summary['entry_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtentry.lib')
+            summary['service_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtsvc.lib')
             summary['life_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtlife.lib')
             summary['state_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtstate.lib')
             summary['base_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtbase.lib')
