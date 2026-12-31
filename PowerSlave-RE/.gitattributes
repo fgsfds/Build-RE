@@ -15,6 +15,9 @@
 /src/c/scorp.c text eol=lf
 /src/c/roach.c text eol=lf
 /experiments/conventional/spawntst.c text eol=lf
+/src/c/status.c text eol=lf
+/src/c/hud.h text eol=lf
+/experiments/conventional/hudtest.c text eol=lf
 /src/c/flying.h text eol=lf
 /src/c/wasp.c text eol=lf
 /src/c/queen.c text eol=lf

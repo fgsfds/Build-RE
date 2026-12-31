@@ -50,6 +50,7 @@ def literal_index(release):
         *session_text_data.fields(release, "torch_cd_text_fields").values(),
         *session_text_data.fields(release, "eu_cd_driver_text_fields").values(),
         *session_text_data.fields(release, "september_switch_message_fields").values(),
+        *session_text_data.fields(release, "status_camera_title_fields").values(),
         *slot_control_data.fields(release, "control_diagnostic_fields").values(),
         *variant_state_data.variant_fields(release).values(),
     ):

@@ -378,6 +378,33 @@
     ],
     "sha256": "b1617252352be1545c01d99c0fb695fc4ae2089d4b3128746318167ae8ea189a"
   },
+  "status_u": {
+    "ranges": [
+      [
+        2539,
+        2545
+      ]
+    ],
+    "sha256": "3cea49fd5317641ae2a83718057c086e2a7046cc62697ac49996a7a2edf9e2c7"
+  },
+  "status_e": {
+    "ranges": [
+      [
+        2539,
+        2545
+      ]
+    ],
+    "sha256": "c46ffcfcbfb5bcc250bd88df95f5f6208fa7cb311c2298378ef17e8deae86c80"
+  },
+  "status_s": {
+    "ranges": [
+      [
+        2539,
+        2545
+      ]
+    ],
+    "sha256": "8fa00dcf5d240bb752f5550a6cd7a5afea5daf9f5539485698d33d15427ef4e3"
+  },
   "move_u": {
     "ranges": [
       [

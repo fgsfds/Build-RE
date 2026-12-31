@@ -1,6 +1,6 @@
 # Conventional Watcom build
 
-The [makefile](makefile) builds forty-six DOS/4G targets.
+The [makefile](makefile) builds forty-nine DOS/4G targets.
 WCC386 and Turbo Assembler produce relocatable OMF objects. WLINK uses ordered
 response files to place them and emit the LE fixups. The build uses
 only source, the historical tools and the vendor runtime for the
@@ -20,6 +20,9 @@ the default for all three releases.
 | [XMIDI driver](xmidi.lnk) | 6,589 | 50 |
 | [Miles tracing and sample service](ailtrace.lnk), excluding XMIDI | 22,262 | 1,230 |
 | Shared subtotal | 74,638 | 3,089 |
+| [US HUD](hud.lnk) | 4,588 | 321 |
+| [Exhumed HUD](hudeu.lnk) | 4,591 | 320 |
+| [September HUD](hudsept.lnk) | 4,586 | 321 |
 | [Retail enemy flight](flying.lnk) | 3,584 | 264 |
 | [September enemy flight](flysept.lnk) | 3,583 | 264 |
 | [PowerSlave ports](engine.lnk) | 33 | 0 |
@@ -58,9 +61,9 @@ the default for all three releases.
 | [September CD audio](cdsept.lnk) | 3,884 | 185 |
 | [Retail map](automap.lnk) | 2,133 | 71 |
 | [September map](mapsept.lnk) | 2,172 | 71 |
-| **US retail** | **131,963** | **5,882** |
-| **Exhumed retail** | **132,987** | **5,907** |
-| **September release** | **132,208** | **5,876** |
+| **US retail** | **136,551** | **6,203** |
+| **Exhumed retail** | **137,578** | **6,227** |
+| **September release** | **136,794** | **6,197** |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -81,6 +84,7 @@ files listed in [tools.json](tools.json) by basename, except for
 | `grenades.exe` and `grensept.exe` | `grenade.c`, `grenade.h`, `build95.h`, `anims.h`, `player.h`, `sequence.h`, `sound.h` | [grenades.lnk](grenades.lnk), [grensept.lnk](grensept.lnk), [grentest.c](grentest.c), `H\stdio.h`, `clib3r.lib` |
 | `creature.exe` and `crsept.exe` | `spider.c`, `rat.c`, `lavadude.c`, `creature.h`, `actors.h`, `build95.h`, `sequence.h` | [creature.lnk](creature.lnk), [crsept.lnk](crsept.lnk), [crtest.c](crtest.c), `clib3r.lib` |
 | `spawns.exe` and `spwnsept.exe` | `anubis.c`, `lion.c`, `rex.c`, `set.c`, `scorp.c`, `roach.c`, `spawns.h`, `actors.h`, `sequence.h`, `build95.h` | [spawns.lnk](spawns.lnk), [spwnsept.lnk](spwnsept.lnk), [spawntst.c](spawntst.c), `H\stdio.h`, `clib3r.lib` |
+| `hud.exe`, `hudeu.exe` and `hudsept.exe` | `status.c`, `status.h`, `hud.h`, `build95.h`, `buildaux.h`, `player.h`, `sequence.h`, `cache1d.h` | [hud.lnk](hud.lnk), [hudeu.lnk](hudeu.lnk), [hudsept.lnk](hudsept.lnk), [hudtest.c](hudtest.c), `H\stdarg.h`, `H\string.h`, `clib3r.lib` |
 | `flying.exe` and `flysept.exe` | `wasp.c`, `queen.c`, `flying.h`, `actors.h`, `build95.h`, `sequence.h`, `anims.h` | [flying.lnk](flying.lnk), [flysept.lnk](flysept.lnk), [flytest.c](flytest.c), `clib3r.lib` |
 | `actors.exe` and `actsept.exe` | `mummy.c`, `fish.c`, `actors.h`, `build95.h`, `buildaux.h`, `anims.h`, `sequence.h` | [actors.lnk](actors.lnk), [actsept.lnk](actsept.lnk), [acttest.c](acttest.c), `clib3r.lib` |
 | `bubbles.exe` and `bubsept.exe` | `bubbles.c`, `build95.h`, `anims.h` | [bubbles.lnk](bubbles.lnk), [bubsept.lnk](bubsept.lnk), [bubtest.c](bubtest.c), `H\stdio.h`, `clib3r.lib` |
@@ -104,7 +108,7 @@ files listed in [tools.json](tools.json) by basename, except for
 | `ailtrace.exe` | `aildebug.c`, `ailss.c`, `ailxmidi.c`, `aildefs.h`, `ailss.h`, `ailxmidi.h` | [ailtrace.lnk](ailtrace.lnk), [atrtest.c](atrtest.c), `H\stdio.h`, `H\stdlib.h`, `H\string.h`, `H\time.h`, `clib3r.lib` |
 
 Copy the [verified vendor library](../../docs/RUNTIME-CONST-ALIGNMENT.md#archived-declarations-and-complete-contents)
-as `clib3r.lib` for the forty-four runnable targets. Copy their Watcom 10.0 GA
+as `clib3r.lib` for the forty-eight runnable targets. Copy their Watcom 10.0 GA
 headers and the assembler for the engine and HMI targets by basename. Mount the isolated directory as drive
 C in [DOSBox Staging](../../docs/RESTORATION-WORKFLOW.md#compiler-environment).
 Run the desired WMAKE command after setting the environment.
@@ -123,6 +127,9 @@ wmake -h creature.exe
 wmake -h crsept.exe
 wmake -h spawns.exe
 wmake -h spwnsept.exe
+wmake -h hud.exe
+wmake -h hudeu.exe
+wmake -h hudsept.exe
 wmake -h flying.exe
 wmake -h flysept.exe
 wmake -h actors.exe
@@ -184,6 +191,9 @@ python -B tools/check_creature_link.py --build "work/creature-$fresh" --watcom $
 python -B tools/check_creature_link.py --target crsept --build "work/crsept-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_spawns_link.py --build "work/spawns-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_spawns_link.py --target spwnsept --build "work/spwnsept-$fresh" --watcom $watcom --dosbox $dosbox --run-test
+python -B tools/check_hud_link.py --build "work/hud-$fresh" --watcom $watcom --dosbox $dosbox --run-test
+python -B tools/check_hud_link.py --target hudeu --build "work/hudeu-$fresh" --watcom $watcom --dosbox $dosbox --run-test
+python -B tools/check_hud_link.py --target hudsept --build "work/hudsept-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_flying_link.py --build "work/flying-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_flying_link.py --target flysept --build "work/flysept-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_actors_link.py --build "work/actors-$fresh" --watcom $watcom --dosbox $dosbox --run-test
@@ -584,6 +594,22 @@ A Set soul uses a separate run record. Its test checks the initial
 height, three random draws, ignored messages, unknown message, wrapping
 phase, growth limit and return to a different parent sprite.
 
+### Status display
+
+The [HUD checker](../../tools/check_hud_link.py) compares each complete
+[status module](../../src/c/status.c) to its original release and checks
+all 62 relative call fixups. The three programs each include six inline
+bytes. The checker validates all 660 bytes of original status BSS, the
+256-byte initialized block and the layout of the 2,157-byte driver BSS.
+
+The [test driver](hudtest.c) supplies four mask columns, two players and
+an animation list. It checks both mask scales, animation expiry across
+pages, the inventory sequence and digit carry, borrow and delay. It
+also checks drawing order, scoreboard changes, timer rounding and
+message priority. September uses a different score shade and timer
+position. Exhumed centers the timer in 320 logical pixels and halves
+the view offset for high resolution.
+
 ### Enemy flight
 
 The [checker](../../tools/check_flying_link.py) matches three wasp and
@@ -804,7 +830,7 @@ The tests pin the complete new files, including padding. Keep the
 
 ## Runtime and layout
 
-The forty-four standalone tests link Watcom's `clib3r.lib` conventionally.
+The forty-eight standalone tests link Watcom's `clib3r.lib` conventionally.
 The CRT supplies `_cstart_` and a 4 KiB stack. Only the matching instructions
 in the first table receive credit. The [full builds](../../docs/C-RESTORATION-PROGRESS.md#measured-coverage)
 consume no precompiled code.
@@ -820,6 +846,9 @@ consume no precompiled code.
 | `crsept.exe` | 14,755 | 2,789 | 5,912 | 6,054 |
 | `spawns.exe` | 16,595 | 4,328 | 6,039 | 6,228 |
 | `spwnsept.exe` | 16,595 | 4,326 | 6,039 | 6,230 |
+| `hud.exe` | 18,148 | 4,588 | 4,361 | 9,199 |
+| `hudeu.exe` | 18,148 | 4,591 | 4,361 | 9,196 |
+| `hudsept.exe` | 18,148 | 4,586 | 4,361 | 9,201 |
 | `flying.exe` | 18,723 | 3,584 | 9,074 | 6,065 |
 | `flysept.exe` | 18,707 | 3,583 | 9,064 | 6,060 |
 | `actors.exe` | 14,531 | 2,454 | 6,018 | 6,059 |
@@ -862,7 +891,7 @@ contributions with the map, checks symbolic call destinations and validates
 the LE sites, classes, widths, targets and signed addends. Compact DGROUP
 placements can shorten the stored target field to 16 bits. The relocated
 operand is still 32 bits. The C verifier independently checks each release's
-original field widths and addresses. All forty-six targets use two LE objects.
+original field widths and addresses. All forty-nine targets use two LE objects.
 The full releases require three, including the real-mode handler.
 
 Independent fresh builds reproduced these complete files. OMF dependency
@@ -880,6 +909,9 @@ timestamps and record checksums can vary.
 | `crsept.exe` | 37,598 | `30c58939d0d037282d38513ef66daa6703b8d0c5c5582ee1f0523caede85ed25` |
 | `spawns.exe` | 44,498 | `3fb1d508122d4fd99969829647d3fc927b85c040969931e2be7ec54be966238b` |
 | `spwnsept.exe` | 44,498 | `1c3dd95da3de6511bba3e97c6864415510ed5eddd4ee38c50192970548135ba2` |
+| `hud.exe` | 40,794 | `08ec46d2e796f61efbe301945e9ad559f68db973bc8e97c20b4eeabac1225064` |
+| `hudeu.exe` | 40,794 | `c861c8b25fe6ebd10799efd8c2138e6b0149e6aa0f8510322c47f2f357016e24` |
+| `hudsept.exe` | 40,794 | `81d40794081676bdc0c56b9d016c9893d2925e789d57450c01aab7b4899c87c5` |
 | `flying.exe` | 45,938 | `8734b2cd58f6dcfa53da739f3de0aa9be0376a79e08b05bb4da68d0e292420d1` |
 | `flysept.exe` | 45,938 | `11365ef4ebd2fceef972a7d4cf77ca7d30023d29b32f2de3ded0eadc485ac33b` |
 | `actors.exe` | 37,354 | `6c37bd97d911a8537e9b7e16bdd7c487e3b5c2c42a9b6f8ca6323770d4d6f076` |

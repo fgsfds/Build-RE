@@ -1,0 +1,6 @@
+system dos4g
+name hud.exe
+option map=hud.map,verbose
+option nodefaultlibs
+file status.obj,hudtest.obj
+library clib3r.lib

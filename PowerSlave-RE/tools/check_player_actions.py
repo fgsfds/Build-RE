@@ -174,6 +174,15 @@ def exercise(build, units, release, spans):
         ranges = []
         linked, _ = cr.link_code_section(obj, unit, release, context, spans, debug,
                                          matched_ranges=ranges)
+        if key == "status":
+            # The complete HUD object includes several of this test's
+            # callees. Load only the refresh body so the stubs stay separate.
+            (base, size), = ranges
+            lo = names["RefreshStatus_"] - CODE
+            hi = names["InitStatus_"] - CODE
+            check(base <= lo < hi <= base + size, True)
+            linked = linked[lo - base:hi - base]
+            ranges = [(lo, hi - lo)]
         if key == "move":
             # SetQuake jumps into FindPlayer's return sequence. Run both
             # at their compiler spacing and move the ksqrt stub along

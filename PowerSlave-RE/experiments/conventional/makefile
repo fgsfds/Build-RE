@@ -236,6 +236,35 @@ roach_s.obj: roach.c $(spawnhdr)
 spwnsept.exe: anubis_s.obj lion_s.obj rex_s.obj set_s.obj scorp.obj roach_s.obj spawntst.obj spwnsept.lnk clib3r.lib
     wlink @spwnsept.lnk
 
+hudhdr = build95.h cache1d.h player.h sequence.h status.h hud.h makefile
+
+status.obj: status.c $(hudhdr) buildaux.h string.h stdarg.h
+    $(cc) status.c $(gameflags) /fo=$@
+
+hudtest.obj: hudtest.c $(hudhdr)
+    $(cc) hudtest.c $(gameflags) /fo=$@
+
+hud.exe: status.obj hudtest.obj hud.lnk clib3r.lib
+    wlink @hud.lnk
+
+status_e.obj: status.c $(hudhdr) buildaux.h string.h stdarg.h
+    $(cc) status.c $(gameflags) /dRELEASE_EU /fo=$@
+
+hudtes_e.obj: hudtest.c $(hudhdr)
+    $(cc) hudtest.c $(gameflags) /dRELEASE_EU /fo=$@
+
+hudeu.exe: status_e.obj hudtes_e.obj hudeu.lnk clib3r.lib
+    wlink @hudeu.lnk
+
+status_s.obj: status.c $(hudhdr) buildaux.h string.h stdarg.h
+    $(cc) status.c $(septflags) /fo=$@
+
+hudtes_s.obj: hudtest.c $(hudhdr)
+    $(cc) hudtest.c $(septflags) /fo=$@
+
+hudsept.exe: status_s.obj hudtes_s.obj hudsept.lnk clib3r.lib
+    wlink @hudsept.lnk
+
 flyhdr = flying.h actors.h build95.h sequence.h anims.h makefile
 
 wasp.obj: wasp.c $(flyhdr)

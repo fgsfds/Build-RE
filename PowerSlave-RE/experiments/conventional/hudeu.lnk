@@ -1,0 +1,6 @@
+system dos4g
+name hudeu.exe
+option map=hudeu.map,verbose
+option nodefaultlibs
+file status_e.obj,hudtes_e.obj
+library clib3r.lib

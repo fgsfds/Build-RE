@@ -9,34 +9,35 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 154,326 | 161,266 | 153,396 |
-| ASM to reconstruct | 276,869 | 274,137 | 272,640 |
-| ASM to keep | 15,688 | 15,734 | 15,688 |
-| WMAKE / WLINK | 131,963 | 132,987 | 132,208 |
+| Restored C | 157,092 | 164,035 | 156,160 |
+| ASM to reconstruct | 274,097 | 271,362 | 269,870 |
+| ASM to keep | 15,694 | 15,740 | 15,694 |
+| WMAKE / WLINK | 136,551 | 137,578 | 136,794 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **64.994% remains in assembly**
-including inline code. The retained assembly total includes 1,392 inline bytes in
-each PowerSlave release and 1,438 in Exhumed.
+Across all 1,339,744 instruction bytes, **64.375% remains in assembly**
+including inline code. The retained assembly total includes 1,398 inline bytes in
+each PowerSlave release and 1,444 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
-WMAKE / WLINK measures the overlapping share verified by the [forty-six
+WMAKE / WLINK measures the overlapping share verified by the [forty-nine
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 5,882 for US retail, 5,907 for Exhumed
-and 5,876 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
-each have a separate program for every release. The actor, bubble, calendar,
+The native relocation counts are 6,203 for US retail, 6,227 for Exhumed
+and 6,197 for September. [CD audio](#cd-audio), [packet handling](#input-and-packet-handling)
+and the [HUD](#inventory-and-status) each have a separate program for
+every release. The actor, bubble, calendar,
 creature, engine, event, file, flight, grenade, map, object, spawn, stream
 and text programs each cover two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings)
 and the XMIDI driver in the [audio tests](#miles-audio-tracing).
-Of the 397,158 bytes across the releases, 382,925 also count toward C.
-The 14,233 remaining bytes comprise 9,951 bytes of retained Build
+Of the 410,923 bytes across the releases, 396,672 also count toward C.
+The 14,251 remaining bytes comprise 9,951 bytes of retained Build
 rasterizer assembly, 639 bytes of HMI interrupt helpers,
 2,868 inline engine bytes, 366 inline map bytes, 213 bytes of DOS file services,
 90 inline bytes from fish bites and mummy revival, 54 inline bytes from radial
-damage, 44 bytes of DOS clock access,
+damage, 18 inline bytes from the ammunition counter, 44 bytes of DOS clock access,
 six bytes from Watcom stack allocations and the two-byte Exhumed video
 interrupt.
 The test drivers and precompiled runtime receive no credit. The complete
@@ -69,18 +70,18 @@ builds still use the assembly versions.
 
 The [C verifier](../tools/c_restoration.py) lists 152 units. It checks
 144 for each PowerSlave build and 151 for Exhumed. In all three releases,
-97 match as whole CODE modules. The retail input modules, September network
+98 match as whole CODE modules. The retail input modules, September network
 module and both PowerSlave `strtod` modules also match in full.
 Exhumed additionally matches complete `prtf`, `efgfmt`, `gtctm`, `mktime`
 and eight more [floating-point units](#floating-point-runtime). That gives
-99 / 109 / 99 whole modules in US / EU / September order.
+100 / 110 / 100 whole modules in US / EU / September order.
 Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 156,682 | 445,051 | 154,326 |
-| Exhumed EU retail | 163,668 | 449,309 | 161,266 |
-| September 24 modified | 155,752 | 439,915 | 153,396 |
+| PowerSlave US retail | 159,454 | 445,051 | 157,092 |
+| Exhumed EU retail | 166,443 | 449,309 | 164,035 |
+| September 24 modified | 158,522 | 439,915 | 156,160 |
 
 The verifier counts the union of the matched spans. In each release
 964 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -1372,14 +1373,37 @@ the module's zero-filled storage by four short counters and list links.
 The item logic and tables draw on [PCExhumed items.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/items.cpp)
 under [GPL version 2](../licenses/GPL-2.0.txt).
 
-The [status display](../src/c/status.c) matches 18 of 23 entries,
-1,816 instruction bytes and 143 LE records per release. `RefreshStatus`
-checks the life count, builds the key indicators and updates the item
-and gauges. It passes the local player index in EAX. `SetPlayerItem`
-uses the signed low word. Watcom places `SetCounterImmediate` and
-`SetItemSeq` directly before the helpers they call. The block before
-`SetItemSeq` also contains part of `SetItemSeq2`. Verify these functions
-together.
+The [status display](../src/c/status.c) matches the entire module, including
+all 23 public entries and nine ordered strings. The [native HUD checks](../experiments/conventional/README.md#status-display)
+also cover the original animation pool, page counts and score cache.
+
+| Release | CODE bytes | C instruction bytes | Original LE records | Native LE records |
+| --- | ---: | ---: | ---: | ---: |
+| PowerSlave US | 4,588 | 4,582 | 321 | 321 |
+| Exhumed EU | 4,591 | 4,585 | 321 | 320 |
+| September | 4,586 | 4,580 | 321 | 321 |
+
+In Exhumed the message timer operand at byte 2,201 crosses a page
+in the original image. Its two loader records become one after WLINK
+places the module at byte 16 in the test image.
+
+`RefreshStatus` checks lives, builds key indicators and updates the
+item and gauges. It passes the local player index in EAX. `SetPlayerItem`
+uses the signed low word. `MoveStatusAnims` wraps looping entries and
+holds other animations on the last frame. `DrawStatusAnims` saves the
+next link before freeing an entry on its last display page.
+`MoveStatus` animates the ammunition wheels in three steps per digit.
+The six bytes for the absolute value in the delay calculation stay
+in the inline count.
+
+`LoadStatus` reads column heights from the game mask and doubles the
+columns in high resolution. `DrawStatus` draws the meters, compass,
+item, ammunition, network display and optional diagnostics. The
+[packed item table](../src/c/hud.h) holds seven sequence offsets,
+eight previous scores and eight unaligned expiry times. Watcom shares
+the return at byte 333 of `LoadStatus` across six branches. `DrawStatus`
+uses byte 332 to restore EBP as well. `DrawStatusAnims` reaches the
+same return through byte 149 of `MoveStatusAnims`.
 
 ## Sequence rendering
 
@@ -1571,6 +1595,7 @@ range into the verified function. It counts shared instructions once.
 | [light.c](../src/c/light.c) | Five absolute values in `TintPalette` | 30 |
 | [fish.c](../src/c/fish.c) | Three absolute values in `FishBitesEnemy` | 18 |
 | [mummy.c](../src/c/mummy.c) | Two absolute values in `CheckMummyRevive` | 12 |
+| [status.c](../src/c/status.c) | Ammunition counter distance in `MoveStatus` | 6 |
 | [runlist.c](../src/c/runlist.c) | Three absolute values in `CheckRadialDamage` | 18 |
 | [move.c](../src/c/move.c) | Three absolute values in `FindPlayer` | 18 |
 | [map.c](../src/c/map.c) | Two absolute values and 22 fixed-point multiplies with a variable shift | 122 |

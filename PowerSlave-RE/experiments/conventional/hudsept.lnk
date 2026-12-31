@@ -1,0 +1,6 @@
+system dos4g
+name hudsept.exe
+option map=hudsept.map,verbose
+option nodefaultlibs
+file status_s.obj,hudtes_s.obj
+library clib3r.lib

@@ -1,16 +1,36 @@
 #include <stdarg.h>
+#include <string.h>
 #include "build95.h"
 #include "sequence.h"
 #include "player.h"
 #include "status.h"
+#include "cache1d.h"
+#include "buildaux.h"
+#include "hud.h"
 
-typedef struct {
-    short nSeq;
-    short nFrame;
-    short nPage;
-    signed char nPrevAnim;
-    signed char nNextAnim;
-} StatusAnimEntry;
+extern short bFullScreen, bCoordinates, lastfps, inita;
+extern short nViewLeft, nViewTop, nViewRight, nViewBottom;
+extern int nNetTime, nNetPlayerCount;
+extern short nTotalPlayers, nPlayerScore[];
+extern volatile long totalclock;
+extern short bHolly, nSnakeCam;
+extern char sHollyStr[];
+extern void NoClip(void);
+extern void Clip(void);
+extern void overwritesprite(int x, int y, int tilenum, int shade, int stat, int dapalnum);
+extern int sprintf(char *dst, const char *fmt, ...);
+extern char *_itoa(int value, char *buffer, int radix);
+extern int MyGetStringWidth(const char *s);
+/* The HUD sign-extends shade from a word. The text renderer consumes
+ * the low byte of that argument. */
+extern int myprintext(short x, short y, const char *s, short shade);
+extern void printext(long x, long y, const unsigned char *buffer, short tilenum,
+                     unsigned char invisiblecol);
+
+extern int totalmoves;
+extern short ammodelay;
+extern short nMaskY;
+extern short bHiRes;
 
 extern short nAnimsFree;
 extern short nFirstAnim;
@@ -37,7 +57,7 @@ extern short nItemSeq;
 extern short nItemAltSeq;
 extern short nItemFrame;
 extern short nItemFrames;
-extern short nItemSeqOffset[];
+extern StatusItems nItemSeqOffset;
 extern short nScreenHeight;
 extern short startdmost[];
 extern short statusmask[];
@@ -60,6 +80,33 @@ extern short nMagicFrame;
 extern short tilesizy[];
 extern short statusx;
 extern short statusy;
+
+int BuildStatusAnim(short val, short nFlags) {
+    int nStatusAnim;
+
+    if (nAnimsFree <= 0) {
+        return -1;
+    }
+
+    nAnimsFree--;
+    nStatusAnim = StatusAnimsFree[nAnimsFree];
+
+    StatusAnim[nStatusAnim].nPrevAnim = -1;
+    StatusAnim[nStatusAnim].nNextAnim = (signed char)nLastAnim;
+
+    if (nLastAnim >= 0) {
+        StatusAnim[nLastAnim].nPrevAnim = (signed char)nStatusAnim;
+    } else {
+        nFirstAnim = nStatusAnim;
+    }
+
+    nLastAnim = nStatusAnim;
+    StatusAnim[nStatusAnim].nSeq = val;
+    StatusAnim[nStatusAnim].nFrame = 0;
+    StatusAnim[nStatusAnim].nPage = numpages;
+    StatusAnimFlags[nStatusAnim] = (unsigned char)nFlags;
+    return nStatusAnim;
+}
 
 void RefreshStatus(void) {
     int keys;
@@ -124,31 +171,22 @@ void InitStatus(void) {
     message_timer = 0;
 }
 
-int BuildStatusAnim(short val, short nFlags) {
-    int nStatusAnim;
+/* Looping entries wrap. The rest hold the last frame until every
+ * page has displayed it. */
+void MoveStatusAnims(void) {
+    short anim = nFirstAnim;
 
-    if (nAnimsFree <= 0) {
-        return -1;
+    while ((int)anim != -1) {
+        short seq = nStatusSeqOffset + StatusAnim[anim].nSeq;
+        MoveSequence(-1, seq, StatusAnim[anim].nFrame);
+        if (++StatusAnim[anim].nFrame >= SeqSize[seq]) {
+            if ((int)(unsigned char)(StatusAnimFlags[anim] & 0x10))
+                StatusAnim[anim].nFrame = 0;
+            else
+                StatusAnim[anim].nFrame = SeqSize[seq] - 1;
+        }
+        anim = StatusAnim[anim].nPrevAnim;
     }
-
-    nAnimsFree--;
-    nStatusAnim = StatusAnimsFree[nAnimsFree];
-
-    StatusAnim[nStatusAnim].nPrevAnim = -1;
-    StatusAnim[nStatusAnim].nNextAnim = (signed char)nLastAnim;
-
-    if (nLastAnim >= 0) {
-        StatusAnim[nLastAnim].nPrevAnim = (signed char)nStatusAnim;
-    } else {
-        nFirstAnim = nStatusAnim;
-    }
-
-    nLastAnim = nStatusAnim;
-    StatusAnim[nStatusAnim].nSeq = val;
-    StatusAnim[nStatusAnim].nFrame = 0;
-    StatusAnim[nStatusAnim].nPage = numpages;
-    StatusAnimFlags[nStatusAnim] = (unsigned char)nFlags;
-    return nStatusAnim;
 }
 
 void DestroyStatusAnim(short nAnim) {
@@ -169,6 +207,21 @@ void DestroyStatusAnim(short nAnim) {
     }
 
     StatusAnimsFree[nAnimsFree++] = (unsigned char)nAnim;
+}
+
+void DrawStatusAnims(void) {
+    short anim = nFirstAnim, next, seq;
+    while ((int)anim != -1) {
+        next = StatusAnim[anim].nPrevAnim;
+        seq = nStatusSeqOffset + StatusAnim[anim].nSeq;
+        DrawStatusSequence(seq, StatusAnim[anim].nFrame, 0);
+        if (StatusAnim[anim].nFrame >= SeqSize[seq] - 1 &&
+            !(int)(unsigned char)(StatusAnimFlags[anim] & 0x10) &&
+            --StatusAnim[anim].nPage <= 0) {
+            DestroyStatusAnim(anim);
+        }
+        anim = next;
+    }
 }
 
 void SetMagicFrame(void) {
@@ -252,7 +305,7 @@ void SetItemSeq2(int nSeqOffset) {
 void SetItemSeq(void) {
     short nItem = nPlayerItem[nLocalPlayer];
     if (nItem >= 0) {
-        SetItemSeq2(nItemSeqOffset[nItem]);
+        SetItemSeq2(nItemSeqOffset.sequence[nItem]);
     } else {
         nItemSeq = -1;
     }
@@ -316,14 +369,77 @@ void SetPrevItem(short nPlayer) {
     }
 }
 
-void StatusMessage(short timer, const char *fmt, ...) {
-    va_list ap;
-    message_timer = timer;
-    va_start(ap, fmt);
-    vsprintf(message_text, fmt, ap);
-    va_end(ap);
-    if (screensize < nScreenWidth) {
-        textpages = numpages;
+void MoveStatus(void) {
+    short i;
+    int delta, halfway;
+
+    if (nItemSeq >= 0 && ++nItemFrame >= nItemFrames) {
+        if ((int)nItemSeq == 67) {
+            SetItemSeq();
+        } else {
+            nItemSeq -= nItemAltSeq;
+            if (!nItemAltSeq && !(totalmoves & 31))
+                nItemAltSeq = 1;
+            else if ((int)nItemAltSeq < 2)
+                nItemAltSeq = 0;
+
+            nItemSeq += nItemAltSeq;
+            nItemFrame = 0;
+            nItemFrames = SeqSize[nStatusSeqOffset + nItemSeq];
+        }
+    }
+    if (message_timer && (message_timer -= 4) <= 0) {
+        if (screensize < nScreenWidth)
+            textpages = numpages;
+        message_timer = 0;
+    }
+    MoveStatusAnims();
+    if (nCounter != nCounterDest) {
+        if (--ammodelay > 0)
+            return;
+
+        ammopages = numpages;
+        delta = (int)((unsigned)nCounterDest - nCounter);
+        halfway = nCounter + (delta >> 1);
+        if (delta > 0) {
+            if (delta > 30) {
+                nCounter = halfway;
+                SetCounterDigits();
+                return;
+            }
+            for (i = 0; (int)i < 3; i++) {
+                if ((int)++nDigit[i] <= 27)
+                    break;
+                if ((int)nDigit[i] >= 30)
+                    nDigit[i] -= 30;
+            }
+        } else {
+            if (delta < -30) {
+                nCounter = halfway;
+                SetCounterDigits();
+                return;
+            }
+            for (i = 0; (int)i < 3; i++) {
+                if (--nDigit[i] < 0)
+                    nDigit[i] += 30;
+                if ((int)nDigit[i] < 27)
+                    break;
+            }
+        }
+
+        /* A wheel takes three animation frames to advance one digit. */
+        if (!(nDigit[0] % 3)) {
+            int value = nDigit[2] / 3 * 100 + nDigit[1] / 3 * 10;
+            value += nDigit[0] / 3;
+            nCounter = value;
+        }
+        ammodelay = 4 - (klabs((int)((unsigned)nCounterDest - nCounter)) >> 1);
+        if ((int)ammodelay < 1)
+            ammodelay = 1;
+    } else {
+        nCounter = nCounterDest;
+        ammopages = numpages;
+        ammodelay = 3;
     }
 }
 
@@ -343,5 +459,188 @@ void MaskStatus(void) {
         if (startdmost[i] > statusmask[i]) {
             startdmost[i] = statusmask[i];
         }
+    }
+}
+
+void LoadStatus(void) {
+    short width;
+    short i;
+    short count;
+    short entries[1024];
+    int handle;
+    int n, height;
+    short *out;
+
+    for (i = 0; i < nScreenWidth; i++)
+        statusmask[i] = nScreenHeight;
+    nMaskY = nScreenHeight;
+    handle = kopen4load("status.msk", 1);
+    if (!handle)
+        return;
+    /* The first word is a byte count. The other header word is
+     * discarded. The original trusts the size of this game resource. */
+    kread(handle, &width, 2);
+    count = (unsigned)width >> 1;
+    kread(handle, &i, 2);
+    kread(handle, entries, width);
+    kclose(handle);
+    i = 0;
+    out = &statusmask[i];
+    for (n = 0; n < count; n++) {
+        height = entries[n] * nScreenHeight;
+        height /= 200;
+        height = nScreenHeight - height;
+        *out++ = nScreenHeight - height;
+        if (bHiRes)
+            *out++ = nScreenHeight - height;
+        if (nScreenHeight - height < nMaskY)
+            nMaskY = nScreenHeight - height;
+    }
+}
+
+void StatusMessage(short timer, const char *fmt, ...) {
+    va_list ap;
+    message_timer = timer;
+    va_start(ap, fmt);
+    vsprintf(message_text, fmt, ap);
+    va_end(ap);
+    if (screensize < nScreenWidth) {
+        textpages = numpages;
+    }
+}
+
+void DrawStatus(void) {
+    int i, x;
+    short spacing, flash, center;
+    char fps[12], score[20], coords[50];
+    spritetype *player;
+
+    if (!bFullScreen && nNetTime) {
+        if (bHiRes)
+            NoClip();
+        if (barpages > 0) {
+            DrawStatusSequence(nStatusSeqOffset, 0, 0);
+            barpages--;
+        }
+        DrawStatusSequence(nStatusSeqOffset + 128, 0, 0);
+        DrawStatusSequence(nStatusSeqOffset + 127, 0, 0);
+        DrawStatusSequence(nStatusSeqOffset + 1, nHealthFrame, nHealthLevel);
+        DrawStatusSequence(nStatusSeqOffset + 129, nMagicFrame, nMagicLevel);
+        if (++nHealthFrame >= nHealthFrames)
+            nHealthFrame = 0;
+        if (++nMagicFrame >= nMagicFrames)
+            nMagicFrame = 0;
+        DrawStatusSequence(nStatusSeqOffset + 125, 0, 0);
+        DrawStatusSequence(nStatusSeqOffset + 130, 0, 0);
+        DrawStatusSequence(nStatusSeqOffset + 131, 0, 0);
+        if (nItemSeq >= 0)
+            DrawStatusSequence(nStatusSeqOffset + nItemSeq, nItemFrame, 0);
+        DrawStatusAnims();
+        if (airpages) {
+            DrawStatusSequence(nStatusSeqOffset + 133, airframe, 0);
+            airpages--;
+        }
+        DrawStatusSequence(nStatusSeqOffset + 35, ((inita + 128) & 2047) >> 8, 0);
+        if (bCoordinates)
+            printext(nScreenWidth - 20, nViewTop,
+                     (const unsigned char *)_itoa(lastfps, fps, 10), 159, 255);
+        if (ammopages) {
+            ammopages--;
+            DrawStatusSequence(nStatusSeqOffset + 44, nDigit[2], 0);
+            DrawStatusSequence(nStatusSeqOffset + 45, nDigit[1], 0);
+            DrawStatusSequence(nStatusSeqOffset + 46, nDigit[0], 0);
+        }
+        if (bHiRes)
+            Clip();
+    }
+
+    if (nNetPlayerCount) {
+        NoClip();
+        spacing = 320 / (nTotalPlayers + 1);
+        x = spacing;
+        if ((totalclock / 120) & 1)
+            flash = -100;
+        else
+            flash = 127;
+        for (i = 0; i < nTotalPlayers; i++) {
+            short shade;
+            if (nItemSeqOffset.score[i] != nPlayerScore[i]) {
+                nItemSeqOffset.score[i] = nPlayerScore[i];
+                nItemSeqOffset.expires[i] = totalclock + 30;
+            } else if (nItemSeqOffset.expires[i] && nItemSeqOffset.expires[i] <= totalclock) {
+                nItemSeqOffset.expires[i] = 0;
+            }
+            overwritesprite(x, 7, (short)(i + 3593), 0, 3, 0);
+            if (i != nLocalPlayer)
+#ifdef RELEASE_SEPT
+                shade = 127;
+#else
+                shade = -100;
+#endif
+            else
+                shade = flash;
+            sprintf(score, "%d", nPlayerScore[i]);
+            myprintext(x - (MyGetStringWidth(score) >> 1), 4, score, shade);
+            x += spacing;
+        }
+        /* Round a running clock up to whole seconds. Zero replaces
+         * the clock with the end-of-game message. */
+        if (nNetTime >= 0) {
+            int y;
+            if (nNetTime) {
+                nNetTime += 29;
+                sprintf(score, "%d.%02d", nNetTime / 1800, nNetTime / 30 % 60);
+#ifdef RELEASE_EU
+                y = nViewTop;
+                if (bHiRes)
+                    y /= 2;
+                if (nViewTop > 0)
+                    y += 15;
+                else
+                    y += 20;
+#elif defined(RELEASE_SEPT)
+                if (nViewTop > 0)
+                    y = nViewTop + 1;
+                else
+                    y = nViewTop + 15;
+#else
+                if (nViewTop > 0)
+                    y = nViewTop + 15;
+                else
+                    y = nViewTop + 20;
+#endif
+                nNetTime -= 29;
+            } else {
+#ifdef RELEASE_EU
+                y = 100;
+#else
+                y = (nViewTop + nViewBottom) / 2 - 5;
+#endif
+                strcpy(score, "GAME OVER");
+            }
+#ifdef RELEASE_EU
+            myprintext((320 - MyGetStringWidth(score)) / 2, y, score, 0);
+#else
+            myprintext((nScreenWidth - MyGetStringWidth(score)) / 2, y, score, 0);
+#endif
+        }
+        Clip();
+    }
+
+    if (bCoordinates) {
+        center = (nViewLeft + nViewRight) >> 1;
+        player = &sprite[PlayerList[nLocalPlayer].nSprite];
+        sprintf(coords, "X %d", player->x);
+        printext(center, nViewTop + 1, (const unsigned char *)coords, 159, 255);
+        sprintf(coords, "Y %d", player->y);
+        printext(center, nViewTop + 10, (const unsigned char *)coords, 159, 255);
+    }
+    if (bHolly) {
+        sprintf(message_text, "HOLLY: %s", sHollyStr);
+        printext(0, 0, (const unsigned char *)message_text, 159, 255);
+    } else if (nSnakeCam >= 0) {
+        printext(0, 0, (const unsigned char *)"S E R P E N T   C A M", 159, 255);
+    } else if (message_timer) {
+        printext(0, 0, (const unsigned char *)message_text, 159, 255);
     }
 }
