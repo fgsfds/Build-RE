@@ -19,12 +19,12 @@ class NativeRuntime(unittest.TestCase):
                          "b82b50ac02333075690f9a8b85e8b817da47b71ca2b8dfb427e253dc9dc18523")
         self.assertEqual(native.RT_INITIAL[257:], bytes(7) + pack("<I", 256) + bytes(36))
         self.assertEqual(native.RT_STATE, {
-            "_lot7p_character_class": 2048, "_lot7p_console_lookahead": 2308,
-            "_lot7p_default_stream_translation": 2312, "_lot7p_raw_command_line": 2316,
-            "_lot7p_program_name": 2320, "_lot7p_argument_count": 2324, "_lot7p_argument_vector": 2328,
-            "_lot7p_environment_source": 2332, "_lot7p_dos_major_version": 2338,
-            "_lot7p_environment_vector": 2340, "_lot7p_environment_mask": 2344, "_lot7p_temp_seed_value": 2348,
-            "_lot7p_stream_list": 12580, "_lot7p_game_argument_vector": 12584, "_lot7p_game_argument_count": 12588})
+            "_lot7p_character_class": 2052, "_lot7p_console_lookahead": 2312,
+            "_lot7p_default_stream_translation": 2316, "_lot7p_raw_command_line": 2320,
+            "_lot7p_program_name": 2324, "_lot7p_argument_count": 2328, "_lot7p_argument_vector": 2332,
+            "_lot7p_environment_source": 2336, "_lot7p_dos_major_version": 2342,
+            "_lot7p_environment_vector": 2344, "_lot7p_environment_mask": 2348, "_lot7p_temp_seed_value": 2352,
+            "_lot7p_stream_list": 12596, "_lot7p_game_argument_vector": 12600, "_lot7p_game_argument_count": 12604})
         records = native.data_state_records("rtstate", native.RT_DATA, native.RT_BSS, native.RT_INITIAL, 12)
         omf_leaf.check_legacy_flat_records(module(records), records, ())
         for index in (3, 4, 6, 7, 9):
@@ -41,7 +41,7 @@ class NativeRuntime(unittest.TestCase):
         self.assertEqual(data[20:28], pack("<II", 0, 20))
         self.assertEqual(data[28:108], pack("<5I", 1, 2, 2, 3, 2) + bytes(60))
         self.assertEqual(data[108:112], pack("<I", 28))
-        self.assertEqual(native.io_initial(native.IO_BASE), data[:108] + pack("<I", 2380) + data[112:])
+        self.assertEqual(native.io_initial(native.IO_BASE), data[:108] + pack("<I", 2384) + data[112:])
         for handle in range(5):
             at = 112 + handle * 26
             mode = data[28+4*handle]
@@ -66,7 +66,7 @@ class NativeRuntime(unittest.TestCase):
         table = {"rtstate": native.RT_STATE, "malloc": {"lot7p_allocate_memory_": 120},
                  "free": {"lot7p_release_memory_": 700}}
         _, writes = native.runtime_operands("copy_environment", env, 200, table)
-        self.assertEqual(writes[:3], [(210, 2340), (223, 2336), (233, 2332)])
+        self.assertEqual(writes[:3], [(210, 2344), (223, 2340), (233, 2336)])
         for bad in (replace(env, data=code[:23] + bytes(4) + code[27:]),
                     replace(env, bindings=(fields[0], replace(fields[1], symbol_addend=0), *fields[2:]))):
             with self.assertRaises(ValueError):
@@ -76,7 +76,7 @@ class NativeRuntime(unittest.TestCase):
         table["strnicmp"] = {"lot7p_compare_string_prefix_ignore_case_": 600}
         ops, writes = native.runtime_operands("find_environment_value", reader, 100, table)
         self.assertEqual(ops[1], (24, "lot7p_strlen_", 295))
-        self.assertEqual(writes, [(111, 2340)])
+        self.assertEqual(writes, [(111, 2344)])
         table["strtail"]["lot7p_strlen_"] += 1
         with self.assertRaises(ValueError):
             native.runtime_operands("find_environment_value", reader, 100, table)
@@ -86,7 +86,7 @@ class NativeRuntime(unittest.TestCase):
         fields = omf_leaf.abs32_bindings(entry["abs32"])
         flags = omf_leaf.Abs32Fragment(bytes(entry["size"]), fields)
         _, writes = native.runtime_operands("set_handle_flags", flags, 300, {"iostate": native.IO_STATE})
-        self.assertEqual(writes, [(300 + fields[0].offset, 2460)])
+        self.assertEqual(writes, [(300 + fields[0].offset, 2464)])
         with self.assertRaises(ValueError):
             native.runtime_operands("set_handle_flags", flags, 300, {"rtstate": native.IO_STATE})
         entry = build_c.REPLACEMENTS["src/game/shared_library_2dda9.asm"]
@@ -112,8 +112,8 @@ class NativeRuntime(unittest.TestCase):
             return native.runtime_operands("string_to_integer", f, 500, owners)
 
         operands, writes = resolve(fragment)
-        self.assertEqual(writes, [(534, 2048)])
-        self.assertEqual([v for _, _, v in operands], [2048, 40-618, 2048-674, 40-747])
+        self.assertEqual(writes, [(534, 2052)])
+        self.assertEqual([v for _, _, v in operands], [2052, 40-618, 2048-674, 40-747])
         for owner in table:
             with self.assertRaises(ValueError):
                 resolve(fragment, {k: v for k, v in table.items() if k != owner})
@@ -134,7 +134,7 @@ class NativeRuntime(unittest.TestCase):
         console = omf_leaf.Abs32Fragment(bytes(entry["size"]), fields)
         table = {"rtstate": native.RT_STATE.copy()}
         _, writes = native.runtime_operands("read_console_byte", console, 80, table)
-        self.assertEqual(writes, [(81, 2308), (87, 2308)])
+        self.assertEqual(writes, [(81, 2312), (87, 2312)])
         table["rtstate"]["_lot7p_console_lookahead"] += 4
         with self.assertRaises(ValueError):
             native.runtime_operands("read_console_byte", console, 80, table)

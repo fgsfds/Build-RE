@@ -42,7 +42,7 @@ The native heap uses [hpstate.asm](../src/conventional/hpstate.asm).
 The head and anchor name one pointer. The sentinel's previous pointer
 also names the last free block. Verify that all three initial links target
 the sentinel and that its previous and next links stay inside the
-40-byte record. WLINK places 68 bytes of heap DATA before the 1,532 bytes
+40-byte record. WLINK places 68 bytes of heap DATA before the 1,984 bytes
 from [gfstate.asm](../src/conventional/gfstate.asm). Within GF1 DATA the
 13 port words precede the DMA latch bytes at +26. The interrupt depth
 and 11 callback dwords occupy offsets 36 through 83.
@@ -89,8 +89,8 @@ and the extra node slot in the engine BSS.
 
 Heap, GF1, argument and file BSS occupy 8, 9,564, 12 and 4 bytes in that
 order. The framed vector wrapper contributes an empty paragraph-aligned
-BSS segment. The three packed startup records end at 2,554. WLINK places
-BSS at 2,560 after six alignment bytes. Engine arrays follow at 12,148. The timer wrapper uses the same instructions
+BSS segment. The three packed startup records end at 3,010. WLINK places
+BSS at 3,024 after 14 alignment bytes. Engine arrays follow at 12,612. The timer wrapper uses the same instructions
 and calls a distinct GF1 public. Verify CODE padding separately
 from stored DATA and project loader writes relative to each object.
 
@@ -334,6 +334,26 @@ arguments and every recalculation request. All five runs agreed on the
 31,453 events, including 512 starts and 134 stops, the channel bytes,
 the counter, the restored interrupt flag and the preserved registers.
 
+The [memory manager](../src/c/gf1_memory.c) and [patch release](../src/c/unload_patch.c)
+use the shared [DRAM probe](../src/game/gfdram.inc). Its 426 bytes remain
+assembly for C restoration. WASM emits eight byte reads and 17 byte
+writes as relative calls. Check the two imports, all 25 FIXUPP entries
+and the original NASM branch destinations. The five manager entries
+are at +0, +172, +480, +708 and +808 in the same object. Their initialized
+flag is the first of four bytes at GF1 DATA +1,980. The bank mask uses
+the word at GF1 BSS +7,082, immediately before the transfer descriptor.
+The original images use separate addresses for the mask and descriptor.
+
+A synthetic CPU check ran the actual card accessors and intercepted
+only the port instructions. Each original image and the WLINK trial
+passed 672 calls with zero through four physical banks, aliasing of
+upper addresses and both interrupt states. Compare the 15-byte headers,
+forward and backward links, free totals and largest payload. Exercise
+the 64-byte split threshold, a split before another allocation, both
+merge directions, exhaustion and unloading a two-layer patch. All
+62 direct call sites in the seven routines ran. Each layout performed
+174,552 port writes and 31,228 reads with identical data and order.
+
 The [note initializer](../src/c/gf1_note_init.c) adds 216 bytes to
 the native link in each image. Its C bytes already matched. WASM gives
 the existing fill routine a C entry at offset zero and names the spare
@@ -413,7 +433,7 @@ The [EPB startup entries](https://github.com/fgsfds/EPB-RE/blob/eb83600202bd6a9c
 give the six-byte layout. Check entries 13–15 of Lot7P's zero-based
 table against the DMA, voice and timer initializers. Each has a zero flag,
 priority zero and one CODE address. In the trial, verify the three OMF
-fixups and DATA-to-CODE loader writes at 2,538, 2,544 and 2,550. The
+fixups and DATA-to-CODE loader writes at 2,994, 3,000 and 3,006. The
 loader supplies the final pointer's two high zero bytes. Check the
 absolute callback at DMA startup +61 separately from the relative call
 at +66. Exclude the table and alignment helpers from instruction credit.

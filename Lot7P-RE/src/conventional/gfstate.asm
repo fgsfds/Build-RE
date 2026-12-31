@@ -105,6 +105,11 @@ public _lot7p_midi_service_depth
 _lot7p_midi_service_depth label dword
     dd 0
 
+; The first of the original four voice enable flags marks DRAM setup.
+public _lot7p_voice_memory_initialized
+_lot7p_voice_memory_initialized db 0
+    db 3 dup (0)
+
 .data?
 public _lot7p_voice_records, _lot7p_dma_voice
 public _lot7p_voice_runtime_flag_0, _lot7p_voice_runtime_flag_1
@@ -121,7 +126,8 @@ _lot7p_voice_runtime_flag_1 db ?
 _lot7p_voice_count dw ?
 _lot7p_voice_pending_flags dw ?
 _lot7p_voice_critical_depth dw ?
-    dw ?
+public _lot7p_voice_banks
+_lot7p_voice_banks dw ?
 ; Two words and three dwords precede the command byte and direction.
 _lot7p_voice_transfer db 16 dup (?)
 _lot7p_voice_dma_state db 3 dup (?)

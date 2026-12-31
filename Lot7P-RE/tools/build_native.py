@@ -128,6 +128,7 @@ UNITS = {
         "gfcalc": "calculate_frequency", "gfnstop": "stop_note_voice", "gfnirq": "note_voice_handler",
     }),
     "w105-gf1-loop": ("-5r -mf -s -of+ -ot -or", {
+        "gfmem": "gf1_memory", "gfunload": "unload_patch",
         "gfslots": "gf1_voice_init", "gfreset": "reset_voice_card", "gfntinit": "gf1_note_init",
         "gfdsp": "process_interrupt", "gfwait": "wait_voice_dma", "gfup": "upload_voice_data",
         "gfrdown": "ramp_down_voices", "gfsplit": "split_stereo", "gfbuf": "reset_voice_buffers",
@@ -169,6 +170,7 @@ ASSEMBLY = {
     "gfports": ("lot7p_voice_io_delay_", "lot7p_rebase_voice_ports_"),
     "gfenter": ("lot7p_try_enter_voice_",),
     "gfleave": ("lot7p_leave_voice_critical_",),
+    "gfdram": ("lot7p_test_voice_memory_",),
 }
 MODULE_INCLUDES = {
     "dosgtime": ("dosdate", "dostime"),
@@ -263,6 +265,7 @@ lot7p_return_span_:
                   "int386xa": VECTOR_MACRO, "restregs": "lot7p_return_six_:\n    pop ebp\n"}.get(module, "")
         floating = ".387\n" if module in ("chp", "ini87386") else ""
         declarations = {"gfports": "extrn _lot7p_voice_ports:word\n",
+                        "gfdram": "extrn lot7p_voice_read_:near\nextrn lot7p_voice_write_:near\n",
                         "gfenter": "extrn _lot7p_voice_critical_depth:word\n"
                                    "extrn lot7p_increment_voice_critical_depth_:near\n",
                         "gfleave": "extrn _lot7p_voice_critical_depth:word\n"

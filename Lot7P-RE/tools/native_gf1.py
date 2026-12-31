@@ -26,6 +26,7 @@ GF_DATA = {
     "_lot7p_voice_startup_active": 960, "_lot7p_timer_init_data": 961, "_lot7p_voice_init_data": 962,
     "_lot7p_gf1_note_init_data": 963, "_lot7p_gf1_log_table": 964, "_lot7p_gf1_linear_volumes": 1012,
     "_lot7p_gf1_scale_table": 1464, "_lot7p_pbs_msb": 1016, "_lot7p_midi_service_depth": 1976,
+    "_lot7p_voice_memory_initialized": 1980,
 }
 GF_BSS = {
     "_lot7p_voice_records": 0, "_lot7p_dma_voice": 7072,
@@ -36,10 +37,11 @@ GF_BSS = {
     "_lot7p_voice_selector_first": 7527, "_lot7p_voice_selector_second": 7528,
     "_lot7p_midi_irq": 7529, "_lot7p_gf1_irq": 7530,
     "_lot7p_voice_io_state": 7532, "_lot7p_adlib_control": 7532, "_lot7p_timer_mask": 7536,
+    "_lot7p_voice_banks": 7082,
     "_lot7p_note_voices": 7540, "_lot7p_layer_voices": 8596, "_lot7p_note_status": 8852,
     "_lot7p_note_channels": 8980, "_lot7p_gf1_synth_volume": 9556, "_lot7p_vibrato_voice_count": 9560,
 }
-GF_STORED, GF_ZERO = 1980, 9564
+GF_STORED, GF_ZERO = 1984, 9564
 GF_DATA_CUT = 1012   # WASM starts another LEDATA at the volume flag.
 TABLE_SHA256 = "904efa13f318574af13730498c834dddfff916cdd46d4e2a4a01bba8ab1f78af"
 
@@ -104,7 +106,9 @@ def initial_state(blob):
             or sha256(data[172:960]).hexdigest() != TABLE_SHA256):
         raise ValueError("Incorrect GF1 initial ports, flags or lookup tables")
     check_rates(data[84:152])
-    check_pitch_tables(data[964:])
+    check_pitch_tables(data[964:1980])
+    if data[1980:] != bytes(4):
+        raise ValueError("Incorrect GF1 memory flags")
     return data
 
 
@@ -147,14 +151,44 @@ ASM_MODULES = {
                 "lot7p_rebase_voice_ports_": ("voice_support_35b9d", 20)},
     "gfenter": {"lot7p_try_enter_voice_": ("voice_support_35c03", 0)},
     "gfleave": {"lot7p_leave_voice_critical_": ("voice_support_35c22", 0)},
+    "gfdram": {"lot7p_test_voice_memory_": ("voice_support_36544", 0)},
 }
 
 
-def assembly_records(module):
+DRAM_READ = (16, 37, 66, 105, 149, 193, 301, 327)
+DRAM_WRITE = (50, 59, 86, 98, 133, 142, 177, 186, 229, 241, 311, 320, 343, 355, 380, 398, 410)
+DRAM_SITES = tuple(sorted(DRAM_READ + DRAM_WRITE))
+
+
+def dram_fragment(blob):
+    """The shared probe still comes from assembly. Reject changed instructions
+    before using the fresh LEDATA as the template for the native comparison.
+    """
+    rows = read_legacy_flat_records(blob, ())
+    if len(rows) != 11 or rows[8][0] != 0xa0:
+        raise ValueError("Incomplete WASM memory probe")
+    code = rows[8][1][3:]
+    if sha256(code).hexdigest() != "53828889f47faec4657f710f1db19753c4a71a9be7de04b861b71024ccbc6e37":
+        raise ValueError("Unexpected GF1 memory probe instructions")
+    bindings = []
+    for site in DRAM_SITES:
+        name, suffix = ("read", "36370") if site in DRAM_READ else ("write", "363ec")
+        bindings.append(Mixed32Binding("rel32", site, f"lot7p_voice_{name}_", "FUNCTION_" + suffix.upper(),
+                                       f"src/game/voice_support_{suffix}.asm"))
+    return Mixed32Fragment(code, tuple(bindings))
+
+
+def assembly_records(module, dram=None):
     pieces = ASM_MODULES[module]
-    code = b"".join(ASSEMBLED[f"src/game/{stem}.asm"].data for stem, _ in pieces.values())
+    if module == "gfdram":
+        if not isinstance(dram, Mixed32Fragment) or len(dram.data) != 426:
+            raise ValueError("Missing GF1 memory probe")
+        code = dram.data
+    else:
+        code = b"".join(ASSEMBLED[f"src/game/{stem}.asm"].data for stem, _ in pieces.values())
     external = {
         "gfports": ("_lot7p_voice_ports",),
+        "gfdram": ("lot7p_voice_read_", "lot7p_voice_write_"),
         "gfenter": ("_lot7p_voice_critical_depth", "lot7p_increment_voice_critical_depth_"),
         "gfleave": ("_lot7p_voice_critical_depth", "_lot7p_voice_pending_flags", "lot7p_process_interrupt_"),
     }[module]
@@ -170,7 +204,12 @@ def assembly_records(module):
     ]
     # WASM closes the current LEDATA after each explicitly encoded SUB
     # or XOR. The relocation positions restart at the next piece.
+    # The 25 near calls occupy one LEDATA. The high two bits of the
+    # site share the LOCAT byte with the self-relative 32-bit type.
+    calls = b"".join(pack(">HBB", 0xa400 | site, 0x56, 1 if site in DRAM_READ else 2)
+                     for site in DRAM_SITES) if module == "gfdram" else b""
     groups = {
+        "gfdram": ((426, calls.hex()),),
         "gfports": ((54, "e40a160101e430160101"), (80, "e4075601"), (94, "")),
         "gfenter": ((27, "e406160101a40e5602"), (30, "")),
         "gfleave": ((54, "e406160101e40d160101e41a160102e427160102a42d5603"),),
@@ -187,6 +226,8 @@ def assembly_records(module):
 
 
 C_MODULES = {
+    "gfmem": GF1_SHARED["gf1_memory"][0],
+    "gfunload": {"lot7p_unload_patch_": 0, "lot7p_unload_patch_end_": 112},
     "gfiface": {"lot7p_set_voice_interface_": 0, "lot7p_set_voice_interface_end_": 404},
     "gfdma1": {"lot7p_voice_configure_first_": 0, "lot7p_voice_configure_first_end_": 36},
     "gfdma2": {"lot7p_voice_configure_second_": 0, "lot7p_voice_configure_second_end_": 40},

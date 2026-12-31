@@ -2,9 +2,13 @@
 
 from copy import deepcopy
 from dataclasses import replace
+import os
 from pathlib import Path
+import shutil
 from struct import pack
+import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -13,6 +17,9 @@ import omf_leaf as omf
 import verify_native as native
 from restoration_coverage import KEEP
 from test_c_note_field import module
+
+
+NASM = os.environ.get("LOT7P_TEST_NASM") or shutil.which("nasm")
 
 
 def gf_map():
@@ -25,6 +32,7 @@ def gf_map():
                "half": {"lot7p_voice_support_35a80_": 0, "lot7p_voice_address_half_end_": 28},
                "rtfill": native.ASSEMBLY_SPANS["rtfill"][2],
                "gfports": native.ASSEMBLY_SPANS["gfports"][2],
+               "gfdram": native.ASSEMBLY_SPANS["gfdram"][2],
                "gfenter": native.ASSEMBLY_SPANS["gfenter"][2],
                "gfleave": native.ASSEMBLY_SPANS["gfleave"][2]}
     return {owner: {name: 0x400 * n + offset for name, offset in members.items()}
@@ -49,6 +57,10 @@ class NativeGF1(unittest.TestCase):
         self.assertEqual(state["_lot7p_voice_callback_words"], 108)
         self.assertEqual(state["_lot7p_gf1_rates"], 152)
         self.assertEqual(state["_lot7p_voice_busy"], 220)
+        self.assertEqual(state["_lot7p_voice_memory_initialized"], 68 + 1980)
+        self.assertEqual(state["_lot7p_voice_banks"], state["_lot7p_voice_critical_depth"] + 2)
+        self.assertEqual(state["_lot7p_voice_transfer"], state["_lot7p_voice_banks"] + 2)
+        self.assertNotIn("src/game/voice_support_36544.asm", KEEP)
         self.assertEqual(state["_lot7p_voice_startup_state"], state["_lot7p_voice_busy"])
         self.assertEqual(state["_lot7p_irq_latch"], 224)
         self.assertEqual(state["_lot7p_dma_page_bytes"], 240)
@@ -59,10 +71,10 @@ class NativeGF1(unittest.TestCase):
         self.assertEqual(state["_lot7p_pbs_msb"], 1084)
         self.assertEqual(state["_lot7p_gf1_scale_table"], state["_lot7p_gf1_log_table"] + 500)
         self.assertEqual(state["_lot7p_midi_service_depth"], state["_lot7p_gf1_scale_table"] + 128 * 4)
-        self.assertEqual(gf1.GF_STORED, gf1.GF_DATA["_lot7p_midi_service_depth"] + 4)
-        self.assertEqual(native.HEAP_STATE["_lot7p_heap_clean"], 3008)
-        self.assertEqual(native.HEAP_STATE["_lot7p_errno_value"], 3012)
-        self.assertEqual(state["_lot7p_voice_records"], 3016)
+        self.assertEqual(gf1.GF_STORED, gf1.GF_DATA["_lot7p_voice_memory_initialized"] + 4)
+        self.assertEqual(native.HEAP_STATE["_lot7p_heap_clean"], 3024)
+        self.assertEqual(native.HEAP_STATE["_lot7p_errno_value"], 3028)
+        self.assertEqual(state["_lot7p_voice_records"], 3032)
         self.assertEqual(state["_lot7p_timer_control"], state["_lot7p_voice_ports"] + 4)
         self.assertEqual(state["_lot7p_timer_data"], state["_lot7p_voice_ports"] + 6)
         self.assertEqual(state["_lot7p_voice_state"], state["_lot7p_gf1_rates"] + 4)
@@ -92,7 +104,7 @@ class NativeGF1(unittest.TestCase):
         self.assertEqual(native.RT_ZERO, state["_lot7p_vibrato_voice_count"] + 4)
         self.assertEqual(native.IO_ZERO, native.RT_ZERO + 12)
         self.assertEqual(native.ENGINE_BASE, native.IO_ZERO + 4)
-        bad = native.data_state_records("gfstate", gf1.GF_DATA, gf1.GF_BSS, bytes(1980), 9564)
+        bad = native.data_state_records("gfstate", gf1.GF_DATA, gf1.GF_BSS, bytes(1984), 9564)
         with self.assertRaises(ValueError):
             gf1.initial_state(module(bad))
 
@@ -113,7 +125,7 @@ class NativeGF1(unittest.TestCase):
             with self.assertRaises(ValueError, msg=offset):
                 gf1.check_pitch_tables(data)
             data[offset] ^= 1
-        body = bytes(964) + data
+        body = bytes(964) + data + bytes(4)
         records = native.data_state_records("gfstate", gf1.GF_DATA, gf1.GF_BSS, body, 9564)
         self.assertEqual(records[9:11], [(0xa0, b"\2\0\0" + body[:1012]), (0xa0, b"\2\xf4\3" + body[1012:])])
         for index in (9, 10):
@@ -336,7 +348,7 @@ class NativeGF1(unittest.TestCase):
                        "voice_startup_end", "set_voice_interface_end", "callback_store_end", "callback_other_end", "voice_flag_end", "callback_slots_end",
                        "calculate_vibrato_end", "do_note_vibrato_end", "set_vibrato_end", "channel_pitch_bend_end", "balance_end",
                        "tremolo_end", "voice_volume_end", "channel_volume_end", "synth_volume_end",
-                       "scaled_frequency_end", "gf1_note_init_end",
+                       "scaled_frequency_end", "unload_patch_end", "gf1_note_init_end",
                        "calculate_frequency_end", "note_voice_handler_end", "note_volume_handler_end", "note_active_end",
                        "silence_patch_notes_end", "wait_note_voice_end", "stop_note_end", "forget_patch_end",
                        "update_frequency_end", "set_voice_frequency_end", "stop_voice_end", "split_stereo_end",
@@ -357,6 +369,70 @@ class NativeGF1(unittest.TestCase):
             with self.assertRaises(ValueError):
                 gf1.check_companions(code, targets)
             code[site] ^= 1
+
+    @unittest.skipUnless(NASM, "set LOT7P_TEST_NASM to assemble the shared DRAM probe")
+    def test_dram_probe_reaches_both_byte_transfers(self):
+        src = Path(__file__).resolve().parents[1] / "src/game"
+        with TemporaryDirectory() as temp:
+            out = Path(temp) / "probe.bin"
+            subprocess.run([NASM, "-f", "bin", "-I", src.as_posix() + "/",
+                            "-DFUNCTION_36370=-468", "-DFUNCTION_363EC=-344",
+                            str(src / "voice_support_36544.asm"), "-o", str(out)], check=True)
+            game = out.read_bytes()
+        # Check each branch destination before normalizing the relative fields.
+        body = bytearray(game)
+        self.assertEqual(len(body), 426)
+        self.assertEqual(len(gf1.DRAM_SITES), 25)
+        for site in gf1.DRAM_SITES:
+            target = -468 if site in gf1.DRAM_READ else -344
+            self.assertEqual(body[site-1:site+4], b"\xe8" + pack("<i", target - site - 4))
+            body[site:site+4] = bytes(4)
+        rows = gf1.assembly_records("gfdram", omf.Mixed32Fragment(bytes(body), ()))
+        piece = gf1.dram_fragment(module(rows))
+        self.assertEqual(piece.bind({"FUNCTION_36370": -468, "FUNCTION_363EC": -344}), game)
+        targets = gf1.code_symbols(gf_map())
+        fields, writes = gf1.operands(piece, 0x1000, native.GF_STATE, targets)
+        self.assertEqual(writes, [])
+        self.assertEqual([i for i, _, _ in fields], list(gf1.DRAM_SITES))
+        for i, (site, name, value) in enumerate(fields):
+            self.assertEqual(0x1000 + site + 4 + value, targets[name])
+            self.assertEqual(name, "lot7p_voice_read_" if site in gf1.DRAM_READ else "lot7p_voice_write_")
+            changed = rows.copy()
+            tag, data = changed[9]
+            broken = bytearray(data)
+            broken[4*i+3] ^= 3  # swap the read and write import ordinals
+            changed[9] = tag, bytes(broken)
+            with self.assertRaises(ValueError):
+                omf.check_legacy_flat_records(module(changed), rows, ())
+        changed = rows.copy()
+        tag, data = changed[8]
+        changed[8] = tag, data[:-1] + b"\x90"
+        with self.assertRaises(ValueError):
+            gf1.dram_fragment(module(changed))
+
+    def test_memory_manager_requires_real_bank_and_probe_providers(self):
+        targets = gf1.code_symbols(gf_map())
+        self.assertEqual(gf1.C_MODULES["gfmem"], {
+            omf.GF1_MEM_INIT: 0, omf.GF1_MEM_ALLOC: 172, omf.GF1_MEM_FREE: 480,
+            omf.GF1_MEM_AVAIL: 708, omf.GF1_MEM_LARGEST: 808})
+        for key, sites in ((omf.GF1_MEM_INIT, [13, 25, 67, 82, 121]), (omf.GF1_MEM_ALLOC, [51]),
+                           (omf.GF1_MEM_FREE, []), (omf.GF1_MEM_AVAIL, [34]),
+                           (omf.GF1_MEM_LARGEST, [34]), (omf.GF1_UNLOAD_PATCH, [])):
+            code, bindings, _ = omf.GF1_MODULES[key]
+            part = omf.Mixed32Fragment(code, bindings)
+            fields, writes = gf1.operands(part, 0x800, native.GF_STATE, targets)
+            self.assertEqual([site - 0x800 for site, _ in writes], sites)
+            for site, name, target in fields:
+                if site in sites:
+                    expected = "_lot7p_voice_memory_initialized" if site == 13 else "_lot7p_voice_banks"
+                    self.assertEqual((name, target), (expected, native.GF_STATE[expected]))
+            if key == omf.GF1_MEM_INIT:
+                self.assertIn((37, "lot7p_test_voice_memory_",
+                               targets["lot7p_test_voice_memory_"] - 0x800 - 41), fields)
+            for name in {b.symbol for b in bindings}:
+                with self.assertRaises(ValueError):
+                    gf1.operands(part, 0x800, {k: v for k, v in native.GF_STATE.items() if k != name},
+                                 {k: v for k, v in targets.items() if k != name})
 
     def test_exact_wasm_code_and_fixup_records(self):
         for name in ("gfports", "gfenter", "gfleave"):
@@ -427,7 +503,7 @@ class NativeGF1(unittest.TestCase):
                 gf1.operands(replace(fragment, data=bytes(code)), 0x800, state, targets)
 
     def test_startup_tail_records_and_loader_targets(self):
-        self.assertEqual(native.GF_BOOT_BASE, 2988)
+        self.assertEqual(native.GF_BOOT_BASE, 2992)
         records = gf1.initializer_records()
         self.assertEqual(records[15], (0x99, bytes.fromhex("a9120000000a0301")))
         self.assertEqual(records[20], (0x8c, b"\x1alot7p_voice_support_35cbc_\0"
@@ -509,8 +585,8 @@ class NativeGF1(unittest.TestCase):
         fragment = omf.Mixed32Fragment(data, bindings)
         targets = gf1.code_symbols(gf_map())
         operands, writes = gf1.operands(fragment, 0x800, native.GF_STATE, targets)
-        self.assertEqual(operands, ((21, "_lot7p_voice_records", 3016),))
-        self.assertEqual(writes, [(0x815, 3016)])
+        self.assertEqual(operands, ((21, "_lot7p_voice_records", 3032),))
+        self.assertEqual(writes, [(0x815, 3032)])
         shifted = data[:21] + pack("<I", 221) + data[25:]
         with self.assertRaises(ValueError):
             gf1.operands(replace(fragment, data=shifted), 0x800, native.GF_STATE, targets)

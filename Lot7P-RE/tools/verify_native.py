@@ -507,6 +507,7 @@ ASSEMBLY_SPANS = {
     "gfports": ("voice_support_35b89", 94, {"lot7p_voice_io_delay_": 0, "lot7p_rebase_voice_ports_": 20}),
     "gfenter": ("voice_support_35c03", 30, {"lot7p_try_enter_voice_": 0}),
     "gfleave": ("voice_support_35c22", 54, {"lot7p_leave_voice_critical_": 0}),
+    "gfdram": ("voice_support_36544", 426, {"lot7p_test_voice_memory_": 0}),
 }
 
 
@@ -968,10 +969,12 @@ def verify(directory, compiled):
             raise ValueError("Displaced WASM public")
         obj = (directory / (module.upper() + ".OBJ")).read_bytes()
         if module in gf1.ASM_MODULES:
-            check_legacy_flat_records(obj, gf1.assembly_records(module), ())
+            if module == "gfdram":
+                assembled[source] = gf1.dram_fragment(obj)
+            check_legacy_flat_records(obj, gf1.assembly_records(module, assembled.get(source)), ())
             for public, (owner, _) in gf1.ASM_MODULES[module].items():
                 path = f"src/game/{owner}.asm"
-                piece = gf1.ASSEMBLED[path]
+                piece = assembled[path]
                 start = symbols[module][public]
                 operands, writes = gf1.operands(piece, start, GF_STATE, gf_targets)
                 claim(path, start, piece.data, operands)
