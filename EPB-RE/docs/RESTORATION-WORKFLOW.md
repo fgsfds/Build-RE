@@ -112,7 +112,7 @@ For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms player playeru overlays overlayu premap premapu prelevel prelevu entry entryu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu player playeru overlays overlayu premap premapu prelevel prelevu entry entryu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_weapons.py --dependencies work/analysis-deps --build work/actprobe
@@ -120,6 +120,7 @@ python -B tools/check_teams.py --dependencies work/analysis-deps --build work/ac
 python -B tools/check_flags.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_frame.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_rooms.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_create.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_player.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_overlays.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_premap.py --dependencies work/analysis-deps --build work/actprobe
@@ -197,6 +198,16 @@ Each release gains 4,951 C bytes. The instruction total falls by 29
 because 37 alignment bytes are excluded and eight `sbb` instruction
 bytes are now counted. Four of those bytes are in `SE40_Draw` and
 four are in the playback handlers.
+
+The [creation check](../tools/check_create.py) exercises 87 retail
+and 94 update calls, plus an allocation failure for each. It checks
+both locator searches, the incoming DI on an empty scan, the distance
+sentinel, script defaults, owner and map bits, and every switch family.
+The [boundary test](../tools/tests/test_create.py) pins all 51 retail
+and 42 update callers and checks the error text and ordered loader
+records. These units add 845 and 946 C bytes. Excluding the original
+alignment between functions reduces the respective measured instruction
+totals by 19 and 30 bytes.
 
 The [palette and map check](../tools/check_overhead.py) runs both
 functions directly and from `displayrest`. It supplies simulated VGA

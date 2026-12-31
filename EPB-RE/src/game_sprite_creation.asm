@@ -1,4 +1,5 @@
-; Allocate and initialize new sprite records.
+; GAME.C locator searches, EGS and wallswitchcheck.
+; The update scans all slots and adds a second distance-based lookup.
 bits 32
 org START_ADDRESS
 
@@ -25,8 +26,8 @@ loc_0030:
 loc_0035:
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment: lea edx, [edx]
     push ebx
     push ecx
     push esi
@@ -79,8 +80,8 @@ loc_00af:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x54, 0x22, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x54, 0x22, 0x00    ; alignment: lea edx, [edx]
     push esi
     push edi
     push ebp
@@ -237,9 +238,9 @@ loc_0319:
     pop edi
     pop esi
     ret 0x24
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
-    db 0x8b, 0xdb    ; mov ebx, ebx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment: lea edx, [edx]
+    db 0x8b, 0xdb    ; alignment: mov ebx, ebx
     cwde
     imul eax, eax, 0x2c
     mov ax, word [eax + 0x2522c2]
@@ -318,7 +319,7 @@ loc_0026:
     je short loc_0045
 loc_0035:
     cwde
-    db 0x66, 0x8b, 0x04, 0x45, 0xa4, 0xf7, 0x1a, 0x00    ; mov ax, word [eax*2 + 0x1af7a4]
+    mov ax, word [nosplit eax*2 + 0x1af7a4]
     jmp short loc_000a
 loc_0040:
     mov eax, 0xffffffff
@@ -326,8 +327,8 @@ loc_0045:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xd2    ; mov edx, edx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8b, 0xd2    ; alignment: mov edx, edx
     push esi
     push edi
     push ebp
@@ -484,9 +485,9 @@ loc_02a9:
     pop edi
     pop esi
     ret 0x24
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
-    db 0x8b, 0xdb    ; mov ebx, ebx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment: lea edx, [edx]
+    db 0x8b, 0xdb    ; alignment: mov ebx, ebx
     cwde
     imul eax, eax, 0x2c
     mov ax, word [eax + 0x1c0bb2]

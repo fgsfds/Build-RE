@@ -319,6 +319,19 @@ release independently.
   follow the same Build pragma conventions as the existing multiplies.
   All 35 retained helper sites count as 212 bytes of inline assembly
   per release.
+  [create.c](../src/game/create.c) adapts `LocateTheLocator`, `EGS`
+  and `wallswitchcheck` from the same Enhanced Duke source. Retail
+  follows the status 7 list. The update scans the entire sprite array
+  for the first palette-zero locator and adds a nearest-marker lookup
+  for palettes 1 and 2. Its only caller passes -1 as the source.
+  The lookup computes the flat address one record before the sprite
+  array, narrows each distance to a signed word and compares the final
+  minimum to 20,001 despite initializing it to 200,001. With no match,
+  the unassigned local returns the low word of the incoming EDI on
+  this Watcom build. That outcome is compiler-specific.
+  Allocation retains the special size for tile 17 and the different
+  player dimensions in each release. The script can replace tile 17's
+  initial strength. The map bit uses the sector from the new sprite.
 - [overhead.c](../src/game/overhead.c) adapts `palto` and `drawoverheadmap`
   from Duke 1.3D's GPL-2.0-or-later `src/game/menues.c` (Git blob
   `1425724abe3f3ca400f97361d6b6c0c37e571876`). The two bodies also

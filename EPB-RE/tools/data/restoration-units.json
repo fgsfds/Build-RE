@@ -2575,6 +2575,170 @@
     }
   },
   {
+    "source": "game/create",
+    "name": "create",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_sprite_creation",
+        "address": 102176,
+        "section": 1,
+        "bindings": {
+          "_headspritestat": [
+            3,
+            2380994
+          ],
+          "_sprite": [
+            3,
+            1837988
+          ],
+          "_nextspritestat": [
+            3,
+            1767332
+          ],
+          "insertsprite_": [
+            1,
+            371176
+          ],
+          "_sprite_limit": [
+            3,
+            680
+          ],
+          "gameexit_": [
+            1,
+            24624
+          ],
+          "_hittype": [
+            3,
+            322008
+          ],
+          "_actorscrptr": [
+            3,
+            700824
+          ],
+          "_show2dsector": [
+            3,
+            1709988
+          ],
+          "_show2dsprite": [
+            3,
+            1800100
+          ],
+          "LocateTheLocator_": [
+            1,
+            36640
+          ],
+          "EGS_": [
+            1,
+            36720
+          ],
+          "wallswitchcheck_": [
+            1,
+            37344
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            72
+          ],
+          [
+            80,
+            613
+          ],
+          [
+            704,
+            160
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "source": "game/create",
+    "name": "createu",
+    "flags": "/4r /s /ot /or /bt=dos /dGAME_UPDATE",
+    "targets": {
+      "update": {
+        "source": "game_sprite_creation",
+        "address": 102928,
+        "section": 1,
+        "bindings": {
+          "_sprite": [
+            3,
+            2433716
+          ],
+          "ldist_": [
+            1,
+            264784
+          ],
+          "insertsprite_": [
+            1,
+            360104
+          ],
+          "_sprite_limit": [
+            3,
+            676
+          ],
+          "gameexit_": [
+            1,
+            24560
+          ],
+          "_hittype": [
+            3,
+            569528
+          ],
+          "_actorscrptr": [
+            3,
+            959480
+          ],
+          "_show2dsector": [
+            3,
+            2305716
+          ],
+          "_show2dsprite": [
+            3,
+            2395828
+          ],
+          "LocateTheLocator_": [
+            1,
+            37392
+          ],
+          "nearest_locator_": [
+            1,
+            37456
+          ],
+          "EGS_": [
+            1,
+            37584
+          ],
+          "wallswitchcheck_": [
+            1,
+            38208
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            55
+          ],
+          [
+            64,
+            118
+          ],
+          [
+            192,
+            613
+          ],
+          [
+            816,
+            160
+          ]
+        ]
+      }
+    }
+  },
+  {
     "source": "game/frame",
     "name": "frame",
     "flags": "/4r /s /ot /or /bt=dos",
