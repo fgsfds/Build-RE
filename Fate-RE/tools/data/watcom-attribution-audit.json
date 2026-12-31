@@ -749,12 +749,12 @@
     {
       "source": "src/runtime/audio_driver_init.c",
       "evidence": "tools/data/watcom-driver-init-transfer.json",
-      "sha256": "9f72a61ec9fa76cb8032c8e31cc5c3a8c3e61b907958d9619ec5d1fbe3206afb"
+      "sha256": "0ec63426b0759b976eecdad3c4c8640dd21a9bb0acd71934617cdf5dcae6ffeb"
     },
     {
       "source": "src/runtime/audio_driver_image.c",
       "evidence": "tools/data/watcom-driver-image-transfer.json",
-      "sha256": "286f8cce260ebdb512a98900f60359fe3341666488ed5bcae512a55c26d7413a"
+      "sha256": "79b3e7a7e5d6967977c6dd89b0a90024d38f365d3e06d2bc70a0219ff4264409"
     },
     {
       "source": "src/engine/initialize_video_scanline.c",

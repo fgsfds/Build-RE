@@ -444,25 +444,25 @@
       "kind": "HMI status messages",
       "object": "hmidata.obj",
       "bytes": 562,
-      "object_sha256": "7172d5f648b4b643b3591219749a92825c7ac2b61a0a69ae61fc5c4dee66f1bb",
+      "object_sha256": "2b671ca93a3e819860d35b15f624fc3af56c816c32d0612ca01f64ac9fedd9c5",
       "payload_sha256": "495659d93c278f46a1f26ba09b7ac4a148cacdedcff212378b171a4bcb644891",
       "raw_offset": "0x9d24c",
       "ds_offset": "0x1c4c",
       "le_targets": 0,
       "object_segment": "CONST",
-      "object_content_sha256": "05890e3093aa34c7df28e06df7e22294be83698fa366445c77b3e9c41c3ca438"
+      "object_content_sha256": "92bbd93c9356a6c428603b9bb55c866393c93132ec2e573f5140ad4947291872"
     },
     {
       "kind": "HMI driver, timer and detector state",
       "object": "hmidata.obj",
       "bytes": 1384,
-      "object_sha256": "7172d5f648b4b643b3591219749a92825c7ac2b61a0a69ae61fc5c4dee66f1bb",
+      "object_sha256": "2b671ca93a3e819860d35b15f624fc3af56c816c32d0612ca01f64ac9fedd9c5",
       "payload_sha256": "4da0facbde00f3a79ac36772371f6323ddee0f9092b01255a71e414d7cfe3398",
       "raw_offset": "0xb1b34",
       "ds_offset": "0x16534",
       "le_targets": 29,
       "object_segment": "_DATA",
-      "object_content_sha256": "05890e3093aa34c7df28e06df7e22294be83698fa366445c77b3e9c41c3ca438"
+      "object_content_sha256": "92bbd93c9356a6c428603b9bb55c866393c93132ec2e573f5140ad4947291872"
     },
     {
       "kind": "audio driver exchange",

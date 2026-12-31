@@ -52,10 +52,18 @@ typedef union {
     } address;
 } DriverAddress;
 
+/* read_driver_command_table copies 0x6a bytes and installs the four
+   selectors at 0x44, 0x4c, 0x54 and 0x5c. The split of the unused prefix
+   is inferred from WCC's initialized DATA records. Its meaning is unknown. */
 typedef struct {
-    unsigned char reserved[0x3d];
+    unsigned char reserved[0x20];
+    unsigned long reserved20, reserved24, reserved28, reserved2c;
+    unsigned long reserved30, reserved34, reserved38;
+    unsigned char reserved3c;
     unsigned char flags;
-    unsigned char reserved3e[0x64 - 0x3e];
+    unsigned short reserved3e;
+    DriverAddress table0, table1, table2, table3;
+    unsigned long reserved60;
     unsigned long driver_record;
     unsigned short tail;
 } DriverCommands;

@@ -7,6 +7,7 @@ import re
 import sys
 
 import check_pcm
+from check_data_order import data_fixups, differences
 import check_runtime_startup
 from check_library import CLIB105, LEGACY, batch_scopes, compare_archive
 from check_storage import data_scopes, signature
@@ -16,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools'))
 import hmi_bridges
 import hmi_hardware
 from le_fixups import read_le_fixups
+from match_objects import read_object
 
 
 # Physical library order. CODE bytes, publics, absolute fields, relative fields, demo address.
@@ -48,7 +50,7 @@ CRT = ('dosret', 'strcpy', 'set386', 'fmemcpy', 'memcpy', 'strcat', 'open', 'rea
        'exit', 'initfile', 'ioexit', 'xmsg', 'allocfp', 'fclose', 'enterdb', 'gtpid', 'flush',
        'ftell', 'remove', 'qwrit', 'tell', 'unlnk')
 IMAGES = {
-    LEGACY: (10832, 12, 1371, '81887461d18fb13a9c49512ec38b4c153ad938cadaf542044fb98f320faf72c4'),
+    LEGACY: (10832, 12, 1371, '912a534bfede98a7ee619736356568a046d82ac0299554e5e9547a0c0848d40b'),
     CLIB105: (11392, 12, 1372, '5cb2f184f2e966a439f2236d8290ddb660a9bd20904a38abe784bbde5171cc9d'),
 }
 
@@ -226,6 +228,26 @@ def placements(stage, rekit, image, scopes, strings, demo=False):
     return result, calls, support
 
 
+def check_driver_order(stage, rekit, reference, image, legacy):
+    """Verify the driver callbacks and message pointers in WLINK encounter order."""
+    blob = (stage / 'hmidata.obj').read_bytes()
+    sections, _ = read_object(blob)
+    fields = list(data_fixups(blob, sections))
+    offsets = list(range(1232, 1328, 4)) + list(range(1360, 1380, 4))
+    require([f.offset for _, f, _ in fields] == offsets and
+            all(sections[f.segment]['name'] == '_DATA' and not f.relative and
+                f.location == 9 and f.width == 4 for _, f, _ in fields), 'Wrong HMI DATA operands')
+    # The second block combines the last ten message pointers and five services.
+    first, second = fields[0][2], fields[-1][2]
+    require(first < second and [n for _, _, n in fields] == [first] * 14 + [second] * 15,
+            'Unexpected HMI DATA record boundaries')
+    _, native, original = DATA['hmidata']
+    for path, base, reverse in ((reference, original, True), (image, native, legacy)):
+        positions = {base + f.offset: (base, n, i) for i, f, n in fields}
+        require(not differences(report(rekit, 'relocs', path), positions, reverse),
+                'Changed HMI loader record order')
+
+
 def verify(stage, rekit, reference, controls=None, *, crt=None, startup_control=None):
     demo = reference.read_bytes()
     require(sha256(demo).hexdigest() == DEMO, 'Unknown demo')
@@ -241,6 +263,7 @@ def verify(stage, rekit, reference, controls=None, *, crt=None, startup_control=
     if key == LEGACY:
         require(demo[:header] == image.read_bytes()[:header], 'DOS stub or alignment changed')
     scopes, strings = check_objects(stage, rekit, controls)
+    check_driver_order(stage, rekit, reference, image, key == LEGACY)
     linked, calls, support = placements(stage, rekit, image, scopes, strings)
     original, targets, _ = placements(stage, rekit, reference, scopes, strings, demo=True)
     require(calls == targets, 'HMI audio or timer call sites changed')

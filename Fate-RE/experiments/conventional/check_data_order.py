@@ -32,6 +32,21 @@ MENUS = ('menudefs', 'capmain', 'cfgmenu', 'dlgstate')
 DIALOGS = ('joined', 'demo', 'help', 'mcap', 'mset', 'diff', 'audio', 'limits')
 
 
+def data_fixups(blob, sections):
+    """Associate every DATA pointer with the LEDATA record holding its four bytes."""
+    blocks = []
+    for row in records(blob):
+        if row[0] in (0xa0, 0xa1):
+            reader = Reader(row[3:-1])
+            index = reader.index()
+            start = reader.number(4 if row[0] == 0xa1 else 2)
+            if sections[index]['name'] == '_DATA':
+                blocks.append((start, start + len(reader.data) - reader.pos))
+    for ordinal, fix in enumerate(read_fixups(blob, allow_unfixed_lidata=True)):
+        part, = [i for i, (lo, hi) in enumerate(blocks) if lo <= fix.offset <= hi - 4]
+        yield ordinal, fix, part
+
+
 def contributions(stage, names):
     """Concatenate like segments without erasing the input LEDATA boundaries."""
     data = {'_DATA': bytearray(), 'CONST': bytearray()}
@@ -46,19 +61,10 @@ def contributions(stage, names):
                 section = sections[index]['name']
                 output.append((section, len(data[section]) + offset, name))
 
-        blocks = []
-        for row in records(blob):
-            if row[0] in (0xa0, 0xa1):
-                reader = Reader(row[3:-1])
-                index = reader.index()
-                start = reader.number(4 if row[0] == 0xa1 else 2)
-                if sections[index]['name'] == '_DATA':
-                    blocks.append((start, start + len(reader.data) - reader.pos))
-        for ordinal, fix in enumerate(read_fixups(blob, allow_unfixed_lidata=True)):
+        for ordinal, fix, part in data_fixups(blob, sections):
             require(sections[fix.segment]['name'] == '_DATA' and not fix.relative and
                     fix.location == 9 and fix.width == 4 and fix.target[0] == 2,
                     f'Unexpected {unit} data operand')
-            part, = [i for i, (lo, hi) in enumerate(blocks) if lo <= fix.offset <= hi - 4]
             operands.append((len(data['_DATA']) + fix.offset, fix.frame,
                              externals[fix.target[1]], fix.displacement))
             order[unit, fix.offset] = part, ordinal

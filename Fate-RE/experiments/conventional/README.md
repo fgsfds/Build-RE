@@ -2556,10 +2556,18 @@ Twelve lock and detector references identify the 250-byte zero-filled
 block at six public offsets. The direct driver objects supply 22
 more references. Both checks retain the individual sites and providers.
 
+The [driver command table](../../src/runtime/hmidrv.h) is 106 bytes.
+The [reader](../../src/runtime/audio_driver_commands.asm) copies the
+table and sets the selector in each of four eight-byte addresses.
+WCC emits 14 message pointers in one LEDATA record. The next record
+holds ten more messages and all five service pointers. The checker
+compares their order with the demo after accounting for WLINK's page
+blocks. All 24 messages still form one indexed array.
+
 | WLINK and runtime | LE records | Unique sites | Repeat executable SHA-256 |
 | --- | ---: | ---: | --- |
 | 10.5 | 1,372 | 1,370 | `5cb2f184f2e966a439f2236d8290ddb660a9bd20904a38abe784bbde5171cc9d` |
-| 10.0 and 10.0a | 1,371 | 1,369 | `81887461d18fb13a9c49512ec38b4c153ad938cadaf542044fb98f320faf72c4` |
+| 10.0 and 10.0a | 1,371 | 1,369 | `912a534bfede98a7ee619736356568a046d82ac0299554e5e9547a0c0848d40b` |
 
 Each link selects 54 CRT members and [environment setup](#source-built-dos-startup).
 Two relocations cross page boundaries. Repeat builds reproduced the loose
