@@ -1,8 +1,17 @@
-; Sector update and transition routines.
+; GAMEDEF.C parsecommand, first fragment.
+; PART=0 is the original fragment. PART=1 rejoins the compiler's table,
+; both halves of parsecommand and the adjacent passone entry.
 bits 32
 org START_ADDRESS
 
-    db 0x8d, 0x44, 0x20, 0x00    ; lea eax, [eax]
+%ifndef PART
+%define PART 0
+%endif
+%if PART = 1
+%include "game_sector_dispatch_table.asm"
+%endif
+
+    db 0x8d, 0x44, 0x20, 0x00    ; alignment: lea eax, [eax]
 loc_0004:
     push ebx
     push ecx
@@ -802,3 +811,14 @@ loc_093c:
     pop ecx
     pop ebx
     ret
+
+%if PART = 1
+; The next fragment numbers its link addresses from one again.
+%assign slot 1
+%rep 61
+    %undef LINK_ADDRESS_%[slot]
+    %xdefine LINK_ADDRESS_%[slot] PARSER_TAIL_%[slot]
+    %assign slot slot+1
+%endrep
+%include "game_sector_interactions.asm"
+%endif

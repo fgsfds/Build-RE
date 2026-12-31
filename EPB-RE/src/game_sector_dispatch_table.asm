@@ -1,4 +1,4 @@
-; Tile event dispatch entries in LE object 1.
+; GAMEDEF.C parsecommand dispatch entries (-1, then 0 through 117) in LE object 1.
 bits 32
 
 %define finish_case 0x29829

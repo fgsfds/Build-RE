@@ -112,7 +112,7 @@ For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu spawn render renderu gamedef player playeru overlays overlayu premap premapu prelevel prelevu entry entryu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu spawn render renderu gamedef tokens parser player playeru overlays overlayu premap premapu prelevel prelevu entry entryu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_weapons.py --dependencies work/analysis-deps --build work/actprobe
@@ -124,6 +124,7 @@ python -B tools/check_create.py --dependencies work/analysis-deps --build work/a
 python -B tools/check_spawn.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_render.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_gamedef.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_parser.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_player.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_overlays.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_premap.py --dependencies work/analysis-deps --build work/actprobe
@@ -246,12 +247,30 @@ with slot 4095, the projectile owner exception, water and terminal
 speeds, negative gravity division and landings. The
 [boundary test](../tools/tests/test_gamedef.py) checks 63 retail
 and 43 update callers, eight outgoing calls and 28 ordered loader
-sites per version. Seven calls from the remaining parser still reach
-the two token helpers. Each 1,159-byte object has 1,130 C bytes, six
+sites per version. The token readers call the two classification
+helpers seven times. Each 1,159-byte object has 1,130 C bytes, six
 retained `klabs` bytes and 23 alignment bytes. Nine further alignment
 bytes precede the next function. Excluding the two sets of alignment
 reduces the instruction denominator by 32 bytes per release. The ten
 initial zero bytes were already excluded.
+
+The [first-pass check](../tools/check_parser.py) runs 165 synthetic
+calls per release. It exercises all 118 command slots and the failed
+lookup case, nested commands, branch offsets, duplicate definitions,
+include state, diagnostic arguments, filename limits and quote writes.
+File and console calls use test doubles. Synthetic keyword pointers
+make the four uninitialized slots testable. This does not demonstrate
+that a shipped script can reach them. The
+[boundary test](../tools/tests/test_parser.py) checks the actual string
+and pointer tables separately. It reassembles the previous cuts through
+the parser, pins 718 ordered loader sites and checks every direct call
+in the two units plus the external call to `passone`.
+
+The two compiler objects contain 7,478 C instruction bytes per release.
+Exclude the existing 476-byte dispatch table and 24 bytes of internal
+alignment. The two bytes after `transnum` and four after `passone` are
+also alignment. These corrections reduce the code denominator by 30
+bytes per release.
 
 The [palette and map check](../tools/check_overhead.py) runs both
 functions directly and from `displayrest`. It supplies simulated VGA

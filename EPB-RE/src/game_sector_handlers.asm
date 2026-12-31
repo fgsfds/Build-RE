@@ -1,6 +1,7 @@
 ; GAMEDEF.C helpers and the following script parser.
 ; PART=0 assembles the original block. PART=1 selects its leading
-; zeros, PART=2 the five helpers and PART=3 the remaining parser.
+; zeros, PART=2 the five helpers and PART=3 all four token readers with
+; their surrounding padding. PART=4,5,6 split out those three pieces.
 bits 32
 org START_ADDRESS
 
@@ -391,14 +392,16 @@ loc_0488:
     pop ebx
     ret
 %endif
-%if PART = 0 || PART = 3
-%if PART = 3
-; Seven calls below still target the two helpers in the previous span.
+%if PART = 0 || PART = 3 || PART = 4
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment: lea edx, [edx]
+%endif
+%if PART = 0 || PART = 3 || PART = 5
+%if PART = 3 || PART = 5
+; Calls into PART=2.
 loc_005a equ ISPECIAL
 loc_008a equ ISALTOK
 %endif
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; alignment: lea edx, [edx]
     push ebx
     push ecx
     push edx
@@ -451,7 +454,7 @@ loc_0521:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x44, 0x20, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x44, 0x20, 0x00    ; alignment: lea eax, [eax]
     push ebx
     push edx
     mov edx, dword [LINK_ADDRESS_20]
@@ -509,7 +512,7 @@ loc_0596:
     pop edx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
     push ebx
     push ecx
     push edx
@@ -670,7 +673,7 @@ loc_07a3:
     pop ecx
     pop ebx
     ret
-    nop
+    db 0x90    ; alignment: nop
     push ebx
     push ecx
     push edx
@@ -811,5 +814,7 @@ loc_0962:
     pop ecx
     pop ebx
     ret
-    db 0x8b, 0xc0    ; mov eax, eax
+%endif
+%if PART = 0 || PART = 3 || PART = 6
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
 %endif

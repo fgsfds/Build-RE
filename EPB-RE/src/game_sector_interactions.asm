@@ -1,6 +1,14 @@
-; Player interactions with sector and sprite state.
+; GAMEDEF.C parsecommand, second fragment, passone and the next helper.
+; PART=0 is the original fragment. PART=1 is included by the preceding
+; parser fragment. PART=2 keeps the following helper separate.
 bits 32
+%ifndef PART
+%define PART 0
+%endif
+%if PART != 1
 org START_ADDRESS
+%endif
+%if PART = 0 || PART = 1
 
     cmp dword [LINK_ADDRESS_1], 0
     jne short loc_0012
@@ -592,7 +600,7 @@ loc_06f7:
     mov edx, dword [LINK_ADDRESS_4]
     lea eax, [edx + 4]
     mov dword [LINK_ADDRESS_4], eax
-loc_0705:
+tail_0705:
     call LINK_ADDRESS_17
     mov ebx, eax
     cmp eax, 0x14
@@ -603,9 +611,9 @@ loc_0716:
     call LINK_ADDRESS_28
 loc_071b:
     cmp ebx, 0x14
-    je short loc_0705
+    je short tail_0705
     cmp ebx, 0x27
-    je short loc_0705
+    je short tail_0705
     call LINK_ADDRESS_28
     mov eax, dword [LINK_ADDRESS_4]
     mov dword [edx], eax
@@ -1251,8 +1259,8 @@ loc_0ebe:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment: lea edx, [edx]
     push edx
 loc_0ed6:
     call LINK_ADDRESS_28
@@ -1270,7 +1278,9 @@ loc_0ed6:
 loc_0eff:
     pop edx
     ret
-    db 0x8d, 0x44, 0x20, 0x00    ; lea eax, [eax]
+%endif
+%if PART = 0 || PART = 2
+    db 0x8d, 0x44, 0x20, 0x00    ; alignment: lea eax, [eax]
     push ebx
     push ecx
     push edx
@@ -1337,3 +1347,4 @@ loc_0f96:
     ret
     db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
     db 0x8d, 0x52, 0x00    ; lea edx, [edx]
+%endif

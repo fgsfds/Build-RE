@@ -364,6 +364,17 @@ release independently.
   gravity and uses 256 units of clearance. The older sound-slot names
   `sprite_action_a` and `sprite_action_b` resolve to `makeitfall` and
   `getglobalz` respectively.
+- [tokens.c](../src/game/tokens.c) and [parser.c](../src/game/parser.c)
+  adapt the non-EDuke paths of the Enhanced Duke `GAMEDEF.C`
+  (GPL-2.0-or-later, SHA-256
+  `0448c4284b32915195dcf293fcf5593252dc99beedb3a9e43466fd816791f17e`).
+  EPB supplies the token table, diagnostics, command numbers and settings.
+  Both images scan 118 slots. Entry 113 contains five joined words and
+  the final four pointers start at zero. `transword` compares the address
+  of its temporary buffer to a separate `incfscore` literal. The comparison
+  cannot succeed with these bindings. The restored parser preserves the
+  original filename terminator in the level-name table, the extra write
+  after a full quote and the signed interpretation of diagnostic lines.
 - [overhead.c](../src/game/overhead.c) adapts `palto` and `drawoverheadmap`
   from Duke 1.3D's GPL-2.0-or-later `src/game/menues.c` (Git blob
   `1425724abe3f3ca400f97361d6b6c0c37e571876`). The two bodies also

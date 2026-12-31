@@ -4007,6 +4007,1024 @@
     }
   },
   {
+    "source": "game/tokens",
+    "name": "tokens",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_sector_handlers",
+        "address": 227648,
+        "section": 1,
+        "bindings": {
+          "ispecial_": [
+            1,
+            161024
+          ],
+          "isaltok_": [
+            1,
+            161072
+          ],
+          "strcmp_": [
+            1,
+            604112
+          ],
+          "printf_": [
+            1,
+            599940
+          ],
+          "atol_": [
+            1,
+            600708
+          ],
+          "__IsTable": [
+            3,
+            31292
+          ],
+          "_line_number": [
+            3,
+            245460
+          ],
+          "_textptr": [
+            3,
+            946164
+          ],
+          "_labelcnt": [
+            3,
+            946096
+          ],
+          "_label": [
+            3,
+            946156
+          ],
+          "_tempbuf": [
+            3,
+            770208
+          ],
+          "_keyw": [
+            3,
+            35056
+          ],
+          "_scriptptr": [
+            3,
+            946160
+          ],
+          "_incfscore_word": [
+            3,
+            6780
+          ],
+          "_open_brace_error": [
+            3,
+            6792
+          ],
+          "_close_brace_error": [
+            3,
+            6856
+          ],
+          "_line_comment_error": [
+            3,
+            6920
+          ],
+          "_block_open_error": [
+            3,
+            6980
+          ],
+          "_block_close_error": [
+            3,
+            7040
+          ],
+          "_keyword_error": [
+            3,
+            7100
+          ],
+          "_error": [
+            3,
+            956471
+          ],
+          "_reserved_error": [
+            3,
+            7156
+          ],
+          "_labelcode": [
+            3,
+            939792
+          ],
+          "_parameter_error": [
+            3,
+            7204
+          ],
+          "getlabel_": [
+            1,
+            162112
+          ],
+          "keyword_": [
+            1,
+            162256
+          ],
+          "transword_": [
+            1,
+            162384
+          ],
+          "transnum_": [
+            1,
+            162896
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            140
+          ],
+          [
+            144,
+            122
+          ],
+          [
+            272,
+            511
+          ],
+          [
+            784,
+            446
+          ]
+        ]
+      },
+      "update": {
+        "source": "game_sector_handlers",
+        "address": 216752,
+        "section": 1,
+        "bindings": {
+          "ispecial_": [
+            1,
+            150128
+          ],
+          "isaltok_": [
+            1,
+            150176
+          ],
+          "strcmp_": [
+            1,
+            593024
+          ],
+          "printf_": [
+            1,
+            588868
+          ],
+          "atol_": [
+            1,
+            589800
+          ],
+          "__IsTable": [
+            3,
+            31328
+          ],
+          "_line_number": [
+            3,
+            444148
+          ],
+          "_textptr": [
+            3,
+            1194484
+          ],
+          "_labelcnt": [
+            3,
+            1194416
+          ],
+          "_label": [
+            3,
+            1194476
+          ],
+          "_tempbuf": [
+            3,
+            1018048
+          ],
+          "_keyw": [
+            3,
+            35140
+          ],
+          "_scriptptr": [
+            3,
+            1194480
+          ],
+          "_incfscore_word": [
+            3,
+            6796
+          ],
+          "_open_brace_error": [
+            3,
+            6808
+          ],
+          "_close_brace_error": [
+            3,
+            6872
+          ],
+          "_line_comment_error": [
+            3,
+            6936
+          ],
+          "_block_open_error": [
+            3,
+            6996
+          ],
+          "_block_close_error": [
+            3,
+            7056
+          ],
+          "_keyword_error": [
+            3,
+            7116
+          ],
+          "_error": [
+            3,
+            1204791
+          ],
+          "_reserved_error": [
+            3,
+            7172
+          ],
+          "_labelcode": [
+            3,
+            1188112
+          ],
+          "_parameter_error": [
+            3,
+            7220
+          ],
+          "getlabel_": [
+            1,
+            151216
+          ],
+          "keyword_": [
+            1,
+            151360
+          ],
+          "transword_": [
+            1,
+            151488
+          ],
+          "transnum_": [
+            1,
+            152000
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            140
+          ],
+          [
+            144,
+            122
+          ],
+          [
+            272,
+            511
+          ],
+          [
+            784,
+            446
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "source": "game/parser",
+    "name": "parser",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_sector_transitions",
+        "address": 228880,
+        "section": 1,
+        "bindings": {
+          "@segment:_TEXT": [
+            1,
+            163344
+          ],
+          "transword_": [
+            1,
+            162384
+          ],
+          "printf_": [
+            1,
+            599940
+          ],
+          "getlabel_": [
+            1,
+            162112
+          ],
+          "strcmp_": [
+            1,
+            604112
+          ],
+          "transnum_": [
+            1,
+            162896
+          ],
+          "keyword_": [
+            1,
+            162256
+          ],
+          "isaltok_": [
+            1,
+            161072
+          ],
+          "kopen4load_": [
+            1,
+            436270
+          ],
+          "kfilelength_": [
+            1,
+            436964
+          ],
+          "kread_": [
+            1,
+            436576
+          ],
+          "kclose_": [
+            1,
+            437029
+          ],
+          "parsecommand_": [
+            1,
+            163824
+          ],
+          "toupper_": [
+            1,
+            599757
+          ],
+          "puts_": [
+            1,
+            600643
+          ],
+          "_error": [
+            3,
+            956471
+          ],
+          "_textptr": [
+            3,
+            946164
+          ],
+          "_scriptptr": [
+            3,
+            946160
+          ],
+          "_line_number": [
+            3,
+            245460
+          ],
+          "_labelcnt": [
+            3,
+            946096
+          ],
+          "_label": [
+            3,
+            946156
+          ],
+          "_unterminated_comment": [
+            3,
+            7252
+          ],
+          "_parsing_actor": [
+            3,
+            946152
+          ],
+          "_parsing_state": [
+            3,
+            245462
+          ],
+          "_labelcode": [
+            3,
+            939792
+          ],
+          "_keyw": [
+            3,
+            35056
+          ],
+          "_state_reserved": [
+            3,
+            7296
+          ],
+          "_state_unknown": [
+            3,
+            7344
+          ],
+          "_ends_unknown": [
+            3,
+            7384
+          ],
+          "_brace_depth": [
+            3,
+            245456
+          ],
+          "_ends_open": [
+            3,
+            7432
+          ],
+          "_ends_close": [
+            3,
+            7492
+          ],
+          "_define_reserved": [
+            3,
+            7552
+          ],
+          "_warning": [
+            3,
+            956470
+          ],
+          "_duplicate_define": [
+            3,
+            7600
+          ],
+          "_move_reserved": [
+            3,
+            7656
+          ],
+          "_duplicate_move": [
+            3,
+            7704
+          ],
+          "_gc": [
+            3,
+            946256
+          ],
+          "_running_speed": [
+            3,
+            36188
+          ],
+          "_music_fn": [
+            3,
+            939220
+          ],
+          "_env_music_fn": [
+            3,
+            946100
+          ],
+          "_tempbuf": [
+            3,
+            770208
+          ],
+          "_loadfromgrouponly": [
+            3,
+            956467
+          ],
+          "_include_missing": [
+            3,
+            7756
+          ],
+          "_include_notice": [
+            3,
+            7796
+          ],
+          "_checking_ifelse": [
+            3,
+            245463
+          ],
+          "_last_used_text": [
+            3,
+            244960
+          ],
+          "_last_used_size": [
+            3,
+            244976
+          ],
+          "_total_lines": [
+            3,
+            245458
+          ],
+          "_ai_reserved": [
+            3,
+            7816
+          ],
+          "_duplicate_ai": [
+            3,
+            7864
+          ],
+          "_action_reserved": [
+            3,
+            7912
+          ],
+          "_duplicate_action": [
+            3,
+            7960
+          ],
+          "_actor_in_state": [
+            3,
+            8012
+          ],
+          "_actor_in_actor": [
+            3,
+            8060
+          ],
+          "_actorscrptr": [
+            3,
+            700824
+          ],
+          "_user_in_state": [
+            3,
+            8108
+          ],
+          "_user_in_actor": [
+            3,
+            8160
+          ],
+          "_actortype": [
+            3,
+            612824
+          ],
+          "_else_without_if": [
+            3,
+            8212
+          ],
+          "_excess_close": [
+            3,
+            8260
+          ],
+          "_betaname": [
+            3,
+            312928
+          ],
+          "_volume_names": [
+            3,
+            934860
+          ],
+          "_volume_length": [
+            3,
+            8304
+          ],
+          "_skill_names": [
+            3,
+            953556
+          ],
+          "_skill_length": [
+            3,
+            8372
+          ],
+          "_level_file_names": [
+            3,
+            313008
+          ],
+          "_level_file_length": [
+            3,
+            8440
+          ],
+          "_level_names": [
+            3,
+            936820
+          ],
+          "_partime": [
+            3,
+            321000
+          ],
+          "_designertime": [
+            3,
+            318768
+          ],
+          "_level_name_length": [
+            3,
+            8512
+          ],
+          "_quote_count": [
+            3,
+            8580
+          ],
+          "_fta_quotes": [
+            3,
+            757344
+          ],
+          "_quote_length": [
+            3,
+            8644
+          ],
+          "_sound_count": [
+            3,
+            8704
+          ],
+          "_sounds": [
+            3,
+            939796
+          ],
+          "_sound_length": [
+            3,
+            8752
+          ],
+          "_soundps": [
+            3,
+            935912
+          ],
+          "_soundpe": [
+            3,
+            935012
+          ],
+          "_soundpr": [
+            3,
+            947202
+          ],
+          "_soundm": [
+            3,
+            946752
+          ],
+          "_soundvo": [
+            3,
+            938272
+          ],
+          "_enda_unknown": [
+            3,
+            8820
+          ],
+          "_enda_open": [
+            3,
+            8880
+          ],
+          "_too_many_errors": [
+            3,
+            8940
+          ],
+          "passone_": [
+            1,
+            170048
+          ]
+        },
+        "instruction_ranges": [
+          [
+            480,
+            6215
+          ],
+          [
+            6704,
+            44
+          ]
+        ]
+      },
+      "update": {
+        "source": "game_sector_transitions",
+        "address": 217984,
+        "section": 1,
+        "bindings": {
+          "@segment:_TEXT": [
+            1,
+            152448
+          ],
+          "transword_": [
+            1,
+            151488
+          ],
+          "printf_": [
+            1,
+            588868
+          ],
+          "getlabel_": [
+            1,
+            151216
+          ],
+          "strcmp_": [
+            1,
+            593024
+          ],
+          "transnum_": [
+            1,
+            152000
+          ],
+          "keyword_": [
+            1,
+            151360
+          ],
+          "isaltok_": [
+            1,
+            150176
+          ],
+          "kopen4load_": [
+            1,
+            425198
+          ],
+          "kfilelength_": [
+            1,
+            425892
+          ],
+          "kread_": [
+            1,
+            425504
+          ],
+          "kclose_": [
+            1,
+            425957
+          ],
+          "parsecommand_": [
+            1,
+            152928
+          ],
+          "toupper_": [
+            1,
+            588685
+          ],
+          "puts_": [
+            1,
+            589735
+          ],
+          "_error": [
+            3,
+            1204791
+          ],
+          "_textptr": [
+            3,
+            1194484
+          ],
+          "_scriptptr": [
+            3,
+            1194480
+          ],
+          "_line_number": [
+            3,
+            444148
+          ],
+          "_labelcnt": [
+            3,
+            1194416
+          ],
+          "_label": [
+            3,
+            1194476
+          ],
+          "_unterminated_comment": [
+            3,
+            7268
+          ],
+          "_parsing_actor": [
+            3,
+            1194472
+          ],
+          "_parsing_state": [
+            3,
+            444150
+          ],
+          "_labelcode": [
+            3,
+            1188112
+          ],
+          "_keyw": [
+            3,
+            35140
+          ],
+          "_state_reserved": [
+            3,
+            7312
+          ],
+          "_state_unknown": [
+            3,
+            7360
+          ],
+          "_ends_unknown": [
+            3,
+            7400
+          ],
+          "_brace_depth": [
+            3,
+            444146
+          ],
+          "_ends_open": [
+            3,
+            7448
+          ],
+          "_ends_close": [
+            3,
+            7508
+          ],
+          "_define_reserved": [
+            3,
+            7568
+          ],
+          "_warning": [
+            3,
+            1204790
+          ],
+          "_duplicate_define": [
+            3,
+            7616
+          ],
+          "_move_reserved": [
+            3,
+            7672
+          ],
+          "_duplicate_move": [
+            3,
+            7720
+          ],
+          "_gc": [
+            3,
+            1194492
+          ],
+          "_running_speed": [
+            3,
+            36280
+          ],
+          "_music_fn": [
+            3,
+            1187540
+          ],
+          "_env_music_fn": [
+            3,
+            1194420
+          ],
+          "_tempbuf": [
+            3,
+            1018048
+          ],
+          "_loadfromgrouponly": [
+            3,
+            1204787
+          ],
+          "_include_missing": [
+            3,
+            7772
+          ],
+          "_include_notice": [
+            3,
+            7812
+          ],
+          "_checking_ifelse": [
+            3,
+            444151
+          ],
+          "_last_used_text": [
+            3,
+            443648
+          ],
+          "_last_used_size": [
+            3,
+            443664
+          ],
+          "_total_lines": [
+            3,
+            444144
+          ],
+          "_ai_reserved": [
+            3,
+            7832
+          ],
+          "_duplicate_ai": [
+            3,
+            7880
+          ],
+          "_action_reserved": [
+            3,
+            7928
+          ],
+          "_duplicate_action": [
+            3,
+            7976
+          ],
+          "_actor_in_state": [
+            3,
+            8028
+          ],
+          "_actor_in_actor": [
+            3,
+            8076
+          ],
+          "_actorscrptr": [
+            3,
+            959480
+          ],
+          "_user_in_state": [
+            3,
+            8124
+          ],
+          "_user_in_actor": [
+            3,
+            8176
+          ],
+          "_actortype": [
+            3,
+            860664
+          ],
+          "_else_without_if": [
+            3,
+            8228
+          ],
+          "_excess_close": [
+            3,
+            8276
+          ],
+          "_betaname": [
+            3,
+            560768
+          ],
+          "_volume_names": [
+            3,
+            1183180
+          ],
+          "_volume_length": [
+            3,
+            8320
+          ],
+          "_skill_names": [
+            3,
+            1201876
+          ],
+          "_skill_length": [
+            3,
+            8388
+          ],
+          "_level_file_names": [
+            3,
+            561024
+          ],
+          "_level_file_length": [
+            3,
+            8456
+          ],
+          "_level_names": [
+            3,
+            1183312
+          ],
+          "_partime": [
+            3,
+            566656
+          ],
+          "_designertime": [
+            3,
+            560848
+          ],
+          "_level_name_length": [
+            3,
+            8528
+          ],
+          "_quote_count": [
+            3,
+            8596
+          ],
+          "_fta_quotes": [
+            3,
+            1005184
+          ],
+          "_quote_length": [
+            3,
+            8660
+          ],
+          "_sound_count": [
+            3,
+            8720
+          ],
+          "_sounds": [
+            3,
+            1188116
+          ],
+          "_sound_length": [
+            3,
+            8768
+          ],
+          "_soundps": [
+            3,
+            1185684
+          ],
+          "_soundpe": [
+            3,
+            1184784
+          ],
+          "_soundpr": [
+            3,
+            1195522
+          ],
+          "_soundm": [
+            3,
+            1195072
+          ],
+          "_soundvo": [
+            3,
+            1186592
+          ],
+          "_enda_unknown": [
+            3,
+            8836
+          ],
+          "_enda_open": [
+            3,
+            8896
+          ],
+          "_too_many_errors": [
+            3,
+            8956
+          ],
+          "passone_": [
+            1,
+            159152
+          ]
+        },
+        "instruction_ranges": [
+          [
+            480,
+            6215
+          ],
+          [
+            6704,
+            44
+          ]
+        ]
+      }
+    }
+  },
+  {
     "source": "game/frame",
     "name": "frame",
     "flags": "/4r /s /ot /or /bt=dos",

@@ -96,15 +96,17 @@ class GameDefTests(unittest.TestCase):
                 place = unit['targets'][target]
                 symbols = place['bindings']
                 source = 'game_sector_handlers'
-                head, body, tail = sorted((r for r in parts if r['source'] == source),
-                                          key=lambda r: r['address'])
+                head, body, lead, tokens, end = sorted(
+                    (r for r in parts if r['source'] == source), key=lambda r: r['address'])
                 self.assertEqual((place['source'], place['address']), (source, base))
                 self.assertEqual(place['instruction_ranges'], ranges)
                 self.assertEqual(head['relocations'], [])
                 self.assertEqual(assemble(head), bytes(10))
                 for part, at, size, instructions in ((head, base - 10, 10, 0),
                                                      (body, base, 1159, 1136),
-                                                     (tail, base + 1159, 1241, 1232)):
+                                                     (lead, base + 1159, 9, 0),
+                                                     (tokens, base + 1168, 1230, 1219),
+                                                     (end, base + 2398, 2, 0)):
                     self.assertEqual((part['address'], part['size']), (at, size))
                     tally = assemble_audit(nasm, scratch, part['source'], part['bindings'])
                     self.assertEqual(tally['assembly'], instructions)
@@ -116,15 +118,18 @@ class GameDefTests(unittest.TestCase):
                 self.assertEqual(sha256(code).hexdigest(), code_hash)
                 serial = json.dumps([base, len(code), sites], separators=(',', ':'))
                 self.assertEqual(sha256(serial.encode('ascii')).hexdigest(), sites_hash)
-                original = dict(body['bindings'], **tail['bindings'])
+                tail = assemble(lead) + assemble(tokens) + assemble(end)
+                remainder = dict(tokens['bindings'], START_ADDRESS=hex(base + 1159), PART=3)
+                self.assertEqual(build_epb.assemble(nasm, scratch, source, remainder), tail)
+                original = dict(body['bindings'], **tokens['bindings'])
                 original.update(START_ADDRESS=hex(base - 10), PART=0)
                 self.assertEqual(build_epb.assemble(nasm, scratch, source, original),
-                                 assemble(head) + code + assemble(tail))
+                                 assemble(head) + code + tail)
                 self.assertEqual(code[76:80].hex(), '8d442000')
                 self.assertEqual(code[120:128].hex(), '8d80000000008bd2')
                 self.assertEqual(code[182:192].hex(), '8d80000000008d542200')
                 self.assertEqual(code[703], 0x90)
-                self.assertEqual(assemble(tail)[:9].hex(), '8d80000000008d5200')
+                self.assertEqual(tail[:9].hex(), '8d80000000008d5200')
 
                 self.assertEqual(sum(map(len, callers)), 43 if update else 63)
                 for name, (off, size), refs in zip(entries, ranges, callers, strict=True):
