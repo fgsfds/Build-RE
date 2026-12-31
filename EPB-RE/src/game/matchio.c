@@ -1,17 +1,9 @@
 /* EPB launcher files and menu resources. The two eight-player rosters
  * in game.dat use unaligned 32-bit fields. Preserve each individual
  * read in file order, including the swapped third and fourth values. */
-#pragma pack(push, 1)
-struct RosterEntry {
-    char name[51];
-    long values[5];
-};
-#pragma pack(pop)
+#include "roster.h"
 
-typedef char entry_size[sizeof(struct RosterEntry) == 71 ? 1 : -1];
-
-extern long game_mode, match_data[3];
-extern struct RosterEntry home_roster[8], away_roster[8];
+extern long match_data[3];
 extern long results[5];
 extern char result_file[], write_mode[], game_file[];
 

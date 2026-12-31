@@ -101,10 +101,11 @@ For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors actorsu slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors actorsu teams teamsu matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_weapons.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_teams.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_transport.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_combat.py --dependencies work/analysis-deps --build work/actprobe
 ```
@@ -136,6 +137,14 @@ messages, drawing and player changes. The
 [boundary test](../tools/tests/test_weapons.py) checks the retail jump to
 the return in `ms`, the update's local return and the two sets of loader
 records. It also verifies the slot strides and owner addresses.
+
+The [team check](../tools/check_teams.py) links the roster setup to the
+owner lookups and `moveweapons`. It tests both sprite scans, uniform and
+weapon selection, the reserved player slot and the last tag with no
+replacement. The update runs the original Watcom dword fill after the
+4,096-sprite scan. The [boundary test](../tools/tests/test_teams.py)
+checks the direct setup and reset calls, roster addresses, slot fields
+and ordered loader records.
 
 The [transporter check](../tools/check_transport.py) covers player and
 projectile transfers, multiplayer frag credit, jetpack controls, water

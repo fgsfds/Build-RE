@@ -600,6 +600,302 @@
     }
   },
   {
+    "source": "game/teams",
+    "name": "teams",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_sound_sprite_update",
+        "address": 92160,
+        "section": 1,
+        "bindings": {
+          "_home": [
+            3,
+            140456
+          ],
+          "_counter": [
+            3,
+            110392
+          ],
+          "_direction": [
+            3,
+            94008
+          ],
+          "reset_teams_": [
+            1,
+            26656
+          ],
+          "_headspritestat": [
+            3,
+            2380994
+          ],
+          "_sprite": [
+            3,
+            1837988
+          ],
+          "_nextspritestat": [
+            3,
+            1767332
+          ],
+          "_home_x": [
+            3,
+            140600
+          ],
+          "_home_y": [
+            3,
+            140596
+          ],
+          "_home_z": [
+            3,
+            140612
+          ],
+          "_away_x": [
+            3,
+            140604
+          ],
+          "_away_y": [
+            3,
+            140608
+          ],
+          "_away_z": [
+            3,
+            140592
+          ],
+          "_myconnectindex": [
+            3,
+            2494998
+          ],
+          "_ps": [
+            3,
+            741120
+          ],
+          "_home_roster": [
+            3,
+            139068
+          ],
+          "_home_count": [
+            3,
+            32720
+          ],
+          "_game_mode": [
+            3,
+            139064
+          ],
+          "deletesprite_": [
+            1,
+            371509
+          ],
+          "_deleted": [
+            3,
+            32728
+          ],
+          "_away_count": [
+            3,
+            32724
+          ],
+          "_away_roster": [
+            3,
+            139636
+          ],
+          "_away": [
+            3,
+            140328
+          ],
+          "_sound_count_a": [
+            3,
+            31820
+          ],
+          "_needs_teams": [
+            3,
+            32732
+          ],
+          "_sound_count_b": [
+            3,
+            31824
+          ],
+          "next_player_": [
+            1,
+            26624
+          ],
+          "setup_teams_": [
+            1,
+            26688
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            30
+          ],
+          [
+            32,
+            29
+          ],
+          [
+            64,
+            1152
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "source": "game/teams",
+    "name": "teamsu",
+    "flags": "/4r /s /ot /or /bt=dos /dGAME_UPDATE",
+    "targets": {
+      "update": {
+        "source": "game_sound_sprite_update",
+        "address": 92096,
+        "section": 1,
+        "bindings": {
+          "_home": [
+            3,
+            190024
+          ],
+          "_counter": [
+            3,
+            159704
+          ],
+          "_direction": [
+            3,
+            126936
+          ],
+          "_saved_counter": [
+            3,
+            93400
+          ],
+          "reset_teams_": [
+            1,
+            26608
+          ],
+          "_sprite": [
+            3,
+            2433716
+          ],
+          "_home_x": [
+            3,
+            190392
+          ],
+          "_home_y": [
+            3,
+            190388
+          ],
+          "_home_z": [
+            3,
+            190404
+          ],
+          "_away_x": [
+            3,
+            190396
+          ],
+          "_away_y": [
+            3,
+            190400
+          ],
+          "_away_z": [
+            3,
+            190384
+          ],
+          "_numplayers": [
+            3,
+            3090724
+          ],
+          "_myconnectindex": [
+            3,
+            3090726
+          ],
+          "_ps": [
+            3,
+            988960
+          ],
+          "_home_roster": [
+            3,
+            188380
+          ],
+          "_team_icon": [
+            3,
+            189528
+          ],
+          "_home_count": [
+            3,
+            32760
+          ],
+          "_game_mode": [
+            3,
+            188376
+          ],
+          "_sprite_state": [
+            3,
+            109784
+          ],
+          "deletesprite_": [
+            1,
+            360437
+          ],
+          "_deleted": [
+            3,
+            32768
+          ],
+          "_away_count": [
+            3,
+            32764
+          ],
+          "_away_roster": [
+            3,
+            188948
+          ],
+          "_away": [
+            3,
+            189672
+          ],
+          "_multimode": [
+            3,
+            1204703
+          ],
+          "_sound_count_a": [
+            3,
+            31856
+          ],
+          "_needs_teams": [
+            3,
+            32772
+          ],
+          "_sound_count_b": [
+            3,
+            31860
+          ],
+          "__STOSD": [
+            1,
+            589511
+          ],
+          "next_player_": [
+            1,
+            26560
+          ],
+          "setup_teams_": [
+            1,
+            26656
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            37
+          ],
+          [
+            48,
+            39
+          ],
+          [
+            96,
+            1605
+          ]
+        ]
+      }
+    }
+  },
+  {
     "source": "game/sound_owner",
     "name": "slotaret",
     "flags": "/4r /s /ot /bt=dos /dSTRIDE=16 /dSLOT_FAMILY=0",

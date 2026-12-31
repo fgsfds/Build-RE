@@ -109599,10 +109599,11 @@
     {
       "source": "game_sound_sprite_update",
       "address": 92096,
-      "size": 1712,
+      "size": 1701,
       "bindings": {
         "START_ADDRESS": "0x167c0",
-        "GAME_UPDATE": 1
+        "GAME_UPDATE": 1,
+        "PART": "1"
       },
       "relocations": [
         [
@@ -110439,6 +110440,17 @@
           32764
         ]
       ]
+    },
+    {
+      "source": "game_sound_sprite_update",
+      "address": 93797,
+      "size": 11,
+      "bindings": {
+        "START_ADDRESS": "0x16e65",
+        "GAME_UPDATE": 1,
+        "PART": "2"
+      },
+      "relocations": []
     },
     {
       "source": "game_map_tile_checks",

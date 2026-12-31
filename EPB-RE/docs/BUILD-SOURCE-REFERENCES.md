@@ -302,6 +302,13 @@ release independently.
   on a complete write. The update first adds 250 to the first result,
   scales the second match value and masks the last one with `krand`.
   The two releases bind the same eleven palette names to different buffers.
+- [teams.c](../src/game/teams.c) comes from EPB's player selection, counter
+  reset and team setup routines. The [roster](../src/game/roster.h) shares
+  the file layout with `matchio.c`. Both games select uniforms from the
+  first name character and the first numeric field, then assign a weapon
+  from the last field. Retail visits status lists 0 through 14. The update
+  scans all 4,096 sprites and excludes the current player from replacement.
+  Its final array clear calls Watcom's [__STOSD](../src/runtime/__stos.inc).
 - [Duke 3D ACTORS.C](https://github.com/videogamepreservation/dukenukem3d/blob/ef609159bd352985a0c63734a11241d86c873fe5/source/ACTORS.C)
   and the Enhanced Duke 1.5 version (GPL-2.0-or-later, source SHA-256
   `fcab91038d874bf73a62a2bfcf60c6805c75f179bb989d23ec7bce1870554fc8`)

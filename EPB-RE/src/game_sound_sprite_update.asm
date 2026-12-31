@@ -1,8 +1,15 @@
-; Track and update active sound slots.
+; Team selection, counter reset and player sprite setup.
+; PART=1 is all three routines including their internal alignment.
+; PART=2 is the update's final alignment before the map checks.
 bits 32
 org START_ADDRESS
 
+%ifndef PART
+%define PART 0
+%endif
+
 %if GAME_UPDATE
+%if PART != 2
     push edx
     xor eax, eax
 loc_0003:
@@ -19,9 +26,9 @@ loc_0018:
 loc_0023:
     pop edx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
-    db 0x8b, 0xdb    ; mov ebx, ebx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment: lea edx, [edx]
+    db 0x8b, 0xdb    ; alignment: mov ebx, ebx
 loc_0030:
     push edx
     mov edx, 0xffffffff
@@ -35,8 +42,8 @@ loc_0038:
     jl short loc_0038
     pop edx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment: lea edx, [edx]
     push ebx
     push ecx
     push edx
@@ -97,7 +104,7 @@ loc_0114:
     lea eax, [eax*4]
     sub eax, edx
     mov edx, dword [0x2e77c]
-    db 0x8b, 0x04, 0x45, 0x34, 0x19, 0x0f, 0x00    ; mov eax, dword [eax*2 + 0xf1934]
+    mov eax, dword [nosplit eax*2 + 0xf1934]
     mov dword [edx], eax
     movsx edx, word [0x2f2926]
     mov eax, edx
@@ -126,7 +133,7 @@ loc_0114:
     lea eax, [eax*4]
     sub eax, edx
     mov edx, dword [0x2e77c]
-    db 0x66, 0x8b, 0x04, 0x45, 0xb8, 0x19, 0x0f, 0x00    ; mov ax, word [eax*2 + 0xf19b8]
+    mov ax, word [nosplit eax*2 + 0xf19b8]
     mov esi, 0x214
     mov word [edx + 0x1c], ax
     mov dword [0x2e78c], esi
@@ -141,7 +148,7 @@ loc_0114:
     sub eax, edx
     lea eax, [eax*4]
     sub eax, edx
-    db 0xc7, 0x04, 0x45, 0xb0, 0x19, 0x0f, 0x00, 0x07, 0x00, 0x00, 0x00    ; mov dword [eax*2 + 0xf19b0], 7
+    mov dword [nosplit eax*2 + 0xf19b0], 7
     mov eax, dword [0x2e210]
     movsx edx, word [0x2f2926]
     mov dword [0x2e788], eax
@@ -152,7 +159,7 @@ loc_0114:
     sub eax, edx
     mov si, word [0x2e788]
     mov edi, 1
-    db 0x66, 0x89, 0x34, 0x45, 0x32, 0x1a, 0x0f, 0x00    ; mov word [eax*2 + 0xf1a32], si
+    mov word [nosplit eax*2 + 0xf1a32], si
     mov eax, 0x21
     mov dword [0x2e7a4], edi
     mov dword [0x2e474], eax
@@ -412,9 +419,12 @@ loc_0658:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
-    db 0x8b, 0xdb    ; mov ebx, ebx
+%endif
+%if PART != 1
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment: lea edx, [edx]
+    db 0x8b, 0xdb    ; alignment: mov ebx, ebx
+%endif
 %else
     push edx
     xor eax, eax
@@ -430,7 +440,7 @@ loc_0003:
 loc_001c:
     pop edx
     ret
-    db 0x8b, 0xc0    ; mov eax, eax
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
 loc_0020:
     push edx
     xor eax, eax
@@ -443,7 +453,7 @@ loc_0023:
     jl short loc_0023
     pop edx
     ret
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x40, 0x00    ; alignment: lea eax, [eax]
     push ebx
     push ecx
     push edx
@@ -454,7 +464,7 @@ loc_0023:
     xor ebp, ebp
     jmp near loc_048d
 loc_0052:
-    db 0x66, 0x8b, 0x0c, 0x6d, 0xc2, 0x54, 0x24, 0x00    ; mov cx, word [ebp*2 + 0x2454c2]
+    mov cx, word [nosplit ebp*2 + 0x2454c2]
 loc_005a:
     test cx, cx
     jl near loc_048c
@@ -462,7 +472,7 @@ loc_005a:
     imul eax, ebx, 0x2c
     add eax, 0x1c0ba4
     mov dx, word [eax + 0xe]
-    db 0x66, 0x8b, 0x3c, 0x5d, 0xa4, 0xf7, 0x1a, 0x00    ; mov di, word [ebx*2 + 0x1af7a4]
+    mov di, word [nosplit ebx*2 + 0x1af7a4]
     cmp dx, 0x23c
     jb short loc_00a0
     jbe near loc_01d3
@@ -518,7 +528,7 @@ loc_00fb:
     lea eax, [eax*4]
     sub eax, edx
     mov edx, dword [0x22518]
-    db 0x8b, 0x04, 0x45, 0x18, 0x51, 0x0b, 0x00    ; mov eax, dword [eax*2 + 0xb5118]
+    mov eax, dword [nosplit eax*2 + 0xb5118]
     mov dword [edx + 4], eax
     movsx edx, word [0x261216]
     mov eax, edx
@@ -527,7 +537,7 @@ loc_00fb:
     lea eax, [eax*4]
     sub eax, edx
     mov edx, dword [0x22518]
-    db 0x66, 0x8b, 0x04, 0x45, 0x98, 0x51, 0x0b, 0x00    ; mov ax, word [eax*2 + 0xb5198]
+    mov ax, word [nosplit eax*2 + 0xb5198]
     mov word [edx + 0x1c], ax
     movsx edx, word [0x261216]
     mov eax, edx
@@ -538,10 +548,10 @@ loc_00fb:
     mov edx, dword [0x22170]
     mov esi, 7
     mov dword [0x22524], edx
-    db 0x89, 0x34, 0x45, 0x90, 0x51, 0x0b, 0x00    ; mov dword [eax*2 + 0xb5190], esi
+    mov dword [nosplit eax*2 + 0xb5190], esi
     mov dx, word [0x22524]
     mov dword [0x22520], ebx
-    db 0x66, 0x89, 0x14, 0x45, 0x12, 0x52, 0x0b, 0x00    ; mov word [eax*2 + 0xb5212], dx
+    mov word [nosplit eax*2 + 0xb5212], dx
     mov ecx, edi
     jmp near loc_005a
 loc_01d3:

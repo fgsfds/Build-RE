@@ -104,7 +104,7 @@ def scripted_game(target, objects, sections, rows, build, stubs, *, manifest=Non
         cpu.mem_write(addr, struct.pack('<BH', 0xc2, cleanup) if cleanup else b'\xc3')
         cpu.hook_add(UC_HOOK_CODE, external, (name, argc), addr, addr)
 
-    def call(name, *args, edi=0xc771da3e, full=False):
+    def call(name, *args, edi=0xc771da3e, full=False, instruction_limit=50000):
         for i, r in enumerate(regs):
             cpu.reg_write(r, (args[i] if i < len(args) else 0xbad00000 + i) & 0xffffffff)
         markers = (0xa1147521, edi, 0x1918f55d)
@@ -116,7 +116,7 @@ def scripted_game(target, objects, sections, rows, build, stubs, *, manifest=Non
         top = stack + (1 + len(extra)) * 4
         put(stack, 'I' * (2 + len(extra)), end, *extra, 0x13572468)
         cpu.reg_write(UC_X86_REG_ESP, stack)
-        cpu.emu_start(sym[name + '_'], end, count=50000)
+        cpu.emu_start(sym[name + '_'], end, count=instruction_limit)
         require(reg(UC_X86_REG_EIP) == end and reg(UC_X86_REG_ESP) == top and
                 get(top, 'I') == (0x13572468,) and tuple(map(reg, saved)) == markers,
                 'Bad return from ' + name)
