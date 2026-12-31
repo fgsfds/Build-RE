@@ -1088,3 +1088,742 @@ void operateforcefields(short source, short tag)
         }
     }
 }
+
+#define MAXSPRITES 4096
+#define MAXWALLS 8192
+#define MODE_EOL 8
+
+#define VENT_BUST 18
+#define GLASS_BREAKING 19
+#define GLASS_HEAVYBREAK 20
+#define SOMETHINGHITFORCE 35
+#define SWITCH_ON 76
+#define END_OF_LEVEL_WARN 83
+#define DUKE_LONGTERM_PAIN 211
+#define ALIEN_SWITCH1 272
+
+#define ACTIVATOR 2
+#define HEAVYHBOMB 26
+#define MIRRORBROKE 70
+#define TECHLIGHT2 120
+#define TECHLIGHTBUST2 121
+#define TECHLIGHT4 122
+#define TECHLIGHTBUST4 123
+#define WALLLIGHT4 124
+#define WALLLIGHTBUST4 125
+#define ACCESSSWITCH 130
+#define SLOTDOOR 132
+#define LIGHTSWITCH 134
+#define SPACEDOORSWITCH 136
+#define SPACELIGHTSWITCH 138
+#define FRANKENSTINESWITCH 140
+#define MULTISWITCH 146
+#define DIPSWITCH 162
+#define DIPSWITCH2 164
+#define TECHSWITCH 166
+#define DIPSWITCH3 168
+#define ACCESSSWITCH2 170
+#define W_TECHWALL1 293
+#define W_TECHWALL2 297
+#define W_TECHWALL3 301
+#define W_TECHWALL4 305
+#define W_TECHWALL16 307
+#define FANSPRITE 407
+#define FANSPRITEBROKE 411
+#define GLASS 503
+#define GLASS2 504
+#define STAINGLASS1 510
+#define MIRROR 560
+#define WALLLIGHT3 701
+#define WALLLIGHTBUST3 702
+#define WALLLIGHT1 703
+#define WALLLIGHTBUST1 704
+#define WALLLIGHT2 705
+#define WALLLIGHTBUST2 706
+#define LIGHTSWITCH2 712
+#define OJ 806
+#define POWERSWITCH1 860
+#define LOCKSWITCH1 862
+#define POWERSWITCH2 864
+#define CACTUS 911
+#define HYDRENT 981
+#define HANDSWITCH 1111
+#define PULLSWITCH 1122
+#define ALIENSWITCH 1142
+#define VENDMACHINE 1212
+#define COLAMACHINE 1215
+#define FEMPIC2 1289
+#define FEMPIC3 1298
+#define FORCERIPPLE 1671
+#define CHAINGUN 2536
+#define BORNTOBEWILDSCREEN 3370
+#define W_TECHWALL5 4134
+#define W_TECHWALL6 4136
+#define W_TECHWALL7 4138
+#define W_TECHWALL8 4140
+#define W_TECHWALL9 4142
+#define W_MILKSHELF 4181
+
+extern long level_number, volume_number, m_level_number;
+extern short from_bonus, numwalls;
+extern int play_xyz(int, int, int, int, int);
+extern void lotsofglass(short, short, short);
+extern void updatesector(long, long, short *);
+extern void lotsofcolourglass(short, short, short);
+extern void ceilingglass(short, short, short);
+
+char checkhitswitch(short player, long index, char switch_type)
+{
+    char switch_pal;
+    short i, x, lotag, hitag, picnum, correct_dips, num_dips;
+    long sx, sy;
+
+    if (index < 0)
+        return 0;
+
+    /* A pressed DIP counts as a match. Only the other linked
+     * switches must already have their requested states. */
+    correct_dips = 1;
+    num_dips = 0;
+
+    if (switch_type == 1) {
+        lotag = sprite[index].lotag;
+        if (lotag == 0)
+            return 0;
+        hitag = sprite[index].hitag;
+        sx = sprite[index].x;
+        sy = sprite[index].y;
+        picnum = sprite[index].picnum;
+        switch_pal = sprite[index].pal;
+    } else {
+        lotag = wall[index].lotag;
+        if (lotag == 0)
+            return 0;
+        hitag = wall[index].hitag;
+        sx = wall[index].x;
+        sy = wall[index].y;
+        picnum = wall[index].picnum;
+        switch_pal = wall[index].pal;
+    }
+
+    switch (picnum) {
+    case DIPSWITCH:
+    case DIPSWITCH + 1:
+    case TECHSWITCH:
+    case TECHSWITCH + 1:
+    case ALIENSWITCH:
+    case ALIENSWITCH + 1:
+        break;
+    case ACCESSSWITCH:
+    case ACCESSSWITCH2:
+        /* The first use starts the access animation. Its later callback
+         * reaches the motion test with access_incs set. */
+        if (ps[player].access_incs == 0) {
+            if (switch_pal == 0) {
+                if (ps[player].got_access & 1)
+                    ps[player].access_incs = 1;
+                else
+                    FTA(70, &ps[player]);
+            } else if (switch_pal == 21) {
+                if (ps[player].got_access & 2)
+                    ps[player].access_incs = 1;
+                else
+                    FTA(71, &ps[player]);
+            } else if (switch_pal == 23) {
+                if (ps[player].got_access & 4)
+                    ps[player].access_incs = 1;
+                else
+                    FTA(72, &ps[player]);
+            }
+
+            if (ps[player].access_incs == 1) {
+                if (switch_type == 0)
+                    ps[player].access_wallnum = index;
+                else
+                    ps[player].access_spritenum = index;
+            }
+
+            return 0;
+        }
+        /* Fall through after the access animation. */
+    case DIPSWITCH2:
+    case DIPSWITCH2 + 1:
+    case DIPSWITCH3:
+    case DIPSWITCH3 + 1:
+    case MULTISWITCH:
+    case MULTISWITCH + 1:
+    case MULTISWITCH + 2:
+    case MULTISWITCH + 3:
+    case PULLSWITCH:
+    case PULLSWITCH + 1:
+    case HANDSWITCH:
+    case HANDSWITCH + 1:
+    case SLOTDOOR:
+    case SLOTDOOR + 1:
+    case LIGHTSWITCH:
+    case LIGHTSWITCH + 1:
+    case SPACELIGHTSWITCH:
+    case SPACELIGHTSWITCH + 1:
+    case SPACEDOORSWITCH:
+    case SPACEDOORSWITCH + 1:
+    case FRANKENSTINESWITCH:
+    case FRANKENSTINESWITCH + 1:
+    case LIGHTSWITCH2:
+    case LIGHTSWITCH2 + 1:
+    case POWERSWITCH1:
+    case POWERSWITCH1 + 1:
+    case LOCKSWITCH1:
+    case LOCKSWITCH1 + 1:
+    case POWERSWITCH2:
+    case POWERSWITCH2 + 1:
+        if (check_activator_motion(lotag))
+            return 0;
+        break;
+    default:
+        if (isadoorwall(picnum) == 0)
+            return 0;
+        break;
+    }
+
+    i = headspritestat[0];
+    while (i >= 0) {
+        if (lotag == sprite[i].lotag)
+            switch (sprite[i].picnum) {
+            case DIPSWITCH:
+            case TECHSWITCH:
+            case ALIENSWITCH:
+                if (switch_type == 1 && index == i)
+                    sprite[i].picnum++;
+                else if (sprite[i].hitag == 0)
+                    correct_dips++;
+                num_dips++;
+                break;
+            case TECHSWITCH + 1:
+            case DIPSWITCH + 1:
+            case ALIENSWITCH + 1:
+                if (switch_type == 1 && index == i)
+                    sprite[i].picnum--;
+                else if (sprite[i].hitag == 1)
+                    correct_dips++;
+                num_dips++;
+                break;
+            case MULTISWITCH:
+            case MULTISWITCH + 1:
+            case MULTISWITCH + 2:
+            case MULTISWITCH + 3:
+                sprite[i].picnum++;
+                if (sprite[i].picnum > (MULTISWITCH + 3))
+                    sprite[i].picnum = MULTISWITCH;
+                break;
+            case ACCESSSWITCH:
+            case ACCESSSWITCH2:
+            case SLOTDOOR:
+            case LIGHTSWITCH:
+            case SPACELIGHTSWITCH:
+            case SPACEDOORSWITCH:
+            case FRANKENSTINESWITCH:
+            case LIGHTSWITCH2:
+            case POWERSWITCH1:
+            case LOCKSWITCH1:
+            case POWERSWITCH2:
+            case HANDSWITCH:
+            case PULLSWITCH:
+            case DIPSWITCH2:
+            case DIPSWITCH3:
+                sprite[i].picnum++;
+                break;
+            case PULLSWITCH + 1:
+            case HANDSWITCH + 1:
+            case LIGHTSWITCH2 + 1:
+            case POWERSWITCH1 + 1:
+            case LOCKSWITCH1 + 1:
+            case POWERSWITCH2 + 1:
+            case SLOTDOOR + 1:
+            case LIGHTSWITCH + 1:
+            case SPACELIGHTSWITCH + 1:
+            case SPACEDOORSWITCH + 1:
+            case FRANKENSTINESWITCH + 1:
+            case DIPSWITCH2 + 1:
+            case DIPSWITCH3 + 1:
+                sprite[i].picnum--;
+                break;
+            }
+        i = nextspritestat[i];
+    }
+
+    for (i = 0; i < numwalls; i++) {
+        x = i;
+        if (lotag == wall[x].lotag)
+            switch (wall[x].picnum) {
+            case DIPSWITCH:
+            case TECHSWITCH:
+            case ALIENSWITCH:
+                if (switch_type == 0 && i == index)
+                    wall[x].picnum++;
+                else if (wall[x].hitag == 0)
+                    correct_dips++;
+                num_dips++;
+                break;
+            case DIPSWITCH + 1:
+            case TECHSWITCH + 1:
+            case ALIENSWITCH + 1:
+                if (switch_type == 0 && i == index)
+                    wall[x].picnum--;
+                else if (wall[x].hitag == 1)
+                    correct_dips++;
+                num_dips++;
+                break;
+            case MULTISWITCH:
+            case MULTISWITCH + 1:
+            case MULTISWITCH + 2:
+            case MULTISWITCH + 3:
+                wall[x].picnum++;
+                if (wall[x].picnum > (MULTISWITCH + 3))
+                    wall[x].picnum = MULTISWITCH;
+                break;
+            case ACCESSSWITCH:
+            case ACCESSSWITCH2:
+            case SLOTDOOR:
+            case LIGHTSWITCH:
+            case SPACELIGHTSWITCH:
+            case SPACEDOORSWITCH:
+            case LIGHTSWITCH2:
+            case POWERSWITCH1:
+            case LOCKSWITCH1:
+            case POWERSWITCH2:
+            case PULLSWITCH:
+            case HANDSWITCH:
+            case DIPSWITCH2:
+            case DIPSWITCH3:
+                wall[x].picnum++;
+                break;
+            case HANDSWITCH + 1:
+            case PULLSWITCH + 1:
+            case LIGHTSWITCH2 + 1:
+            case POWERSWITCH1 + 1:
+            case LOCKSWITCH1 + 1:
+            case POWERSWITCH2 + 1:
+            case SLOTDOOR + 1:
+            case LIGHTSWITCH + 1:
+            case SPACELIGHTSWITCH + 1:
+            case SPACEDOORSWITCH + 1:
+            case DIPSWITCH2 + 1:
+            case DIPSWITCH3 + 1:
+                wall[x].picnum--;
+                break;
+            }
+    }
+
+    /* The exit tag changes the local player, even for a remote user. */
+    if (lotag == (short)0xffff) {
+        ps[myconnectindex].gm = MODE_EOL;
+        if (from_bonus) {
+            level_number = from_bonus;
+            m_level_number = level_number;
+            from_bonus = 0;
+        } else {
+            level_number += 1UL;
+            if ((volume_number && level_number > 10) || (volume_number == 0 && level_number > 5))
+                level_number = 0;
+            m_level_number = level_number;
+        }
+        return 1;
+    }
+
+    /* Door walls pass through the same activation chain as switches. */
+    switch (picnum) {
+    default:
+        if (isadoorwall(picnum) == 0)
+            break;
+    case DIPSWITCH:
+    case DIPSWITCH + 1:
+    case TECHSWITCH:
+    case TECHSWITCH + 1:
+    case ALIENSWITCH:
+    case ALIENSWITCH + 1:
+        if (picnum == DIPSWITCH || picnum == DIPSWITCH + 1 || picnum == ALIENSWITCH ||
+            picnum == ALIENSWITCH + 1 || picnum == TECHSWITCH || picnum == TECHSWITCH + 1) {
+            if (picnum == ALIENSWITCH || picnum == ALIENSWITCH + 1) {
+                if (switch_type == 1)
+                    play_xyz(ALIEN_SWITCH1, (short)index, sx, sy, ps[player].posz);
+                else
+                    play_xyz(ALIEN_SWITCH1, ps[player].i, sx, sy, ps[player].posz);
+            } else {
+                if (switch_type == 1)
+                    play_xyz(SWITCH_ON, (short)index, sx, sy, ps[player].posz);
+                else
+                    play_xyz(SWITCH_ON, ps[player].i, sx, sy, ps[player].posz);
+            }
+            /* A wrong combination has already toggled the tile. */
+            if (num_dips != correct_dips)
+                break;
+            play_xyz(END_OF_LEVEL_WARN, ps[player].i, sx, sy, ps[player].posz);
+        }
+    case DIPSWITCH2:
+    case DIPSWITCH2 + 1:
+    case DIPSWITCH3:
+    case DIPSWITCH3 + 1:
+    case MULTISWITCH:
+    case MULTISWITCH + 1:
+    case MULTISWITCH + 2:
+    case MULTISWITCH + 3:
+    case ACCESSSWITCH:
+    case ACCESSSWITCH2:
+    case SLOTDOOR:
+    case SLOTDOOR + 1:
+    case LIGHTSWITCH:
+    case LIGHTSWITCH + 1:
+    case SPACELIGHTSWITCH:
+    case SPACELIGHTSWITCH + 1:
+    case SPACEDOORSWITCH:
+    case SPACEDOORSWITCH + 1:
+    case FRANKENSTINESWITCH:
+    case FRANKENSTINESWITCH + 1:
+    case LIGHTSWITCH2:
+    case LIGHTSWITCH2 + 1:
+    case POWERSWITCH1:
+    case POWERSWITCH1 + 1:
+    case LOCKSWITCH1:
+    case LOCKSWITCH1 + 1:
+    case POWERSWITCH2:
+    case POWERSWITCH2 + 1:
+    case HANDSWITCH:
+    case HANDSWITCH + 1:
+    case PULLSWITCH:
+    case PULLSWITCH + 1:
+
+        if (picnum == MULTISWITCH || picnum == (MULTISWITCH + 1) || picnum == (MULTISWITCH + 2) ||
+            picnum == (MULTISWITCH + 3))
+            lotag += picnum - MULTISWITCH;
+
+        x = headspritestat[3];
+        while (x >= 0) {
+            if (sprite[x].hitag == lotag) {
+                switch (sprite[x].lotag) {
+                case 12:
+                    sector[sprite[x].sectnum].floorpal = 0;
+                    hittype[x].temp_data[0] += 1UL;
+                    if (hittype[x].temp_data[0] == 2)
+                        hittype[x].temp_data[0] += 1UL;
+
+                    break;
+                case 24:
+                case 34:
+                case 25:
+                    hittype[x].temp_data[4] = !hittype[x].temp_data[4];
+                    if (hittype[x].temp_data[4])
+                        FTA(15, &ps[player]);
+                    else
+                        FTA(2, &ps[player]);
+                    break;
+                case 21:
+                    FTA(2, &ps[screenpeek]);
+                    break;
+                }
+            }
+            x = nextspritestat[x];
+        }
+
+        operateactivators(lotag, player);
+        operateforcefields(ps[player].i, lotag);
+        operatemasterswitches(lotag);
+
+        if (picnum == DIPSWITCH || picnum == DIPSWITCH + 1 || picnum == ALIENSWITCH ||
+            picnum == ALIENSWITCH + 1 || picnum == TECHSWITCH || picnum == TECHSWITCH + 1)
+            return 1;
+
+        if (hitag == 0 && isadoorwall(picnum) == 0) {
+            if (switch_type == 1)
+                play_xyz(SWITCH_ON, (short)index, sx, sy, ps[player].posz);
+            else
+                play_xyz(SWITCH_ON, ps[player].i, sx, sy, ps[player].posz);
+        } else if (hitag != 0) {
+            if (switch_type == 1 && (soundm[hitag] & 4) == 0)
+                play_xyz(hitag, (short)index, sx, sy, ps[player].posz);
+            else
+                play_sprite_sound(hitag, ps[player].i);
+        }
+
+        return 1;
+    }
+    return 0;
+}
+
+void activatebysector(short sect, short j)
+{
+    short i, activated;
+
+    activated = 0;
+
+    i = headspritesect[sect];
+    while (i >= 0) {
+        if (sprite[i].picnum == ACTIVATOR) {
+            operateactivators(sprite[i].lotag, -1);
+            activated = 1;
+        }
+        i = nextspritesect[i];
+    }
+
+    /* A sector with activators never invokes the direct fallback. */
+    if (activated == 0)
+        operatesectors(sect, j);
+}
+
+void breakwall(short tile, short source, short wall_id)
+{
+    wall[wall_id].picnum = tile;
+    play_sprite_sound(VENT_BUST, source);
+    play_sprite_sound(GLASS_HEAVYBREAK, source);
+    lotsofglass(source, wall_id, 10);
+}
+
+void checkhitwall(short source, short wall_id, long x, long y, long z, short weapon)
+{
+    short i, sector_id = -1;
+    walltype *wal = &wall[wall_id];
+
+    if (wal->overpicnum == MIRROR) {
+        switch (weapon) {
+        case HEAVYHBOMB:
+        case RADIUSEXPLOSION:
+        case RPG:
+        case HYDRENT:
+        case SEENINE:
+        case OOZFILTER:
+        case EXPLODINGBARREL:
+            lotsofglass(source, wall_id, 70);
+            wal->cstat &= ~16;
+            wal->overpicnum = MIRRORBROKE;
+            play_sprite_sound(GLASS_HEAVYBREAK, source);
+            return;
+        }
+    }
+
+    /* A masked surface needs a nonzero opening beyond it. The
+     * original accepts inverted spans and compares Z only to the floor. */
+    if (((wal->cstat & 16) || wal->overpicnum == BIGFORCE) && wal->nextsector >= 0 &&
+        sector[wal->nextsector].floorz > z &&
+        sector[wal->nextsector].floorz - (unsigned long)sector[wal->nextsector].ceilingz) {
+        switch (wal->overpicnum) {
+        case W_FORCEFIELD:
+        case W_FORCEFIELD + 1:
+        case W_FORCEFIELD + 2:
+            wal->extra = 1;
+            /* Fall through. Only small fields signal animatewalls. */
+        case BIGFORCE:
+            updatesector(x, y, &sector_id);
+            if (sector_id < 0)
+                return;
+
+            if (weapon == -1)
+                i = EGS(sector_id, x, y, z, FORCERIPPLE, -127, 8, 8, 0, 0, 0, source, 5);
+            else if (weapon == CHAINGUN)
+                i = EGS(sector_id, x, y, z, FORCERIPPLE, -127, 16 + sprite[source].xrepeat,
+                        16 + sprite[source].yrepeat, 0, 0, 0, source, 5);
+            else
+                i = EGS(sector_id, x, y, z, FORCERIPPLE, -127, 32, 32, 0, 0, 0, source, 5);
+
+            sprite[i].cstat |= 0x92;
+            sprite[i].ang = getangle(wal->x - (unsigned long)wall[wal->point2].x,
+                                     wal->y - (unsigned long)wall[wal->point2].y) -
+                            512;
+
+            play_sprite_sound(SOMETHINGHITFORCE, i);
+
+            return;
+
+        case FANSPRITE:
+            wal->overpicnum = FANSPRITEBROKE;
+            wal->cstat &= ~65;
+            if (wal->nextwall >= 0) {
+                wall[wal->nextwall].overpicnum = FANSPRITEBROKE;
+                wall[wal->nextwall].cstat &= ~65;
+            }
+            play_sprite_sound(VENT_BUST, source);
+            play_sprite_sound(GLASS_BREAKING, source);
+            return;
+
+        case GLASS:
+            updatesector(x, y, &sector_id);
+            if (sector_id < 0)
+                return;
+            wal->overpicnum = GLASS2;
+            lotsofglass(source, wall_id, 10);
+            wal->cstat = 0;
+
+            if (wal->nextwall >= 0)
+                wall[wal->nextwall].cstat = 0;
+
+            i = EGS(sector_id, x, y, z, SECTOREFFECTOR, 0, 0, 0, ps[0].ang, 0, 0, source, 3);
+            sprite[i].lotag = 128;
+            hittype[i].temp_data[1] = 5;
+            hittype[i].temp_data[2] = wall_id;
+            play_sprite_sound(GLASS_BREAKING, i);
+            return;
+        case STAINGLASS1:
+            updatesector(x, y, &sector_id);
+            if (sector_id < 0)
+                return;
+            lotsofcolourglass(source, wall_id, 80);
+            wal->cstat = 0;
+            if (wal->nextwall >= 0)
+                wall[wal->nextwall].cstat = 0;
+            play_sprite_sound(VENT_BUST, source);
+            play_sprite_sound(GLASS_BREAKING, source);
+            return;
+        }
+    }
+
+    switch (wal->picnum) {
+    case COLAMACHINE:
+    case VENDMACHINE:
+        breakwall(wal->picnum + 2, source, wall_id);
+        play_sprite_sound(VENT_BUST, source);
+        return;
+
+    /* Only the two vending tiles above still break. Keep a matching
+     * group of inert Duke labels for the remaining comparisons. The
+     * optimizer discards some tests, so the full list is inferred. */
+    case W_TECHWALL1:
+    case W_TECHWALL2:
+    case W_TECHWALL3:
+    case W_TECHWALL4:
+    case W_TECHWALL16:
+    case OJ:
+    case FEMPIC2:
+    case FEMPIC3:
+    case BORNTOBEWILDSCREEN:
+    case W_TECHWALL5:
+    case W_TECHWALL6:
+    case W_TECHWALL7:
+    case W_TECHWALL8:
+    case W_TECHWALL9:
+    case W_MILKSHELF:
+        break;
+    }
+}
+
+void checkplayerhurt(struct Player *p, short j)
+{
+    /* The high two bits distinguish sprite and wall collisions. */
+    if ((j & 0xc000) == 0xc000) {
+        j &= (MAXSPRITES - 1);
+
+        switch (sprite[j].picnum) {
+        case CACTUS:
+            if (p->hurt_delay < 8) {
+                sprite[p->i].extra -= 5;
+
+                p->hurt_delay = 16;
+                p->pals_time = 32;
+                p->pals[0] = 32;
+                p->pals[1] = 0;
+                p->pals[2] = 0;
+                play_sprite_sound(DUKE_LONGTERM_PAIN, p->i);
+            }
+            break;
+        }
+        return;
+    }
+
+    if ((j & 0xc000) != 0x8000)
+        return;
+    j &= (MAXWALLS - 1);
+
+    if (p->hurt_delay > 0)
+        p->hurt_delay--;
+    else if (wall[j].cstat & 85)
+        switch (wall[j].overpicnum) {
+        case W_FORCEFIELD:
+        case W_FORCEFIELD + 1:
+        case W_FORCEFIELD + 2:
+            sprite[p->i].extra -= 5;
+
+            p->hurt_delay = 16;
+            p->pals_time = 32;
+            p->pals[0] = 32;
+            p->pals[1] = 0;
+            p->pals[2] = 0;
+
+            p->posxv = -((unsigned long)sintable[(p->ang + 512) & 2047] << 8);
+            p->posyv = -((unsigned long)sintable[(p->ang) & 2047] << 8);
+            play_sprite_sound(DUKE_LONGTERM_PAIN, p->i);
+
+            checkhitwall(p->i, j, (unsigned long)p->posx + (sintable[(p->ang + 512) & 2047] >> 9),
+                         (unsigned long)p->posy + (sintable[p->ang & 2047] >> 9), p->posz, -1);
+
+            break;
+
+        case BIGFORCE:
+            p->hurt_delay = 26;
+            checkhitwall(p->i, j, (unsigned long)p->posx + (sintable[(p->ang + 512) & 2047] >> 9),
+                         (unsigned long)p->posy + (sintable[p->ang & 2047] >> 9), p->posz, -1);
+            break;
+        }
+}
+
+char checkhitceiling(short sector_id)
+{
+    short i, j;
+
+    switch (sector[sector_id].ceilingpicnum) {
+    case WALLLIGHT1:
+    case WALLLIGHT2:
+    case WALLLIGHT3:
+    case WALLLIGHT4:
+    case TECHLIGHT2:
+    case TECHLIGHT4:
+
+        /* Debris follows the local player, sound follows the viewer. */
+        ceilingglass(ps[myconnectindex].i, sector_id, 10);
+        play_sprite_sound(GLASS_BREAKING, ps[screenpeek].i);
+
+        if (sector[sector_id].ceilingpicnum == WALLLIGHT1)
+            sector[sector_id].ceilingpicnum = WALLLIGHTBUST1;
+
+        if (sector[sector_id].ceilingpicnum == WALLLIGHT2)
+            sector[sector_id].ceilingpicnum = WALLLIGHTBUST2;
+
+        if (sector[sector_id].ceilingpicnum == WALLLIGHT3)
+            sector[sector_id].ceilingpicnum = WALLLIGHTBUST3;
+
+        if (sector[sector_id].ceilingpicnum == WALLLIGHT4)
+            sector[sector_id].ceilingpicnum = WALLLIGHTBUST4;
+
+        if (sector[sector_id].ceilingpicnum == TECHLIGHT2)
+            sector[sector_id].ceilingpicnum = TECHLIGHTBUST2;
+
+        if (sector[sector_id].ceilingpicnum == TECHLIGHT4)
+            sector[sector_id].ceilingpicnum = TECHLIGHTBUST4;
+
+        if (!sector[sector_id].hitag) {
+            i = headspritesect[sector_id];
+            while (i >= 0) {
+                if (sprite[i].picnum == SECTOREFFECTOR && sprite[i].lotag == 12) {
+                    j = headspritestat[3];
+                    while (j >= 0) {
+                        if (sprite[j].hitag == sprite[i].hitag)
+                            hittype[j].temp_data[3] = 1;
+                        j = nextspritestat[j];
+                    }
+                    break;
+                }
+                i = nextspritesect[i];
+            }
+        }
+
+        i = headspritestat[3];
+        j = krand() & 1;
+        while (i >= 0) {
+            if (sprite[i].hitag == (sector[sector_id].hitag) && sprite[i].lotag == 3) {
+                hittype[i].temp_data[2] = j;
+                hittype[i].temp_data[4] = 1;
+            }
+            i = nextspritestat[i];
+        }
+
+        return 1;
+    }
+
+    return 0;
+}

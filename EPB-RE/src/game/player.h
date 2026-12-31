@@ -73,7 +73,7 @@ struct Player {
     short knee_incs;
     short access_incs;
     short fta, ftq;
-    unsigned char before_access_spritenum[2];
+    short access_wallnum;
     short access_spritenum;
     short kickback_pic;
     short got_access;

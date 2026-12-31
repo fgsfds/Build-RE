@@ -395,7 +395,7 @@ release independently.
   one byte copy and three doubleword clears account for 433 retained
   inline bytes. The assembly control identifies 98 more instruction
   bytes and separates 27 retail and 37 update alignment bytes.
-- [sector.c](../src/game/sector.c) adapts 21 routines from the GPL
+- [sector.c](../src/game/sector.c) adapts 27 routines from the GPL
   release of Enhanced Duke's `SECTOR.C` (SHA-256
   `21deb87be73eb07ce55cf510483aca946e4eca7fc5642a54708c5dc080f71f39`).
   The source keeps the original credits and notice. The local Duke
@@ -414,9 +414,19 @@ release independently.
   at the count itself. The respawn loop saves its successor before
   spawning and returns through the final five bytes of `animatewalls`.
   Its `badguypic` call reads AX from [picture_actor](../src/game/picclass.c).
+  Switches store a wall index at byte 816 of the [player record](../src/game/player.h)
+  or a sprite index at 818. A wrong DIP combination still changes the
+  picture. The exit switch updates the local player even on remote use.
+  Of the original primary wall tiles, only vending machines 1212 and
+  1215 retain the break action. The inactive Duke labels reproduce EPB's
+  comparison tree. Their exact list is inferred because Watcom discards
+  comparisons that cannot change the result. The masked surface path
+  still handles mirrors, glass, fans and force fields. Only the smaller
+  fields signal wall animation. The ceiling handler shares its final
+  six bytes with the warp elevator loop that follows the sprite hits.
   The [assembly control](../src/game_sector.asm) preserves both tables
-  (48 and 92 bytes) and 179 alignment bytes in the 8,865-byte section.
-  Of 8,546 instruction bytes, ten copies of [Build's absolute value](../src/game/actabs.h)
+  (48 and 92 bytes) and 220 alignment bytes in the 14,953-byte section.
+  Of 14,593 instruction bytes, ten copies of [Build's absolute value](../src/game/actabs.h)
   account for 60 retained inline bytes per release.
 - [matchio.c](../src/game/matchio.c) comes from EPB's own file routines,
   their call sites and the file names in object 3. Each `game.dat` roster

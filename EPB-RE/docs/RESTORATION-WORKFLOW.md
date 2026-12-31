@@ -127,6 +127,7 @@ python -B tools/check_newgame.py --dependencies work/analysis-deps --build work/
 python -B tools/check_entry.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_sector.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_operate.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_hits.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_overhead.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_transport.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_combat.py --dependencies work/analysis-deps --build work/actprobe
@@ -281,11 +282,19 @@ both axes. Fixtures cover both lift search orders, recursive split
 doors, locked sectors, grouped effectors, linked respawns and the
 inclusive force field scan. The real interpolation, quote and picture
 classification routines run with neighbor queries, sound and sprite
-creation intercepted. The [boundary test](../tools/tests/test_sector.py)
-verifies 164 retail and 154 update callers, all 78 direct calls, both
-dispatch tables and 426 ordered loader sites. It pins the original
-3,661-byte prefix, the shared return path and 8,486 C bytes per release.
-It also rejoins all five assembly controls at their original addresses.
+creation intercepted.
+
+The [switch and collision check](../tools/check_hits.py) adds 216 calls
+per release. It uses synthetic wall, sprite and player records to check
+key selection, DIP combinations, four-way switches, exit tags, cooldowns
+and signed knockback. Real sector routines activate linked groups and
+process wall impacts. Sound, debris, random, angle, sector lookup and
+sprite creation calls are intercepted. The [boundary test](../tools/tests/test_sector.py)
+verifies 180 retail and 169 update callers, all 121 direct calls, both
+dispatch tables and 595 ordered loader sites. It pins the 3,661- and
+8,865-byte prefixes, both shared returns, all five wall hit stack
+cleanups and 14,533 C bytes per release. It also rejoins all five
+assembly controls at their original addresses.
 
 The [transporter check](../tools/check_transport.py) covers player and
 projectile transfers, multiplayer frag credit, jetpack controls, water
