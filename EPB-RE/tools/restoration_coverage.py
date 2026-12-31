@@ -40,7 +40,8 @@ RETAINED_INLINE = {
     'src/game/actshift.h:mulscale', 'src/game/mapmath.h:dmulscale16',
     'src/game/mapmath.h:limitrate', 'src/game/mapclear.h:clearbufbyte',
     'src/game/mapcopy.h:clearbuf', 'src/game/mapcopy.h:copybufbyte',
-    'src/game/actscale.h:scale',
+    'src/game/actscale.h:scale', 'src/game/viewmath.h:mulscale28',
+    'src/game/viewmath.h:divscale16', 'src/game/roomdiv.h:divscale22',
     'src/game/session.c:setvmode',
     'src/runtime/chk8087.c:save_state', 'src/runtime/chk8087.c:restore_state',
     'src/runtime/chk8087.c:probe_control',
@@ -69,7 +70,7 @@ def listing_counts(text, size, *, tasm=False, fill_alignment=False, emulator=Fal
             opcode = next((word for word in tokens[2:] if word in DATA), opcode)
         # Existing db annotations explicitly identify instruction encodings.
         instruction_db = opcode == 'db' and re.match(
-            r'^(?:mov|lea|cmp|test|add|sub|xor|and|or|jmp|call|push|pop|nop|f[a-z]+)\b', comment.strip(), re.I)
+            r'^(?:mov|lea|cmp|test|add|sub|sbb|xor|and|or|jmp|call|push|pop|nop|f[a-z]+)\b', comment.strip(), re.I)
         category = 'assembly' if opcode not in DATA or instruction_db else 'data_or_padding'
         if emulator and code.strip() in {'db op_%1', 'db op_%1 + 1', 'db 0x66',
                                          'db 0xc0 | (id_%2 << 3) | id_%3'}:

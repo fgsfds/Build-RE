@@ -112,13 +112,14 @@ For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame player playeru overlays overlayu premap premapu prelevel prelevu entry entryu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms player playeru overlays overlayu premap premapu prelevel prelevu entry entryu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_weapons.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_teams.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_flags.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_frame.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_rooms.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_player.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_overlays.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_premap.py --dependencies work/analysis-deps --build work/actprobe
@@ -184,6 +185,18 @@ world coordinates during a map draw. A returning exit stub exposes the
 instructions after `gameexit` on the help screen. The
 [boundary test](../tools/tests/test_frame.py) checks both callers, the
 complete display routine, its six retained multiplies and 117 loader sites.
+
+The [room check](../tools/check_rooms.py) runs 53 calls per release.
+It tests portal order, both camera axes, wall and sprite obstructions,
+the status-15 markers, plane restoration, prediction across signed
+wraparound, mirror selection, view clipping and capture locks. Engine
+drawing, input and page flips use checked stubs. No game assets are read.
+The [boundary test](../tools/tests/test_rooms.py) checks all six
+functions, their callers, 44 outgoing calls and 209 ordered loader sites.
+Each release gains 4,951 C bytes. The instruction total falls by 29
+because 37 alignment bytes are excluded and eight `sbb` instruction
+bytes are now counted. Four of those bytes are in `SE40_Draw` and
+four are in the playback handlers.
 
 The [palette and map check](../tools/check_overhead.py) runs both
 functions directly and from `displayrest`. It supplies simulated VGA

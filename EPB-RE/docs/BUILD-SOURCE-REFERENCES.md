@@ -303,6 +303,22 @@ release independently.
   empty string. The map interpolates player coordinates and angles with
   six [Build multiplies](../src/game/actmul.h), accounting for 36 bytes
   of inline assembly per release.
+  The same source supplied the six functions from `updatesectorz`
+  through `displayrooms` in [camera.c](../src/game/camera.c),
+  [fof.c](../src/game/fof.c) and [rooms.c](../src/game/rooms.c).
+  EPB keeps all three conditional `scale` calls in `drawbackground`
+  while dropping the artwork. The palette changes before the first
+  page flip and again after `palto` when no menu is active.
+  The camera checks the original sector before validating its index.
+  Stacked sectors use the first pair of matching 40/41 effectors,
+  translate only the room coordinates, then rescan all 4,096 slots
+  to restore the shifted planes. Player interpolation uses the EPB
+  1,014-byte stride, including the old horizon offset at 552 and
+  true ceiling at 608. The three extra fixed-point operations in
+  [viewmath.h](../src/game/viewmath.h) and [roomdiv.h](../src/game/roomdiv.h)
+  follow the same Build pragma conventions as the existing multiplies.
+  All 35 retained helper sites count as 212 bytes of inline assembly
+  per release.
 - [overhead.c](../src/game/overhead.c) adapts `palto` and `drawoverheadmap`
   from Duke 1.3D's GPL-2.0-or-later `src/game/menues.c` (Git blob
   `1425724abe3f3ca400f97361d6b6c0c37e571876`). The two bodies also

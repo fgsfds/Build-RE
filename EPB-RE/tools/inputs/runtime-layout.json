@@ -12538,7 +12538,7 @@
     {
       "source": "game_actor_display",
       "address": 96976,
-      "size": 1360,
+      "size": 1358,
       "bindings": {
         "START_ADDRESS": "0x17ad0",
         "GETZSOFSLOPE": "0x7747d",
@@ -12568,7 +12568,8 @@
         "LINK_ADDRESS_25": "0xb52e5",
         "LINK_ADDRESS_26": "0x64550",
         "LINK_ADDRESS_27": "0x46520",
-        "LINK_ADDRESS_28": "0xe54a8"
+        "LINK_ADDRESS_28": "0xe54a8",
+        "PART": "1"
       },
       "relocations": [
         [
@@ -12889,9 +12890,19 @@
       ]
     },
     {
+      "source": "game_actor_display",
+      "address": 98334,
+      "size": 2,
+      "bindings": {
+        "START_ADDRESS": "0x1801e",
+        "PART": "2"
+      },
+      "relocations": []
+    },
+    {
       "source": "game_sprite_effects",
       "address": 98336,
-      "size": 1024,
+      "size": 1021,
       "bindings": {
         "START_ADDRESS": "0x18020",
         "LINK_ADDRESS_1": "0x1c0bc0",
@@ -12914,7 +12925,8 @@
         "LINK_ADDRESS_18": "0x2454e0",
         "LINK_ADDRESS_19": "0xe8cc6",
         "LINK_ADDRESS_20": "0xb519e",
-        "NEXTSPRITESTAT": "0x1af7a4"
+        "NEXTSPRITESTAT": "0x1af7a4",
+        "PART": "1"
       },
       "relocations": [
         [
@@ -13347,9 +13359,19 @@
       ]
     },
     {
+      "source": "game_sprite_effects",
+      "address": 99357,
+      "size": 3,
+      "bindings": {
+        "START_ADDRESS": "0x1841d",
+        "PART": "2"
+      },
+      "relocations": []
+    },
+    {
       "source": "game_player_overlay",
       "address": 99360,
-      "size": 2816,
+      "size": 2815,
       "bindings": {
         "START_ADDRESS": "0x18420",
         "LINK_ADDRESS_1": "0xb4f00",
@@ -13430,7 +13452,8 @@
         "LINK_ADDRESS_76": "0x27500",
         "TOTALCLOCK": "0x2454ac",
         "LINK_ADDRESS_78": "0xfcc70",
-        "LINK_ADDRESS_79": "0xe92ff"
+        "LINK_ADDRESS_79": "0xe92ff",
+        "PART": "1"
       },
       "relocations": [
         [
@@ -14155,6 +14178,16 @@
           955135
         ]
       ]
+    },
+    {
+      "source": "game_player_overlay",
+      "address": 102175,
+      "size": 1,
+      "bindings": {
+        "START_ADDRESS": "0x18f1f",
+        "PART": "2"
+      },
+      "relocations": []
     },
     {
       "source": "game_sprite_creation",
@@ -113125,7 +113158,7 @@
     {
       "source": "game_actor_display",
       "address": 97728,
-      "size": 1360,
+      "size": 1358,
       "bindings": {
         "START_ADDRESS": "0x17dc0",
         "GETZSOFSLOPE": "0x7493d",
@@ -113155,7 +113188,8 @@
         "LINK_ADDRESS_25": "0xf1b05",
         "LINK_ADDRESS_26": "0x61a10",
         "LINK_ADDRESS_27": "0x43a50",
-        "LINK_ADDRESS_28": "0x121ea8"
+        "LINK_ADDRESS_28": "0x121ea8",
+        "PART": "1"
       },
       "relocations": [
         [
@@ -113476,9 +113510,19 @@
       ]
     },
     {
+      "source": "game_actor_display",
+      "address": 99086,
+      "size": 2,
+      "bindings": {
+        "START_ADDRESS": "0x1830e",
+        "PART": "2"
+      },
+      "relocations": []
+    },
+    {
       "source": "game_sprite_effects",
       "address": 99088,
-      "size": 1024,
+      "size": 1021,
       "bindings": {
         "START_ADDRESS": "0x18310",
         "LINK_ADDRESS_1": "0x2522d0",
@@ -113501,7 +113545,8 @@
         "LINK_ADDRESS_18": "0x2d6bf0",
         "LINK_ADDRESS_19": "0x1256c6",
         "LINK_ADDRESS_20": "0xf19be",
-        "NEXTSPRITESTAT": "0x240eb4"
+        "NEXTSPRITESTAT": "0x240eb4",
+        "PART": "1"
       },
       "relocations": [
         [
@@ -113934,9 +113979,19 @@
       ]
     },
     {
+      "source": "game_sprite_effects",
+      "address": 100109,
+      "size": 3,
+      "bindings": {
+        "START_ADDRESS": "0x1870d",
+        "PART": "2"
+      },
+      "relocations": []
+    },
+    {
       "source": "game_player_overlay",
       "address": 100112,
-      "size": 2816,
+      "size": 2815,
       "bindings": {
         "START_ADDRESS": "0x18710",
         "LINK_ADDRESS_1": "0xf1720",
@@ -114017,7 +114072,8 @@
         "LINK_ADDRESS_76": "0x278b0",
         "TOTALCLOCK": "0x2d6bbc",
         "LINK_ADDRESS_78": "0x151a20",
-        "LINK_ADDRESS_79": "0x125cff"
+        "LINK_ADDRESS_79": "0x125cff",
+        "PART": "1"
       },
       "relocations": [
         [
@@ -114742,6 +114798,16 @@
           1203455
         ]
       ]
+    },
+    {
+      "source": "game_player_overlay",
+      "address": 102927,
+      "size": 1,
+      "bindings": {
+        "START_ADDRESS": "0x1920f",
+        "PART": "2"
+      },
+      "relocations": []
     },
     {
       "source": "game_sprite_creation",

@@ -1,7 +1,12 @@
-; Render the player overlay using the current player state.
+; GAME.C displayrooms.
+; PART=1 selects the functions, PART=2 their trailing alignment.
 bits 32
 org START_ADDRESS
 
+%ifndef PART
+%define PART 0
+%endif
+%if PART != 2
     push ebx
     push ecx
     push esi
@@ -494,7 +499,7 @@ loc_0725:
     movsx eax, cx
     imul eax, eax, 0x2c
     movsx ax, byte [eax + LINK_ADDRESS_57]
-    db 0x05, 0x64, 0x00, 0x00, 0x00    ; add eax, 0x64
+    add eax, strict dword 0x64
     mov dword [esp + 0x30], eax
     jmp short loc_078d
 loc_074a:
@@ -601,7 +606,7 @@ loc_0888:
 loc_0889:
     cmp bx, word [LINK_ADDRESS_63]
     jl short loc_083d
-    db 0x8d, 0x3c, 0x55, 0x00, 0x00, 0x00, 0x00    ; lea edi, [edx*2]
+    lea edi, [nosplit edx*2]
     movsx eax, word [edi + LINK_ADDRESS_60]
     mov edx, eax
     shl edx, 5
@@ -771,4 +776,7 @@ loc_0af6:
     pop ecx
     pop ebx
     ret
-    nop
+%endif
+%if PART != 1
+    db 0x90    ; alignment: nop
+%endif

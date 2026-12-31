@@ -12,14 +12,14 @@ struct Player {
     long posx, posy, posz;
     long horiz;
     long ohoriz;
-    unsigned char before_invdisptime[4];
+    long ohorizoff;
     long invdisptime, bobposx, bobposy;
     long oposx, oposy, oposz;
     long pyoff, opyoff;
     long posxv, posyv, poszv;
     long last_pissed_time;
     long truefz;
-    unsigned char before_player_par[4];
+    long truecz;
     long player_par, visibility, bobcounter;
     long weapon_sway;
     long pals_time;

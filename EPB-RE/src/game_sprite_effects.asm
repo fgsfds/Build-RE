@@ -1,7 +1,12 @@
-; Process sprite effects by tile and status.
+; GAME.C SE40_Draw and se40code.
+; PART=1 selects the functions, PART=2 their trailing alignment.
 bits 32
 org START_ADDRESS
 
+%ifndef PART
+%define PART 0
+%endif
+%if PART != 2
 loc_0000:
     push esi
     push edi
@@ -231,8 +236,8 @@ loc_0360:
     pop edi
     pop esi
     ret 0xc
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    nop
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x90    ; alignment: nop
     push esi
     push edi
     push ebp
@@ -247,9 +252,9 @@ loc_0388:
     jl short loc_03f4
     imul ebx, esi, 0x2c
     mov ax, word [ebx + LINK_ADDRESS_3]
-    db 0x66, 0x3d, 0x2a, 0x00    ; cmp ax, 0x2a
+    cmp ax, strict word 0x2a
     jb short loc_03ea
-    db 0x66, 0x3d, 0x2d, 0x00    ; cmp ax, 0x2d
+    cmp ax, strict word 0x2d
     ja short loc_03ea
     movsx edx, word [LINK_ADDRESS_19]
     mov eax, edx
@@ -280,4 +285,7 @@ loc_03f4:
     pop edi
     pop esi
     ret 8
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+%endif
+%if PART != 1
+    db 0x8d, 0x40, 0x00    ; alignment: lea eax, [eax]
+%endif
