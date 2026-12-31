@@ -13,7 +13,7 @@ No test host or test executable contributes bytes to the game.
 WMAKE also builds 28 procedures from [GF1NOTE](../src/audio/gf1note.c)
 and three from [GF1PATCH](../src/audio/gf1patch.c). The exact link places
 them around the original note-on and patch loading procedures. TASM builds
-four [AWE32 register routines](../src/audio/midieng.asm) and all the
+the [MIDIENG prefix](../src/audio/midieng.asm) and all the
 [HARDWARE code](../src/audio/hardware.asm). Both Creative members retain
 their library DATA. WLINK resolves the four complete members from the
 library, so these partial objects earn no historical build credit.
@@ -59,7 +59,7 @@ NASM supplies the two EMU387 members, `386INITE` and `EMU387`. These
 objects earn only WLINK credit. The [response file](../src/conventional/trial.rsp)
 names each object explicitly. The MACT recipe selects either 10.0 GA or
 10.5 per module. Apogee uses 10.0b, the Gravis C sources use 10.5 and Build uses
-11.0. TASM assembles the mixer, GF1 modules and AWE32 port routines under WMAKE. The complete
+11.0. TASM assembles the mixer, GF1 modules and AWE32 routines under WMAKE. The complete
 checkout reuses the verified runtime
 objects for the full link. The bundled build compiles them directly.
 
@@ -703,12 +703,14 @@ Use all three kits with `--write` to refresh the joint WLINK report.
    The three compiled procedures contribute 383 bytes and 18 fixups.
    The complete member must reproduce all 1,555 bytes and 41 fixups.
 
-   For MIDIENG the verifier places the four TASM entries at their
-   original addresses in [0xb0, 0x26c). Each absolute 32-bit reference
-   names `_awe32BaseAddx` with zero addend. MetaWare takes the frame
-   from the external and TASM names the FLAT group. The verifier requires
-   both encodings, then checks all 7,284 bytes and 227 ordered fields.
-   The archive still supplies the 1,424-byte DATA section.
+   For MIDIENG the verifier places the first 1,116 bytes of TASM code,
+   through the private parameter updater at 0x3f8. It checks seven exports
+   and 16 near calls, including the call to the program selector at 0x17f8
+   and the caller of the next private routine at 0x45c. The 30 absolute
+   fields include one local DATA reference and 29 external references.
+   MetaWare takes the external frame from its target and TASM names FLAT.
+   The verifier checks both encodings, all 7,284 bytes and 227 ordered
+   fields. The archive still supplies the 1,424-byte DATA section.
 
    For HARDWARE the verifier checks all five exports, 13 internal calls
    and 2,660 bytes of CODE. Its 154 ordered OMF fields include 111 calls

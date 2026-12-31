@@ -143,7 +143,9 @@ def awe_switch_data(name, code, fields, publics):
 # The archive supplies the remaining MIDIENG code and both DATA sections.
 AWE_REGISTER_ENTRIES = ((0xB0, "AWE32REGW"), (0x118, "AWE32REGRW"),
                         (0x180, "AWE32REGDW"), (0x1F8, "AWE32REGRDW"))
-AWE_AFTER_REGISTERS = (0x26C, "___awe32AllocGChannel")
+MIDIENG_ENTRIES = [(0, "___midieng_code"), (8, "AWE32INITMIDI"),
+                   *AWE_REGISTER_ENTRIES, (0x26C, "___awe32AllocGChannel")]
+MIDIENG_END = 0x45C
 AWE_BASE = "_awe32BaseAddx"
 AWE_WORD = "AWE32REGW"
 AWE_PAIR = "AWE32REGDW"
@@ -151,7 +153,52 @@ AWE_READ = "AWE32REGRW"
 HARDWARE_ENTRIES = [(0, "___hardware_code"), (8, "AWE32DETECT"),
                     (0x8a8, "AWE32INITHARDWARE"), (0x9f0, "AWE32TERMINATE"),
                     (0xa5c, "___hardware_ecode")]
-HARDWARE_DATA = "@segment:_DATA"
+AWE_DATA = "@segment:_DATA"
+
+
+def check_member_calls(name, code, fields, calls):
+    """These near calls are internal to the member and carry no fixup."""
+    for caller, target in calls:
+        after = caller + 5
+        if (code[caller] != 0xe8 or after + int.from_bytes(
+                code[caller + 1:after], "little", signed=True) != target
+                or any(at < after and at + 4 > caller for at, *_ in fields)):
+            raise ValueError(f"Unexpected {name} internal call")
+
+
+def check_midieng(code, fields, publics):
+    """Check the seven exports and the two private routine boundaries."""
+    entries = [row for row in publics if row[0] <= MIDIENG_END]
+    if (len(code) != 7284 or entries != MIDIENG_ENTRIES
+            or (0x17f8, "AWE32PROGRAMCHANGE") not in publics):
+        raise ValueError("Unexpected MIDIENG entry points")
+
+    # INITMIDI calls the retained program selector. The allocator calls
+    # the register routines. The private parameter updater at 3F8h and
+    # the next function at 45Ch have no PUBDEF, so check their callers.
+    calls = [(0x9c, 0x17f8), (0x2db, 0x1f8), (0x30c, 0x118),
+             (0x36b, 0x1f8), (0x37e, 0x1f8), (0x395, 0x1f8), (0x3d9, 0xb0),
+             (0x965, 0x26c), (0x93d, MIDIENG_END)]
+    calls.extend((site, 0x3f8) for site in (0x718, 0x725, 0x748, 0x76e, 0x787, 0x7a0, 0x7b9))
+    check_member_calls("MIDIENG", code, fields, calls)
+
+    # Check both fields in the store of the sound pad address. Each
+    # channel initializer has a seven-byte instruction and a fixed addend.
+    refs = [(2, False, AWE_DATA, 0), (14, False, "_awe32SoundPad", 0),
+            (23, False, "_awe32Scratch", 0x124), (27, False, "_awe32SoundPad", 0)]
+    byte_fields = (5, 2, 6, 7)
+    word_fields = (8, 10, 12, 24, 26, 22, 14, 16, 18, 20)
+    for first, offsets in ((58, byte_fields), (87, word_fields)):
+        refs.extend((first + i * 7, False, "_awe32MIDIChannel", add)
+                    for i, add in enumerate(offsets))
+    refs.extend((offset + 19, False, AWE_BASE, 0) for offset, _ in AWE_REGISTER_ENTRIES)
+    refs.extend([(0x287, False, "_awe32NumG", 0), (0x2c3, False, "_awe32GChannel", 0),
+                 (0x325, False, "_awe32NumG", 0), (0x3aa, False, "_awe32NumG", 0),
+                 (0x3ca, False, "_awe32GChannel", 0), (0x41e, False, "_awe32SFont", 0),
+                 (0x427, False, "_awe32SFont", 16), (0x451, False, "_awe32SFont", 8)])
+    if [row for row in fields if row[0] < MIDIENG_END] != refs:
+        raise ValueError("Unexpected MIDIENG port operands")
+    return refs
 
 
 def check_hardware(code, fields, publics):
@@ -166,25 +213,20 @@ def check_hardware(code, fields, publics):
              (0x790, 0xd8), (0x80e, 0xd8), (0x8e0, 0x110), (0x8e5, 0x1f0),
              (0x8ea, 0x278), (0x8f9, 0x590), (0x8fe, 0x6bc), (0xa4a, 0xd8),
              (0xa4f, 0x590))
-    for caller, target in calls:
-        after = caller + 5
-        if (code[caller] != 0xe8 or after + int.from_bytes(
-                code[caller + 1:after], "little", signed=True) != target
-                or any(at < after and at + 4 > caller for at, *_ in fields)):
-            raise ValueError("Unexpected HARDWARE internal call")
+    check_member_calls("HARDWARE", code, fields, calls)
 
     # The markers bound two adjacent 128-word banks at DATA+4 and DATA+260.
     # Compare the complete ordered sites against TASM in port_section.
     counts = Counter((relative, sym, addend) for _, relative, sym, addend in fields)
     if (counts != {(True, AWE_READ, 0): 21, (True, AWE_WORD, 0): 51,
                    (True, AWE_PAIR, 0): 39, (False, AWE_BASE, 0): 6,
-                   (False, HARDWARE_DATA, 0): 1, (False, HARDWARE_DATA, 4): 8,
-                   (False, HARDWARE_DATA, 260): 8, (False, HARDWARE_DATA, 516): 1,
+                   (False, AWE_DATA, 0): 1, (False, AWE_DATA, 4): 8,
+                   (False, AWE_DATA, 260): 8, (False, AWE_DATA, 516): 1,
                    (False, "_awe32NumG", 0): 2, (False, "_awe32DramSize", 0): 1,
                    (False, "_awe32GChannel", 0): 4, (False, "_awe32GChannel", 14): 4,
                    (False, "_awe32Scratch", 0x124): 8}
-            or fields[0] != (2, False, HARDWARE_DATA, 0)
-            or fields[-1] != (0xa5e, False, HARDWARE_DATA, 516)
+            or fields[0] != (2, False, AWE_DATA, 0)
+            or fields[-1] != (0xa5e, False, AWE_DATA, 516)
             or any(a[0] + 4 > b[0] for a, b in zip(fields, fields[1:]))):
         raise ValueError("Unexpected HARDWARE operands")
 
@@ -192,13 +234,8 @@ def check_hardware(code, fields, publics):
 def port_range(name, code, fields, publics):
     """Check the boundaries and ordered operands in each MetaWare member."""
     if name == "MIDIENG":
-        start, end = AWE_REGISTER_ENTRIES[0][0], AWE_AFTER_REGISTERS[0]
-        entries = [row for row in publics if start <= row[0] <= end]
-        if len(code) != 7284 or entries != [*AWE_REGISTER_ENTRIES, AWE_AFTER_REGISTERS]:
-            raise ValueError("Unexpected MIDIENG register range")
-        refs = [(offset + 19, False, AWE_BASE, 0) for offset, _ in AWE_REGISTER_ENTRIES]
-        if [row for row in fields if row[0] < end and row[0] + 4 > start] != refs:
-            raise ValueError("Unexpected MIDIENG port operands")
+        refs = check_midieng(code, fields, publics)
+        start, end = 0, MIDIENG_END
     elif name == "HARDWARE":
         check_hardware(code, fields, publics)
         start, end, refs = 0, len(code), fields
@@ -218,12 +255,16 @@ def port_section(name, original, candidate):
     sections, labels = omf_contributions.read_object(candidate, include_static=True, groups=groups)
     body, refs, names, _ = link.read_section(candidate, 1)
     layout = [(s["name"], s["cls"], s["attributes"], len(s["data"])) for s in sections[1:]]
-    externals = [None, AWE_BASE]
-    if name == "HARDWARE":
-        if len(source) != 3 or source[2]["name"] != "_DATA" or len(source[2]["data"]) != 520:
-            raise ValueError("Unexpected HARDWARE table storage")
-        externals.extend(("_awe32DramSize", "_awe32NumG", "_awe32GChannel", "_awe32Scratch",
-                          AWE_WORD, AWE_PAIR, AWE_READ))
+    if name == "MIDIENG":
+        storage = 1424
+        externals = [None, "_awe32SoundPad", "_awe32Scratch", "_awe32MIDIChannel",
+                     AWE_BASE, "_awe32NumG", "_awe32GChannel", "_awe32SFont"]
+    else:
+        storage = 520
+        externals = [None, AWE_BASE, "_awe32DramSize", "_awe32NumG", "_awe32GChannel",
+                     "_awe32Scratch", AWE_WORD, AWE_PAIR, AWE_READ]
+    if len(source) != 3 or source[2]["name"] != "_DATA" or len(source[2]["data"]) != storage:
+        raise ValueError(f"Unexpected {name} table storage")
     if (layout != [("_TEXT", "CODE", 0xA9, end - start), ("_DATA", "DATA", 0xA9, 0)]
             or groups != [("FLAT", ()), ("DGROUP", (2,))]
             or omf_contributions.read_externals(candidate) != externals
@@ -238,9 +279,9 @@ def port_section(name, original, candidate):
     for f in omf_contributions.read_fixups(original):
         if f.segment != 1 or not start <= f.offset < end:
             continue
-        if name == "HARDWARE" and f.target == (0, 2):
+        if f.target == (0, 2):
             if f.frame != (1, 1) or f.displacement or f.relative:
-                raise ValueError("Unexpected HARDWARE DATA fixup")
+                raise ValueError(f"Unexpected {name} DATA fixup")
             expected.append(f)
             continue
         if (f.frame != (5, None) or f.displacement or f.target[0] != 2

@@ -3,8 +3,8 @@
 The 21 Apogee C modules and three assembler modules supply the Apogee driver,
 sound manager, MIDI interface, software mixer and reverb used in Deer 1.06.
 The exact build also uses nineteen complete Gravis modules, 28 of the
-29 procedures in GF1NOTE, three of the four in GF1PATCH, four AWE32
-register routines and the complete AWE32 hardware code. The remaining
+29 procedures in GF1NOTE, three of the four in GF1PATCH, the first
+1,116 bytes of MIDIENG and the complete AWE32 hardware code. The remaining
 Gravis and Creative code comes from the library. This directory contains
 no sound banks or game assets.
 
@@ -34,9 +34,12 @@ opaque fields.
 
 ## Creative AWE32
 
-[Register I/O](midieng.asm) reconstructs the four port transactions from
-the MetaWare High C 2.5k member `midieng.c` in `AUDIO_WF.LIB`. TASM 3.1
-assembles the interrupt control and port instructions together with their
+[MIDI setup and voice control](midieng.asm) rebuilds a prefix of the
+MetaWare High C 2.5k member `midieng.c` in `AUDIO_WF.LIB`. Initialization
+sets up sixteen 30-byte channel records and calls the original program
+selector for each one. The archive supplies that selector and DATA.
+
+TASM 3.1 assembles the four register routines together with their
 Pascal stack interface. The selector occupies a four-byte slot above the
 value on writes. Reads take just the selector. The caller's interrupt
 state is restored after the last port access.
@@ -45,6 +48,13 @@ The word read saves AX through ECX. The doubleword read combines two
 input words but the original then pops the saved flags into EAX, replacing
 that result. Both operations are preserved. Each routine reads the same
 external base port and leaves EBX, ESI, EDI and EBP intact.
+
+The voice allocator compares scores in three interleaved groups, taking
+the later voice on a tie. The last score can trigger a second scan, even
+when a lower score was found. Both scans use the original doubleword
+reader with its flags return. The allocator writes the new tag to a
+20-byte voice record and restores the caller's interrupt state. A private
+routine adds or replaces individual values in a 124-byte SoundFont record.
 
 [Hardware control](hardware.asm) detects the card, resets 32 voices,
 loads the two original initialization tables and measures sample memory
