@@ -502,6 +502,15 @@ byte registers. The [guarded instructions](../src/tvline_layout.asm)
 include the jump over two zero alignment bytes, both zero bytes and the
 entire store and phase update. This leaves 26 compiler bytes out of 60.
 
+The [masked horizontal line](../src/rmhlineasm4.c) returns immediately
+for a nonpositive count. Otherwise it writes the destination base into
+A+16e9h before reading the first texel. The Watcom store retains its
+FLAT operand, moving from offset 23 to 13. The X borrow backs up one
+texture column and the Y borrow backs up one texel. A transparent texel
+still advances both coordinates. The [instruction pairs](../src/rmhline_layout.asm)
+charge 55 of 84 bytes, including the jump over eleven alignment zeros
+and all eleven zeros. The compiler supplies the other 29 bytes.
+
 ## C replacements inside pinned Build objects
 
 Registered CODE entries may replace complete intervals inside CACHE1D, ENGINE

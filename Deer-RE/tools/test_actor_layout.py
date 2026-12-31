@@ -193,12 +193,19 @@ class RasterLayoutTests(unittest.TestCase):
         self.assertEqual([t - start for _, _, key, t in self.refs
                           if key == "@segment:CODE" and start <= t < end], patches)
         target = bytearray(self.text[start:end])
+        # A.OBJ identifies code operands by segment and addend. The
+        # Watcom external symbol already includes the displacement.
+        for _, after, key, symbol, addend in operands:
+            if symbol == "@segment:CODE":
+                self.assertEqual(control.C_SYMBOL_BINDINGS[name][key], [4, addend])
+                self.assertEqual(int.from_bytes(target[after:after + 4], "little"), addend)
+                target[after:after + 4] = bytes(4)
         if name == "tvlineasm1":
             self.assertEqual(target[14:16], bytes(2))
             self.assertEqual(control.C_SYMBOL_BINDINGS[name]["_tv_palette_patch"], [4, start + 31])
-            # Watcom's external symbol already includes the palette displacement.
-            self.assertEqual(int.from_bytes(target[8:12], "little"), start + 31)
-            target[8:12] = bytes(4)
+        elif name == "rmhlineasm4":
+            self.assertEqual(target[21:32], bytes(11))
+            self.assertEqual(control.C_SYMBOL_BINDINGS[name]["_rm_dest_patch"], [4, start + 73])
 
         blob = layout.assemble(name, control.INPUTS / "nasm/nasm.exe")
         parts = layout.pairs(name, blob)
@@ -270,3 +277,10 @@ class RasterLayoutTests(unittest.TestCase):
             [49, 20, 39, 30, 36, 30, 36, 31],
             "5bd85dd85afe15a6b5777e585152296968fd7c0e049e1f9d0eb7e093aa98f782",
             ((8, 8, "_tv_palette_patch", "@segment:CODE", 0x6af),))
+
+    def test_masked_line_keeps_setup_order_and_destination_store(self):
+        self.check_loop(
+            "rmhlineasm4", 84, [(1, 6), (19, 32), (34, 54), (63, 77), (79, 82)],
+            [36, 44, 50, 67, 56, 73],
+            "40ffac423050d04312205e4bf534465db4ff1b8c870ba4c92edfc2616feaf6e0",
+            ((23, 13, "_rm_dest_patch", "@segment:CODE", 0x16e9),))

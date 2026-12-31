@@ -30,6 +30,15 @@ SCRIPT_DISPATCH = struct.Struct("<179I")
 # Each guard records the Watcom offset, compiled length and placed length.
 # Charge complete instructions, including unchanged bytes within each guard.
 LAYOUTS = {
+    # The masked line writes its own destination displacement. Keep the
+    # entire store, including its original FLAT operand, in Watcom code.
+    "rmhlineasm4": Layout(
+        source="rmhline_layout.asm",
+        size=149, fields=1, calls=0, internal=0, operands=0,
+        guards=(
+            (1, 15, 5), (29, 7, 13), (38, 19, 20), (63, 40, 0),
+            (106, 17, 14), (123, 8, 0), (133, 7, 3), (140, 7, 0),
+        )),
     # Watcom owns both horizontal steps and the column palette store.
     "prohlineasm4": Layout(
         source="prohline_layout.asm",
@@ -81,6 +90,7 @@ LAYOUTS = {
 }
 GROUPS = [("DGROUP", (2, 3, 4, 5)), ("FLAT", ())]
 RASTER_OPERANDS = {
+    "rmhlineasm4": ((23, "_rm_dest_patch"),),
     "prohlineasm4": ((46, "_renderer_hline_xinc"), (52, "_renderer_hline_yinc")),
     "tvlineasm1": ((8, "_tv_palette_patch"),),
 }
