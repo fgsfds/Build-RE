@@ -15,7 +15,7 @@ AI performed the entire restoration. The original game and engine are the work o
 | Restored C | **91.261%** | `█████████████████████▉░░` |
 | ASM to reconstruct | **0.016%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 | ASM to keep | **7.425%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **90.078%** | `█████████████████████▋░░` |
+| WMAKE / WLINK | **90.211%** | `█████████████████████▋░░` |
 | Precompiled libraries | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <details>
@@ -73,13 +73,13 @@ Precompiled libraries supply 0 CODE bytes (0%).
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built 373,497 distinct CODE bytes (90.078%).
-WLINK placed 373,497 of those bytes (90.078% of demo CODE)
+WMAKE built 374,048 distinct CODE bytes (90.211%).
+WLINK placed 374,048 of those bytes (90.211% of demo CODE)
 in isolated DOS/4G executables with native LE relocations.
 The table counts each demo byte once, even when several trials use it.
 
-The linked ranges contain **20,193 of 22,549 unique LE relocation
-sites in demo CODE (89.552%)**. This measures the
+The linked ranges contain **20,232 of 22,549 unique LE relocation
+sites in demo CODE (89.725%)**. This measures the
 subsystems tested with WLINK. The full executable still uses Python to
 place the objects and emit all 23,359 LE records. Cross-page records
 count once per site. The 801 sites outside CODE are excluded.
@@ -117,7 +117,7 @@ count once per site. The 801 sites outside CODE are excluded.
 | DOS extender entry, trap and selector | WLINK | 743 | 31 |
 | Near-heap growth and program break | WLINK | 1,824 | 45 |
 | String writers and printf engine | WLINK | 2,661 | 3 |
-| Process, environment and DOS paths | WLINK | 2,329 | 25 |
+| Process, startup, streams and DOS paths | WLINK | 2,880 | 64 |
 | Startup callbacks, DOS searches and heap blocks | WLINK | 719 | 6 |
 | GRAPH drawing, text, state, palette and video | WLINK | 12,122 | 467 |
 | GRAPH narrowing and arithmetic | WLINK | 506 | 0 |
@@ -161,8 +161,10 @@ movement routine. Board restoration and sequence advancement share a sequence ta
 Sector panning and sprite events share the game error handler. The trial distinguishes
 the identical abs and labs bodies by their call targets. Temporary callbacks
 for boards 3 and 4 are excluded.
-The startup link uses 42 source-built runtime members. The 27 in the state
+The startup link uses 47 source-built runtime members. The 27 in the state
 library supply 474 CODE bytes. The other trials already cover 436 of them.
+The entry, exit, DOS EXEC and file startup members add 551 CODE bytes
+and 39 absolute fields. Three exit hooks initially share a single return.
 The stream trial links 78 entries, the DOS error table, descriptor defaults
 and near-heap state. WLINK resolves allocation, release, the descriptor
 pointer and both references to the interrupt vector table. The total

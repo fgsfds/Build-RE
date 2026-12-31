@@ -979,6 +979,13 @@ if ($Target -in 'gamecore', 'startup') {
         $sources['experiments/conventional/startup.rsp'] = 'startup.rsp'
         $sources['experiments/conventional/rtproc.lst'] = 'rtproc.lst'
         $sources['experiments/conventional/rtbase.lst'] = 'rtbase.lst'
+        $sources['experiments/conventional/rtlife.lst'] = 'rtlife.lst'
+        $sources['src/runtime/c_runtime_main.c'] = 'cmain386.c'
+        $sources['src/runtime/dos_exit.c'] = 'exit.c'
+        $sources['experiments/conventional/spawn386.asm'] = 'spawn386.asm'
+        $sources['src/runtime/execbody.inc'] = 'execbody.inc'
+        $sources['src/runtime/initialize_standard_streams.c'] = 'initfile.c'
+        $sources['src/runtime/close_streams_from_index.c'] = 'ioexit.c'
         $sources['src/runtime/labs.c'] = 'labs.c'
         $sources['src/runtime/random.c'] = 'rand.c'
         $sources['experiments/conventional/argcv386.asm'] = 'argcv386.asm'
@@ -1417,10 +1424,10 @@ if ($isolated) {
         }
         if ($Target -eq 'startup') {
             $members += 'ksqrt', 'sprdefs', 'gchost'
-            foreach ($archive in 'rtproc', 'rtbase', 'rtstate') {
+            foreach ($archive in 'rtproc', 'rtbase', 'rtstate', 'rtlife') {
                 $order = @(Read-ArchiveMembers $archive)
                 $members += $order
-                $objects += $inputsInOrder
+                $objects += @($order | ForEach-Object { "$_.obj" })
             }
         }
         if ($Target -eq 'frontend') {
@@ -1452,7 +1459,7 @@ if ($isolated) {
                 'stk386'   { 'stk386.asm' }
                 'ini87386' { 'ini87386.asm' }
                 'cstrt386' { 'cstrt386.asm' }
-                { $_ -in 'inirt386', 'find386', 'memalloc', 'argcv386', '_8087386',
+                { $_ -in 'inirt386', 'find386', 'memalloc', 'spawn386', 'argcv386', '_8087386',
                          'seg386', 'crwd386', 'stinit', 'environ', 'error386' } { "$object.asm" }
                 { $_ -in 'grmath', 'fdfs386', 'cgautils', 'bit' -or ($graphicsTail -and $_ -in $videoUnits) } { "$object.asm" }
                 '386inite' { '386inite.asm' }
@@ -1640,7 +1647,7 @@ $required = switch ($Target) {
     'menus' { 'menus.exe', 'menus.map', 'menus.lib', 'hooks.lib', 'lib386/dos/emu387.lib', 'lib386/math387r.lib', 'rtstart.lib', 'rtasm.lib', 'rtentry.lib'; $objects }
     'frontend' { 'front.exe', 'front.map', 'front.lib', 'rtstart.lib', 'rtheap.lib', 'rtprint.lib'; if ($legacyLink) { 'rtgraph.lib', 'rtdos.lib' }; $objects }
     'gamecore' { 'gamecore.lib'; $objects }
-    'startup' { 'startup.exe', 'startup.map', 'control/startup.exe', 'control/startup.map', 'gamecore.lib', 'rtproc.lib', 'rtbase.lib', 'rtstate.lib', 'ksqrt.obj', 'sprdefs.obj', 'gchost.obj'; $objects }
+    'startup' { 'startup.exe', 'startup.map', 'control/startup.exe', 'control/startup.map', 'gamecore.lib', 'rtproc.lib', 'rtbase.lib', 'rtstate.lib', 'rtlife.lib', 'ksqrt.obj', 'sprdefs.obj', 'gchost.obj'; $objects }
     'movement' { 'movement.lib', 'moveunit.obj' }
     'render' { 'render.exe', 'render.map', 'render.lib', 'cacheunt.obj', 'raster.obj', 'rot100.obj', 'clipfour.obj', 'map100.obj', 'rndhost.obj', 'returns.obj', 'render.obj',
                'exitcb.obj', 'exitreg.obj', 'vidmsgs.obj', 'sectwall.obj', 'align.obj',

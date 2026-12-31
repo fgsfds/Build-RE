@@ -13,6 +13,7 @@ import check_runtime_base
 import check_runtime_entry
 import check_runtime_io
 import check_runtime_format
+import check_runtime_life
 import check_runtime_process
 import check_runtime_state
 import check_graph_bits
@@ -111,7 +112,7 @@ def trials():
     yield check_runtime_entry.RANGES
     yield check_runtime_heap.RANGES
     yield check_runtime_format.RANGES
-    yield check_runtime_process.RANGES
+    yield check_runtime_process.RANGES + check_runtime_life.RANGES
     yield check_runtime_base.RANGES
     yield check_runtime_graphics.RANGES
     yield check_graph_math.RANGES

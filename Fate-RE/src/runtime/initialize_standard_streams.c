@@ -1,15 +1,32 @@
 #include "rtstream.h"
 
+/* Name the fields inside the original five-handle table for the native link. */
+#ifdef FATE_CRT_MEMBER
+extern RuntimeStream __iob[20];
+#define stderr_buffer_flags __iob[2].flags.bytes[1]
+#define static_streams ((unsigned char *)__iob)
+#define allocation_error_message "Not enough memory to allocate file structures\r\n"
+#pragma aux open_streams "___OpenStreams";
+#pragma aux recycled_streams "___ClosedStreams";
+extern void *allocate_near(unsigned);
+#pragma aux allocate_near "_nmalloc_" modify exact [eax];
+#else
 extern unsigned char stderr_buffer_flags;
 extern unsigned char static_streams[];
 extern char allocation_error_message[];
+#define allocate_near allocate_memory
+#endif
 extern StreamLink *open_streams;
 extern StreamLink *recycled_streams;
 
 extern void *allocate_memory(unsigned);
 #pragma aux allocate_memory "malloc_" modify exact [eax];
 extern void fatal_runtime_error(const char *, int);
+#ifdef FATE_CRT_MEMBER
+#pragma aux fatal_runtime_error "__fatal_runtime_error_" modify exact [eax edx];
+#else
 #pragma aux fatal_runtime_error modify exact [eax edx];
+#endif
 
 /* Watcom register constraints for the original startup sequence. */
 extern unsigned char byte_in_ah(unsigned char);
@@ -31,7 +48,11 @@ extern const char *message_in_eax(const char *);
 extern void release_accumulator(void);
 #pragma aux release_accumulator = "" modify exact [eax];
 void initialize_standard_streams(void);
+#ifdef FATE_CRT_MEMBER
+#pragma aux initialize_standard_streams "__InitFiles_" modify exact [eax];
+#else
 #pragma aux initialize_standard_streams modify exact [eax];
+#endif
 void initialize_standard_streams(void)
 {
     unsigned char *next;
@@ -50,7 +71,8 @@ void initialize_standard_streams(void)
     goto check_stream;
 
 allocate_node:
-    link = link_in_eax(allocate_memory(sizeof(StreamLink)));
+    /* The near and default allocators share one small-model entry. */
+    link = link_in_eax(allocate_near(sizeof(StreamLink)));
     link = link_in_ebx(link);
     if (!link) {
         /* The runtime retries the allocation before reporting a fatal error. */

@@ -48,7 +48,7 @@ WASM = {'argcv386', '_8087386', 'seg386', 'crwd386', 'stinit', 'environ', 'stk38
 
 
 def declarations(blob, name, historical):
-    """Compare every C record, allowing two observed declaration differences only."""
+    """Compare C records, accounting for specific compiler declaration boundaries."""
     result = []
     rows = list(records(blob))
     for row in rows:
@@ -58,6 +58,15 @@ def declarations(blob, name, historical):
             # WCC386 joins the initial LNAMES and _TEXT records.
             data = result.pop()[1] + data
         result.append((kind, data))
+    if name == 'exit' and not historical and result[17][0] == 0x8c:
+        # Under the older WMAKE invocation, WCC386 10.5 flushes the first
+        # EXTDEF before the two coincident publics. Only this complete object
+        # may join it to the remaining names. Every external index is unchanged.
+        require(sha256(blob).hexdigest() == 'b692502e7ea2f345489488f1b7c96d31282990faa0ce5e446f3a5b2b2338350e'
+                and result[17] == (0x8c, b'\x12__null_int23_exit_\0')
+                and [kind for kind, _ in result[18:21]] == [0x91, 0xb7, 0x8c],
+                'Unexpected split exit declaration')
+        result[17:21] = [*result[18:20], (0x8c, result[17][1] + result[20][1])]
     if historical and name in ('cinit', 'amblksiz'):
         # The original has an extra zero-length _BSS SEGDEF at the end of DGROUP.
         index = result.index((0x96, b'\x04_BSS'))
@@ -68,16 +77,17 @@ def declarations(blob, name, historical):
     return result
 
 
-def check_archive(stage, rekit, controls, crt):
-    library = stage / 'rtstate.lib'
+def check_archive(stage, rekit, controls, crt, *, library_name='rtstate.lib', members=MEMBERS, wasm=WASM):
+    library = stage / library_name
     archive = library.read_bytes()
     entries = report(rekit, 'relocs', library, '--members')
-    require(tuple(m['name'] for m in entries) == NAMES, 'Wrong rtstate.lib physical order')
+    require(tuple(m['name'] for m in entries) == tuple(row[0] for row in members),
+            f'Wrong {library_name} physical order')
     if crt:
         vendor = crt.read_bytes()
         require(sha256(vendor).hexdigest() == LEGACY, 'Expected CLIB3R 10.0a')
         original = report(rekit, 'relocs', crt, '--members')
-    for member, (name, ordinal, control) in zip(entries, MEMBERS, strict=True):
+    for member, (name, ordinal, control) in zip(entries, members, strict=True):
         obj = (stage / (name + '.obj')).read_bytes()
         if controls and name == 'set386':
             compare_code(rekit, stage / 'set386.obj', controls / (control + '.obj'))
@@ -101,7 +111,7 @@ def check_archive(stage, rekit, controls, crt):
                 # WCC emits extra empty segments and uses 32-bit data records.
                 # Require the original alignment, bytes and __STOSB call.
                 check_sections(stage, rekit, crt, ((name, (('_TEXT', 24, 1),)),), (ordinal,))
-            elif name in WASM:
+            elif name in wasm:
                 require(obj == old, f'Changed WASM member {name}')
             else:
                 require(declarations(obj, name, False) == declarations(old, name, True),

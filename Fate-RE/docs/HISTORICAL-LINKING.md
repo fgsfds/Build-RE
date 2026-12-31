@@ -131,17 +131,20 @@ still depend on a test host for 33 callbacks and provisional storage.
 Replace those providers before treating the startup path as runnable.
 
 WLINK selects twelve process and path members from `rtproc.lib`, three
-WASM modules from `rtbase.lib` and 27 state and startup members from
-`rtstate.lib`. The remaining 45 vendor members all come from CLIB3R.
+WASM modules from `rtbase.lib`, 27 state and startup members from
+`rtstate.lib` and five members from `rtlife.lib`. The [entry and exit
+check](../experiments/conventional/check_runtime_life.py) follows the
+three exit pointers, the DOS EXEC parameter block and the stream table.
+The remaining 40 vendor members all come from CLIB3R.
 The startup archive supplies `__CHP` from source, so the restored
 link selects no MATH387R member.
-A control link omits all three source libraries.
+A control link omits all four source libraries.
 Under 10.0a the two outputs are identical, including all 524 LE records.
 With 10.5, selecting the restored members removes eleven additional
 runtime dependencies and reduces the record count from 596 to 525. The
 [process check](../experiments/conventional/check_runtime_process.py)
 verifies both maps and every initialized section of the source archive.
-Both profiles use WCC386 10.5 for the process library and WASM 10.5 for
+Both profiles use WCC386 10.5 for `rtproc` and `rtlife` and WASM 10.5 for
 assembly. The [state check](../experiments/conventional/check_runtime_state.py)
 compares all 27 members. WCC386 10.0a and 10.5 produced identical objects
 for all sixteen C units with the chosen flags. This test does not identify

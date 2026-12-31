@@ -116,6 +116,25 @@ rtproc.lib : cenvarg.obj spl.obj splp.obj spve.obj spvp.obj spvpe.obj &
 
 !include rtstate.mak
 
+# Preserve private entries and packed FILE offsets in the CRT members.
+LIFEFLAGS = $(STRINGFLAGS) /zp1 /dFATE_CRT_MEMBER
+cmain386.obj : cmain386.c
+    $(CC105) cmain386.c $(LIFEFLAGS) /nm=cmain386 /fo=$@
+exit.obj : exit.c
+    $(CC105) exit.c $(LIFEFLAGS) /nm=exit /fo=$@
+initfile.obj : initfile.c rtstream.h
+    $(CC105) initfile.c $(LIFEFLAGS) /nm=initfile /fo=$@
+ioexit.obj : ioexit.c rtstream.h
+    $(CC105) ioexit.c $(LIFEFLAGS) /nm=ioexit /fo=$@
+
+# The explicit DS prefix belongs to the instruction. Keep it in the same
+# LEDATA record as the surrounding CODE.
+spawn386.obj : spawn386.asm execbody.inc
+    $(AS) -3r -c -fo=$@ spawn386.asm
+
+rtlife.lib : cmain386.obj exit.obj spawn386.obj initfile.obj ioexit.obj rtlife.lst
+    $(AR) $@ /n /b @rtlife.lst
+
 inirt386.obj : inirt386.asm rtseg.inc
     $(AS) -3r -fo=$@ inirt386.asm
 
@@ -128,9 +147,9 @@ memalloc.obj : memalloc.asm memalloc.inc
 rtbase.lib : inirt386.obj find386.obj memalloc.obj rtbase.lst
     $(AR) $@ /n /b @rtbase.lst
 
-startup.exe : gamecore.lib ksqrt.obj sprdefs.obj gchost.obj rtproc.lib rtbase.lib rtstate.lib startup.rsp
+startup.exe : gamecore.lib ksqrt.obj sprdefs.obj gchost.obj rtproc.lib rtbase.lib rtstate.lib rtlife.lib startup.rsp
     $(LD) @startup.rsp name control\startup.exe option map=control\startup.map
-    $(LD) @startup.rsp name startup.exe option map=startup.map library rtproc.lib,rtbase.lib,rtstate.lib
+    $(LD) @startup.rsp name startup.exe option map=startup.map library rtproc.lib,rtbase.lib,rtstate.lib,rtlife.lib
 
 !else
 startup.exe : .SYMBOLIC

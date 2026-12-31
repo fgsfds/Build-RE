@@ -1,6 +1,14 @@
 #include "rtstream.h"
 
+#ifdef FATE_CRT_MEMBER
+extern RuntimeStream __iob[20];
+#define static_streams ((unsigned char *)__iob)
+#define standard_streams_end ((unsigned char *)&__iob[5])
+#pragma aux open_streams "___OpenStreams";
+#pragma aux close_nonstandard_streams "fcloseall_";
+#else
 extern unsigned char static_streams[], standard_streams_end[];
+#endif
 extern StreamLink *open_streams;
 extern int __shutdown_stream(RuntimeStream *, int);
 #pragma aux __shutdown_stream modify exact [eax];
@@ -27,8 +35,22 @@ extern RuntimeStream *saved_stream(void);
 extern int close_in_edx(int);
 #pragma aux close_in_edx = parm [edx] value [edx] modify exact [];
 
+#ifdef FATE_CRT_MEMBER
+/* The CRT member starts with shutdown, then fcloseall and its private worker. */
+static unsigned close_streams_from_index(unsigned);
+#pragma aux close_streams_from_index "docloseall_" modify exact [eax];
+extern void __purgefp(void);
+#pragma aux __purgefp aborts modify exact [eax];
+void __full_io_exit(void)
+{
+    close_streams_from_index(0);
+    __purgefp();
+}
+#else
 unsigned close_streams_from_index(unsigned);
 #pragma aux close_streams_from_index modify exact [eax];
+#endif
+
 /* The first five records are the CRT standard streams. */
 unsigned close_nonstandard_streams(void)
 {

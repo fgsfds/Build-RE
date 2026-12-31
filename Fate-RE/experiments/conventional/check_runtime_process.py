@@ -3,6 +3,7 @@ from hashlib import sha256
 import re
 
 from check_library import LEGACY, check_sections
+from check_runtime_life import NAMES as LIFE
 from check_runtime_state import NAMES as STATE
 from verify import DEMO, report, require
 
@@ -97,14 +98,14 @@ def placements(stage, rekit, file, digest, *, demo):
 
 
 def providers(link_map):
-    return re.findall(r'^Module: .*?(clib3r|math387r|emu387|noemu387|rtproc|rtbase|rtstate)\.lib\(([^)]+)\)',
+    return re.findall(r'^Module: .*?(clib3r|math387r|emu387|noemu387|rtproc|rtbase|rtstate|rtlife)\.lib\(([^)]+)\)',
                       link_map.read_text('ascii'), re.I | re.M)
 
 
 def original_provider(library, name):
     if library == 'rtstate' and name == 'fchop':
         return 'math387r'
-    if library in ('rtproc', 'rtbase', 'rtstate'):
+    if library in ('rtproc', 'rtbase', 'rtstate', 'rtlife'):
         return 'clib3r'
     return library
 
@@ -119,7 +120,8 @@ def check_control(stage, rekit, runtime, digest):
             and [m for lib, m in vendor if lib == 'clib3r' and m in omitted] == omitted
             and [m for lib, m in restored if lib == 'rtbase'] == ['inirt386', 'find386', 'memalloc']
             and tuple(m for lib, m in restored if lib == 'rtstate') == STATE
-            and all(lib not in ('rtproc', 'rtbase', 'rtstate') for lib, _ in vendor)
+            and tuple(m for lib, m in restored if lib == 'rtlife') == LIFE
+            and all(lib not in ('rtproc', 'rtbase', 'rtstate', 'rtlife') for lib, _ in vendor)
             and [(lib, m) for lib, m in vendor if not (lib == 'clib3r' and m in omitted)] ==
             [(original_provider(lib, m), m) for lib, m in restored],
             'Changed runtime member selection or order')

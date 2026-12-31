@@ -522,7 +522,8 @@ counted effect, melee, blast, events, record lookups and template creation.
 It ends before the mouse-held sprite update, which still uses several
 compiler contexts. The result is an independently buildable WLIB archive.
 The `startup` target links that archive with Build's `ksqrt`, the initialized
-sprite templates, a link-only host, `rtproc.lib`, `rtbase.lib`, `rtstate.lib` and Watcom startup.
+sprite templates, a link-only host, `rtproc.lib`, `rtbase.lib`,
+`rtstate.lib`, `rtlife.lib` and Watcom startup.
 A second link in `control/` uses the toolchain libraries directly.
 
 ```powershell
@@ -584,7 +585,7 @@ of 20,480-byte libraries differed only in twelve WLIB timestamps.
 Use matching-decomp 2.5.243 or newer. Run the following in the repository
 root after preparing the pinned Watcom kit. Add `-Watcom100a work/historical-kit`
 to both build lines for the historical game compiler and linker. Both
-profiles use WCC386 10.5 for the process library and WASM 10.5 for the fourteen
+profiles use WCC386 10.5 for `rtproc` and `rtlife` and WASM 10.5 for the fifteen
 assembly members. The state library uses the selected game compiler. The staging script sets
 `RTPROC=1` to keep DOS WMAKE within its capacity. In the stage, use
 `wmake startup RTPROC=1` and add `CC105=bin105\wcc386` for the older kit.
@@ -622,6 +623,25 @@ return. `--companions --private-callbacks --min-literal-bytes 1` requires
 both public pointer slots and every inbound DATA reference to that entry.
 The verifier checks the two published addresses in the startup map and
 the private target independently in the demo.
+
+The [entry and exit check](check_runtime_life.py) follows the five members
+of [rtlife.lib](rtlife.lst). WCC386 builds `cmain386`, `exit`, `initfile`
+and `ioexit` from the same C sources as the exact build. The native build
+uses the CRT's external names, private helpers and packed file table.
+[WASM](spawn386.asm) and NASM share the [DOS EXEC instructions](../../src/runtime/execbody.inc).
+With `--compare-crt`, the checker compares the entire `spawn386` object and
+every C record with CLIB3R 10.0a, joining adjacent name records.
+WCC386 10.5 can emit the first external name before the two exit publics.
+The verifier accepts this split only for the pinned complete object and
+requires all external indices and ordered fixups to match.
+
+The five members supply 551 CODE bytes with 39 absolute and 13 relative
+fields. Both linkers resolve 23 external names to 22 targets. The near and
+default allocation entries coincide. The checker distinguishes two private
+exit pointers from the public interrupt handler, even though all three
+initially target one return. It also verifies all 17 references to the
+40-byte zeroed EXEC block, the 48-byte allocation message, six file table
+operands and the call to the private stream closer.
 
 The [base library check](check_runtime_base.py) compares `inirt386.obj`,
 `find386.obj` and `memalloc.obj` with the SHA-256 hashes of the complete
@@ -719,9 +739,9 @@ counts for each profile.
 
 | Game WCC386 / WLINK | Vendor + restored members | EXE bytes | All LE records | SHA-256 |
 | --- | ---: | ---: | ---: | --- |
-| 10.5 / 10.5 | 45 + 42 | 42,042 | 525 | `1d541f274034d1f5749d05341f28c1de03c9eb8038117e4e26e4859d44d5620c` |
+| 10.5 / 10.5 | 40 + 47 | 42,042 | 525 | `1e5b61d094f40583da68332d14cda2ed184f623e84b97fca346810c3a2e94a4a` |
 | 10.5 / 10.5 control | 98 + 0 | 47,012 | 596 | `179e276a47c22c0dbbaf5bceb248c9c4c267dc87b0a185af0c997295d4b2cd2c` |
-| 10.0a / 10.0 | 45 + 42 | 41,018 | 524 | `393df5c78499cb0cd3ef1eef00e912f6232a0b9b39dbabb3d3fdd4e979b4e7db` |
+| 10.0a / 10.0 | 40 + 47 | 41,018 | 524 | `393df5c78499cb0cd3ef1eef00e912f6232a0b9b39dbabb3d3fdd4e979b4e7db` |
 
 Both profiles reproduced their own executable in two fresh stages.
 The 10.0a control has the same hash and uses 87 vendor members. The 10.5
@@ -733,7 +753,7 @@ disappear and 301 change targets.
 The blast object's `/fpi87` requests `lib386/noemu387.lib`. Both kits
 contain the same file pinned in [build.ps1](build.ps1). Omitting it
 produced WLINK warning 1008 with an otherwise identical 10.5 executable.
-Both restored maps select `fchop` from `rtstate.lib` and 45 members from
+Both restored maps select `fchop` from `rtstate.lib` and 40 members from
 CLIB3R, including `cstrt386`. No emulation library member enters this trial.
 
 **Do not run this image.** [gchost.c](gchost.c) supplies provisional

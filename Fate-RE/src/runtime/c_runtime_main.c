@@ -1,3 +1,11 @@
+/* WLIB and the exact build use different external names for the same startup ABI. */
+#ifdef FATE_CRT_MEMBER
+#pragma aux argument_workspace_size "__ASTACKSIZ";
+#pragma aux argument_workspace_end "__ASTACKPTR";
+#pragma aux argc_value "____Argc";
+#pragma aux argv_pointer "____Argv";
+#endif
+
 extern unsigned long argument_workspace_size;
 extern unsigned char *argument_workspace_end;
 extern int argc_value;
@@ -5,11 +13,17 @@ extern char **argv_pointer;
 extern unsigned stackavail(void);
 #pragma aux stackavail modify exact [eax];
 extern void common_init(void);
-#pragma aux common_init modify exact [eax];
 extern int game_main(int, char **);
-#pragma aux game_main modify exact [eax edx];
 extern void runtime_exit(int);
+#ifdef FATE_CRT_MEMBER
+#pragma aux common_init "__CommonInit_" modify exact [eax];
+#pragma aux game_main "main_" modify exact [eax edx];
+#pragma aux runtime_exit "exit_" modify exact [eax];
+#else
+#pragma aux common_init modify exact [eax];
+#pragma aux game_main modify exact [eax edx];
 #pragma aux runtime_exit modify exact [eax];
+#endif
 /* Watcom's 386 alloca convention. Declaring the ESP change lets the
    compiler keep the workspace alive until the entry frame unwinds. */
 extern void *reserve_argument_workspace(unsigned);
