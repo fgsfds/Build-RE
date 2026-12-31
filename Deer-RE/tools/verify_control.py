@@ -16880,7 +16880,7 @@ C_COMPILE_OPTIONS = {
 
     'slopevlin2': ('/3r', '/otexan'),
 
-    'stretchhline': (),
+    'stretchhline': ('/3r', '/ot'),
 
     'drawslab': ('/3r', '/ot'),
 
@@ -18547,20 +18547,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("8a818888888829eb898788888888"), {}, {}, {}),
         (bytes.fromhex("83e8048b6c240c8944241439ef0f8540feffff8b5c241889d883c41c5d"),
          bytes.fromhex("0f855effffff5d"), {}, {}, {}),
-    ),
-
-    # stretchhline: complete-instruction register allocation and branch layout.
-    'stretchhline': (
-        (bytes.fromhex("83ec2089dd894c2414897c241089d389ea8a642414c1fa10c1e51001f289ee84e4740431c0eb05b8000100008b4c241481e1ffff000001c189d8c1fb10c1e010895c241889f3"),
-         bytes.fromhex("89d8c1e310c1f81081e1ffff000009d9"), {}, {}, {}),
-        (bytes.fromhex("894c241439de0f92c38b4c241881e3ff00000001d101d989c3"),
-         bytes.fromhex("89d089f289c5c1e010c1fd1001c111ee"), {}, {}, {}),
-        (bytes.fromhex("39d80f92c38b7c241881e3ff00000001fb01df897c2418"),
-         bytes.fromhex("11ed"), {}, {}, {}),
-        (bytes.fromhex("31db8a1a39c50f92c70fb6ff897c24048b7c2418037c240429c529fa8a3939c60f9244241c0fb67c241c897c240c8b7c2418037c240c29f98b7c2410c1e310"),
-         bytes.fromhex("fec5eb008a0281eb8888888819ea8a2681e98888888819ee"), {}, {}, {}),
-        (bytes.fromhex("29c6897c241039c50f92c30fb6fb29c5897c24088a1a8b7c2418037c240829fa8a3939c60f9244241c0fb67c241c893c248b7c2418033c2429f98b7c241029c6891f8b7c24144f897c24140f856dffffff89d883c4205dc3"),
-         bytes.fromhex("c1e01081eb888888888a0219ea8a2681e98888888819ee8907fec975ccfecd75c85dc3"), {}, {}, {}),
     ),
 
     # prosetpalookupaddress: complete-instruction register allocation and branch layout.

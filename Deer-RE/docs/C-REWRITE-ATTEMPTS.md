@@ -843,10 +843,11 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   exact boundaries return the end pointer, otherwise the last packed color.
   Low-byte packing helps; RAM reads tie, register bindings regress and an EBP
   result fails E1122. Retry saved phase/row lifetimes: `work/asm-slab-probe/`.
-- **Stretch counters**: a zero low counter byte adds 256 groups; fractional steps
-  have zero low bits, so a separate counter preserves borrows. Separate counting
-  plus byte packing beats packed-phase counters and profiles.
-  Retry pointer/borrow lifetimes: `work/asm-stretch-probe/`.
+- **Stretch counters**. A zero low byte adds 256 groups. Keeping both
+  counters in the fractional phase and saving the doubled step in a
+  volatile local freed EAX for pixel packing. This raised the compiler
+  contribution from 28 to 70 bytes. The original uses SBB to advance
+  the two texture cursors where Watcom saves a separate borrow.
 - **Engine startup**: cold paths and bottom-tested loops improve B; four REP
   clears beat C clear loops and memset in total assembly. Speed shifts both
   voxel-array relocation targets by -4. Retry loop/register lifetimes:

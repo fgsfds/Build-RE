@@ -313,3 +313,15 @@ class RasterLayoutTests(unittest.TestCase):
              (331, 349), (349, 354), (354, 361), (363, 383), (383, 385)],
             strides + palettes,
             "17ceec8e3b5fd99ee1d7df28cea6911fff03ea526f3cce9b2e5b421f28c31077")
+
+    def test_stretch_groups_keep_all_four_fractional_steps_in_order(self):
+        self.check_loop(
+            "stretchhline", 121,
+            [(1, 6), (15, 17), (31, 35), (37, 39), (61, 63), (65, 73),
+             (75, 83), (89, 95), (97, 99), (101, 109), (113, 115), (117, 119)],
+            [67, 77, 91, 103],
+            "121ba1348db0130cab664c29519d1160186a33dcd52b33eac114d64af9159f20",
+            ((77, 40, "_stretch_low_1", "@segment:CODE", 0x1a24),
+             (82, 45, "_stretch_low_2", "@segment:CODE", 0x1a2e),
+             (87, 50, "_stretch_low_3", "@segment:CODE", 0x1a3c),
+             (92, 55, "_stretch_low_4", "@segment:CODE", 0x1a48)))

@@ -528,6 +528,15 @@ to ESI. The original exchanges the registers, keeping the same address
 and load. Watcom supplies 63 of 385 bytes. The remaining 322 include
 the two versions of the dword loop test and every setup operand.
 
+The [stretched scan line](../src/stretchhline.c) alternates between
+two texture cursors and packs each four pixels into a dword. Watcom
+supplies 70 of 121 bytes, including all four writes that set the
+fractional steps. Their FLAT fields move from offsets 77, 82, 87 and
+92 to 40, 45, 50 and 55. The [instruction pairs](../src/stretchhline_layout.asm)
+preserve the four writable subtraction operands at 67, 77, 91 and 103.
+The low two bytes of ECX count groups independently. An initial zero
+in CL adds 256 groups.
+
 ## C replacements inside pinned Build objects
 
 Registered CODE entries may replace complete intervals inside CACHE1D, ENGINE

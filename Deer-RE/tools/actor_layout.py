@@ -30,6 +30,17 @@ SCRIPT_DISPATCH = struct.Struct("<179I")
 # Each guard records the Watcom offset, compiled length and placed length.
 # Charge complete instructions, including unchanged bytes within each guard.
 LAYOUTS = {
+    # Stretch uses all four compiler-generated stores to patch the
+    # fractional steps in the loop. The target addresses stay in order.
+    "stretchhline": Layout(
+        source="stretchhline_layout.asm",
+        size=214, fields=4, calls=0, internal=0, operands=0,
+        guards=(
+            (1, 9, 5), (19, 3, 2), (26, 2, 0), (35, 2, 0),
+            (40, 18, 4), (60, 16, 2), (98, 3, 2), (103, 16, 8),
+            (121, 24, 8), (151, 16, 6), (169, 4, 2), (175, 24, 8),
+            (203, 2, 2), (207, 2, 2), (209, 3, 0),
+        )),
     # The eight slab paths have distinct writable palette and stride
     # operands. Split at every branch entry, including the two exits.
     "drawslab": Layout(
@@ -115,6 +126,10 @@ LAYOUTS = {
 }
 GROUPS = [("DGROUP", (2, 3, 4, 5)), ("FLAT", ())]
 RASTER_OPERANDS = {
+    "stretchhline": (
+        (77, "_stretch_low_1"), (82, "_stretch_low_2"),
+        (87, "_stretch_low_3"), (92, "_stretch_low_4"),
+    ),
     "slopevlin2": (
         (31, "_renderer_slope_x1"), (45, "_renderer_slope_y1"),
         (97, "_renderer_slope_x2"), (120, "_renderer_slope_y2"),
