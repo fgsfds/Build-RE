@@ -537,6 +537,16 @@ preserve the four writable subtraction operands at 67, 77, 91 and 103.
 The low two bytes of ECX count groups independently. An initial zero
 in CL adds 256 groups.
 
+The [rotating scan line](../src/rhlineasm4.c) writes up to three
+single pixels before drawing groups of four. Watcom supplies 72 of
+271 bytes, including all five height masks and both writes that set the
+destination offsets. Their FLAT fields move from 27 and 36 to 17 and 26
+and target the dword and byte stores at 256 and 84. The
+[instruction pairs](../src/rhlineasm4_layout.asm) account for the six
+zero alignment bytes and both versions of the scalar texture step.
+The compiler uses EBP for the Y step there. The original subtracts
+the masked height through EBP.
+
 ## C replacements inside pinned Build objects
 
 Registered CODE entries may replace complete intervals inside CACHE1D, ENGINE

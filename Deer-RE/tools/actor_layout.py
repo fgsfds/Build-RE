@@ -66,6 +66,18 @@ LAYOUTS = {
             (1, 8, 2), (9, 20, 11), (35, 25, 14), (66, 29, 9),
             (101, 26, 12), (133, 12, 0), (147, 15, 12), (164, 4, 0),
         )),
+    # The rotating line patches the dword store before the byte store.
+    # Keep both references and all five height masks in Watcom code.
+    "rhlineasm4": Layout(
+        source="rhlineasm4_layout.asm",
+        size=498, fields=2, calls=0, internal=0, operands=0,
+        guards=(
+            (1, 19, 9), (42, 7, 16), (49, 24, 28), (79, 59, 8),
+            (139, 11, 8), (152, 6, 6), (158, 28, 22), (192, 19, 0),
+            (213, 50, 28), (269, 19, 6), (290, 18, 0), (311, 34, 22),
+            (351, 19, 0), (372, 50, 28), (428, 23, 6), (453, 29, 6),
+            (485, 6, 6), (491, 5, 0),
+        )),
     # The masked line writes its own destination displacement. Keep the
     # entire store, including its original FLAT operand, in Watcom code.
     "rmhlineasm4": Layout(
@@ -134,6 +146,7 @@ RASTER_OPERANDS = {
         (31, "_renderer_slope_x1"), (45, "_renderer_slope_y1"),
         (97, "_renderer_slope_x2"), (120, "_renderer_slope_y2"),
     ),
+    "rhlineasm4": ((27, "_rotate_quad_patch"), (36, "_rotate_tail_patch")),
     "rmhlineasm4": ((23, "_rm_dest_patch"),),
     "prohlineasm4": ((46, "_renderer_hline_xinc"), (52, "_renderer_hline_yinc")),
     "tvlineasm1": ((8, "_tv_palette_patch"),),

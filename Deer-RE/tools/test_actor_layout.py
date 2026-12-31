@@ -203,6 +203,8 @@ class RasterLayoutTests(unittest.TestCase):
         if name == "tvlineasm1":
             self.assertEqual(target[14:16], bytes(2))
             self.assertEqual(control.C_SYMBOL_BINDINGS[name]["_tv_palette_patch"], [4, start + 31])
+        elif name == "rhlineasm4":
+            self.assertEqual(target[42:48], bytes(6))
         elif name == "rmhlineasm4":
             self.assertEqual(target[21:32], bytes(11))
             self.assertEqual(control.C_SYMBOL_BINDINGS[name]["_rm_dest_patch"], [4, start + 73])
@@ -325,3 +327,19 @@ class RasterLayoutTests(unittest.TestCase):
              (82, 45, "_stretch_low_2", "@segment:CODE", 0x1a2e),
              (87, 50, "_stretch_low_3", "@segment:CODE", 0x1a3c),
              (92, 55, "_stretch_low_4", "@segment:CODE", 0x1a48)))
+
+    def test_rotating_line_keeps_five_stages_and_both_store_offsets(self):
+        x_steps = [111, 139, 186, 214, 52]
+        y_steps = [119, 155, 194, 230, 60]
+        integer_steps = [125, 161, 200, 236, 66]
+        palettes = [147, 173, 222, 248, 72]
+        heights = [131, 167, 206, 242, 78]
+        self.check_loop(
+            "rhlineasm4", 271,
+            [(1, 10), (32, 48), (48, 76), (82, 90), (91, 99), (101, 107),
+             (107, 129), (137, 165), (171, 177), (182, 204), (212, 240),
+             (246, 252), (254, 260), (263, 269)],
+            x_steps + y_steps + integer_steps + palettes + heights + [256, 84],
+            "a786403cb62db6e597d94747ab2395bafe863d721741c1b700f1ad8e0ef06fbb",
+            ((27, 17, "_rotate_quad_patch", "@segment:CODE", 0x1670),
+             (36, 26, "_rotate_tail_patch", "@segment:CODE", 0x15c4)))
