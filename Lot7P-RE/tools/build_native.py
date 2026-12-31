@@ -122,7 +122,7 @@ UNITS = {
         "gfavol": "apply_volume", "gfvol": "set_voice_volume",
         "gfwave": "gf1_update_waveform", "gffreq": "update_frequency",
         "gfrate": "set_voice_frequency", "gfhalt": "stop_voice",
-        "gfvcalc": "calculate_vibrato",
+        "gfvcalc": "calculate_vibrato", "gfchange": "change_voice_volume",
         "gfcalc": "calculate_frequency", "gfnstop": "stop_note_voice", "gfnirq": "note_voice_handler",
     }),
     "w105-gf1-loop": ("-5r -mf -s -of+ -ot -or", {
@@ -130,7 +130,8 @@ UNITS = {
         "gfdsp": "process_interrupt", "gfwait": "wait_voice_dma", "gfup": "upload_voice_data",
         "gfrdown": "ramp_down_voices", "gfsplit": "split_stereo", "gfbuf": "reset_voice_buffers",
         "gfncheck": "note_voice_active", "gfnstat": "note_active", "gfnwait": "wait_note_voice",
-        "gfbal": "set_channel_balance",
+        "gfbal": "set_channel_balance", "gftcalc": "calculate_tremolo",
+        "gfchan": "change_channel_volume", "gfsynth": "change_synth_volume",
         "gfvib": "do_note_vibrato", "gfbend": "channel_pitch_bend", "gfscale": "scaled_frequency",
         "gfnoff": "stop_note", "gfdrop": "forget_patch", "gfmute": "silence_channel",
     }),

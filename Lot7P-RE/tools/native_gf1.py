@@ -20,8 +20,10 @@ GF_DATA = {
     "_lot7p_voice_callback_words": 40, "_lot7p_gf1_rates": 84, "_lot7p_voice_state": 88,
     "_lot7p_voice_startup_state": 152, "_lot7p_voice_busy": 152,
     "_lot7p_irq_latch": 156, "_lot7p_dma_page_bytes": 172,
+    "_lot7p_gf1_volume_table": 324,
     "_lot7p_voice_startup_active": 960, "_lot7p_timer_init_data": 961, "_lot7p_voice_init_data": 962,
-    "_lot7p_gf1_log_table": 964, "_lot7p_gf1_scale_table": 1012, "_lot7p_midi_service_depth": 1524,
+    "_lot7p_gf1_log_table": 964, "_lot7p_gf1_linear_volumes": 1012,
+    "_lot7p_gf1_scale_table": 1016, "_lot7p_midi_service_depth": 1528,
 }
 GF_BSS = {
     "_lot7p_voice_records": 0, "_lot7p_dma_voice": 7072,
@@ -35,8 +37,8 @@ GF_BSS = {
     "_lot7p_note_voices": 7540, "_lot7p_layer_voices": 8596, "_lot7p_note_status": 8852,
     "_lot7p_note_channels": 8980, "_lot7p_gf1_synth_volume": 9556, "_lot7p_vibrato_voice_count": 9560,
 }
-GF_STORED, GF_ZERO = 1528, 9564
-GF_DATA_CUT = 1012   # WASM starts another LEDATA at the frequency table.
+GF_STORED, GF_ZERO = 1532, 9564
+GF_DATA_CUT = 1012   # WASM starts another LEDATA at the volume flag.
 TABLE_SHA256 = "904efa13f318574af13730498c834dddfff916cdd46d4e2a4a01bba8ab1f78af"
 
 
@@ -72,12 +74,13 @@ def check_rates(data):
 
 
 def check_pitch_tables(data):
-    # Q10 is rounded. The frequency table truncates at one millihertz,
+    # The linear volume flag follows the Q10 ratios as in music_defaults.asm.
+    # The frequency table truncates at one millihertz,
     # followed by note 127 and the initial MIDI service depth.
     ratios = [round(1024 * 2**(i / 12)) for i in range(12)]
     scale = [int(440000 * 2**((i - 69) / 12)) for i in range(127)]
-    if data != pack("<141I", *ratios, *scale, 0, 0):
-        raise ValueError("Incorrect GF1 semitone or note frequency table")
+    if data != pack("<142I", *ratios, 1, *scale, 0, 0):
+        raise ValueError("Incorrect GF1 semitones, volume flag or note frequency table")
 
 
 def initial_state(blob):
@@ -187,6 +190,10 @@ C_MODULES = {
     "gfdinit": {"lot7p_voice_support_35cbc_": 0, "lot7p_voice_startup_end_": 96},
     "gfvcalc": {"lot7p_calculate_vibrato_": 0, "lot7p_calculate_vibrato_end_": 360},
     "gfvib": {"lot7p_do_note_vibrato_": 16, "lot7p_do_note_vibrato_end_": 336},
+    "gftcalc": {"lot7p_calculate_tremolo_": 0, "lot7p_tremolo_end_": 296},
+    "gfchange": {"lot7p_change_voice_volume_": 0, "lot7p_voice_volume_end_": 1080},
+    "gfchan": {"lot7p_change_channel_volume_": 0, "lot7p_channel_volume_end_": 128},
+    "gfsynth": {"lot7p_change_synth_volume_": 0, "lot7p_synth_volume_end_": 168},
     "gfbal": {"lot7p_set_channel_balance_": 0, "lot7p_balance_end_": 164},
     "gfbend": {"lot7p_channel_pitch_bend_": 0, "lot7p_channel_pitch_bend_end_": 212},
     "gfscale": {"lot7p_scaled_frequency_": 0, "lot7p_scaled_frequency_end_": 120},
@@ -316,8 +323,8 @@ def operands(fragment, start, state, targets, code_fixups=None):
                        "_lot7p_voice_transfer": (0, 2, 4, 8, 12),
                        "_lot7p_voice_callback_words": range(0, 44, 4),
                        "_lot7p_layer_voices": (-2,), "_lot7p_note_voices": (0, 19),
-                       "_lot7p_note_status": (0, 1), "_lot7p_note_channels": (0, 2, 6, 10, 11),
-                       "_lot7p_gf1_scale_table": (0, 4, 508)}
+                       "_lot7p_note_status": (0, 1), "_lot7p_note_channels": (0, 1, 2, 6, 10, 11),
+                       "_lot7p_gf1_scale_table": (0, 4, 508), "_lot7p_gf1_synth_volume": (-2, 0)}
             # 9.5b normalizes the patch, initializer and installer addends
             # into bindings. The 10.5 objects keep them in the code.
             if name == "_lot7p_note_channels" and binding.symbol_addend == 6:

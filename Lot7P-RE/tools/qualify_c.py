@@ -860,7 +860,9 @@ GF1_LAYOUT = {
     "music_operation_316d0": (3296, 216, ()),
     "music_operation_31f4c": (5452, 336, ()),
     "music_operation_320b4": (5828, 360, ("music_operation_31c60", 4720, 212, 92)),
+    "music_operation_3221c": (6188, 296, ("music_operation_317a8", 3512, 1080, 210)),
     "music_operation_31c60": (4720, 212, ("music_operation_33a80", 12432, 232, 219)),
+    "music_operation_317a8": (3512, 1080, ("music_operation_31be0", 4592, 128, 90)),
     "music_operation_31be0": (4592, 128, ("music_operation_33b68", 12664, 682, 460, 521, 642)),
     "music_operation_31d34": (4932, 168, ("audio_backend_query_2d180", -14448, 2213, 1602, 2100)),
     "music_operation_32344": (6484, 64, ("music_operation_327a8", 7608, 1576, 597)),
@@ -1475,6 +1477,10 @@ def gf1_volume_fields(blob, pages, data_at, adjust, initializer, curve, levels):
     # curve. Startup clears the two synth words with one four-byte fill.
     data_reference(blob, pages, data_at, adjust + 81, b"\x8a\x80", curve, 2)
     data_reference(blob, pages, data_at, adjust + 117, b"\x8a\x92", curve, 2)
+    # WCC sign-extends each synth word by loading the dword two bytes
+    # earlier and shifting out its low half. Check both curve paths.
+    for site in (102, 138):
+        data_reference(blob, pages, data_at, adjust + site, b"\x8b\x04\x45", levels - 2, 4)
     data_reference(blob, pages, data_at, initializer + 151, b"\xb8", levels, 4)
 
 
@@ -1492,7 +1498,7 @@ def gf1_note_fields(blob, pages, layout, data_at, key, manifest, image, placed, 
     levels = channels + 32 * 18
     if not stored <= voices < levels + 6 <= depth <= layout.data_size:
         raise ValueError("Invalid GF1 note storage")
-    adjust = placed("music_operation_317a8", 3512, 1080)
+    adjust = placed("music_operation_317a8", *GF1_LAYOUT["music_operation_317a8"][:2])
     play = placed("music_operation_327a8", 7608, 1576)
     data_reference(blob, pages, data_at, adjust + 30, b"\xbb", voices, 4)
     data_reference(blob, pages, data_at, adjust + 50, b"\xbe", channels, 4)
@@ -1556,6 +1562,7 @@ def gf1_note_fields(blob, pages, layout, data_at, key, manifest, image, placed, 
                            ("MUSIC_NOTE_RECORDS", channels), ("VOICE_COUNT", depth - 4),
                            ("STATE_F5B3C", channels), ("STATE_F5B3D", channels + 1),
                            ("STATE_F5B3E", channels + 2), ("STATE_F5B46", channels + 10),
+                           ("STATE_F5D7A", levels - 2),
                            ("STATE_F5B47", channels + 11), ("STATE_F5D7C", levels),
                            ("STATE_F5D80", levels + 4), ("STATE_F5DA0", depth - 4)):
         if define in used:
@@ -1565,7 +1572,7 @@ def gf1_note_fields(blob, pages, layout, data_at, key, manifest, image, placed, 
 def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     from build_c import gf1_entry
     from omf_leaf import (CodeDigest, GF1_NOTES, GF1_NOTE_INIT, GF1_NOTE_STATUS, GF1_BEND, GF1_STOP_NOTE_VOICE,
-                          GF1_VIBRATO_TICK, GF1_CALC_VIBRATO, VibratoFragment,
+                          GF1_CHANGE_VOLUME, GF1_CALC_TREMOLO, GF1_VIBRATO_TICK, GF1_CALC_VIBRATO, VibratoFragment,
                           GF1_WAIT_NOTE_VOICE, GF1_STOP_NOTE, GF1_NOTE_HANDLER,
                           GF1_PUBLICS, GF1_MODULES, GF1_DETECT, GF1_CONTROL, GF1_STOP, GF1_REQUEST, GF1_REFILL,
                           GF1_APPLY_VOLUME, GF1_TIMERS, GF1_WAVE, GF1_VOICE_INIT, GF1_UNLOAD_PATCH,
@@ -1643,6 +1650,12 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
         placed("voice_support_35af8", delta + size, 137)
     if public == GF1_UNLOAD_PATCH:
         direct_transfer(blob, pages, data_at, placed("audio_backend_query_2d180", -14448, 2213) + 754, b"\xe8", start)
+    if public == GF1_CALC_TREMOLO:
+        note_on = placed("music_operation_327a8", 7608, 1576)
+        direct_transfer(blob, pages, data_at, note_on + 1328, b"\xe8", start)
+    if public == GF1_CHANGE_VOLUME:
+        setter = placed("music_operation_31d34", *GF1_LAYOUT["music_operation_31d34"][:2])
+        direct_transfer(blob, pages, data_at, setter + 131, b"\xe8", start)
     if public == GF1_CALC_VIBRATO:
         for owner, offset, extent, site in (("music_operation_31ddc", 5100, 352, 311),
                                             ("music_operation_327a8", 7608, 1576, 1279)):
@@ -1694,7 +1707,6 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
                "voice_support_3608c": (22172, 24),
                "voice_operation_2ff04": (-2796, 308), "voice_operation_30150": (-2208, 760),
                "find_environment_value": (-5677, 81), "runtime_platform_3751e": (27438, 18)}
-    helpers["music_operation_317a8"] = (3512, 1080)
     helpers["music_operation_33810"] = (11808, 248)
     helpers["voice_support_36544"] = (23380, 426)
     helpers.update({"runtime_vector_set": (25604, 12), "runtime_vector_get": (25616, 12),
@@ -1861,9 +1873,10 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
             state("STATE_32E6", data + 66, 2)
         else:
             state("VOICE_REGISTER_PORT", data + 66, 2)
-        if "VOICE_DATA_PORT" in used:
-            data_reference(blob, pages, data_at, reader + 84, b"\x66\xa1", data + 70, 2)
-            state("VOICE_DATA_PORT", data + 70, 2)
+        for symbol in ("VOICE_DATA_PORT", "STATE_32EA"):
+            if symbol in used:
+                data_reference(blob, pages, data_at, reader + 84, b"\x66\xa1", data + 70, 2)
+                state(symbol, data + 70, 2)
         if "STATE_32E8" in used:
             data_reference(blob, pages, data_at, reader + 39, b"\x66\xa1", data + 68, 2)
             state("STATE_32E8", data + 68, 2)

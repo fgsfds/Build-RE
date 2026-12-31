@@ -53,7 +53,9 @@ class NativeGF1(unittest.TestCase):
         self.assertEqual(state["_lot7p_dma_page_bytes"], 240)
         self.assertEqual(state["_lot7p_voice_startup_active"], 1028)
         self.assertEqual(state["_lot7p_gf1_log_table"], 1032)
-        self.assertEqual(state["_lot7p_gf1_scale_table"], 1080)
+        self.assertEqual(state["_lot7p_gf1_volume_table"], state["_lot7p_dma_page_bytes"] + 152)
+        self.assertEqual(state["_lot7p_gf1_linear_volumes"], 1080)
+        self.assertEqual(state["_lot7p_gf1_scale_table"], 1084)
         self.assertEqual(state["_lot7p_midi_service_depth"], state["_lot7p_gf1_scale_table"] + 128 * 4)
         self.assertEqual(gf1.GF_STORED, gf1.GF_DATA["_lot7p_midi_service_depth"] + 4)
         self.assertEqual(native.HEAP_STATE["_lot7p_heap_clean"], 2560)
@@ -88,7 +90,7 @@ class NativeGF1(unittest.TestCase):
         self.assertEqual(native.RT_ZERO, state["_lot7p_vibrato_voice_count"] + 4)
         self.assertEqual(native.IO_ZERO, native.RT_ZERO + 12)
         self.assertEqual(native.ENGINE_BASE, native.IO_ZERO + 4)
-        bad = native.data_state_records("gfstate", gf1.GF_DATA, gf1.GF_BSS, bytes(1528), 9564)
+        bad = native.data_state_records("gfstate", gf1.GF_DATA, gf1.GF_BSS, bytes(1532), 9564)
         with self.assertRaises(ValueError):
             gf1.initial_state(module(bad))
 
@@ -97,9 +99,10 @@ class NativeGF1(unittest.TestCase):
         section = asm.read_text().split("_lot7p_gf1_log_table label dword")[1].split(".data?")[0]
         words = [int(v) for line in section.splitlines() if line.strip().startswith("dd ")
                  for v in line.split("dd ")[1].split(";")[0].split(",")]
-        self.assertEqual(words[12+69], 440000)
+        self.assertEqual(words[12], 1)
+        self.assertEqual(words[13+69], 440000)
         self.assertEqual(words[-3:], [11839821, 0, 0])
-        data = bytearray(pack("<141I", *words))
+        data = bytearray(pack("<142I", *words))
         gf1.check_pitch_tables(data)
         for offset in range(0, len(data), 4):
             data[offset] ^= 1
@@ -116,6 +119,34 @@ class NativeGF1(unittest.TestCase):
                 bad[index] = (tag, raw[:position] + bytes([raw[position] ^ 1]) + raw[position+1:])
                 with self.assertRaisesRegex(ValueError, "Displaced or truncated"):
                     gf1.initial_state(module(bad))
+
+    def test_level_calls_and_signed_synth_reads(self):
+        from test_c_gf1 import level_fixture
+
+        targets = gf1.code_symbols(gf_map())
+        state = native.GF_STATE
+        for public, size, absolute, calls in (
+                (omf.GF1_CHANGE_VOLUME, 1080, 25, 23), (omf.GF1_CHANNEL_VOLUME, 128, 3, 3),
+                (omf.GF1_SYNTH_VOLUME, 168, 6, 3), (omf.GF1_CALC_TREMOLO, 296, 3, 0)):
+            start = targets[public]
+            _, bindings, tail = omf.GF1_MODULES[public]
+            self.assertEqual(targets[tail], start + size)
+            fragment = omf.Mixed32Fragment(level_fixture(public), bindings)
+            fields, writes = gf1.operands(fragment, start, state, targets)
+            self.assertEqual((len(fields), len(writes)), (absolute + calls, absolute))
+            for offset, name, value in fields:
+                damaged = bytearray(fragment.data)
+                if name in targets:
+                    self.assertEqual(value, targets[name] - (start + offset + 4))
+                    damaged[offset - 1] = 0xe9
+                else:
+                    shift = {(omf.GF1_CHANGE_VOLUME, 102): -2, (omf.GF1_CHANGE_VOLUME, 138): -2,
+                             (omf.GF1_CHANNEL_VOLUME, 66): 1}.get((public, offset), 0)
+                    self.assertEqual(value, state[name] + shift)
+                    self.assertIn((start + offset, value), writes)
+                    damaged[offset] ^= 1
+                with self.assertRaises(ValueError):
+                    gf1.operands(replace(fragment, data=bytes(damaged)), start, state, targets)
 
     def test_both_balance_paths_relocate_to_the_same_channel_byte(self):
         symbols = gf_map()
@@ -206,6 +237,7 @@ class NativeGF1(unittest.TestCase):
         for public in ("voice_configure_first_end", "voice_configure_second_end",
                        "voice_startup_end", "set_voice_interface_end", "callback_store_end", "callback_other_end", "voice_flag_end", "callback_slots_end",
                        "calculate_vibrato_end", "do_note_vibrato_end", "channel_pitch_bend_end", "balance_end",
+                       "tremolo_end", "voice_volume_end", "channel_volume_end", "synth_volume_end",
                        "scaled_frequency_end",
                        "calculate_frequency_end", "note_voice_handler_end", "note_active_end",
                        "wait_note_voice_end", "stop_note_end", "forget_patch_end",
@@ -297,7 +329,7 @@ class NativeGF1(unittest.TestCase):
                 gf1.operands(replace(fragment, data=bytes(code)), 0x800, state, targets)
 
     def test_startup_tail_records_and_loader_targets(self):
-        self.assertEqual(native.GF_BOOT_BASE, 2536)
+        self.assertEqual(native.GF_BOOT_BASE, 2540)
         records = gf1.initializer_records()
         self.assertEqual(records[15], (0x99, bytes.fromhex("a9120000000a0301")))
         self.assertEqual(records[20], (0x8c, b"\x1alot7p_voice_support_35cbc_\0"
@@ -314,19 +346,19 @@ class NativeGF1(unittest.TestCase):
                 omf.check_legacy_flat_records(module(bad), records)
         targets = {"lot7p_voice_support_35cbc_": 32, "lot7p_gf1_voice_init_": 64,
                    "lot7p_gf1_timer_init_": 16}
-        data, links = gf1.startup_table(2536, targets)
+        data, links = gf1.startup_table(2540, targets)
         self.assertEqual(data, pack("<HIHIHI", 0, 32, 0, 64, 0, 16))
-        self.assertEqual(links, ((2538, 32), (2544, 64), (2550, 16)))
-        args = ([], 128, 2560, 2554)
+        self.assertEqual(links, ((2542, 32), (2548, 64), (2554, 16)))
+        args = ([], 128, 2560, 2558)
         expected = native.loader_records(*args, data_code_fixups=links)
         self.assertEqual(expected, pack("<3I", 0, 0, 21) + b"".join(
             pack("<BBhBH", 7, 0, site, 1, target) for site, target in links))
-        swapped = ((2538, 64), (2544, 32), (2550, 16))
+        swapped = ((2542, 64), (2548, 32), (2554, 16))
         for bad in (native.loader_records(*args, data_fixups=links),
                     native.loader_records(*args, data_code_fixups=swapped)):
             with self.assertRaises(ValueError):
                 native.check_loader_records(bad, expected, 2)
-        for bad in ([(2550, 128)], [(2551, 32)], [(2544, 64), (2547, 32)]):
+        for bad in ([(2554, 128)], [(2555, 32)], [(2548, 64), (2547, 32)]):
             with self.assertRaises(ValueError):
                 native.loader_records(*args, data_code_fixups=bad)
 

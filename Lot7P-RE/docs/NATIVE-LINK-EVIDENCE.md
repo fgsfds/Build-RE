@@ -42,7 +42,7 @@ The native heap uses [hpstate.asm](../src/conventional/hpstate.asm).
 The head and anchor name one pointer. The sentinel's previous pointer
 also names the last free block. Verify that all three initial links target
 the sentinel and that its previous and next links stay inside the
-40-byte record. WLINK places 68 bytes of heap DATA before the 1,528 bytes
+40-byte record. WLINK places 68 bytes of heap DATA before the 1,532 bytes
 from [gfstate.asm](../src/conventional/gfstate.asm). Within GF1 DATA the
 13 port words precede the DMA latch bytes at +26. The interrupt depth
 and 11 callback dwords occupy offsets 36 through 83.
@@ -301,7 +301,12 @@ After the voice rates, verify 12 rounded Q10 semitone ratios and 127
 truncated millihertz frequencies relative to A440. Note 127 is zero.
 Interpolation at 127 also reads the MIDI service depth at +512 from
 the start of the scale. Check its five references in the MIDI handler.
-WASM splits GF1 DATA at offset 1,012, before the first frequency.
+WASM splits GF1 DATA at offset 1,012. The next dword selects linear
+volume conversion and starts at one, as in the shared music defaults.
+The frequency table follows at 1,016. Its preceding 128-byte volume curve
+in the game is already part of the shared DMA include. In the native
+link its public is 152 bytes after the DMA page table, following the
+sixteen saved interrupt records, an alignment word and a runtime flag.
 
 In CODE, the vibrato tick starts 16
 bytes after the four phase destinations begin. Check those four loader
@@ -373,8 +378,24 @@ the critical section. Verify both callers and both reads of the 128-byte
 curve in the per-voice update. The loop walks 33-byte voice records and
 uses the 18-byte channel record to select the synth and channel volume.
 The two register identities emit no instructions. The five bytes for
-PUSHF, CLI and POPF count as inline assembly. This module contributes to
-the exact build only. The native trial still needs the per-voice update.
+PUSHF, CLI and POPF count as inline assembly. The
+[channel setter](../src/c/change_channel_volume.c) uses unsigned bounds
+of 1 through 127, writes channel byte 1 and scans matching active voices.
+
+Both setters call the [per-voice update](../src/c/change_voice_volume.c).
+Check its 25 DATA operands and 23 calls in both link layouts. The two
+signed synth reads at +102 and +138 load a dword at -2 from the indexed
+word and shift out the low half. Both table reads name the same curve.
+The hardware level comes from register 0x89. Test the held third step,
+the signed interpolation and the release path that suppresses a rise.
+Of 1,080 bytes, the IRQ guards use five and the compiler emits 1,075.
+
+The [tremolo calculation](../src/c/calculate_tremolo.c) uses the channel
+settings when its depth is nonzero, otherwise the wave settings. Check
+both calls from the voice update and note-on in each release. Its 296
+bytes use the voice and channel arrays and the hardware count. The
+register constraints emit no instructions. The four trailing alignment
+functions are outside the credited spans.
 
 Use `watcom-10.5-gf1-loop` for the voice slot initializer. This keeps
 the original bottom test and the word-sized index into the 12-byte slots.

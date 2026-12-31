@@ -20,7 +20,13 @@ from test_c_note_field import module
 
 def level_fixture(public=omf.GF1_SYNTH_VOLUME):
     """Synthetic instructions for testing the IRQ guards, addends and call sites."""
+    if public == omf.GF1_CALC_TREMOLO:
+        return bytes(296)
     size, enter, leave, calls, fields = {
+        omf.GF1_CHANGE_VOLUME: (
+            1080, 12, 1066,
+            (17, 210, 225, 252, 270, 275, 293, 311, 324, 794, 812, 830, 873, 891, 909,
+             927, 962, 980, 1015, 1033, 1038, 1056, 1061), ((102, -2), (138, -2))),
         omf.GF1_SYNTH_VOLUME: (168, 69, 157, (72, 131, 152), ()),
         omf.GF1_CHANNEL_VOLUME: (128, 36, 116, (42, 90, 111), ((66, 1),)),
         omf.GF1_CHANNEL_BALANCE: (164, 58, 151, (61, 92, 110, 125, 146), ((32, 10), (54, 10))),
@@ -53,7 +59,7 @@ class GravisModules(unittest.TestCase):
                 self.assertEqual(getattr(fragment, "bindings", ()), bindings)
                 self.assertEqual(len(fragment), qc.GF1_LAYOUT[stem][1])
                 loop = (public in (*omf.GF1_MEMORY, *omf.GF1_IRQ, omf.GF1_VOICE_INIT, omf.GF1_DMA_WAIT,
-                                   omf.GF1_NOTE_INIT, omf.GF1_BEND, omf.GF1_SYNTH_VOLUME,
+                                   omf.GF1_NOTE_INIT, omf.GF1_CALC_TREMOLO, omf.GF1_BEND, omf.GF1_SYNTH_VOLUME,
                                    omf.GF1_CHANNEL_VOLUME, omf.GF1_CHANNEL_BALANCE,
                                    omf.GF1_VIBRATO_TICK, omf.GF1_SCALE_NOTE,
                                    omf.GF1_VOICE_STATUS, omf.GF1_NOTE_STATUS, omf.GF1_WAIT_NOTE_VOICE,
@@ -87,6 +93,8 @@ class GravisModules(unittest.TestCase):
         curve, levels = 0x3468, 0xf5d7c
         records = []
         for site, opcode, target, width in ((81, b"\x8a\x80", curve, 2), (117, b"\x8a\x92", curve, 2),
+                                            (102, b"\x8b\x04\x45", levels - 2, 4),
+                                            (138, b"\x8b\x04\x45", levels - 2, 4),
                                             (2151, b"\xb8", levels, 4)):
             blob[site-len(opcode):site+4] = opcode + target.to_bytes(4, "little")
             records.append((site, 2, target, width))
@@ -134,6 +142,76 @@ class GravisModules(unittest.TestCase):
                             omf.extract_gf1(module(bad), public, bindings)
         with self.assertRaises(ValueError):
             omf.extract_gf1(module(shape), public, bindings)
+
+    def test_tremolo_uses_three_data_fields_and_no_inline_instructions(self):
+        public = omf.GF1_CALC_TREMOLO
+        entry = build_c.REPLACEMENTS["src/game/music_operation_3221c.asm"]
+        self.assertEqual(entry, build_c.gf1_entry(public))
+        self.assertNotIn("inline_ranges", entry)
+        self.assertEqual(build_c.c_byte_kinds(entry).count(1), 296)
+        self.assertEqual(qc.GF1_LAYOUT["music_operation_3221c"],
+                         (6188, 296, ("music_operation_317a8", 3512, 1080, 210)))
+        pin, bindings, tail = omf.GF1_MODULES[public]
+        self.assertEqual((pin.size, tail), (296, "lot7p_tremolo_end_"))
+        self.assertEqual([(b.kind, b.offset, b.symbol) for b in bindings], [
+            ("abs32", 18, "_lot7p_note_voices"), ("abs32", 36, "_lot7p_note_channels"),
+            ("abs32", 190, "_lot7p_voice_count")])
+        candidate = level_fixture(public)
+        with self.assertRaises(ValueError):
+            omf.gf1_record_shape(public, candidate)
+        synthetic = omf.CodeDigest(296, sha256(candidate).hexdigest())
+        with patch.dict(omf.GF1_MODULES, {public: (synthetic, bindings, tail)}):
+            shape = omf.gf1_record_shape(public, candidate)
+            self.assertEqual([len(body) - 5 for tag, body in shape if tag == 0xa1], [174, 129])
+            self.assertEqual(omf.extract_gf1(module(shape), public, bindings).data, candidate)
+            with self.assertRaises(ValueError):
+                omf.extract_gf1(module(shape), public, bindings[::-1])
+
+    def test_voice_volume_signed_levels_calls_and_irq_exclusions(self):
+        public = omf.GF1_CHANGE_VOLUME
+        entry = build_c.REPLACEMENTS["src/game/music_operation_317a8.asm"]
+        self.assertEqual(entry, build_c.gf1_entry(public))
+        self.assertEqual(entry["inline_ranges"], [[12, 3], [1066, 2]])
+        self.assertEqual(build_c.c_byte_kinds(entry).count(1), 1075)
+        self.assertEqual(qc.GF1_LAYOUT["music_operation_317a8"],
+                         (3512, 1080, ("music_operation_31be0", 4592, 128, 90)))
+        for setter, site in ((omf.GF1_CHANNEL_VOLUME, 91), (omf.GF1_SYNTH_VOLUME, 132)):
+            call, = [b for b in omf.GF1_MODULES[setter][1] if b.symbol == public]
+            self.assertEqual((call.kind, call.offset, call.target_source),
+                             ("rel32", site, "src/game/music_operation_317a8.asm"))
+        pin, bindings, tail = omf.GF1_MODULES[public]
+        self.assertEqual((pin.size, tail), (1080, "lot7p_voice_volume_end_"))
+        self.assertEqual((len(bindings), sum(b.kind == "abs32" for b in bindings)), (48, 25))
+        self.assertEqual([(b.offset, b.define, b.symbol_addend) for b in bindings if b.symbol_addend],
+                         [(102, "STATE_F5D7A", -2), (138, "STATE_F5D7A", -2)])
+        self.assertEqual([b.offset for b in bindings if b.define == "STATE_32EA"],
+                         [266, 289, 808, 887, 923, 976, 1026, 1049])
+        self.assertEqual([b.offset for b in bindings if b.define == "FUNCTION_35C58"], [325])
+        self.assertEqual([b.offset for b in bindings if b.define == "FUNCTION_3221C"], [211])
+        code = level_fixture(public)
+        self.assertEqual([b.offset - 1 for b in bindings if b.kind == "rel32"],
+                         [i for i, op in enumerate(code) if op == 0xe8])
+        with self.assertRaises(ValueError):
+            omf.gf1_record_shape(public, code)
+        synthetic = omf.CodeDigest(len(code), sha256(code).hexdigest())
+        with patch.dict(omf.GF1_MODULES, {public: (synthetic, bindings, tail)}):
+            shape = omf.gf1_record_shape(public, code)
+            self.assertEqual(omf.extract_gf1(module(shape), public, bindings).data, code)
+            chunks = [(i, body) for i, (tag, body) in enumerate(shape) if tag == 0xa1]
+            self.assertEqual([int.from_bytes(body[1:5], "little") for i, body in chunks],
+                             [0, 173, 329, 501, 673, 846, 1020])
+            for i, body in chunks:
+                for k in (1, 5, len(body) - 1):
+                    bad = shape.copy()
+                    bad[i] = (0xa1, body[:k] + bytes([body[k] ^ 1]) + body[k+1:])
+                    with self.assertRaises(ValueError):
+                        omf.extract_gf1(module(bad), public, bindings)
+            for site in (102, 138):
+                bad = shape.copy()
+                i, body = chunks[0]
+                bad[i] = (0xa1, body[:5+site] + bytes(4) + body[9+site:])
+                with self.assertRaises(ValueError):
+                    omf.extract_gf1(module(bad), public, bindings)
 
     def test_channel_volume_binds_the_channel_byte_and_the_per_voice_call(self):
         public = omf.GF1_CHANNEL_VOLUME

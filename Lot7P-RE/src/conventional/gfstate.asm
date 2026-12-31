@@ -48,6 +48,7 @@ _lot7p_voice_busy dd 1
 public _lot7p_irq_latch, _lot7p_dma_page_bytes
 _lot7p_irq_latch db 0, 0, 1, 3, 0, 2, 0, 4, 0, 0, 0, 5, 6, 0, 0, 7
 _lot7p_dma_page_bytes label byte
+public _lot7p_gf1_volume_table
 include gfdmatab.inc
 public _lot7p_voice_startup_active, _lot7p_timer_init_data, _lot7p_voice_init_data
 _lot7p_voice_startup_active db 0
@@ -56,10 +57,12 @@ _lot7p_voice_init_data db 0
     db 0
 
 ; GF1 interpolation uses rounded Q10 semitones and truncated millihertz.
-public _lot7p_gf1_log_table, _lot7p_gf1_scale_table
+public _lot7p_gf1_log_table, _lot7p_gf1_linear_volumes, _lot7p_gf1_scale_table
 _lot7p_gf1_log_table label dword
     dd 1024, 1085, 1149, 1218, 1290, 1367
     dd 1448, 1534, 1625, 1722, 1825, 1933
+_lot7p_gf1_linear_volumes label dword
+    dd 1
 _lot7p_gf1_scale_table label dword
     dd 8175, 8661, 9177, 9722, 10300, 10913
     dd 11562, 12249, 12978, 13750, 14567, 15433

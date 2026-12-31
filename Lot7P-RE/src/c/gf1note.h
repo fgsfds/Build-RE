@@ -82,6 +82,7 @@ extern int lot7p_note_voice_handler(int);
 extern int lot7p_note_volume_handler(int);
 extern int lot7p_do_note_vibrato(void);
 extern void lot7p_change_voice_volume(int, int);
+extern void lot7p_calculate_tremolo(int, int);
 extern void lot7p_calculate_vibrato(int, int, int);
 extern short lot7p_note_voice_active(int);
 extern void lot7p_stop_note_voice(int);

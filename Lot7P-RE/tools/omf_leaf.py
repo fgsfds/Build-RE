@@ -2476,10 +2476,12 @@ VOICE_MEMORY_MODULES.update(VOICE_MIXED_MODULES)
 # headers. The 5r model uses four-byte function alignment. Empty
 # alignment companions are outside the placements.
 GF1_VIBRATO_TICK = "lot7p_do_note_vibrato_"
+GF1_CALC_TREMOLO = "lot7p_calculate_tremolo_"
 GF1_CALC_VIBRATO = "lot7p_calculate_vibrato_"
 GF1_NOTE_INIT = "lot7p_gf1_note_init_"
 GF1_BEND = "lot7p_channel_pitch_bend_"
 GF1_CHANNEL_BALANCE = "lot7p_set_channel_balance_"
+GF1_CHANGE_VOLUME = "lot7p_change_voice_volume_"
 GF1_CHANNEL_VOLUME = "lot7p_change_channel_volume_"
 GF1_SYNTH_VOLUME = "lot7p_change_synth_volume_"
 GF1_CALC_FC = "lot7p_calculate_frequency_"
@@ -2496,9 +2498,11 @@ GF1_SILENCE_CHANNEL = "lot7p_silence_channel_"
 GF1_NOTES = {
     "music_operation_31f4c": GF1_VIBRATO_TICK,
     "music_operation_320b4": GF1_CALC_VIBRATO,
+    "music_operation_3221c": GF1_CALC_TREMOLO,
     "music_operation_316d0": GF1_NOTE_INIT,
     "music_operation_31c60": GF1_BEND,
     "music_operation_3395c": GF1_CHANNEL_BALANCE,
+    "music_operation_317a8": GF1_CHANGE_VOLUME,
     "music_operation_31be0": GF1_CHANNEL_VOLUME,
     "music_operation_31d34": GF1_SYNTH_VOLUME,
     "music_operation_32344": GF1_CALC_FC,
@@ -2513,7 +2517,7 @@ GF1_NOTES = {
     "music_operation_33908": GF1_FORGET_PATCH,
     "music_operation_33a00": GF1_SILENCE_CHANNEL,
 }
-GF1_NOTE_LOOPS = (GF1_NOTE_INIT, GF1_BEND, GF1_CHANNEL_BALANCE, GF1_CHANNEL_VOLUME, GF1_SYNTH_VOLUME,
+GF1_NOTE_LOOPS = (GF1_NOTE_INIT, GF1_CALC_TREMOLO, GF1_BEND, GF1_CHANNEL_BALANCE, GF1_CHANNEL_VOLUME, GF1_SYNTH_VOLUME,
                   GF1_VIBRATO_TICK, GF1_SCALE_NOTE, GF1_VOICE_STATUS,
                   GF1_NOTE_STATUS, GF1_WAIT_NOTE_VOICE, GF1_STOP_NOTE, GF1_SUSTAIN, GF1_FORGET_PATCH,
                   GF1_SILENCE_CHANNEL)
@@ -2660,9 +2664,11 @@ GF1_PUBLICS = {
 }
 GF1_HEADERS = {
     GF1_VIBRATO_TICK: ("voiceio.h", "gf1note.h"),
+    GF1_CALC_TREMOLO: ("gf1note.h",),
     GF1_CALC_VIBRATO: ("gf1note.h",),
     GF1_NOTE_INIT: ("gf1note.h",),
     GF1_BEND: ("voiceirq.h", "voiceio.h", "gf1note.h"),
+    GF1_CHANGE_VOLUME: ("voiceirq.h", "voiceio.h", "gf1note.h"),
     GF1_CHANNEL_VOLUME: ("voiceirq.h", "gf1note.h", "gfscan.h"),
     GF1_CHANNEL_BALANCE: ("voiceirq.h", "voiceio.h", "gf1note.h", "gfscan.h"),
     GF1_SYNTH_VOLUME: ("voiceirq.h", "gf1note.h"),
@@ -2751,7 +2757,7 @@ def gf1_voice_operands(*groups):
 # the selected short and shifting it right 16 bits.
 GF1_ADDENDS = {"STATE_F55AF": 19, "STATE_F5ABD": 1, "STATE_F5ABE": 2,
                "STATE_F59BA": -2, "STATE_F5B3D": 1, "STATE_F5B3E": 2,
-               "STATE_F5B46": 10, "STATE_F5B47": 11,
+               "STATE_F5B46": 10, "STATE_F5B47": 11, "STATE_F5D7A": -2,
                "STATE_34EC": 4, "STATE_36E4": 508,
                "VOICE_CALLBACK_SLOT_0": 4, "VOICE_CALLBACK_SLOT_1": 8,
                "VOICE_CALLBACK_SLOT_2": 12, "VOICE_CALLBACK_SLOT_3": 16,
@@ -2785,6 +2791,8 @@ GF1_OPERANDS = {
     "MUSIC_RUNTIME_ACTIVE": ("abs32", "gf1_note_init_data", "runtime_voice_music_fpu_data"),
     "MUSIC_RUNTIME_FLAG": ("abs32", "gf1_linear_volumes", "music_defaults"),
     "STATE_3468": ("abs32", "gf1_volume_table", "runtime_voice_music_fpu_data"),
+    "FUNCTION_3221C": ("rel32", "calculate_tremolo", "music_operation_3221c"),
+    "FUNCTION_35C58": ("rel32", "read_port_word", "voice_support_35c58"),
     "MUSIC_OPERATION_317A8": ("rel32", "change_voice_volume", "music_operation_317a8"),
     "STATE_32E4": ("abs32", "voice_page_port", "runtime_voice_music_fpu_data"),
     "MUSIC_CHANNELS": ("abs32", "note_voices", "music_operation_316d0"),
@@ -2793,6 +2801,7 @@ GF1_OPERANDS = {
     "STATE_F5B3E": ("abs32", "note_channels", "music_operation_316d0"),
     "STATE_F5B46": ("abs32", "note_channels", "music_operation_316d0"),
     "STATE_F5B47": ("abs32", "note_channels", "music_operation_316d0"),
+    "STATE_F5D7A": ("abs32", "gf1_synth_volume", "music_operation_316d0"),
     "STATE_F5D7C": ("abs32", "gf1_synth_volume", "music_operation_316d0"),
     "STATE_F5D80": ("abs32", "vibrato_voice_count", "music_operation_316d0"),
     "STATE_F59BA": ("abs32", "layer_voices", "music_operation_327a8"),
@@ -3000,6 +3009,24 @@ GF1_MODULES = {
             ("VOICE_SELECT_PORT", (88,)), ("WRITE_PORT_BYTE", (93, 111, 126)), ("VOICE_REGISTER_PORT", (106,)),
             ("VOICE_DATA_PORT", (121,)), ("VOICE_COUNT", (138,)), ("VOICE_LEAVE_CRITICAL", (147,))),
         "lot7p_balance_end_"),
+    GF1_CALC_TREMOLO: (
+        CodeDigest(296, "36d6e3c5585deaff3b4dfc8e315624cf41468df394981f079ee1d49dd87c65d4"),
+        gf1_voice_operands(
+            ("MUSIC_CHANNELS", (18,)), ("MUSIC_NOTE_RECORDS", (36,)), ("STATE_F5DA0", (190,))),
+        "lot7p_tremolo_end_"),
+    GF1_CHANGE_VOLUME: (
+        CodeDigest(1080, "9e550a3cdbd9b998c9302a33ade7d9b8c3dd237771f4768451fcd8b11500c49a"),
+        gf1_voice_operands(
+            ("VOICE_ENTER_CRITICAL", (18,)), ("MUSIC_CHANNELS", (30,)), ("STATE_F5B3C", (50,)),
+            ("MUSIC_RUNTIME_FLAG", (67,)), ("STATE_3468", (81, 117)), ("STATE_F5D7A", (102, 138)),
+            ("FUNCTION_3221C", (211,)), ("STATE_32E4", (221,)),
+            ("FUNCTION_23642", (226, 253, 271, 294, 312, 795, 813, 831, 874, 892, 910, 928, 963,
+                                981, 1016, 1034, 1057)),
+            ("STATE_32E6", (245, 307, 790, 826, 869, 905, 955, 1011)),
+            ("STATE_32EA", (266, 289, 808, 887, 923, 976, 1026, 1049)),
+            ("FUNCTION_35B89", (276, 1039)), ("STATE_32E8", (320,)), ("FUNCTION_35C58", (325,)),
+            ("VOICE_LEAVE_CRITICAL", (1062,))),
+        "lot7p_voice_volume_end_"),
     GF1_CHANNEL_VOLUME: (
         CodeDigest(128, "8d45487fc3cf699b16a976a5001d8abc266502b8b246362708bc4f751ea2780f"),
         gf1_voice_operands(
@@ -3711,6 +3738,7 @@ class VibratoFragment(SwitchTableFragment):
 
 def gf1_record_shape(symbol, candidate=None):
     cuts = {GF1_VIBRATO_TICK: (173,), GF1_CALC_VIBRATO: (173, 345),
+            GF1_CALC_TREMOLO: (174,), GF1_CHANGE_VOLUME: (173, 329, 501, 673, 846, 1020),
             GF1_NOTE_INIT: (172,), GF1_BEND: (144,), GF1_SYNTH_VOLUME: (148,), GF1_CHANNEL_BALANCE: (142,),
             GF1_STOP_NOTE_VOICE: (157,), GF1_VOICE_STATUS: (86,), GF1_WAIT_NOTE_VOICE: (129,),
             GF1_ADDRESS: (128,), GF1_FREQUENCY: (141,), GF1_CONTROL: (173, 345),
