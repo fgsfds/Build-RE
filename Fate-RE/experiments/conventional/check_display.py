@@ -15,7 +15,7 @@ IMAGES = {
 }
 SIZE, BSS = 37874, 0x28a300
 # Two height additions use independent named sections outside this trial.
-RANGES = [(0x2c48d, 3376, 217), (0x38ac0, 326, 13),
+RANGES = [(0x2c43d, 3456, 237), (0x38a16, 496, 26),
           (0x38c08, 6, 0), (0x38c15, 1191, 35)]
 
 # CODE offset, full size, absolute operands and public offsets.
@@ -226,7 +226,10 @@ def storage(stage, body):
 
 TRIAL = Trial('display', IMAGES, SIZE, BSS, UNITS, OBJECTS, ENTRY, TABLES, RANGES, storage,
               widths={'2': 369, '4': 1687}, page_count=10, site_count=2056, branch_count=428,
-              interval_count=585, map_counts=(47, 74, 199), min_literal=2, data=DATA,
+              whole={'mnreturn': ('show_intro_',)},
+              embedded=(('frviews', 0, 0x2c43d, 80, 20), ('mnreturn', 1198, 0x38aa2, 2, 0),
+                        ('mnswitch', 0, 0x38aa4, 28, 7)),
+              interval_count=589, map_counts=(47, 74, 199), min_literal=2, data=DATA,
               functions=FUNCTION_ADDRESSES, jumps=JUMPS,
               local_symbols={'rsetup': {'multiply_pair_': 0, 'scale16_': 143, 'squared_distance12_': 178}})
 

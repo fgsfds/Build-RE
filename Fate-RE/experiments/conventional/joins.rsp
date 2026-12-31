@@ -1,0 +1,10 @@
+system dos4g
+name joins.exe
+option verbose
+option map=joins.map
+option nodefaultlibs
+file rtleaf.obj,rtirq.obj,portio.obj,sectpan.obj,panset.obj,panguard.obj
+file panidx.obj,actsect.obj,pgeom.obj,pgfields.obj,pentry.obj,pprefix.obj
+file pptail.obj,movrej.obj,movsec.obj,movcmp.obj,movcwde.obj,joincall.obj
+file jd00.obj,jd01.obj,jd02.obj,jd03.obj,jd04.obj,jd05.obj
+file jd06.obj,jd07.obj,strstart.obj

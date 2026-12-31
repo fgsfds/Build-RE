@@ -41,6 +41,9 @@ class Trial:
     local_symbols: dict = field(default_factory=dict)
     split_sites: tuple = ()
     jumps: dict = field(default_factory=dict)
+    selected: dict = field(default_factory=dict)
+    whole: dict = field(default_factory=dict)
+    embedded: tuple = ()
 
     @property
     def record_count(self):
@@ -81,12 +84,16 @@ def loader(spec, stage, rekit):
 def ranges(spec, unit):
     public = spec.units[unit][3]
     for key, (name, start, end, extent) in LEAF_CODE_SLICES.items():
-        if name in public:
+        if name in public and (not spec.selected or key in spec.selected[unit]):
             raw, length = LEAVES[key]
             offset = public[name]
             require(0 <= start < end <= extent and offset + extent <= spec.units[unit][1]
                     and end - start == length, f'Wrong trial range {key}')
             yield key, offset + start, raw - 0x25600, length
+    for key in spec.whole.get(unit, ()):
+        raw, length = LEAVES[key]
+        require(public[key] + length <= spec.units[unit][1], f'Wrong whole routine extent for {key}')
+        yield key, public[key], raw - 0x25600, length
 
 
 def coverage(spec, selected):
@@ -164,7 +171,10 @@ def check_unit(spec, name, blob, match, native, demo, pointers, symbols):
         first = start + offset
         # Check the raw branch opcode and destination before comparing
         # its demo counterpart. Work on a copy of the complete routine.
-        label, lo, hi, extent = LEAF_CODE_SLICES[symbol]
+        if symbol in spec.whole.get(name, ()):
+            label, lo, hi, extent = symbol, 0, length, length
+        else:
+            label, lo, hi, extent = LEAF_CODE_SLICES[symbol]
         base = first - lo
         routine = bytearray(native[base:base+extent])
         operands = {at - base + i for at in (*calls, *writes) for i in range(4)}
@@ -189,6 +199,33 @@ def check_unit(spec, name, blob, match, native, demo, pointers, symbols):
         require(part == original and fields == refs, f'{symbol} changed literal, branch or data')
         selected.append((address, length, len(refs)))
     return writes, calls, selected
+
+
+def embedded_ranges(spec, body, writes, calls, demo, pointers):
+    # Count data inside CODE only when the same compiler object supplies
+    # the whole range. Each switch entry must also have a loader record
+    # in both executables, with the same target relative to the table.
+    for unit, offset, address, size, count in spec.embedded:
+        base, length, _, _ = spec.units[unit]
+        start = base + offset
+        require(0 <= offset < offset + size <= length and count * 4 in (0, size),
+                f'Invalid embedded range in {unit}')
+        original = demo[address+0x25600:address+0x25600+size]
+        sites = {start + 4 * i for i in range(count)}
+        require(not any(start - 3 <= at < start + size for at in calls)
+                and {at for at in writes if start - 3 <= at < start + size} == sites
+                and {at for at in pointers if address - 3 <= at < address + size}
+                == {address + 4 * i for i in range(count)}, f'Wrong embedded sites in {unit}')
+        if not count:
+            require(body[start:start+size] == original, f'Changed constants or alignment in {unit}')
+        for at in sites:
+            obj, target = writes[at]
+            destination = address + target - start
+            require(obj == 1 and start + size <= target < base + length
+                    and unpack_from('<I', body, at)[0] == target
+                    and unpack_from('<I', original, at - start)[0] + 0x10000 == destination
+                    and pointers[address + at - start] == destination, f'Changed switch destination in {unit}')
+        yield address, size, count
 
 
 def verify(spec, stage, rekit, reference, controls=None):
@@ -216,6 +253,7 @@ def verify(spec, stage, rekit, reference, controls=None):
         writes.update(data)
         calls.update(branches)
         slices.extend(chosen)
+    slices.extend(embedded_ranges(spec, body, writes, calls, demo, pointers))
     coverage(spec, slices)
     relocations = report(rekit, 'relocs', stage / (spec.program + '.exe'))
     # A four-byte operand crossing a page boundary has two LE

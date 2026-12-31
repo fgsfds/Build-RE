@@ -16,7 +16,7 @@ IMAGES = {
 BASE, SIZE, BSS = 0x10000, 36878, 0x289158
 RANGES = [
     (0x111a1, 1159, 97), (0x11fdd, 1017, 50), (0x124a1, 1347, 40),
-    (0x129fc, 1817, 56), (0x13860, 1343, 80), (0x19c7d, 834, 13), (0x1df2e, 1263, 64),
+    (0x129e4, 1841, 62), (0x13860, 1343, 80), (0x19c7d, 834, 13), (0x1de8e, 1423, 64),
 ]
 # CODE offset, entire object size, LE fields and public offsets.
 UNITS = {
@@ -128,7 +128,9 @@ def storage(stage, body):
 
 TRIAL = Trial('missiles', IMAGES, SIZE, BSS, UNITS, OBJECTS, ENTRY, TABLES, RANGES, storage,
               widths={'2': 304, '4': 1300}, page_count=10, site_count=1603, branch_count=405,
-              interval_count=283, map_counts=(31, 34, 125), min_literal=5, data=DATA_OFFSETS,
+              embedded=(('actshot', 0, 0x129e4, 24, 6), ('encspawn', 0, 0x1de8e, 128, 0),
+                        ('encspawn', 128, 0x1df0e, 32, 0)),
+              interval_count=286, map_counts=(31, 34, 125), min_literal=5, data=DATA_OFFSETS,
               functions=FUNCTION_ADDRESSES, split_sites=(0x4ffe,))
 
 

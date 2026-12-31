@@ -13,6 +13,69 @@ GAME = interp.obj intdraw.obj
 BUILD = ksqrt.obj krand.obj slphgt.obj
 SUPPORT = host.obj state.obj returns.obj
 
+!ifdef JOINLINK
+# Sector panning, player and runtime helpers.
+joins : joins.exe .SYMBOLIC
+rtleaf.obj : rtleaf.c
+    $(CC) rtleaf.c $(CFLAGS) /nm=rtleaf /fo=$@
+rtirq.obj : rtirq.c
+    $(CC) rtirq.c $(CFLAGS) /nm=rtirq /fo=$@
+portio.obj : portio.c
+    $(CC) portio.c $(CFLAGS) /nm=portio /fo=$@
+sectpan.obj : sectpan.c
+    $(CC) sectpan.c $(CFLAGS) /nm=sectpan /fo=$@
+panset.obj : sectpan.c
+    $(CC) sectpan.c $(CFLAGS) /dPAN_SETUP /nm=panset /fo=$@
+panguard.obj : sectpan.c
+    $(CC) sectpan.c $(CFLAGS) /dPAN_GUARD /nm=panguard /fo=$@
+panidx.obj : sectpan.c
+    $(CC) sectpan.c $(CFLAGS) /dPAN_INDEX /nm=panidx /fo=$@
+actsect.obj : actsect.c bgeom.h doorreg.h doorrec.h
+    $(CC) actsect.c $(CFLAGS) /nm=actsect /fo=$@
+pgeom.obj : pgeom.c
+    $(CC) pgeom.c $(CFLAGS) /nm=pgeom /fo=$@
+pgfields.obj : pgfields.c
+    $(CC) pgfields.c $(CFLAGS) /nm=pgfields /fo=$@
+pentry.obj : pentry.c
+    $(CC) pentry.c $(CFLAGS) /nm=pentry /fo=$@
+pprefix.obj : pprefix.c
+    $(CC) pprefix.c $(CFLAGS) /nm=pprefix /fo=$@
+pptail.obj : pptail.c
+    $(CC) pptail.c $(CFLAGS) /nm=pptail /fo=$@
+movrej.obj : movrej.c
+    $(CC) movrej.c $(CFLAGS) /nm=movrej /fo=$@
+movsec.obj : movsec.c
+    $(CC) movsec.c $(CFLAGS) /nm=movsec /fo=$@
+movcmp.obj : movcmp.c
+    $(CC) movcmp.c $(CFLAGS) /nm=movcmp /fo=$@
+movcwde.obj : movcwde.c
+    $(CC) movcwde.c $(CFLAGS) /nm=movcwde /fo=$@
+joincall.obj : joincall.asm
+strstart.obj : strstart.asm
+jd00.obj : joindata.asm
+    $(AS) -3r -dJD00 -fo=$@ joindata.asm
+jd01.obj : joindata.asm
+    $(AS) -3r -dJD01 -fo=$@ joindata.asm
+jd02.obj : joindata.asm
+    $(AS) -3r -dJD02 -fo=$@ joindata.asm
+jd03.obj : joindata.asm
+    $(AS) -3r -dJD03 -fo=$@ joindata.asm
+jd04.obj : joindata.asm
+    $(AS) -3r -dJD04 -fo=$@ joindata.asm
+jd05.obj : joindata.asm
+    $(AS) -3r -dJD05 -fo=$@ joindata.asm
+jd06.obj : joindata.asm
+    $(AS) -3r -dJD06 -fo=$@ joindata.asm
+jd07.obj : joindata.asm
+    $(AS) -3r -dJD07 -fo=$@ joindata.asm
+
+joins.exe : rtleaf.obj rtirq.obj portio.obj sectpan.obj panset.obj panguard.obj &
+              panidx.obj actsect.obj pgeom.obj pgfields.obj pentry.obj pprefix.obj &
+              pptail.obj movrej.obj movsec.obj movcmp.obj movcwde.obj joincall.obj &
+              jd00.obj jd01.obj jd02.obj jd03.obj jd04.obj jd05.obj &
+              jd06.obj jd07.obj strstart.obj joins.rsp
+    $(LD) @joins.rsp
+!else
 !ifdef PNLLINK
 # Inventory, path following and menu height calculations.
 panel : panel.exe .SYMBOLIC
@@ -1735,6 +1798,8 @@ engunit.obj : engunit.c bgeom.h dmul14.h scale4.h bufbyte.h vgaport.h &
 
 native.lib : engunit.obj
     $(AR) native.lib /n /b +engunit.obj
+
+!endif
 
 !endif
 

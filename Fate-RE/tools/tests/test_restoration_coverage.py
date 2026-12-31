@@ -845,13 +845,15 @@ class CoverageRendering(unittest.TestCase):
         actors = 0x16aa8 - 0x14b50
         maps = (0x276e5 - 0x26a2a) + (0x28710 - 0x27a8c)
         sprites = ((0x11628 - 0x111a1) + (0x123d6 - 0x11fdd) + (0x129e4 - 0x124a1) +
-                   (0x13115 - 0x129fc) + (0x13d9f - 0x13860) + (0x19fbf - 0x19c7d) + (0x1e41d - 0x1df2e))
-        display = ((0x2d1bd - 0x2c48d) + (0x38c06 - 0x38ac0) + (0x38c0e - 0x38c08) +
+                   (0x13115 - 0x129e4) + (0x13d9f - 0x13860) + (0x19fbf - 0x19c7d) + (0x1e41d - 0x1de8e))
+        display = ((0x2d1bd - 0x2c43d) + (0x38c06 - 0x38a16) + (0x38c0e - 0x38c08) +
                    (0x390bc - 0x38c15))
         panel = ((0x11e54 - 0x11628) + (0x19809 - 0x197f8) + (0x19bff - 0x1980a) +
                  (0x19c58 - 0x19c07) + (0x19c60 - 0x19c5c) + (0x19c7d - 0x19c63) +
                  (0x38c08 - 0x38c06) + (0x38c15 - 0x38c0e))
-        self.assertEqual(linked, panel + display + sprites + maps + actors + sectors + players +
+        joins = ((0x11f94 - 0x11e54) + 1 + 8 + 4 + 3 + 9 + 11 + 13 + 24 + 10 +
+                 14 + 2 + 2 + 7 + 8 + 11)
+        self.assertEqual(linked, joins + panel + display + sprites + maps + actors + sectors + players +
                          runtime + emulator +
                          strings + streams + scripts +
                          playback + other_links +
@@ -862,17 +864,19 @@ class CoverageRendering(unittest.TestCase):
         details = trial_details(414639)
         self.assertIn(f'{linked:,} of those bytes', details)
         self.assertIn(f'{compiled:,} distinct CODE bytes', details)
-        self.assertIn('99.744%).\nWLINK placed', details)
-        self.assertIn('99.744% of demo CODE', details)
+        self.assertIn('99.956%).\nWLINK placed', details)
+        self.assertIn('99.956% of demo CODE', details)
         self.assertIn('| Map editor | WLINK | 6,596 | 124 |', details)
         self.assertIn('| Player movement, interaction and weapon input | WLINK | 3,014 | 224 |', details)
         self.assertIn('| Horizontal movement, collision, turn and look | WLINK | 1,095 | 76 |', details)
         self.assertIn('| Sector activation and level puzzle | WLINK | 4,011 | 200 |', details)
         self.assertIn('| Actor movement and targeting | WLINK | 8,024 | 460 |', details)
         self.assertIn('| Initial and destination board loaders | WLINK | 6,463 | 502 |', details)
-        self.assertIn('| Sprite motion, sequences and projectiles | WLINK | 8,780 | 400 |', details)
-        self.assertIn('| Gameplay frame and menu entries | WLINK | 4,899 | 265 |', details)
+        self.assertIn('| Sprite motion, sequences and projectiles | WLINK | 8,964 | 406 |', details)
+        self.assertIn('| Gameplay frame and menu entries | WLINK | 5,149 | 298 |', details)
         self.assertIn('| Inventory, sprite movement and menu heights | WLINK | 3,242 | 116 |', details)
+        self.assertIn('| Panning, player and runtime helpers | WLINK | 447 | 35 |', details)
+        self.assertEqual(414639 - linked, 142 + 30 + 10)
         self.assertIn('| GRAPH drawing, text, state, palette and video | WLINK | 12,122 | 467 |', details)
         self.assertIn('| GRAPH narrowing and arithmetic | WLINK | 506 | 0 |', details)
         self.assertIn('| CGA pixels and bitmap transfers | WLINK | 1,268 | 43 |', details)
@@ -903,8 +907,8 @@ class CoverageRendering(unittest.TestCase):
         self.assertIn('| Startup callbacks, DOS searches and heap blocks | WLINK | 719 | 6 |', details)
         self.assertIn('| Near-heap growth and program break | WLINK | 1,824 | 45 |', details)
         self.assertIn('| Multiplayer gameplay and input | WLINK | 14,211 | 836 |', details)
-        self.assertIn('22,475 of 22,549 unique LE relocation', details)
-        self.assertIn('sites in demo CODE (99.672%)', details)
+        self.assertIn('22,549 of 22,549 unique LE relocation', details)
+        self.assertIn('sites in demo CODE (100.000%)', details)
         self.assertIn('| Cache, networking and DPMI | WLINK | 11,891 | 709 |', details)
         self.assertIn('| Presentation, sound and settings | WLINK | 12,888 | 576 |', details)
         self.assertIn('| Startup and gameplay | WLINK | 4,497 | 274 |', details)

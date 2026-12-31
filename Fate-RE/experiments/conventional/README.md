@@ -1397,6 +1397,45 @@ service calls and resulting state with the original under the same
 synthetic inputs. The two helpers execute. The other nine services are
 intercepted, including the sector query and sound calls.
 
+## Panning, player and runtime helpers
+
+The `joins` trial uses [17 compiler objects](joins.rsp) and adds
+447 original CODE bytes and 35 unique loader sites. It verifies all
+401 absolute operands and 38 calls with both WLINK releases. The
+[checker](check_joins.py) selects only the remaining ranges from
+objects that also supply instructions to earlier trials.
+
+| Original range | Bytes | LE sites |
+| --- | ---: | ---: |
+| Inventory return and surface panning | 320 | 30 |
+| Movement helpers | 16 | 0 |
+| Player entry and geometry | 67 | 5 |
+| Port operations, interrupt flags and signed minimum | 44 | 0 |
+
+The [execution checks](join_cases.py) rebase the twelve destinations
+and switch operand together for each of four complete panning loops.
+Nine scenarios per loop cover all tags, both out-of-range neighbors,
+empty sector lists and signed clock limits. The runtime cases check
+64 signed comparisons, eight interrupt and direction flag combinations
+and 48 port operations. All port reads and writes are intercepted.
+
+Together the independent links now account for every one of the
+22,549 unique loader sites in demo CODE. They exclude 801 sites in
+other objects. The full demo still uses the exact Python linker.
+The 182 CODE bytes still outside the native links are the three audio
+assembly helpers (142 bytes), 30 bytes of alignment and padding and
+ten one-byte empty entry points. The compiler merges the last group
+into two returns, so the trial gives them no placement credit.
+
+```powershell
+$a = .\experiments\conventional\build.ps1 -Watcom $watcom -Target joins
+$b = .\experiments\conventional\build.ps1 -Watcom $watcom -Target joins
+python experiments/conventional/check_joins.py $a $rekit --repeat $b --reference work/reference.exe --controls work/exact
+$c = .\experiments\conventional\build.ps1 -Watcom $watcom -Target joins -Watcom100a $kit
+$d = .\experiments\conventional\build.ps1 -Watcom $watcom -Target joins -Watcom100a $kit
+python experiments/conventional/check_joins.py $c $rekit --repeat $d --reference work/reference.exe --controls work/exact
+```
+
 ## Inventory, sprite movement and menu heights
 
 The `panel` trial links 18 compiler objects, including five that emit
@@ -1448,12 +1487,16 @@ The `display` trial links 47 complete compiler objects using
 layouts contribute 3,376 original bytes and 217 loader sites. The menu
 layouts contribute 1,523 bytes and 48 sites. Two height additions in
 separate sections occupy the nine bytes between the menu ranges.
+The display link also verifies 140 bytes of `show_intro`, two bytes
+of alignment and two switch tables occupying 108 bytes. With those
+six intro sites and 27 table entries, the total is 5,149 bytes and
+298 unique sites.
 
 The [display checker](check_display.py) and the [sprite checker](check_missiles.py)
 use the same [object and loader checks](linked_contexts.py). For each
 object the linker map must select exactly one placement. In particular
 the five bytes of `vwzfld` occur elsewhere in the image. The map resolves
-the ambiguity. The display trial verifies 585 original ranges and every
+the ambiguity. The display trial verifies 589 original ranges and every
 operand across the complete linked objects, including 2,056 absolute
 operands, 417 calls, ten jumps and one conditional branch. Ten calls use
 the arithmetic helpers local to `rsetup`.
@@ -1482,9 +1525,11 @@ python experiments/conventional/check_display.py $c $rekit --repeat $d --referen
 The `missiles` trial links 31 complete Watcom objects against [shared
 sprite state](shotdata.asm) with the [library search disabled](missiles.rsp).
 The [checker](check_missiles.py) matches 283 instruction ranges to the
-demo. This counts each original byte once. The original projectile table
-and encounter constants sit before their functions and receive no
-instruction credit.
+demo. This counts each original byte once. The separate projectile table
+and encounter constants occupy another 184 CODE bytes. Six relocated
+entries reach the same destinations relative to the table in both
+links. The 160 constant bytes match literally. These three data ranges
+bring native coverage to 8,964 bytes and 406 sites.
 
 | Routine | Ranges | CODE bytes | LE sites | Execution checks per linker |
 | --- | ---: | ---: | ---: | ---: |
@@ -1495,7 +1540,7 @@ instruction credit.
 | Moving sprite physics | 73 | 1,343 | 80 | 132 |
 | Waypoint selection and indexing | 74 | 834 | 13 | 176 |
 | Encounter triggers and exit scan | 21 | 1,263 | 64 | 432 |
-| Total | 283 | 8,780 | 400 | 1,140 |
+| Instructions | 283 | 8,780 | 400 | 1,140 |
 
 The linked image contains 405 relative calls and 1,603 distinct LE
 operands. The word at `0x4ffe` spans two pages. Both records must
