@@ -342,8 +342,10 @@ for 134 four-byte offsets and eight alignment bytes inside CODE. The
 indexed jump, alignment gap and segment-relative operand. The
 [library verifier](../tools/link_libraries.py) checks the pinned members
 and compares the relocated bytes and LE fixups with the accepted image.
-All profiles exclude these 544 bytes from code. The surrounding procedures
-still count as precompiled.
+All profiles exclude these 544 bytes from code. The extended profiles use
+[assembled register I/O](../src/audio/README.md#creative-awe32) for 444
+bytes of `midieng.c`, including its internal NOP alignment. The other
+Creative procedures still count as precompiled.
 
 A guard can overlap an earlier replacement or a verified inline helper.
 For the affected Deer routines, the [verifier](../tools/verify_control.py)
@@ -379,8 +381,8 @@ The [status page](C-RESTORATION-PROGRESS.md#native-build) reports WMAKE separate
 - **ASM to keep** covers the selected A.ASM rasterizer bytes, DOS runtime
   assembly, MemCheck DPMI and stack handlers, the x87 emulator and startup
   jumps, the Apogee mixer and reverb,
-  the original GF1 assembly modules, MACT joystick polling and the measured helpers
-  in those source builds. It also includes reviewed game helpers such as
+  the original GF1 assembly modules, AWE32 port transactions, MACT joystick
+  polling and the measured helpers in those source builds. It also includes reviewed game helpers such as
   fixed-point math and buffer operations, the small-model
   [string copy loop](../src/runtime/strcpy.c) and runtime DOS, stack
   and selector operations selected in

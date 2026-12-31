@@ -1,10 +1,11 @@
-# Apogee Sound System 1.1 and Gravis UltraSound
+# Apogee Sound System 1.1, Gravis UltraSound and Creative AWE32
 
 The 21 Apogee C modules and three assembler modules supply the Apogee driver,
 sound manager, MIDI interface, software mixer and reverb used in Deer 1.06.
 The exact build also uses nineteen complete Gravis modules, 28 of the
-29 procedures in GF1NOTE and three of the four in GF1PATCH. The remaining
-Gravis and Creative code comes from the library. This directory contains no sound banks or game assets.
+29 procedures in GF1NOTE, three of the four in GF1PATCH and four AWE32
+register routines. The remaining Gravis and Creative code comes from the
+library. This directory contains no sound banks or game assets.
 
 ## Sources and notices
 
@@ -29,6 +30,20 @@ included. The packed GF1 patch descriptor has a 28-byte stride and the
 MIDI driver passes a 16-bit DMA buffer size. The 42-byte AWE packet precedes
 a four-byte aligned bank-size array. The vendor implementations own the
 opaque fields.
+
+## Creative AWE32
+
+[Register I/O](midieng.asm) reconstructs the four port transactions from
+the MetaWare High C 2.5k member `midieng.c` in `AUDIO_WF.LIB`. TASM 3.1
+assembles the interrupt control and port instructions together with their
+Pascal stack interface. The selector occupies a four-byte slot above the
+value on writes. Reads take just the selector. The caller's interrupt
+state is restored after the last port access.
+
+The word read saves AX through ECX. The doubleword read combines two
+input words but the original then pops the saved flags into EAX, replacing
+that result. Both operations are preserved. Each routine reads the same
+external base port and leaves EBX, ESI, EDI and EBP intact.
 
 ## Gravis UltraSound
 

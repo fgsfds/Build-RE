@@ -246,6 +246,51 @@ class AudioTrialTests(TestCase):
             with self.assertRaises(ValueError):
                 audio_layout.prefix_size(name, code, fields, [(0, "moved")])
 
+    def test_creative_register_transactions(self):
+        self.assertNotIn("MIDIENG", conventional.TRIAL_MODULES)
+        self.assertIn("MIDIENG", conventional.TRIAL_INPUTS)
+        row = conventional.audio_layout_rows(partial=True)["MIDIENG"]
+        archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
+        original = dict(link_libraries.members(archive.read_bytes()))[row["member"]]
+        code, fields, labels, _ = audio_layout.link.read_section(original, 1)
+        self.assertEqual(audio_layout.register_range(code, fields, labels), (176, 620))
+        with self.assertRaisesRegex(ValueError, "register range"):
+            audio_layout.register_range(code, fields, [p for p in labels if p[0] != 620])
+
+        # A small OMF fixture lets the bundled tests exercise placement without
+        # installing TASM. The full trial independently assembles midieng.asm.
+        def record(kind, data):
+            prefix = struct.pack("<BH", kind, len(data) + 1) + data
+            return prefix + bytes([-sum(prefix) & 255])
+
+        def name(text):
+            return bytes([len(text)]) + text.encode("ascii")
+
+        def fragment(*, body=code[176:620], width=444, group="FLAT", frame=1,
+                     sites=(19, 123, 227, 347), symbol="_awe32BaseAddx", last=328):
+            names = ("", "_TEXT", "CODE", "_DATA", "DATA", group, "DGROUP")
+            parts = [record(0x80, name("test")), record(0x96, b"".join(map(name, names))),
+                     record(0x98, struct.pack("<BHBBB", 0xa9, width, 2, 3, 1)),
+                     record(0x98, struct.pack("<BHBBB", 0xa9, 0, 4, 5, 1)),
+                     record(0x9a, b"\x06"), record(0x9a, b"\x07\xff\x02"),
+                     record(0x8c, name(symbol) + b"\0")]
+            for off, key in [(208, "AWE32REGDW"), (104, "AWE32REGRW"),
+                             (last, "AWE32REGRDW"), (0, "AWE32REGW")]:
+                parts.append(record(0x90, b"\1\1" + name(key) + struct.pack("<HB", off, 0)))
+            parts.append(record(0xa0, b"\1\0\0" + body))
+            # Segment-relative OFFSET32, group frame, external target, no addend.
+            parts.append(record(0x9d, b"".join(struct.pack(">HBBB", 0xe400 | at, 0x16, frame, 1)
+                                               for at in sites)))
+            return b"".join(parts) + record(0x8a, b"\0")
+
+        self.assertEqual(audio_layout.register_section(original, fragment()), (code, fields, labels))
+        for change in (dict(frame=2), dict(group="OTHER"), dict(last=329),
+                       dict(symbol="_awe32NumG"), dict(sites=(19, 227, 123, 347)),
+                       dict(sites=(19, 123, 227)), dict(width=445),
+                       dict(body=bytes([code[176] ^ 1]) + code[177:620])):
+            with self.subTest(change=next(iter(change))), self.assertRaisesRegex(ValueError, "MIDIENG"):
+                audio_layout.register_section(original, fragment(**change))
+
     def test_note_ranges_and_vibrato_dispatch(self):
         self.assertNotIn("GF1NOTE", conventional.audio_layout_rows())
         self.assertNotIn("GF1NOTE", conventional.TRIAL_MODULES)
@@ -361,6 +406,8 @@ class AudioTrialTests(TestCase):
         result = conventional.read_measurements(ledger)
         self.assertEqual(sum(r["expansions"] for r in result.values()), 285)
         self.assertEqual(sum(r["data_bytes"] for r in result.values()), 97)
+        self.assertEqual(result["MIDIENG"], {"bytes": 444, "compiler": 0, "assembly": 444,
+                                             "data_bytes": 0, "inline": 0, "expansions": 0})
         old = {key: 0 for _, key in restoration_coverage.LABELS}
         scale = {"0x82aa4": {"member": "scale", "bytes": 350, "data_bytes": 0,
                             "compiler": 350, "inline": 0, "assembly": 0}}
@@ -368,7 +415,7 @@ class AudioTrialTests(TestCase):
                    pinned_object_code_bytes_unattributed=94833, runtime_sections={},
                    watcom100b_runtime_sections=scale)
         new = conventional.coverage(old, result)
-        self.assertEqual(restoration_coverage.counts(new), (89864, 0, 958, 2336, 0, 1675))
+        self.assertEqual(restoration_coverage.counts(new), (89864, 0, 958, 2780, 0, 1231))
         self.assertEqual(new["runtime_sections"], scale)
         self.assertNotIn("watcom100b_runtime_sections", new)
         self.assertEqual(old["pinned_object_code_bytes_unattributed"], 94833)

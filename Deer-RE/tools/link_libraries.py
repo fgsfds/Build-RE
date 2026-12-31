@@ -155,6 +155,11 @@ def verify(image, libraries, manifest, output, generated_fixups=None, *, collect
                     source, original = stem, blob
                     blob = pending.pop(stem)
                     partial = audio_layout.partial_section(stem, original, blob)
+                elif stem in audio_layout.PARTIAL_ASM:
+                    if row["section"] != 1:
+                        raise ValueError(f"Unexpected {stem} section")
+                    # Only CODE is replaced. The original member still owns DATA.
+                    partial = audio_layout.register_section(blob, pending.pop(stem))
             if partial is None:
                 payload, fixes, publics, _ = read_section(blob, row["section"])
             else:

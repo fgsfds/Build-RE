@@ -12,9 +12,11 @@ No test host or test executable contributes bytes to the game.
 
 WMAKE also builds 28 procedures from [GF1NOTE](../src/audio/gf1note.c)
 and three from [GF1PATCH](../src/audio/gf1patch.c). The exact link places
-them around the original note-on and patch loading procedures. WLINK
-resolves both complete members from the library. Neither partial object
-contributes to the historical build percentages.
+them around the original note-on and patch loading procedures. TASM builds
+four [AWE32 port routines](../src/audio/midieng.asm) from a third partial
+member. The exact link replaces just these functions. WLINK resolves all
+three complete members from the library, so the partial objects earn no
+historical build credit.
 
 ## Local inputs
 
@@ -57,7 +59,7 @@ NASM supplies the two EMU387 members, `386INITE` and `EMU387`. These
 objects earn only WLINK credit. The [response file](../src/conventional/trial.rsp)
 names each object explicitly. The MACT recipe selects either 10.0 GA or
 10.5 per module. Apogee uses 10.0b, the Gravis C sources use 10.5 and Build uses
-11.0. TASM assembles the mixer and GF1 modules under WMAKE. The complete
+11.0. TASM assembles the mixer, GF1 modules and AWE32 port routines under WMAKE. The complete
 checkout reuses the verified runtime
 objects for the full link. The bundled build compiles them directly.
 
@@ -700,6 +702,13 @@ Use all three kits with `--write` to refresh the joint WLINK report.
    For GF1PATCH the loader at [0xe8, 0x57c) stays in the archive.
    The three compiled procedures contribute 383 bytes and 18 fixups.
    The complete member must reproduce all 1,555 bytes and 41 fixups.
+
+   For MIDIENG the verifier places the four TASM entries at their
+   original addresses in [0xb0, 0x26c). Each absolute 32-bit reference
+   names `_awe32BaseAddx` with zero addend. MetaWare takes the frame
+   from the external and TASM names the FLAT group. The verifier requires
+   both encodings, then checks all 7,284 bytes and 227 ordered fields.
+   The archive still supplies the 1,424-byte DATA section.
    The exact build verifies the entire final payload, including padding.
 5. The inline audit first compiles every assembly helper in isolation.
    Two marker builds locate the actual expansions in optimized code and

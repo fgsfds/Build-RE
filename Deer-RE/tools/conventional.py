@@ -33,7 +33,8 @@ AUDIO_KIT = ("WCC386.EXE", "W32RUN.EXE", "TASM.EXE") + tuple(
     "H/" + name + ".H" for name in
     "CONIO CTYPE DOS FCNTL I86 IO STDARG STDDEF STDIO STDLIB STRING SYS/STAT SYS/TYPES TIME".split())
 AUDIO_SHA = "0de3a3b469c6eb1a2aca8c30ba98b7c33925253d5180c2c5bd6becd350fcba5d"
-AUDIO_FILES = tuple(n + ".C" for n in AUDIO_C + PARTIAL_C) + tuple(n + ".ASM" for n in AUDIO_ASM) + tuple(
+AUDIO_FILES = tuple(n + ".C" for n in AUDIO_C + PARTIAL_C) + tuple(
+    n + ".ASM" for n in AUDIO_ASM + audio_layout.PARTIAL_ASM) + tuple(
     n + ".H" for n in ("AL_MIDI AWE32 AWEABI BLASTER DEBUGIO DMA DPMI FX_MAN GF1ABI GF1DRV GUSMIDI "
                       "GUSWAVE INTERRUP IRQ LL_MAN MEMCHECK MIDI MPU401 MULTIVOC MUSIC PAS16 "
                       "PITCH SNDCARDS SNDSCAPE SNDSRC STANDARD TASK_MAN USER USRHOOKS _AL_MIDI "
@@ -63,9 +64,9 @@ WCC_RUNTIME = frozenset(runtime_layout.C_SOURCES).difference(
     ("chipbug", "sbrk386", "tzset"),
 )
 BASE_MODULES = BUILD + AUDIO + RUNTIME
-BASE_INPUTS = BASE_MODULES + PARTIAL_C + RUNTIME_DATA + RUNTIME_SUPPORT
+BASE_INPUTS = BASE_MODULES + audio_layout.PARTIAL + RUNTIME_DATA + RUNTIME_SUPPORT
 TRIAL_MODULES = BASE_MODULES + mact_layout.MODULES + tuple(game_layout.UNITS)
-TRIAL_INPUTS = TRIAL_MODULES + PARTIAL_C + RUNTIME_DATA + RUNTIME_SUPPORT + tuple(game_layout.STATE_UNITS)
+TRIAL_INPUTS = TRIAL_MODULES + audio_layout.PARTIAL + RUNTIME_DATA + RUNTIME_SUPPORT + tuple(game_layout.STATE_UNITS)
 LEDGER = ROOT / "tools/data/audio11.json"
 TRIAL = ROOT / "tools/data/wlink-trial.json"
 MAKEFILES = {"MAKEFILE": "makefile", "HOST.C": "host.c", "TRIAL.RSP": "trial.rsp",
@@ -534,6 +535,9 @@ def original_modules(objects):
             # Prove the partial object separately. WLINK still uses the library.
             audio_layout.partial_section(name, blob, objects[name])
             continue
+        if name in audio_layout.PARTIAL_ASM:
+            audio_layout.register_section(blob, objects[name])
+            continue
         audio_layout.qualify(name, blob, objects[name])
         symbols = {s: [num, int(off, 16)] for s, (num, off) in row["bindings"].items()}
         yield name, 1, int(row["address"], 16), symbols
@@ -760,7 +764,10 @@ def read_measurements(measurements=None, src=None):
             if any(at < gap.end and at + len(patterns[helper]) > gap.start for at, helper in sites):
                 raise ValueError(f"Audio helper overlaps retained {gap.symbol}")
             size -= gap.length
-        assembly = size if name in AUDIO_ASM else 0
+        if name in audio_layout.PARTIAL_ASM:
+            first, last = audio_layout.register_range(code, fields, publics)
+            size = last - first
+        assembly = size if name in AUDIO_ASM + audio_layout.PARTIAL_ASM else 0
         totals[name] = {"bytes": size, "compiler": size - assembly - inline, "data_bytes": data,
                         "assembly": assembly, "inline": inline, "expansions": len(sites)}
     return totals
