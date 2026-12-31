@@ -61,13 +61,20 @@ long predicted_x(long);
 struct sprite_record *active_sprite(struct sprite_record *);
 #pragma aux active_sprite = parm nomemory [esi] value [esi] modify exact nomemory [];
 
+/* The two recovery paths enter the shared trace with different sprite
+   registers. These pointer identities emit no instructions. */
+struct sprite_record *actor_in_edx(struct sprite_record *);
+#pragma aux actor_in_edx = parm nomemory [edx] value [edx] modify exact nomemory [];
+struct sprite_record *actor_in_eax(struct sprite_record *);
+#pragma aux actor_in_eax = parm nomemory [eax] value [eax] modify exact nomemory [];
+
 void move_actor(void)
 {
     long l, *moveptr;
+    struct sector_record *current;
     short j, a, goalang, angdif;
-    const char *trace_tag;
-    unsigned sector_offset;
     long daxvel;
+    const char *trace_tag;
     /* Both collision recovery paths share the original sector trace/store tail. */
     a = g_sp->hitag;
     if (a == -1)
@@ -259,7 +266,7 @@ void move_actor(void)
                                        (daxvel * sintable[angdif & 2047]) >> 14, g_sp->zvel,
                                        0x10001);
                     trace_sector_index(g_sp->sectnum, move_trace1);
-                    sector_offset = g_sp->sectnum * sizeof(struct sector_record);
+                    current = &sectors[actor_in_eax(g_sp)->sectnum];
                     trace_tag = move_trace2;
                     goto TRACE_RECOVERY;
                 }
@@ -269,11 +276,10 @@ void move_actor(void)
                                        (daxvel * sintable[angdif & 2047]) >> 14, g_sp->zvel,
                                        0x10001);
                     trace_sector_index(g_sp->sectnum, move_trace3);
-                    sector_offset = g_sp->sectnum * sizeof(struct sector_record);
+                    current = &sectors[actor_in_edx(g_sp)->sectnum];
                     trace_tag = move_trace4;
 TRACE_RECOVERY:
-                    trace_sector((struct sector_record *)((char *)sectors + sector_offset),
-                                 trace_tag);
+                    trace_sector(current, trace_tag);
                     g_sp->z = sectors[g_sp->sectnum].floorz;
                 }
         }
@@ -286,7 +292,7 @@ TRACE_RECOVERY:
                 g_sp->shade += (sectors[g_sp->sectnum].ceilingshade - g_sp->shade) >> 1;
         } else
             g_sp->shade += (sectors[g_sp->sectnum].floorshade - g_sp->shade) >> 1;
-        if (sectors[g_sp->sectnum].floorpicnum == 1089)
+        if (sectors[actor_in_eax(g_sp)->sectnum].floorpicnum == 1089)
             delete_sprite(g_i);
     }
 }

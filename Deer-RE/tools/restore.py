@@ -155,7 +155,8 @@ def context(selector, image, *, modules=None, notes=None):
                   "includes": control.C_COMPILE_INCLUDE_FILES.get(name, ()),
                   "bindings": (control.memcheck_layout.ASM_IMPORTS if name == "mc_handlers"
                                else control.C_SYMBOL_BINDINGS.get(name, {})),
-                  "guards": len(control.C_CODE_PATCHES.get(name, ())),
+                  "guards": (len(control.C_CODE_PATCHES.get(name, ()))
+                             + len(control.C_ASM_GUARDS.get(name, ()))),
                   "frame_slot_instructions": sum(
                       count for _, _, count in control.C_FRAME_SLOT_PATCHES.get(name, ()))}
         if name in control.ALIGNMENTS:

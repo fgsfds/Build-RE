@@ -682,7 +682,8 @@ def placements():
     for tag, stem in UNITS.items():
         base, size = spans[stem][0], 0
         for name in MEMBERS[stem]:
-            if (name in control.C_CODE_PATCHES or name in control.C_FRAME_SLOT_PATCHES
+            if (name in control.C_CODE_PATCHES or name in control.C_ASM_GUARDS
+                    or name in control.C_FRAME_SLOT_PATCHES
                     or name in control.C_PADDING_SYMBOLS
                     or (name in control.SHARED_C_REFS) != (stem in SHARED)):
                 raise ValueError(f"Not a complete unpatched game unit: {name}")

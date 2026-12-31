@@ -1,0 +1,72 @@
+"""Keep both NASM alternatives tied to the original Watcom operands."""
+from dataclasses import replace
+import os
+import unittest
+from unittest.mock import patch
+
+import actor_layout as layout
+from omf_fixups import Fixup, read_fixups
+import verify_control as control
+
+
+@unittest.skipUnless(os.name == "nt", "requires the pinned Windows NASM")
+class ActorLayoutTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.blob = layout.assemble(control.INPUTS / "nasm/nasm.exe")
+        cls.parts = layout.pairs(cls.blob)
+
+    def setUp(self):
+        self.code = bytearray(3237)
+        self.names = [None, "_players", "_sintable", "_g_p", "_rdnk_friction"]
+        for at, before, _, _, _ in self.parts:
+            self.code[at:at + len(before)] = before
+        # Deliberately number the externals differently from the NASM object.
+        self.fields = [Fixup(1, at, 4, 9, False, (1, 2), (2, name), 0)
+                       for at, name in ((0x335, 2), (0x8a7, 3), (0x8b6, 1),
+                                        (0x8bc, 4), (0x8c2, 1))]
+        # Exercise both kinds of unaffected references beyond the resized spans.
+        self.fields.extend(Fixup(1, 0x900 + 4 * i, 4, 9, i < 27, (1, 2), (2, 1), 0)
+                           for i in range(192))
+
+    def place(self):
+        return layout.place(self.code, self.fields, self.names, self.blob)
+
+    def test_all_operands_and_addends_survive_in_order(self):
+        code, fields = self.place()
+        self.assertEqual(len(code), 3240)
+        self.assertEqual([f.offset for f in fields[:5]], [0x333, 0x8a4, 0x8b3, 0x8b8, 0x8be])
+        self.assertEqual(fields[5:], [replace(f, offset=f.offset + 3) for f in self.fields[5:]])
+        self.assertEqual([replace(f, offset=g.offset) for f, g in zip(fields, self.fields)],
+                         self.fields)
+        self.assertEqual([int.from_bytes(code[f.offset:f.offset + 4], "little", signed=True)
+                          for f in fields[:5]], [-2, -2, 0x24c, 0, 0x250])
+
+    def test_rejects_unexpected_compiler_encodings(self):
+        for at, before, _, _, _ in self.parts:
+            for i in range(at, at + len(before)):
+                with self.subTest(at=i), self.assertRaisesRegex(ValueError, "encoding"):
+                    self.code[i] ^= 1
+                    try:
+                        self.place()
+                    finally:
+                        self.code[i] ^= 1
+
+    def test_rejects_changed_frame_target_order_or_location(self):
+        saved = self.fields[0]
+        for edit in (dict(frame=(1, 1)), dict(displacement=1), dict(target=(2, 1)),
+                     dict(offset=0x334), dict(offset=0x320), dict(relative=True)):
+            self.fields[0] = replace(saved, **edit)
+            with self.subTest(edit=edit), self.assertRaises(ValueError):
+                self.place()
+        self.fields[0] = saved
+        self.fields.reverse()
+        with self.assertRaisesRegex(ValueError, "fields"):
+            self.place()
+
+    def test_rejects_changed_assembly_operand(self):
+        fields = read_fixups(self.blob)
+        fields[1] = replace(fields[1], target=fields[2].target)
+        with patch.object(layout, "read_fixups", return_value=fields):
+            with self.assertRaisesRegex(ValueError, "layout operand"):
+                self.place()

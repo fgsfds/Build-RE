@@ -218,17 +218,16 @@ class RestorationTests(unittest.TestCase):
             self.assertNotIn(unit, control.GAME_GUARD_OVERLAPS)
             self.assertIn(("player.h", "PLAYER.H"), control.C_COMPILE_INCLUDE_FILES[unit])
 
-    def test_actor_collision_paths_retain_each_compiled_operand(self):
+    def test_actor_charges_whole_assembly_alternatives_and_branches(self):
         name = "move_actor"
         self.assertNotIn(name, control.C_FRAME_SLOT_PATCHES)
-        patches = control.C_CODE_PATCHES[name]
-        self.assertEqual(sum(len(row[1]) for row in patches), 243)
-        # All nine relocated fields in these guards still come from the compiler.
-        self.assertTrue(all(len(row) <= 3 for row in patches))
-        self.assertEqual(sum(len(row[2]) for row in patches if len(row) == 3), 9)
-        for row in patches:
-            if len(row) == 3:
-                self.assertEqual(len(row[2]), len(set(row[2].values())))
+        self.assertNotIn(name, control.C_CODE_PATCHES)
+        guards = control.C_ASM_GUARDS[name]
+        self.assertEqual(len(guards), 14)
+        self.assertEqual([(at, left, right) for at, left, right in guards if left != right],
+                         [(0x321, 24, 22), (0x8a4, 40, 45)])
+        self.assertEqual(sum(right for _, left, right in guards if left == right), 61)
+        self.assertEqual(sum(right for _, _, right in guards), 128)
 
     def test_animation_guard_only_rebinds_stack_operands(self):
         name = "animate_sprites"

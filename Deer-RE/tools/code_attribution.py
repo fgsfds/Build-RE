@@ -15,7 +15,7 @@ import standalone_alignment
 from link_enginera import MODULES, module_coverage
 from rdh import Image, OBJECTS, ROOT, TARGET
 from verify_control import (ALIGNMENTS, AUDIO_CONTROL, CODE, COPYBUFBYTE, C_CODE_PATCHES,
-                            C_FRAME_SLOT_PATCHES, C_COMPILE_INCLUDE_FILES,
+                            C_ASM_GUARDS, C_FRAME_SLOT_PATCHES, C_COMPILE_INCLUDE_FILES,
                             C_PADDING_SYMBOLS, C_SYMBOL_BINDINGS, GAME_GUARD_OVERLAPS, GAME_INLINE_KERNELS,
                             MMULTI_DELIMITERS, PREMAP_INCLUDES, PREMAP_SOURCES, PREMAP_UNITS)
 
@@ -962,6 +962,7 @@ def report(executable):
         code_size = size - padding - embedded_data
         patches = C_CODE_PATCHES.get(name, ())
         replacement_bytes = sum(len(patch[1]) for patch in patches)
+        replacement_bytes += sum(after for _, _, after in C_ASM_GUARDS.get(name, ()))
         replacement_bytes += sum(len(old) * count
                                  for old, _, count in C_FRAME_SLOT_PATCHES.get(name, ()))
         # Count each written byte once. Checked inline kernels retain ownership.
@@ -1422,12 +1423,15 @@ def report(executable):
                          (bytes.fromhex("f7ea0fadd0"), 2))
             identity = (r"#pragma\s+aux\s+classification\s*=\s*parm\s+nomemory\s*"
                         r"\[di\]\s*value\s*\[di\]\s*modify\s+exact\s*\[\s*\]\s*;")
-            sprite = (r"#pragma\s+aux\s+active_sprite\s*=\s*parm\s+nomemory\s*"
-                      r"\[esi\]\s*value\s*\[esi\]\s*modify\s+exact\s+nomemory\s*\[\s*\]\s*;")
+            sprite = (r"#pragma\s+aux\s+{helper}\s*=\s*parm\s+nomemory\s*"
+                      r"\[{reg}\]\s*value\s*\[{reg}\]\s*modify\s+exact\s+nomemory\s*\[\s*\]\s*;")
+            pointers = (("active_sprite", "esi", 2), ("actor_in_eax", "eax", 3),
+                        ("actor_in_edx", "edx", 2))
             if (bodies != ["add ebx,ebx", "sbb eax,eax", "cmp eax,ebx", "adc al,0",
                            "imul edx", "shrd eax,edx,cl"]
-                    or not re.search(sprite, text)
-                    or len(re.findall(r"\bactive_sprite\s*\(", text)) != 2
+                    or any(not re.search(sprite.format(helper=helper, reg=reg), text)
+                           or len(re.findall(r"\b" + helper + r"\s*\(", text)) != count
+                           for helper, reg, count in pointers)
                     or not re.search(identity, text)
                     or len(re.findall(r"\bclassification\s*\(", text)) != 2
                     or any(len(re.findall(r"\b" + helper + r"\s*\(", text)) != 3

@@ -12,6 +12,7 @@ import struct
 import subprocess
 import tempfile
 
+import actor_layout
 import animlib_layout as animlib
 import memcheck_layout
 from standalone_alignment import Alignment, link_align, watcom_align
@@ -18335,6 +18336,8 @@ C_FRAME_SLOT_PATCHES = {
 }
 
 
+C_ASM_GUARDS = {"move_actor": actor_layout.GUARDS}
+
 C_CODE_PATCHES = {
     "setdacbits": (
         (bytes.fromhex("7507b806000000eb25"), bytes.fromhex("750bb80600000083c4105a5bc3")),
@@ -19932,33 +19935,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("89d08b048500000000e800000000ebe3"), {3: 5, 8: 10}, {}, {}),
     ),
 
-    # Remaining actor jump, velocity and trace registers and branch distances.
-    "move_actor": (
-        (bytes.fromhex("7538"), bytes.fromhex("753a")),
-        (bytes.fromhex("7d2e8b00c1e004050002000025ff0700008b1c45feffffff8b1500000000c1fb108b4222c1fb05"), bytes.fromhex("7d308b18c1e30481c30002000081e3ff0700008b15000000008b1c5dfeffffff8b4222c1fb10"), {20: 28, 26: 21}),
-        (bytes.fromhex("29d866894224"), bytes.fromhex("c1fb0529d866894224")),
-        (bytes.fromhex("0f848f070000"), bytes.fromhex("0f848b070000")),
-        (bytes.fromhex("0f8f7f070000"), bytes.fromhex("0f8f7b070000")),
-        (bytes.fromhex("e942070000"), bytes.fromhex("e93e070000")),
-        (bytes.fromhex("e925070000"), bytes.fromhex("e921070000")),
-        (bytes.fromhex("741c8b15000000008b5b048b4222c1e304c1f81029c3"), bytes.fromhex("741ba1000000008b5b048b5022c1e304c1fa1029d3"), {4: 3}),
-        (bytes.fromhex("01d866894224"), bytes.fromhex("01da66895024")),
-        (bytes.fromhex("0f84d5050000"), bytes.fromhex("0f84d3050000")),
-        (bytes.fromhex("0f8545030000"), bytes.fromhex("0f8542030000")),
-        (bytes.fromhex("0f8423030000"), bytes.fromhex("0f8420030000")),
-        (bytes.fromhex("0f8511030000"), bytes.fromhex("0f850e030000")),
-        (bytes.fromhex("0f84ef020000"), bytes.fromhex("0f84ec020000")),
-        (bytes.fromhex("0f8477010000"), bytes.fromhex("0f8475010000")),
-        (bytes.fromhex("0f85a1000000"), bytes.fromhex("0f85a4000000")),
-        (bytes.fromhex("0f8451010000"), bytes.fromhex("0f844f010000")),
-        (bytes.fromhex("01c2b800000000e98f000000"), bytes.fromhex("01d0c1e003ba00000000e993000000"), {3: 6}),
-        (bytes.fromhex("0f85b5000000"), bytes.fromhex("0f85b0000000")),
-        (bytes.fromhex("0f84a4000000"), bytes.fromhex("0f849f000000")),
-        (bytes.fromhex("a1000000008b5016c1fa108d04950000000001c2b800000000c1e203bb0000000001d389c289d8"), bytes.fromhex("8b15000000008b5216c1fa108d04950000000001d0c1e003ba000000000500000000"), {1: 2, 21: 25, 29: 30}),
-        (bytes.fromhex("0f8482000000"), bytes.fromhex("0f8481000000")),
-        (bytes.fromhex("8b15000000008b5216c1fa108d04950000000001d066813cc5180000004104"), bytes.fromhex("a1000000008b5016c1fa108d04950000000001d066813cc5180000004104"), {2: 1, 25: 24}),
-    ),
-
     # Runtime interpreter register choices, branches and common loads.
     "script_execute": (
         (bytes.fromhex("0f8c87000000"), bytes.fromhex("0f8c86000000")),
@@ -21175,9 +21151,11 @@ def _compile_batch(sources, compiler, runner, dosbox, flags, includes):
 
 def parse_c_object(name, blob):
     packed = name in MC_TEXT_TABLES
-    groups = [] if packed or name in ANIMLIB_UNITS else None
+    groups = [] if packed or name in ANIMLIB_UNITS or name in C_ASM_GUARDS else None
     sections, publics = read_object(blob, track_data=name in C_DATA_UNITS or name in ANIMLIB_UNITS,
                                     groups=groups)
+    if name == "move_actor" and groups != actor_layout.GROUPS:
+        raise ValueError("Unexpected move_actor data groups")
     if name in ANIMLIB_UNITS and groups != [("DGROUP", (2, 3, 4, 5)), ("FLAT", ())]:
         raise ValueError("Unexpected animation data groups")
     if packed:
@@ -22253,7 +22231,7 @@ def verify_network_delimiters(code, fixups, publics):
         raise ValueError("Unexpected multiplayer delimiter reference")
 
 
-def linked_c_payload(name, address, fixups, compiled):
+def linked_c_payload(name, address, fixups, compiled, *, nasm=INPUTS / "nasm/nasm.exe"):
     """Apply the same context, padding and binding checks in focused and full builds."""
     code, omf_fixups, externals, sections, publics = compiled
     if name == "mc_exceptions":
@@ -22283,7 +22261,11 @@ def linked_c_payload(name, address, fixups, compiled):
         name, code, omf_fixups, sections, publics)
     covered = bytearray(len(code)) if name in GAME_GUARD_OVERLAPS else None
     code = apply_c_frame_slots(name, code, omf_fixups, covered=covered)
-    code, omf_fixups = apply_c_code_patches(name, code, omf_fixups, covered=covered)
+    if name == "move_actor":
+        code, omf_fixups = actor_layout.place(
+            code, omf_fixups, externals, actor_layout.assemble(nasm))
+    else:
+        code, omf_fixups = apply_c_code_patches(name, code, omf_fixups, covered=covered)
     if covered is not None:
         verify_guard_coverage(name, code, covered)
     if name == "read_setup":
@@ -22338,7 +22320,7 @@ def verify(image, nasm, output, generated_fixups=None, *, collect=None,
         elif source.exists():
             if assembly.exists():
                 raise ValueError(f"Ambiguous C and assembly sources for {name}")
-            payload = linked_c_payload(name, address, fixups, c_payloads[name])
+            payload = linked_c_payload(name, address, fixups, c_payloads[name], nasm=nasm)
             if name in replacements:
                 # The default path still has to reproduce the same bytes.
                 # Only the independently linked 11.0c output supplies this interval.

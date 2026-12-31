@@ -214,10 +214,7 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   table base to EAX. All 160 bytes and eight LE sites now match directly.
   `work/lexer-probe/`.
 - **Steering/movement/collision**: WindDir is long; unsigned division is an
-  invalid negative-velocity shortcut. Actor movement needs a shared sector
-  trace tail and short DI/DI classification identity (AX result has undefined
-  upper bits). This reduces guards to 1,217; 24 local permutations and broad
-  volatility did not help. wall_normal requires X/Y snapshot order;
+  invalid negative-velocity shortcut. wall_normal requires X/Y snapshot order;
   random_spot uses volatile pointer locals to preserve all three homes.
   Preserve original pointer
   comparisons and sector-as-Z call. `work/actor-move-probe/`,
@@ -313,10 +310,14 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   assignment. This matches all stack offsets. As in
   [Fate's dispatcher](https://github.com/fgsfds/Fate-RE/blob/12db1f84935f9427df704fd35df48f1f8578b3f6/src/fate/actor_dispatch.c),
   use shared sprite records. Deer needs signed sprite and sector shades.
-  Keep the player sprite in ESI through the ceiling clamp. The jump phase,
-  vertical velocity and trace tail still differ. All nine symbolic operands
-  in the remaining guards have a single compiler source.
-  `work/dec25/gtest601/v0.c`.
+  Keep the player sprite in ESI through the ceiling clamp. Passing a typed
+  sector pointer to the shared trace tail keeps the original velocity and
+  recovery paths in C. Two choices remain in
+  [the layout guards](../src/move_actor_layout.asm). The 7280 jump indexes
+  the sine table through EAX. Player damping spills Y to the bottom of the
+  active frame. Both paths retain all five FLAT operands. The twelve branches
+  crossing these blocks keep their original widths. Look for a lifetime
+  change that preserves both register choices and the shared trace tail.
 - **Sprite animation**. Shared movement and settings records reproduce
   the control flow and the entire seven-way switch. The short sector
   index, frame calculation and shadow height still participate in two
