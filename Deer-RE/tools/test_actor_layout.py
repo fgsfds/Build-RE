@@ -299,3 +299,17 @@ class RasterLayoutTests(unittest.TestCase):
              (45, 22, "_renderer_slope_y1", "_asm2", 0),
              (97, 51, "_renderer_slope_x2", "_asm3", 0),
              (120, 63, "_renderer_slope_y2", "_asm4", 0)))
+
+    def test_slab_groups_keep_all_eight_stride_and_palette_pairs(self):
+        strides = [31, 65, 114, 163, 217, 277, 336, 376]
+        palettes = [23, 54, 94, 155, 206, 257, 325, 368]
+        self.check_loop(
+            "drawslab", 385,
+            [(0, 1), (4, 10), (10, 39), (39, 46), (48, 58), (60, 71),
+             (76, 80), (80, 87), (89, 98), (110, 121), (123, 141),
+             (141, 150), (153, 175), (175, 184), (185, 192), (192, 201),
+             (204, 210), (212, 230), (230, 240), (240, 243), (243, 252),
+             (255, 261), (273, 300), (304, 311), (311, 320), (323, 329),
+             (331, 349), (349, 354), (354, 361), (363, 383), (383, 385)],
+            strides + palettes,
+            "17ceec8e3b5fd99ee1d7df28cea6911fff03ea526f3cce9b2e5b421f28c31077")

@@ -30,6 +30,22 @@ SCRIPT_DISPATCH = struct.Struct("<179I")
 # Each guard records the Watcom offset, compiled length and placed length.
 # Charge complete instructions, including unchanged bytes within each guard.
 LAYOUTS = {
+    # The eight slab paths have distinct writable palette and stride
+    # operands. Split at every branch entry, including the two exits.
+    "drawslab": Layout(
+        source="drawslab_layout.asm",
+        size=572, fields=0, calls=0, internal=0, operands=0,
+        guards=(
+            (0, 24, 1), (27, 2, 6), (29, 58, 29), (87, 2, 0),
+            (89, 19, 7), (110, 15, 10), (127, 21, 11), (149, 2, 0),
+            (155, 2, 4), (157, 15, 7), (174, 11, 9), (195, 4, 0),
+            (201, 19, 11), (221, 2, 0), (224, 25, 18), (249, 11, 9),
+            (263, 26, 22), (289, 10, 9), (300, 18, 7), (318, 11, 9),
+            (332, 13, 6), (347, 15, 18), (362, 12, 10), (374, 12, 3),
+            (386, 11, 9), (400, 8, 6), (418, 6, 0), (426, 16, 27),
+            (446, 18, 7), (464, 11, 9), (478, 13, 6), (493, 15, 18),
+            (508, 9, 5), (517, 15, 7), (534, 31, 20), (565, 7, 2),
+        )),
     # The slope loop retains both X additions directly. Each paired
     # Y step changes ADD to ADC with the same ordered FLAT reference.
     "slopevlin2": Layout(

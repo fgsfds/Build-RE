@@ -519,6 +519,15 @@ references in order and use the carry from each phase addition.
 Together the four FLAT fields move from offsets 31, 45, 97 and 120 to
 16, 22, 51 and 63. The compiler supplies 30 of 90 bytes.
 
+The [slab renderer](../src/drawslab.c) uses separate byte, word and
+dword loops for widths up to two and for width four. Other widths
+advance through aligned column groups. The [instruction pairs](../src/drawslab_layout.asm)
+preserve all eight writable palette addresses and eight row strides.
+In four groups Watcom assigns the texture base to EBP and its index
+to ESI. The original exchanges the registers, keeping the same address
+and load. Watcom supplies 63 of 385 bytes. The remaining 322 include
+the two versions of the dword loop test and every setup operand.
+
 ## C replacements inside pinned Build objects
 
 Registered CODE entries may replace complete intervals inside CACHE1D, ENGINE
