@@ -11,13 +11,18 @@ from unicorn.x86_const import UC_X86_REG_ECX as ECX, UC_X86_REG_EIP as EIP, UC_X
 
 import c_restoration as cr
 from c_literals import literal_index
+from c_storage import address_ranges, module_at
 
 CODE = 0x400000
 STOP = CODE + 0xff000
 STACK = 0x800000
-ROUTINES = {"gun": ("WeaponCanFire_", "CheckClip_"), "move": ("AboveNear_", "GetUpAngle_"),
+ROUTINES = {"gun": ("WeaponCanFire_", "CheckClip_"),
+            "move": ("AboveNear_", "GetUpAngle_", "GetSpriteHeight_", "FindPlayer_",
+                     "SetQuake_", "clipwall_"),
+            "snake": ("FindSnakeEnemy_",),
             "status": ("RefreshStatus_",)}
-CALLS = ("lsqrt_", "GetMyAngle_", "bail2dos_", "BuildStatusAnim_", "SetPlayerItem_",
+CALLS = ("cansee_", "PlotCourseToSprite_", "GetAngleToSprite_", "ksqrt_",
+         "lsqrt_", "GetMyAngle_", "bail2dos_", "BuildStatusAnim_", "SetPlayerItem_",
          "SetHealthFrame_", "SetMagicFrame_", "SetAirFrame_")
 
 
@@ -30,6 +35,124 @@ def signed(n):
     return (n + 0x80000000) % 0x100000000 - 0x80000000
 
 
+def short(n):
+    return (n + 0x8000) % 0x10000 - 0x8000
+
+
+def check_wall(invoke, put):
+    # Reversing either wall axis leaves the inclusive bounding box intact.
+    for x1, x2 in ((-7, 5), (5, -7)):
+        for y1, y2 in ((15, 25), (25, 15)):
+            put("_wall", 3 * 32, "iih", x1, y1, 7)
+            put("_wall", 7 * 32, "ii", x2, y2)
+            for distance in (0, 5, -3):
+                radius = int(distance / 2)
+                for x in (-10, -9, -7, 0, 5, 7, 8):
+                    for y in (12, 13, 15, 20, 25, 27, 28):
+                        inside = -7 - radius <= x <= 5 + radius and 15 - radius <= y <= 25 + radius
+                        check(short(invoke("clipwall_", x, y, 3, distance)), int(inside))
+
+
+def check_visibility(invoke, put, log, visible):
+    # A negative caller sprite suppresses turning. Rejected candidates
+    # must consume neither a line-of-sight result nor a turn.
+    put("_sprite", 3 * 43, "iii", 20, 10, -4096)
+    put("_sprite", 3 * 43 + 33, "h", 6)
+    put("_sprite", 3 * 43 + 21, "h", 17)
+    for height, scale in ((0, 255), (45, 3), (-8, 1), (32767, 255)):
+        put("_tilesizy", 17 * 2, "h", height)
+        put("_sprite", 3 * 43 + 18, "B", scale)
+        check(invoke("GetSpriteHeight_", 3), 4 * height * scale)
+    put("_tilesizy", 17 * 2, "h", 40)
+    put("_sprite", 3 * 43 + 18, "B", 50)
+    for i, target in enumerate((5, 8, 9)):
+        put("_PlayerList", 64 * i + 6, "h", target)
+        put("_sprite", target * 43 + 33, "h", 2 + i)
+    put("_sprite", 8 * 43, "iiih", -235, 265, -50, 256)
+    put("_sprite", 9 * 43, "iiih", 44, 19, -82, 1)
+    second = ("cansee_", -235, 265, -7730, 3, 20, 10, -12096, 6)
+    third = ("cansee_", 44, 19, -7762, 4, 20, 10, -12096, 6)
+    put("_nTotalPlayers", 0, "h", 3)
+    for flags, x, y in ((0, 20, 10), (0x8101, 20, 10), (1, 276, 10), (256, 20, -246)):
+        put("_sprite", 5 * 43, "iiiH", x, y, 45, flags)
+        for start in (3, -3):
+            for results, expected in (((1,), 8), ((0, 1), 9), ((0, 0), -1)):
+                visible[:] = results
+                check(short(invoke("FindPlayer_", start, 1)), expected)
+                calls = [second, third][:len(results)]
+                if start > 0 and expected >= 0:
+                    calls.append(("PlotCourseToSprite_", 3, expected))
+                check(log, calls)
+                check(visible, [])
+    put("_sprite", 5 * 43, "iiih", -25579, 10, 45, 257)
+    visible[:] = [1]
+    check(short(invoke("FindPlayer_", 3, -1)), 5)
+    check(log, [("cansee_", -25579, 10, -7635, 2, 20, 10, -12096, 6),
+                ("PlotCourseToSprite_", 3, 5)])
+    for count, distance in ((0, 1), (3, 0)):
+        put("_nTotalPlayers", 0, "h", count)
+        check(short(invoke("FindPlayer_", 3, distance)), -1)
+        check(log, [])
+
+
+def check_quake(cpu, names, invoke, put, log):
+    # The source player bypasses the usual attenuation and both clamps.
+    put("_sprite", 3 * 43, "ii", -75, 42)
+    put("_nTotalPlayers", 0, "h", 3)
+    for i, (target, dx, dy) in enumerate(((3, 0, 0), (6, -513, 1024), (8, 256, 0))):
+        put("_PlayerList", i * 64 + 6, "h", target)
+        put("_sprite", target * 43, "ii", -75 + dx, 42 + dy)
+    for strength in (0, 1, 4, 5, 15, 16, 75, 76):
+        put("_nQuake", 0, "iiii", 0, 47, 1300, 999)
+        invoke("SetQuake_", 3, strength)
+        check(log, [("ksqrt_", 0), ("ksqrt_", 25), ("ksqrt_", 1)])
+        attenuated = strength * 256 // 5
+        check(unpack("<iiii", cpu.mem_read(names["_nQuake"], 16)),
+              (strength * 256, 47 if attenuated < 256 else min(3840, attenuated),
+               min(3840, max(1300, strength * 256)), 999))
+
+
+def check_snake_pool(debug):
+    # The 50 snake records and the two index arrays fill the original
+    # BSS contribution together with the eight players and free count.
+    base = debug.symbol("snake.c", "_nPlayerSnake", 3)
+    at = base
+    for name, size in (("_nPlayerSnake", 8 * 2), ("_SnakeList", 50 * 32),
+                       ("_nSnakesFree", 4), ("_nSnakePlayer", 50 * 2),
+                       ("_SnakeFree", 50 * 2)):
+        check(debug.symbol("snake.c", name, 3), at)
+        at += size
+    owner = module_at(debug, 3, base, at - base)
+    check([size for _, (module, obj, start, size) in address_ranges(debug.segments)
+           if (module, obj, start) == (owner, 3, base)], [at - base])
+
+
+def check_snake(cpu, names, invoke, put, log, angles):
+    # The first tied candidate wins. Angular distance is directional.
+    put("_nSnakePlayer", 6, "h", 2)
+    put("_PlayerList", 2 * 64 + 6, "h", 7)
+    put("_SnakeList", 3 * 32, "hh", -1, 4)
+    put("_sprite", 4 * 43 + 23, "h", 8)
+    put("_sprite", 4 * 43 + 33, "h", 5)
+    for target, status, flags in ((5, 89, 1), (6, 150, 257), (7, 100, 257), (8, 91, 0),
+                                  (9, 90, 0x8001), (10, 90, 1), (11, 149, 256), (12, 99, 257)):
+        put("_sprite", target * 43 + 35, "h", status)
+        put("_sprite", target * 43 + 12, "H", flags)
+        put("_nextspritesect", target * 2, "h", target + 1 if target < 12 else -1)
+    put("_headspritesect", 5 * 2, "h", 5)
+    for headings, winner in (((9, 2046, 2046), 11), ((0, 8, 8), 11), ((3, 4, 5), 12)):
+        angles.update(zip((10, 11, 12), headings))
+        check(short(invoke("FindSnakeEnemy_", 3)), winner)
+        check(log, [("GetAngleToSprite_", 4, n) for n in (10, 11, 12)])
+        check(unpack("<hh", cpu.mem_read(names["_SnakeList"] + 96, 4)), (winner, 4))
+    put("_headspritesect", 5 * 2, "h", -1)
+    for previous, result, stored in ((12, -1, 11), (-24, -1, -25), (-25, 7, 7)):
+        put("_SnakeList", 96, "h", previous)
+        check(short(invoke("FindSnakeEnemy_", 3)), result)
+        check(unpack("<hh", cpu.mem_read(names["_SnakeList"] + 96, 4)), (stored, 4))
+        check(log, [])
+
+
 def exercise(build, units, release, spans):
     debug = cr.restored_debug(release)
     names = {name.decode(): address + (CODE if section == 1 else 0)
@@ -40,26 +163,41 @@ def exercise(build, units, release, spans):
     cpu.mem_map(STACK - 4096, 4096, UC_PROT_READ | UC_PROT_WRITE)
     context = cr.loader_context(release)
     retail = cr.RELEASE_DEFINES[release][0] != "sept"
+    occupied = set()
     for key, routines in ROUTINES.items():
         unit = units[key]
         if key == "move" and retail:
             routines += ("FindSectorCenter_",)
-        entries = {names[n] for n in routines}
+        entries = {names[n]: n for n in routines}
         stem, = (s for r, s, _ in cr.compile_targets_for_unit(unit) if r in (None, release))
         obj = (build / (stem.upper() + ".OBJ")).read_bytes()
         ranges = []
         linked, _ = cr.link_code_section(obj, unit, release, context, spans, debug,
                                          matched_ranges=ranges)
+        if key == "move":
+            # SetQuake jumps into FindPlayer's return sequence. Run both
+            # at their compiler spacing and move the ksqrt stub along
+            # with its caller. Neither the jump nor the call is patched.
+            sections, publics = cr.read_object(obj)
+            code = {name: pos for seg, pos, name in publics if sections[seg]["cls"] == "CODE"}
+            quake = names["FindPlayer_"] + code["SetQuake_"] - code["FindPlayer_"]
+            names["ksqrt_"] += quake - names["SetQuake_"]
+            names["SetQuake_"] = quake
         offset = 0
         for start, length in ranges:
             if CODE + start in entries:
-                entries.remove(CODE + start)
-                cpu.mem_write(CODE + start, linked[offset:offset + length])
+                routine = entries.pop(CODE + start)
+                span = range(names[routine], names[routine] + length)
+                check(occupied.isdisjoint(span), True)
+                occupied.update(span)
+                cpu.mem_write(names[routine], linked[offset:offset + length])
             offset += length
-        check(entries, set())
+        check(entries, {})
 
-    log = []
+    log, visible, angles = [], [], {}
     stubs = {names[name]: name for name in CALLS}
+    check(len(stubs), len(CALLS))
+    check(occupied.isdisjoint(stubs), True)
     diagnostic, = literal_index(release)[b"illegal value for nPlayerLives #%d\n\0"]
 
     def callback(machine, address, _size, _context):
@@ -68,10 +206,20 @@ def exercise(build, units, release, spans):
         name = stubs[address]
         sp = machine.reg_read(ESP)
         x, y = machine.reg_read(EAX), signed(machine.reg_read(EDX))
-        if name == "bail2dos_":
+        extra = 0
+        if name == "cansee_":
+            args = unpack("<iiii", machine.mem_read(sp + 4, 16))
+            log.append((name, signed(x), y, signed(machine.reg_read(EBX)),
+                        signed(machine.reg_read(ECX)), *args))
+            machine.reg_write(EAX, 0x77aa0000 | visible.pop(0))
+            extra = 16
+        elif name == "GetAngleToSprite_":
+            log.append((name, x, y))
+            machine.reg_write(EAX, 0x77aa0000 | angles[y])
+        elif name == "bail2dos_":
             # Return after recording the diagnostic to check the caller's stack cleanup.
             log.append((name, *unpack("<II", machine.mem_read(sp + 4, 8))))
-        elif name == "lsqrt_":
+        elif name in ("lsqrt_", "ksqrt_"):
             log.append((name, x))
             machine.reg_write(EAX, isqrt(x))
         elif name in ("SetHealthFrame_", "SetMagicFrame_", "SetAirFrame_"):
@@ -81,7 +229,7 @@ def exercise(build, units, release, spans):
             if name == "GetMyAngle_":
                 machine.reg_write(EAX, 603)
         machine.reg_write(EIP, unpack("<I", machine.mem_read(sp, 4))[0])
-        machine.reg_write(ESP, sp + 4)
+        machine.reg_write(ESP, sp + 4 + extra)
 
     cpu.hook_add(UC_HOOK_CODE, callback)
 
@@ -97,6 +245,12 @@ def exercise(build, units, release, spans):
 
     def put(name, offset, fmt, *values):
         cpu.mem_write(names[name] + offset, pack("<" + fmt, *values))
+
+    check_wall(invoke, put)
+    check_visibility(invoke, put, log, visible)
+    check_quake(cpu, names, invoke, put, log)
+    check_snake_pool(debug)
+    check_snake(cpu, names, invoke, put, log, angles)
 
     # Player 2 uses weapon 3, ammo type 5 and view sector 7.
     put("_PlayerList", 2 * 64 + 50, "h", 3)
@@ -174,4 +328,4 @@ if __name__ == "__main__":
     spans = json.loads((cr.INPUTS / "source-spans.json").read_bytes())
     for release in cr.RELEASE_DEFINES:
         exercise(args.build, units, release, spans[release])
-        print(release, "weapons, movement and HUD checks passed")
+        print(release, "weapons, movement, targeting and HUD checks passed")

@@ -493,10 +493,14 @@
       "functions": {
         "powerslave-us-retail": [
           "ResetMoveFifo_",
+          "clipwall_",
           "AboveNear_",
+          "GetSpriteHeight_",
           "MoveCreature_",
+          "FindPlayer_",
           "GetUpAngle_",
           "FindSectorCenter_",
+          "SetQuake_",
           "InitChunks_",
           "InitPushBlocks_",
           "GrabPushBlock_",
@@ -516,10 +520,14 @@
         ],
         "exhumed-eu-retail": [
           "ResetMoveFifo_",
+          "clipwall_",
           "AboveNear_",
+          "GetSpriteHeight_",
           "MoveCreature_",
+          "FindPlayer_",
           "GetUpAngle_",
           "FindSectorCenter_",
+          "SetQuake_",
           "InitChunks_",
           "InitPushBlocks_",
           "GrabPushBlock_",
@@ -539,9 +547,13 @@
         ],
         "powerslave-1996-09-24-modified": [
           "ResetMoveFifo_",
+          "clipwall_",
           "AboveNear_",
+          "GetSpriteHeight_",
           "MoveCreature_",
+          "FindPlayer_",
           "GetUpAngle_",
+          "SetQuake_",
           "InitChunks_",
           "InitPushBlocks_",
           "GrabPushBlock_",
@@ -560,7 +572,8 @@
           "GetAngleToSprite_"
         ]
       },
-      "per_release": true
+      "per_release": true,
+      "shared_returns": 1
     },
     {
       "name": "gun",
@@ -1175,7 +1188,8 @@
         "InitSnakes_",
         "GrabSnake_",
         "DestroySnake_",
-        "ExplodeSnakeSprite_"
+        "ExplodeSnakeSprite_",
+        "FindSnakeEnemy_"
       ],
       "per_release": true
     },

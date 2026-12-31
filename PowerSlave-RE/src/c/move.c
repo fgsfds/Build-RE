@@ -25,6 +25,13 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 #include "build95.h"
 #include "anims.h"
 #include "trigdat.h"
+#include "buildaux.h"
+#include "player.h"
+
+extern long cansee(long x1, long y1, long z1, short sect1,
+                   long x2, long y2, long z2, short sect2);
+extern short nTotalPlayers;
+extern int nQuake[];
 
 extern short nFreeze;
 extern short levelnum;
@@ -177,13 +184,23 @@ void ResetMoveFifo(void) {
     movefifopos = 0;
 }
 
-int clipwall(int x, int y, short nWall, int walldist) {
+#ifdef __WATCOMC__
+/* Keep Y in EDI while the two endpoints are sorted. */
+extern int wallY(int);
+#pragma aux wallY = "" parm nomemory [edi] value [edi] modify exact nomemory [];
+#else
+#define wallY(x) (x)
+#endif
+
+short clipwall(int x, int y, short nWall, int walldist) {
     int half = walldist / 2;
-    int x1 = wall[nWall].x;
-    int y1 = wall[nWall].y;
-    int x2 = wall[wall[nWall].point2].x;
-    int y2 = wall[wall[nWall].point2].y;
-    int tmp;
+    int x1, x2, y1, y2, tmp, inside;
+
+    y = wallY(y);
+    x1 = wall[nWall].x;
+    y1 = wall[nWall].y;
+    x2 = wall[wall[nWall].point2].x;
+    y2 = wall[wall[nWall].point2].y;
 
     if (x1 > x2) {
         tmp = x1;
@@ -196,7 +213,9 @@ int clipwall(int x, int y, short nWall, int walldist) {
         y2 = tmp;
     }
 
-    return (x1 <= x + half && x - half <= x2 && y + half >= y1 && y - half <= y2);
+    inside = x1 <= (int)((unsigned)x + half) && (int)((unsigned)x - half) <= x2 &&
+             (int)((unsigned)y + half) >= y1 && (int)((unsigned)y - half) <= y2;
+    return inside != 0;
 }
 
 int AboveNear(short spr) {
@@ -222,9 +241,17 @@ int AboveNear(short spr) {
     return ceiling;
 }
 
+#ifdef __WATCOMC__
+/* EDX holds the sprite base, then the selected sprite through the tile lookup. */
+extern spritetype *heightBase(spritetype *);
+#pragma aux heightBase = "" parm nomemory [edx] value [edx] modify exact nomemory [];
+#else
+#define heightBase(s) (s)
+#endif
+
 int GetSpriteHeight(int nSprite) {
-    spritetype *pSprite = &sprite[nSprite];
-    return tilesizy[pSprite->picnum] * pSprite->yrepeat * 4;
+    spritetype *pSprite = heightBase(sprite) + nSprite;
+    return tilesizy[pSprite->picnum] * heightBase(pSprite)->yrepeat * 4;
 }
 
 int Gravity(short nSprite) {
@@ -521,4 +548,68 @@ short UpdateEnemy(short *enemy) {
     cstat = sprite[*enemy].cstat & 0x101;
     if ((int)cstat == 0) *enemy = -1;
     return *enemy;
+}
+
+short FindPlayer(short spr, int range) {
+    /* Keep the eye coordinates together in cansee's stack push order. */
+    struct { long z, y, x; } eye;
+    int i, target, dx, dy;
+    short turn, sect;
+    spritetype *player;
+
+    /* A negative index requests the same search without turning. */
+    turn = spr >= 0;
+    spr = klabs(spr);
+    if (range < 0)
+        range = 100;
+    range = (int)((unsigned)range << 8);
+    eye.x = sprite[spr].x;
+    eye.y = sprite[spr].y;
+    eye.z = (long)((unsigned)sprite[spr].z - GetSpriteHeight(spr));
+    sect = sprite[spr].sectnum;
+
+    for (i = 0; i < nTotalPlayers; i++) {
+        target = PlayerList[i].nSprite;
+        player = &sprite[target];
+
+        if (!(int)(short)(player->cstat & 0x101) || ((int)player->cstat & ~0x7fff))
+            continue;
+
+        dx = (int)((unsigned)player->x - eye.x);
+        dy = (int)((unsigned)player->y - eye.y);
+        if (klabs(dx) < range && klabs(dy) < range &&
+            (short)cansee(player->x, player->y, (long)((unsigned)player->z - 7680),
+                          player->sectnum, eye.x, eye.y, eye.z, sect)) {
+            if (turn)
+                PlotCourseToSprite(spr, target);
+            return target;
+        }
+    }
+    return -1;
+}
+
+void SetQuake(short spr, int strength) {
+    int x, i, y, impact;
+
+    x = sprite[spr].x;
+    y = sprite[spr].y;
+    impact = (int)((unsigned)strength << 8);
+    for (i = 0; i < nTotalPlayers; i++) {
+        short player = PlayerList[i].nSprite;
+        int dx = (int)((unsigned)sprite[player].x - x) >> 8;
+        int dy = (int)((unsigned)sprite[player].y - y) >> 8;
+        int distance = ksqrt((unsigned)dx * dx + (unsigned)dy * dy);
+        int power = impact;
+
+        /* At the source the original skips both attenuation and clamping. */
+        if (distance) {
+            power /= distance;
+            if (power < 256)
+                power = 0;
+            else if (power > 3840)
+                power = 3840;
+        }
+        if (power > nQuake[i])
+            nQuake[i] = power;
+    }
 }

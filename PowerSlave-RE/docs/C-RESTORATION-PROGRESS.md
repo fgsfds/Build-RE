@@ -9,15 +9,15 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 147,957 | 154,897 | 147,028 |
-| ASM to reconstruct | 283,274 | 280,542 | 279,044 |
-| ASM to keep | 15,652 | 15,698 | 15,652 |
+| Restored C | 148,915 | 155,855 | 147,986 |
+| ASM to reconstruct | 282,298 | 279,566 | 278,068 |
+| ASM to keep | 15,670 | 15,716 | 15,670 |
 | WMAKE / WLINK | 126,534 | 127,558 | 126,780 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **66.420% remains in assembly**
-including inline code. The retained assembly total includes 1,356 inline bytes in
-each PowerSlave release and 1,402 in Exhumed.
+Across all 1,339,744 instruction bytes, **66.206% remains in assembly**
+including inline code. The retained assembly total includes 1,374 inline bytes in
+each PowerSlave release and 1,420 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
@@ -77,9 +77,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 150,277 | 445,051 | 147,957 |
-| Exhumed EU retail | 157,263 | 449,309 | 154,897 |
-| September 24 modified | 149,348 | 439,915 | 147,028 |
+| PowerSlave US retail | 151,253 | 445,051 | 148,915 |
+| Exhumed EU retail | 158,239 | 449,309 | 155,855 |
+| September 24 modified | 150,324 | 439,915 | 147,986 |
 
 The verifier counts the union of the matched spans. In each release
 964 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -1408,9 +1408,12 @@ target validation and sprite pools from [PCExhumed](https://github.com/NBlood/NB
 under [GPL version 2](../licenses/GPL-2.0.txt). Both retail builds run
 the level 20 finale check. The September tick returns after regeneration.
 
-The 21 verified movement entries total 2,777 instruction bytes and
-110 LE records in each retail release. September has 20 entries, 2,525
-instruction bytes and 98 records. `AboveNear` follows each nearby sector
+The 25 verified movement entries total 3,461 instruction bytes and
+132 LE records in each retail release. September has 24 entries, 3,209
+instruction bytes and 120 records. All three totals include 18 inline
+bytes in `FindPlayer`.
+
+`AboveNear` follows each nearby sector
 to the top of its stack and tests the distance against 2,040.
 `GetUpAngle` uses the low 32 bits of the squared horizontal distance
 and shifts the signed height difference twice. The retail-only
@@ -1425,15 +1428,44 @@ cycles through all 50 and destroys any previous animation before reuse.
 The chunk pool holds 75 sprites. An occupied slot produces a diagnostic
 and a failed allocation.
 
+`clipwall` tests an inclusive bounding box after sorting the two axes
+independently. `GetSpriteHeight` multiplies the signed tile height by
+four times the unsigned sprite scale. `FindPlayer` checks the distance
+on each axis and then tests visibility. A negative caller index skips
+the turn toward the first visible player.
+
+`SetQuake` attenuates by distance and retains the stronger shake for
+each player. At zero distance it skips both clamps. The branch at byte
+171 jumps to the last six bytes of `FindPlayer`, starting at byte 329.
+The [shared return check](#shared-engine-returns) verifies both layouts.
+The Watcom declarations for wall Y and the sprite pointer emit no code.
+
+### Snake targeting
+
+[Five snake routines](../src/c/snake.c) account for 706 instruction bytes
+in retail and 705 in September, with 45 LE records per release.
+`FindSnakeEnemy` scans the head sprite's sector and chooses the smallest
+wrapped difference from its heading. The difference is directional.
+Ties favor the first sprite in list order. If the search fails, the
+snake decrements its target field. A value below -25 redirects it to
+its owner. The player indices, 50 records, free count, owner indices and
+free stack fill the original 1,820-byte BSS block.
+
 ### Isolated player checks
 
 The optional [player checks](../tools/check_player_actions.py) run the
-verified gun, movement and HUD routines in Unicorn 2.1.4. They substitute
-the math and display calls and verify the arguments in order. Per release,
-the cases cover 120 firing decisions, 25 clip refills or carryovers, six
-sector chains, four pitch calculations and 128 combinations of lives and
-keys. Each retail release also checks three sector centers. See the
-[acceptance workflow](RESTORATION-WORKFLOW.md#acceptance) for the command.
+verified weapon, movement, targeting and HUD routines in Unicorn 2.1.4.
+They substitute math, visibility, turning and display calls and verify
+the arguments in order. Each release covers 120 firing decisions,
+25 clip refills or carryovers, six sector chains, four pitch calculations
+and 128 combinations of lives and keys. Each retail release also checks
+three sector centers.
+
+Additional cases exercise 588 wall bounds, four sprite heights, 27 player
+searches, eight quake strengths and six snake searches per release.
+The tests preserve the compiler spacing of the two routines sharing a
+return. See the [acceptance workflow](RESTORATION-WORKFLOW.md#acceptance)
+for the command.
 
 ## Inline assembly
 
@@ -1456,6 +1488,7 @@ range into the verified function. It counts shared instructions once.
 | [light.c](../src/c/light.c) | Five absolute values in `TintPalette` | 30 |
 | [fish.c](../src/c/fish.c) | Three absolute values in `FishBitesEnemy` | 18 |
 | [mummy.c](../src/c/mummy.c) | Two absolute values in `CheckMummyRevive` | 12 |
+| [move.c](../src/c/move.c) | Three absolute values in `FindPlayer` | 18 |
 | [map.c](../src/c/map.c) | Two absolute values and 22 fixed-point multiplies with a variable shift | 122 |
 | [mathutil.c](../src/c/mathutil.c) | Four rounded fixed-point multiplies, one division and a square root | 145 |
 | [wad.c](../src/c/wad.c) | Watcom 10.0 `malloc.h` stack adjustment in `WAD_AddFile` | 2 |
