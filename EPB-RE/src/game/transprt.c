@@ -32,6 +32,7 @@ Prepared for public release: 03/21/2003 - Charlie Wiederhold, 3D Realms
  * teleporter sound calls here, but changing the assignments changes
  * the register allocation of the surrounding switch. */
 #include "actors.h"
+#include "gameio.h"
 #include "actabs.h"
 
 #define PHEIGHT (38 << 8)
@@ -44,16 +45,6 @@ extern short checkcursectnums(short);
 extern int FX_StopAllSounds(void);
 extern void clearsoundlocks(void);
 extern void setpal(struct Player *);
-
-#pragma pack(push, 1)
-struct Input {
-    signed char avel, horz;
-    short fvel, svel;
-    unsigned long bits;
-};
-#pragma pack(pop)
-typedef char input_size[sizeof(struct Input) == 10 ? 1 : -1];
-extern struct Input sync[];
 
 #define WATERBUBBLE 661
 #define TOILETWATER 921

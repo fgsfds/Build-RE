@@ -112,7 +112,7 @@ For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame player playeru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame player playeru overlays overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_weapons.py --dependencies work/analysis-deps --build work/actprobe
@@ -120,6 +120,7 @@ python -B tools/check_teams.py --dependencies work/analysis-deps --build work/ac
 python -B tools/check_flags.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_frame.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_player.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_overlays.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_overhead.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_transport.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_combat.py --dependencies work/analysis-deps --build work/actprobe
@@ -192,6 +193,16 @@ reassembles both original spans and checks the callers and six Build
 sites. Neither image has a direct call or LE pointer to `tracers`.
 The synthetic check invokes it explicitly, including its 12-byte stack
 cleanup. Its use during gameplay remains unconfirmed.
+
+The [overlay check](../tools/check_overlays.py) runs all seven entry
+points and the real frame, panel and HUD tile calls with synthetic state.
+It checks the fist zoom clamps, signed view velocity, separate hand
+tables, palette priority and mask clipping. Neither release has a
+direct call or LE pointer to the knee or knuckle entry. The knuckle
+counter reset always skips its drawing branch. The
+[boundary test](../tools/tests/test_overlays.py) checks the ten direct
+calls to the other five routines, the reset branch and all 110 loader
+sites. It also compares the copied tables at their original addresses.
 
 The [transporter check](../tools/check_transport.py) covers player and
 projectile transfers, multiplayer frag credit, jetpack controls, water

@@ -1,4 +1,4 @@
-; Player command dispatch.
+; First-person overlays, palettes and copied view tables.
 bits 32
 org START_ADDRESS
 
@@ -102,9 +102,9 @@ loc_0128:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    db 0x8b, 0xc0    ; mov eax, eax
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
     push ebx
     push ecx
     push esi
@@ -227,8 +227,8 @@ loc_02b2:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xc9    ; mov ecx, ecx
+    db 0x8d, 0x40, 0x00    ; alignment: lea eax, [eax]
+    db 0x8b, 0xc9    ; alignment: mov ecx, ecx
     push ebx
     push ecx
     push esi
@@ -247,7 +247,7 @@ loc_02b2:
     mov edi, esp
     mov esi, LINK_ADDRESS_16
     mov dx, word [ebx + LINK_ADDRESS_17]
-    db 0xf3, 0xa5    ; rep movsd dword es:[edi], dword [esi]
+    rep movsd
     cmp dx, 0xb
     jg short loc_0319
     test dx, dx
@@ -337,7 +337,7 @@ loc_0416:
     pop ecx
     pop ebx
     ret
-    db 0x8b, 0xc0    ; mov eax, eax
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
     push ebx
     push ecx
     push esi
@@ -356,10 +356,10 @@ loc_0416:
     sub ebx, edx
     mov esi, LINK_ADDRESS_24
     add ebx, ebx
-    db 0xf3, 0xa5    ; rep movsd dword es:[edi], dword [esi]
-    db 0x66, 0xa5    ; movsw word es:[edi], word [esi]
+    rep movsd
+    movsw
     xor ah, ah
-    mov byte [ebx + LINK_ADDRESS_25], ah
+    mov byte [ebx + LINK_ADDRESS_25], ah    ; keeps ZF set from xor ah, ah
     je short loc_0474
     movsx eax, word [ebx + LINK_ADDRESS_12]
     imul eax, eax, 0x2c
@@ -443,7 +443,7 @@ loc_0564:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x40, 0x00    ; alignment: lea eax, [eax]
     push ebx
     push ecx
     push edx
@@ -565,7 +565,7 @@ loc_06f5:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x44, 0x20, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x44, 0x20, 0x00    ; alignment: lea eax, [eax]
     push ebx
     push ecx
     push esi
@@ -585,8 +585,8 @@ loc_06f5:
     mov edi, esp
     mov esi, LINK_ADDRESS_33
     mov dx, word [ebx + LINK_ADDRESS_34]
-    db 0xf3, 0xa5    ; rep movsd dword es:[edi], dword [esi]
-    db 0x66, 0xa5    ; movsw word es:[edi], word [esi]
+    rep movsd
+    movsw
     test dx, dx
     jne short loc_0749
     xor al, al
@@ -669,8 +669,8 @@ loc_083e:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment: lea edx, [edx]
     push ebx
     push ecx
     push esi
@@ -690,8 +690,8 @@ loc_083e:
     mov edi, esp
     mov esi, LINK_ADDRESS_35
     mov dx, word [ebx + LINK_ADDRESS_36]
-    db 0xf3, 0xa5    ; rep movsd dword es:[edi], dword [esi]
-    db 0x66, 0xa5    ; movsw word es:[edi], word [esi]
+    rep movsd
+    movsw
     test dx, dx
     je short loc_08a6
     movsx eax, word [ebx + LINK_ADDRESS_12]

@@ -6,7 +6,8 @@
 #pragma pack(push, 1)
 struct Player {
     long zoom;
-    unsigned char before_loogcnt[524];
+    unsigned char before_loogiex[8];
+    long loogiex[64], loogiey[64], numloogs;
     long loogcnt;
     long posx, posy, posz;
     long horiz;
@@ -40,7 +41,7 @@ struct Player {
     };
     unsigned char before_curr_weapon[68];
     short curr_weapon, last_weapon;
-    unsigned char before_horizoff[2];
+    short tipincs;
     short horizoff;
     short wantweaponfire, holoduke_amount;
     short newowner;
@@ -48,9 +49,10 @@ struct Player {
     short jumping_counter;
     unsigned char before_knee_incs[2];
     short knee_incs;
-    unsigned char before_fta[2];
+    short access_incs;
     short fta, ftq;
-    unsigned char before_kickback[4];
+    unsigned char before_access_spritenum[2];
+    short access_spritenum;
     short kickback_pic;
     unsigned char before_firstaid[4];
     short firstaid_amount;
@@ -59,7 +61,8 @@ struct Player {
     unsigned char before_over_shoulder[2];
     short over_shoulder_on;
     short random_club_frame;
-    unsigned char before_dummyplayersprite[6];
+    short fist_incs;
+    unsigned char before_dummyplayersprite[4];
     short dummyplayersprite;
     short extra_extra8;
     unsigned char before_heat_amount[2];
@@ -85,7 +88,9 @@ struct Player {
     unsigned char inven_icon;
     unsigned char before_jetpack_on[1];
     unsigned char jetpack_on;
-    unsigned char before_heat_on[4];
+    unsigned char before_scuba_on[2];
+    unsigned char scuba_on;
+    unsigned char before_heat_on[1];
     unsigned char heat_on;
     unsigned char holster_weapon;
     unsigned char before_gotweapon[1];
@@ -98,7 +103,11 @@ struct Player {
             unsigned char *palette;
         };
     };
-    unsigned char after_palette[7];
+    unsigned char before_knuckle_incs[1];
+    unsigned char knuckle_incs;
+    unsigned char before_palookup[1];
+    unsigned char palookup, hard_landing;
+    unsigned char before_pals[2];
     unsigned char pals[3];
     unsigned char after_pals[2];
     unsigned char return_to_center;
