@@ -287,7 +287,11 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   Volatile pointer aliases can disable conditional-helper inlining.
   `/oe=100` does not restore it. Explicit identity-checked copies recover CSE'd
   loads. Keep the sector in 90 at function scope. All four corner probes
-  share one address. Keep the space key volatile. Opcode 51 uses EDX
+  share one address. Keep the space key volatile.
+  In opcode 2 a volatile read of the weapon argument makes Watcom load
+  the signed short before computing the player address. The player index
+  and base relocations now arrive in place. Only the three-byte MOVSX
+  still needs a different source register at that call. Opcode 51 uses EDX
   first for the actor height test and later for the player's sprite index.
   Reading the actor's X through a volatile pointer preserves the two angle
   calls and the jump to their common tail. The remaining

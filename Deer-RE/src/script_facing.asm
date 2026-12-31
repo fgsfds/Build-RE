@@ -1,6 +1,6 @@
-; Watcom and retail register choices in actor script opcode 51.
-; All seven pairs have equal length. The compiler supplies the arithmetic
-; and calls between them, including both signed angle arguments.
+; Paired Watcom and retail register choices for script opcodes 2 and 51.
+; The pairs have equal length. Watcom supplies the address arithmetic,
+; calls and branches between them.
 segment _TEXT public align=16 use32 class=CODE
 segment CONST public align=4 use32 class=DATA
 segment CONST2 public align=4 use32 class=DATA
@@ -11,6 +11,14 @@ group FLAT
 segment _TEXT
 extern _g_p, _otherp, _players
 
+; Opcode 2 holds the script pointer in EDX or EAX after checking
+; gotweapon. The second argument to addweapon is a signed short in EDX.
+compiled_weapon:
+    movsx edx, word [edx]
+original_weapon:
+    movsx edx, word [eax]
+
+; Opcode 51 computes the signed angle facing the player.
 player_size equ 0x623
 posx        equ 0x214
 posy        equ 0x218

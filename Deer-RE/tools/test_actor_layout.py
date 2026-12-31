@@ -98,7 +98,11 @@ class ScriptActorLayoutTests(unittest.TestCase):
         self.sites = ((0x46bf, 3), (0x46ce, 2), (0x46dd, 1), (0x46e3, 1),
                       (0x46ed, 1), (0x46f3, 1), (0x4708, 3), (0x4720, 1), (0x4728, 1))
         self.fields = [Fixup(1, i * 4, 4, 9, 185 <= i < 424, (1, 2),
-                             (0, 1) if i < 185 else (2, 1), 0) for i in range(1823)]
+                             (0, 1) if i < 185 else (2, 1), 0) for i in range(1821)]
+        # Opcode 2 now emits both address loads after MOVSX. Neither
+        # operand belongs to its three-byte register guard.
+        self.fields += [Fixup(1, p, 4, 9, False, (1, 2), (2, sym), 0)
+                        for p, sym in ((0x222b, 3), (0x2239, 1))]
         self.fields += [Fixup(1, p, 4, 9, False, (1, 2), (2, sym), 0) for p, sym in self.sites]
 
     def place(self):
@@ -112,10 +116,18 @@ class ScriptActorLayoutTests(unittest.TestCase):
         self.assertEqual([int.from_bytes(code[f.offset:f.offset + 4], "little", signed=True)
                           for f in fields[-9:]],
                          [-2, -2, 0x218, 0x218, 0x214, 0x214, -2, 0x218, 0x214])
-        self.assertEqual(sum(len(after) for _, _, after, _, _ in self.parts), 105)
+        self.assertEqual(sum(len(after) for _, _, after, _, _ in self.parts), 108)
         for at, before, after, _, _ in self.parts:
             self.assertEqual(len(before), len(after))
             self.assertEqual(code[at:at + len(before)], after)
+
+    def test_weapon_load_cannot_own_a_player_operand(self):
+        at, before, after, left, right = self.parts[0]
+        self.assertEqual((at, len(before), len(after)), (0x2227, 3, 3))
+        self.assertFalse(left or right)
+        self.fields[-11] = replace(self.fields[-11], offset=at + 2)
+        with self.assertRaisesRegex(ValueError, "operands"):
+            self.place()
 
     def test_rejects_each_wrong_register_or_addend(self):
         for at, before, _, _, _ in self.parts:

@@ -818,7 +818,8 @@ char parse(void)
             addammo( *insptr, &players[g_p], *(insptr+1) );
             if(players[g_p].curr_weapon == KNEE_WEAPON)
                 if( players[g_p].gotweapon[*insptr] )
-                    addweapon( &players[g_p], *insptr );
+                    /* Fetch the signed weapon argument before the player address. */
+                    addweapon( &players[g_p], *(const volatile long *)insptr );
             insptr += 2;
             break;
         case 86:

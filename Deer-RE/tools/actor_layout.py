@@ -34,12 +34,13 @@ LAYOUTS = {
             (0x63d, 6, 6), (0x7ef, 6, 6), (0x7ff, 6, 6), (0x809, 6, 6), (0x875, 5, 5),
             (0x8a4, 40, 45),
         )),
-    # Opcode 51 after removing the unused helper. The seven pairs preserve
+    # Opcodes 2 and 51 after removing the unused helper. These pairs preserve
     # every instruction boundary outside the guards and all dispatch targets.
     "script_execute": Layout(
         source="script_facing.asm",
         size=23054, fields=1832, calls=239, internal=185, operands=9,
         guards=(
+            (0x2227, 3, 3),
             (0x46bd, 42, 42), (0x46eb, 12, 12),
             (0x4706, 15, 15), (0x471b, 19, 19),
             (0x4758, 6, 6), (0x4760, 6, 6), (0x4771, 5, 5),
