@@ -247,3 +247,215 @@ char animateaccess(short shade, short index)
 
     return 1;
 }
+
+extern short camerasprite, myconnectindex, fistsign;
+extern long reload_time;
+extern unsigned long reserve;
+extern void myos(unsigned, unsigned, short, signed char, unsigned char);
+extern void draw_scaled_tile(unsigned, unsigned, short, signed char, unsigned char, short);
+extern void tag_number(int, int, int, int);
+extern int sound(short);
+
+#ifdef GAME_UPDATE
+#define RESERVE_X 85
+#else
+#define RESERVE_X 75
+#endif
+
+/* Each case uses the same calls in this order. Drawing the two numbers
+ * before reloading shows the old counts for the entire current frame. */
+#define WEAPON_PALETTE()                                                                           \
+    do {                                                                                           \
+        if (sprite[p->i].pal == 1)                                                                 \
+            pal = 1;                                                                               \
+        else                                                                                       \
+            pal = sector[p->cursectnum].floorpal;                                                  \
+    } while (0)
+
+#define DRAW_GUN(tile, body_shade, icon_shade)                                                     \
+    do {                                                                                           \
+        if (*kb > 0 && *kb < 8)                                                                    \
+            draw_pal_tile(weapon_xoffset + 164, looking_arc * 2 + 176 - gun_pos, 16 + (*kb >> 1),  \
+                          gs, o, pal);                                                             \
+        draw_pal_tile(weapon_xoffset + 164, looking_arc * 2 + 176 - gun_pos, tile, body_shade, o,  \
+                      pal);                                                                        \
+        draw_scaled_tile(50, 150, (tile) + 10, icon_shade, o, -2);                                 \
+        tag_number(35, 170, p->loaded[p->curr_weapon], 0);                                         \
+        tag_number(RESERVE_X, 170, reserve, 0);                                                    \
+    } while (0)
+
+/* The local player's clock reloads the viewed player's gun. Neither
+ * release checks that the shared reserve can cover a complete refill. */
+#define RELOAD(capacity, audible)                                                                  \
+    do {                                                                                           \
+        if (p->loaded[p->curr_weapon] <= 0) {                                                      \
+            if (audible)                                                                           \
+                sound(399);                                                                        \
+            ps[myconnectindex].reload[p->curr_weapon]++;                                           \
+            if (ps[myconnectindex].reload[p->curr_weapon] >= reload_time) {                        \
+                ps[myconnectindex].reload[p->curr_weapon] = 0;                                     \
+                p->loaded[p->curr_weapon] = capacity;                                              \
+                reserve -= capacity;                                                               \
+            }                                                                                      \
+        }                                                                                          \
+    } while (0)
+
+void displayweapon(short snum)
+{
+    long gun_pos, looking_arc, cw;
+    long weapon_xoffset, i;
+    unsigned char o, pal;
+    signed char gs;
+    struct Player *p;
+    short *kb;
+
+    p = &ps[snum];
+    kb = &p->kickback_pic;
+    o = 0;
+    looking_arc = klabs(p->look_ang) / 9;
+
+    gs = sprite[p->i].shade;
+#ifdef GAME_UPDATE
+    /* The update overrides the sprite shade unconditionally. */
+    gs = 10;
+#else
+    if (gs > 24)
+        gs = 24;
+#endif
+
+    if (p->newowner >= 0 || camerasprite >= 0 || p->over_shoulder_on > 0 ||
+        (sprite[p->i].pal != 1 && sprite[p->i].extra <= 0) || animatefist(gs, snum) ||
+        animatetip(gs, snum) || animateaccess(gs, snum))
+        return;
+
+    gun_pos = 80 - p->weapon_pos * p->weapon_pos;
+
+    weapon_xoffset = 70;
+    weapon_xoffset -= sintable[((p->weapon_sway >> 1) + 512) & 2047] / 1536;
+    weapon_xoffset -= 58 + p->weapon_ang;
+    if (sprite[p->i].xrepeat < 32)
+        gun_pos -= klabs(sintable[((unsigned long)p->weapon_sway << 2) & 2047] >> 9);
+    else
+        gun_pos -= klabs(sintable[(p->weapon_sway >> 1) & 2047] >> 10);
+
+    gun_pos -= p->hard_landing << 3;
+
+    if (p->last_weapon >= 0)
+        cw = p->last_weapon;
+    else
+        cw = p->curr_weapon;
+
+    if (sprite[p->i].xrepeat < 40) {
+        if (p->jetpack_on == 0) {
+            i = sprite[p->i].xvel;
+            looking_arc += 32 - (i >> 1);
+            fistsign += i >> 1;
+        }
+        cw = weapon_xoffset;
+        weapon_xoffset += sintable[fistsign & 2047] >> 10;
+        myos(weapon_xoffset + 250 - (p->look_ang >> 1),
+             looking_arc + 258 - klabs(sintable[fistsign & 2047] >> 8), FIST, gs, o);
+        weapon_xoffset = cw;
+        weapon_xoffset -= sintable[fistsign & 2047] >> 10;
+        myos(weapon_xoffset + 40 - (p->look_ang >> 1),
+             looking_arc + 200 + klabs(sintable[fistsign & 2047] >> 8), FIST, gs, o | 4);
+    } else {
+        switch (cw) {
+
+#ifdef GAME_UPDATE
+        /* Paired slots share art. Even-numbered slots lower the gun
+         * before the shared palette lookup and fall through. */
+        case 6:
+            gun_pos -= 45 + p->reload[p->curr_weapon] * 4;
+            /* fall through */
+        case 5:
+            WEAPON_PALETTE();
+            weapon_xoffset += 40;
+            if (cw == 5)
+                gun_pos -= 55 + p->reload[p->curr_weapon] * 4;
+            DRAW_GUN(633, gs, 10);
+            RELOAD(75, 1);
+            break;
+
+        case 8:
+            gun_pos -= 50 + p->reload[p->curr_weapon] * 4;
+            /* fall through */
+        case 7:
+            WEAPON_PALETTE();
+            weapon_xoffset += 40;
+            if (cw == 7)
+                gun_pos -= 60 + p->reload[p->curr_weapon] * 4;
+            DRAW_GUN(634, gs, 0);
+            RELOAD(100, 1);
+            break;
+
+        case 2:
+            gun_pos -= 65 + p->reload[p->curr_weapon] * 2;
+            /* fall through */
+        case 1:
+            WEAPON_PALETTE();
+            if (cw == 1)
+                gun_pos -= 75 + p->reload[p->curr_weapon] * 2;
+            DRAW_GUN(630, gs + 7, 10);
+            RELOAD(12, 1);
+            break;
+
+        case 4:
+            WEAPON_PALETTE();
+            gun_pos -= 45 + p->reload[p->curr_weapon] * 4;
+            weapon_xoffset += 35;
+            DRAW_GUN(632, gs, 10);
+            RELOAD(75, 1);
+            break;
+
+        case 3:
+            WEAPON_PALETTE();
+            gun_pos -= 45 + p->reload[p->curr_weapon] * 4;
+            weapon_xoffset += 35;
+            DRAW_GUN(631, gs + 7, 10);
+            RELOAD(40, 1);
+            break;
+#else
+        case 4:
+            WEAPON_PALETTE();
+            gun_pos -= 45 + p->reload[p->curr_weapon] * 4;
+            weapon_xoffset += 40;
+            DRAW_GUN(633, 0, 0);
+            RELOAD(75, 1);
+            break;
+
+        case 5:
+            WEAPON_PALETTE();
+            weapon_xoffset += 40;
+            gun_pos -= 40 + p->reload[p->curr_weapon] * 4;
+            DRAW_GUN(634, 0, 0);
+            RELOAD(100, 0);
+            break;
+
+        case 1:
+            WEAPON_PALETTE();
+            gun_pos -= 65 + p->reload[p->curr_weapon] * 4;
+            DRAW_GUN(630, 10, 0);
+            RELOAD(12, 0);
+            break;
+
+        case 3:
+            WEAPON_PALETTE();
+            gun_pos -= 45 + p->reload[p->curr_weapon] * 4;
+            weapon_xoffset += 35;
+            DRAW_GUN(632, 10, 0);
+            RELOAD(75, 0);
+            break;
+
+        case 2:
+            WEAPON_PALETTE();
+            gun_pos -= 45 + p->reload[p->curr_weapon] * 4;
+            weapon_xoffset += 35;
+            DRAW_GUN(631, 10, 0);
+            RELOAD(40, 0);
+            break;
+#endif
+        }
+    }
+    displayloogie(snum);
+}

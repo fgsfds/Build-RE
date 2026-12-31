@@ -338,14 +338,21 @@ release independently.
   The [NASM control](../src/game_player_command.asm) spells out the
   two `movsd` instructions and the indexed `movsx` reads that were
   previously counted as data. Alignment remains outside the C count.
-- [overlays.c](../src/game/overlays.c) adapts seven first-person display
+- [overlays.c](../src/game/overlays.c) adapts eight first-person display
   routines from the same Enhanced Duke `PLAYER.C`. Their counters and
   coordinates live in [player.h](../src/game/player.h). The transporter
   and overlays share the packed ten-byte [input](../src/game/gameio.h).
   Four indexed sequences use separate addresses. Two of those sequences
   have equal values. EPB resets the knuckle phase immediately before
   testing it, leaving the original drawing branch in the compiled code.
-  The six `klabs` sites account for 36 inline bytes per release.
+  The weapon display keeps the original view bob and small-player fists.
+  EPB's two images supply the slot order, art, counter positions and
+  refill logic. The switch table directly follows the seventh routine.
+  The [NASM control](../src/game_playback_handlers.asm) now spells out
+  five indexed `movsx` reads per release and marks the update's four
+  bytes of alignment. This corrects the measured instruction totals by
+  40 retail and 36 update bytes. The ten `klabs` sites contribute
+  60 inline bytes per release.
 - [matchio.c](../src/game/matchio.c) comes from EPB's own file routines,
   their call sites and the file names in object 3. Each `game.dat` roster
   has eight 71-byte records. Both versions write 20 bytes to `return.dat`

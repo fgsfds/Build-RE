@@ -838,3 +838,8 @@ loc_0a53:
     pop ecx
     pop ebx
     ret
+
+; Watcom appends the weapon switch table here, then aligns displayweapon.
+%include "game_playback_dispatch_table.asm"
+%define PART 1
+%include "game_playback_handlers.asm"

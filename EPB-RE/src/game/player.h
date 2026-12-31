@@ -17,7 +17,8 @@ struct Player {
     long posxv, posyv, poszv;
     unsigned char before_truefz[4];
     long truefz;
-    unsigned char before_pals_time[20];
+    unsigned char before_pals_time[16];
+    long weapon_sway;
     long pals_time;
     unsigned char before_team_slot[24];
     long team_slot;
@@ -39,9 +40,23 @@ struct Player {
             short wackedbyactor;
         };
     };
-    unsigned char before_curr_weapon[68];
-    short curr_weapon, last_weapon;
-    short tipincs;
+    /* Reload counters follow seventeen loaded counts. During a switch
+     * the picture uses last_weapon but the counters use curr_weapon.
+     * Keep the upper slot aliases visible just as for ammo_amount. */
+    union {
+        short loaded[20];
+        struct {
+            unsigned char before_reload[34];
+            union {
+                short reload[20];
+                struct {
+                    unsigned char before_curr_weapon[34];
+                    short curr_weapon, last_weapon;
+                    short tipincs;
+                };
+            };
+        };
+    };
     short horizoff;
     short wantweaponfire, holoduke_amount;
     short newowner;
@@ -54,7 +69,8 @@ struct Player {
     unsigned char before_access_spritenum[2];
     short access_spritenum;
     short kickback_pic;
-    unsigned char before_firstaid[4];
+    unsigned char before_weapon_ang[2];
+    short weapon_ang;
     short firstaid_amount;
     unsigned char before_on_crane[2];
     short on_crane, i;

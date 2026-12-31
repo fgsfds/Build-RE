@@ -112,7 +112,7 @@ For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame player playeru overlays overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame player playeru overlays overlayu overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_weapons.py --dependencies work/analysis-deps --build work/actprobe
@@ -194,15 +194,27 @@ sites. Neither image has a direct call or LE pointer to `tracers`.
 The synthetic check invokes it explicitly, including its 12-byte stack
 cleanup. Its use during gameplay remains unconfirmed.
 
-The [overlay check](../tools/check_overlays.py) runs all seven entry
+The [overlay check](../tools/check_overlays.py) runs all eight entry
 points and the real frame, panel and HUD tile calls with synthetic state.
 It checks the fist zoom clamps, signed view velocity, separate hand
 tables, palette priority and mask clipping. Neither release has a
 direct call or LE pointer to the knee or knuckle entry. The knuckle
-counter reset always skips its drawing branch. The
-[boundary test](../tools/tests/test_overlays.py) checks the ten direct
-calls to the other five routines, the reset branch and all 110 loader
-sites. It also compares the copied tables at their original addresses.
+counter reset always skips its drawing branch.
+
+The same test runs `displayweapon` from the real frame and covers
+all five retail and eight update slots. It checks which hand takes
+priority, the shade override, muzzle flash limits, fists in flight,
+and counters when switching weapons. The local player's reload clock
+advances even while viewing a different player. The viewed weapon
+receives a complete refill even when the shared reserve is too small.
+Sound, tag number and plain fist drawing calls are intercepted.
+
+The [boundary test](../tools/tests/test_overlays.py) checks the
+eleven direct calls, the reset branch and copied tables. It checks
+each switch pointer against its loader record, then rejoins the
+original handler section and compares all the bytes and ordered
+sites. The combined group has 178 retail and 180 update loader sites.
+Keep the dispatch table and entry alignment outside the C count.
 
 The [transporter check](../tools/check_transport.py) covers player and
 projectile transfers, multiplayer frag credit, jetpack controls, water
