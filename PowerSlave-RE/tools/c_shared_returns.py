@@ -121,7 +121,40 @@ def prove_transfer(transfer, original, ordered, raw, occupied):
     return within, data[site:site + width]
 
 
-def verify(source, bindings, reference, ref_pubs, raw, got_pubs, fixups, selected, expected):
+def dispatch_preambles(bodies, ref_limits, got_limits):
+    """Keep a following switch table with its unselected public in either order.
+
+    First separate only the symbolic directives. The caller must verify the
+    exact split against the original LE relocations and dispatch instructions.
+    """
+    prefixes, markers = {}, {}
+    names = list(ref_limits)
+    pads = ("", "    nop\n", "    {load} mov eax, eax\n", "    {disp8} lea eax, [eax]\n")
+    for i, name in enumerate(names):
+        if name not in got_limits:
+            continue
+        lo, hi = ref_limits[name]
+        start, stop = got_limits[name]
+        suffix = (hi - lo) - (stop - start)
+        if not suffix:
+            continue
+        count, pad = divmod(suffix, 4)
+        if count < 2 or i + 1 == len(names) or names[i + 1] in got_limits:
+            raise ValueError(f"Assembly boundary mismatch for {name}")
+        body = bodies[name]
+        match = re.search(r"(?m)^" + re.escape(pads[pad])
+                          + rf"(?:\w+:\n    \.long \w+\n){{{count}}}\Z", body)
+        if not match:
+            raise ValueError(f"Expected an aligned switch table after {name}")
+        marker = f"ps_dispatch_start_{i}"
+        markers[name] = marker
+        bodies[name] = body[:match.start()] + marker + ":\n"
+        prefixes[names[i + 1]] = match[0]
+    return prefixes, markers
+
+
+def verify(source, bindings, reference, ref_pubs, raw, got_pubs, fixups, selected, expected, *,
+           dispatch_end=None):
     """Return only instructions proved in the exact assembly and compiler layouts."""
     ref_limits = boundaries(ref_pubs, len(reference))
     got_limits = boundaries(got_pubs, len(raw))
@@ -132,15 +165,24 @@ def verify(source, bindings, reference, ref_pubs, raw, got_pubs, fixups, selecte
         source.read_text(encoding="ascii"), ref_limits, got_limits)
     if type(expected) is not int or expected <= 0 or len(transfers) != expected:
         raise ValueError("Unexpected number of shared returns")
+    prefixes, markers = {}, {}
+    if dispatch_end is not None:
+        prefixes, markers = dispatch_preambles(bodies, ref_limits, got_limits)
     ordered = [*got_limits, *(name for name in ref_limits if name not in got_limits)]
     tools = select_tools()
     with tempfile.TemporaryDirectory() as scratch:
         def assemble(names, limits):
-            data, symbols = assemble_order(Path(scratch), tools, bindings,
-                                           head + "".join(bodies[n] for n in names) + end)
+            text = head + "".join(prefixes.get(n, "") + bodies[n] for n in names) + end
+            data, symbols = assemble_order(Path(scratch), tools, bindings, text)
             for name, (start, stop) in limits.items():
                 lo, hi = ref_limits[name]
-                if symbols.get(name) != start or stop - start != hi - lo:
+                if name in markers:
+                    a, b = got_limits[name]
+                    if symbols.get(markers[name]) != start + b - a:
+                        raise ValueError(f"Moved dispatch boundary for {name}")
+                elif stop - start != hi - lo:
+                    raise ValueError(f"Assembly boundary mismatch for {name}")
+                if symbols.get(name) != start:
                     raise ValueError(f"Assembly boundary mismatch for {name}")
             return data, symbols, limits
 
@@ -155,6 +197,9 @@ def verify(source, bindings, reference, ref_pubs, raw, got_pubs, fixups, selecte
     result = defaultdict(list)
     for transfer in transfers:
         result[transfer[0]].append(prove_transfer(transfer, original, alternate, raw, occupied))
+    for name, marker in markers.items():
+        if dispatch_end(*ref_limits[name], result.get(name, ())) != original[1][marker]:
+            raise ValueError(f"Unproved dispatch boundary for {name}")
     return result
 
 

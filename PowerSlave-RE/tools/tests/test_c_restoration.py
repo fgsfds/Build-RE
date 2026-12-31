@@ -782,7 +782,90 @@ class CRestorationTests(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 check(**bad)
 
-    def test_scaled_switch_uses_the_checked_stack_word_or_bx(self):
+    def test_shared_jump_before_an_unselected_dispatch(self):
+        # The compiler omits gap_ and the final switch, so its return jump
+        # is two bytes shorter in distance. The NOP and both pointers remain
+        # with switch_ in the alternative assembly and earn no credit.
+        base = 0x10003
+        unit = {"name": "demo", "span": "demo.s", "functions": ["owner_", "caller_"], "shared_returns": 1}
+        source = """.intel_syntax noprefix
+.code32
+.text
+.globl ps_module_start, ps_module_end
+ps_module_start:
+owner_:
+    push ebx
+common:
+    pop ebx
+    ret
+gap_:
+    nop
+    ret
+caller_:
+    push ebx
+    {disp32} jmp common
+    nop
+slot0:
+    .long first
+slot1:
+    .long second
+switch_:
+    cmp si, 1
+    {disp32} ja default_case
+    xor eax, eax
+    mov ax, si
+    jmp dword ptr cs:[eax*4 + slot0]
+first:
+    ret
+second:
+    ret
+default_case:
+    ret
+ps_module_end:
+"""
+        owner = b"\x53\x5b\xc3"
+        raw = owner + b"\x53\xe9" + pack("<i", -8)
+        ref = (owner + b"\x90\xc3\x53\xe9" + pack("<i", -10) + b"\x90"
+               + pack("<II", base + 43, base + 44)
+               + bytes.fromhex("66 83 fe 01 0f 87 0f 00 00 00 31 c0 66 89 f0 2e ff 24 85")
+               + pack("<I", base + 12) + b"\xc3\xc3\xc3")
+        entries = [(0, "owner_"), (3, "gap_"), (5, "caller_"), (20, "switch_")]
+        debug = FakeDebug([(base + off, 1, 0, 0, name.encode()) for off, name in entries])
+        rows = [[a, 7, 16, 1, base + b, base // 4096] for a, b in ((12, 43), (16, 44), (39, 12))]
+        info = {"references": {"demo.s": ref}, "loader": [(base + a, *d) for a, *d in rows]}
+        span = dict(source="demo.s", offset=base, size=len(ref), sha256=sha256(ref).hexdigest(),
+                    bindings={"CODE_ORG": base}, relocations=rows, data_ranges=[
+                        dict(offset=11, size=1, kind="alignment"),
+                        dict(offset=12, size=8, kind="dispatch_targets"),
+                    ])
+        tables = {"span_row": span, "descriptors": {a: tuple(d[:-1]) for a, *d in rows}}
+        boundary = c_restoration._following_dispatch_start
+        self.assertEqual(boundary(tables, ref, entries, 5, 20), 20)
+        transfer = [(1, raw[4:])]
+        self.assertEqual(boundary(tables, ref, entries, 5, 20, transfer), 11)
+        # An unrecognized register pair cannot justify a shared exit.
+        unknown = bytearray(ref)
+        unknown[22], unknown[34] = 0xf9, 0xc8
+        self.assertEqual(boundary(tables, unknown, entries, 5, 20, transfer), 20)
+
+        def check(body, text=source, data=span):
+            obj = build_synthetic_obj(body, publics=(("owner_", 0), ("caller_", 3)))
+            with tempfile.TemporaryDirectory() as tmp, patch.object(c_restoration, "ROOT", Path(tmp)):
+                path = Path(tmp) / "src" / "demo.s"
+                path.parent.mkdir()
+                path.write_text(text, encoding="ascii")
+                return c_restoration.link_code_section(obj, unit, "demo", info, {"extra_sources": [data]}, debug)
+
+        self.assertEqual(check(raw), (raw, len(raw)))
+        for body in (raw + b"\x90", raw[:5] + pack("<i", -10), raw[:4] + b"\xe8" + raw[5:]):
+            with self.subTest(body=body), self.assertRaises(ValueError):
+                check(body)
+        with self.assertRaises(ValueError):
+            check(raw, data=dict(span, data_ranges=span["data_ranges"][1:]))
+        with self.assertRaises(ValueError):
+            check(raw, text=source.replace(".long first", ".long owner_"))
+
+    def test_scaled_switch_reloads_the_compared_index(self):
         base = 0x10003
         unit = {"name": "demo", "span": "demo.s", "functions": ["prior_"]}
         prior = b"\x31\xc0\x40\xc3"
@@ -808,10 +891,14 @@ class CRestorationTests(unittest.TestCase):
                  "31 c0 66 8b 44 24 0c 2e ff 24 85")
         bx = ("66 83 fb 01 0f 87 18 00 00 00 "
               "31 c0 66 89 d8 8b 5c 24 14 30 ff 80 e3 80 2e ff 24 85")
-        for pattern in (stack, bx):
+        di = "66 83 ff 01 0f 87 0f 00 00 00 31 c0 66 89 f8 2e ff 24 85"
+        si = "66 83 fe 01 0f 87 0f 00 00 00 31 c0 66 89 f0 2e ff 24 85"
+        for pattern in (stack, bx, di, si):
             self.assertEqual(check(pattern), (prior, len(prior)))
         self.assertEqual(check(stack, ((4, 16), (18, 16))), (prior, len(prior)))
         for pattern, changes in (
+            (di, ((2, 0xfe), (3, 2), (5, 0x86), (6, 16), (10, 0x90), (14, 0xf0), (18, 0x8d))),
+            (si, ((2, 0xff), (3, 0), (3, 255), (12, 0x90), (14, 0xf8), (18, 0x8d))),
             (stack, ((2, 0x74), (4, 8), (5, 2), (5, 255), (7, 0x86), (8, 18),
                      (12, 0x90), (18, 4), (22, 0x8d))),
             (bx, ((2, 0xfa), (3, 2), (3, 255), (5, 0x86), (6, 25), (10, 0x90), (14, 0xc8),

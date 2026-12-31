@@ -2,5 +2,5 @@ system dos4g
 name flysept.exe
 option map=flysept.map,verbose
 option nodefaultlibs
-file wasp_s.obj,queen.obj,flytest.obj
+file wasp_s.obj,queen_s.obj,flytes_s.obj
 library clib3r.lib

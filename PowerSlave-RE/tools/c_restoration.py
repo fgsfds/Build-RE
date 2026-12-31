@@ -671,8 +671,8 @@ def code_entries(debug, offset, size):
     )
 
 
-def _following_dispatch_start(tables, code, publics, start, end):
-    """Separate a leading switch table of the next public from a complete RET body."""
+def _following_dispatch_start(tables, code, publics, start, end, returns=()):
+    """Separate a leading switch table from a local or proven common return."""
     span = tables["span_row"]
     desc = tables["descriptors"]
     if span is None or desc is None or end == len(code):
@@ -694,7 +694,11 @@ def _following_dispatch_start(tables, code, publics, start, end):
             return end
     if stop <= start:
         return end
-    if code[stop - 1] != 0xc3:
+    # Only a final JMP proved by exact assembly in both procedure orders
+    # may replace the local RET. Never infer an exit from a raw E9 byte.
+    shared = any(start + at + 5 == stop and len(raw) == 5 and raw[0] == code[stop - 5] == 0xe9
+                 for at, raw in returns)
+    if not shared and code[stop - 1] != 0xc3:
         # Watcom also uses RET imm16 when the callee pops stack arguments.
         # Require complete DWORD slots and keep all three bytes in the exact
         # function comparison. Neither data nor a fixup may supply the RET.
@@ -756,6 +760,19 @@ def _following_dispatch_start(tables, code, publics, start, end):
             # CMP DI,imm8 / JA / XOR EAX,EAX / MOV AX,DI / SHL EAX,2 / JMP CS:[EAX+disp32]
             lo, branch = site - 21, site - 17
             bound = unpack_from("<b", code, lo + 3)[0]
+        elif site - 19 >= lower and (
+                code[site - 19:site - 16] in (b"\x66\x83\xfe", b"\x66\x83\xff")
+                or code[site - 9:site - 4] in (b"\x31\xc0\x66\x89\xf0", b"\x31\xc0\x66\x89\xf8")):
+            # The queen head and egg switches clear EAX and copy the
+            # checked index from SI or DI into AX before the scaled jump.
+            lo, branch = site - 19, site - 15
+            ops = code[lo:site]
+            if (ops[:3], ops[10:]) not in (
+                (b"\x66\x83\xfe", b"\x31\xc0\x66\x89\xf0\x2e\xff\x24\x85"),
+                (b"\x66\x83\xff", b"\x31\xc0\x66\x89\xf8\x2e\xff\x24\x85"),
+            ):
+                return 0
+            bound = unpack_from("<b", ops, 3)[0]
         elif site - 23 >= lower and (
                 code[site - 23:site - 19] == b"\x66\x83\x7c\x24"
                 or code[site - 11:site - 5] == b"\x31\xc0\x66\x8b\x44\x24"):
@@ -819,7 +836,8 @@ def _following_dispatch_start(tables, code, publics, start, end):
 
     size = switch_size(first, end)
     if size is None:
-        return stop if len(users) == 1 else end
+        # An omitted table after a shared return needs a proved bound.
+        return stop if not shared and len(users) == 1 else end
     split = table + size
     if len(users) == 1:
         return stop if split == end else end
@@ -862,9 +880,13 @@ def link_code_functions(obj_bytes, unit, release, target_info, release_spans, de
     fixups = [f for f in read_fixups(obj_bytes) if f.segment == code_idx]
     returns = {}
     if "shared_returns" in unit:
+        def dispatch_end(start, end, transfers):
+            return _following_dispatch_start(tables, ref_code, ref_pubs, start, end, transfers)
+
         returns = c_shared_returns.verify(
             ROOT / "src" / tables["span_name"], tables["bindings"], ref_code,
             ref_pubs, code, got_pubs, fixups, selected_fns, unit["shared_returns"],
+            dispatch_end=dispatch_end,
         )
     matched = bytearray()
     for fn in selected_fns:
@@ -890,7 +912,8 @@ def link_code_functions(obj_bytes, unit, release, target_info, release_spans, de
         got_slice = bytes(code[got_start:got_end])
         ref_slice = ref_code[ref_start:ref_end]
         if len(got_slice) < len(ref_slice):
-            stop = _following_dispatch_start(tables, ref_code, ref_pubs, ref_start, ref_end)
+            stop = _following_dispatch_start(tables, ref_code, ref_pubs, ref_start, ref_end,
+                                             returns.get(fn, ()))
             if stop != ref_end and stop - ref_start == len(got_slice):
                 ref_slice = ref_code[ref_start:stop]
         if len(got_slice) != len(ref_slice):

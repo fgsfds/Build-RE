@@ -236,7 +236,7 @@ roach_s.obj: roach.c $(spawnhdr)
 spwnsept.exe: anubis_s.obj lion_s.obj rex_s.obj set_s.obj scorp.obj roach_s.obj spawntst.obj spwnsept.lnk clib3r.lib
     wlink @spwnsept.lnk
 
-flyhdr = flying.h actors.h build95.h makefile
+flyhdr = flying.h actors.h build95.h sequence.h anims.h makefile
 
 wasp.obj: wasp.c $(flyhdr)
     $(cc) $*.c $(gameflags) /fo=$@
@@ -253,7 +253,13 @@ flying.exe: wasp.obj queen.obj flytest.obj flying.lnk clib3r.lib
 wasp_s.obj: wasp.c $(flyhdr)
     $(cc) wasp.c $(septflags) /fo=$@
 
-flysept.exe: wasp_s.obj queen.obj flytest.obj flysept.lnk clib3r.lib
+queen_s.obj: queen.c $(flyhdr)
+    $(cc) queen.c $(septflags) /fo=$@
+
+flytes_s.obj: flytest.c $(flyhdr)
+    $(cc) flytest.c $(septflags) /fo=$@
+
+flysept.exe: wasp_s.obj queen_s.obj flytes_s.obj flysept.lnk clib3r.lib
     wlink @flysept.lnk
 
 actorhdr = actors.h build95.h anims.h sequence.h makefile

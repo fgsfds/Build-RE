@@ -9,13 +9,13 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 150,898 | 157,838 | 149,969 |
-| ASM to reconstruct | 280,315 | 277,583 | 276,085 |
+| Restored C | 153,265 | 160,205 | 152,335 |
+| ASM to reconstruct | 277,948 | 275,216 | 273,719 |
 | ASM to keep | 15,670 | 15,716 | 15,670 |
-| WMAKE / WLINK | 128,517 | 129,541 | 128,763 |
+| WMAKE / WLINK | 130,884 | 131,908 | 131,129 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **65.762% remains in assembly**
+Across all 1,339,744 instruction bytes, **65.232% remains in assembly**
 including inline code. The retained assembly total includes 1,374 inline bytes in
 each PowerSlave release and 1,420 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
@@ -23,15 +23,15 @@ and consumes no precompiled code.
 
 WMAKE / WLINK measures the overlapping share verified by the [forty-six
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 5,663 for US retail, 5,688 for Exhumed
-and 5,659 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
+The native relocation counts are 5,841 for US retail, 5,866 for Exhumed
+and 5,837 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
 each have a separate program for every release. The actor, bubble, calendar,
 creature, engine, event, file, flight, grenade, map, object, spawn, stream
 and text programs each cover two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings)
 and the XMIDI driver in the [audio tests](#miles-audio-tracing).
-Of the 386,821 bytes across the releases, 372,642 also count toward C.
+Of the 393,921 bytes across the releases, 379,742 also count toward C.
 The 14,179 remaining bytes comprise 9,951 bytes of retained Build
 rasterizer assembly, 639 bytes of HMI interrupt helpers,
 2,868 inline engine bytes, 366 inline map bytes, 213 bytes of DOS file services,
@@ -77,9 +77,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 153,236 | 445,051 | 150,898 |
-| Exhumed EU retail | 160,222 | 449,309 | 157,838 |
-| September 24 modified | 152,307 | 439,915 | 149,969 |
+| PowerSlave US retail | 155,603 | 445,051 | 153,265 |
+| Exhumed EU retail | 162,589 | 449,309 | 160,205 |
+| September 24 modified | 154,673 | 439,915 | 152,335 |
 
 The verifier counts the union of the matched spans. In each release
 964 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -1181,10 +1181,45 @@ fill 3,200 bytes immediately before `nVelShift`. Sprite argument -2
 selects the smaller wasp, halves the damage and replaces the first
 random draw with a 60-tick timer. The EDI declaration emits no code.
 September uses a different assertion line and keeps Z in EBP
-where retail keeps Y. Both profiles link eight routines covering 1,217 instruction
-bytes and 86 native LE records. The seven pointers after `RET 8`
+where retail keeps Y. The seven pointers after `RET 8`
 belong to `FuncWasp`. Its switch reloads the same stack word used in
 the unsigned bounds check.
+
+### Queen body, eggs and tail
+
+| [Queen routine](../src/c/queen.c) | Retail bytes | September bytes | Absolute operands | Calls |
+| --- | ---: | ---: | ---: | ---: |
+| `BlowChunks` | 52 | 52 | 0 | 2 |
+| `DestroyEgg` | 245 | 244 | 14 | 7 |
+| `DestroyTailPart` | 109 | 109 | 3 | 5 |
+| `BuildTail` | 347 | 347 | 31 | 4 |
+| `BuildQueenEgg` | 637 | 637 | 49 | 8 |
+| `BuildQueenHead` | 440 | 440 | 38 | 7 |
+| `BuildQueen` | 537 | 537 | 43 | 7 |
+| Total | 2,367 | 2,366 | 178 | 40 |
+
+A single body can spawn ten eggs. Small eggs inherit a randomized angle
+and launch horizontally. Large eggs start a 200-tick timer. Cleanup
+removes three run records and returns each occupied slot to the free
+list. September passes the signed tag subtraction in a full register.
+Retail narrows the result to a signed word.
+
+The head keeps seven tail sprites and 25 samples of position and sector.
+The three coordinate arrays occur in Z/Y/X order in US retail, Y/X/Z in
+Exhumed and Y/Z/X in September. The [flight checker](../tools/check_flying_link.py)
+validates the queen's 664-byte pool and 108-byte initialized data block
+against each build's debug records.
+
+Five jumps share the last six or seven bytes of `BuildTail`. The
+[return verifier](../tools/c_shared_returns.py) assembles the original
+and compiler orders. In each order, the three switch tables stay with
+the following callbacks. The verifier checks the branch destinations,
+the stack cleanup and the table boundaries. The 25 pointers and their
+alignment receive no C credit.
+
+The two flight programs each link 15 routines with 50 calls and 264
+native LE records. They cover 3,584 instruction bytes per retail release
+and 3,583 in September.
 
 ## Enemy spawning
 

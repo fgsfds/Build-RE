@@ -1148,13 +1148,22 @@
       "functions": [
         "InitQueens_",
         "GrabEgg_",
+        "BlowChunks_",
+        "DestroyEgg_",
         "DestroyAllEggs_",
         "SetHeadVel_",
+        "DestroyTailPart_",
+        "BuildTail_",
+        "BuildQueenEgg_",
+        "BuildQueenHead_",
+        "BuildQueen_",
         "SetQueenSpeed_"
       ],
       "symbol_map": {
         "_headVelShift": "_nVelShift"
-      }
+      },
+      "per_release": true,
+      "shared_returns": 5
     },
     {
       "name": "bullet",
