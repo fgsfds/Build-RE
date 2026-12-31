@@ -1,9 +1,17 @@
 extern unsigned getpid(void);
 #pragma aux getpid modify exact [eax];
+#ifdef FATE_CRT_MEMBER
+static int __hex(int);
+#pragma aux __hex modify exact [eax];
+#define hex_digit __hex
+
+static int __hex(int digit)
+#else
 extern int hex_digit(int);
 #pragma aux hex_digit modify exact [eax];
 
 int hex_digit(int digit)
+#endif
 {
     digit += '0';
     if (digit > '9')

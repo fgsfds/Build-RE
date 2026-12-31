@@ -1,3 +1,10 @@
+#ifdef FATE_CRT_MEMBER
+#pragma aux allocate_stream "__allocfp_";
+#pragma aux open_streams "___OpenStreams";
+#pragma aux recycled_streams "___ClosedStreams";
+#pragma aux static_streams "___iob";
+#endif
+
 #include "rtstream.h"
 
 enum { STREAM_RECORD_BYTES = 26, STREAM_OPEN = 3, STREAM_HEAP_OWNED = 0x4000 };
@@ -9,7 +16,11 @@ extern void *malloc(unsigned);
 extern void *memset(void *, int, unsigned);
 #pragma aux memset modify exact [eax edx ebx];
 extern void set_errno(int);
+#ifdef FATE_CRT_MEMBER
+#pragma aux set_errno "__set_errno_" modify exact [eax];
+#else
 #pragma aux set_errno modify exact [eax];
+#endif
 
 /* Keep the stream, link, and flags live in their original registers. */
 extern unsigned word_in_edi(unsigned);

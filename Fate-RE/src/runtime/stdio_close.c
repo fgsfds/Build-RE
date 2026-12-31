@@ -1,3 +1,7 @@
+#ifdef FATE_CRT_MEMBER
+#pragma aux open_streams "___OpenStreams";
+#endif
+
 #include "rtstream.h"
 
 extern StreamLink *open_streams;
@@ -30,7 +34,11 @@ int fclose(RuntimeStream *stream)
 extern int __doclose(RuntimeStream *, int);
 #pragma aux __doclose modify exact [eax edx];
 extern void recycle_stream(RuntimeStream *);
+#ifdef FATE_CRT_MEMBER
+#pragma aux recycle_stream "__freefp_" modify exact [eax];
+#else
 #pragma aux recycle_stream modify exact [eax];
+#endif
 extern int close_result_in_edx(int);
 #pragma aux close_result_in_edx = parm [edx] value [edx] modify exact [];
 int __shutdown_stream(RuntimeStream *, int);

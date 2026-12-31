@@ -58,6 +58,13 @@ def declarations(blob, name, historical):
             # WCC386 joins the initial LNAMES and _TEXT records.
             data = result.pop()[1] + data
         result.append((kind, data))
+    if name == 'nmalloc' and not historical:
+        # The integer-only allocator loads the heap head before rounding with
+        # WCC386's default FP model. Check the entire object first. Its model
+        # byte is the only declaration difference from the 10.0a member.
+        require(sha256(blob).hexdigest() == '8358ccfad1c78cce2bbfee2dd478dc8ed97f2cb1052575334a951e2894ea4525'
+                and result[1] == (0x88, b'\x80\x9b3sOp'), 'Unexpected allocator model or object')
+        result[1] = (0x88, b'\x80\x9b3sOc')
     if name == 'exit' and not historical and result[17][0] == 0x8c:
         # Under the older WMAKE invocation, WCC386 10.5 flushes the first
         # EXTDEF before the two coincident publics. Only this complete object

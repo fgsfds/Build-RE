@@ -3,7 +3,7 @@ from copy import deepcopy
 from struct import pack, pack_into
 import unittest
 
-from startup_bindings import check_hooks, check_service_order, check_storage, stored_data
+from startup_bindings import check_file_storage, check_hooks, check_service_order, check_storage, stored_data
 
 
 class StartupData(unittest.TestCase):
@@ -70,6 +70,44 @@ class StartupData(unittest.TestCase):
             check_hooks(fields[:-1])
 
 
+class FileData(unittest.TestCase):
+    def setUp(self):
+        self.data = bytearray(0x1414)
+        self.data[0x13a4:0x13b8] = bytes.fromhex('00 09 01 01 0b 06 04 05 05 05 02 03 ff ff 07 08 06 08 01 ff')
+        pack_into('<6I', self.data, 0x13bc, 20, 1, 2, 2, 3, 2)
+        pack_into('<I', self.data, 0x1410, 0x13c0)
+        self.field = dict(object=2, object_offset=0x1410, width=4, kind='LE:7', addend=0,
+                          target=dict(object=2, offset=0x13c0))
+        symbols = {'___nheapbeg': 0x1344, '___MiniHeapRover': 0x1348,
+                   '___LargestSizeB4MiniHeapRover': 0x134c, '_xlat': 0x13a4,
+                   '___NFiles': 0x13bc, '__iomode': 0x1410, '___iob': 0x10d8}
+        self.refs = [dict(target=dict(external=k), object=2, inferred_base=v) for k, v in symbols.items()]
+
+    def verify(self, records, refs):
+        check_file_storage(self.data, records, {'files': dict(bindings=refs)}, False)
+
+    def test_heap_error_table_descriptor_count_and_modes(self):
+        self.verify([self.field], self.refs)
+        for pos in (0x1344, 0x134f, 0x13a4, 0x13b7, 0x13bc, 0x13c0, 0x140f, 0x1410, 0x1413):
+            self.data[pos] ^= 1
+            with self.subTest(pos=pos), self.assertRaisesRegex(ValueError, 'Wrong CRT storage'):
+                self.verify([self.field], self.refs)
+            self.data[pos] ^= 1
+
+    def test_descriptor_pointer_requires_one_matching_field(self):
+        for bad in ([], [self.field] * 2, [dict(self.field, width=2)], [dict(self.field, addend=1)],
+                    [self.field, dict(self.field, object_offset=0x1341)],
+                    [dict(self.field, target=dict(object=2, offset=0x13bc))]):
+            with self.assertRaisesRegex(ValueError, 'descriptor mode pointer'):
+                self.verify(bad, self.refs)
+
+    def test_all_file_symbols_must_bind_their_own_target(self):
+        for bad in (self.refs[1:], self.refs + [dict(self.refs[0], object=1)],
+                    self.refs + [dict(self.refs[-1], inferred_base=0x10dc)]):
+            with self.assertRaises(ValueError):
+                self.verify([self.field], bad)
+
+
 class ServiceOrder(unittest.TestCase):
     def setUp(self):
         self.callbacks = [dict(site=0x20000 + address, object=2, object_offset=address,
@@ -101,6 +139,25 @@ class ServiceOrder(unittest.TestCase):
             unique_sites=1, pages=[dict(page, interleaved=57)]))
         with self.assertRaisesRegex(ValueError, 'interleaved grownear'):
             check_service_order(self.callbacks, self.positions, 96, demo=False, legacy=False)
+
+    def test_105_heap_fields_follow_source_archive_page_order(self):
+        offsets = [1084, 1100, 1116, 1125, 1177, 1345, 1354, 1363, 1393, 4, 17, 23, 36,
+                   70, 173, 421, 459, 536, 553, 572, 588, 594, 691, 701, 720, 829, 842,
+                   862, 1004, 1013, 1022, 1044, 1060]
+        page = dict(fields=33, interleaved=55, compatible=[])
+        self.positions['grownear'] = dict(address=0x138a7, bindings=[
+            dict(site=i, relative=False, object=2, offset=3*i) for i in sorted(offsets)],
+            fixup_order=dict(unique_sites=33, pages=[page]))
+        fields = [dict(site=0x138a7+i, object=1, kind='LE:7', width=4, addend=0,
+                       target=dict(object=2, offset=3*i)) for i in offsets]
+        check_service_order(fields + self.callbacks, self.positions, 96, demo=False, legacy=False)
+        for bad in (fields[-3:] + fields[:-3], fields[:-1], fields + fields[:1],
+                    [dict(fields[0], target=fields[1]['target'])] + fields[1:]):
+            with self.assertRaises(ValueError):
+                check_service_order(bad + self.callbacks, self.positions, 96, demo=False, legacy=False)
+        page['interleaved'] = 57
+        with self.assertRaisesRegex(ValueError, 'interleaved grownear'):
+            check_service_order(fields + self.callbacks, self.positions, 96, demo=False, legacy=False)
 
     def test_interleaved_x87_targets_must_follow_demo_order(self):
         offsets = [13, 126, 120, 111, 81, 71, 60, 46, 38, 32, 26, 21]

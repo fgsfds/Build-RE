@@ -3,6 +3,7 @@ from hashlib import sha256
 import re
 
 from check_library import LEGACY, check_sections
+from check_runtime_files import NAMES as FILES
 from check_runtime_life import NAMES as LIFE
 from check_runtime_state import NAMES as STATE
 from check_runtime_services import ORDER as SERVICES
@@ -98,7 +99,7 @@ def placements(stage, rekit, file, digest, *, demo):
     return addresses
 
 
-SOURCE_LIBRARIES = ('rtproc', 'rtbase', 'rtstate', 'rtlife', 'rtsvc', 'rtentry')
+SOURCE_LIBRARIES = ('rtproc', 'rtbase', 'rtstate', 'rtlife', 'rtsvc', 'rtentry', 'rtfile', 'rtcat')
 
 
 def providers(link_map):
@@ -121,12 +122,15 @@ def check_control(stage, rekit, runtime, digest):
     vendor = providers(control / 'startup.map')
     restored = providers(stage / 'startup.map')
     omitted = [] if legacy else EXTRA105
+    cat = (stage / 'rtcat.lib').is_file()
     require([m for lib, m in restored if lib == 'rtproc'] == ORDER
             and [m for lib, m in vendor if lib == 'clib3r' and m in omitted] == omitted
             and [m for lib, m in restored if lib == 'rtbase'] == ['inirt386', 'find386', 'memalloc']
             and tuple(m for lib, m in restored if lib == 'rtstate') == STATE
             and tuple(m for lib, m in restored if lib == 'rtlife') == LIFE
             and [m for lib, m in restored if lib == 'rtsvc'] == SERVICES
+            and tuple(m for lib, m in restored if lib == 'rtfile') == FILES
+            and [m for lib, m in restored if lib == 'rtcat'] == (['strcat'] if cat else [])
             and [m for lib, m in restored if lib == 'rtentry'] == ['cstrt386']
             and all(lib not in SOURCE_LIBRARIES for lib, _ in vendor)
             and [(lib, m) for lib, m in vendor if not (lib == 'clib3r' and m in omitted)] ==
@@ -138,8 +142,9 @@ def check_control(stage, rekit, runtime, digest):
     if legacy:
         require(diff['identical'], 'Restored library changed the 10.0a startup link')
     else:
-        require(diff['changed_record_pages'] == list(range(8))
-                and diff['binding_changes'] == dict(added=210, removed=281, changed=300),
+        changes = (dict(added=215, removed=287, changed=295) if cat else
+                   dict(added=210, removed=282, changed=299))
+        require(diff['changed_record_pages'] == list(range(8)) and diff['binding_changes'] == changes,
                 'Unexpected difference from the bundled process library')
     return dict(identical=diff['identical'], omitted=omitted, members=len(vendor))
 

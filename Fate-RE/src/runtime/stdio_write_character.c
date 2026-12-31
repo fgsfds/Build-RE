@@ -1,11 +1,23 @@
 #include "rtstream.h"
 
 extern int set_errno(int);
+#ifdef FATE_CRT_MEMBER
+#pragma aux set_errno "__set_errno_" modify exact [eax];
+#else
 #pragma aux set_errno modify exact [eax];
+#endif
 extern unsigned char *allocate_stream_buffer(RuntimeStream *);
+#ifdef FATE_CRT_MEMBER
+#pragma aux allocate_stream_buffer "__ioalloc_" modify exact [eax];
+#else
 #pragma aux allocate_stream_buffer modify exact [eax];
+#endif
 extern int flush_stream(RuntimeStream *);
+#ifdef FATE_CRT_MEMBER
+#pragma aux flush_stream "__flush_" modify exact [eax];
+#else
 #pragma aux flush_stream modify exact [eax];
+#endif
 
 /* These register constraints emit no code. */
 extern unsigned char flags_in_al(unsigned char);

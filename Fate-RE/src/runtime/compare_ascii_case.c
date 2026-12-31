@@ -23,3 +23,15 @@ int stricmp(const char *left, const char *right)
         ++right;
     }
 }
+
+#ifdef FATE_CRT_MEMBER
+int _stricmp(const char *left, const char *right)
+{
+    return stricmp(left, right);
+}
+
+int strcmpi(const char *left, const char *right)
+{
+    return stricmp(left, right);
+}
+#endif

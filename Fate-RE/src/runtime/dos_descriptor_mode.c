@@ -1,4 +1,20 @@
+#ifdef FATE_CRT_MEMBER
+#pragma aux get_io_mode "__IOMode_";
+#pragma aux set_io_mode "__SetIOMode_";
+#endif
+
 #include "dosmode.h"
+
+#ifdef FATE_CRT_MEMBER
+unsigned __NFiles = 20;
+DescriptorMode __init_mode[20] = {{1}, {2}, {2}, {3}, {2}};
+DescriptorMode *_iomode = __init_mode;
+#define MODE_COUNT __NFiles
+#define MODE_TABLE _iomode
+#else
+#define MODE_COUNT descriptor_defaults.count
+#define MODE_TABLE descriptor_defaults.mode_table
+#endif
 
 extern int isatty(int);
 #pragma aux isatty modify exact [eax];
@@ -21,11 +37,11 @@ extern unsigned long keep_new_mode(unsigned long);
 
 unsigned long get_io_mode(int descriptor)
 {
-    if ((unsigned)descriptor >= descriptor_defaults.count)
+    if ((unsigned)descriptor >= MODE_COUNT)
         return 0;
     if (descriptor <= 5) {
         int offset = keep_mode_offset(descriptor);
-        DescriptorMode *table = keep_mode_table(descriptor_defaults.mode_table);
+        DescriptorMode *table = keep_mode_table(MODE_TABLE);
         DescriptorMode *mode;
         unsigned char flags;
         offset = keep_mode_offset(offset * sizeof(DescriptorMode));
@@ -34,10 +50,10 @@ unsigned long get_io_mode(int descriptor)
         if (!(flags & 0x40)) {
             mode->bytes[1] = keep_detected_flags(flags) | 0x40;
             if (isatty(descriptor))
-                ((DescriptorMode *)((unsigned char *)descriptor_defaults.mode_table + offset))->bytes[1] |= 0x20;
+                ((DescriptorMode *)((unsigned char *)MODE_TABLE + offset))->bytes[1] |= 0x20;
         }
     }
-    return keep_mode_table(descriptor_defaults.mode_table)[keep_descriptor_index(descriptor)].value;
+    return keep_mode_table(MODE_TABLE)[keep_descriptor_index(descriptor)].value;
 }
 
 void set_io_mode(int descriptor, DescriptorMode mode)
@@ -48,7 +64,7 @@ void set_io_mode(int descriptor, DescriptorMode mode)
     mode.bytes[1] |= 0x40;
     value = keep_new_mode(mode.value);
     offset = keep_descriptor_index(descriptor);
-    table = keep_mode_table(descriptor_defaults.mode_table);
+    table = keep_mode_table(MODE_TABLE);
     offset = keep_descriptor_index(offset * sizeof(DescriptorMode));
     ((DescriptorMode *)((unsigned char *)table + offset))->value = value;
 }

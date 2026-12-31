@@ -1,0 +1,27 @@
+{
+  "kind": "source_revision",
+  "method": "The startup library shares the exact build source. Compare all ordinary and marker OMF records, normalizing dependency timestamps and their checksums. All measured routine rows and inline offsets agree.",
+  "object": "rtfputc.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "cf408162e0ad17ef2629dac956b954905b04f7141f6220aa68821c7f56162f0f",
+  "inventory_sha256": "a682bac1db4384709b90d83426beb6ea39e94b23e4b654163ea6adf61345f9a3",
+  "baseline_report_sha256": "69505f82c8eab07572ac0e80fd695ad4713ffe15e392283de16c5e77a2629717",
+  "updated_report_sha256": "8c6e533f8ddd521935061bc70046b99ff8a8f7d1d567d80f6da8c3ce5548df80",
+  "before_source_sha256": "07a2a8737447576d46c5805ba4742f94734b9dcce5636153c3f50dc5853e308d",
+  "source_sha256": "5e96d55fd6582c32d768217e4c2d9eace210612fabbb73eb873603062ac9dc5d",
+  "measured_publics": 1,
+  "measured_bytes": 164,
+  "source_headers": {
+    "src/runtime/rtstream.h": "f66e164bb507a92c8d7eb3dead85f2fa6238974e5331e34d7d120049ed125b21"
+  },
+  "prior_ordinary_sha256": "926e61e495546254184b8b4121ca3fb8ea92fdc7a3b97abd3caa63beec99ada0",
+  "baseline_ordinary_sha256": "affe808cc7616bec3fa2a5178e399190aeec567ae9a26c3394b8c9833d6a4f4b",
+  "ordinary_object_sha256": "cab6581b58294c23340aa67a087cc687e49dc84c98e25d6178f917c652b259a1",
+  "baseline_ordinary_content_sha256": "5a0324c5f1476a9907a8dc0d1271be0e18c7921f713ac3d3b1b36c3238cd3ab4",
+  "ordinary_content_sha256": "5a0324c5f1476a9907a8dc0d1271be0e18c7921f713ac3d3b1b36c3238cd3ab4",
+  "prior_marker_sha256": "d3fb738c5dc69cdf3827669d8cefc42e0fa94b923be9da7e7f2b4a9d13d2ed2a",
+  "baseline_marker_sha256": "d3fb738c5dc69cdf3827669d8cefc42e0fa94b923be9da7e7f2b4a9d13d2ed2a",
+  "marker_object_sha256": "c5261994a42979e5e4be7cd31aa164a812a575e4820c03b45c625080fe1319ca",
+  "baseline_marker_content_sha256": "5a0324c5f1476a9907a8dc0d1271be0e18c7921f713ac3d3b1b36c3238cd3ab4",
+  "marker_content_sha256": "5a0324c5f1476a9907a8dc0d1271be0e18c7921f713ac3d3b1b36c3238cd3ab4"
+}

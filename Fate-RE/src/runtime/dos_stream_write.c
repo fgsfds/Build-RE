@@ -1,3 +1,9 @@
+#ifdef FATE_CRT_MEMBER
+#pragma aux get_io_mode "__IOMode_";
+#pragma aux set_dos_errno "__set_errno_dos_";
+#pragma aux write_stream_descriptor "__qwrite_";
+#endif
+
 /* Raw descriptor output. Adapted from Deer-RE's qwrit.c and rtwrite.h.
  * See docs/EXACT-BUILD.md for the source revisions and ABI differences. */
 enum { MODE_APPEND = 0x80 };
@@ -5,7 +11,11 @@ enum { MODE_APPEND = 0x80 };
 extern unsigned get_io_mode(int);
 extern int set_dos_errno(unsigned);
 extern void set_errno(int);
+#ifdef FATE_CRT_MEMBER
+#pragma aux set_errno "__set_errno_" modify exact [eax];
+#else
 #pragma aux set_errno modify exact [eax];
+#endif
 
 /* DOS returns a carry flag and either a count or a DX:AX position.
  * Rotate carry into the sign bit, then join the seek result in EDX. */

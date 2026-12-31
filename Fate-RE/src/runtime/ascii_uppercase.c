@@ -4,3 +4,10 @@ int toupper(int ch)
         ch -= 'a' - 'A';
     return ch;
 }
+
+#ifdef FATE_CRT_MEMBER
+int _toupper(int ch)
+{
+    return toupper(ch);
+}
+#endif

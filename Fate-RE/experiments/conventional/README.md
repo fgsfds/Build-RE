@@ -7,7 +7,7 @@ links seven consecutive functions from one archive member. The
 archive members with either of two runtimes. The [slope trial](#linked-slope-renderer)
 links the entire sloped-plane renderer with three source-built peers. The
 [startup target](#startup-and-gameplay-archive) links twelve consecutive
-game objects in demo order and 58 source-built runtime members. The
+game objects in demo order and 86 or 87 source-built runtime members. The
 [player trial](#linked-player-phases) covers movement, interaction and weapon input. The
 [front-end target](#linked-presentation-sound-and-settings) links the
 continuous block from interpolation through video settings. The
@@ -586,12 +586,14 @@ of 20,480-byte libraries differed only in twelve WLIB timestamps.
 Use matching-decomp 2.5.243 or newer. Run the following in the repository
 root after preparing the pinned Watcom kit. Add `-Watcom100a work/historical-kit`
 to both build lines for the historical game compiler and linker. Both
-profiles use WCC386 10.5 for `rtproc`, `rtlife` and `rtsvc` and WASM 10.5 for
+profiles use WCC386 10.5 for `rtproc`, `rtlife`, `rtfile` and `rtsvc` and WASM 10.5 for
 the sixteen assembly members. The state library uses the selected game compiler. The staging script sets
 `RTPROC=1` to keep DOS WMAKE within its capacity. In the stage, use
 `wmake startup RTPROC=1` and add `CC105=bin105\wcc386 CRT100=1` for the older kit.
-Add `--compare-crt work/historical-kit/lib386/dos/clib3r.lib` to the
-verification command to compare all initialized sections against 10.0a.
+Add `-Watcom95 $kit95` to both PowerShell commands for the source-built
+concatenation member. The staged make command then includes
+`CC95=bin95\wcc386`. Add `--compare-crt work/historical-kit/lib386/dos/clib3r.lib`
+to the verification command to compare the runtime archives against 10.0a.
 
 ```powershell
 $a = .\experiments\conventional\build.ps1 -Watcom $watcom -Target startup
@@ -707,6 +709,24 @@ five startup callbacks, one finalizer, the stream list and the FPE
 handler. `omf-storage` verifies six BSS reservations totaling 30 bytes
 and the absolute `__DOSseg__` value. These contribute no stored bytes.
 
+The [file library](rtfile.mak) uses the existing C sources for 28
+members, including the [stream allocator](allocfp.c) and
+[stream closer](fclose.c). The wrappers keep private entries together.
+The [file check](check_runtime_files.py) follows all 2,651 CODE bytes,
+38 absolute fields and 51 relative fields through the startup map and
+the demo. All 43 external names bind distinct targets. It checks the
+three heap globals, the DOS error translation table and the file modes,
+including the single relocated pointer in 120 initialized bytes.
+
+For the integer-only [near allocator](../../src/runtime/near_malloc.c),
+the default floating-point model gives the correct instruction order.
+Its OMF model comment ends in `3sOp` where the 10.0a member has `3sOc`.
+The verifier requires the complete object hash before accounting for
+that byte. The generated instructions, data and ordered fixups match.
+With WCC386 9.5b the [optional member](../../src/runtime/strcat95.c)
+adds the 55-byte concatenation intrinsic and the restored link uses
+`option nodefaultlibs`. The smaller links already count these 2,706 bytes.
+
 The [CRT text check](check_runtime_text.py) uses the unchanged
 `control/startup.exe` and its map. It runs `omf-candidates --members` on
 the pinned CLIB3R library after linking. Each listed member must place its complete
@@ -755,22 +775,23 @@ counts for each profile.
 
 | Game WCC386 / WLINK | Vendor + restored members | EXE bytes | All LE records | SHA-256 |
 | --- | ---: | ---: | ---: | --- |
-| 10.5 / 10.5 | 29 + 58 | 42,042 | 525 | `5542f4f640467b80fdcb0ffb56c4352fe078f52cb46575469479f82b02aa7282` |
+| 10.5 / 10.5 | 1 + 86 | 42,042 | 524 | `4ef92704a5499c33699ee330c187de68f93261618ad40cd36c559718e6b9035f` |
+| 10.5 / 10.5 with 9.5b | 0 + 87 | 42,042 | 524 | `3ccb7928b758e83a55bfd7c7ea175204ecbe6a77105abd4743d892a6ec389bf7` |
 | 10.5 / 10.5 control | 98 + 0 | 47,012 | 596 | `179e276a47c22c0dbbaf5bceb248c9c4c267dc87b0a185af0c997295d4b2cd2c` |
-| 10.0a / 10.0 | 29 + 58 | 41,018 | 524 | `393df5c78499cb0cd3ef1eef00e912f6232a0b9b39dbabb3d3fdd4e979b4e7db` |
+| 10.0a / 10.0 | 1 + 86 | 41,018 | 524 | `393df5c78499cb0cd3ef1eef00e912f6232a0b9b39dbabb3d3fdd4e979b4e7db` |
+| 10.0a / 10.0 with 9.5b | 0 + 87 | 41,018 | 524 | `393df5c78499cb0cd3ef1eef00e912f6232a0b9b39dbabb3d3fdd4e979b4e7db` |
 
-Both profiles reproduced their own executable in two fresh stages.
+Each configuration reproduced its executable in two fresh stages.
 The 10.0a control has the same hash and uses 87 vendor members. The 10.5
 control also pulls in `mbncnt`, `mbscat`, `mbconv`, `isdbcs`, `mbtype`,
 `mbsinc`, `strncat`, `strncpy`, `intr`, `inirmsel` and `intxa386`.
-Using the source libraries drops those eleven dependencies, changing
-record pages 0 through 7. Against that control, 210 bindings appear, 281
-disappear and 300 change targets.
-The blast object's `/fpi87` requests `lib386/noemu387.lib`. Both kits
-contain the same file pinned in [build.ps1](build.ps1). Omitting it
-produced WLINK warning 1008 with an otherwise identical 10.5 executable.
-Both restored maps select `fchop` from `rtstate.lib` and 29 members from
-CLIB3R. The startup entry comes from `rtentry.lib`. No emulation library member enters this trial.
+The source libraries drop those eleven dependencies, changing record
+pages 0 through 7. With 9.5b, 215 bindings appear, 287 disappear and
+295 change targets relative to that control. With the bundled `strcat`
+the corresponding counts are 210, 282 and 299.
+The control uses the pinned `lib386/noemu387.lib` to satisfy the blast
+object's `/fpi87` request. Neither restored map selects any emulation
+member. Both use `fchop` from `rtstate.lib` and the entry from `rtentry.lib`.
 
 **Do not run this image.** [gchost.c](gchost.c) supplies provisional
 storage and 33 stand-in callbacks. With `/os`, both compilers folded all

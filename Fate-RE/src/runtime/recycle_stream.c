@@ -19,7 +19,11 @@ extern StreamLink **hold_link_slot(StreamLink **);
 extern RuntimeStream *hold_matching_stream(RuntimeStream *);
 #pragma aux hold_matching_stream = parm [ecx] value [ecx] modify exact [];
 void recycle_stream(RuntimeStream *);
+#ifdef FATE_CRT_MEMBER
+#pragma aux recycle_stream "__freefp_" modify exact [eax];
+#else
 #pragma aux recycle_stream modify exact [eax];
+#endif
 void recycle_stream(RuntimeStream *stream)
 {
     RuntimeStream *wanted = hold_stream_in_ebx(stream);
@@ -48,7 +52,11 @@ done:
 }
 
 void free_recycled_streams(void);
+#ifdef FATE_CRT_MEMBER
+#pragma aux free_recycled_streams "__purgefp_" modify exact [eax];
+#else
 #pragma aux free_recycled_streams modify exact [eax];
+#endif
 void free_recycled_streams(void)
 {
     StreamLink *link, *next, *allocation;

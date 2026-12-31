@@ -1,0 +1,27 @@
+{
+  "kind": "source_revision",
+  "method": "The startup library shares the exact build source. Compare all ordinary and marker OMF records, normalizing dependency timestamps and their checksums. All measured routine rows and inline offsets agree.",
+  "object": "dosfree.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "cf408162e0ad17ef2629dac956b954905b04f7141f6220aa68821c7f56162f0f",
+  "inventory_sha256": "a682bac1db4384709b90d83426beb6ea39e94b23e4b654163ea6adf61345f9a3",
+  "baseline_report_sha256": "69505f82c8eab07572ac0e80fd695ad4713ffe15e392283de16c5e77a2629717",
+  "updated_report_sha256": "8c6e533f8ddd521935061bc70046b99ff8a8f7d1d567d80f6da8c3ce5548df80",
+  "before_source_sha256": "8ce982c43b0f5c914e3dc26120201e7a7ae68a949a46c7ad8b38b11054fa7bbb",
+  "source_sha256": "6f6307ee75f00275c104472f20c891f1cab2c1173b5c958f715cca49b1b0081c",
+  "measured_publics": 1,
+  "measured_bytes": 94,
+  "source_headers": {
+    "src/runtime/heapreg.h": "c70232b7f13cfde61825f539737f657cc4dd5db410f225a3e848db1eb82fc0f2"
+  },
+  "prior_ordinary_sha256": "c6fddd0897590b3eae8a88db1b5f9b0dc87ef89f39ee051b3ef0fd6d60f89079",
+  "baseline_ordinary_sha256": "3981c5d50bbe7f98c96bdfc3d0eeca9a0ec2005ef4e2f417f10650506a5f731b",
+  "ordinary_object_sha256": "0d72cecf8a069f4b3aca2d888ef8f28ba8d7228e2921b22b4e8bdb4c509c07ad",
+  "baseline_ordinary_content_sha256": "e8206cd2fcfe2e7e30da50eed196122c8d5049b88df2eccbb4c7412ec65f066a",
+  "ordinary_content_sha256": "e8206cd2fcfe2e7e30da50eed196122c8d5049b88df2eccbb4c7412ec65f066a",
+  "prior_marker_sha256": "c7c723eebc6077acd6d3212ed93707ddac80d557a23ae44a984075d1473e453c",
+  "baseline_marker_sha256": "c7c723eebc6077acd6d3212ed93707ddac80d557a23ae44a984075d1473e453c",
+  "marker_object_sha256": "bcfa6796d98648bd77afcf34191360e5143d0f9e7ad2044a832d4be4b5d29992",
+  "baseline_marker_content_sha256": "e8206cd2fcfe2e7e30da50eed196122c8d5049b88df2eccbb4c7412ec65f066a",
+  "marker_content_sha256": "e8206cd2fcfe2e7e30da50eed196122c8d5049b88df2eccbb4c7412ec65f066a"
+}

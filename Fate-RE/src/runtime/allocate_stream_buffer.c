@@ -13,7 +13,12 @@ extern unsigned char flags_in_cl(unsigned char);
 extern void release_eax_for_descriptor(void);
 #pragma aux release_eax_for_descriptor = modify exact [eax];
 void detect_terminal(RuntimeStream *);
+#ifdef FATE_CRT_MEMBER
+#pragma aux detect_terminal "__chktty_" modify exact [eax];
+#else
 #pragma aux detect_terminal modify exact [eax];
+#endif
+#ifndef FATE_ALLOC_ONLY
 void detect_terminal(RuntimeStream *stream)
 {
     RuntimeStream *saved = match_stream_in_edx(stream);
@@ -30,6 +35,9 @@ void detect_terminal(RuntimeStream *stream)
         saved->flags.bytes[1] = flags_in_cl(flags) | 2;
 }
 
+#endif
+
+#ifndef FATE_TERMINAL_ONLY
 /* The register-call allocator retains the stream pointer in EDX. */
 extern void save_stream(RuntimeStream *);
 #pragma aux save_stream = parm [edx] modify exact [];
@@ -46,7 +54,11 @@ extern unsigned char flags_in_ah(unsigned char);
 extern unsigned char flags_in_ch(unsigned char);
 #pragma aux flags_in_ch = parm [ch] value [ch] modify exact [];
 unsigned char *allocate_stream_buffer(RuntimeStream *);
+#ifdef FATE_CRT_MEMBER
+#pragma aux allocate_stream_buffer "__ioalloc_" modify exact [eax];
+#else
 #pragma aux allocate_stream_buffer modify exact [eax];
+#endif
 unsigned char *allocate_stream_buffer(RuntimeStream *stream)
 {
     unsigned char *allocated;
@@ -84,3 +96,4 @@ unsigned char *allocate_stream_buffer(RuntimeStream *stream)
     current_stream()->next = allocated;
     return allocated;
 }
+#endif

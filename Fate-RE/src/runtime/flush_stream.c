@@ -1,9 +1,18 @@
 #include "rtstream.h"
 
+#ifndef FATE_TELL_ONLY
 extern void set_errno(int);
+#ifdef FATE_CRT_MEMBER
+#pragma aux set_errno "__set_errno_" modify exact [eax];
+#else
 #pragma aux set_errno modify exact [eax];
+#endif
 extern long write_stream_descriptor(int, const void *, unsigned);
+#ifdef FATE_CRT_MEMBER
+#pragma aux write_stream_descriptor "__qwrite_" modify exact [eax ebx edx];
+#else
 #pragma aux write_stream_descriptor modify exact [eax ebx edx];
+#endif
 extern long lseek(int, long, int);
 #pragma aux lseek modify exact [eax edx ebx];
 
@@ -35,7 +44,11 @@ extern unsigned char in_dl(unsigned char);
 #pragma aux in_dl = parm [dl] value [dl] modify exact [];
 
 int flush_stream(RuntimeStream *);
+#ifdef FATE_CRT_MEMBER
+#pragma aux flush_stream "__flush_" modify exact [eax];
+#else
 #pragma aux flush_stream modify exact [eax];
+#endif
 int flush_stream(RuntimeStream *stream)
 {
     long result, status;
@@ -105,6 +118,9 @@ reset:
     return result;
 }
 
+#endif
+
+#ifndef FATE_FLUSH_ONLY
 extern RuntimeStream *match_stream_in_edx(RuntimeStream *);
 #pragma aux match_stream_in_edx = parm [edx] value [edx] modify exact [];
 
@@ -131,3 +147,4 @@ long ftell(RuntimeStream *stream)
         return buffered + original;
     return original - buffered;
 }
+#endif

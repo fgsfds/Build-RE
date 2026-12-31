@@ -37,9 +37,9 @@ $graphicsTail = $Target -eq 'frontend' -and $Watcom100a -and $PSBoundParameters.
 if (($Target -eq 'render' -or $graphicsTail) -ne $PSBoundParameters.ContainsKey('Tasm')) {
     throw 'Supply -Tasm for render or optionally for frontend with -Watcom100a.'
 }
-if ($Watcom95 -and $Target -notin 'strings', 'streams' -and
+if ($Watcom95 -and $Target -notin 'strings', 'streams', 'startup' -and
         ($Target -ne 'frontend' -or -not $Watcom100a)) {
-    throw 'Use -Watcom95 for strings, streams or frontend with -Watcom100a.'
+    throw 'Use -Watcom95 for strings, streams, startup or frontend with -Watcom100a.'
 }
 if ($SosLibrary -and $Target -ne 'pcm') {
     throw 'Only the PCM comparison accepts -SosLibrary.'
@@ -995,6 +995,46 @@ if ($Target -in 'gamecore', 'startup') {
         $sources['experiments/conventional/rtproc.lst'] = 'rtproc.lst'
         $sources['experiments/conventional/rtbase.lst'] = 'rtbase.lst'
         $sources['experiments/conventional/rtlife.lst'] = 'rtlife.lst'
+        $sources['src/runtime/print_runtime_message.c'] = 'printf.c'
+        $sources['src/runtime/itoa.c'] = 'itoa.c'
+        $sources['src/runtime/ltoa.c'] = 'ltoa.c'
+        $sources['src/runtime/ascii_uppercase.c'] = 'toupper.c'
+        $sources['src/runtime/stdio_write_character.c'] = 'fputc.c'
+        $sources['src/runtime/allocate_stream_buffer.c'] = 'ioalloc.c'
+        $sources['src/runtime/flush_stream.c'] = 'flush.c'
+        $sources['src/runtime/near_malloc.c'] = 'nmalloc.c'
+        $sources['src/runtime/compare_ascii_case_n.c'] = 'strnicmp.c'
+        $sources['src/runtime/errno.c'] = 'seterrno.c'
+        $sources['src/runtime/string_length.c'] = 'strlen.c'
+        $sources['src/runtime/dos_free.c'] = 'nfree.c'
+        $sources['src/runtime/compare_ascii_case.c'] = 'stricmp.c'
+        $sources['src/runtime/dos_stream_write.c'] = 'qwrit.c'
+        $sources['src/runtime/seek_dos_descriptor.c'] = 'lseek.c'
+        $sources['src/runtime/strcpy.c'] = 'strcpy.c'
+        $sources['src/runtime/dos_errno.c'] = 'dosret.c'
+        $sources['src/runtime/allocate_stream.c'] = 'getstrm.c'
+        $sources['src/runtime/stdio_close.c'] = 'shutstrm.c'
+        $sources['src/runtime/detect_dos_device.c'] = 'isatt.c'
+        $sources['src/runtime/dos_descriptor_mode.c'] = 'iomode.c'
+        $sources['src/runtime/find_character.c'] = 'strchr.c'
+        $sources['src/runtime/memory_copy.c'] = 'memcpy.c'
+        $sources['src/runtime/close_descriptor.c'] = '_clse.c'
+        $sources['src/runtime/tell_descriptor.c'] = 'tell.c'
+        $sources['src/runtime/remove_dos_file.c'] = 'unlnk.c'
+        $sources['src/runtime/recycle_stream.c'] = 'recycle.c'
+        $sources['src/runtime/make_temporary_filename.c'] = 'tempname.c'
+        $sources['src/runtime/close_stream_resources.c'] = 'doclose.c'
+        $sources['src/runtime/rtdigits.h'] = 'rtdigits.h'
+        $sources['src/runtime/dosmode.h'] = 'dosmode.h'
+        $sources['src/runtime/heapreg.h'] = 'heapreg.h'
+        $sources['experiments/conventional/rtfile.mak'] = 'rtfile.mak'
+        $sources['experiments/conventional/rtfile.lst'] = 'rtfile.lst'
+        $sources['experiments/conventional/allocfp.c'] = 'allocfp.c'
+        $sources['experiments/conventional/fclose.c'] = 'fclose.c'
+        if ($Watcom95) {
+            $sources['src/runtime/strcat95.c'] = 'strcat.c'
+            $sources['experiments/conventional/rtcat.lst'] = 'rtcat.lst'
+        }
         $sources['experiments/conventional/rtlink.rsp'] = 'rtlink.rsp'
         $sources['experiments/conventional/rtsvc.lst'] = 'rtsvc.lst'
         $sources['src/runtime/crtentry.inc'] = 'crtentry.inc'
@@ -1356,6 +1396,8 @@ if ($isolated) {
         # Startup has a separate WASM stack module and C error storage.
         $stateRules = Get-Content -LiteralPath (Join-Path $stage 'rtstate.mak') -Raw
         $rules = $rules.Replace('!include rtstate.mak', $stateRules)
+        $fileRules = Get-Content -LiteralPath (Join-Path $stage 'rtfile.mak') -Raw
+        $rules = $rules.Replace('!include rtfile.mak', $fileRules)
     }
     $rules = $rules -replace '&\r?\n', ' '
     if ($Target -eq 'palette') {
@@ -1456,7 +1498,9 @@ if ($isolated) {
         if ($Target -eq 'startup') {
             $members += 'ksqrt', 'sprdefs', 'gchost', 'cstrt386'
             $objects += 'cstrt386.obj'
-            foreach ($archive in 'rtproc', 'rtbase', 'rtstate', 'rtlife', 'rtsvc') {
+            $runtimeArchives = @('rtproc', 'rtbase', 'rtstate', 'rtlife', 'rtsvc', 'rtfile')
+            if ($Watcom95) { $runtimeArchives += 'rtcat' }
+            foreach ($archive in $runtimeArchives) {
                 $order = @(Read-ArchiveMembers $archive)
                 $members += $order
                 $objects += @($order | ForEach-Object { "$_.obj" })
@@ -1491,6 +1535,8 @@ if ($isolated) {
                 'stk386'   { 'stk386.asm' }
                 'ini87386' { 'ini87386.asm' }
                 'cstrt386' { 'cstrt386.asm' }
+                'chktty' { 'ioalloc.c' }
+                'ftell' { 'flush.c' }
                 { $_ -in 'inirt386', 'find386', 'memalloc', 'spawn386', 'argcv386', '_8087386',
                          'seg386', 'crwd386', 'stinit', 'environ', 'error386' } { "$object.asm" }
                 { $_ -in 'grmath', 'fdfs386', 'cgautils', 'bit' -or ($graphicsTail -and $_ -in $videoUnits) } { "$object.asm" }
@@ -1680,7 +1726,7 @@ $required = switch ($Target) {
     'menus' { 'menus.exe', 'menus.map', 'menus.lib', 'hooks.lib', 'lib386/dos/emu387.lib', 'lib386/math387r.lib', 'rtstart.lib', 'rtasm.lib', 'rtentry.lib'; $objects }
     'frontend' { 'front.exe', 'front.map', 'front.lib', 'rtstart.lib', 'rtheap.lib', 'rtprint.lib'; if ($legacyLink) { 'rtgraph.lib', 'rtdos.lib' }; $objects }
     'gamecore' { 'gamecore.lib'; $objects }
-    'startup' { 'startup.exe', 'startup.map', 'control/startup.exe', 'control/startup.map', 'gamecore.lib', 'rtproc.lib', 'rtbase.lib', 'rtstate.lib', 'rtlife.lib', 'rtsvc.lib', 'rtentry.lib', 'ksqrt.obj', 'sprdefs.obj', 'gchost.obj'; $objects }
+    'startup' { 'startup.exe', 'startup.map', 'control/startup.exe', 'control/startup.map', 'gamecore.lib', 'rtproc.lib', 'rtbase.lib', 'rtstate.lib', 'rtlife.lib', 'rtsvc.lib', 'rtentry.lib', 'rtfile.lib', 'ksqrt.obj', 'sprdefs.obj', 'gchost.obj'; if ($Watcom95) { 'rtcat.lib' }; $objects }
     'movement' { 'movement.lib', 'moveunit.obj' }
     'render' { 'render.exe', 'render.map', 'render.lib', 'cacheunt.obj', 'raster.obj', 'rot100.obj', 'clipfour.obj', 'map100.obj', 'rndhost.obj', 'returns.obj', 'render.obj',
                'exitcb.obj', 'exitreg.obj', 'vidmsgs.obj', 'sectwall.obj', 'align.obj',

@@ -702,6 +702,25 @@ class CoverageRendering(unittest.TestCase):
             with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'board sequence binding'):
                 check(prior, {**update, **change})
 
+    def test_early_file_members_require_a_unique_symbol_and_both_original_objects(self):
+        root = restoration_coverage.ROOT / 'tools/data'
+        for transfer, member in [('raw-write', 'dwrite'), ('near-malloc', 'nearmal')]:
+            prior = json.loads((root / f'watcom-{transfer}-transfer.json').read_bytes())
+            update = json.loads((root / f'watcom-startup-{member}-revision.json').read_bytes())
+            row = dict(symbol=prior['symbol'], bytes=prior['bytes'], object=member + '.obj')
+            baseline = restoration_coverage.revision_baseline(prior, dict(spans=[row]))
+            restoration_coverage.check_source_revision(baseline, update)
+            for spans in ([], [row, row], [dict(row, bytes=row['bytes'] + 1)]):
+                with self.assertRaisesRegex(ValueError, 'baseline'):
+                    restoration_coverage.revision_baseline(prior, dict(spans=spans))
+            for key in ('after_sha256', 'after_marker_sha256'):
+                with self.assertRaisesRegex(ValueError, 'baseline'):
+                    restoration_coverage.revision_baseline({**prior, key: None}, dict(spans=[row]))
+            for change in (dict(object='wrong.obj'), dict(prior_marker_sha256='stale'),
+                           dict(prior_ordinary_sha256='stale')):
+                with self.assertRaisesRegex(ValueError, 'source revision'):
+                    restoration_coverage.check_source_revision(baseline, {**update, **change})
+
     def test_renderer_revision_retains_header_chain_and_both_object_contents(self):
         read = lambda name: json.loads((restoration_coverage.ROOT / 'tools/data' / name).read_bytes())
         prior = read('watcom-page-ports-transfer.json')

@@ -1,3 +1,10 @@
+#ifdef FATE_CRT_MEMBER
+#pragma aux near_heap_head "___nheapbeg";
+#pragma aux largest_prior_free_block "___LargestSizeB4MiniHeapRover";
+#pragma aux near_heap_rover "___MiniHeapRover";
+#pragma aux near_heap_clean "___nheap_clean";
+#endif
+
 /* Return near-heap allocations to the heap that owns them. */
 #include "heapreg.h"
 
@@ -30,7 +37,11 @@ extern void release_heap_block(unsigned block, HeapRegion *heap,
 #pragma aux release_heap_block "__MemFree" parm [eax] [ebx] [edx] modify exact [eax edx];
 
 void free(void *allocation);
+#ifdef FATE_CRT_MEMBER
+#pragma aux free "_nfree_" parm [eax] modify exact [eax];
+#else
 #pragma aux free parm [eax] modify exact [eax];
+#endif
 
 void free(void *allocation)
 {
@@ -64,3 +75,11 @@ void free(void *allocation)
     }
     near_heap_clean = high_byte_in_ax(0);
 }
+
+#ifdef FATE_CRT_MEMBER
+#pragma aux release_block "free_";
+void release_block(void *allocation)
+{
+    free(allocation);
+}
+#endif

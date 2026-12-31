@@ -1,5 +1,18 @@
+#ifdef FATE_CRT_MEMBER
+#pragma aux near_heap_head "___nheapbeg";
+#pragma aux largest_prior_free_block "___LargestSizeB4MiniHeapRover";
+#pragma aux near_heap_rover "___MiniHeapRover";
+#pragma aux near_heap_clean "___nheap_clean";
+#endif
+
 /* Near-heap allocation and growth retry. */
 #include "heapreg.h"
+
+#ifdef FATE_CRT_MEMBER
+HeapRegion *near_heap_head = 0;
+HeapRegion *near_heap_rover = 0;
+unsigned largest_prior_free_block = 0;
+#endif
 
 /* Empty register constraints shape the Watcom live ranges without emitting code. */
 extern unsigned rounding_input(unsigned, unsigned char);
@@ -17,12 +30,24 @@ extern unsigned result_in_b(unsigned);
 extern unsigned allocate_region(HeapRegion *, unsigned, unsigned);
 #pragma aux allocate_region "__MemAllocator" parm [ebx] [eax] [edx] value [eax] modify exact [eax es fs gs];
 extern unsigned grow_region(unsigned);
+#ifdef FATE_CRT_MEMBER
+#pragma aux grow_region "__ExpandDGROUP_" parm [eax] value [eax] modify exact [eax];
+#else
 #pragma aux grow_region "expand_dgroup_" parm [eax] value [eax] modify exact [eax];
+#endif
 extern unsigned request_region(unsigned);
+#ifdef FATE_CRT_MEMBER
+#pragma aux request_region "__nmemneed_" parm [eax] value [eax] modify exact [eax];
+#else
 #pragma aux request_region "request_more_heap_" parm [eax] value [eax] modify exact [eax];
+#endif
 
 void *near_allocate(unsigned size);
+#ifdef FATE_CRT_MEMBER
+#pragma aux near_allocate "_nmalloc_" parm [eax] value [eax] modify exact [eax];
+#else
 #pragma aux near_allocate parm [eax] value [eax] modify exact [eax];
+#endif
 void *near_allocate(unsigned size)
 {
     unsigned minimum, result, rounded;
@@ -84,3 +109,11 @@ done:
     near_heap_clean = 0;
     return (void *)result;
 }
+
+#ifdef FATE_CRT_MEMBER
+/* WCC386 folds the public and near entries into one procedure. */
+void *malloc(unsigned size)
+{
+    return near_allocate(size);
+}
+#endif

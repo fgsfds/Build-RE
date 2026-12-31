@@ -37,3 +37,10 @@ char *itoa(int value, char *out, int radix)
     utoa((unsigned int)value, out, radix);
     return start;
 }
+
+#ifdef FATE_CRT_MEMBER
+char *_itoa(int value, char *out, int radix)
+{
+    return itoa(value, out, radix);
+}
+#endif

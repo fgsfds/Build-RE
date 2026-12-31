@@ -150,6 +150,7 @@ rtproc.lib : cenvarg.obj spl.obj splp.obj spve.obj spvp.obj spvpe.obj &
     $(AR) $@ /n /b @rtproc.lst
 
 !include rtstate.mak
+!include rtfile.mak
 
 # Preserve private entries and packed FILE offsets in the CRT members.
 LIFEFLAGS = $(STRINGFLAGS) /zp1 /dFATE_CRT_MEMBER
@@ -187,9 +188,10 @@ rtsvc.lib : chk8087.obj initargv.obj setenvp.obj fprtf.obj noefgfmt.obj xmsg.obj
     $(AR) $@ /n /b @rtsvc.lst
 
 startup.exe : gamecore.lib ksqrt.obj sprdefs.obj gchost.obj rtproc.lib rtbase.lib &
-              rtstate.lib rtlife.lib rtsvc.lib rtentry.lib startup.rsp rtlink.rsp
+              rtstate.lib rtlife.lib rtsvc.lib rtentry.lib rtfile.lib $(CATDEP) &
+              startup.rsp rtlink.rsp
     $(LD) @startup.rsp name control\startup.exe option map=control\startup.map
-    $(LD) @startup.rsp name startup.exe option map=startup.map @rtlink.rsp
+    $(LD) @startup.rsp name startup.exe option map=startup.map @rtlink.rsp $(CATCRT)
 
 !else
 startup.exe : .SYMBOLIC

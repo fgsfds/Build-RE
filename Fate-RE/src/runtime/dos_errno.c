@@ -1,12 +1,28 @@
+#ifdef FATE_CRT_MEMBER
+#pragma aux dos_major_version "__osmajor";
+#endif
+
 /* Keep the two DOS status entry points adjacent with separate returns. */
 extern unsigned status_return(unsigned);
 #pragma aux status_return = "" parm [eax] value [eax] modify exact [];
 int set_dos_errno(unsigned);
+#ifdef FATE_CRT_MEMBER
+#pragma aux set_dos_errno "__set_errno_dos_" modify exact [eax];
+#else
 #pragma aux set_dos_errno modify exact [eax];
+#endif
 int translate_exec_result(unsigned status, int failed);
+#ifdef FATE_CRT_MEMBER
+#pragma aux translate_exec_result "_dosretax_" modify exact [eax];
+#else
 #pragma aux translate_exec_result modify exact [eax];
+#endif
 int dosret0(unsigned status, int failed);
+#ifdef FATE_CRT_MEMBER
+#pragma aux dosret0 "_dosret0_" modify exact [eax];
+#else
 #pragma aux dosret0 modify exact [eax];
+#endif
 int dosret0(unsigned status, int failed)
 {
     if (failed)
@@ -23,11 +39,26 @@ extern unsigned char dos_major_version;
 #pragma pack(push, 1)
 typedef struct { long value; } ErrorTableEntry;
 #pragma pack(pop)
+#ifdef FATE_CRT_MEMBER
+static signed char xlat[] = {
+    0, 9, 1, 1, 11, 6, 4, 5, 5, 5, 2, 3, -1, -1, 7, 8, 6, 8, 1, -1
+};
+#define dos_errno_values xlat
+#else
 extern signed char dos_errno_values[];
+#endif
 extern void set_runtime_error(unsigned);
+#ifdef FATE_CRT_MEMBER
+#pragma aux set_runtime_error "__set_doserrno_" modify exact [eax];
+#else
 #pragma aux set_runtime_error modify exact [eax];
+#endif
 extern void set_errno(int);
+#ifdef FATE_CRT_MEMBER
+#pragma aux set_errno "__set_errno_" modify exact [eax];
+#else
 #pragma aux set_errno modify exact [eax];
+#endif
 /* Keep the full DOS status in EDX across the runtime error call. */
 extern void keep_status_in_edx(unsigned);
 extern unsigned retained_status(void);
@@ -42,7 +73,11 @@ extern unsigned zero_in_eax(unsigned);
 extern unsigned zero_in_edx(unsigned);
 #pragma aux zero_in_edx = parm [edx] value [edx] modify exact [];
 int set_dos_errno(unsigned);
+#ifdef FATE_CRT_MEMBER
+#pragma aux set_dos_errno "__set_errno_dos_" modify exact [eax];
+#else
 #pragma aux set_dos_errno modify exact [eax];
+#endif
 int set_dos_errno(unsigned status)
 {
     union { unsigned value; unsigned char bytes[4]; } clean, entry;

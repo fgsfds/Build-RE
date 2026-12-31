@@ -10,6 +10,7 @@ from check_library import CLIB105, LEGACY, batch_scopes, compare_archive
 import check_runtime_base
 import check_runtime_entry
 import check_runtime_life
+import check_runtime_files
 import check_runtime_process
 import check_runtime_services
 import check_runtime_state
@@ -24,10 +25,13 @@ UNITS = ('startgrp', 'levrest', 'levsave', 'proxupd', 'sprseq', 'plyrdist', 'sta
 SIGNATURE = '6221f30f85678d7f32e6b8a2abf73e6384660291be7d1afc4f7138265cce8c5b'
 DATA_SIGNATURE = '1e6c12ed391a6ce8932ccbcb1cabdd2d403418fe0e614e23a1b38cfd9e5db850'
 START, SIZE, ABSOLUTE = 0x10010, 4497, 274
-# Pinned CLIB3R -> linked image, native LE records and selected runtime members.
+# The 9.5b compiler supplies the final string member. Without it, the
+# linker takes strcat from the selected CLIB3R. Only the 10.5 image changes.
 IMAGES = {
-    CLIB105: ('5542f4f640467b80fdcb0ffb56c4352fe078f52cb46575469479f82b02aa7282', 525, 29, 0xb0),
-    LEGACY: ('393df5c78499cb0cd3ef1eef00e912f6232a0b9b39dbabb3d3fdd4e979b4e7db', 524, 29, 0xb0),
+    (CLIB105, False): '4ef92704a5499c33699ee330c187de68f93261618ad40cd36c559718e6b9035f',
+    (CLIB105, True): '3ccb7928b758e83a55bfd7c7ea175204ecbe6a77105abd4743d892a6ec389bf7',
+    (LEGACY, False): '393df5c78499cb0cd3ef1eef00e912f6232a0b9b39dbabb3d3fdd4e979b4e7db',
+    (LEGACY, True): '393df5c78499cb0cd3ef1eef00e912f6232a0b9b39dbabb3d3fdd4e979b4e7db',
 }
 
 
@@ -110,15 +114,16 @@ def check_startup(stage, rekit, layouts, demo_layout, comparison, reference, dem
     link_map = stage / 'startup.map'
     clib = stage / 'lib386/dos/clib3r.lib'
     library = sha256(clib.read_bytes()).hexdigest()
-    require(library in IMAGES, 'Unknown startup runtime')
-    digest, records, count, template_offset = IMAGES[library]
+    cat = (stage / 'rtcat.lib').is_file()
+    require((library, cat) in IMAGES, 'Unknown startup runtime')
+    digest = IMAGES[library, cat]
+    records, template_offset = 524, 0xb0
     le = report(rekit, 'le-summary', image)
     require(le['sha256'] == digest and not le['issues'] and
             le['records'] == le['unique_sites'] == records, 'Changed DOS/4G executable or LE records')
     runtime = [(lib, member) for lib, member in check_runtime_process.providers(link_map)
                if lib not in check_runtime_process.SOURCE_LIBRARIES]
-    require(len(runtime) == count and ('clib3r', 'cstrt386') not in runtime and
-            all(lib == 'clib3r' for lib, member in runtime),
+    require(runtime == ([] if cat else [('clib3r', 'strcat')]),
             'Unexpected CRT or math providers')
     result = report(rekit, 'omf-candidates', image, stage / 'gamecore.lib', stage / 'ksqrt.obj',
                     stage / 'gchost.obj', '--segment', '_TEXT', '--require-all-members',
@@ -149,7 +154,8 @@ def check_startup(stage, rekit, layouts, demo_layout, comparison, reference, dem
         pos, = match['placements']
         require(pos['wlink']['supported'] and (pos['address'], match['segment']['size']) == (start, size),
                 'Unexpected Build or link-only support placement')
-    return dict(sha256=digest, records=records, runtime_members=count, aliases=len(aliases),
+    return dict(sha256=digest, records=records, runtime_members=len(runtime), aliases=len(aliases),
+                files=check_runtime_files.verify(stage, rekit, demo, digest, crt),
                 prefix=check_trap(rekit, stage / 'rtentry.lib', image, demo, link_map),
                 entry=check_runtime_entry.verify(stage, rekit, demo, library, digest, trial='startup'),
                 services=check_runtime_services.verify(stage, rekit, demo, controls, library, digest, crt),
@@ -218,6 +224,11 @@ if __name__ == '__main__':
             units += ('ksqrt', 'sprdefs', 'gchost') + tuple(x[0] for x in check_runtime_process.MEMBERS)
             units += check_runtime_base.NAMES + check_runtime_state.NAMES + check_runtime_life.NAMES
             units += check_runtime_services.OBJECTS + ('cstrt386',)
+            units += check_runtime_files.NAMES
+            summary['files_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtfile.lib')
+            if (args.stage / 'rtcat.lib').is_file():
+                units += ('strcat',)
+                summary['cat_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtcat.lib')
             summary['entry_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtentry.lib')
             summary['service_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtsvc.lib')
             summary['life_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtlife.lib')

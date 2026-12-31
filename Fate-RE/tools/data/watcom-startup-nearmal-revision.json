@@ -1,0 +1,27 @@
+{
+  "kind": "source_revision",
+  "method": "The startup library shares the exact build source. Compare all ordinary and marker OMF records, normalizing dependency timestamps and their checksums. All measured routine rows and inline offsets agree.",
+  "object": "nearmal.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "cf408162e0ad17ef2629dac956b954905b04f7141f6220aa68821c7f56162f0f",
+  "inventory_sha256": "a682bac1db4384709b90d83426beb6ea39e94b23e4b654163ea6adf61345f9a3",
+  "baseline_report_sha256": "69505f82c8eab07572ac0e80fd695ad4713ffe15e392283de16c5e77a2629717",
+  "updated_report_sha256": "8c6e533f8ddd521935061bc70046b99ff8a8f7d1d567d80f6da8c3ce5548df80",
+  "before_source_sha256": "c5b1e7217492a8719819ec25a3aa3a794583436344e793816d954d373ac983f7",
+  "source_sha256": "8c31317d4d0695394a9877356ad75c0aa9e2ae008e270ec9ef2a3befb681758e",
+  "measured_publics": 1,
+  "measured_bytes": 227,
+  "source_headers": {
+    "src/runtime/heapreg.h": "c70232b7f13cfde61825f539737f657cc4dd5db410f225a3e848db1eb82fc0f2"
+  },
+  "prior_ordinary_sha256": "0a25462a01262b11ae67c014eab7fc643ea46620406875dde0ed504c7181406b",
+  "baseline_ordinary_sha256": "d420bc43313eabc14a596864be4952076c6d7490939963036119ad81edaba2ba",
+  "ordinary_object_sha256": "93139f79a6f0d079c3185585ede82ec1d446d0699fc951705aeec15bc6547b7a",
+  "baseline_ordinary_content_sha256": "82f7377a9aea9a6d6e8949ed275febbfcc21e98e156c4be6909c63f90813bc53",
+  "ordinary_content_sha256": "82f7377a9aea9a6d6e8949ed275febbfcc21e98e156c4be6909c63f90813bc53",
+  "prior_marker_sha256": "d3bb0241adc9a41670e703d23d0562d4ca273cd354a39491394a9df16f4f4193",
+  "baseline_marker_sha256": "d3bb0241adc9a41670e703d23d0562d4ca273cd354a39491394a9df16f4f4193",
+  "marker_object_sha256": "3fe5363411c2b1197a731fb22a1a25f92dfd06621a5169410006220f9de311e6",
+  "baseline_marker_content_sha256": "82f7377a9aea9a6d6e8949ed275febbfcc21e98e156c4be6909c63f90813bc53",
+  "marker_content_sha256": "82f7377a9aea9a6d6e8949ed275febbfcc21e98e156c4be6909c63f90813bc53"
+}

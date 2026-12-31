@@ -1,13 +1,21 @@
 #include "rtstream.h"
 
 extern int flush_stream(RuntimeStream *);
+#ifdef FATE_CRT_MEMBER
+#pragma aux flush_stream "__flush_" modify exact [eax];
+#else
 #pragma aux flush_stream modify exact [eax];
+#endif
 extern long ftell(RuntimeStream *);
 #pragma aux ftell modify exact [eax];
 extern long lseek(int, long, int);
 #pragma aux lseek modify exact [eax edx ebx];
 extern int close_descriptor(int);
+#ifdef FATE_CRT_MEMBER
+#pragma aux close_descriptor "__close_" modify exact [eax];
+#else
 #pragma aux close_descriptor modify exact [eax];
+#endif
 extern void free(void *);
 #pragma aux free modify exact [eax];
 extern void __MkTmpFile(char *, unsigned);

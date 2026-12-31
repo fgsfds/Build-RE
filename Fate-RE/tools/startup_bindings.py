@@ -41,6 +41,35 @@ def check_storage(data, records, hooks, block, message, entry):
             'Wrong exit hook or extra startup DATA relocation')
 
 
+def check_file_storage(data, records, positions, demo):
+    """Check the initialized pointer as well as the memory its users address."""
+    heap, errors, modes, streams = ((0x141b8, 0x16a9c, 0x16ab4, 0x14254) if demo else
+                                    (0x1344, 0x13a4, 0x13bc, 0x10d8))
+    expected = {
+        '___nheapbeg': heap, '___MiniHeapRover': heap + 4, '___LargestSizeB4MiniHeapRover': heap + 8,
+        '_xlat': errors, '___NFiles': modes, '__iomode': modes + 84, '___iob': streams,
+    }
+    seen = set()
+    for name, pos in positions.items():
+        for field in pos['bindings']:
+            symbol = field['target'].get('external')
+            if symbol in expected:
+                require(field['object'] == 2 and field['inferred_base'] == expected[symbol],
+                        f'Wrong {name} DATA reference to {symbol}')
+                seen.add(symbol)
+    require(seen == set(expected), 'Missing stream, heap, error or mode reference')
+    table = pack('<20b', 0, 9, 1, 1, 11, 6, 4, 5, 5, 5, 2, 3, -1, -1, 7, 8, 6, 8, 1, -1)
+    modes_data = pack('<22I', 20, 1, 2, 2, 3, 2, *([0] * 15), modes + 4)
+    regions = ((heap, bytes(12)), (errors, table), (modes, modes_data))
+    for offset, content in regions:
+        require(data[offset:offset + len(content)] == content, f'Wrong CRT storage at {offset:#x}')
+    fields = [r for r in records if r['object'] == 2 and any(
+        offset - r['width'] < r['object_offset'] < offset + len(content) for offset, content in regions)]
+    require(len(fields) == 1 and fields[0]['object_offset'] == modes + 84 and
+            fields[0]['width'] == 4 and fields[0]['kind'] == 'LE:7' and fields[0]['addend'] == 0 and
+            fields[0]['target'] == dict(object=2, offset=modes + 4), 'Wrong initial descriptor mode pointer')
+
+
 def check_data(data, records, positions, demo):
     hooks, block, message, iob = ((0x141ac, 0x173e0, 0x1ec0, 0x14254) if demo else
                                   (0x1338, 0x1358, 0x78, 0x10d8))
@@ -95,9 +124,11 @@ INTERLEAVED = {
     ('grownear', '10.0a'): (55, (1125, 1116, 1100, 1084, 1060, 1393, 1363, 1354, 1345,
                                  173, 70, 36, 23, 17, 4, 459, 421, 691, 594, 588, 572, 553, 536,
                                  862, 842, 829, 720, 701, 1044, 1022, 1013, 1004, 1177)),
-    ('grownear', '10.5'): (57, (1022, 1044, 1060, 1084, 1100, 1116, 1125, 1177, 1345,
-                                1354, 1363, 1393, 4, 17, 23, 36, 70, 173, 421, 459, 536,
-                                553, 572, 588, 594, 691, 701, 720, 829, 842, 862, 1004, 1013)),
+    # Restoring the file and heap archive puts the first three fields
+    # at the end of this page's order under both 10.5 startup links.
+    ('grownear', '10.5'): (55, (1084, 1100, 1116, 1125, 1177, 1345, 1354, 1363, 1393,
+                                4, 17, 23, 36, 70, 173, 421, 459, 536, 553, 572, 588,
+                                594, 691, 701, 720, 829, 842, 862, 1004, 1013, 1022, 1044, 1060)),
 }
 
 

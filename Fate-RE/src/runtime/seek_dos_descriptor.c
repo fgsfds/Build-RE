@@ -1,5 +1,9 @@
 extern long set_dos_errno(unsigned);
+#ifdef FATE_CRT_MEMBER
+#pragma aux set_dos_errno "__set_errno_dos_" modify exact [eax];
+#else
 #pragma aux set_dos_errno modify exact [eax];
+#endif
 extern int handle_in_ecx(int);
 #pragma aux handle_in_ecx = parm [ecx] value [ecx] modify exact [];
 extern int handle_in_ebx(int);
@@ -41,3 +45,10 @@ long lseek(int handle, long offset, int origin)
     }
     return position;
 }
+
+#ifdef FATE_CRT_MEMBER
+long _lseek(int handle, long offset, int origin)
+{
+    return lseek(handle, offset, origin);
+}
+#endif

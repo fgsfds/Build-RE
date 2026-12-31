@@ -49,3 +49,10 @@ char *ltoa(long value, char *out, int radix)
     ultoa((unsigned long)value, out, radix);
     return start;
 }
+
+#ifdef FATE_CRT_MEMBER
+char *_ltoa(long value, char *out, int radix)
+{
+    return ltoa(value, out, radix);
+}
+#endif

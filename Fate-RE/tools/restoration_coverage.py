@@ -82,6 +82,18 @@ def check_header_revision(prior, update):
         raise ValueError('Invalid shared header revision')
 
 
+def revision_baseline(prior, inventory):
+    """Bind an early symbol-only transfer to its unique measured object."""
+    if 'object' in prior or (prior.get('ordinary_object_sha256') and prior.get('marker_object_sha256')):
+        return prior
+    matches = [row['object'] for row in inventory['spans']
+               if row['symbol'] == prior.get('symbol') and row['bytes'] == prior.get('bytes')]
+    if len(matches) != 1 or not prior.get('after_sha256') or not prior.get('after_marker_sha256'):
+        raise ValueError('Incomplete source revision baseline')
+    return dict(prior, object=matches[0], ordinary_object_sha256=prior['after_sha256'],
+                marker_object_sha256=prior['after_marker_sha256'])
+
+
 def check_source_revision(prior, update):
     """Keep inline counts fixed when a source also joins a conventional module."""
     if (update.get('target_sha256') != TARGET_SHA256
@@ -708,7 +720,10 @@ def read_attribution_audit():
             source = entry['source']
             if not source_transfers.get(source):
                 raise ValueError('Missing baseline for measured revision')
-            revisions[transfer['kind']](source_transfers[source][-1], transfer)
+            prior = source_transfers[source][-1]
+            if transfer['kind'] == 'source_revision':
+                prior = revision_baseline(prior, inventory)
+            revisions[transfer['kind']](prior, transfer)
             source_transfers[source].append(transfer)
             source_heads[source] = transfer['source_sha256']
             header_heads[source] = transfer.get('source_headers', {})

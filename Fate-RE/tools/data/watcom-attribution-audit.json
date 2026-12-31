@@ -1,7 +1,7 @@
 {
   "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
-  "build_inventory_sha256": "d71ee02f0c52fa30f07b9ffe933c97c3b599d588e6f928b42c5f088cde3d0dbc",
-  "report_sha256": "46cdeae77e133212fa55844ec25a37161995fcd56f6a691fa8df27b3f16c11cf",
+  "build_inventory_sha256": "a682bac1db4384709b90d83426beb6ea39e94b23e4b654163ea6adf61345f9a3",
+  "report_sha256": "8c6e533f8ddd521935061bc70046b99ff8a8f7d1d567d80f6da8c3ce5548df80",
   "method": "Fresh Watcom 10.5 marker comparison with distinct-end retry, checked segment overrides and packed banked switch. Counts use verified placements only. Older transfer records document individual changes.",
   "code_bytes": 414639,
   "compiler_instructions": 378403,
@@ -1115,6 +1115,41 @@
       "source": "src/fate/restore_board_actor_sprites.c",
       "evidence": "tools/data/watcom-board-sequence-header-revision.json",
       "sha256": "600e219fd0cba7fd876cafb519e2b908e7af8608ee48d366a873d91fd5be2dc2"
+    },
+    {
+      "source": "src/runtime/dos_stream_write.c",
+      "evidence": "tools/data/watcom-startup-dwrite-revision.json",
+      "sha256": "d9f47c387706736ece5f3a3d71fe845bd1441b9cdf9eff2ade9ad0c5bd822839"
+    },
+    {
+      "source": "src/runtime/near_malloc.c",
+      "evidence": "tools/data/watcom-startup-nearmal-revision.json",
+      "sha256": "e2053953926cd7fa501ed65c6fd75eb59217f304564060272b60148e927aa977"
+    },
+    {
+      "source": "src/runtime/dos_free.c",
+      "evidence": "tools/data/watcom-startup-dosfree-revision.json",
+      "sha256": "0f6d4d2bd7d4679614c17a8a30669494ebf6307b09c10763616028890f90aba1"
+    },
+    {
+      "source": "src/runtime/seek_dos_descriptor.c",
+      "evidence": "tools/data/watcom-startup-rtlseek-revision.json",
+      "sha256": "8a7a1cd5e6d1dcd3780cefad956bd444c92e1f5156f641cad02055bfa1396986"
+    },
+    {
+      "source": "src/runtime/close_descriptor.c",
+      "evidence": "tools/data/watcom-startup-cldesc-revision.json",
+      "sha256": "090f9b35e9dba15feb342eb4507cca373d815d326d9e9b53d7f59a0af3eb6740"
+    },
+    {
+      "source": "src/runtime/remove_dos_file.c",
+      "evidence": "tools/data/watcom-startup-dosunlnk-revision.json",
+      "sha256": "b1779a97693106c70babe1726ddccef384685a1c858f09d4f5659abe28ad028d"
+    },
+    {
+      "source": "src/runtime/stdio_write_character.c",
+      "evidence": "tools/data/watcom-startup-rtfputc-revision.json",
+      "sha256": "cbcc29a751c069a67a8c879c0a89198a283123a26f2099a9b79b926e55b949bf"
     }
   ],
   "standalone_transfers": [

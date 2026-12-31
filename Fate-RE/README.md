@@ -165,7 +165,11 @@ for boards 3 and 4 are excluded.
 The player trial links vertical movement and pose, interaction and weapon
 input. Its three bodies cover 3,014 consecutive demo bytes and 224 sites.
 The tally excludes the private stack frames, test bridge and callbacks.
-The startup link uses 58 source-built runtime members. The 27 in the state
+The startup link builds 86 of 87 runtime members from source. Adding
+WCC386 9.5b for `strcat` builds all 87 and lets WLINK disable default
+libraries. Both versions reproduce the 10.0a control. The file and
+string archives reuse 2,706 bytes counted by the smaller trials.
+This link still uses 33 temporary game callbacks. The 27 members in the state
 library supply 474 CODE bytes. The other trials already cover 436 of them.
 The entry, exit, DOS EXEC and file startup members add 551 CODE bytes
 and 39 absolute fields. Three exit hooks initially share a single return.
