@@ -325,6 +325,19 @@ release independently.
   offsets in Enhanced Duke's `PLAYER.C` (SHA-256
   `fb81176351f0dea1cf6c572908c55cd04e86c155593117a4da4ef0d47e391706`).
   The player routines reference each array separately.
+- [player.c](../src/game/player.c) adapts the same GPL-2.0-or-later
+  `PLAYER.C` for the 1,014-byte EPB player record. The panel and two
+  tile searches come from EPB. Retail includes shield damage and
+  `quickkill`. In the update, `display_panel` runs through eight bytes
+  of alignment into the return at `setpal`. Both releases copy the
+  four aim priorities from the existing short table. Build's
+  [absolute value](../src/game/actabs.h),
+  [variable shift](../src/game/actshift.h) and
+  [scale](../src/game/actscale.h) total 32 inline bytes per release.
+  The variable shift is shared with the map, and scale with the HUD.
+  The [NASM control](../src/game_player_command.asm) spells out the
+  two `movsd` instructions and the indexed `movsx` reads that were
+  previously counted as data. Alignment remains outside the C count.
 - [matchio.c](../src/game/matchio.c) comes from EPB's own file routines,
   their call sites and the file names in object 3. Each `game.dat` roster
   has eight 71-byte records. Both versions write 20 bytes to `return.dat`

@@ -1,18 +1,58 @@
-; Version-specific setup routines.
-bits 32
-org START_ADDRESS
-
+; Beginning of game_player_command, included at display_panel.
+; The update falls through alignment into setpal's shared return.
+    push ebx
+    push ecx
+    mov ebx, dword [LINK_ADDRESS_74]
+    add eax, 0x14
+    add edx, 0xa
+    test ebx, ebx
+    je short loc_177f
+    push -2
+    push 0
+    mov ebx, 0x28b
+    xor ecx, ecx
+    jmp short loc_1789
+loc_177f:
+    push -2
+    push ebx
+    xor ecx, ecx
+    mov ebx, 0x28c
+loc_1789:
+    call LINK_ADDRESS_75
+    mov eax, dword [LINK_ADDRESS_76]
+    mov ecx, dword [LINK_ADDRESS_77]
+    xor edx, edx
+    div ecx
+    test edx, edx
+    jne short loc_17bc
+    cmp dword [LINK_ADDRESS_74], 0
+    je short loc_17b2
+    mov dword [LINK_ADDRESS_74], edx
+    jmp short loc_17bc
+loc_17b2:
+    mov dword [LINK_ADDRESS_74], 1
+loc_17bc:
+    mov eax, dword [LINK_ADDRESS_76]
+    inc eax
+    mov dword [LINK_ADDRESS_76], eax
+    cmp eax, 0x7d00
+    jb short loc_17d6
+    xor ebx, ebx
+    mov dword [LINK_ADDRESS_76], ebx
+loc_17d6:
+    pop ecx
+    pop ebx
 %if GAME_UPDATE
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xd2    ; mov edx, edx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8b, 0xd2    ; alignment: mov edx, edx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
+    db 0x8d, 0x40, 0x00    ; alignment: lea eax, [eax]
 %else
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    nop
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x90    ; alignment: nop
     push ebx
     push edx
     cmp byte [eax + 0x3d0], 0
@@ -51,8 +91,8 @@ loc_0095:
     pop edx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment: lea edx, [edx]
     push ebx
     push ecx
     push edx
@@ -108,8 +148,8 @@ loc_0167:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
     push ebx
     push ecx
     push edx
@@ -138,6 +178,6 @@ loc_01ec:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xd2    ; mov edx, edx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8b, 0xd2    ; alignment: mov edx, edx
 %endif

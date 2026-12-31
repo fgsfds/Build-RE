@@ -15,6 +15,7 @@
  */
 
 #include "hudabi.h"
+#include "actscale.h"
 
 /* This view covers slots through 19, the highest used here.
  * The subweapon selector is a signed word in both releases. */
@@ -32,11 +33,7 @@ typedef struct {
 typedef char CheckPlayerSize[sizeof(AmmoPlayer) == 1014 ? 1 : -1];
 extern long max_ammo[];
 
-/* Build scale uses a signed 64-bit intermediate in EDX:EAX.
- * The four calls scale edges from the 320 by 200 coordinate space. */
-extern long scale(long, long, long);
-#pragma aux scale = "imul edx" "idiv ecx" parm nomemory [eax] [edx] [ecx] modify exact [eax edx];
-
+/* Scale the four edges from the 320 by 200 coordinate space. */
 #define PATCH_PANEL(x1, y1, x2, y2) \
     draw_hud_sprite(0, 166L << 16, 65536, 0, 2462, 4, 0, 218, \
                     scale(x1, xdim, 320), scale(y1, ydim, 200), \

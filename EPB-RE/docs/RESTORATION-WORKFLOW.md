@@ -112,13 +112,14 @@ For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame player playeru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_weapons.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_teams.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_flags.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_frame.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_player.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_overhead.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_transport.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_combat.py --dependencies work/analysis-deps --build work/actprobe
@@ -181,6 +182,16 @@ portals, connected walls, sprite offsets, co-op icons and the change
 to the excluded sprite index after drawing a laser. The
 [boundary test](../tools/tests/test_overhead.py) rejoins the 6,104-byte
 block and checks the callers, 138 loader records and 39 Build helper sites.
+
+The [player check](../tools/check_player.py) follows the frame through
+the panel to the tile renderer and exercises the actual sprite classifier.
+It checks palette and shield rules, ray outputs, the order of random
+calls, target priority, line of sight and signed distance truncation in
+the update's two 4,096-slot scans. The [boundary test](../tools/tests/test_player.py)
+reassembles both original spans and checks the callers and six Build
+sites. Neither image has a direct call or LE pointer to `tracers`.
+The synthetic check invokes it explicitly, including its 12-byte stack
+cleanup. Its use during gameplay remains unconfirmed.
 
 The [transporter check](../tools/check_transport.py) covers player and
 projectile transfers, multiplayer frag credit, jetpack controls, water

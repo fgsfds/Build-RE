@@ -8,13 +8,9 @@
 
 #include "actabs.h"
 #include "actmul.h"
+#include "actshift.h"
 
-/* Variable-shift multiply and the combined 64-bit dot product.
- * The latter keeps both low halves until after the addition. */
-extern int mulscale();
-#pragma aux mulscale = "imul edx" "shrd eax, edx, cl" \
-    parm nomemory [eax] [edx] [ecx] modify exact [eax edx];
-
+/* Keep both low halves until after the addition. */
 extern int dmulscale16();
 #pragma aux dmulscale16 = "imul edx" "mov ebx, eax" "mov eax, esi" "mov esi, edx" \
     "imul edi" "add eax, ebx" "adc edx, esi" "shrd eax, edx, 16" \

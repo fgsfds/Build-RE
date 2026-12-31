@@ -9,7 +9,8 @@ struct Player {
     unsigned char before_loogcnt[524];
     long loogcnt;
     long posx, posy, posz;
-    unsigned char before_oposx[24];
+    long horiz;
+    unsigned char before_oposx[20];
     long oposx, oposy, oposz;
     unsigned char before_posxv[8];
     long posxv, posyv, poszv;
@@ -24,7 +25,8 @@ struct Player {
     unsigned char before_cursectnum[2];
     short cursectnum;
     short look_ang;
-    unsigned char before_ammo[4];
+    short last_extra;
+    unsigned char before_ammo[2];
     /* Slots through 19 are also read by draw_weapon_amounts. The upper
      * slots overlap existing fields in these packed images. Watcom's
      * anonymous unions expose both layouts without indexing past either
@@ -38,7 +40,8 @@ struct Player {
     };
     unsigned char before_curr_weapon[68];
     short curr_weapon, last_weapon;
-    unsigned char before_wantweaponfire[4];
+    unsigned char before_horizoff[2];
+    short horizoff;
     short wantweaponfire, holoduke_amount;
     short newowner;
     unsigned char before_jumping_counter[4];
@@ -58,12 +61,15 @@ struct Player {
     short random_club_frame;
     unsigned char before_dummyplayersprite[6];
     short dummyplayersprite;
-    unsigned char before_heat_amount[4];
+    short extra_extra8;
+    unsigned char before_heat_amount[2];
     short heat_amount;
     short actorsqu;
-    unsigned char before_scuba[46];
+    unsigned char before_rotscrnang[40];
+    short rotscrnang;
+    unsigned char before_scuba[4];
     short scuba_amount, jetpack_amount, steroids_amount;
-    unsigned char before_holoduke_on[2];
+    short shield_amount;
     short holoduke_on;
     unsigned char before_weapon_pos[2];
     short weapon_pos, frag_ps, transporter_hold;
@@ -79,7 +85,8 @@ struct Player {
     unsigned char inven_icon;
     unsigned char before_jetpack_on[1];
     unsigned char jetpack_on;
-    unsigned char before_holster[5];
+    unsigned char before_heat_on[4];
+    unsigned char heat_on;
     unsigned char holster_weapon;
     unsigned char before_gotweapon[1];
     /* Slot 19 aliases byte 1 of palette. The update writes that byte
@@ -93,7 +100,8 @@ struct Player {
     };
     unsigned char after_palette[7];
     unsigned char pals[3];
-    unsigned char after_pals[3];
+    unsigned char after_pals[2];
+    unsigned char return_to_center;
 };
 #pragma pack(pop)
 typedef char player_size[sizeof(struct Player) == 1014 ? 1 : -1];

@@ -45,12 +45,13 @@ class OverheadTests(unittest.TestCase):
                 symbols = place['bindings']
                 body, *tail = [s for s in layout[target] if s['source'] == source]
                 self.assertEqual((body['address'], body['size']), (start, 4324))
-                self.assertEqual([p['size'] for p in tail], [12, 1497, 151, 120])
+                self.assertEqual([p['size'] for p in tail], [12, 1497, 151])
                 end = start + 4324
                 for part in tail:
                     self.assertEqual(part['address'], end)
                     end += part['size']
-                self.assertEqual(end, start + 6104)
+                self.assertEqual(end, start + 5984)
+                players, = [s for s in layout[target] if s['address'] == end]
                 self.assertEqual(place['instruction_ranges'], [[0, 310], [320, 4004]])
                 self.assertEqual(symbols['palto_'], [1, start - 0x10000])
                 self.assertEqual(symbols['drawoverheadmap_'], [1, start + 320 - 0x10000])
@@ -59,6 +60,7 @@ class OverheadTests(unittest.TestCase):
                 original = dict(body['bindings'])
                 del original['PART']
                 self.assertEqual(build_epb.assemble(nasm, scratch, source, original), full)
+                full += assemble(players)[:120]
                 self.assertEqual(sha256(full).hexdigest(), block_hash)
                 self.assertEqual((code[309], code[-1]), (0xc3, 0xc3))
                 self.assertEqual(len(body['relocations']), 99)
@@ -66,6 +68,8 @@ class OverheadTests(unittest.TestCase):
                 for part in tail:
                     records.extend([part['address'] - start + offset, *fields]
                                    for offset, *fields in part['relocations'])
+                records.extend([5984 + offset, *fields]
+                               for offset, *fields in players['relocations'] if offset < 120)
                 self.assertEqual(len(records), 138)
                 serial = json.dumps([start, 6104, records], separators=(',', ':'))
                 self.assertEqual(sha256(serial.encode('ascii')).hexdigest(), sites_hash)
@@ -81,7 +85,7 @@ class OverheadTests(unittest.TestCase):
                 kept = retained_counts(place, {'authored_inline_assembly': 501})
                 self.assertEqual(kept, {
                     'src/game/mapmath.h:limitrate': 14, 'src/game/actmul.h:mulscale16': 60,
-                    'src/game/mapmath.h:dmulscale16': 396, 'src/game/mapmath.h:mulscale': 25,
+                    'src/game/mapmath.h:dmulscale16': 396, 'src/game/actshift.h:mulscale': 25,
                     'src/game/actabs.h:klabs': 6,
                 })
                 self.assertEqual(instruction_count(place, 4324) - sum(kept.values()), 3813)

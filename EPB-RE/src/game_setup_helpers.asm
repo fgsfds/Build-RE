@@ -1,6 +1,6 @@
 ; Palette fade, overhead map, animation and game helpers.
 ; PART selects the palette and map (1), alignment (2), animation driver (3),
-; player tables (4) or the start of the panel routine (5).
+; or player tables (4).
 bits 32
 org START_ADDRESS
 
@@ -1758,49 +1758,4 @@ access_y:
     dw 0, -8, -16, -32, -64, -84, -108, -108, -108, -108, -108
     dw -108, -108, -108, -108, -108, -96, -72, -64, -32, -16
     db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
-%endif
-%if PART == 0 || PART == 5
-    ; The return remains in the following game_setup_variant section.
-    push ebx
-    push ecx
-    mov ebx, dword [LINK_ADDRESS_74]
-    add eax, 0x14
-    add edx, 0xa
-    test ebx, ebx
-    je short loc_177f
-    push -2
-    push 0
-    mov ebx, 0x28b
-    xor ecx, ecx
-    jmp short loc_1789
-loc_177f:
-    push -2
-    push ebx
-    xor ecx, ecx
-    mov ebx, 0x28c
-loc_1789:
-    call LINK_ADDRESS_75
-    mov eax, dword [LINK_ADDRESS_76]
-    mov ecx, dword [LINK_ADDRESS_77]
-    xor edx, edx
-    div ecx
-    test edx, edx
-    jne short loc_17bc
-    cmp dword [LINK_ADDRESS_74], 0
-    je short loc_17b2
-    mov dword [LINK_ADDRESS_74], edx
-    jmp short loc_17bc
-loc_17b2:
-    mov dword [LINK_ADDRESS_74], 1
-loc_17bc:
-    mov eax, dword [LINK_ADDRESS_76]
-    inc eax
-    mov dword [LINK_ADDRESS_76], eax
-    cmp eax, 0x7d00
-    jb short loc_17d6
-    xor ebx, ebx
-    mov dword [LINK_ADDRESS_76], ebx
-loc_17d6:
-    pop ecx
-    pop ebx
 %endif
