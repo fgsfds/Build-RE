@@ -309,6 +309,12 @@ release independently.
   from the last field. Retail visits status lists 0 through 14. The update
   scans all 4,096 sprites and excludes the current player from replacement.
   Its final array clear calls Watcom's [__STOSD](../src/runtime/__stos.inc).
+  The [team display](../src/game/flags.c) reads the same
+  [slots](../src/game/team.h). An owner index identifies the tile, while
+  the stored pointer supplies the sprite position. For the home team
+  the update reads the tile directly from the slot. Retail invokes
+  `gameexit` on capture. The update reports a win or loss and sets the
+  low byte of the local player's game mode.
 - [Duke 3D ACTORS.C](https://github.com/videogamepreservation/dukenukem3d/blob/ef609159bd352985a0c63734a11241d86c873fe5/source/ACTORS.C)
   and the Enhanced Duke 1.5 version (GPL-2.0-or-later, source SHA-256
   `fcab91038d874bf73a62a2bfcf60c6805c75f179bb989d23ec7bce1870554fc8`)

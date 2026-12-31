@@ -11104,10 +11104,11 @@
     {
       "source": "game_sprite_effect_update",
       "address": 93904,
-      "size": 1008,
+      "size": 1006,
       "bindings": {
         "START_ADDRESS": "0x16ed0",
-        "GAME_UPDATE": 0
+        "GAME_UPDATE": 0,
+        "PART": "1"
       },
       "relocations": [
         [
@@ -11510,6 +11511,17 @@
           32712
         ]
       ]
+    },
+    {
+      "source": "game_sprite_effect_update",
+      "address": 94910,
+      "size": 2,
+      "bindings": {
+        "START_ADDRESS": "0x172be",
+        "GAME_UPDATE": 0,
+        "PART": "2"
+      },
+      "relocations": []
     },
     {
       "source": "game_actor_frame",
@@ -110625,10 +110637,11 @@
     {
       "source": "game_sprite_effect_update",
       "address": 94496,
-      "size": 1168,
+      "size": 1160,
       "bindings": {
         "START_ADDRESS": "0x17120",
-        "GAME_UPDATE": 1
+        "GAME_UPDATE": 1,
+        "PART": "1"
       },
       "relocations": [
         [
@@ -111150,6 +111163,17 @@
           32784
         ]
       ]
+    },
+    {
+      "source": "game_sprite_effect_update",
+      "address": 95656,
+      "size": 8,
+      "bindings": {
+        "START_ADDRESS": "0x175a8",
+        "GAME_UPDATE": 1,
+        "PART": "2"
+      },
+      "relocations": []
     },
     {
       "source": "game_actor_frame",

@@ -5,29 +5,29 @@ The [README](../README.md#restoration) shows progress bars.
 
 <!-- code-attribution:start -->
 
-234 registered C units across both releases.
+236 registered C units across both releases.
 
 | Measure | Retail 1.0 | Update |
 | --- | ---: | ---: |
-| Measured CODE bytes | 642,252 | 631,367 |
-| Restored C instructions | 134,989 (21.018%) | 136,159 (21.566%) |
-| Standalone ASM | 295,193 (45.962%) | 283,152 (44.847%) |
+| Measured CODE bytes | 642,250 | 631,359 |
+| Restored C instructions | 135,995 (21.175%) | 137,319 (21.750%) |
+| Standalone ASM | 294,185 (45.805%) | 281,984 (44.663%) |
 | Audited inline ASM | 2,158 (0.336%) | 2,144 (0.340%) |
 | Unaudited mixed sections charged to ASM | 0 (0.000%) | 0 (0.000%) |
-| Total ASM | 297,351 (46.298%) | 285,296 (45.187%) |
-| ASM to reconstruct | 272,396 (42.413%) | 260,357 (41.237%) |
+| Total ASM | 296,343 (46.141%) | 284,128 (45.003%) |
+| ASM to reconstruct | 271,388 (42.256%) | 259,189 (41.053%) |
 | ASM to keep | 24,955 (3.886%) | 24,939 (3.950%) |
 | Of which Watcom runtime ASM | 16,179 (2.519%) | 16,179 (2.563%) |
 | Of which standalone AudioLib ASM | 2,279 (0.355%) | 2,279 (0.361%) |
 | Of which retained inline ASM | 751 (0.117%) | 735 (0.116%) |
-| Precompiled CODE | 209,912 (32.684%) | 209,912 (33.247%) |
+| Precompiled CODE | 209,912 (32.684%) | 209,912 (33.248%) |
 | WMAKE / WLINK instructions (overlapping) | 17,476 (2.721%) | 17,476 (2.768%) |
-| ASM as a share of source-owned instructions | 68.777% | 67.693% |
-| Excluded table and padding bytes in audited sections | 10,453 | 10,295 |
-| Active placements | 224 | 225 |
+| ASM as a share of source-owned instructions | 68.544% | 67.417% |
+| Excluded table and padding bytes in audited sections | 10,455 | 10,303 |
+| Active placements | 225 | 226 |
 | Replaced historical sections | 164 | 165 |
 | Placements with audited inline ASM | 72 | 73 |
-| Compiled CODE definitions | 1005 | 1006 |
+| Compiled CODE definitions | 1006 | 1007 |
 
 | Precompiled input | Retail CODE bytes | Update CODE bytes |
 | --- | ---: | ---: |

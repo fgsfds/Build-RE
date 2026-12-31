@@ -1,7 +1,7 @@
 /* EPB's roster setup. The local player occupies the last home slot.
  * In the update the current player is active but cannot replace himself.
  * The active and owner fields are also read by weapons.c and sound_owner.c. */
-#include "world.h"
+#include "team.h"
 #include "player.h"
 #include "roster.h"
 
@@ -9,29 +9,12 @@
 #define LOCAL_SLOT 7
 #define APLAYER 532
 
-struct Slot {
-    spritetype *s;
-    long active, owner, weapon;
-#ifdef GAME_UPDATE
-    long tile, unknown[5], current;
-#endif
-};
-#ifdef GAME_UPDATE
-typedef char team_size[sizeof(struct Slot) == 44 ? 1 : -1];
-#else
-typedef char team_size[sizeof(struct Slot) == 16 ? 1 : -1];
-#endif
-
-extern struct Slot home[8], away[8];
-extern long home_count, away_count, deleted, needs_teams;
+extern long home_count, away_count;
 extern long sound_count_a, sound_count_b;
-extern long home_x, home_y, home_z, away_x, away_y, away_z;
-extern short myconnectindex;
 extern long counter[MAXSPRITES], direction[MAXSPRITES];
 extern int deletesprite(short);
 #ifdef GAME_UPDATE
-extern short numplayers;
-extern long multimode, team_icon[8];
+extern long multimode;
 extern long saved_counter[MAXSPRITES], sprite_state[MAXSPRITES];
 /* The update also clears the fourth array with Watcom's dword fill. */
 extern void fill_dwords(long *, long, long);

@@ -77,7 +77,10 @@ class TeamTests(unittest.TestCase):
                     self.assertEqual(bindings[name], [1, start + offset - 0x10000])
                     self.assertEqual(full[offset + size - 1], 0xc3)
                 self.assertEqual(call(full, start, ranges[2][0] + 6), start + ranges[1][0])
-                effect, = [s for s in layout[target] if s['source'] == 'game_sprite_effect_update']
+                flags = placement('game/flags')
+                effect, = [s for s in layout[target] if s['source'] == flags['source']
+                           and s['address'] == flags['address']]
+                self.assertEqual(flags['bindings']['setup_teams_'], bindings['setup_teams_'])
                 image = build_epb.assemble(nasm, scratch, effect['source'], effect['bindings'])
                 self.assertEqual(call(image, effect['address'], caller), start + ranges[2][0])
 

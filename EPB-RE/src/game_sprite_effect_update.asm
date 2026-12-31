@@ -1,8 +1,14 @@
-; Update player-associated sprite and sound effects.
+; Team display, flag bounds and match scores.
+; PART=1 is the complete function, PART=2 is only the final alignment.
 bits 32
 org START_ADDRESS
 
+%ifndef PART
+%define PART 0
+%endif
+
 %if GAME_UPDATE
+%if PART != 2
     push ebx
     push ecx
     push edx
@@ -119,7 +125,7 @@ loc_00ee:
     sub eax, edx
     lea eax, [eax*4]
     sub eax, edx
-    db 0xc6, 0x04, 0x45, 0xc2, 0x1a, 0x0f, 0x00, 0x01    ; mov byte [eax*2 + 0xf1ac2], 1
+    mov byte [nosplit eax*2 + 0xf1ac2], 1
 loc_01bc:
     movsx eax, si
     imul eax, eax, 0x2c
@@ -218,7 +224,7 @@ loc_0283:
     sub eax, edx
     lea eax, [eax*4]
     sub eax, edx
-    db 0xc6, 0x04, 0x45, 0xc2, 0x1a, 0x0f, 0x00, 0x01    ; mov byte [eax*2 + 0xf1ac2], 1
+    mov byte [nosplit eax*2 + 0xf1ac2], 1
     jmp short loc_0367
 loc_0345:
     push 2
@@ -296,7 +302,7 @@ loc_03c4:
     sub eax, edx
     mov bl, 1
     mov dword [0x7c20], ebp
-    db 0x88, 0x1c, 0x45, 0xc2, 0x1a, 0x0f, 0x00    ; mov byte [eax*2 + 0xf1ac2], bl
+    mov byte [nosplit eax*2 + 0xf1ac2], bl
 loc_045b:
     inc esi
 loc_045c:
@@ -315,9 +321,13 @@ loc_0481:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xd2    ; mov edx, edx
+%endif
+%if PART != 1
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8b, 0xd2    ; alignment: mov edx, edx
+%endif
 %else
+%if PART != 2
     push ebx
     push ecx
     push edx
@@ -611,5 +621,8 @@ loc_03e7:
     pop ecx
     pop ebx
     ret
-    db 0x8b, 0xc0    ; mov eax, eax
+%endif
+%if PART != 1
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
+%endif
 %endif

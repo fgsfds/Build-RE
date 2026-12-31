@@ -19,6 +19,12 @@ separate `NGAME.EXE` are outside its scope.
   tagged or that the flag was captured. A win can report tagging all
   enemies or capturing the flag.
   [Results code](src/game_ui_screens.asm#L6914)
+- **Flag capture.** The update checks a square around the flag. Its
+  half-width is 150 units for the local player and 350 for other players.
+  Retail checks 100 units on both axes for the home team. For the away
+  team, retail accepts positions at least 100 units above both flag
+  coordinates, including points well outside that square.
+  [Team display and flag checks](src/game/flags.c)
 - **HUD layout.** Reordered indicator drawing, changed highlight and
   positioning logic, and adjusted the conditions for drawing HUD elements.
   [HUD drawing code](src/game_hud_layout.asm)
@@ -40,17 +46,17 @@ separate `NGAME.EXE` are outside its scope.
   [Version-specific world handler](src/game_world_variant_handlers.asm),
   [retail dispatch table](src/game_world_dispatch_table.asm)
 - **Sprite trigger handling.** The retail trigger check accepts sprite
-  picture numbers `0xEA0` and `0xEA3` and invokes a sound-dispatch
-  routine before returning success. The update removes that special case
-  from this check. Other routines still reference those picture numbers.
+  picture numbers `0xEA0` and `0xEA3` and calls the same `gameexit` entry
+  as retail flag capture. The update removes that special case. Both
+  builds use those tiles to record flag coordinates during setup.
   [Trigger check](src/game_sprite_trigger.asm),
-  [sprite update code](src/game_sound_sprite_update.asm)
+  [exit routine](src/game/session.c), [team setup](src/game/teams.c)
 - **Sound and sprite state.** Active slot lookup uses 44-byte records in
   the update and 16-byte records in retail. The update also initializes
   three per-sprite tracking arrays and adds three entries to the sprite
   rendering dispatch table.
   [Slot lookup](src/game_sound_sprite_slots.asm),
-  [state initialization](src/game_sound_sprite_update.asm),
+  [state initialization](src/game/teams.c),
   [rendering table](src/game_sprite_render_table.asm)
 - **Engine and libraries.** Both builds link the same 308 identified OMF
   sections, including the Build Engine, audio, and input sections. The
