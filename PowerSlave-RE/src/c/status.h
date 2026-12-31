@@ -7,7 +7,7 @@ extern void SetCounter(short nVal);
 extern void SetCounterImmediate(short nVal);
 extern void SetHealthFrame(short nVal);
 extern void SetMagicFrame(void);
-extern void SetPlayerItem(short nPlayer, short nItem);
+extern void SetPlayerItem(int player, short nItem);
 extern void StatusMessage(short timer, const char *fmt, ...);
 
 #endif

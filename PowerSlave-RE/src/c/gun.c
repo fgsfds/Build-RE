@@ -58,6 +58,7 @@ extern short nPlayerGrenade[8];
 #endif
 extern short nGrenadePlayer[50];
 extern short nPlayerWeapons[];
+extern short nPlayerViewSect[], nPlayerClip[], SectFlag[];
 extern short nPlayerOldWeapon[];
 extern short sintable[2048];
 extern int nLocalPlayer;
@@ -166,6 +167,19 @@ void SetWeaponStatus(short nPlayer) {
     SetCounterImmediate(count);
 }
 
+int WeaponCanFire(short nPlayer) {
+    int current;
+
+    /* A submerged camera restricts weapons even if the sprite is above water. */
+    if ((int)(unsigned short)(SectFlag[nPlayerViewSect[nPlayer]] & 0x2000) &&
+        !WeaponInfo[PlayerList[nPlayer].nCurrentWeapon].bFireUnderwater) {
+        return 0;
+    }
+    current = PlayerList[nPlayer].nCurrentWeapon;
+    return PlayerList[nPlayer].nAmmo[WeaponInfo[current].nAmmoType] >=
+           WeaponInfo[current].bUsesAmmo;
+}
+
 void ResetSwordSeqs(void) {
     WeaponInfo[0].nFrames[2] = 3;
     WeaponInfo[0].nFrames[3] = 7;
@@ -201,6 +215,16 @@ int CheckCloseRange(short nPlayer, long *x, long *y, long *z, short *sect) {
         return hitWall | 0x8000;
     }
     return 0;
+}
+
+void CheckClip(short nPlayer) {
+    /* Refill only an empty M60 clip. Existing rounds carry over. */
+    if (nPlayerClip[nPlayer] <= 0) {
+        nPlayerClip[nPlayer] = PlayerList[nPlayer].nAmmo[2];
+        if ((int)nPlayerClip[nPlayer] > 99) {
+            nPlayerClip[nPlayer] = 99;
+        }
+    }
 }
 
 void FreeRa(short nPlayer) {

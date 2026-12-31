@@ -73,7 +73,7 @@ extern short nBestLevel;
 extern short levelnew;
 extern short bCamera;
 extern short bMapMode;
-extern short nPlayerLives;
+extern short nPlayerLives[];
 extern void WaitTicks(int n);
 extern void WaitVBL(void);
 extern void RefreshBackground(void);
@@ -266,13 +266,13 @@ void FinishLevel(void) {
     FadeOut(1);
     EraseScreen(overscanindex);
     if (levelnum == 0) {
-        nPlayerLives = 0;
+        nPlayerLives[0] = 0;
         levelnew = 100;
         return;
     }
     DoAfterCinemaScene(levelnum);
     if ((int)levelnum == 20) {
         DoCredits();
-        nPlayerLives = 0;
+        nPlayerLives[0] = 0;
     }
 }

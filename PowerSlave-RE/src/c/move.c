@@ -67,6 +67,8 @@ extern void MonoOut(const char *fmt, ...);
 extern void mychangespritesect(int nSprite, int nSector);
 extern short NearSector[];
 extern short NearCount;
+extern int SectAbove[];
+extern int NearFar[];
 extern int clipinsidebox(int x, int y, short wallnum, int walldist);
 
 int lsqrt(int v1) {
@@ -197,6 +199,29 @@ int clipwall(int x, int y, short nWall, int walldist) {
     return (x1 <= x + half && x - half <= x2 && y + half >= y1 && y - half <= y2);
 }
 
+int AboveNear(short spr) {
+    int z = sprite[spr].z;
+    int ceiling = sector[sprite[spr].sectnum].ceilingz;
+    short i, sect, top;
+
+    /* BuildNear puts valid sector indices into NearSector. Each chain
+     * visits at least that sector before its negative SectAbove link. */
+    if (NearCount > 0) {
+        for (i = 0; i < NearCount; i++) {
+            sect = NearSector[i];
+            while (sect >= 0) {
+                top = sect;
+                sect = SectAbove[sect];
+            }
+            if (NearFar[i] < 2040 && z >= sector[top].ceilingz &&
+                ceiling < sector[top].ceilingz) {
+                ceiling = sector[top].ceilingz;
+            }
+        }
+    }
+    return ceiling;
+}
+
 int GetSpriteHeight(int nSprite) {
     spritetype *pSprite = &sprite[nSprite];
     return tilesizy[pSprite->picnum] * pSprite->yrepeat * 4;
@@ -246,6 +271,17 @@ short GetAngleToSprite(short nSprite1, short nSprite2) {
     return GetMyAngle(dx, dy);
 }
 
+short GetUpAngle(short from, int fromZ, short to, int toZ) {
+    /* The coordinate differences and squared distance wrap at 32 bits. */
+    unsigned dx = (unsigned)sprite[to].x - sprite[from].x;
+    unsigned dy = (unsigned)sprite[to].y - sprite[from].y;
+    int dz = (int)((unsigned)sprite[to].z + toZ - ((unsigned)sprite[from].z + fromZ));
+    int distance = lsqrt((int)(dx * dx + dy * dy));
+    int pitch = -(dz >> 4) - (dz >> 8);
+
+    return GetMyAngle(distance, pitch);
+}
+
 void InitPushBlocks(void) {
     nPushBlocks = 0;
 }
@@ -256,6 +292,35 @@ short GrabPushBlock(void) {
     }
     return nPushBlocks++;
 }
+
+#ifndef RELEASE_SEPT
+#ifdef __WATCOMC__
+/* Preserve Y in EBX while loading the X output pointer from the stack. */
+extern int keepCenterY(int);
+#pragma aux keepCenterY = "" parm nomemory [ebx] value [ebx] modify exact nomemory [];
+#else
+#define keepCenterY(val) (val)
+#endif
+
+/* The original averages wall vertices. Sectors must contain at least one wall. */
+void FindSectorCenter(short sect, int *x, int *y) {
+    int sumY = 0, sumX = 0;
+    sectortype *s = &sector[sect];
+    short first = s->wallptr;
+    short count = s->wallnum;
+    walltype *w = &wall[first];
+    int i, averageX;
+
+    for (i = 0; i < (int)count; i++, w++) {
+        sumX = (int)((unsigned)sumX + w->x);
+        sumY = (int)((unsigned)sumY + w->y);
+    }
+    averageX = sumX / count;
+    sumY /= count;
+    *x = averageX;
+    *y = keepCenterY(sumY);
+}
+#endif
 
 enum { BODY_SLOTS = 50, CHUNK_SLOTS = 75 };
 

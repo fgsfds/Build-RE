@@ -312,6 +312,15 @@ python -B -m unittest discover -s tools/tests
 python -B tools/restoration_coverage.py
 ```
 
+With Unicorn 2.1.4 available, run the optional
+[player checks](C-RESTORATION-PROGRESS.md#isolated-player-checks) on
+the objects from the same build. These isolate the verified routines
+and substitute external calls. They never start the game.
+
+```powershell
+python -B tools/check_player_actions.py $fresh
+```
+
 The C verifier, source verifier, independent build and largest data tests
 use up to eight assembler workers with separate scratch directories.
 Each C verification assembles a partial module once per release and

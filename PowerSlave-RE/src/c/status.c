@@ -49,6 +49,7 @@ extern char message_text[];
 extern short screensize;
 extern short nScreenWidth;
 extern short textpages;
+extern short nPlayerLives[], barpages;
 
 extern int vsprintf(char *buf, const char *fmt, va_list ap);
 extern void SetItemSeq(void);
@@ -59,6 +60,31 @@ extern short nMagicFrame;
 extern short tilesizy[];
 extern short statusx;
 extern short statusy;
+
+void RefreshStatus(void) {
+    int keys;
+    short lives = nPlayerLives[nLocalPlayer];
+    int i;
+
+    if (lives < 0 || (int)lives > 5) {
+        bail2dos("illegal value for nPlayerLives #%d\n", nLocalPlayer);
+    }
+    BuildStatusAnim(145 + lives * 2, 0);
+
+    /* Keys occupy the high nibble, with two status sequences per key. */
+    keys = PlayerList[nLocalPlayer].keys;
+    for (i = 0; i < 4; i++) {
+        if (keys & 0x1000) {
+            BuildStatusAnim(37 + i * 2, 0);
+        }
+        keys >>= 1;
+    }
+    barpages = numpages;
+    SetPlayerItem(nLocalPlayer, nPlayerItem[nLocalPlayer]);
+    SetHealthFrame(0);
+    SetMagicFrame();
+    SetAirFrame();
+}
 
 void InitStatus(void) {
     int i;
@@ -232,7 +258,11 @@ void SetItemSeq(void) {
     }
 }
 
-void SetPlayerItem(short nPlayer, short nItem) {
+/* RefreshStatus passes the full local player index in EAX.
+ * The item update uses the signed low word. */
+void SetPlayerItem(int player, short nItem) {
+    short nPlayer = (short)player;
+
     nPlayerItem[nPlayer] = nItem;
     if (nPlayer == nLocalPlayer) {
         SetItemSeq();

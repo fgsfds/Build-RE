@@ -731,6 +731,47 @@ class CRestorationTests(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 check(**bad)
 
+    def test_adjacent_dispatch_tables_need_two_independently_bounded_users(self):
+        # A five-pointer run is partitioned by two following switches of
+        # three and two cases. Only the four-byte prior body can earn credit.
+        base = 0x10007
+        unit = {"name": "demo", "span": "demo.s", "functions": ["prior_"]}
+        prior = b"\x31\xc0\x40\xc3"
+        obj = build_synthetic_obj(prior, publics=(("prior_", 0),))
+
+        def check(*, cmp1=2, cmp2=1, split=16, opcode=0xa0, shift=2, branch=15,
+                  bound=74, target=47, extra=None, mutate=None):
+            code = (prior + pack("<5I", base + target, *([base + 73] * 4))
+                    + b"\x66\x3d" + pack("<H", cmp1) + b"\x0f\x87" + pack("<i", 13)
+                    + b"\x25\xff\xff\0\0\x2e\xff\x24\x85" + pack("<I", base + 4) + b"\xc3"
+                    + b"\x66\x83\xff" + bytes([cmp2]) + b"\x0f\x87" + pack("<i", branch)
+                    + b"\x31\xc0\x66\x89\xf8\xc1\xe0" + bytes([shift, 0x2e, 0xff, opcode])
+                    + pack("<I", base + split) + b"\xc3" + pack("<I", base + 4))
+            rows = [[i, 7, 16, 1, base + n, base // 4096] for i, n in
+                    ((4, target), (8, 73), (12, 73), (16, 73), (20, 73), (43, 4), (69, split))]
+            if extra:
+                rows.append([extra, 7, 16, 1, base + 4, base // 4096])
+            if mutate:
+                mutate(rows)
+            debug = FakeDebug([(base + off, 1, 0, 0, name) for off, name in
+                               ((0, b"prior_"), (24, b"switch_"), (bound, b"after_"))])
+            span = dict(source="demo.s", offset=base, size=len(code),
+                        sha256=sha256(code).hexdigest(), relocations=rows,
+                        data_ranges=[dict(offset=4, size=20, kind="dispatch_targets")])
+            info = {"references": {"demo.s": code}, "loader": [(base + i, *d) for i, *d in rows]}
+            return c_restoration.link_code_section(obj, unit, "demo", info, {"extra_sources": [span]}, debug)
+
+        self.assertEqual(check(), (prior, len(prior)))
+        self.assertEqual(check(cmp1=1, cmp2=2, split=12), (prior, len(prior)))
+        for bad in (dict(cmp1=1), dict(cmp2=2), dict(cmp2=0xff), dict(split=12),
+                    dict(split=17), dict(shift=3), dict(opcode=0x90), dict(branch=16),
+                    dict(target=3), dict(bound=73), dict(extra=74),
+                    dict(mutate=lambda rows: rows[-1].__setitem__(2, 0)),
+                    dict(mutate=lambda rows: rows.pop(-1)), dict(mutate=lambda rows: rows.pop(-2)),
+                    dict(mutate=lambda rows: rows.pop(1))):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                check(**bad)
+
     def test_absolute_target_and_both_pages_of_a_split_record(self):
         raw = b"\xb8\x00\x00\x00\x00\xc3"
         code = b"\xb8\x78\x56\x34\x12\xc3"

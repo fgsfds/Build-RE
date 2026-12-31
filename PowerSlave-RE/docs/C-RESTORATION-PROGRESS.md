@@ -9,13 +9,13 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 145,388 | 152,328 | 144,593 |
-| ASM to reconstruct | 285,855 | 283,123 | 281,491 |
+| Restored C | 146,090 | 153,030 | 145,184 |
+| ASM to reconstruct | 285,153 | 282,421 | 280,900 |
 | ASM to keep | 15,640 | 15,686 | 15,640 |
 | WMAKE / WLINK | 125,219 | 126,243 | 125,466 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **66.986% remains in assembly**
+Across all 1,339,744 instruction bytes, **66.837% remains in assembly**
 including inline code. The retained assembly total includes 1,344 inline bytes in
 each PowerSlave release and 1,390 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
@@ -77,9 +77,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 147,696 | 445,051 | 145,388 |
-| Exhumed EU retail | 154,682 | 449,309 | 152,328 |
-| September 24 modified | 146,901 | 439,915 | 144,593 |
+| PowerSlave US retail | 148,398 | 445,051 | 146,090 |
+| Exhumed EU retail | 155,384 | 449,309 | 153,030 |
+| September 24 modified | 147,492 | 439,915 | 145,184 |
 
 The verifier counts the union of the matched spans. In each release
 964 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -1154,13 +1154,20 @@ The remaining enemy behavior continues to use assembly.
 
 ## Weapons
 
-Twelve functions in [gun.c](../src/c/gun.c) match 1,016 instruction bytes
-in each retail release and 1,015 in September. Each has 54 LE records.
+Fourteen functions in [gun.c](../src/c/gun.c) match 1,183 instruction bytes
+in each retail release and 1,182 in September. Each has 66 LE records.
 The initializer clears 16 short grenade slots in September and eight in
 retail. Weapon selection saves the previous weapon before mummification
 and updates the local ammunition display. Only seven slots receive ammo.
 The current weapon can also be 7, so the player record includes the
 following short in the range the display can read.
+
+`WeaponCanFire` checks the player's view sector for water before comparing
+ammunition with the weapon cost. `CheckClip` refills an empty M60 clip
+with at most 99 rounds. The next 80 bytes belong to two `MoveWeapons`
+switches. Their comparisons bound the arrays at 12 and eight entries.
+The verifier checks both indirect jumps, their LE targets and the exact
+split before giving the 53-byte clip routine credit.
 
 The close-range hit test keeps the low 32 bits of the squared distance
 and returns a tagged sprite or wall index. The DOS register calls and
@@ -1240,8 +1247,11 @@ the module's zero-filled storage by four short counters and list links.
 The item logic and tables draw on [PCExhumed items.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/items.cpp)
 under [GPL version 2](../licenses/GPL-2.0.txt).
 
-The [status display](../src/c/status.c) matches 17 of 23 entries and
-1,632 bytes in each release. Watcom places `SetCounterImmediate` and
+The [status display](../src/c/status.c) matches 18 of 23 entries,
+1,816 instruction bytes and 143 LE records per release. `RefreshStatus`
+checks the life count, builds the key indicators and updates the item
+and gauges. It passes the local player index in EAX. `SetPlayerItem`
+uses the signed low word. Watcom places `SetCounterImmediate` and
 `SetItemSeq` directly before the helpers they call. The block before
 `SetItemSeq` also contains part of `SetItemSeq2`. Verify these functions
 together.
@@ -1356,14 +1366,32 @@ target validation and sprite pools from [PCExhumed](https://github.com/NBlood/NB
 under [GPL version 2](../licenses/GPL-2.0.txt). Both retail builds run
 the level 20 finale check. The September tick returns after regeneration.
 
-All 18 verified movement entries total 2,426 instruction bytes in each
-retail release and 2,285 in September. The angle between two sprites,
-three pool routines and creature chunk creation account for 932 of those
-bytes and 42 relocations per retail release, or 856 bytes and 37
-relocations in September. Both versions initialize 50 weapon sprite
-slots. September reuses slot zero. Retail cycles through all 50 and
-destroys any previous animation before reuse. The chunk pool holds 75
-sprites. An occupied slot produces a diagnostic and a failed allocation.
+The 21 verified movement entries total 2,777 instruction bytes and
+110 LE records in each retail release. September has 20 entries, 2,525
+instruction bytes and 98 records. `AboveNear` follows each nearby sector
+to the top of its stack and tests the distance against 2,040.
+`GetUpAngle` uses the low 32 bits of the squared horizontal distance
+and shifts the signed height difference twice. The retail-only
+`FindSectorCenter` averages the wall vertices. Its Watcom declaration
+keeps Y in EBX across the store to X and emits no instructions.
+
+The angle between two sprites, three pool routines and creature chunk
+creation account for 932 of those bytes and 42 relocations per retail
+release, or 856 bytes and 37 relocations in September. Both versions
+initialize 50 weapon sprite slots. September reuses slot zero. Retail
+cycles through all 50 and destroys any previous animation before reuse.
+The chunk pool holds 75 sprites. An occupied slot produces a diagnostic
+and a failed allocation.
+
+### Isolated player checks
+
+The optional [player checks](../tools/check_player_actions.py) run the
+verified gun, movement and HUD routines in Unicorn 2.1.4. They substitute
+the math and display calls and verify the arguments in order. Per release,
+the cases cover 120 firing decisions, 25 clip refills or carryovers, six
+sector chains, four pitch calculations and 128 combinations of lives and
+keys. Each retail release also checks three sector centers. See the
+[acceptance workflow](RESTORATION-WORKFLOW.md#acceptance) for the command.
 
 ## Inline assembly
 
