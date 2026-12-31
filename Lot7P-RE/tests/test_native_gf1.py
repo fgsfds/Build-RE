@@ -151,6 +151,44 @@ class NativeGF1(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     gf1.operands(replace(fragment, data=bytes(damaged)), start, state, targets)
 
+    def test_vibrato_installer_passes_entry_after_phase_table(self):
+        targets = gf1.code_symbols(gf_map())
+        stage = targets[omf.MUSIC_REGISTER_PUBLIC]
+        entry = targets[omf.GF1_VIBRATO_TICK]
+        install = omf.Mixed32Fragment(omf.MUSIC_REGISTER_TEMPLATE, omf.MUSIC_REGISTER_BINDINGS)
+        sites = []
+        fields, data = gf1.operands(install, stage, native.GF_STATE, targets, sites)
+        self.assertEqual(data, [])
+        self.assertEqual(sites, [(stage + 10, entry)])
+        self.assertEqual(fields, ((10, omf.GF1_VIBRATO_TICK, entry),
+                                  (15, omf.GF1_TIMER_ON2, targets[omf.GF1_TIMER_ON2] - (stage + 19))))
+        for site in (9, 10, 14, 15):
+            bad = bytearray(install.data)
+            bad[site] ^= 1
+            with self.assertRaises(ValueError):
+                gf1.operands(replace(install, data=bytes(bad)), stage, native.GF_STATE, targets, [])
+        with self.assertRaises(ValueError):
+            gf1.operands(install, stage, native.GF_STATE, targets)
+        with self.assertRaises(ValueError):
+            gf1.operands(install, stage, {**native.GF_STATE, omf.GF1_VIBRATO_TICK: entry}, targets, [])
+
+    def test_vibrato_counter_uses_one_word_for_both_transitions(self):
+        from test_c_gf1 import level_fixture
+
+        public = omf.GF1_SET_VIBRATO
+        targets = gf1.code_symbols(gf_map())
+        start = targets[public]
+        fragment = omf.Mixed32Fragment(level_fixture(public), omf.GF1_MODULES[public][1])
+        fields, writes = gf1.operands(fragment, start, native.GF_STATE, targets)
+        count = native.GF_STATE["_lot7p_vibrato_voice_count"]
+        self.assertEqual([at - start for at, dst in writes if dst == count], [226, 234, 257, 265])
+        self.assertEqual([site for site, _, _ in fields], [61, 78, 107, 226, 234, 245, 257, 265, 272, 312, 324, 337])
+        for site, _, _ in fields:
+            bad = bytearray(fragment.data)
+            bad[site] ^= 1
+            with self.assertRaises(ValueError):
+                gf1.operands(replace(fragment, data=bytes(bad)), start, native.GF_STATE, targets)
+
     def test_pitch_range_and_both_interpolation_reads(self):
         from test_c_gf1 import level_fixture
 
@@ -254,9 +292,9 @@ class NativeGF1(unittest.TestCase):
         dma = targets["lot7p_voice_startup_end_"]
         code[dma-4:dma] = bytes.fromhex("8d442000")
         sites = [filler, word - 3, word, dma - 4, dma - 1]
-        for public in ("voice_configure_first_end", "voice_configure_second_end",
+        for public in ("music_register_end", "voice_configure_first_end", "voice_configure_second_end",
                        "voice_startup_end", "set_voice_interface_end", "callback_store_end", "callback_other_end", "voice_flag_end", "callback_slots_end",
-                       "calculate_vibrato_end", "do_note_vibrato_end", "channel_pitch_bend_end", "balance_end",
+                       "calculate_vibrato_end", "do_note_vibrato_end", "set_vibrato_end", "channel_pitch_bend_end", "balance_end",
                        "tremolo_end", "voice_volume_end", "channel_volume_end", "synth_volume_end",
                        "scaled_frequency_end",
                        "calculate_frequency_end", "note_voice_handler_end", "note_active_end",
@@ -268,7 +306,7 @@ class NativeGF1(unittest.TestCase):
                        "read_voice_tail", "write_voice_tail", "voice_write_tail", "release_voice_tail",
                        "transfer_voice_data_end", "ramp_down_voices_end", "wait_voice_dma_end"):
             start = targets["lot7p_" + public + "_"]
-            zero = public in ("voice_init_end", "voice_flag_end", "callback_store_end", "callback_other_end",
+            zero = public in ("music_register_end", "voice_init_end", "voice_flag_end", "callback_store_end", "callback_other_end",
                               "voice_configure_first_end", "voice_configure_second_end", "voice_startup_end")
             body = bytes.fromhex("5589e531c089ec5dc3" if zero else "5589e589ec5dc3")
             code[start:start+len(body)] = body

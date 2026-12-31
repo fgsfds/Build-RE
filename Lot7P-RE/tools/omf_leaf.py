@@ -2479,6 +2479,7 @@ GF1_VIBRATO_TICK = "lot7p_do_note_vibrato_"
 GF1_CALC_TREMOLO = "lot7p_calculate_tremolo_"
 GF1_CALC_VIBRATO = "lot7p_calculate_vibrato_"
 GF1_NOTE_INIT = "lot7p_gf1_note_init_"
+GF1_SET_VIBRATO = "lot7p_set_vibrato_"
 GF1_PARAMETER = "lot7p_midi_parameter_"
 GF1_MIDI_BEND = "lot7p_midi_pitch_bend_"
 GF1_BEND = "lot7p_channel_pitch_bend_"
@@ -2502,6 +2503,7 @@ GF1_NOTES = {
     "music_operation_320b4": GF1_CALC_VIBRATO,
     "music_operation_3221c": GF1_CALC_TREMOLO,
     "music_operation_316d0": GF1_NOTE_INIT,
+    "music_operation_31ddc": GF1_SET_VIBRATO,
     "music_operation_31c60": GF1_BEND,
     "music_operation_3395c": GF1_CHANNEL_BALANCE,
     "music_operation_317a8": GF1_CHANGE_VOLUME,
@@ -2521,7 +2523,7 @@ GF1_NOTES = {
     "music_operation_33a80": GF1_MIDI_BEND,
     "music_operation_33a00": GF1_SILENCE_CHANNEL,
 }
-GF1_NOTE_LOOPS = (GF1_PARAMETER, GF1_MIDI_BEND, GF1_NOTE_INIT, GF1_CALC_TREMOLO, GF1_BEND, GF1_CHANNEL_BALANCE, GF1_CHANNEL_VOLUME, GF1_SYNTH_VOLUME,
+GF1_NOTE_LOOPS = (GF1_SET_VIBRATO, GF1_PARAMETER, GF1_MIDI_BEND, GF1_NOTE_INIT, GF1_CALC_TREMOLO, GF1_BEND, GF1_CHANNEL_BALANCE, GF1_CHANNEL_VOLUME, GF1_SYNTH_VOLUME,
                   GF1_VIBRATO_TICK, GF1_SCALE_NOTE, GF1_VOICE_STATUS,
                   GF1_NOTE_STATUS, GF1_WAIT_NOTE_VOICE, GF1_STOP_NOTE, GF1_SUSTAIN, GF1_FORGET_PATCH,
                   GF1_SILENCE_CHANNEL)
@@ -2671,6 +2673,7 @@ GF1_HEADERS = {
     GF1_CALC_TREMOLO: ("gf1note.h",),
     GF1_CALC_VIBRATO: ("gf1note.h",),
     GF1_NOTE_INIT: ("gf1note.h",),
+    GF1_SET_VIBRATO: ("voiceirq.h", "gf1note.h"),
     GF1_BEND: ("voiceirq.h", "voiceio.h", "gf1note.h"),
     GF1_CHANGE_VOLUME: ("voiceirq.h", "voiceio.h", "gf1note.h"),
     GF1_CHANNEL_VOLUME: ("voiceirq.h", "gf1note.h", "gfscan.h"),
@@ -2786,6 +2789,8 @@ GF1_OPERANDS = {
     "FUNCTION_31C60": ("rel32", "channel_pitch_bend", "music_operation_31c60"),
     "STATE_30E4": ("abs32", "pbs_msb", "music_defaults"),
     "STATE_30B0": ("abs32", "gf1_log_table", "music_defaults"),
+    "MUSIC_OPERATION_3208C": ("rel32", "register_music_callback", "music_operation_3208c"),
+    "MUSIC_OPERATION_320A8": ("rel32", "music_operation_320a8", "music_operation_320a8"),
     "FUNCTION_320A8": ("rel32", "music_operation_320a8", "music_operation_320a8"),
     "FUNCTION_362FC": ("rel32", "release_voice", "voice_support_362fc"),
     "MUSIC_OPERATION_323FC": ("rel32", "stop_note_voice", "music_operation_323fc"),
@@ -3056,6 +3061,13 @@ GF1_MODULES = {
             ("VOICE_ENTER_CRITICAL", (73,)), ("MUSIC_CHANNELS", (78,)), ("STATE_F5B3C", (110,)),
             ("MUSIC_OPERATION_317A8", (132,)), ("STATE_F5DA0", (144,)), ("VOICE_LEAVE_CRITICAL", (153,))),
         "lot7p_synth_volume_end_"),
+    GF1_SET_VIBRATO: (
+        CodeDigest(352, "1b6865c7c31cc851d3b798aca29bec54e187c6accba555a5d5c9113384249027"),
+        gf1_voice_operands(
+            ("VOICE_ENTER_CRITICAL", (61,)), ("STATE_F5B3C", (78,)), ("MUSIC_CHANNELS", (107,)),
+            ("STATE_F5D80", (226, 234, 257, 265)), ("MUSIC_OPERATION_3208C", (245,)),
+            ("MUSIC_OPERATION_320A8", (272,)), ("MUSIC_OPERATION_320B4", (312,)),
+            ("STATE_F5DA0", (324,)), ("VOICE_LEAVE_CRITICAL", (337,))), "lot7p_set_vibrato_end_"),
     GF1_PARAMETER: (
         CodeDigest(682, "3bba8de7f56ad017e45fd2861191394f5c929862453149cfa637e7696f71061e"),
         gf1_voice_operands(
@@ -3768,6 +3780,7 @@ class VibratoFragment(SwitchTableFragment):
 def gf1_record_shape(symbol, candidate=None):
     cuts = {GF1_VIBRATO_TICK: (173,), GF1_CALC_VIBRATO: (173, 345),
             GF1_CALC_TREMOLO: (174,), GF1_CHANGE_VOLUME: (173, 329, 501, 673, 846, 1020),
+            GF1_SET_VIBRATO: (172, 346),
             GF1_PARAMETER: (176, 354, 526),
             GF1_MIDI_BEND: (172,), GF1_NOTE_INIT: (172,), GF1_BEND: (144,), GF1_SYNTH_VOLUME: (148,), GF1_CHANNEL_BALANCE: (142,),
             GF1_STOP_NOTE_VOICE: (157,), GF1_VOICE_STATUS: (86,), GF1_WAIT_NOTE_VOICE: (129,),

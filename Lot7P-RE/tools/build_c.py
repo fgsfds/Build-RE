@@ -16,7 +16,7 @@ from omf_leaf import (FLI_UNITS, fli_bindings, PITCH_UNITS, DMA_PORT_UNITS, FX_D
                       CodeDigest, GF1_CHANGE_VOLUME, GF1_CHANNEL_BALANCE, GF1_CHANNEL_VOLUME, GF1_SYNTH_VOLUME,
                       GF1_BEND, GF1_CALC_TREMOLO, GF1_CALC_VIBRATO, GF1_VIBRATO_TICK, GF1_CALC_FC, GF1_STOP_NOTE_VOICE,
                       GF1_VOICE_STATUS, GF1_NOTE_STATUS, GF1_WAIT_NOTE_VOICE, GF1_STOP_NOTE,
-                      GF1_PARAMETER, GF1_MIDI_BEND, GF1_SUSTAIN, GF1_NOTE_HANDLER, GF1_FORGET_PATCH, GF1_SILENCE_CHANNEL,
+                      GF1_SET_VIBRATO, GF1_PARAMETER, GF1_MIDI_BEND, GF1_SUSTAIN, GF1_NOTE_HANDLER, GF1_FORGET_PATCH, GF1_SILENCE_CHANNEL,
                       GF1_PHYSICAL, GF1_DETECT, GF1_ADDRESS, GF1_PAN, GF1_PAIR,
                       GF1_VOICE_PAN, GF1_VOICE_RATE, GF1_VOICE_VOLUME, GF1_RESUME, GF1_CONTROL, GF1_FREQUENCY,
                       GF1_QUEUE, GF1_SPLIT, GF1_REQUEST,
@@ -419,6 +419,7 @@ def voice_entry(symbol):
 
 
 GF1_GUARDS = {
+    GF1_SET_VIBRATO: (57, 341),
     GF1_BEND: (15, 198),
     GF1_CHANNEL_BALANCE: (58, 151),
     GF1_CHANGE_VOLUME: (12, 1066),
@@ -547,6 +548,7 @@ REPLACEMENTS = {
     "src/game/upload_fli_palette_update.asm": fli_entry("upload_fli_palette", update=True),
     "src/game/music_operation_316d0.asm": gf1_entry(GF1_NOTE_INIT),
     "src/game/music_operation_31c60.asm": gf1_entry(GF1_BEND),
+    "src/game/music_operation_31ddc.asm": gf1_entry(GF1_SET_VIBRATO),
     "src/game/music_operation_3395c.asm": gf1_entry(GF1_CHANNEL_BALANCE),
     "src/game/music_operation_317a8.asm": gf1_entry(GF1_CHANGE_VOLUME),
     "src/game/music_operation_31be0.asm": gf1_entry(GF1_CHANNEL_VOLUME),

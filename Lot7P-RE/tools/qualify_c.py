@@ -861,6 +861,7 @@ GF1_LAYOUT = {
     "music_operation_31f4c": (5452, 336, ()),
     "music_operation_320b4": (5828, 360, ("music_operation_31c60", 4720, 212, 92)),
     "music_operation_3221c": (6188, 296, ("music_operation_317a8", 3512, 1080, 210)),
+    "music_operation_31ddc": (5100, 352, ("music_operation_33b68", 12664, 682, 238, 604)),
     "music_operation_31c60": (4720, 212, ("music_operation_33a80", 12432, 232, 219)),
     "music_operation_317a8": (3512, 1080, ("music_operation_31be0", 4592, 128, 90)),
     "music_operation_31be0": (4592, 128, ("music_operation_33b68", 12664, 682, 460, 521, 642)),
@@ -1735,7 +1736,7 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
                "voice_support_3608c": (22172, 24),
                "voice_operation_2ff04": (-2796, 308), "voice_operation_30150": (-2208, 760),
                "find_environment_value": (-5677, 81), "runtime_platform_3751e": (27438, 18)}
-    helpers["music_operation_31ddc"] = (5100, 352)
+    helpers["music_operation_3208c"] = (5788, 28)
     helpers["music_operation_33810"] = (11808, 248)
     helpers["voice_support_36544"] = (23380, 426)
     helpers.update({"runtime_vector_set": (25604, 12), "runtime_vector_get": (25616, 12),

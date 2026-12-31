@@ -4,6 +4,7 @@ from hashlib import sha256
 from struct import pack
 
 from omf_leaf import (GF1_SHARED, NOTE_FIELD_TEMPLATE, VOICE_CALLBACK_EXPORTS, VOICE_CALLBACK_SLOTS, VOICE_INIT_BINDINGS,
+                      GF1_VIBRATO_TICK, MUSIC_REGISTER_BINDINGS, MUSIC_REGISTER_TEMPLATE,
                       VOICE_STARTUP_BINDINGS, VOICE_STARTUP_TEMPLATE,
                       Mixed32Binding, Mixed32Fragment, Rel32Fragment,
                       flat_records, named_record, read_legacy_flat_records)
@@ -194,6 +195,7 @@ C_MODULES = {
     "gftcalc": {"lot7p_calculate_tremolo_": 0, "lot7p_tremolo_end_": 296},
     "gfchange": {"lot7p_change_voice_volume_": 0, "lot7p_voice_volume_end_": 1080},
     "gfmbend": {"lot7p_midi_pitch_bend_": 0},
+    "gfvset": {"lot7p_set_vibrato_": 0, "lot7p_set_vibrato_end_": 352},
     "gfchan": {"lot7p_change_channel_volume_": 0, "lot7p_channel_volume_end_": 128},
     "gfsynth": {"lot7p_change_synth_volume_": 0, "lot7p_synth_volume_end_": 168},
     "gfbal": {"lot7p_set_channel_balance_": 0, "lot7p_balance_end_": 164},
@@ -211,6 +213,7 @@ C_MODULES = {
     "gfmute": {"lot7p_silence_channel_": 0},
     "gfslots9": {**VOICE_CALLBACK_EXPORTS, "lot7p_callback_slots_end_": 332},
     "gftimers": GF1_SHARED["gf1_timers"][0],
+    "tmron": {"lot7p_register_music_callback_": 0, "lot7p_music_register_end_": 28},
     "tmroff": {"lot7p_music_operation_320a8_": 0},
     "gfflags": {"lot7p_set_voice_runtime_flag_1_": 0, "lot7p_voice_flag_end_": 16},
     "gfwave": {"lot7p_gf1_update_waveform_": 0},
@@ -286,13 +289,13 @@ def check_companions(code, targets):
     startup = targets["lot7p_voice_startup_end_"]
     if code[startup-4:startup] != bytes.fromhex("8d442000"):
         raise ValueError("Incorrect DMA initializer alignment")
-    zero_modules = {"gfinit", "gfflags", "gfdma1", "gfdma2", "gfdinit"}
+    zero_modules = {"tmron", "gfinit", "gfflags", "gfdma1", "gfdma2", "gfdinit"}
     tails = [targets[public] for module, exports in C_MODULES.items() if module not in zero_modules
              for public in exports if public.endswith(("_end_", "_tail_"))]
     word = targets["lot7p_word_read_end_"]
     if code[word-3:word+3] != bytes.fromhex("8d400031c0c3"):
         raise ValueError("Incorrect GF1 word read alignment or companion")
-    for symbol in ("lot7p_voice_init_end_", "lot7p_voice_flag_end_", "lot7p_voice_startup_end_",
+    for symbol in ("lot7p_music_register_end_", "lot7p_voice_init_end_", "lot7p_voice_flag_end_", "lot7p_voice_startup_end_",
                    "lot7p_voice_configure_first_end_", "lot7p_voice_configure_second_end_",
                    "lot7p_callback_store_end_", "lot7p_callback_other_end_"):
         zero = targets[symbol]
@@ -311,6 +314,15 @@ def operands(fragment, start, state, targets, code_fixups=None):
             if name not in targets or addend or fragment.data[site-1] != 0xe8:
                 raise ValueError("Invalid GF1 call target")
             value = targets[name] - (start + site + 4)
+        elif name == GF1_VIBRATO_TICK:
+            # Pass the callable entry, sixteen bytes beyond the phase table.
+            # WLINK supplies exactly one absolute CODE operand for the installer.
+            if (code_fixups is None or type(fragment) is not Mixed32Fragment or site != 10
+                    or fragment.bindings != MUSIC_REGISTER_BINDINGS or fragment.data != MUSIC_REGISTER_TEMPLATE
+                    or name not in targets or name in state):
+                raise ValueError("Incorrect GF1 vibrato timer callback")
+            value = targets[name]
+            code_fixups.append((start + site, value))
         elif name == "lot7p_voice_startup_callback_":
             # The pointer passed in EAX to the callback installer is an
             # absolute CODE reference. The installer's own CALL is relative.

@@ -303,15 +303,36 @@ Interpolation at 127 also reads the MIDI service depth at +512 from
 the start of the scale. Check its five references in the MIDI handler.
 WASM splits GF1 DATA at offset 1,012. The next dword selects linear
 volume conversion and starts at one, as in the shared music defaults.
-The frequency table follows at 1,016. Its preceding 128-byte volume curve
+Seven tables of sixteen dwords start at 1,016. The frequency table
+follows at 1,464. The 128-byte volume curve
 in the game is already part of the shared DMA include. In the native
 link its public is 152 bytes after the DMA page table, following the
 sixteen saved interrupt records, an alignment word and a runtime flag.
 
-In CODE, the vibrato tick starts 16
-bytes after the four phase destinations begin. Check those four loader
-writes and the jump's table address against the contribution start.
-Exclude the table and trailing alignment helpers from instruction credit.
+The [vibrato setter](../src/c/set_vibrato.c) handles modulation and
+controller reset. Both calls in the [MIDI handler](../src/c/midi_parameter.c)
+reach the same 352-byte procedure. Zero input clears channel depth and
+copies the incoming BL into the rate field. Other inputs set the rate to
+200. The getter for BL and the register constraints emit no instructions.
+PUSHF, CLI and POPF account for five bytes. The compiler emits the other
+347. Check all seven DATA operands and five calls, including four uses
+of the same active voice counter.
+
+The first active voice installs the timer. The last one to stop removes
+it. A wave can supply its own depth while channel modulation is off.
+The [installer](../src/c/register_music_callback.c) passes 187 in EDX
+and the tick entry in EAX. The entry starts 16 bytes after the four
+phase destinations begin. Check the absolute CODE pointer at installer
+offset 10, its relative call at 15, all four phase targets and the
+jump table address. The installer adds 28 linked bytes. The phase table
+and trailing compiler helpers remain outside instruction credit.
+
+An isolated CPU comparison ran 7,936 cases on each campaign and prologue
+and on the native link. The setter and both timer wrappers executed
+together. The hooks recorded both critical section calls, the timer
+arguments and every recalculation request. All five runs agreed on the
+31,453 events, including 512 starts and 134 stops, the channel bytes,
+the counter, the restored interrupt flag and the preserved registers.
 
 The GF1 DMA page ports and adjacent lookup tables share
 [gfdmatab.inc](../src/game/gfdmatab.inc) across all four games and WASM.

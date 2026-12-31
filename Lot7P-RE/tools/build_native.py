@@ -99,6 +99,7 @@ UNITS = {
     "w95-frame": ("-3r -mf -s -ot -or -of+", {
         "half": "voice_support_35a80", "midi": "music_operation_316c4",
         "vecget": "runtime_vector_get", "tmroff": "music_operation_320a8",
+        "tmron": "register_music_callback",
         "gfdma1": "voice_support_35c70", "gfdma2": "voice_support_35c94",
         "gfinit": "initialize_voice_callbacks", "gfidle": "voice_is_idle",
         "gfslots9": "gf1_callbacks", "gfflags": "voice_operation_30140",
@@ -131,7 +132,7 @@ UNITS = {
         "gfrdown": "ramp_down_voices", "gfsplit": "split_stereo", "gfbuf": "reset_voice_buffers",
         "gfncheck": "note_voice_active", "gfnstat": "note_active", "gfnwait": "wait_note_voice",
         "gfbal": "set_channel_balance", "gftcalc": "calculate_tremolo",
-        "gfmbend": "midi_pitch_bend",
+        "gfmbend": "midi_pitch_bend", "gfvset": "set_vibrato",
         "gfchan": "change_channel_volume", "gfsynth": "change_synth_volume",
         "gfvib": "do_note_vibrato", "gfbend": "channel_pitch_bend", "gfscale": "scaled_frequency",
         "gfnoff": "stop_note", "gfdrop": "forget_patch", "gfmute": "silence_channel",
