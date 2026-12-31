@@ -112,7 +112,7 @@ For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame player playeru overlays overlayu overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame player playeru overlays overlayu premap premapu overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_weapons.py --dependencies work/analysis-deps --build work/actprobe
@@ -121,6 +121,7 @@ python -B tools/check_flags.py --dependencies work/analysis-deps --build work/ac
 python -B tools/check_frame.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_player.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_overlays.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_premap.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_overhead.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_transport.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_combat.py --dependencies work/analysis-deps --build work/actprobe
@@ -215,6 +216,17 @@ each switch pointer against its loader record, then rejoins the
 original handler section and compares all the bytes and ordered
 sites. The combined group has 178 retail and 180 update loader sites.
 Keep the dispatch table and entry alignment outside the C count.
+
+The [premap check](../tools/check_premap.py) exercises seven routines
+on synthetic players, rosters and start positions. It checks the entire
+player record, both magazine tables, queue bounds, the real palette
+handler, retained inventory at level transitions and the carryover of
+full-height skies. Retail fills magazines during the player reset.
+The update fills them during the weapon reset, which also clears the
+low byte of the palette pointer through weapon slot 18.
+The [boundary test](../tools/tests/test_premap.py) checks 20 retail
+and 21 update calls, 78 and 81 ordered loader sites, and both original
+assembly spans. Keep all switch pointers and alignment out of the C count.
 
 The [transporter check](../tools/check_transport.py) covers player and
 projectile transfers, multiplayer frag credit, jetpack controls, water

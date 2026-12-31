@@ -5,29 +5,29 @@ The [README](../README.md#restoration) shows progress bars.
 
 <!-- code-attribution:start -->
 
-243 registered C units across both releases.
+245 registered C units across both releases.
 
 | Measure | Retail 1.0 | Update |
 | --- | ---: | ---: |
-| Measured CODE bytes | 641,977 | 631,100 |
-| Restored C instructions | 151,329 (23.572%) | 152,524 (24.168%) |
-| Standalone ASM | 277,949 (43.296%) | 265,891 (42.131%) |
+| Measured CODE bytes | 641,932 | 631,048 |
+| Restored C instructions | 153,856 (23.968%) | 155,112 (24.580%) |
+| Standalone ASM | 275,377 (42.898%) | 263,251 (41.716%) |
 | Audited inline ASM | 2,787 (0.434%) | 2,773 (0.439%) |
 | Unaudited mixed sections charged to ASM | 0 (0.000%) | 0 (0.000%) |
-| Total ASM | 280,736 (43.730%) | 268,664 (42.571%) |
-| ASM to reconstruct | 255,152 (39.745%) | 243,096 (38.519%) |
-| ASM to keep | 25,584 (3.985%) | 25,568 (4.051%) |
+| Total ASM | 278,164 (43.332%) | 266,024 (42.156%) |
+| ASM to reconstruct | 252,580 (39.347%) | 240,456 (38.104%) |
+| ASM to keep | 25,584 (3.985%) | 25,568 (4.052%) |
 | Of which Watcom runtime ASM | 16,179 (2.520%) | 16,179 (2.564%) |
 | Of which standalone AudioLib ASM | 2,279 (0.355%) | 2,279 (0.361%) |
 | Of which retained inline ASM | 1,380 (0.215%) | 1,364 (0.216%) |
-| Precompiled CODE | 209,912 (32.698%) | 209,912 (33.261%) |
+| Precompiled CODE | 209,912 (32.700%) | 209,912 (33.264%) |
 | WMAKE / WLINK instructions (overlapping) | 17,476 (2.722%) | 17,476 (2.769%) |
-| ASM as a share of source-owned instructions | 64.975% | 63.787% |
-| Excluded table and padding bytes in audited sections | 10,728 | 10,562 |
-| Active placements | 230 | 231 |
+| ASM as a share of source-owned instructions | 64.387% | 63.168% |
+| Excluded table and padding bytes in audited sections | 10,773 | 10,614 |
+| Active placements | 231 | 232 |
 | Replaced historical sections | 164 | 165 |
 | Placements with audited inline ASM | 76 | 77 |
-| Compiled CODE definitions | 1036 | 1037 |
+| Compiled CODE definitions | 1043 | 1044 |
 
 | Precompiled input | Retail CODE bytes | Update CODE bytes |
 | --- | ---: | ---: |

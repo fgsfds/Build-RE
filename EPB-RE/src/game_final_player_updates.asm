@@ -1,9 +1,17 @@
 ; Player update routines.
+; PART=1 selects the premap routines for game_premap.asm.
+; PART=2 selects the remaining code. Default to the unsplit section.
+%ifndef PART
+%define PART 0
+%endif
+%if PART != 1
 bits 32
 org START_ADDRESS
+%endif
 
 %if GAME_UPDATE
-    db 0x8d, 0x44, 0x20, 0x00    ; lea eax, [eax]
+%if PART != 2
+    db 0x8d, 0x44, 0x20, 0x00    ; alignment: lea eax, [eax]
 loc_0004:
     push ebx
     push edx
@@ -16,7 +24,7 @@ loc_0004:
     add edx, edx
     mov eax, 9
     add edx, 0xf1720
-    db 0x66, 0x3d, 0x11, 0x00    ; cmp ax, 0x11
+    cmp ax, strict word 0x11
     jl short loc_0033
     mov eax, 9
     jmp short loc_005a
@@ -24,7 +32,7 @@ loc_0033:
     movsx ebx, ax
     inc eax
     mov byte [edx + ebx + 0x3d3], 0
-    db 0x66, 0x3d, 0x11, 0x00    ; cmp ax, 0x11
+    cmp ax, strict word 0x11
     jl short loc_0033
     mov eax, 9
     jmp short loc_005a
@@ -33,7 +41,7 @@ loc_004c:
     inc eax
     mov word [edx + ebx*2 + 0x2a6], 0
 loc_005a:
-    db 0x66, 0x3d, 0x11, 0x00    ; cmp ax, 0x11
+    cmp ax, strict word 0x11
     jl short loc_004c
     mov word [edx + 0x392], 6
     mov word [edx + 0x334], 5
@@ -61,7 +69,7 @@ loc_005a:
     mov dword [edx + 0x258], 0
     mov byte [edx + 0x3d1], 0
     xor eax, eax
-    db 0x66, 0x3d, 0x11, 0x00    ; cmp ax, 0x11
+    cmp ax, strict word 0x11
     jl short loc_0137
     pop edx
     pop ebx
@@ -91,12 +99,12 @@ loc_0197:
     movsx ebx, ax
     inc eax
     mov word [edx + ebx*2 + 0x2f0], 0
-    db 0x66, 0x3d, 0x11, 0x00    ; cmp ax, 0x11
+    cmp ax, strict word 0x11
     jl short loc_0137
     pop edx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
 loc_01b4:
     push edx
     movsx edx, ax
@@ -124,8 +132,8 @@ loc_01b4:
     mov word [eax + 0x38c], dx
     pop edx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x54, 0x22, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x54, 0x22, 0x00    ; alignment: lea edx, [edx]
 loc_0254:
     push ebx
     push ecx
@@ -153,7 +161,7 @@ loc_0254:
 loc_0296:
     movsx edx, ax
     inc eax
-    db 0x66, 0x89, 0x3c, 0x55, 0xf8, 0x03, 0x0f, 0x00    ; mov word [edx*2 + 0xf03f8], di
+    mov word [nosplit edx*2 + 0xf03f8], di
 loc_02a2:
     cmp ax, si
     jl short loc_0296
@@ -234,8 +242,8 @@ loc_040d:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
 loc_0434:
     push ebx
     push ecx
@@ -247,7 +255,7 @@ loc_043d:
     movsx edx, ax
     xor ecx, ecx
     inc eax
-    db 0x66, 0x89, 0x0c, 0x55, 0xb4, 0x90, 0x24, 0x00    ; mov word [edx*2 + 0x2490b4], cx
+    mov word [nosplit edx*2 + 0x2490b4], cx
 loc_044b:
     cmp ax, 0x100
     jl short loc_043d
@@ -272,6 +280,8 @@ loc_0487:
     pop ecx
     pop ebx
     ret
+%endif
+%if PART != 1
 loc_0494:
     push ebx
     push ecx
@@ -385,7 +395,7 @@ loc_0577:
 loc_057d:
     and edx, 0xff
     xor eax, eax
-    call loc_0254
+    call 0x4e6e0    ; resetprestat
     xor edx, edx
     xor ebx, ebx
     mov word [0x1256ac], dx
@@ -450,7 +460,7 @@ loc_0675:
     add edx, eax
     lea edx, [edx*8]
     movsx eax, word [edx + 0x2c9cc4]
-    call loc_0434
+    call 0x4e8c0    ; setupbackdrop
     cmp word [edx + 0x2c9cc4], 0x4f
     jne short loc_06bf
     mov dx, word [0x1256ac]
@@ -2216,9 +2226,9 @@ loc_1f72:
 loc_1f78:
     movsx edx, cx
     mov eax, edx
-    call loc_0004
+    call 0x4e490    ; resetweapons
     mov eax, edx
-    call loc_01b4
+    call 0x4e640    ; resetinventory
     mov eax, edx
     shl eax, 7
     sub eax, edx
@@ -2636,7 +2646,9 @@ loc_24d2:
     xor al, al
     ret
     db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+%endif
 %else
+%if PART != 2
 loc_0000:
     push ebx
     push ecx
@@ -2764,7 +2776,7 @@ loc_02e7:
     mov byte [edx + 0x3cb], 0
     call 0x47d00
     xor eax, eax
-    db 0x66, 0x3d, 0x11, 0x00    ; cmp ax, 0x11
+    cmp ax, strict word 0x11
     jl short loc_0334
     pop esi
     pop edx
@@ -2793,14 +2805,14 @@ loc_0385:
     movsx ebx, ax
     inc eax
     mov word [edx + ebx*2 + 0x2f0], 0
-    db 0x66, 0x3d, 0x11, 0x00    ; cmp ax, 0x11
+    cmp ax, strict word 0x11
     jl short loc_0334
     pop esi
     pop edx
     pop ecx
     pop ebx
     ret
-    db 0x8b, 0xc0    ; mov eax, eax
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
 loc_03a0:
     push ebx
     push edx
@@ -2813,7 +2825,7 @@ loc_03a0:
     add edx, edx
     mov eax, 6
     add edx, 0xb4f00
-    db 0x66, 0x3d, 0x11, 0x00    ; cmp ax, 0x11
+    cmp ax, strict word 0x11
     jl short loc_03cf
     mov eax, 6
     jmp short loc_03f6
@@ -2821,7 +2833,7 @@ loc_03cf:
     movsx ebx, ax
     inc eax
     mov byte [edx + ebx + 0x3d3], 0
-    db 0x66, 0x3d, 0x11, 0x00    ; cmp ax, 0x11
+    cmp ax, strict word 0x11
     jl short loc_03cf
     mov eax, 6
     jmp short loc_03f6
@@ -2830,7 +2842,7 @@ loc_03e8:
     inc eax
     mov word [edx + ebx*2 + 0x2a6], 0
 loc_03f6:
-    db 0x66, 0x3d, 0x11, 0x00    ; cmp ax, 0x11
+    cmp ax, strict word 0x11
     jl short loc_03e8
     mov word [edx + 0x392], 6
     mov word [edx + 0x334], 5
@@ -2854,8 +2866,8 @@ loc_03f6:
     pop edx
     pop ebx
     ret
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xc9    ; mov ecx, ecx
+    db 0x8d, 0x40, 0x00    ; alignment: lea eax, [eax]
+    db 0x8b, 0xc9    ; alignment: mov ecx, ecx
 loc_04a0:
     push edx
     movsx edx, ax
@@ -2883,8 +2895,8 @@ loc_04a0:
     mov word [eax + 0x38c], dx
     pop edx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x54, 0x22, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x54, 0x22, 0x00    ; alignment: lea edx, [edx]
 loc_0540:
     push ebx
     push ecx
@@ -2912,7 +2924,7 @@ loc_0540:
 loc_0582:
     movsx edx, ax
     inc eax
-    db 0x66, 0x89, 0x3c, 0x55, 0x98, 0x11, 0x0b, 0x00    ; mov word [edx*2 + 0xb1198], di
+    mov word [nosplit edx*2 + 0xb1198], di
 loc_058e:
     cmp ax, si
     jl short loc_0582
@@ -2993,8 +3005,8 @@ loc_06f9:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
 loc_0720:
     push ebx
     push ecx
@@ -3006,7 +3018,7 @@ loc_0729:
     movsx edx, ax
     xor ecx, ecx
     inc eax
-    db 0x66, 0x89, 0x0c, 0x55, 0xa4, 0x79, 0x1b, 0x00    ; mov word [edx*2 + 0x1b79a4], cx
+    mov word [nosplit edx*2 + 0x1b79a4], cx
 loc_0737:
     cmp ax, 0x100
     jl short loc_0729
@@ -3031,6 +3043,8 @@ loc_0773:
     pop ecx
     pop ebx
     ret
+%endif
+%if PART != 1
 loc_0780:
     push ebx
     push ecx
@@ -3144,7 +3158,7 @@ loc_0863:
 loc_0869:
     and edx, 0xff
     xor eax, eax
-    call loc_0540
+    call 0x51330    ; resetprestat
     xor edx, edx
     xor ebx, ebx
     mov word [0xe8cac], dx
@@ -3209,7 +3223,7 @@ loc_0961:
     add edx, eax
     lea edx, [edx*8]
     movsx eax, word [edx + 0x2385b4]
-    call loc_0720
+    call 0x51510    ; setupbackdrop
     cmp word [edx + 0x2385b4], 0x4f
     jne short loc_09ab
     mov dx, word [0xe8cac]
@@ -3963,7 +3977,7 @@ loc_150b:
 loc_1515:
     xor eax, eax
     mov esi, 1
-    call loc_0000
+    call 0x50df0    ; resetplayerstats
     jmp short loc_154d
 loc_1523:
     movsx ebx, si
@@ -4981,9 +4995,9 @@ loc_2269:
 loc_226f:
     movsx edx, cx
     mov eax, edx
-    call loc_03a0
+    call 0x51190    ; resetweapons
     mov eax, edx
-    call loc_04a0
+    call 0x51290    ; resetinventory
     mov eax, edx
     shl eax, 7
     sub eax, edx
@@ -5397,4 +5411,5 @@ loc_27be:
     xor al, al
     ret
     db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+%endif
 %endif

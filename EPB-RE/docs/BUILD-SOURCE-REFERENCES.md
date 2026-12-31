@@ -353,6 +353,16 @@ release independently.
   bytes of alignment. This corrects the measured instruction totals by
   40 retail and 36 update bytes. The ten `klabs` sites contribute
   60 inline bytes per release.
+- [premap.c](../src/game/premap.c) adapts spawn, reset and backdrop
+  routines from Enhanced Duke's GPL-2.0-or-later `PREMAP.C` (SHA-256
+  `7ca8f9189087fad3f0358b91850101bc7b1ec4cf873b9e72d7f071f863226bd1`).
+  Both EPB images supply the initial roster, the weapon grants and
+  the magazine switch. Roster members occupy 46 bytes each. The first
+  eight keep the sixth field intact, while the ten reserves receive
+  all six fields. Column numbers follow the source tables. Their
+  meanings remain uncertain. The [NASM control](../src/game_premap.asm)
+  retains the original switch position and excludes 45 retail and
+  52 update bytes of alignment from the measured instruction totals.
 - [matchio.c](../src/game/matchio.c) comes from EPB's own file routines,
   their call sites and the file names in object 3. Each `game.dat` roster
   has eight 71-byte records. Both versions write 20 bytes to `return.dat`

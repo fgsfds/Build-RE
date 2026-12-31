@@ -1471,7 +1471,7 @@
         "inline_assembly": {
           "sources": {
             "src/game/frame.c": "d9c226bacd3a3f87b83c21ca1656e9ed4d4d36c7b387aa1014546e1db9299233",
-            "src/game/player.h": "6115eeb8fe81e922e56bc2c379d7117a98bcc6f176db34d9da6fb7f7699c1a25",
+            "src/game/player.h": "d3aad61242bcdff839efacbad459dd30700ee627a4c48c3e06f0ffcef98a52b4",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23",
             "src/game/actmul.h": "b3976319710eeb5cb78bab1f667227fc2d5e0f291eb4fec31e868323ec537c95"
           },
@@ -1848,7 +1848,7 @@
         "inline_assembly": {
           "sources": {
             "src/game/frame.c": "d9c226bacd3a3f87b83c21ca1656e9ed4d4d36c7b387aa1014546e1db9299233",
-            "src/game/player.h": "6115eeb8fe81e922e56bc2c379d7117a98bcc6f176db34d9da6fb7f7699c1a25",
+            "src/game/player.h": "d3aad61242bcdff839efacbad459dd30700ee627a4c48c3e06f0ffcef98a52b4",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23",
             "src/game/actmul.h": "b3976319710eeb5cb78bab1f667227fc2d5e0f291eb4fec31e868323ec537c95"
           },
@@ -2052,7 +2052,7 @@
         "inline_assembly": {
           "sources": {
             "src/game/overhead.c": "6aeb639bfc3ffa112191bff8a899472b9e9a098f265c9bb97f5b241f2d60c5b9",
-            "src/game/player.h": "6115eeb8fe81e922e56bc2c379d7117a98bcc6f176db34d9da6fb7f7699c1a25",
+            "src/game/player.h": "d3aad61242bcdff839efacbad459dd30700ee627a4c48c3e06f0ffcef98a52b4",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23",
             "src/game/actabs.h": "050b9082de0ebd22716f99869b284ee5bc8cf6c04623fd2f2417633041537187",
             "src/game/actmul.h": "b3976319710eeb5cb78bab1f667227fc2d5e0f291eb4fec31e868323ec537c95",
@@ -2421,7 +2421,7 @@
         "inline_assembly": {
           "sources": {
             "src/game/overhead.c": "6aeb639bfc3ffa112191bff8a899472b9e9a098f265c9bb97f5b241f2d60c5b9",
-            "src/game/player.h": "6115eeb8fe81e922e56bc2c379d7117a98bcc6f176db34d9da6fb7f7699c1a25",
+            "src/game/player.h": "d3aad61242bcdff839efacbad459dd30700ee627a4c48c3e06f0ffcef98a52b4",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23",
             "src/game/actabs.h": "050b9082de0ebd22716f99869b284ee5bc8cf6c04623fd2f2417633041537187",
             "src/game/actmul.h": "b3976319710eeb5cb78bab1f667227fc2d5e0f291eb4fec31e868323ec537c95",
@@ -3251,7 +3251,7 @@
           "sources": {
             "src/game/player.c": "92ea14901e8677c08a9a9fd1a90b95723b032ef3858a7126a6dd0c9f233b3551",
             "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
-            "src/game/player.h": "6115eeb8fe81e922e56bc2c379d7117a98bcc6f176db34d9da6fb7f7699c1a25",
+            "src/game/player.h": "d3aad61242bcdff839efacbad459dd30700ee627a4c48c3e06f0ffcef98a52b4",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23",
             "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
             "src/game/actabs.h": "050b9082de0ebd22716f99869b284ee5bc8cf6c04623fd2f2417633041537187",
@@ -3489,7 +3489,7 @@
           "sources": {
             "src/game/player.c": "92ea14901e8677c08a9a9fd1a90b95723b032ef3858a7126a6dd0c9f233b3551",
             "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
-            "src/game/player.h": "6115eeb8fe81e922e56bc2c379d7117a98bcc6f176db34d9da6fb7f7699c1a25",
+            "src/game/player.h": "d3aad61242bcdff839efacbad459dd30700ee627a4c48c3e06f0ffcef98a52b4",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23",
             "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
             "src/game/actabs.h": "050b9082de0ebd22716f99869b284ee5bc8cf6c04623fd2f2417633041537187",
@@ -3734,7 +3734,7 @@
         "inline_assembly": {
           "sources": {
             "src/game/overlays.c": "30f196c44d913794ed37a8af0d06c9f227ef7f3317c0097e56ec8109d08d327f",
-            "src/game/player.h": "6115eeb8fe81e922e56bc2c379d7117a98bcc6f176db34d9da6fb7f7699c1a25",
+            "src/game/player.h": "d3aad61242bcdff839efacbad459dd30700ee627a4c48c3e06f0ffcef98a52b4",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23",
             "src/game/gameio.h": "9ee21fc92b2bb11bc18c3ac62701901727ca5073457b0f642c03cf34160ec70c",
             "src/game/actabs.h": "050b9082de0ebd22716f99869b284ee5bc8cf6c04623fd2f2417633041537187"
@@ -3995,7 +3995,7 @@
         "inline_assembly": {
           "sources": {
             "src/game/overlays.c": "30f196c44d913794ed37a8af0d06c9f227ef7f3317c0097e56ec8109d08d327f",
-            "src/game/player.h": "6115eeb8fe81e922e56bc2c379d7117a98bcc6f176db34d9da6fb7f7699c1a25",
+            "src/game/player.h": "d3aad61242bcdff839efacbad459dd30700ee627a4c48c3e06f0ffcef98a52b4",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23",
             "src/game/gameio.h": "9ee21fc92b2bb11bc18c3ac62701901727ca5073457b0f642c03cf34160ec70c",
             "src/game/actabs.h": "050b9082de0ebd22716f99869b284ee5bc8cf6c04623fd2f2417633041537187"
@@ -4057,6 +4057,534 @@
             }
           ]
         }
+      }
+    }
+  },
+  {
+    "source": "game/premap",
+    "name": "premap",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_premap",
+        "address": 330576,
+        "section": 1,
+        "bindings": {
+          "_multimode": [
+            3,
+            956383
+          ],
+          "_ps": [
+            3,
+            741120
+          ],
+          "_coop": [
+            3,
+            955207
+          ],
+          "krand_": [
+            1,
+            395167
+          ],
+          "_numplayersprites": [
+            3,
+            956475
+          ],
+          "_po": [
+            3,
+            740864
+          ],
+          "_starting_roster": [
+            3,
+            727448
+          ],
+          "_member_names": [
+            3,
+            31828
+          ],
+          "_stat0": [
+            3,
+            31900
+          ],
+          "_stat1": [
+            3,
+            31972
+          ],
+          "_stat2": [
+            3,
+            32044
+          ],
+          "_stat4": [
+            3,
+            32188
+          ],
+          "_stat3": [
+            3,
+            32116
+          ],
+          "_reserve_members": [
+            3,
+            140640
+          ],
+          "_stat5": [
+            3,
+            32260
+          ],
+          "@segment:_TEXT": [
+            1,
+            265040
+          ],
+          "init_roster_": [
+            1,
+            265232
+          ],
+          "_show_help": [
+            3,
+            953729
+          ],
+          "_showallmap": [
+            3,
+            953728
+          ],
+          "_status_changed": [
+            3,
+            956463
+          ],
+          "_palette": [
+            3,
+            1837220
+          ],
+          "_level_number": [
+            3,
+            956391
+          ],
+          "_fricxv": [
+            3,
+            946740
+          ],
+          "_fricyv": [
+            3,
+            946736
+          ],
+          "setpal_": [
+            1,
+            228608
+          ],
+          "_max_armour_amount": [
+            3,
+            946252
+          ],
+          "_spriteqamount": [
+            3,
+            36144
+          ],
+          "_spriteqloc": [
+            3,
+            953550
+          ],
+          "_spriteq": [
+            3,
+            725400
+          ],
+          "_const_visibility": [
+            3,
+            955135
+          ],
+          "_myconnectindex": [
+            3,
+            2494998
+          ],
+          "_numanimwalls": [
+            3,
+            953554
+          ],
+          "_numcyclers": [
+            3,
+            953552
+          ],
+          "_randomseed": [
+            3,
+            2376132
+          ],
+          "_pause_on": [
+            3,
+            955123
+          ],
+          "_numinterpolations": [
+            3,
+            36216
+          ],
+          "_screenpeek": [
+            3,
+            953542
+          ],
+          "_animatecnt": [
+            3,
+            939204
+          ],
+          "_camerasprite": [
+            3,
+            955127
+          ],
+          "_tempwallptr": [
+            3,
+            140636
+          ],
+          "_camsprite": [
+            3,
+            953544
+          ],
+          "_parallaxtype": [
+            3,
+            2385294
+          ],
+          "_eog": [
+            3,
+            953727
+          ],
+          "_startofdynamicinterpolations": [
+            3,
+            36220
+          ],
+          "_earthquaketime": [
+            3,
+            956466
+          ],
+          "_numplayers": [
+            3,
+            2494996
+          ],
+          "resetweapons_": [
+            1,
+            266640
+          ],
+          "resetinventory_": [
+            1,
+            266896
+          ],
+          "_pskyoff": [
+            3,
+            1800612
+          ],
+          "_parallaxyscale": [
+            3,
+            2376120
+          ],
+          "_pskybits": [
+            3,
+            2385148
+          ],
+          "pickrandomspot_": [
+            1,
+            265040
+          ],
+          "resetplayerstats_": [
+            1,
+            265712
+          ],
+          "resetprestat_": [
+            1,
+            267056
+          ],
+          "setupbackdrop_": [
+            1,
+            267536
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            178
+          ],
+          [
+            192,
+            458
+          ],
+          [
+            672,
+            926
+          ],
+          [
+            1600,
+            251
+          ],
+          [
+            1856,
+            150
+          ],
+          [
+            2016,
+            468
+          ],
+          [
+            2496,
+            96
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "source": "game/premap",
+    "name": "premapu",
+    "flags": "/4r /s /ot /or /bt=dos /dGAME_UPDATE",
+    "targets": {
+      "update": {
+        "source": "game_premap",
+        "address": 319152,
+        "section": 1,
+        "bindings": {
+          "_multimode": [
+            3,
+            1204703
+          ],
+          "_ps": [
+            3,
+            988960
+          ],
+          "_coop": [
+            3,
+            1203527
+          ],
+          "krand_": [
+            1,
+            384095
+          ],
+          "_numplayersprites": [
+            3,
+            1204795
+          ],
+          "_po": [
+            3,
+            988704
+          ],
+          "_starting_roster": [
+            3,
+            986104
+          ],
+          "_member_names": [
+            3,
+            31864
+          ],
+          "_stat0": [
+            3,
+            31936
+          ],
+          "_stat1": [
+            3,
+            32008
+          ],
+          "_stat2": [
+            3,
+            32080
+          ],
+          "_stat4": [
+            3,
+            32224
+          ],
+          "_stat3": [
+            3,
+            32152
+          ],
+          "_reserve_members": [
+            3,
+            190432
+          ],
+          "_stat5": [
+            3,
+            32296
+          ],
+          "init_roster_": [
+            1,
+            253808
+          ],
+          "_show_help": [
+            3,
+            1202049
+          ],
+          "_showallmap": [
+            3,
+            1202048
+          ],
+          "_status_changed": [
+            3,
+            1204783
+          ],
+          "_palette": [
+            3,
+            2432948
+          ],
+          "_level_number": [
+            3,
+            1204711
+          ],
+          "_fricxv": [
+            3,
+            1195060
+          ],
+          "_fricyv": [
+            3,
+            1195056
+          ],
+          "setpal_": [
+            1,
+            217648
+          ],
+          "@segment:_TEXT": [
+            1,
+            253616
+          ],
+          "_max_armour_amount": [
+            3,
+            1194488
+          ],
+          "_spriteqamount": [
+            3,
+            36236
+          ],
+          "_spriteqloc": [
+            3,
+            1201870
+          ],
+          "_spriteq": [
+            3,
+            984056
+          ],
+          "_const_visibility": [
+            3,
+            1203455
+          ],
+          "_myconnectindex": [
+            3,
+            3090726
+          ],
+          "_numanimwalls": [
+            3,
+            1201874
+          ],
+          "_numcyclers": [
+            3,
+            1201872
+          ],
+          "_randomseed": [
+            3,
+            2971860
+          ],
+          "_pause_on": [
+            3,
+            1203443
+          ],
+          "_numinterpolations": [
+            3,
+            36308
+          ],
+          "_screenpeek": [
+            3,
+            1201862
+          ],
+          "_animatecnt": [
+            3,
+            1187524
+          ],
+          "_camerasprite": [
+            3,
+            1203447
+          ],
+          "_tempwallptr": [
+            3,
+            190428
+          ],
+          "_camsprite": [
+            3,
+            1201864
+          ],
+          "_parallaxtype": [
+            3,
+            2981022
+          ],
+          "_eog": [
+            3,
+            1202047
+          ],
+          "_startofdynamicinterpolations": [
+            3,
+            36312
+          ],
+          "_earthquaketime": [
+            3,
+            1204786
+          ],
+          "_numplayers": [
+            3,
+            3090724
+          ],
+          "resetweapons_": [
+            1,
+            255120
+          ],
+          "resetinventory_": [
+            1,
+            255552
+          ],
+          "_pskyoff": [
+            3,
+            2396340
+          ],
+          "_parallaxyscale": [
+            3,
+            2971848
+          ],
+          "_pskybits": [
+            3,
+            2980876
+          ],
+          "pickrandomspot_": [
+            1,
+            253616
+          ],
+          "resetplayerstats_": [
+            1,
+            254272
+          ],
+          "resetprestat_": [
+            1,
+            255712
+          ],
+          "setupbackdrop_": [
+            1,
+            256192
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            178
+          ],
+          [
+            192,
+            458
+          ],
+          [
+            656,
+            812
+          ],
+          [
+            1504,
+            426
+          ],
+          [
+            1936,
+            150
+          ],
+          [
+            2096,
+            468
+          ],
+          [
+            2576,
+            96
+          ]
+        ]
       }
     }
   },
@@ -28069,7 +28597,7 @@
         "inline_assembly": {
           "sources": {
             "src/game/session.c": "d342eae3a83e44f4aba59bbbe2b059b46e9bfa1c38fbdfaffcdc590473e30c61",
-            "src/game/player.h": "6115eeb8fe81e922e56bc2c379d7117a98bcc6f176db34d9da6fb7f7699c1a25",
+            "src/game/player.h": "d3aad61242bcdff839efacbad459dd30700ee627a4c48c3e06f0ffcef98a52b4",
             "src/game/hudabi.h": "c81fd4aa91a17e0826326268acec93511f4b00b3a13386a3afac8394e15bc16d"
           },
           "declarations": {
@@ -28228,7 +28756,7 @@
         "inline_assembly": {
           "sources": {
             "src/game/session.c": "d342eae3a83e44f4aba59bbbe2b059b46e9bfa1c38fbdfaffcdc590473e30c61",
-            "src/game/player.h": "6115eeb8fe81e922e56bc2c379d7117a98bcc6f176db34d9da6fb7f7699c1a25",
+            "src/game/player.h": "d3aad61242bcdff839efacbad459dd30700ee627a4c48c3e06f0ffcef98a52b4",
             "src/game/hudabi.h": "c81fd4aa91a17e0826326268acec93511f4b00b3a13386a3afac8394e15bc16d"
           },
           "declarations": {
@@ -28562,7 +29090,7 @@
             "src/game/actabs.h": "050b9082de0ebd22716f99869b284ee5bc8cf6c04623fd2f2417633041537187",
             "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
             "src/game/actsign.h": "31a9240cba5b3157ae876058aa865ff507787365c8380d408def516d7ff1d0e5",
-            "src/game/player.h": "6115eeb8fe81e922e56bc2c379d7117a98bcc6f176db34d9da6fb7f7699c1a25",
+            "src/game/player.h": "d3aad61242bcdff839efacbad459dd30700ee627a4c48c3e06f0ffcef98a52b4",
             "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23"
           },
@@ -28793,7 +29321,7 @@
             "src/game/actabs.h": "050b9082de0ebd22716f99869b284ee5bc8cf6c04623fd2f2417633041537187",
             "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
             "src/game/actsign.h": "31a9240cba5b3157ae876058aa865ff507787365c8380d408def516d7ff1d0e5",
-            "src/game/player.h": "6115eeb8fe81e922e56bc2c379d7117a98bcc6f176db34d9da6fb7f7699c1a25",
+            "src/game/player.h": "d3aad61242bcdff839efacbad459dd30700ee627a4c48c3e06f0ffcef98a52b4",
             "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23"
           },
@@ -29463,7 +29991,7 @@
             "src/game/actmul.h": "b3976319710eeb5cb78bab1f667227fc2d5e0f291eb4fec31e868323ec537c95",
             "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
             "src/game/combat.c": "ea67160df07763eca38af9ef7d7cc8ef3251cdd403ca1f3266ae20c0eabc9db3",
-            "src/game/player.h": "6115eeb8fe81e922e56bc2c379d7117a98bcc6f176db34d9da6fb7f7699c1a25",
+            "src/game/player.h": "d3aad61242bcdff839efacbad459dd30700ee627a4c48c3e06f0ffcef98a52b4",
             "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23"
           },
@@ -29784,7 +30312,7 @@
             "src/game/actmul.h": "b3976319710eeb5cb78bab1f667227fc2d5e0f291eb4fec31e868323ec537c95",
             "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
             "src/game/combat.c": "ea67160df07763eca38af9ef7d7cc8ef3251cdd403ca1f3266ae20c0eabc9db3",
-            "src/game/player.h": "6115eeb8fe81e922e56bc2c379d7117a98bcc6f176db34d9da6fb7f7699c1a25",
+            "src/game/player.h": "d3aad61242bcdff839efacbad459dd30700ee627a4c48c3e06f0ffcef98a52b4",
             "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23"
           },
@@ -30414,7 +30942,7 @@
             "src/game/actmul.h": "b3976319710eeb5cb78bab1f667227fc2d5e0f291eb4fec31e868323ec537c95",
             "src/game/actors.c": "36e70d49b5f2cd555c64cf2bf5f19320cce42683d3c63c2b79d606cad5ee8827",
             "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
-            "src/game/player.h": "6115eeb8fe81e922e56bc2c379d7117a98bcc6f176db34d9da6fb7f7699c1a25",
+            "src/game/player.h": "d3aad61242bcdff839efacbad459dd30700ee627a4c48c3e06f0ffcef98a52b4",
             "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
             "src/game/stand.c": "d7bb1ab8451adc45d70e8d9ebf3cf1d7020f24e04a5dfd39429c6dc560de42d0",
             "src/game/weapons.c": "78e65762e69533dd8f4199abc938090cb519f56b610f68d33a2f0a1027118701",
@@ -31111,7 +31639,7 @@
             "src/game/actmul.h": "b3976319710eeb5cb78bab1f667227fc2d5e0f291eb4fec31e868323ec537c95",
             "src/game/actors.c": "36e70d49b5f2cd555c64cf2bf5f19320cce42683d3c63c2b79d606cad5ee8827",
             "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
-            "src/game/player.h": "6115eeb8fe81e922e56bc2c379d7117a98bcc6f176db34d9da6fb7f7699c1a25",
+            "src/game/player.h": "d3aad61242bcdff839efacbad459dd30700ee627a4c48c3e06f0ffcef98a52b4",
             "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
             "src/game/stand.c": "d7bb1ab8451adc45d70e8d9ebf3cf1d7020f24e04a5dfd39429c6dc560de42d0",
             "src/game/weapons.c": "78e65762e69533dd8f4199abc938090cb519f56b610f68d33a2f0a1027118701",
@@ -31301,7 +31829,7 @@
           "sources": {
             "src/game/actabs.h": "050b9082de0ebd22716f99869b284ee5bc8cf6c04623fd2f2417633041537187",
             "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
-            "src/game/player.h": "6115eeb8fe81e922e56bc2c379d7117a98bcc6f176db34d9da6fb7f7699c1a25",
+            "src/game/player.h": "d3aad61242bcdff839efacbad459dd30700ee627a4c48c3e06f0ffcef98a52b4",
             "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
             "src/game/transprt.c": "02adb117e9f60ab7f6074ac396d3e46a98c3b11c83bff087fc1baad674283e35",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23",
@@ -31434,7 +31962,7 @@
           "sources": {
             "src/game/actabs.h": "050b9082de0ebd22716f99869b284ee5bc8cf6c04623fd2f2417633041537187",
             "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
-            "src/game/player.h": "6115eeb8fe81e922e56bc2c379d7117a98bcc6f176db34d9da6fb7f7699c1a25",
+            "src/game/player.h": "d3aad61242bcdff839efacbad459dd30700ee627a4c48c3e06f0ffcef98a52b4",
             "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
             "src/game/transprt.c": "02adb117e9f60ab7f6074ac396d3e46a98c3b11c83bff087fc1baad674283e35",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23",

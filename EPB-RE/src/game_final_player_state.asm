@@ -1,8 +1,16 @@
 ; Player state and per-tick actions.
+; PART=1 selects the premap routines for game_premap.asm.
+; PART=2 selects the remaining code. Default to the unsplit section.
+%ifndef PART
+%define PART 0
+%endif
+%if PART != 1
 bits 32
 org START_ADDRESS
+%endif
 
 %if GAME_UPDATE
+%if PART != 1
     db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
     db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
     push ebx
@@ -6246,6 +6254,8 @@ loc_5660:
     ret
     db 0x8d, 0x40, 0x00    ; lea eax, [eax]
     db 0x8b, 0xc9    ; mov ecx, ecx
+%endif
+%if PART != 2
     push ebx
     push ecx
     push edx
@@ -6293,9 +6303,9 @@ loc_56f6:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    db 0x8b, 0xc0    ; mov eax, eax
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
 loc_576c:
     push ebx
     push ecx
@@ -6337,7 +6347,7 @@ loc_57ce:
     inc eax
     mov byte [esi + ebx + 0x88], dl
 loc_57f1:
-    db 0x66, 0x3d, 0x0a, 0x00    ; cmp ax, 0xa
+    cmp ax, strict word 0xa
     jl short loc_57ce
     movsx ebx, cx
     lea edx, [ebx*4]
@@ -6381,7 +6391,7 @@ loc_5885:
     inc eax
     mov byte [ebx + 0x2e7e0], dl
 loc_58a2:
-    db 0x66, 0x3d, 0x0a, 0x00    ; cmp ax, 0xa
+    cmp ax, strict word 0xa
     jl short loc_5885
     movsx edx, cx
     lea ebx, [edx*4]
@@ -6427,7 +6437,7 @@ loc_5929:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
     push ebx
     push ecx
     push edx
@@ -6558,7 +6568,9 @@ loc_5c23:
     pop ecx
     pop ebx
     ret
+%endif
 %else
+%if PART != 1
     db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
     db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
     push ebx
@@ -12924,6 +12936,8 @@ loc_58f0:
     ret
     db 0x8d, 0x40, 0x00    ; lea eax, [eax]
     db 0x8b, 0xc9    ; mov ecx, ecx
+%endif
+%if PART != 2
     push ebx
     push ecx
     push edx
@@ -12971,9 +12985,9 @@ loc_5986:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    db 0x8b, 0xc0    ; mov eax, eax
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
     push ebx
     push ecx
     push edx
@@ -13014,7 +13028,7 @@ loc_5a5e:
     inc eax
     mov byte [esi + ebx + 0x88], dl
 loc_5a81:
-    db 0x66, 0x3d, 0x0a, 0x00    ; cmp ax, 0xa
+    cmp ax, strict word 0xa
     jl short loc_5a5e
     movsx ebx, cx
     lea edx, [ebx*4]
@@ -13058,7 +13072,7 @@ loc_5b15:
     inc eax
     mov byte [ebx + 0x22560], dl
 loc_5b32:
-    db 0x66, 0x3d, 0x0a, 0x00    ; cmp ax, 0xa
+    cmp ax, strict word 0xa
     jl short loc_5b15
     movsx edx, cx
     lea ebx, [edx*4]
@@ -13104,5 +13118,6 @@ loc_5bb9:
     pop ecx
     pop ebx
     ret
-    db 0x8b, 0xc0    ; mov eax, eax
+    db 0x8b, 0xc0    ; alignment: mov eax, eax
+%endif
 %endif
