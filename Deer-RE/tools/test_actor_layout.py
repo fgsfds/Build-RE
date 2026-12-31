@@ -93,12 +93,13 @@ class ScriptActorLayoutTests(unittest.TestCase):
         for at, before, _, _, _ in self.parts:
             self.code[at:at + len(before)] = before
         self.names = [None, "_players", "_otherp", "_g_p"]
-        # The nine changing instruction operands use a different external
+        # The guarded instruction operands use a different external
         # numbering from NASM. Model the untouched fields separately.
-        self.sites = ((0x46bf, 3), (0x46ce, 2), (0x46dd, 1), (0x46e3, 1),
+        self.sites = ((0x3702, 3), (0x3717, 1),
+                      (0x46bf, 3), (0x46ce, 2), (0x46dd, 1), (0x46e3, 1),
                       (0x46ed, 1), (0x46f3, 1), (0x4708, 3), (0x4720, 1), (0x4728, 1))
         self.fields = [Fixup(1, i * 4, 4, 9, 185 <= i < 424, (1, 2),
-                             (0, 1) if i < 185 else (2, 1), 0) for i in range(1821)]
+                             (0, 1) if i < 185 else (2, 1), 0) for i in range(1819)]
         # Opcode 2 now emits both address loads after MOVSX. Neither
         # operand belongs to its three-byte register guard.
         self.fields += [Fixup(1, p, 4, 9, False, (1, 2), (2, sym), 0)
@@ -108,24 +109,42 @@ class ScriptActorLayoutTests(unittest.TestCase):
     def place(self):
         return layout.place(self.name, self.code, self.fields, self.names, self.blob)
 
-    def test_preserves_all_fields_and_only_moves_the_player_y_site(self):
+    def test_preserves_all_fields_across_sector_and_facing_guards(self):
         code, fields = self.place()
-        self.assertEqual(len(code), len(self.code))
-        self.assertEqual(fields, [replace(f, offset=0x4722) if f.offset == 0x4720 else f
-                                  for f in self.fields])
+        self.assertEqual(len(code), len(self.code) - 1)
+        self.assertEqual(fields[:-11], self.fields[:-11])
+        sites = (0x3707, 0x3716, 0x46be, 0x46cd, 0x46dc, 0x46e2,
+                 0x46ec, 0x46f2, 0x4707, 0x4721, 0x4727)
+        self.assertEqual(fields[-11:], [replace(f, offset=p)
+                                       for f, p in zip(self.fields[-11:], sites)])
         self.assertEqual([int.from_bytes(code[f.offset:f.offset + 4], "little", signed=True)
-                          for f in fields[-9:]],
-                         [-2, -2, 0x218, 0x218, 0x214, 0x214, -2, 0x218, 0x214])
-        self.assertEqual(sum(len(after) for _, _, after, _, _ in self.parts), 108)
+                          for f in fields[-11:]],
+                         [-2, 0x218, -2, -2, 0x218, 0x218, 0x214, 0x214, -2, 0x218, 0x214])
+        self.assertEqual(sum(len(after) for _, _, after, _, _ in self.parts), 134)
+        delta = 0
         for at, before, after, _, _ in self.parts:
-            self.assertEqual(len(before), len(after))
-            self.assertEqual(code[at:at + len(before)], after)
+            self.assertEqual(code[at + delta:at + delta + len(after)], after)
+            delta += len(after) - len(before)
+
+    def test_sector_guard_moves_only_later_dispatch_targets(self):
+        table = layout.SCRIPT_DISPATCH
+        targets = (0x36ff, 0x371b, 0x46bc, len(self.code) - 1)
+        original = list(targets) + [0x2226] * (table.size // 4 - len(targets))
+        table.pack_into(self.code, 0, *original)
+        code, _ = self.place()
+        expected = (0x36ff, 0x371a, 0x46bb, len(code) - 1)
+        self.assertEqual(table.unpack_from(code), expected + tuple(original[4:]))
+        for target in (0x3700, 0x371a):
+            original[-1] = target
+            table.pack_into(self.code, 0, *original)
+            with self.subTest(target=target), self.assertRaisesRegex(ValueError, "dispatch"):
+                self.place()
 
     def test_weapon_load_cannot_own_a_player_operand(self):
         at, before, after, left, right = self.parts[0]
         self.assertEqual((at, len(before), len(after)), (0x2227, 3, 3))
         self.assertFalse(left or right)
-        self.fields[-11] = replace(self.fields[-11], offset=at + 2)
+        self.fields[-13] = replace(self.fields[-13], offset=at + 2)
         with self.assertRaisesRegex(ValueError, "operands"):
             self.place()
 
@@ -138,7 +157,7 @@ class ScriptActorLayoutTests(unittest.TestCase):
                 self.code[pos] ^= 1
 
     def test_rejects_rebound_or_moved_operand(self):
-        for idx in range(-9, 0):
+        for idx in range(-11, 0):
             saved = self.fields[idx]
             for edit in (dict(target=(2, 1 + saved.target[1] % 3)), dict(offset=saved.offset - 1),
                          dict(relative=True), dict(displacement=-1), dict(frame=(1, 1))):

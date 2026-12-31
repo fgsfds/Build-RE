@@ -1,6 +1,7 @@
 """Check register choices in actor movement and script execution."""
 from dataclasses import dataclass, replace
 from pathlib import Path
+import struct
 import subprocess
 import tempfile
 
@@ -21,6 +22,11 @@ class Layout:
     guards: tuple
 
 
+# Six switch tables precede the interpreter. Their entries refer to
+# offsets within the same code segment as the guarded instructions.
+SCRIPT_DISPATCH = struct.Struct("<179I")
+
+
 # Each guard records the Watcom offset, compiled length and placed length.
 # Charge complete instructions, including unchanged bytes within each guard.
 LAYOUTS = {
@@ -34,13 +40,12 @@ LAYOUTS = {
             (0x63d, 6, 6), (0x7ef, 6, 6), (0x7ff, 6, 6), (0x809, 6, 6), (0x875, 5, 5),
             (0x8a4, 40, 45),
         )),
-    # Opcodes 2 and 51 after removing the unused helper. These pairs preserve
-    # every instruction boundary outside the guards and all dispatch targets.
+    # Interpreter offsets exclude the unused standalone conditional helper.
     "script_execute": Layout(
         source="script_facing.asm",
-        size=23054, fields=1832, calls=239, internal=185, operands=9,
+        size=23054, fields=1832, calls=239, internal=185, operands=11,
         guards=(
-            (0x2227, 3, 3),
+            (0x2227, 3, 3), (0x3700, 27, 26),
             (0x46bd, 42, 42), (0x46eb, 12, 12),
             (0x4706, 15, 15), (0x471b, 19, 19),
             (0x4758, 6, 6), (0x4760, 6, 6), (0x4771, 5, 5),
@@ -119,9 +124,16 @@ def place(name, code, fields, externals, blob):
         raise ValueError(f"Unexpected {name} input size")
     check_fields(name, code, fields, externals, layout.fields, layout.calls, layout.internal)
     code = bytes(code)
+    dispatch = SCRIPT_DISPATCH.unpack_from(code) if name == "script_execute" else None
     # Start at the last guard so the remaining offsets stay in compiler coordinates.
     for start, old, new, left, right in reversed(pairs(name, blob)):
         end = start + len(old)
+        if dispatch is not None:
+            if start < SCRIPT_DISPATCH.size or any(start <= t < end for t in dispatch):
+                raise ValueError("Script register guard overlaps dispatch data or an entry")
+            if len(new) != len(old):
+                delta = len(new) - len(old)
+                dispatch = tuple(t + delta if t >= end else t for t in dispatch)
         if code[start:end] != old:
             raise ValueError(f"Unexpected {name} encoding at {start:#x}")
         inside = [replace(f, offset=f.offset - start) for f in fields
@@ -139,4 +151,6 @@ def place(name, code, fields, externals, blob):
 
         fields = [move(f) for f in fields]
         code = code[:start] + new + code[end:]
+    if dispatch is not None:
+        code = SCRIPT_DISPATCH.pack(*dispatch) + code[SCRIPT_DISPATCH.size:]
     return code, fields

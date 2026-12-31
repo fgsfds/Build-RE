@@ -20002,8 +20002,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("0f85cc240000"), bytes.fromhex("0f85c4240000")),
         (bytes.fromhex("e9fe040000"), bytes.fromhex("e9f8040000")),
         (bytes.fromhex("8b150000000089982700000089d8894204"), bytes.fromhex("899827000000a10000000089da895004"), {2: 7, 8: 2}),
-        (bytes.fromhex("8b15feffffffc1fa1069d2230600008d989a020000a1feffffff"), bytes.fromhex("8d989a020000a1feffffff"), {2: 7}, {22: 2}),
-        (bytes.fromhex("8b92180200008b8014020000e800000000a1feffffff"), bytes.fromhex("8b9018020000a1feffffffc1f81069c0230600008b8014020000e800000000a1feffffff"), {2: 2, 8: 22, 13: 27, 18: 7}, {}, {32: 18}),
         (bytes.fromhex("8b9818020000a1feffffffc1f81069c0230600008b9014020000a1feffffffc1f81069c023060000"), bytes.fromhex("8b1dfeffffffc1fb1069db230600008b9014020000a1feffffffc1f81069c0230600008b9b18020000"), {2: 37, 7: 2, 22: 17, 27: 22}),
         (bytes.fromhex("a100000000668b15000000006689501ea1feffffffc1f81069c0230600008a9074050000a10000000066c7400c0101c64010f4c6401220c6401418c6401511c6401600"), bytes.fromhex("a100000000668b15000000006689501e8b15feffffffc1fa1069d22306000066c7400c0101c64010f4c6401220c6401418c6401511c64016008a9274050000"), {1: 1, 8: 8, 17: 18, 32: 59}, {37: 1}),
         (bytes.fromhex("8b1dfeffffffc1fb1069db230600008b15feffffff"), bytes.fromhex("a1feffffffc1f81069d8230600008b15feffffff"), {2: 1, 17: 16}),
@@ -21358,7 +21356,7 @@ def verify_guard_coverage(name, code, covered):
 
 
 # The six switches precede parse_. Each entry is a local OMF target.
-SCRIPT_DISPATCH = struct.Struct("<179I")
+SCRIPT_DISPATCH = actor_layout.SCRIPT_DISPATCH
 
 
 def apply_c_code_patches(name, code, omf_fixups, *, covered=None):
@@ -21482,8 +21480,8 @@ def split_script_interpreter_context(code, omf_fixups, externals, sections, publ
         raise ValueError("Script interpreter context relocation set no longer matches")
     # No case may jump into an alternative register sequence.
     targets = SCRIPT_DISPATCH.unpack_from(body)
-    for start, before, after in C_ASM_GUARDS["script_execute"]:
-        if before != after or any(start <= t < start + before for t in targets):
+    for start, before, _ in C_ASM_GUARDS["script_execute"]:
+        if start < SCRIPT_DISPATCH.size or any(start <= t < start + before for t in targets):
             raise ValueError("Script register guard changes a dispatch target")
     return bytes(body), adjusted
 

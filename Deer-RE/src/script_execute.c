@@ -1271,7 +1271,9 @@ char parse(void)
                 g_sp->x = hittype[g_i].bposx = players[g_p].bobposx = players[g_p].oposx = players[g_p].posx;
                 g_sp->y = hittype[g_i].bposy = players[g_p].bobposy = players[g_p].oposy =players[g_p].posy;
                 g_sp->z = hittype[g_i].bposy = players[g_p].oposz =players[g_p].posz;
-                updatesector(players[g_p].posx,players[g_p].posy,&players[g_p].cursectnum);
+                /* Watcom loads Y before computing X for this call. */
+                updatesector(players[g_p].posx, *(const volatile long *)&players[g_p].posy,
+                             &players[g_p].cursectnum);
                 setsprite(players[g_p].i,players[g_p].posx,players[g_p].posy,players[g_p].posz+PHEIGHT);
                 ((volatile struct sprite_record *)g_sp)->owner = g_i;
                 respawn_pal = players[g_p].palookup;

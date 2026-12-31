@@ -1,6 +1,5 @@
-; Paired Watcom and retail register choices for script opcodes 2 and 51.
-; The pairs have equal length. Watcom supplies the address arithmetic,
-; calls and branches between them.
+; Paired Watcom and retail register choices for script opcodes 2, 42 and 51.
+; Watcom supplies the calls and branches between these sequences.
 segment _TEXT public align=16 use32 class=CODE
 segment CONST public align=4 use32 class=DATA
 segment CONST2 public align=4 use32 class=DATA
@@ -18,7 +17,6 @@ compiled_weapon:
 original_weapon:
     movsx edx, word [eax]
 
-; Opcode 51 computes the signed angle facing the player.
 player_size equ 0x623
 posx        equ 0x214
 posy        equ 0x218
@@ -31,6 +29,19 @@ angle       equ -0x38
     imul %1, %1, player_size
 %endmacro
 
+; Opcode 42 passes the sector address in EBX and the signed Y coordinate
+; in EDX. Using EAX for g_p after LEA saves one byte on the absolute load.
+cursectnum equ 0x29a
+compiled_sector:
+    player_offset edx, _g_p
+    lea ebx, [eax + cursectnum]
+    mov edx, [_players + edx + posy wrt FLAT]
+original_sector:
+    lea ebx, [eax + cursectnum]
+    player_offset eax, _g_p
+    mov edx, [_players + eax + posy wrt FLAT]
+
+; Opcode 51 computes the signed angle facing the player.
 ; The two player offsets stay live across the common Y subtraction.
 %macro multiplayer_y 2
     player_offset %1, _g_p

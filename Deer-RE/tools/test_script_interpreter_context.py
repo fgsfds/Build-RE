@@ -65,8 +65,9 @@ class ScriptInterpreterContextTests(unittest.TestCase):
         self.assertEqual(fixes, [replace(fix, offset=fix.offset - 56) for fix in args[1][5:]])
 
     def test_rejects_dispatch_into_script_register_guards(self):
-        for start, before, after in control.C_ASM_GUARDS["script_execute"]:
-            self.assertEqual(before, after)
+        guards = control.C_ASM_GUARDS["script_execute"]
+        self.assertEqual([(s, a, b) for s, a, b in guards if a != b], [(0x3700, 27, 26)])
+        for start, before, _ in guards:
             for target in (start, start + before - 1):
                 args = self.fixture()
                 struct.pack_into('<I', args[0], len(PREFIX), len(PREFIX) + target)

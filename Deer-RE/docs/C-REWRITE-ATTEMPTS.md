@@ -291,7 +291,13 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   In opcode 2 a volatile read of the weapon argument makes Watcom load
   the signed short before computing the player address. The player index
   and base relocations now arrive in place. Only the three-byte MOVSX
-  still needs a different source register at that call. Opcode 51 uses EDX
+  still needs a different source register at that call.
+  In opcode 42 read the Y coordinate through a volatile pointer. Watcom
+  then loads X, calls updatesector and reloads the player index in order,
+  with no duplicate or copied operand. The sector address and Y load
+  still need a 27-to-26-byte register change. Keep the switch targets
+  after that sequence in sync with the one-byte shift.
+  Opcode 51 uses EDX
   first for the actor height test and later for the player's sprite index.
   Reading the actor's X through a volatile pointer preserves the two angle
   calls and the jump to their common tail. The remaining
