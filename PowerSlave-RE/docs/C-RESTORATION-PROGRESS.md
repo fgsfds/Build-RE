@@ -9,33 +9,34 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 153,265 | 160,205 | 152,335 |
-| ASM to reconstruct | 277,948 | 275,216 | 273,719 |
-| ASM to keep | 15,670 | 15,716 | 15,670 |
-| WMAKE / WLINK | 130,884 | 131,908 | 131,129 |
+| Restored C | 154,326 | 161,266 | 153,396 |
+| ASM to reconstruct | 276,869 | 274,137 | 272,640 |
+| ASM to keep | 15,688 | 15,734 | 15,688 |
+| WMAKE / WLINK | 131,963 | 132,987 | 132,208 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **65.232% remains in assembly**
-including inline code. The retained assembly total includes 1,374 inline bytes in
-each PowerSlave release and 1,420 in Exhumed.
+Across all 1,339,744 instruction bytes, **64.994% remains in assembly**
+including inline code. The retained assembly total includes 1,392 inline bytes in
+each PowerSlave release and 1,438 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
 WMAKE / WLINK measures the overlapping share verified by the [forty-six
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 5,841 for US retail, 5,866 for Exhumed
-and 5,837 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
+The native relocation counts are 5,882 for US retail, 5,907 for Exhumed
+and 5,876 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
 each have a separate program for every release. The actor, bubble, calendar,
 creature, engine, event, file, flight, grenade, map, object, spawn, stream
 and text programs each cover two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings)
 and the XMIDI driver in the [audio tests](#miles-audio-tracing).
-Of the 393,921 bytes across the releases, 379,742 also count toward C.
-The 14,179 remaining bytes comprise 9,951 bytes of retained Build
+Of the 397,158 bytes across the releases, 382,925 also count toward C.
+The 14,233 remaining bytes comprise 9,951 bytes of retained Build
 rasterizer assembly, 639 bytes of HMI interrupt helpers,
 2,868 inline engine bytes, 366 inline map bytes, 213 bytes of DOS file services,
-90 inline bytes from fish bites and mummy revival, 44 bytes of DOS clock access,
+90 inline bytes from fish bites and mummy revival, 54 inline bytes from radial
+damage, 44 bytes of DOS clock access,
 six bytes from Watcom stack allocations and the two-byte Exhumed video
 interrupt.
 The test drivers and precompiled runtime receive no credit. The complete
@@ -77,9 +78,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 155,603 | 445,051 | 153,265 |
-| Exhumed EU retail | 162,589 | 449,309 | 160,205 |
-| September 24 modified | 154,673 | 439,915 | 152,335 |
+| PowerSlave US retail | 156,682 | 445,051 | 154,326 |
+| Exhumed EU retail | 163,668 | 449,309 | 161,266 |
+| September 24 modified | 155,752 | 439,915 | 153,396 |
 
 The verifier counts the union of the matched spans. In each release
 964 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -829,8 +830,8 @@ tables to preserve the complete BSS layout. The [palette loader](../src/c/light.
 
 ## Run lists and scheduling
 
-The [run list](../src/c/runlist.c) matches 19 entry points in each
-release, covering 1,696 bytes in each retail file and 1,731 in September.
+The [run list](../src/c/runlist.c) matches 24 entry points in each
+release, covering 2,775 bytes in each retail file and 2,810 in September.
 It uses the [eight-byte record](../src/c/build95.h) for both the packed
 message and the 16-bit links. The [dispatch data](../tools/inputs/runlist-data.json)
 has 38 September handlers and one extra retail handler, followed by a
@@ -838,6 +839,29 @@ signed recursion counter. The September diagnostics resolve from the
 [variant catalog](../tools/inputs/variant-literals.json). Dispatch and
 channel processing adapt [PCExhumed](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/runlist.cpp)
 under [GPL version 2](../licenses/GPL-2.0.txt).
+
+| Run-list routine | Instruction bytes | Absolute operands | Calls |
+| --- | ---: | ---: | ---: |
+| `CleanRunRecs` | 136 | 8 | 3 |
+| `ExplodeSignalRun` | 141 | 8 | 3 |
+| `ProcessChannels` | 235 | 10 | 2 |
+| `ExecObjects` | 25 | 1 | 2 |
+| `CheckRadialDamage` | 542 | 13 | 3 |
+| Total | 1,079 | 40 | 13 |
+
+Three paths share the final six or seven bytes of `ProcessChannels`.
+The [return verifier](../tools/c_shared_returns.py) assembles both public
+orders and checks every transfer. After `ExecObjects`, the 85 sector-tag
+pointers and the retail alignment stay with `ProcessSectorTag`. The
+[boundary check](../tools/c_restoration.py) follows the range check
+through both versions of the scaled jump.
+
+The blast test shifts horizontal deltas right by 8 bits and height by 12.
+All three must fit the radius. Only horizontal distance affects damage.
+The original signed comparison lets statuses 151 through 1023 bypass the
+sight check. Damage above 20 also applies a horizontal and vertical kick.
+Three six-byte absolute values stay in the inline assembly count. These
+five routines contribute 1,061 C bytes per release.
 
 The complete [scheduler](../src/c/aistuff.c) uses separate counters for
 phase selection and reservation under Watcom 10.0 `/4r /s /ox`. The
@@ -1547,6 +1571,7 @@ range into the verified function. It counts shared instructions once.
 | [light.c](../src/c/light.c) | Five absolute values in `TintPalette` | 30 |
 | [fish.c](../src/c/fish.c) | Three absolute values in `FishBitesEnemy` | 18 |
 | [mummy.c](../src/c/mummy.c) | Two absolute values in `CheckMummyRevive` | 12 |
+| [runlist.c](../src/c/runlist.c) | Three absolute values in `CheckRadialDamage` | 18 |
 | [move.c](../src/c/move.c) | Three absolute values in `FindPlayer` | 18 |
 | [map.c](../src/c/map.c) | Two absolute values and 22 fixed-point multiplies with a variable shift | 122 |
 | [mathutil.c](../src/c/mathutil.c) | Four rounded fixed-point multiplies, one division and a square root | 145 |

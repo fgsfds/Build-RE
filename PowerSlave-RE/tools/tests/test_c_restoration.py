@@ -782,6 +782,30 @@ class CRestorationTests(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 check(**bad)
 
+    def test_sector_table_reordered_after_a_local_return(self):
+        # Both sector switches check AX and jump through zero-extended
+        # EDX. September also reloads the speed argument before MOV DX,AX.
+        boundary = c_restoration._following_dispatch_start
+        offsets = bytes.fromhex("89 f5 c1 e5 03 01 f5 c1 e5 02 01 f5 89 44 24")
+        for setup, slot in (("31 d2 66 89 c2 6b 44 24 54 64", 0x58),
+                            ("31 d2 8b 5c 24 54 66 89 c2 6b c3 64", 0x4c)):
+            tail = bytes.fromhex(setup) + offsets + bytes([slot]) + bytes.fromhex("2e ff 24 95")
+            guard = bytes.fromhex("66 3d 01 00 0f 87") + pack("<i", len(tail) + 6) + tail
+            site = 12 + len(guard)
+            code = (b"\x90\x90\x90\xc3" + pack("<II", site + 4, site + 5)
+                    + guard + pack("<I", 4) + b"\xc3\xc3\xc3")
+            rows = [[a, 7, 0, 1, b, 0] for a, b in ((4, site + 4), (8, site + 5), (site, 4))]
+            span = dict(offset=0, size=len(code), relocations=rows,
+                        data_ranges=[dict(offset=4, size=8, kind="dispatch_targets")])
+            tables = {"span_row": span, "descriptors": {a: tuple(d[:-1]) for a, *d in rows}}
+            entries = [(0, "exec_"), (12, "process_")]
+            self.assertEqual(boundary(tables, code, entries, 0, 12, require_bound=True), 4)
+            for off in range(12, site):
+                changed = bytearray(code)
+                changed[off] ^= 0x40
+                with self.subTest(slot=slot, offset=off):
+                    self.assertEqual(boundary(tables, changed, entries, 0, 12, require_bound=True), 12)
+
     def test_shared_jump_before_an_unselected_dispatch(self):
         # The compiler omits gap_ and the final switch, so its return jump
         # is two bytes shorter in distance. The NOP and both pointers remain

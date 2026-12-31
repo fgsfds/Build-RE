@@ -245,19 +245,25 @@
         "InsertRun_",
         "AddRunRec_",
         "DoSubRunRec_",
+        "CleanRunRecs_",
         "SubRunRec_",
         "SendMessageToRunRec_",
+        "ExplodeSignalRun_",
         "PushMoveRun_",
         "PopMoveRun_",
         "SignalRun_",
         "InitChan_",
         "ChangeChannel_",
         "ReadyChannel_",
+        "ProcessChannels_",
         "FindChannel_",
         "AllocChannel_",
+        "ExecObjects_",
+        "CheckRadialDamage_",
         "RadialDamageEnemy_"
       ],
-      "per_release": true
+      "per_release": true,
+      "shared_returns": 3
     },
     {
       "name": "sequence",

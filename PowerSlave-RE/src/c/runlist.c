@@ -25,6 +25,13 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 #include "build95.h"
 #include "player.h"
 #include "runlist.h"
+#include "trigdat.h"
+#include "buildaux.h"
+
+extern short sintable[2048];
+extern int ksqrt(int n);
+extern long cansee(long x1, long y1, long z1, short sect1,
+                   long x2, long y2, long z2, short sect2);
 
 #ifdef RELEASE_SEPT
 #define RUN_LINE(early, retail) (early)
@@ -159,23 +166,22 @@ void DoSubRunRec(short RunPtr) {
 }
 
 void CleanRunRecs(void) {
-    short nextPtr = RunChain;
-    short runPtr;
-    if (nextPtr >= 0) {
-        if ((int)nextPtr >= 25600) {
+    short runPtr = RunChain;
+    short nextPtr = runPtr;
+    if (runPtr >= 0) {
+        if ((int)runPtr >= 25600) {
             __assert(0, "NxtPtr<MAXRUN", "runlist.c", RUN_LINE(311, 318));
         }
         nextPtr = RunData[nextPtr].next;
     }
 
     while ((runPtr = nextPtr) >= 0) {
-        int val;
         if ((int)runPtr >= 25600) {
             __assert(0, "RunPtr<MAXRUN", "runlist.c", RUN_LINE(317, 324));
         }
-        val = RunData[runPtr].value >> 16;
+        /* DoSubRunRec unlinks and frees the current record. */
         nextPtr = RunData[runPtr].next;
-        if (val < 0) {
+        if ((RunData[runPtr].value >> 16) < 0) {
             DoSubRunRec(runPtr);
         }
     }
@@ -376,6 +382,66 @@ int AllocChannel(int value) {
 void ExecObjects(void) {
     ProcessChannels();
     SignalRun(RunChain, 0x20000);
+}
+
+/* Test each axis against the radius before measuring horizontal distance.
+ * The deltas wrap at 32 bits. Height uses a coarser scale. */
+int CheckRadialDamage(short spr) {
+    spritetype *s, *blast;
+    int damage, distance;
+    /* September keeps Y in a register where retail keeps X. */
+#ifdef RELEASE_SEPT
+    int dx, dy, dz;
+#else
+    int dy, dx, dz;
+#endif
+    short saved, angle;
+
+    if (spr == nRadialSpr)
+        return 0;
+    s = &sprite[spr];
+    if (!(int)(short)(s->cstat & 0x101))
+        return 0;
+    blast = &sprite[nRadialSpr];
+    if ((int)s->statnum >= 1024 || (int)blast->statnum >= 1024)
+        return 0;
+    if ((int)s->statnum != 100 && spr == nRadialOwner)
+        return 0;
+    dx = (int)((unsigned long)s->x - blast->x) >> 8;
+    dy = (int)((unsigned long)s->y - blast->y) >> 8;
+    dz = (int)((unsigned long)s->z - blast->z) >> 12;
+    if (klabs(dx) > nDamageRadius || klabs(dy) > nDamageRadius || klabs(dz) > nDamageRadius)
+        return 0;
+
+    damage = 0;
+    distance = ksqrt((unsigned)dx * dx + (unsigned)dy * dy);
+    if (distance < nDamageRadius) {
+        /* The sight check sees a collidable target, even when the
+         * original flags only enabled one of the two collision bits. */
+        saved = s->cstat;
+        s->cstat = 0x101;
+        /* The signed test bypasses visibility for every status >= 151. */
+        if (152 - s->statnum <= 1 || (short)cansee(
+                blast->x, blast->y, (long)((unsigned long)blast->z - 512), blast->sectnum,
+                s->x, s->y, (long)((unsigned long)s->z - 8192), s->sectnum)) {
+            damage = (int)((unsigned)(nDamageRadius - distance) * nRadialDamage) / nDamageRadius;
+            if (damage < 0)
+                damage = 0;
+            else if (damage > 20) {
+                angle = GetMyAngle(dx, dy);
+                s->xvel += (int)((unsigned)sintable[(angle + 512) & 2047] * damage) >> 3;
+                s->yvel += (int)((unsigned)sintable[angle & 2047] * damage) >> 3;
+                /* Apply the vertical kick before clamping the signed word. */
+                s->zvel -= ((unsigned)damage << 5) - ((unsigned)damage << 3);
+                if ((int)s->zvel < -3584)
+                    s->zvel = -3584;
+            }
+        }
+        s->cstat = saved;
+    }
+    if (damage > 32767)
+        damage = 32767;
+    return damage;
 }
 
 void RadialDamageEnemy(short nSprite, short nDamage, short nRadius) {

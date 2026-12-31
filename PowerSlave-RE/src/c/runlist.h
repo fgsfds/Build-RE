@@ -48,6 +48,7 @@ extern void ProcessChannels(void);
 extern void SignalRun(int number, int msg);
 extern void ExecObjects(void);
 extern void CleanRunRecs(void);
+extern int CheckRadialDamage(short nSprite);
 extern void RadialDamageEnemy(short nSprite, short nDamage, short nRadius);
 
 #endif

@@ -21,7 +21,7 @@ Player PlayerList[8];
 sectortype sector[2];
 walltype wall[3];
 spritetype sprite[3];
-short nSwitchSound;
+short nSwitchSound, sintable[2048];
 unsigned short StaticSound[2];
 
 static int sounds, messages, lastSector;
@@ -228,6 +228,149 @@ static void checkExplosion(void) {
     CHECK(RunData[NewRun].next == -1);
 }
 
+/* Visit live entries around a pair of stale records, including the
+ * most negative high word. Unlinking one must preserve the next link. */
+static int visits;
+
+static void observeTick(int message, int damage, int run) {
+    CHECK(message == 0x20000 && !damage);
+    CHECK(RunData[run].nVal == (visits & 1 ? 5 : 9));
+    visits++;
+}
+
+static void checkCleanup(void) {
+    short count = RunCount;
+    short last, first, stale, marked;
+    funclist.handlers[7] = observeTick;
+    last = AddRunRec(NewRun, 0x70005);
+    stale = AddRunRec(NewRun, 0x70006);
+    marked = AddRunRec(NewRun, 0x70007);
+    first = AddRunRec(NewRun, 0x70009);
+    RunData[stale].value = (int)0x80000001UL;
+    SubRunRec(marked);
+    ExecObjects();
+    CHECK(visits == 2 && RunCount == count - 4);
+    CleanRunRecs();
+    CHECK(RunCount == count - 2);
+    CHECK(RunData[NewRun].next == first && RunData[first].next == last);
+    CHECK(RunData[last].prev == first && RunData[last].next == -1);
+    CHECK(RunData[stale].value == -1 && RunData[marked].value == -1);
+    ExecObjects();
+    CHECK(visits == 4);
+    SubRunRec(first);
+    SubRunRec(last);
+    CleanRunRecs();
+    CHECK(RunCount == count && RunData[NewRun].next == -1);
+}
+
+/* Keep the geometry callbacks strict. Equal horizontal distance still
+ * reaches ksqrt, and cansee sees the temporary collision mask. */
+static int roots, rays, kicks;
+static long visible;
+
+int ksqrt(int squared) {
+    roots++;
+    if (!squared) return 0;
+    if (squared == 100) return 10;
+    CHECK(squared == 25);
+    return 5;
+}
+
+long cansee(long x1, long y1, long z1, short sect1,
+            long x2, long y2, long z2, short sect2) {
+    CHECK(x1 == -900 && y1 == 1800 && z1 == -2512 && sect1 == 1);
+    CHECK(x2 == -132 && y2 == 776 && z2 == 30768 && sect2 == 0);
+    CHECK(sprite[0].cstat == 0x101);
+    rays++;
+    return visible;
+}
+
+short GetMyAngle(int dx, int dy) {
+    CHECK((dx == 3 && dy == -4) || (!dx && !dy));
+    kicks++;
+    return 1792;
+}
+
+static void checkRadius(void) {
+    spritetype *target = &sprite[0];
+    spritetype *blast = &sprite[1];
+    nRadialSpr = 1;
+    nRadialOwner = 0;
+    nRadialDamage = 42;
+    nDamageRadius = 10;
+    blast->x = -900;
+    blast->y = 1800;
+    blast->z = -2000;
+    blast->sectnum = 1;
+    blast->cstat = 0x101;
+    target->sectnum = 0;
+    target->x = -132;
+    target->y = 776;
+    target->z = 38960;
+    target->statnum = 101;
+    target->cstat = 0x801;
+    CHECK(!CheckRadialDamage(1) && !CheckRadialDamage(0));
+    target->statnum = 100;
+    target->cstat = 0x800;
+    CHECK(!CheckRadialDamage(0));
+    target->cstat = 0x801;
+    blast->statnum = 1024;
+    CHECK(!CheckRadialDamage(0));
+    blast->statnum = 99;
+    target->statnum = 1024;
+    CHECK(!CheckRadialDamage(0));
+    target->statnum = 100;
+    target->z += 4096;
+    CHECK(!CheckRadialDamage(0));
+    target->z -= 4096;
+    target->x = blast->x - 11 * 256;
+    CHECK(!CheckRadialDamage(0));
+    target->x = blast->x - 6 * 256;
+    target->y = blast->y + 11 * 256;
+    CHECK(!CheckRadialDamage(0));
+    CHECK(!roots && !rays && !kicks);
+    target->y = blast->y + 8 * 256;
+    CHECK(!CheckRadialDamage(0));
+    CHECK(roots == 1 && !rays && target->cstat == 0x801);
+
+    target->x = -132;
+    target->y = 776;
+    visible = 0x10000;
+    CHECK(!CheckRadialDamage(0));
+    CHECK(rays == 1 && target->cstat == 0x801);
+    visible = 1;
+    nRadialDamage = -4;
+    CHECK(!CheckRadialDamage(0));
+    nRadialDamage = 41;
+    CHECK(CheckRadialDamage(0) == 20 && !kicks && !target->zvel);
+    CHECK(rays == 3 && target->cstat == 0x801);
+    nRadialDamage = 42;
+    sintable[256] = 9;
+    sintable[1792] = -17;
+    target->xvel = 32760;
+    target->yvel = -32750;
+    target->zvel = -3200;
+    CHECK(CheckRadialDamage(0) == 21 && rays == 4 && kicks == 1);
+    CHECK(target->xvel == -32753 && target->yvel == 32741);
+    CHECK(target->zvel == -3584 && target->cstat == 0x801);
+
+    nRadialOwner = 2;
+    target->statnum = 150;
+    target->cstat = 0x100;
+    target->zvel = 1;
+    visible = 0;
+    CHECK(!CheckRadialDamage(0) && rays == 5 && kicks == 1);
+    target->statnum++;
+    CHECK(CheckRadialDamage(0) == 21 && kicks == 2);
+    CHECK(target->zvel == -503 && target->cstat == 0x100);
+    target->x = blast->x;
+    target->y = blast->y;
+    nRadialDamage = 65541;
+    CHECK(CheckRadialDamage(0) == 32767 && kicks == 3);
+    CHECK(target->zvel == -623 && rays == 5 && target->cstat == 0x100);
+    nRadialSpr = -1;
+}
+
 int main(void) {
     short link, ch;
     int i;
@@ -247,6 +390,8 @@ int main(void) {
     checkWall(link);
     checkSteps(link);
     checkExplosion();
-    puts("Switches and run lists passed");
+    checkCleanup();
+    checkRadius();
+    puts("Switches, run lists and radial damage passed");
     return 0;
 }

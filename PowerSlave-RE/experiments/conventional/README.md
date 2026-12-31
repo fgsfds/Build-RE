@@ -34,11 +34,11 @@ the default for all three releases.
 | [September enemy spawning](actsept.lnk) | 2,452 | 133 |
 | [Retail bubbles](bubbles.lnk) | 1,278 | 81 |
 | [September bubbles](bubsept.lnk) | 1,277 | 81 |
-| [Retail events](events.lnk) | 4,586 | 283 |
+| [Retail events](events.lnk) | 5,665 | 324 |
 | [US input and network](packets.lnk), excluding recording | 2,940 | 152 |
 | [Exhumed input and network](pkteu.lnk), excluding recording | 2,952 | 152 |
 | [September input and network](pktsept.lnk), excluding recording | 3,021 | 138 |
-| [September events](evsept.lnk) | 4,440 | 275 |
+| [September events](evsept.lnk) | 5,519 | 314 |
 | [Retail objects](objects.lnk) | 1,637 | 94 |
 | [September objects](objsept.lnk) | 2,023 | 119 |
 | [PowerSlave descriptors and lines](files.lnk), US and September | 749 | 6 |
@@ -58,9 +58,9 @@ the default for all three releases.
 | [September CD audio](cdsept.lnk) | 3,884 | 185 |
 | [Retail map](automap.lnk) | 2,133 | 71 |
 | [September map](mapsept.lnk) | 2,172 | 71 |
-| **US retail** | **130,884** | **5,841** |
-| **Exhumed retail** | **131,908** | **5,866** |
-| **September release** | **131,129** | **5,837** |
+| **US retail** | **131,963** | **5,882** |
+| **Exhumed retail** | **132,987** | **5,907** |
+| **September release** | **132,208** | **5,876** |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -84,7 +84,7 @@ files listed in [tools.json](tools.json) by basename, except for
 | `flying.exe` and `flysept.exe` | `wasp.c`, `queen.c`, `flying.h`, `actors.h`, `build95.h`, `sequence.h`, `anims.h` | [flying.lnk](flying.lnk), [flysept.lnk](flysept.lnk), [flytest.c](flytest.c), `clib3r.lib` |
 | `actors.exe` and `actsept.exe` | `mummy.c`, `fish.c`, `actors.h`, `build95.h`, `buildaux.h`, `anims.h`, `sequence.h` | [actors.lnk](actors.lnk), [actsept.lnk](actsept.lnk), [acttest.c](acttest.c), `clib3r.lib` |
 | `bubbles.exe` and `bubsept.exe` | `bubbles.c`, `build95.h`, `anims.h` | [bubbles.lnk](bubbles.lnk), [bubsept.lnk](bubsept.lnk), [bubtest.c](bubtest.c), `H\stdio.h`, `clib3r.lib` |
-| `events.exe` and `evsept.exe` | `runlist.c`, `runlist.h`, `channel.h`, `switch.c`, `switch.h`, `sound.h`, `build95.h`, `player.h`, `status.h` | [events.lnk](events.lnk), [evsept.lnk](evsept.lnk), [evtest.c](evtest.c), `H\stdarg.h`, `clib3r.lib` |
+| `events.exe` and `evsept.exe` | `runlist.c`, `runlist.h`, `trigdat.h`, `buildaux.h`, `channel.h`, `switch.c`, `switch.h`, `sound.h`, `build95.h`, `player.h`, `status.h` | [events.lnk](events.lnk), [evsept.lnk](evsept.lnk), [evtest.c](evtest.c), `H\stdarg.h`, `clib3r.lib` |
 | `objects.exe` and `objsept.exe` | `object.c`, `object.h`, `build95.h`, `player.h`, `channel.h`, `sound.h` | [objects.lnk](objects.lnk), [objsept.lnk](objsept.lnk), [objtest.c](objtest.c), `H\stdarg.h`, `clib3r.lib` |
 | `packets.exe`, `pkteu.exe`, `pktsept.exe` | `input.c`, `net.c`, `record.c`, `input.h`, `net.h`, `player.h`, `status.h`, `record.h`, `save.h`, `build95.h`, `keyboard.h` | [packets.lnk](packets.lnk), [pkteu.lnk](pkteu.lnk), [pktsept.lnk](pktsept.lnk), [pkttest.c](pkttest.c), `H\string.h`, `H\stdio.h`, `H\stdarg.h`, `clib3r.lib` |
 | `frames.exe` | `sequence.c`, `trigdat.c`, `sequence.h`, `trigdat.h`, `sound.h`, `build95.h` | [frames.lnk](frames.lnk), [sqtest.c](sqtest.c), `clib3r.lib` |
@@ -352,24 +352,33 @@ alternate entries that reuse a previous setup. Together with the
 
 The [event programs](../../tools/check_events_link.py) link the run list
 and switches directly. Separate object names let both release profiles
-build in the same DOS directory. Each program covers 15 switch and 19
-run-list functions. The checker follows every call and relocation in both
-objects, including the four provisional functions. The [coverage check](../../tools/wlink_coverage.py)
-maps complete verified functions by name to their native locations.
-It excludes 539 bytes and 27 LE records from each program.
+build in the same DOS directory. Each program covers 15 switch and 24
+run-list functions. Every instruction in both game objects matches.
+The [coverage check](../../tools/wlink_coverage.py) maps complete verified
+functions by name to their native locations.
 
-| Program | Calls checked | Native records checked | Records in verified instructions |
+| Program | Instruction bytes | Calls | Native LE records |
 | --- | ---: | ---: | ---: |
-| Retail | 71 | 310 | 283 |
-| September | 65 | 302 | 275 |
+| Retail | 5,665 | 74 | 324 |
+| September | 5,519 | 68 | 314 |
 
-In September, 167 absolute operands in the switch module require 168
-native records because one crosses a page boundary. The [driver](evtest.c)
-sets up a synthetic world and dispatches all six switch types. It checks
-key rejection, wall and floor coordinates, timer expiry and cancellation,
-the September pause behavior, radial damage and list cleanup. Only the
-driver supplies the sample world, sound and status callbacks and dispatch
-table. The two counters and both switch pools come from [switch.c](../../src/c/switch.c).
+In retail, 178 absolute switch operands need 179 native records because
+one spans a page. September has 167 switch operands and 167 records.
+The run list contributes 145 retail records and 147 September records.
+Each program includes 18 inline bytes for absolute values.
+
+The [driver](evtest.c) sets up a synthetic world and dispatches all six
+switch types. It checks key rejection, wall and floor coordinates,
+timer expiry, cancellation and the September pause behavior. A chain
+of four records exercises dispatch and cleanup around two stale links.
+Blast tests check self and owner exclusions, radius boundaries, temporary
+collision flags, low-word visibility results, knockback and the damage cap.
+
+The driver supplies the sample world, geometry, sound, status callbacks
+and dispatch table. The two counters and both switch pools come from
+[switch.c](../../src/c/switch.c). The checker verifies the original
+38 or 39 callbacks, the recursion counter, the 289,584-byte event pool
+and all 294,719 retail or 294,715 September bytes of driver BSS.
 
 ### Packet handling
 
@@ -817,8 +826,8 @@ consume no precompiled code.
 | `actsept.exe` | 14,531 | 2,452 | 6,020 | 6,059 |
 | `bubbles.exe` | 9,107 | 1,278 | 1,778 | 6,051 |
 | `bubsept.exe` | 12,147 | 1,277 | 1,764 | 9,106 |
-| `events.exe` | 14,380 | 5,125 | 3,024 | 6,231 |
-| `evsept.exe` | 14,227 | 4,979 | 3,019 | 6,229 |
+| `events.exe` | 17,116 | 5,665 | 5,216 | 6,235 |
+| `evsept.exe` | 16,963 | 5,519 | 5,211 | 6,233 |
 | `objects.exe` | 10,444 | 1,637 | 2,752 | 6,055 |
 | `objsept.exe` | 11,100 | 2,023 | 3,023 | 6,054 |
 | `packets.exe` | 20,925 | 3,577 | 4,760 | 12,588 |
@@ -877,8 +886,8 @@ timestamps and record checksums can vary.
 | `actsept.exe` | 37,362 | `cb7e65ea8c345c09f98b56d92099a298a2a36835d9105576e40b3e8d60e609f4` |
 | `bubbles.exe` | 28,230 | `e329100a9d65b6668323c5536eb226336eca3a0515df70cc631b3942515ae91c` |
 | `bubsept.exe` | 28,274 | `7624c241138236c8f5f4e8cc9808b9d448b60e2cda9eccaf876b5826bd20bcd4` |
-| `events.exe` | 35,038 | `3cd0d38c7c801a435e4562cc4b3d7cbe9938a1b97132f54805233360e08f907e` |
-| `evsept.exe` | 35,070 | `b9da87d01430a5f832907ca014ae191ff1527060ed01d9771e36d8ce77bc54f0` |
+| `events.exe` | 41,382 | `9775e4c606f52145f143ab9d2a464fffbc2af2438edeb52e9a194420e5d83710` |
+| `evsept.exe` | 41,410 | `71ed6645cc1d0ea1f6f0288375ac6396552ba0534af0e43bcffc73b1c95ad785` |
 | `objects.exe` | 29,306 | `966f0886d4a0673f9d50b38574d9fd2e6d6953b3bffec1a0bcc4de70135fec9b` |
 | `objsept.exe` | 30,054 | `d8af5e30ecd9ca9394474fa506fb91f1b3d432802ca8f6d8bfe54124be7b37a2` |
 | `packets.exe` | 45,188 | `e20a2d974358680c40ca5f7d2ad882647948ab480b72c7a63e7731d9972c3dc8` |

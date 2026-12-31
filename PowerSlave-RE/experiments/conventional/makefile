@@ -114,7 +114,7 @@ eventhdr = build95.h player.h channel.h sound.h
 switchhdr = $(eventhdr) status.h switch.h stdarg.h
 testhdr = $(eventhdr) status.h switch.h runlist.h
 
-runlist.obj: runlist.c runlist.h $(eventhdr) makefile
+runlist.obj: runlist.c runlist.h trigdat.h buildaux.h $(eventhdr) makefile
     $(cc) $*.c $(gameflags) /fo=$@
 
 switch.obj: switch.c $(switchhdr) makefile
@@ -128,7 +128,7 @@ events.exe: runlist.obj switch.obj evtest.obj events.lnk clib3r.lib
 
 septflags = $(gameflags) /dRELEASE_SEPT
 
-runlis_s.obj: runlist.c runlist.h $(eventhdr) makefile
+runlis_s.obj: runlist.c runlist.h trigdat.h buildaux.h $(eventhdr) makefile
     $(cc) runlist.c $(septflags) /fo=$@
 
 switch_s.obj: switch.c $(switchhdr) makefile

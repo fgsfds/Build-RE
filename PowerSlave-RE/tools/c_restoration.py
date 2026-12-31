@@ -671,7 +671,7 @@ def code_entries(debug, offset, size):
     )
 
 
-def _following_dispatch_start(tables, code, publics, start, end, returns=()):
+def _following_dispatch_start(tables, code, publics, start, end, returns=(), *, require_bound=False):
     """Separate a leading switch table from a local or proven common return."""
     span = tables["span_row"]
     desc = tables["descriptors"]
@@ -760,6 +760,21 @@ def _following_dispatch_start(tables, code, publics, start, end, returns=()):
             # CMP DI,imm8 / JA / XOR EAX,EAX / MOV AX,DI / SHL EAX,2 / JMP CS:[EAX+disp32]
             lo, branch = site - 21, site - 17
             bound = unpack_from("<b", code, lo + 3)[0]
+        elif (site - 40 >= lower and code[site - 4:site] == b"\x2e\xff\x24\x95"
+              and code[site - 20:site - 5] == b"\x89\xf5\xc1\xe5\x03\x01\xf5\xc1\xe5\x02\x01\xf5\x89\x44\x24"):
+            # ProcessSectorTag checks AX, zero extends it into EDX and
+            # computes speed and sector offsets without changing EDX.
+            if code[site - 30:site - 20] == b"\x31\xd2\x66\x89\xc2\x6b\x44\x24\x54\x64":
+                lo, slot = site - 40, 0x58
+            elif (site - 42 >= lower and code[site - 32:site - 20]
+                  == b"\x31\xd2\x8b\x5c\x24\x54\x66\x89\xc2\x6b\xc3\x64"):
+                lo, slot = site - 42, 0x4c
+            else:
+                return 0
+            if code[lo:lo + 2] != b"\x66\x3d" or code[site - 5] != slot:
+                return 0
+            branch = lo + 4
+            bound = unpack_from("<H", code, lo + 2)[0]
         elif site - 19 >= lower and (
                 code[site - 19:site - 16] in (b"\x66\x83\xfe", b"\x66\x83\xff")
                 or code[site - 9:site - 4] in (b"\x31\xc0\x66\x89\xf0", b"\x31\xc0\x66\x89\xf8")):
@@ -836,8 +851,9 @@ def _following_dispatch_start(tables, code, publics, start, end, returns=()):
 
     size = switch_size(first, end)
     if size is None:
-        # An omitted table after a shared return needs a proved bound.
-        return stop if not shared and len(users) == 1 else end
+        # Moving an omitted table between assembly orders needs a proved
+        # bound even if the preceding public has its own RET.
+        return stop if not (shared or require_bound) and len(users) == 1 else end
     split = table + size
     if len(users) == 1:
         return stop if split == end else end
@@ -881,7 +897,8 @@ def link_code_functions(obj_bytes, unit, release, target_info, release_spans, de
     returns = {}
     if "shared_returns" in unit:
         def dispatch_end(start, end, transfers):
-            return _following_dispatch_start(tables, ref_code, ref_pubs, start, end, transfers)
+            return _following_dispatch_start(tables, ref_code, ref_pubs, start, end, transfers,
+                                             require_bound=True)
 
         returns = c_shared_returns.verify(
             ROOT / "src" / tables["span_name"], tables["bindings"], ref_code,
