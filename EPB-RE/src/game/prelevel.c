@@ -24,9 +24,22 @@ Prepared for public release: 03/21/2003 - Charlie Wiederhold, 3D Realms
 */
 //-------------------------------------------------------------------------
 
-/* EPB's sector, sprite and wall initialization, adapted from Duke's PREMAP.C. */
+/* EPB's level and new game setup. Adapted from Duke's PREMAP.C. */
 #include "actors.h"
 #include "mapclear.h"
+#include "starts.h"
+
+#define MAXPLAYERS 16
+#define MAX_WEAPONS 17
+#define APLAYER 532
+#define MODE_EOL 8
+#ifdef GAME_UPDATE
+#define START_WEAPON 12
+#define HANDREMOTE_WEAPON 18
+#else
+#define START_WEAPON 9
+#define HANDREMOTE_WEAPON 15
+#endif
 
 #define MAXCYCLERS 256
 #define MAXANIMWALLS 512
@@ -103,6 +116,43 @@ extern void resetprestat(short, char);
 extern void tloadtile(short);
 extern void setupbackdrop(short);
 extern void gameexit(char *);
+
+#pragma pack(push, 1)
+/* A co-op transition saves just the weapons and inventory fields of
+ * this packed status display record. Keep its original 116-byte stride. */
+struct SavedStatus {
+    short frag[MAXPLAYERS], got_access, last_extra, shield_amount, curr_weapon;
+    short ammo_amount[MAX_WEAPONS], holoduke_on;
+    char gotweapon[MAX_WEAPONS], inven_icon, jetpack_on, heat_on;
+    short firstaid_amount, steroids_amount, holoduke_amount, jetpack_amount;
+    short heat_amount, scuba_amount, boot_amount;
+    short last_weapon, weapon_pos, kickback_pic;
+};
+#pragma pack(pop)
+typedef char status_size[sizeof(struct SavedStatus) == 116 ? 1 : -1];
+
+extern short globalskillsound, last_level, secretlevel, from_bonus, lastsavedpos;
+extern short connecthead, connectpoint2[], numplayers, myconnectindex;
+extern short which_palookup, max_player_health, frags[MAXPLAYERS][MAXPLAYERS];
+extern unsigned char ready2send, display_mirror, playerreadyflag[];
+extern char intro_music[], clip_a[], clip_b[], clip_c[], too_many_players[], lookup_file[],
+    lookup_missing[];
+extern char packbuf[], tempbuf[];
+extern unsigned char palette[], waterpal[], slimepal[], titlepal[], drealms[], endingpal[];
+extern long recstat, m_recstat, coop, m_coop, multimode, level_number, volume_number, player_skill;
+extern long show_shareware, parallaxyscale, xdim, ydim;
+extern long vel, svel, angvel, horiz, cloudtotalclock, ototalclock, lockclock;
+extern volatile long totalclock;
+extern void waitforeverybody(void), dobonus(char), playmusic(char *);
+extern void flushperms(void), setview(long, long, long, long), clearview(long), nextpage(void);
+extern void playanm(char *, char);
+extern void FX_StopAllSounds(void), resetplayerstats(short);
+extern void *memcpy(void *, const void *, unsigned);
+extern void updatesector(long, long, short *);
+extern long kopen4load(char *, char), kread(long, void *, long);
+extern void kclose(long);
+extern void makepalookup(long, char *, signed char, signed char, signed char, char);
+extern void sendpacket(long, char *, long), getpackets(void);
 
 void prelevel(char g)
 {
@@ -381,4 +431,280 @@ void prelevel(char g)
             wall[j].overpicnum = MIRROR;
         }
     }
+}
+
+void newgame(char vn, char ln, char sk)
+{
+    struct Player *p = &ps[0];
+    short i;
+
+    /* The sound driver releases the sample lock asynchronously. */
+    if (globalskillsound >= 0) {
+        while (*(volatile unsigned char *)&sample_state[globalskillsound].lock >= 200) {
+        }
+    }
+    globalskillsound = -1;
+
+    waitforeverybody();
+    ready2send = 0;
+
+    if (m_recstat != 2 && last_level >= 0 && multimode > 1 && coop != 1)
+        dobonus(1);
+
+    if (ln == 0 && vn == 3 && multimode < 2 && lockout == 0) {
+        playmusic(intro_music);
+
+        flushperms();
+        setview(0, 0, xdim - 1, ydim - 1);
+        clearview(0L);
+        nextpage();
+
+        playanm(clip_a, 6);
+        clearview(0L);
+        nextpage();
+
+        playanm(clip_b, 7);
+        playanm(clip_c, 9);
+        clearview(0L);
+        nextpage();
+
+        FX_StopAllSounds();
+    }
+
+    show_shareware = 26 * 34;
+
+    level_number = ln;
+    volume_number = vn;
+    player_skill = sk;
+    secretlevel = 0;
+    from_bonus = 0;
+    parallaxyscale = 0;
+
+    last_level = -1;
+    lastsavedpos = -1;
+    p->zoom = 768;
+    p->gm = 0;
+
+    /* The initial slot and amount here differ from resetweapons.
+     * The update also clears the first byte of the palette pointer. */
+    if (m_coop != 1) {
+        p->curr_weapon = START_WEAPON;
+        p->gotweapon[START_WEAPON] = 1;
+        p->gotweapon[0] = 0;
+        p->ammo_amount[START_WEAPON] = 32000;
+        p->gotweapon[HANDREMOTE_WEAPON] = 0;
+        p->last_weapon = -1;
+    }
+
+    display_mirror = 0;
+
+    if (multimode > 1) {
+        if (numplayers < 2) {
+            connecthead = 0;
+            for (i = 0; i < MAXPLAYERS; i++)
+                connectpoint2[i] = i + 1;
+            connectpoint2[multimode - 1] = -1;
+        }
+    } else {
+        connecthead = 0;
+        connectpoint2[0] = -1;
+    }
+}
+
+void resetpspritevars(char g)
+{
+    short i, j, nexti;
+    spritetype *s;
+    unsigned char aimmode[MAXPLAYERS];
+    struct SavedStatus saved[MAXPLAYERS];
+
+    EGS(ps[0].cursectnum, ps[0].posx, ps[0].posy, ps[0].posz, APLAYER, 0, 0, 0, ps[0].ang, 0, 0, 0,
+        10);
+
+    if (recstat != 2)
+        for (i = 0; i < MAXPLAYERS; i++) {
+            aimmode[i] = ps[i].aim_mode;
+            if (multimode > 1 && coop == 1 && last_level >= 0) {
+                for (j = 0; j < MAX_WEAPONS; j++) {
+                    saved[i].ammo_amount[j] = ps[i].ammo_amount[j];
+                    saved[i].gotweapon[j] = ps[i].gotweapon[j];
+                }
+
+                saved[i].shield_amount = ps[i].shield_amount;
+                saved[i].curr_weapon = ps[i].curr_weapon;
+                saved[i].inven_icon = ps[i].inven_icon;
+
+                saved[i].firstaid_amount = ps[i].firstaid_amount;
+                saved[i].steroids_amount = ps[i].steroids_amount;
+                saved[i].holoduke_amount = ps[i].holoduke_amount;
+                saved[i].jetpack_amount = ps[i].jetpack_amount;
+                saved[i].heat_amount = ps[i].heat_amount;
+                saved[i].scuba_amount = ps[i].scuba_amount;
+                saved[i].boot_amount = ps[i].boot_amount;
+            }
+        }
+
+    /* Reset the first player, then use that record as the template. */
+    resetplayerstats(0);
+
+    for (i = 1; i < MAXPLAYERS; i++)
+        memcpy(&ps[i], &ps[0], sizeof(ps[0]));
+
+    if (recstat != 2)
+        for (i = 0; i < MAXPLAYERS; i++) {
+            ps[i].aim_mode = aimmode[i];
+            if (multimode > 1 && coop == 1 && last_level >= 0) {
+                for (j = 0; j < MAX_WEAPONS; j++) {
+                    ps[i].ammo_amount[j] = saved[i].ammo_amount[j];
+                    ps[i].gotweapon[j] = saved[i].gotweapon[j];
+                }
+                ps[i].shield_amount = saved[i].shield_amount;
+                ps[i].curr_weapon = saved[i].curr_weapon;
+                ps[i].inven_icon = saved[i].inven_icon;
+
+                ps[i].firstaid_amount = saved[i].firstaid_amount;
+                ps[i].steroids_amount = saved[i].steroids_amount;
+                ps[i].holoduke_amount = saved[i].holoduke_amount;
+                ps[i].jetpack_amount = saved[i].jetpack_amount;
+                ps[i].heat_amount = saved[i].heat_amount;
+                ps[i].scuba_amount = saved[i].scuba_amount;
+                ps[i].boot_amount = saved[i].boot_amount;
+            }
+        }
+
+    /* Record every player start before removing unoccupied sprites. */
+    numplayersprites = 0;
+
+    which_palookup = 9;
+    j = connecthead;
+    i = headspritestat[10];
+    while (i >= 0) {
+        nexti = nextspritestat[i];
+        s = &sprite[i];
+
+        if (numplayersprites == MAXPLAYERS)
+            gameexit(too_many_players);
+
+        po[numplayersprites].ox = s->x;
+        po[numplayersprites].oy = s->y;
+        po[numplayersprites].oz = s->z;
+        po[numplayersprites].oa = s->ang;
+        po[numplayersprites].os = s->sectnum;
+
+        numplayersprites++;
+        if (j >= 0) {
+            s->owner = i;
+            s->shade = 0;
+            s->xrepeat = 42;
+            s->yrepeat = 36;
+            s->cstat = 1 + 256;
+            s->xoffset = 0;
+            s->clipdist = 64;
+
+            if ((g & MODE_EOL) != MODE_EOL || ps[j].last_extra == 0) {
+                ps[j].last_extra = max_player_health;
+                s->extra = max_player_health;
+            } else
+                s->extra = ps[j].last_extra;
+
+            s->yvel = j;
+
+            if (s->pal == 0) {
+                s->pal = ps[j].palookup = which_palookup;
+                which_palookup++;
+                if (which_palookup >= 17)
+                    which_palookup = 9;
+            } else
+                ps[j].palookup = s->pal;
+
+            ps[j].i = i;
+            ps[j].frag_ps = j;
+            hittype[i].owner = i;
+
+            hittype[i].bposx = ps[j].bobposx = ps[j].oposx = ps[j].posx = s->x;
+            hittype[i].bposy = ps[j].bobposy = ps[j].oposy = ps[j].posy = s->y;
+            hittype[i].bposz = ps[j].oposz = ps[j].posz = s->z;
+            ps[j].oang = ps[j].ang = s->ang;
+
+            updatesector(s->x, s->y, &ps[j].cursectnum);
+
+            j = connectpoint2[j];
+        } else
+            deletesprite(i);
+        i = nexti;
+    }
+}
+
+void clearfrags(void)
+{
+    short i;
+
+    for (i = 0; i < MAXPLAYERS; i++)
+        ps[i].frag = ps[i].fraggedself = 0;
+    clearbufbyte(&frags[0][0], (MAXPLAYERS * MAXPLAYERS) << 1, 0L);
+}
+
+void resettimevars(void)
+{
+    vel = svel = angvel = horiz = 0;
+
+    totalclock = 0L;
+    cloudtotalclock = 0L;
+    ototalclock = 0L;
+    lockclock = 0L;
+    ready2send = 1;
+}
+
+void genspriteremaps(void)
+{
+    long j, fp;
+    signed char look_pos;
+    unsigned char count;
+
+    fp = kopen4load(lookup_file, 0);
+    if (fp != -1)
+        kread(fp, &count, 1);
+    else
+        gameexit(lookup_missing);
+
+    /* Only the table count is unsigned. Slots use signed byte indices. */
+    for (j = 0; j < count; j++) {
+        kread(fp, &look_pos, 1);
+        kread(fp, tempbuf, 256);
+        makepalookup((long)look_pos, tempbuf, 0, 0, 0, 1);
+    }
+
+    kread(fp, &waterpal[0], 768);
+    kread(fp, &slimepal[0], 768);
+    kread(fp, &titlepal[0], 768);
+    kread(fp, &drealms[0], 768);
+    kread(fp, &endingpal[0], 768);
+
+    palette[765] = palette[766] = palette[767] = 0;
+    slimepal[765] = slimepal[766] = slimepal[767] = 0;
+    waterpal[765] = waterpal[766] = waterpal[767] = 0;
+
+    kclose(fp);
+}
+
+void waitforeverybody(void)
+{
+    long i;
+
+    if (numplayers < 2)
+        return;
+
+    /* Tell peers first. The receive loop can advance their byte counters. */
+    packbuf[0] = 250;
+    for (i = connecthead; i >= 0; i = connectpoint2[i])
+        if (i != myconnectindex)
+            sendpacket(i, packbuf, 1);
+
+    playerreadyflag[myconnectindex]++;
+    do {
+        getpackets();
+        for (i = connecthead; i >= 0; i = connectpoint2[i])
+            if (playerreadyflag[i] < playerreadyflag[myconnectindex])
+                break;
+    } while (i >= 0);
 }

@@ -9,9 +9,9 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import build_epb
-from c_restoration import instruction_count, registrations
+from c_restoration import registrations
 from link_omf import INPUTS
-from restoration_coverage import assemble_audit, retained_counts
+from restoration_coverage import assemble_audit
 
 
 class PrelevelTests(unittest.TestCase):
@@ -60,11 +60,13 @@ class PrelevelTests(unittest.TestCase):
                 self.assertEqual(pre['address'], base)
                 self.assertEqual(symbols['prelevel_'], [1, base - 0x10000])
                 body, = [r for r in layout[target] if r['address'] == base]
-                code, records = assemble(body), body['relocations']
+                combined = assemble(body)
+                code = combined[:2485]
+                records = [r for r in body['relocations'] if r[0] < 2485]
                 self.assertEqual((len(code), len(records), code[-1]), (2485, 126, 0xc3))
                 check_span(code, records, code_hash, sites_hash)
                 self.assertEqual(assemble_audit(nasm, scratch, body['source'], body['bindings']),
-                                 {'assembly': 2485})
+                                 {'assembly': 5106, 'data_or_padding': 54})
                 for symbol, positions in [
                         ('resetprestat_', (0xf1,)), ('setupbackdrop_', (0x1fb,)),
                         ('tloadtile_', (0x1d5, 0x7fb, 0x8c9)), ('deletesprite_', (0x3fc,)),
@@ -74,7 +76,7 @@ class PrelevelTests(unittest.TestCase):
 
                 # Watcom inlines all three Build clearbufbyte bodies. The
                 # compiler supplies the size, destination and zero pattern.
-                ranges = pre['inline_assembly']['ranges']
+                ranges = pre['inline_assembly']['ranges'][:3]
                 self.assertEqual([s['offset'] for s in ranges], [26, 99, 172])
                 sizes = (128, 1024, 512)
                 fields = ('_show2dsector', '_show2dwall', '_show2dsprite')
@@ -84,9 +86,9 @@ class PrelevelTests(unittest.TestCase):
                     self.assertEqual(code[pos - 12], 0xb9)
                     self.assertEqual(struct.unpack_from('<I', code, pos - 11)[0], size)
                     self.assertIn([pos - 6, 7, 16, 3, symbols[field][1]], records)
-                kept = retained_counts(pre, {'authored_inline_assembly': 183})
-                self.assertEqual(kept, {'src/game/mapclear.h:clearbufbyte': 183})
-                self.assertEqual(instruction_count(pre, len(code)) - sum(kept.values()), 2302)
+                self.assertEqual(pre['instruction_ranges'][0], [0, 2485])
+                self.assertEqual(len(code) - sum(len(bytes.fromhex(s['bytes'])) for s in ranges),
+                                 2302)
 
                 for name, names in [
                         ('premap', ('_ps', 'resetprestat_', 'setupbackdrop_', '_numanimwalls')),
@@ -106,9 +108,10 @@ class PrelevelTests(unittest.TestCase):
                     self.assertTrue(strings.startswith(b'\nToo many ' + message, offset))
 
                 # Rejoin the previous section. The level entry caller is in its tail.
-                tail, = [r for r in layout[target] if r['address'] == base + len(code)]
-                sites = records + [[len(code) + k, *rest] for k, *rest in tail['relocations']]
-                joined = code + assemble(tail)
+                tail, = [r for r in layout[target] if r['address'] == base + len(combined)]
+                sites = body['relocations'] + [[len(combined) + k, *rest]
+                                                for k, *rest in tail['relocations']]
+                joined = combined + assemble(tail)
                 self.assertEqual(len(joined), 8260)
                 check_span(joined, sites, full_hash, full_sites_hash)
                 check_call(joined, caller - base, base)

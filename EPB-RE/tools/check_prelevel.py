@@ -253,7 +253,7 @@ def main():
     versions = json.loads((INPUTS / 'versions.json').read_bytes())
     layout = json.loads((INPUTS / 'runtime-layout.json').read_bytes())
     for target, info in versions.items():
-        names = {'prelevel', 'premapu' if target == 'update' else 'premap'}
+        names = ({'prelevu', 'premapu'} if target == 'update' else {'prelevel', 'premap'})
         rows = [r for r in registrations() if target in r['targets'] and r['name'] in names]
         require(len(rows) == len(names) and {r['name'] for r in rows} == names,
                 'Missing or ambiguous prelevel unit')

@@ -5,29 +5,29 @@ The [README](../README.md#restoration) shows progress bars.
 
 <!-- code-attribution:start -->
 
-246 registered C units across both releases.
+247 registered C units across both releases.
 
 | Measure | Retail 1.0 | Update |
 | --- | ---: | ---: |
-| Measured CODE bytes | 641,976 | 631,092 |
-| Restored C instructions | 156,158 (24.325%) | 157,414 (24.943%) |
-| Standalone ASM | 272,936 (42.515%) | 260,810 (41.327%) |
-| Audited inline ASM | 2,970 (0.463%) | 2,956 (0.468%) |
+| Measured CODE bytes | 641,950 | 631,066 |
+| Restored C instructions | 158,718 (24.724%) | 159,974 (25.350%) |
+| Standalone ASM | 270,289 (42.104%) | 258,163 (40.909%) |
+| Audited inline ASM | 3,031 (0.472%) | 3,017 (0.478%) |
 | Unaudited mixed sections charged to ASM | 0 (0.000%) | 0 (0.000%) |
-| Total ASM | 275,906 (42.978%) | 263,766 (41.795%) |
-| ASM to reconstruct | 250,139 (38.964%) | 238,015 (37.715%) |
-| ASM to keep | 25,767 (4.014%) | 25,751 (4.080%) |
+| Total ASM | 273,320 (42.577%) | 261,180 (41.387%) |
+| ASM to reconstruct | 247,492 (38.553%) | 235,368 (37.297%) |
+| ASM to keep | 25,828 (4.023%) | 25,812 (4.090%) |
 | Of which Watcom runtime ASM | 16,179 (2.520%) | 16,179 (2.564%) |
 | Of which standalone AudioLib ASM | 2,279 (0.355%) | 2,279 (0.361%) |
-| Of which retained inline ASM | 1,563 (0.243%) | 1,547 (0.245%) |
-| Precompiled CODE | 209,912 (32.698%) | 209,912 (33.262%) |
+| Of which retained inline ASM | 1,624 (0.253%) | 1,608 (0.255%) |
+| Precompiled CODE | 209,912 (32.699%) | 209,912 (33.263%) |
 | WMAKE / WLINK instructions (overlapping) | 17,476 (2.722%) | 17,476 (2.769%) |
-| ASM as a share of source-owned instructions | 63.858% | 62.625% |
-| Excluded table and padding bytes in audited sections | 10,729 | 10,570 |
+| ASM as a share of source-owned instructions | 63.263% | 62.015% |
+| Excluded table and padding bytes in audited sections | 10,755 | 10,596 |
 | Active placements | 232 | 233 |
 | Replaced historical sections | 164 | 165 |
 | Placements with audited inline ASM | 77 | 78 |
-| Compiled CODE definitions | 1044 | 1045 |
+| Compiled CODE definitions | 1050 | 1051 |
 
 | Precompiled input | Retail CODE bytes | Update CODE bytes |
 | --- | ---: | ---: |

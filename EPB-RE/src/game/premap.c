@@ -27,6 +27,7 @@ Prepared for public release: 03/21/2003 - Charlie Wiederhold, 3D Realms
 /* EPB's start positions, equipment and level resets. Adapted from
  * Duke's PREMAP.C with the two EPB weapon layouts and initial roster. */
 #include "player.h"
+#include "starts.h"
 
 #define MAX_WEAPONS 17
 #define MODE_EOL 8
@@ -42,11 +43,6 @@ Prepared for public release: 03/21/2003 - Charlie Wiederhold, 3D Realms
 #endif
 
 #pragma pack(push, 1)
-struct Start {
-    long ox, oy, oz;
-    short oa, os;
-};
-
 /* This roster uses 46-byte members. The launcher uses a separate
  * 71-byte layout. Number stats by source column. Only the ten reserve
  * members receive the sixth column, and names copy ten bytes verbatim. */
@@ -63,16 +59,14 @@ struct PlayerRoster {
 };
 #pragma pack(pop)
 typedef char member_size[sizeof(struct Member) == 46 ? 1 : -1];
-typedef char start_size[sizeof(struct Start) == 16 ? 1 : -1];
 
-extern struct Start po[];
 extern struct PlayerRoster starting_roster;
 extern struct Member reserve_members[10];
 extern char *member_names[18];
 extern long stat0[18], stat1[18], stat2[18], stat3[18], stat4[18], stat5[18];
 
 extern long multimode, coop, level_number, fricxv, fricyv;
-extern unsigned char numplayersprites, show_help, showallmap, status_changed, palette[];
+extern unsigned char show_help, showallmap, status_changed, palette[];
 extern short max_armour_amount;
 extern short spriteqloc, spriteqamount, spriteq[], myconnectindex, screenpeek;
 extern short numanimwalls, numcyclers, pause_on, camerasprite, camsprite, numplayers;

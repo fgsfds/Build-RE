@@ -25,7 +25,7 @@ struct Player {
     long pals_time;
     unsigned char before_crack_time[4];
     long crack_time;
-    unsigned char before_roster_index[4];
+    long aim_mode;
     long roster_index, initial_status;
     struct PlayerRoster *roster;
     long team_slot;
@@ -44,7 +44,7 @@ struct Player {
         short ammo_amount[20];
         struct {
             unsigned char before_wackedbyactor[34];
-            short wackedbyactor;
+            short wackedbyactor, frag, fraggedself;
         };
     };
     /* Reload counters follow seventeen loaded counts. During a switch
