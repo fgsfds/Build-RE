@@ -1,0 +1,11 @@
+system dos4g
+name actors.exe
+option verbose
+option map=actors.map
+option nodefaultlibs
+file actdisp.obj,actcomm.obj,act1m1.obj,act1turn.obj,act1time.obj,act1tile.obj
+file act1strf.obj,act1sid.obj,act1m2.obj,act1step.obj,act1aim.obj,act2m1.obj
+file act2side.obj,act2clk.obj,act2walk.obj,act2ang.obj,act2m2.obj,act2aim.obj
+file act2z.obj,ptrl23.obj,ptrl24.obj,ptrl25.obj,ptrl15.obj,ptrl14.obj
+file ptrl13.obj,ptrl16.obj,actmove.obj,randcrt.obj,ksqrt.obj,getangle.obj
+file intabs.obj,labs.obj,acthost.obj,actworld.obj,strstart.obj

@@ -57,7 +57,7 @@ def s32(bits):
     return bits if bits <= 0x7fffffff else bits - (1 << 32)
 
 
-def run(case, code, pointers, jumps, *, entry, dual):
+def run(case, code, pointers, jumps, *, entry, dual, offsets=DATA_OFFSETS, functions=FUNCTIONS):
     machine = Uc(UC_ARCH_X86, UC_MODE_32)
     machine.mem_map(0x8000, 0x3f8000)
     machine.mem_map(0x400000, 0x10000)
@@ -65,7 +65,7 @@ def run(case, code, pointers, jumps, *, entry, dual):
     machine.mem_write(SP-0x300, bytes((i*73+31)&255 for i in range(0x500)))
     lower_guard=bytes(machine.mem_read(SP-0x300,0x100))
     upper_guard=bytes(machine.mem_read(SP+0x100,0x100))
-    for name,target in FUNCTIONS.items():
+    for name,target in functions.items():
         cleanup=RETURN_PINS[name][1]
         machine.mem_write(target, b'\xc2'+pack('<H',cleanup) if cleanup else b'\xc3')
     relocated = bytearray(code)
@@ -74,7 +74,7 @@ def run(case, code, pointers, jumps, *, entry, dual):
     machine.mem_write(entry, bytes(relocated))
 
     def address(name, offset=0):
-        return DATA_OFFSETS[name] + DATA_BASE + offset
+        return offsets[name] + DATA_BASE + offset
 
     def store(place, value, width):
         machine.mem_write(place, (value & ((1 << (width * 8)) - 1)).to_bytes(width, "little"))
@@ -128,7 +128,7 @@ def run(case, code, pointers, jumps, *, entry, dual):
     random = cycle(case.get("random", [512, 0]))
     visibility = cycle(case.get('visibility', [case.get('visible', 1)]))
     candidate_sectors = cycle(case.get("candidates", [(1,)]))
-    callbacks = {value: name for name, value in FUNCTIONS.items()}
+    callbacks = {value: name for name, value in functions.items()}
     order = []
     branch_outcomes = set()
     last_branch = None

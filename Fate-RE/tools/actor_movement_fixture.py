@@ -21,7 +21,7 @@ def data(name):
 
 
 def execute(memory, routine, entry, scenarios, *, profile='actor', idle=55, coverage=None,
-            ordered_stores=False):
+            ordered_stores=False, data=data, functions=FUNCTION_ADDRESSES):
     """The two profiles share the sprite, but own separate timers and actions."""
     action = data(profile + '_action') + 2 * ACTOR
     last_frame = data(profile + '_last_frame_clock') + 4 * ACTOR
@@ -86,7 +86,7 @@ def execute(memory, routine, entry, scenarios, *, profile='actor', idle=55, cove
 
     cpu.hook_add(UC_HOOK_MEM_WRITE, capture, begin=DS, end=0x31ffff)
     for name in CALLEES:
-        at = FUNCTION_ADDRESSES[name + '_']
+        at = functions[name + '_']
         cpu.mem_write(at, b'\xc2\x18\x00' if name == 'clipmove' else b'\xc3')
         cpu.hook_add(UC_HOOK_CODE, record, user_data=name, begin=at, end=at)
 

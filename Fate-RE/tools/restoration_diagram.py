@@ -60,6 +60,7 @@ LINKED = (
     ('Player movement, interaction and weapon input', 1387 + 1186 + 441, 101 + 83 + 40),
     ('Horizontal movement, collision, turn and look', 78 + 3 + 64 + 449 + 15 + 121 + 165 + 200, 65 + 11),
     ('Sector activation and level puzzle', 3079 + 474 + 458, 141 + 31 + 28),
+    ('Actor movement and targeting', 2241 + 2550 + 1515 + 1718, 132 + 156 + 83 + 89),
 )
 ARCHIVED = ()
 
@@ -168,6 +169,10 @@ def trial_details(total):
         'neighbor lookup, animation and interpolation. Two compiler contexts',
         'cover each full routine in complementary ranges. Only 4,011 distinct',
         'original bytes and 200 sites count. Five external services are intercepted.',
+        'The actor trial links the dispatcher, patrols, movement and targeting.',
+        'Seventeen compiler contexts supply 175 nonoverlapping instruction',
+        'ranges across four routines. Repeated code, helpers and the isolated',
+        'test entry add no coverage. The CPU tests model external services.',
         'The startup link builds 86 of 87 runtime members from source. Adding',
         'WCC386 9.5b for `strcat` builds all 87 and lets WLINK disable default',
         'libraries. Both versions reproduce the 10.0a control. The file and',

@@ -13,6 +13,84 @@ GAME = interp.obj intdraw.obj
 BUILD = ksqrt.obj krand.obj slphgt.obj
 SUPPORT = host.obj state.obj returns.obj
 
+!ifdef ACTLINK
+# Each profile is compiled in multiple contexts. Distinct module names
+# let the map identify the owner of every selected interval.
+actors : actors.exe .SYMBOLIC
+ACTORFLAGS = /4r /s /bt=dos
+actdisp.obj : actdisp.c bsprite.h boardids.h boardini.h
+    $(CC) actdisp.c $(ACTORFLAGS) /fo=$@
+actcomm.obj : actcomm.c bsprite.h bgeom.h boardids.h boardini.h
+    $(CC) actcomm.c $(ACTORFLAGS) /fo=$@
+act1m1.obj : act1m1.c
+    $(CC) act1m1.c $(CFLAGS) /nm=act1m1 /fo=$@
+act1turn.obj : act1m1.c
+    $(CC) act1m1.c $(CFLAGS) /dPROFILE_TURN /nm=act1turn /fo=$@
+act1time.obj : act1m1.c
+    $(CC) act1m1.c $(CFLAGS) /dPROFILE_TIMING /nm=act1time /fo=$@
+act1tile.obj : act1m1.c
+    $(CC) act1m1.c $(CFLAGS) /dPROFILE_TILES /nm=act1tile /fo=$@
+act1strf.obj : act1m1.c
+    $(CC) act1m1.c $(CFLAGS) /dPROFILE_STRAFE /nm=act1strf /fo=$@
+act1sid.obj : act1sid.c
+    $(CC) act1sid.c /4r /s /orl /bt=dos /nm=act1sid /fo=$@
+act1m2.obj : act1m2.c
+    $(CC) act1m2.c $(CFLAGS) /nm=act1m2 /fo=$@
+act1step.obj : act1m2.c
+    $(CC) act1m2.c $(CFLAGS) /dPROFILE_STEP /nm=act1step /fo=$@
+act1aim.obj : act1m2.c
+    $(CC) act1m2.c $(CFLAGS) /dPROFILE_SAMPLE /nm=act1aim /fo=$@
+act2m1.obj : act2m1.c
+    $(CC) act2m1.c $(CFLAGS) /nm=act2m1 /fo=$@
+act2side.obj : act2m1.c
+    $(CC) act2m1.c $(CFLAGS) /dPROFILE_SIDE /nm=act2side /fo=$@
+act2clk.obj : act2m1.c
+    $(CC) act2m1.c $(CFLAGS) /dPROFILE_CLOCK /nm=act2clk /fo=$@
+act2walk.obj : act2m1.c
+    $(CC) act2m1.c /4r /s /orl /bt=dos /dPROFILE_WALK /nm=act2walk /fo=$@
+act2ang.obj : act2m1.c
+    $(CC) act2m1.c $(CFLAGS) /dPROFILE_ANGLE /nm=act2ang /fo=$@
+act2m2.obj : act2m2.c
+    $(CC) act2m2.c $(CFLAGS) /nm=act2m2 /fo=$@
+act2aim.obj : act2m2.c
+    $(CC) act2m2.c $(CFLAGS) /dPROFILE_SAMPLE /nm=act2aim /fo=$@
+act2z.obj : act2m2.c
+    $(CC) act2m2.c $(CFLAGS) /dPROFILE_HEIGHT /nm=act2z /fo=$@
+PATROL = $(CC) patrol.c $(CFLAGS) /dPATROL_105
+ptrl23.obj : patrol.c
+    $(PATROL) /dPROFILE=2 /dMODE=3 /nm=ptrl23 /fo=$@
+ptrl24.obj : patrol.c
+    $(PATROL) /dPROFILE=2 /dMODE=4 /nm=ptrl24 /fo=$@
+ptrl25.obj : patrol.c
+    $(PATROL) /dPROFILE=2 /dMODE=5 /nm=ptrl25 /fo=$@
+ptrl15.obj : patrol.c
+    $(PATROL) /dPROFILE=1 /dMODE=5 /nm=ptrl15 /fo=$@
+ptrl14.obj : patrol.c
+    $(PATROL) /dPROFILE=1 /dMODE=4 /nm=ptrl14 /fo=$@
+ptrl13.obj : patrol.c
+    $(PATROL) /dPROFILE=1 /dMODE=3 /nm=ptrl13 /fo=$@
+ptrl16.obj : patrol.c
+    $(PATROL) /dPROFILE=1 /dMODE=6 /nm=ptrl16 /fo=$@
+actmove.obj : actmove.c
+intabs.obj : intabs.c
+labs.obj : labs.c
+    $(CC) labs.c $(RT3FLAGS) /nm=labs /fo=$@
+acthost.obj : acthost.asm
+actworld.obj : actworld.asm
+
+actors.exe : actdisp.obj actcomm.obj act1m1.obj act1turn.obj act1time.obj act1tile.obj &
+             act1strf.obj act1sid.obj act1m2.obj act1step.obj act1aim.obj act2m1.obj &
+             act2side.obj act2clk.obj act2walk.obj act2ang.obj act2m2.obj act2aim.obj &
+             act2z.obj ptrl23.obj ptrl24.obj ptrl25.obj ptrl15.obj ptrl14.obj &
+             ptrl13.obj ptrl16.obj actmove.obj randcrt.obj ksqrt.obj getangle.obj &
+             intabs.obj labs.obj acthost.obj actworld.obj strstart.obj actors.rsp
+    $(LD) @actors.rsp
+getangle.obj : getangle.c
+strstart.obj : strstart.asm
+ksqrt.obj : ksqrt.c
+randcrt.obj : randcrt.c
+    $(CC) randcrt.c $(RT3FLAGS) /nm=rand /fo=$@
+!else
 all : direct archive replay .SYMBOLIC
 
 direct : direct\trial.exe .SYMBOLIC
@@ -1296,6 +1374,8 @@ engunit.obj : engunit.c bgeom.h dmul14.h scale4.h bufbyte.h vgaport.h &
 
 native.lib : engunit.obj
     $(AR) native.lib /n /b +engunit.obj
+
+!endif
 
 !endif
 

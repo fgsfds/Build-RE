@@ -1397,6 +1397,59 @@ service calls and resulting state with the original under the same
 synthetic inputs. The two helpers execute. The other nine services are
 intercepted, including the sector query and sound calls.
 
+## Actor movement and targeting
+
+The `actors` target connects the actor dispatcher, common update,
+seven patrols and both movement and targeting profiles. WMAKE loads just
+the rules for this trial to fit the DOS rule space. The [response
+file](actors.rsp) names all 35 objects and disables default libraries.
+The compiler builds 32 C objects. The remaining three supply separate
+[service addresses and storage](acthost.asm), [world arrays](actworld.asm)
+and a [DOS exit](strstart.asm).
+
+| Routine | Original CODE range, end excluded | Bytes | LE sites |
+| --- | --- | ---: | ---: |
+| [Profile two movement](../../src/fate/actor_profile_two_mode_one.c) | `14b50..15411` | 2,241 | 132 |
+| [Profile one movement](../../src/fate/actor_profile_one_mode_one.c) | `15411..15e07` | 2,550 | 156 |
+| [Profile two targeting](../../src/fate/actor_profile_two_mode_two.c) | `15e07..163f2` | 1,515 | 83 |
+| [Profile one targeting](../../src/fate/actor_profile_one_mode_two.c) | `163f2..16aa8` | 1,718 | 89 |
+
+The [checker](check_actors.py) verifies 2,752 loader writes and 520 calls.
+It distinguishes `abs` and `labs` by their map entries and every call
+destination. The random generator owns a local seed and initializer.
+The 768-byte palette ends at the first sector because some instructions
+address the sector array through the palette. The checker validates
+each public address and the alignment before the world arrays.
+
+The complete functions have different register choices and branch sizes
+across compiler configurations. The exact build selects 175 whole
+instruction ranges from 17 contexts. Each range must also match in its
+linked object after accounting for addresses. Only those 8,024 distinct
+bytes and 460 sites count here. The trial executes complete compiler
+outputs. It does not combine those ranges into a new executable.
+
+The [CPU checks](actor_cases.py) compare each of ten movement contexts
+and six targeting contexts with the demo at its original entry. They
+exercise 3,254 cases per linker with modeled calls and compare changes
+to the compact state by symbol. Another 144 checks cover both branches
+of the sidestep calculation, including wraparound. The two bytes after
+the credited 13-byte prefix complete the second negate and also occur
+in the next context. The 240 dispatcher checks run the common update and
+all eleven profile entries together. Only external services are trapped
+in this last group. The executable exits immediately when started in DOS.
+
+Run two clean builds for each linker. `--controls` compares the 32 C
+objects with the corresponding exact build.
+
+```powershell
+$a = .\experiments\conventional\build.ps1 -Watcom $watcom -Target actors
+$b = .\experiments\conventional\build.ps1 -Watcom $watcom -Target actors
+python experiments/conventional/check_actors.py $a $rekit --repeat $b --reference work/reference.exe --controls work/exact
+$c = .\experiments\conventional\build.ps1 -Watcom $watcom -Target actors -Watcom100a $kit
+$d = .\experiments\conventional\build.ps1 -Watcom $watcom -Target actors -Watcom100a $kit
+python experiments/conventional/check_actors.py $c $rekit --repeat $d --reference work/reference.exe --controls work/exact
+```
+
 ## Sector activation and level puzzle
 
 The `sectors` target links the [board puzzle](../../src/fate/level_sector_puzzle.c)
