@@ -511,6 +511,14 @@ still advances both coordinates. The [instruction pairs](../src/rmhline_layout.a
 charge 55 of 84 bytes, including the jump over eleven alignment zeros
 and all eleven zeros. The compiler supplies the other 29 bytes.
 
+The [paired slope columns](../src/slopevlin2.c) keep both phase
+additions and both palette reads in Watcom code. The first texture read
+follows the first Y step. The second texture read precedes its Y step.
+The [instruction pairs](../src/slopevlin_layout.asm) keep the two Y
+references in order and use the carry from each phase addition.
+Together the four FLAT fields move from offsets 31, 45, 97 and 120 to
+16, 22, 51 and 63. The compiler supplies 30 of 90 bytes.
+
 ## C replacements inside pinned Build objects
 
 Registered CODE entries may replace complete intervals inside CACHE1D, ENGINE

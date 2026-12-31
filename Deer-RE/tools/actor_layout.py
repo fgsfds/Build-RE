@@ -30,6 +30,15 @@ SCRIPT_DISPATCH = struct.Struct("<179I")
 # Each guard records the Watcom offset, compiled length and placed length.
 # Charge complete instructions, including unchanged bytes within each guard.
 LAYOUTS = {
+    # The slope loop retains both X additions directly. Each paired
+    # Y step changes ADD to ADC with the same ordered FLAT reference.
+    "slopevlin2": Layout(
+        source="slopevlin_layout.asm",
+        size=169, fields=4, calls=0, internal=0, operands=2,
+        guards=(
+            (1, 8, 2), (9, 20, 11), (35, 25, 14), (66, 29, 9),
+            (101, 26, 12), (133, 12, 0), (147, 15, 12), (164, 4, 0),
+        )),
     # The masked line writes its own destination displacement. Keep the
     # entire store, including its original FLAT operand, in Watcom code.
     "rmhlineasm4": Layout(
@@ -90,6 +99,10 @@ LAYOUTS = {
 }
 GROUPS = [("DGROUP", (2, 3, 4, 5)), ("FLAT", ())]
 RASTER_OPERANDS = {
+    "slopevlin2": (
+        (31, "_renderer_slope_x1"), (45, "_renderer_slope_y1"),
+        (97, "_renderer_slope_x2"), (120, "_renderer_slope_y2"),
+    ),
     "rmhlineasm4": ((23, "_rm_dest_patch"),),
     "prohlineasm4": ((46, "_renderer_hline_xinc"), (52, "_renderer_hline_yinc")),
     "tvlineasm1": ((8, "_tv_palette_patch"),),

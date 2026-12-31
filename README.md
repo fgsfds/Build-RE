@@ -10,7 +10,7 @@ The bars show the share of instruction bytes restored to C. WMAKE / WLINK measur
 
 | Project | Release | Restored C | Share | WMAKE / WLINK |
 | --- | --- | --- | ---: | ---: |
-| [Deer](Deer-RE/README.md) | Redneck Deer Huntin’ 1.06 | `█████████████████████░░░` | 87.373% | 65.289% |
+| [Deer](Deer-RE/README.md) | Redneck Deer Huntin’ 1.06 | `█████████████████████░░░` | 87.376% | 65.289% |
 | [EPB](EPB-RE/README.md) | Extreme Paintbrawl 1.0 | `███████▉░░░░░░░░░░░░░░░░` | 32.863% | 2.722% |
 | [EPB](EPB-RE/README.md) | Extreme Paintbrawl update | `████████▏░░░░░░░░░░░░░░░` | 33.684% | 2.769% |
 | [Fate](Fate-RE/README.md) | Fate demo · 1996-10-18 | `█████████████████████▉░░` | 91.261% | 99.744% |

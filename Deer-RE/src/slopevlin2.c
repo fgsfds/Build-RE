@@ -1,3 +1,7 @@
+/* "Build Engine & Tools" Copyright (c) 1993-1997 Ken Silverman
+ * Ken Silverman's official web site: "http://www.advsys.net/ken"
+ * See the included license file "BUILDLIC.TXT" for license info.
+ * This file has been modified from Ken Silverman's original release */
 /* Adapted from Ken Silverman's A.ASM (1993-1997), as distributed in
  * NBlood/Redneck-Rampage-RE revision 4109fb04260eaaddf9ccfcd5ef42bcd355b5f353.
  * See BUILDLIC.TXT and docs/EXACT-BUILD.md for source and license provenance. */
@@ -40,28 +44,53 @@ extern volatile unsigned long renderer_slope_x1,renderer_slope_y1,renderer_slope
 #define SLOPE_STRIDE 0x88888888UL
 #endif
 #define slope_rotate(v,n) (((v)<<((n)&31))|((v)>>((-(n))&31)))
-unsigned long slopevlin2(unsigned long phase1,unsigned long phase2,unsigned long unused,unsigned long coord1,unsigned long coord2,unsigned long dest);
+
+/* Empty constraints select the two coordinate registers and ECX for
+ * palette indexing. They emit no instructions. */
+unsigned long slope_coord1(unsigned long);
+#pragma aux slope_coord1 = parm nomemory [edx] value [edx] modify exact nomemory [];
+unsigned long slope_sample(unsigned long);
+#pragma aux slope_sample = parm nomemory [ecx] value [ecx] modify exact nomemory [];
+unsigned long slope_coord2(unsigned long);
+#pragma aux slope_coord2 = parm nomemory [esi] value [esi] modify exact nomemory [];
+
+unsigned long slopevlin2(unsigned long phase1, unsigned long phase2, unsigned long unused,
+                         unsigned long coord1, unsigned long coord2, unsigned long dest);
 #pragma aux slopevlin2 parm [eax][ebx][ecx][edx][esi][edi] modify exact [eax ebx ecx edx esi edi]
-unsigned long slopevlin2(unsigned long phase1,unsigned long phase2,unsigned long unused,unsigned long coord1,unsigned long coord2,unsigned long dest)
+unsigned long slopevlin2(unsigned long phase1, unsigned long phase2, unsigned long unused,
+                         unsigned long coord1, unsigned long coord2, unsigned long dest)
 {
-    unsigned long index,previous,carry,color;
+    unsigned long index, previous, carry, sample;
+
     do {
-        index=coord1&SLOPE_MASK_1;index=slope_rotate(index,SLOPE_ROTATE_1);
-        previous=phase1;phase1+=renderer_slope_x1;carry=phase1<previous;
-        coord1+=renderer_slope_y1+carry;
-        color=*(volatile unsigned char *)(SLOPE_TEXTURE_1+index);
-        color=*(volatile unsigned char *)(SLOPE_PALETTE_1+color);
-        phase1=(phase1&0xffffff00UL)|color;
-        index=coord2&SLOPE_MASK_2;index=slope_rotate(index,SLOPE_ROTATE_2);
-        previous=phase2;phase2+=renderer_slope_x2;carry=phase2<previous;
-        color=*(volatile unsigned char *)(SLOPE_TEXTURE_2+index);
-        coord2+=renderer_slope_y2+carry;
-        color=*(volatile unsigned char *)(SLOPE_PALETTE_2+color);
-        phase1=(phase1&0xffff00ffUL)|(color<<8);
-        /* BL is both a counter and part of the second phase. */
-        phase2=(phase2&0xffffff00UL)|((phase2-1)&255UL);
-        *(volatile unsigned short *)dest=phase1;
-        dest+=SLOPE_STRIDE;
+        /* The low sample replaces AL after the first carry has been
+         * consumed. The remaining phase bits feed the next iteration. */
+        index = slope_coord1(coord1) & SLOPE_MASK_1;
+        index = slope_rotate(index, SLOPE_ROTATE_1);
+        previous = phase1;
+        phase1 += renderer_slope_x1;
+        carry = phase1 < previous;
+        coord1 += renderer_slope_y1 + carry;
+        sample = *(volatile unsigned char *)(SLOPE_TEXTURE_1 + index);
+        *(unsigned char *)&phase1 =
+            *(volatile unsigned char *)(SLOPE_PALETTE_1 + slope_sample(sample));
+
+        /* The second texture read precedes the Y step. Read both
+         * volatile steps in the original order, even on overlap. */
+        index = slope_coord2(coord2) & SLOPE_MASK_2;
+        index = slope_rotate(index, SLOPE_ROTATE_2);
+        previous = phase2;
+        phase2 += renderer_slope_x2;
+        carry = phase2 < previous;
+        sample = *(volatile unsigned char *)(SLOPE_TEXTURE_2 + index);
+        coord2 += renderer_slope_y2 + carry;
+        *((unsigned char *)&phase1 + 1) =
+            *(volatile unsigned char *)(SLOPE_PALETTE_2 + slope_sample(sample));
+
+        /* BL doubles as the counter. Do not borrow into BH. */
+        --*(unsigned char *)&phase2;
+        *(volatile unsigned short *)dest = phase1;
+        dest += SLOPE_STRIDE;
     } while ((unsigned char)phase2);
     return dest;
 }

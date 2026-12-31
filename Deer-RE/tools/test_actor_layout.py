@@ -216,9 +216,12 @@ class RasterLayoutTests(unittest.TestCase):
         written = []
         for at, before, after, left, right in parts:
             self.assertTrue(before)
-            self.assertFalse(left or right)
             self.assertGreaterEqual(at, len(code))
             pos = cursor + at - len(code)
+            for origin, raw, part, column in ((at, before, left, 0), (pos, after, right, 1)):
+                want = [(op[column] - origin, (2, op[2])) for op in operands
+                        if origin <= op[column] < origin + len(raw)]
+                self.assertEqual([(f.offset, f.target) for f in part], want)
             code.extend(target[cursor:pos])
             code.extend(before)
             cursor = pos + len(after)
@@ -253,7 +256,9 @@ class RasterLayoutTests(unittest.TestCase):
             for i in range(at, at + len(before)):
                 changed = code.copy()
                 changed[i] ^= 1
-                with self.subTest(pos=i), self.assertRaisesRegex(ValueError, "encoding"):
+                is_field = any(f.offset <= i < f.offset + f.width for f in fields)
+                message = "operands" if is_field else "encoding"
+                with self.subTest(pos=i), self.assertRaisesRegex(ValueError, message):
                     layout.place(name, changed, fields, names, blob)
 
     def test_whole_columns_keep_writable_operands_and_reject_new_fields(self):
@@ -284,3 +289,13 @@ class RasterLayoutTests(unittest.TestCase):
             [36, 44, 50, 67, 56, 73],
             "40ffac423050d04312205e4bf534465db4ff1b8c870ba4c92edfc2616feaf6e0",
             ((23, 13, "_rm_dest_patch", "@segment:CODE", 0x16e9),))
+
+    def test_slope_columns_keep_both_carry_operands_and_setup_order(self):
+        self.check_loop(
+            "slopevlin2", 90, [(1, 3), (3, 14), (20, 34), (40, 49), (55, 67), (75, 87)],
+            [28, 57, 36, 69, 13, 48, 80, 7, 42],
+            "a28e74c43b59044d2485a071465f64650930286d1326030832c7b1d6d4e3c3d2",
+            ((31, 16, "_renderer_slope_x1", "_asm1", 0),
+             (45, 22, "_renderer_slope_y1", "_asm2", 0),
+             (97, 51, "_renderer_slope_x2", "_asm3", 0),
+             (120, 63, "_renderer_slope_y2", "_asm4", 0)))

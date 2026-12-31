@@ -16878,7 +16878,7 @@ C_COMPILE_OPTIONS = {
 
     'rhlineasm4': ('/5r', '/otexan'),
 
-    'slopevlin2': ('/4r', '/s', '/or', '/os'),
+    'slopevlin2': ('/3r', '/otexan'),
 
     'stretchhline': (),
 
@@ -18547,18 +18547,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("8a818888888829eb898788888888"), {}, {}, {}),
         (bytes.fromhex("83e8048b6c240c8944241439ef0f8540feffff8b5c241889d883c41c5d"),
          bytes.fromhex("0f855effffff5d"), {}, {}, {}),
-    ),
-
-    # slopevlin2: complete-instruction register allocation and branch layout.
-    'slopevlin2': (
-        (bytes.fromhex("c8100000528b55ec81e28800008889d18945f0c1e106c1ea1a09ca"),
-         bytes.fromhex("5531c989d581e588000088c1c506"), {}, {}, {}),
-        (bytes.fromhex("3b45f00f9245fc0fb64dfc894df88b0d00000000034df881ea78777777014dec0fb61281ea787777770fb61230c009d089f281e28800008889d1895df0c1e106c1ea1a09ca"),
-         bytes.fromhex("1315000000008a8d8888888889f58a818888888881e588000088c1c506"), {16: 2}, {}, {}),
-        (bytes.fromhex("3b5df00f9245fc0fb64dfc81ea78777777894df40fb6128b0d00000000034df481ea7877777701ce0fb612c1e20830e409d08d53ff81e2ff00000030db09d3"),
-         bytes.fromhex("8a8d888888881335000000008aa188888888fecb"), {25: 8}, {}, {}),
-        (bytes.fromhex("81ef7877777784db0f8549ffffff89f8c9c3"),
-         bytes.fromhex("8dbf8888888875ad5d89f8c3"), {}, {}, {}),
     ),
 
     # stretchhline: complete-instruction register allocation and branch layout.
