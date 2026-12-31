@@ -3772,6 +3772,241 @@
     }
   },
   {
+    "source": "game/gamedef",
+    "name": "gamedef",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_sector_handlers",
+        "address": 226480,
+        "section": 1,
+        "bindings": {
+          "_line_number": [
+            3,
+            245460
+          ],
+          "__IsTable": [
+            3,
+            31292
+          ],
+          "_sprite": [
+            3,
+            1837988
+          ],
+          "_hittype": [
+            3,
+            322008
+          ],
+          "getzrange_": [
+            1,
+            395187
+          ],
+          "badguy_": [
+            1,
+            11232
+          ],
+          "ssp_": [
+            1,
+            100160
+          ],
+          "_sector": [
+            3,
+            2327972
+          ],
+          "floorspace_": [
+            1,
+            95616
+          ],
+          "ceilingspace_": [
+            1,
+            95536
+          ],
+          "_gc": [
+            3,
+            946256
+          ],
+          "getincangle_": [
+            1,
+            160944
+          ],
+          "ispecial_": [
+            1,
+            161024
+          ],
+          "isaltok_": [
+            1,
+            161072
+          ],
+          "getglobalz_": [
+            1,
+            161136
+          ],
+          "makeitfall_": [
+            1,
+            161648
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            76
+          ],
+          [
+            80,
+            40
+          ],
+          [
+            128,
+            54
+          ],
+          [
+            192,
+            511
+          ],
+          [
+            704,
+            455
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/game/gamedef.c": "fea6ec5ddc70fc16b1ee8cf8e8c9547d4703cd87d2a78fe4f616299a0c25f29a",
+            "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
+            "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23",
+            "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
+            "src/game/player.h": "89d0d441fdedd1d7575232ff7ba460e0bdeb438786f270f88f51eb0b54874b33",
+            "src/game/actabs.h": "050b9082de0ebd22716f99869b284ee5bc8cf6c04623fd2f2417633041537187"
+          },
+          "declarations": {
+            "src/game/actabs.h:klabs": "c050c3f77bbb406d798a090b09b6c67470727c2bc57b08fd9ea3b64641e8b7b8"
+          },
+          "code_sha256": "e71d59fb08a74680506c4aa3badbee65ff379b92b024c95e002fa59ac8149edc",
+          "ranges": [
+            {
+              "offset": 18,
+              "bytes": "85c07902f7d8",
+              "declaration": "src/game/actabs.h:klabs"
+            }
+          ]
+        }
+      },
+      "update": {
+        "source": "game_sector_handlers",
+        "address": 215584,
+        "section": 1,
+        "bindings": {
+          "_line_number": [
+            3,
+            444148
+          ],
+          "__IsTable": [
+            3,
+            31328
+          ],
+          "_sprite": [
+            3,
+            2433716
+          ],
+          "_hittype": [
+            3,
+            569528
+          ],
+          "getzrange_": [
+            1,
+            384115
+          ],
+          "badguy_": [
+            1,
+            11200
+          ],
+          "ssp_": [
+            1,
+            101136
+          ],
+          "_sector": [
+            3,
+            2923700
+          ],
+          "floorspace_": [
+            1,
+            96560
+          ],
+          "ceilingspace_": [
+            1,
+            96480
+          ],
+          "_gc": [
+            3,
+            1194492
+          ],
+          "getincangle_": [
+            1,
+            150048
+          ],
+          "ispecial_": [
+            1,
+            150128
+          ],
+          "isaltok_": [
+            1,
+            150176
+          ],
+          "getglobalz_": [
+            1,
+            150240
+          ],
+          "makeitfall_": [
+            1,
+            150752
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            76
+          ],
+          [
+            80,
+            40
+          ],
+          [
+            128,
+            54
+          ],
+          [
+            192,
+            511
+          ],
+          [
+            704,
+            455
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/game/gamedef.c": "fea6ec5ddc70fc16b1ee8cf8e8c9547d4703cd87d2a78fe4f616299a0c25f29a",
+            "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
+            "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23",
+            "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
+            "src/game/player.h": "89d0d441fdedd1d7575232ff7ba460e0bdeb438786f270f88f51eb0b54874b33",
+            "src/game/actabs.h": "050b9082de0ebd22716f99869b284ee5bc8cf6c04623fd2f2417633041537187"
+          },
+          "declarations": {
+            "src/game/actabs.h:klabs": "c050c3f77bbb406d798a090b09b6c67470727c2bc57b08fd9ea3b64641e8b7b8"
+          },
+          "code_sha256": "e71d59fb08a74680506c4aa3badbee65ff379b92b024c95e002fa59ac8149edc",
+          "ranges": [
+            {
+              "offset": 18,
+              "bytes": "85c07902f7d8",
+              "declaration": "src/game/actabs.h:klabs"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
     "source": "game/frame",
     "name": "frame",
     "flags": "/4r /s /ot /or /bt=dos",

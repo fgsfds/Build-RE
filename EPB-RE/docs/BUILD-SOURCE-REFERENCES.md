@@ -355,6 +355,15 @@ release independently.
   An unlisted positive weapon retains the copied tile. The small icon
   uses slot 10 in retail and 13 in the update. Shadow copies alone
   reserve the last two sorted slots. Both types of copy have status 99.
+- [gamedef.c](../src/game/gamedef.c) adapts five routines from the
+  Enhanced Duke release of `GAMEDEF.C` under its retained GPL notice.
+  `getincangle` preserves the half-turn tie. `ispecial` counts line feeds
+  and `isaltok` uses the Watcom class table with an eight-bit index.
+  `getglobalz` uses EPB player tile 532 and the projectile owner exception.
+  `makeitfall` reads the gravity variable, tests speed before adding
+  gravity and uses 256 units of clearance. The older sound-slot names
+  `sprite_action_a` and `sprite_action_b` resolve to `makeitfall` and
+  `getglobalz` respectively.
 - [overhead.c](../src/game/overhead.c) adapts `palto` and `drawoverheadmap`
   from Duke 1.3D's GPL-2.0-or-later `src/game/menues.c` (Git blob
   `1425724abe3f3ca400f97361d6b6c0c37e571876`). The two bodies also

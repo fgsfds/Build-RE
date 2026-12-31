@@ -112,7 +112,7 @@ For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu spawn render renderu player playeru overlays overlayu premap premapu prelevel prelevu entry entryu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu spawn render renderu gamedef player playeru overlays overlayu premap premapu prelevel prelevu entry entryu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_weapons.py --dependencies work/analysis-deps --build work/actprobe
@@ -123,6 +123,7 @@ python -B tools/check_rooms.py --dependencies work/analysis-deps --build work/ac
 python -B tools/check_create.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_spawn.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_render.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_gamedef.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_player.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_overlays.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_premap.py --dependencies work/analysis-deps --build work/actprobe
@@ -237,6 +238,20 @@ release. The two tables occupy 48 retail and 60 update bytes already
 excluded from code. The update also has four alignment bytes before
 entry. Three alignment bytes follow both functions. Excluding alignment
 reduces the code denominator by three retail and seven update bytes.
+
+The [game definition check](../tools/check_gamedef.py) runs 1,291
+synthetic calls per release. It tests angle wrap and half-turn ties,
+all byte values for both token helpers, line counter wrap, contacts
+with slot 4095, the projectile owner exception, water and terminal
+speeds, negative gravity division and landings. The
+[boundary test](../tools/tests/test_gamedef.py) checks 63 retail
+and 43 update callers, eight outgoing calls and 28 ordered loader
+sites per version. Seven calls from the remaining parser still reach
+the two token helpers. Each 1,159-byte object has 1,130 C bytes, six
+retained `klabs` bytes and 23 alignment bytes. Nine further alignment
+bytes precede the next function. Excluding the two sets of alignment
+reduces the instruction denominator by 32 bytes per release. The ten
+initial zero bytes were already excluded.
 
 The [palette and map check](../tools/check_overhead.py) runs both
 functions directly and from `displayrest`. It supplies simulated VGA

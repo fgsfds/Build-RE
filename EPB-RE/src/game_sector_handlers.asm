@@ -1,8 +1,17 @@
-; Game state updates and tile event handlers.
+; GAMEDEF.C helpers and the following script parser.
+; PART=0 assembles the original block. PART=1 selects its leading
+; zeros, PART=2 the five helpers and PART=3 the remaining parser.
 bits 32
 org START_ADDRESS
 
+%ifndef PART
+%define PART 0
+%endif
+%if PART = 0 || PART = 1
+
     db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+%endif
+%if PART = 0 || PART = 2
     push ebx
     push ecx
     mov ebx, eax
@@ -33,7 +42,7 @@ loc_004f:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x44, 0x20, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x44, 0x20, 0x00    ; alignment: lea eax, [eax]
 loc_005a:
     push edx
     cmp al, 0xa
@@ -57,8 +66,8 @@ loc_007e:
     xor al, al
     pop edx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xd2    ; mov edx, edx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8b, 0xd2    ; alignment: mov edx, edx
 loc_008a:
     push edx
     mov ah, al
@@ -89,8 +98,8 @@ loc_00bc:
     xor al, al
     pop edx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x54, 0x22, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x54, 0x22, 0x00    ; alignment: lea edx, [edx]
     push ebx
     push ecx
     push edx
@@ -239,7 +248,7 @@ loc_02bf:
     pop ecx
     pop ebx
     ret
-    nop
+    db 0x90    ; alignment: nop
     push ebx
     push ecx
     push edx
@@ -381,8 +390,15 @@ loc_0488:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
+%endif
+%if PART = 0 || PART = 3
+%if PART = 3
+; Seven calls below still target the two helpers in the previous span.
+loc_005a equ ISPECIAL
+loc_008a equ ISALTOK
+%endif
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment: lea edx, [edx]
     push ebx
     push ecx
     push edx
@@ -796,3 +812,4 @@ loc_0962:
     pop ebx
     ret
     db 0x8b, 0xc0    ; mov eax, eax
+%endif
