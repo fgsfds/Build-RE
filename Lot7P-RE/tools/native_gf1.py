@@ -4,6 +4,7 @@ from hashlib import sha256
 from struct import pack
 
 from omf_leaf import (GF1_SHARED, NOTE_FIELD_TEMPLATE, VOICE_CALLBACK_EXPORTS, VOICE_CALLBACK_SLOTS, VOICE_INIT_BINDINGS,
+                      GF1_MODULES, GF1_NOTE_INIT, GF1_NOTE_HANDLER, GF1_VOLUME_HANDLER,
                       GF1_VIBRATO_TICK, MUSIC_REGISTER_BINDINGS, MUSIC_REGISTER_TEMPLATE,
                       VOICE_STARTUP_BINDINGS, VOICE_STARTUP_TEMPLATE,
                       Mixed32Binding, Mixed32Fragment, Rel32Fragment,
@@ -23,7 +24,7 @@ GF_DATA = {
     "_lot7p_irq_latch": 156, "_lot7p_dma_page_bytes": 172,
     "_lot7p_gf1_volume_table": 324,
     "_lot7p_voice_startup_active": 960, "_lot7p_timer_init_data": 961, "_lot7p_voice_init_data": 962,
-    "_lot7p_gf1_log_table": 964, "_lot7p_gf1_linear_volumes": 1012,
+    "_lot7p_gf1_note_init_data": 963, "_lot7p_gf1_log_table": 964, "_lot7p_gf1_linear_volumes": 1012,
     "_lot7p_gf1_scale_table": 1464, "_lot7p_pbs_msb": 1016, "_lot7p_midi_service_depth": 1976,
 }
 GF_BSS = {
@@ -204,6 +205,7 @@ C_MODULES = {
     "gfscale": {"lot7p_scaled_frequency_": 0, "lot7p_scaled_frequency_end_": 120},
     "gfcalc": {"lot7p_calculate_frequency_": 0, "lot7p_calculate_frequency_end_": 64},
     "gfnstop": {"lot7p_stop_note_voice_": 0},
+    "gfntinit": {"lot7p_gf1_note_init_": 0, "lot7p_gf1_note_init_end_": 216},
     "gfvolirq": {"lot7p_note_volume_handler_": 0, "lot7p_note_volume_handler_end_": 1004},
     "gfnirq": {"lot7p_note_voice_handler_": 0, "lot7p_note_voice_handler_end_": 152},
     "gfncheck": {"lot7p_note_voice_active_": 0},
@@ -263,6 +265,7 @@ def code_symbols(symbols):
     # The DMA transfer and count reader use both ports of the GF1 detector.
     expected = {**C_MODULES, "outbyte": {"lot7p_write_port_byte_": 0},
                 "inbyte": {"lot7p_read_port_byte_": 0, "lot7p_port_read_end_": 8},
+                "rtfill": {"fill_pattern": 0, "fill_pattern_dwords": 49, "lot7p_fill_pattern_": 0},
                 "outword": {"lot7p_write_port_word_": 0},
                 "inword": {"lot7p_read_port_word_": 0, "lot7p_word_read_end_": 12},
                 "callback": {"lot7p_set_voice_callback_": 0, "lot7p_callback_store_end_": 40},
@@ -316,6 +319,17 @@ def operands(fragment, start, state, targets, code_fixups=None):
             if name not in targets or addend or fragment.data[site-1] != 0xe8:
                 raise ValueError("Invalid GF1 call target")
             value = targets[name] - (start + site + 4)
+        elif name in (GF1_VOLUME_HANDLER, GF1_NOTE_HANDLER):
+            # The initializer passes two absolute CODE pointers in EAX.
+            # The following calls to the registration routines are relative.
+            template, bindings, _ = GF1_MODULES[GF1_NOTE_INIT]
+            if (code_fixups is None or type(fragment) is not Mixed32Fragment
+                    or fragment.bindings != bindings or fragment.data != template
+                    or site != (173 if name == GF1_VOLUME_HANDLER else 187)
+                    or name not in targets or name in state):
+                raise ValueError("Incorrect GF1 note callback operand")
+            value = targets[name]
+            code_fixups.append((start + site, value))
         elif name == GF1_VIBRATO_TICK:
             # Pass the callable entry, sixteen bytes beyond the phase table.
             # WLINK supplies exactly one absolute CODE operand for the installer.

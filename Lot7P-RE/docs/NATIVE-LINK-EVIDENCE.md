@@ -334,6 +334,25 @@ arguments and every recalculation request. All five runs agreed on the
 31,453 events, including 512 starts and 134 stops, the channel bytes,
 the counter, the restored interrupt flag and the preserved registers.
 
+The [note initializer](../src/c/gf1_note_init.c) adds 216 bytes to
+the native link in each image. Its C bytes already matched. WASM gives
+the existing fill routine a C entry at offset zero and names the spare
+byte at GF1 DATA offset 963 for the active flag. Verify six DATA operands
+and three calls. The CODE pointers at offsets 173 and 187 must resolve to
+the volume and voice callbacks. The calls immediately after the pointers
+register them in that order.
+
+A synthetic CPU check ran the initializer, the fill routine, both
+selectors and the callback store together. Each of the four original
+images and the WLINK build passed the same 128 cases. The cases covered
+all 16 combinations of occupied slots, both interrupt states and four
+initial data patterns. Registration succeeded 72 times. Both volume
+slots were busy in 32 cases, so the voice selector never ran. In 24
+cases voice registration failed after volume registration succeeded.
+Check all 32 voice and channel records, both synth levels, the interrupt
+flag and the callback slots, including the retained first callback on
+failure of the second.
+
 The [note volume callback](../src/c/note_volume_handler.c) advances or
 resumes an envelope, handles sustain and tremolo, and restores the loop
 boundary when the envelope ends. The note initializer passes its

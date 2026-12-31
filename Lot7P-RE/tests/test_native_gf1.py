@@ -23,6 +23,7 @@ def gf_map():
                "callback": {"lot7p_set_voice_callback_": 0, "lot7p_callback_store_end_": 40},
                "altcb": {"lot7p_set_voice_callback_alternate_": 0, "lot7p_callback_other_end_": 40},
                "half": {"lot7p_voice_support_35a80_": 0, "lot7p_voice_address_half_end_": 28},
+               "rtfill": native.ASSEMBLY_SPANS["rtfill"][2],
                "gfports": native.ASSEMBLY_SPANS["gfports"][2],
                "gfenter": native.ASSEMBLY_SPANS["gfenter"][2],
                "gfleave": native.ASSEMBLY_SPANS["gfleave"][2]}
@@ -335,7 +336,7 @@ class NativeGF1(unittest.TestCase):
                        "voice_startup_end", "set_voice_interface_end", "callback_store_end", "callback_other_end", "voice_flag_end", "callback_slots_end",
                        "calculate_vibrato_end", "do_note_vibrato_end", "set_vibrato_end", "channel_pitch_bend_end", "balance_end",
                        "tremolo_end", "voice_volume_end", "channel_volume_end", "synth_volume_end",
-                       "scaled_frequency_end",
+                       "scaled_frequency_end", "gf1_note_init_end",
                        "calculate_frequency_end", "note_voice_handler_end", "note_volume_handler_end", "note_active_end",
                        "silence_patch_notes_end", "wait_note_voice_end", "stop_note_end", "forget_patch_end",
                        "update_frequency_end", "set_voice_frequency_end", "stop_voice_end", "split_stereo_end",
@@ -458,6 +459,34 @@ class NativeGF1(unittest.TestCase):
         for bad in ([(3002, 128)], [(3003, 32)], [(2996, 64), (2995, 32)]):
             with self.assertRaises(ValueError):
                 native.loader_records(*args, data_code_fixups=bad)
+
+    def test_note_initializer_passes_both_code_pointers_in_order(self):
+        template, bindings, _ = omf.GF1_MODULES[omf.GF1_NOTE_INIT]
+        init = omf.Mixed32Fragment(template, bindings)
+        targets = gf1.code_symbols(gf_map())
+        self.assertEqual(targets["lot7p_fill_pattern_"], targets["fill_pattern"])
+        self.assertEqual(native.GF_STATE["_lot7p_gf1_note_init_data"], 68 + 963)
+        code = []
+        start = 0x800
+        fields, data = gf1.operands(init, start, native.GF_STATE, targets, code)
+        self.assertEqual([at - start for at, _ in data], [12, 18, 23, 69, 151, 158])
+        self.assertEqual(code, [(start + 173, targets[omf.GF1_VOLUME_HANDLER]),
+                                (start + 187, targets[omf.GF1_NOTE_HANDLER])])
+        calls = [(site, name, start + site + 4 + value) for site, name, value in fields if site in (168, 178, 192)]
+        self.assertEqual(calls, [(site, name, targets[name]) for site, name in (
+            (168, "lot7p_fill_pattern_"), (178, "lot7p_voice_support_3564c_"), (192, "lot7p_voice_support_35614_"))])
+        with self.assertRaises(ValueError):
+            gf1.operands(init, start, native.GF_STATE, targets)
+        for site, callback in ((173, omf.GF1_VOLUME_HANDLER), (187, omf.GF1_NOTE_HANDLER)):
+            other = tuple(replace(b, offset=360 - site) if b.offset == site else b for b in bindings)
+            for incorrect in (replace(init, data=template[:site] + b"\1" + template[site + 1:]),
+                              replace(init, bindings=other)):
+                with self.assertRaises(ValueError):
+                    gf1.operands(incorrect, start, native.GF_STATE, targets, [])
+            with self.assertRaises(ValueError):
+                gf1.operands(init, start, {**native.GF_STATE, callback: 1}, targets, [])
+            with self.assertRaises(ValueError):
+                gf1.operands(init, start, native.GF_STATE, {k: v for k, v in targets.items() if k != callback}, [])
 
     def test_startup_callback_is_a_code_pointer_among_data_and_calls(self):
         targets = gf1.code_symbols(gf_map())

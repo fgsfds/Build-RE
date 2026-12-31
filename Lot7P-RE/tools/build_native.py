@@ -128,7 +128,7 @@ UNITS = {
         "gfcalc": "calculate_frequency", "gfnstop": "stop_note_voice", "gfnirq": "note_voice_handler",
     }),
     "w105-gf1-loop": ("-5r -mf -s -of+ -ot -or", {
-        "gfslots": "gf1_voice_init", "gfreset": "reset_voice_card",
+        "gfslots": "gf1_voice_init", "gfreset": "reset_voice_card", "gfntinit": "gf1_note_init",
         "gfdsp": "process_interrupt", "gfwait": "wait_voice_dma", "gfup": "upload_voice_data",
         "gfrdown": "ramp_down_voices", "gfsplit": "split_stereo", "gfbuf": "reset_voice_buffers",
         "gfncheck": "note_voice_active", "gfnstat": "note_active", "gfnwait": "wait_note_voice",
@@ -156,7 +156,7 @@ ASSEMBLY = {
     "chp": ("__CHP",), "ini87386": ("__init_80x87",),
     "amodf": ("lot7p_split_fraction_", "lot7p_digits_to_double_", "lot7p_normalize_binary64_"),
     "intdec": ("lot7p_digit_count_", "lot7p_round_integer_", "lot7p_digits_string_", "lot7p_get_powers_"),
-    "rtfill": ("fill_pattern", "fill_pattern_dwords"),
+    "rtfill": ("fill_pattern", "fill_pattern_dwords", "lot7p_fill_pattern_"),
     "rtcmp": ("compare_strings_words",),
     "int386xa": ("lot7p_execute_interrupt_", "lot7p_execute_extended_interrupt_",
                  "interrupt_stubs", "interrupt_breakpoint"),
@@ -259,6 +259,7 @@ lot7p_return_span_:
         # WLINK can place these exits together. The exact game jumps from
         # the EBP restore at the end of initialize_art to the serial exit.
         prefix = {"idigits": "_lot7p_integer_digits:\n", "ldigits": "_lot7p_long_digits:\n",
+                  "rtfill": "lot7p_fill_pattern_:\n",
                   "int386xa": VECTOR_MACRO, "restregs": "lot7p_return_six_:\n    pop ebp\n"}.get(module, "")
         floating = ".387\n" if module in ("chp", "ini87386") else ""
         declarations = {"gfports": "extrn _lot7p_voice_ports:word\n",

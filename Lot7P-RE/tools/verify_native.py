@@ -489,7 +489,7 @@ ASSEMBLY_SPANS = {
     "intdec": ("runtime_output_and_digits", 467,
                {"lot7p_digit_count_": 0, "lot7p_round_integer_": 58,
                 "lot7p_digits_string_": 170, "lot7p_get_powers_": 284}),
-    "rtfill": ("fill_pattern", 140, {"fill_pattern": 0, "fill_pattern_dwords": 49}),
+    "rtfill": ("fill_pattern", 140, {"fill_pattern": 0, "fill_pattern_dwords": 49, "lot7p_fill_pattern_": 0}),
     "rtcmp": ("compare_strings_words", 161, {"compare_strings_words": 0}),
     "int386xa": ("execute_dos_interrupt", 984, {
         "lot7p_execute_interrupt_": 0, "lot7p_execute_extended_interrupt_": 91,

@@ -54,7 +54,8 @@ public _lot7p_voice_startup_active, _lot7p_timer_init_data, _lot7p_voice_init_da
 _lot7p_voice_startup_active db 0
 _lot7p_timer_init_data db 0
 _lot7p_voice_init_data db 0
-    db 0
+public _lot7p_gf1_note_init_data
+_lot7p_gf1_note_init_data db 0
 
 ; GF1 interpolation uses rounded Q10 semitones and truncated millihertz.
 public _lot7p_gf1_log_table, _lot7p_gf1_linear_volumes, _lot7p_gf1_scale_table
