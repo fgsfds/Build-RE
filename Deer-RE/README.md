@@ -14,9 +14,9 @@ AI assisted with the restoration. The original game and engine are the work of t
 | --- | ---: | --- |
 | C | **87.345%** | `█████████████████████░░░` |
 | ASM to reconstruct | **0.490%** | `▏░░░░░░░░░░░░░░░░░░░░░░░` |
-| ASM to keep | **8.340%** | `██░░░░░░░░░░░░░░░░░░░░░░` |
+| ASM to keep | **8.399%** | `██░░░░░░░░░░░░░░░░░░░░░░` |
 | WMAKE / WLINK | **65.289%** | `███████████████▋░░░░░░░░` |
-| Precompiled code | **3.824%** | `▉░░░░░░░░░░░░░░░░░░░░░░░` |
+| Precompiled code | **3.765%** | `▉░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <!-- code-attribution:end -->
 

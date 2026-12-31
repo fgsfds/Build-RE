@@ -13,10 +13,10 @@ No test host or test executable contributes bytes to the game.
 WMAKE also builds 28 procedures from [GF1NOTE](../src/audio/gf1note.c)
 and three from [GF1PATCH](../src/audio/gf1patch.c). The exact link places
 them around the original note-on and patch loading procedures. TASM builds
-four [AWE32 port routines](../src/audio/midieng.asm) from a third partial
-member. The exact link replaces just these functions. WLINK resolves all
-three complete members from the library, so the partial objects earn no
-historical build credit.
+four [AWE32 register routines](../src/audio/midieng.asm) and a private
+[voice setup routine](../src/audio/hardware.asm) from two more partial
+members. WLINK resolves all four complete members from the library, so
+the partial objects earn no historical build credit.
 
 ## Local inputs
 
@@ -709,6 +709,12 @@ Use all three kits with `--write` to refresh the joint WLINK report.
    from the external and TASM names the FLAT group. The verifier requires
    both encodings, then checks all 7,284 bytes and 227 ordered fields.
    The archive still supplies the 1,424-byte DATA section.
+
+   HARDWARE contains a private procedure at [0x590, 0x6bc). Both original
+   callers must still reach its start. TASM supplies two calls to AWE32REGW,
+   twelve to AWE32REGDW and one absolute base-port operand. The verifier
+   checks the call destinations by symbol and preserves the sequence of
+   relative and absolute operands across all 154 fields and 2,660 bytes.
    The exact build verifies the entire final payload, including padding.
 5. The inline audit first compiles every assembly helper in isolation.
    Two marker builds locate the actual expansions in optimized code and

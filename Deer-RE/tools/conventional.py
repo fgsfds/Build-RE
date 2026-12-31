@@ -38,7 +38,7 @@ AUDIO_FILES = tuple(n + ".C" for n in AUDIO_C + PARTIAL_C) + tuple(
     n + ".H" for n in ("AL_MIDI AWE32 AWEABI BLASTER DEBUGIO DMA DPMI FX_MAN GF1ABI GF1DRV GUSMIDI "
                       "GUSWAVE INTERRUP IRQ LL_MAN MEMCHECK MIDI MPU401 MULTIVOC MUSIC PAS16 "
                       "PITCH SNDCARDS SNDSCAPE SNDSRC STANDARD TASK_MAN USER USRHOOKS _AL_MIDI "
-                      "_BLASTER _GUSWAVE _MIDI _MULTIVC _PAS16 _SNDSCAP").split()) + ("GFPORTS.INC",)
+                      "_BLASTER _GUSWAVE _MIDI _MULTIVC _PAS16 _SNDSCAP").split()) + ("GFPORTS.INC", "AWEREG.INC")
 BUILD = ("CACHE1D", "ENGINE", "RASTER")
 RUNTIME = tuple(n.upper() for n in runtime_layout.MEMBERS)
 RUNTIME_DATA = tuple(n.upper() for n in runtime_layout.DATA_MEMBERS)
@@ -536,7 +536,7 @@ def original_modules(objects):
             audio_layout.partial_section(name, blob, objects[name])
             continue
         if name in audio_layout.PARTIAL_ASM:
-            audio_layout.register_section(blob, objects[name])
+            audio_layout.port_section(name, blob, objects[name])
             continue
         audio_layout.qualify(name, blob, objects[name])
         symbols = {s: [num, int(off, 16)] for s, (num, off) in row["bindings"].items()}
@@ -765,7 +765,7 @@ def read_measurements(measurements=None, src=None):
                 raise ValueError(f"Audio helper overlaps retained {gap.symbol}")
             size -= gap.length
         if name in audio_layout.PARTIAL_ASM:
-            first, last = audio_layout.register_range(code, fields, publics)
+            first, last = audio_layout.port_range(name, code, fields, publics)
             size = last - first
         assembly = size if name in AUDIO_ASM + audio_layout.PARTIAL_ASM else 0
         totals[name] = {"bytes": size, "compiler": size - assembly - inline, "data_bytes": data,

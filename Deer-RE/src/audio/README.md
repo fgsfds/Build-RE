@@ -3,8 +3,8 @@
 The 21 Apogee C modules and three assembler modules supply the Apogee driver,
 sound manager, MIDI interface, software mixer and reverb used in Deer 1.06.
 The exact build also uses nineteen complete Gravis modules, 28 of the
-29 procedures in GF1NOTE, three of the four in GF1PATCH and four AWE32
-register routines. The remaining Gravis and Creative code comes from the
+29 procedures in GF1NOTE, three of the four in GF1PATCH and five AWE32
+port routines. The remaining Gravis and Creative code comes from the
 library. This directory contains no sound banks or game assets.
 
 ## Sources and notices
@@ -44,6 +44,12 @@ The word read saves AX through ECX. The doubleword read combines two
 input words but the original then pops the saved flags into EAX, replacing
 that result. Both operations are preserved. Each routine reads the same
 external base port and leaves EBX, ESI, EDI and EBP intact.
+
+[Voice setup](hardware.asm) programs voices 30 and 31 during initialization
+and termination. After twelve calls to the register writers it disables
+interrupts if necessary and polls bit 12 of the address port until it rises
+and falls. The final two doubleword writes follow restoration of the
+caller's interrupt state.
 
 ## Gravis UltraSound
 

@@ -37,7 +37,7 @@ RETAINED = {
     "GF1PATCH": RetainedProcedure(0xe8, 0x57c, 1555, "gf1_load_patch_", "gf1_unload_patch_"),
 }
 PARTIAL_C = tuple(RETAINED)
-PARTIAL_ASM = ("MIDIENG",)
+PARTIAL_ASM = ("MIDIENG", "HARDWARE")
 PARTIAL = PARTIAL_C + PARTIAL_ASM
 SOURCE_MODULES = AUDIO + PARTIAL
 
@@ -139,63 +139,94 @@ def awe_switch_data(name, code, fields, publics):
     return sum(end - start for start, end in ranges)
 
 
-# midieng.c is a MetaWare object. Only the four adjacent port routines
-# come from TASM. The following channel allocator is still in the archive.
+# MIDIENG has four adjacent public port procedures. HARDWARE has a private
+# voice setup procedure called by AWE32INITHARDWARE and AWE32TERMINATE.
 AWE_REGISTER_ENTRIES = ((0xB0, "AWE32REGW"), (0x118, "AWE32REGRW"),
                         (0x180, "AWE32REGDW"), (0x1F8, "AWE32REGRDW"))
 AWE_AFTER_REGISTERS = (0x26C, "___awe32AllocGChannel")
 AWE_BASE = "_awe32BaseAddx"
+AWE_WORD = "AWE32REGW"
+AWE_PAIR = "AWE32REGDW"
 
 
-def register_range(code, fields, publics):
-    """Identify the four whole procedures and their absolute base-port fields."""
-    start, end = AWE_REGISTER_ENTRIES[0][0], AWE_AFTER_REGISTERS[0]
-    entries = [row for row in publics if start <= row[0] <= end]
-    refs = [(offset + 19, False, AWE_BASE, 0) for offset, _ in AWE_REGISTER_ENTRIES]
-    if (len(code) != 7284 or entries != [*AWE_REGISTER_ENTRIES, AWE_AFTER_REGISTERS]
-            or [row for row in fields if row[0] < end and row[0] + 4 > start] != refs
-            or any(code[at:at + 4] != bytes(4) for at, *_ in refs)):
-        raise ValueError("Unexpected MIDIENG register range")
+def port_range(name, code, fields, publics):
+    """Check the boundaries and ordered operands in each MetaWare member."""
+    if name == "MIDIENG":
+        start, end = AWE_REGISTER_ENTRIES[0][0], AWE_AFTER_REGISTERS[0]
+        entries = [row for row in publics if start <= row[0] <= end]
+        if len(code) != 7284 or entries != [*AWE_REGISTER_ENTRIES, AWE_AFTER_REGISTERS]:
+            raise ValueError("Unexpected MIDIENG register range")
+        refs = [(offset + 19, False, AWE_BASE, 0) for offset, _ in AWE_REGISTER_ENTRIES]
+    elif name == "HARDWARE":
+        start, end = 0x590, 0x6bc
+        if (len(code) != 2660 or any(start <= at < end for at, _ in publics)
+                or code[start - 2:start] != b"\xc3\x90" or code[end - 1] != 0xc3):
+            raise ValueError("Unexpected HARDWARE voice setup range")
+        for caller in (0x8f9, 0xa4f):
+            after = caller + 5
+            if (code[caller] != 0xe8 or after + int.from_bytes(
+                    code[caller + 1:after], "little", signed=True) != start
+                    or any(at < after and at + 4 > caller for at, *_ in fields)):
+                raise ValueError("Unexpected HARDWARE voice setup call")
+        # Each voice gets one word and five dword writes before polling.
+        # The last two dword writes follow the direct port sequence.
+        calls = (0x11, 0x1d, 0x2c, 0x38, 0x41, 0x50, 0x5b, 0x6a, 0x79, 0x88, 0x94, 0xa3)
+        refs = [(start + off, True, AWE_WORD if off in (0x11, 0x5b) else AWE_PAIR, 0)
+                for off in calls]
+        refs.append((start + 0xaa, False, AWE_BASE, 0))
+        refs.extend((start + off, True, AWE_PAIR, 0) for off in (0x117, 0x123))
+    else:
+        raise ValueError(f"Unknown AWE port member: {name}")
+    if ([row for row in fields if row[0] < end and row[0] + 4 > start] != refs
+            or any(code[at:at + 4] != bytes(4) or relative and code[at - 1] != 0xe8
+                   for at, relative, *_ in refs)):
+        raise ValueError(f"Unexpected {name} port operands")
     return start, end
 
 
-def register_section(original, candidate):
-    """Place only TASM's register I/O. Keep the archive's DATA and other CODE."""
+def port_section(name, original, candidate):
+    """Place only TASM's port procedures. Keep the archive's DATA and other CODE."""
     code, fields, publics, _ = link.read_section(original, 1)
-    start, end = register_range(code, fields, publics)
+    start, end = port_range(name, code, fields, publics)
     groups = []
     sections, labels = omf_contributions.read_object(candidate, include_static=True, groups=groups)
     body, refs, names, _ = link.read_section(candidate, 1)
     layout = [(s["name"], s["cls"], s["attributes"], len(s["data"])) for s in sections[1:]]
+    externals = [None, AWE_BASE]
+    if name == "HARDWARE":
+        externals.extend((AWE_WORD, AWE_PAIR))
     if (layout != [("_TEXT", "CODE", 0xA9, end - start), ("_DATA", "DATA", 0xA9, 0)]
             or groups != [("FLAT", ()), ("DGROUP", (2,))]
-            or omf_contributions.read_externals(candidate) != [None, AWE_BASE]
-            or labels != [(1, at, name) for at, name in names]):
-        raise ValueError("Unexpected MIDIENG register object")
+            or omf_contributions.read_externals(candidate) != externals
+            or labels != [(1, at, symbol) for at, symbol in names]):
+        raise ValueError(f"Unexpected {name} port object")
 
-    # The original F5 takes the frame from the external. TASM's F1 names
-    # the empty FLAT group above. Both require the same absolute USE32
-    # offset. Check both declarations before comparing symbolic operands.
-    old = [f for f in omf_contributions.read_fixups(original)
-           if f.segment == 1 and start <= f.offset < end]
+    # MetaWare F5 takes the frame from the external. TASM F1 names the empty
+    # FLAT group. Resolve the EXTDEF numbers by name and preserve each USE32
+    # offset's mode (self-relative for calls, absolute for the base port).
     symbols = omf_contributions.read_externals(original)
-    expected = [replace(f, offset=f.offset - start, frame=(1, 1), target=(2, 1)) for f in old]
-    if (any(f.frame != (5, None) or f.displacement or f.target[0] != 2
-            or symbols[f.target[1]] != AWE_BASE for f in old)
-            or omf_contributions.read_fixups(candidate) != expected):
-        raise ValueError("Unexpected MIDIENG register fixups")
+    expected = []
+    for f in omf_contributions.read_fixups(original):
+        if f.segment != 1 or not start <= f.offset < end:
+            continue
+        if (f.frame != (5, None) or f.displacement or f.target[0] != 2
+                or symbols[f.target[1]] not in externals[1:]):
+            raise ValueError(f"Unexpected {name} port fixup")
+        target = externals.index(symbols[f.target[1]])
+        expected.append(replace(f, offset=f.offset - start, frame=(1, 1), target=(2, target)))
+    if omf_contributions.read_fixups(candidate) != expected:
+        raise ValueError(f"Unexpected {name} port fixups")
 
-    # TASM emits its publics out of address order. Place the four entries by address
-    # without reordering any of the surrounding MetaWare records or fields.
-    at = publics.index(AWE_REGISTER_ENTRIES[0])
-    exports = [(start + pos, name) for pos, name in sorted(names)]
-    placed = publics[:at] + exports + publics[at + len(AWE_REGISTER_ENTRIES):]
+    # TASM emits publics out of address order. Check the four exports
+    # (or no exports for the private entry), then retain MetaWare's order.
+    exports = [(start + pos, symbol) for pos, symbol in sorted(names)]
+    entries = [row for row in publics if start <= row[0] < end]
     linked = ([row for row in fields if row[0] < start]
               + [(start + pos, *rest) for pos, *rest in refs]
               + [row for row in fields if row[0] >= end])
-    if body != code[start:end] or linked != fields or placed != publics:
-        raise ValueError("MIDIENG register placement differs")
-    return code[:start] + body + code[end:], linked, placed
+    if body != code[start:end] or linked != fields or exports != entries:
+        raise ValueError(f"{name} port placement differs")
+    return code[:start] + body + code[end:], linked, publics
 
 
 def alignment(name, segment, payload, labels):
