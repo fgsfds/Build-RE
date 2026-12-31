@@ -13,6 +13,19 @@ GAME = interp.obj intdraw.obj
 BUILD = ksqrt.obj krand.obj slphgt.obj
 SUPPORT = host.obj state.obj returns.obj
 
+!ifdef MARKLINK
+marks : marks.exe .SYMBOLIC
+audglue.obj : audglue.asm
+audrefs.obj : audrefs.c
+    $(CC) audrefs.c $(CFLAGS) /zp1 /nm=audrefs /fo=$@
+strstart.obj : strstart.asm
+hmimark.obj : hmimark.c
+    $(CC) hmimark.c $(CFLAGS) /dDISTINCT_MARKERS /nm=hmimark /fo=$@
+tvnoop.obj : tvnoop.c
+    $(CC) tvnoop.c $(CFLAGS) /dDISTINCT_MARKERS /nm=tvnoop /fo=$@
+marks.exe : audglue.obj hmimark.obj tvnoop.obj audrefs.obj strstart.obj marks.rsp
+    $(LD) @marks.rsp
+!else
 !ifdef JOINLINK
 # Sector panning, player and runtime helpers.
 joins : joins.exe .SYMBOLIC
@@ -1798,6 +1811,8 @@ engunit.obj : engunit.c bgeom.h dmul14.h scale4.h bufbyte.h vgaport.h &
 
 native.lib : engunit.obj
     $(AR) native.lib /n /b +engunit.obj
+
+!endif
 
 !endif
 

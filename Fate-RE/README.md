@@ -15,7 +15,7 @@ AI performed the entire restoration. The original game and engine are the work o
 | Restored C | **91.261%** | `█████████████████████▉░░` |
 | ASM to reconstruct | **0.016%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 | ASM to keep | **7.425%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **99.956%** | `████████████████████████` |
+| WMAKE / WLINK | **99.993%** | `████████████████████████` |
 | Precompiled libraries | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <details>
@@ -73,8 +73,8 @@ Precompiled libraries supply 0 CODE bytes (0%).
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built 414,457 distinct CODE bytes (99.956%).
-WLINK placed 414,457 of those bytes (99.956% of demo CODE)
+WMAKE built 414,609 distinct CODE bytes (99.993%).
+WLINK placed 414,609 of those bytes (99.993% of demo CODE)
 in isolated DOS/4G executables with native LE relocations.
 The table counts each demo byte once, even when several trials use it.
 
@@ -136,6 +136,7 @@ count once per site. The 801 sites outside CODE are excluded.
 | Gameplay frame and menu entries | WLINK | 5,149 | 298 |
 | Inventory, sprite movement and menu heights | WLINK | 3,242 | 116 |
 | Panning, player and runtime helpers | WLINK | 447 | 35 |
+| Audio driver and lock boundaries | WLINK | 152 | 0 |
 
 Each demo byte counts once. The three interpolation link orders use the same
 objects. The slope, collision and geometry trials reuse the 823-byte
@@ -199,8 +200,9 @@ The panning trial adds 447 bytes and 35 sites. Each switch entry
 in the linked trials must reach the original relative destination.
 The totals include 342 bytes of verified compiler tables, constants
 and alignment from the sprite, display and panning trials.
-The remaining 182 bytes comprise 142 bytes of assembly code,
-30 bytes of padding and ten empty routines with shared returns.
+The audio link places three assembly helpers and ten distinct
+one-byte C entries. Only 30 zero padding bytes remain outside
+the verified ranges. The full executable still uses the exact linker.
 The startup link builds 86 of 87 runtime members from source. Adding
 WCC386 9.5b for `strcat` builds all 87 and lets WLINK disable default
 libraries. Both versions reproduce the 10.0a control. The file and

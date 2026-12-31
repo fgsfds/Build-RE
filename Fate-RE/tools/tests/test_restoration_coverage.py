@@ -853,7 +853,8 @@ class CoverageRendering(unittest.TestCase):
                  (0x38c08 - 0x38c06) + (0x38c15 - 0x38c0e))
         joins = ((0x11f94 - 0x11e54) + 1 + 8 + 4 + 3 + 9 + 11 + 13 + 24 + 10 +
                  14 + 2 + 2 + 7 + 8 + 11)
-        self.assertEqual(linked, joins + panel + display + sprites + maps + actors + sectors + players +
+        audio = (0x665e5 - 0x665ab) + (0x6684c - 0x66822) + (0x66b45 - 0x66b1b) + 10
+        self.assertEqual(linked, audio + joins + panel + display + sprites + maps + actors + sectors + players +
                          runtime + emulator +
                          strings + streams + scripts +
                          playback + other_links +
@@ -864,8 +865,8 @@ class CoverageRendering(unittest.TestCase):
         details = trial_details(414639)
         self.assertIn(f'{linked:,} of those bytes', details)
         self.assertIn(f'{compiled:,} distinct CODE bytes', details)
-        self.assertIn('99.956%).\nWLINK placed', details)
-        self.assertIn('99.956% of demo CODE', details)
+        self.assertIn('99.993%).\nWLINK placed', details)
+        self.assertIn('99.993% of demo CODE', details)
         self.assertIn('| Map editor | WLINK | 6,596 | 124 |', details)
         self.assertIn('| Player movement, interaction and weapon input | WLINK | 3,014 | 224 |', details)
         self.assertIn('| Horizontal movement, collision, turn and look | WLINK | 1,095 | 76 |', details)
@@ -876,7 +877,8 @@ class CoverageRendering(unittest.TestCase):
         self.assertIn('| Gameplay frame and menu entries | WLINK | 5,149 | 298 |', details)
         self.assertIn('| Inventory, sprite movement and menu heights | WLINK | 3,242 | 116 |', details)
         self.assertIn('| Panning, player and runtime helpers | WLINK | 447 | 35 |', details)
-        self.assertEqual(414639 - linked, 142 + 30 + 10)
+        self.assertIn('| Audio driver and lock boundaries | WLINK | 152 | 0 |', details)
+        self.assertEqual(414639 - linked, 30)
         self.assertIn('| GRAPH drawing, text, state, palette and video | WLINK | 12,122 | 467 |', details)
         self.assertIn('| GRAPH narrowing and arithmetic | WLINK | 506 | 0 |', details)
         self.assertIn('| CGA pixels and bitmap transfers | WLINK | 1,268 | 43 |', details)

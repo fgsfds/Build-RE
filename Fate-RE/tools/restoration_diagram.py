@@ -68,6 +68,7 @@ LINKED = (
      217 + 13 + 35 + 6 + 20 + 7),
     ('Inventory, sprite movement and menu heights', 2092 + 1141 + 9, 83 + 32 + 1),
     ('Panning, player and runtime helpers', 10 + 310 + 16 + 67 + 44, 30 + 5),
+    ('Audio driver and lock boundaries', 58 + 42 + 42 + 10, 0),
 )
 ARCHIVED = ()
 
@@ -195,8 +196,9 @@ def trial_details(total):
         'in the linked trials must reach the original relative destination.',
         'The totals include 342 bytes of verified compiler tables, constants',
         'and alignment from the sprite, display and panning trials.',
-        'The remaining 182 bytes comprise 142 bytes of assembly code,',
-        '30 bytes of padding and ten empty routines with shared returns.',
+        'The audio link places three assembly helpers and ten distinct',
+        'one-byte C entries. Only 30 zero padding bytes remain outside',
+        'the verified ranges. The full executable still uses the exact linker.',
         'The startup link builds 86 of 87 runtime members from source. Adding',
         'WCC386 9.5b for `strcat` builds all 87 and lets WLINK disable default',
         'libraries. Both versions reproduce the 10.0a control. The file and',

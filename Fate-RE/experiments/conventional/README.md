@@ -1397,6 +1397,37 @@ service calls and resulting state with the original under the same
 synthetic inputs. The two helpers execute. The other nine services are
 intercepted, including the sector query and sound calls.
 
+## Audio driver and lock boundaries
+
+The `marks` target links [three WASM helpers](audglue.asm) and ten
+one-byte C entries. The linker places 152 additional bytes of demo
+CODE. The remaining 30 bytes are zero padding between verified ranges.
+The test leaves that padding out of its count.
+
+WCC normally merges identical empty functions in [the audio ranges](../../src/runtime/audio_range_markers.c)
+and [the timer hook](../../src/runtime/timer_vector_noop.c). Only this
+target defines `DISTINCT_MARKERS`. A separate CODE segment for each
+entry keeps the ten addresses distinct. The [pointer table](audrefs.c)
+makes both linkers resolve every name. Its ten test relocations, the
+timer number helper, alignment and the exit stub earn no demo credit.
+
+The [checker](check_marks.py) compares the original bytes, exact build
+objects, OMF segments, public addresses, pointer bindings and ordered LE
+writes. The [execution tests](marker_cases.py) run 18 far calls with
+separate stack, source and destination segments. They also check 15
+Windows probes, eight selector releases and 20 empty returns per link.
+The driver returns through a synthetic far pointer. The tests intercept
+all DOS services.
+
+```powershell
+$a = .\experiments\conventional\build.ps1 -Watcom $watcom -Target marks
+$b = .\experiments\conventional\build.ps1 -Watcom $watcom -Target marks
+python experiments/conventional/check_marks.py $a $rekit --repeat $b --reference work/reference.exe --controls work/exact
+$c = .\experiments\conventional\build.ps1 -Watcom $watcom -Target marks -Watcom100a $kit
+$d = .\experiments\conventional\build.ps1 -Watcom $watcom -Target marks -Watcom100a $kit
+python experiments/conventional/check_marks.py $c $rekit --repeat $d --reference work/reference.exe --controls work/exact
+```
+
 ## Panning, player and runtime helpers
 
 The `joins` trial uses [17 compiler objects](joins.rsp) and adds
@@ -1422,10 +1453,6 @@ and 48 port operations. All port reads and writes are intercepted.
 Together the independent links now account for every one of the
 22,549 unique loader sites in demo CODE. They exclude 801 sites in
 other objects. The full demo still uses the exact Python linker.
-The 182 CODE bytes still outside the native links are the three audio
-assembly helpers (142 bytes), 30 bytes of alignment and padding and
-ten one-byte empty entry points. The compiler merges the last group
-into two returns, so the trial gives them no placement credit.
 
 ```powershell
 $a = .\experiments\conventional\build.ps1 -Watcom $watcom -Target joins

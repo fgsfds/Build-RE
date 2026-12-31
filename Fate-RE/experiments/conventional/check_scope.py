@@ -38,6 +38,7 @@ import check_display
 import check_missiles
 import check_panel
 import check_joins
+import check_marks
 import check_gamecore
 from check_geometry import BLOCK, GEOMETRY
 from check_palette import PALETTE
@@ -141,6 +142,7 @@ def trials():
     yield check_display.RANGES
     yield check_panel.RANGES
     yield check_joins.RANGES
+    yield check_marks.RANGES
 
 
 def verify(image):

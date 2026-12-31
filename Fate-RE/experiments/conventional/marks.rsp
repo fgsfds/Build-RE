@@ -1,0 +1,6 @@
+system dos4g
+name marks.exe
+option verbose
+option map=marks.map
+option nodefaultlibs
+file audglue.obj,hmimark.obj,tvnoop.obj,audrefs.obj,strstart.obj
