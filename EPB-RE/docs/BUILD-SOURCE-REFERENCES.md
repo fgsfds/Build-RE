@@ -296,6 +296,13 @@ release independently.
   bytes in each image. Command setup installs the clock and five joystick
   callbacks through LE references. No direct call or LE reference to
   `vglass` was found in either image.
+  The same Enhanced Duke source supplied `displayrest` in
+  [frame.c](../src/game/frame.c). EPB draws the team strip between the
+  weapon and panel calls. The panel Y coordinate stays in EDX across
+  both earlier calls. Escape on a help screen calls `gameexit` with an
+  empty string. The map interpolates player coordinates and angles with
+  six [Build multiplies](../src/game/actmul.h), accounting for 36 bytes
+  of inline assembly per release.
 - [matchio.c](../src/game/matchio.c) comes from EPB's own file routines,
   their call sites and the file names in object 3. Each `game.dat` roster
   has eight 71-byte records. Both versions write 20 bytes to `return.dat`

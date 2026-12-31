@@ -71,7 +71,9 @@ class FlagTests(unittest.TestCase):
 
                 # The frame calls the display directly at the same offset
                 # in each build. Its panel and roster helpers move with it.
-                frame, = [s for s in layout[target] if s['source'] == 'game_actor_frame']
+                frame_place = placement('game/frame')
+                frame, = [s for s in layout[target] if s['address'] == frame_place['address']]
+                self.assertEqual(frame_place['bindings']['show_teams_'], entry(place))
                 caller = build_epb.assemble(nasm, scratch, frame['source'], frame['bindings'])
                 self.assertEqual(caller[0x24f], 0xe8)
                 self.assertEqual(frame['address'] + 0x254 +

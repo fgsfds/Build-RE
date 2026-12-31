@@ -101,12 +101,13 @@ For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_weapons.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_teams.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_flags.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_frame.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_transport.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_combat.py --dependencies work/analysis-deps --build work/actprobe
 ```
@@ -152,6 +153,14 @@ renderer. It checks the team icons, blinking player marker, scoring order
 and both edges of each capture area. Retail's away check treats both
 edges as lower bounds. The [boundary test](../tools/tests/test_flags.py)
 checks the frame call, slot bindings, original bytes and loader sites.
+
+The [frame check](../tools/check_frame.py) links the team strip, camera,
+clouds, quotes and map interpolation. It checks sector visibility, the
+viewed and local players, the menu cutoff and the temporary change to
+world coordinates during a map draw. A returning exit stub exposes the
+instructions after `gameexit` on the help screen. The
+[boundary test](../tools/tests/test_frame.py) checks both callers, the
+complete display routine, its six retained multiplies and 117 loader sites.
 
 The [transporter check](../tools/check_transport.py) covers player and
 projectile transfers, multiplayer frag credit, jetpack controls, water

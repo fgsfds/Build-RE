@@ -5,19 +5,24 @@
  * keep each unmodelled span until another caller identifies its fields. */
 #pragma pack(push, 1)
 struct Player {
-    unsigned char before_posx[532];
+    long zoom;
+    unsigned char before_loogcnt[524];
+    long loogcnt;
     long posx, posy, posz;
     unsigned char before_oposx[24];
     long oposx, oposy, oposz;
     unsigned char before_posxv[8];
     long posxv, posyv, poszv;
-    unsigned char before_team_slot[56];
+    unsigned char before_pals_time[28];
+    long pals_time;
+    unsigned char before_team_slot[24];
     long team_slot;
     unsigned char before_ang[4];
     short ang, oang;
     unsigned char before_cursectnum[2];
     short cursectnum;
-    unsigned char before_ammo[6];
+    short look_ang;
+    unsigned char before_ammo[4];
     /* Slots through 19 are also read by draw_weapon_amounts. The upper
      * slots overlap existing fields in these packed images. Watcom's
      * anonymous unions expose both layouts without indexing past either
@@ -46,7 +51,8 @@ struct Player {
     short firstaid_amount;
     unsigned char before_on_crane[2];
     short on_crane, i;
-    unsigned char before_club[4];
+    unsigned char before_over_shoulder[2];
+    short over_shoulder_on;
     short random_club_frame;
     unsigned char before_dummyplayersprite[6];
     short dummyplayersprite;
@@ -83,7 +89,9 @@ struct Player {
             unsigned char *palette;
         };
     };
-    unsigned char after_palette[13];
+    unsigned char after_palette[7];
+    unsigned char pals[3];
+    unsigned char after_pals[3];
 };
 #pragma pack(pop)
 typedef char player_size[sizeof(struct Player) == 1014 ? 1 : -1];
