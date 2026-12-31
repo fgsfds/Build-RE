@@ -876,6 +876,7 @@ GF1_LAYOUT = {
     "music_operation_3338c": (10652, 152, ()),
     "music_operation_33908": (12056, 56, ("music_operation_31654", 3172, 112, 88)),
     "music_operation_3395c": (12140, 164, ("music_operation_33b68", 12664, 682, 475, 654)),
+    "music_operation_33b68": (12664, 682, ("audio_backend_query_2d180", -14448, 2213, 1532)),
     "music_operation_33a80": (12432, 232, ("audio_backend_query_2d180", -14448, 2213, 1540)),
     "music_operation_33a00": (12304, 117, ("music_operation_33b68", 12664, 682, 669)),
     "voice_support_357e0": (19952, 661, ("voice_support_35c22", 21042, 54, 44)),
@@ -1552,7 +1553,14 @@ def gf1_note_fields(blob, pages, layout, data_at, key, manifest, image, placed, 
     if "STATE_30E4" in used:
         controller = placed("music_operation_33b68", 12664, 682)
         ranges = gf1_channel_defaults(blob, pages, data_at, page, flag, controller)
-        state("STATE_30E4", ranges, 2)
+        # Six arrays of sixteen dwords precede the unused pan defaults.
+        # Check the pitch reader as well as the controller's range write.
+        bend = placed("music_operation_33a80", 12432, 232)
+        data_reference(blob, pages, data_at, bend + 25, b"\x8b\x88", ranges, 2)
+        for i, key_name in enumerate(("STATE_30E4", "STATE_3124", "STATE_3164",
+                                      "STATE_31A4", "STATE_31E4", "STATE_3224")):
+            if key_name in used:
+                state(key_name, ranges + 64 * i, 2)
     else:
         require_no_intersecting_fixups(pages, page + flag, 1)
     if used.intersection(("STATE_34E8", "STATE_34EC", "STATE_36E4")):
@@ -1588,7 +1596,7 @@ def gf1_note_fields(blob, pages, layout, data_at, key, manifest, image, placed, 
 
 def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     from build_c import gf1_entry
-    from omf_leaf import (CodeDigest, GF1_NOTES, GF1_NOTE_INIT, GF1_NOTE_STATUS, GF1_BEND, GF1_MIDI_BEND,
+    from omf_leaf import (CodeDigest, GF1_NOTES, GF1_NOTE_INIT, GF1_NOTE_STATUS, GF1_BEND, GF1_MIDI_BEND, GF1_PARAMETER,
                           GF1_STOP_NOTE_VOICE,
                           GF1_CHANGE_VOLUME, GF1_CALC_TREMOLO, GF1_VIBRATO_TICK, GF1_CALC_VIBRATO, VibratoFragment,
                           GF1_WAIT_NOTE_VOICE, GF1_STOP_NOTE, GF1_NOTE_HANDLER,
@@ -1660,7 +1668,7 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     elif caller:
         incoming = placed(*caller[:3])
         # The MIDI dispatcher tail-jumps with EAX, EDX and EBX still live.
-        opcode = b"\xe9" if public == GF1_MIDI_BEND else b"\xe8"
+        opcode = b"\xe9" if public in (GF1_MIDI_BEND, GF1_PARAMETER) else b"\xe8"
         for site in caller[3:]:
             direct_transfer(blob, pages, data_at, incoming + site, opcode, start)
     elif public != GF1_REFILL:  # Check its installer alongside the DMA voice index below.
@@ -1727,6 +1735,7 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
                "voice_support_3608c": (22172, 24),
                "voice_operation_2ff04": (-2796, 308), "voice_operation_30150": (-2208, 760),
                "find_environment_value": (-5677, 81), "runtime_platform_3751e": (27438, 18)}
+    helpers["music_operation_31ddc"] = (5100, 352)
     helpers["music_operation_33810"] = (11808, 248)
     helpers["voice_support_36544"] = (23380, 426)
     helpers.update({"runtime_vector_set": (25604, 12), "runtime_vector_get": (25616, 12),
