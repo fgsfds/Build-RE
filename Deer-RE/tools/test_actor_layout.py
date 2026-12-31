@@ -171,57 +171,102 @@ class ScriptActorLayoutTests(unittest.TestCase):
 
 
 @unittest.skipUnless(os.name == "nt", "requires the pinned Windows NASM")
-class ColumnLayoutTests(unittest.TestCase):
-    def test_whole_columns_keep_writable_operands_and_reject_new_fields(self):
-        from hashlib import sha256
+class RasterLayoutTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
         from link_enginera import qualify_raster
 
         original = (control.INPUTS / "rides-again/enginera/A.OBJ").read_bytes()
-        text, refs, labels, _ = qualify_raster(original, original)
-        offsets = {key: pos for pos, key in labels}
-        # Digests of the independent, unmodified compiler outputs.
-        for name, guards, patches, digest in (
-                ("vlineasm1", [(12, 15), (24, 26), (27, 31), (33, 36)], [6, 17, 14, 14],
-                 "da4d085e1942c300ff35e7728ef2d4741023ea22171e531dcea06dba99e23225"),
-                ("mvlineasm1", [(5, 8), (14, 20), (22, 24), (30, 36)], [26, 7],
-                 "9bfa75da13308ce84bc1976fb59e964a2d12a8c1449ebfe5f28fb1cb9714f398")):
-            with self.subTest(name=name):
-                start = offsets[name + "_"]
-                end = start + 39
-                self.assertNotIn(name, control.C_CODE_PATCHES)
-                self.assertFalse(any(p < end and p + 4 > start for p, *_ in refs))
-                self.assertEqual([t - start for _, _, key, t in refs
-                                  if key == "@segment:CODE" and start <= t < end], patches)
-                blob = layout.assemble(name, control.INPUTS / "nasm/nasm.exe")
-                parts = layout.pairs(name, blob)
-                target = bytes(text[start:end])
-                # Reverse only the measured changes, preserving every
-                # compiler instruction between them from A.OBJ.
-                code = bytearray()
-                cursor = 0
-                written = []
-                for at, before, after, left, right in parts:
-                    self.assertFalse(left or right)
-                    self.assertGreaterEqual(at, len(code))
-                    pos = cursor + at - len(code)
-                    code.extend(target[cursor:pos])
-                    code.extend(before)
-                    cursor = pos + len(after)
-                    self.assertEqual(after, target[pos:cursor])
-                    if after:
-                        written.append((pos, cursor))
-                code.extend(target[cursor:])
-                self.assertEqual(written, guards)
-                self.assertEqual(sha256(code).hexdigest(), digest)
-                self.assertEqual(layout.place(name, code, [], [None], blob), (target, []))
-                with self.assertRaisesRegex(ValueError, "fields"):
-                    layout.place(name, code, [], [None, "_unexpected"], blob)
-                with self.assertRaisesRegex(ValueError, "fields"):
-                    field = Fixup(1, 1, 4, 9, False, (1, 2), (0, 1), 0)
-                    layout.place(name, code, [field], [None], blob)
-                for at, before, *_ in parts:
-                    for i in range(at, at + len(before)):
-                        changed = code.copy()
-                        changed[i] ^= 1
-                        with self.subTest(pos=i), self.assertRaisesRegex(ValueError, "encoding"):
-                            layout.place(name, changed, [], [None], blob)
+        cls.text, cls.refs, labels, _ = qualify_raster(original, original)
+        cls.offsets = {key: pos for pos, key in labels}
+
+    def check_loop(self, name, size, guards, patches, digest, operands=()):
+        from hashlib import sha256
+
+        start = self.offsets[name + "_"]
+        end = start + size
+        self.assertNotIn(name, control.C_CODE_PATCHES)
+        observed = [(pos - start, relative, key, addend)
+                    for pos, relative, key, addend in self.refs if pos < end and pos + 4 > start]
+        self.assertEqual(observed, [(after, False, symbol, addend)
+                                   for _, after, _, symbol, addend in operands])
+        self.assertEqual([t - start for _, _, key, t in self.refs
+                          if key == "@segment:CODE" and start <= t < end], patches)
+        target = bytearray(self.text[start:end])
+        if name == "tvlineasm1":
+            self.assertEqual(target[14:16], bytes(2))
+            self.assertEqual(control.C_SYMBOL_BINDINGS[name]["_tv_palette_patch"], [4, start + 31])
+            # Watcom's external symbol already includes the palette displacement.
+            self.assertEqual(int.from_bytes(target[8:12], "little"), start + 31)
+            target[8:12] = bytes(4)
+
+        blob = layout.assemble(name, control.INPUTS / "nasm/nasm.exe")
+        parts = layout.pairs(name, blob)
+        # Reverse only the measured changes, preserving every compiler
+        # instruction between them from A.OBJ. Hash the raw Watcom payload.
+        code = bytearray()
+        cursor = 0
+        written = []
+        for at, before, after, left, right in parts:
+            self.assertTrue(before)
+            self.assertFalse(left or right)
+            self.assertGreaterEqual(at, len(code))
+            pos = cursor + at - len(code)
+            code.extend(target[cursor:pos])
+            code.extend(before)
+            cursor = pos + len(after)
+            self.assertEqual(after, target[pos:cursor])
+            if after:
+                written.append((pos, cursor))
+        code.extend(target[cursor:])
+        self.assertEqual(written, guards)
+        self.assertEqual(sha256(code).hexdigest(), digest)
+
+        # External numbering is local to each object.
+        names = [None] + [op[2] for op in reversed(operands)]
+        fields = [Fixup(1, at, 4, 9, False, (1, 2), (2, names.index(key)), 0)
+                  for at, _, key, _, _ in operands]
+        expected = [replace(f, offset=op[1]) for f, op in zip(fields, operands)]
+        self.assertEqual(layout.place(name, code, fields, names, blob), (target, expected))
+        with self.assertRaises(ValueError):
+            layout.place(name, code, fields, names + ["_unexpected"], blob)
+        with self.assertRaisesRegex(ValueError, "fields"):
+            extra = Fixup(1, 1, 4, 9, False, (1, 2), (0, 1), 0)
+            layout.place(name, code, [extra] + fields, names, blob)
+        for field in fields:
+            changed = code.copy()
+            changed[field.offset] ^= 1
+            with self.assertRaisesRegex(ValueError, "operands"):
+                layout.place(name, changed, fields, names, blob)
+            wrong = names.copy()
+            wrong[field.target[1]] = "_unexpected"
+            with self.assertRaisesRegex(ValueError, "operands"):
+                layout.place(name, code, fields, wrong, blob)
+        for at, before, *_ in parts:
+            for i in range(at, at + len(before)):
+                changed = code.copy()
+                changed[i] ^= 1
+                with self.subTest(pos=i), self.assertRaisesRegex(ValueError, "encoding"):
+                    layout.place(name, changed, fields, names, blob)
+
+    def test_whole_columns_keep_writable_operands_and_reject_new_fields(self):
+        self.check_loop(
+            "vlineasm1", 39, [(12, 15), (24, 26), (27, 31), (33, 36)], [6, 17, 14, 14],
+            "da4d085e1942c300ff35e7728ef2d4741023ea22171e531dcea06dba99e23225")
+        self.check_loop(
+            "mvlineasm1", 39, [(5, 8), (14, 20), (22, 24), (30, 36)], [26, 7],
+            "9bfa75da13308ce84bc1976fb59e964a2d12a8c1449ebfe5f28fb1cb9714f398")
+
+    def test_horizontal_steps_keep_order_and_zero_addends(self):
+        self.check_loop(
+            "prohlineasm4", 60, [(1, 7), (29, 37), (56, 58)], [33, 18, 25, 23, 3],
+            "beedcee88ca0bafb5d880d63f53e2dadfba72ec3f19535d98b06a64dafe7d33c",
+            ((46, 42, "_renderer_hline_xinc", "_asm1", 0),
+             (52, 48, "_renderer_hline_yinc", "_asm2", 0)))
+
+    def test_translucent_column_preserves_alignment_and_palette_patch(self):
+        self.check_loop(
+            "tvlineasm1", 60, [(1, 5), (12, 21), (27, 35), (37, 43), (43, 47), (54, 57)],
+            [49, 20, 39, 30, 36, 30, 36, 31],
+            "5bd85dd85afe15a6b5777e585152296968fd7c0e049e1f9d0eb7e093aa98f782",
+            ((8, 8, "_tv_palette_patch", "@segment:CODE", 0x6af),))

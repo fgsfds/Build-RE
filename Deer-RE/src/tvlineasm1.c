@@ -1,3 +1,7 @@
+/* "Build Engine & Tools" Copyright (c) 1993-1997 Ken Silverman
+ * Ken Silverman's official web site: "http://www.advsys.net/ken"
+ * See the included license file "BUILDLIC.TXT" for license info.
+ * This file has been modified from Ken Silverman's original release */
 /* Adapted from Ken Silverman's A.ASM (1993-1997), as distributed in
  * NBlood/Redneck-Rampage-RE revision 4109fb04260eaaddf9ccfcd5ef42bcd355b5f353.
  * See BUILDLIC.TXT and docs/EXACT-BUILD.md for source and license provenance. */
@@ -20,24 +24,45 @@ extern volatile unsigned long tv_palette_patch;
 #ifndef COLUMN_REVERSE
 #define COLUMN_REVERSE 0
 #endif
-unsigned long tvlineasm1(unsigned long inc,unsigned long palette,unsigned long count,unsigned long plc,unsigned long texture,unsigned long dest);
+
+/* The empty constraints select registers without emitting instructions. */
+unsigned long column_color(unsigned long);
+#pragma aux column_color = parm nomemory [eax] value [eax] modify exact nomemory [];
+unsigned long column_index(unsigned long);
+#pragma aux column_index = parm nomemory [ebx] value [ebx] modify exact nomemory [];
+unsigned long column_phase(unsigned long);
+#pragma aux column_phase = parm nomemory [edx] value [edx] modify exact nomemory [];
+
+unsigned long tvlineasm1(unsigned long inc, unsigned long palette, unsigned long count,
+                         unsigned long plc, unsigned long texture, unsigned long dest);
 #pragma aux tvlineasm1 parm [eax][ebx][ecx][edx][esi][edi] modify exact [eax ebx ecx edx edi]
-unsigned long tvlineasm1(unsigned long inc,unsigned long palette,unsigned long count,unsigned long plc,unsigned long texture,unsigned long dest)
+unsigned long tvlineasm1(unsigned long inc, unsigned long palette, unsigned long count,
+                         unsigned long plc, unsigned long texture, unsigned long dest)
 {
-    unsigned long index;
-    unsigned long pair;
-    ++count;tv_palette_patch=palette;
+    unsigned long index, pair;
+
+    ++count;
+    /* The placed loop reads its palette through this writable operand. */
+    tv_palette_patch = palette;
     do {
-        index=plc>>(COLUMN_SHIFT&31);
-        /* MOV BL preserves the index above its low byte. */
-        index=(index&0xffffff00UL)|*(volatile unsigned char *)(texture+index);
-        if ((unsigned char)index!=255) {
-            pair=*(volatile unsigned char *)(palette+index);
-            if(COLUMN_REVERSE) pair=(pair<<8)|*(volatile unsigned char *)dest;
-            else pair|=(unsigned long)*(volatile unsigned char *)dest<<8;
-            *(volatile unsigned char *)dest=*(volatile unsigned char *)(COLUMN_TRANSLUC+pair);
+        index = plc;
+        plc += inc;
+        index >>= (COLUMN_SHIFT & 31);
+        /* The texture sample replaces only BL. Keep the high index bits. */
+        *(unsigned char *)&index = *(volatile unsigned char *)(texture + index);
+        if ((unsigned char)index != 255) {
+            if (COLUMN_REVERSE) {
+                pair = (unsigned long)*(volatile unsigned char *)(palette + index) << 8;
+                *(unsigned char *)&pair = *(volatile unsigned char *)dest;
+            } else {
+                pair = column_color(*(volatile unsigned char *)
+                                    (palette + column_index(index)));
+                *((unsigned char *)&pair + 1) = *(volatile unsigned char *)dest;
+            }
+            *(volatile unsigned char *)dest =
+                ((volatile unsigned char *)COLUMN_TRANSLUC)[column_color(pair)];
         }
-        plc+=inc;dest+=COLUMN_STRIDE;
-    } while(--count);
-    return plc;
+        dest += COLUMN_STRIDE;
+    } while (--count);
+    return column_phase(plc);
 }

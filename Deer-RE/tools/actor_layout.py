@@ -1,4 +1,4 @@
-"""Check instruction pairs for actor movement, scripts and vertical columns."""
+"""Check instruction pairs for actor movement, scripts and rasterizer loops."""
 from dataclasses import dataclass, replace
 from pathlib import Path
 import struct
@@ -30,8 +30,20 @@ SCRIPT_DISPATCH = struct.Struct("<179I")
 # Each guard records the Watcom offset, compiled length and placed length.
 # Charge complete instructions, including unchanged bytes within each guard.
 LAYOUTS = {
-    # The column loops contain no OMF operands. Zero placed lengths
-    # check the removed stack instructions without charging any output.
+    # Watcom owns both horizontal steps and the column palette store.
+    "prohlineasm4": Layout(
+        source="prohline_layout.asm",
+        size=64, fields=2, calls=0, internal=0, operands=0,
+        guards=((1, 2, 6), (8, 6, 0), (31, 10, 8), (60, 2, 2))),
+    "tvlineasm1": Layout(
+        source="tvline_layout.asm",
+        size=55, fields=1, calls=0, internal=0, operands=0,
+        guards=(
+            (1, 4, 4), (12, 5, 9), (23, 8, 8), (33, 7, 6),
+            (40, 2, 4), (49, 2, 3), (53, 1, 0),
+        )),
+    # These columns have no OMF operands. Zero placed lengths check
+    # discarded stack instructions without charging any output.
     "vlineasm1": Layout(
         source="vline_layout.asm",
         size=58, fields=0, calls=0, internal=0, operands=0,
@@ -68,6 +80,10 @@ LAYOUTS = {
         )),
 }
 GROUPS = [("DGROUP", (2, 3, 4, 5)), ("FLAT", ())]
+RASTER_OPERANDS = {
+    "prohlineasm4": ((46, "_renderer_hline_xinc"), (52, "_renderer_hline_yinc")),
+    "tvlineasm1": ((8, "_tv_palette_patch"),),
+}
 
 
 def assemble(name, nasm):
@@ -144,6 +160,12 @@ def place(name, code, fields, externals, blob):
     if len(code) != layout.size:
         raise ValueError(f"Unexpected {name} input size")
     check_fields(name, code, fields, externals, layout.fields, layout.calls, layout.internal)
+    if name in RASTER_OPERANDS:
+        expected = RASTER_OPERANDS[name]
+        if (len(externals) != len(expected) + 1
+                or any(f.offset != pos or f.target != (2, key) or any(code[pos:pos + 4])
+                       for f, (pos, key) in zip(symbolic(fields, externals), expected))):
+            raise ValueError(f"Unexpected {name} raster operands")
     code = bytes(code)
     dispatch = SCRIPT_DISPATCH.unpack_from(code) if name == "script_execute" else None
     # Start at the last guard so the remaining offsets stay in compiler coordinates.

@@ -16888,8 +16888,8 @@ C_COMPILE_OPTIONS = {
 
     'vlineasm1': ('/3r', '/otexan'),
     'mvlineasm1': ('/otexan',),
-    'tvlineasm1': ('/5r', '/otexan'),
-    'prohlineasm4': ('/5r', '/otexan'),
+    'tvlineasm1': ('/3r', '/os'),
+    'prohlineasm4': ('/3r', '/ot'),
 
     'prosetpalookupaddress': (),
     'setupspritevline': (),
@@ -18599,23 +18599,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("eb0b00000000000000000000008a0b81ea8888888819ed81ee8888888881db8888888881e588888888"), {}, {}, {}),
         (bytes.fromhex("741f8db9888888880fb63f8b54240830d209fa895424088b3c248a5424088814078b542404f7da81e28888888829d348758e8b44240883c40c5d"),
          bytes.fromhex("740c8a818888888888878888888829eb4f75ce5d"), {}, {}, {}),
-    ),
-
-    # tvlineasm1: complete-instruction register allocation and branch layout.
-    'tvlineasm1': (
-        (bytes.fromhex("83ec0489042489dd89d0"),
-         bytes.fromhex("89c531c0"), {}, {}, {}),
-        (bytes.fromhex("31db8a1c0689c230d209da80faff741c8a142a81e2ff00000031db8a1fc1e30809da81ea787777778a1288178b1424"),
-         bytes.fromhex("eb02000089d3c1eb208a1c1e80fbff74108a83888888888a278a8088888888880701ea"), {}, {}, {}),
-        (bytes.fromhex("01d04975c683c4045dc3"),
-         bytes.fromhex("4975d85d89d0c3"), {}, {}, {}),
-    ),
-    # prohlineasm4: complete-instruction register allocation and branch layout.
-    'prohlineasm4': (
-        (bytes.fromhex("83ec0489c5890c2489d38d68018d918888888829ef8914248d142f89f089d9"),
-         bytes.fromhex("8da98888888889f18d700129f789c8"), {}, {}, {}),
-        (bytes.fromhex("c1e91a258888888801c82d787777778a008b0c2425ff00000001c88a0025ff0000002b35000000008b0d000000004a29cb8842014d39fa75c083c4045dc3"),
-         bytes.fromhex("89d3c1eb1a25888888880fb68418888888888a04282b0d000000002b15000000008804374e75d45dc3"), {36: 23, 42: 29}, {}, {}),
     ),
 
     # prosetpalookupaddress: complete-instruction register allocation and branch layout.

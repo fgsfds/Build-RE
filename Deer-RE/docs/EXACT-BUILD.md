@@ -488,6 +488,20 @@ Both empty register constraints emit zero bytes.
 [Tests](../tools/test_actor_layout.py) check the raw compiler digests,
 guard boundaries, writable offsets and absence of relocation fields.
 
+The [horizontal loop](../src/prohlineasm4.c) keeps both X and Y steps in
+Watcom code. Their ordered fields move from offsets 46 and 52 to 42 and
+48. The [paired instructions](../src/prohline_layout.asm) cover the
+palette address, combined texture lookup and loop branch. The other 44
+of its 60 bytes come from the compiler.
+
+The [translucent column](../src/tvlineasm1.c) writes its palette address
+at A+06afh before the first texture read. The external Watcom operand at
+offset 8 binds directly to that address. The original uses a segment
+offset in A.OBJ. Reversing the blend swaps the palette and background
+byte registers. The [guarded instructions](../src/tvline_layout.asm)
+include the jump over two zero alignment bytes, both zero bytes and the
+entire store and phase update. This leaves 26 compiler bytes out of 60.
+
 ## C replacements inside pinned Build objects
 
 Registered CODE entries may replace complete intervals inside CACHE1D, ENGINE
