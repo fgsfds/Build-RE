@@ -172,6 +172,26 @@ class NativeGF1(unittest.TestCase):
         with self.assertRaises(ValueError):
             gf1.operands(install, stage, {**native.GF_STATE, omf.GF1_VIBRATO_TICK: entry}, targets, [])
 
+    def test_patch_silence_rereads_both_globals_before_waiting(self):
+        from test_c_gf1 import level_fixture
+
+        public = omf.GF1_SILENCE_PATCH
+        targets = gf1.code_symbols(gf_map())
+        start = targets[public]
+        fragment = omf.Mixed32Fragment(level_fixture(public), omf.GF1_MODULES[public][1])
+        fields, writes = gf1.operands(fragment, start, native.GF_STATE, targets)
+        voices = native.GF_STATE["_lot7p_note_voices"]
+        count = native.GF_STATE["_lot7p_voice_count"]
+        self.assertEqual([(at - start, dst) for at, dst in writes],
+                         [(17, voices), (122, count), (131, voices), (223, count)])
+        for site, symbol, value in fields:
+            if symbol in targets:
+                self.assertEqual(start + site + 4 + value, targets[symbol])
+            bad = bytearray(fragment.data)
+            bad[site] ^= 1
+            with self.assertRaises(ValueError):
+                gf1.operands(replace(fragment, data=bytes(bad)), start, native.GF_STATE, targets)
+
     def test_vibrato_counter_uses_one_word_for_both_transitions(self):
         from test_c_gf1 import level_fixture
 
@@ -298,7 +318,7 @@ class NativeGF1(unittest.TestCase):
                        "tremolo_end", "voice_volume_end", "channel_volume_end", "synth_volume_end",
                        "scaled_frequency_end",
                        "calculate_frequency_end", "note_voice_handler_end", "note_active_end",
-                       "wait_note_voice_end", "stop_note_end", "forget_patch_end",
+                       "silence_patch_notes_end", "wait_note_voice_end", "stop_note_end", "forget_patch_end",
                        "update_frequency_end", "set_voice_frequency_end", "stop_voice_end", "split_stereo_end",
                        "reset_voice_buffers_end", "gf1_voice_init_end", "voice_dma_remaining_end", "start_dram_transfer_end",
                        "clear_voice_interrupts_end", "update_voice_control_end", "poll_voice_irq_end",

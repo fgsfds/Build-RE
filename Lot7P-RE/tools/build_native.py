@@ -132,6 +132,7 @@ UNITS = {
         "gfrdown": "ramp_down_voices", "gfsplit": "split_stereo", "gfbuf": "reset_voice_buffers",
         "gfncheck": "note_voice_active", "gfnstat": "note_active", "gfnwait": "wait_note_voice",
         "gfbal": "set_channel_balance", "gftcalc": "calculate_tremolo",
+        "gfsil": "silence_patch_notes",
         "gfmbend": "midi_pitch_bend", "gfvset": "set_vibrato",
         "gfchan": "change_channel_volume", "gfsynth": "change_synth_volume",
         "gfvib": "do_note_vibrato", "gfbend": "channel_pitch_bend", "gfscale": "scaled_frequency",

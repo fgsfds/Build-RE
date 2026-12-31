@@ -31,6 +31,7 @@ def level_fixture(public=omf.GF1_SYNTH_VOLUME):
     if public == omf.GF1_CALC_TREMOLO:
         return bytes(296)
     size, enter, leave, calls, fields = {
+        omf.GF1_SILENCE_PATCH: (248, 13, 236, (21, 103, 210, 231), ()),
         omf.GF1_SET_VIBRATO: (352, 57, 341, (60, 244, 271, 311, 336), ()),
         omf.GF1_CHANGE_VOLUME: (
             1080, 12, 1066,
@@ -69,7 +70,7 @@ class GravisModules(unittest.TestCase):
                 self.assertEqual(len(fragment), qc.GF1_LAYOUT[stem][1])
                 loop = (public in (*omf.GF1_MEMORY, *omf.GF1_IRQ, omf.GF1_VOICE_INIT, omf.GF1_DMA_WAIT,
                                    omf.GF1_NOTE_INIT, omf.GF1_CALC_TREMOLO, omf.GF1_BEND, omf.GF1_MIDI_BEND,
-                                   omf.GF1_PARAMETER, omf.GF1_SET_VIBRATO, omf.GF1_SYNTH_VOLUME,
+                                   omf.GF1_PARAMETER, omf.GF1_SET_VIBRATO, omf.GF1_SILENCE_PATCH, omf.GF1_SYNTH_VOLUME,
                                    omf.GF1_CHANNEL_VOLUME, omf.GF1_CHANNEL_BALANCE,
                                    omf.GF1_VIBRATO_TICK, omf.GF1_SCALE_NOTE,
                                    omf.GF1_VOICE_STATUS, omf.GF1_NOTE_STATUS, omf.GF1_WAIT_NOTE_VOICE,
@@ -198,6 +199,33 @@ class GravisModules(unittest.TestCase):
         for bad in ([[], []], [[(site, 2, flag + 4, 4)], []], [pages[0], [(flag+448, 2, 0, 2)]]):
             with self.assertRaises(ValueError):
                 check(image, bad)
+
+    def test_patch_silence_has_two_scans_and_one_critical_section(self):
+        public = omf.GF1_SILENCE_PATCH
+        entry = build_c.REPLACEMENTS["src/game/music_operation_33810.asm"]
+        self.assertEqual(entry, build_c.gf1_entry(public))
+        self.assertEqual(entry["inline_ranges"], [[13, 3], [236, 2]])
+        self.assertEqual(build_c.c_byte_kinds(entry).count(1), 243)
+        self.assertEqual(qc.GF1_LAYOUT["music_operation_33810"],
+                         (11808, 248, ("music_operation_31654", 3172, 112, 20)))
+        pin, fields, tail = omf.GF1_MODULES[public]
+        self.assertEqual((pin.size, len(fields), tail), (248, 8, "lot7p_silence_patch_notes_end_"))
+        self.assertEqual([(f.offset, f.symbol) for f in fields], [
+            (17, "_lot7p_note_voices"), (22, "lot7p_increment_voice_critical_depth_"),
+            (104, "lot7p_stop_note_voice_"), (122, "_lot7p_voice_count"),
+            (131, "_lot7p_note_voices"), (211, "lot7p_wait_note_voice_"),
+            (223, "_lot7p_voice_count"), (232, "lot7p_leave_voice_critical_")])
+        code = level_fixture(public)
+        pin = omf.CodeDigest(len(code), sha256(code).hexdigest())
+        with patch.dict(omf.GF1_MODULES, {public: (pin, fields, tail)}):
+            shape = omf.gf1_record_shape(public, code)
+            self.assertEqual([len(data)-5 for t, data in shape if t == 0xa1], [173, 82])
+            obj = module(shape)
+            for i, field in enumerate(fields):
+                wrong = list(fields)
+                wrong[i] = replace(field, offset=field.offset + 1)
+                with self.assertRaises(ValueError):
+                    omf.extract_gf1(obj, public, tuple(wrong))
 
     def test_vibrato_controller_calls_and_counter(self):
         public = omf.GF1_SET_VIBRATO

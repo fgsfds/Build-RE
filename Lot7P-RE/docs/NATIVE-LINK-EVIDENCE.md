@@ -334,6 +334,26 @@ arguments and every recalculation request. All five runs agreed on the
 31,453 events, including 512 starts and 134 stops, the channel bytes,
 the counter, the restored interrupt flag and the preserved registers.
 
+[Silence patch notes](../src/c/silence_patch_notes.c) runs two passes
+inside one critical section. The first stops each active voice whose
+wave belongs to any layer of the patch. The second checks the active
+flags and wave pointers again before waiting. The packed wave stride
+is 73 bytes and a voice occupies 33 bytes. The empty register declarations
+emit no instructions. In the first search the compiler reloads the voice
+pointer into EDI while the remaining wave count stays in ECX.
+
+Check the call from patch unload at offset 20, all four relative calls,
+both voice array addresses and both 16-bit count reads. WLINK places
+248 bytes. The interrupt guards account for five of those bytes and
+the C compiler supplies 243. The trailing helper is excluded.
+
+A CPU comparison used 3,840 synthetic cases per image and on the
+native link. It covered zero through four layers, empty layers, wave
+boundaries, voice counts from zero to 32 and both initial interrupt states.
+Stop hooks could clear active flags or remove a wave pointer. Each run
+recorded 3,928 stops and 1,460 waits with identical call order, memory
+changes and preserved registers. No audio device was used.
+
 The GF1 DMA page ports and adjacent lookup tables share
 [gfdmatab.inc](../src/game/gfdmatab.inc) across all four games and WASM.
 Check all four controller entries, the DRAM setup and page callback,

@@ -195,6 +195,7 @@ C_MODULES = {
     "gftcalc": {"lot7p_calculate_tremolo_": 0, "lot7p_tremolo_end_": 296},
     "gfchange": {"lot7p_change_voice_volume_": 0, "lot7p_voice_volume_end_": 1080},
     "gfmbend": {"lot7p_midi_pitch_bend_": 0},
+    "gfsil": {"lot7p_silence_patch_notes_": 0, "lot7p_silence_patch_notes_end_": 248},
     "gfvset": {"lot7p_set_vibrato_": 0, "lot7p_set_vibrato_end_": 352},
     "gfchan": {"lot7p_change_channel_volume_": 0, "lot7p_channel_volume_end_": 128},
     "gfsynth": {"lot7p_change_synth_volume_": 0, "lot7p_synth_volume_end_": 168},
