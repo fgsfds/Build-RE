@@ -216,12 +216,15 @@ class CompilerIntegrationTests(unittest.TestCase):
             root = Path(directory)
             (root / 'src').mkdir()
             source = root / 'src/test.c'
-            source.write_text('int probe(void) { return 7; }\n')
+            source.write_text('#include "body.c"\n')
+            body = root / 'src/body.c'
+            body.write_text('int probe(void) { return 7; }\n')
             manifest = root / 'units.json'
             manifest.write_text('[{"source":"test","name":"test"}]')
             original_loader = rb.load_units
-            with patch.object(rb, 'ROOT', root), patch.object(rb, 'load_units',
-                    side_effect=lambda: original_loader(manifest)):
+            with (patch.object(rb, 'ROOT', root),
+                  patch.object(rb, 'INCLUDES', {'body': 'body'}),
+                  patch.object(rb, 'load_units', side_effect=lambda: original_loader(manifest))):
                 build = root / 'work/probe'
                 first = rb.compile_units(build, incremental=True)
                 self.assertEqual(first['compiled'], ['test'])
@@ -243,12 +246,14 @@ class CompilerIntegrationTests(unittest.TestCase):
                 second = rb.compile_units(build, incremental=True)
                 self.assertEqual(second['compiled'], [])
                 rb.assert_fresh(build)
-                source.write_text('int probe(void) { return 9; }\n')
+                body.write_text('int probe(void) { return 9; }\n')
                 with self.assertRaisesRegex(ValueError, 'Stale'):
                     rb.assert_fresh(build)
                 third = rb.compile_units(build, incremental=True)
                 self.assertEqual(third['compiled'], ['test'])
-                rb.assert_fresh(build)
+                refreshed = rb.assert_fresh(build)
+                sections, _ = read_object(refreshed['test'])
+                self.assertNotEqual(bytes(sections[section]['data']), code)
                 source.write_text('this is invalid C !\n')
                 with self.assertRaises(ValueError):
                     rb.compile_units(build, incremental=True)

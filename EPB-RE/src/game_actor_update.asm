@@ -4,7 +4,7 @@
 %ifndef PART
 %define PART 0
 %endif
-%if PART != 1 && PART != 4
+%if PART != 1 && PART != 4 && PART != 6
 bits 32
 org START_ADDRESS
 %endif

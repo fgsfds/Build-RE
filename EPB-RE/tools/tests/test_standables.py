@@ -27,60 +27,51 @@ class StandableTests(unittest.TestCase):
         nasm = build_epb.bundled_nasm() if sys.platform == 'win32' else 'nasm'
         layout = json.loads((INPUTS / 'runtime-layout.json').read_bytes())
         versions = json.loads((INPUTS / 'versions.json').read_bytes())
-        row, = [r for r in registrations() if r['source'] == 'game/stand']
-        actors, = [r for r in registrations() if r['source'] == 'game/actors']
-        self.assertEqual(set(row['targets']), set(hashes))
         source = 'game_actor_dispatch'
         for target, (digest, sites_digest) in hashes.items():
             with self.subTest(target=target), TemporaryDirectory() as directory:
                 scratch = Path(directory)
                 joined, = [s for s in layout[target] if s['source'] == 'game_actor_helpers']
-                pieces = [s for s in layout[target] if s['source'] == source]
-                pad, code, tail = pieces
+                row, = [u for u in registrations() if u['source'] == 'game/actors'
+                        and target in u['targets']]
                 start = joined['address'] + 6768
-                self.assertEqual([s['size'] for s in pieces], [5, 8429, 3])
-                self.assertEqual([s['address'] - start for s in pieces], [875, 880, 9309])
-                self.assertEqual([len(s['relocations']) for s in pieces], [0, 213, 0])
-                bindings = dict(joined['bindings'])
-                for part in pieces:
-                    bindings.update(part['bindings'])
+                bindings = dict(joined['bindings'], START_ADDRESS=hex(start))
                 del bindings['PART']
-                bindings['START_ADDRESS'] = hex(start)
                 full = build_epb.assemble(nasm, scratch, source, bindings)
                 self.assertEqual(sha256(full).hexdigest(), digest)
-                # Include movefallers and all its ordered sites from the
-                # end of the joined actor unit.
-                sites = [[pos - 6768, *rec] for pos, *rec in joined['relocations'] if pos >= 6768]
-                self.assertEqual(len(sites), 20)
-                sites.extend([part['address'] - start + offset, *record]
-                             for part in pieces for offset, *record in part['relocations'])
+                sites = [[pos - 6768, *rec] for pos, *rec in joined['relocations']
+                         if 6768 <= pos < 16080]
+                self.assertEqual(len(sites), 233)
+                self.assertEqual(sum(p < 875 for p, *_ in sites), 20)
+                self.assertTrue(all(p < 875 or 880 <= p < 9309 for p, *_ in sites))
                 original = json.dumps([start, 9312, sites], separators=(',', ':')).encode('ascii')
                 self.assertEqual(sha256(original).hexdigest(), sites_digest)
 
-                chunks = [build_epb.assemble(nasm, scratch, source, part['bindings'])
-                          for part in pieces]
+                # Assemble the previous three placements as independent controls.
+                parts = [dict(bindings, PART=part, START_ADDRESS=hex(start + offset))
+                         for part, offset in (('5', 875), ('2', 880), ('3', 9309))]
+                chunks = [build_epb.assemble(nasm, scratch, source, part) for part in parts]
                 self.assertEqual([len(b) for b in chunks], [5, 8429, 3])
                 actor_code = build_epb.assemble(nasm, scratch, joined['source'], joined['bindings'])
-                self.assertEqual(actor_code[6768:] + b''.join(chunks), full)
-                totals = [assemble_audit(nasm, scratch, source, s['bindings']) for s in pieces]
+                self.assertEqual(actor_code[6768:16080], full)
+                self.assertEqual(b''.join(chunks), full[875:])
+                totals = [assemble_audit(nasm, scratch, source, part) for part in parts]
                 self.assertEqual(totals, [{'data_or_padding': 5},
                                           {'assembly': 8428, 'data_or_padding': 1},
                                           {'data_or_padding': 3}])
                 place = row['targets'][target]
-                self.assertEqual((place['source'], place['address']), (source, code['address']))
-                self.assertEqual(place['instruction_ranges'], [[0, 7919], [7920, 509]])
+                self.assertEqual((place['source'], place['address']), (joined['source'], joined['address']))
+                stand_ranges = place['instruction_ranges'][18:20]
+                self.assertEqual(stand_ranges, [[7648, 7919], [15568, 509]])
                 base = versions[target]['objects'][0][1]
                 for name, offset in (('movestandables_', 0), ('bounce_', 7920)):
-                    self.assertEqual(place['bindings'][name], [1, code['address'] - base + offset])
-                shared = actors['targets'][target]['bindings']
-                for name in shared.keys() & place['bindings'].keys():
-                    self.assertEqual(place['bindings'][name], shared[name], name)
+                    self.assertEqual(place['bindings'][name], [1, start + 880 - base + offset])
 
                 # Check the Build helpers against the independent NASM baseline.
                 ranges = place['inline_assembly']['ranges']
                 self.assertEqual(len(ranges), 12)
                 for span in ranges:
-                    pos = span['offset']
+                    pos = span['offset'] - 7648
                     data = bytes.fromhex(span['bytes'])
                     self.assertEqual(chunks[1][pos:pos + len(data)], data)
                 kept = retained_counts(place, {'authored_inline_assembly': 88})
@@ -92,7 +83,7 @@ class StandableTests(unittest.TestCase):
                     'src/game/actmath.h:divscale17': 10,
                     'src/game/actmath.h:dmulscale8': 18,
                 })
-                self.assertEqual(instruction_count(place, len(chunks[1])) - sum(kept.values()),
+                self.assertEqual(instruction_count({'instruction_ranges': stand_ranges}, 16077) - sum(kept.values()),
                                  8340)
 
 

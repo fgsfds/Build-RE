@@ -325,6 +325,14 @@ release independently.
   and calls `bounce` directly. No direct caller of `bounce` was found in
   either release. Six [Build arithmetic helpers](../src/game/actmath.h)
   from `PRAGMAS.H` contribute 88 retained assembly bytes in each image.
+  Duke's `moveweapons` supplied the projectile loop and collision checks in
+  [weapons.c](../src/game/weapons.c). EPB adds paint, team scoring and
+  player handoff. Both builds put the owner four bytes after the active
+  flag. The [owner lookups](../src/game/sound_owner.c) step by 16 bytes in
+  retail and 44 in the update. The B path in both games and retail's A
+  path can use index -1, so each view includes the preceding record.
+  Retail shares the return in `ms` with the projectile loop. Both builds
+  compile all 21 actor routines together.
   The first 14 Duke routines, from `updateinterpolations` to `movesprite`,
   supplied [combat.c](../src/game/combat.c). Both releases use the seven
   status lists preceding this code. Retail also stores eight slime animation

@@ -460,12 +460,13 @@ def main():
     versions = json.loads((INPUTS / 'versions.json').read_bytes())
     layout = json.loads((INPUTS / 'runtime-layout.json').read_bytes())
     for target, info in versions.items():
+        actors = 'actors' if target == 'retail-1.0' else 'actorsu'
         rows = [r for r in registrations() if target in r['targets']
                 and r['source'] in ('game/actors', 'game/sprclass', 'game/sndpos')]
-        require(len(rows) == 3 and {r['name'] for r in rows} == {'actors', 'sprclass', 'sndpos'},
+        require(len(rows) == 3 and {r['name'] for r in rows} == {actors, 'sprclass', 'sndpos'},
                 'Missing or ambiguous actor unit')
         count = check(target, info['objects'], layout[target], rows, args.build)
-        names = {'actors', 'sprclass', 'tilea', 'tileb',
+        names = {actors, 'sprclass', 'tilea', 'tileb',
                  'combat' if target == 'retail-1.0' else 'combatu'}
         fallers = [r for r in registrations() if target in r['targets'] and r['name'] in names]
         require(len(fallers) == len(names) and {r['name'] for r in fallers} == names,

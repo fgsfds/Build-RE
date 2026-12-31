@@ -283,9 +283,10 @@ def main():
     versions = json.loads((INPUTS / 'versions.json').read_bytes())
     layout = json.loads((INPUTS / 'runtime-layout.json').read_bytes())
     for target, info in versions.items():
+        actors = 'actors' if target == 'retail-1.0' else 'actorsu'
         rows = [r for r in registrations() if target in r['targets']
                 and r['source'] in ('game/actors', 'game/transprt')]
-        require(len(rows) == 2 and {r['name'] for r in rows} == {'actors', 'transprt'},
+        require(len(rows) == 2 and {r['name'] for r in rows} == {actors, 'transprt'},
                 'Missing or ambiguous transporter unit')
         print(target, check(target, info['objects'], layout[target], rows, args.build),
               'transporter calls passed')

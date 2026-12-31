@@ -101,9 +101,10 @@ For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors stand transprt combat combatu sprclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors actorsu slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_weapons.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_transport.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_combat.py --dependencies work/analysis-deps --build work/actprobe
 ```
@@ -127,6 +128,14 @@ explosion, touch plate and slope calculations. The
 [boundary test](../tools/tests/test_standables.py) rejoins the
 parts of the original 9,312-byte block, verifies the order of its 233
 loader records and checks each retained Build helper against the NASM code.
+
+The [projectile check](../tools/check_weapons.py) links the status 4 loop
+to both team lookups and the positional sound wrapper. It tests mirror
+reflection, water and distance cutoffs, splat decay and the order of tag
+messages, drawing and player changes. The
+[boundary test](../tools/tests/test_weapons.py) checks the retail jump to
+the return in `ms`, the update's local return and the two sets of loader
+records. It also verifies the slot strides and owner addresses.
 
 The [transporter check](../tools/check_transport.py) covers player and
 projectile transfers, multiplayer frag credit, jetpack controls, water

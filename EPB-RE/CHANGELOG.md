@@ -13,7 +13,7 @@ separate `NGAME.EXE` are outside its scope.
 - **Tagged-player handoff.** An update path draws “YOU HAVE BEEN TAGGED”,
   “SWITCHING TO PLAYER” with a player number, and “PRESS ANY KEY” before
   switching players. The sequence is conditional on an eligible replacement.
-  [Handoff code](src/game_world_sprite_updates.asm#L218)
+  [Handoff code](src/game/weapons.c)
 - **Match results.** Added explanations for a win or loss based on team
   tags or flag capture. A loss can report that everyone on your team was
   tagged or that the flag was captured. A win can report tagging all

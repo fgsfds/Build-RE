@@ -421,7 +421,8 @@ def main():
     versions = json.loads((INPUTS / 'versions.json').read_bytes())
     layout = json.loads((INPUTS / 'runtime-layout.json').read_bytes())
     for target, info in versions.items():
-        names = {'actors', 'sprclass', 'tilea', 'tileb', 'quotes', 'sndpos',
+        actors = 'actors' if target == 'retail-1.0' else 'actorsu'
+        names = {actors, 'sprclass', 'tilea', 'tileb', 'quotes', 'sndpos',
                  'combat' if target == 'retail-1.0' else 'combatu'}
         rows = [r for r in registrations() if target in r['targets'] and r['name'] in names]
         require(len(rows) == len(names) and {r['name'] for r in rows} == names,

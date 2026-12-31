@@ -1,6 +1,7 @@
 ; PART=0 retains this original block. PART=1 adds the following two routines
 ; through the last return. PART=4 also includes the 15-byte alignment
 ; and movefallers, which jumps back to the exit of movefx.
+; PART=6 continues through moveweapons for the shared retail return.
 bits 32
 org START_ADDRESS
 %ifndef PART
@@ -640,6 +641,7 @@ loc_06b6:
 loc_06fa:
     cmp si, word [esp + 0xc]
     jl short loc_06b6
+ms_exit:
     add esp, 0x10
     pop ebp
     pop edi
@@ -1439,9 +1441,12 @@ loc_11db:
     db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
     db 0x8d, 0x52, 0x00    ; alignment: lea edx, [edx]
     db 0x8b, 0xdb    ; alignment: mov ebx, ebx
-%if PART = 1 || PART = 4
+%if PART = 1 || PART = 4 || PART = 6
 %include "game_actor_update.asm"
 %endif
-%if PART = 4
+%if PART = 4 || PART = 6
 %include "game_actor_dispatch.asm"
+%endif
+%if PART = 6
+%include "game_world_sprite_updates.asm"
 %endif

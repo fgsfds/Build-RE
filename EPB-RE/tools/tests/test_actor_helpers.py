@@ -33,20 +33,17 @@ class ActorTests(unittest.TestCase):
         nasm = build_epb.bundled_nasm() if sys.platform == 'win32' else 'nasm'
         versions = json.loads((INPUTS / 'versions.json').read_bytes())
         layout = json.loads((INPUTS / 'runtime-layout.json').read_bytes())
-        row, = [r for r in registrations() if r['source'] == 'game/actors']
-        self.assertEqual(set(row['targets']), set(hashes))
         source, update = 'game_actor_helpers', 'game_actor_update'
         for target, expected in hashes.items():
             with self.subTest(target=target), TemporaryDirectory() as directory:
                 scratch = Path(directory)
                 code, = [s for s in layout[target] if s['source'] == source]
-                tail, = [s for s in layout[target] if s['source'] == 'game_actor_dispatch'
-                         and s['bindings']['PART'] == '5']
+                row, = [u for u in registrations() if u['source'] == 'game/actors'
+                        and target in u['targets']]
                 place = row['targets'][target]
                 self.assertEqual((place['source'], place['address']), (source, code['address']))
-                self.assertEqual(tail['address'], code['address'] + 7643)
-                self.assertEqual((code['size'], tail['size']), (7643, 5))
-                self.assertEqual((len(code['relocations']), tail['relocations']), (270, []))
+                self.assertEqual(code['bindings']['PART'], '6')
+                self.assertEqual(sum(p < 7648 for p, *_ in code['relocations']), 270)
 
                 full = dict(code['bindings'])
                 del full['PART']
@@ -69,20 +66,25 @@ class ActorTests(unittest.TestCase):
                 # original alignment and absolute exit address.
                 full['START_ADDRESS'] = hex(code['address'] + 6768)
                 full['PART'] = '1'
-                third = build_epb.assemble(nasm, scratch, tail['source'], full)
+                third = build_epb.assemble(nasm, scratch, 'game_actor_dispatch', full)
                 self.assertEqual(len(third), 880)
                 block = first + second + third
-                fragments = [build_epb.assemble(nasm, scratch, s['source'], s['bindings'])
-                             for s in (code, tail)]
-                self.assertEqual([len(data) for data in fragments], [7643, 5])
-                self.assertEqual(b''.join(fragments), block)
-                self.assertEqual(assemble_audit(nasm, scratch, source, code['bindings']),
+                prefix = dict(code['bindings'], PART='4')
+                pad = dict(START_ADDRESS=hex(code['address'] + 7643), PART='5')
+                previous = build_epb.assemble(nasm, scratch, source, prefix)
+                gap = build_epb.assemble(nasm, scratch, 'game_actor_dispatch', pad)
+                self.assertEqual((len(previous), len(gap)), (7643, 5))
+                self.assertEqual(previous + gap, block)
+                joined = build_epb.assemble(nasm, scratch, source, code['bindings'])
+                self.assertEqual(joined[:7648], block)
+                self.assertEqual(assemble_audit(nasm, scratch, source, prefix),
                                  {'assembly': 7536, 'data_or_padding': 107})
-                self.assertEqual(assemble_audit(nasm, scratch, tail['source'], tail['bindings']),
+                self.assertEqual(assemble_audit(nasm, scratch, 'game_actor_dispatch', pad),
                                  {'data_or_padding': 5})
-                self.assertEqual(instruction_count(place, len(fragments[0])), 7536)
+                ranges = place['instruction_ranges'][:len(names)]
+                self.assertEqual(instruction_count({'instruction_ranges': ranges}, 7643), 7536)
                 base = versions[target]['objects'][0][1]
-                for name, (offset, length) in zip(names, place['instruction_ranges'], strict=True):
+                for name, (offset, length) in zip(names, ranges, strict=True):
                     self.assertEqual(place['bindings'][name + '_'],
                                      [1, code['address'] - base + offset])
                     if name == 'moveplayers':

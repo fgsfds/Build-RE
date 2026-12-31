@@ -11,7 +11,9 @@ struct Player {
     long oposx, oposy, oposz;
     unsigned char before_posxv[8];
     long posxv, posyv, poszv;
-    unsigned char before_ang[64];
+    unsigned char before_team_slot[56];
+    long team_slot;
+    unsigned char before_ang[4];
     short ang, oang;
     unsigned char before_cursectnum[2];
     short cursectnum;

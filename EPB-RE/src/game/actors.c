@@ -823,3 +823,8 @@ void movefallers(void)
         i = nexti;
     }
 }
+
+/* Retail moveweapons reuses the return at the end of ms. Compile all
+ * intervening entries in their original order for both releases. */
+#include "stand.c"
+#include "weapons.c"

@@ -1,8 +1,15 @@
-; Update world sprites by tile and status.
+; Status 4 projectiles. The full standalone block includes alignment.
+; PART=2 emits only that alignment. PART=6 continues the actor module.
+%ifndef PART
+%define PART 0
+%endif
+%if PART != 6
 bits 32
 org START_ADDRESS
+%endif
 
 %if GAME_UPDATE
+%if PART != 2
     push ebx
     push ecx
     push edx
@@ -11,13 +18,13 @@ org START_ADDRESS
     push ebp
     sub esp, 0x14
     mov di, word [0x2d6bda]
-loc_0010:
+weapon_0010:
     test di, di
     jl near loc_07ec
     movsx ebp, di
     imul esi, ebp, 0x2c
     add esi, 0x2522b4
-    db 0x66, 0x8b, 0x04, 0x6d, 0xb4, 0x0e, 0x24, 0x00    ; mov ax, word [ebp*2 + 0x240eb4]
+    mov ax, word [nosplit ebp*2 + 0x240eb4]
     mov dx, word [esi + 0x18]
     mov dword [esp + 0x10], eax
     test dx, dx
@@ -65,13 +72,13 @@ loc_0097:
     mov ax, word [esi + 0x1c]
     and ah, 7
     cwde
-    db 0x0f, 0xbf, 0x1c, 0x45, 0xb4, 0x96, 0x24, 0x00    ; movsx ebx, word [eax*2 + 0x2496b4]
+    movsx ebx, word [nosplit eax*2 + 0x2496b4]
     movsx eax, dx
     imul ebx, eax
     movsx edx, word [esi + 0x1c]
     add edx, 0x200
     and edx, 0x7ff
-    db 0x0f, 0xbf, 0x14, 0x55, 0xb4, 0x96, 0x24, 0x00    ; movsx edx, word [edx*2 + 0x2496b4]
+    movsx edx, word [nosplit edx*2 + 0x2496b4]
     imul edx, eax
     mov ecx, dword [esp]
     push 0x1000040
@@ -160,13 +167,13 @@ loc_0208:
     mov ax, word [eax + 0x2522c2]
     cmp ax, 0xa3a
     jb short loc_02aa
-    jbe near loc_04fb
+    jbe near weapon_04fb
     cmp ax, 0xc3a
-    jb short loc_0280
-    jbe near loc_04fb
+    jb short weapon_0280
+    jbe near weapon_04fb
     cmp ax, 0xd3a
     jb short loc_0271
-    jbe near loc_04fb
+    jbe near weapon_04fb
     cmp ax, 0xd3c
     je near loc_0483
     jmp near loc_06e2
@@ -174,10 +181,10 @@ loc_0271:
     cmp ax, 0xc3c
     je near loc_0483
     jmp near loc_06e2
-loc_0280:
+weapon_0280:
     cmp ax, 0xb3a
     jb short loc_029b
-    jbe near loc_04fb
+    jbe near weapon_04fb
     cmp ax, 0xb3c
     je near loc_0483
     jmp near loc_06e2
@@ -188,10 +195,10 @@ loc_029b:
 loc_02aa:
     cmp ax, 0x33a
     jb short loc_02e0
-    jbe near loc_04fb
+    jbe near weapon_04fb
     cmp ax, 0x93a
     jb short loc_02d1
-    jbe near loc_04fb
+    jbe near weapon_04fb
     cmp ax, 0x93c
     je near loc_0483
     jmp near loc_06e2
@@ -202,7 +209,7 @@ loc_02d1:
 loc_02e0:
     cmp ax, 0x23a
     jb short loc_02fb
-    jbe near loc_04fb
+    jbe near weapon_04fb
     cmp ax, 0x23c
     je near loc_0483
     jmp near loc_06e2
@@ -218,9 +225,9 @@ loc_02fb:
     jne near loc_07db
     add dword [0x7c20], 0x64
     test ebp, ebp
-    jl near loc_0449
+    jl near weapon_0449
     cmp dword [0x7c14], 8
-    jge near loc_0449
+    jge near weapon_0449
     mov edx, 0x10000
     movsx eax, word [0x2f2926]
     call 0x18710
@@ -273,7 +280,7 @@ loc_03dd:
     sub eax, edx
     lea eax, [eax*4]
     sub eax, edx
-    db 0x6b, 0x04, 0x45, 0xb0, 0x19, 0x0f, 0x00, 0x2c    ; imul eax, dword [eax*2 + 0xf19b0], 0x2c
+    imul eax, dword [nosplit eax*2 + 0xf19b0], 0x2c
     mov ecx, 1
     mov esi, dword [0x7c14]
     add esi, ecx
@@ -285,8 +292,8 @@ loc_03dd:
     movsx eax, di
     call 0x67ff5
     mov edi, dword [esp + 0x10]
-    jmp near loc_0010
-loc_0449:
+    jmp near weapon_0010
+weapon_0449:
     mov eax, 0x1f2
     call 0x3c5f0
     movsx esi, word [0x2f2926]
@@ -295,11 +302,11 @@ loc_0449:
     sub eax, esi
     lea eax, [eax*4]
     sub eax, esi
-    db 0xc6, 0x04, 0x45, 0xc2, 0x1a, 0x0f, 0x00, 0x01    ; mov byte [eax*2 + 0xf1ac2], 1
+    mov byte [nosplit eax*2 + 0xf1ac2], 1
     movsx eax, di
     call 0x67ff5
     mov edi, dword [esp + 0x10]
-    jmp near loc_0010
+    jmp near weapon_0010
 loc_0483:
     movsx ebp, bx
     mov eax, 0x194
@@ -328,8 +335,8 @@ loc_0483:
     movsx eax, di
     call 0x67ff5
     mov edi, dword [esp + 0x10]
-    jmp near loc_0010
-loc_04fb:
+    jmp near weapon_0010
+weapon_04fb:
     movsx ebp, bx
     mov eax, 0x194
     mov edx, ebp
@@ -368,11 +375,11 @@ loc_04fb:
     sub eax, edx
     lea eax, [eax*4]
     sub eax, edx
-    db 0xc6, 0x04, 0x45, 0xc2, 0x1a, 0x0f, 0x00, 0x01    ; mov byte [eax*2 + 0xf1ac2], 1
+    mov byte [nosplit eax*2 + 0xf1ac2], 1
     movsx eax, di
     call 0x67ff5
     mov edi, dword [esp + 0x10]
-    jmp near loc_0010
+    jmp near weapon_0010
 loc_05b7:
     cmp eax, 0x8000
     jne near loc_0675
@@ -411,7 +418,7 @@ loc_0602:
     and ah, 7
     mov word [esi + 0x1c], ax
     mov edi, dword [esp + 0x10]
-    jmp near loc_0010
+    jmp near weapon_0010
 loc_0653:
     movsx edx, bx
     movsx eax, word [esi + 0xe]
@@ -447,7 +454,7 @@ loc_0675:
     mov eax, ebp
     call 0x67ff5
     mov edi, dword [esp + 0x10]
-    jmp near loc_0010
+    jmp near weapon_0010
 loc_06cf:
     movsx eax, word [esi + 0x18]
     call 0x53d60
@@ -478,7 +485,7 @@ loc_0718:
     mov byte [esi + 0x14], bh
     mov byte [esi + 0x15], cl
     mov edi, dword [esp + 0x10]
-    jmp near loc_0010
+    jmp near weapon_0010
 loc_0731:
     cmp word [esi + 0xe], 0x27e
     jne near loc_07e3
@@ -497,7 +504,7 @@ loc_0731:
     movsx eax, di
     call 0x19680
     mov edi, dword [esp + 0x10]
-    jmp near loc_0010
+    jmp near weapon_0010
 loc_078a:
     call 0x6dc5f
     test al, 1
@@ -532,7 +539,7 @@ loc_07de:
     call 0x67ff5
 loc_07e3:
     mov edi, dword [esp + 0x10]
-    jmp near loc_0010
+    jmp near weapon_0010
 loc_07ec:
     add esp, 0x14
     pop ebp
@@ -542,9 +549,13 @@ loc_07ec:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x54, 0x22, 0x00    ; lea edx, [edx]
+%endif
+%if PART != 6
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment
+    db 0x8d, 0x54, 0x22, 0x00    ; alignment
+%endif
 %else
+%if PART != 2
     push ebx
     push ecx
     push edx
@@ -553,13 +564,17 @@ loc_07ec:
     push ebp
     sub esp, 0x10
     mov di, word [0x2454ca]
-loc_0010:
+weapon_0010:
     test di, di
+%if PART = 6
+    jl near ms_exit
+%else
     jl near 0x28e41
+%endif
     movsx ebp, di
     imul esi, ebp, 0x2c
     add esi, 0x1c0ba4
-    db 0x66, 0x8b, 0x04, 0x6d, 0xa4, 0xf7, 0x1a, 0x00    ; mov ax, word [ebp*2 + 0x1af7a4]
+    mov ax, word [nosplit ebp*2 + 0x1af7a4]
     mov dx, word [esi + 0x18]
     mov dword [esp + 0xc], eax
     test dx, dx
@@ -607,12 +622,12 @@ loc_0097:
     cwde
     movsx ecx, bx
     mov ebx, edx
-    db 0x0f, 0xbf, 0x04, 0x45, 0xa4, 0x7f, 0x1b, 0x00    ; movsx eax, word [eax*2 + 0x1b7fa4]
+    movsx eax, word [nosplit eax*2 + 0x1b7fa4]
     imul ebx, eax
     movsx eax, word [esi + 0x1c]
     add eax, 0x200
     and eax, 0x7ff
-    db 0x0f, 0xbf, 0x04, 0x45, 0xa4, 0x7f, 0x1b, 0x00    ; movsx eax, word [eax*2 + 0x1b7fa4]
+    movsx eax, word [nosplit eax*2 + 0x1b7fa4]
     imul edx, eax
     push 0x1000040
     sar ebx, 0xe
@@ -797,7 +812,7 @@ loc_0388:
     movsx eax, di
     call 0x6ab35
     mov edi, dword [esp + 0xc]
-    jmp near loc_0010
+    jmp near weapon_0010
 loc_03a3:
     movsx ebp, bx
     mov eax, 2
@@ -831,7 +846,7 @@ loc_03a3:
     movsx eax, di
     call 0x6ab35
     mov edi, dword [esp + 0xc]
-    jmp near loc_0010
+    jmp near weapon_0010
 loc_0434:
     cmp eax, 0x8000
     jne near loc_04f2
@@ -870,7 +885,7 @@ loc_047f:
     and ah, 7
     mov word [esi + 0x1c], ax
     mov edi, dword [esp + 0xc]
-    jmp near loc_0010
+    jmp near weapon_0010
 loc_04d0:
     movsx edx, bx
     movsx eax, word [esi + 0xe]
@@ -906,7 +921,7 @@ loc_04f2:
     mov eax, ebp
     call 0x6ab35
     mov edi, dword [esp + 0xc]
-    jmp near loc_0010
+    jmp near weapon_0010
 loc_054b:
     movsx eax, word [esi + 0x18]
     call 0x569b0
@@ -937,7 +952,7 @@ loc_0594:
     add bh, bh
     mov byte [esi + 0x15], bh
     mov edi, dword [esp + 0xc]
-    jmp near loc_0010
+    jmp near weapon_0010
 loc_05ad:
     cmp word [esi + 0xe], 0x27e
     jne near loc_065f
@@ -956,7 +971,7 @@ loc_05ad:
     movsx eax, di
     call 0x19320
     mov edi, dword [esp + 0xc]
-    jmp near loc_0010
+    jmp near weapon_0010
 loc_0606:
     call 0x7079f
     test al, 1
@@ -991,7 +1006,10 @@ loc_065a:
     call 0x6ab35
 loc_065f:
     mov edi, dword [esp + 0xc]
-    jmp near loc_0010
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xd2    ; mov edx, edx
+    jmp near weapon_0010
+%endif
+%if PART != 6
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment
+    db 0x8b, 0xd2    ; alignment
+%endif
 %endif

@@ -23,7 +23,7 @@ COMPILERS = {
 RUNNER_HASH = 'f3b2864d171319728baaf95c1188e7b98d5b9ce2bb13768b5272e3ec5c94f4f4'
 DOSBOX_HASH = 'c519d2bea066a11fae2c3c5baab4ec7c08db5b92200aa7dd7bc348682262e59e'
 HEADERS = []
-INCLUDES = {}
+INCLUDES = {'stand': 'game/stand', 'weapons': 'game/weapons'}
 SOURCE_TIMES = {}
 
 
