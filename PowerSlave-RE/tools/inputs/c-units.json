@@ -304,6 +304,7 @@
       "functions": {
         "powerslave-us-retail": [
           "SoundCardActive_",
+          "CreateDistTable_",
           "InitFX_",
           "UnInitFX_",
           "InitMusic_",
@@ -337,6 +338,7 @@
         ],
         "exhumed-eu-retail": [
           "SoundCardActive_",
+          "CreateDistTable_",
           "InitFX_",
           "UnInitFX_",
           "InitMusic_",
@@ -369,6 +371,7 @@
           "GetChunkhdr_"
         ],
         "powerslave-1996-09-24-modified": [
+          "CreateDistTable_",
           "InitFX_",
           "UnInitFX_",
           "InitMusic_",

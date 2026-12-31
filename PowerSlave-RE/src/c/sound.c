@@ -146,7 +146,8 @@ void CreateDistTable(void) {
             nDistTable[i] = 0xff;
         } else {
             nDistTable[i] = (short)(val >> 8);
-            val = (val * val) >> 8;
+            val *= val;
+            val >>= 8;
         }
     }
 }

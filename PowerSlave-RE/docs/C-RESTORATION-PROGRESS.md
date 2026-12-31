@@ -9,13 +9,13 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 157,926 | 164,869 | 156,994 |
-| ASM to reconstruct | 273,263 | 270,528 | 269,036 |
+| Restored C | 157,985 | 164,928 | 157,053 |
+| ASM to reconstruct | 273,204 | 270,469 | 268,977 |
 | ASM to keep | 15,694 | 15,740 | 15,694 |
 | WMAKE / WLINK | 137,385 | 138,412 | 137,628 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **64.188% remains in assembly**
+Across all 1,339,744 instruction bytes, **64.175% remains in assembly**
 including inline code. The retained assembly total includes 1,398 inline bytes in
 each PowerSlave release and 1,444 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
@@ -79,9 +79,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 160,288 | 445,051 | 157,926 |
-| Exhumed EU retail | 167,277 | 449,309 | 164,869 |
-| September 24 modified | 159,356 | 439,915 | 156,994 |
+| PowerSlave US retail | 160,347 | 445,051 | 157,985 |
+| Exhumed EU retail | 167,336 | 449,309 | 164,928 |
+| September 24 modified | 159,415 | 439,915 | 157,053 |
 
 The verifier counts the union of the matched spans. In each release
 964 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -901,13 +901,19 @@ under [GPL version 2](../licenses/GPL-2.0.txt).
 
 ## Sound
 
-The [sound module](../src/c/sound.c) matches 31 routines, 2,268 instruction
-bytes and 103 code relocations per retail release. September matches 29
-routines, 2,122 bytes and 90 code relocations. The ambient sound path
+The [sound module](../src/c/sound.c) matches 32 routines, 2,327 instruction
+bytes and 105 code relocations per retail release. September matches 30
+routines, 2,181 bytes and 92 code relocations. The ambient sound path
 sets bit 14 of the sample ID and passes the unsigned word to `PlayFXAtXYZ`.
 The shared
 [sound declarations](../src/c/sound.h) keep pitch and channel arguments
 consistent at call sites.
+
+`CreateDistTable` fills 256 distance entries. Starting at 260, it stores
+the high byte and squares the value before shifting it right by eight bits.
+Once the value exceeds `0xff00`, every remaining entry is 255. Keeping
+the multiply and shift separate reproduces the 59-byte routine and both
+references to the table.
 
 The compiler reproduces every initialized field in the sound module.
 Both retail releases have 1,066 bytes of strings and 334 bytes of writable
