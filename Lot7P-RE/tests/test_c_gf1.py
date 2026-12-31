@@ -1,6 +1,7 @@
 """GF1 banked addresses, packed voices and port calls from Watcom 10.5."""
 
 from copy import deepcopy
+from dataclasses import replace
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -20,6 +21,8 @@ from test_c_note_field import module
 
 def level_fixture(public=omf.GF1_SYNTH_VOLUME):
     """Synthetic instructions for testing the IRQ guards, addends and call sites."""
+    if public == omf.GF1_MIDI_BEND:
+        return bytes(219) + b"\xe8" + bytes(12)
     if public == omf.GF1_CALC_TREMOLO:
         return bytes(296)
     size, enter, leave, calls, fields = {
@@ -59,7 +62,7 @@ class GravisModules(unittest.TestCase):
                 self.assertEqual(getattr(fragment, "bindings", ()), bindings)
                 self.assertEqual(len(fragment), qc.GF1_LAYOUT[stem][1])
                 loop = (public in (*omf.GF1_MEMORY, *omf.GF1_IRQ, omf.GF1_VOICE_INIT, omf.GF1_DMA_WAIT,
-                                   omf.GF1_NOTE_INIT, omf.GF1_CALC_TREMOLO, omf.GF1_BEND, omf.GF1_SYNTH_VOLUME,
+                                   omf.GF1_NOTE_INIT, omf.GF1_CALC_TREMOLO, omf.GF1_BEND, omf.GF1_MIDI_BEND, omf.GF1_SYNTH_VOLUME,
                                    omf.GF1_CHANNEL_VOLUME, omf.GF1_CHANNEL_BALANCE,
                                    omf.GF1_VIBRATO_TICK, omf.GF1_SCALE_NOTE,
                                    omf.GF1_VOICE_STATUS, omf.GF1_NOTE_STATUS, omf.GF1_WAIT_NOTE_VOICE,
@@ -166,6 +169,54 @@ class GravisModules(unittest.TestCase):
             self.assertEqual(omf.extract_gf1(module(shape), public, bindings).data, candidate)
             with self.assertRaises(ValueError):
                 omf.extract_gf1(module(shape), public, bindings[::-1])
+
+    def test_pitch_range_writer_and_all_channel_defaults(self):
+        from struct import pack
+        data_at, page, flag, handler = 37, 4096, 100, 400
+        image = bytearray(data_at + page + flag)
+        image += pack("<113I", 1, *[v for v in (2, 0, 0, 0, 100, 127, 16) for _ in range(16)])
+        site = handler + 292
+        image[data_at+site-3:data_at+site+4] = b"\x89\x04\x8d" + pack("<I", flag + 4)
+        pages = [[(site, 2, flag + 4, 2)], []]
+
+        def check(blob, records=pages):
+            return qc.gf1_channel_defaults(blob, records, data_at, page, flag, handler)
+
+        self.assertEqual(check(image), flag + 4)
+        for at in [data_at+site-3, data_at+site, *range(data_at+page+flag, len(image), 4)]:
+            bad = image.copy()
+            bad[at] ^= 1
+            with self.assertRaises(ValueError, msg=at):
+                check(bad)
+        for bad in ([[], []], [[(site, 2, flag + 4, 4)], []], [pages[0], [(flag+448, 2, 0, 2)]]):
+            with self.assertRaises(ValueError):
+                check(image, bad)
+
+    def test_midi_pitch_channel_range_table_and_tail_entry(self):
+        public = omf.GF1_MIDI_BEND
+        entry = build_c.REPLACEMENTS["src/game/music_operation_33a80.asm"]
+        self.assertEqual(entry, build_c.gf1_entry(public))
+        self.assertEqual(build_c.c_byte_kinds(entry).count(1), 232)
+        self.assertEqual(qc.GF1_LAYOUT["music_operation_33a80"],
+                         (12432, 232, ("audio_backend_query_2d180", -14448, 2213, 1540)))
+        pin, fields, tail = omf.GF1_MODULES[public]
+        self.assertEqual((pin.size, tail), (232, None))
+        self.assertEqual([(b.offset, b.kind, b.symbol, b.define) for b in fields], [
+            (25, "abs32", "_lot7p_pbs_msb", "STATE_30E4"),
+            (154, "abs32", "_lot7p_gf1_log_table", "STATE_30B0"),
+            (168, "abs32", "_lot7p_gf1_log_table", "STATE_30B0"),
+            (220, "rel32", omf.GF1_BEND, "FUNCTION_31C60")])
+        code = level_fixture(public)
+        synthetic = omf.CodeDigest(len(code), sha256(code).hexdigest())
+        with patch.dict(omf.GF1_MODULES, {public: (synthetic, fields, tail)}):
+            shape = omf.gf1_record_shape(public, code)
+            self.assertEqual([len(data)-5 for t, data in shape if t == 0xa1], [172, 60])
+            obj = module(shape)
+            for i in range(len(fields)):
+                wrong = list(fields)
+                wrong[i] = replace(fields[i], offset=fields[i].offset + 1)
+                with self.assertRaises(ValueError):
+                    omf.extract_gf1(obj, public, tuple(wrong))
 
     def test_voice_volume_signed_levels_calls_and_irq_exclusions(self):
         public = omf.GF1_CHANGE_VOLUME

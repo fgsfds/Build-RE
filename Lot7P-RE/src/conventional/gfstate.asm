@@ -63,6 +63,18 @@ _lot7p_gf1_log_table label dword
     dd 1448, 1534, 1625, 1722, 1825, 1933
 _lot7p_gf1_linear_volumes label dword
     dd 1
+; Sixteen channels each for coarse and fine pitch range, parameter
+; selection, volume, expression and pan. Preserve the 500-byte defaults
+; starting at the Q10 table, including the linear volume flag.
+public _lot7p_pbs_msb
+_lot7p_pbs_msb label dword
+    dd 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
+    dd 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    dd 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    dd 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    dd 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100
+    dd 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127
+    dd 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16
 _lot7p_gf1_scale_table label dword
     dd 8175, 8661, 9177, 9722, 10300, 10913
     dd 11562, 12249, 12978, 13750, 14567, 15433

@@ -23,7 +23,7 @@ GF_DATA = {
     "_lot7p_gf1_volume_table": 324,
     "_lot7p_voice_startup_active": 960, "_lot7p_timer_init_data": 961, "_lot7p_voice_init_data": 962,
     "_lot7p_gf1_log_table": 964, "_lot7p_gf1_linear_volumes": 1012,
-    "_lot7p_gf1_scale_table": 1016, "_lot7p_midi_service_depth": 1528,
+    "_lot7p_gf1_scale_table": 1464, "_lot7p_pbs_msb": 1016, "_lot7p_midi_service_depth": 1976,
 }
 GF_BSS = {
     "_lot7p_voice_records": 0, "_lot7p_dma_voice": 7072,
@@ -37,7 +37,7 @@ GF_BSS = {
     "_lot7p_note_voices": 7540, "_lot7p_layer_voices": 8596, "_lot7p_note_status": 8852,
     "_lot7p_note_channels": 8980, "_lot7p_gf1_synth_volume": 9556, "_lot7p_vibrato_voice_count": 9560,
 }
-GF_STORED, GF_ZERO = 1532, 9564
+GF_STORED, GF_ZERO = 1980, 9564
 GF_DATA_CUT = 1012   # WASM starts another LEDATA at the volume flag.
 TABLE_SHA256 = "904efa13f318574af13730498c834dddfff916cdd46d4e2a4a01bba8ab1f78af"
 
@@ -79,8 +79,9 @@ def check_pitch_tables(data):
     # followed by note 127 and the initial MIDI service depth.
     ratios = [round(1024 * 2**(i / 12)) for i in range(12)]
     scale = [int(440000 * 2**((i - 69) / 12)) for i in range(127)]
-    if data != pack("<142I", *ratios, 1, *scale, 0, 0):
-        raise ValueError("Incorrect GF1 semitones, volume flag or note frequency table")
+    channels = [value for value in (2, 0, 0, 0, 100, 127, 16) for _ in range(16)]
+    if data != pack("<254I", *ratios, 1, *channels, *scale, 0, 0):
+        raise ValueError("Incorrect GF1 pitch, channel defaults or note frequency table")
 
 
 def initial_state(blob):
@@ -192,6 +193,7 @@ C_MODULES = {
     "gfvib": {"lot7p_do_note_vibrato_": 16, "lot7p_do_note_vibrato_end_": 336},
     "gftcalc": {"lot7p_calculate_tremolo_": 0, "lot7p_tremolo_end_": 296},
     "gfchange": {"lot7p_change_voice_volume_": 0, "lot7p_voice_volume_end_": 1080},
+    "gfmbend": {"lot7p_midi_pitch_bend_": 0},
     "gfchan": {"lot7p_change_channel_volume_": 0, "lot7p_channel_volume_end_": 128},
     "gfsynth": {"lot7p_change_synth_volume_": 0, "lot7p_synth_volume_end_": 168},
     "gfbal": {"lot7p_set_channel_balance_": 0, "lot7p_balance_end_": 164},

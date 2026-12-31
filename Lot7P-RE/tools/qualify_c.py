@@ -876,6 +876,7 @@ GF1_LAYOUT = {
     "music_operation_3338c": (10652, 152, ()),
     "music_operation_33908": (12056, 56, ("music_operation_31654", 3172, 112, 88)),
     "music_operation_3395c": (12140, 164, ("music_operation_33b68", 12664, 682, 475, 654)),
+    "music_operation_33a80": (12432, 232, ("audio_backend_query_2d180", -14448, 2213, 1540)),
     "music_operation_33a00": (12304, 117, ("music_operation_33b68", 12664, 682, 669)),
     "voice_support_357e0": (19952, 661, ("voice_support_35c22", 21042, 54, 44)),
     "voice_support_35728": (19768, 124, ("voice_support_357a4", 19892, 60, 44)),
@@ -1484,6 +1485,17 @@ def gf1_volume_fields(blob, pages, data_at, adjust, initializer, curve, levels):
     data_reference(blob, pages, data_at, initializer + 151, b"\xb8", levels, 4)
 
 
+def gf1_channel_defaults(blob, pages, data_at, page, flag, controller):
+    """Identify the per-channel pitch ranges by their independent writer."""
+    ranges = flag + 4
+    data_reference(blob, pages, data_at, controller + 292, b"\x89\x04\x8d", ranges, 2)
+    defaults = (2,) * 16 + (0,) * 48 + (100,) * 16 + (127,) * 16 + (16,) * 16
+    if struct.unpack_from("<113I", blob, data_at + page + flag) != (1,) + defaults:
+        raise ValueError("Wrong GF1 channel defaults")
+    require_no_intersecting_fixups(pages, page + flag, 452)
+    return ranges
+
+
 def gf1_note_fields(blob, pages, layout, data_at, key, manifest, image, placed, used, state):
     """Locate GF1NOTE independently of the assembly's per-edition definitions."""
     voice, _ = voice_critical_context(blob, manifest, *key)
@@ -1531,13 +1543,18 @@ def gf1_note_fields(blob, pages, layout, data_at, key, manifest, image, placed, 
             or blob[data_at+page+active] != 0):
         raise ValueError("Wrong GF1 note defaults")
     if "STATE_30B0" in used:
-        # The vibrato interpolation reads the first 12 dwords of music_defaults.
+        # Pitch bend and vibrato read the first 12 dwords of music_defaults.
         semitones = (1024, 1085, 1149, 1218, 1290, 1367, 1448, 1534, 1625, 1722, 1825, 1933)
         if struct.unpack_from("<12I", blob, defaults) != semitones:
             raise ValueError("Wrong GF1 semitone table")
         require_no_intersecting_fixups(pages, page + flag - 48, 48)
         state("STATE_30B0", flag - 48, 2)
-    require_no_intersecting_fixups(pages, page + flag, 1)
+    if "STATE_30E4" in used:
+        controller = placed("music_operation_33b68", 12664, 682)
+        ranges = gf1_channel_defaults(blob, pages, data_at, page, flag, controller)
+        state("STATE_30E4", ranges, 2)
+    else:
+        require_no_intersecting_fixups(pages, page + flag, 1)
     if used.intersection(("STATE_34E8", "STATE_34EC", "STATE_36E4")):
         # Note 127 and the adjacent MIDI nesting counter both start at zero.
         gf1_pitch_depth(blob, pages, data_at, placed("runtime_platform_375fc", 27660, 126), scale)
@@ -1571,7 +1588,8 @@ def gf1_note_fields(blob, pages, layout, data_at, key, manifest, image, placed, 
 
 def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     from build_c import gf1_entry
-    from omf_leaf import (CodeDigest, GF1_NOTES, GF1_NOTE_INIT, GF1_NOTE_STATUS, GF1_BEND, GF1_STOP_NOTE_VOICE,
+    from omf_leaf import (CodeDigest, GF1_NOTES, GF1_NOTE_INIT, GF1_NOTE_STATUS, GF1_BEND, GF1_MIDI_BEND,
+                          GF1_STOP_NOTE_VOICE,
                           GF1_CHANGE_VOLUME, GF1_CALC_TREMOLO, GF1_VIBRATO_TICK, GF1_CALC_VIBRATO, VibratoFragment,
                           GF1_WAIT_NOTE_VOICE, GF1_STOP_NOTE, GF1_NOTE_HANDLER,
                           GF1_PUBLICS, GF1_MODULES, GF1_DETECT, GF1_CONTROL, GF1_STOP, GF1_REQUEST, GF1_REFILL,
@@ -1641,8 +1659,10 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
         startup_callback(blob, pages, layout, data_at, image, manifest, 14, 0, start)
     elif caller:
         incoming = placed(*caller[:3])
+        # The MIDI dispatcher tail-jumps with EAX, EDX and EBX still live.
+        opcode = b"\xe9" if public == GF1_MIDI_BEND else b"\xe8"
         for site in caller[3:]:
-            direct_transfer(blob, pages, data_at, incoming + site, b"\xe8", start)
+            direct_transfer(blob, pages, data_at, incoming + site, opcode, start)
     elif public != GF1_REFILL:  # Check its installer alongside the DMA voice index below.
         # No direct caller survives for make_physical_address. It sits
         # between the other two GF1ADDR entries in all four images.

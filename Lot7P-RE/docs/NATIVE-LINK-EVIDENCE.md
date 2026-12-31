@@ -390,6 +390,20 @@ The hardware level comes from register 0x89. Test the held third step,
 the signed interpolation and the release path that suppresses a rise.
 Of 1,080 bytes, the IRQ guards use five and the compiler emits 1,075.
 
+The [pitch-bend entry](../src/c/midi_pitch_bend.c) takes the channel
+in EAX and the two 7-bit data bytes in EDX and EBX. Check the dispatcher's
+tail jump at +1540. Its controller writes the range that this routine reads
+at +25. Range zero sets unity. Otherwise the driver interpolates between
+two Q10 semitone ratios and takes the reciprocal for negative bends.
+Both table operands at +154 and +168 name the same twelve dwords.
+The relative field at +220 reaches the channel setter. All 232 bytes
+come from C. The empty register declarations emit no instructions.
+
+The native data module keeps all 500 bytes of the original channel
+defaults together. Check the pitch range 52 bytes after the first ratio
+and the separate frequency table at +500. The channel defaults must
+have no loader writes in the release images.
+
 The [tremolo calculation](../src/c/calculate_tremolo.c) uses the channel
 settings when its depth is nonzero, otherwise the wave settings. Check
 both calls from the voice update and note-on in each release. Its 296
