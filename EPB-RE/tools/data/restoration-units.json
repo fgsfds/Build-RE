@@ -7033,6 +7033,54 @@
           "activatewarpelevators_": [
             1,
             278272
+          ],
+          "operatesectors_": [
+            1,
+            278736
+          ],
+          "nextsectorneighborz_": [
+            1,
+            372101
+          ],
+          "badguypic_": [
+            1,
+            11680
+          ],
+          "_monsters_off": [
+            3,
+            956331
+          ],
+          "spawn_": [
+            1,
+            37664
+          ],
+          "_numcyclers": [
+            3,
+            953552
+          ],
+          "_cyclers": [
+            3,
+            843008
+          ],
+          "FTA_": [
+            1,
+            24208
+          ],
+          "operaterespawns_": [
+            1,
+            282544
+          ],
+          "operateactivators_": [
+            1,
+            282688
+          ],
+          "operatemasterswitches_": [
+            1,
+            283536
+          ],
+          "operateforcefields_": [
+            1,
+            283616
           ]
         },
         "instruction_ranges": [
@@ -7099,11 +7147,31 @@
           [
             3296,
             365
+          ],
+          [
+            3760,
+            3795
+          ],
+          [
+            7568,
+            129
+          ],
+          [
+            7712,
+            842
+          ],
+          [
+            8560,
+            76
+          ],
+          [
+            8640,
+            225
           ]
         ],
         "inline_assembly": {
           "sources": {
-            "src/game/sector.c": "6c7ba43a4e15079be5cf840af1b1c2c5d029a0f8e2fece0b7170c3ca4d746478",
+            "src/game/sector.c": "5a9c2770e35f66caa5e82b8764bf790ae3adcac747a8b1a1bad4f1d3ecf60ff5",
             "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
             "src/game/player.h": "2e4d12e650680061669d598f4154e8d823b5fe623cbeb9feb6237c3ab70856cf",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23",
@@ -7114,7 +7182,7 @@
           "declarations": {
             "src/game/actabs.h:klabs": "c050c3f77bbb406d798a090b09b6c67470727c2bc57b08fd9ea3b64641e8b7b8"
           },
-          "code_sha256": "7e9f57b259dd0b47f39205745094c46ed038233dc27663f9f39ff1bdc9e68d61",
+          "code_sha256": "2662b120cb49967be1ab8d4d8242935548aeec3ec9315c3c4e565e9a5e5bd620",
           "ranges": [
             {
               "offset": 1307,
@@ -7385,6 +7453,54 @@
           "activatewarpelevators_": [
             1,
             266928
+          ],
+          "operatesectors_": [
+            1,
+            267392
+          ],
+          "nextsectorneighborz_": [
+            1,
+            361029
+          ],
+          "badguypic_": [
+            1,
+            11648
+          ],
+          "_monsters_off": [
+            3,
+            1204651
+          ],
+          "spawn_": [
+            1,
+            38528
+          ],
+          "_numcyclers": [
+            3,
+            1201872
+          ],
+          "_cyclers": [
+            3,
+            1091328
+          ],
+          "FTA_": [
+            1,
+            24144
+          ],
+          "operaterespawns_": [
+            1,
+            271200
+          ],
+          "operateactivators_": [
+            1,
+            271344
+          ],
+          "operatemasterswitches_": [
+            1,
+            272192
+          ],
+          "operateforcefields_": [
+            1,
+            272272
           ]
         },
         "instruction_ranges": [
@@ -7451,11 +7567,31 @@
           [
             3296,
             365
+          ],
+          [
+            3760,
+            3795
+          ],
+          [
+            7568,
+            129
+          ],
+          [
+            7712,
+            842
+          ],
+          [
+            8560,
+            76
+          ],
+          [
+            8640,
+            225
           ]
         ],
         "inline_assembly": {
           "sources": {
-            "src/game/sector.c": "6c7ba43a4e15079be5cf840af1b1c2c5d029a0f8e2fece0b7170c3ca4d746478",
+            "src/game/sector.c": "5a9c2770e35f66caa5e82b8764bf790ae3adcac747a8b1a1bad4f1d3ecf60ff5",
             "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
             "src/game/player.h": "2e4d12e650680061669d598f4154e8d823b5fe623cbeb9feb6237c3ab70856cf",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23",
@@ -7466,7 +7602,7 @@
           "declarations": {
             "src/game/actabs.h:klabs": "c050c3f77bbb406d798a090b09b6c67470727c2bc57b08fd9ea3b64641e8b7b8"
           },
-          "code_sha256": "7e9f57b259dd0b47f39205745094c46ed038233dc27663f9f39ff1bdc9e68d61",
+          "code_sha256": "2662b120cb49967be1ab8d4d8242935548aeec3ec9315c3c4e565e9a5e5bd620",
           "ranges": [
             {
               "offset": 1307,

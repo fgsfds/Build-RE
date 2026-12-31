@@ -1,4 +1,4 @@
-"""Pin the EPB sector routines, callers, under-operator table and ordered LE sites."""
+"""Pin the EPB sector routines, callers, dispatch tables and ordered LE sites."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -22,16 +22,20 @@ class SectorTests(unittest.TestCase):
             'ldist_', 'dist_', 'findplayer_',
             'findotherplayer_', 'doanimations_', 'getanimationgoal_',
             'setanimation_', 'animatecamsprite_', 'animatewalls_',
-            'activatewarpelevators_',
+            'activatewarpelevators_', 'operatesectors_', 'operaterespawns_',
+            'operateactivators_', 'operatemasterswitches_', 'operateforcefields_',
         )
         ranges = [
             [0, 466], [480, 305], [800, 113], [976, 30], [1008, 47], [1056, 93],
             [1152, 35], [1200, 45], [1248, 343], [1600, 225], [1840, 712], [2560, 40],
             [2608, 137], [2752, 198], [2960, 325], [3296, 365],
+            [3760, 3795], [7568, 129], [7712, 842], [8560, 76], [8640, 225],
         ]
         cases = {
             'retail-1.0': (
                 0x53220,
+                '09b30b1c956cc2b63c92d3e6320341ef4915fd93079d15630b4cdf32a3ecf91d',
+                '92d84bb18267acd0e82739265d5a62e8de4060c5ddb564258e9157dc3a848892',
                 '76bf4a33e11b83fbf48e0e2334374f89d27aff12e0860e7280f0f483130226d1',
                 'e2f48f965c2fa820cecac14701567436906d0b3d4e26cc597984922a289a1665',
                 [
@@ -61,9 +65,17 @@ class SectorTests(unittest.TestCase):
                     (0x18527,),
                     (0x248e5,),
                     (0x34c52, 0x546b1, 0x546c1, 0x546d6, 0x546ea, 0x5470e, 0x54721),
+                    (0x1feb9, 0x2b8cb, 0x3df3e, 0x541f7, 0x5420d, 0x55364, 0x562f5,
+                     0x59eb5, 0x59f4f),
+                    (0x3e848, 0x3e86e, 0x4d743, 0x5537c),
+                    (0x2c24a, 0x2def5, 0x330ef, 0x33178, 0x56140, 0x562d3),
+                    (0x2c241, 0x2df0c, 0x5616c),
+                    (0x1fee8, 0x2df03, 0x331a0, 0x56161),
                 ]),
             'update': (
                 0x505d0,
+                '041c4bc3b34b02dd168fe3a07da2c752b65697d912861309cb373d2682c5842b',
+                'a9fd81543942366bb0b8f9c8e8cc0873f2f7b60035546e0e9112297aa34edcf8',
                 '073a813143f7b4fd87f7137dfc6d24835f9f1761d78c37e5d24aed339ae19a8f',
                 'e02b76a8eaadefdcd9b5b915a5a250f99bbebe7c24fe72a9731f7769a2b96a7e',
                 [
@@ -92,13 +104,19 @@ class SectorTests(unittest.TestCase):
                     (0x18817,),
                     (0x24c25,),
                     (0x321c2, 0x51a61, 0x51a71, 0x51a86, 0x51a9a, 0x51abe, 0x51ad1),
+                    (0x20229, 0x2bc9b, 0x3b205, 0x515a7, 0x515bd, 0x52714, 0x536a5,
+                     0x57375, 0x5740f),
+                    (0x3b9ed, 0x3ba13, 0x4a90b, 0x5272c),
+                    (0x2c61a, 0x3065f, 0x306e8, 0x534f0, 0x53683),
+                    (0x2c611, 0x5351c),
+                    (0x20258, 0x30710, 0x53511),
                 ]),
         }
         layout = json.loads((INPUTS / 'runtime-layout.json').read_bytes())
         units = registrations()
         nasm = build_epb.bundled_nasm() if sys.platform == 'win32' else 'nasm'
         for target, case in cases.items():
-            base, code_hash, sites_hash, callers = case
+            base, code_hash, sites_hash, prefix_hash, prefix_sites, callers = case
             update = target == 'update'
             with self.subTest(target=target), TemporaryDirectory() as directory:
                 scratch = Path(directory)
@@ -129,15 +147,28 @@ class SectorTests(unittest.TestCase):
                 body, = [r for r in layout[target] if r['address'] == base]
                 code = assemble(body)
                 sites = body['relocations']
-                self.assertEqual((len(code), len(sites)), (3661, 191))
+                self.assertEqual((len(code), len(sites)), (8865, 426))
+                self.assertEqual(sha256(code[:3661]).hexdigest(), prefix_hash)
+                self.assertEqual(sites[191][0], 3664)
+                old = json.dumps([base, 3661, sites[:191]], separators=(',', ':'))
+                self.assertEqual(sha256(old.encode('ascii')).hexdigest(), prefix_sites)
                 self.assertEqual(sha256(code).hexdigest(), code_hash)
                 serial = json.dumps([base, len(code), sites], separators=(',', ':'))
                 self.assertEqual(sha256(serial.encode('ascii')).hexdigest(), sites_hash)
                 self.assertEqual(unit['instruction_ranges'], ranges)
-                self.assertEqual(sum(map(len, callers)), 131 if update else 138)
+                self.assertEqual(sum(map(len, callers)), 154 if update else 164)
                 for name, (off, n), addresses in zip(names, ranges, callers, strict=True):
                     self.assertEqual(symbols[name], [1, base + off - 0x10000])
-                    self.assertEqual(code[off + n - 1], 0xc3)
+                    if name == 'operaterespawns_':
+                        # The loop jumps back to its test and exits through
+                        # the five-byte restore and return in animatewalls.
+                        self.assertEqual(code[0x1e0f:0x1e11].hex(), 'eb8c')
+                        self.assertEqual(code[0x1da0:0x1da2].hex(), '0f8c')
+                        exit_pc = 0x1da6 + struct.unpack_from('<i', code, 0x1da2)[0]
+                        self.assertEqual(exit_pc, 0xcd0)
+                        self.assertEqual(code[exit_pc:exit_pc + 5].hex(), '5e5a595bc3')
+                    else:
+                        self.assertEqual(code[off + n - 1], 0xc3)
                     for pc in addresses:
                         check_call(pc, base + off)
 
@@ -146,7 +177,12 @@ class SectorTests(unittest.TestCase):
                                         ('FindDistance2D_', (0x499,)), ('FindDistance3D_', (0x4d2,)),
                                         ('stopinterpolation_', (0x78a,)), ('callsound_', (0x855,)),
                                         ('setinterpolation_', (0xaab,)), ('dist_', (0xb54,)),
-                                        ('xyzmirror_', (0xb6e,)), ('krand_', (0xc8a, 0xc99))]:
+                                        ('xyzmirror_', (0xb6e,)), ('krand_', (0xc8a, 0xc99)),
+                                        ('nextsectorneighborz_', (0x1536, 0x154d, 0x15c3, 0x15dc,
+                                                                  0x1667, 0x168c, 0x1770, 0x1831,
+                                                                  0x1888, 0x1923, 0x195b)),
+                                        ('badguypic_', (0x1dd1,)), ('spawn_', (0x1dee,)),
+                                        ('FTA_', (0x1f98, 0x1fc3))]:
                     for pos in positions:
                         check_call(base + pos, symbols[name][1] + 0x10000)
 
@@ -159,15 +195,26 @@ class SectorTests(unittest.TestCase):
                 self.assertEqual(struct.unpack_from('<12I', code, 916), targets)
                 pointers = [[916 + 4 * i, 7, 16, 1, dest] for i, dest in enumerate(targets)]
                 pointers.append([996, 7, 16, 1, text + 916])
+                # Tags 9 through 31 use a second CS-relative table in
+                # operatesectors. Unused types share the exit at 0x1d7a.
+                doors = (0x1003, 0x1d7a, 0x1d7a, 0x1d7a, 0x1d7a, 0x1d7a, 0x1427,
+                         0x150f, 0x150f, 0x15a0, 0x15a0, 0x177f, 0x1809, 0x18d9,
+                         0x19a6, 0x1d7a, 0x1b2a, 0xfa8, 0x1c53, 0x1ce7, 0x1652,
+                         0xefc, 0xf64)
+                self.assertEqual(struct.unpack_from('<23I', code, 3664),
+                                 tuple(text + off for off in doors))
+                pointers.extend([3664 + 4 * i, 7, 16, 1, text + off] for i, off in enumerate(doors))
+                pointers.append([0xef8, 7, 16, 1, text + 3664])
+                self.assertEqual(code[0xef4:0xef8].hex(), '2eff2495')
                 self.assertEqual([r for r in sites if r[3] == 1], pointers)
                 self.assertEqual(code[992:996].hex(), '2eff2485')
                 self.assertEqual(code[1000:1006].hex(), 'b001c330c0c3')
 
                 kept = retained_counts(unit, {'authored_inline_assembly': 60})
                 self.assertEqual(kept, {'src/game/actabs.h:klabs': 60})
-                self.assertEqual(instruction_count(unit, len(code)) - sum(kept.values()), 3419)
+                self.assertEqual(instruction_count(unit, len(code)) - sum(kept.values()), 8486)
                 self.assertEqual(assemble_audit(nasm, scratch, body['source'], body['bindings']),
-                                 {'assembly': 3479, 'data_or_padding': 182})
+                                 {'assembly': 8546, 'data_or_padding': 319})
                 offsets = [0x51b, 0x546, 0x576, 0x5c9, 0x5da, 0x5f0, 0x6b9, 0x6cd, 0x6e1, 0xd71]
                 for span, off in zip(unit['inline_assembly']['ranges'], offsets, strict=True):
                     self.assertEqual(span['offset'], off)
@@ -177,7 +224,11 @@ class SectorTests(unittest.TestCase):
                 for name, fields in [
                         ('actors', ('_soundm', 'play_sprite_sound_', 'findplayer_', 'findotherplayer_',
                                     'check_activator_motion_', 'checkcursectnums_', 'ldist_', 'dist_')),
-                        ('combat', ('_hittype', 'setinterpolation_', 'stopinterpolation_')),
+                        ('actors', ('operateactivators_', 'operatemasterswitches_',
+                                    'operatesectors_', '_cyclers', '_numcyclers')),
+                        ('combat', ('_hittype', 'setinterpolation_', 'stopinterpolation_', 'FTA_')),
+                        ('prelevel', ('spawn_', '_cyclers', '_numcyclers')),
+                        ('entry', ('_monsters_off',)),
                         ('prelevel', ('_animwall', '_numanimwalls', '_sector', '_ps')),
                         ('premap', ('_animatecnt', '_camsprite', '_screenpeek')),
                         ('entry', ('_myz', '_myzvel', '_movefifoplc', '_myconnectindex'))]:
@@ -185,18 +236,27 @@ class SectorTests(unittest.TestCase):
                         self.assertEqual(symbols[field], place(name)['bindings'][field])
                 self.assertEqual(symbols['stop_last_voice_'][1] + 0x10000, place('sndstop')['address'])
 
-                # Reassemble the three original controls at their own origins,
+                self.assertEqual(symbols['badguypic_'][1] + 0x10000, place('picclass')['address'])
+                self.assertEqual(symbols['nextsectorneighborz_'][1] + 0x10000,
+                                 0x68245 if update else 0x6ad85)
+
+                # Reassemble the five original controls at their own origins,
                 # including the padding right outside this Watcom object.
                 left, = [r for r in layout[target] if r['address'] + r['size'] == base]
                 right, = [r for r in layout[target] if r['address'] == base + len(code)]
                 self.assertEqual(assemble(left), bytes(13 if update else 2))
-                self.assertEqual(assemble(right), bytes.fromhex('8d4000'))
+                self.assertEqual(code[3661:3664], bytes.fromhex('8d4000'))
+                self.assertEqual(right['size'], 12547 if update else 12291)
                 for name, params, data in [
                         (left['source'], {'PART': 6, 'START_ADDRESS': hex(left['address'])},
                          assemble(left) + code[:916]),
                         ('game_final_dispatch_tables', {'TABLE': 3 if update else 2}, code[916:964]),
-                        (right['source'], {'START_ADDRESS': hex(base + 964)},
-                         code[964:] + assemble(right))]:
+                        ('game_final_dispatch_handlers', {'START_ADDRESS': hex(base + 964)},
+                         code[964:3664]),
+                        ('game_final_dispatch_tables', {'TABLE': 4 if update else 3},
+                         code[3664:3756]),
+                        (right['source'], {'START_ADDRESS': hex(base + 3756)},
+                         code[3756:] + assemble(right))]:
                     params['GAME_UPDATE'] = int(update)
                     self.assertEqual(build_epb.assemble(nasm, scratch, name, params), data)
 

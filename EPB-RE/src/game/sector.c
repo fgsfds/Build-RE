@@ -65,6 +65,20 @@ Prepared for public release: 03/21/2003 - Charlie Wiederhold, 3D Realms
 #define DOORTILE12 1179
 #define DOORTILE23 4391
 
+#define SECTOREFFECTOR 1
+#define ACTIVATORLOCKED 4
+#define MASTERSWITCH 8
+#define RESPAWN 9
+#define BIGFORCE 230
+#define APLAYER 532
+#define TRANSPORTERSTAR 1630
+
+extern long monsters_off;
+extern short cyclers[][6], numcyclers;
+extern short badguypic(short);
+extern void FTA(short, struct Player *);
+extern int nextsectorneighborz(int, long, int, int);
+
 extern char haltsoundhack;
 extern short headspritesect[], nextspritesect[];
 extern unsigned char soundm[NUM_SOUNDS];
@@ -513,4 +527,564 @@ char activatewarpelevators(short origin, short direction)
         i = nextspritestat[i];
     }
     return 0;
+}
+
+/* Re-read point2 after each animation call. */
+#define NEXT_WALL(i) wall[wall[i].point2]
+#define MIDPOINT(a, b) ((long)((unsigned long)(a) + (b)) >> 1)
+
+/* Doors use the lower 14 bits for their type, 0x4000 for the lock,
+ * and 0x8000 for the direction. Map records must supply the expected
+ * effectors and connected sectors. Distances and goals wrap at 32 bits. */
+void operatesectors(short sector_id, short source)
+{
+    long j, l, q, first, last;
+    short i;
+    sectortype *s = &sector[sector_id];
+
+    switch (s->lotag & 0x3fff) {
+    case 30:
+        j = sector[sector_id].hitag;
+        if (hittype[j].tempang == 0 || hittype[j].tempang == 256)
+            callsound(sector_id, source);
+        if (sprite[j].extra == 1)
+            sprite[j].extra = 3;
+        else
+            sprite[j].extra = 1;
+        break;
+
+    case 31:
+        j = sector[sector_id].hitag;
+        if (hittype[j].temp_data[4] == 0)
+            hittype[j].temp_data[4] = 1;
+
+        callsound(sector_id, source);
+        break;
+
+    case 26:
+        /* A split door combines vertical and horizontal movement. The first
+         * callsound consumes the latch. Preserve higher flags after each step. */
+        i = getanimationgoal(&s->ceilingz);
+        if (i == -1) {
+            haltsoundhack = 1;
+            s->lotag &= 0xff00;
+            s->lotag |= 22;
+            operatesectors(sector_id, source);
+            s->lotag &= 0xff00;
+            s->lotag |= 9;
+            operatesectors(sector_id, source);
+            s->lotag &= 0xff00;
+            s->lotag |= 26;
+        }
+        return;
+
+    case 9:
+        /* Sliding panels need two vertices on axes through the centroid.
+         * EPB keeps the first and last hits, including coincident ones. */
+        {
+            long center_x, center_y, dx, dy, speed;
+            long edges[2];
+
+            first = s->wallptr;
+            last = first + s->wallnum - 1;
+
+            speed = s->extra >> 4;
+
+            center_x = 0L, center_y = 0L;
+            for (i = first; i <= last; i++) {
+                center_x += (unsigned long)wall[i].x;
+                center_y += (unsigned long)wall[i].y;
+            }
+            center_x /= (last - first + 1);
+            center_y /= (last - first + 1);
+
+            edges[0] = -1;
+            edges[1] = -1;
+            for (i = first; i <= last; i++)
+                if ((wall[i].x == center_x) || (wall[i].y == center_y)) {
+                    if (edges[0] == -1)
+                        edges[0] = i;
+                    else
+                        edges[1] = i;
+                }
+
+            for (j = 0; j < 2; j++) {
+                if ((wall[edges[j]].x == center_x) && (wall[edges[j]].y == center_y)) {
+
+                    i = edges[j] - 1;
+                    if (i < first)
+                        i = last;
+                    dx = MIDPOINT(wall[i].x, NEXT_WALL(edges[j]).x) -
+                         (unsigned long)wall[edges[j]].x;
+                    dy = MIDPOINT(wall[i].y, NEXT_WALL(edges[j]).y) -
+                         (unsigned long)wall[edges[j]].y;
+                    if (dx != 0) {
+                        dx = wall[NEXT_WALL(edges[j]).point2].x;
+                        dx -= (unsigned long)NEXT_WALL(edges[j]).x;
+                        setanimation(sector_id, &wall[edges[j]].x,
+                                     wall[edges[j]].x + (unsigned long)dx, speed);
+                        setanimation(sector_id, &wall[i].x, wall[i].x + (unsigned long)dx, speed);
+                        setanimation(sector_id, &NEXT_WALL(edges[j]).x,
+                                     NEXT_WALL(edges[j]).x + (unsigned long)dx, speed);
+                        callsound(sector_id, source);
+                    } else if (dy != 0) {
+                        dy = wall[NEXT_WALL(edges[j]).point2].y;
+                        dy -= (unsigned long)NEXT_WALL(edges[j]).y;
+                        setanimation(sector_id, &wall[edges[j]].y,
+                                     wall[edges[j]].y + (unsigned long)dy, speed);
+                        setanimation(sector_id, &wall[i].y, wall[i].y + (unsigned long)dy, speed);
+                        setanimation(sector_id, &NEXT_WALL(edges[j]).y,
+                                     NEXT_WALL(edges[j]).y + (unsigned long)dy, speed);
+                        callsound(sector_id, source);
+                    }
+                } else {
+                    i = edges[j] - 1;
+                    if (i < first)
+                        i = last;
+                    dx = MIDPOINT(wall[i].x, NEXT_WALL(edges[j]).x) -
+                         (unsigned long)wall[edges[j]].x;
+                    dy = MIDPOINT(wall[i].y, NEXT_WALL(edges[j]).y) -
+                         (unsigned long)wall[edges[j]].y;
+                    if (dx != 0) {
+                        setanimation(sector_id, &wall[edges[j]].x, center_x, speed);
+                        setanimation(sector_id, &wall[i].x, center_x + (unsigned long)dx, speed);
+                        setanimation(sector_id, &NEXT_WALL(edges[j]).x,
+                                     center_x + (unsigned long)dx, speed);
+                        callsound(sector_id, source);
+                    } else if (dy != 0) {
+                        setanimation(sector_id, &wall[edges[j]].y, center_y, speed);
+                        setanimation(sector_id, &wall[i].y, center_y + (unsigned long)dy, speed);
+                        setanimation(sector_id, &NEXT_WALL(edges[j]).y,
+                                     center_y + (unsigned long)dy, speed);
+                        callsound(sector_id, source);
+                    }
+                }
+            }
+        }
+        return;
+
+    case 15:
+        /* The first direction can succeed and still be reversed.
+         * Preserve the repeated activation calls and their sound effects. */
+
+        if (sprite[source].picnum != APLAYER)
+            return;
+
+        i = headspritesect[sector_id];
+        while (i >= 0) {
+            if (sprite[i].picnum == SECTOREFFECTOR && sprite[i].lotag == 17)
+                break;
+            i = nextspritesect[i];
+        }
+
+        if (sprite[source].sectnum == sector_id) {
+            if (activatewarpelevators(i, -1))
+                activatewarpelevators(i, 1);
+            else if (activatewarpelevators(i, 1))
+                activatewarpelevators(i, -1);
+            return;
+        } else {
+            if (s->floorz > sprite[i].z)
+                activatewarpelevators(i, -1);
+            else
+                activatewarpelevators(i, 1);
+        }
+
+        return;
+
+    case 16: /* Floor only */
+    case 17:
+        i = getanimationgoal(&s->floorz);
+
+        if (i == -1) {
+            i = nextsectorneighborz(sector_id, s->floorz, 1, 1);
+            if (i == -1) {
+                i = nextsectorneighborz(sector_id, s->floorz, 1, -1);
+                if (i == -1)
+                    return;
+                j = sector[i].floorz;
+                setanimation(sector_id, &s->floorz, j, s->extra);
+            } else {
+                j = sector[i].floorz;
+                setanimation(sector_id, &s->floorz, j, s->extra);
+            }
+            callsound(sector_id, source);
+        }
+
+        return;
+
+    case 18: /* Keep the room height */
+    case 19:
+        i = getanimationgoal(&s->floorz);
+
+        if (i == -1) {
+            i = nextsectorneighborz(sector_id, s->floorz, 1, -1);
+            if (i == -1)
+                i = nextsectorneighborz(sector_id, s->floorz, 1, 1);
+            if (i == -1)
+                return;
+            j = sector[i].floorz;
+            q = s->extra;
+            l = s->ceilingz - (unsigned long)s->floorz;
+            setanimation(sector_id, &s->floorz, j, q);
+            setanimation(sector_id, &s->ceilingz, j + (unsigned long)l, q);
+            callsound(sector_id, source);
+        }
+        return;
+
+    case 29: /* Reverse the linked ceiling effectors. */
+        if (s->lotag & 0x8000)
+            j = sector[nextsectorneighborz(sector_id, s->ceilingz, 1, 1)].floorz;
+        else
+            j = sector[nextsectorneighborz(sector_id, s->ceilingz, -1, -1)].ceilingz;
+
+        i = headspritestat[3];
+        while (i >= 0) {
+            if ((sprite[i].lotag == 22) && (sprite[i].hitag == s->hitag)) {
+                sector[sprite[i].sectnum].extra = -sector[sprite[i].sectnum].extra;
+
+                hittype[i].temp_data[0] = sector_id;
+                hittype[i].temp_data[1] = 1;
+            }
+            i = nextspritestat[i];
+        }
+
+        s->lotag ^= 0x8000;
+
+        setanimation(sector_id, &s->ceilingz, j, s->extra);
+
+        callsound(sector_id, source);
+
+        return;
+
+    case 20: /* An isolated ceiling retries in the closing direction. */
+    retry_ceiling:
+        if (s->lotag & 0x8000) {
+            i = headspritesect[sector_id];
+            while (i >= 0) {
+                if (sprite[i].statnum == 3 && sprite[i].lotag == 9) {
+                    j = sprite[i].z;
+                    break;
+                }
+                i = nextspritesect[i];
+            }
+            if (i == -1)
+                j = s->floorz;
+        } else {
+            j = nextsectorneighborz(sector_id, s->ceilingz, -1, -1);
+
+            if (j >= 0)
+                j = sector[j].ceilingz;
+            else {
+                s->lotag |= 0x8000;
+                goto retry_ceiling;
+            }
+        }
+
+        s->lotag ^= 0x8000;
+
+        setanimation(sector_id, &s->ceilingz, j, s->extra);
+        callsound(sector_id, source);
+
+        return;
+
+    case 21:
+        /* While moving, test the sector index but write the animation index.
+         * This does not recompute the velocity or toggle the open bit. */
+        i = getanimationgoal(&s->floorz);
+        if (i >= 0) {
+            if (animategoal[sector_id] == s->ceilingz)
+                animategoal[i] = sector[nextsectorneighborz(sector_id, s->ceilingz, 1, 1)].floorz;
+            else
+                animategoal[i] = s->ceilingz;
+            /* Retain the final read and assignments in case 22. Removing
+             * these unused results changes Watcom's register allocation. */
+            j = animategoal[i];
+        } else {
+            if (s->ceilingz == s->floorz)
+                j = sector[nextsectorneighborz(sector_id, s->ceilingz, 1, 1)].floorz;
+            else
+                j = s->ceilingz;
+
+            s->lotag ^= 0x8000;
+
+            if (setanimation(sector_id, &s->floorz, j, s->extra) >= 0)
+                callsound(sector_id, source);
+        }
+        return;
+
+    case 22:
+        if (s->lotag & 0x8000) {
+            q = MIDPOINT(s->ceilingz, s->floorz);
+            j = setanimation(sector_id, &s->floorz, q, s->extra);
+            j = setanimation(sector_id, &s->ceilingz, q, s->extra);
+        } else {
+            q = sector[nextsectorneighborz(sector_id, s->floorz, 1, 1)].floorz;
+            j = setanimation(sector_id, &s->floorz, q, s->extra);
+            q = sector[nextsectorneighborz(sector_id, s->ceilingz, -1, -1)].ceilingz;
+            j = setanimation(sector_id, &s->ceilingz, q, s->extra);
+        }
+
+        s->lotag ^= 0x8000;
+
+        callsound(sector_id, source);
+
+        return;
+
+    case 23:
+        /* A swinging door must have an idle effector in this sector.
+         * Move its matching group and emit one sound for the first. */
+
+        j = -1;
+        q = 0;
+
+        i = headspritestat[3];
+        while (i >= 0) {
+            if (sprite[i].lotag == 11 && sprite[i].sectnum == sector_id &&
+                !hittype[i].temp_data[4]) {
+                j = i;
+                break;
+            }
+            i = nextspritestat[i];
+        }
+
+        l = sector[sprite[i].sectnum].lotag & 0x8000;
+
+        if (j >= 0) {
+            i = headspritestat[3];
+            while (i >= 0) {
+                if (l == (sector[sprite[i].sectnum].lotag & 0x8000) && sprite[i].lotag == 11 &&
+                    sprite[j].hitag == sprite[i].hitag && !hittype[i].temp_data[4]) {
+                    if (sector[sprite[i].sectnum].lotag & 0x8000)
+                        sector[sprite[i].sectnum].lotag &= 0x7fff;
+                    else
+                        sector[sprite[i].sectnum].lotag |= 0x8000;
+                    hittype[i].temp_data[4] = 1;
+                    hittype[i].temp_data[3] = 0UL - hittype[i].temp_data[3];
+                    if (q == 0) {
+                        callsound(sector_id, i);
+                        q = 1;
+                    }
+                }
+                i = nextspritestat[i];
+            }
+        }
+        return;
+
+    case 25: /* Subway doors sound twice when already in motion. */
+        j = headspritestat[3];
+        while (j >= 0) {
+            if ((sprite[j].lotag) == 15 && sprite[j].sectnum == sector_id)
+                break;
+            j = nextspritestat[j];
+        }
+
+        if (j < 0)
+            return;
+
+        i = headspritestat[3];
+        while (i >= 0) {
+            if (sprite[i].hitag == sprite[j].hitag) {
+                if (sprite[i].lotag == 15) {
+                    sector[sprite[i].sectnum].lotag ^= 0x8000;
+                    sprite[i].ang += 1024;
+                    if (hittype[i].temp_data[4])
+                        callsound(sprite[i].sectnum, i);
+                    callsound(sprite[i].sectnum, i);
+                    if (sector[sprite[i].sectnum].lotag & 0x8000)
+                        hittype[i].temp_data[4] = 1;
+                    else
+                        hittype[i].temp_data[4] = 2;
+                }
+            }
+            i = nextspritestat[i];
+        }
+        return;
+
+    case 27: /* Extension bridge */
+        j = headspritestat[3];
+        while (j >= 0) {
+            if ((sprite[j].lotag & 0xff) == 20 && sprite[j].sectnum == sector_id) {
+
+                sector[sector_id].lotag ^= 0x8000;
+                if (sector[sector_id].lotag & 0x8000)
+                    hittype[j].temp_data[0] = 1;
+                else
+                    hittype[j].temp_data[0] = 2;
+                callsound(sector_id, source);
+                break;
+            }
+            j = nextspritestat[j];
+        }
+        return;
+
+    case 28: /* The local effector supplies the group tag. */
+        j = headspritesect[sector_id];
+        while (j >= 0) {
+            if (sprite[j].statnum == 3 && (sprite[j].lotag & 0xff) == 21)
+                break;
+            j = nextspritesect[j];
+        }
+
+        j = sprite[j].hitag;
+
+        l = headspritestat[3];
+        while (l >= 0) {
+            if ((sprite[l].lotag & 0xff) == 21 && !hittype[l].temp_data[0] &&
+                (sprite[l].hitag) == j)
+                hittype[l].temp_data[0] = 1;
+            l = nextspritestat[l];
+        }
+        callsound(sector_id, source);
+
+        return;
+    }
+}
+
+void operaterespawns(short tag)
+{
+    short i, j, next;
+
+    i = headspritestat[11];
+    while (i >= 0) {
+        /* Save the link before spawn can change the list. */
+        next = nextspritestat[i];
+        if (sprite[i].lotag == tag)
+            switch (sprite[i].picnum) {
+            case RESPAWN:
+                if (badguypic(sprite[i].hitag) && monsters_off)
+                    break;
+
+                j = spawn(i, TRANSPORTERSTAR);
+                sprite[j].z += -(32UL << 8);
+
+                sprite[i].extra = 54;
+                break;
+            }
+        i = next;
+    }
+}
+
+void operateactivators(short tag, short player)
+{
+    short i, j, sound_tag, *p;
+    walltype *wal;
+
+    for (i = numcyclers - 1; i >= 0; i--) {
+        p = &cyclers[i][0];
+
+        if (p[4] == tag) {
+            p[5] = !p[5];
+
+            sector[p[0]].floorshade = sector[p[0]].ceilingshade = p[3];
+            wal = &wall[sector[p[0]].wallptr];
+            for (j = sector[p[0]].wallnum; j > 0; j--, wal++)
+                wal->shade = p[3];
+        }
+    }
+
+    i = headspritestat[8];
+    sound_tag = -1;
+    while (i >= 0) {
+        if (sprite[i].lotag == tag) {
+            if (sprite[i].picnum == ACTIVATORLOCKED) {
+                if (sector[sprite[i].sectnum].lotag & 0x4000)
+                    sector[sprite[i].sectnum].lotag &= 0xbfff;
+                else
+                    sector[sprite[i].sectnum].lotag |= 0x4000;
+
+                if (player >= 0) {
+                    if (sector[sprite[i].sectnum].lotag & 0x4000)
+                        FTA(4, &ps[player]);
+                    else
+                        FTA(8, &ps[player]);
+                }
+            } else {
+                switch (sprite[i].hitag) {
+                case 0:
+                    break;
+                case 1:
+                    if (sector[sprite[i].sectnum].floorz != sector[sprite[i].sectnum].ceilingz) {
+                        i = nextspritestat[i];
+                        continue;
+                    }
+                    break;
+                case 2:
+                    if (sector[sprite[i].sectnum].floorz == sector[sprite[i].sectnum].ceilingz) {
+                        i = nextspritestat[i];
+                        continue;
+                    }
+                    break;
+                }
+
+                if (sector[sprite[i].sectnum].lotag < 3) {
+                    j = headspritesect[sprite[i].sectnum];
+                    while (j >= 0) {
+                        if (sprite[j].statnum == 3)
+                            switch (sprite[j].lotag) {
+                            case 36:
+                            case 31:
+                            case 32:
+                            case 18:
+                                hittype[j].temp_data[0] = 1UL - hittype[j].temp_data[0];
+                                callsound(sprite[i].sectnum, j);
+                                break;
+                            }
+                        j = nextspritesect[j];
+                    }
+                }
+
+                if (sound_tag == -1 && (sector[sprite[i].sectnum].lotag & 0xff) == 22)
+                    sound_tag = callsound(sprite[i].sectnum, i);
+
+                operatesectors(sprite[i].sectnum, i);
+            }
+        }
+        i = nextspritestat[i];
+    }
+
+    operaterespawns(tag);
+}
+
+void operatemasterswitches(short tag)
+{
+    short i;
+
+    i = headspritestat[6];
+    while (i >= 0) {
+        if (sprite[i].picnum == MASTERSWITCH && sprite[i].lotag == tag && sprite[i].yvel == 0)
+            sprite[i].yvel = 1;
+        i = nextspritestat[i];
+    }
+}
+
+void operateforcefields(short source, short tag)
+{
+    short i, p;
+
+    /* Start at the count itself, one entry past the animatewalls scan. */
+    for (p = numanimwalls; p >= 0; p--) {
+        i = animwall[p].wallnum;
+
+        if (tag != wall[i].lotag && tag != -1)
+            continue;
+        switch (wall[i].overpicnum) {
+        case W_FORCEFIELD:
+        case W_FORCEFIELD + 1:
+        case W_FORCEFIELD + 2:
+        case BIGFORCE:
+
+            animwall[p].tag = 0;
+
+            if (wall[i].cstat) {
+                wall[i].cstat = 0;
+
+                if (source >= 0 && sprite[source].picnum == SECTOREFFECTOR &&
+                    sprite[source].lotag == 30)
+                    wall[i].lotag = 0;
+            } else
+                wall[i].cstat = 85;
+            break;
+        }
+    }
 }

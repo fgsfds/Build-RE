@@ -112,7 +112,7 @@ For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame player playeru overlays overlayu premap premapu prelevel prelevu entry entryu sector overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame player playeru overlays overlayu premap premapu prelevel prelevu entry entryu sector overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_weapons.py --dependencies work/analysis-deps --build work/actprobe
@@ -126,6 +126,7 @@ python -B tools/check_prelevel.py --dependencies work/analysis-deps --build work
 python -B tools/check_newgame.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_entry.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_sector.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_operate.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_overhead.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_transport.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_combat.py --dependencies work/analysis-deps --build work/actprobe
@@ -273,10 +274,18 @@ own local segment base. Shared symbols still require identical addresses.
 Synthetic fixtures exercise sound latches, player selection, movement
 limits, interpolation, camera ownership, wall panning and elevator
 groups. Sound, mirror, random and distance calls are intercepted.
-The [boundary test](../tools/tests/test_sector.py) verifies 138 retail
-and 131 update callers, all 14 outgoing calls, the 12 operator targets
-and 191 ordered loader sites. It rejoins the three previous controls
-and counts 3,419 C bytes per release.
+
+The [operator check](../tools/check_operate.py) exercises 95 more calls
+per release. Synthetic wall loops test panel opening and closing on
+both axes. Fixtures cover both lift search orders, recursive split
+doors, locked sectors, grouped effectors, linked respawns and the
+inclusive force field scan. The real interpolation, quote and picture
+classification routines run with neighbor queries, sound and sprite
+creation intercepted. The [boundary test](../tools/tests/test_sector.py)
+verifies 164 retail and 154 update callers, all 78 direct calls, both
+dispatch tables and 426 ordered loader sites. It pins the original
+3,661-byte prefix, the shared return path and 8,486 C bytes per release.
+It also rejoins all five assembly controls at their original addresses.
 
 The [transporter check](../tools/check_transport.py) covers player and
 projectile transfers, multiplayer frag credit, jetpack controls, water

@@ -395,7 +395,7 @@ release independently.
   one byte copy and three doubleword clears account for 433 retained
   inline bytes. The assembly control identifies 98 more instruction
   bytes and separates 27 retail and 37 update alignment bytes.
-- [sector.c](../src/game/sector.c) adapts 16 routines from the GPL
+- [sector.c](../src/game/sector.c) adapts 21 routines from the GPL
   release of Enhanced Duke's `SECTOR.C` (SHA-256
   `21deb87be73eb07ce55cf510483aca946e4eca7fc5642a54708c5dc080f71f39`).
   The source keeps the original credits and notice. The local Duke
@@ -407,11 +407,17 @@ release independently.
   share their six-byte layout with prelevel. A clamped floor still moves
   riders and sprites by a full step. The interpolation count is 32-bit,
   though `enterlevel` narrows its loop index to a signed short.
-  The [assembly control](../src/game_sector.asm) retains the 48-byte
-  operator table and identifies 137 alignment bytes inside and after
-  the compiler section. Six indexed loads restore 48 instruction bytes
-  to the count. Ten copies of [Build's absolute value](../src/game/actabs.h)
-  contribute 60 retained inline bytes per release.
+  The door operators require the effectors, neighbors and matching
+  panel vertices supplied by the map. A moving type 21 tests the
+  sector index but updates the animation index. A type 26 calls the
+  type 22 and type 9 handlers recursively. The force field scan starts
+  at the count itself. The respawn loop saves its successor before
+  spawning and returns through the final five bytes of `animatewalls`.
+  Its `badguypic` call reads AX from [picture_actor](../src/game/picclass.c).
+  The [assembly control](../src/game_sector.asm) preserves both tables
+  (48 and 92 bytes) and 179 alignment bytes in the 8,865-byte section.
+  Of 8,546 instruction bytes, ten copies of [Build's absolute value](../src/game/actabs.h)
+  account for 60 retained inline bytes per release.
 - [matchio.c](../src/game/matchio.c) comes from EPB's own file routines,
   their call sites and the file names in object 3. Each `game.dat` roster
   has eight 71-byte records. Both versions write 20 bytes to `return.dat`

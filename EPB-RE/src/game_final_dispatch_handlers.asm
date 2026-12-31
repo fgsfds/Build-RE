@@ -1,16 +1,10 @@
-; Game dispatch handlers.
-; SECTOR_PART=1 supplies the operator tests through warp elevators.
-; SECTOR_PART=2 selects the trailing alignment.
-%ifndef SECTOR_PART
-%define SECTOR_PART 0
-%endif
-%if SECTOR_PART != 1
+; Game dispatch handlers, including the alignment before the door table.
+%ifndef SECTOR_UNIT
 bits 32
 org START_ADDRESS
 %endif
 
 %if GAME_UPDATE
-%if SECTOR_PART != 2
     db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
     db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
     xor ah, ah
@@ -881,12 +875,8 @@ loc_0a80:
     pop ecx
     pop ebx
     ret
-%endif
-%if SECTOR_PART != 1
     db 0x8d, 0x40, 0x00    ; alignment: lea eax, [eax]
-%endif
 %else
-%if SECTOR_PART != 2
     db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
     db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
     xor ah, ah
@@ -1757,8 +1747,5 @@ loc_0a80:
     pop ecx
     pop ebx
     ret
-%endif
-%if SECTOR_PART != 1
     db 0x8d, 0x40, 0x00    ; alignment: lea eax, [eax]
-%endif
 %endif
