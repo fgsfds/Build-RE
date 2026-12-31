@@ -1,7 +1,13 @@
-; Setup helpers and game state routines.
+; Palette fade, overhead map, animation and game helpers.
+; PART=1 ends at drawoverheadmap's final return. PART=2 starts at alignment.
 bits 32
 org START_ADDRESS
 
+%ifndef PART
+%define PART 0
+%endif
+
+%if PART != 2
     sub esp, 0x310
     mov byte [esp + 0x308], al
     mov byte [esp + 0x30c], dl
@@ -86,8 +92,8 @@ loc_0120:
     call SETBRIGHTNESS
     add esp, 0x310
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x54, 0x22, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x54, 0x22, 0x00    ; alignment: lea edx, [edx]
     push esi
     push edi
     push ebp
@@ -1198,8 +1204,10 @@ loc_10c6:
     pop edi
     pop esi
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
+%endif
+%if PART != 1
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
 loc_10f0:
     push edx
     mov edx, dword [LINK_ADDRESS_48]
@@ -1824,3 +1832,4 @@ loc_17bc:
 loc_17d6:
     pop ecx
     pop ebx
+%endif

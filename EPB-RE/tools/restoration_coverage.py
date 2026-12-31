@@ -37,6 +37,8 @@ RETAINED_INLINE = {
     'src/game/actmath.h:mulscale10',
     'src/game/actmath.h:mulscale14', 'src/game/actmul.h:mulscale16',
     'src/game/actmath.h:divscale17', 'src/game/actmath.h:dmulscale8',
+    'src/game/mapmath.h:mulscale', 'src/game/mapmath.h:dmulscale16',
+    'src/game/mapmath.h:limitrate',
     'src/game/hudammo.c:scale',
     'src/game/session.c:setvmode',
     'src/runtime/chk8087.c:save_state', 'src/runtime/chk8087.c:restore_state',

@@ -303,6 +303,17 @@ release independently.
   empty string. The map interpolates player coordinates and angles with
   six [Build multiplies](../src/game/actmul.h), accounting for 36 bytes
   of inline assembly per release.
+- [overhead.c](../src/game/overhead.c) adapts `palto` and `drawoverheadmap`
+  from Duke 1.3D's GPL-2.0-or-later `src/game/menues.c` (Git blob
+  `1425724abe3f3ca400f97361d6b6c0c37e571876`). The two bodies also
+  match the Enhanced Duke `MENUES.C` after removing comments and
+  whitespace. The [map helpers](../src/game/mapmath.h) follow that
+  tree's Build `PRAGMAS.H` (SHA-256
+  `f314037a6069fbb38fed91d0510fabe40b872bf6910fa88c0acb3719b84a1de8`).
+  Its multiplies take the second operand in EDX. The retrace loop
+  reads VGA status twice or more. These helpers and the existing
+  `klabs` and `mulscale16` account for 501 assembly bytes per release.
+  EPB uses tile 2567 for the laser and starts the player icon at 1400.
 - [matchio.c](../src/game/matchio.c) comes from EPB's own file routines,
   their call sites and the file names in object 3. Each `game.dat` roster
   has eight 71-byte records. Both versions write 20 bytes to `return.dat`

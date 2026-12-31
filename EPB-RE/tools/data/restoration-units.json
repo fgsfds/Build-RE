@@ -1471,7 +1471,7 @@
         "inline_assembly": {
           "sources": {
             "src/game/frame.c": "d9c226bacd3a3f87b83c21ca1656e9ed4d4d36c7b387aa1014546e1db9299233",
-            "src/game/player.h": "00e7f8a6fcceb8a86892cfd43c8a98de41030c8b03e412d2fdade690f3586804",
+            "src/game/player.h": "527bd6b54bf9cbc019dc9e09eced1613f69c3598c289953305d702c35bdc1ae0",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23",
             "src/game/actmul.h": "b3976319710eeb5cb78bab1f667227fc2d5e0f291eb4fec31e868323ec537c95"
           },
@@ -1848,7 +1848,7 @@
         "inline_assembly": {
           "sources": {
             "src/game/frame.c": "d9c226bacd3a3f87b83c21ca1656e9ed4d4d36c7b387aa1014546e1db9299233",
-            "src/game/player.h": "00e7f8a6fcceb8a86892cfd43c8a98de41030c8b03e412d2fdade690f3586804",
+            "src/game/player.h": "527bd6b54bf9cbc019dc9e09eced1613f69c3598c289953305d702c35bdc1ae0",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23",
             "src/game/actmul.h": "b3976319710eeb5cb78bab1f667227fc2d5e0f291eb4fec31e868323ec537c95"
           },
@@ -1886,6 +1886,749 @@
               "offset": 962,
               "bytes": "f7ea0facd010",
               "declaration": "src/game/actmul.h:mulscale16"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "source": "game/overhead",
+    "name": "overhead",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_setup_helpers",
+        "address": 288032,
+        "section": 1,
+        "bindings": {
+          "_myconnectindex": [
+            3,
+            2494998
+          ],
+          "_ps": [
+            3,
+            741120
+          ],
+          "_vidoption": [
+            3,
+            2385296
+          ],
+          "_vgacompatible": [
+            3,
+            2385292
+          ],
+          "_brightness": [
+            3,
+            956335
+          ],
+          "setbrightness_": [
+            1,
+            409370
+          ],
+          "_sintable": [
+            3,
+            1802148
+          ],
+          "_yxaspect": [
+            3,
+            2380956
+          ],
+          "_show2dsector": [
+            3,
+            1709988
+          ],
+          "_sector": [
+            3,
+            2327972
+          ],
+          "_wall": [
+            3,
+            2018724
+          ],
+          "_xdim": [
+            3,
+            2380984
+          ],
+          "_ydim": [
+            3,
+            2380980
+          ],
+          "drawline256_": [
+            1,
+            387908
+          ],
+          "_numsectors": [
+            3,
+            2385154
+          ],
+          "_screenpeek": [
+            3,
+            953542
+          ],
+          "_headspritesect": [
+            3,
+            2383044
+          ],
+          "_sprite": [
+            3,
+            1837988
+          ],
+          "_picanm": [
+            3,
+            1710116
+          ],
+          "_tilesizx": [
+            3,
+            1735716
+          ],
+          "_tilesizy": [
+            3,
+            1748004
+          ],
+          "_nextspritesect": [
+            3,
+            1820836
+          ],
+          "_connecthead": [
+            3,
+            2494992
+          ],
+          "_scrollmode": [
+            3,
+            953730
+          ],
+          "_coop": [
+            3,
+            955207
+          ],
+          "_totalclock": [
+            3,
+            2380972
+          ],
+          "_windowy2": [
+            3,
+            2376124
+          ],
+          "_windowx2": [
+            3,
+            2376136
+          ],
+          "_windowy1": [
+            3,
+            2376128
+          ],
+          "_windowx1": [
+            3,
+            2376140
+          ],
+          "rotatesprite_": [
+            1,
+            399006
+          ],
+          "_connectpoint2": [
+            3,
+            2494728
+          ],
+          "palto_": [
+            1,
+            222496
+          ],
+          "drawoverheadmap_": [
+            1,
+            222816
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            310
+          ],
+          [
+            320,
+            4004
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/game/overhead.c": "6aeb639bfc3ffa112191bff8a899472b9e9a098f265c9bb97f5b241f2d60c5b9",
+            "src/game/player.h": "527bd6b54bf9cbc019dc9e09eced1613f69c3598c289953305d702c35bdc1ae0",
+            "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23",
+            "src/game/actabs.h": "050b9082de0ebd22716f99869b284ee5bc8cf6c04623fd2f2417633041537187",
+            "src/game/actmul.h": "b3976319710eeb5cb78bab1f667227fc2d5e0f291eb4fec31e868323ec537c95",
+            "src/game/mapmath.h": "88686be1025f1164b41f926ba472faf3ff149fb9102695e5bceda9582ee7b6d9"
+          },
+          "declarations": {
+            "src/game/actabs.h:klabs": "c050c3f77bbb406d798a090b09b6c67470727c2bc57b08fd9ea3b64641e8b7b8",
+            "src/game/actmul.h:mulscale16": "2c2a48d52931a54513283673bcadcf85602fa1a8456c834dc834e4e71f25b6c7",
+            "src/game/mapmath.h:mulscale": "a1002cdf1c746916fa2eac764081283b722e5e458916703bb5a8c4bcbf5221f0",
+            "src/game/mapmath.h:dmulscale16": "ce3b3492db5f98b629d88338849d7179e3c47ec1d03184594b6d038916e855b9",
+            "src/game/mapmath.h:limitrate": "242efbb122c9194294352ecd0f41d9bd3ec1434c12c8a00613dc7ca2ffd2b711"
+          },
+          "code_sha256": "c1feb7ef49d97cbda1d2f6779597f7867a9f6ec5604e1eb9a58697f915ce588b",
+          "ranges": [
+            {
+              "offset": 274,
+              "bytes": "66bada03eca80875fbeca80874fb",
+              "declaration": "src/game/mapmath.h:limitrate"
+            },
+            {
+              "offset": 413,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 437,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 826,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 879,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 968,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 1018,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 1557,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 1574,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 1617,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 1643,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 1686,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 1729,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 1791,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 1832,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 2127,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 2172,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 2216,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 2241,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 2277,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 2332,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 2421,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 2464,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 2526,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 2573,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 2635,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 2673,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 2732,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 2775,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 3319,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 3372,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 3472,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 3522,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 3821,
+              "bytes": "f7ea0fadd0",
+              "declaration": "src/game/mapmath.h:mulscale"
+            },
+            {
+              "offset": 3839,
+              "bytes": "f7ea0fadd0",
+              "declaration": "src/game/mapmath.h:mulscale"
+            },
+            {
+              "offset": 3864,
+              "bytes": "f7ea0fadd0",
+              "declaration": "src/game/mapmath.h:mulscale"
+            },
+            {
+              "offset": 3877,
+              "bytes": "f7ea0fadd0",
+              "declaration": "src/game/mapmath.h:mulscale"
+            },
+            {
+              "offset": 4030,
+              "bytes": "85c07902f7d8",
+              "declaration": "src/game/actabs.h:klabs"
+            },
+            {
+              "offset": 4093,
+              "bytes": "f7ea0fadd0",
+              "declaration": "src/game/mapmath.h:mulscale"
+            }
+          ]
+        }
+      },
+      "update": {
+        "source": "game_setup_helpers",
+        "address": 277072,
+        "section": 1,
+        "bindings": {
+          "_myconnectindex": [
+            3,
+            3090726
+          ],
+          "_ps": [
+            3,
+            988960
+          ],
+          "_vidoption": [
+            3,
+            2981024
+          ],
+          "_vgacompatible": [
+            3,
+            2981020
+          ],
+          "_brightness": [
+            3,
+            1204655
+          ],
+          "setbrightness_": [
+            1,
+            398298
+          ],
+          "_sintable": [
+            3,
+            2397876
+          ],
+          "_yxaspect": [
+            3,
+            2976684
+          ],
+          "_show2dsector": [
+            3,
+            2305716
+          ],
+          "_sector": [
+            3,
+            2923700
+          ],
+          "_wall": [
+            3,
+            2614452
+          ],
+          "_xdim": [
+            3,
+            2976712
+          ],
+          "_ydim": [
+            3,
+            2976708
+          ],
+          "drawline256_": [
+            1,
+            376836
+          ],
+          "_numsectors": [
+            3,
+            2980882
+          ],
+          "_screenpeek": [
+            3,
+            1201862
+          ],
+          "_headspritesect": [
+            3,
+            2978772
+          ],
+          "_sprite": [
+            3,
+            2433716
+          ],
+          "_picanm": [
+            3,
+            2305844
+          ],
+          "_tilesizx": [
+            3,
+            2331444
+          ],
+          "_tilesizy": [
+            3,
+            2343732
+          ],
+          "_nextspritesect": [
+            3,
+            2416564
+          ],
+          "_connecthead": [
+            3,
+            3090720
+          ],
+          "_scrollmode": [
+            3,
+            1202050
+          ],
+          "_coop": [
+            3,
+            1203527
+          ],
+          "_totalclock": [
+            3,
+            2976700
+          ],
+          "_windowy2": [
+            3,
+            2971852
+          ],
+          "_windowx2": [
+            3,
+            2971864
+          ],
+          "_windowy1": [
+            3,
+            2971856
+          ],
+          "_windowx1": [
+            3,
+            2971868
+          ],
+          "rotatesprite_": [
+            1,
+            387934
+          ],
+          "_connectpoint2": [
+            3,
+            3090456
+          ],
+          "palto_": [
+            1,
+            211536
+          ],
+          "drawoverheadmap_": [
+            1,
+            211856
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            310
+          ],
+          [
+            320,
+            4004
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/game/overhead.c": "6aeb639bfc3ffa112191bff8a899472b9e9a098f265c9bb97f5b241f2d60c5b9",
+            "src/game/player.h": "527bd6b54bf9cbc019dc9e09eced1613f69c3598c289953305d702c35bdc1ae0",
+            "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23",
+            "src/game/actabs.h": "050b9082de0ebd22716f99869b284ee5bc8cf6c04623fd2f2417633041537187",
+            "src/game/actmul.h": "b3976319710eeb5cb78bab1f667227fc2d5e0f291eb4fec31e868323ec537c95",
+            "src/game/mapmath.h": "88686be1025f1164b41f926ba472faf3ff149fb9102695e5bceda9582ee7b6d9"
+          },
+          "declarations": {
+            "src/game/actabs.h:klabs": "c050c3f77bbb406d798a090b09b6c67470727c2bc57b08fd9ea3b64641e8b7b8",
+            "src/game/actmul.h:mulscale16": "2c2a48d52931a54513283673bcadcf85602fa1a8456c834dc834e4e71f25b6c7",
+            "src/game/mapmath.h:mulscale": "a1002cdf1c746916fa2eac764081283b722e5e458916703bb5a8c4bcbf5221f0",
+            "src/game/mapmath.h:dmulscale16": "ce3b3492db5f98b629d88338849d7179e3c47ec1d03184594b6d038916e855b9",
+            "src/game/mapmath.h:limitrate": "242efbb122c9194294352ecd0f41d9bd3ec1434c12c8a00613dc7ca2ffd2b711"
+          },
+          "code_sha256": "c1feb7ef49d97cbda1d2f6779597f7867a9f6ec5604e1eb9a58697f915ce588b",
+          "ranges": [
+            {
+              "offset": 274,
+              "bytes": "66bada03eca80875fbeca80874fb",
+              "declaration": "src/game/mapmath.h:limitrate"
+            },
+            {
+              "offset": 413,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 437,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 826,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 879,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 968,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 1018,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 1557,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 1574,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 1617,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 1643,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 1686,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 1729,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 1791,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 1832,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 2127,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 2172,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 2216,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 2241,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 2277,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 2332,
+              "bytes": "f7ea0facd010",
+              "declaration": "src/game/actmul.h:mulscale16"
+            },
+            {
+              "offset": 2421,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 2464,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 2526,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 2573,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 2635,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 2673,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 2732,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 2775,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 3319,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 3372,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 3472,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 3522,
+              "bytes": "f7ea89c389f089d6f7ef01d811f20facd010",
+              "declaration": "src/game/mapmath.h:dmulscale16"
+            },
+            {
+              "offset": 3821,
+              "bytes": "f7ea0fadd0",
+              "declaration": "src/game/mapmath.h:mulscale"
+            },
+            {
+              "offset": 3839,
+              "bytes": "f7ea0fadd0",
+              "declaration": "src/game/mapmath.h:mulscale"
+            },
+            {
+              "offset": 3864,
+              "bytes": "f7ea0fadd0",
+              "declaration": "src/game/mapmath.h:mulscale"
+            },
+            {
+              "offset": 3877,
+              "bytes": "f7ea0fadd0",
+              "declaration": "src/game/mapmath.h:mulscale"
+            },
+            {
+              "offset": 4030,
+              "bytes": "85c07902f7d8",
+              "declaration": "src/game/actabs.h:klabs"
+            },
+            {
+              "offset": 4093,
+              "bytes": "f7ea0fadd0",
+              "declaration": "src/game/mapmath.h:mulscale"
             }
           ]
         }
@@ -25901,7 +26644,7 @@
         "inline_assembly": {
           "sources": {
             "src/game/session.c": "d342eae3a83e44f4aba59bbbe2b059b46e9bfa1c38fbdfaffcdc590473e30c61",
-            "src/game/player.h": "00e7f8a6fcceb8a86892cfd43c8a98de41030c8b03e412d2fdade690f3586804",
+            "src/game/player.h": "527bd6b54bf9cbc019dc9e09eced1613f69c3598c289953305d702c35bdc1ae0",
             "src/game/hudabi.h": "c81fd4aa91a17e0826326268acec93511f4b00b3a13386a3afac8394e15bc16d"
           },
           "declarations": {
@@ -26060,7 +26803,7 @@
         "inline_assembly": {
           "sources": {
             "src/game/session.c": "d342eae3a83e44f4aba59bbbe2b059b46e9bfa1c38fbdfaffcdc590473e30c61",
-            "src/game/player.h": "00e7f8a6fcceb8a86892cfd43c8a98de41030c8b03e412d2fdade690f3586804",
+            "src/game/player.h": "527bd6b54bf9cbc019dc9e09eced1613f69c3598c289953305d702c35bdc1ae0",
             "src/game/hudabi.h": "c81fd4aa91a17e0826326268acec93511f4b00b3a13386a3afac8394e15bc16d"
           },
           "declarations": {
@@ -26394,7 +27137,7 @@
             "src/game/actabs.h": "050b9082de0ebd22716f99869b284ee5bc8cf6c04623fd2f2417633041537187",
             "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
             "src/game/actsign.h": "31a9240cba5b3157ae876058aa865ff507787365c8380d408def516d7ff1d0e5",
-            "src/game/player.h": "00e7f8a6fcceb8a86892cfd43c8a98de41030c8b03e412d2fdade690f3586804",
+            "src/game/player.h": "527bd6b54bf9cbc019dc9e09eced1613f69c3598c289953305d702c35bdc1ae0",
             "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23"
           },
@@ -26625,7 +27368,7 @@
             "src/game/actabs.h": "050b9082de0ebd22716f99869b284ee5bc8cf6c04623fd2f2417633041537187",
             "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
             "src/game/actsign.h": "31a9240cba5b3157ae876058aa865ff507787365c8380d408def516d7ff1d0e5",
-            "src/game/player.h": "00e7f8a6fcceb8a86892cfd43c8a98de41030c8b03e412d2fdade690f3586804",
+            "src/game/player.h": "527bd6b54bf9cbc019dc9e09eced1613f69c3598c289953305d702c35bdc1ae0",
             "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23"
           },
@@ -27295,7 +28038,7 @@
             "src/game/actmul.h": "b3976319710eeb5cb78bab1f667227fc2d5e0f291eb4fec31e868323ec537c95",
             "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
             "src/game/combat.c": "ea67160df07763eca38af9ef7d7cc8ef3251cdd403ca1f3266ae20c0eabc9db3",
-            "src/game/player.h": "00e7f8a6fcceb8a86892cfd43c8a98de41030c8b03e412d2fdade690f3586804",
+            "src/game/player.h": "527bd6b54bf9cbc019dc9e09eced1613f69c3598c289953305d702c35bdc1ae0",
             "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23"
           },
@@ -27616,7 +28359,7 @@
             "src/game/actmul.h": "b3976319710eeb5cb78bab1f667227fc2d5e0f291eb4fec31e868323ec537c95",
             "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
             "src/game/combat.c": "ea67160df07763eca38af9ef7d7cc8ef3251cdd403ca1f3266ae20c0eabc9db3",
-            "src/game/player.h": "00e7f8a6fcceb8a86892cfd43c8a98de41030c8b03e412d2fdade690f3586804",
+            "src/game/player.h": "527bd6b54bf9cbc019dc9e09eced1613f69c3598c289953305d702c35bdc1ae0",
             "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23"
           },
@@ -28246,7 +28989,7 @@
             "src/game/actmul.h": "b3976319710eeb5cb78bab1f667227fc2d5e0f291eb4fec31e868323ec537c95",
             "src/game/actors.c": "36e70d49b5f2cd555c64cf2bf5f19320cce42683d3c63c2b79d606cad5ee8827",
             "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
-            "src/game/player.h": "00e7f8a6fcceb8a86892cfd43c8a98de41030c8b03e412d2fdade690f3586804",
+            "src/game/player.h": "527bd6b54bf9cbc019dc9e09eced1613f69c3598c289953305d702c35bdc1ae0",
             "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
             "src/game/stand.c": "d7bb1ab8451adc45d70e8d9ebf3cf1d7020f24e04a5dfd39429c6dc560de42d0",
             "src/game/weapons.c": "78e65762e69533dd8f4199abc938090cb519f56b610f68d33a2f0a1027118701",
@@ -28943,7 +29686,7 @@
             "src/game/actmul.h": "b3976319710eeb5cb78bab1f667227fc2d5e0f291eb4fec31e868323ec537c95",
             "src/game/actors.c": "36e70d49b5f2cd555c64cf2bf5f19320cce42683d3c63c2b79d606cad5ee8827",
             "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
-            "src/game/player.h": "00e7f8a6fcceb8a86892cfd43c8a98de41030c8b03e412d2fdade690f3586804",
+            "src/game/player.h": "527bd6b54bf9cbc019dc9e09eced1613f69c3598c289953305d702c35bdc1ae0",
             "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
             "src/game/stand.c": "d7bb1ab8451adc45d70e8d9ebf3cf1d7020f24e04a5dfd39429c6dc560de42d0",
             "src/game/weapons.c": "78e65762e69533dd8f4199abc938090cb519f56b610f68d33a2f0a1027118701",
@@ -29133,7 +29876,7 @@
           "sources": {
             "src/game/actabs.h": "050b9082de0ebd22716f99869b284ee5bc8cf6c04623fd2f2417633041537187",
             "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
-            "src/game/player.h": "00e7f8a6fcceb8a86892cfd43c8a98de41030c8b03e412d2fdade690f3586804",
+            "src/game/player.h": "527bd6b54bf9cbc019dc9e09eced1613f69c3598c289953305d702c35bdc1ae0",
             "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
             "src/game/transprt.c": "1ff6c8d5de9a84c113af71913b4bbe563b3fc427d6e7c4548b759834c7d35a14",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23"
@@ -29265,7 +30008,7 @@
           "sources": {
             "src/game/actabs.h": "050b9082de0ebd22716f99869b284ee5bc8cf6c04623fd2f2417633041537187",
             "src/game/actors.h": "860ea96cbf2680feb147e6cc09f261c0ee3686f3eaaeb6c8a3f534a18d775204",
-            "src/game/player.h": "00e7f8a6fcceb8a86892cfd43c8a98de41030c8b03e412d2fdade690f3586804",
+            "src/game/player.h": "527bd6b54bf9cbc019dc9e09eced1613f69c3598c289953305d702c35bdc1ae0",
             "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
             "src/game/transprt.c": "1ff6c8d5de9a84c113af71913b4bbe563b3fc427d6e7c4548b759834c7d35a14",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23"

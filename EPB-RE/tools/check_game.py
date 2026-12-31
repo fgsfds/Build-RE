@@ -50,7 +50,8 @@ def link(cpu, rows, target, sections, objects, build, manifest):
     return symbols
 
 
-def scripted_game(target, objects, sections, rows, build, stubs, *, manifest=None, cdecl=()):
+def scripted_game(target, objects, sections, rows, build, stubs, *, manifest=None, cdecl=(),
+                  read_port=None):
     """Run real Watcom calls with checked external calls and synthetic game state."""
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE
     from unicorn.x86_const import (UC_X86_REG_EAX, UC_X86_REG_EDX, UC_X86_REG_EBX,
@@ -59,6 +60,10 @@ def scripted_game(target, objects, sections, rows, build, stubs, *, manifest=Non
 
     cpu = Uc(UC_ARCH_X86, UC_MODE_32)
     cpu.mem_map(0x10000, 0x600000)
+    if read_port is not None:
+        from unicorn import UC_HOOK_INSN
+        from unicorn.x86_const import UC_X86_INS_IN
+        cpu.hook_add(UC_HOOK_INSN, read_port, None, 1, 0, UC_X86_INS_IN)
     stack, end = 0x580000, 0x5f0000
     sym = link(cpu, rows, target, sections, objects, build, manifest)
     require(set(cdecl) <= stubs.keys(), 'Unknown stack-call stub')

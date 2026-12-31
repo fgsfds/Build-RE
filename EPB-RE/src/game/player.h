@@ -13,7 +13,9 @@ struct Player {
     long oposx, oposy, oposz;
     unsigned char before_posxv[8];
     long posxv, posyv, poszv;
-    unsigned char before_pals_time[28];
+    unsigned char before_truefz[4];
+    long truefz;
+    unsigned char before_pals_time[20];
     long pals_time;
     unsigned char before_team_slot[24];
     long team_slot;
