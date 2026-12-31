@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$Watcom,
-    [ValidateSet('all', 'game', 'engine', 'direct', 'archive', 'replay', 'native', 'walls', 'movement', 'editor', 'palette', 'frontend', 'menus', 'hmi', 'netlink', 'syncplay', 'slopes', 'gamecore', 'startup', 'pcm', 'defaults', 'updates', 'scripts', 'streams', 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload', 'paths', 'geometry', 'collide', 'render')]
+    [ValidateSet('all', 'game', 'engine', 'direct', 'archive', 'replay', 'native', 'walls', 'movement', 'editor', 'palette', 'frontend', 'menus', 'hmi', 'netlink', 'syncplay', 'slopes', 'gamecore', 'startup', 'pcm', 'defaults', 'updates', 'scripts', 'streams', 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload', 'missiles', 'paths', 'geometry', 'collide', 'render')]
     [string]$Target = 'all',
     [ValidateNotNullOrEmpty()][string]$Watcom100a,
     [ValidateNotNullOrEmpty()][string]$Watcom95,
@@ -47,7 +47,7 @@ if ($SosLibrary -and $Target -ne 'pcm') {
 if ($Target -in 'walls', 'collide', 'render', 'syncplay' -and [string]::IsNullOrWhiteSpace($Watcom100a)) {
     throw "The $Target target needs -Watcom100a with the DOS compiler kit."
 }
-if ($Target -notin 'walls', 'movement', 'editor', 'palette', 'frontend', 'menus', 'hmi', 'netlink', 'syncplay', 'slopes', 'geometry', 'gamecore', 'startup', 'collide', 'render', 'defaults', 'updates', 'scripts', 'streams', 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload', 'paths' -and $PSBoundParameters.ContainsKey('Watcom100a')) {
+if ($Target -notin 'walls', 'movement', 'editor', 'palette', 'frontend', 'menus', 'hmi', 'netlink', 'syncplay', 'slopes', 'geometry', 'gamecore', 'startup', 'collide', 'render', 'defaults', 'updates', 'scripts', 'streams', 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload', 'missiles', 'paths' -and $PSBoundParameters.ContainsKey('Watcom100a')) {
     throw "The $Target target does not accept -Watcom100a."
 }
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
@@ -76,12 +76,12 @@ $external = @{
     'binw/wlink.lnk' = '41698b441c9d5fed7f985077d95a919751b5a6fd640981335b3a6cbd22d46286'
     'binw/wlsystem.lnk' = '98c3b63e490e53a3518da65fd5611d96ed731edec2ee27854f6bf20cd756b0e2'
 }
-$legacyLink = $Target -in 'palette', 'frontend', 'menus', 'hmi', 'netlink', 'syncplay', 'slopes', 'geometry', 'collide', 'render', 'startup', 'defaults', 'updates', 'scripts', 'streams', 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload', 'paths' -and $Watcom100a
+$legacyLink = $Target -in 'palette', 'frontend', 'menus', 'hmi', 'netlink', 'syncplay', 'slopes', 'geometry', 'collide', 'render', 'startup', 'defaults', 'updates', 'scripts', 'streams', 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload', 'missiles', 'paths' -and $Watcom100a
 foreach ($path in $external.Keys) {
     if ($Target -eq 'menus' -and $path -eq 'lib386/math387r.lib') { continue }
-    if ($Target -in 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload' -and $path -like '*.lib') { continue }
+    if ($Target -in 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload', 'missiles' -and $path -like '*.lib') { continue }
     if (($archiveOnly -or $legacyLink) -and $path -notin 'binw/wmake.exe', 'binw/wlib.exe' -and
-        !(($graphicsTail -or $Target -in 'slopes', 'geometry', 'collide', 'render', 'updates', 'hmi', 'streams', 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload', 'menus', 'startup') -and $path -eq 'binw/wasm.exe')) { continue }
+        !(($graphicsTail -or $Target -in 'slopes', 'geometry', 'collide', 'render', 'updates', 'hmi', 'streams', 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload', 'missiles', 'menus', 'startup') -and $path -eq 'binw/wasm.exe')) { continue }
     Copy-PinnedInput (Join-Path $Watcom $path) $path $external[$path]
 }
 
@@ -97,7 +97,7 @@ foreach ($line in Get-Content -LiteralPath (Join-Path $root 'tools/inputs.sha256
 # The routes, six HMI modules and projectile hit test match with WCC386
 # 10.5. Keep compilation fixed to isolate the linker and runtime. The
 # 10.0a control widens the hit tag and moves the second public by 11 bytes.
-$fixedCompiler = $Target -in 'paths', 'hmi', 'scripts', 'streams', 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload'
+$fixedCompiler = $Target -in 'paths', 'hmi', 'scripts', 'streams', 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload', 'missiles'
 if ($Watcom100a -and !$fixedCompiler) {
     $pins = Get-Content -LiteralPath (Join-Path $root 'tools/data/watcom100a-compiler.json') -Raw |
         ConvertFrom-Json
@@ -129,12 +129,12 @@ if ($legacyLink) {
         'lib386/math387r.lib' = '0317ecaae6a4f993f991885466a15277c966c0b7e2be64ff9b0fc9812617a889'
     }
     foreach ($path in $legacy.Keys) {
-        if ($Target -in 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload' -and $path -like '*.lib') { continue }
+        if ($Target -in 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload', 'missiles' -and $path -like '*.lib') { continue }
         if ($Target -eq 'menus' -and $path -in 'lib386/dos/emu387.lib', 'lib386/math387r.lib') { continue }
         $dest = $path -replace '^bin/', 'binw/'
         Copy-PinnedInput (Join-Path $Watcom100a $path) $dest $legacy[$path]
     }
-} elseif (!$archiveOnly -and $Target -notin 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload') {
+} elseif (!$archiveOnly -and $Target -notin 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload', 'missiles') {
     foreach ($path in 'lib386/dos/clib3r.lib', 'lib386/dos/emu387.lib') {
         if ($Target -eq 'menus' -and $path -eq 'lib386/dos/emu387.lib') { continue }
         Copy-PinnedInput (Join-Path $inputs "watcom/$path") $path $bundled["watcom/$path"]
@@ -609,6 +609,39 @@ if ($Target -in 'slopes', 'geometry') {
         }
     } else {
         $sources['experiments/conventional/slopes.rsp'] = 'slopes.rsp'
+    }
+}
+if ($Target -eq 'missiles') {
+    $orderedUnits = 'startseq', 'seqmove', 'playproj', 'ppstore', 'pporig', 'pptrace',
+                    'ppsector', 'ppaim', 'encexit', 'enclatch', 'actreset', 'encspawn',
+                    'encbyte', 'pathtarg', 'ptrace', 'preload', 'pcache', 'ptidx',
+                    'movphys', 'mpkick', 'mpfall', 'mpwall', 'mploop', 'mpfloor',
+                    'heldspr', 'heldproj', 'helddx', 'actshot', 'apaim', 'apfloor',
+                    'apcall', 'shotcall', 'sm00', 'sm01', 'sm02', 'sm03',
+                    'sm04', 'sm05', 'sm06', 'sm07', 'sm08', 'strstart'
+    $sources = @{
+        'src/fate/start_sequence.c' = 'startseq.c'
+        'src/fate/seqctx.h' = 'seqctx.h'
+        'src/engine/bsprite.h' = 'bsprite.h'
+        'src/engine/bgeom.h' = 'bgeom.h'
+        'src/fate/objseq.h' = 'objseq.h'
+        'src/fate/player_projectile.c' = 'playproj.c'
+        'src/fate/copybuf.h' = 'copybuf.h'
+        'src/fate/encounter_exit.c' = 'encexit.c'
+        'src/fate/encstate.h' = 'encstate.h'
+        'src/fate/trigger.h' = 'trigger.h'
+        'src/fate/encounter_actor_reset.c' = 'actreset.c'
+        'src/fate/encounter_spawn.c' = 'encspawn.c'
+        'src/fate/encounter_byte.c' = 'encbyte.c'
+        'src/fate/sprite_path_target.c' = 'pathtarg.c'
+        'src/fate/path_target_waypoint_index.c' = 'ptidx.c'
+        'src/fate/moving_sprite_physics.c' = 'movphys.c'
+        'src/fate/mouse_held_sprite.c' = 'heldspr.c'
+        'src/fate/actor_projectile.c' = 'actshot.c'
+        'experiments/conventional/shotcall.asm' = 'shotcall.asm'
+        'experiments/conventional/shotdata.asm' = 'shotdata.asm'
+        'experiments/conventional/strstart.asm' = 'strstart.asm'
+        'experiments/conventional/missiles.rsp' = 'missiles.rsp'
     }
 }
 if ($Target -eq 'mapload') {
@@ -1407,7 +1440,7 @@ if (@($sources.Values | Sort-Object -Unique).Count -ne $sources.Count) {
 foreach ($source in $sources.Keys) {
     Copy-Item -LiteralPath (Join-Path $root $source) -Destination (Join-Path $stage $sources[$source])
 }
-$isolated = $archiveOnly -or $Target -in 'editor', 'palette', 'frontend', 'menus', 'hmi', 'netlink', 'syncplay', 'slopes', 'pcm', 'defaults', 'updates', 'scripts', 'streams', 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload', 'paths', 'geometry', 'collide', 'render', 'startup'
+$isolated = $archiveOnly -or $Target -in 'editor', 'palette', 'frontend', 'menus', 'hmi', 'netlink', 'syncplay', 'slopes', 'pcm', 'defaults', 'updates', 'scripts', 'streams', 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload', 'missiles', 'paths', 'geometry', 'collide', 'render', 'startup'
 foreach ($item in 'makefile', 'common.rsp', 'direct.rsp', 'archive.rsp', 'replay.rsp', 'engine.lst',
                   'host.c', 'state.c', 'returns.asm') {
     if ($isolated -and $item -ne 'makefile') { continue }
@@ -1425,13 +1458,13 @@ if ($Target -eq 'render') {
 # The DOS build selects short include names. The alternate long forms in
 # those same sources must map to the very same staged files.
 $aliases = @{}
-if ($Target -in 'palette', 'frontend', 'menus', 'hmi', 'netlink', 'syncplay', 'gamecore', 'startup', 'editor', 'render', 'scripts', 'streams', 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload') {
+if ($Target -in 'palette', 'frontend', 'menus', 'hmi', 'netlink', 'syncplay', 'gamecore', 'startup', 'editor', 'render', 'scripts', 'streams', 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload', 'missiles') {
     foreach ($path in $sources.Keys) {
         $aliases.Add([IO.Path]::GetFileName($path), $sources[$path])
     }
 }
 $includes = @{}
-if ($graphicsTail -or $Target -in 'hmi', 'streams', 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload', 'menus', 'startup') {
+if ($graphicsTail -or $Target -in 'hmi', 'streams', 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload', 'missiles', 'menus', 'startup') {
     $assemblyFiles = Get-ChildItem -LiteralPath $stage -File | Where-Object { $_.Extension -in '.asm', '.inc' }
     foreach ($file in $assemblyFiles) {
         $file.LastWriteTime = $sourceTime
@@ -1487,7 +1520,7 @@ if ($isolated) {
         foreach ($object in 'palfade', 'vgapal', 'presinp', 'mouse', 'palhost') {
             Assert-UnitInputs $object (Get-UnitInputs "$object.c")
         }
-    } elseif ($Target -in 'scripts', 'streams', 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload') {
+    } elseif ($Target -in 'scripts', 'streams', 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload', 'missiles') {
         foreach ($object in $orderedUnits) {
             $source = if ($object -match '^ptrl[12][3-6]$') { 'patrol.c' }
                       elseif ($object -in 'act1turn', 'act1time', 'act1tile', 'act1strf') { 'act1m1.c' }
@@ -1496,6 +1529,14 @@ if ($isolated) {
                       elseif ($object -in 'act2aim', 'act2z') { 'act2m2.c' }
                       elseif ($object -in 'bsslots', 'bsdepth', 'bswalls', 'bscenter', 'bsmode', 'bsheight', 'bsangle') { 'boardset.c' }
                       elseif ($object -in 'destavg', 'destaxis', 'destcopy', 'desttags') { 'destload.c' }
+                      elseif ($object -in 'seqmove') { 'startseq.c' }
+                      elseif ($object -in 'ppstore', 'pporig', 'pptrace', 'ppsector', 'ppaim') { 'playproj.c' }
+                      elseif ($object -in 'enclatch') { 'encexit.c' }
+                      elseif ($object -in 'ptrace', 'preload', 'pcache') { 'pathtarg.c' }
+                      elseif ($object -in 'mpkick', 'mpfall', 'mpwall', 'mploop', 'mpfloor') { 'movphys.c' }
+                      elseif ($object -in 'heldproj', 'helddx') { 'heldspr.c' }
+                      elseif ($object -in 'apaim', 'apfloor', 'apcall') { 'actshot.c' }
+                      elseif ($object -in 'sm00', 'sm01', 'sm02', 'sm03', 'sm04', 'sm05', 'sm06', 'sm07', 'sm08') { 'shotdata.asm' }
                       elseif ($object -match '^bm(0[0-9]|10)$') { 'mapstate.asm' }
                       elseif ($object -eq 'puzact') { 'sectpuz.c' }
                       elseif ($object -eq 'actframe') { 'actsect.c' }
@@ -1684,6 +1725,7 @@ if ($Watcom95) {
     $makeTarget += ' CC95=bin95\wcc386'
 }
 if ($Target -eq 'startup') { $makeTarget += ' RTPROC=1' }
+if ($Target -eq 'missiles') { $makeTarget += ' SHOTLINK=1' }
 if ($Target -eq 'mapload') { $makeTarget += ' MAPLINK=1' }
 if ($Target -eq 'actors') { $makeTarget += ' ACTLINK=1' }
 if ($Target -eq 'sectors') { $makeTarget += ' DOORLINK=1' }
@@ -1806,7 +1848,7 @@ $required = switch ($Target) {
     'editor'  { 'editor.exe', 'editor.map', 'editor.lib', 'edhost.obj', 'editunit.obj' }
     'native'  { 'native.lib', 'engunit.obj' }
     'walls'   { 'walls.lib', 'wallunit.obj' }
-    { $_ -in 'scripts', 'streams', 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload' } {
+    { $_ -in 'scripts', 'streams', 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload', 'missiles' } {
         "$Target.exe", "$Target.map"
         if ($Target -eq 'players') { 'motion.exe', 'motion.map' }
         foreach ($unit in $orderedUnits) { "$unit.obj" }

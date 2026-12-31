@@ -13,6 +13,101 @@ GAME = interp.obj intdraw.obj
 BUILD = ksqrt.obj krand.obj slphgt.obj
 SUPPORT = host.obj state.obj returns.obj
 
+!ifdef SHOTLINK
+# Sprite physics, path selection, projectiles, encounters and sequences.
+missiles : missiles.exe .SYMBOLIC
+startseq.obj : startseq.c seqctx.h bsprite.h bgeom.h objseq.h
+    $(CC) startseq.c $(CFLAGS) /nm=startseq /fo=$@
+seqmove.obj : startseq.c seqctx.h bsprite.h bgeom.h objseq.h
+    $(CC) startseq.c /3r /s /ot /bt=dos /dSEQUENCE_MOVE_LAYOUT=1 /nm=seqmove /fo=$@
+playproj.obj : playproj.c copybuf.h
+    $(CC) playproj.c $(CFLAGS) /nm=playproj /fo=$@
+ppstore.obj : playproj.c copybuf.h
+    $(CC) playproj.c $(CFLAGS) /dPLAYER_SHOT_STORE=1 /nm=ppstore /fo=$@
+pporig.obj : playproj.c copybuf.h
+    $(CC) playproj.c $(CFLAGS) /dPLAYER_SHOT_ORIGIN=1 /nm=pporig /fo=$@
+pptrace.obj : playproj.c copybuf.h
+    $(CC) playproj.c $(CFLAGS) /dPLAYER_SHOT_TRACE=1 /nm=pptrace /fo=$@
+ppsector.obj : playproj.c copybuf.h
+    $(CC) playproj.c $(CFLAGS) /dPLAYER_SHOT_SECTOR=1 /nm=ppsector /fo=$@
+ppaim.obj : playproj.c copybuf.h
+    $(CC) playproj.c $(CFLAGS) /dPLAYER_SHOT_AIM=1 /nm=ppaim /fo=$@
+encexit.obj : encexit.c encstate.h bgeom.h bsprite.h trigger.h
+    $(CC) encexit.c $(CFLAGS) /nm=encexit /fo=$@
+enclatch.obj : encexit.c encstate.h bgeom.h bsprite.h trigger.h
+    $(CC) encexit.c $(CFLAGS) /dENCOUNTER_LATCH_CONTEXT=1 /nm=enclatch /fo=$@
+actreset.obj : actreset.c
+    $(CC) actreset.c $(CFLAGS) /nm=actreset /fo=$@
+encspawn.obj : encspawn.c encstate.h bgeom.h bsprite.h trigger.h
+    $(CC) encspawn.c $(CFLAGS) /nm=encspawn /fo=$@
+encbyte.obj : encbyte.c
+    $(CC) encbyte.c $(CFLAGS) /nm=encbyte /fo=$@
+pathtarg.obj : pathtarg.c
+    $(CC) pathtarg.c $(CFLAGS) /nm=pathtarg /fo=$@
+ptrace.obj : pathtarg.c
+    $(CC) pathtarg.c $(CFLAGS) /dPATH_TRACE=1 /nm=ptrace /fo=$@
+preload.obj : pathtarg.c
+    $(CC) pathtarg.c $(CFLAGS) /dPATH_TRACE=2 /nm=preload /fo=$@
+pcache.obj : pathtarg.c
+    $(CC) pathtarg.c $(CFLAGS) /dPATH_CACHE /nm=pcache /fo=$@
+ptidx.obj : ptidx.c
+    $(CC) ptidx.c $(CFLAGS) /nm=ptidx /fo=$@
+movphys.obj : movphys.c
+    $(CC) movphys.c $(CFLAGS) /nm=movphys /fo=$@
+mpkick.obj : movphys.c
+    $(CC) movphys.c $(CFLAGS) /dMOTION_KICK /nm=mpkick /fo=$@
+mpfall.obj : movphys.c
+    $(CC) movphys.c $(CFLAGS) /dMOTION_FALL /nm=mpfall /fo=$@
+mpwall.obj : movphys.c
+    $(CC) movphys.c $(CFLAGS) /dMOTION_WALL /nm=mpwall /fo=$@
+mploop.obj : movphys.c
+    $(CC) movphys.c $(CFLAGS) /dMOTION_LOOP /nm=mploop /fo=$@
+mpfloor.obj : movphys.c
+    $(CC) movphys.c $(CFLAGS) /dMOTION_FLOOR /nm=mpfloor /fo=$@
+heldspr.obj : heldspr.c
+    $(CC) heldspr.c $(CFLAGS) /nm=heldspr /fo=$@
+heldproj.obj : heldspr.c
+    $(CC) heldspr.c $(CFLAGS) /dHELD_PROJECT /nm=heldproj /fo=$@
+helddx.obj : heldspr.c
+    $(CC) heldspr.c $(CFLAGS) /dHELD_DELTA /nm=helddx /fo=$@
+actshot.obj : actshot.c copybuf.h
+    $(CC) actshot.c $(CFLAGS) /nm=actshot /fo=$@
+apaim.obj : actshot.c copybuf.h
+    $(CC) actshot.c $(CFLAGS) /dACTOR_AIM /nm=apaim /fo=$@
+apfloor.obj : actshot.c copybuf.h
+    $(CC) actshot.c $(CFLAGS) /dACTOR_ORIGIN /nm=apfloor /fo=$@
+apcall.obj : actshot.c copybuf.h
+    $(CC) actshot.c $(CFLAGS) /dACTOR_CALLS /nm=apcall /fo=$@
+shotcall.obj : shotcall.asm
+strstart.obj : strstart.asm
+sm00.obj : shotdata.asm
+    $(AS) -3r -dSM00 -fo=$@ shotdata.asm
+sm01.obj : shotdata.asm
+    $(AS) -3r -dSM01 -fo=$@ shotdata.asm
+sm02.obj : shotdata.asm
+    $(AS) -3r -dSM02 -fo=$@ shotdata.asm
+sm03.obj : shotdata.asm
+    $(AS) -3r -dSM03 -fo=$@ shotdata.asm
+sm04.obj : shotdata.asm
+    $(AS) -3r -dSM04 -fo=$@ shotdata.asm
+sm05.obj : shotdata.asm
+    $(AS) -3r -dSM05 -fo=$@ shotdata.asm
+sm06.obj : shotdata.asm
+    $(AS) -3r -dSM06 -fo=$@ shotdata.asm
+sm07.obj : shotdata.asm
+    $(AS) -3r -dSM07 -fo=$@ shotdata.asm
+sm08.obj : shotdata.asm
+    $(AS) -3r -dSM08 -fo=$@ shotdata.asm
+
+missiles.exe : startseq.obj seqmove.obj playproj.obj ppstore.obj pporig.obj pptrace.obj &
+              ppsector.obj ppaim.obj encexit.obj enclatch.obj actreset.obj encspawn.obj &
+              encbyte.obj pathtarg.obj ptrace.obj preload.obj pcache.obj ptidx.obj &
+              movphys.obj mpkick.obj mpfall.obj mpwall.obj mploop.obj mpfloor.obj &
+              heldspr.obj heldproj.obj helddx.obj actshot.obj apaim.obj apfloor.obj &
+              apcall.obj shotcall.obj sm00.obj sm01.obj sm02.obj sm03.obj &
+              sm04.obj sm05.obj sm06.obj sm07.obj sm08.obj strstart.obj missiles.rsp
+    $(LD) @missiles.rsp
+!else
 !ifdef MAPLINK
 # Initial and destination loaders share map state, pan and interpolation.
 mapload : mapload.exe .SYMBOLIC
@@ -1437,6 +1532,8 @@ engunit.obj : engunit.c bgeom.h dmul14.h scale4.h bufbyte.h vgaport.h &
 
 native.lib : engunit.obj
     $(AR) native.lib /n /b +engunit.obj
+
+!endif
 
 !endif
 

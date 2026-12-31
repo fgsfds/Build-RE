@@ -122,7 +122,7 @@ def expected_behavior(case):
     return target, cache, traces
 
 
-def exercise(body, case, entry=ENTRY):
+def exercise(body, case, entry=ENTRY, *, services=None):
     m = Machine(replace(CONTRACT, entry=entry), body, [Region('DS', DS, DATA_SIZE)])
     m.write(DS, INITIAL)
     def put(address, fmt, value):
@@ -171,12 +171,13 @@ def exercise(body, case, entry=ENTRY):
         return dict(CLOBBERS, eax=0xa1b2c3d4)
     def error(machine):
         raise AssertionError(f"unexpected report_error({machine.register('eax'):#x})")
-    m.stub(A['absolute_int'], absolute)
-    m.stub(A['integer_square_root'], root)
-    m.add_code(A['cansee'], b'\xc2\x10\x00')
-    m.stubs[A['cansee']] = cansee
-    m.stub(A['move_sprite_toward_target'], move)
-    m.stub(A['report_error'], error)
+    callbacks = A if services is None else services
+    m.stub(callbacks['absolute_int'], absolute)
+    m.stub(callbacks['integer_square_root'], root)
+    m.add_code(callbacks['cansee'], b'\xc2\x10\x00')
+    m.stubs[callbacks['cansee']] = cansee
+    m.stub(callbacks['move_sprite_toward_target'], move)
+    m.stub(callbacks['report_error'], error)
     shortarg = lambda value: (value & 0xffff) | (0x5a5a0000 if case['high_bits'] else 0)
     registers = dict(eax=shortarg(case['sprite']), edx=case['destination'][0],
         ebx=case['destination'][1], ecx=shortarg(case['destination_sector']),

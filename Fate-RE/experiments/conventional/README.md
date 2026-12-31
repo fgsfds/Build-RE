@@ -1397,6 +1397,59 @@ service calls and resulting state with the original under the same
 synthetic inputs. The two helpers execute. The other nine services are
 intercepted, including the sector query and sound calls.
 
+## Sprite motion, sequences and projectiles
+
+The `missiles` trial links 31 complete Watcom objects against [shared
+sprite state](shotdata.asm) with the [library search disabled](missiles.rsp).
+The [checker](check_missiles.py) matches 283 instruction ranges to the
+demo. This counts each original byte once. The original projectile table
+and encounter constants sit before their functions and receive no
+instruction credit.
+
+| Routine | Ranges | CODE bytes | LE sites | Execution checks per linker |
+| --- | ---: | ---: | ---: | ---: |
+| Held sprite | 4 | 1,159 | 97 | 54 |
+| Sequence startup | 3 | 1,017 | 50 | 60 |
+| Player projectile | 56 | 1,347 | 40 | 174 |
+| Actor projectile | 52 | 1,817 | 56 | 112 |
+| Moving sprite physics | 73 | 1,343 | 80 | 132 |
+| Waypoint selection and indexing | 74 | 834 | 13 | 176 |
+| Encounter triggers and exit scan | 21 | 1,263 | 64 | 432 |
+| Total | 283 | 8,780 | 400 | 1,140 |
+
+The linked image contains 405 relative calls and 1,603 distinct LE
+operands. The word at `0x4ffe` spans two pages. Both records must
+appear in the correct page lists. Local CODE operands resolve the
+six-way switch, the switch reference and both encounter tables.
+The comparison checks branch targets before accounting for two
+changed jump distances in the latch. The compiler moved the blocks
+without changing which paths the jumps select.
+
+The [execution checks](shot_cases.py) rebase entire compiler outputs
+and keep their linked relative calls. They use the original data offsets.
+They check every instruction of all ten projectile contexts and all six
+physics contexts. The encounter tests compare three complete procedures
+with the demo across 144 combinations of trigger state, actor kind, tile,
+proximity and sector index. Those cases skip the spawn phase. Sequence
+startup uses its own address range to keep the longer compiler output
+clear of the advancement routine. The two layouts exercise 30 cases each.
+
+External services have [distinct addresses](shotcall.asm). The fixtures
+model the surrounding engine, including the sequence call from the player
+and physics paths. The sequence tests execute the starter separately.
+The executable exits directly when run outside the fixture. Use the
+exact build for `--controls` to check all compiler contexts and supply
+the advancement, sprite append and sequence definition objects.
+
+```powershell
+$a = .\experiments\conventional\build.ps1 -Watcom $watcom -Target missiles
+$b = .\experiments\conventional\build.ps1 -Watcom $watcom -Target missiles
+python experiments/conventional/check_missiles.py $a $rekit --repeat $b --reference work/reference.exe --controls work/exact
+$c = .\experiments\conventional\build.ps1 -Watcom $watcom -Target missiles -Watcom100a $kit
+$d = .\experiments\conventional\build.ps1 -Watcom $watcom -Target missiles -Watcom100a $kit
+python experiments/conventional/check_missiles.py $c $rekit --repeat $d --reference work/reference.exe --controls work/exact
+```
+
 ## Board loading
 
 The `mapload` trial links both loaders to the same [pan registration](../../src/fate/pan_sector_registration.c)

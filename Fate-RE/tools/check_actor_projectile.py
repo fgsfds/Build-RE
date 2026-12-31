@@ -79,7 +79,7 @@ def velocity(delta, speed, length):
     return signed(-value if n < 0 else value, 16)
 
 
-def scenario(memory, code, case, visited):
+def scenario(memory, code, case, visited, *, link=None):
     cpu = Uc(UC_ARCH_X86, UC_MODE_32)
     cpu.mem_map(0, 0x400000)
     cpu.mem_write(ENTRY - PREFIX, code)
@@ -157,6 +157,8 @@ def scenario(memory, code, case, visited):
         cpu.reg_write(r, v & 0xffffffff)
     cpu.reg_write(SP, STACK)
     cpu.reg_write(FPCW, 0x37f)
+    if link is not None:
+        link.install(cpu)
     cpu.emu_start(ENTRY, STOP, count=600)
     assert (cpu.reg_read(IP), cpu.reg_read(SP)) == (STOP, STACK + 12)
     assert cpu.mem_read(STACK, 44) == frame + b'\x3c' * 32

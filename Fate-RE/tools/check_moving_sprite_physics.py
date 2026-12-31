@@ -169,7 +169,7 @@ def oracle(case):
     return count, order, sprites, events, calls
 
 
-def exercise(mapped, body, case, check_owner=False, visited=None):
+def exercise(mapped, body, case, check_owner=False, visited=None, *, link=None):
     order, sprites = create_state(case)
     cpu = Uc(UC_ARCH_X86, UC_MODE_32)
     cpu.mem_map(0, 0x400000)
@@ -299,6 +299,8 @@ def exercise(mapped, body, case, check_owner=False, visited=None):
     guard = b'\xa5' * 32
     cpu.mem_write(STACK, pack('<I', STOP) + guard)
     cpu.reg_write(SP, STACK)
+    if link is not None:
+        link.install(cpu)
     cpu.emu_start(ENTRY, STOP, count=5000)
     assert cpu.reg_read(IP) == STOP and cpu.reg_read(SP) == STACK + 4
     assert tuple(cpu.reg_read(reg) for reg in SAVED) == SENTINELS
@@ -482,18 +484,8 @@ def replay_kick(original, placed):
             assert bytes(cpu.mem_read(STACK-64,128))==frame and bytes(cpu.mem_read(page,4096))==guard
     print('PASS: 320 kick cases per stream with signed samples, exact read width, SAR flags and guards.')
 
-def main(exe,build):
-    if not __debug__:raise RuntimeError('Assertions must remain enabled')
-    reference=exe.read_bytes();assert sha256(reference).hexdigest()==TARGET_SHA256
-    original=reference[ENTRY+BIAS:ENTRY+BIAS+SIZE]
-    assert sha256(original).hexdigest()=='e365731a3c062930b3a6490acd6ff37dc83bc2fd68e222b35fe6b4fa55637a40'
-    mapped = image(reference)
-    placed, objects, blobs = check_runs(reference, mapped, build, physics, (330, 80, 11))
-    reject_corruption(physics, blobs, (b'_sintable', b'_sintablf'), (b'clipmove_', b'clipmode_'))
-    # The original clipmove/getzrange shared RET consumes six stack arguments.
-    assert reference[0x52c85+BIAS:0x52c88+BIAS]==bytes.fromhex('c21800')
-    candidates = {'original': mapped[ENTRY:ENTRY + SIZE], 'placed': placed[ENTRY:ENTRY + SIZE], **objects}
-    cases = (
+def physics_cases():
+    return (
         Case('empty', entries=()),
         Case('upward+sector', motion=Motion(sector=4)),
         Case('upward+invalid-sector', motion=Motion(sector=-1)),
@@ -533,6 +525,20 @@ def main(exe,build):
              motion=Motion(hit=0x7fff)),
         Case('live-count-traversal', entries=((5, {'x': 12}), (6, {'x': 99}), (10, {'x': -859}))),
     )
+
+
+def main(exe,build):
+    if not __debug__:raise RuntimeError('Assertions must remain enabled')
+    reference=exe.read_bytes();assert sha256(reference).hexdigest()==TARGET_SHA256
+    original=reference[ENTRY+BIAS:ENTRY+BIAS+SIZE]
+    assert sha256(original).hexdigest()=='e365731a3c062930b3a6490acd6ff37dc83bc2fd68e222b35fe6b4fa55637a40'
+    mapped = image(reference)
+    placed, objects, blobs = check_runs(reference, mapped, build, physics, (330, 80, 11))
+    reject_corruption(physics, blobs, (b'_sintable', b'_sintablf'), (b'clipmove_', b'clipmode_'))
+    # The original clipmove/getzrange shared RET consumes six stack arguments.
+    assert reference[0x52c85+BIAS:0x52c88+BIAS]==bytes.fromhex('c21800')
+    candidates = {'original': mapped[ENTRY:ENTRY + SIZE], 'placed': placed[ENTRY:ENTRY + SIZE], **objects}
+    cases = physics_cases()
     for label, code in candidates.items():
         visited = set()
         for case in cases:

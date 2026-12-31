@@ -62,6 +62,8 @@ LINKED = (
     ('Sector activation and level puzzle', 3079 + 474 + 458, 141 + 31 + 28),
     ('Actor movement and targeting', 2241 + 2550 + 1515 + 1718, 132 + 156 + 83 + 89),
     ('Initial and destination board loaders', 3259 + 3204, 259 + 243),
+    ('Sprite motion, sequences and projectiles', 1159 + 1017 + 1347 + 1817 + 1343 + 834 + 1263,
+     97 + 50 + 40 + 56 + 80 + 13 + 64),
 )
 ARCHIVED = ()
 
@@ -177,6 +179,9 @@ def trial_details(total):
         'The board loader trial adds 6,463 bytes and 502 sites across the',
         'initial map and destination paths. Both loaders link the real pan',
         'registration and interpolation routines. The tests supply map data.',
+        'The sprite trial covers 8,780 bytes and 400 sites. The tests check',
+        'the projectile switch, path choices, encounter triggers and moving',
+        'sprites using complete compiler outputs and modeled engine calls.',
         'The startup link builds 86 of 87 runtime members from source. Adding',
         'WCC386 9.5b for `strcat` builds all 87 and lets WLINK disable default',
         'libraries. Both versions reproduce the 10.0a control. The file and',

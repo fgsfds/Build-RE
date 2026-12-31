@@ -1,0 +1,12 @@
+system dos4g
+name missiles.exe
+option verbose
+option map=missiles.map
+option nodefaultlibs
+file startseq.obj,seqmove.obj,playproj.obj,ppstore.obj,pporig.obj,pptrace.obj
+file ppsector.obj,ppaim.obj,encexit.obj,enclatch.obj,actreset.obj,encspawn.obj
+file encbyte.obj,pathtarg.obj,ptrace.obj,preload.obj,pcache.obj,ptidx.obj
+file movphys.obj,mpkick.obj,mpfall.obj,mpwall.obj,mploop.obj,mpfloor.obj
+file heldspr.obj,heldproj.obj,helddx.obj,actshot.obj,apaim.obj,apfloor.obj
+file apcall.obj,shotcall.obj,sm00.obj,sm01.obj,sm02.obj,sm03.obj
+file sm04.obj,sm05.obj,sm06.obj,sm07.obj,sm08.obj,strstart.obj

@@ -69,7 +69,7 @@ def signed(value, bits=32):
     return (value + sign) % (2 * sign) - sign
 
 
-def scenario(code, case, visited, join=None):
+def scenario(code, case, visited, join=None, *, link=None):
     cpu = Uc(UC_ARCH_X86, UC_MODE_32)
     cpu.mem_map(0, 0x400000)
     cpu.mem_write(ENTRY, code)
@@ -164,6 +164,8 @@ def scenario(code, case, visited, join=None):
     cpu.reg_write(SP, STACK)
     # For out-of-contract selectors, trace the dispatch only. The original
     # falls through to the common path with no initialized sprite index.
+    if link is not None:
+        link.install(cpu)
     cpu.emu_start(ENTRY, STOP if join is None else join, count=500)
     if join is None:
         assert (cpu.reg_read(IP), cpu.reg_read(SP)) == (STOP, STACK + 4)

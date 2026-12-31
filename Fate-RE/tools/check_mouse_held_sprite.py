@@ -184,7 +184,7 @@ def oracle(case):
     return g, s, trace
 
 
-def replay(mem, code, sites, case, joins=None):
+def replay(mem, code, sites, case, joins=None, *, link=None):
     g, s = setup(case)
     u = Uc(UC_ARCH_X86, UC_MODE_32)
     u.mem_map(0, len(mem))
@@ -300,7 +300,8 @@ def replay(mem, code, sites, case, joins=None):
         if name == 'spawn_sprite_at_position':
             u.reg_write(UC_X86_REG_EAX, 0xc33f0000 + case.get('spawn_slot', 5))
         ret=read(esp,'I')
-        assert bytes(u.mem_read(ret-5,5))==b'\xe8'+pack('<i',addr-ret)
+        target = link.targets[addr] if link is not None else addr
+        assert bytes(u.mem_read(ret-5, 5)) == b'\xe8' + pack('<i', target-ret)
 
     for address,name in TARGETS.items():
         cleanup=12 if name=='set_sprite_motion' else 24 if name=='get_z_range' else 0
@@ -309,6 +310,8 @@ def replay(mem, code, sites, case, joins=None):
     u.mem_write(STACK-0x200,lower);u.mem_write(STACK+4,upper)
     u.hook_add(UC_HOOK_CODE, hook)
     u.hook_add(UC_HOOK_MEM_WRITE, guard)
+    if link is not None:
+        link.install(u)
     u.emu_start(ENTRY, STOP, count=500)
     assert u.reg_read(UC_X86_REG_EIP) == STOP and u.reg_read(UC_X86_REG_ESP) == STACK + 4
     assert tuple(u.reg_read(reg) for reg in REGS[1:]) == SENTINELS[1:]

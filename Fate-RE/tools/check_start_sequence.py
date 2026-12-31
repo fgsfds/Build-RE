@@ -94,7 +94,7 @@ def preset_effects(row):
     return calls, particles
 
 
-def fixtures(exe, blob, advance, append, descriptors, body=None, *, address=None):
+def fixtures(exe, blob, advance, append, descriptors, body=None, *, address=None, link=None):
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE
     from unicorn.x86_const import (UC_X86_REG_EAX as AX, UC_X86_REG_EBX as BX,
         UC_X86_REG_ECX as CX, UC_X86_REG_EDX as DX, UC_X86_REG_ESI as SI,
@@ -181,7 +181,8 @@ def fixtures(exe, blob, advance, append, descriptors, body=None, *, address=None
                     return
                 esp = machine.reg_read(SP)
                 ret = get('I', esp)
-                assert machine.mem_read(ret - 5, 5) == b'\xe8' + struct.pack('<i', addr - ret)
+                target = link.targets[addr] if source and link is not None else addr
+                assert machine.mem_read(ret - 5, 5) == b'\xe8' + struct.pack('<i', target - ret)
                 if addr == 0x602d0:
                     value = (random_index[0] * 7919 + 1234) & 32767; random_index[0] += 1
                     machine.reg_write(AX, value); calls.append(['random', value])
@@ -213,6 +214,8 @@ def fixtures(exe, blob, advance, append, descriptors, body=None, *, address=None
                     for reg in (AX, DX, BX, CX):
                         machine.reg_write(reg, 0x81828384)
             uc.hook_add(UC_HOOK_CODE, hook)
+            if source and link is not None:
+                link.install(uc)
             def run(entry):
                 for reg in (BX, CX, DX, SI, DI, BP): uc.reg_write(reg, 0x12345678)
                 uc.reg_write(AX, 44); uc.reg_write(SP, 0x3ff000); put('I', 0x3ff000, 0x3fff00)
