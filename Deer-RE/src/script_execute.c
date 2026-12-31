@@ -233,12 +233,12 @@ void hunt_sprite_sound(unsigned short,short);
 extern int turn_in_eax(int);
 #pragma aux turn_in_eax = parm nomemory [eax] value [eax] modify exact nomemory [];
 
-/* Opcode 51 uses EDX for the height test and ECX for the Y coordinate
- * of the single-player angle. These register constraints emit no code. */
-extern struct sprite_record *actor_in_ecx(struct sprite_record *);
-#pragma aux actor_in_ecx = parm nomemory [ecx] value [ecx] modify exact nomemory [];
+/* The actor height and the player's sprite index enter separate opcode
+ * 51 tests through EDX. Neither register constraint emits instructions. */
 extern struct sprite_record *actor_in_edx(struct sprite_record *);
 #pragma aux actor_in_edx = parm nomemory [edx] value [edx] modify exact nomemory [];
+extern int player_sprite_in_edx(int);
+#pragma aux player_sprite_in_edx = parm nomemory [edx] value [edx] modify exact nomemory [];
 
 char parse(void)
 {
@@ -1460,16 +1460,22 @@ char parse(void)
                        j = 1;
                 else if( (l&16384) && sprites[players[g_p].i].xrepeat > 8 && sprites[players[g_p].i].extra > 0 && players[g_p].timebeforeexit == 0 )
                        j = 1;
-                else if( (l&32768) && sprites[players[g_p].i].extra <= 0)
+                else if( (l&32768) && sprites[player_sprite_in_edx(players[g_p].i)].extra <= 0 )
                        j = 1;
                 else if( (l&65536L) )
                 {
                     if(g_sp->picnum == APLAYER && ud.multimode > 1)
-                        j = get_inc_angle(players[otherp].ang,getangle(players[g_p].posx-players[otherp].posx,players[g_p].posy-players[otherp].posy));
+                        j = get_inc_angle(players[otherp].ang,
+                            getangle(players[g_p].posx - players[otherp].posx,
+                                     players[g_p].posy - players[otherp].posy));
                     else
+                    {
+                        /* Keep the actor X load separate from the Y calculation. */
+                        const volatile long *x = &g_sp->x;
                         j = get_inc_angle(players[g_p].ang,
-                            getangle(g_sp->x - players[g_p].posx,
-                                     actor_in_ecx(g_sp)->y - players[g_p].posy));
+                            getangle(*x - players[g_p].posx,
+                                     g_sp->y - players[g_p].posy));
+                    }
 
                     if( j > -128 && j < 128 )
                         j = 1;

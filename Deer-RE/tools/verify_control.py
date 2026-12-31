@@ -18336,7 +18336,7 @@ C_FRAME_SLOT_PATCHES = {
 }
 
 
-C_ASM_GUARDS = {"move_actor": actor_layout.GUARDS}
+C_ASM_GUARDS = {name: layout.guards for name, layout in actor_layout.LAYOUTS.items()}
 
 C_CODE_PATCHES = {
     "setdacbits": (
@@ -20020,14 +20020,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("0f85081b0000"), bytes.fromhex("0f85071b0000")),
         (bytes.fromhex("0f859e1a0000"), bytes.fromhex("0f859d1a0000")),
         (bytes.fromhex("0f85301a0000"), bytes.fromhex("0f852f1a0000")),
-        (bytes.fromhex("743ca1feffffffc1f81069c0230600008b90f6020000"), bytes.fromhex("743d8b15feffffffc1fa1069d2230600008b92f6020000"), {3: 4, 18: 19}),
-        (bytes.fromhex("e9dc000000"), bytes.fromhex("e9db000000")),
-        (bytes.fromhex("0f84d0000000"), bytes.fromhex("0f84cf000000")),
-        (bytes.fromhex("8b0dfeffffffc1f91069c9230600008b1dfeffffffc1fb1069db230600008b91180200008bbb180200008b81140200008b8b1402000029fa29c8e8000000000fbfd0a1feffffffeb38"), bytes.fromhex("8b1dfeffffffc1fb1069db230600008b0dfeffffffc1f91069c9230600008b83180200008b911802000029d089c28b83140200002b8114020000e8000000000fbfd0a1feffffffeb37"), {2: 2, 17: 17, 32: 32, 38: 38, 44: 48, 50: 54, 59: 59, 67: 67}),
-        (bytes.fromhex("a10000000089c18b50048b008b8b180200008bb31402000029ca29f0"), bytes.fromhex("8b0d000000008b51048b018bb3180200008bbb1402000029f229f8"), {1: 2, 14: 13, 20: 19}),
-        (bytes.fromhex("8b75c883fe80"), bytes.fromhex("8b4dc883f980")),
-        (bytes.fromhex("81fe80000000"), bytes.fromhex("81f980000000")),
-        (bytes.fromhex("31c08945c8837dc8007418"), bytes.fromhex("31ff897dc8837dc8007418")),
         (bytes.fromhex("0f8556120000"), bytes.fromhex("0f8555120000")),
         (bytes.fromhex("0f85e8110000"), bytes.fromhex("0f85e7110000")),
         (bytes.fromhex("0f852e110000"), bytes.fromhex("0f852d110000")),
@@ -21154,8 +21146,8 @@ def parse_c_object(name, blob):
     groups = [] if packed or name in ANIMLIB_UNITS or name in C_ASM_GUARDS else None
     sections, publics = read_object(blob, track_data=name in C_DATA_UNITS or name in ANIMLIB_UNITS,
                                     groups=groups)
-    if name == "move_actor" and groups != actor_layout.GROUPS:
-        raise ValueError("Unexpected move_actor data groups")
+    if name in C_ASM_GUARDS and groups != actor_layout.GROUPS:
+        raise ValueError(f"Unexpected {name} data groups")
     if name in ANIMLIB_UNITS and groups != [("DGROUP", (2, 3, 4, 5)), ("FLAT", ())]:
         raise ValueError("Unexpected animation data groups")
     if packed:
@@ -21489,6 +21481,11 @@ def split_script_interpreter_context(code, omf_fixups, externals, sections, publ
     if (actual != expected or len(internal) != 185
             or internal[:179] != list(range(prefix, prefix + SCRIPT_DISPATCH.size, 4))):
         raise ValueError("Script interpreter context relocation set no longer matches")
+    # No case may jump into an alternative register sequence.
+    targets = SCRIPT_DISPATCH.unpack_from(body)
+    for start, before, after in C_ASM_GUARDS["script_execute"]:
+        if before != after or any(start <= t < start + before for t in targets):
+            raise ValueError("Script register guard changes a dispatch target")
     return bytes(body), adjusted
 
 
@@ -22261,11 +22258,10 @@ def linked_c_payload(name, address, fixups, compiled, *, nasm=INPUTS / "nasm/nas
         name, code, omf_fixups, sections, publics)
     covered = bytearray(len(code)) if name in GAME_GUARD_OVERLAPS else None
     code = apply_c_frame_slots(name, code, omf_fixups, covered=covered)
-    if name == "move_actor":
+    if name in C_ASM_GUARDS:
         code, omf_fixups = actor_layout.place(
-            code, omf_fixups, externals, actor_layout.assemble(nasm))
-    else:
-        code, omf_fixups = apply_c_code_patches(name, code, omf_fixups, covered=covered)
+            name, code, omf_fixups, externals, actor_layout.assemble(name, nasm))
+    code, omf_fixups = apply_c_code_patches(name, code, omf_fixups, covered=covered)
     if covered is not None:
         verify_guard_coverage(name, code, covered)
     if name == "read_setup":

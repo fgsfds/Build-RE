@@ -64,6 +64,15 @@ class ScriptInterpreterContextTests(unittest.TestCase):
                           for site in range(800, 848, 8)], [0, 580, 596, 640, 656, 700])
         self.assertEqual(fixes, [replace(fix, offset=fix.offset - 56) for fix in args[1][5:]])
 
+    def test_rejects_dispatch_into_script_register_guards(self):
+        for start, before, after in control.C_ASM_GUARDS["script_execute"]:
+            self.assertEqual(before, after)
+            for target in (start, start + before - 1):
+                args = self.fixture()
+                struct.pack_into('<I', args[0], len(PREFIX), len(PREFIX) + target)
+                with self.subTest(target=target), self.assertRaisesRegex(ValueError, "dispatch"):
+                    split_script_interpreter_context(*args)
+
     def test_rejects_changed_prefix_publics_and_size(self):
         for kind in ('bytes', 'public', 'size'):
             args = self.fixture()

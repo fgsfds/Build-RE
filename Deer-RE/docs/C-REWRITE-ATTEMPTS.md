@@ -287,9 +287,14 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   Volatile pointer aliases can disable conditional-helper inlining.
   `/oe=100` does not restore it. Explicit identity-checked copies recover CSE'd
   loads. Keep the sector in 90 at function scope. All four corner probes
-  share one address. Keep the space key volatile. In 51 compare the
-  actor's adjusted Z in EDX against the player's Z in that order, and
-  keep the actor's Y read in ECX. In 75 compare the script operand first for
+  share one address. Keep the space key volatile. Opcode 51 uses EDX
+  first for the actor height test and later for the player's sprite index.
+  Reading the actor's X through a volatile pointer preserves the two angle
+  calls and the jump to their common tail. The remaining
+  [register choices](../src/script_facing.asm) keep both signed
+  bounds exclusive and preserve all nine player operands. Try changing the
+  lifetime of the two player offsets without changing the angle arguments.
+  In 75 compare the script operand first for
   steroids, holoduke and first aid. Keep separate corrections on either
   side of the return before 23. In 115, declaring the wall indices before
   the tags leaves only `lotag` and `sectnum` exchanged. Keep both inside
