@@ -61,5 +61,6 @@ void InitScorp(void);
 int BuildScorp(short spr, long x, long y, long z, short sect, short angle, short channel);
 void InitRoachs(void);
 int BuildRoach(short type, short spr, long x, long y, long z, int sectorIndex, short angle);
+void GoRoach(short spr);
 
 #endif

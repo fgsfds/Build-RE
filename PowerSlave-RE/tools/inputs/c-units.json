@@ -1136,7 +1136,8 @@
         "InitQueens_",
         "GrabEgg_",
         "DestroyAllEggs_",
-        "SetHeadVel_"
+        "SetHeadVel_",
+        "SetQueenSpeed_"
       ],
       "symbol_map": {
         "_headVelShift": "_nVelShift"
@@ -1201,7 +1202,8 @@
       },
       "functions": [
         "InitRoachs_",
-        "BuildRoach_"
+        "BuildRoach_",
+        "GoRoach_"
       ],
       "per_release": true
     },
@@ -1278,7 +1280,8 @@
       },
       "functions": [
         "InitMummy_",
-        "BuildMummy_"
+        "BuildMummy_",
+        "CheckMummyRevive_"
       ],
       "per_release": true
     },
@@ -1339,7 +1342,9 @@
       },
       "functions": [
         "InitFishes_",
+        "BuildFishLimb_",
         "BuildBlood_",
+        "FuncFishLimb_",
         "BuildFish_",
         "DestroyFish_",
         "FishBitesEnemy_"

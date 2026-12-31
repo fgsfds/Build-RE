@@ -727,13 +727,15 @@ def _following_dispatch_start(tables, code, publics, start, end):
     if not 1 <= len(users) <= 2:
         return end
     first = min(users)
-    # jmp dword ptr cs:[index*4 + table], with no base and a real SIB index.
     if not end + 4 <= first <= limit - 4 or code_pointer(first) != table:
         return end
     if any(r["offset"] < first + 4 and r["offset"] + r["size"] > first - 4 for r in ranges):
         return end
-    if code[first - 4:first - 1] != b"\x2e\xff\x24" or code[first - 1] & 0xc7 != 0x85 \
-            or code[first - 1] == 0xa5:
+    # A scaled SIB index, or a separately scaled EDX with a checked spill.
+    scaled = (code[first - 4:first - 1] == b"\x2e\xff\x24"
+              and code[first - 1] & 0xc7 == 0x85 and code[first - 1] != 0xa5)
+    spilled = code[first - 3:first] == b"\x2e\xff\xa2" and len(users) == 1
+    if not scaled and not spilled:
         return end
 
     # A contiguous pointer run may contain two switches. A recognized
@@ -754,6 +756,28 @@ def _following_dispatch_start(tables, code, publics, start, end):
             # CMP DI,imm8 / JA / XOR EAX,EAX / MOV AX,DI / SHL EAX,2 / JMP CS:[EAX+disp32]
             lo, branch = site - 21, site - 17
             bound = unpack_from("<b", code, lo + 3)[0]
+        elif spilled:
+            # WCC saves EDX, checks DX, then reloads it zero-extended. It
+            # spills the scaled index while testing a separate frame flag.
+            lo = site - 48
+            if lo < lower:
+                return 0
+            ops = code[lo:site]
+            if (ops[:3] != b"\x89\x54\x24" or ops[4:7] != b"\x66\x83\xfa"
+                    or ops[14:20] != b"\x31\xd2\x66\x8b\x54\x24"
+                    or ops[21:27] != b"\xc1\xe2\x02\x89\x54\x24"
+                    or ops[28:31] != b"\x8b\x54\x24"
+                    or ops[32:40] != b"\x30\xf6\x80\xe2\x80\x89\x54\x24"
+                    or ops[41:44] != b"\x8b\x54\x24"):
+                return 0
+            # Both reloads must use their original slots. The frame flag
+            # must never overwrite the index used by JMP CS:[EDX+disp32].
+            slots = {ops[3], ops[27], ops[31], ops[40]}
+            if (ops[3] != ops[20] or ops[27] != ops[44] or len(slots) != 4
+                    or any(slot >= 128 or slot % 4 for slot in slots)):
+                return 0
+            branch = lo + 8
+            bound = unpack_from("<b", ops, 7)[0]
         else:
             return None
         if bound < 1 or code[branch:branch + 2] != b"\x0f\x87":

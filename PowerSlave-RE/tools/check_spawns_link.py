@@ -1,4 +1,4 @@
-"""Verify six enemy constructors in the retail and September DOS programs."""
+"""Verify six enemy constructors and roach movement in the retail and September DOS programs."""
 from functools import partial
 import json
 
@@ -16,7 +16,7 @@ ACTORS = {
     "rex": (50, 539, 43),
     "set": (10, 563, 45),
     "scorp": (5, 553, 45),
-    "roach": (100, 593, 45),
+    "roach": (100, 682, 51),
 }
 SOURCES = tuple(name + ".c" for name in ACTORS) + ("spawns.h", "actors.h", "build95.h")
 SEPTEMBER = {name: name + "_s" for name in ACTORS if name != "scorp"}

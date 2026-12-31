@@ -76,6 +76,16 @@ static void checkVelocity(void) {
     CHECK(sprite[1].zvel == -720 && sprite[1].ang == -1);
     CHECK(sprite[2].zvel == 130 && sprite[2].ang == 2048 + 1792);
 
+    /* Body speed uses its argument, independent of the two flight shifts. */
+    SetQueenSpeed(1, 0);
+    CHECK(sprite[1].xvel == -3 && sprite[1].yvel == 4);
+    SetQueenSpeed(2, 1);
+    CHECK(sprite[2].xvel == 48 && sprite[2].yvel == -36);
+    SetQueenSpeed(2, 2);
+    CHECK(sprite[2].xvel == 97 && sprite[2].yvel == -71);
+    CHECK(sprite[2].zvel == 130 && sprite[2].ang == 2048 + 1792);
+    CHECK(sprite[1].xvel == -3 && sprite[1].yvel == 4);
+
     /* A stopped queen head can retain the bounce counter past 100. */
     headVelShift = 101;
     SetHeadVel(2);
@@ -97,6 +107,6 @@ int main(void) {
     CHECK(nWaspCount == 0);
     checkEggs();
     checkVelocity();
-    puts("Wasp and queen flight and egg pool checks passed");
+    puts("Wasp and queen movement and egg pool checks passed");
     return 0;
 }

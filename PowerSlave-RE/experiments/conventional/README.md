@@ -19,18 +19,18 @@ the default for all three releases.
 | [Sequence renderer](frames.lnk), excluding angle routines | 1,770 | 112 |
 | [XMIDI driver](xmidi.lnk) | 6,589 | 50 |
 | [Miles tracing and sample service](ailtrace.lnk), excluding XMIDI | 22,262 | 1,230 |
-| [Enemy flight](flying.lnk) | 478 | 31 |
-| Shared subtotal | 75,116 | 3,120 |
+| [Enemy flight](flying.lnk) | 569 | 37 |
+| Shared subtotal | 75,207 | 3,126 |
 | [PowerSlave ports](engine.lnk) | 33 | 0 |
 | [Exhumed ports](engine_e.lnk) | 29 | 0 |
 | [Retail grenades](grenades.lnk) | 2,840 | 196 |
 | [September grenades](grensept.lnk) | 2,839 | 196 |
 | [Retail spiders, rat food and lava](creature.lnk) | 2,277 | 161 |
 | [September spiders, rat food and lava](crsept.lnk) | 2,271 | 161 |
-| [Retail enemy pools](spawns.lnk) | 3,422 | 271 |
-| [September enemy pools](spwnsept.lnk) | 3,420 | 271 |
-| [Retail enemy spawning](actors.lnk) | 1,319 | 100 |
-| [September enemy spawning](actsept.lnk) | 1,318 | 100 |
+| [Retail enemy pools](spawns.lnk) | 3,511 | 277 |
+| [September enemy pools](spwnsept.lnk) | 3,509 | 277 |
+| [Retail enemy spawning](actors.lnk) | 2,454 | 133 |
+| [September enemy spawning](actsept.lnk) | 2,452 | 133 |
 | [Retail bubbles](bubbles.lnk) | 1,278 | 81 |
 | [September bubbles](bubsept.lnk) | 1,277 | 81 |
 | [Retail events](events.lnk) | 4,586 | 283 |
@@ -57,9 +57,9 @@ the default for all three releases.
 | [September CD audio](cdsept.lnk) | 3,884 | 185 |
 | [Retail map](automap.lnk) | 2,133 | 71 |
 | [September map](mapsept.lnk) | 2,172 | 71 |
-| **US retail** | **125,219** | **5,474** |
-| **Exhumed retail** | **126,243** | **5,499** |
-| **September release** | **125,466** | **5,470** |
+| **US retail** | **126,534** | **5,519** |
+| **Exhumed retail** | **127,558** | **5,544** |
+| **September release** | **126,780** | **5,515** |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -550,9 +550,9 @@ the map, sequence results, random draws and engine callbacks.
 
 ### Enemy pools
 
-The [checker](../../tools/check_spawns_link.py) verifies six constructors
-and their initializers, including 42 calls and 271 native LE records per
-release. It checks the original pool extents, including the lion's run
+The [checker](../../tools/check_spawns_link.py) verifies six constructors,
+their initializers and `GoRoach`, including 42 calls and 277 native LE records
+per release. It checks the original pool extents, including the lion's run
 handles and the Rex, Set and scorpion channels. It also checks that each
 linked array fits inside the driver's BSS without overlapping another
 public symbol. The September roach constructor is two bytes shorter.
@@ -561,38 +561,45 @@ The [test](spawntst.c) fills every slot in all six pools. It alternates
 new and existing sprites, checks position and palette selection and
 verifies the order and arguments of both run-list registrations. It
 also checks the five Anubis drum actions, both roach modes, the three
-channel arrays and two failed allocations per pool. The driver supplies
-the map, sprites and engine callbacks.
+channel arrays and two failed allocations per pool. Wrapped angles and
+signed sine samples distinguish the two separate shifts in roach movement
+from a single rounded product.
 
 ### Enemy flight
 
 The [checker](../../tools/check_flying_link.py) matches two wasp and
-four queen routines against all three releases, including 31 native
+five queen routines against all three releases, including 37 native
 LE records and the call to `DestroyEgg`. It checks the original and
 linked egg pool boundaries and keeps the two speed variables separate.
 
 The [test](flytest.c) supplies a sparse sine table and a callback that
 records which eggs the queen removes. It checks wrapped angles, signed
 velocity scaling in both directions, 16-bit truncation and preservation
-of vertical velocity. A shift count of 101 checks the 386's five-bit
-count mask. The egg checks exhaust all ten slots, verify the empty pool
-result and check that a second cleanup skips every inactive egg.
+of vertical velocity. Three body speeds exercise `SetQueenSpeed` while
+the head and wasp controls retain their own values. A shift count of 101
+checks the 386's five-bit count mask. The egg checks exhaust all ten slots,
+verify the empty pool result and check that a second cleanup skips every
+inactive egg.
 
 ### Enemy spawning
 
-The [checker](../../tools/check_actors_link.py) verifies two mummy and
-five fish routines, 20 calls and 100 native LE records per release.
-It checks the original and linked pool boundaries for 150 mummies and
-128 fish. The September program narrows the sector argument on entry
-to `BuildFish`. Its `DestroyFish` passes the promoted run index and is
-one byte shorter than the retail version.
+The [checker](../../tools/check_actors_link.py) verifies three mummy and
+seven fish routines, 43 calls and 133 native LE records per release.
+It checks the original and linked storage for 150 mummies, 128 fish,
+128 limbs and their free stack. In September, `BuildFish` narrows the
+sector argument on entry. Both cleanup paths pass a promoted run index
+to `FreeRun` and each is one byte shorter than in retail.
 
-The [test](acttest.c) exercises both constructors in an in-memory world.
-It checks new and existing sprites, palette and sequence selection, both
-run lists and the last valid slot in each pool. It also verifies the two
-failure paths, the inclusive fish bite limits on all three axes and the
-order of run removal and sprite deletion. The 18 inline instruction bytes
-in `FishBitesEnemy` count toward native placement and remain assembly.
+The [test](acttest.c) exercises new and existing sprites, palette and
+sequence selection, the last slot in each actor pool, failed allocations,
+fish bite limits and cleanup order. It checks which mummies revive at
+the distance boundary, including blocked sight and a skipped caster.
+
+Limb checks cover an empty stack, a nonsequential slot, random velocity,
+signed view indices, frame wrap, blood animation, collision and sinking.
+The final two ticks test the exact removal threshold and the next step
+past it. The 18 inline bytes in `FishBitesEnemy` and 12 in
+`CheckMummyRevive` count toward native placement and remain assembly.
 
 ### Bubble effects
 
@@ -783,11 +790,11 @@ consume no precompiled code.
 | `grensept.exe` | 17,347 | 2,839 | 5,405 | 9,103 |
 | `creature.exe` | 12,995 | 2,277 | 4,663 | 6,055 |
 | `crsept.exe` | 12,995 | 2,271 | 4,665 | 6,059 |
-| `spawns.exe` | 13,107 | 3,422 | 3,633 | 6,052 |
-| `spwnsept.exe` | 13,107 | 3,420 | 3,633 | 6,054 |
-| `flying.exe` | 7,891 | 478 | 1,357 | 6,056 |
-| `actors.exe` | 10,707 | 1,319 | 3,328 | 6,060 |
-| `actsept.exe` | 10,707 | 1,318 | 3,330 | 6,059 |
+| `spawns.exe` | 13,491 | 3,511 | 3,915 | 6,065 |
+| `spwnsept.exe` | 13,475 | 3,509 | 3,915 | 6,051 |
+| `flying.exe` | 8,227 | 569 | 1,606 | 6,052 |
+| `actors.exe` | 14,531 | 2,454 | 6,018 | 6,059 |
+| `actsept.exe` | 14,531 | 2,452 | 6,020 | 6,059 |
 | `bubbles.exe` | 9,107 | 1,278 | 1,778 | 6,051 |
 | `bubsept.exe` | 12,147 | 1,277 | 1,764 | 9,106 |
 | `events.exe` | 14,380 | 5,125 | 3,024 | 6,231 |
@@ -842,11 +849,11 @@ timestamps and record checksums can vary.
 | `grensept.exe` | 41,786 | `f3f71ab1922075d2364bbe327691e07f859288aa108b170910d5297262a3a13e` |
 | `creature.exe` | 35,546 | `e2ad8115e2f4da445ac24d1ac695612ffc9cf42a9c012239664150dc2a9cf474` |
 | `crsept.exe` | 35,546 | `4f72df09a3d468cba366d2f4784ba6fdcd6324ec9ebdec8a863b7009515200f0` |
-| `spawns.exe` | 36,130 | `e4c269ae880cf48dea9266f239e283a881716bb496e3f4dfcd880176244cbf8a` |
-| `spwnsept.exe` | 36,130 | `8ccb365dc68b3409defad3b07cb3618cb12b6e97a6145365ec28361276103159` |
-| `flying.exe` | 23,214 | `f9fa5df96a3581a743c4765d5fb9e134c7d665acc25070c3464795bca2c9e264` |
-| `actors.exe` | 29,822 | `570f42e7debbbe20a69cd1d309a2f49737a33f7100c8cc0b045e2ef538df3020` |
-| `actsept.exe` | 29,830 | `ce61ffd931dfff9a9278eb81152974ef1b64e7addb4b8a260631ddc8e81b8e13` |
+| `spawns.exe` | 36,834 | `6c23523172c0601bfd67c50414723043466f44cd2cf0d903d0f93916e6574076` |
+| `spwnsept.exe` | 36,834 | `2f68e01fff07deef226d17ceac96b5487fee69d75da1fed74f07ff8a312e1755` |
+| `flying.exe` | 27,546 | `53f40d3742bd9699f0f8dfb5fe9443368837f6ac3974a58fa128dad943964436` |
+| `actors.exe` | 37,354 | `6c37bd97d911a8537e9b7e16bdd7c487e3b5c2c42a9b6f8ca6323770d4d6f076` |
+| `actsept.exe` | 37,362 | `cb7e65ea8c345c09f98b56d92099a298a2a36835d9105576e40b3e8d60e609f4` |
 | `bubbles.exe` | 28,230 | `e329100a9d65b6668323c5536eb226336eca3a0515df70cc631b3942515ae91c` |
 | `bubsept.exe` | 28,274 | `7624c241138236c8f5f4e8cc9808b9d448b60e2cda9eccaf876b5826bd20bcd4` |
 | `events.exe` | 35,038 | `3cd0d38c7c801a435e4562cc4b3d7cbe9938a1b97132f54805233360e08f907e` |

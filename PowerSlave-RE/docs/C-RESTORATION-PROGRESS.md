@@ -9,33 +9,33 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 146,654 | 153,594 | 145,726 |
-| ASM to reconstruct | 284,589 | 281,857 | 280,358 |
-| ASM to keep | 15,640 | 15,686 | 15,640 |
-| WMAKE / WLINK | 125,219 | 126,243 | 125,466 |
+| Restored C | 147,957 | 154,897 | 147,028 |
+| ASM to reconstruct | 283,274 | 280,542 | 279,044 |
+| ASM to keep | 15,652 | 15,698 | 15,652 |
+| WMAKE / WLINK | 126,534 | 127,558 | 126,780 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **66.712% remains in assembly**
-including inline code. The retained assembly total includes 1,344 inline bytes in
-each PowerSlave release and 1,390 in Exhumed.
+Across all 1,339,744 instruction bytes, **66.420% remains in assembly**
+including inline code. The retained assembly total includes 1,356 inline bytes in
+each PowerSlave release and 1,402 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
 WMAKE / WLINK measures the overlapping share verified by the [forty-five
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 5,474 for US retail, 5,499 for Exhumed
-and 5,470 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
+The native relocation counts are 5,519 for US retail, 5,544 for Exhumed
+and 5,515 for September. [CD audio](#cd-audio) and [packet handling](#input-and-packet-handling)
 each have a separate program for every release. The actor, bubble, calendar,
 creature, engine, event, file, grenade, map, object, spawn, stream and text
 programs each cover two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings)
 and the XMIDI driver in the [audio tests](#miles-audio-tracing).
-Of the 376,928 bytes across the releases, 362,785 also count toward C.
-The 14,143 remaining bytes comprise 9,951 bytes of retained Build
+Of the 380,872 bytes across the releases, 366,693 also count toward C.
+The 14,179 remaining bytes comprise 9,951 bytes of retained Build
 rasterizer assembly, 639 bytes of HMI interrupt helpers,
 2,868 inline engine bytes, 366 inline map bytes, 213 bytes of DOS file services,
-54 inline bytes from the fish bite check, 44 bytes of DOS clock access,
+90 inline bytes from fish bites and mummy revival, 44 bytes of DOS clock access,
 six bytes from Watcom stack allocations and the two-byte Exhumed video
 interrupt.
 The test drivers and precompiled runtime receive no credit. The complete
@@ -77,9 +77,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 148,962 | 445,051 | 146,654 |
-| Exhumed EU retail | 155,948 | 449,309 | 153,594 |
-| September 24 modified | 148,034 | 439,915 | 145,726 |
+| PowerSlave US retail | 150,277 | 445,051 | 147,957 |
+| Exhumed EU retail | 157,263 | 449,309 | 154,897 |
+| September 24 modified | 149,348 | 439,915 | 147,028 |
 
 The verifier counts the union of the matched spans. In each release
 964 bytes are tables or alignment. The [inline counts](#inline-assembly)
@@ -1140,7 +1140,10 @@ after `BuildLion`, `BuildRex` and `BuildScorp` belong to the following
 functions. Their 30 pointers and four padding bytes receive no C credit.
 The [native tests](../experiments/conventional/README.md#enemy-pools)
 also cover the six existing initializers, worth 105 bytes and nine LE
-records. Enemy updates still use the original assembly.
+records. `GoRoach` adds 89 instruction bytes and six LE records per release.
+For each velocity component the roach shifts the signed sine sample right
+by one and three bits separately, then subtracts the second result from
+the first. This preserves the rounding for negative samples.
 
 ## Enemy flight
 
@@ -1153,9 +1156,11 @@ maps each variable to its own module's address.
 
 The [offline test](../experiments/conventional/README.md#enemy-flight)
 also exercises the existing wasp initialization and queen egg routines.
-The egg run index occupies bytes 8 and 9 of each 16-byte slot. Together
-the six functions account for 478 native instruction bytes per release.
-The remaining flight behavior and egg destruction still use assembly.
+The egg run index occupies bytes 8 and 9 of each 16-byte slot.
+`SetQueenSpeed` uses the body speed argument to shift each sine sample
+right by `2 - speed`. Its 91 bytes and six absolute references bring
+the seven flight and egg routines to 569 native instruction bytes and
+37 LE records per release.
 
 ## Enemy spawning
 
@@ -1170,9 +1175,24 @@ Both constructors preserve a map sprite's position and angle or allocate
 a sprite for a new enemy. Each sprite receives a private run list and
 a second record for the game clock. The [native tests](../experiments/conventional/README.md#enemy-spawning)
 also check the fish bite range, blood animation and cleanup order.
-The two retail register declarations emit no instructions. The existing
-three absolute-value helpers still contribute 18 inline bytes per release.
-The remaining enemy behavior continues to use assembly.
+The two retail register declarations emit no instructions.
+
+`CheckMummyRevive` tests each fallen mummy within 20 whole steps of
+256 units on both axes. It skips the caster and checks line of sight
+8,192 units above each sprite. The 283-byte function includes two
+six-byte `klabs` expansions. The following three alignment bytes and
+eight switch pointers belong to `FuncMummy`. The verifier follows its
+checked 16-bit index through both stack saves and reloads before counting
+the preceding function.
+
+`BuildFishLimb` takes a slot from the 128-entry free stack and registers
+the new sprite with two run lists. It performs the sequence lookup but
+starts with the part number as the picture. `FuncFishLimb` draws the
+requested view, advances animation on game ticks and removes a sinking
+piece only after its depth exceeds 25,600. The pair matches 852 bytes
+in retail and 851 in September. The earlier call to `FreeRun` passes
+the promoted index. The [inline audit](#inline-assembly) counts 30
+assembly bytes per release across the fish and mummy objects.
 
 ## Weapons
 
@@ -1435,6 +1455,7 @@ range into the verified function. It counts shared instructions once.
 | [cdaudio.c](../src/c/cdaudio.c) | Video mode reset on a missing MSCDEX driver | 2 EU only |
 | [light.c](../src/c/light.c) | Five absolute values in `TintPalette` | 30 |
 | [fish.c](../src/c/fish.c) | Three absolute values in `FishBitesEnemy` | 18 |
+| [mummy.c](../src/c/mummy.c) | Two absolute values in `CheckMummyRevive` | 12 |
 | [map.c](../src/c/map.c) | Two absolute values and 22 fixed-point multiplies with a variable shift | 122 |
 | [mathutil.c](../src/c/mathutil.c) | Four rounded fixed-point multiplies, one division and a square root | 145 |
 | [wad.c](../src/c/wad.c) | Watcom 10.0 `malloc.h` stack adjustment in `WAD_AddFile` | 2 |

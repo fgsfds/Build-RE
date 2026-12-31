@@ -38,3 +38,8 @@ void SetHeadVel(short spr) {
         sprite[spr].yvel = (unsigned)sintable[angle & 2047] << FLIGHT_SHIFT(-headVelShift);
     }
 }
+
+void SetQueenSpeed(short spr, short speed) {
+    sprite[spr].xvel = sintable[(sprite[spr].ang + 512) & 2047] >> FLIGHT_SHIFT(2 - speed);
+    sprite[spr].yvel = sintable[sprite[spr].ang & 2047] >> FLIGHT_SHIFT(2 - speed);
+}

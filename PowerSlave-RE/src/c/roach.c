@@ -1,5 +1,7 @@
 #include "spawns.h"
 
+extern short sintable[2048];
+
 void InitRoachs(void) {
     RoachCount = MAX_ROACH;
     RoachSprite = 1;
@@ -70,4 +72,12 @@ int BuildRoach(short type, short spr, long x, long y, long z, int sectorIndex, s
         return run;
     }
     return -1;
+}
+
+void GoRoach(short spr) {
+    int velocity = sintable[(sprite[spr].ang + 512) & 2047];
+    /* Round each shifted term before subtracting. */
+    sprite[spr].xvel = (velocity >> 1) - (velocity >> 3);
+    velocity = sintable[sprite[spr].ang & 2047];
+    sprite[spr].yvel = (velocity >> 1) - (velocity >> 3);
 }

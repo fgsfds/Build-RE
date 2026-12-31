@@ -7,6 +7,7 @@ extern void exit(int);
 
 sectortype sector[3];
 spritetype sprite[4];
+short sintable[2048];
 ActorRec AnubisList[MAX_ANUBIS], LionList[MAX_LION], RexList[MAX_REX];
 SetRec SetList[MAX_SET];
 ScorpRec ScorpList[MAX_SCORP];
@@ -173,6 +174,24 @@ static void fill(void *p, unsigned size) {
         *bytes++ = 0x55;
 }
 
+static void checkRoachVelocity(void) {
+    sprite[1].ang = -1;
+    sprite[1].zvel = 51;
+    sintable[511] = 6;
+    sintable[2047] = -2;
+    /* Shifting each term before subtracting changes both rounded results. */
+    GoRoach(1);
+    CHECK(sprite[1].xvel == 3 && sprite[1].yvel == 0);
+    CHECK(sprite[1].ang == -1 && sprite[1].zvel == 51);
+
+    sprite[2].ang = 2048 + 1792;
+    sintable[256] = 97;
+    sintable[1792] = -71;
+    GoRoach(2);
+    CHECK(sprite[2].xvel == 36 && sprite[2].yvel == -27);
+    CHECK(sprite[1].xvel == 3 && sprite[1].yvel == 0);
+}
+
 int main(void) {
     short option;
 
@@ -214,6 +233,7 @@ int main(void) {
         CHECK(step == -1 && nCreaturesLeft == total);
     }
     CHECK(total == 285 && sprite[0].x == 0 && sprite[3].x == 0);
-    puts("Six enemy pools, 285 spawns and exhaustion passed");
+    checkRoachVelocity();
+    puts("Six enemy pools, 285 spawns, exhaustion and roach movement passed");
     return 0;
 }

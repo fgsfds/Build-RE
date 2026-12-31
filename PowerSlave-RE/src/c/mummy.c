@@ -1,5 +1,9 @@
 #include "build95.h"
 #include "actors.h"
+#include "buildaux.h"
+
+extern long cansee(long x1, long y1, long z1, short sect1,
+                   long x2, long y2, long z2, short sect2);
 
 #if defined(__WATCOMC__) && !defined(RELEASE_SEPT)
 /* Retail keeps the incoming Z in EDI until the map sprite takes over.
@@ -69,4 +73,34 @@ int BuildMummy(short spr, long x, long y, long z, short sect, short angle) {
     MummyList[enemy].nRunRec = AddRunRec(NewRun, run);
     nCreaturesLeft++;
     return run;
+}
+
+void CheckMummyRevive(short enemy) {
+    spritetype *caster;
+    short spr;
+    spritetype *corpse;
+    ActorRec *actor;
+    int i, dx, dy;
+
+    spr = MummyList[enemy].nSprite;
+    caster = &sprite[spr];
+    for (i = 0, actor = MummyList; i < MummyCount; i++, actor++) {
+        if ((int)enemy == i)
+            continue;
+        corpse = &sprite[actor->nSprite];
+        if ((int)corpse->statnum != 102 || (int)actor->action != 5)
+            continue;
+        /* Truncate the two distances to 256-unit steps independently. */
+        dx = klabs((int)((unsigned long)corpse->x - caster->x)) >> 8;
+        dy = klabs((int)((unsigned long)corpse->y - caster->y)) >> 8;
+        if (dx > 20 || dy > 20)
+            continue;
+        if ((short)cansee(caster->x, caster->y, (long)((unsigned long)caster->z - 8192),
+                          caster->sectnum, corpse->x, corpse->y,
+                          (long)((unsigned long)corpse->z - 8192), corpse->sectnum)) {
+            corpse->cstat = 0;
+            MummyList[i].action = 6;
+            MummyList[i].frame = 0;
+        }
+    }
 }

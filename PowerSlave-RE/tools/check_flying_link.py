@@ -1,4 +1,4 @@
-"""Verify wasp flight, queen head flight and the queen's egg pool in one DOS program."""
+"""Verify wasp and queen movement and the queen's egg pool in one DOS program."""
 import json
 
 from c_restoration import INPUTS, RELEASE_DEFINES, load_manifest, loader_context, restored_debug
@@ -38,7 +38,7 @@ def check(stage):
         debug = restored_debug(release)
         check_layout(symbols, debug)
         info = loader_context(release)
-        for actor, expected in (("wasp", (172, 12, 0, 12)), ("queen", (306, 19, 1, 19))):
+        for actor, expected in (("wasp", (172, 12, 0, 12)), ("queen", (397, 25, 1, 25))):
             coverage = verify_module(image, symbols, *modules[actor], units[actor], release, info,
                                      spans[release], debug, partial=True)
             require(coverage == expected, f"Unexpected {actor} coverage")

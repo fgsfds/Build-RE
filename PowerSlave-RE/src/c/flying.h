@@ -32,5 +32,6 @@ int GrabEgg(void);
 void DestroyEgg(short nEgg);
 void DestroyAllEggs(void);
 void SetHeadVel(short spr);
+void SetQueenSpeed(short spr, short speed);
 
 #endif

@@ -1,4 +1,4 @@
-"""Verify mummy and fish spawning in the retail and September DOS programs."""
+"""Verify mummy and fish behavior in the retail and September DOS programs."""
 from functools import partial
 import json
 
@@ -13,7 +13,7 @@ SOURCES = ("mummy.c", "fish.c", "actors.h", "build95.h", "buildaux.h", "anims.h"
 SEPTEMBER = {"mummy": "mummy_s", "fish": "fish_s", "acttest": "acttes_s"}
 
 
-def check_pools(symbols, debug):
+def check_pools(symbols, debug, bss):
     # The fish pool follows the chunk stack. The mummy pool owns its BSS
     # contribution. In the test driver the two arrays are adjacent.
     base = debug.symbol("mummy.c", "_MummyList", 3)
@@ -22,13 +22,25 @@ def check_pools(symbols, debug):
                 for _, (module, obj, start, size) in address_ranges(debug.segments)),
             "Wrong original mummy pool extent")
     fish = debug.symbol("fish.c", "_FishList", 3)
-    require(fish == debug.symbol("fish.c", "_nFreeChunk", 3) + 128 * 4
+    free = debug.symbol("fish.c", "_nFreeChunk", 3)
+    require(free == debug.symbol("fish.c", "_FishChunk", 3) + 128 * 8
+            and fish == free + 128 * 4
             and debug.symbol("fish.c", "_nChunksFree", 3) == fish + 128 * 16,
             "Wrong original fish pool boundaries")
-    obj, start = symbols["_FishList"]
-    require(obj == 2 and symbols["_MummyList"] == (2, start + 128 * 16)
-            and symbols["_sprite"] == (2, start + (128 + 150) * 16),
-            "Wrong linked actor pool boundaries")
+    # The isolated driver keeps the chunk stack before the limb pool.
+    # Its sequence lengths now sit between the mummy and sprite arrays.
+    obj, base, length = bss
+    _, start = symbols["_nFreeChunk"]
+    require(obj == 2 and base <= start, "Wrong actor driver BSS")
+    for name, size in (("_nFreeChunk", 128 * 4), ("_FishChunk", 128 * 8),
+                       ("_FishList", 128 * 16), ("_MummyList", 150 * 16),
+                       ("_SeqSize", 64 * 2), ("_sprite", 8 * 43),
+                       ("_SeqOffsets", 20 * 2), ("_RunData", 25600 * 8)):
+        require(symbols[name] == (obj, start) and start + size <= base + length,
+                f"Wrong linked extent for {name}")
+        require(not any(other != name and seg == obj and start <= addr < start + size
+                        for other, (seg, addr) in symbols.items()), f"Overlap in {name}")
+        start += size
 
 
 def check(stage, *, september=False):
@@ -42,9 +54,10 @@ def check(stage, *, september=False):
         if (variant == "sept") != september:
             continue
         debug = restored_debug(release)
-        check_pools(symbols, debug)
+        check_pools(symbols, debug, modules["acttest"][1]["_BSS"])
         info = loader_context(release)
-        for actor, expected in (("mummy", (530, 44, 7, 44)), ("fish", (788 if september else 789, 56, 13, 56))):
+        for actor, expected in (("mummy", (813, 51, 8, 51)),
+                                ("fish", (1639 if september else 1641, 82, 35, 82))):
             coverage = verify_module(image, symbols, *modules[actor], units[actor], release, info,
                                      spans[release], debug, partial=True)
             require(coverage == expected, f"Unexpected {actor} coverage")

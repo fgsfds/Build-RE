@@ -15,21 +15,135 @@ extern long fishY(long);
 extern short ActionSeq[][2];
 extern short FishSprite;
 extern short nChunksFree;
-extern int nFreeChunk[];
+extern int nFreeChunk[MAX_FISH_LIMBS];
+
+extern int RandomBit(void);
+extern int RandomByte(void);
+extern int Gravity(short spr);
+extern int movesprite(short spr, int dx, int dy, int dz, int ceiling, int floor, int mask);
 
 void InitFishes(void) {
     int i;
     FishCount = 0;
     FishSprite = 1;
-    nChunksFree = 128;
-    for (i = 0; i < 128; i++) {
+    nChunksFree = MAX_FISH_LIMBS;
+    for (i = 0; i < MAX_FISH_LIMBS; i++) {
         nFreeChunk[i] = i;
     }
+}
+
+/* Both limb routines form the flat DOS address before checking the
+ * signed index. Do the arithmetic as integers and wait for the check
+ * before accessing the sprite. */
+#define LIMB_SPRITE(spr) ((spritetype *)((unsigned long)sprite + (spr) * (long)sizeof(spritetype)))
+
+int BuildFishLimb(short fish, int part) {
+    spritetype *body, *piece;
+    short spr;
+    FishLimb *limb;
+    short chunk;
+    int run;
+
+    if (nChunksFree <= 0) {
+        run = -1;
+    } else {
+        chunk = nFreeChunk[--nChunksFree];
+        limb = &FishChunk[chunk];
+        fish = FishList[fish].nSprite;
+        body = &sprite[fish];
+        spr = insertsprite(body->sectnum, 99);
+        piece = LIMB_SPRITE(spr);
+        if (!(spr >= 0 && (int)spr < 4096))
+            __assert(0, "spr>=0 && spr<MAXSPRITES", "fish.c", 125);
+
+        limb->nSprite = spr;
+        limb->sequence = (short)part + 40;
+        limb->frame = (unsigned)RandomSize(3) % SeqSize[SeqOffsets[19] + limb->sequence];
+        piece->x = body->x;
+        piece->y = body->y;
+        piece->z = body->z;
+        piece->cstat = 0;
+        piece->shade = -12;
+        piece->pal = 0;
+        piece->xvel = (RandomSize(5) - 16) * 256;
+        piece->yvel = (RandomSize(5) - 16) * 256;
+        piece->zvel = -(RandomByte() + 512) * 2;
+        piece->xrepeat = 64;
+        piece->yrepeat = 64;
+        piece->xoffset = 0;
+        piece->yoffset = 0;
+        /* The initial picture is the part number. Only a tick uses the
+         * sequence picture, even though the constructor performs the lookup. */
+        GetSeqPicnum(19, limb->sequence, 0);
+        piece->picnum = part;
+        piece->lotag = HeadRun() + 1;
+        piece->clipdist = 0;
+        GrabTimeSlot(3);
+        piece->extra = -1;
+
+        run = chunk | 0x200000;
+        piece->owner = AddRunRec(piece->lotag - 1, run);
+        piece->hitag = AddRunRec(NewRun, run);
+    }
+    return run;
 }
 
 void BuildBlood(int x, int y, int z, short nSect) {
     BuildAnim(-1, 19, 36, x, y, z, nSect, 75, 128);
 }
+
+void FuncFishLimb(int message, int damage, short nRun) {
+    short chunk = RunData[nRun].nVal;
+    short spr = FishChunk[chunk].nSprite;
+    spritetype *piece;
+    short seq;
+
+    piece = LIMB_SPRITE(spr);
+    if (!(spr >= 0 && (int)spr < 4096))
+        __assert(0, "spr>=0 && spr<MAXSPRITES", "fish.c", 198);
+    seq = SeqOffsets[19] + FishChunk[chunk].sequence;
+
+    switch (message & 0x7f0000) {
+    case 0x20000: {
+        int depth;
+        long floor;
+
+        piece->picnum = GetSeqPicnum2(seq, FishChunk[chunk].frame);
+        Gravity(spr);
+        if (++FishChunk[chunk].frame >= SeqSize[seq]) {
+            FishChunk[chunk].frame = 0;
+            if (RandomBit())
+                BuildBlood(piece->x, piece->y, piece->z, piece->sectnum);
+        }
+
+        floor = sector[piece->sectnum].floorz;
+        if (floor <= piece->z) {
+            piece->z = (long)((unsigned long)piece->z + 256);
+            depth = (int)((unsigned long)piece->z - floor);
+            if (depth > 0x6400) {
+                piece->zvel = 0;
+                DoSubRunRec(piece->owner);
+                FreeRun((short)piece->lotag - 1);
+                SubRunRec(piece->hitag);
+                mydeletesprite(spr);
+            } else if (depth > 0) {
+                piece->zvel = 1024;
+            }
+        } else if (movesprite(spr, piece->xvel * 256, piece->yvel * 256,
+                              piece->zvel, 2560, -2560, 1)) {
+            piece->xvel = piece->yvel = 0;
+        }
+        break;
+    }
+    case 0x90000: {
+        short view = (short)(message & 0xffff);
+        PlotSequence(view, seq, FishChunk[chunk].frame, 1);
+        break;
+    }
+    }
+}
+
+#undef LIMB_SPRITE
 
 #ifdef RELEASE_SEPT
 int BuildFish(short spr, long x, long y, long z, int sectorIndex, short angle) {

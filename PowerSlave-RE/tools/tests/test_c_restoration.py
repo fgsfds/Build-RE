@@ -782,6 +782,48 @@ class CRestorationTests(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 check(**bad)
 
+    def test_switch_index_reloaded_after_a_frame_flag_test(self):
+        base = 0x10003
+        unit = {"name": "demo", "span": "demo.s", "functions": ["prior_"]}
+        prior = b"\x31\xc0\x40\xc3"
+        obj = build_synthetic_obj(prior, publics=(("prior_", 0),))
+
+        def check(changes=(), *, target=64, table=4, extra=False):
+            # Two cases and an unsigned default. The dispatcher saves DX at
+            # +12, its scaled index at +4 and the frame flag at +8.
+            dispatch = bytearray.fromhex(
+                "89 54 24 0c 66 83 fa 01 0f 87 28 00 00 00 "
+                "31 d2 66 8b 54 24 0c c1 e2 02 89 54 24 04 "
+                "8b 54 24 10 30 f6 80 e2 80 89 54 24 08 "
+                "8b 54 24 04 2e ff a2"
+            )
+            for i, value in changes:
+                dispatch[i] = value
+            code = (prior + pack("<II", base + target, base + 65) + dispatch
+                    + pack("<I", base + table) + b"\xc3\xc3\xc3\xc3")
+            rows = [[i, 7, 16, 1, base + n, base // 4096] for i, n in
+                    ((4, target), (8, 65), (60, table))]
+            if extra:
+                rows.append([22, 7, 0, 1, 40, base // 4096])
+            debug = FakeDebug([(base + off, 1, 0, 0, name) for off, name in
+                               ((0, b"prior_"), (12, b"switch_"), (67, b"after_"))])
+            span = dict(source="demo.s", offset=base, size=len(code),
+                        sha256=sha256(code).hexdigest(), relocations=rows,
+                        data_ranges=[dict(offset=4, size=8, kind="dispatch_targets")])
+            info = {"references": {"demo.s": code}, "loader": [(base + i, *f) for i, *f in rows]}
+            return c_restoration.link_code_section(obj, unit, "demo", info, {"extra_sources": [span]}, debug)
+
+        self.assertEqual(check(), (prior, len(prior)))
+        self.assertEqual(check(((3, 20), (20, 20), (27, 24), (44, 24))), (prior, len(prior)))
+        for change in ((0, 0x8b), (3, 4), (6, 0xf8), (7, 2), (7, 0xff), (9, 0x86),
+                       (10, 41), (14, 0x90), (20, 4), (23, 1), (24, 0x8b), (27, 12),
+                       (31, 0xfc), (32, 0x90), (40, 4), (40, 5), (44, 8), (47, 0xa0)):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                check((change,))
+        for bad in (dict(target=67), dict(table=8), dict(extra=True)):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                check(**bad)
+
     def test_absolute_target_and_both_pages_of_a_split_record(self):
         raw = b"\xb8\x00\x00\x00\x00\xc3"
         code = b"\xb8\x78\x56\x34\x12\xc3"
