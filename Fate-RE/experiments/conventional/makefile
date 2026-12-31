@@ -13,6 +13,71 @@ GAME = interp.obj intdraw.obj
 BUILD = ksqrt.obj krand.obj slphgt.obj
 SUPPORT = host.obj state.obj returns.obj
 
+!ifdef PNLLINK
+# Inventory, path following and menu height calculations.
+panel : panel.exe .SYMBOLIC
+ivpanel.obj : ivpanel.c
+    $(CC) ivpanel.c $(CFLAGS) /nm=ivpanel /fo=$@
+ivaction.obj : ivpanel.c
+    $(CC) ivpanel.c $(CFLAGS) /dPANEL_ACTIONS /nm=ivaction /fo=$@
+ivcells.obj : ivpanel.c
+    $(CC) ivpanel.c $(CFLAGS) /dPANEL_GRID /nm=ivcells /fo=$@
+ivgroups.obj : ivpanel.c
+    $(CC) ivpanel.c $(CFLAGS) /dPANEL_GROUPS /nm=ivgroups /fo=$@
+ivmasks.obj : ivpanel.c
+    $(CC) ivpanel.c $(CFLAGS) /dPANEL_MASKS /nm=ivmasks /fo=$@
+ivarrows.obj : ivpanel.c
+    $(CC) ivpanel.c $(CFLAGS) /dPANEL_ARROWS /nm=ivarrows /fo=$@
+invpan.obj : invpan.c
+    $(CC) invpan.c $(CFLAGS) /nm=invpan /fo=$@
+invscrl.obj : invscrl.c
+    $(CC) invscrl.c $(CFLAGS) /nm=invscrl /fo=$@
+invgrid.obj : invgrid.c
+    $(CC) invgrid.c $(CFLAGS) /nm=invgrid /fo=$@
+invdraw.obj : invdraw.c
+    $(CC) invdraw.c $(CFLAGS) /nm=invdraw /fo=$@
+invdrop.obj : invdrop.c
+    $(CC) invdrop.c $(CFLAGS) /nm=invdrop /fo=$@
+invpick.obj : invpick.c
+    $(CC) invpick.c $(CFLAGS) /nm=invpick /fo=$@
+pathmove.obj : pathmove.c
+    $(CC) pathmove.c $(CFLAGS) /nm=pathmove /fo=$@
+mvlimit.obj : pathmove.c
+    $(CC) pathmove.c $(CFLAGS) /dMOVE_LIMIT /nm=mvlimit /fo=$@
+mvprobe.obj : pathmove.c
+    $(CC) pathmove.c $(CFLAGS) /dMOVE_PROBE /nm=mvprobe /fo=$@
+mvturn.obj : pathmove.c
+    $(CC) pathmove.c $(CFLAGS) /dMOVE_TURN /nm=mvturn /fo=$@
+mvoff.obj : mvoff.c
+    $(CC) mvoff.c $(CFLAGS) /nm=mvoff /fo=$@
+mnhgtadd.obj : mnhgtadd.c
+    $(CC) mnhgtadd.c $(CFLAGS) /nm=mnhgtadd /fo=$@
+pnlcall.obj : pnlcall.asm
+strstart.obj : strstart.asm
+pd00.obj : pnldata.asm
+    $(AS) -3r -dPD00 -fo=$@ pnldata.asm
+pd01.obj : pnldata.asm
+    $(AS) -3r -dPD01 -fo=$@ pnldata.asm
+pd02.obj : pnldata.asm
+    $(AS) -3r -dPD02 -fo=$@ pnldata.asm
+pd03.obj : pnldata.asm
+    $(AS) -3r -dPD03 -fo=$@ pnldata.asm
+pd04.obj : pnldata.asm
+    $(AS) -3r -dPD04 -fo=$@ pnldata.asm
+pd05.obj : pnldata.asm
+    $(AS) -3r -dPD05 -fo=$@ pnldata.asm
+pd06.obj : pnldata.asm
+    $(AS) -3r -dPD06 -fo=$@ pnldata.asm
+pd07.obj : pnldata.asm
+    $(AS) -3r -dPD07 -fo=$@ pnldata.asm
+
+panel.exe : ivpanel.obj ivaction.obj ivcells.obj ivgroups.obj ivmasks.obj ivarrows.obj &
+              invpan.obj invscrl.obj invgrid.obj invdraw.obj invdrop.obj invpick.obj &
+              pathmove.obj mvlimit.obj mvprobe.obj mvturn.obj mvoff.obj mnhgtadd.obj &
+              pnlcall.obj pd00.obj pd01.obj pd02.obj pd03.obj pd04.obj &
+              pd05.obj pd06.obj pd07.obj strstart.obj panel.rsp
+    $(LD) @panel.rsp
+!else
 !ifdef VIEWLINK
 # Gameplay frame, viewport, overlay and menu passes.
 display : display.exe .SYMBOLIC
@@ -1670,6 +1735,8 @@ engunit.obj : engunit.c bgeom.h dmul14.h scale4.h bufbyte.h vgaport.h &
 
 native.lib : engunit.obj
     $(AR) native.lib /n /b +engunit.obj
+
+!endif
 
 !endif
 

@@ -58,7 +58,8 @@ def cases():
 
 def exercise(start, code, seen, *, width=640, scroll=0, mouse_y=95, step=0, after=0,
              item=0, held=0, buttons=0, latch=0, split=0, extra=(), group=(), group_index=5,
-             combine=0, end_item=None, end_held=0, restore=False, event=None):
+             combine=0, end_item=None, end_held=0, restore=False, event=None, services=None):
+    draw_at, abs_at, sound_at, select_at = services if services is not None else (DRAW, ABS, SOUND, SELECT)
     cpu = Uc(UC_ARCH_X86, UC_MODE_32)
     cpu.mem_map(0x10000, 0x3f0000)
     cpu.mem_write(start, bytes(code))
@@ -110,7 +111,7 @@ def exercise(start, code, seen, *, width=640, scroll=0, mouse_y=95, step=0, afte
     expected = []
 
     def tile(x, y, scale, pic, flags=2, bounds=clip):
-        expected.append((DRAW, x << 16, y << 16, scale, 0, pic, 0, 0, flags, *bounds))
+        expected.append((draw_at, x << 16, y << 16, scale, 0, pic, 0, 0, flags, *bounds))
 
     tile(61, 4, 65536, 2093, 18, window)
     if row and (other << row) > 1:
@@ -130,9 +131,9 @@ def exercise(start, code, seen, *, width=640, scroll=0, mouse_y=95, step=0, afte
     if held or buttons & 1:
         assert focus == 15
     if event == 3:
-        expected.append((SELECT, 3))
+        expected.append((select_at, 3))
     elif event is not None:
-        expected.append((SOUND, event, 0, 0, 0))
+        expected.append((sound_at, event, 0, 0, 0))
     if held and buttons & 1:
         tile(177, mouse_y, 32767, held)
     tile(177, mouse_y, 32767, 372)
@@ -150,15 +151,15 @@ def exercise(start, code, seen, *, width=640, scroll=0, mouse_y=95, step=0, afte
         ret, = unpack('<I', emu.mem_read(sp, 4))
         assert start <= ret < start + len(code)
         args = tuple(emu.reg_read(r) for r in ARGS)
-        if pc == ABS:
+        if pc == abs_at:
             signed = args[0] - (1 << 32) if args[0] >> 31 else args[0]
             emu.reg_write(ARGS[0], abs(signed))
         else:
             assert expected, hex(pc)
-            if pc == DRAW:
+            if pc == draw_at:
                 args += unpack('<8I', emu.mem_read(sp + 4, 32))
                 sp += 32
-            elif pc == SELECT:
+            elif pc == select_at:
                 args = args[:1]
             wanted = tuple(v & 0xffffffff for v in expected.pop(0))
             assert (pc, *args) == wanted, ((pc, *args), wanted)
@@ -171,7 +172,7 @@ def exercise(start, code, seen, *, width=640, scroll=0, mouse_y=95, step=0, afte
     if seen is not None:
         cpu.hook_add(UC_HOOK_CODE, hook)
     else:
-        for pc in (DRAW, ABS, SOUND, SELECT):
+        for pc in (draw_at, abs_at, sound_at, select_at):
             cpu.hook_add(UC_HOOK_CODE, hook, begin=pc, end=pc)
     cpu.reg_write(reg.UC_X86_REG_ESP, STACK)
     cpu.mem_write(STACK, pack('<I', STOP))

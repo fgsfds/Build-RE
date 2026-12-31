@@ -1397,6 +1397,50 @@ service calls and resulting state with the original under the same
 synthetic inputs. The two helpers execute. The other nine services are
 intercepted, including the sector query and sound calls.
 
+## Inventory, sprite movement and menu heights
+
+The `panel` trial links 18 compiler objects, including five that emit
+multiple CODE sections. The [response file](panel.rsp) disables library
+search. The [checker](check_panel.py) compares the compiler outputs
+against the exact build, identifies all 170 public symbols in the map
+and checks every byte of 46 nonempty CODE sections. It checks 176 calls,
+four jumps and seven conditional branches across all the compiler
+contexts. Only the 379 ranges that match the original count toward
+coverage.
+
+| Original instructions | Bytes | LE sites |
+| --- | ---: | ---: |
+| Inventory setup, scrolling, grid, rendering, drop and pickup | 2,092 | 83 |
+| Sprite movement and avoidance | 1,141 | 32 |
+| Menu height additions | 9 | 1 |
+| Total | 3,242 | 116 |
+
+The map lists two `_TEXT` contributions apiece for `invgrid`, `invdraw`
+and `invdrop`. Use each contribution's SEGDEF index and size to locate
+it. Predict the 716 loader writes separately. Follow the LEDATA records
+in file order and reverse the fixups within each record for WLINK 10.0.
+Group whole records in 512-byte blocks for each LE page, then read the
+blocks in reverse order. Sorting first by SEGDEF instead changes eleven
+entries on the last page in both releases.
+
+The [execution checks](panel_cases.py) run six whole inventory contexts
+through 51 cases each. They check draw arguments, scroll limits, item
+selection, drag and drop, stack cleanup and memory writes. Four complete
+movement contexts each run 38 cases against the demo, covering collision,
+visibility, avoidance, sector changes and random turns. The test harness
+keeps relative transfers intact, rebases data references and models
+[external services](pnlcall.asm) at their linked offsets. Running the
+executable directly reaches only the DOS exit.
+
+```powershell
+$a = .\experiments\conventional\build.ps1 -Watcom $watcom -Target panel
+$b = .\experiments\conventional\build.ps1 -Watcom $watcom -Target panel
+python experiments/conventional/check_panel.py $a $rekit --repeat $b --reference work/reference.exe --controls work/exact
+$c = .\experiments\conventional\build.ps1 -Watcom $watcom -Target panel -Watcom100a $kit
+$d = .\experiments\conventional\build.ps1 -Watcom $watcom -Target panel -Watcom100a $kit
+python experiments/conventional/check_panel.py $c $rekit --repeat $d --reference work/reference.exe --controls work/exact
+```
+
 ## Gameplay frame and menu entries
 
 The `display` trial links 47 complete compiler objects using

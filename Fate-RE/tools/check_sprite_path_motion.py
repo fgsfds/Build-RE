@@ -98,7 +98,8 @@ def vector(angle, case, direct):
             y = s32(dy << 14)
     return x,y
 
-def exercise(body, case, entry=ENTRY):
+def exercise(body, case, entry=ENTRY, *, services=None):
+    targets = A if services is None else services
     m = Machine(replace(CONTRACT, entry=entry), body, [Region('DS',DS,DATA_SIZE)])
     sprite = DS + 0x2040a0 + SPRITE * 44
     initial = bytearray([0x22]*44)
@@ -176,9 +177,9 @@ def exercise(body, case, entry=ENTRY):
         machine.write(sprite+24,pack('<h',args[1]))
         trace.append(('change',))
         return dict(eax=0,ebx=0x12345678,ecx=0x23456789,edx=0x34567890)
-    for address, callback in ((A['angle'],angle),(A['absolute'],absolute),(A['update'],update),(A['random'],rng),(A['change'],change)):
+    for address, callback in ((targets['angle'],angle),(targets['absolute'],absolute),(targets['update'],update),(targets['random'],rng),(targets['change'],change)):
         m.stub(address,callback)
-    for address,callback,cleanup in ((A['clip'],clip,24),(A['visibility'],visibility,16)):
+    for address,callback,cleanup in ((targets['clip'],clip,24),(targets['visibility'],visibility,16)):
         m.add_code(address,b'\xc2'+pack('<H',cleanup))
         m.stubs[address]=callback
     observation = m.run(dict(eax=0x43210000|SPRITE,edx=case['target'][0],ebx=case['target'][1],

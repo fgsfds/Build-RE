@@ -237,7 +237,7 @@ def verify(spec, stage, rekit, reference, controls=None):
                  linker=le['wlink_order']['model']), (body, writes, calls, symbols))
 
 
-def run_checks(spec, description, check):
+def run_checks(spec, description, check, verifier=verify):
     args = argparse.ArgumentParser(description=description)
     args.add_argument('stage', type=Path)
     args.add_argument('rekit', type=Path)
@@ -246,8 +246,8 @@ def run_checks(spec, description, check):
     args.add_argument('--controls', type=Path, required=True)
     cfg = args.parse_args()
     require(cfg.repeat.resolve() != cfg.stage.resolve(), 'Use a fresh stage for the second build')
-    result, inputs = verify(spec, cfg.stage, cfg.rekit, cfg.reference, cfg.controls)
-    require(verify(spec, cfg.repeat, cfg.rekit, cfg.reference, cfg.controls) == (result, inputs),
+    result, inputs = verifier(spec, cfg.stage, cfg.rekit, cfg.reference, cfg.controls)
+    require(verifier(spec, cfg.repeat, cfg.rekit, cfg.reference, cfg.controls) == (result, inputs),
             'Changed repeated trial link')
     for unit in spec.objects:
         obj = unit + '.obj'

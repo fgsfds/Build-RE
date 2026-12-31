@@ -1,0 +1,10 @@
+system dos4g
+name panel.exe
+option verbose
+option map=panel.map
+option nodefaultlibs
+file ivpanel.obj,ivaction.obj,ivcells.obj,ivgroups.obj,ivmasks.obj,ivarrows.obj
+file invpan.obj,invscrl.obj,invgrid.obj,invdraw.obj,invdrop.obj,invpick.obj
+file pathmove.obj,mvlimit.obj,mvprobe.obj,mvturn.obj,mvoff.obj,mnhgtadd.obj
+file pnlcall.obj,pd00.obj,pd01.obj,pd02.obj,pd03.obj,pd04.obj
+file pd05.obj,pd06.obj,pd07.obj,strstart.obj
