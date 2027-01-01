@@ -21,6 +21,7 @@ NATIVE = {
 # DOS filenames and compiler options. No addresses, original image or placement tables.
 UNITS = {
     "w105": ("-3r -mf -s -os", {
+        "rngaddr": "random_state_address", "srand": "random_seed", "rand": "random_next",
         "erraddr": "errno_address", "dosaddr": "dos_error_address",
         "remove": "remove_file", "tempseed": "temp_name_seed",
         "absi": "absolute", "hex": "hex_digit", "upper": "ascii_uppercase",
@@ -29,7 +30,8 @@ UNITS = {
     "w901": ("-4r -ms -fpc -s -or", {
         "itoa": "signed_integer_to_string", "utoa": "unsigned_integer_to_string",
         "ltoa": "signed_long_to_string", "ultoa": "unsigned_long_to_string",
-        "fmtfixed": "format_fixed_point",
+        "fmtfixed": "format_fixed_point", "fputc": "write_stream_character",
+        "fputs": "put_string", "fmtemit": "format_emit_byte",
         "strstr": "find_substring",
         "strhead": "runtime_strings", "strcpy": "string_copy", "strtail": "string_tail",
         "fillbyte": "fill_bytes", "fmtparse": "format_parse_specifier", "farlen": "far_string_length",
@@ -73,7 +75,9 @@ UNITS = {
         "inbyte": "read_port_byte",
         "outbyte": "write_port_byte", "outword": "write_port_word", "inword": "read_port_word",
     }),
-    "w95-audio": ("-5r -mf -s -omaxnet", {"llman": "audio_list", "miditrk": "midi_tracks"}),
+    "w95-audio": ("-5r -mf -s -omaxnet", {
+        "llman": "audio_list", "miditrk": "midi_tracks", "mpu401": "mpu401",
+    }),
     "w95-clip": ("-4r -mf -s -oa", {"cliptest": "clip_trace"}),
     "w95-engine": ("-4r -mf -s", {
         "tileoff": "tile_animation_offset", "crc": "packet_checksum",
@@ -97,6 +101,7 @@ UNITS = {
         "snddma": "audio_dma", "sndmix": "mix_audio_samples",
     }),
     "w95-frame": ("-3r -mf -s -ot -or -of+", {
+        "patchsek": "patch_file_seek",
         "half": "voice_support_35a80", "midi": "music_operation_316c4",
         "vecget": "runtime_vector_get", "tmroff": "music_operation_320a8",
         "tmron": "register_music_callback",

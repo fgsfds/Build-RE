@@ -17,14 +17,17 @@ class NativeRuntime(unittest.TestCase):
     def test_stored_runtime_and_zero_fill(self):
         self.assertEqual(sha256(native.RT_INITIAL[:257]).hexdigest(),
                          "b82b50ac02333075690f9a8b85e8b817da47b71ca2b8dfb427e253dc9dc18523")
-        self.assertEqual(native.RT_INITIAL[257:], bytes(7) + pack("<I", 256) + bytes(36))
+        self.assertEqual(native.RT_INITIAL[257:304], bytes(7) + pack("<I", 256) + bytes(36))
+        self.assertEqual(native.RT_INITIAL[304:], pack("<II12sI", 0x330, 500, b"MPUDELAY", 1))
         self.assertEqual(native.RT_STATE, {
             "_lot7p_character_class": 2052, "_lot7p_console_lookahead": 2312,
             "_lot7p_default_stream_translation": 2316, "_lot7p_raw_command_line": 2320,
             "_lot7p_program_name": 2324, "_lot7p_argument_count": 2328, "_lot7p_argument_vector": 2332,
             "_lot7p_environment_source": 2336, "_lot7p_dos_major_version": 2342,
             "_lot7p_environment_vector": 2344, "_lot7p_environment_mask": 2348, "_lot7p_temp_seed_value": 2352,
-            "_lot7p_stream_list": 12596, "_lot7p_game_argument_vector": 12600, "_lot7p_game_argument_count": 12604})
+            "_lot7p_mpu_port": 2356, "_lot7p_mpu_delay": 2360, "_lot7p_mpu_delay_option": 2364,
+            "_lot7p_random_state": 2376,
+            "_lot7p_stream_list": 12612, "_lot7p_game_argument_vector": 12616, "_lot7p_game_argument_count": 12620})
         records = native.data_state_records("rtstate", native.RT_DATA, native.RT_BSS, native.RT_INITIAL, 12)
         omf_leaf.check_legacy_flat_records(module(records), records, ())
         for index in (3, 4, 6, 7, 9):
@@ -35,13 +38,43 @@ class NativeRuntime(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     omf_leaf.check_legacy_flat_records(module(damaged), records, ())
 
+    def test_mpu_local_transfers_external_calls_and_data(self):
+        from test_c_audio_services import extract, MPU
+        fragment = extract(MPU)
+        owners = {"rtstate": native.RT_STATE, "getopt": {"lot7p_command_line_option_value_": 150},
+                  "atoi": {"lot7p_ascii_to_integer_": 800}}
+        operands, writes = native.runtime_operands("mpu401", fragment, 1000, owners)
+        self.assertEqual(writes, [(1011, 2356), (1063, 2356), (1131, 2356), (1188, 2364),
+                                  (1207, 2360), (1213, 2356), (1383, 2356), (1389, 2360)])
+        self.assertEqual(operands[4:6], ((193, "lot7p_command_line_option_value_", 150 - 1197),
+                                        (202, "lot7p_ascii_to_integer_", 800 - 1206)))
+        self.assertEqual(list(native.MPU_PUBLICS.values()),
+                         [0, 48, 116, 184, 248, 272, 292, 312, 332, 344, 356, 372])
+        # REL32 uses offsets from the beginning of this contribution.
+        values = {"STATE_2728": 2356, "STATE_272C": 2360, "STATE_F74": 2364,
+                  "FUNCTION_2F4EC": 150 - 1000, "FUNCTION_3489D": 800 - 1000}
+        span = native.LinkedSpan(1000, fragment.bind(values), operands)
+        self.assertTrue(span.agrees(fragment))
+        for offset in range(len(span.code)):
+            changed = bytearray(span.code)
+            changed[offset] ^= 1
+            self.assertFalse(replace(span, code=bytes(changed)).agrees(fragment), offset)
+        for site in (68, 136, 223, 232, 251, 258, 265, 275, 282, 295, 302, 315, 322, 335, 347, 359, 366):
+            for pos in (site-1, site):
+                broken = bytearray(fragment.data)
+                broken[pos] ^= 1
+                self.assertFalse(span.agrees(replace(fragment, data=bytes(broken))))
+        for key in owners:
+            with self.assertRaises(ValueError):
+                native.runtime_operands("mpu401", fragment, 1000, owners | {key: {}})
+
     def test_initial_handles_and_twenty_packed_streams(self):
         data = native.io_initial(0)
         self.assertEqual(data[:20], bytes.fromhex("000901010b06040505050203ffff0708060801ff"))
         self.assertEqual(data[20:28], pack("<II", 0, 20))
         self.assertEqual(data[28:108], pack("<5I", 1, 2, 2, 3, 2) + bytes(60))
         self.assertEqual(data[108:112], pack("<I", 28))
-        self.assertEqual(native.io_initial(native.IO_BASE), data[:108] + pack("<I", 2384) + data[112:])
+        self.assertEqual(native.io_initial(native.IO_BASE), data[:108] + pack("<I", 2408) + data[112:])
         for handle in range(5):
             at = 112 + handle * 26
             mode = data[28+4*handle]
@@ -86,7 +119,7 @@ class NativeRuntime(unittest.TestCase):
         fields = omf_leaf.abs32_bindings(entry["abs32"])
         flags = omf_leaf.Abs32Fragment(bytes(entry["size"]), fields)
         _, writes = native.runtime_operands("set_handle_flags", flags, 300, {"iostate": native.IO_STATE})
-        self.assertEqual(writes, [(300 + fields[0].offset, 2464)])
+        self.assertEqual(writes, [(300 + fields[0].offset, 2488)])
         with self.assertRaises(ValueError):
             native.runtime_operands("set_handle_flags", flags, 300, {"rtstate": native.IO_STATE})
         entry = build_c.REPLACEMENTS["src/game/shared_library_2dda9.asm"]

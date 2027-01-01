@@ -1886,6 +1886,8 @@ REPLACEMENTS = {
     "src/game/patch_file_seek.asm": {
         "source": "src/c/patch_file_seek.c",
         "symbol": "lot7p_patch_file_seek_",
+        # The NOP after both returns aligns an unplaced companion.
+        "data_ranges": [[27, 1]],
         "profile": "watcom-9.5b-386-frame",
         "size": 28,
         "sha256": "8448575390d728fec32a8d0ed10d5d7b8c96cd33d96b2c32bab71219144af2b6",

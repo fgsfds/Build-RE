@@ -32,6 +32,15 @@ _lot7p_environment_vector dd 0
 _lot7p_environment_mask dd 0
 _lot7p_temp_seed_value dd 0
 
+; MPU-401 defaults and the option passed to the argument scanner.
+public _lot7p_mpu_port, _lot7p_mpu_delay, _lot7p_mpu_delay_option
+_lot7p_mpu_port dd 330h
+_lot7p_mpu_delay dd 500
+_lot7p_mpu_delay_option db 'MPUDELAY', 4 dup (0)
+
+public _lot7p_random_state
+_lot7p_random_state dd 1
+
 .data?
 public _lot7p_stream_list, _lot7p_game_argument_vector, _lot7p_game_argument_count
 _lot7p_stream_list dd ?

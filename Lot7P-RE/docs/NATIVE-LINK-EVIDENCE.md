@@ -64,6 +64,9 @@ The runtime and game argument pairs occupy distinct slots. Resolve both
 parts of the original far environment pointer against the same public.
 Its selector at +4 ends just before the DOS version bytes. The lookup
 calls `lot7p_strlen_` at +23 in the three-entry string module.
+The MPU-401 defaults at +304 and +308 are port 330h and delay 500.
+The padded MPUDELAY option follows at +312. The random state starts
+at 1 at +324. Both the seed setter and the generator call its accessor.
 
 The fourth block, [iostate.asm](../src/conventional/iostate.asm), shares
 [dosmap.inc](../src/game/dosmap.inc) and [ioslots.inc](../src/game/ioslots.inc)
@@ -73,6 +76,10 @@ Check its WASM fixup, WLINK address and LE loader write. The five active
 streams occupy 26 bytes each. The second byte of the third flags word
 is the stderr public. The 15 unused records end just before the 0x61
 marker. The remove wrapper jumps directly to the DOS delete routine.
+Both the string writer and the formatting callback call the same text
+byte writer. Its buffer allocation and two flushes use the shared
+stream runtime. The patch seek wrapper uses the DOS seek entry.
+Exclude its final alignment byte and the nine-byte companion.
 
 The file-open wrapper follows the 690-byte startup module. Preserve
 the fingerprint across both pieces. The wrapper reads the creation
@@ -89,8 +96,9 @@ and the extra node slot in the engine BSS.
 
 Heap, GF1, argument and file BSS occupy 8, 9,564, 12 and 4 bytes in that
 order. The framed vector wrapper contributes an empty paragraph-aligned
-BSS segment. The three packed startup records end at 3,010. WLINK places
-BSS at 3,024 after 14 alignment bytes. Engine arrays follow at 12,612. The timer wrapper uses the same instructions
+BSS segment. The three packed startup records end at 3,034. WLINK places
+BSS at 3,040 after six alignment bytes. Engine arrays follow at 12,628.
+The timer wrapper uses the same instructions
 and calls a distinct GF1 public. Verify CODE padding separately
 from stored DATA and project loader writes relative to each object.
 
@@ -271,6 +279,12 @@ contribution. Check all 13 dispatcher calls to the same entry, the
 adjacent status-length table and the track head and count 72 bytes
 apart in each original. The native link resolves the two globals by
 name, independently of their layout in the original BSS.
+
+The MPU-401 object has twelve public entries. Check all 17 local
+transfers against those offsets, including the note-off tail jump at
++264. Only the option lookup and integer conversion call other modules.
+All eight absolute fields must have a loader write to the corresponding
+port, timeout or option. The 14 alignment bytes remain outside coverage.
 
 ## AudioLib lists
 

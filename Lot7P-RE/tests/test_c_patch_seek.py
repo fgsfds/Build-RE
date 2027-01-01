@@ -4,7 +4,7 @@ import copy,sys,unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from omf_leaf import (PATCH_SEEK_PUBLIC,PATCH_SEEK_END_PUBLIC,PATCH_SEEK_TEMPLATE,
                      patch_seek_record_shape,extract_relocatable_leaf,extract_leaf)
-from build_c import REPLACEMENTS
+from build_c import REPLACEMENTS, c_byte_kinds
 from test_c_leaf_omf import record
 ENTRY=REPLACEMENTS['src/game/patch_file_seek.asm'];BINDING=ENTRY['rel32']
 SHAPE=patch_seek_record_shape()
@@ -17,6 +17,8 @@ class PatchSeekTests(unittest.TestCase):
         self.assertEqual(len(SHAPE[21][1])-5,37)
         f=extract_relocatable_leaf(module(),PATCH_SEEK_PUBLIC,BINDING)
         self.assertEqual(f.data,PATCH_SEEK_TEMPLATE);self.assertEqual(len(f),28)
+        self.assertEqual(f.data[-2:], b"\xc3\x90")
+        self.assertEqual(c_byte_kinds(ENTRY), bytes([1])*27 + b"\x02")
         self.assertEqual(int.from_bytes(f.bind({'SEEK_HANDLE':100})[4:8],'little',signed=True),92)
         with self.assertRaises(ValueError):extract_leaf(module(),PATCH_SEEK_PUBLIC)
 

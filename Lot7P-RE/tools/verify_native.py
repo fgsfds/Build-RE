@@ -9,7 +9,7 @@ import native_gf1 as gf1
 
 from build_c import REPLACEMENTS, extract_compiled, template_bytes
 from build_native import UNITS
-from omf_leaf import (MidiTracksFragment, VibratoFragment, VoiceResetFragment, VoiceIncrementFragment, VoiceFlagFragment,
+from omf_leaf import (MidiTracksFragment, MpuFragment, VibratoFragment, VoiceResetFragment, VoiceIncrementFragment, VoiceFlagFragment,
                       VoiceConfigFirstFragment, VoiceConfigSecondFragment,
                       GF1_DETECT, GF1_MODULES, SUPPORT_EXPORTS, MATH_EXPORTS, MathFragment,
                       INTEGER_WRAPPER_PUBLIC, INTEGER_WRAPPER_SIGNED_PUBLIC, INTEGER_WRAPPER_SIGNED_OFFSET,
@@ -253,9 +253,12 @@ RT_DATA = {
     "_lot7p_argument_count": 276, "_lot7p_argument_vector": 280,
     "_lot7p_environment_source": 284, "_lot7p_dos_major_version": 290,
     "_lot7p_environment_vector": 292, "_lot7p_environment_mask": 296, "_lot7p_temp_seed_value": 300,
+    "_lot7p_mpu_port": 304, "_lot7p_mpu_delay": 308, "_lot7p_mpu_delay_option": 312,
+    "_lot7p_random_state": 324,
 }
 RT_BSS = {"_lot7p_stream_list": 0, "_lot7p_game_argument_vector": 4, "_lot7p_game_argument_count": 8}
 RT_INITIAL = character_table() + bytes(3) + pack("<II", 0, 0x100) + bytes(36)
+RT_INITIAL += pack("<II12sI", 0x330, 500, b"MPUDELAY", 1)
 RT_BASE = len(HEAP_INITIAL) + gf1.GF_STORED
 
 IO_DATA = {
@@ -652,7 +655,15 @@ def runtime_transfer(stem, fragment, start, symbols):
 # Keep the compiler's public names, including the signed wrapper and
 # three math entries that share a single external errno call.
 INTEGER_WRAPPERS = {INTEGER_WRAPPER_PUBLIC: 0, INTEGER_WRAPPER_SIGNED_PUBLIC: INTEGER_WRAPPER_SIGNED_OFFSET}
+MPU_PUBLICS = {MpuFragment.public: 0, **dict(MpuFragment.exports)}
+RUNTIME_PUBLICS = {
+    "integer_wrappers": INTEGER_WRAPPERS, "math_errno": MATH_EXPORTS["math_errno"],
+    "mpu401": MPU_PUBLICS,
+    "patch_file_seek": {"lot7p_patch_file_seek_": 0, "lot7p_patch_seek_end_": 28},
+}
 RUNTIME_OWNERS = {
+    "lot7p_random_state_address_": "rngaddr", "lot7p_write_text_byte_": "fputc",
+    "lot7p_command_line_option_value_": "getopt", "lot7p_ascii_to_integer_": "atoi",
     "lot7p_set_dos_error_": "doserr", "lot7p_get_handle_flags_": "getflags",
     "lot7p_set_handle_flags_": "setflags", "lot7p_read_stream_handle_": "rawread",
     "lot7p_raw_write_handle_": "rawwrite", "lot7p_open_shared_handle_": "sopen",
@@ -679,6 +690,10 @@ RUNTIME_OWNERS = {
     "lot7p_allocate_memory_": "malloc", "lot7p_release_memory_": "free",
 }
 RUNTIME_STATE = {
+    "_lot7p_random_state": ("runtime_initialized_state", RT_STATE["_lot7p_random_state"]),
+    "_lot7p_mpu_port": ("sound_driver_data", RT_STATE["_lot7p_mpu_port"]),
+    "_lot7p_mpu_delay": ("sound_driver_data", RT_STATE["_lot7p_mpu_delay"]),
+    "_lot7p_mpu_delay_option": ("shared_data", RT_STATE["_lot7p_mpu_delay_option"]),
     **{key: ("runtime_file_and_opl_data", IO_STATE[key]) for key in
        ("_lot7p_handle_flags", "_lot7p_handle_table_count", "_lot7p_file_create_mask", "_lot7p_dos_error_table")},
     **{key: ("runtime_initialized_state", IO_STATE[key]) for key in
@@ -698,6 +713,10 @@ RUNTIME_STATE = {
     "_lot7p_dos_extender_kind": ("sound_driver_data", HEAP_STATE["_lot7p_dos_extender_kind"]),
 }
 RUNTIME_TYPES = {
+    "mpu401": MpuFragment, "patch_file_seek": Rel32Fragment,
+    "write_stream_character": Mixed32Fragment, "put_string": MathFragment,
+    "format_emit_byte": Rel32Fragment, "random_state_address": Abs32Fragment,
+    "random_seed": Rel32Fragment, "random_next": Rel32Fragment,
     **dict.fromkeys(("dos_error_address", "temp_name_seed", "set_handle_flags"), Abs32Fragment),
     **dict.fromkeys(("close_handle", "delete_file", "raw_write_handle", "read_handle", "read_stream_handle",
                      "read_stream_line", "remove_file", "seek_handle", "set_handle_raw_mode", "tell_handle"),
@@ -792,7 +811,7 @@ def gf1_port_transfers(fragment, start, symbols):
 
 RELOCATABLE = (EngineFragment, EngineExitFragment, Rel32Fragment, Abs32Fragment, Mixed32Fragment, MathFragment,
                VoiceResetFragment, VoiceIncrementFragment, VoiceFlagFragment, VibratoFragment,
-               MidiTracksFragment, VoiceConfigFirstFragment, VoiceConfigSecondFragment)
+               MidiTracksFragment, MpuFragment, VoiceConfigFirstFragment, VoiceConfigSecondFragment)
 
 
 @dataclass(frozen=True)
@@ -818,6 +837,16 @@ class LinkedSpan:
         if len(self.code) != len(fragment) or len(self.operands) != len(fragment.bindings):
             return False
         template = fragment.data
+        if type(fragment) is MpuFragment:
+            # These calls and the last note-off tail transfer stay in the
+            # same contribution. Resolve them from the checked public offsets.
+            template = bytearray(template)
+            for transfer in fragment.transfers:
+                site = transfer.offset
+                opcode = 0xe9 if site == 265 else 0xe8
+                if template[site-1:site+4] != bytes([opcode]) + bytes(4):
+                    return False
+                template[site:site+4] = pack("<i", MPU_PUBLICS[transfer.symbol] - (site + 4))
         if type(fragment) is MidiTracksFragment:
             # Verify the call to the other public in MIDITRK against the
             # map-checked entry at +40. It needs no LE relocation.
@@ -1093,8 +1122,7 @@ def verify(directory, compiled):
                 operands = (field,)
                 code_fixups.append((start + field[0], field[2]))
             elif stem in RUNTIME_TYPES:
-                exports = (INTEGER_WRAPPERS if stem == "integer_wrappers" else
-                           MATH_EXPORTS[stem] if stem == "math_errno" else {entry["symbol"]: 0})
+                exports = RUNTIME_PUBLICS.get(stem, {entry["symbol"]: 0})
                 if symbols[name] != {k: start+v for k, v in exports.items()}:
                     raise ValueError("Displaced native runtime public")
                 operands, writes = runtime_operands(stem, fresh, start, symbols)
@@ -1117,6 +1145,9 @@ def verify(directory, compiled):
     fields = symbols["fmtexp"]["lot7p_format_exponent_"]
     check_decimal_returns(text[fields:fields+265])
     gf1.check_companions(text, gf_targets)
+    seek_end = symbols["patchsek"]["lot7p_patch_seek_end_"]
+    if text[seek_end:seek_end+9] != bytes.fromhex("5589e531c089ec5dc3"):
+        raise ValueError("Incorrect excluded patch seek companion")
     spans = {}
     for source, (start, template, operands) in claims.items():
         actual = text[start:start+len(template)]
