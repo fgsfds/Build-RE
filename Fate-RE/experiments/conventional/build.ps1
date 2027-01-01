@@ -1572,7 +1572,8 @@ if ($WithMenus) {
             $sources[$file] = $set[$file]
         }
     }
-    foreach ($file in 'group.rsp', 'group.mak', 'joined.c') {
+    $sources['src/runtime/integer_abs.c'] = 'intabs.c'
+    foreach ($file in 'group.rsp', 'group.mak', 'joined.c', 'whasm.asm') {
         $sources["experiments/conventional/$file"] = $file
     }
 }
@@ -2071,7 +2072,7 @@ if ($isolated) {
             $members += 'engheap', 'netstate', 'nethost', 'setup', 'video', 'itemsel', 'gamecfg', 'animdefs', 'arcdefs', 'joined',
                         'demo', 'help', 'mcap', 'mset', 'diff', 'audio', 'limits', 'gameinit',
                         'shutstat', 'frameprf', 'lvldefs', 'menuhost', 'fronthst',
-                        'getangle', 'mouse', 'vgapal', 'rtfmove', 'timerirq', 'hmimark', 'tvnoop', 'mixserv', 'pcminput', 'pcmaudio',
+                        'getangle', 'mouse', 'vgapal', 'whasm', 'intabs', 'rtfmove', 'timerirq', 'hmimark', 'tvnoop', 'mixserv', 'pcminput', 'pcmaudio',
                         'timstate', 'hmidata', 'dmstate', 'mixstate', 'audiocmd', 'windi',
                         'gdt', 'sdc', 'qwin', 'rds', 'audcmds', 'hmiprot', 'dosio', 'dossstat'
             $members = @($members | Sort-Object -Unique)
@@ -2110,6 +2111,7 @@ if ($isolated) {
                 'stk386'   { 'stk386.asm' }
                 'ini87386' { 'ini87386.asm' }
                 'cstrt386' { 'cstrt386.asm' }
+                'whasm'    { 'whasm.asm' }
                 'chktty' { 'ioalloc.c' }
                 'ftell' { 'flush.c' }
                 'vsprintf' { 'printfmt.c' }

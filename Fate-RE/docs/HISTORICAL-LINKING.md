@@ -138,7 +138,7 @@ immediately follow the network archive. The network history follows
 the cache file pointer by four bytes. The renderer shares the menu
 palette, the sprite lists and the frame counter with the game.
 
-The combined link matches 281,690 CODE bytes in 107 regions. The
+The 107 game, engine and library regions cover 281,690 CODE bytes. The
 [Build engine](../experiments/conventional/fulleng.c) now occupies
 one continuous 116,475-byte span with 133 public entries. Its five
 slope exits reach the original returns in inside and drawline256.
@@ -147,7 +147,7 @@ temporary entries and 102 compiler-local jumps across engine routines.
 Isolated cases exercise the archive, cache, animated sprites, slope
 heights, portal visibility, sliding collisions and line clipping.
 Supplying WCC386 9.5b alongside 10.5 removes the 42 CLIB3R dependencies
-without changing the trial image or its 18,768 LE records. Test hosts,
+without changing the trial image or its 18,769 LE records. Test hosts,
 the DOS stub and three GRAPH members remain. Use the full build for
 exact reconstruction.
 
@@ -501,6 +501,21 @@ The exact build still supplies 30 zero bytes at 15 boundaries. WLINK 10.0
 and 10.5 reproduced all 15 gap lengths in isolated links. These results
 constrain the link order. They do not identify the original order uniquely
 or transfer any bytes to compiler output.
+
+The [combined startup trial](../experiments/conventional/README.md#from-sprite-placement-through-stream-output)
+reproduces the first six gaps in one unpatched WLINK image. All 150
+nonempty contributions from sprite placement through fputc move together
+by 0x11fa0. The source and vendor builds agree on all 11 zeros. The
+word-aligned VGA procedures match the C control. This link selects
+seg386 immediately before sprintf and argcv386 before 386inite.
+Both empty segments advance the CODE cursor. Other original archive
+orders remain possible.
+
+Keep the connection history directly after the network archive in the
+link response. Moving the startup test host ahead of that reservation
+breaks the shared pointer at the end of the cache. Place the video
+and stream tables before crwd386 or the handler pointer moves ahead
+of 23 earlier fields on the same DATA page.
 
 The first column gives the loaded address immediately after the preceding
 contribution. The third gives the alignment of a following OMF segment in

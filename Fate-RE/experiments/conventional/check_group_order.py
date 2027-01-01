@@ -32,11 +32,10 @@ YI = {'386inite': 0x199d8, 'stinit': 0x199de}
 SECTIONS = {'_DATA': DATA, 'XI': XI, 'YI': YI}
 
 
-def placements(stage, modules):
+def map_rows(stage, modules):
     """Read verbose contributions in extraction order, retaining repeated THEADRs."""
     text = (stage / 'group.map').read_text(encoding='ascii').split('Module          Segment')
     require(len(text) == 2, 'Missing WLINK contribution list')
-    result = {}
     unit = None
     index = -1
     for line in text[1].splitlines()[2:]:
@@ -47,6 +46,13 @@ def placements(stage, modules):
             path, title = modules[index][:-1].split('(')
             require(line[:16].strip() == title, f'Changed WLINK module order at {title}')
             unit = path[:-4] if path.endswith('.obj') else title.removeprefix('C:\\').removesuffix('.c')
+        if unit is not None:
+            yield index, unit, line
+
+
+def placements(stage, modules):
+    result = {}
+    for index, unit, line in map_rows(stage, modules):
         row = re.search(r'\s(_DATA|XI|YI)\s+DATA\s+0002:([0-9a-f]+)\s+!\s+([0-9a-f]+)$', line)
         if row and int(row[3], 16) and unit in SECTIONS[row[1]]:
             key = (unit, row[1])

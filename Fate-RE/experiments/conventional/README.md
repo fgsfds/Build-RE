@@ -940,23 +940,54 @@ python -m unittest discover -s experiments/conventional -p test_group.py
 python experiments/conventional/check_group.py $a $rekit --reference work/reference.exe --control $control --repeat $b --exercise
 ```
 
-The [verifier](check_group.py) compares 324 common objects and 42 CRT
-replacements across 345 selected modules. WCC386 9.5b supplies strcat and
+The [verifier](check_group.py) compares 326 common objects and 42 CRT
+replacements across 346 selected modules. WCC386 9.5b supplies strcat and
 strstr. Watcom 10.5 builds the remaining replacements, including the WASM
 interrupt dispatcher. The [eleven DOS and file members](rtextra.lst),
 [thirteen front-end members](rtfront.lst), [five network and cache
 members](rtnet.lst), eight slot members and [four renderer members](rtdraw.lst)
-retain their CLIB3R names. The renderer adds strncpy, strncmp, div and
-outpw.
+retain their CLIB3R names. WLINK groups repeated requests from one
+archive. To preserve the interleaved game and runtime order, the source
+link names 37 of these objects directly. Only the vendor control uses
+WLIB to extract those objects from CLIB3R. The verifier checks each
+extracted file against its exact member and compares the five remaining
+library selections in map order.
 The checker pins the complete segread object before accounting for one
 extra zero-length BSS declaration. WLINK needs only the three GRAPH
 font members from vendor libraries when both compilers are available.
 
-All three links produce the same 558,287-byte image with 18,768 LE records
+All three links produce the same 558,287-byte image with 18,769 LE records
 at 18,762 sites. The 107 regions matched against the demo cover 281,690
 bytes and 18,475 bindings. This count treats the full engine as a single
 region and excludes every split control. The 2,123 external names retain
 the same 1,866 groups of providers.
+
+#### From sprite placement through stream output
+
+The [layout check](check_group_layout.py) follows 150 nonempty CODE
+contributions from the sprite placement routine through fputc. Their
+relative positions agree with the demo from 0x2e5fc through 0x64cfa.
+The chain starts at 0x1c65c in the trial. Of these 222,975 bytes,
+221,273 match after resolving references. The 1,702-byte interval
+containing the intro, switch table and private menu renderer retains
+its position but remains outside this count.
+
+The [word-aligned palette module](whasm.asm) and the byte-aligned
+C control generate identical instructions. WLINK inserts one zero
+after the view kick and three after the complete engine. Empty CODE
+segments in seg386 and argcv386 account for one each. The remaining
+five zeros precede the paragraph-aligned fill and the x87 startup
+module. All six boundaries are checked against both images. Neither
+the response nor the assembler specifies padding lengths.
+
+In addition to the 107 regions, the verifier checks both startup
+segments (743 bytes), 78 runtime objects (12,359 bytes) and the 11
+alignment bytes. That gives 294,803 distinct bytes in this link.
+The runtime objects contain 204 calls, five jumps and 145 absolute
+fields. The checks follow the private DOS extender handler through its
+DATA pointer and distinguish the two absolute-value functions and the
+two near jumps by position and public name. These measurements overlap
+the earlier subsystem trials.
 
 The [transfer check](check_group_calls.py) pairs the demo and WLINK
 destinations of all 2,216 relative fields in these regions. For entries

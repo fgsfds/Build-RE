@@ -29,12 +29,12 @@ def check_order(pos, expected, fields):
             'Changed startup LEDATA boundaries')
 
 
-def verify(stage, rekit, reference, key, digest, control=None, *, trial='menus'):
+def verify(stage, rekit, reference, key, digest, control=None, *, trial='menus', clib=None):
     image, archive = stage / (trial + '.exe'), stage / 'rtentry.lib'
     ordinal, expected = MEMBERS[key]
     obj = stage / 'cstrt386.obj'
     require(sha256(obj.read_bytes()).hexdigest() == expected, 'Changed WASM startup object')
-    crt = stage / 'lib386/dos/clib3r.lib'
+    crt = clib if clib is not None else stage / 'lib386/dos/clib3r.lib'
     original = report(rekit, 'omf-candidates', image, crt, '--members', str(ordinal), '--segment', '_TEXT')
     member, = original['inputs'][0]['matches']
     require(member['sha256'] == expected and member['member']['name'] == 'cstrt386'
@@ -73,7 +73,8 @@ def verify(stage, rekit, reference, key, digest, control=None, *, trial='menus')
                     and bounds['object'] == 2 and bounds['verified'] == ['_edata', '_end'],
                     'Missing startup providers or linker-generated BSS bounds')
             entry_and_bss(exe, text, bounds['start'], bounds['end'])
-        check_order(start, 'reverse_within_blocks' if key == LEGACY else 'input', [8, 23] if demo else [31])
+        split = [4, 27] if trial == 'group' else [31]
+        check_order(start, 'reverse_within_blocks' if key == LEGACY else 'input', [8, 23] if demo else split)
         return start['address']
 
     # Only the earlier banner and TI alignment belong to the demo.

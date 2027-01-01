@@ -1930,7 +1930,14 @@ groupcrt : rtproc.lib rtbase.lib rtstate.lib rtlife.lib rtsvc.lib rtentry.lib rt
 groupgfx : setup.obj video.obj rtgraph.lib rtdos.lib rtview.lib rtvideo.lib &
            rtbits.lib rmath.lib bit.obj bmpmasks.obj .SYMBOLIC
 
-groupgame : gamecore.lib ksqrt.obj sprdefs.obj gchost.obj menuhost.obj &
+# The joint link needs word-aligned VGA entry points. Retain vgapal.obj
+# as an independent C control for both procedures.
+whasm.obj : whasm.asm
+    $(AS) -3r -fo=$@ whasm.asm
+intabs.obj : intabs.c
+    $(CC105) intabs.c /4r /s /or /bt=dos /fo=$@
+
+groupgame : gamecore.lib ksqrt.obj sprdefs.obj gchost.obj menuhost.obj whasm.obj intabs.obj &
             front.lib getangle.obj mouse.obj vgapal.obj rtfmove.obj fronthst.obj &
             itemsel.obj gamecfg.obj animdefs.obj arcdefs.obj joined.obj menus.lib &
             demo.obj help.obj mcap.obj mset.obj diff.obj audio.obj limits.obj &

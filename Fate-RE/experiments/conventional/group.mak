@@ -7,7 +7,7 @@ CATOPT =
 LIBS = library graph
 !endif
 
-group : group.rsp drawbind.rsp netbind.rsp syncall.rsp initord.rsp rtlink.rsp .SYMBOLIC
+group : group.rsp drawbind.rsp netbind.rsp syncall.rsp rtlink.rsp .SYMBOLIC
     wmake groupcrt GROUPLINK=1 RTPROC=1 CRT100=1 CC105=$(CC105) $(CATOPT)
     wmake groupgfx GROUPLINK=1 GRAPH100=1 CC105=$(CC105)
     wmake groupgame GROUPLINK=1 GRAPH100=1 CRT100=1 HOSTMODE=/dWITH_MENUS CC105=$(CC105)
@@ -20,4 +20,14 @@ group : group.rsp drawbind.rsp netbind.rsp syncall.rsp initord.rsp rtlink.rsp .S
     wmake -f engine.mak fulleng.obj
     wmake rndhost.obj sectwall.obj slphgt.obj align.obj HOSTMODE=/dWITH_MENUS JOINT=1
     wmake wallproj.obj grouscan.obj pallook.obj rot100.obj clipfour.obj map100.obj raster.obj JOINT=1
+!ifndef CC95
+    # Vendor control only. WLINK coalesces FILE requests for multiple
+    # members of the same library, so pass the 37 interleaved objects
+    # separately, in the same order as their source-built counterparts.
+    wlib lib386\dos\clib3r.lib *strcat *outp *d_getvec *disable *d_setvec *enable *fopen *fread *fwrite
+    wlib lib386\dos\clib3r.lib *open *close *write *read *atoi *memmove
+    wlib lib386\dos\clib3r.lib *flushall *vsprintf *getch *strupr *strstr *strtok *segread *intx386 *int386
+    wlib lib386\dos\clib3r.lib *accss *min *filelen *inp *fmemcpy *strncpy *strncmp *div *outpw
+    wlib lib386\dos\clib3r.lib *tolower *fseek *qread *fgetc
+!endif
     wlink @group.rsp $(LIBS)

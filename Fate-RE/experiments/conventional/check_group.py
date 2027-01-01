@@ -22,12 +22,13 @@ from check_storage import data_scopes
 from startup_bindings import stored_data
 from check_group_calls import check_transfers, code_map, direct_branch
 from check_group_order import verify_data
+from check_group_layout import verify_layout
 from check_library import batch_scopes
 from check_runtime_state import check_archive
 from verify import DEMO, report, require
 
 
-IMAGE = 'c602d1cacb0d9f1cba5398d94f58eba80b405a14dbce7898c98b343e37f6fbc7'
+IMAGE = '4a99442995951b4fe064163a309ab44f40d70d9b9316b2ea49eb99525cfc1e91'
 # WLIB order and physical CLIB3R 10.0a ordinals.
 EXTRA = (('open', 324), ('read', 330), ('close', 310), ('write', 337), ('flushall', 147),
          ('strupr', 130), ('accss', 339), ('fmemcpy', 244), ('d_getvec', 59), ('d_setvec', 61), ('umaskval', 334))
@@ -50,6 +51,8 @@ BOARD_CODE = {k: updates.DIRECT[k] for k in (
     'spawnpos', 'telepdst', 'telepspr', 'ripinit', 'ripflow')}
 DIRECT = {k: v for k, v in menus.DIRECT.items() if k != 'audset'}
 DIRECT.update(FRONT_CODE | hmi.SERVICE | sync.UNITS | SLOT_CODE | BOARD_CODE | engine.DRAW)
+DIRECT['whasm'] = DIRECT.pop('vgapal')
+DIRECT.update(hmi.UNITS)
 DIRECT.update(boardact=(737, 2, 46, 8, 0x26749),
               actinit=defaults.UNITS['actinit'], initseq=defaults.UNITS['initseq'])
 VENDOR = 'C:\\lib386\\dos\\'
@@ -59,29 +62,41 @@ FONTS = [VENDOR + f'graph.lib({name})' for name in ('std', 'font8x8', 'hercfont'
 def modules(stage):
     text = (stage / 'group.map').read_text(encoding='ascii')
     rows = re.findall(r'^Module: (.+)', text, re.M)
-    require(len(rows) == len(set(rows)) == 345, 'Missing or repeated WLINK modules')
+    require(len(rows) == len(set(rows)) == 346, 'Missing or repeated WLINK modules')
     return rows
 
 
 def check_sources(stage, rekit, control):
     """Hold all other link inputs fixed when replacing the 42 CRT providers."""
-    names = {}
-    for lib, entries in CRT.items():
-        members = [(name, ordinal, None) for name, ordinal in entries]
-        check_archive(stage, rekit, None, control / 'lib386/dos/clib3r.lib',
-                      library_name=lib + '.lib', members=members, wasm=('intxa386',))
-        for name, _ in entries:
-            names[f'{lib}.lib({name})'] = VENDOR + f'clib3r.lib({name})'
+    crt = control / 'lib386/dos/clib3r.lib'
+    vendor = report(rekit, 'relocs', crt, '--members')
     selected = modules(stage)
-    require([m for m in selected if ':' in m.split('(')[0]] == FONTS and names.keys() <= set(selected),
-            'Unexpected vendor library or missing source-built runtime provider')
-    require([names.get(m, m) for m in selected] == modules(control), 'Changed module extraction order')
+    require([m for m in selected if ':' in m.split('(')[0]] == FONTS, 'Unexpected vendor library')
     require(not (stage / 'lib386/dos/clib3r.lib').exists(), 'Unexpected staged CLIB3R')
     base = objects(control)
     actual = objects(stage)
-    require(len(base) == 324 and actual.keys() - base.keys() ==
-            {name for entries in CRT.values() for name, _ in entries}
-            and base.items() <= actual.items(), 'Changed shared objects')
+    names, extracted = {}, set()
+    for lib, entries in CRT.items():
+        members = [(name, ordinal, None) for name, ordinal in entries]
+        check_archive(stage, rekit, None, crt, library_name=lib + '.lib',
+                      members=members, wasm=('intxa386',))
+        for name, ordinal in entries:
+            module = f'{lib}.lib({name})'
+            if module in selected:
+                names[module] = VENDOR + f'clib3r.lib({name})'
+            else:
+                # The vendor control extracts each interleaved member
+                # verbatim. Enforce its original archive ordinal and hash.
+                row = vendor[ordinal - 1]
+                require(row['name'] == name and row['sha256'] == base.get(name)
+                        and f'{name}.obj({name})' in selected, f'Incorrect CRT control for {name}')
+                extracted.add(name)
+    require(len(extracted) == 37 and len(names) == 5 and
+            [names.get(m, m) for m in selected] == modules(control), 'Changed module extraction order')
+    shared = {name: value for name, value in base.items() if name not in extracted}
+    compiled = {name for entries in CRT.values() for name, _ in entries}
+    require(len(shared) == 326 and actual.keys() - shared.keys() == compiled
+            and shared.items() <= actual.items(), 'Changed shared objects')
     require((stage / 'group.exe').read_bytes() == (control / 'group.exe').read_bytes(),
             'Changed LE image after replacing CLIB3R')
     return actual
@@ -147,13 +162,13 @@ def check_network(stage, rekit, demo, regions, symbols, sites):
 def selections(stage, rekit, demo):
     image = stage / 'group.exe'
     core, menu = stage / 'gamecore.lib', stage / 'menus.lib'
-    libraries = (stage / 'front.lib', stage / 'hmi.lib', stage / 'pcm.lib', stage / 'updates.lib')
+    libraries = (stage / 'front.lib', stage / 'pcm.lib', stage / 'updates.lib')
     direct = [stage / (name + '.obj') for name in DIRECT]
     network = (stage / 'netgame.lib', stage / 'printf.obj')
     # WLINK follows nested response files. Expand the includes for
     # rekit's alias reader only, without writing to the build directory.
     response = (stage / 'group.rsp').read_text(encoding='ascii')
-    for name in ('initord.rsp', 'rtlink.rsp', 'netbind.rsp', 'syncall.rsp', 'drawbind.rsp'):
+    for name in ('rtlink.rsp', 'netbind.rsp', 'syncall.rsp', 'drawbind.rsp'):
         require(response.count('@' + name) == 1, f'Missing or repeated {name}')
         response = response.replace('@' + name, (stage / name).read_text(encoding='ascii').strip())
     require('@' not in response, 'Unexpected response include')
@@ -170,8 +185,8 @@ def selections(stage, rekit, demo):
 
 
 def paired_regions(rekit, demo, menu, compare, prior, current):
-    original, front_old, hmi_old, pcm_old, board_old, *old = prior[2:]
-    linked, archive, front_link, hmi_link, pcm_link, board_link, *loose = current[2:]
+    original, front_old, pcm_old, board_old, *old = prior[2:]
+    linked, archive, front_link, pcm_link, board_link, *loose = current[2:]
     yield 'rtprint', prior[1][0], current[1][0], 0, net.UNITS['rtprint']
     for name, a, b in zip(NETWORK, prior[0], current[0], strict=True):
         yield name, a, b, 0, NETWORK[name]
@@ -181,7 +196,7 @@ def paired_regions(rekit, demo, menu, compare, prior, current):
                 f'Moved startup member {name}')
         yield name, first, second, 0, None
     for units, old_units, new_units in (
-            (front.UNITS, front_old, front_link), (hmi.UNITS, hmi_old, hmi_link),
+            (front.UNITS, front_old, front_link),
             (pcm.UNITS, pcm_old, pcm_link), (updates.UNITS, board_old, board_link)):
         for name, first, second in zip(units, old_units, new_units, strict=True):
             if name in pcm.UNITS:
@@ -374,7 +389,7 @@ def verify(stage, rekit, demo, control, repeat=None, *, exercise=False):
     image = stage / 'group.exe'
     le = report(rekit, 'le-summary', image)
     require(le['sha256'] == IMAGE and not le['issues'] and
-            (le['records'], le['unique_sites'], le['cross_page_sites']) == (18768, 18762, 6),
+            (le['records'], le['unique_sites'], le['cross_page_sites']) == (18769, 18762, 7),
             'Changed group link or fixups')
     compiled = check_sources(stage, rekit, control)
     game.verify(stage, rekit, demo=demo)
@@ -390,16 +405,18 @@ def verify(stage, rekit, demo, control, repeat=None, *, exercise=False):
     regions = selections(stage, rekit, demo)
     engine.check_drawing(stage, scopes, regions)
     start = report(rekit, 'le-summary', demo)['layout']['data_pages_offset']
-    result = verify_regions(stage, regions, demo.read_bytes()[start:],
-                            image.read_bytes()[le['layout']['data_pages_offset']:],
-                            slot_providers(stage, rekit, demo), rekit, demo, exercise)
+    original = demo.read_bytes()[start:]
+    linked = image.read_bytes()[le['layout']['data_pages_offset']:]
+    result = verify_regions(stage, regions, original, linked, slot_providers(stage, rekit, demo),
+                            rekit, demo, exercise)
+    layout = verify_layout(stage, modules(stage), rekit, demo, control, regions, original, linked, IMAGE)
     data = verify_data(stage, rekit, demo, modules(stage))
     if repeat:
         require(not stage.samefile(repeat), 'Repeat requires a separate stage')
         require(compiled == check_sources(repeat, rekit, control) and modules(stage) == modules(repeat),
                 'Changed objects or providers on repeat')
     return dict(sha256=IMAGE, objects=len(compiled), modules=len(modules(stage)), records=le['records'],
-                demo=result, data=data, repeat=bool(repeat))
+                demo=result, layout=layout, data=data, repeat=bool(repeat))
 
 
 if __name__ == '__main__':

@@ -9,9 +9,29 @@ from check_runtime_state import declarations
 from check_netlink import check_heap
 from check_group_engine import clip_bounds, shared_exits, shared_palette, shared_return
 from check_group_order import page_order
+from check_group_layout import check_fill, pair_targets
 
 
 class GroupTests(unittest.TestCase):
+    def test_natural_linker_fill(self):
+        image = b'\xc3\0\0\0\x90'
+        self.assertEqual(check_fill(image, 0x10001, 0x10004, 4), 3)
+        for data, stop, align in ((image, 4, 2), (image, 8, 4), (image[:-2], 4, 4),
+                                  (b'\xc3\0\x90\0\x90', 4, 4)):
+            with self.subTest(data=data, stop=stop, align=align), self.assertRaises(ValueError):
+                check_fill(data, 0x10001, 0x10000 + stop, align)
+
+    def test_runtime_pairing_preserves_class_identity_and_distance(self):
+        pairs, inverse = {}, {}
+        before, after = (1, 0x4ff08), (1, 0x3df68)
+        pair_targets(pairs, inverse, before, after, 0x11fa0)
+        pair_targets(pairs, inverse, before, after, 0x11fa0)
+        pair_targets(pairs, inverse, (2, 202), (2, 820), 0x11fa0)
+        for x, y in (((2, 202), (2, 821)), ((2, 203), (2, 820)),
+                     ((1, 202), (2, 201)), ((1, 0x4ff09), (1, 0x3df6a))):
+            with self.subTest(old=x, new=y), self.assertRaises(ValueError):
+                pair_targets(pairs.copy(), inverse.copy(), x, y, 0x11fa0)
+
     def test_reverse_fields_only_within_a_record(self):
         order = {12: (0, 4, 0), 16: (0, 4, 1), 4: (0, 9, 2),
                  8: (1, 1, 0), 0: (1, 1, 1)}
