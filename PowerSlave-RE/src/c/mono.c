@@ -7,6 +7,11 @@ extern int fMonoOpen;
 extern int colCur;
 extern int rowCur;
 
+/* In these DOS builds the forward dword/byte copy is valid for
+ * scrolling toward lower addresses, including overlapping rows. */
+extern void *monoCopyForward(void *dst, const void *src, unsigned count);
+#pragma aux monoCopyForward "memcpy_";
+
 void CACopy(void *dst, const void *src, unsigned short words);
 void CAFill(void *dst, unsigned short count, unsigned short fill);
 
@@ -34,7 +39,7 @@ int MonoOut(const char *fmt, ...) {
     char buf[256];
     va_list args;
     unsigned char *screen;
-    char *p;
+    char ch;
     if (!fMonoOpen) {
         return 0;
     }
@@ -42,9 +47,10 @@ int MonoOut(const char *fmt, ...) {
     va_start(args, fmt);
     vsprintf(buf, fmt, args);
     va_end(args);
-    p = buf;
-    while (*p) {
-        char ch = *p++;
+    /* As in the DOS formatter, the output including the terminator
+     * must fit in buf and escape sequences must be complete. */
+    fmt = buf;
+    while ((ch = *fmt++) != 0) {
         switch (ch) {
         case 7:
             break;
@@ -58,23 +64,15 @@ int MonoOut(const char *fmt, ...) {
             break;
         case 9: {
             int step = 8 - (colCur % 8);
-            colCur += step;
             screen += step * 2;
+            colCur += step;
             break;
         }
         case 10:
             goto newline;
         case 13:
             colCur = 0;
-            screen = (unsigned char *)(0xb0000 + (rowCur + 1) * 80 * 2);
-            break;
-        case 27:
-            if (p[0] == '[' && p[1] == '2' && p[2] == 'J') {
-                CAFill((void *)0xb00a0, 0x780, 0x720);
-                colCur = 0;
-                rowCur = 0;
-                p += 3;
-            }
+            screen = (unsigned char *)(0xb0000 + ((rowCur + 1) * 80 + colCur) * 2);
             break;
         default:
             screen[1] = 7;
@@ -93,13 +91,25 @@ int MonoOut(const char *fmt, ...) {
                 screen = (unsigned char *)(0xb0000 + ((rowCur + 1) * 80 + colCur) * 2);
             }
             break;
+        case 27:
+            /* The cursor is already past ESC. The original skips the
+             * next byte and tests three bytes starting one farther on. */
+            if ((int)(signed char)fmt[1] == '[' &&
+                (int)(signed char)fmt[2] == '2' &&
+                (int)(signed char)fmt[3] == 'J') {
+                CAFill((void *)0xb00a0, 0x780, 0x720);
+                colCur = 0;
+                rowCur = 0;
+                fmt += 3;
+            }
+            break;
         }
     }
     return 1;
 }
 
 void CACopy(void *dst, const void *src, unsigned short words) {
-    memcpy(dst, src, words * 2);
+    monoCopyForward(dst, src, words * 2);
 }
 
 void CAFill(void *dst, unsigned short count, unsigned short fill) {

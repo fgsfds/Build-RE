@@ -54,6 +54,7 @@ REGISTER_ONLY = re.compile(
     r"|modify \[edx\]"
     r"|modify exact \[eax(?: edx(?: ebx)?)?\]"
     r'|"strlen_" modify exact \[eax\]'
+    r'|"allocache_" parm \[ebx\] \[eax\] \[edx\] value \[ebx\] modify exact \[eax ebx edx\]'
     r"|= (?:value|parm) \[(?:e[ad]x|edi)\] modify exact \[\]"
     r"|= parm \[eax\] \[edx\] modify exact \[\]"
     r"|= parm \[ebx\] \[eax\] value \[ebx\] modify exact \[\]"

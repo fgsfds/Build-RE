@@ -9,13 +9,13 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 164,782 | 171,725 | 163,603 |
-| ASM to reconstruct | 266,407 | 263,672 | 262,427 |
+| Restored C | 166,077 | 173,020 | 164,912 |
+| ASM to reconstruct | 265,112 | 262,377 | 261,118 |
 | ASM to keep | 15,694 | 15,740 | 15,694 |
 | WMAKE / WLINK | 137,590 | 138,617 | 137,833 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **62.671% remains in assembly**
+Across all 1,339,744 instruction bytes, **62.380% remains in assembly**
 including inline code. The retained assembly total includes 1,398 inline bytes in
 each PowerSlave release and 1,444 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
@@ -79,9 +79,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 167,179 | 445,051 | 164,782 |
-| Exhumed EU retail | 174,168 | 449,309 | 171,725 |
-| September 24 modified | 165,981 | 439,915 | 163,603 |
+| PowerSlave US retail | 168,474 | 445,051 | 166,077 |
+| Exhumed EU retail | 175,463 | 449,309 | 173,020 |
+| September 24 modified | 167,290 | 439,915 | 164,912 |
 
 The verifier counts the union of the matched spans. The retail spans include
 982 bytes of tables or alignment. September includes 980. The [inline counts](#inline-assembly)
@@ -899,11 +899,26 @@ The constructor and handler draw on
 [PCExhumed bubbles.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/bubbles.cpp)
 under [GPL version 2](../licenses/GPL-2.0.txt).
 
+## Monochrome display
+
+The [game monitor](../src/c/mono.c) matches all 658 bytes and 25 code
+relocations per release. Seven entries cover the unit. `MonoOpen` and
+`MonoInUse` share one three-byte return. `MonoOut` accounts for 534 bytes,
+including the switch, scroll and escape handling. The DOS forward copy
+moves 23 overlapping rows toward lower addresses. Clearing a row repeats
+the low byte of the fill word.
+
+The closed flag makes `MonoOut` return before reading any stack arguments.
+An open display requires a stack format and arguments, output shorter
+than 256 bytes and complete escape sequences. After advancing past ESC,
+the formatter tests offsets 1 through 3. The original register-only
+diagnostics remain usable only with the display closed.
+
 ## Sound
 
-The [sound module](../src/c/sound.c) matches 32 routines, 2,327 instruction
-bytes and 105 code relocations per retail release. September matches 30
-routines, 2,181 bytes and 92 code relocations. The ambient sound path
+The [sound module](../src/c/sound.c) matches 36 routines, 3,088 instruction
+bytes and 144 code relocations per retail release. September matches 34
+routines, 2,956 bytes and 131 code relocations. The ambient sound path
 sets bit 14 of the sample ID and passes the unsigned word to `PlayFXAtXYZ`.
 The shared
 [sound declarations](../src/c/sound.h) keep pitch and channel arguments
@@ -914,6 +929,19 @@ the high byte and squares the value before shifting it right by eight bits.
 Once the value exceeds `0xff00`, every remaining entry is 255. Keeping
 the multiply and shift separate reproduces the 59-byte routine and both
 references to the table.
+
+`InitSoundInfo` initializes eight channels and a separate sample handle.
+Its return and both outcomes of `LoadSong` reach the register restores in
+`StartSwirly`. The original file read requests one 45,000-byte item but
+compares the returned item count to 45,000. `PlayTitleSound` uses slot 10
+and jumps to the call in `PlayLogoSound`. The seven-byte game-over wrapper
+has no credit because its public span also contains part of `PlayFX2`.
+
+`LoadSound` passes the same address as the cache handle in EAX and the
+lock in EBX. The [cache manager](../src/c/cache1d.c) stores both pointers,
+advances the cursor by the length in EDX and returns with the new cursor
+in EBX. The loader uses that value in the allocation diagnostic. The
+three-argument register declaration emits no inline instructions.
 
 The compiler reproduces every initialized field in the sound module.
 Both retail releases have 1,066 bytes of strings and 334 bytes of writable

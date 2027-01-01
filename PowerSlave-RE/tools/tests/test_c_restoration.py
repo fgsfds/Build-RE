@@ -504,6 +504,16 @@ class CRestorationTests(unittest.TestCase):
             with self.subTest(changed=changed):
                 self.assertTrue(c_inline.has_inline_asm(changed))
 
+    def test_sound_cache_declaration_cannot_hide_code(self):
+        decl = ('#pragma aux reserveSound "allocache_" parm [ebx] [eax] [edx] '
+                'value [ebx] modify exact [eax ebx edx];')
+        self.assertFalse(c_inline.has_inline_asm(decl))
+        for changed in (decl.replace("parm", '= "nop" parm'), decl.replace("parm", "= 0x90 parm"),
+                        decl.replace("value [ebx]", "value [eax]"), decl.replace("eax ebx edx", "eax edx"),
+                        decl.replace(";", ' "nop";'), decl + "\n__asm nop"):
+            with self.subTest(changed=changed):
+                self.assertTrue(c_inline.has_inline_asm(changed))
+
     def test_serial_silence_counter_contract_cannot_hide_code(self):
         decl = "#pragma aux InitSerial parm [ecx] value [eax] modify exact [eax gs];"
         self.assertFalse(c_inline.has_inline_asm(decl))

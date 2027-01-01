@@ -57,17 +57,6 @@ translation unit before giving these three functions credit.
   496-byte body while reading an unset sign on early EOF. Keep the flag
   initialization and the guarded sign read. Neither routine receives credit.
 
-## Sound loader
-
-In [sound.c](../src/c/sound.c) the original `LoadSound` passes the same
-address in EAX and EBX to `allocache`. Calling a two-argument declaration
-happens to produce those registers in this build, but the cache stores
-the third argument as its lock pointer. Keep the compatible three-argument
-[prototype](../src/c/cache1d.h). Watcom currently spills the file handle,
-lengthening the function by 11 retail bytes and 13 September bytes.
-Check the shared returns from `InitSoundInfo` and `LoadSong` into
-`StartSwirly` again when that changes.
-
 ## Network and display code
 
 - September's `set_fifo` starts after `UnInitSerial` and branches
@@ -83,7 +72,3 @@ Check the shared returns from `InitSoundInfo` and `LoadSong` into
   `UpdateInputs` branches back to the return in `SyncUp`. Check both
   functions together, including the four diagnostic strings in the
   [September catalog](../tools/september_net_diagnostics.py).
-- [MonoOut](../src/c/mono.c) reuses the format parameter for the text
-  cursor. In the original ESC path it reads signed bytes one through
-  three after advancing the cursor. Confirm switch layout and the
-  shared `MonoOpen` / `MonoInUse` entry before counting the whole unit.

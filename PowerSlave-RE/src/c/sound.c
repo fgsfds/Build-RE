@@ -270,10 +270,16 @@ int LoadSong(char *name) {
     return 1;
 }
 
+/* The caller passes the lock in EBX, handle in EAX and size in EDX.
+ * allocache stores the new cache cursor from EBX and returns with that
+ * value intact. The diagnostic below uses this cursor. */
+extern long reserveSound(unsigned char *lock, long *handle, long bytes);
+#pragma aux reserveSound "allocache_" parm [ebx] [eax] [edx] value [ebx] modify exact [eax ebx edx];
+
 int LoadSound(char *name) {
     int i;
     char path[32], *p;
-    long file, size;
+    long file, size, cursor;
 
     if (!dig) {
         return 0;
@@ -300,13 +306,13 @@ int LoadSound(char *name) {
         size = kfilelength(file);
         /* The DOS call supplies the same address in EAX and EBX.
          * The cache lock therefore aliases the low byte of the handle. */
-        allocache(&SoundBuf[i], size, (unsigned char *)&SoundBuf[i]);
+        cursor = reserveSound((unsigned char *)&SoundBuf[i], &SoundBuf[i], size);
         if (!SoundBuf[i]) {
 #ifdef RELEASE_SEPT
-            printf("Error allocating buf '%s' to %ld  (size=%ld)!\n", path, (long)&SoundBuf[i], size);
+            printf("Error allocating buf '%s' to %ld  (size=%ld)!\n", path, cursor, size);
             exit(0);
 #else
-            bail2dos("Error allocating buf '%s' to %ld  (size=%ld)!\n", path, (long)&SoundBuf[i], size);
+            bail2dos("Error allocating buf '%s' to %ld  (size=%ld)!\n", path, cursor, size);
 #endif
         }
         if (kread(file, (void *)SoundBuf[i], size) != size) {
@@ -592,8 +598,16 @@ void PlayLocalSound(int nSound, short pitch) {
     SetLocalChan(0);
 }
 
+void PlayTitleSound(void) {
+    PlayLocalSound((unsigned short)StaticSound[10], 0);
+}
+
 void PlayLogoSound(void) {
     PlayLocalSound((unsigned short)StaticSound[28], 7000);
+}
+
+void PlayGameOverSound(void) {
+    PlayLocalSound((unsigned short)StaticSound[28], 0);
 }
 
 short PlayFXAtXYZ(int sound, long x, long y, long z, int sect) {
