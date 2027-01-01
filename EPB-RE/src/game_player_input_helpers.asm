@@ -1,6 +1,6 @@
 ; Team menus, save preview, player input and display helpers.
 ; Parts 1, 3 and 5 cover the menus, saved games and tag_number.
-; Parts 2 and 4 are the intervening alignment.
+; Parts 2 and 4 are intervening alignment. Part 6 is the retail trailer.
 bits 32
 org START_ADDRESS
 
@@ -2529,7 +2529,7 @@ loc_214a:
     call 0x9fca9
     add eax, 0x51a
     cwde
-    db 0x66, 0x8b, 0x04, 0x45, 0x34, 0x93, 0x23, 0x00    ; mov ax, word [eax*2 + 0x239334]
+    mov ax, word [nosplit eax*2 + 0x239334]
     mov edx, dword [esp + 0x10]
     dec eax
     add edx, eax
@@ -2587,7 +2587,7 @@ loc_2196:
     push ebp
     shl eax, 0x10
     call 0x6eb5e
-    db 0x0f, 0xbf, 0x04, 0x6d, 0x34, 0x93, 0x23, 0x00    ; movsx eax, word [ebp*2 + 0x239334]
+    movsx eax, word [nosplit ebp*2 + 0x239334]
     add eax, 2
     jmp short loc_218a
 loc_2207:
@@ -4996,7 +4996,7 @@ loc_2118:
     idiv ebp
     add edx, 0x51a
     movsx eax, dx
-    db 0x66, 0x8b, 0x04, 0x45, 0x24, 0x7c, 0x1a, 0x00    ; mov ax, word [eax*2 + 0x1a7c24]
+    mov ax, word [nosplit eax*2 + 0x1a7c24]
     mov edx, esi
     dec eax
     sar edx, 0x1f
@@ -5047,7 +5047,7 @@ loc_214e:
     push ebp
     shl eax, 0x10
     call 0x7169e
-    db 0x0f, 0xbf, 0x04, 0x6d, 0x24, 0x7c, 0x1a, 0x00    ; movsx eax, word [ebp*2 + 0x1a7c24]
+    movsx eax, word [nosplit ebp*2 + 0x1a7c24]
     add eax, 2
     jmp short loc_214e
 loc_21bf:
@@ -5058,7 +5058,9 @@ loc_21c1:
     pop edi
     pop esi
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xd2    ; mov edx, edx
+%endif
+%if PART = 0 || PART = 6
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8b, 0xd2    ; alignment, mov edx, edx
 %endif
 %endif

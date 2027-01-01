@@ -111,7 +111,10 @@ class PremapTests(unittest.TestCase):
                 self.assertEqual(symbols['_po'], [3, symbols['_ps'][1] - 16 * 16])
 
                 # Both former full sections still assemble at their own origins.
-                left, = [r for r in layout[target] if r['address'] + r['size'] == base]
+                first = 0x48804 if update else 0x4b214
+                left = [r for r in layout[target] if first <= r['address'] < base]
+                prefix = b''.join(map(assemble, left))
+                self.assertEqual(len(prefix), base - first)
                 right, = [r for r in layout[target] if r['address'] == base + size]
                 after = table + 4 * len(dest)
                 pieces = sorted((r for r in layout[target] if r['source'] in (right['source'], 'game_sector')
@@ -122,7 +125,7 @@ class PremapTests(unittest.TestCase):
                 suffix = b''.join(map(assemble, pieces[:-1])) + assemble(pieces[-1])[:916]
                 self.assertEqual(len(suffix), 8260)
                 for part, start, expected in [
-                        (left, left['address'], assemble(left) + code[:table]),
+                        (left[0], first, prefix + code[:table]),
                         (right, base + after, code[after:] + suffix)]:
                     self.assertEqual(build_epb.assemble(
                         nasm, scratch, part['source'],

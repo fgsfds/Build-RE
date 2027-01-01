@@ -12,7 +12,7 @@ extern long results[5];
 extern long panel_x, panel_y;
 extern void scan_sound_sprites(void);
 extern void draw_scaled_tile(unsigned, unsigned, short, signed char, unsigned char, short);
-extern void tag_number(int, int, int, int);
+extern int tag_number(int, int, int, int);
 
 #ifdef GAME_UPDATE
 extern long blink_timer, blink_state, panel_col;

@@ -442,6 +442,17 @@ release independently.
   their base. A two-digit remote slot has different names on write
   and read. The writer adds the full player number to the character
   `0` in the last position, while the reader uses its last digit.
+- [probe.c](../src/game/probe.c) keeps the Enhanced Duke 1.5 menu
+  interface from GPL-2.0-or-later `MENUES.C` (SHA-256
+  `1dfa05b4c4a19ff7c13eb613f3f8c19e835dff7abbe9cea72d5f81b30cb12b48`).
+  EPB uses inclusive mouse rectangles. The last matching label wins
+  and a left click takes priority over the right button. Both images
+  supply the ranges, zero-based main menu, later one-based selections,
+  and button order. [tagnum.c](../src/game/tagnum.c) follows the EPB
+  digit renderer. Retail draws zero for nonpositive values. The update
+  adds tile 1335 for a minus sign and takes the absolute value of each
+  signed remainder. All four caller sources now declare the returned
+  horizontal position, which is 1 on the single zero-glyph path.
 - [animplay.c](../src/game/animplay.c) adapts the Enhanced Duke 1.5
   `MENUES.C` driver and eight event handlers (GPL-2.0-or-later, SHA-256
   `1dfa05b4c4a19ff7c13eb613f3f8c19e835dff7abbe9cea72d5f81b30cb12b48`).
@@ -481,6 +492,18 @@ release independently.
   bytes of alignment. This corrects the measured instruction totals by
   40 retail and 36 update bytes. The ten `klabs` sites contribute
   60 inline bytes per release.
+- [precache.c](../src/game/precache.c) adapts the opening eight routines
+  in Enhanced Duke's GPL-2.0-or-later `PREMAP.C` (SHA-256
+  `7ca8f9189087fad3f0358b91850101bc7b1ec4cf873b9e72d7f071f863226bd1`).
+  Tile names follow the accompanying `NAMES.H` (SHA-256
+  `88d8056086026747535b140c82fbf32052c61f158fcf74a9bd184366840b5f13`).
+  Both EPB images use player tile 532, a multiplayer range starting at
+  523, font tiles 1025 through 1118 and sky tile 88. The repeated wall
+  test and the sky comparison against a cache address survive in both.
+  The [assembly control](../src/game_final_player_state.asm) preserves
+  the pre-split player section as part 2. Spelling out indexed loads
+  and string stores while excluding the alignment adds five bytes to
+  each measured instruction total.
 - [premap.c](../src/game/premap.c) adapts spawn, reset and backdrop
   routines from Enhanced Duke's GPL-2.0-or-later `PREMAP.C` (SHA-256
   `7ca8f9189087fad3f0358b91850101bc7b1ec4cf873b9e72d7f071f863226bd1`).

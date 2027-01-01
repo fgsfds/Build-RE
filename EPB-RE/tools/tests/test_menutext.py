@@ -34,7 +34,8 @@ class MenuTextTests(unittest.TestCase):
                records_hash):
         parts = self.layout[target]
         sections = [p for p in parts if p['source'] == 'game_ui_text']
-        before, text = sections
+        before, padding, text = sections
+        self.assertEqual((padding['size'], padding['relocations']), (14, []))
         image = self.read(target, text)
         unit = self.units['menutxtu' if target == 'update' else 'menutext']
         self.assertEqual(list(unit['targets']), [target])

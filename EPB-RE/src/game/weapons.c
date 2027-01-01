@@ -57,7 +57,7 @@ extern void draw_tag_tile(int, int, int, int, int, int);
 extern long tagged_a, angle_delta[];
 extern void draw_player_overlay(short, int);
 extern void tag_line(int, int, int, int, const char *);
-extern void tag_number(int, int, int, int);
+extern int tag_number(int, int, int, int);
 extern void nextpage(void), KB_FlushKeyboardQueue(void);
 extern char KB_Getch(void);
 extern void match_message(int);

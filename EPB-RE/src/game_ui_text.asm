@@ -1,7 +1,8 @@
 ; Game interface text and input display.
 bits 32
 org START_ADDRESS
-; PART 0 assembles the original UI region. PART 2 begins at menutext.
+; PART 0 assembles the original region. PART 1 is probe and PART 3 is its alignment.
+; PART 2 begins at menutext.
 %ifndef PART
 %define PART 0
 %endif
@@ -431,9 +432,11 @@ loc_067c:
     pop edi
     pop esi
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    db 0x8b, 0xc0    ; mov eax, eax
+%endif
+%if PART = 0 || PART = 3
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment, lea edx, [edx]
+    db 0x8b, 0xc0    ; alignment, mov eax, eax
 %endif
 %if PART = 0 || PART = 2
     push esi

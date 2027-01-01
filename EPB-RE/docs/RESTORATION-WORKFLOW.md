@@ -112,7 +112,7 @@ For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu spawn render renderu gamedef tokens parser condefs condefsu conparse execute teammenu savegame menutext menutxtu player playeru overlays overlayu premap premapu prelevel prelevu entry entryu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu spawn render renderu gamedef tokens parser condefs condefsu conparse execute teammenu savegame tagnum tagnumu probe menutext menutxtu player playeru overlays overlayu precache premap premapu prelevel prelevu entry entryu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_weapons.py --dependencies work/analysis-deps --build work/actprobe
@@ -129,9 +129,11 @@ python -B tools/check_condefs.py --dependencies work/analysis-deps --build work/
 python -B tools/check_execute.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_teammenu.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_savegame.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_probe.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_menutext.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_player.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_overlays.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_precache.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_premap.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_prelevel.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_newgame.py --dependencies work/analysis-deps --build work/actprobe
@@ -339,6 +341,16 @@ sites. Each release gains 6,160 C bytes and keeps two 61-byte Build
 bytes of string stores and sign extensions and excludes 37 bytes
 of alignment. The instruction denominator increases by 11 bytes.
 
+The [selection and number check](../tools/check_probe.py) runs 274
+calls per image. The fixtures cover rectangle boundaries and overlap,
+the previous mouse position, simultaneous buttons, negative values and
+both signed integer limits. The [boundary test](../tools/tests/test_probe.py)
+checks 24 selection calls, 40 tag calls and 98 ordered loader sites per
+image. Together these functions add 1,946 retail and 2,018 update C
+bytes. Recognizing the eight-byte sign extension and excluding 14 bytes
+of selection alignment plus eight retail tag alignment bytes reduces
+the instruction denominator by 14 retail and six update bytes.
+
 The [menu check](../tools/check_menutext.py) runs 108 synthetic calls
 per release. It checks both fonts, shared punctuation widths, reversed
 slider controls, save slot addresses and DOS file searches. Synthetic
@@ -387,6 +399,15 @@ each switch pointer against its loader record, then rejoins the
 original handler section and compares all the bytes and ordered
 sites. The combined group has 178 retail and 180 update loader sites.
 Keep the dispatch table and entry alignment outside the C count.
+
+The [precache check](../tools/check_precache.py) runs 84 calls per
+image. It checks tile masks, sprite cases, sample size limits, allocation
+failure, packet polling, an entire synthetic level cache pass, mirror
+rendering order and viewport scaling. The [boundary test](../tools/tests/test_precache.py)
+pins the earlier player section, all eight entries, 20 retail and 22
+update callers, 58 calls inside the group and 131 ordered loader sites
+per image. Each 3,323-byte group contains 3,224 C bytes, 61 retained
+`clearbufbyte` bytes, 12 retained `scale` bytes and 26 alignment bytes.
 
 The [premap check](../tools/check_premap.py) exercises seven routines
 on synthetic players, rosters and start positions. It checks the entire

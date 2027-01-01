@@ -59,7 +59,7 @@ extern void FTA(short, struct Player *);
 extern void allocache(long *, long, unsigned char *);
 
 extern int menutextc(int, int, short, short, char *);
-extern void tag_number(int, int, int, int);
+extern int tag_number(int, int, int, int);
 extern char no_guns[], gun_exc[], gun_p68[], gun_pgp[], gun_vm68[], surplus_paint[], surplus_air[];
 void draw_surplus(int team, int x, int y);
 
