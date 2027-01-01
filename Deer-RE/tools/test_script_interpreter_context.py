@@ -14,15 +14,13 @@ COMPILED_SIZE = len(PREFIX) + 23054
 
 
 class ScriptInterpreterContextTests(unittest.TestCase):
-    def test_sector_copy_exchanges_only_two_stack_slots(self):
+    def test_sector_copy_uses_the_compiler_frame(self):
         name = "script_execute"
-        # The two high-word loads begin two bytes before the sector slot.
-        operands = bytes.fromhex("894dd8 8b55d8 668945e0 8b55de 8b45de")
-        target = bytes.fromhex("894de0 8b55e0 668945d8 8b55d6 8b45d6")
-        self.assertEqual(control.apply_c_frame_slots(name, operands, []), target)
-        for bad in (operands[:-1], operands + operands[:3], bytes([0x8b]) + operands[1:]):
-            with self.assertRaises(ValueError):
-                control.apply_c_frame_slots(name, bad, [])
+        self.assertNotIn(name, control.C_FRAME_SLOT_PATCHES)
+        # Watch for a reintroduced adjustment to the signed sector loads.
+        for code in (bytes.fromhex("894de0 8b55e0 668945d8 8b55d6 8b45d6"),
+                     bytes.fromhex("894dd8 8b55d8 668945e0 8b55de 8b45de")):
+            self.assertEqual(control.apply_c_frame_slots(name, code, []), code)
 
     def test_palette_loop_keeps_both_compiled_addresses(self):
         name = "script_execute"

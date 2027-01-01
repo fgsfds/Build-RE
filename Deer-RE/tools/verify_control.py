@@ -18287,15 +18287,6 @@ C_COMPILE_INCLUDE_FILES = {
 }
 
 C_FRAME_SLOT_PATCHES = {
-    # In opcode 115, Watcom exchanges lotag and sectnum. Two signed
-    # sector loads read the short in the high half of a dword.
-    "script_execute": (
-        (bytes.fromhex("894dd8"), bytes.fromhex("894de0"), 1),
-        (bytes.fromhex("8b55d8"), bytes.fromhex("8b55e0"), 1),
-        (bytes.fromhex("668945e0"), bytes.fromhex("668945d8"), 1),
-        (bytes.fromhex("8b55de"), bytes.fromhex("8b55d6"), 1),
-        (bytes.fromhex("8b45de"), bytes.fromhex("8b45d6"), 1),
-    ),
     # Two cycles of three slots in the sprite projection and shadow paths.
     "animate_sprites": (
         (bytes.fromhex("8955dc"), bytes.fromhex("8955c8"), 1),

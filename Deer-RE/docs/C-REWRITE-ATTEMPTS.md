@@ -307,9 +307,12 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   lifetime of the two player offsets without changing the angle arguments.
   In 75 compare the script operand first for
   steroids, holoduke and first aid. Keep separate corrections on either
-  side of the return before 23. In 115, declaring the wall indices before
-  the tags leaves only `lotag` and `sectnum` exchanged. Keep both inside
-  the handler. The two signed sector loads start two bytes before the slot.
+  side of the return before 23. In 45, scope the hit sprite index to the
+  distance checks after choosing the clip distance and angle. In 115,
+  declare the marker sprite index before the tags. Keep the sector index
+  immediately after the low tag. Together these lifetimes put all five
+  accesses in their original slots. Both signed sector loads begin two
+  bytes before the low word of the sector index.
   In 14 the volatile color store keeps the first script load in place.
   An extra register constraint there also changes earlier handlers.
   Preserve the width of `sphit` in 16. Pass the full operand to the mail

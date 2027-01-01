@@ -258,7 +258,7 @@ char parse(void)
 
             if(g_x > 1024)
             {
-                short temphit, sclip, angdif;
+                short sclip, angdif;
 
                 if( badguy(g_sp) && g_sp->xrepeat > 56 )
                 {
@@ -271,39 +271,44 @@ char parse(void)
                     angdif = 16;
                 }
 
-                j = hit_sprite_distance(g_i,&temphit);
-                if(j == (1<<30))
+                /* The trace result is live only after the clip settings are known. */
                 {
-                    parseifelse(1);
-                    break;
-                }
-                if(j > sclip)
-                {
-                    if(temphit >= 0 && sprites[temphit].picnum == g_sp->picnum)
-                        j = 0;
-                    else
+                    short temphit;
+
+                    j = hit_sprite_distance(g_i,&temphit);
+                    if(j == (1<<30))
                     {
-                        g_sp->ang += angdif;j = hit_sprite_distance(g_i,&temphit);g_sp->ang -= angdif;
-                        if(j > sclip)
-                        {
-                            if(temphit >= 0 && sprites[temphit].picnum == g_sp->picnum)
-                                j = 0;
-                            else
-                            {
-                                g_sp->ang -= angdif;j = hit_sprite_distance(g_i,&temphit);g_sp->ang += angdif;
-                                if( j > 768 )
-                                {
-                                    if(temphit >= 0 && sprites[temphit].picnum == g_sp->picnum)
-                                        j = 0;
-                                    else j = 1;
-                                }
-                                else j = 0;
-                            }
-                        }
-                        else j = 0;
+                        parseifelse(1);
+                        break;
                     }
+                    if(j > sclip)
+                    {
+                        if(temphit >= 0 && sprites[temphit].picnum == g_sp->picnum)
+                            j = 0;
+                        else
+                        {
+                            g_sp->ang += angdif;j = hit_sprite_distance(g_i,&temphit);g_sp->ang -= angdif;
+                            if(j > sclip)
+                            {
+                                if(temphit >= 0 && sprites[temphit].picnum == g_sp->picnum)
+                                    j = 0;
+                                else
+                                {
+                                    g_sp->ang -= angdif;j = hit_sprite_distance(g_i,&temphit);g_sp->ang += angdif;
+                                    if( j > 768 )
+                                    {
+                                        if(temphit >= 0 && sprites[temphit].picnum == g_sp->picnum)
+                                            j = 0;
+                                        else j = 1;
+                                    }
+                                    else j = 0;
+                                }
+                            }
+                            else j = 0;
+                        }
+                    }
+                    else j =  0;
                 }
-                else j =  0;
             }
             else j = 1;
 
@@ -932,14 +937,15 @@ char parse(void)
         case 115:
             insptr++;
             {
+                /* Keep the marker index ahead of the tags and the sector after lotag. */
                 struct sprite_record *js;
                 short wi, wj;
-                short lotag, hitag;
+                short spr;
+                short hitag;
                 short wallstart2, wallend2;
                 short k, jj;
-                short spr;
                 short nextk, nextjj;
-                short sectnum;
+                short lotag, sectnum;
                 short wallstart, wallend;
 
                 /* This sector must contain the RRTILE63 marker that supplies spr and lotag. */
