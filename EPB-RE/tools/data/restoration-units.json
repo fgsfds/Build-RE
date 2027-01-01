@@ -18536,6 +18536,183 @@
     }
   },
   {
+    "name": "cfgdef",
+    "source": "game/cfgdef",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_final_session_handlers",
+        "address": 375168,
+        "section": 1,
+        "bindings": {
+          "_SoundToggle": [
+            3,
+            1209256
+          ],
+          "_music_enabled": [
+            3,
+            1209252
+          ],
+          "_VoiceToggle": [
+            3,
+            1209260
+          ],
+          "_AmbienceToggle": [
+            3,
+            1209264
+          ],
+          "_fx_volume": [
+            3,
+            1209800
+          ],
+          "_music_volume": [
+            3,
+            1209804
+          ],
+          "_reverse_stereo": [
+            3,
+            1209764
+          ],
+          "_ps": [
+            3,
+            741120
+          ],
+          "_screen_size": [
+            3,
+            955211
+          ],
+          "_lockout": [
+            3,
+            955215
+          ],
+          "_screen_tilting": [
+            3,
+            955175
+          ],
+          "_shadows": [
+            3,
+            955179
+          ],
+          "_m_marker": [
+            3,
+            956399
+          ],
+          "_m_ffire": [
+            3,
+            956363
+          ],
+          "_detail": [
+            3,
+            956359
+          ],
+          "_setup_password": [
+            3,
+            954864
+          ],
+          "_crosshair": [
+            3,
+            955219
+          ],
+          "CONFIG_SetDefaults_": [
+            1,
+            309632
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            140
+          ]
+        ]
+      },
+      "update": {
+        "source": "game_final_session_handlers",
+        "address": 364096,
+        "section": 1,
+        "bindings": {
+          "_SoundToggle": [
+            3,
+            1804984
+          ],
+          "_music_enabled": [
+            3,
+            1804980
+          ],
+          "_VoiceToggle": [
+            3,
+            1804988
+          ],
+          "_AmbienceToggle": [
+            3,
+            1804992
+          ],
+          "_fx_volume": [
+            3,
+            1805528
+          ],
+          "_music_volume": [
+            3,
+            1805532
+          ],
+          "_reverse_stereo": [
+            3,
+            1805492
+          ],
+          "_ps": [
+            3,
+            988960
+          ],
+          "_screen_size": [
+            3,
+            1203531
+          ],
+          "_lockout": [
+            3,
+            1203535
+          ],
+          "_screen_tilting": [
+            3,
+            1203495
+          ],
+          "_shadows": [
+            3,
+            1203499
+          ],
+          "_m_marker": [
+            3,
+            1204719
+          ],
+          "_m_ffire": [
+            3,
+            1204683
+          ],
+          "_detail": [
+            3,
+            1204679
+          ],
+          "_setup_password": [
+            3,
+            1203184
+          ],
+          "_crosshair": [
+            3,
+            1203539
+          ],
+          "CONFIG_SetDefaults_": [
+            1,
+            298560
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            140
+          ]
+        ]
+      }
+    }
+  },
+  {
     "name": "cfginput",
     "source": "game/cfginput",
     "flags": "/4r /s /ot /or /bt=dos",

@@ -632,7 +632,12 @@ release independently.
   output untouched. The two explicit seven-byte reads in the mouse and
   joystick paths preserve that stack value without evaluating an
   uninitialized C variable. Both reads count as inline assembly.
-  The defaults routine remains in the session control.
+- [cfgdef.c](../src/game/cfgdef.c) reconstructs the 17 defaults from
+  the [session control](../src/game_final_session_handlers.asm). The
+  local Duke `CONFIG.C` helped identify the assignment order. Watcom
+  schedules the multiplayer stores before the detail store even though
+  the multiplayer assignments come last in C. The aiming reset always
+  writes the first player. Only the first byte of the password changes.
 - [netrecv.c](../src/game/netrecv.c), [nettick.c](../src/game/nettick.c),
   [chat.c](../src/game/chat.c) and [checkfta.c](../src/game/checkfta.c)
   adapt five functions from the same GPL-2.0-or-later `GAME.C`.

@@ -26,6 +26,7 @@ org START_ADDRESS
 ; CONFIG_PART subdivides part 22. Part 1 covers the RTS manager, 2 the
 ; macro key and alignment, 3 the setup chooser and name lookups, 4 defaults,
 ; 5 input mapping and 6 alignment. Part 7 joins the save names to setup I/O.
+; Parts 8 to 10 divide part 4 into alignment, defaults and trailing alignment.
 %ifndef CONFIG_PART
 %define CONFIG_PART 0
 %endif
@@ -3991,10 +3992,12 @@ loc_341b:
     pop ebx
     ret
 %endif
-%if CONFIG_PART = 0 || CONFIG_PART = 4
+%if CONFIG_PART = 0 || CONFIG_PART = 4 || CONFIG_PART = 8
     db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
     db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment, lea edx, [edx]
     db 0x8b, 0xc0    ; alignment, mov eax, eax
+%endif
+%if CONFIG_PART = 0 || CONFIG_PART = 4 || CONFIG_PART = 9
     push ebx
     push ecx
     push edx
@@ -4032,6 +4035,8 @@ loc_341b:
     pop ecx
     pop ebx
     ret
+%endif
+%if CONFIG_PART = 0 || CONFIG_PART = 4 || CONFIG_PART = 10
     db 0x8d, 0x44, 0x20, 0x00    ; alignment, lea eax, [eax]
 %endif
 %if CONFIG_PART = 0 || CONFIG_PART = 5
@@ -8624,10 +8629,12 @@ loc_3417:
     pop ebx
     ret
 %endif
-%if CONFIG_PART = 0 || CONFIG_PART = 4
+%if CONFIG_PART = 0 || CONFIG_PART = 4 || CONFIG_PART = 8
     db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
     db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment, lea edx, [edx]
     db 0x8b, 0xc0    ; alignment, mov eax, eax
+%endif
+%if CONFIG_PART = 0 || CONFIG_PART = 4 || CONFIG_PART = 9
     push ebx
     push ecx
     push edx
@@ -8665,6 +8672,8 @@ loc_3417:
     pop ecx
     pop ebx
     ret
+%endif
+%if CONFIG_PART = 0 || CONFIG_PART = 4 || CONFIG_PART = 10
     db 0x8d, 0x44, 0x20, 0x00    ; alignment, lea eax, [eax]
 %endif
 %if CONFIG_PART = 0 || CONFIG_PART = 5

@@ -66,6 +66,30 @@ def archive(game):
     return len(calls)
 
 
+def defaults(game):
+    sym, put, get, _, call, _, calls = game('cfgdef', {})
+    expected = {
+        'SoundToggle': 1, 'music_enabled': 1, 'VoiceToggle': 1, 'AmbienceToggle': 1,
+        'fx_volume': 192, 'music_volume': 128, 'reverse_stereo': 0, 'screen_size': 8,
+        'screen_tilting': 1, 'shadows': 1, 'detail': 1, 'lockout': 0, 'crosshair': 0,
+        'm_marker': 1, 'm_ffire': 1,
+    }
+    for key in expected:
+        put(sym['_' + key], 'I', 0xabababab)
+    put(sym['_setup_password'], '8s', b'password')
+    # Only the four-byte aiming field in the first of two players changes.
+    players = bytearray(b'X' * (2 * 1014))
+    put(sym['_ps'], '2028s', bytes(players))
+    players[640:644] = bytes(4)
+    for _ in range(2):
+        call('CONFIG_SetDefaults')
+        for key, value in expected.items():
+            require(get(sym['_' + key], 'I') == (value,), 'Default ' + key)
+        require(get(sym['_setup_password'], '8s') == (b'\0assword',), 'Clear password head')
+        require(get(sym['_ps'], '2028s') == (bytes(players),), 'Player zero aiming reset')
+    return len(calls)
+
+
 def chooser(game):
     stubs = {'strcpy': 2, 'wrap_strlen': 1, 'stricmp': 2, 'printf': 1, 'CheckParm': 1,
              'SafeMalloc': 1, 'SafeFree': 1, '_dos_findfirst': 3, '_dos_findnext': 1,
@@ -391,7 +415,7 @@ def check(target, objects, sections, rows, build):
         require(len(selected) == 1, 'Missing or ambiguous ' + unit)
         return scripted_game(target, objects, sections, selected, build, stubs, **kwargs)
 
-    return archive(game) + chooser(game) + devices(game) + settings(game)
+    return archive(game) + chooser(game) + defaults(game) + devices(game) + settings(game)
 
 
 def main():

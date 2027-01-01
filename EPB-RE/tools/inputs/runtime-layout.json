@@ -99893,134 +99893,158 @@
     {
       "source": "game_final_session_handlers",
       "address": 375154,
-      "size": 158,
+      "size": 14,
       "bindings": {
         "START_ADDRESS": "0x5b972",
         "GAME_UPDATE": 0,
         "PART": 22,
-        "CONFIG_PART": 4
+        "CONFIG_PART": 8
+      },
+      "relocations": []
+    },
+    {
+      "source": "game_final_session_handlers",
+      "address": 375168,
+      "size": 140,
+      "bindings": {
+        "START_ADDRESS": "0x5b980",
+        "GAME_UPDATE": 0,
+        "PART": 22,
+        "CONFIG_PART": 9
       },
       "relocations": [
         [
-          43,
+          29,
           7,
           16,
           3,
           1209256
         ],
         [
-          49,
+          35,
           7,
           16,
           3,
           1209252
         ],
         [
-          57,
+          43,
           7,
           16,
           3,
           1209260
         ],
         [
-          63,
+          49,
           7,
           16,
           3,
           1209264
         ],
         [
-          69,
+          55,
           7,
           16,
           3,
           1209800
         ],
         [
-          75,
+          61,
           7,
           16,
           3,
           1209804
         ],
         [
-          80,
+          66,
           7,
           16,
           3,
           1209764
         ],
         [
-          85,
+          71,
           7,
           16,
           3,
           741760
         ],
         [
-          91,
+          77,
           7,
           16,
           3,
           955211
         ],
         [
-          96,
+          82,
           7,
           16,
           3,
           955215
         ],
         [
-          102,
+          88,
           7,
           16,
           3,
           955175
         ],
         [
-          108,
+          94,
           7,
           16,
           3,
           955179
         ],
         [
-          116,
+          102,
           7,
           16,
           3,
           956399
         ],
         [
-          122,
+          108,
           7,
           16,
           3,
           956363
         ],
         [
-          132,
+          118,
           7,
           16,
           3,
           956359
         ],
         [
-          138,
+          124,
           7,
           16,
           3,
           954864
         ],
         [
-          144,
+          130,
           7,
           16,
           3,
           955219
         ]
       ]
+    },
+    {
+      "source": "game_final_session_handlers",
+      "address": 375308,
+      "size": 4,
+      "bindings": {
+        "START_ADDRESS": "0x5ba0c",
+        "GAME_UPDATE": 0,
+        "PART": 22,
+        "CONFIG_PART": 10
+      },
+      "relocations": []
     },
     {
       "source": "game_final_session_handlers",
@@ -201219,134 +201243,158 @@
     {
       "source": "game_final_session_handlers",
       "address": 364082,
-      "size": 158,
+      "size": 14,
       "bindings": {
         "START_ADDRESS": "0x58e32",
         "GAME_UPDATE": 1,
         "PART": 22,
-        "CONFIG_PART": 4
+        "CONFIG_PART": 8
+      },
+      "relocations": []
+    },
+    {
+      "source": "game_final_session_handlers",
+      "address": 364096,
+      "size": 140,
+      "bindings": {
+        "START_ADDRESS": "0x58e40",
+        "GAME_UPDATE": 1,
+        "PART": 22,
+        "CONFIG_PART": 9
       },
       "relocations": [
         [
-          43,
+          29,
           7,
           16,
           3,
           1804984
         ],
         [
-          49,
+          35,
           7,
           16,
           3,
           1804980
         ],
         [
-          57,
+          43,
           7,
           16,
           3,
           1804988
         ],
         [
-          63,
+          49,
           7,
           16,
           3,
           1804992
         ],
         [
-          69,
+          55,
           7,
           16,
           3,
           1805528
         ],
         [
-          75,
+          61,
           7,
           16,
           3,
           1805532
         ],
         [
-          80,
+          66,
           7,
           16,
           3,
           1805492
         ],
         [
-          85,
+          71,
           7,
           16,
           3,
           989600
         ],
         [
-          91,
+          77,
           7,
           16,
           3,
           1203531
         ],
         [
-          96,
+          82,
           7,
           16,
           3,
           1203535
         ],
         [
-          102,
+          88,
           7,
           16,
           3,
           1203495
         ],
         [
-          108,
+          94,
           7,
           16,
           3,
           1203499
         ],
         [
-          116,
+          102,
           7,
           16,
           3,
           1204719
         ],
         [
-          122,
+          108,
           7,
           16,
           3,
           1204683
         ],
         [
-          132,
+          118,
           7,
           16,
           3,
           1204679
         ],
         [
-          138,
+          124,
           7,
           16,
           3,
           1203184
         ],
         [
-          144,
+          130,
           7,
           16,
           3,
           1203539
         ]
       ]
+    },
+    {
+      "source": "game_final_session_handlers",
+      "address": 364236,
+      "size": 4,
+      "bindings": {
+        "START_ADDRESS": "0x58ecc",
+        "GAME_UPDATE": 1,
+        "PART": 22,
+        "CONFIG_PART": 10
+      },
+      "relocations": []
     },
     {
       "source": "game_final_session_handlers",

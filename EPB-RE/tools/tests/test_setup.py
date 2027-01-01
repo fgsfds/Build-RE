@@ -36,8 +36,9 @@ class SetupTests(unittest.TestCase):
         update = int(target == 'update')
         pieces = sorted((p for p in layout if address <= p['address'] < address + 6446),
                         key=lambda p: p['address'])
-        self.assertEqual([p['size'] for p in pieces], [869, 27, 786, 158, 1865, 7, 2734])
-        self.assertEqual([p['bindings']['CONFIG_PART'] for p in pieces], list(range(1, 8)))
+        self.assertEqual([p['size'] for p in pieces], [869, 27, 786, 14, 140, 4, 1865, 7, 2734])
+        self.assertEqual([p['bindings']['CONFIG_PART'] for p in pieces],
+                         [1, 2, 3, 8, 9, 10, 5, 6, 7])
         images = [self.read(target, p) for p in pieces]
         arguments = dict(GAME_UPDATE=update, PART=22, START_ADDRESS=hex(address))
         original = build_epb.assemble(self.nasm, self.tmp, 'game_final_session_handlers',
@@ -49,11 +50,15 @@ class SetupTests(unittest.TestCase):
         self.assertEqual([sha256(b).hexdigest() for b in (original, table, setup)], prior)
         self.assertEqual(b''.join(images), original + table + setup)
         self.assertEqual(images[1], bytes(11) + b'CommbatMacro# \0\x90')
-        for number in (1, 3, 5):
+        defaults = pieces[3]
+        prior_defaults = build_epb.assemble(self.nasm, self.tmp, defaults['source'],
+                                            dict(defaults['bindings'], CONFIG_PART=4))
+        self.assertEqual(prior_defaults, b''.join(images[3:6]))
+        for number in (1, 3, 5, 7):
             sec = pieces[number]
             counts = assemble_audit(self.nasm, self.tmp, sec['source'], sec['bindings'])
-            self.assertEqual(counts['assembly'], 140 if number == 3 else 0)
-            self.assertEqual(len(sec['relocations']), 17 if number == 3 else 0)
+            self.assertEqual(counts, {'data_or_padding': sec['size']})
+            self.assertEqual(sec['relocations'], [])
         entries = {}
         specs = {
             'rts': (
@@ -112,6 +117,7 @@ class SetupTests(unittest.TestCase):
                     'KB_Getch_': (0x1c0,),
                     'SafeFree_': (0x242,),
                 }),
+            'cfgdef': ([[0, 140]], ('CONFIG_SetDefaults_',), {}),
             'cfginput': (
                 [[0, 230], [240, 583], [832, 444], [1280, 585]],
                 (
@@ -255,6 +261,9 @@ class SetupTests(unittest.TestCase):
             'cfgname': (786, 30,
                 'b9d4e635629f557570173d292881cb8dc84dae5490b8802fb67572c072858cb1',
                 'e094a7cbe441df039bec5dffd7f7ba1e9904c909ffc376d6886497d431619014'),
+            'cfgdef': (140, 17,
+                '1df704fa2caca358a1f9fbc9301545ff9bb74f712f7384db3d699a4d3f81c414',
+                '44f7f315a9ab98cae7254e21c4b46ee861d0039961a86867fbc40c9faa56ded9'),
             'cfginput': (1865, 51,
                 '68071a4fedeedcaea82b419519a06e276dbbe8039c59cebb82b00c24fa6c5a04',
                 'f63c1bf862bee9275b2f4eb069659f293658e0de2bd6008fac6f52dbda01aca6'),
@@ -282,6 +291,9 @@ class SetupTests(unittest.TestCase):
             'cfgname': (786, 30,
                 '117b6e94123dccc8ea1e07095d7e24df4129903e4b3a810a9eccd620a1da5422',
                 'f2ecec116b8227b24c5301294a195735bb538c78d3877594e6c29628a9af86c1'),
+            'cfgdef': (140, 17,
+                '9388da9a4ad6d05e398d6ddc851f2b7a48d2eb991490fc725ec26e27ecb758a5',
+                '61cc295484b6a110810498d3973f91871b663198a336c446a0ded4c0715fc660'),
             'cfginput': (1865, 51,
                 '33a14a0dc1b525db1b06b4dc50007da1386ce3d26b05fe0edc7cb5bcc7027277',
                 '9d7272539e5944accc159a8ced4b7457eb2f34b66bd7ce51d27b0e1b0f2d3042'),

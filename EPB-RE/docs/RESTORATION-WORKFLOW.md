@@ -526,16 +526,18 @@ records and checks all 68 external and internal transfers in the
 startup object, including the final keyboard jump. The object has
 1,017 bytes of C and 49 bytes of internal alignment per release.
 
-The [setup check](../tools/check_setup.py) exercises 48 calls per
-release across `rts`, `cfgname`, `cfginput` and `cfgfile`. Synthetic
-archives check directory expansion, cache misses and lock wrapping.
+The [setup check](../tools/check_setup.py) exercises 50 calls per
+release across `rts`, `cfgname`, `cfgdef`, `cfginput` and `cfgfile`.
+Two passes through the defaults verify all 17 writes, preserving the
+other player fields and the tail of the password. Synthetic archives
+check directory expansion, cache misses and lock wrapping.
 Synthetic settings exercise file selection and override, keyboard and
 controller mapping, missing axis scales, save header versions, all six
 controller cases and the fallback. The writer uses a different player
 slot from the reader. The [boundary test](../tools/tests/test_setup.py)
-reassembles the three earlier controls, checks 18 entry points, eight
-incoming transfers from other objects, 255 calls within the four
-objects and 446 ordered loader records. Each release has 6,122 C bytes,
+reassembles the three earlier controls, checks 19 entry points, eight
+incoming transfers from other objects, 255 calls within the five
+objects and 463 ordered loader records. Each release has 6,262 C bytes,
 16 inline assembly bytes and 116 table and alignment bytes in these
 objects. Separating the macro key and alignment and decoding the string
 copies reduces each measured instruction total by 136 bytes.
