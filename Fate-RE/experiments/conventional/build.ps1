@@ -1428,6 +1428,22 @@ if ($WithMenus) {
         $sources['src/runtime/far_memory_copy.c'] = 'fmemcpy.c'
         $sources['src/runtime/set_interrupt_vector.c'] = 'd_setvec.c'
         $sources['src/runtime/file_creation_mask.c'] = 'umaskval.c'
+        $sources['experiments/conventional/rtfront.lst'] = 'rtfront.lst'
+        $sources['experiments/conventional/outp.c'] = 'outp.c'
+        $sources['experiments/conventional/getcbyte.c'] = 'getch.c'
+        $sources['experiments/conventional/dosframe.asm'] = 'intxa386.asm'
+        $sources['src/runtime/atoi.c'] = 'atoi.c'
+        $sources['src/runtime/move_memory.c'] = 'memmove.c'
+        $sources['src/runtime/getch.c'] = 'rtgetch.c'
+        $sources['src/runtime/doskey.h'] = 'doskey.h'
+        $sources['src/runtime/strstr.c'] = 'strstr.c'
+        $sources['src/runtime/tokenize.c'] = 'strtok.c'
+        $sources['src/runtime/segread.c'] = 'segread.c'
+        $sources['src/runtime/dos_interrupt.c'] = 'dosint.c'
+        $sources['src/runtime/character_types.c'] = 'istable.c'
+        $sources['src/runtime/rtctype.h'] = 'rtctype.h'
+        $sources['src/runtime/delimiter_map.c'] = 'bits.c'
+        $sources['src/runtime/dosframe.inc'] = 'dosframe.inc'
     }
     foreach ($set in $menu, (Get-HmiSources), (Get-PaletteSources), (Get-FrontSources)) {
         foreach ($file in $set.Keys) {
@@ -1850,7 +1866,7 @@ if ($isolated) {
             $objects += 'cstrt386.obj'
             $runtimeArchives = @('rtproc', 'rtbase', 'rtstate', 'rtlife', 'rtsvc', 'rtfile')
             if ($Watcom95) { $runtimeArchives += 'rtcat' }
-            if ($groupRuntime) { $runtimeArchives += 'rtextra' }
+            if ($groupRuntime) { $runtimeArchives += 'rtextra', 'rtfront' }
             foreach ($archive in $runtimeArchives) {
                 $order = @(Read-ArchiveMembers $archive)
                 $members += $order
@@ -1858,14 +1874,14 @@ if ($isolated) {
             }
         }
         if ($WithMenus) {
-            $groupArchives = 'menus', 'hmi', 'rtgraph', 'rtdos', 'rtview', 'rtvideo', 'rtbits', 'rmath'
+            $groupArchives = 'front', 'menus', 'hmi', 'rtgraph', 'rtdos', 'rtview', 'rtvideo', 'rtbits', 'rmath'
             foreach ($archive in $groupArchives) {
                 $members += @(Read-ArchiveMembers $archive)
             }
             $members += 'setup', 'video', 'itemsel', 'gamecfg', 'animdefs', 'arcdefs', 'joined',
                         'demo', 'help', 'mcap', 'mset', 'diff', 'audio', 'limits', 'gameinit',
-                        'shutstat', 'frameprf', 'lvldefs', 'audset', 'menuhost',
-                        'timerirq', 'hmimark', 'tvnoop', 'mixserv', 'pcminput', 'pcmaudio',
+                        'shutstat', 'frameprf', 'lvldefs', 'menuhost', 'fronthst',
+                        'getangle', 'mouse', 'vgapal', 'rtfmove', 'timerirq', 'hmimark', 'tvnoop', 'mixserv', 'pcminput', 'pcmaudio',
                         'timstate', 'hmidata', 'dmstate', 'mixstate', 'audiocmd', 'windi',
                         'gdt', 'sdc', 'qwin', 'rds', 'audcmds', 'hmiprot', 'dosio', 'dossstat'
             $members = @($members | Sort-Object -Unique)
@@ -1905,6 +1921,9 @@ if ($isolated) {
                 'cstrt386' { 'cstrt386.asm' }
                 'chktty' { 'ioalloc.c' }
                 'ftell' { 'flush.c' }
+                'vsprintf' { 'printfmt.c' }
+                'intxa386' { 'intxa386.asm' }
+                { $groupRuntime -and $_ -in 'intx386', 'int386' } { 'dosint.c' }
                 { $groupRuntime -and $_ -in 'open', 'read', 'write' } { 'rtmode.c' }
                 { $_ -in 'inirt386', 'find386', 'memalloc', 'spawn386', 'argcv386', '_8087386',
                          'seg386', 'crwd386', 'stinit', 'environ', 'error386' } { "$object.asm" }

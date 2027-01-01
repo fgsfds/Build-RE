@@ -1,7 +1,7 @@
 # Build the four profiles in separate DOS rule spaces, then issue one link.
 !ifdef CC95
 CATOPT = CC95=$(CC95)
-LIBS = library rtextra.lib,rtcat.lib,graph option nodefaultlibs
+LIBS = library rtfront.lib,rtextra.lib,rtcat.lib,graph option nodefaultlibs
 !else
 CATOPT =
 LIBS = library graph

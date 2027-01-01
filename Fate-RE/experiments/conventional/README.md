@@ -827,8 +827,11 @@ and adds no unique CODE bytes. Do not run this test image.
 
 ### Combined startup and menu link
 
-Use `-WithMenus` on the 10.0a startup target to link the menus, sound
-and graphics with game startup. It includes the bitmap and XI/YI inputs.
+Use `-WithMenus` on the 10.0a startup target to link the front end, menus,
+sound and graphics with game startup. The link includes the bitmap and
+XI/YI inputs. The front-end library now supplies the shared audio settings.
+Mouse reset, number drawing and menu dispatch call their game routines.
+The volume and pan callbacks resolve to HMI sample setters.
 The [DOS makefile](group.mak) uses four WMAKE invocations so each compiler
 profile fits in conventional memory. A single [response file](group.rsp)
 resolves shared player, board, input and sprite data across the groups.
@@ -843,22 +846,29 @@ python -m unittest discover -s experiments/conventional -p test_group.py
 python experiments/conventional/check_group.py $a $rekit --reference work/reference.exe --control $control --repeat $b
 ```
 
-With 9.5b for `strcat` and 10.5 for [ten more members](rtextra.lst),
-WLINK selects no CLIB3R objects. Only the three GRAPH font members
-remain from vendor libraries. The [verifier](check_group.py) compares
-the 222 common objects, eleven replacements and extraction order across
-232 modules. All three links produce the same 180,619-byte image with
-4,594 LE records at 4,592 sites. The 26 regions matched against the demo
-cover 16,741 bytes, 1,394 bindings and 101 calls between known entries.
+The [verifier](check_group.py) compares 241 common objects and 24 CRT
+replacements across 268 selected modules. WCC386 9.5b supplies strcat and
+strstr. Watcom 10.5 builds the remaining replacements, including the WASM
+interrupt dispatcher. The [ten file and string members](rtextra.lst)
+and [thirteen front-end members](rtfront.lst) retain their CLIB3R names.
+The checker pins the complete segread object before accounting for one
+extra zero-length BSS declaration. WLINK needs only the three GRAPH
+font members from vendor libraries when both compilers are available.
+
+All three links produce the same 208,083-byte image with 5,355 LE records
+at 5,352 sites. The 59 regions matched against the demo cover 56,884
+bytes and 3,726 bindings. The checker verifies 310 calls between known
+entries, including twelve calls through seven aliases. The 1,038 external
+names retain the same 976 groups of providers.
 
 The [DATA check](check_group_order.py) follows all 801 pointers to 409
 distinct destinations in each image. WLINK visits modules and LEDATA
 records in order, reverses the fields within each record, and writes
 512-byte blocks last to first on each page. A short target takes seven
-bytes and a long one takes nine. The 46 fewer long targets in this link
-explain the reduction from 6,433 to 6,341 encoded bytes.
+bytes and a long one takes nine. The 43 fewer long targets in this link
+explain the reduction from 6,433 to 6,347 encoded bytes.
 
-**Do not run this link.** The two test hosts still supply provisional
+**Do not run this link.** Three test hosts still supply provisional
 storage and callbacks. The image also needs the DOS stub. The demo
 comparison excludes the intro and private menu renderer. These results
 overlap the separate trials and add no exact-build coverage.

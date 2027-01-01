@@ -12,6 +12,10 @@ interrupt_vectors equ 0x67174 - 0x10000
 %macro STORE_SEGMENT 2
     o16 mov %1, %2
 %endmacro
+%macro VECTOR_ADDRESS 1
+    db 02eh ; Original CS override.
+    lea eax, [%1 + interrupt_vectors]
+%endmacro
 %define VECTOR_INDEX times 5 db 0 ; C supplies the register operation.
 dispatch_interrupt_registers:
 %include "src/runtime/dosframe.inc"

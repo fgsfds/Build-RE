@@ -1,0 +1,13 @@
+-+intxa386.obj
+-+bits.obj
+-+istable.obj
+-+int386.obj
+-+intx386.obj
+-+segread.obj
+-+strtok.obj
+-+strstr.obj
+-+getch.obj
+-+memmove.obj
+-+atoi.obj
+-+outp.obj
+-+vsprintf.obj

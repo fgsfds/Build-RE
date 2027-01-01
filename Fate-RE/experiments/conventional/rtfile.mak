@@ -141,4 +141,48 @@ umaskval.obj : umaskval.c
 rtextra.lib : open.obj read.obj close.obj write.obj flushall.obj strupr.obj &
               accss.obj fmemcpy.obj d_setvec.obj umaskval.obj rtextra.lst
     $(AR) $@ /n /b @rtextra.lst
+
+# Separate providers for the DOS front end. Keep CLIB3R names and order.
+vsprintf.obj : printfmt.c rtput.h
+    $(CC105) printfmt.c $(RT3FLAGS) /nm=vsprintf /fo=$@
+
+outp.obj : outp.c
+    $(CC105) outp.c $(STRINGFLAGS) /or /nm=outp /fo=$@
+
+atoi.obj : atoi.c rtctype.h
+    $(CC105) atoi.c $(STRINGFLAGS) /or /os /nm=atoi /fo=$@
+
+memmove.obj : memmove.c
+    $(CC105) memmove.c $(STRINGFLAGS) /or /nm=memmove /fo=$@
+
+getch.obj : getch.c rtgetch.c doskey.h
+    $(CC105) getch.c $(STRINGFLAGS) /or /nm=getch /fo=$@
+
+strstr.obj : strstr.c
+    $(CC95) strstr.c $(STRINGFLAGS) /or /nm=strstr /dFATE_WATCOM95 /fo=$@
+
+strtok.obj : strtok.c
+    $(CC105) strtok.c $(STRINGFLAGS) /or /ol /nm=strtok /fo=$@
+
+segread.obj : segread.c dpmiregs.h
+    $(CC105) segread.c $(STRINGFLAGS) /or /nm=segread /fo=$@
+
+intx386.obj : dosint.c dpmiregs.h
+    $(CC105) dosint.c $(STRINGFLAGS) /or /nm=intx386 /dFATE_INT386X_ONLY /fo=$@
+
+int386.obj : dosint.c dpmiregs.h
+    $(CC105) dosint.c $(STRINGFLAGS) /or /nm=int386 /dFATE_INT386_ONLY /fo=$@
+
+istable.obj : istable.c rtctype.h
+    $(CC105) istable.c $(STRINGFLAGS) /or /nm=istable /fo=$@
+
+bits.obj : bits.c
+    $(CC105) bits.c $(STRINGFLAGS) /or /nm=bits /fo=$@
+
+intxa386.obj : intxa386.asm dosframe.inc
+    $(AS) -3r -dDOS_LIBRARY -fo=$@ intxa386.asm
+
+rtfront.lib : vsprintf.obj outp.obj atoi.obj memmove.obj getch.obj strstr.obj strtok.obj &
+              segread.obj intx386.obj int386.obj istable.obj bits.obj intxa386.obj rtfront.lst
+    $(AR) $@ /n /b @rtfront.lst
 !endif

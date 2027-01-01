@@ -1320,7 +1320,7 @@ cdaudio.obj : cdaudio.c dosio.h dpmiregs.h
 weapover.obj : weapover.c
 
 fronthst.obj : fronthst.c palhost.c palfade.h sndslot.h bsprite.h
-    $(CC) fronthst.c /4r /s /od /bt=dos /fo=$@
+    $(CC) fronthst.c /4r /s /od /bt=dos $(HOSTMODE) /fo=$@
 
 front.lib : interp.obj intdraw.obj sttext.obj viewbdf.obj presgrp.obj &
            dispatch.obj audset.obj cfgunit.obj presinp.obj palfade.obj &
@@ -1910,7 +1910,7 @@ tailord : frontail setup.obj video.obj ordered.rsp ordunits.rsp .SYMBOLIC
 !ifdef GROUPLINK
 !ifdef RTPROC
 !ifdef CC95
-GROUPCRT = rtcat.lib rtextra.lib
+GROUPCRT = rtcat.lib rtextra.lib rtfront.lib
 !else
 GROUPCRT =
 !endif
@@ -1920,9 +1920,10 @@ groupgfx : setup.obj video.obj rtgraph.lib rtdos.lib rtview.lib rtvideo.lib &
            rtbits.lib rmath.lib bit.obj bmpmasks.obj .SYMBOLIC
 
 groupgame : gamecore.lib ksqrt.obj sprdefs.obj gchost.obj menuhost.obj &
+            front.lib getangle.obj mouse.obj vgapal.obj rtfmove.obj fronthst.obj &
             itemsel.obj gamecfg.obj animdefs.obj arcdefs.obj joined.obj menus.lib &
             demo.obj help.obj mcap.obj mset.obj diff.obj audio.obj limits.obj &
-            gameinit.obj shutstat.obj frameprf.obj lvldefs.obj audset.obj hook387.obj .SYMBOLIC
+            gameinit.obj shutstat.obj frameprf.obj lvldefs.obj hook387.obj .SYMBOLIC
 
 groupaud : hmi.lib timerirq.obj hmimark.obj tvnoop.obj mixserv.obj pcm.lib &
            timstate.obj hmidata.obj dmstate.obj mixstate.obj audiocmd.obj windi.obj &

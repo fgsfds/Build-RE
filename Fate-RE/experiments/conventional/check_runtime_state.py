@@ -74,8 +74,12 @@ def declarations(blob, name, historical):
                 and [kind for kind, _ in result[18:21]] == [0x91, 0xb7, 0x8c],
                 'Unexpected split exit declaration')
         result[17:21] = [*result[18:20], (0x8c, result[17][1] + result[20][1])]
-    if historical and name in ('cinit', 'amblksiz'):
-        # The original has an extra zero-length _BSS SEGDEF at the end of DGROUP.
+    if not historical and name == 'segread':
+        require(sha256(blob).hexdigest() == '7808b98c0b4831a45fbde6d172b7bdd01794d1bd079733233894a0e23c1d42d2',
+                'Unexpected segread object')
+    if (historical and name in ('cinit', 'amblksiz')) or (not historical and name == 'segread'):
+        # The original cinit and amblksiz, and the rebuilt segread, have
+        # an extra zero-length _BSS SEGDEF at the end of DGROUP.
         index = result.index((0x96, b'\x04_BSS'))
         require(result[index:index + 3] == [
             (0x96, b'\x04_BSS'), (0x99, b'\xa9\0\0\0\0\x0a\x04\x01'),

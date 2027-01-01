@@ -31,8 +31,7 @@
 
 load_interrupt_registers:
     lea esi, [esi + esi*2]
-    db 02eh ; Original CS override.
-    lea eax, [esi + interrupt_vectors]
+    VECTOR_ADDRESS esi
     push eax
     mov es, [ebx]
     mov bp, word ptr [ebx + 6]
@@ -84,8 +83,7 @@ _DoINTR_:
 load_interrupt_extended:
     VECTOR_INDEX
     lea eax, [eax + eax*2]
-    db 02eh ; Original CS override.
-    lea eax, [eax + interrupt_vectors]
+    VECTOR_ADDRESS eax
     push eax
     mov ebx, edx
     push dword ptr [ebx + 01ch]

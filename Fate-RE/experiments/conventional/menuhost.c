@@ -74,46 +74,60 @@ unsigned char network_enabled, network_settings, timer_enabled, quit_requested;
 /* External subsystems are outside this trial. */
 void allocache(void) {}
 void classify_sector_hit(void) {}
+#ifndef WITH_MENUS
 void dispatch_ticks(void) {}
+#endif
 void draw_screen_text(void) {}
 void clearview(void) {}
+#ifndef WITH_MENUS
 void dispatch_period(void) {}
 void draw_weapon_overlay(void) {}
+#endif
 void drawmasks(void) {}
 void drawrooms(void) {}
 void loadtile(void) {}
 void nextpage(void) {}
+#ifndef WITH_MENUS
 void play_sound(void) {}
 void presentation_input(void) {}
 void presentation_reset(void) {}
+#endif
 void report_game_error(void) {}
 void rotatesprite(void) {}
 void setviewback(void) {}
 void setviewtotile(void) {}
 void allocate_permanent_tile(void) {}
+#ifndef WITH_MENUS
 void initialize_game_audio(void) {}
 void initialize_game_timer(void) {}
+#endif
 void initialize_network(void) {}
 void initialize_ripple_tables(void) {}
+#ifndef WITH_MENUS
 void initialize_sound_slots(void) {}
 void initialize_video_console(void) {}
+#endif
 void install_keyboard_interrupt(void) {}
 void interact_with_sector_sprites(void) {}
 void load_art_files(void) {}
+#ifndef WITH_MENUS
 void load_sound_archive(void) {}
 void load_video_settings(void) {}
 void loop_finish(void) {}
 void print_video_settings_help(void) {}
+#endif
 void process_gameplay_frame(void) {}
 void render_playback_frame(void) {}
+#ifndef WITH_MENUS
 void reset_mouse_driver(void) {}
+#endif
 void restore_keyboard_interrupt(void) {}
+#ifndef WITH_MENUS
 void restore_text_video_mode(void) {}
 void save_video_settings(void) {}
 void shutdown_cd_audio(void) {}
 void shutdown_game_audio(void) {}
 void shutdown_game_timer(void) {}
-#ifndef WITH_MENUS
 void spawn_counted_player_effect(void) {}
 #endif
 void uninitengine(void) {}

@@ -1,6 +1,16 @@
 ; Load and save DOS register frames, then dispatch through three-byte interrupt slots.
 .386
+ifdef DOS_LIBRARY
+name intxa386
+_TEXT segment word public use32 'CODE'
+_TEXT ends
+_DATA segment word public use32 'DATA'
+_DATA ends
+DGROUP group _DATA
+assume cs:_TEXT, ds:DGROUP
+else
 .model flat
+endif
 _TEXT segment word public use32 'CODE'
 public __int386x_, _DoINTR_
 STORE_SEGMENT macro dest, selector
@@ -8,6 +18,14 @@ STORE_SEGMENT macro dest, selector
 endm
 VECTOR_INDEX macro
     and eax, 0ffh
+endm
+; Small model supplies CS on its vector table references. The flat
+; linker needs the override explicitly to keep the same instruction.
+VECTOR_ADDRESS macro indexreg
+ifndef DOS_LIBRARY
+    db 02eh
+endif
+    lea eax, [indexreg + interrupt_vectors]
 endm
 __int386x_:
 include dosframe.inc

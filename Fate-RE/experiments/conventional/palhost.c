@@ -10,14 +10,21 @@ long fade_level;
 #endif
 long fade_in_active, fade_out_active, fade_speed;
 long palette_red_ticks, palette_green_ticks, palette_blue_ticks;
+#ifndef WITH_MENUS
 volatile unsigned long totalclock;
+#endif
 unsigned long fade_last_tick;
+#ifdef WITH_MENUS
+long qsetmode;
+#else
 long qsetmode, dispatch_play;
 unsigned char presentation_keys[256];
 short presentation_mouse_x, presentation_mouse_y, presentation_buttons;
+#endif
 long presentation_previous_buttons;
 char moustat;
 
+#ifndef WITH_MENUS
 extern void reset_palette_fade(void);
 
 int main(void)
@@ -26,3 +33,4 @@ int main(void)
     reset_palette_fade();
     return fade_in_active || fade_out_active || fade_speed;
 }
+#endif

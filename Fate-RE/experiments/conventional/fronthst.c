@@ -1,33 +1,49 @@
 /* Link-only storage and callbacks for the front-end trial. Never execute
- * this image. The palette test supplies main and the shared palette data.
+ * this image. The palette test supplies main only in the separate trial.
  * These array capacities apply only to this link. */
 #define FATE_FRONTEND
 #include "palhost.c"
 #include "sndslot.h"
 #include "bsprite.h"
 
+#ifdef WITH_MENUS
+long numinterpolations, startofdynamicinterpolations;
+#else
 long numinterpolations, startofdynamicinterpolations, smoothratio;
+#endif
 long *curipos[1024], oldipos[1024], bakipos[1024];
+#ifdef WITH_MENUS
+short radarang[1280];
+long dispatch_mode;
+#else
 short tilesizx[4096], tilesizy[4096], radarang[1280];
 unsigned short sqrtable[4096];
 spritetype sprite[4096];
 
 long dispatch_mode, dispatch_active, presentation_width, presentation_height;
+#endif
 long video_settings_record[3], video_setup_pending;
 
 int timer_callback_handle;
 short timer_error;
+#ifndef WITH_MENUS
 char error_buffer[256];
+#endif
 int audio_device_id, audio_device_port, audio_device_dma, audio_device_irq;
 volatile unsigned char audio_enabled;
 int audio_driver, audio_driver_buffer_size, audio_sample_rate, audio_driver_configuration[64];
 void (*audio_timer_callback)(void);
 volatile int audio_timer_handle;
+#ifdef WITH_MENUS
+unsigned long audio_pan_table[36];
+long audio_last_tick, audio_tick;
+#else
 unsigned long audio_flag_a, audio_flag_b, audio_pan_table[36];
 long audio_level_a, audio_level_b, audio_last_tick, audio_tick;
 short audio_listener_angles[16], audio_listener_index;
 long audio_listener_x[16], audio_listener_y[16];
 
+#endif
 int sound_archive_handle;
 long sample_bytes_read;
 volatile int cache_scan_index, playback_slot;
@@ -47,11 +63,14 @@ unsigned char cd_registers[50], cd_request_address[6], cd_header_address[6];
 unsigned char cd_lead_out[4], cd_track_start[256][5];
 short first_cd_track, last_cd_track;
 char cd_driver_name[9];
+#ifndef WITH_MENUS
 short sintable[2048];
 long window_left, window_top, window_right, window_bottom;
+#endif
 
 /* Keep distinct targets for the unresolved entry points. */
 void restore_engine_video_mode(void) {}
+#ifndef WITH_MENUS
 void clearview(void) {}
 void dispatch_command(void) {}
 void game_loop(void) {}
@@ -70,3 +89,4 @@ void audio_system_init(void) {}
 void audio_system_shutdown(void) {}
 void queue_audio_sample(void) {}
 void request_sample_stop(void) {}
+#endif

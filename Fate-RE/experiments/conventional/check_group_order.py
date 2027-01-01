@@ -1,4 +1,4 @@
-"""Check all startup/menu DATA fixups against OMF input order in both images."""
+"""Check all combined startup DATA fixups against OMF input order in both images."""
 from hashlib import sha256
 from itertools import groupby
 from pathlib import Path
@@ -168,5 +168,5 @@ def verify_data(stage, rekit, demo, modules):
     require(len(mapping) == len(set(mapping.values())) == 409, 'Merged or missing DATA providers')
     code = sum(t == 1 for t, _ in first.values())
     sizes = [sum(7 if offset < 65536 else 9 for _, offset in image.values()) for image in (first, second)]
-    require(code == 359 and sizes == [6433, 6341], 'Changed DATA target mix')
+    require(code == 359 and sizes == [6433, 6347], 'Changed DATA target mix')
     return dict(fields=len(first), targets=len(mapping), code_pointers=code, encoded_bytes=sizes)
