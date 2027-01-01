@@ -78,5 +78,3 @@ CrusherBank crush_banks[25];
 CrusherSector *crush_current_sector;
 long crush_view_before, crush_view_after;
 long *animateptr[512], animategoal[512];
-
-void makepalookup(void) {}

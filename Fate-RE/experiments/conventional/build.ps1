@@ -1501,6 +1501,11 @@ if ($WithMenus) {
         $menu.Remove("experiments/conventional/$name.asm")
     }
     if ($groupRuntime) {
+        $sources['experiments/conventional/rtdraw.lst'] = 'rtdraw.lst'
+        $sources['src/runtime/strncpy.c'] = 'strncpy.c'
+        $sources['src/runtime/strncmp.c'] = 'strncmp.c'
+        $sources['src/runtime/signed_division.c'] = 'div.c'
+        $sources['experiments/conventional/outpw.c'] = 'outpw.c'
         $sources['experiments/conventional/rtslot.lst'] = 'rtslot.lst'
         $sources['experiments/conventional/slotcrt.c'] = 'slotcrt.c'
         $sources['src/runtime/parse_stdio_mode.c'] = 'openflag.c'
@@ -1618,8 +1623,8 @@ if ($graphicsTail) {
     $sources['experiments/conventional/rasdata.asm'] = 'rasdata.asm'
     $sources['experiments/conventional/frontail.rsp'] = 'frontail.rsp'
 }
-if ($Target -eq 'render') {
-    $sources = @{
+if ($WithMenus -or $Target -eq 'render') {
+    $renderSources = @{
         'src/engine/raster.asm' = 'raster.asm'
         'src/engine/nextpage.c' = 'page100.c'
         'src/engine/load_palette.c' = 'loadpal.c'
@@ -1726,6 +1731,16 @@ if ($Target -eq 'render') {
         'src/engine/alignslopes.c' = 'align.c'
         'experiments/conventional/render.rsp' = 'render.rsp'
     }
+    if ($WithMenus) {
+        foreach ($item in $renderSources.Keys) {
+            if ($sources.ContainsKey($item) -and $sources[$item] -ne $renderSources[$item]) {
+                throw "Inconsistent renderer name for $item"
+            }
+            $sources[$item] = $renderSources[$item]
+        }
+    } else {
+        $sources = $renderSources
+    }
 }
 if ($Target -eq 'walls') {
     $sources = @{
@@ -1781,6 +1796,15 @@ if ($WithMenus) {
     $syncAliases = $syncAliases -replace '_view_adjustment=_player_horizon$', '_view_adjustment=_preview_horizon'
     $syncAliases = $syncAliases -replace '_show_2d_sprites=_show2dsprite$', '_show_2d_sprites=_sprite_visibility'
     Set-Content -LiteralPath (Join-Path $stage 'syncall.rsp') -Value $syncAliases -Encoding Ascii
+    # Use the game storage for the window, sprite map, dimensions and frame count.
+    # The board and input responses already bind the other two map arrays.
+    $gameAliases = '_show_2d_sectors', '_show_2d_walls', '_sprite_visibility',
+                   '_window_right', '_window_bottom', '_window_left', '_window_top',
+                   '_presentation_width', '_presentation_height', '_frame_count'
+    $draw = Get-Content -LiteralPath (Join-Path $stage 'render.rsp') | Where-Object {
+        $_ -match '^alias (\S+)=' -and $Matches[1] -notin $gameAliases
+    }
+    Set-Content -LiteralPath (Join-Path $stage 'drawbind.rsp') -Value $draw -Encoding Ascii
     # The standalone network trial redirects printf to a format callback.
     $path = Join-Path $stage 'netalias.rsp'
     $shared = @(Get-Content -LiteralPath $path | Where-Object { $_ -ne 'alias printf_=print_runtime_message_' })
@@ -1797,7 +1821,7 @@ $files = Get-ChildItem -LiteralPath $stage -File | Where-Object { $_.Extension -
 # WCC386 and TASM record local DOS file times in OMF dependency comments.
 # Normalize only these fresh source copies. Incremental edits keep their times.
 $sourceTime = [datetime]::new(2000, 1, 1, 12, 0, 0, [DateTimeKind]::Local)
-if ($Target -eq 'render') {
+if ($WithMenus -or $Target -eq 'render') {
     (Get-Item -LiteralPath (Join-Path $stage 'raster.asm')).LastWriteTime = $sourceTime
 }
 # The DOS build selects short include names. The alternate long forms in
@@ -1991,7 +2015,7 @@ if ($isolated) {
             $objects += 'cstrt386.obj'
             $runtimeArchives = @('rtproc', 'rtbase', 'rtstate', 'rtlife', 'rtsvc', 'rtfile')
             if ($Watcom95) { $runtimeArchives += 'rtcat' }
-            if ($groupRuntime) { $runtimeArchives += 'rtextra', 'rtfront', 'rtnet', 'rtslot' }
+            if ($groupRuntime) { $runtimeArchives += 'rtextra', 'rtfront', 'rtnet', 'rtslot', 'rtdraw' }
             foreach ($archive in $runtimeArchives) {
                 $order = @(Read-ArchiveMembers $archive)
                 $members += $order
@@ -2010,6 +2034,8 @@ if ($isolated) {
                 $rules = $rules.Replace('$(SLOTCRT)', $Matches[1].Trim())
             }
             $members += $syncMembers
+            $members += 'rndhost', 'render', 'rot100', 'clipfour', 'map100', 'sectwall', 'align',
+                        'wallproj', 'slphgt', 'grouscan', 'pallook', 'returns', 'raster'
             $members += 'krand', 'clbox', 'inside', 'updsect', 'sprlists', 'gamekeys', 'spawnpos',
                         'telepdst', 'telepspr', 'ripinit', 'ripflow', 'framedat', 'sprret', 'brdhost', 'boardact', 'acttext', 'actinit', 'initseq', 'sprpos',
                         'dragpt', 'rotpair', 'frmtime', 'animate', 'vidmsgs'
@@ -2067,6 +2093,7 @@ if ($isolated) {
                 { $_ -in 'inirt386', 'find386', 'memalloc', 'spawn386', 'argcv386', '_8087386',
                          'seg386', 'crwd386', 'stinit', 'environ', 'error386' } { "$object.asm" }
                 { $_ -in 'grmath', 'fdfs386', 'cgautils', 'bit' -or (($graphicsTail -or $WithMenus) -and $_ -in $videoUnits) } { "$object.asm" }
+                { $_ -in 'returns', 'raster' } { "$object.asm" }
                 '386inite' { '386inite.asm' }
                 'fchop'    { 'fchop.asm' }
                 'dosinite' { 'dosinite.asm' }
@@ -2243,7 +2270,8 @@ try {
         Start-Sleep -Milliseconds 500
     }
     $process = [Diagnostics.Process]::Start($start)
-    if (!$process.WaitForExit(120000)) {
+    $timeout = if ($WithMenus) { 240000 } else { 120000 }
+    if (!$process.WaitForExit($timeout)) {
         if (!$process.HasExited) { $process.Kill() }
         $process.WaitForExit()
         throw "Build timed out in $stage"
@@ -2262,7 +2290,7 @@ if (Select-String -LiteralPath $log -Pattern '^\s*(warning|(?:fatal )?error)[(!:
     throw "Reported tool diagnostic. Inspect $log"
 }
 if ($Tasm) {
-    $reports = if ($WithMenus) { 3 } elseif ($graphicsTail) { 5 } else { 1 }
+    $reports = if ($WithMenus) { 4 } elseif ($graphicsTail) { 5 } else { 1 }
     $assembly = Get-Content -LiteralPath $log
     foreach ($kind in 'Error', 'Warning') {
         if (@($assembly -match "^$kind messages:\s+None\s*$").Count -ne $reports) {

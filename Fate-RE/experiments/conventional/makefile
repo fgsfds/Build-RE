@@ -1754,7 +1754,7 @@ render.obj : render.c dpmirm.c dpmifar.c vesabios.c vesainit.c vesapage.c vesa.h
              bsprite.h scale4.h bufbyte.h vgaport.h dmul14.h buildmsg.h
 
 rndhost.obj : rndhost.c bgeom.h bsprite.h vesa.h dpmiregs.h buildmsg.h
-    $(CC) rndhost.c $(HOSTFLAGS) /fo=$@
+    $(CC) rndhost.c $(HOSTFLAGS) $(HOSTMODE) /fo=$@
 
 rot100.obj : rot100.c
 clipfour.obj : clipfour.c
@@ -1772,6 +1772,8 @@ vidmsgs.obj : vidmsgs.c buildmsg.h
 # WLIB prepends each addition. Match the callback and cache order in netlink.lib.
 render.lib : exitcb.obj exitreg.obj cacheunt.obj
     $(AR) render.lib /n /b +cacheunt.obj +exitreg.obj +exitcb.obj
+
+returns.obj : returns.asm
 
 render.exe : rndhost.obj returns.obj vidmsgs.obj &
              render.obj sectwall.obj slphgt.obj align.obj &
@@ -1913,7 +1915,7 @@ tailord : frontail setup.obj video.obj ordered.rsp ordunits.rsp .SYMBOLIC
 !ifdef GROUPLINK
 !ifdef RTPROC
 !ifdef CC95
-GROUPCRT = rtcat.lib rtextra.lib rtfront.lib rtnet.lib rtslot.lib
+GROUPCRT = rtcat.lib rtextra.lib rtfront.lib rtnet.lib rtslot.lib rtdraw.lib
 !else
 GROUPCRT =
 !endif
@@ -1931,7 +1933,7 @@ groupgame : gamecore.lib ksqrt.obj sprdefs.obj gchost.obj menuhost.obj &
 netgame.lib : exitcb.obj exitreg.obj cacheunt.obj initnet.obj &
               serstop.obj netsend.obj comsend.obj startcom.obj comhandl.obj &
               netinitc.obj joinnet.obj netready.obj outqueue.obj ipxsock.obj &
-              dpmirm.obj dpmifar.obj netgame.lst
+              netgame.lst
     $(AR) netgame.lib /n /b @netgame.lst
 
 groupnet : netgame.lib engheap.obj netstate.obj nethost.obj synchost.obj &

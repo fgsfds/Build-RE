@@ -7,7 +7,7 @@ from check_group import actor_rows, check_board_edges, check_slot_bindings
 from check_group_calls import code_map, direct_branch, pair_entries, verify_calls
 from check_runtime_state import declarations
 from check_netlink import check_heap
-from check_group_engine import shared_return
+from check_group_engine import SLOPE_RETURNS, shared_palette, shared_return, slope_returns
 from check_group_order import page_order
 
 
@@ -139,32 +139,74 @@ class GroupTests(unittest.TestCase):
 
     def test_board_returns_and_keyboard_vector(self):
         code = bytearray(80)
-        sites = []
+        jumps = []
         for n in range(9):
             off = 1 + 5 * n
             code[off - 1:off + 4] = b'\xe9' + pack('<i', 64 - off - 4)
-            jump = dict(target={'external': 'shared_graphics_epilogue_'}, relative=True,
-                        object=1, offset=64, addend=0)
-            sites.append((jump, jump, 0x10000 + off, 0x10000 + off))
+            jumps.append((0x10000 + off, 0x10000 + off))
         code[64:70] = bytes.fromhex('5f5e5a595bc3')
         code[45:50] = b'\xbb' + pack('<I', 72)
         irq = dict(target={'external': 'keyboard_interrupt_'}, relative=False, object=1, offset=72, addend=0)
-        sites.append((irq, irq, 0x1002e, 0x1002e))
+        fields = [(irq, irq, 0x1002e, 0x1002e)]
 
-        def check(rows, linked):
-            check_board_edges(rows, (0x10048, 0x10048), ((1, 64), (1, 64)), code, linked)
+        def check(rows, linked, sites=fields):
+            check_board_edges(sites, (0x10048, 0x10048), rows, (0x10040, 0x10040), code, linked)
 
-        check(sites, code)
+        check(jumps, code)
         for offset in (*range(50), *range(64, 70)):
             wrong = bytearray(code)
             wrong[offset] ^= 1
             with self.subTest(offset=offset), self.assertRaises(ValueError):
-                check(sites, wrong)
+                check(jumps, wrong)
         with self.assertRaisesRegex(ValueError, 'Repeated'):
-            check([sites[1], *sites[1:]], code)
-        for missing in range(len(sites)):
-            with self.assertRaisesRegex(ValueError, 'Missing board'):
-                check(sites[:missing] + sites[missing+1:], code)
+            check([jumps[1], *jumps[1:]], code)
+        with self.assertRaisesRegex(ValueError, 'Missing board'):
+            check(jumps[:-1], code)
+        with self.assertRaisesRegex(ValueError, 'Missing board'):
+            check(jumps, code, [])
+
+    def test_renderer_uses_the_front_end_palette(self):
+        group = {'_palette': (2, 0x100), '_brightness_palette': (2, 0x100)}
+        shared_palette(group)
+        with self.assertRaisesRegex(ValueError, 'palette'):
+            shared_palette(dict(group, _palette=(2, 0x400)))
+        with self.assertRaisesRegex(ValueError, 'palette'):
+            shared_palette(dict.fromkeys(group, (1, 0x100)))
+
+    def test_slope_exits_require_the_right_cleanup_and_owner(self):
+        old, new = bytearray(0x45000), bytearray(0x100)
+        sites, mapped = [], {}
+        for i, (name, (origin, tail, count)) in enumerate(SLOPE_RETURNS.items()):
+            a, b = origin - 0x10000, 64 + 16*i
+            mapped[name] = [(0x10000 + b, 'returns.obj')]
+            old[a:a + len(tail)] = new[b:b + len(tail)] = tail
+            for _ in range(count):
+                offset = len(sites) * 5
+                for data, target in ((old, a), (new, b)):
+                    data[offset:offset + 5] = b'\xe9' + pack('<i', target - offset - 5)
+                field = dict(relative=True, object=1, addend=0, offset=a, target={'external': name})
+                sites.append((field, dict(field, offset=b), 0x10001 + offset, 0x10001 + offset))
+        slope_returns(sites, old, new, mapped)
+        with self.assertRaisesRegex(ValueError, 'Missing slope'):
+            slope_returns(sites[:-1], old, new, mapped)
+        for offset in (*range(25), *range(64, 72), *range(80, 86)):
+            changed = bytearray(new)
+            changed[offset] ^= 1
+            with self.subTest(offset=offset), self.assertRaises(ValueError):
+                slope_returns(sites, old, changed, mapped)
+        mapped[name] = [(0x10000 + b, 'other.obj')]
+        with self.assertRaisesRegex(ValueError, 'Shadowed'):
+            slope_returns(sites, old, new, mapped)
+
+    def test_renderer_call_follows_the_video_alias(self):
+        field = dict(target={'external': 'restore_engine_video_mode_'}, relative=True, object=1, offset=8)
+        pairs = [(field, dict(field, offset=16), 0x10001, 0x10001)]
+        old, new = b'\xe8' + pack('<i', 3), b'\xe8' + pack('<i', 11)
+        targets = {'setgamemode_': (0x10008, 0x10010)}
+        self.assertEqual(verify_calls(pairs, targets, old, new, set()),
+                         ({'direct_calls': 1, 'aliased_calls': 1}, {'restore_engine_video_mode_'}, {}))
+        with self.assertRaises(ValueError):
+            verify_calls(pairs, targets, old, old, set())
 
     def test_actor_initializers_and_restoration_share_tile_storage(self):
         positions = {'_actor_tiles': (2, 20), '_startup_actor_tile_rows': (2, 20),

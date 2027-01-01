@@ -69,8 +69,8 @@ long window_left, window_top, window_right, window_bottom;
 #endif
 
 /* Keep distinct targets for the unresolved entry points. */
-void restore_engine_video_mode(void) {}
 #ifndef WITH_MENUS
+void restore_engine_video_mode(void) {}
 void clearview(void) {}
 void dispatch_command(void) {}
 void game_loop(void) {}

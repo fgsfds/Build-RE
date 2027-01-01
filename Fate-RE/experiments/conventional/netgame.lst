@@ -1,5 +1,3 @@
--+dpmifar.obj
--+dpmirm.obj
 -+ipxsock.obj
 -+outqueue.obj
 -+netready.obj

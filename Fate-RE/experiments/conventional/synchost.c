@@ -110,8 +110,8 @@ void update_board_environment(void) { last_call = 8; }
 void rotate_network_lead_player(void) { last_call = 9; }
 void getmousevalues(void) { last_call = 10; }
 void scale_mouse(void) { last_call = 11; }
-#endif
 void setbrightness(void) { last_call = 12; }
+#endif
 void drawline256(void) { last_call = 13; }
 #ifndef WITH_MENUS
 void rotatesprite(void) { last_call = 14; }

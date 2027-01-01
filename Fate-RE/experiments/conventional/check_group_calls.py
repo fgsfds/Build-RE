@@ -11,8 +11,10 @@ from verify import DEMO, require
 
 # The response files join names used in different translation units.
 CALL_ALIASES = {
+    '_open': 'open_',
     'absolute_long_': 'labs_',
     'activatehitag_': 'dispatch_hit_event_',
+    'allocate_permanent_tile_': 'allocatepermanenttile_',
     'audio_set_pan_': 'set_sample_field_44_',
     'audio_set_volume_': 'set_sample_field_2c_',
     'classify_sector_hit_': 'is_crush_sector_',
@@ -22,6 +24,7 @@ CALL_ALIASES = {
     'do_animations_': 'doanimations_',
     'draw_menu_entries_': 'menu_shared_return_',
     'draw_number_text_': 'draw_small_tile_text_',
+    'draw_rotated_sprite_': 'dorotatesprite_',
     'draw_tile_': 'rotatesprite_',
     'enable_interrupts_': '_enable_',
     'format_listed_sprite_error_': 'sprintf_',
@@ -29,22 +32,29 @@ CALL_ALIASES = {
     'format_string_': 'sprintf_',
     'get_text_color_': '_gettextcolor_',
     'handle_board_sector_event_': 'trigger_crusher_on_entry_',
+    'kfree_': 'engine_free_',
+    'kmalloc_': 'engine_malloc_',
     'main_reset_timer_': 'reset_frame_timing_',
     'melee_distance_': 'ksqrt_',
     'melee_random_': 'rand_',
     'melee_sound_': 'play_sound_',
     'melee_start_sequence_': 'start_sequence_',
+    'open_tile_art_': 'kopen4load_',
     'output_video_string_': '_outtext_',
     'play_positioned_sound_': 'wsayfollow_',
+    'print_runtime_message_': 'printf_',
     'query_extender_': 'query_windows_version_',
     'random_value_': 'rand_',
     'read_driver_image_': '_dos_read_',
+    'read_tile_art_': 'kread_',
     'release_exchange_block_': 'release_dos_selector_',
     'report_audio_config_error_': 'report_game_error_',
     'report_listed_sprite_error_': 'report_game_error_',
     'report_sprite_event_error_': 'report_game_error_',
     'report_timer_error_': 'report_game_error_',
     'reset_mouse_driver_': 'initialize_mouse_',
+    'restore_engine_video_mode_': 'setgamemode_',
+    'seek_tile_art_': 'klseek_',
     'send_packet_': 'sendpacket_',
     'send_ready_packet_': 'sendpacket_',
     'set_background_color_': '_setbkcolor_',
@@ -54,8 +64,13 @@ CALL_ALIASES = {
     'set_text_position_': '_settextposition_',
     'set_text_window_': '_settextwindow_',
     'set_video_mode_': '_setvideomode_',
+    'setactivepage_': 'select_vesa_draw_page_',
+    'setverts_': 'set_vga_vertical_timing_',
+    'shutdown_close_art_': 'kclose_',
+    'shutdown_video_backend_': 'reset_vesa_state_',
     'simulate_network_interrupt_': 'simulateint_',
     'testneighborsectors_': 'sectors_share_portal_',
+    'uninitengine_': 'shutdown_video_engine_',
     'update_board_environment_': 'tagcode_',
     'video_vformat_': 'vsprintf_',
     'warpsprite_': 'teleport_sprite_',
@@ -174,7 +189,7 @@ def direct_branch(code, operand, target, opcode):
 
 
 def verify_calls(sites, symbols, demo_code, linked_code, hosts):
-    """The sprite return jumps have a separate epilogue check in check_group."""
+    """Handle every relative call and tail jump except the separately checked slope exits."""
     old_sites, moved, aliases = set(), set(), set()
     count, tails = Counter(), Counter()
     for x, y, old, new in sites:
@@ -210,19 +225,18 @@ def verify_calls(sites, symbols, demo_code, linked_code, hosts):
     return count, aliases, tails
 
 
-def check_transfers(stage, sites, publics, demo_code, linked_code, sprite_exit):
-    branches = [row for row in sites if row[0]['relative'] and row[0]['target'].get('external') != sprite_exit]
+def check_transfers(sites, publics, demo_code, linked_code, mapped, returns):
+    branches = [row for row in sites if row[0]['relative'] and row[0]['target'].get('external') not in returns]
     names = {x['target']['external'] for x, *_ in branches}
     require(CALL_ALIASES.keys() <= names and CALL_ALIASES.keys().isdisjoint(publics),
             'Missing or shadowed call alias')
     targets = {CALL_ALIASES.get(name, name) for name in names}
-    mapped = code_map((stage / 'group.map').read_text(encoding='ascii'))
     symbols, hosts = pair_entries(targets, publics, mapped, inventory(), demo_code)
-    require(len(hosts) == 32 and len(targets - hosts) == 352, 'Changed combined target set')
+    require(len(hosts) == 16 and len(targets - hosts) == 471, 'Changed combined target set')
     count, aliases, tails = verify_calls(branches, symbols, demo_code, linked_code, hosts)
     require(aliases == CALL_ALIASES.keys() and tails == Counter(
         malloc_=1, free_=1, close_=1, report_timer_error_=1, report_game_error_=1, loadtile_=1),
         'Changed aliases or tail jumps')
-    require(count == Counter(direct_calls=1567, host_calls=102, direct_jumps=5, host_jumps=1,
-                             aliased_calls=117, error_calls=59), 'Incorrect combined transfer counts')
+    require(count == Counter(direct_calls=2119, host_calls=33, direct_jumps=6, host_jumps=0,
+                             aliased_calls=165, error_calls=59), 'Incorrect combined transfer counts')
     return count

@@ -25,4 +25,3 @@ unsigned char ripple_wave[128], ripple_buffer[130][132];
 void fire_player_projectile(void) {}
 void wsayfollow(void) {}
 void activate_sector(void) {}
-void pushmove(void) {}

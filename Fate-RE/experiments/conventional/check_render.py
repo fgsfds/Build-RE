@@ -283,7 +283,8 @@ def renderer_control(unit, controls, base):
     return code[:cut] + timing + code[cut:], dict(scope, layout=layout, fields=fields), 0
 
 
-def check_renderer(rekit, obj, original, controls, linked):
+def renderer_layout(rekit, obj):
+    """Pin CODE, the ordered FIXUPP stream, internal branches and switch tables."""
     layout = report(rekit, 'omf-layout', obj, '--segment', 'CODE', '--slice', '0', str(RENDER.size),
                     '--x86-32-from', '0', '--x86-32-returns', '--return-limit', '0',
                     '--x86-32-switch-tables')
@@ -308,6 +309,12 @@ def check_renderer(rekit, obj, original, controls, linked):
     targets = {j['next_site'] - 4: demo_address(j['target']) for j in jumps
                if j['immediate_width'] == 4 and j['next_site'] - 4 in exits}
     require(targets.keys() == exits.keys(), 'Missing inter-object jump')
+
+    return fields, exits, targets, jumps
+
+
+def check_renderer(rekit, obj, original, controls, linked):
+    fields, exits, targets, jumps = renderer_layout(rekit, obj)
 
     def verify_return(site, external):
         require(targets[site] == FUNCTION_ADDRESSES[external], f'Wrong shared exit for {external}')

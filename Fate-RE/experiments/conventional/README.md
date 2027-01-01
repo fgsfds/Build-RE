@@ -828,14 +828,17 @@ and adds no unique CODE bytes. Do not run this test image.
 ### Combined startup and menu link
 
 Use `-WithMenus` on the 10.0a startup target to link the front end, menus,
-sound, graphics, cache, networking, synchronized play, slot transfers and
-board updates with game startup. It includes the bitmap and XI/YI inputs.
+sound, graphics, networking, synchronized play, slot transfers, board
+updates and the Build renderer. It includes the bitmap and XI/YI inputs.
 The front-end library supplies the shared audio settings.
 Mouse reset, number drawing and menu dispatch call their game routines.
 The volume and pan callbacks resolve to HMI sample setters.
-The [DOS makefile](group.mak) uses seven WMAKE invocations so each compiler
-profile fits in conventional memory. A single [response file](group.rsp)
-resolves shared player, board, input and sprite data across the groups.
+The [DOS makefile](group.mak) splits the work across eleven WMAKE
+invocations so each compiler profile fits in conventional memory. The
+[response file](group.rsp) links the results once. The renderer starts
+with both DPMI wrappers directly after the network archive. Keep the
+network history four bytes after the cache file pointer when adding
+renderer storage.
 
 The [network archive](netgame.lst) replaces the host callbacks for cache
 allocation, group files, multiplayer setup and shutdown, ready packets
@@ -869,17 +872,16 @@ a single lowercase conversion declaration. Both console inputs read
 the same pending character. The verifier compares 1,071 initialized
 bytes and follows the 40 referenced symbols, including the addresses
 of the zero-filled crusher defaults. [Temporary storage](slothost.c)
-keeps the remaining uninitialized targets separate and supplies a
-placeholder palette callback.
+keeps the remaining uninitialized targets separate. The palette lookup
+now runs through the renderer, which shares the front end's palette.
 
-The [board archive](updates.lst) and eleven more objects add 13,182
-matched bytes. The frame processor now calls [tagcode](../../src/fate/tagcode.c).
+The [board archive](updates.lst) now uses the renderer's sprite lists. The frame processor now calls [tagcode](../../src/fate/tagcode.c).
 Board events reach the crusher, teleport and hit routines. The menu,
 network and game modules use the same sprite lists, keyboard handlers
 and network lead rotation. Check all nine jumps to the shared six-byte
 sprite return, the IRQ1 handler address, and the calls that save and
 restore its interrupt vector. The [board host](brdhost.c) only provides
-temporary storage and four unresolved callbacks. The verifier compares
+temporary storage and three unresolved callbacks. The verifier compares
 all 1,076 initialized frame bytes, including the weapon animation table
 and the board 7 trigger list.
 
@@ -898,17 +900,24 @@ list providers. The verifier checks that actor initialization and
 restoration share the startup tile rows and that the health table
 begins immediately after all 501 rows.
 
-The [engine unit](rotpair.c) compiles the line collision test and point
-rotation together. WCC386 branches from the end of the rotation routine
-into the collision routine's nine-byte return. The [engine check](check_group_engine.py)
-verifies that branch and both sine table operands at their respective
-addresses in the demo and the trial. The DATA verifier checks all 696
-bytes of video messages.
+The [renderer](render.c) combines 69 parts in 70,984 bytes. Its DPMI
+and heap wrappers, square root, collision and sprite routines replace
+standalone providers in this link. Thirteen split objects remain as
+controls. The [engine check](check_group_engine.py) follows all 71 jumps
+between parts, including point rotation's jump into the collision test.
+It checks three switch tables, 49 cache calls, the video constants and
+the rasterizer's 277 self-references. The renderer and drawing objects
+together contribute 98,685 bytes, including the 5,055-byte rasterizer.
 
 With `--exercise`, the [isolated tests](group_engine_cases.py) run 2,144
 rotations, 12 wall drags, 336 tile animation cases and one frame timer
 reset in each layout. Unicorn runs the original instructions with test
-data at the offsets encoded by each link. It never starts the game.
+data at the offsets encoded by each link. The [ART test](group_art_cases.py)
+feeds two synthetic archives through the archive reader, cache allocator
+and tile loader. It checks the 64 KiB allocation retry, a backward seek,
+a permanent tile, animated tile selection and the sprite queue wrap.
+Only the outer file, allocation, timer and drawing calls are simulated.
+Neither test starts the game.
 
 ```powershell
 $options = @{ Target = 'startup'; Watcom = $watcom; Watcom100a = 'work/historical-kit'
@@ -920,29 +929,33 @@ python -m unittest discover -s experiments/conventional -p test_group.py
 python experiments/conventional/check_group.py $a $rekit --reference work/reference.exe --control $control --repeat $b --exercise
 ```
 
-The [verifier](check_group.py) compares 314 common objects and 38 CRT
-replacements across 355 selected modules. WCC386 9.5b supplies strcat and
+The [verifier](check_group.py) compares 325 common objects and 42 CRT
+replacements across 357 selected modules. WCC386 9.5b supplies strcat and
 strstr. Watcom 10.5 builds the remaining replacements, including the WASM
 interrupt dispatcher. The [eleven DOS and file members](rtextra.lst),
 [thirteen front-end members](rtfront.lst), [five network and cache
-members](rtnet.lst) and eight slot members retain their CLIB3R names.
+members](rtnet.lst), eight slot members and [four renderer members](rtdraw.lst)
+retain their CLIB3R names. The renderer adds strncpy, strncmp, div and
+outpw.
 The checker pins the complete segread object before accounting for one
 extra zero-length BSS declaration. WLINK needs only the three GRAPH
 font members from vendor libraries when both compilers are available.
 
-All three links produce the same 387,791-byte image with 13,041 LE records
-at 13,033 sites. The 122 regions matched against the demo cover 163,867
-bytes and 12,210 bindings. The 1,668 external names retain the same 1,485
+All three links produce the same 530,127-byte image with 18,373 LE records
+at 18,360 sites. The 186 regions matched against the demo cover 258,955
+bytes and 18,017 bindings. The 2,102 external names retain the same 1,849
 groups of providers.
 
 The [transfer check](check_group_calls.py) pairs the demo and WLINK
-destinations of all 1,684 relative fields in these regions. For entries
+destinations of all 2,163 relative fields in these regions. For entries
 outside the matched regions it checks the demo bytes against the C and
-assembly inventories. It counts 1,567 calls to linked routines, including
-117 through aliases and 476 to fopen, fread and fwrite. Five tail jumps
-reach linked routines. Nine jumps use the shared sprite return. Another
-102 calls and one jump reach 32 temporary host entries. Four of these
-calls originally entered the shared sound return that pops eight bytes.
+assembly inventories. It counts 2,119 calls to linked routines, including
+165 through aliases and 476 to fopen, fread and fwrite. Six tail jumps
+reach linked routines. Another 33 calls reach 16 temporary host entries.
+Four originally entered the shared sound return that pops eight bytes.
+Five jumps still use the two [temporary slope returns](returns.asm).
+The nine sprite list jumps now share the real six-byte return inside
+the renderer and count only as compiler-local jumps.
 
 The [DATA check](check_group_order.py) follows all 801 pointers to 409
 distinct destinations in each image. WLINK visits modules and LEDATA
@@ -951,8 +964,8 @@ records in order, reverses the fields within each record, and writes
 bytes and a long one takes nine. The 27 fewer long targets in this link
 explain the reduction from 6,433 to 6,379 encoded bytes.
 
-**Do not run this link.** Seven test hosts still supply provisional
-storage and callbacks. The image also needs the DOS stub. The demo
+**Do not run this link.** Test hosts still supply provisional storage
+and callbacks. The image also needs the DOS stub. The demo
 comparison excludes the intro and private menu renderer. These results
 overlap the separate trials and add no exact-build coverage.
 

@@ -131,21 +131,20 @@ still depend on a test host for 33 callbacks and provisional storage.
 Replace those providers before treating the startup path as runnable.
 
 The [combined startup and menu link](../experiments/conventional/README.md#combined-startup-and-menu-link)
-retains the startup addresses and includes all fifteen front-end members,
-menus, graphics, sound, cache, networking, synchronized play, saved
-games, crushers, board updates, actor restoration, actor and object
-initialization, sprite placement, wall dragging, rotation, tile animation
-and frame timing. The actor and startup paths share the tile rows.
-The checker follows the compiler's shared return from point rotation
-into the line collision test. All error calls now reach the
-shutdown, print and exit sequence. The checker verifies 1,567 direct
-calls to linked routines and records 102 calls to test hosts separately.
-Both slot routines use the same stream services and share the
-frame processor's player data. The board update archive links to the
-crusher and teleport routines. Check the keyboard handler address, the
-interrupt vector services and all nine sprite list returns.
-Supplying WCC386 9.5b alongside 10.5 removes the 38 CLIB3R dependencies
-without changing the trial image or its 13,041 LE records. Test hosts,
+retains the startup addresses and now links the renderer, cache and
+networking with the front end, menus, sound, synchronized play, saved
+games, board updates and actor initialization. The DPMI wrappers
+immediately follow the network archive. The network history follows
+the cache file pointer by four bytes. The renderer shares the menu
+palette, the sprite lists and the frame counter with the game.
+
+The checker compares 258,955 CODE bytes in 186 regions. It follows
+2,119 calls to linked routines, 33 calls to 16 temporary entries and
+all 71 jumps between renderer parts. Two temporary return sequences
+serve five slope exits. The isolated ART cases exercise the archive
+and cache code, tile loading and an animated sprite queue wrap.
+Supplying WCC386 9.5b alongside 10.5 removes the 42 CLIB3R dependencies
+without changing the trial image or its 18,373 LE records. Test hosts,
 the DOS stub and three GRAPH members remain. Use the full build for
 exact reconstruction.
 

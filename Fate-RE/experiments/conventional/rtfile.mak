@@ -232,4 +232,17 @@ tolower.obj : $(SLOTCRT)
 
 rtslot.lib : fopen.obj fread.obj fwrite.obj fseek.obj fgetc.obj qread.obj gtche.obj tolower.obj rtslot.lst
     $(AR) $@ /n /b @rtslot.lst
+
+# Four CRT members selected by the renderer.
+strncpy.obj : strncpy.c
+    $(CC105) strncpy.c $(STRINGFLAGS) /or /nm=strncpy /fo=$@
+strncmp.obj : strncmp.c
+    $(CC105) strncmp.c $(STRINGFLAGS) /or /nm=strncmp /fo=$@
+div.obj : div.c
+    $(CC105) div.c $(STRINGFLAGS) /or /nm=div /fo=$@
+outpw.obj : outpw.c
+    $(CC105) outpw.c $(STRINGFLAGS) /or /nm=outpw /fo=$@
+
+rtdraw.lib : strncpy.obj strncmp.obj div.obj outpw.obj rtdraw.lst
+    $(AR) $@ /n /b @rtdraw.lst
 !endif
