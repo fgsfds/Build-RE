@@ -15,7 +15,7 @@ unsigned char quit_requested;
 unsigned long message_deadline;
 
 #ifdef WITH_MENUS
-unsigned char input_mode, key_toggle_mode;
+unsigned char input_mode;
 #else
 unsigned char input_mode, key_toggle_mode, toggled_mode;
 #endif
@@ -27,16 +27,14 @@ short selection_4_stock, selection_5_stock, selection_6_stock;
 short selection_7_stock;
 long selection;
 
-unsigned char key_strafe, key_left, key_right, key_toggle_word, key_reset_view;
 #ifdef WITH_MENUS
 long keyboard_turn, keyboard_strafe;
 #else
+unsigned char key_strafe, key_left, key_right, key_toggle_word, key_reset_view;
 long keyboard_turn, keyboard_strafe, strafe_step, strafe_limit;
 #endif
 unsigned short toggled_word;
-#ifdef WITH_MENUS
-unsigned char key_backward, key_strafe_left, key_strafe_right;
-#else
+#ifndef WITH_MENUS
 #ifdef FATE_SYNCPLAY
 long player_horizon[16];
 #else
@@ -50,7 +48,6 @@ short active_mouse_buttons;
 long keyboard_forward;
 #ifdef WITH_MENUS
 /* The startup link supplies the five initialized input fields in pandefs.obj. */
-unsigned char key_adjust_view;
 short cursor_x, cursor_y;
 #else
 unsigned char cursor_mode, key_adjust_view, adjust_view_held;
@@ -60,9 +57,11 @@ short mouse_motion_disabled, mouse_history_index;
 short mouse_history[4];
 short smoothed_mouse_dx;
 
+#ifndef WITH_MENUS
 unsigned char key_action_0, key_action_1, key_action_2, key_action_3;
 unsigned char key_action_4, key_action_5, key_action_10, key_action_11;
 unsigned char key_action_12, key_run, key_latched_secondary;
+#endif
 short saved_mouse_buttons;
 #ifdef WITH_MENUS
 short brightness;

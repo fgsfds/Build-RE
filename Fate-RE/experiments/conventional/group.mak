@@ -7,7 +7,7 @@ CATOPT =
 LIBS = library graph
 !endif
 
-group : pandefs.obj group.rsp drawbind.rsp netbind.rsp syncall.rsp rtlink.rsp .SYMBOLIC
+group : showintr.obj keyinput.obj pandefs.obj group.rsp drawbind.rsp netbind.rsp syncall.rsp rtlink.rsp .SYMBOLIC
     wmake groupcrt GROUPLINK=1 RTPROC=1 CRT100=1 CC105=$(CC105) $(CATOPT)
     wmake groupgfx graster.obj GROUPLINK=1 GRAPH100=1 CC105=$(CC105)
     wmake groupgame GROUPLINK=1 GRAPH100=1 CRT100=1 HOSTMODE=/dWITH_MENUS CC105=$(CC105)
@@ -38,3 +38,9 @@ group : pandefs.obj group.rsp drawbind.rsp netbind.rsp syncall.rsp rtlink.rsp .S
 
 pandefs.obj : pandefs.c
     wcc386 pandefs.c /4r /s /or /zp1 /bt=dos /fo=$@
+
+keyinput.obj : keyinput.c keydata.h menurec.h inp100.c syncin.h
+    wcc386 keyinput.c /4r /s /or /bt=dos /fo=$@
+
+showintr.obj : showintr.c
+    wcc386 showintr.c /4r /s /or /bt=dos /fo=$@

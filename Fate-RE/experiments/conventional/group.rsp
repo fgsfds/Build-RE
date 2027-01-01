@@ -32,7 +32,7 @@ file fronthst.obj,menuhost.obj,nethost.obj,synchost.obj,brdhost.obj
 file add.obj,movelist.obj
 file actinit.obj,boardact.obj,acttext.obj
 file updates.lib
-file inpsnap.obj,procfram.obj,inp100.obj,boardent.obj
+file inpsnap.obj,procfram.obj,keyinput.obj,boardent.obj
 file spawnpos.obj,telepdst.obj,telepspr.obj,ripinit.obj,ripflow.obj
 file animstep.obj,anim.obj,gamekeys.obj
 file loadslot.obj,saveslot.obj
@@ -215,7 +215,6 @@ alias _presentation_buttons=_mouse_buttons
 alias reset_mouse_driver_=initialize_mouse_
 alias draw_number_text_=draw_small_tile_text_
 
-alias _key_forward=_active_key_bindings
 alias _actor_clock=_audio_tick
 alias _listed_sprite_error_buffer=_error_buffer
 alias _holding_sprite=_map_mode

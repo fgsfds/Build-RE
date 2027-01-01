@@ -1574,7 +1574,7 @@ if ($WithMenus) {
     }
     $sources['src/runtime/integer_abs.c'] = 'intabs.c'
     $sources['src/fate/audio_pan_defaults.c'] = 'pandefs.c'
-    foreach ($file in 'group.rsp', 'group.mak', 'joined.c', 'whasm.asm', 'audglue.asm', 'resident.mak', 'pcmstart.asm') {
+    foreach ($file in 'group.rsp', 'group.mak', 'keyinput.c', 'joined.c', 'whasm.asm', 'audglue.asm', 'resident.mak', 'pcmstart.asm') {
         $sources["experiments/conventional/$file"] = $file
     }
 }
@@ -2070,7 +2070,7 @@ if ($isolated) {
             $members += 'hmiprobe', 'hmidrop', 'hmipit', 'hmimask', 'hmiaddr', 'hmiprim'
             $members += 'hmisec', 'timend', 'drvbegin', 'drvend', 'mixbegin', 'mixend'
             $members += 'inbegin', 'inend', 'outbegin', 'outend'
-            $members += 'pandefs', 'rndhost', 'fulleng', 'rot100', 'clipfour', 'map100', 'sectwall', 'align',
+            $members += 'showintr', 'keyinput', 'pandefs', 'rndhost', 'fulleng', 'rot100', 'clipfour', 'map100', 'sectwall', 'align',
                         'wallproj', 'slphgt', 'grouscan', 'pallook', 'raster', 'graster'
             $members += 'krand', 'clbox', 'inside', 'updsect', 'sprlists', 'gamekeys', 'spawnpos',
                         'telepdst', 'telepspr', 'ripinit', 'ripflow', 'framedat', 'sprret', 'brdhost', 'boardact', 'acttext', 'actinit', 'initseq', 'sprpos',

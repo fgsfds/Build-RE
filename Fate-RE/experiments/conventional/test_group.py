@@ -9,7 +9,8 @@ from check_runtime_state import declarations
 from check_netlink import check_heap
 from check_group_engine import clip_bounds, shared_exits, shared_palette, shared_return
 from check_group_audio import RANGES, check_vectors, locked_ranges
-from check_group_order import PRIVATE, code_pointers, data_run, page_order
+from check_group_order import PRIVATE, code_pointers, data_references, data_run, page_order
+from check_group_input import check_intro
 from check_group_layout import check_fill, pair_targets
 
 
@@ -68,6 +69,35 @@ class GroupTests(unittest.TestCase):
         for pointers in ({1: 5}, {1: 5, 6: 7}, {1: 7, 7: 5}):
             with self.assertRaises(ValueError):
                 check(new, pointers)
+
+    def test_references_must_stay_inside_the_same_data_run(self):
+        def count(src, dst):
+            first = dict(segment=dict(size=8), placements=[dict(bindings=[dict(object=2, offset=src)])])
+            other = dict(placements=[dict(bindings=[dict(site=15, object=2, offset=0),
+                                                    dict(site=16, object=2, offset=dst)])])
+            return data_references([('slice', first, other, 16, None)], 100, 150, 60)
+
+        self.assertEqual(count(100, 40), 1)
+        self.assertEqual(count(149, 89), 1)
+        self.assertEqual(count(150, 90), 0)
+        for before, after in ((100, 41), (149, 90), (99, 40)):
+            with self.subTest(before=before, after=after), self.assertRaises(ValueError):
+                count(before, after)
+
+    def test_intro_control_stops_before_switch_alignment(self):
+        original = bytes(0x28a16) + bytes(139) + b'\xc3'
+        first = dict(segment=dict(size=140), placements=[dict(address=0x38a16, bindings=[dict(site=5)])])
+        second = dict(placements=[dict(address=0x10000)], publics=[dict(name='show_intro_', segment=1, offset=1654)])
+        linked = bytearray(1654) + original[-140:] + b'\x8b\xc0'
+        linked[1654 + 5] = 1
+        check_intro(first, second, 1654, original, linked)
+        for site in (0, 4, 9, 139):
+            changed = bytearray(linked)
+            changed[1654 + site] ^= 1
+            with self.subTest(site=site), self.assertRaises(ValueError):
+                check_intro(first, second, 1654, original, changed)
+        with self.assertRaises(ValueError):
+            check_intro(first, second, 1653, original, linked)
 
     def test_natural_linker_fill(self):
         image = b'\xc3\0\0\0\x90'

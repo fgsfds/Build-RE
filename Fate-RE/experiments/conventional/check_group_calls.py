@@ -232,11 +232,11 @@ def check_transfers(sites, publics, demo_code, linked_code, mapped):
             'Missing or shadowed call alias')
     targets = {CALL_ALIASES.get(name, name) for name in names}
     symbols, hosts = pair_entries(targets, publics, mapped, inventory(), demo_code)
-    require(len(hosts) == 11 and len(targets - hosts) == 487, 'Changed combined target set')
+    require(len(hosts) == 11 and len(targets - hosts) == 489, 'Changed combined target set')
     count, aliases, tails = verify_calls(branches, symbols, demo_code, linked_code, hosts)
     require(aliases == CALL_ALIASES.keys() and tails == Counter(
         malloc_=1, free_=1, close_=1, report_timer_error_=1, report_game_error_=1, loadtile_=1),
         'Changed aliases or tail jumps')
-    require(count == Counter(direct_calls=2191, host_calls=19, direct_jumps=6, host_jumps=0,
+    require(count == Counter(direct_calls=2200, host_calls=19, direct_jumps=6, host_jumps=0,
                              aliased_calls=166, error_calls=59), 'Incorrect combined transfer counts')
     return count

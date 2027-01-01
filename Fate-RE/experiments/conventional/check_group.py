@@ -22,12 +22,13 @@ from startup_bindings import stored_data
 from check_group_calls import check_transfers, code_map, direct_branch
 from check_group_order import check_fonts, verify_data
 from check_group_layout import group_aliases, verify_layout
+from check_group_input import INTRO, check_intro, controls as input_controls
 from check_library import batch_scopes
 from check_runtime_state import check_archive
 from verify import DEMO, report, require
 
 
-IMAGE = '00b0beb2fef0e97dd3422d4c8c033ef0d91afb8e3fe21c629e6668279639a15f'
+IMAGE = '029b1d3058f671f9c55d1b02b210736b3fe260adcbc0fe89680227496067682e'
 # WLIB order and physical CLIB3R 10.0a ordinals.
 EXTRA = (('open', 324), ('read', 330), ('close', 310), ('write', 337), ('flushall', 147),
          ('strupr', 130), ('accss', 339), ('fmemcpy', 244), ('d_getvec', 59), ('d_setvec', 61), ('umaskval', 334))
@@ -50,6 +51,7 @@ BOARD_CODE = {k: updates.DIRECT[k] for k in (
     'spawnpos', 'telepdst', 'telepspr', 'ripinit', 'ripflow')}
 DIRECT = {k: v for k, v in menus.DIRECT.items() if k != 'audset'}
 DIRECT.update(FRONT_CODE | sync.UNITS | SLOT_CODE | BOARD_CODE | engine.DRAW)
+DIRECT['keyinput'] = DIRECT.pop('inp100')
 DIRECT['whasm'] = DIRECT.pop('vgapal')
 DIRECT['mixirq'] = hmi.SERVICE['mixserv']
 DIRECT.update(hmi.UNITS)
@@ -95,7 +97,7 @@ def check_sources(stage, rekit, control):
             [names.get(m, m) for m in selected] == modules(control), 'Changed module extraction order')
     shared = {name: value for name, value in base.items() if name not in extracted}
     compiled = {name for entries in CRT.values() for name, _ in entries}
-    require(len(shared) == 362 and actual.keys() - shared.keys() == compiled
+    require(len(shared) == 364 and actual.keys() - shared.keys() == compiled
             and shared.items() <= actual.items(), 'Changed shared objects')
     require((stage / 'group.exe').read_bytes() == (control / 'group.exe').read_bytes(),
             'Changed LE image after replacing CLIB3R')
@@ -118,7 +120,7 @@ def candidates(rekit, image, files, *options, linked=False):
         proof = info['wlink_map']
         require(not proof['diagnostics'] and not proof['unsupported_inputs'] and
                 (proof['supported_placements'], proof['public_names'], proof['referenced_names']) ==
-                (106, 713, 2130), 'Changed WLINK coverage')
+                (106, 713, 2108), 'Changed WLINK coverage')
     else:
         proof = info['provider_comparison']
         require(proof['equal'] and proof['control_sha256'] == IMAGE, 'Changed external providers')
@@ -205,7 +207,10 @@ def paired_regions(rekit, demo, menu, compare, prior, current):
         yield name, first, second, 0, DIRECT[name]
     for name, first, second in zip(list(menus.UNITS)[1:], rest, archive[1:], strict=True):
         yield name, first, second, 0, menus.UNITS[name]
-    # The intro and private renderer still lack a complete literal match.
+    # A standalone control separates the intro from the renderer table
+    # that shares its public span in the full archive.
+    (intro,), = candidates(rekit, demo, (menu.parent / 'showintr.obj',), *compare)
+    yield 'show_intro_', intro, archive[0], INTRO[-1] - menus.UNITS['menuunit'][-1], INTRO
     for name, spec in menus.PROVEN.items():
         (first,), = candidates(rekit, demo, (menu.parent / 'menuunit.obj',),
                                '--public', name, '--through-public', menus.ENDS[name][0], *compare)
@@ -327,7 +332,9 @@ def verify_regions(stage, regions, demo_code, linked_code, providers, rekit, dem
             publics = sum(p['segment'] == first['segment']['segment'] for p in first['publics'])
             require((size, publics, len(a['bindings']) - relative, relative, a['address']) == spec,
                     f'Changed original scope in {name}')
-        if name in menus.PROVEN:
+        if name == 'show_intro_':
+            check_intro(first, second, slide, demo_code, linked_code)
+        elif name in menus.PROVEN:
             scope = first['segment']['public_scope']
             require((scope['start'], scope['end'], scope['segment_size']) ==
                     (slide, slide + size, menus.UNITS['menuunit'][0]), f'Wrong menu slice {name}')
@@ -343,11 +350,6 @@ def verify_regions(stage, regions, demo_code, linked_code, providers, rekit, dem
             if pub['segment'] == first['segment']['segment'] and not pub['local']:
                 pair = a['address'] + pub['offset'], b['address'] + slide + pub['offset']
                 require(symbols.setdefault(pub['name'], pair) == pair, 'Conflicting public')
-        if name == 'trim_and_uppercase_':
-            # Check the call to this boundary without crediting any renderer bytes.
-            boundary, = [p['offset'] for p in second['publics'] if p['name'] == 'show_intro_']
-            require(boundary == size, 'Changed intro boundary')
-            symbols['show_intro_'] = a['address'] + size, b['address'] + size
         for x, y in zip(a['bindings'], selected, strict=True):
             sites.append((x, y, a['address'] + x['site'], b['address'] + y['site']))
 
@@ -360,7 +362,7 @@ def verify_regions(stage, regions, demo_code, linked_code, providers, rekit, dem
     engine.clip_bounds(after)
     groups = menus.provider_groups(before)
     require(menus.provider_groups(after) == groups, 'Split or merged external providers')
-    require((count, total, len(sites), len(before), len(groups)) == (107, 281690, 18475, 2123, 1866),
+    require((count, total, len(sites), len(before), len(groups)) == (108, 281830, 18490, 2103, 1847),
             'Unexpected combined coverage')
     check_slot_bindings(providers, before, after, symbols)
     actor_rows(before)
@@ -373,6 +375,7 @@ def verify_regions(stage, regions, demo_code, linked_code, providers, rekit, dem
         from group_art_cases import exercise_art
         from group_engine_cases import exercise_engine
         from group_move_cases import exercise_move
+        from group_input_cases import exercise_input, exercise_intro
         require(__debug__, 'Enable assertions to exercise the linked code')
         cases = exercise_engine(demo_code, symbols, before, 0)
         require(cases == exercise_engine(linked_code, symbols, after, 1), 'Changed engine test coverage')
@@ -383,6 +386,13 @@ def verify_regions(stage, regions, demo_code, linked_code, providers, rekit, dem
         movement = exercise_move(demo_code, symbols, before, 0)
         require(movement == exercise_move(linked_code, symbols, after, 1), 'Changed movement test coverage')
         calls['movement_per_image'] = movement
+        inputs = exercise_input(demo_code, stored_data(demo.read_bytes()), symbols, before, 0)
+        data = stored_data((stage / 'group.exe').read_bytes())
+        require(inputs == exercise_input(linked_code, data, symbols, after, 1), 'Changed input test coverage')
+        calls['input_per_image'] = inputs
+        intro = exercise_intro(demo_code, symbols, before, 0)
+        require(intro == exercise_intro(linked_code, symbols, after, 1), 'Changed intro test coverage')
+        calls['intro_per_image'] = intro
     return dict(regions=count, bytes=total, fields=len(sites), external_names=len(before),
                 providers=len(groups), **calls)
 
@@ -405,6 +415,7 @@ def verify(stage, rekit, demo, control, repeat=None, *, exercise=False):
     engine.split_controls(stage, rekit, demo, scopes)
     batch_scopes(rekit, stage / 'updates.lib', updates.UNITS, direct=BOARD_CODE)
     net.shared_returns(rekit, stage / 'netgame.lib', packet_member=10)
+    input_controls(stage)
     regions = selections(stage, rekit, demo)
     engine.check_drawing(stage, scopes, regions, rekit, demo)
     start = report(rekit, 'le-summary', demo)['layout']['data_pages_offset']
@@ -412,8 +423,8 @@ def verify(stage, rekit, demo, control, repeat=None, *, exercise=False):
     linked = image.read_bytes()[le['layout']['data_pages_offset']:]
     result = verify_regions(stage, regions, original, linked, slot_providers(stage, rekit, demo),
                             rekit, demo, exercise)
-    layout = verify_layout(stage, modules(stage), rekit, demo, control, regions, original, linked, IMAGE)
-    data = verify_data(stage, rekit, demo, modules(stage), layout)
+    layout, runtime = verify_layout(stage, modules(stage), rekit, demo, control, regions, original, linked, IMAGE)
+    data = verify_data(stage, rekit, demo, modules(stage), layout, regions, runtime)
     if repeat:
         require(not stage.samefile(repeat), 'Repeat requires a separate stage')
         require(compiled == check_sources(repeat, rekit, control) and modules(stage) == modules(repeat),
@@ -429,7 +440,7 @@ if __name__ == '__main__':
     parser.add_argument('--reference', type=Path, required=True)
     parser.add_argument('--control', type=Path, required=True, help='Same link without -Watcom95')
     parser.add_argument('--repeat', type=Path, help='Second fresh build including -Watcom95')
-    parser.add_argument('--exercise', action='store_true', help='Run isolated engine cases with Unicorn')
+    parser.add_argument('--exercise', action='store_true', help='Run isolated input and engine cases with Unicorn')
     args = parser.parse_args()
     print(json.dumps(verify(args.stage, args.rekit, args.reference, args.control, args.repeat,
                             exercise=args.exercise), indent=2))

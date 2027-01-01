@@ -7,6 +7,7 @@ import re
 
 import check_runtime_entry
 from check_group_audio import check_audio
+from check_group_input import INTRO
 from check_group_order import PRIVATE, map_rows
 from check_library import LEGACY
 from check_menus import PROVEN, UNITS, add_providers, provider_groups
@@ -76,16 +77,16 @@ def check_chain(stage, modules, regions, entry, original, linked):
             require(unit not in proven, 'Repeated layout unit')
             proven[unit] = old['address'], new['address'] + slide, first['segment']['size']
     delta = START - proven['spawnpos'][1]
-    require(len(proven) == 82 and delta > 0 and delta % 16 == 0 and
+    require(len(proven) == 83 and delta > 0 and delta % 16 == 0 and
             all(a - b == delta for a, b, _ in proven.values()), 'Moved game or engine member')
-    # The two menu slices cover only the matched instructions on either
-    # side of the intro and private renderer. Keep the full object extent
-    # for placement, and exclude the unproved middle from the byte count.
-    for name, spec in PROVEN.items():
+    # The standalone intro fills the end of the first menu slice.
+    # Exclude the renderer alignment, switch table and body.
+    slices = {**PROVEN, 'show_intro_': INTRO}
+    for name, spec in slices.items():
         require(proven.pop(name) == (spec[-1], spec[-1] - delta, spec[0]), 'Moved menu slice')
     menu = UNITS['menuunit']
-    excluded = menu[0] - sum(row[0] for row in PROVEN.values())
-    require(excluded == 1702, 'Changed menu exclusion')
+    excluded = menu[0] - sum(row[0] for row in slices.values())
+    require(excluded == 1562, 'Changed menu exclusion')
     proven['menuunit'] = menu[-1], menu[-1] - delta, menu[0]
     proven['printf'] = proven.pop('rtprint')
     proven['graster'] = proven.pop('raster')
@@ -301,4 +302,5 @@ def verify_layout(stage, modules, rekit, demo, control, regions, original, linke
     check_audio(stage, regions, original, linked, old, new, delta)
     result['startup'] = entry
     result['runtime'] = compare_runtime(old, new, original, linked, delta, regions)
-    return result
+    runtime_regions = [(name, part, new[name], 0, None) for name, part in old.items()]
+    return result, runtime_regions

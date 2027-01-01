@@ -45,7 +45,11 @@ extern void setbrightness(long level, const unsigned char *rgb);
 /* Keep the signed comparisons after 32-bit wraparound. */
 #define ADD(a,b) ((long)((unsigned long)(a) + (unsigned long)(b)))
 #define SUB(a,b) ((long)((unsigned long)(a) - (unsigned long)(b)))
+/* The combined build reads the menu's live binding array. The isolated
+ * builds keep individual symbols for independent address checks. */
+#ifndef KEY
 #define KEY(k) key_state[key_##k]
+#endif
 #define MAX(a,b) ((a) > (b) ? (a) : (b))
 #define MIN(a,b) ((a) < (b) ? (a) : (b))
 #define CLAMP(x,lo,hi) MIN(MAX(x,lo),hi)

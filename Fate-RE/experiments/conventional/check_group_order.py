@@ -202,7 +202,24 @@ def data_run(original, linked, before, after, start, end, count):
     return delta
 
 
-def verify_data(stage, rekit, demo, modules, layout):
+def data_references(regions, begin, end, delta):
+    """Require both directions of the CODE to DATA mapping for a continuous range."""
+    count = 0
+    for name, first, second, slide, _ in regions:
+        old = first['placements'][0]['bindings']
+        new = second['placements'][0]['bindings']
+        stop = slide + first['segment']['size']
+        for a, b in zip(old, (item for item in new if slide <= item['site'] < stop), strict=True):
+            inside = a['object'] == 2 and begin <= a['offset'] < end
+            mapped = b['object'] == 2 and begin <= b['offset'] + delta < end
+            if inside or mapped:
+                require(inside and mapped and a['offset'] == b['offset'] + delta,
+                        f'Moved initialized DATA reference from {name}')
+                count += 1
+    return count
+
+
+def verify_data(stage, rekit, demo, modules, layout, regions, runtime):
     image = stage / 'group.exe'
     old, new = stored_data(demo.read_bytes()), stored_data(image.read_bytes())
     before, after = {}, {}
@@ -230,6 +247,9 @@ def verify_data(stage, rekit, demo, modules, layout):
     # handlers and initial video state between these runs are separate.
     spans = ((0x127f4, 0x13ce4, 389), (0x14194, 0x199e4, 412))
     slides = [data_run(old, new, before, after, *span) for span in spans]
+    references = [[data_references(units, a, b, delta) for (a, b, _), delta in zip(spans, slides, strict=True)]
+                  for units in (regions, runtime)]
+    require(references == [[512, 857], [0, 608]], 'Changed number of initialized DATA references')
     require(len(old) == 0x199e4 and len(new) == len(old) - slides[1], 'Wrong end of initialized DATA')
     first = targets(report(rekit, 'relocs', demo), before, old)
     second = targets(report(rekit, 'relocs', image), after, new)
@@ -244,4 +264,4 @@ def verify_data(stage, rekit, demo, modules, layout):
     sizes = [sum(7 if offset < 65536 else 9 for _, offset in image.values()) for image in (first, second)]
     require(code == 359 and sizes == [6433, 6379], 'Changed DATA target mix')
     return dict(fields=len(first), targets=len(mapping), code_pointers=code, encoded_bytes=sizes,
-                bytes=sum(end - start for start, end, _ in spans), slides=slides)
+                bytes=sum(end - start for start, end, _ in spans), slides=slides, references=references)

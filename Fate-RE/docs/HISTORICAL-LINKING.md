@@ -37,7 +37,8 @@ In 10.0a, keeping the centered row in EDX and its X in EBX preserves the
 private renderer's length. WLINK resolves the frame's renderer call and
 both names for the first font width. The verifier counts only the two
 matching public ranges. The remaining 1,702 bytes include `show_intro_`,
-its following table and the private row pass.
+its following table and the private row pass. The combined startup
+link verifies the intro using an extra compiler object.
 
 The [board path trial](../experiments/conventional/README.md#linked-board-paths)
 connects the complete actor dispatcher to all 25 board initializers. The
@@ -138,20 +139,22 @@ immediately follow the network archive. The network history follows
 the cache file pointer by four bytes. The renderer shares the menu
 palette, the sprite lists and the frame counter with the game.
 
-The 107 game, engine and library regions cover 281,690 CODE bytes. The
+The 108 game, engine and library regions cover 281,830 CODE bytes. The
 [Build engine](../experiments/conventional/fulleng.c) now occupies
 one continuous 116,475-byte span with 133 public entries. Its five
 slope exits reach the original returns in inside and drawline256.
-The verifier checks 2,191 calls to linked routines, 19 calls to 11
+The verifier checks 2,200 calls to linked routines, 19 calls to 11
 temporary entries and 102 compiler-local jumps across engine routines.
 Isolated cases exercise the archive, cache, animated sprites, slope
 heights, portal visibility, sliding collisions and line clipping.
+The keyboard menu and input collector use one live binding array.
+The intro control puts the end of the procedure at 0x38aa2, immediately
+before the renderer's alignment and switch table.
 Supplying WCC386 9.5b alongside 10.5 removes the 42 CLIB3R dependencies
 without changing the trial image or its 18,770 LE records. The
-joint link verifies 339,168 distinct CODE bytes, including startup,
+joint link verifies 339,308 distinct CODE bytes, including startup,
 drivers and linker alignment. Test hosts, the DOS stub and three
-GRAPH font members remain. Use the full build for
-exact reconstruction.
+GRAPH font members remain. Use the full build for exact reconstruction.
 
 WLINK selects twelve process and path members from `rtproc.lib`, three
 WASM modules from `rtbase.lib`, 27 state and startup members from
