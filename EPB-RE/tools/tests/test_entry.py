@@ -112,7 +112,7 @@ class EntryTests(unittest.TestCase):
                 kept = retained_counts(entry, {'authored_inline_assembly': 433})
                 self.assertEqual(kept, {'src/game/mapclear.h:clearbufbyte': 366,
                                         'src/game/mapcopy.h:clearbuf': 6,
-                                        'src/game/mapcopy.h:copybufbyte': 61})
+                                        'src/game/copybyte.h:copybufbyte': 61})
                 self.assertEqual(instruction_count(entry, size) - sum(kept.values()), c_bytes)
                 self.assertEqual(assemble_audit(nasm, scratch, body['source'], body['bindings']),
                                  {'assembly': c_bytes + 433, 'data_or_padding': size - c_bytes - 433})

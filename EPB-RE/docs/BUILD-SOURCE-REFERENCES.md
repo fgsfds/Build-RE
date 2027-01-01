@@ -561,11 +561,28 @@ release independently.
   prepare a marked level name on the stack and pass a separate global
   map pointer to the board loader. Both strip the pistol on hazardous
   floors, using slot 6 in retail and slot 9 in the update.
-  [Map copy](../src/game/mapcopy.h) adapts `clearbuf` and `copybufbyte`
+  [Map copy](../src/game/mapcopy.h) adapts `clearbuf` and shares
+  [copybufbyte](../src/game/copybyte.h) with the game loop. Both come
   from the same Build `PRAGMAS.H` as the map clear. Six byte clears,
   one byte copy and three doubleword clears account for 433 retained
   inline bytes. The assembly control identifies 98 more instruction
   bytes and separates 27 retail and 37 update alignment bytes.
+- [gameloop.c](../src/game/gameloop.c) adapts nine routines from
+  Enhanced Duke's GPL-2.0-or-later `GAME.C` (SHA-256
+  `0f0bc4a665173c784d3bca8ed8bde5f6c119868a47febcd63aaccaec35c1c9b1`).
+  Both releases use demo version 117 and buffer 2,520 ten-byte inputs.
+  The player-name and aim-mode reads also pass 1 in ECX to `kread`.
+  During prediction the tripbomb locks movement for weapon 13 in
+  retail and 16 in the update. When a peer leaves, the update calls
+  the shared `setpal` return stub in place of retail's `quickkill`.
+  The full-register `sgn` follows Enhanced Duke's `DUKE3D.H` (SHA-256
+  `36be6b0e36f3b5aeaaaee343d59d4b71b9f422d6ee9447b965255949626803d1`).
+  Quote positioning uses Build's [ksgn](../src/game/actsign.h), which
+  adds the carry to AL. Both helpers and the existing Build copy,
+  absolute value and multiply instructions account for 287 retained
+  bytes per image. The [assembly control](../src/game_menu_flow.asm)
+  spells out the string instructions and identifies all 60 alignment
+  bytes, reducing each measured instruction total by 24 bytes.
 - [sector.c](../src/game/sector.c) adapts 31 routines from the GPL
   release of Enhanced Duke's `SECTOR.C` (SHA-256
   `21deb87be73eb07ce55cf510483aca946e4eca7fc5642a54708c5dc080f71f39`).

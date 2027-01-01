@@ -57,7 +57,8 @@ class TransportTests(unittest.TestCase):
                 self.assertEqual((place['source'], place['address']), (source, start))
                 obj, offset = place['bindings']['movetransports_']
                 self.assertEqual((obj, offset), (1, start - versions[target]['objects'][0][1]))
-                caller, = [s for s in layout[target] if s['source'] == 'game_menu_flow']
+                caller, = [s for s in layout[target] if s['source'] == 'game_menu_flow'
+                           and s['bindings']['PART'] == 1]
                 tick = build_epb.assemble(nasm, scratch, caller['source'], caller['bindings'])
                 op, displacement = struct.unpack_from('<Bi', tick, 0x244a)
                 self.assertEqual((op, caller['address'] + 0x244f + displacement), (0xe8, start))

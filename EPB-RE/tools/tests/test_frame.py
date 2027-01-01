@@ -86,7 +86,8 @@ class FrameTests(unittest.TestCase):
 
                 for name, address in [('game_command_actions', action_call),
                                       ('game_menu_flow', menu_call)]:
-                    caller, = [s for s in layout[target] if s['source'] == name]
+                    caller, = [s for s in layout[target] if s['source'] == name
+                               and s['address'] <= address < s['address'] + s['size']]
                     offset = address - caller['address']
                     self.assertEqual(destination(caller, assemble(caller), offset), start)
 
