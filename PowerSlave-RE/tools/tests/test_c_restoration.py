@@ -504,6 +504,15 @@ class CRestorationTests(unittest.TestCase):
             with self.subTest(changed=changed):
                 self.assertTrue(c_inline.has_inline_asm(changed))
 
+    def test_serial_silence_counter_contract_cannot_hide_code(self):
+        decl = "#pragma aux InitSerial parm [ecx] value [eax] modify exact [eax gs];"
+        self.assertFalse(c_inline.has_inline_asm(decl))
+        for changed in (decl.replace("parm", '= "nop" parm'), decl.replace("parm", "= 0x90 parm"),
+                        decl.replace("[ecx]", "[edx]"), decl.replace("eax gs", "eax fs"),
+                        decl.replace(";", ' "nop";'), decl + "\n__asm nop"):
+            with self.subTest(changed=changed):
+                self.assertTrue(c_inline.has_inline_asm(changed))
+
     def test_edx_clobber_does_not_hide_an_inline_body(self):
         decl = "#pragma aux tzset modify [edx];"
         self.assertFalse(c_inline.has_inline_asm(decl))

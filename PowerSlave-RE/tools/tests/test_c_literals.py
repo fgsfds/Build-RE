@@ -207,6 +207,42 @@ class LiteralTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     literals.resolve_literal(release, debug, origin, dict(name="CONST", data=wrong), 0)
 
+    def test_modem_commands_need_complete_owned_fields(self):
+        for release in RELEASE_DEFINES:
+            debug = restored_debug(release)
+            site = debug.symbol("serial.c", "SendModemString_", 1)
+            other = debug.symbol("wad.c", "WAD_AddFile_", 1)
+            commands = literals.command_literal_data.fields(release)
+            for index, value in ((1, b"ATDT\0"), (2, b"AT\0")):
+                with self.subTest(release=release, value=value):
+                    segment = dict(name="CONST", data=value)
+                    self.assertEqual(literals.resolve_literal(release, debug, site, segment, 0),
+                                     commands[index].origin)
+                    with self.assertRaises(ValueError):
+                        literals.resolve_literal(release, debug, other, segment, 0)
+                    with self.assertRaises(ValueError):
+                        literals.resolve_literal(release, debug, site, dict(segment, data=value[:-1]), 0)
+                    with self.assertRaises(ValueError):
+                        literals.resolve_literal(release, debug, site, segment, 1)
+
+    def test_serial_contact_calls_require_both_september_copies_in_order(self):
+        release, = [r for r in RELEASE_DEFINES if "1996-09-24" in r]
+        debug = restored_debug(release)
+        site = debug.symbol("serial.c", "InitSerial_", 1)
+        field = literals.session_text_data.fields(release, "september_serial_contact_copy_fields")[0]
+        first, second = sorted(literals.literal_index(release)[field.body])
+        length = len(field.body)
+        self.assertEqual((first + length, second), (field.origin, field.origin))
+
+        def verify(data=field.body * 2, targets=(first, second), uses=(0, length)):
+            return literals.ordered_literals(release, debug, site, 1, data, targets, uses)
+
+        self.assertEqual(verify(), {0: first, length: second})
+        for change in (dict(data=field.body), dict(data=field.body + bytes(length)),
+                       dict(targets=(first, first)), dict(uses=(0, 0))):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                verify(**change)
+
     def test_iwad_prefix_and_terminator_form_one_owned_literal(self):
         for release in RELEASE_DEFINES:
             debug = restored_debug(release)

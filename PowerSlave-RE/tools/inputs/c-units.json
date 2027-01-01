@@ -1039,7 +1039,11 @@
           "TweakChecksum_",
           "ChartoBuff_",
           "get_baud_",
-          "set_fifo_"
+          "set_fifo_",
+          "InitSerial_",
+          "SendModemString_",
+          "PopPacket_",
+          "PushPacket_"
         ],
         "exhumed-eu-retail": [
           "set_configuration_",
@@ -1067,7 +1071,11 @@
           "TweakChecksum_",
           "ChartoBuff_",
           "get_baud_",
-          "set_fifo_"
+          "set_fifo_",
+          "InitSerial_",
+          "SendModemString_",
+          "PopPacket_",
+          "PushPacket_"
         ],
         "powerslave-1996-09-24-modified": [
           "set_configuration_",
@@ -1090,10 +1098,15 @@
           "TweakChecksum_",
           "CharToBuff_",
           "ClearSerialInbuf_",
-          "RaiseDTR_"
+          "RaiseDTR_",
+          "InitSerial_",
+          "SendModemString_",
+          "HangUp_",
+          "IncreaseFeebCount_"
         ]
       },
-      "per_release": true
+      "per_release": true,
+      "verify_literal_order": true
     },
     {
       "name": "cdaudio",

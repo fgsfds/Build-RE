@@ -2,6 +2,7 @@
 from collections import Counter, defaultdict
 from functools import lru_cache
 
+import command_literal_data
 import crossversion_debug_data
 import diagnostics_state_data
 import file_input_data
@@ -37,7 +38,11 @@ def literal_index(release):
             addresses[body].append(base + offset)
     for field in keyboard_names.restored_names(release).fields:
         addresses[field.body].append(field.offset)
+    # The bounded ATDT and AT comparisons also have complete ASCIIZ
+    # command fields. Keep the two independent source and origin checks.
+    commands = command_literal_data.fields(release)
     for item in (
+        commands[1], commands[2],
         *remaining_literal_data.literals(release, "asciiz"),
         *crossversion_debug_data.debug_fields(release),
         *retained_network_text_data.network_text_fields(release),
@@ -49,6 +54,7 @@ def literal_index(release):
         *miles_protocol_data.protocol_fields(release),
         *session_text_data.fields(release, "torch_cd_text_fields").values(),
         *session_text_data.fields(release, "eu_cd_driver_text_fields").values(),
+        *session_text_data.fields(release, "september_serial_contact_copy_fields").values(),
         *session_text_data.fields(release, "september_switch_message_fields").values(),
         *session_text_data.fields(release, "status_camera_title_fields").values(),
         *slot_control_data.fields(release, "control_diagnostic_fields").values(),

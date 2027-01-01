@@ -36,17 +36,30 @@ extern Player PlayerList[];
 extern void SetPlayerMummified(short nPlayer, short bMummified);
 
 typedef struct {
-    unsigned char pad0[10];
-    unsigned char buttons;
-    unsigned char pad0b;
+    int xvel, yvel;
+    short angle;
+    /* Space-bar handling touches only the low byte. Serial packets
+     * carry both bytes of the same little-endian button word. */
+    union {
+        unsigned short buttonWord;
+        unsigned char buttons;
+    };
     short nTarget;
     unsigned char horizon;
     signed char nItem;
     unsigned int moveNumber;
-    unsigned char pad14[12];
+    unsigned char frames;
+    unsigned char reserved[11];
 } PlayerInput;
 
-typedef char PlayerInputSize[sizeof(PlayerInput) == 32 ? 1 : -1];
+typedef char PlayerInputSize[
+    sizeof(PlayerInput) == 32 &&
+    (unsigned)&((PlayerInput *)0)->angle == 8 &&
+    (unsigned)&((PlayerInput *)0)->buttonWord == 10 &&
+    (unsigned)&((PlayerInput *)0)->buttons == 10 &&
+    (unsigned)&((PlayerInput *)0)->nTarget == 12 &&
+    (unsigned)&((PlayerInput *)0)->moveNumber == 16 &&
+    (unsigned)&((PlayerInput *)0)->frames == 20 ? 1 : -1];
 extern PlayerInput sPlayerInput[];
 
 #endif

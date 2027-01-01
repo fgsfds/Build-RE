@@ -9,13 +9,13 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 163,300 | 170,243 | 162,403 |
-| ASM to reconstruct | 267,889 | 265,154 | 263,627 |
+| Restored C | 164,782 | 171,725 | 163,603 |
+| ASM to reconstruct | 266,407 | 263,672 | 262,427 |
 | ASM to keep | 15,694 | 15,740 | 15,694 |
 | WMAKE / WLINK | 137,590 | 138,617 | 137,833 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **62.982% remains in assembly**
+Across all 1,339,744 instruction bytes, **62.671% remains in assembly**
 including inline code. The retained assembly total includes 1,398 inline bytes in
 each PowerSlave release and 1,444 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
@@ -79,9 +79,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 165,697 | 445,051 | 163,300 |
-| Exhumed EU retail | 172,686 | 449,309 | 170,243 |
-| September 24 modified | 164,781 | 439,915 | 162,403 |
+| PowerSlave US retail | 167,179 | 445,051 | 164,782 |
+| Exhumed EU retail | 174,168 | 449,309 | 171,725 |
+| September 24 modified | 165,981 | 439,915 | 163,603 |
 
 The verifier counts the union of the matched spans. The retail spans include
 982 bytes of tables or alignment. September includes 980. The [inline counts](#inline-assembly)
@@ -1172,9 +1172,35 @@ flushes at most 101. The port accesses have static verification only.
 
 | Matched serial code | US | EU | September |
 | --- | ---: | ---: | ---: |
-| Complete entries | 26 | 26 | 21 |
-| Instruction bytes | 1,815 | 1,815 | 1,393 |
-| LE records | 88 | 88 | 72 |
+| Complete entries | 30 | 30 | 25 |
+| Instruction bytes | 3,297 | 3,297 | 2,593 |
+| LE records | 154 | 154 | 132 |
+
+`SendModemString` (401 bytes) finishes sending the command before it
+clears the reply buffer. Dialing uses one buffer for both. The automatic
+answer command waits for a line beginning with `CONNECT` and has no
+deadline. The verifier checks the complete ordered strings, including
+the [AT and ATDT fields](../src/command_literals.s) and both copies
+of September's [contact message](SESSION-TEXT-DATA.md).
+
+`InitSerial` (696 retail bytes and 767 in September) takes the initial
+quiet count in ECX on a direct connection and resets it on the modem
+path. The caller in RUINS clears ECX and the intervening calls preserve
+it. Each received byte resets the five-poll wait. The register contract
+emits no inline code. September calls the same `MonoOut` register aliases
+as [network code](../src/c/net.h). The [callee](../src/mono.s) returns
+with the original closed flag before touching the stack arguments.
+The aliases do not support an open monitor.
+
+Retail `PopPacket` (213 bytes) sign-extends each field. `PushPacket`
+(172 bytes) writes from the low bits of byte 9 toward byte 0. Their
+original branches reach the returns in `PacketTest` and `SendModemString`.
+The [player input](../src/c/player.h) overlays the low control byte with
+the two-byte packet field. The retail `GetSerialMove` draft keeps Watcom's
+shared return in `PacketTest` and receives no coverage credit.
+
+September also includes `HangUp` (one return byte) and the 31-byte
+`IncreaseFeebCount`, which calls the timeout prompt on the fifth miss.
 
 In September, `TweakChecksum` returns after 26 bytes. Three alignment
 bytes and four [dispatch pointers](HISTORICAL-PORT-REVIEW.md#lameduke)
