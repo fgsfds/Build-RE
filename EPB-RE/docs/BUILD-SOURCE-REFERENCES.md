@@ -692,6 +692,13 @@ release independently.
   table selects weapon 7 instead of 2 for a paint splat. Reclassifying
   alignment and the repeated word store in these controls reduces the
   measured instruction totals by 104 bytes in retail and 107 in the update.
+- [swaprec.c](../src/game/swaprec.c) reconstructs a separate update
+  helper at `0x477b0` from the [playback control](../src/game_playback_handlers.asm).
+  It takes three pointers in EAX, EDX and EBX. Each of its three assignments
+  moves eleven DWORDs. Neither a direct transfer nor an LE pointer to this
+  range was found. The source uses opaque 44-byte records because their
+  size alone cannot identify their fields. The neighboring four-byte
+  exchange still relies on the original DOS scratch address in ECX.
 - [swplayer.c](../src/game/swplayer.c) follows the two EPB team
   changes. The replacement flag also stays in ECX during all seven
   four-byte exchanges. The [original helper](../src/game_playback_handlers.asm)

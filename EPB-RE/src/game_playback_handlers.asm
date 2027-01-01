@@ -2,6 +2,8 @@
 ; PART=0 preserves the complete fragment and PART=2 the previous suffix.
 ; Parts 3 through 6 are the swap helpers, switch, alignment and input.
 ; Part 6 includes the end of getinput from game_final_event_state.
+; In the update, parts 7 to 9 select the word helper with alignment,
+; the 44-byte record exchange and the alignment after it, all within part 3.
 ; PART=1 is displayweapon, included immediately after its switch table.
 ; PART=2 starts with alignment before the following routine.
 %ifndef PART
@@ -811,7 +813,7 @@ loc_0bd9:
     pop ebx
     ret
 %endif
-%if PART = 0 || PART = 2 || PART = 3
+%if PART = 0 || PART = 2 || PART = 3 || PART = 7
     db 0x90    ; alignment, nop
 ; Exchange a four-byte field. ECX contains the replacement flag,
 ; which the original helper also uses as a DOS scratch address.
@@ -826,6 +828,8 @@ loc_0be4:
     pop ebx
     ret
     db 0x90    ; alignment, nop
+%endif
+%if PART = 0 || PART = 2 || PART = 3 || PART = 8
     push ecx
     push esi
     push edi
@@ -845,6 +849,8 @@ loc_0be4:
     pop esi
     pop ecx
     ret
+%endif
+%if PART = 0 || PART = 2 || PART = 3 || PART = 9
     db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
     db 0x8b, 0xd2    ; alignment, mov edx, edx
 %endif

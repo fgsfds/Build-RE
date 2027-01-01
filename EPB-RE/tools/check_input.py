@@ -1,5 +1,6 @@
 """Exercise local input, changes of team member and per-player counters."""
 import argparse
+from itertools import product
 import json
 from pathlib import Path
 import sys
@@ -22,6 +23,23 @@ def check(target, objects, sections, rows, build):
         stubs.update(setpal=1)
     sym, put, get, expect, call, stack, calls = scripted_game(
         target, objects, sections, rows, build, stubs)
+    if update:
+        # Check all aliases of the three whole records. The original leaves
+        # an observable copy in scratch. Surround the unaligned array with
+        # sentinels so a rounded copy or an extra DWORD is also detected.
+        base = 0x4a0000
+        records = [bytes(range(i, i + 44)) for i in (0, 44, 88)]
+        for first, second, scratch in product(range(3), repeat=3):
+            put(base, '134s', b'<' + b''.join(records) + b'>')
+            call('swap_records', base + 1 + 44 * first, base + 1 + 44 * second,
+                 base + 1 + 44 * scratch)
+            result = records.copy()
+            result[scratch] = result[first]
+            result[first] = result[second]
+            result[second] = result[scratch]
+            require(get(base, '134s') == (b'<' + b''.join(result) + b'>',),
+                    f'Record exchange {first}, {second}, {scratch}')
+
     player = sym['_ps'] + 1014
     loc = sym['_loc']
     sprites = sym['_sprite']
@@ -297,7 +315,7 @@ def main():
     versions = json.loads((INPUTS / 'versions.json').read_bytes())
     layout = json.loads((INPUTS / 'runtime-layout.json').read_bytes())
     for target, info in versions.items():
-        names = ({'swplayu', 'getinpu', 'incru'} if target == 'update' else
+        names = ({'swaprec', 'swplayu', 'getinpu', 'incru'} if target == 'update' else
                  {'swplayer', 'getinput', 'incr'})
         rows = [r for r in registrations() if target in r['targets'] and r['name'] in names]
         require(len(rows) == len(names) and {r['name'] for r in rows} == names,

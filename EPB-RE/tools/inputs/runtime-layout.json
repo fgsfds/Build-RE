@@ -181625,11 +181625,33 @@
     {
       "source": "game_playback_handlers",
       "address": 292767,
-      "size": 65,
+      "size": 17,
       "bindings": {
         "START_ADDRESS": "0x4779f",
         "GAME_UPDATE": 1,
-        "PART": 3
+        "PART": 7
+      },
+      "relocations": []
+    },
+    {
+      "source": "game_playback_handlers",
+      "address": 292784,
+      "size": 40,
+      "bindings": {
+        "START_ADDRESS": "0x477b0",
+        "GAME_UPDATE": 1,
+        "PART": 8
+      },
+      "relocations": []
+    },
+    {
+      "source": "game_playback_handlers",
+      "address": 292824,
+      "size": 8,
+      "bindings": {
+        "START_ADDRESS": "0x477d8",
+        "GAME_UPDATE": 1,
+        "PART": 9
       },
       "relocations": []
     },

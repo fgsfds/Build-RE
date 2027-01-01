@@ -17,26 +17,26 @@
       "opaque_percent": 32.712012
     },
     "update": {
-      "assembly": 110582,
+      "assembly": 110542,
       "data_or_padding": 11129,
-      "c": 304867,
+      "c": 304907,
       "authored_inline_assembly": 5172,
       "opaque_code": 209912,
       "c_from_omf": 88020,
       "source_owned_instruction_bytes": 420621,
       "code_and_opaque_bytes": 630533,
-      "assembly_percent_of_source_owned": 27.519786,
-      "assembly_percent_of_code_and_opaque": 18.358119,
+      "assembly_percent_of_source_owned": 27.510276,
+      "assembly_percent_of_code_and_opaque": 18.351775,
       "opaque_percent": 33.2912
     }
   },
   "last_estimate": {
-    "rolling_whole_code_projection_active_days": 1.4,
+    "rolling_whole_code_projection_active_days": 1.6,
     "eta_window_intervals": 3,
-    "eta_anchor_utc": "2027-01-01T13:52:18+00:00",
-    "eta_window_seconds": 4066.0,
+    "eta_anchor_utc": "2027-01-01T14:21:05+00:00",
+    "eta_window_seconds": 3230.0,
     "eta_window_excluded_pause_seconds": 0,
-    "eta_window_c_bytes_both_releases": 21993
+    "eta_window_c_bytes_both_releases": 15148
   },
   "eta_limit": "Use three recent completed intervals, including zero-credit research checkpoints. If that window has zero C gain, expand backward through the most recent positive conversion interval. Subtract documented goal pause overlap. Research, integration, exact verification and publication overhead count as active time. Latest zero-throughput intervals have no finite estimate; rolling linear estimates are uncertain and hardware/ABI assembly may be irreducible.",
   "pauses": [
@@ -294,6 +294,7 @@
     {"observed_utc": "2027-01-01T13:52:18+00:00","kind": "production_conversion","c_bytes_both_releases": 601525},
     {"observed_utc": "2027-01-01T14:21:05+00:00","kind": "production_conversion","c_bytes_both_releases": 608410},
     {"observed_utc": "2027-01-01T14:43:38+00:00","kind": "production_conversion","c_bytes_both_releases": 620654},
-    {"observed_utc": "2027-01-01T15:00:04+00:00","kind": "production_conversion","c_bytes_both_releases": 623518}
+    {"observed_utc": "2027-01-01T15:00:04+00:00","kind": "production_conversion","c_bytes_both_releases": 623518},
+    {"observed_utc": "2027-01-01T15:14:55+00:00","kind": "production_conversion","c_bytes_both_releases": 623558}
   ]
 }

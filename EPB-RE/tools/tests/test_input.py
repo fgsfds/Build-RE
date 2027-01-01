@@ -57,6 +57,35 @@ class InputTests(unittest.TestCase):
         self.assertEqual(helper, [1, start + off - 0x10000])
         self.assertEqual(joined[off:off + 15], bytes.fromhex('538b1889198b1a89188b0189025bc3'))
 
+    def test_update_record_exchange(self):
+        target, start = 'update', 0x4779f
+        unit = self.units['swaprec']
+        self.assertEqual(set(unit['targets']), {target})
+        placement = unit['targets'][target]
+        parts = sorted((p for p in self.layout[target] if start <= p['address'] < start + 65),
+                       key=lambda p: p['address'])
+        self.assertEqual([p['size'] for p in parts], [17, 40, 8])
+        self.assertEqual([p['bindings']['PART'] for p in parts], [7, 8, 9])
+        self.assertEqual([p['relocations'] for p in parts], [[], [], []])
+        self.assertEqual([p['address'] for p in parts], [start, 0x477b0, 0x477d8])
+        self.assertEqual(placement['address'], 0x477b0)
+        self.assertEqual(placement['source'], parts[1]['source'])
+        self.assertEqual(placement['bindings'], {'swap_records_': [1, 0x377b0]})
+        self.assertEqual(placement['instruction_ranges'], [[0, 40]])
+        self.assertNotIn('inline_assembly', placement)
+        self.assertEqual([assemble_audit(self.nasm, self.tmp, p['source'], p['bindings'])
+                          for p in parts], [{'assembly': 15, 'data_or_padding': 2},
+                                           {'assembly': 40}, {'data_or_padding': 8}])
+        images = [self.read(target, p) for p in parts]
+        prior = build_epb.assemble(self.nasm, self.tmp, 'game_playback_handlers',
+                                   dict(START_ADDRESS=hex(start), GAME_UPDATE=1, PART=3))
+        self.assertEqual(b''.join(images), prior)
+        self.assertEqual(sha256(prior).hexdigest(),
+                         '341c2cf48a446f999ffa28be536db678a9656d40654147bd8ee70207e41bd333')
+        self.assertEqual(sha256(images[1]).hexdigest(),
+                         'd4c4ac4084140e80b6e95011eee50d68634b102b9eaabad979ad71cd93e0fdf5')
+        self.assertEqual(images[1][-4:], bytes.fromhex('5f5e59c3'))
+
     def verify(self, target, name, address, hashes, incoming):
         layout = self.layout[target]
         sizes = {

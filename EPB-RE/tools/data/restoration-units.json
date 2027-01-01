@@ -20921,6 +20921,30 @@
     }
   },
   {
+    "name": "swaprec",
+    "source": "game/swaprec",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "update": {
+        "source": "game_playback_handlers",
+        "address": 292784,
+        "section": 1,
+        "bindings": {
+          "swap_records_": [
+            1,
+            227248
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            40
+          ]
+        ]
+      }
+    }
+  },
+  {
     "name": "swplayu",
     "source": "game/swplayer",
     "flags": "/4r /s /ot /or /bt=dos /dGAME_UPDATE",
