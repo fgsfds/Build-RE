@@ -63,12 +63,19 @@ def placements(stage, modules):
     return result
 
 
-def font(stage, rekit):
+def check_fonts(stage, rekit, modules):
+    """The three precompiled data objects must be exact GRAPH members."""
     library = stage / 'lib386/dos/graph.lib'
-    raw = library.read_bytes()
-    require(sha256(raw).hexdigest() == PACKAGES['graphics'][1], 'Wrong font library')
-    row, = [m for m in report(rekit, 'relocs', library, '--members') if m['name'] == 'font8x8']
-    return raw[row['offset']:row['offset'] + row['size']]
+    require(sha256(library.read_bytes()).hexdigest() == PACKAGES['graphics'][1], 'Wrong font library')
+    rows = report(rekit, 'relocs', library, '--members')
+    previous = -1
+    for name, ordinal in (('std', 157), ('font8x8', 76), ('hercfont', 61)):
+        row = rows[ordinal - 1]
+        blob = (stage / (name + '.obj')).read_bytes()
+        index = modules.index(f'{name}.obj({name})')
+        require(previous < index and row['name'] == name and sha256(blob).hexdigest() == row['sha256'],
+                f'Changed GRAPH member or order for {name}')
+        previous = index
 
 
 def contribution(blob, section, size, is_font):
@@ -126,7 +133,7 @@ def page_order(page, order):
     return [site for block in reversed(chunks) for site in block]
 
 
-def targets(rows, order):
+def targets(rows, order, data):
     by_site = {r['object_offset']: r for r in rows if r['object'] == 2}
     require(len(by_site) == sum(r['object'] == 2 for r in rows) == len(order) == 801
             and by_site.keys() == order.keys(), 'Missing or repeated DATA sites')
@@ -136,7 +143,8 @@ def targets(rows, order):
     result = {}
     for offset, row in by_site.items():
         target = row['target']
-        require(row['kind'] == 'LE:7' and row['width'] == 4
+        require(row['kind'] == 'LE:7' and row['width'] == 4 and row['addend'] == 0
+                and data[offset:offset + 4] == target['offset'].to_bytes(4, 'little')
                 and row['flags'] == (16 if row['target_width'] == 4 else 0)
                 and row['target_width'] == (2 if target['offset'] < 65536 else 4),
                 'Wrong pointer or target width')
@@ -145,13 +153,62 @@ def targets(rows, order):
     return result
 
 
-def verify_data(stage, rekit, demo, modules):
+# These segments have no public CODE symbol. Their procedure tables
+# in DATA anchor each private range, including the one-byte x87 return.
+# Original address, length and number of DATA references into the range.
+PRIVATE = {
+    'noefgfmt': (0x6747f, 18, 2), 'save8087': (0x6792b, 1, 2),
+    'grcga': (0x70064, 389, 14), 'grhgc': (0x701e9, 403, 5),
+    'grvga': (0x705f7, 333, 12), 'grsvga': (0x70744, 1779, 22),
+}
+
+
+def code_pointers(first, second, layout):
+    counts = dict.fromkeys(PRIVATE, 0)
+    delta = layout['start'] - layout['linked_start']
+    seen = 0
+    for site, (obj, offset) in first.items():
+        if obj != 1:
+            continue
+        address = offset + 0x10000
+        require(layout['start'] <= address < layout['end'] and second[site] == (1, offset - delta),
+                'Moved CODE pointer in DATA')
+        for name, (start, size, _) in PRIVATE.items():
+            if start <= address < start + size:
+                counts[name] += 1
+        seen += 1
+    require(all(counts[name] == item[2] for name, item in PRIVATE.items()), 'Missing private CODE references')
+    return seen
+
+
+def data_run(original, linked, before, after, start, end, count):
+    """Match literals between consecutive pointers, including implicit zero fill."""
+    positions = sorted(site for site in before if start <= site < end)
+    require(len(positions) == count and count > 0, 'Changed initialized pointer count')
+    # The first pair fixes the translation for the entire run. The
+    # module, LEDATA and FIXUPP ordinals must follow it through the end.
+    first = positions[0]
+    other, = [site for site in after if after[site] == before[first]]
+    delta = first - other
+    require(0 <= start - delta < end - delta <= len(linked) and 0 <= start < end <= len(original),
+            'Truncated initialized DATA')
+    cursor = start
+    for site in positions:
+        require(cursor <= site <= end - 4 and after.get(site - delta) == before[site],
+                'Moved initialized pointer')
+        require(original[cursor:site] == linked[cursor - delta:site - delta], 'Changed DATA between pointers')
+        cursor = site + 4
+    require(original[cursor:end] == linked[cursor - delta:end - delta], 'Changed DATA tail')
+    return delta
+
+
+def verify_data(stage, rekit, demo, modules, layout):
     image = stage / 'group.exe'
     old, new = stored_data(demo.read_bytes()), stored_data(image.read_bytes())
     before, after = {}, {}
     for (name, section), (module, address, size) in placements(stage, modules).items():
         origin = SECTIONS[section][name]
-        blob = font(stage, rekit) if name == 'font8x8' else (stage / (name + '.obj')).read_bytes()
+        blob = (stage / (name + '.obj')).read_bytes()
         literal, fields = contribution(blob, section, size, name == 'font8x8')
         start = 0
         for offset in [*sorted(fields), size]:
@@ -163,8 +220,19 @@ def verify_data(stage, rekit, demo, modules):
                 block, ordinal = fields[offset]
                 before[origin + offset] = after[address + offset] = (module, block, ordinal)
             start = offset + 4
-    first = targets(report(rekit, 'relocs', demo), before)
-    second = targets(report(rekit, 'relocs', image), after)
+    # The high byte of the last YI pointer lies in the zero-filled tail
+    # of the final LE page in both links. Check the actual stored extent.
+    require(len(old) == max(before) + 3 and len(new) == max(after) + 3, 'Changed last YI pointer extent')
+    old += bytes(1)
+    new += bytes(1)
+    # Encounter defaults through the network options, then the startup
+    # entry's DATA through the final YI record. The real-mode network
+    # handlers and initial video state between these runs are separate.
+    spans = ((0x127f4, 0x13ce4, 389), (0x14194, 0x199e4, 412))
+    slides = [data_run(old, new, before, after, *span) for span in spans]
+    require(len(old) == 0x199e4 and len(new) == len(old) - slides[1], 'Wrong end of initialized DATA')
+    first = targets(report(rekit, 'relocs', demo), before, old)
+    second = targets(report(rekit, 'relocs', image), after, new)
     require(first.keys() == second.keys(), 'Unpaired pointers')
     mapping = {}
     for key, original in first.items():
@@ -172,7 +240,8 @@ def verify_data(stage, rekit, demo, modules):
         require(original[0] == target[0] and mapping.setdefault(original, target) == target,
                 'DATA reference changed object or split provider')
     require(len(mapping) == len(set(mapping.values())) == 409, 'Merged or missing DATA providers')
-    code = sum(t == 1 for t, _ in first.values())
+    code = code_pointers(first, second, layout)
     sizes = [sum(7 if offset < 65536 else 9 for _, offset in image.values()) for image in (first, second)]
     require(code == 359 and sizes == [6433, 6379], 'Changed DATA target mix')
-    return dict(fields=len(first), targets=len(mapping), code_pointers=code, encoded_bytes=sizes)
+    return dict(fields=len(first), targets=len(mapping), code_pointers=code, encoded_bytes=sizes,
+                bytes=sum(end - start for start, end, _ in spans), slides=slides)

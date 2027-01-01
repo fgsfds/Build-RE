@@ -702,6 +702,18 @@ class CoverageRendering(unittest.TestCase):
             with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'board sequence binding'):
                 check(prior, {**update, **change})
 
+    def test_resident_timer_requires_one_owner_for_all_three_procedures(self):
+        root = restoration_coverage.ROOT / 'tools/data'
+        prior = json.loads((root / 'watcom-timer-port-transfer.json').read_bytes())
+        update = json.loads((root / 'watcom-timer-resident-revision.json').read_bytes())
+        rows = [dict(symbol=p['symbol'], bytes=p['bytes'], object='timerirq.obj') for p in prior['publics']]
+        baseline = restoration_coverage.revision_baseline(prior, dict(spans=rows))
+        restoration_coverage.check_source_revision(baseline, update)
+        for spans in (rows[:-1], rows + rows[:1], [*rows[1:], rows[1]],
+                      [*rows[1:], dict(rows[0], object='hmipit.obj')]):
+            with self.subTest(spans=spans), self.assertRaisesRegex(ValueError, 'transfer members'):
+                restoration_coverage.revision_baseline(prior, dict(spans=spans))
+
     def test_early_file_members_require_a_unique_symbol_and_both_original_objects(self):
         root = restoration_coverage.ROOT / 'tools/data'
         for transfer, member in [('raw-write', 'dwrite'), ('near-malloc', 'nearmal')]:

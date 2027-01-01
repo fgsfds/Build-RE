@@ -84,8 +84,20 @@ def check_header_revision(prior, update):
 
 def revision_baseline(prior, inventory):
     """Bind an early symbol-only transfer to its unique measured object."""
-    if 'object' in prior or (prior.get('ordinary_object_sha256') and prior.get('marker_object_sha256')):
+    if 'object' in prior:
         return prior
+    if prior.get('ordinary_object_sha256') and prior.get('marker_object_sha256'):
+        # The timer transfer predates the object field. All its public
+        # procedures must still belong to a single measured object.
+        if not prior.get('publics'):
+            return prior
+        expected = {(p['symbol'], p['bytes']) for p in prior['publics']}
+        members = [r for r in inventory['spans'] if (r['symbol'], r['bytes']) in expected]
+        owners = {r['object'] for r in members}
+        if (len(owners) != 1 or len(members) != len(expected) or
+                {(r['symbol'], r['bytes']) for r in members} != expected):
+            raise ValueError('Ambiguous transfer members')
+        return dict(prior, object=owners.pop())
     matches = [row['object'] for row in inventory['spans']
                if row['symbol'] == prior.get('symbol') and row['bytes'] == prior.get('bytes')]
     if len(matches) != 1 or not prior.get('after_sha256') or not prior.get('after_marker_sha256'):

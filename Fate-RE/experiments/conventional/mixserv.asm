@@ -15,9 +15,17 @@ extrn _pcm_selected_mixer:dword
 extrn _pcm_sample_end:dword
 extrn _pcm_mix_cursor:dword
 extrn _pcm_output_flags:dword
+ifdef HMI_SPLIT
+_TEXT segment byte public use32 'CODE'
+assume cs:_TEXT
+else
 .code
+endif
 extrn _audio_input_dispatch:dword, _audio_output_dispatch:dword
 public service_driver_
 service_driver_:
 include mixbody.inc
+ifdef HMI_SPLIT
+_TEXT ends
+endif
 end

@@ -48,8 +48,10 @@ unsigned mouse_sensitivity_selection, mouse_menu_selection;
 unsigned short mouse_input_actions;
 short mouse_buttons;
 unsigned char mouse_key_state[256];
+#ifndef WITH_MENUS
 unsigned long audio_flag_a, audio_flag_b;
 long audio_level_a, audio_level_b;
+#endif
 MenuRecord *difficulty_entries[8], *help_entries[8], *controller_entries[8];
 MenuRecord *mouse_entries[8], *mouse_button_entries[8], *audio_entries[8];
 MenuRecord *limits_entries[8], *help_extra_entries[8];

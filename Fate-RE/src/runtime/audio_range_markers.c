@@ -2,6 +2,12 @@
  * In a conventional link, give each boundary its own return instruction.
  * Otherwise WCC can merge all identical empty routines in this unit. */
 
+#ifdef HMI_BOUNDARY
+/* Emit one ordinary _TEXT procedure at its position in the link. */
+void HMI_BOUNDARY(void)
+{
+}
+#else
 #ifdef DISTINCT_MARKERS
 #pragma code_seg("LOCK1")
 #endif
@@ -57,3 +63,4 @@ void audio_output_region_start(void)
 void audio_output_region_end(void)
 {
 }
+#endif

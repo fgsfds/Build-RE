@@ -8,11 +8,67 @@ from check_group_calls import code_map, direct_branch, pair_entries, verify_call
 from check_runtime_state import declarations
 from check_netlink import check_heap
 from check_group_engine import clip_bounds, shared_exits, shared_palette, shared_return
-from check_group_order import page_order
+from check_group_audio import RANGES, check_vectors, locked_ranges
+from check_group_order import PRIVATE, code_pointers, data_run, page_order
 from check_group_layout import check_fill, pair_targets
 
 
 class GroupTests(unittest.TestCase):
+    def test_dos_and_dpmi_use_one_vector(self):
+        fields = [dict(site=i, target=dict(external='timer_irq_'), object=1,
+                       offset=0x54cfd, relative=False) for i in (97, 141)]
+        check_vectors(dict(bindings=fields), 0x64cfd)
+        for change in (dict(site=142), dict(object=2), dict(offset=0x54cfc), dict(relative=True),
+                       dict(target=dict(external='other_'))):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                check_vectors(dict(bindings=[fields[0], dict(fields[1], **change)]), 0x64cfd)
+
+    def test_lock_ends_are_distinct_returns(self):
+        image = bytearray(0x60000)
+        fields = []
+        for first, last, begin, end in RANGES:
+            for key, pc, count in ((first, begin, 4), (last, end, 2)):
+                site = pc - 0x10000
+                image[site] = 0xc3
+                fields.extend(dict(target=dict(external=key), offset=site, object=1, addend=0, relative=False)
+                              for _ in range(count))
+        locked_ranges(dict(bindings=fields), image, 0)
+        for bad in (fields[:-1], [*fields[:-1], fields[0]], [dict(fields[0], addend=1), *fields[1:]]):
+            with self.assertRaises(ValueError):
+                locked_ranges(dict(bindings=bad), image, 0)
+        image[fields[0]['offset']] = 0x90
+        with self.assertRaises(ValueError):
+            locked_ranges(dict(bindings=fields), image, 0)
+
+    def test_private_code_requires_all_pointers_and_the_same_slide(self):
+        layout = dict(start=0x2e5fc, linked_start=0x1c65c, end=0x753af)
+        first = {(name, i): (1, addr - 0x10000) for name, (addr, _, count) in PRIVATE.items()
+                 for i in range(count)}
+        second = {k: (1, off - 0x11fa0) for k, (_, off) in first.items()}
+        self.assertEqual(code_pointers(first, second, layout), 57)
+        key = ('save8087', 0)
+        for target in ((1, second[key][1] + 1), (2, second[key][1])):
+            with self.assertRaises(ValueError):
+                code_pointers(first, {**second, key: target}, layout)
+        with self.assertRaises(ValueError):
+            code_pointers({k: v for k, v in first.items() if k != key}, second, layout)
+
+    def test_initialized_run_includes_the_bytes_between_and_after_pointers(self):
+        old = b'--A1111BC2222D'
+        new = b'A3333BC4444D'
+        a, b = {3: 5, 9: 7}, {1: 5, 7: 7}
+
+        def check(data, pointers):
+            return data_run(old, data, a, pointers, 2, 14, 2)
+
+        self.assertEqual(check(new, b), 2)
+        for data in (new[1:], b'Z' + new[1:], new.replace(b'C', b'X'), new[:-1] + b'Q'):
+            with self.assertRaises(ValueError):
+                check(data, b)
+        for pointers in ({1: 5}, {1: 5, 6: 7}, {1: 7, 7: 5}):
+            with self.assertRaises(ValueError):
+                check(new, pointers)
+
     def test_natural_linker_fill(self):
         image = b'\xc3\0\0\0\x90'
         self.assertEqual(check_fill(image, 0x10001, 0x10004, 4), 3)

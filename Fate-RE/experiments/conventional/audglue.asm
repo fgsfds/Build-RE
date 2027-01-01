@@ -4,7 +4,12 @@
 ; the destination segment. Load the source selector after the callback.
 .386p
 .model flat
+ifdef HMI_SPLIT
+_TEXT segment byte public use32 'CODE'
+assume cs:_TEXT
+else
 .code
+endif
 
 save_driver_regs macro
     push ebp
@@ -30,6 +35,15 @@ return_to_driver macro
     ret
 endm
 
+; The standalone link assembles all entries. The startup link selects
+; complete groups separated by C functions in the resident driver.
+ifndef HMI_SPLIT
+USE_HMIFAR equ 1
+USE_HMIPROBE equ 1
+USE_HMIDROP equ 1
+endif
+
+ifdef USE_HMIFAR
 public copy_far_driver_interface_raw
 copy_far_driver_interface_raw:
     save_driver_regs
@@ -49,6 +63,9 @@ copy_far_driver_interface_raw:
     pop ds
     return_to_driver
 
+endif
+
+ifdef USE_HMIPROBE
 public probe_windows_driver_value
 probe_windows_driver_value:
     save_driver_regs
@@ -64,6 +81,9 @@ probe_windows_driver_value:
 probe_done:
     return_to_driver
 
+endif
+
+ifdef USE_HMIDROP
 public free_audio_selector
 free_audio_selector:
     mov ax, ds
@@ -75,4 +95,8 @@ free_audio_selector:
     mov bx, word ptr [ebp + 8]
     int 031h
     return_to_driver
+endif
+ifdef HMI_SPLIT
+_TEXT ends
+endif
 end

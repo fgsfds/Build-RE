@@ -147,8 +147,10 @@ temporary entries and 102 compiler-local jumps across engine routines.
 Isolated cases exercise the archive, cache, animated sprites, slope
 heights, portal visibility, sliding collisions and line clipping.
 Supplying WCC386 9.5b alongside 10.5 removes the 42 CLIB3R dependencies
-without changing the trial image or its 18,769 LE records. Test hosts,
-the DOS stub and three GRAPH members remain. Use the full build for
+without changing the trial image or its 18,770 LE records. The
+joint link verifies 339,168 distinct CODE bytes, including startup,
+drivers and linker alignment. Test hosts, the DOS stub and three
+GRAPH font members remain. Use the full build for
 exact reconstruction.
 
 WLINK selects twelve process and path members from `rtproc.lib`, three
@@ -502,20 +504,29 @@ and 10.5 reproduced all 15 gap lengths in isolated links. These results
 constrain the link order. They do not identify the original order uniquely
 or transfer any bytes to compiler output.
 
-The [combined startup trial](../experiments/conventional/README.md#from-sprite-placement-through-stream-output)
-reproduces the first six gaps in one unpatched WLINK image. All 150
-nonempty contributions from sprite placement through fputc move together
-by 0x11fa0. The source and vendor builds agree on all 11 zeros. The
-word-aligned VGA procedures match the C control. This link selects
-seg386 immediately before sprintf and argcv386 before 386inite.
-Both empty segments advance the CODE cursor. Other original archive
-orders remain possible.
+The [combined startup trial](../experiments/conventional/README.md#from-sprite-placement-through-the-rasterizer)
+now reproduces all 30 zeros in one unpatched WLINK 10.0 image. The
+293 nonempty contributions from sprite placement to the end of the
+rasterizer move together by 0x11fa0. The verifier compares each gap
+in both images and reads the following segment's alignment from OMF.
+Two empty segments matter. The empty seg386 precedes argcv386 and
+sprintf, and the empty environ precedes find386. Both advance the
+cursor by one. The compiler coverage check independently identifies
+these same 15 gaps as the only uncovered CODE bytes.
 
 Keep the connection history directly after the network archive in the
 link response. Moving the startup test host ahead of that reservation
 breaks the shared pointer at the end of the cache. Place the video
 and stream tables before crwd386 or the handler pointer moves ahead
 of 23 earlier fields on the same DATA page.
+
+Place the heap state ahead of the video table and strtok ahead of iob.
+The file creation mask belongs between dosret and iomode. Extract the
+three unchanged GRAPH fonts and link them in standard, 8x8 and Hercules
+order. This keeps the graphics data and startup tables together through
+the last YI pointer. The loader clears its high byte on the final page.
+Both builds retain the two continuous DATA ranges and the order of all
+801 relocation sites.
 
 The first column gives the loaded address immediately after the preceding
 contribution. The third gives the alignment of a following OMF segment in
@@ -525,13 +536,13 @@ bytes. For each gap, check the first address divisible by that alignment.
 | --- | ---: | ---: | --- |
 | 0x40b81 | 1 | 2 | [Witchaven WHASM](ADDITIONAL-BUILD-SOURCES.md#tekwar-and-witchaven) |
 | 0x5ff05 | 3 | 4 | `cstrt386` |
-| 0x601df | 1 | 2 | Empty `seg386` before `sprintf` in the source trial |
+| 0x601df | 1 | 2 | Empty `seg386` before `argcv386` and `sprintf` |
 | 0x60321 | 1 | 2 | `386inite` from EMU387 |
 | 0x62ddc | 4 | 16 | `__stos` |
 | 0x6439b | 1 | 2 | `dosinite` |
 | 0x64cfb | 1 | 4 | `sostimer` |
 | 0x6700f | 1 | 2 | `stk386` |
-| 0x67571 | 1 | 2 | `find386` |
+| 0x67571 | 1 | 2 | Empty `environ` before `find386` |
 | 0x67a41 | 3 | 4 | [Extended zero](../src/runtime/fpu_extended_constants.c) |
 | 0x6ad8d | 1 | 2 | `ini87386` |
 | 0x6bdb7 | 1 | 4 | `mixmix` |

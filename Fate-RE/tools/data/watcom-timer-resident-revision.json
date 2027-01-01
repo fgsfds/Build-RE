@@ -1,0 +1,27 @@
+{
+  "kind": "source_revision",
+  "method": "Compile the PIT and PIC entries separately only in the resident link. Verify all three ordinary and instrumented procedures against the complete timer object, including ordered fixups and inline ranges. Compare the OMF content after normalizing dependency times.",
+  "object": "timerirq.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "15a751901c9a5219c8027aa483b21806b455151b5ef91535f3debd3f6261e0df",
+  "inventory_sha256": "51847a13f02f97133ab13994ccff351a91efbf07569395e917275d618e0a7690",
+  "baseline_report_sha256": "dfee031fc52937d34a7b6c06a4b7bd5fb19ecde79790cd241329fa339759c1a4",
+  "updated_report_sha256": "4c207e6b9cc9bcc5aed6fdda318e4d282d50231633033f3d4aa6067db9f4f901",
+  "before_source_sha256": "bd14dd2cc900698f85f6701373e7569807381b7a39810c887ce819647aaced0e",
+  "source_sha256": "b4640182086b9e91c268dda9d3f3ade6b1b6377f8c5fa92e99c407ee4e5ee6ba",
+  "source_headers": {
+    "src/runtime/timdata.h": "366c741fd78b5aeece7ac384d8c80873e9e89bd59b9cfa67192b35f3d08927b9"
+  },
+  "measured_publics": 3,
+  "measured_bytes": 158,
+  "prior_ordinary_sha256": "cd9090e2a5f8b5e988215e29c9ae715f67aac4bd9d544d2926d5cc5cfa2ec22e",
+  "baseline_ordinary_sha256": "3f093807ac3041604b32bd39e47167dcb0173c359e1391a7e321359655ce7c9e",
+  "ordinary_object_sha256": "91d96cd55d732cfbc4dae35cca57b2cd340ff73d8f5ba61474a3199c5b4d3fac",
+  "baseline_ordinary_content_sha256": "163608c22ab174d109d401fa679fa7fb047b813aa048c398017f483a354add5b",
+  "ordinary_content_sha256": "163608c22ab174d109d401fa679fa7fb047b813aa048c398017f483a354add5b",
+  "prior_marker_sha256": "2b1debf885067d28f921ee9b96779dcebb852d6df9cbf8ec4275bef8b36cd31b",
+  "baseline_marker_sha256": "d4089f9b0c270e0a6b568ea6ec1cd8db92d74d842ff9979aafaf9e3f87127c3d",
+  "marker_object_sha256": "ea44a99142444ea3f60cc6e8a77e9f7785ea16d7b601b081f6debe1d572019f6",
+  "baseline_marker_content_sha256": "269dec521833c732353c2d8c29bc37f26a749df30e0149ed4b2a452fbee22245",
+  "marker_content_sha256": "269dec521833c732353c2d8c29bc37f26a749df30e0149ed4b2a452fbee22245"
+}

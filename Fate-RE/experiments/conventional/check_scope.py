@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 
 from check_collide import COLLIDE
+from check_group_layout import GAPS, check_fill
 import check_defaults
 import check_emulator
 import check_runtime_assembly
@@ -172,7 +173,20 @@ def verify(image):
         added = len(occupied) - before, len(sites) - previous
         require(added == (expected, count), f'{label} adds {added} bytes and sites')
         result[label] = dict(code=added[0], sites=added[1])
-    return dict(code=len(occupied), sites=len(sites), available=DEMO_CODE_SITES, trials=result)
+    # Every byte outside the compiled scopes must be one of the natural
+    # alignment bytes independently reproduced by the combined startup link.
+    header = int.from_bytes(image[60:64], 'little')
+    offset = int.from_bytes(image[header + 0x80:header + 0x84], 'little')
+    code = image[offset:offset + limit - first]
+    padding = set()
+    for start, (_, align) in GAPS.items():
+        end = (start + align - 1) // align * align
+        check_fill(code, start, end, align)
+        padding.update(range(start, end))
+    require(len(padding) == 30 and padding == set(range(first, limit)) - occupied
+            and len(sites) == DEMO_CODE_SITES, 'Unexplained CODE or alignment')
+    return dict(code=len(occupied), alignment=len(padding), sites=len(sites),
+                available=DEMO_CODE_SITES, trials=result)
 
 
 if __name__ == '__main__':

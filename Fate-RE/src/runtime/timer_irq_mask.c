@@ -39,6 +39,9 @@ extern void restore_timer_registers(void);
 #pragma aux restore_timer_registers = "pop es" "pop gs" "pop fs" "pop ecx" "pop ebx" \
     "pop edi" "pop esi" "pop ebp" "ret" modify exact [];
 
+/* In the resident driver, the vector installer separates the PIT
+ * program from the two PIC operations. Keep a complete control build. */
+#ifndef PIT_ONLY
 void mask_timer_irq(void)
 {
     save_timer_registers();
@@ -58,7 +61,9 @@ void unmask_timer_irq(void)
     }
     restore_timer_registers();
 }
+#endif
 
+#ifndef MASK_ONLY
 void program_pit(int divisor)
 {
     save_timer_registers();
@@ -80,3 +85,4 @@ void program_pit(int divisor)
     }
     restore_timer_registers();
 }
+#endif

@@ -5,7 +5,6 @@ import json
 from pathlib import Path
 import re
 from struct import unpack_from
-from tempfile import TemporaryDirectory
 
 import check_defaults as defaults
 import check_front as front
@@ -21,14 +20,14 @@ import check_updates as updates
 from check_storage import data_scopes
 from startup_bindings import stored_data
 from check_group_calls import check_transfers, code_map, direct_branch
-from check_group_order import verify_data
-from check_group_layout import verify_layout
+from check_group_order import check_fonts, verify_data
+from check_group_layout import group_aliases, verify_layout
 from check_library import batch_scopes
 from check_runtime_state import check_archive
 from verify import DEMO, report, require
 
 
-IMAGE = '4a99442995951b4fe064163a309ab44f40d70d9b9316b2ea49eb99525cfc1e91'
+IMAGE = '00b0beb2fef0e97dd3422d4c8c033ef0d91afb8e3fe21c629e6668279639a15f'
 # WLIB order and physical CLIB3R 10.0a ordinals.
 EXTRA = (('open', 324), ('read', 330), ('close', 310), ('write', 337), ('flushall', 147),
          ('strupr', 130), ('accss', 339), ('fmemcpy', 244), ('d_getvec', 59), ('d_setvec', 61), ('umaskval', 334))
@@ -50,19 +49,19 @@ BOARD_CODE = {k: updates.DIRECT[k] for k in (
     'gamekeys',
     'spawnpos', 'telepdst', 'telepspr', 'ripinit', 'ripflow')}
 DIRECT = {k: v for k, v in menus.DIRECT.items() if k != 'audset'}
-DIRECT.update(FRONT_CODE | hmi.SERVICE | sync.UNITS | SLOT_CODE | BOARD_CODE | engine.DRAW)
+DIRECT.update(FRONT_CODE | sync.UNITS | SLOT_CODE | BOARD_CODE | engine.DRAW)
 DIRECT['whasm'] = DIRECT.pop('vgapal')
+DIRECT['mixirq'] = hmi.SERVICE['mixserv']
 DIRECT.update(hmi.UNITS)
 DIRECT.update(boardact=(737, 2, 46, 8, 0x26749),
               actinit=defaults.UNITS['actinit'], initseq=defaults.UNITS['initseq'])
 VENDOR = 'C:\\lib386\\dos\\'
-FONTS = [VENDOR + f'graph.lib({name})' for name in ('std', 'font8x8', 'hercfont')]
 
 
 def modules(stage):
     text = (stage / 'group.map').read_text(encoding='ascii')
     rows = re.findall(r'^Module: (.+)', text, re.M)
-    require(len(rows) == len(set(rows)) == 346, 'Missing or repeated WLINK modules')
+    require(len(rows) == len(set(rows)) == 369, 'Missing or repeated WLINK modules')
     return rows
 
 
@@ -71,8 +70,9 @@ def check_sources(stage, rekit, control):
     crt = control / 'lib386/dos/clib3r.lib'
     vendor = report(rekit, 'relocs', crt, '--members')
     selected = modules(stage)
-    require([m for m in selected if ':' in m.split('(')[0]] == FONTS, 'Unexpected vendor library')
+    require(all(':' not in m.split('(')[0] for m in selected), 'Unexpected vendor library')
     require(not (stage / 'lib386/dos/clib3r.lib').exists(), 'Unexpected staged CLIB3R')
+    check_fonts(stage, rekit, selected)
     base = objects(control)
     actual = objects(stage)
     names, extracted = {}, set()
@@ -91,11 +91,11 @@ def check_sources(stage, rekit, control):
                 require(row['name'] == name and row['sha256'] == base.get(name)
                         and f'{name}.obj({name})' in selected, f'Incorrect CRT control for {name}')
                 extracted.add(name)
-    require(len(extracted) == 37 and len(names) == 5 and
+    require(len(extracted) == 41 and len(names) == 1 and
             [names.get(m, m) for m in selected] == modules(control), 'Changed module extraction order')
     shared = {name: value for name, value in base.items() if name not in extracted}
     compiled = {name for entries in CRT.values() for name, _ in entries}
-    require(len(shared) == 326 and actual.keys() - shared.keys() == compiled
+    require(len(shared) == 362 and actual.keys() - shared.keys() == compiled
             and shared.items() <= actual.items(), 'Changed shared objects')
     require((stage / 'group.exe').read_bytes() == (control / 'group.exe').read_bytes(),
             'Changed LE image after replacing CLIB3R')
@@ -108,7 +108,8 @@ def objects(stage):
 
 
 def candidates(rekit, image, files, *options, linked=False):
-    info = report(rekit, 'omf-candidates', image, *files, '--segment', '_TEXT', *options)
+    segments = ('--segment', '_TEXT') if '--public' in options else ('--all-code',)
+    info = report(rekit, 'omf-candidates', image, *files, *segments, *options)
     require(info['image_sha256'] == (IMAGE if linked else DEMO) and info['base'] == 0x10000,
             'Wrong image or CODE base')
     require(not info['correlations']['conflicts'] and not info['correlations']['competing_starts'],
@@ -162,19 +163,11 @@ def check_network(stage, rekit, demo, regions, symbols, sites):
 def selections(stage, rekit, demo):
     image = stage / 'group.exe'
     core, menu = stage / 'gamecore.lib', stage / 'menus.lib'
-    libraries = (stage / 'front.lib', stage / 'pcm.lib', stage / 'updates.lib')
-    direct = [stage / (name + '.obj') for name in DIRECT]
+    libraries = (stage / 'front.lib', *(stage / (k + '.obj') for k in pcm.UNITS), stage / 'updates.lib')
+    # The joint link places the raster in its own paragraph-aligned segment.
+    direct = [stage / ('graster.obj' if name == 'raster' else name + '.obj') for name in DIRECT]
     network = (stage / 'netgame.lib', stage / 'printf.obj')
-    # WLINK follows nested response files. Expand the includes for
-    # rekit's alias reader only, without writing to the build directory.
-    response = (stage / 'group.rsp').read_text(encoding='ascii')
-    for name in ('rtlink.rsp', 'netbind.rsp', 'syncall.rsp', 'drawbind.rsp'):
-        require(response.count('@' + name) == 1, f'Missing or repeated {name}')
-        response = response.replace('@' + name, (stage / name).read_text(encoding='ascii').strip())
-    require('@' not in response, 'Unexpected response include')
-    with TemporaryDirectory() as temp:
-        aliases = Path(temp) / 'flat.rsp'
-        aliases.write_text(response, encoding='ascii')
+    with group_aliases(stage) as aliases:
         current = candidates(
             rekit, image, (*network, core, menu, *libraries, *direct),
             '--wlink-map', stage / 'group.map',
@@ -185,8 +178,10 @@ def selections(stage, rekit, demo):
 
 
 def paired_regions(rekit, demo, menu, compare, prior, current):
-    original, front_old, pcm_old, board_old, *old = prior[2:]
-    linked, archive, front_link, pcm_link, board_link, *loose = current[2:]
+    original, front_old, (in_old,), (out_old,), board_old, *old = prior[2:]
+    pcm_old = [in_old, out_old]
+    linked, archive, front_link, (in_new,), (out_new,), board_link, *loose = current[2:]
+    pcm_link = [in_new, out_new]
     yield 'rtprint', prior[1][0], current[1][0], 0, net.UNITS['rtprint']
     for name, a, b in zip(NETWORK, prior[0], current[0], strict=True):
         yield name, a, b, 0, NETWORK[name]
@@ -236,7 +231,7 @@ CRT_ENTRIES = {
 
 
 def slot_providers(stage, rekit, demo):
-    """Pair the initialized save, crusher and board fields with their OMF and WLINK storage."""
+    """Pair the initialized save, input, sound, crusher and board fields with their OMF and WLINK storage."""
     text = (stage / 'group.map').read_text(encoding='ascii')
     addresses = {}
     for obj, offset, symbol in re.findall(r'^000([12]):([a-fA-F0-9]{8})[*+ ]+(\S+)\s*$', text, re.M):
@@ -244,11 +239,16 @@ def slot_providers(stage, rekit, demo):
     scopes = data_scopes(stage, rekit, None, SLOT_DATA, SLOT_SCOPE, unique_nonempty=True)
     scopes += data_scopes(stage, rekit, None, updates.MESSAGES, updates.MESSAGE_SIGNATURE,
                           segment='CONST', unique_nonempty=True)
+    pan = {'pandefs': (0x12c28, 200)}
+    scopes += data_scopes(stage, rekit, None, pan,
+                          '5637d71411c8bbcde4922d3940cedde2447fd29f6cbae9ac7883d00d1532a3aa',
+                          unique_nonempty=True)
     old = stored_data(demo.read_bytes())
     new = stored_data((stage / 'group.exe').read_bytes())
     providers = {}
     size, _, video = updates.MESSAGES['vidmsgs']
-    for (origin, size), scope in zip([*SLOT_DATA.values(), (video, size)], scopes, strict=True):
+    spans = [*SLOT_DATA.values(), (video, size), *pan.values()]
+    for (origin, size), scope in zip(spans, scopes, strict=True):
         bases = set()
         for public in scope['symbols']:
             name, delta = public['name'], public['offset']
@@ -259,13 +259,16 @@ def slot_providers(stage, rekit, demo):
             # the entire object, but pair only the two referenced symbols.
             if origin == SLOT_DATA['framedat'][0] and name not in ('_weapon_animations', '_board7_trigger_sectors'):
                 continue
+            # The weapon and close-hit routines still live outside this link.
+            if origin == pan['pandefs'][0] and (delta < 12 or delta in (21, 188)):
+                continue
             if name != '_crush_view_reserved':
                 providers[name] = ((2, origin + delta), (2, address))
         base, = bases
         chunk = old[origin:origin + size]
         require(len(chunk) == size and chunk == new[base:base + size] and
                 sha256(chunk).hexdigest() == scope['segment_sha256'] and not scope['fields'],
-                'Changed slot, crusher, frame or video literals')
+                'Changed slot, crusher, frame, input or video literals')
     for name, entry in CRT_ENTRIES.items():
         (obj, address), = addresses[name]
         require(obj == 1, f'Wrong CODE provider for {name}')
@@ -321,7 +324,7 @@ def verify_regions(stage, regions, demo_code, linked_code, providers, rekit, dem
         total += size
         if spec:
             relative = sum(t['relative'] for t in a['bindings'])
-            publics = sum(p['segment'] == 1 for p in first['publics'])
+            publics = sum(p['segment'] == first['segment']['segment'] for p in first['publics'])
             require((size, publics, len(a['bindings']) - relative, relative, a['address']) == spec,
                     f'Changed original scope in {name}')
         if name in menus.PROVEN:
@@ -337,7 +340,7 @@ def verify_regions(stage, regions, demo_code, linked_code, providers, rekit, dem
         menus.add_providers(before, a)
         menus.add_providers(after, {'bindings': selected})
         for pub in first['publics']:
-            if pub['segment'] == 1 and not pub['local']:
+            if pub['segment'] == first['segment']['segment'] and not pub['local']:
                 pair = a['address'] + pub['offset'], b['address'] + slide + pub['offset']
                 require(symbols.setdefault(pub['name'], pair) == pair, 'Conflicting public')
         if name == 'trim_and_uppercase_':
@@ -389,7 +392,7 @@ def verify(stage, rekit, demo, control, repeat=None, *, exercise=False):
     image = stage / 'group.exe'
     le = report(rekit, 'le-summary', image)
     require(le['sha256'] == IMAGE and not le['issues'] and
-            (le['records'], le['unique_sites'], le['cross_page_sites']) == (18769, 18762, 7),
+            (le['records'], le['unique_sites'], le['cross_page_sites']) == (18770, 18762, 8),
             'Changed group link or fixups')
     compiled = check_sources(stage, rekit, control)
     game.verify(stage, rekit, demo=demo)
@@ -403,14 +406,14 @@ def verify(stage, rekit, demo, control, repeat=None, *, exercise=False):
     batch_scopes(rekit, stage / 'updates.lib', updates.UNITS, direct=BOARD_CODE)
     net.shared_returns(rekit, stage / 'netgame.lib', packet_member=10)
     regions = selections(stage, rekit, demo)
-    engine.check_drawing(stage, scopes, regions)
+    engine.check_drawing(stage, scopes, regions, rekit, demo)
     start = report(rekit, 'le-summary', demo)['layout']['data_pages_offset']
     original = demo.read_bytes()[start:]
     linked = image.read_bytes()[le['layout']['data_pages_offset']:]
     result = verify_regions(stage, regions, original, linked, slot_providers(stage, rekit, demo),
                             rekit, demo, exercise)
     layout = verify_layout(stage, modules(stage), rekit, demo, control, regions, original, linked, IMAGE)
-    data = verify_data(stage, rekit, demo, modules(stage))
+    data = verify_data(stage, rekit, demo, modules(stage), layout)
     if repeat:
         require(not stage.samefile(repeat), 'Repeat requires a separate stage')
         require(compiled == check_sources(repeat, rekit, control) and modules(stage) == modules(repeat),

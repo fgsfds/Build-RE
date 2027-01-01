@@ -7,10 +7,11 @@ CATOPT =
 LIBS = library graph
 !endif
 
-group : group.rsp drawbind.rsp netbind.rsp syncall.rsp rtlink.rsp .SYMBOLIC
+group : pandefs.obj group.rsp drawbind.rsp netbind.rsp syncall.rsp rtlink.rsp .SYMBOLIC
     wmake groupcrt GROUPLINK=1 RTPROC=1 CRT100=1 CC105=$(CC105) $(CATOPT)
-    wmake groupgfx GROUPLINK=1 GRAPH100=1 CC105=$(CC105)
+    wmake groupgfx graster.obj GROUPLINK=1 GRAPH100=1 CC105=$(CC105)
     wmake groupgame GROUPLINK=1 GRAPH100=1 CRT100=1 HOSTMODE=/dWITH_MENUS CC105=$(CC105)
+    wmake -f resident.mak resident CC=$(CC105)
     wmake groupaud GROUPLINK=1 GRAPH100=1 CC=$(CC105) CC105=$(CC105)
     wmake groupnet GROUPLINK=1 GRAPH100=1 HOSTMODE=/dWITH_MENUS CC105=$(CC105)
     wmake groupsv GROUPLINK=1 GRAPH100=1 CC105=$(CC105)
@@ -22,12 +23,18 @@ group : group.rsp drawbind.rsp netbind.rsp syncall.rsp rtlink.rsp .SYMBOLIC
     wmake wallproj.obj grouscan.obj pallook.obj rot100.obj clipfour.obj map100.obj raster.obj JOINT=1
 !ifndef CC95
     # Vendor control only. WLINK coalesces FILE requests for multiple
-    # members of the same library, so pass the 37 interleaved objects
+    # members of the same library, so pass the 41 interleaved objects
     # separately, in the same order as their source-built counterparts.
     wlib lib386\dos\clib3r.lib *strcat *outp *d_getvec *disable *d_setvec *enable *fopen *fread *fwrite
     wlib lib386\dos\clib3r.lib *open *close *write *read *atoi *memmove
     wlib lib386\dos\clib3r.lib *flushall *vsprintf *getch *strupr *strstr *strtok *segread *intx386 *int386
     wlib lib386\dos\clib3r.lib *accss *min *filelen *inp *fmemcpy *strncpy *strncmp *div *outpw
-    wlib lib386\dos\clib3r.lib *tolower *fseek *qread *fgetc
+    wlib lib386\dos\clib3r.lib *tolower *fseek *qread *fgetc *bits *intxa386 *gtche *umaskval
 !endif
+    # Extract all three fonts unchanged so WLINK can interleave GRAPH
+    # code without grouping the fonts in physical library order.
+    wlib lib386\dos\graph.lib *std *font8x8 *hercfont
     wlink @group.rsp $(LIBS)
+
+pandefs.obj : pandefs.c
+    wcc386 pandefs.c /4r /s /or /zp1 /bt=dos /fo=$@

@@ -49,8 +49,9 @@ short mouse_dx, mouse_dy, mouse_buttons;
 short active_mouse_buttons;
 long keyboard_forward;
 #ifdef WITH_MENUS
-unsigned char key_adjust_view, adjust_view_held;
-short cursor_x, cursor_y, mouse_history_index;
+/* The startup link supplies the five initialized input fields in pandefs.obj. */
+unsigned char key_adjust_view;
+short cursor_x, cursor_y;
 #else
 unsigned char cursor_mode, key_adjust_view, adjust_view_held;
 short cursor_x, cursor_y, map_mode, map_x, map_scale_or_y, map_offset_y;
@@ -64,13 +65,9 @@ unsigned char key_action_4, key_action_5, key_action_10, key_action_11;
 unsigned char key_action_12, key_run, key_latched_secondary;
 short saved_mouse_buttons;
 #ifdef WITH_MENUS
-short primary_button_latch, secondary_button_latch;
+short brightness;
 #else
 short button_latch_disabled, primary_button_latch, secondary_button_latch;
-#endif
-#ifdef WITH_MENUS
-short button_alternate, brightness;
-#else
 short button_alternate, prior_action_word, brightness;
 #endif
 

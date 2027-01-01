@@ -8,7 +8,7 @@ import check_netlink as net
 import check_render as render
 import check_updates as updates
 from check_group_calls import direct_branch
-from check_raster import RASTER, check_raster
+from check_raster import RASTER, check_raster, check_raster_fields
 from verify import report, require
 
 
@@ -133,8 +133,31 @@ def check_layout(stage, rekit, symbols, demo_code, linked_code):
     return branches, tuple(a + 0x4abbf - BASE for a in bases)
 
 
-def check_drawing(stage, scopes, regions):
+def raster_control(stage, scopes, regions, rekit, demo):
+    """The isolated raster remains an independent control for the named segment."""
+    raw = report(rekit, 'omf-candidates', demo, stage / 'raster.obj', '--segment', '_TEXT')
+    control, = raw['inputs'][0]['matches']
+    _, current, _, _, _ = next(row for row in regions if row[0] == 'raster')
+    position, = control['placements']
+    other, = current['placements']
+    require(position['address'] == other['address'] == RASTER['raster'][-1] and
+            control['literal_bytes'] == current['literal_bytes'] and
+            current['segment']['name'] == 'RASTER_TEXT', 'Changed raster placement')
+    first = check_raster_fields(scopes['raster'], position['offset'], position['bindings'], True)
+    named = dict(segment=current['segment'], symbols=current['publics'])
+    second = check_raster_fields(named, other['offset'], other['bindings'], True)
+
+    def bindings(pos):
+        return [(r['site'], r['target'].get('external'), r['addend'], r['object'], r['offset'])
+                for r in pos['bindings']]
+
+    require(first == second and bindings(position) == bindings(other), 'Changed raster entries or fields')
+    return named
+
+
+def check_drawing(stage, scopes, regions, rekit, demo):
     """Check switch entries and cache calls plus both copies of the self-modifying rasterizer."""
+    raster = raster_control(stage, scopes, regions, rekit, demo)
     for original in (True, False):
         positions, fields = {}, {}
         for name, old, new, _, _ in regions:
@@ -145,4 +168,4 @@ def check_drawing(stage, scopes, regions):
             fields[name] = pos['bindings']
         if not original:
             render.check_presentation(scopes, positions, fields, render.aliases(stage), complete=True)
-        check_raster(scopes['raster'], positions, fields, original)
+        check_raster(raster, positions, fields, original)

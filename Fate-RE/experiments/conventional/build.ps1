@@ -1573,7 +1573,8 @@ if ($WithMenus) {
         }
     }
     $sources['src/runtime/integer_abs.c'] = 'intabs.c'
-    foreach ($file in 'group.rsp', 'group.mak', 'joined.c', 'whasm.asm') {
+    $sources['src/fate/audio_pan_defaults.c'] = 'pandefs.c'
+    foreach ($file in 'group.rsp', 'group.mak', 'joined.c', 'whasm.asm', 'audglue.asm', 'resident.mak', 'pcmstart.asm') {
         $sources["experiments/conventional/$file"] = $file
     }
 }
@@ -1910,6 +1911,8 @@ if ($isolated) {
         $rules = $rules.Replace('!include rtfile.mak', $fileRules)
         if ($WithMenus) {
             $rules += [Environment]::NewLine + (Get-Content -LiteralPath (Join-Path $stage 'engine.mak') -Raw)
+            $rules += [Environment]::NewLine + (Get-Content -LiteralPath (Join-Path $stage 'resident.mak') -Raw)
+            $rules += [Environment]::NewLine + (Get-Content -LiteralPath (Join-Path $stage 'group.mak') -Raw)
         }
     }
     $rules = $rules -replace '&\r?\n', ' '
@@ -2062,8 +2065,13 @@ if ($isolated) {
                 $rules = $rules.Replace('$(SLOTCRT)', $Matches[1].Trim())
             }
             $members += $syncMembers
-            $members += 'rndhost', 'fulleng', 'rot100', 'clipfour', 'map100', 'sectwall', 'align',
-                        'wallproj', 'slphgt', 'grouscan', 'pallook', 'raster'
+            $members += 'mixmix', 'mixxfer', 'mixirq', 'hmimem', 'hmifree', 'hmicopy', 'hmitable', 'hmirec', 'hmixchg'
+            $members += 'hmibuf', 'hmicmd11', 'sostimer', 'hmiset', 'hmirst', 'hmifar'
+            $members += 'hmiprobe', 'hmidrop', 'hmipit', 'hmimask', 'hmiaddr', 'hmiprim'
+            $members += 'hmisec', 'timend', 'drvbegin', 'drvend', 'mixbegin', 'mixend'
+            $members += 'inbegin', 'inend', 'outbegin', 'outend'
+            $members += 'pandefs', 'rndhost', 'fulleng', 'rot100', 'clipfour', 'map100', 'sectwall', 'align',
+                        'wallproj', 'slphgt', 'grouscan', 'pallook', 'raster', 'graster'
             $members += 'krand', 'clbox', 'inside', 'updsect', 'sprlists', 'gamekeys', 'spawnpos',
                         'telepdst', 'telepspr', 'ripinit', 'ripflow', 'framedat', 'sprret', 'brdhost', 'boardact', 'acttext', 'actinit', 'initseq', 'sprpos',
                         'dragpt', 'rotpair', 'frmtime', 'animate', 'vidmsgs'
@@ -2112,6 +2120,14 @@ if ($isolated) {
                 'ini87386' { 'ini87386.asm' }
                 'cstrt386' { 'cstrt386.asm' }
                 'whasm'    { 'whasm.asm' }
+                'mixirq'   { 'mixserv.asm' }
+                'graster'  { 'raster.asm' }
+                { $_ -in 'mixmix', 'mixxfer' } { 'pcmstart.asm' }
+                { $_ -in 'hmimem', 'hmifree', 'hmicopy', 'hmitable', 'hmirec', 'hmixchg', 'hmibuf', 'hmicmd11', 'sostimer', 'hmiset', 'hmirst' } { 'hmiprot.asm' }
+                { $_ -in 'hmifar', 'hmiprobe', 'hmidrop' } { 'audglue.asm' }
+                { $_ -in 'hmipit', 'hmimask' } { 'timerirq.c' }
+                { $_ -in 'hmiaddr', 'hmiprim', 'hmisec' } { 'audiocmd.c' }
+                { $_ -in 'timend', 'drvbegin', 'drvend', 'mixbegin', 'mixend', 'inbegin', 'inend', 'outbegin', 'outend' } { 'hmimark.c' }
                 'chktty' { 'ioalloc.c' }
                 'ftell' { 'flush.c' }
                 'vsprintf' { 'printfmt.c' }
@@ -2319,7 +2335,7 @@ if (Select-String -LiteralPath $log -Pattern '^\s*(warning|(?:fatal )?error)[(!:
     throw "Reported tool diagnostic. Inspect $log"
 }
 if ($Tasm) {
-    $reports = if ($WithMenus) { 4 } elseif ($graphicsTail) { 5 } else { 1 }
+    $reports = if ($WithMenus -or $graphicsTail) { 5 } else { 1 }
     $assembly = Get-Content -LiteralPath $log
     foreach ($kind in 'Error', 'Warning') {
         if (@($assembly -match "^$kind messages:\s+None\s*$").Count -ne $reports) {
@@ -2365,7 +2381,7 @@ $required = switch ($Target) {
         'gamecore.lib', 'rtentry.lib', 'ksqrt.obj', 'sprdefs.obj', 'gchost.obj'
         $runtimeArchives | ForEach-Object { "$_.lib" }
         if ($WithMenus) {
-            'group.exe', 'group.map', 'pcm.lib'
+            'group.exe', 'group.map', 'pcm.lib', 'std.obj', 'font8x8.obj', 'hercfont.obj'
             $groupArchives | ForEach-Object { "$_.lib" }
         } else {
             'startup.exe', 'startup.map', 'control/startup.exe', 'control/startup.map'

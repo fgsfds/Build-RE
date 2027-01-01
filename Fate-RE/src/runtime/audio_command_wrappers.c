@@ -110,6 +110,9 @@ extern void store_cl(void);
 extern void store_dx(void);
 #pragma aux store_dx = "mov word ptr detector_parameter_dx, dx" modify exact [];
 
+/* WASM implements the far copies and table reader between these groups.
+ * Compile all three for the standalone driver control. */
+#if !defined(DOS_BUFFER) && !defined(DRIVER_SECONDARY)
 void driver_command_5(void)
 {
     save_registers();
@@ -144,7 +147,9 @@ void read_driver_parameters(void)
     store_dx();
     restore_registers();
 }
+#endif
 
+#if !defined(DOS_BUFFER) && !defined(DRIVER_PRIMARY)
 void driver_command_3(void)
 {
     save_registers();
@@ -212,7 +217,9 @@ void driver_secondary_command_3(void)
     call_driver();
     restore_registers();
 }
+#endif
 
+#if !defined(DRIVER_PRIMARY) && !defined(DRIVER_SECONDARY)
 /* Store the real-mode segment in a 16-bit caller-owned selector slot. */
 extern void dos_buffer_prepare(void);
 #pragma aux dos_buffer_prepare = "db 33h,0c0h" "mov ax,100h" "mov ebx,[ebp+8]" "add ebx,100h" "int 31h" modify exact [eax ebx edx];
@@ -239,3 +246,4 @@ void allocate_dos_buffer(unsigned paragraphs, unsigned long *linear, unsigned lo
     *(unsigned short *)selector_pointer = dos_buffer_dx();
     restore_registers();
 }
+#endif

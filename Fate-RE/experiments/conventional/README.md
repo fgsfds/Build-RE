@@ -830,11 +830,14 @@ and adds no unique CODE bytes. Do not run this test image.
 Use `-WithMenus` on the 10.0a startup target to link the front end, menus,
 sound, graphics, networking, synchronized play, slot transfers, board
 updates and the Build engine. It includes the bitmap and XI/YI inputs.
-The front-end library supplies the shared audio settings.
+The front-end library supplies the audio settings routines. The menu,
+input collector and mixer now share the [input and sound defaults](../../src/fate/audio_pan_defaults.c).
+The 200 bytes include the odd-addressed mouse and button words, the
+36-entry pan table and the initial driver and volume values. The
+checker follows 47 references to 12 of the 18 public names.
 Mouse reset, number drawing and menu dispatch call their game routines.
 The volume and pan callbacks resolve to HMI sample setters.
-The [DOS makefile](group.mak) splits the work across twelve WMAKE
-invocations. The [engine makefile](engine.mak) keeps the full dependency
+The [DOS makefile](group.mak) runs thirteen WMAKE passes. The [engine makefile](engine.mak) keeps the full dependency
 list out of the library passes in DOS conventional memory. The
 [response file](group.rsp) links the results once. The renderer starts
 with both DPMI wrappers directly after the network archive. Keep the
@@ -940,54 +943,59 @@ python -m unittest discover -s experiments/conventional -p test_group.py
 python experiments/conventional/check_group.py $a $rekit --reference work/reference.exe --control $control --repeat $b --exercise
 ```
 
-The [verifier](check_group.py) compares 326 common objects and 42 CRT
-replacements across 346 selected modules. WCC386 9.5b supplies strcat and
+The [verifier](check_group.py) compares 362 common objects and 42 CRT
+replacements across 369 selected modules. WCC386 9.5b supplies strcat and
 strstr. Watcom 10.5 builds the remaining replacements, including the WASM
 interrupt dispatcher. The [eleven DOS and file members](rtextra.lst),
 [thirteen front-end members](rtfront.lst), [five network and cache
 members](rtnet.lst), eight slot members and [four renderer members](rtdraw.lst)
-retain their CLIB3R names. WLINK groups repeated requests from one
-archive. To preserve the interleaved game and runtime order, the source
-link names 37 of these objects directly. Only the vendor control uses
-WLIB to extract those objects from CLIB3R. The verifier checks each
-extracted file against its exact member and compares the five remaining
-library selections in map order.
-The checker pins the complete segread object before accounting for one
-extra zero-length BSS declaration. WLINK needs only the three GRAPH
-font members from vendor libraries when both compilers are available.
+retain their CLIB3R names. The source link names 41 directly to preserve
+their order among the game and driver objects. The control extracts
+those members from CLIB3R with WLIB. Only istable comes from the archive
+at link time. Each extracted object must match its original ordinal and
+hash. The checker pins the complete segread object before accounting
+for one extra zero-length BSS declaration.
 
-All three links produce the same 558,287-byte image with 18,769 LE records
-at 18,762 sites. The 107 regions matched against the demo cover 281,690
-bytes and 18,475 bindings. This count treats the full engine as a single
-region and excludes every split control. The 2,123 external names retain
-the same 1,866 groups of providers.
+All three builds extract the standard, 8x8 and Hercules fonts from
+GRAPH. Their hashes and order are checked separately. The two
+404-object source builds and the 403-object control produce the same
+558,483-byte image with 18,770 LE records at 18,762 sites. Eight
+sites cross a page boundary. The 107 game, engine and library regions
+cover 281,690 bytes and 18,475 bindings, counting the full engine once.
+The 2,123 external names retain the same 1,866 groups of providers.
 
-#### From sprite placement through stream output
+#### From sprite placement through the rasterizer
 
-The [layout check](check_group_layout.py) follows 150 nonempty CODE
-contributions from the sprite placement routine through fputc. Their
-relative positions agree with the demo from 0x2e5fc through 0x64cfa.
-The chain starts at 0x1c65c in the trial. Of these 222,975 bytes,
-221,273 match after resolving references. The 1,702-byte interval
-containing the intro, switch table and private menu renderer retains
-its position but remains outside this count.
+The [layout check](check_group_layout.py) follows 293 nonempty CODE
+contributions from 0x2e5fc through 0x753ae. In the trial the chain
+starts at 0x1c65c. Every contribution keeps the same relative address.
+Of these 290,227 bytes, 288,525 match after resolving references. The
+1,702 bytes containing the intro, switch table and private menu renderer
+keep their positions but remain outside this count.
 
-The [word-aligned palette module](whasm.asm) and the byte-aligned
-C control generate identical instructions. WLINK inserts one zero
-after the view kick and three after the complete engine. Empty CODE
-segments in seg386 and argcv386 account for one each. The remaining
-five zeros precede the paragraph-aligned fill and the x87 startup
-module. All six boundaries are checked against both images. Neither
-the response nor the assembler specifies padding lengths.
+WLINK supplies all 30 zeros at the [15 alignment boundaries](../../docs/HISTORICAL-LINKING.md#zero-fill-between-code-contributions).
+The checks compare both images and the alignment in each following OMF
+segment. Two empty CODE segments, seg386 and environ, advance the
+cursor by one byte each. The [VGA entry points](whasm.asm) and
+paragraph-aligned rasterizer match their independent controls. The
+last eight zeros precede the 5,055-byte rasterizer. All 41 entries
+and 367 fields agree, including the 277 self-references.
 
-In addition to the 107 regions, the verifier checks both startup
-segments (743 bytes), 78 runtime objects (12,359 bytes) and the 11
-alignment bytes. That gives 294,803 distinct bytes in this link.
-The runtime objects contain 204 calls, five jumps and 145 absolute
-fields. The checks follow the private DOS extender handler through its
-DATA pointer and distinguish the two absolute-value functions and the
-two near jumps by position and public name. These measurements overlap
-the earlier subsystem trials.
+The [audio checks](check_group_audio.py) compare the interleaved
+drivers with the complete controls, including 34 procedures and 98
+fixups. The DOS and DPMI timer vectors must reach the same interrupt
+handler. Thirty references identify the distinct entry and return
+markers for five locked regions.
+
+The two startup segments add 743 bytes. Another 211 contributions
+from 210 runtime and driver objects add 56,705 bytes, including
+46,897 literal bytes. The verifier checks 1,609 absolute fields,
+731 calls, 93 jumps and 19 conditional branches. Including linker
+alignment, this image accounts for **339,168 distinct CODE bytes
+(81.798% of 414,639)**. This total overlaps the subsystem trials.
+Their [separate recount](check_scope.py) covers 414,609 compiled bytes
+and all 22,549 CODE relocation sites. It checks that the remaining
+30 bytes are exactly the alignment gaps reproduced here.
 
 The [transfer check](check_group_calls.py) pairs the demo and WLINK
 destinations of all 2,216 relative fields in these regions. For entries
@@ -999,8 +1007,15 @@ Four originally entered the shared sound return that pops eight bytes.
 The nine sprite list jumps now share the real six-byte return inside
 the engine and count only as compiler-local jumps.
 
-The [DATA check](check_group_order.py) follows all 801 pointers to 409
-distinct destinations in each image. WLINK visits modules and LEDATA
+The [DATA check](check_group_order.py) matches two continuous ranges
+in the second LE object. The encounter defaults through the network
+options occupy 0x127f4–0x13ce3. Startup data through the final YI
+pointer occupies 0x14194–0x199e3. The two ranges move independently,
+by 0xfba4 and 0x10050, and together cover 27,968 bytes. This includes
+the last pointer's implicit zero high byte. All 359 pointers into CODE
+move by 0x11fa0, including 57 references to six private routines.
+
+All 801 pointers retain 409 distinct destinations in each image. WLINK visits modules and LEDATA
 records in order, reverses the fields within each record, and writes
 512-byte blocks last to first on each page. A short target takes seven
 bytes and a long one takes nine. The 27 fewer long targets in this link

@@ -22,7 +22,17 @@ extrn _saved_chain_eax:dword
 extrn _saved_stack:dword
 extrn _saved_stack_selector:dword
 extrn _use_dpmi_vector:dword
+ifdef HMI_SPLIT
+; Only the start of the interrupt range takes dword alignment.
+ifdef USE_SOSTIMER
+_TEXT segment dword public use32 'CODE'
+else
+_TEXT segment byte public use32 'CODE'
+endif
+assume cs:_TEXT
+else
 .code
+endif
 extrn __GETDS:near
 
 save_driver_regs macro
@@ -49,6 +59,23 @@ return_to_driver macro
     ret
 endm
 
+; The standalone link assembles all entries. The startup link selects
+; complete groups separated by C functions in the resident driver.
+ifndef HMI_SPLIT
+USE_HMIMEM equ 1
+USE_HMIFREE equ 1
+USE_HMICOPY equ 1
+USE_HMITABLE equ 1
+USE_HMIREC equ 1
+USE_HMIXCHG equ 1
+USE_HMIBUF equ 1
+USE_HMICMD11 equ 1
+USE_SOSTIMER equ 1
+USE_HMISET equ 1
+USE_HMIRST equ 1
+endif
+
+ifdef USE_HMIMEM
 ; The DPMI lock and unlock functions take a base and size in word pairs.
 public lock_memory_region_
 lock_memory_region_:
@@ -202,6 +229,9 @@ get_driver_alias_:
     db 033h, 0c0h ; XOR EAX, EAX, register-destination encoding.
     return_to_driver
 
+endif
+
+ifdef USE_HMIFREE
 ; Selector release also restores the segment registers.
 public release_dos_buffer_
 release_dos_buffer_:
@@ -216,6 +246,9 @@ release_dos_buffer_:
     int 031h
     return_to_driver
 
+endif
+
+ifdef USE_HMICOPY
 ; The driver returns the interface in EDX. Patch the four selectors in the copy.
 public copy_far_driver_interface_
 copy_far_driver_interface_:
@@ -250,6 +283,9 @@ copy_far_driver_interface_:
     pop ds
     return_to_driver
 
+endif
+
+ifdef USE_HMITABLE
 public read_driver_command_table_
 read_driver_command_table_:
     save_driver_regs
@@ -282,6 +318,9 @@ read_driver_command_table_:
     pop ds
     return_to_driver
 
+endif
+
+ifdef USE_HMIREC
 ; The driver table uses -1 for its last entry.
 public copy_driver_record_
 copy_driver_record_:
@@ -314,6 +353,9 @@ copy_driver_record_copy_record:
 copy_driver_record_return:
     return_to_driver
 
+endif
+
+ifdef USE_HMIXCHG
 public allocate_exchange_block_
 allocate_exchange_block_:
     save_driver_regs
@@ -339,6 +381,9 @@ allocate_exchange_block_store_allocation:
 allocate_exchange_block_return:
     return_to_driver
 
+endif
+
+ifdef USE_HMIBUF
 ; Use the same register block for service 8107h and its 8108h counterpart.
 public query_dpmi_buffer_
 query_dpmi_buffer_:
@@ -407,6 +452,9 @@ map_dpmi_buffer_:
     db 066h, 08bh, 0c1h ; MOV AX, CX, register-destination encoding.
     return_to_driver
 
+endif
+
+ifdef USE_HMICMD11
 public driver_command_11_
 driver_command_11_:
     save_driver_regs
@@ -419,6 +467,15 @@ driver_command_11_:
     pop esi
     return_to_driver
 
+endif
+
+ifdef USE_SOSTIMER
+ifdef HMI_SPLIT
+; First instruction of the locked range, sharing the IRQ alignment.
+public audio_empty_range_stub_64cfc_
+audio_empty_range_stub_64cfc_:
+    ret
+endif
 ; The IRQ enters on the interrupted stack and switches to the private stack.
 public timer_irq_
 timer_irq_:
@@ -462,6 +519,12 @@ timer_irq_return_from_irq:
     pop ds
     iretd
 
+endif
+
+ifdef USE_HMISET
+ifdef HMI_SPLIT
+extrn timer_irq_:near
+endif
 ; The DOS and DPMI paths both point to the real IRQ entry.
 public install_timer_vector_
 install_timer_vector_:
@@ -529,6 +592,9 @@ install_timer_vector_program_initial_divisor:
 install_timer_vector_restore_registers:
     return_to_driver
 
+endif
+
+ifdef USE_HMIRST
 public restore_timer_vector_
 restore_timer_vector_:
     save_driver_regs
@@ -614,5 +680,8 @@ chain_original_timer_:
 
 chain_original_timer_return_without_chaining:
     ret
-
+endif
+ifdef HMI_SPLIT
+_TEXT ends
+endif
 end

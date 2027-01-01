@@ -79,6 +79,11 @@ unsigned char sprite[4096][44], sprite_visibility[4096];
 #endif
 struct { long x, y, z; } sprite_old_positions[4096];
 
+#ifdef WITH_MENUS
+/* Keep the startup test callbacks outside the game's CODE contributions. */
+#pragma code_seg("HOST_TEXT")
+#endif
+
 /* Resolve outstanding names only. These bodies have no gameplay ABI. */
 void activate_sprite_at_player(void) {}
 #ifndef WITH_MENUS

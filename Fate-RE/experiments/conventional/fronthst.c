@@ -31,13 +31,14 @@ char error_buffer[256];
 #endif
 int audio_device_id, audio_device_port, audio_device_dma, audio_device_irq;
 volatile unsigned char audio_enabled;
-int audio_driver, audio_driver_buffer_size, audio_sample_rate, audio_driver_configuration[64];
+int audio_driver_buffer_size, audio_sample_rate, audio_driver_configuration[64];
 void (*audio_timer_callback)(void);
 volatile int audio_timer_handle;
 #ifdef WITH_MENUS
-unsigned long audio_pan_table[36];
 long audio_last_tick, audio_tick;
 #else
+int audio_driver;
+long sample_bytes_read;
 unsigned long audio_flag_a, audio_flag_b, audio_pan_table[36];
 long audio_level_a, audio_level_b, audio_last_tick, audio_tick;
 short audio_listener_angles[16], audio_listener_index;
@@ -45,7 +46,6 @@ long audio_listener_x[16], audio_listener_y[16];
 
 #endif
 int sound_archive_handle;
-long sample_bytes_read;
 volatile int cache_scan_index, playback_slot;
 void *sound_index_buffer;
 SoundIndexEntry sound_index_storage[164], *sound_index_entries[164];

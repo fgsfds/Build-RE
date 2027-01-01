@@ -1160,6 +1160,11 @@
       "source": "src/engine/editor16.c",
       "evidence": "tools/data/watcom-editor-mode-engine-revision.json",
       "sha256": "34a0b57b4f878865ac29b106826e583c4b526c6656effc154b73b02a9b1de1df"
+    },
+    {
+      "source": "src/runtime/timer_irq_mask.c",
+      "evidence": "tools/data/watcom-timer-resident-revision.json",
+      "sha256": "26f1ccf55a959c32298fa85d7356e13c41581f748fdd04fb5f346b9c05bbc031"
     }
   ],
   "standalone_transfers": [
