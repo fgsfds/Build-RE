@@ -514,6 +514,7 @@
           "AboveNear_",
           "GetSpriteHeight_",
           "MoveCreature_",
+          "MoveCreatureWithCaution_",
           "FindPlayer_",
           "GetUpAngle_",
           "FindSectorCenter_",
@@ -542,6 +543,7 @@
           "AboveNear_",
           "GetSpriteHeight_",
           "MoveCreature_",
+          "MoveCreatureWithCaution_",
           "FindPlayer_",
           "GetUpAngle_",
           "FindSectorCenter_",
@@ -570,6 +572,7 @@
           "AboveNear_",
           "GetSpriteHeight_",
           "MoveCreature_",
+          "MoveCreatureWithCaution_",
           "FindPlayer_",
           "GetUpAngle_",
           "SetQuake_",
@@ -592,7 +595,7 @@
         ]
       },
       "per_release": true,
-      "shared_returns": 1
+      "shared_returns": 2
     },
     {
       "name": "gun",

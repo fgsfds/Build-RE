@@ -44,6 +44,8 @@ extern int movefifoend;
 extern int movefifopos;
 extern short tilesizy[];
 extern short SectFlag[];
+extern short SectDamage[];
+extern short sintable[2048];
 extern short nPushBlocks;
 extern short nCurChunkNum;
 extern short nChunkSprite[];
@@ -71,7 +73,7 @@ extern void BendAmbientSound(void);
 extern int movesprite(short nSprite, int dx, int dy, int dz, int flordist, int cliptype, int clipmask);
 extern int ksqrt(int n);
 extern void MonoOut(const char *fmt, ...);
-extern void mychangespritesect(int nSprite, int nSector);
+extern void mychangespritesect(short nSprite, short nSector);
 extern short NearSector[];
 extern short NearCount;
 extern int SectAbove[];
@@ -223,12 +225,12 @@ extern int lohit;
 extern short overridesect, bTouchFloor;
 
 
-/* EAX holds the sector number for the first depth lookup. */
+/* EAX holds the sector number for the depth and damage lookups. */
 #ifdef __WATCOMC__
-extern int floorIndex(int);
-#pragma aux floorIndex = "" parm nomemory [eax] value [eax] modify exact nomemory [];
+extern int sectorIndex(int);
+#pragma aux sectorIndex = "" parm nomemory [eax] value [eax] modify exact nomemory [];
 #else
-#define floorIndex(v) (v)
+#define sectorIndex(v) (v)
 #endif
 
 
@@ -242,7 +244,7 @@ int BelowNear(short spr) {
         hit = 0xc000;
         floor = sprite[lohit & 0x3fff].z;
     } else {
-        int local = floorIndex(sect);
+        int local = sectorIndex(sect);
         floor = (int)((unsigned)sector[sect].floorz + SectDepth[local]);
         hit = 0x20000;
         /* BuildNear seeds and appends only valid sectors. Each traversal
@@ -341,6 +343,45 @@ int Gravity(short nSprite) {
 int MoveCreature(short nSprite) {
     return movesprite(nSprite, sprite[nSprite].xvel * 256, sprite[nSprite].yvel * 256,
                       sprite[nSprite].zvel, 15360, -5120, 0);
+}
+
+/* Keep the original sector in DX while restoring the three coordinates. */
+#ifdef __WATCOMC__
+extern short restoreSector(short);
+#pragma aux restoreSector = "" parm nomemory [dx] value [dx] modify exact nomemory [];
+#else
+#define restoreSector(v) (v)
+#endif
+
+int MoveCreatureWithCaution(short spr) {
+    int x = sprite[spr].x;
+    int y = sprite[spr].y;
+    int z;
+
+    z = sprite[spr].z;
+    {
+        short old = sprite[spr].sectnum;
+        int result = MoveCreature(spr);
+        short next = sprite[spr].sectnum;
+
+        if (next != old &&
+            (klabs((int)((unsigned)sector[old].floorz - sector[next].floorz)) > 15360 ||
+             (int)(unsigned short)(SectFlag[next] & 0x2000) ||
+             (SectBelow[next] > -1 && SectFlag[SectBelow[next]]) ||
+             SectDamage[sectorIndex(next)])) {
+            old = restoreSector(old);
+            sprite[spr].x = x;
+            sprite[spr].y = y;
+            sprite[spr].z = z;
+            mychangespritesect(spr, old);
+            sprite[spr].ang += 256;
+            sprite[spr].ang &= 2047;
+            sprite[spr].xvel = sintable[(sprite[spr].ang + 512) & 2047] >> 2;
+            sprite[spr].yvel = sintable[sprite[spr].ang & 2047] >> 2;
+            result = 0;
+        }
+        return result;
+    }
 }
 
 short GetAngleToSprite(short nSprite1, short nSprite2) {

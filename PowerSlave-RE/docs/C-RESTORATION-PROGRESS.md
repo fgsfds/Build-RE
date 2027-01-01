@@ -9,15 +9,15 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 168,785 | 175,728 | 166,170 |
-| ASM to reconstruct | 262,404 | 259,669 | 259,860 |
-| ASM to keep | 15,694 | 15,740 | 15,694 |
+| Restored C | 169,113 | 176,056 | 166,498 |
+| ASM to reconstruct | 262,070 | 259,335 | 259,526 |
+| ASM to keep | 15,700 | 15,746 | 15,700 |
 | WMAKE / WLINK | 139,697 | 140,724 | 138,490 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **61.882% remains in assembly**
-including inline code. The retained assembly total includes 1,398 inline bytes in
-each PowerSlave release and 1,444 in Exhumed.
+Across all 1,339,744 instruction bytes, **61.809% remains in assembly**
+including inline code. The retained assembly total includes 1,404 inline bytes in
+each PowerSlave release and 1,450 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
@@ -79,9 +79,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 171,182 | 445,051 | 168,785 |
-| Exhumed EU retail | 178,171 | 449,309 | 175,728 |
-| September 24 modified | 168,548 | 439,915 | 166,170 |
+| PowerSlave US retail | 171,516 | 445,051 | 169,113 |
+| Exhumed EU retail | 178,505 | 449,309 | 176,056 |
+| September 24 modified | 168,882 | 439,915 | 166,498 |
 
 The verifier counts the union of the matched spans. The retail spans include
 999 bytes of tables or alignment. September includes 980. The [inline counts](#inline-assembly)
@@ -1682,15 +1682,20 @@ target validation and sprite pools from [PCExhumed](https://github.com/NBlood/NB
 under [GPL version 2](../licenses/GPL-2.0.txt). Both retail builds run
 the level 20 finale check. The September tick returns after regeneration.
 
-The 26 verified movement entries total 3,738 instruction bytes and
-146 LE records in each retail release. September has 25 entries, 3,486
-instruction bytes and 134 records. All three totals include 18 inline
-bytes in `FindPlayer`.
+The 27 verified movement entries total 4,072 instruction bytes and
+168 LE records in each retail release. September has 26 entries, 3,820
+instruction bytes and 156 records. All three totals include 18 inline
+bytes in `FindPlayer` and six in `MoveCreatureWithCaution`.
 
 `BelowNear` follows the sector links downward after `BuildNear`
 populates the nearby list. It uses the last floor within 5,120 units
 above the sprite. A sprite collision uses the hit sprite's height
 coordinate instead.
+
+`MoveCreatureWithCaution` restores the previous position on unsafe
+sector changes, turns 256 angle units and resets horizontal velocity.
+It rejects floor steps larger than 15,360 units. Its final jump shares
+the seven return bytes of `BelowNear`.
 
 `AboveNear` follows each nearby sector
 to the top of its stack and tests the distance against 2,040.
@@ -1769,7 +1774,7 @@ range into the verified function. It counts shared instructions once.
 | [mummy.c](../src/c/mummy.c) | Two absolute values in `CheckMummyRevive` | 12 |
 | [status.c](../src/c/status.c) | Ammunition counter distance in `MoveStatus` | 6 |
 | [runlist.c](../src/c/runlist.c) | Three absolute values in `CheckRadialDamage` | 18 |
-| [move.c](../src/c/move.c) | Three absolute values in `FindPlayer` | 18 |
+| [move.c](../src/c/move.c) | Three absolute values in `FindPlayer` and one in `MoveCreatureWithCaution` | 24 |
 | [map.c](../src/c/map.c) | Two absolute values and 22 fixed-point multiplies with a variable shift | 122 |
 | [mathutil.c](../src/c/mathutil.c) | Four rounded fixed-point multiplies, one division and a square root | 145 |
 | [wad.c](../src/c/wad.c) | Watcom 10.0 `malloc.h` stack adjustment in `WAD_AddFile` | 2 |
