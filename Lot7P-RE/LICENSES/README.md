@@ -258,6 +258,10 @@ left to right and selects the write plane for each visible pixel.
 
 The visibility walk in `src/c/can_see.c` seeds both sectors and tests
 both vertical openings. Compare [Fate's later cansee](https://github.com/fgsfds/Fate-RE/blob/6b66d83f7f4e376914aa8a94d35ba25a63e02d86/src/engine/cansee.c).
+The visibility, hitscan and tag walks call the same segment test in
+`src/c/intersect_segments.c`. This follows Lot7P's own mode and Z
+interpolation rules and uses the arithmetic helpers from `src/c/clip_trace.c`.
+
 The PCX writer in `src/c/screen_capture.c` uses Lot7P's four-plane reader,
 256-byte output buffer and filename counter. References include
 [Fate's PCX writer](https://github.com/fgsfds/Fate-RE/blob/6b66d83f7f4e376914aa8a94d35ba25a63e02d86/src/engine/screencapture.c)

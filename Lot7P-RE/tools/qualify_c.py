@@ -8544,6 +8544,7 @@ ENGINE_SPANS = {
         (124, "tile_heights", 0), (156, "view_center_y", 0), (193, "small_font", 0), (211, "font", 0),
         (344, "setup", 0), (401, "video_page", 0), (435, "linear_framebuffer", 0), (506, "engine_seed", 0),
         (529, "engine_seed", 0))),
+    "intersect_segments": (0x141b, 563, ()),
     "can_see": (0x640, 380, (
         (32, "sector_queue", 0), (42, "sector_queue", 2), (77, "sector_queue", 0), (92, "sectors", 0),
         (99, "sectors", 2), (127, "walls", 0), (137, "walls", 4), (144, "walls", 8), (153, "walls", 0),
@@ -10199,6 +10200,16 @@ def engine_edges(blob, pages, data_at, manifest, image, key, stem, start, fragme
         direct_transfer(blob, pages, data_at, origin + angle, b"\xe8", start)
         direct_transfer(blob, pages, data_at, origin + table, b"\xe8", start + 230)
         direct_transfer(blob, pages, data_at, position("initialize_engine_tables", 254) + 23, b"\xe8", start + 290)
+    elif stem == "intersect_segments":
+        # All three walks precede the helper in every game image.
+        cursor = start
+        for owner, length, call in (("near_tag", 1535, 532), ("hit_scan", 1632, 346), ("can_see", 380, 212)):
+            cursor -= length
+            if position(owner, length) != cursor:
+                raise ValueError("Displaced segment intersection caller")
+            direct_transfer(blob, pages, data_at, cursor + call, b"\xe8", start)
+        if position("drag_point", 234) != start + 563:
+            raise ValueError("Wrong segment intersection boundary")
     elif stem == "timing_and_box_test":
         timing_edges(blob, pages, data_at, position, key, start)
     elif stem in ("animation_register", "animation_advance"):

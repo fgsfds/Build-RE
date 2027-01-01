@@ -210,10 +210,16 @@ def math_entry(stem):
 def engine_entry(stem):
     if stem in ENGINE_FLAT_UNITS:
         unit = ENGINE_FLAT_UNITS[stem]
-        return dict(source=f"src/c/{stem}.c", symbol=unit.publics[0][0], size=unit.size,
-                    sha256=unit.digest, profile="watcom-9.5b-default",
-                    headers=[f"src/c/{name}" for name in unit.headers],
-                    abs32=declared_external_operands(unit.bindings))
+        entry = dict(source=f"src/c/{stem}.c", symbol=unit.publics[0][0], size=unit.size,
+                     sha256=unit.digest, profile="watcom-9.5b-default")
+        if unit.headers:
+            entry["headers"] = [f"src/c/{name}" for name in unit.headers]
+        if unit.bindings:
+            entry["abs32"] = declared_external_operands(unit.bindings)
+        if stem == "intersect_segments":
+            # Two magnitudes and three signed scales, including the Z coordinate.
+            entry["inline_ranges"] = [[354, 6], [364, 6], [482, 4], [504, 4], [532, 4]]
+        return entry
     code, bindings = ENGINE_MODULES[stem]
     entry = dict(source=f"src/c/{stem}.c", symbol=next(iter(ENGINE_EXPORTS[stem])), size=len(code),
                  sha256=hashlib.sha256(code).hexdigest(), profile="watcom-9.5b-default")
@@ -5264,6 +5270,7 @@ REPLACEMENTS = {
     "src/game/keyboard_axes.asm": engine_entry("keyboard_axes"),
     "src/game/draw_vga_line.asm": engine_entry("draw_vga_line"),
     "src/game/can_see.asm": engine_entry("can_see"),
+    "src/game/intersect_segments.asm": engine_entry("intersect_segments"),
     "src/game/report_profile.asm": engine_entry("report_profile"),
     "src/game/timing_and_box_test.asm": engine_entry("timing_and_box_test"),
     "src/game/ipx_init.asm": engine_entry("ipx_init"),
@@ -5736,6 +5743,11 @@ INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     INLINE_ASSEMBLY_FORMS["src/c/angle_and_sqrt.c"]["directives"][0],
     INLINE_ASSEMBLY_FORMS["src/c/project_wall_span.c"]["directives"][1],
     '#pragma aux release_trace = "add esp,52" parm [eax] value [eax] modify exact []',
+])
+_form = engine_entry("intersect_segments")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    INLINE_ASSEMBLY_FORMS["src/c/project_wall_span.c"]["directives"][1],
+    INLINE_ASSEMBLY_FORMS["src/c/angle_and_sqrt.c"]["directives"][0],
 ])
 _form = engine_entry("draw_rooms")
 INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[

@@ -636,8 +636,8 @@ class EngineModules(unittest.TestCase):
                         self.assertEqual(int.from_bytes(fragment.data[off:off+4], "little"), field)
                         self.assertEqual(int.from_bytes(bound[off:off+4], "little"), anchors[anchor] + bias + field)
                     with self.assertRaises(ValueError):
-                        fragment.bind(definitions + definitions)
-                    if stem in ("draw_number", "measure_retrace"):
+                        fragment.bind(definitions + definitions if definitions else ["-DUNEXPECTED=1"])
+                    if stem in ("draw_number", "measure_retrace", "intersect_segments"):
                         # Fixed branches or no relocations. No DATA address is needed.
                         self.assertEqual(fragment.bind({}), bound)
                         self.assertEqual(sites, ())

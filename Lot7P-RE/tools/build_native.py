@@ -81,7 +81,7 @@ UNITS = {
     "w95-clip": ("-4r -mf -s -oa", {"cliptest": "clip_trace"}),
     "w95-engine": ("-4r -mf -s", {
         "tileoff": "tile_animation_offset", "crc": "packet_checksum",
-        "timing": "timing_and_box_test",
+        "timing": "timing_and_box_test", "intersct": "intersect_segments",
         "inside": "point_in_sector", "adjacent": "neighbor_height",
         "animreg": "animation_register", "animstep": "animation_advance",
         "crcinit": "init_packet_checksum", "sprites": "sprite_lists",

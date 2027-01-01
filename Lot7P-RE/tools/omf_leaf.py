@@ -2220,6 +2220,8 @@ def extract_support(blob, symbol, bindings):
 def extract_leaf(blob, symbol):
     if symbol in ("lot7p_decode_fli_byte_runs_", "lot7p_decode_fli_delta_"):
         return extract_fli(blob, symbol, ())
+    if symbol in ENGINE_FLAT_PUBLICS and not ENGINE_FLAT_UNITS[ENGINE_FLAT_PUBLICS[symbol]].bindings:
+        return extract_engine_module(blob, symbol, ())
     if symbol in ENGINE_PUBLICS and not ENGINE_MODULES[ENGINE_PUBLICS[symbol]][1]:
         return extract_engine_module(blob, symbol, ())
     if symbol in LENGTH_PUBLICS:
@@ -4374,6 +4376,7 @@ PROJECT_FIELDS = {
 
 
 ENGINE_ARGUMENTS = {
+    "intersect_segments": set(),
     "clip_move": {"SECTOR_QUEUE", "SECTOR_COUNT"},
     "clip_trace": {"SECTOR_QUEUE", "SECTOR_COUNT"},
     "project_wall_span": set(PROJECT_FIELDS) | {"PROJECT_WALL_RETURN"},
@@ -6243,6 +6246,9 @@ class FlatUnit:
 # New flat engine units pin a digest instead of keeping a second copy of
 # the instructions. Only the checked LEDATA from this compilation is bound.
 ENGINE_FLAT_UNITS = {
+    "intersect_segments": FlatUnit(
+        563, "737d9045605815fabc81af821bf23c4a2a55782aafa57b9f3c8311276453ca2b",
+        (("lot7p_intersect_segments_", 0),), (), (174, 346, 520), ()),
     "timing_and_box_test": FlatUnit(
         365, "6a3c32c226c92e556c433aa59e6739766546aa2fe3e5ec35ba486794859c03f3",
         (("lot7p_reset_timing_counters_", 0), ("lot7p_segment_crosses_box_", 52)), ("serial.h",), (172, 346),
@@ -6251,7 +6257,7 @@ ENGINE_FLAT_UNITS = {
 }
 ENGINE_FLAT_PUBLICS = {unit.publics[0][0]: stem for stem, unit in ENGINE_FLAT_UNITS.items()}
 ENGINE_EXPORTS.update((stem, dict(unit.publics)) for stem, unit in ENGINE_FLAT_UNITS.items())
-ENGINE_OPERANDS.update(unit.bindings for unit in ENGINE_FLAT_UNITS.values())
+ENGINE_OPERANDS.update(unit.bindings for unit in ENGINE_FLAT_UNITS.values() if unit.bindings)
 
 
 def matches_engine(stem, fragment):
