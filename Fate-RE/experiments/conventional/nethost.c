@@ -3,13 +3,18 @@
 #include "netpkt.h"
 
 typedef void (*ExitCallback)(void);
-ExitCallback exit_callbacks[32], atexit_hook;
+ExitCallback exit_callbacks[32];
+#ifndef WITH_MENUS
+ExitCallback atexit_hook;
+#endif
 int exit_callback_count;
+#ifndef WITH_MENUS
 char stdout_stream[32];
 int write_stream_format(void *stream, const char *format, char **args)
 {
     return -1;
 }
+#endif
 
 char ipx_missing_error[80], ipx_socket_error[80], ipx_allocation_error[80];
 char conventional_memory_error[80];
@@ -25,7 +30,9 @@ long crctable[256], outbufindex[128], outcnt, syncbufleng;
 char syncbuf_backing[MAXIPXSIZ + 2];
 
 long mypriority, myconnectnum, otherconnectnum, connectnum[MAXPLAYERS];
+#ifndef WITH_MENUS
 short connecthead, connectpoint2[MAXPLAYERS];
+#endif
 char mycompaddr[12], compaddr[MAXPLAYERS][12];
 char *ecbget, *ecbput, *ipxin, *ipxout, *messin, *messout;
 char *tempinbuf, *tempoutbuf, *rmnethandler;
@@ -36,6 +43,7 @@ short omessnum_backing[MAXPLAYERS + 1];
 short omessleng_backing[MAXPLAYERS + 1][NETBACKPACKETS];
 char omessout_backing[MAXPLAYERS + 1][NETBACKPACKETS][MAXIPXSIZ];
 
+#ifndef WITH_MENUS
 extern char syncstate, hangup, multioption, comrateoption;
 extern short numplayers, myconnectindex, socket;
 
@@ -44,3 +52,4 @@ int main(void)
     return syncstate || hangup != 1 || multioption || comrateoption ||
            numplayers || myconnectindex || socket != 0x4949;
 }
+#endif

@@ -82,7 +82,9 @@ struct { long x, y, z; } sprite_old_positions[4096];
 /* Resolve outstanding names only. These bodies have no gameplay ABI. */
 void activate_sprite_at_player(void) {}
 void add_listed_sprite(void) {}
+#ifndef WITH_MENUS
 void broadcast_network_ready(void) {}
+#endif
 void cansee(void) {}
 void deletesprite(void) {}
 #ifndef WITH_MENUS
@@ -90,7 +92,9 @@ void draw_number_text(void) {}
 void draw_tile(void) {}
 #endif
 void init_object_sequences(void) {}
+#ifndef WITH_MENUS
 void initgroupfile(void) {}
+#endif
 void initialize_board_actors(void) {}
 void initialize_board_entry(void) {}
 #ifndef WITH_MENUS
@@ -114,8 +118,8 @@ void parse_startup_arguments(void) {}
 void play_sound(void) {}
 #endif
 void read_game_data(void) {}
-void register_exit_callback(void) {}
 #ifndef WITH_MENUS
+void register_exit_callback(void) {}
 void report_game_error(void) {}
 #endif
 void schedule_crush_view_kick(void) {}

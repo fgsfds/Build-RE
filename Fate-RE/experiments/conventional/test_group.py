@@ -4,6 +4,7 @@ import unittest
 
 from check_group import direct_call, verify_calls
 from check_runtime_state import declarations
+from check_netlink import check_heap
 from check_group_order import page_order
 
 
@@ -52,6 +53,33 @@ class GroupTests(unittest.TestCase):
         self.assertEqual(declarations(end, 'segread', True), [(0x8a, b'\0')])
         with self.assertRaisesRegex(ValueError, 'Unexpected segread'):
             declarations(end, 'segread', False)
+
+    def test_ready_and_payload_calls_share_the_packet_sender(self):
+        symbols = {'sendpacket_': (0x10012, 0x10017)}
+        code = b'\xe8' + pack('<i', 13) + b'\xe8' + pack('<i', 8)
+        other = b'\xe8' + pack('<i', 18) + b'\xe8' + pack('<i', 13)
+        names = ('send_ready_packet_', 'send_packet_')
+        calls = []
+        for name, site in zip(names, (0x10001, 0x10006)):
+            row = dict(target={'external': name}, relative=True, object=1, offset=18)
+            calls.append((row, dict(row, offset=23), site, site))
+        self.assertEqual(verify_calls(calls, symbols, code, other), (2, set(names)))
+        calls[0][1]['offset'] = 22
+        with self.assertRaisesRegex(ValueError, 'Wrong call'):
+            verify_calls(calls, symbols, code, b'\xe8' + pack('<i', 17) + other[5:])
+
+    def test_cache_calls_disambiguate_both_heap_wrappers(self):
+        evidence = [dict(input=1, member=3, public=name, public_offset=offset)
+                    for name, offset in [('engine_malloc_', 0), ('engine_free_', 5)] for _ in range(2)]
+        proof = dict(rejected=[1, 2, 3, 4], evidence=evidence)
+        heap = dict(path='engheap.obj', matches=[dict(peer_code=proof)])
+        result = dict(peer_code=dict(narrowed=1), inputs=[heap])
+        check_heap(result, True, linked_rejections=4, cache_member=3)
+        with self.assertRaisesRegex(ValueError, 'cache call pairs'):
+            check_heap(result, True, linked_rejections=4)
+        evidence.pop()
+        with self.assertRaisesRegex(ValueError, 'cache call pairs'):
+            check_heap(result, False, linked_rejections=4, cache_member=3)
 
     def test_direct_call(self):
         direct_call(b'\xe8' + pack('<i', -5), 0x10001, 0x10000)

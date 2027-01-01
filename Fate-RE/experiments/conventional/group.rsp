@@ -41,6 +41,10 @@ file diff.obj,audio.obj,limits.obj
 file gameinit.obj,shutstat.obj,frameprf.obj,lvldefs.obj
 file getangle.obj,mouse.obj,vgapal.obj,rtfmove.obj
 file fronthst.obj,menuhost.obj
+file printf.obj,netgame.lib
+file engheap.obj,netstate.obj,nethost.obj
+@netbind.rsp
+alias _atexit_hook=___atexit
 file outtext.obj
 file exit.obj,vidmode.obj,iob.obj,crwd386.obj
 file hmi.lib

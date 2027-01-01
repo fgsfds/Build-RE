@@ -54,7 +54,7 @@ IMAGES = {
 SIGNATURE = 'b9d9cc9bb4db9aeeba50c69bd4e91d9784201b69b4ed12f5c7bc93b4af97479f'
 
 
-def check_heap(info, demo, *, linked_rejections):
+def check_heap(info, demo, *, linked_rejections, cache_member=4):
     # Two five-byte jumps have only two literal bytes. Require the complete
     # scan, including all other possible locations, before narrowing.
     rejected = 4 if demo else linked_rejections
@@ -67,12 +67,12 @@ def check_heap(info, demo, *, linked_rejections):
     require(len(evidence['rejected']) == rejected, 'Changed heap candidates')
     seen = Counter((e['input'], e['member'], e['public'], e['public_offset'])
                    for e in evidence['evidence'])
-    require(seen == {(1, 4, 'engine_malloc_', 0): 2, (1, 4, 'engine_free_', 5): 2},
+    require(seen == {(1, cache_member, 'engine_malloc_', 0): 2, (1, cache_member, 'engine_free_', 5): 2},
             'Heap wrapper needs both independent cache call pairs')
 
 
-def shared_returns(rekit, library):
-    layout = report(rekit, 'omf-layout', library, '--member', '11', '--x86-32-returns')
+def shared_returns(rekit, library, packet_member=11):
+    layout = report(rekit, 'omf-layout', library, '--member', str(packet_member), '--x86-32-returns')
     scan = layout['shared_return_candidates']
     rows = scan['jumps']
     require(not scan['omitted'] and all(r['owner'] == 'netinitconnection_' and r['width'] == 4

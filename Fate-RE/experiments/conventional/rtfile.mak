@@ -185,4 +185,23 @@ intxa386.obj : intxa386.asm dosframe.inc
 rtfront.lib : vsprintf.obj outp.obj atoi.obj memmove.obj getch.obj strstr.obj strtok.obj &
               segread.obj intx386.obj int386.obj istable.obj bits.obj intxa386.obj rtfront.lst
     $(AR) $@ /n /b @rtfront.lst
+
+# Network and cache imports. CLIB3R keeps STI and CLI in separate members.
+disable.obj : rtirq.c
+    $(CC105) rtirq.c $(STRINGFLAGS) /or /nm=disable /dFATE_DISABLE_ONLY /fo=$@
+
+enable.obj : rtirq.c
+    $(CC105) rtirq.c $(STRINGFLAGS) /or /nm=enable /dFATE_ENABLE_ONLY /fo=$@
+
+min.obj : min.c
+    $(CC105) min.c $(STRINGFLAGS) /or /nm=min /fo=$@
+
+filelen.obj : filelen.c
+    $(CC105) filelen.c $(STRINGFLAGS) /or /nm=filelen /fo=$@
+
+inp.obj : inp.c
+    $(CC105) inp.c $(STRINGFLAGS) /or /nm=inp /fo=$@
+
+rtnet.lib : disable.obj enable.obj min.obj filelen.obj inp.obj rtnet.lst
+    $(AR) $@ /n /b @rtnet.lst
 !endif

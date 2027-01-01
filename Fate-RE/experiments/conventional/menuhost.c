@@ -72,7 +72,9 @@ char board_filename[80], current_board, loaded_level;
 unsigned char network_enabled, network_settings, timer_enabled, quit_requested;
 
 /* External subsystems are outside this trial. */
+#ifndef WITH_MENUS
 void allocache(void) {}
+#endif
 void classify_sector_hit(void) {}
 #ifndef WITH_MENUS
 void dispatch_ticks(void) {}
@@ -100,8 +102,8 @@ void allocate_permanent_tile(void) {}
 #ifndef WITH_MENUS
 void initialize_game_audio(void) {}
 void initialize_game_timer(void) {}
-#endif
 void initialize_network(void) {}
+#endif
 void initialize_ripple_tables(void) {}
 #ifndef WITH_MENUS
 void initialize_sound_slots(void) {}
@@ -131,8 +133,10 @@ void shutdown_game_timer(void) {}
 void spawn_counted_player_effect(void) {}
 #endif
 void uninitengine(void) {}
+#ifndef WITH_MENUS
 void uninitgroupfile(void) {}
 void uninitmultiplayers(void) {}
+#endif
 void update_gameplay(void) {}
 void update_mouse_held_sprite(void) {}
 #ifndef WITH_MENUS

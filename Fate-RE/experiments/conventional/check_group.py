@@ -1,4 +1,4 @@
-"""Verify the joint DOS startup, front-end and menu link against the demo and a CLIB3R build."""
+"""Verify the joint DOS startup, menu, audio and network link against the demo and a CLIB3R build."""
 import argparse
 from hashlib import sha256
 import json
@@ -11,6 +11,7 @@ import check_front as front
 import check_gamecore as game
 import check_hmi as hmi
 import check_menus as menus
+import check_netlink as net
 import check_pcm as pcm
 from check_group_order import verify_data
 from check_library import batch_scopes
@@ -18,12 +19,15 @@ from check_runtime_state import check_archive
 from verify import DEMO, report, require
 
 
-IMAGE = 'e2d87d58dd41f1ce74f586257f3eafd141191769b38ebd4325c5210d01b612c9'
+IMAGE = '276e9baf9e8b60a9f256ecf123b4aa1cb6ebd7f45700d1c2d3aafe64920ef257'
 # Cross-library calls include references to the two public slices
 # of menuunit. Their providers must agree across separate scans.
 CALL_ALIASES = {
     'draw_number_text_': 'draw_small_tile_text_',
     'melee_sound_': 'play_sound_',
+    'simulate_network_interrupt_': 'simulateint_',
+    'send_ready_packet_': 'sendpacket_',
+    'send_packet_': 'sendpacket_',
     'melee_distance_': 'ksqrt_',
     'dispatch_command_': 'dispatch_main_menu_',
     'reset_mouse_driver_': 'initialize_mouse_',
@@ -36,7 +40,10 @@ EXTRA = (('open', 324), ('read', 330), ('close', 310), ('write', 337), ('flushal
 FRONT = (('vsprintf', 132), ('outp', 280), ('atoi', 363), ('memmove', 253), ('getch', 372),
          ('strstr', 128), ('strtok', 129), ('segread', 285), ('intx386', 279), ('int386', 277),
          ('istable', 387), ('bits', 80), ('intxa386', 4))
-CRT = {'rtcat': (('strcat', 108),), 'rtextra': EXTRA, 'rtfront': FRONT}
+NET = (('disable', 270), ('enable', 271), ('min', 267), ('filelen', 317), ('inp', 274))
+CRT = {'rtcat': (('strcat', 108),), 'rtextra': EXTRA, 'rtfront': FRONT, 'rtnet': NET}
+# The joint trial uses the CRT printf object and excludes the standalone formatter.
+NETWORK = {name: spec for name, spec in net.UNITS.items() if name != 'rtprint'}
 # The menu trial links audset directly. Here front.lib already supplies it.
 DIRECT = {k: v for k, v in menus.DIRECT.items() if k != 'audset'} | front.DIRECT | hmi.SERVICE
 VENDOR = 'C:\\lib386\\dos\\'
@@ -46,12 +53,12 @@ FONTS = [VENDOR + f'graph.lib({name})' for name in ('std', 'font8x8', 'hercfont'
 def modules(stage):
     text = (stage / 'group.map').read_text(encoding='ascii')
     rows = re.findall(r'^Module: (.+)', text, re.M)
-    require(len(rows) == len(set(rows)) == 268, 'Missing or repeated WLINK modules')
+    require(len(rows) == len(set(rows)) == 292, 'Missing or repeated WLINK modules')
     return rows
 
 
 def check_sources(stage, rekit, control):
-    """Hold all other link inputs fixed when replacing the 24 CRT providers."""
+    """Hold all other link inputs fixed when replacing the 29 CRT providers."""
     names = {}
     for lib, entries in CRT.items():
         members = [(name, ordinal, None) for name, ordinal in entries]
@@ -66,7 +73,7 @@ def check_sources(stage, rekit, control):
     require(not (stage / 'lib386/dos/clib3r.lib').exists(), 'Unexpected staged CLIB3R')
     base = objects(control)
     actual = objects(stage)
-    require(len(base) == 241 and actual.keys() - base.keys() ==
+    require(len(base) == 260 and actual.keys() - base.keys() ==
             {name for entries in CRT.values() for name, _ in entries}
             and base.items() <= actual.items(), 'Changed shared objects')
     require((stage / 'group.exe').read_bytes() == (control / 'group.exe').read_bytes(),
@@ -79,7 +86,10 @@ def objects(stage):
     return {p.stem.lower(): sha256(p.read_bytes()).hexdigest() for p in paths}
 
 
-def candidates(rekit, image, files, *options, linked=False):
+def candidates(rekit, image, files, *options, linked=False, network=False):
+    if network:
+        # The two jumps in the engine heap wrapper have only two literal bytes.
+        options += ('--peer-code', '--min-literal-bytes', '2')
     info = report(rekit, 'omf-candidates', image, *files, '--segment', '_TEXT', *options)
     require(info['image_sha256'] == (IMAGE if linked else DEMO) and info['base'] == 0x10000,
             'Wrong image or CODE base')
@@ -89,10 +99,12 @@ def candidates(rekit, image, files, *options, linked=False):
         proof = info['wlink_map']
         require(not proof['diagnostics'] and not proof['unsupported_inputs'] and
                 (proof['supported_placements'], proof['public_names'], proof['referenced_names']) ==
-                (58, 447, 1045), 'Changed WLINK coverage')
+                (76, 490, 1183), 'Changed WLINK coverage')
     else:
         proof = info['provider_comparison']
         require(proof['equal'] and proof['control_sha256'] == IMAGE, 'Changed external providers')
+    if network:
+        net.check_heap(info, not linked, linked_rejections=4, cache_member=3)
     result = []
     for source in info['inputs']:
         require(not source['skipped'], 'Skipped input')
@@ -103,27 +115,59 @@ def candidates(rekit, image, files, *options, linked=False):
     return result
 
 
+def network_regions(stage, rekit, demo, before, after):
+    # WLINK places the two heap wrappers directly after the network archive.
+    # In the demo they sit at 0x4478c, beyond the consecutive archive run.
+    def units(matches):
+        members, (formatter,), (heap,) = matches
+        return dict(zip((*net.UNITS, *net.DIRECT), (formatter, *members, heap), strict=True))
+
+    def inspect(image, matches, original):
+        positions, fields = {}, {}
+        offset = None
+        for name, match in matches.items():
+            pos, = match['placements']
+            if not original or name != 'engheap':
+                require(offset is None or pos['address'] == offset, f'Gap before {name}')
+            positions[name] = pos['address']
+            fields[name] = pos['bindings']
+            offset = pos['address'] + match['segment']['size']
+        destinations, fileoffs = net.inspect_fields(positions, fields)
+        net.check_storage(rekit, stage, image, fileoffs, original, None, name='group')
+        return destinations
+
+    old, new = units(before), units(after)
+    targets = inspect(demo, old, True)
+    require(len(targets) == 76 and sum(key[2] for key in targets) == 62
+            and targets == inspect(stage / 'group.exe', new, False), 'Changed network calls or tables')
+    for name, spec in {**net.UNITS, **net.DIRECT}.items():
+        yield name, old[name], new[name], 0, spec
+
+
 def selections(stage, rekit, demo):
     image = stage / 'group.exe'
     core, menu = stage / 'gamecore.lib', stage / 'menus.lib'
     libraries = (stage / 'front.lib', stage / 'hmi.lib', stage / 'pcm.lib')
     direct = [stage / (name + '.obj') for name in DIRECT]
-    # WLINK follows nested response files. Expand the two includes for
+    network = (stage / 'netgame.lib', stage / 'printf.obj', stage / 'engheap.obj')
+    # WLINK follows nested response files. Expand the three includes for
     # rekit's alias reader only, without writing to the build directory.
     response = (stage / 'group.rsp').read_text(encoding='ascii')
-    for name in ('initord.rsp', 'rtlink.rsp'):
+    for name in ('initord.rsp', 'rtlink.rsp', 'netbind.rsp'):
         require(response.count('@' + name) == 1, f'Missing or repeated {name}')
         response = response.replace('@' + name, (stage / name).read_text(encoding='ascii').strip())
     require('@' not in response, 'Unexpected response include')
     with TemporaryDirectory() as temp:
         aliases = Path(temp) / 'flat.rsp'
         aliases.write_text(response, encoding='ascii')
-        linked, archive, front_link, hmi_link, pcm_link, *loose = candidates(
-            rekit, image, (core, menu, *libraries, *direct), '--wlink-map', stage / 'group.map',
-            '--wlink-aliases', aliases, '--require-clean-map', linked=True)
+        current = candidates(
+            rekit, image, (*network, core, menu, *libraries, *direct), '--wlink-map', stage / 'group.map',
+            '--wlink-aliases', aliases, '--require-clean-map', linked=True, network=True)
+        linked, archive, front_link, hmi_link, pcm_link, *loose = current[3:]
     compare = ('--compare-providers', image)
-    original, front_old, hmi_old, pcm_old, *old = candidates(
-        rekit, demo, (core, *libraries, *direct), *compare)
+    prior = candidates(rekit, demo, (*network, core, *libraries, *direct), *compare, network=True)
+    original, front_old, hmi_old, pcm_old, *old = prior[3:]
+    yield from network_regions(stage, rekit, demo, prior[:3], current[:3])
     rest, = candidates(rekit, demo, (menu,), '--members', '2,3,4,5,6,7,8', *compare)
     for name, first, second in zip(game.UNITS, original, linked, strict=True):
         require(first['placements'][0]['address'] == second['placements'][0]['address'],
@@ -201,12 +245,12 @@ def verify_regions(regions, demo_code, linked_code):
 
     groups = menus.provider_groups(before)
     require(menus.provider_groups(after) == groups, 'Split or merged external providers')
-    require((len(regions), total, len(sites), len(before), len(groups)) == (59, 56884, 3726, 1038, 976),
+    require((len(regions), total, len(sites), len(before), len(groups)) == (77, 68775, 4547, 1176, 1106),
             'Unexpected combined coverage')
     require(CALL_ALIASES.keys() <= before.keys() and CALL_ALIASES.keys().isdisjoint(symbols)
             and all(n in symbols for n in CALL_ALIASES.values()), 'Missing or shadowed call alias')
     calls, aliases = verify_calls(sites, symbols, demo_code, linked_code)
-    require(calls == 310 and aliases == CALL_ALIASES.keys(), 'Missing direct calls')
+    require(calls == 382 and aliases == CALL_ALIASES.keys(), 'Missing direct calls')
     return dict(regions=len(regions), bytes=total, fields=len(sites), external_names=len(before),
                 providers=len(groups), direct_calls=calls)
 
@@ -236,13 +280,15 @@ def verify(stage, rekit, demo, control, repeat=None):
     image = stage / 'group.exe'
     le = report(rekit, 'le-summary', image)
     require(le['sha256'] == IMAGE and not le['issues'] and
-            (le['records'], le['unique_sites'], le['cross_page_sites']) == (5355, 5352, 3),
+            (le['records'], le['unique_sites'], le['cross_page_sites']) == (6064, 6060, 4),
             'Changed group link or fixups')
     compiled = check_sources(stage, rekit, control)
     game.verify(stage, rekit, demo=demo)
     batch_scopes(rekit, stage / 'menus.lib', menus.UNITS, direct=menus.DIRECT)
     batch_scopes(rekit, stage / 'front.lib', front.UNITS, direct=front.DIRECT)
     hmi.check_objects(stage, rekit, None)
+    batch_scopes(rekit, stage / 'netgame.lib', NETWORK, direct=('printf', 'engheap'))
+    net.shared_returns(rekit, stage / 'netgame.lib', packet_member=10)
     regions = list(selections(stage, rekit, demo))
     start = report(rekit, 'le-summary', demo)['layout']['data_pages_offset']
     result = verify_regions(regions, demo.read_bytes()[start:], image.read_bytes()[le['layout']['data_pages_offset']:])

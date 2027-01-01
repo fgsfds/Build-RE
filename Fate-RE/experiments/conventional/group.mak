@@ -1,15 +1,16 @@
-# Build the four profiles in separate DOS rule spaces, then issue one link.
+# Build the five profiles in separate DOS rule spaces, then issue one link.
 !ifdef CC95
 CATOPT = CC95=$(CC95)
-LIBS = library rtfront.lib,rtextra.lib,rtcat.lib,graph option nodefaultlibs
+LIBS = library rtfront.lib,rtnet.lib,rtextra.lib,rtcat.lib,graph option nodefaultlibs
 !else
 CATOPT =
 LIBS = library graph
 !endif
 
-group : group.rsp initord.rsp rtlink.rsp .SYMBOLIC
+group : group.rsp netbind.rsp initord.rsp rtlink.rsp .SYMBOLIC
     wmake groupcrt GROUPLINK=1 RTPROC=1 CRT100=1 CC105=$(CC105) $(CATOPT)
     wmake groupgfx GROUPLINK=1 GRAPH100=1 CC105=$(CC105)
     wmake groupgame GROUPLINK=1 GRAPH100=1 CRT100=1 HOSTMODE=/dWITH_MENUS CC105=$(CC105)
     wmake groupaud GROUPLINK=1 GRAPH100=1 CC=$(CC105) CC105=$(CC105)
+    wmake groupnet GROUPLINK=1 GRAPH100=1 HOSTMODE=/dWITH_MENUS CC105=$(CC105)
     wlink @group.rsp $(LIBS)

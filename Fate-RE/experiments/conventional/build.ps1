@@ -180,7 +180,7 @@ $sources = @{
     'src/fate/interpolation.c' = 'interp.c'
     'src/fate/interpolation_draw.c' = 'intdraw.c'
 }
-if ($Target -in 'netlink', 'syncplay', 'render') {
+if ($WithMenus -or $Target -in 'netlink', 'syncplay', 'render') {
     $cacheSources = @{
         'src/cache/cache.h' = 'cache.h'
         'src/cache/cacheunit.c' = 'cacheunt.c'
@@ -201,8 +201,8 @@ if ($Target -in 'netlink', 'syncplay', 'render') {
         'src/cache/globals.c' = 'cacheglo.c'
     }
 }
-if ($Target -in 'netlink', 'syncplay') {
-    $sources = @{
+function Get-NetworkSources {
+    return @{
         'src/fate/network_initialize.c' = 'initnet.c'
         'src/fate/serial_shutdown.c' = 'serstop.c'
         'src/network/netsend.c' = 'netsend.c'
@@ -233,6 +233,7 @@ if ($Target -in 'netlink', 'syncplay') {
         'src/network/netregs.h' = 'netregs.h'
         'src/network/defaults.c' = 'netdefs.c'
         'src/runtime/print_runtime_message.c' = 'rtprint.c'
+        'src/runtime/rtstream.h' = 'rtstream.h'
         'src/fate/exit_callbacks.c' = 'exitcb.c'
         'src/fate/register_exit_callback.c' = 'exitreg.c'
         'src/fate/dpmi_real_mode_interrupt.c' = 'dpmirm.c'
@@ -246,6 +247,7 @@ if ($Target -in 'netlink', 'syncplay') {
         'experiments/conventional/netalias.rsp' = 'netalias.rsp'
     }
 }
+if ($Target -in 'netlink', 'syncplay') { $sources = Get-NetworkSources }
 if ($Target -eq 'syncplay') {
     $sources += @{
         'src/fate/add_listed_sprite.c' = 'add.c'
@@ -1428,6 +1430,11 @@ if ($WithMenus) {
         $sources['src/runtime/far_memory_copy.c'] = 'fmemcpy.c'
         $sources['src/runtime/set_interrupt_vector.c'] = 'd_setvec.c'
         $sources['src/runtime/file_creation_mask.c'] = 'umaskval.c'
+        $sources['experiments/conventional/rtnet.lst'] = 'rtnet.lst'
+        $sources['src/runtime/dos_interrupt_helpers.c'] = 'rtirq.c'
+        $sources['src/runtime/library_helpers.c'] = 'min.c'
+        $sources['src/runtime/file_length.c'] = 'filelen.c'
+        $sources['experiments/conventional/inp.c'] = 'inp.c'
         $sources['experiments/conventional/rtfront.lst'] = 'rtfront.lst'
         $sources['experiments/conventional/outp.c'] = 'outp.c'
         $sources['experiments/conventional/getcbyte.c'] = 'getch.c'
@@ -1445,7 +1452,13 @@ if ($WithMenus) {
         $sources['src/runtime/delimiter_map.c'] = 'bits.c'
         $sources['src/runtime/dosframe.inc'] = 'dosframe.inc'
     }
-    foreach ($set in $menu, (Get-HmiSources), (Get-PaletteSources), (Get-FrontSources)) {
+    # The combined trial already builds printf and supplies its real stream.
+    $network = Get-NetworkSources
+    $network.Remove('src/runtime/print_runtime_message.c')
+    $network.Remove('experiments/conventional/netlink.lst')
+    $sources['experiments/conventional/netgame.lst'] = 'netgame.lst'
+    $sources['experiments/conventional/netalias.rsp'] = 'netalias.rsp'
+    foreach ($set in $menu, $network, $cacheSources, (Get-HmiSources), (Get-PaletteSources), (Get-FrontSources)) {
         foreach ($file in $set.Keys) {
             if ($file -like '*.rsp') { continue }
             if ($sources.ContainsKey($file) -and $sources[$file] -ne $set[$file]) {
@@ -1660,6 +1673,12 @@ foreach ($source in $sources.Keys) {
     Copy-Item -LiteralPath (Join-Path $root $source) -Destination (Join-Path $stage $sources[$source])
 }
 $isolated = $archiveOnly -or $Target -in 'editor', 'palette', 'frontend', 'menus', 'hmi', 'netlink', 'syncplay', 'slopes', 'pcm', 'defaults', 'updates', 'scripts', 'streams', 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload', 'missiles', 'display', 'panel', 'joins', 'marks', 'paths', 'geometry', 'collide', 'render', 'startup'
+if ($WithMenus) {
+    # The standalone network trial redirects printf to a format callback.
+    $path = Join-Path $stage 'netalias.rsp'
+    $shared = @(Get-Content -LiteralPath $path | Where-Object { $_ -ne 'alias printf_=print_runtime_message_' })
+    Set-Content -LiteralPath (Join-Path $stage 'netbind.rsp') -Value $shared -Encoding Ascii
+}
 foreach ($item in 'makefile', 'common.rsp', 'direct.rsp', 'archive.rsp', 'replay.rsp', 'engine.lst',
                   'host.c', 'state.c', 'returns.asm') {
     if ($isolated -and $item -ne 'makefile') { continue }
@@ -1866,7 +1885,7 @@ if ($isolated) {
             $objects += 'cstrt386.obj'
             $runtimeArchives = @('rtproc', 'rtbase', 'rtstate', 'rtlife', 'rtsvc', 'rtfile')
             if ($Watcom95) { $runtimeArchives += 'rtcat' }
-            if ($groupRuntime) { $runtimeArchives += 'rtextra', 'rtfront' }
+            if ($groupRuntime) { $runtimeArchives += 'rtextra', 'rtfront', 'rtnet' }
             foreach ($archive in $runtimeArchives) {
                 $order = @(Read-ArchiveMembers $archive)
                 $members += $order
@@ -1874,11 +1893,11 @@ if ($isolated) {
             }
         }
         if ($WithMenus) {
-            $groupArchives = 'front', 'menus', 'hmi', 'rtgraph', 'rtdos', 'rtview', 'rtvideo', 'rtbits', 'rmath'
+            $groupArchives = 'front', 'menus', 'hmi', 'netgame', 'rtgraph', 'rtdos', 'rtview', 'rtvideo', 'rtbits', 'rmath'
             foreach ($archive in $groupArchives) {
                 $members += @(Read-ArchiveMembers $archive)
             }
-            $members += 'setup', 'video', 'itemsel', 'gamecfg', 'animdefs', 'arcdefs', 'joined',
+            $members += 'engheap', 'netstate', 'nethost', 'setup', 'video', 'itemsel', 'gamecfg', 'animdefs', 'arcdefs', 'joined',
                         'demo', 'help', 'mcap', 'mset', 'diff', 'audio', 'limits', 'gameinit',
                         'shutstat', 'frameprf', 'lvldefs', 'menuhost', 'fronthst',
                         'getangle', 'mouse', 'vgapal', 'rtfmove', 'timerirq', 'hmimark', 'tvnoop', 'mixserv', 'pcminput', 'pcmaudio',
@@ -1924,6 +1943,7 @@ if ($isolated) {
                 'vsprintf' { 'printfmt.c' }
                 'intxa386' { 'intxa386.asm' }
                 { $groupRuntime -and $_ -in 'intx386', 'int386' } { 'dosint.c' }
+                { $groupRuntime -and $_ -in 'disable', 'enable' } { 'rtirq.c' }
                 { $groupRuntime -and $_ -in 'open', 'read', 'write' } { 'rtmode.c' }
                 { $_ -in 'inirt386', 'find386', 'memalloc', 'spawn386', 'argcv386', '_8087386',
                          'seg386', 'crwd386', 'stinit', 'environ', 'error386' } { "$object.asm" }

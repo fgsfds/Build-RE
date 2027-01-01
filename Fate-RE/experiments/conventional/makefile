@@ -1595,7 +1595,7 @@ hmi.exe : hmi.lib timerirq.obj hmimark.obj tvnoop.obj mixserv.obj pcm.lib &
 # Runtime callbacks, cache, networking and the two DPMI entry points.
 netlink : netlink.exe .SYMBOLIC
 
-rtprint.obj : rtprint.c
+rtprint.obj : rtprint.c rtstream.h
 exitcb.obj : exitcb.c
 exitreg.obj : exitreg.c
 
@@ -1625,7 +1625,7 @@ engheap.obj : engheap.c
 netstate.obj : netstate.c netpkt.h netdefs.c
 
 nethost.obj : nethost.c netpkt.h
-    $(CC) nethost.c $(HOSTFLAGS) /fo=$@
+    $(CC) nethost.c $(HOSTFLAGS) $(HOSTMODE) /fo=$@
 
 netlink.lib : rtprint.obj exitcb.obj exitreg.obj cacheunt.obj initnet.obj &
               serstop.obj netsend.obj comsend.obj startcom.obj comhandl.obj &
@@ -1910,7 +1910,7 @@ tailord : frontail setup.obj video.obj ordered.rsp ordunits.rsp .SYMBOLIC
 !ifdef GROUPLINK
 !ifdef RTPROC
 !ifdef CC95
-GROUPCRT = rtcat.lib rtextra.lib rtfront.lib
+GROUPCRT = rtcat.lib rtextra.lib rtfront.lib rtnet.lib
 !else
 GROUPCRT =
 !endif
@@ -1924,6 +1924,14 @@ groupgame : gamecore.lib ksqrt.obj sprdefs.obj gchost.obj menuhost.obj &
             itemsel.obj gamecfg.obj animdefs.obj arcdefs.obj joined.obj menus.lib &
             demo.obj help.obj mcap.obj mset.obj diff.obj audio.obj limits.obj &
             gameinit.obj shutstat.obj frameprf.obj lvldefs.obj hook387.obj .SYMBOLIC
+
+netgame.lib : exitcb.obj exitreg.obj cacheunt.obj initnet.obj &
+              serstop.obj netsend.obj comsend.obj startcom.obj comhandl.obj &
+              netinitc.obj joinnet.obj netready.obj outqueue.obj ipxsock.obj &
+              dpmirm.obj dpmifar.obj netgame.lst
+    $(AR) netgame.lib /n /b @netgame.lst
+
+groupnet : netgame.lib engheap.obj netstate.obj nethost.obj .SYMBOLIC
 
 groupaud : hmi.lib timerirq.obj hmimark.obj tvnoop.obj mixserv.obj pcm.lib &
            timstate.obj hmidata.obj dmstate.obj mixstate.obj audiocmd.obj windi.obj &
