@@ -60,6 +60,13 @@ read, used the shared descriptors, and made the length adjustment wrap
 at 32 bits. [EPB's port declarations and arithmetic](https://github.com/fgsfds/EPB-RE/blob/e6f0e8fc3304e80f2119339dda911c621316aea6/src/audio/dma.c)
 provided a comparison.
 
+## Sound Blaster error messages
+
+[The driver error switch](../src/c/blaster_message.c) follows the recovered
+Lot7P dispatch and the [DMA error routine](../src/c/dma_error_message.c).
+It uses the same Apogee and James R. Dose notices and GPL-2.0-or-later
+terms. The messages remain in the game's shared DATA.
+
 ## Apogee sound-effect manager
 
 [Error lookup](../src/c/fx_error_message.c), [device detection](../src/c/detect_fx_device.c), [initialization](../src/c/fx_operation_00.c),

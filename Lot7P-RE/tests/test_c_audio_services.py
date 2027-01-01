@@ -17,6 +17,11 @@ from test_c_note_field import module
 
 # Unlinked output from the C files. No DOS tools or game inputs needed.
 CODE = {
+    "audio_backend_query": bytes.fromhex(
+        "42000000550000005b00000061000000670000006d00000073000000790000007f000000850000008b000000910000009b00"
+        "00004083f80c77672eff248500000000a1000000004083f80c77542eff248500000000b800000000c3b800000000c3b80000"
+        "0000c3b800000000c3b800000000c3b800000000c3b800000000c3b800000000c3b800000000c3b800000000c3b8ffffffff"
+        "e900000000b800000000c3b800000000c390"),
     "audio_library_2b550": bytes.fromhex(
         "535183fa047605ba0400000089c331c089d14a85c9740c31c9c1e0088a0b4301c8ebed595bc38bc053515283ec0489c38b40"
         "184031d28a50ff894318f6c280742583e27f8b43188a08880c2480e17f81e1ff00000040c1e2078943188a242401caf6c480"
@@ -42,13 +47,14 @@ CODE = {
         "00800000e80000000089c289c8e80000000089d05e595bc3"),
 }
 
+SB = "audio_backend_query"
 FX = "fx_error_message"
 STOP = "stop_music_device"
 FM = "configure_music_callbacks_0"
 LOAD = "load_sample_file"
 MIDI = "audio_library_2b550"
-START = {FX: 146112, STOP: 149100, FM: 149436, LOAD: 139889, MIDI: 177488}
-ENTRY = {FX: 56, STOP: 24, FM: 0, LOAD: 0, MIDI: 0}
+START = {SB: 157868, FX: 146112, STOP: 149100, FM: 149436, LOAD: 139889, MIDI: 177488}
+ENTRY = {SB: 52, FX: 56, STOP: 24, FM: 0, LOAD: 0, MIDI: 0}
 
 
 def extract(stem):
@@ -69,14 +75,20 @@ class AudioObjects(unittest.TestCase):
             offset = ENTRY[stem]
             self.assertEqual(fragment.data, code)
             self.assertEqual(entry.get("entry_offset", 0), offset)
-            self.assertEqual(entry.get("data_ranges", []), [[0, offset]] if offset else [])
-            self.assertEqual(build_c.c_byte_kinds(entry).count(1), len(code) - offset)
+            ranges = [[0, offset]] if offset else []
+            if stem == SB:
+                ranges.append([167, 1])
+            self.assertEqual(entry.get("data_ranges", []), ranges)
+            self.assertEqual(build_c.c_byte_kinds(entry).count(1), len(code) - sum(n for _, n in ranges))
             for ed in row_for(stem)["editions"]:
                 base = 0x89000
                 defines = dict(ed["values"], CODE_BASE=base, AUDIO_SAMPLE_CACHE=0x93000, **ed["calls"])
                 linked = fragment.bind(defines)
                 for site in range(0, offset, 4):
                     self.assertEqual(unpack_from("<I", linked, site)[0], base + unpack_from("<I", code, site)[0])
+                if stem == SB:
+                    self.assertEqual(unpack_from("<I", linked, 62), (base,))
+                    self.assertEqual(unpack_from("<I", linked, 81), (base,))
                 if stem == FX:
                     self.assertEqual(unpack_from("<I", linked, 73), (base,))
                     self.assertEqual(unpack_from("<I", linked, 116), (base + 28,))
@@ -89,7 +101,7 @@ class AudioObjects(unittest.TestCase):
                     self.assertEqual(unpack_from("<I", linked, 72), (base,))
                 for op in fragment.bindings:
                     if op.kind == "rel32":
-                        self.assertEqual(linked[op.offset-1], 0xe8)
+                        self.assertEqual(linked[op.offset-1], 0xe9 if stem == SB else 0xe8)
                         delta, = unpack_from("<i", linked, op.offset)
                         self.assertEqual(op.offset + 4 + delta, ed["calls"][op.define])
                     else:
@@ -141,6 +153,7 @@ class AudioLayout(unittest.TestCase):
                              (150240, 151118), (149050, 149436), (139688, 139889)):
             self.write(site, b"\xe8" + pack("<i", target - site - 5))
         for site, opcode, target, width in (
+                (158312, b"\x89\x35", 7904, 2),
                 (138903, b"\xa3", 962232, 4), (139626, b"\xa1", 962232, 4),
                 (140466, b"\x8b\x1d", 962232, 4), (150228, b"\x8b\x15", 7244, 2),
                 (150247, b"\x89\x1d", 7244, 2), (179033, b"\xa3", 8192, 2), (184473, b"\xb8", 3648, 2)):
@@ -149,6 +162,9 @@ class AudioLayout(unittest.TestCase):
         self.write(179037, b"\x31\xc0\xc3")
         data = 61 * 4096
         self.write(data + 7228, pack("<5i", -1, 0, -1, 0, 0))
+        for _, offset, text in qc.BLASTER_MESSAGES:
+            self.write(data + 1552 + offset, text)
+        self.write(192944, bytes.fromhex("4083f803772d"))
         self.write(data + 3648, b"NOAL\0")
         for site, text in ((1996, b"Fx ok."), (2004, b"UltraSound error."), (2024, b"Invalid Sound Fx device."),
                            (2052, b"Invalid VOC file."), (2072, b"Unknown Fx error code.")):
@@ -198,7 +214,7 @@ class AudioLayout(unittest.TestCase):
             self.check(MIDI, row)
 
     def test_bound_targets_and_table_extents(self):
-        for stem, counts in ((FX, (23, 6)), (STOP, (10, 8)), (FM, (9, 5)), (LOAD, (1, 4))):
+        for stem, counts in ((SB, (28, 1)), (FX, (23, 6)), (STOP, (10, 8)), (FM, (9, 5)), (LOAD, (1, 4))):
             fields, absolute, relative = self.check(stem)
             self.assertEqual((len(absolute), len(relative)), counts)
             self.assertEqual(len(fields), len(absolute))
@@ -206,6 +222,8 @@ class AudioLayout(unittest.TestCase):
             changed["fields"][-1]["delta"] = 17
             with self.assertRaises(ValueError):
                 self.check(stem, changed)
+        self.assertEqual(self.check(SB)[2][0]["code_offset"], 192944)
+        self.assertEqual(self.check(SB)[0][62], self.check(SB)[0][81])
         self.assertEqual(self.check(FX)[2][0]["code_offset"], 146168)
         self.assertEqual(self.check(STOP)[0][33], self.check(STOP)[0][54])
         self.assertEqual(self.check(FM)[0][126], (1, 160456, 4))
@@ -213,7 +231,8 @@ class AudioLayout(unittest.TestCase):
 
     def test_wrong_caller_driver_text_slot_and_record_width(self):
         data = 61 * 4096
-        for stem, sites in ((FX, (1502, 1576, 146195, 162756, data + 2004, data + 7232)),
+        for stem, sites in ((SB, (146238, 158018, 158312, 192944, data + 2256, data + 7904)),
+                            (FX, (1502, 1576, 146195, 162756, data + 2004, data + 7232)),
                             (STOP, (1412, 150241, 150247, 165456, data + 7244)),
                             (FM, (149051, 183616, 160456, 184473, data + 3648, 179033, 179039)),
                             (LOAD, (139689, 138903, 139626, 140466, 154371))):

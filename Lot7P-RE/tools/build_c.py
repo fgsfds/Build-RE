@@ -370,6 +370,9 @@ def audio_service_entry(stem):
     if stem in AUDIO_SERVICE_SWITCHES:
         offset = AUDIO_SERVICE_SWITCHES[stem].entry_offset
         entry.update(entry_offset=offset, data_ranges=[[0, offset]])
+    if stem == "audio_backend_query":
+        entry["source"] = "src/c/blaster_message.c"
+        entry["data_ranges"].append([167, 1])  # final alignment NOP
     if stem in AUDIO_SERVICE_HEADERS:
         entry["headers"] = ["src/c/" + AUDIO_SERVICE_HEADERS[stem]]
     return entry
@@ -2275,6 +2278,7 @@ REPLACEMENTS = {
             }
         ]
     },
+    "src/game/audio_backend_query.asm": audio_service_entry("audio_backend_query"),
     "src/game/fx_error_message.asm": audio_service_entry("fx_error_message"),
     "src/game/stop_music_device.asm": audio_service_entry("stop_music_device"),
     "src/game/configure_music_callbacks_0.asm": audio_service_entry("configure_music_callbacks_0"),

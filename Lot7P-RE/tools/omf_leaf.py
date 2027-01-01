@@ -577,6 +577,14 @@ def extract_fx_dispatch(blob, stem, symbol, bindings):
     return FX_DISPATCH_TYPES[stem](code, bindings)
 
 
+class BlasterMessageFragment(SwitchTableFragment):
+    # Both the initial dispatch and the last-error lookup use the same table.
+    entry_offset = 52
+    internal_targets = tuple((4*i, t) for i, t in enumerate((
+        66, 85, 91, 97, 103, 109, 115, 121, 127, 133, 139, 145, 155,
+    ))) + ((62, 0), (81, 0))
+
+
 class FxErrorFragment(SwitchTableFragment):
     # Both error and device dispatch precede the one public entry.
     entry_offset = 56
@@ -619,6 +627,22 @@ AUDIO_SERVICES = {
         (134, "abs32", "_lot7p_midi_active_tracks", "STATE_EF218", "audio_backend_dispatch_2b608"),
         (149, "abs32", "_lot7p_midi_active_tracks", "STATE_EF218", "audio_backend_dispatch_2b608")),
         "d8d02d0c0ce1a556fcd53765d24bb10f8fcbbf94489073c6080a562abf543d67", 184),
+    "audio_backend_query": ("lot7p_blaster_message_", audio_service_operands(
+        (67, "abs32", "_lot7p_blaster_error", "STATE_1EE0", "runtime_initialized_state"),
+        (86, "abs32", "_lot7p_blaster_ok", "STATE_8D0", "shared_data"),
+        (92, "abs32", "_lot7p_blaster_missing_env", "STATE_8E4", "shared_data"),
+        (98, "abs32", "_lot7p_blaster_missing_port", "STATE_90C", "shared_data"),
+        (104, "abs32", "_lot7p_blaster_missing_irq", "STATE_94C", "shared_data"),
+        (110, "abs32", "_lot7p_blaster_missing_dma", "STATE_98C", "shared_data"),
+        (116, "abs32", "_lot7p_blaster_no_type", "STATE_9D0", "shared_data"),
+        (122, "abs32", "_lot7p_blaster_bad_parameter", "STATE_9F4", "shared_data"),
+        (128, "abs32", "_lot7p_blaster_not_ready", "STATE_A28", "shared_data"),
+        (134, "abs32", "_lot7p_blaster_idle", "STATE_A48", "shared_data"),
+        (140, "abs32", "_lot7p_blaster_bad_irq", "STATE_A5C", "shared_data"),
+        (151, "rel32", "lot7p_dma_error_message_", "FUNCTION_2F1B0", "dma_error_message"),
+        (156, "abs32", "_lot7p_blaster_no_mixer", "STATE_A78", "shared_data"),
+        (162, "abs32", "_lot7p_blaster_unknown", "STATE_AAC", "shared_data")),
+        "79b2a8769b5dc3a68d7e26cab2490b09eeb805f4c4ccc8c372b451711db3dfdf", 168),
     "fx_error_message": ("lot7p_fx_error_message_", audio_service_operands(
         (78, "abs32", "_lot7p_fx_error", "FX_ERROR", "runtime_initialized_state"),
         (94, "abs32", "_lot7p_fx_ok", "FX_OK_MESSAGE", "shared_data"),
@@ -670,7 +694,11 @@ AUDIO_SERVICES = {
         (63, "rel32", "lot7p_close_handle_", "CLOSE_HANDLE", "close_handle")),
         "d744e101eb8ac3ed0445d6fac8ceffe97222d681ee7f23058a4c71afb558bf75", 73),
 }
-AUDIO_SERVICE_SWITCHES = {"fx_error_message": FxErrorFragment, "stop_music_device": StopMusicFragment}
+AUDIO_SERVICE_SWITCHES = {
+    "audio_backend_query": BlasterMessageFragment,
+    "fx_error_message": FxErrorFragment,
+    "stop_music_device": StopMusicFragment,
+}
 AUDIO_SERVICE_FRAGMENTS = {**AUDIO_SERVICE_SWITCHES, "audio_library_2b550": MidiTracksFragment}
 AUDIO_SERVICE_HEADERS = {"configure_music_callbacks_0": "musiccfg.h", "load_sample_file": "artio.h"}
 
@@ -683,8 +711,10 @@ def audio_service_sources(stem):
 def audio_service_records(stem, code):
     public, operands, _, size = AUDIO_SERVICES[stem]
     switch = AUDIO_SERVICE_SWITCHES.get(stem)
-    cuts = {"fx_error_message": (173,), "configure_music_callbacks_0": (114,), "stop_music_device": (121,)}
-    end = {"configure_music_callbacks_0": "lot7p_music_config0_end_", "stop_music_device": "lot7p_stop_music_end_"}
+    cuts = {"audio_backend_query": (126,), "fx_error_message": (173,),
+             "configure_music_callbacks_0": (114,), "stop_music_device": (121,)}
+    end = {"audio_backend_query": "lot7p_blaster_message_end_",
+           "configure_music_callbacks_0": "lot7p_music_config0_end_", "stop_music_device": "lot7p_stop_music_end_"}
     exports = ((end[stem], size),) if stem in end else ()
     if switch is FxErrorFragment:
         operands = (*operands, switch.recursive)

@@ -27,15 +27,6 @@ before another register/layout trial. Reference: Duke `task_man.c`/`.h` in
 [historical sources](RECONSTRUCTION.md#historical-sources).
 Evidence: `work/create-task-candidates/`, `work/create-task-probe{1,2}/`.
 
-## Gravis voice interrupt handler — 124 bytes (`runtime_platform_37580`)
-
-[Deer’s GF1WISR](https://github.com/fgsfds/Deer-RE/blob/687504c1d26d68109ce58077b62b498d2ba7c6f7/src/audio/gf1wisr.c)
-with `watcom-10.5-gf1` gives the correct frame. The pending flag uses
-CX instead of BX at +44, +50 and +54. Forcing BX changes the word AND to
-a load, mask and store. The MIDI entry matches independently. Preserve
-its compiler-provided `__GETDS` call and inline DS to ES transfer.
-Evidence in `work/move26/probe279/c040` and `work/move26/probe286`.
-
 ## Voice runtime initializer — 216 bytes (`initialize_voice_runtime`)
 
 The 32 records of 221 bytes end at the DMA voice index (`ACTIVE_VOICE_COUNT` in

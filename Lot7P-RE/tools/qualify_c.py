@@ -7089,7 +7089,8 @@ def audiolib_targets(fragment, unit, row, edition, start, defines, blob, pages, 
                           symbol_offset=addresses[key][1] - binding.symbol_addend)
         if binding.kind == "rel32":
             target = entries[key]
-            opcode = b"\xe9" if key == "ACKNOWLEDGE_AUDIO_INTERRUPT" else b"\xe8"
+            jump = key in ("ACKNOWLEDGE_AUDIO_INTERRUPT", "FUNCTION_2F1B0")
+            opcode = b"\xe9" if jump else b"\xe8"
             if key == "CHANNEL_RETURN":
                 opcode = {25: b"\x0f\x84", 33: b"\x0f\x8e", 475: b"\xe9"}[offset]
             direct_transfer(blob, pages, data_at, start + offset - len(opcode), opcode, target)
@@ -7126,6 +7127,10 @@ def audiolib_targets(fragment, unit, row, edition, start, defines, blob, pages, 
             expected[site] = (1, start + delta, 4)
             absolute.append(dict(offset=site, symbol="CODE_BASE", target_source=source, internal=True,
                                  target_object=1, target_offset=start+delta, record_width=4))
+            if stem == "audio_backend_query" and site >= limit:
+                if site == 62:
+                    layout_fields.insert(0, dict(symbol="CODE_268AC", target=1, width=4, delta=0, sites=[62, 81]))
+                continue
             if site < limit:
                 label = f"TABLE_TARGET_{site // 4}"
                 index = len(layout_fields)
@@ -7135,7 +7140,7 @@ def audiolib_targets(fragment, unit, row, edition, start, defines, blob, pages, 
             layout_fields.insert(index, dict(symbol=label, target=1, width=4, delta=delta, sites=[site]))
 
     selectors = {"PROLOGUE": int(edition["name"] == "LTART000.DAT")} if stem == "configure_music_callbacks_0" else {}
-    if stem == "audio_library_2b550":
+    if stem in ("audio_library_2b550", "audio_backend_query"):
         index = DOS_ORDER.index((edition["version"], edition["name"]))
         selectors = dict(PROLOGUE=index % 2, PATCHED=index // 2, LEADING_PADDING_BYTES=(0, 8, 12, 4)[index])
     if (edition.get("fields", row["fields"]) != layout_fields or edition["values"] != values
@@ -7148,6 +7153,7 @@ def audiolib_targets(fragment, unit, row, edition, start, defines, blob, pages, 
 # Offsets inside the original owners, independent of the compiler's
 # external symbol order. The PAS volume restore is a bare RET in Lot7P.
 AUDIO_SERVICE_ENTRIES = {
+    "FUNCTION_2F1B0": ("dma_error_message", 76, 16, "4083f803772d"),
     "FUNCTION_268E0": ("audio_backend_query", 168, 52, "4083f80c7767"),
     "FUNCTION_27BC4": ("audio_backend_query_27ba0", 3187, 36, "83c00283f808774b"),
     "FUNCTION_28834": ("audio_backend_query_28820", 1297, 20, "83c00283f804772f"),
@@ -7340,6 +7346,23 @@ def game_audio_targets(fragment, row, edition, start, version, name, defines, bl
                             addresses, entries, deltas)
 
 
+# Offsets from shared_data. Preserve the original spellings and padding.
+BLASTER_MESSAGES = (
+    ("STATE_8D0", 704, b"Sound Blaster ok.\0"),
+    ("STATE_8E4", 724, b"BLASTER evironment variable not set.\0"),
+    ("STATE_90C", 764, b"Missing Sound Blaster address in BLASTER evironment variable.\0"),
+    ("STATE_94C", 828, b"Missing Sound Blaster interrupt in BLASTER evironment variable.\0"),
+    ("STATE_98C", 892, b"Missing Sound Blaster DMA channel in BLASTER evironment variable.\0"),
+    ("STATE_9D0", 960, b"Sound Blaster card type not set.\0"),
+    ("STATE_9F4", 996, b"Invalid parameter in BLASTER evironment variable.\0"),
+    ("STATE_A28", 1048, b"Sound Blaster card not ready.\0"),
+    ("STATE_A48", 1080, b"No sound playing.\0"),
+    ("STATE_A5C", 1100, b"Invalid Sound Blaster Irq.\0"),
+    ("STATE_A78", 1128, b"Mixer not available on selected Sound Blaster card.\0"),
+    ("STATE_AAC", 1180, b"Unknown Sound Blaster error code.\0"),
+)
+
+
 def audio_service_targets(fragment, row, edition, start, version, name, defines, blob):
     from build_c import audio_service_entry
 
@@ -7410,7 +7433,28 @@ def audio_service_targets(fragment, row, edition, start, version, name, defines,
         for i, label in enumerate(("FX_DEVICE", "FX_ERROR", "MUSIC_DEVICE", "MUSIC_ERROR", "MUSIC_ALLOCATION")):
             addresses[label] = (2, state + 4*i, 2)
 
-    if stem in AUDIO_SERVICE_SWITCHES:
+    if stem == "audio_backend_query":
+        direct_transfer(blob, pages, data_at, placed("fx_error_message", 236) + 125, b"\xe8", start + 52)
+        # The driver starts immediately after the switch routine and writes
+        # the error slot read by case -1. Neither the strings nor the slot
+        # contain a loader fixup of their own.
+        driver = placed("audio_backend_26954", 4608)
+        error = placed("runtime_initialized_state", 864) - page + 720
+        if (driver != start + 168 or not 0 <= error <= min(stored, layout.data_size, 0x10000) - 4
+                or not blob.startswith(bytes(4), data_at + page + error)):
+            raise ValueError("Wrong Sound Blaster driver or error state")
+        require_no_intersecting_fixups(pages, page + error, 4)
+        data_reference(blob, pages, data_at, driver + 276, b"\x89\x35", error, 2)
+        addresses["STATE_1EE0"] = (2, error, 2)
+        shared = placed("shared_data", 4008) - page
+        for label, offset, text in BLASTER_MESSAGES:
+            at = shared + offset
+            if (not 0 <= at <= min(stored, layout.data_size, 0x10000) - len(text)
+                    or not blob.startswith(text, data_at + page + at)):
+                raise ValueError("Wrong Sound Blaster message")
+            require_no_intersecting_fixups(pages, page + at, len(text))
+            addresses[label] = (2, at, 2)
+    elif stem in AUDIO_SERVICE_SWITCHES:
         size = (2210, 2439, 2054, 2262)[DOS_ORDER.index(key)]
         caller = placed("early_video_interface", size) + (size == 2054)
         if stem == "fx_error_message":
