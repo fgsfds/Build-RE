@@ -126,7 +126,7 @@ def scripted_game(target, objects, sections, rows, build, stubs, *, manifest=Non
         cpu.hook_add(UC_HOOK_CODE, external, (name, argc), addr, addr)
 
     def call(name, *args, edi=0xc771da3e, ebp=0x1918f55d, full=False,
-             instruction_limit=50000):
+             far_result=False, instruction_limit=50000):
         for i, r in enumerate(regs):
             cpu.reg_write(r, (args[i] if i < len(args) else 0xbad00000 + i) & 0xffffffff)
         markers = (0xa1147521, edi, ebp)
@@ -147,6 +147,8 @@ def scripted_game(target, objects, sections, rows, build, stubs, *, manifest=Non
             require(reg(x86.UC_X86_REG_DS) == reg(x86.UC_X86_REG_ES) == 0x10
                     and reg(x86.UC_X86_REG_SS) == 0x18, 'Bad segments after ' + name)
         calls.append(name)
+        if far_result:
+            return reg(UC_X86_REG_EDX) & 0xffff, reg(UC_X86_REG_EAX)
         return reg(UC_X86_REG_EAX) & (0xffffffff if full else 0xffff)
 
     return sym, put, get, expect, call, stack, calls

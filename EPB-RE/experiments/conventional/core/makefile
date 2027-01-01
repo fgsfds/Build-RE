@@ -109,7 +109,7 @@ noop.obj : noop.c
 portbyte.obj : portbyte.c
 portword.obj : portword.c
 irqoff.obj : irqoff.c
-trimfrac.obj : trimfrac.c
+trimfrac.obj : trimfrac.c prtfmt.h
 crtupper.obj : crtupper.c
 crtlower.obj : crtlower.c
 rtchr.obj : rtchr.c

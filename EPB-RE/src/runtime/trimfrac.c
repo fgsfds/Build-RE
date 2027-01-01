@@ -1,8 +1,5 @@
-typedef struct Format {
-    unsigned char prefix[20];
-    unsigned char flags;
-    unsigned char conversion;
-} Format;
+#include "prtfmt.h"
+
 extern unsigned in_edx(unsigned);
 #pragma aux in_edx = parm [edx] value [edx] modify exact [];
 extern unsigned in_ebx(unsigned);

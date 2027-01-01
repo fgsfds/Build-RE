@@ -11,8 +11,8 @@ The bars show the share of instruction bytes restored to C. WMAKE / WLINK measur
 | Project | Release | Restored C | Share | WMAKE / WLINK |
 | --- | --- | --- | ---: | ---: |
 | [Deer](Deer-RE/README.md) | Redneck Deer Huntin’ 1.06 | `█████████████████████▏░░` | 87.964% | 67.105% |
-| [EPB](EPB-RE/README.md) | Extreme Paintbrawl 1.0 | `███████████▉░░░░░░░░░░░░` | 49.728% | 2.723% |
-| [EPB](EPB-RE/README.md) | Extreme Paintbrawl update | `███████████▋░░░░░░░░░░░░` | 48.428% | 2.772% |
+| [EPB](EPB-RE/README.md) | Extreme Paintbrawl 1.0 | `████████████░░░░░░░░░░░░` | 49.764% | 2.723% |
+| [EPB](EPB-RE/README.md) | Extreme Paintbrawl update | `███████████▋░░░░░░░░░░░░` | 48.466% | 2.772% |
 | [Fate](Fate-RE/README.md) | Fate demo · 1996-10-18 | `█████████████████████▉░░` | 91.261% | 99.993% |
 | [Lot7P](Lot7P-RE/README.md) | Seven Paladins 1.00 | `███████▋░░░░░░░░░░░░░░░░` | 31.722% | 21.038% |
 | [Lot7P](Lot7P-RE/README.md) | Seven Paladins · 1994-11-04 | `███████▋░░░░░░░░░░░░░░░░` | 31.751% | 21.069% |

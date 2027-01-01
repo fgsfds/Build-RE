@@ -148,6 +148,8 @@ python -B tools/check_startup.py --dependencies work/analysis-deps --build work/
 python -B tools/check_setup.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/restore.py probe rtatoi rtatol --build work/actprobe
 python -B tools/check_decimal.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/restore.py probe prtconv trimfrac fpucall --build work/actprobe
+python -B tools/check_prtconv.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_gameinfo.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_sector.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_operate.py --dependencies work/analysis-deps --build work/actprobe
@@ -527,6 +529,15 @@ reassembles the 3,776-byte command control, verifies 71 loader
 records and checks all 68 external and internal transfers in the
 startup object, including the final keyboard jump. The object has
 1,017 bytes of C and 49 bytes of internal alignment per release.
+
+The [floating print check](../tools/check_prtconv.py) links the
+converter, callback registration and trailing-zero pass. Its 44 calls
+per release cover the installed callback pointer, all six floating
+conversion letters, an unsupported conversion, overflow markers, default
+and zero precision, the alternate form and the far return address. Only
+the lower-level number writer is intercepted. The converter supplies
+234 C bytes in each release and uses two direct calls without loader
+records. The callback registration retains its four loader records.
 
 The [decimal reader check](../tools/check_decimal.py) exercises 530
 calls per release across `rtatoi` and `rtatol`. Cases cover every initial

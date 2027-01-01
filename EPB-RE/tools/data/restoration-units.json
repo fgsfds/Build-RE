@@ -29108,6 +29108,62 @@
     }
   },
   {
+    "source": "runtime/prtconv",
+    "name": "prtconv",
+    "targets": {
+      "retail-1.0": {
+        "source": "path_runtime",
+        "address": 692758,
+        "section": 1,
+        "bindings": {
+          "format_number_": [
+            1,
+            643497
+          ],
+          "trim_fraction_": [
+            1,
+            627456
+          ],
+          "print_converter_": [
+            1,
+            627222
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            234
+          ]
+        ]
+      },
+      "update": {
+        "source": "path_runtime",
+        "address": 681686,
+        "section": 1,
+        "bindings": {
+          "format_number_": [
+            1,
+            632425
+          ],
+          "trim_fraction_": [
+            1,
+            616384
+          ],
+          "print_converter_": [
+            1,
+            616150
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            234
+          ]
+        ]
+      }
+    }
+  },
+  {
     "source": "runtime/trimfrac",
     "name": "trimfrac",
     "targets": {
