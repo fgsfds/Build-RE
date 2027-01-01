@@ -590,6 +590,8 @@ gchost.obj : gchost.c
 # these small-model CRT members with either version of WLINK.
 RTFLAGS = $(STRINGFLAGS) /or /zp1
 
+d_getvec.obj : d_getvec.c
+    $(CC105) d_getvec.c $(RTFLAGS) /nm=d_getvec /fo=$@
 chk8087.obj : chk8087.c
     $(CC105) chk8087.c $(RTFLAGS) /nm=chk8087 /fo=$@
 initargv.obj : initargv.c
@@ -1100,8 +1102,6 @@ uphost.obj : uphost.c inithost.c boardini.h objseq.h crush.h syncin.h kbdvect.h
 updates.lib : pickup.obj wanim.obj sprview.obj tagcode.obj hitdisp.obj updates.lst
     $(AR) updates.lib /n /b @updates.lst
 
-d_getvec.obj : d_getvec.c
-    $(CC105) d_getvec.c $(RTFLAGS) /nm=d_getvec /fo=$@
 d_setvec.obj : d_setvec.c
     $(CC105) d_setvec.c $(RTFLAGS) /nm=d_setvec /fo=$@
 
@@ -1942,6 +1942,13 @@ slothost.obj : slothost.c crush.h $(SVHEADERS)
 
 groupsv : boardent.obj animstep.obj anim.obj loadslot.obj saveslot.obj &
           crushers.obj flatsp.obj crushvw.obj svtext.obj crshdef.obj crshtext.obj slothost.obj .SYMBOLIC
+
+brdhost.obj : brdhost.c crush.h kbdvect.h
+    $(CC) brdhost.c /4r /s /od /bt=dos /fo=$@
+
+groupbrd : updates.lib krand.obj clbox.obj inside.obj updsect.obj sprlists.obj &
+           gamekeys.obj spawnpos.obj telepdst.obj telepspr.obj ripinit.obj ripflow.obj &
+           framedat.obj sprret.obj brdhost.obj .SYMBOLIC
 
 groupaud : hmi.lib timerirq.obj hmimark.obj tvnoop.obj mixserv.obj pcm.lib &
            timstate.obj hmidata.obj dmstate.obj mixstate.obj audiocmd.obj windi.obj &

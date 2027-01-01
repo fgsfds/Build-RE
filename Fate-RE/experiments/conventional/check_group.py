@@ -1,4 +1,4 @@
-"""Verify the joint DOS startup, menu, audio and synchronized play link against the demo and a CLIB3R build."""
+"""Verify the joint DOS startup, menus, audio, networking and board update link against the demo and a CLIB3R build."""
 import argparse
 from hashlib import sha256
 import json
@@ -23,10 +23,17 @@ from check_runtime_state import check_archive
 from verify import DEMO, report, require
 
 
-IMAGE = '6ef8bca7292791ec1619132b9ecd882c48e5ba852eab19d56dbf35682e9aef09'
+IMAGE = '9ae60f21fa81d9117484e712a808c83073e2257197aedbfdd62eb69a0f5ad6ad'
 # Cross-library calls include references to the two public slices
 # of menuunit. Their providers must agree across separate scans.
 CALL_ALIASES = {
+    'activatehitag_': 'dispatch_hit_event_',
+    'handle_board_sector_event_': 'trigger_crusher_on_entry_',
+    'testneighborsectors_': 'sectors_share_portal_',
+    'update_board_environment_': 'tagcode_',
+    'warpsprite_': 'teleport_sprite_',
+    'disable_interrupts_': '_disable_',
+    'enable_interrupts_': '_enable_',
     'classify_sector_hit_': 'is_crush_sector_',
     'do_animations_': 'doanimations_',
     'set_sprite_motion_': 'move_sprite_',
@@ -43,7 +50,7 @@ CALL_ALIASES = {
 }
 # WLIB order and physical CLIB3R 10.0a ordinals.
 EXTRA = (('open', 324), ('read', 330), ('close', 310), ('write', 337), ('flushall', 147),
-         ('strupr', 130), ('accss', 339), ('fmemcpy', 244), ('d_setvec', 61), ('umaskval', 334))
+         ('strupr', 130), ('accss', 339), ('fmemcpy', 244), ('d_getvec', 59), ('d_setvec', 61), ('umaskval', 334))
 FRONT = (('vsprintf', 132), ('outp', 280), ('atoi', 363), ('memmove', 253), ('getch', 372),
          ('strstr', 128), ('strtok', 129), ('segread', 285), ('intx386', 279), ('int386', 277),
          ('istable', 387), ('bits', 80), ('intxa386', 4))
@@ -56,7 +63,10 @@ NETWORK = {name: spec for name, spec in net.UNITS.items() if name != 'rtprint'}
 # The menu trial links audset directly. Here front.lib already supplies it.
 SLOT_CODE = {k: updates.DIRECT[k] for k in (
     'boardent', 'animstep', 'anim', 'loadslot', 'saveslot', 'crushers', 'flatsp', 'crushvw')}
-DIRECT = {k: v for k, v in menus.DIRECT.items() if k != 'audset'} | front.DIRECT | hmi.SERVICE | sync.UNITS | SLOT_CODE
+BOARD_CODE = {k: updates.DIRECT[k] for k in (
+    'krand', 'clbox', 'inside', 'updsect', 'sprlists', 'gamekeys',
+    'spawnpos', 'telepdst', 'telepspr', 'ripinit', 'ripflow')}
+DIRECT = {k: v for k, v in menus.DIRECT.items() if k != 'audset'} | front.DIRECT | hmi.SERVICE | sync.UNITS | SLOT_CODE | BOARD_CODE
 VENDOR = 'C:\\lib386\\dos\\'
 FONTS = [VENDOR + f'graph.lib({name})' for name in ('std', 'font8x8', 'hercfont')]
 
@@ -64,12 +74,12 @@ FONTS = [VENDOR + f'graph.lib({name})' for name in ('std', 'font8x8', 'hercfont'
 def modules(stage):
     text = (stage / 'group.map').read_text(encoding='ascii')
     rows = re.findall(r'^Module: (.+)', text, re.M)
-    require(len(rows) == len(set(rows)) == 325, 'Missing or repeated WLINK modules')
+    require(len(rows) == len(set(rows)) == 345, 'Missing or repeated WLINK modules')
     return rows
 
 
 def check_sources(stage, rekit, control):
-    """Hold all other link inputs fixed when replacing the 37 CRT providers."""
+    """Hold all other link inputs fixed when replacing the 38 CRT providers."""
     names = {}
     for lib, entries in CRT.items():
         members = [(name, ordinal, None) for name, ordinal in entries]
@@ -84,7 +94,7 @@ def check_sources(stage, rekit, control):
     require(not (stage / 'lib386/dos/clib3r.lib').exists(), 'Unexpected staged CLIB3R')
     base = objects(control)
     actual = objects(stage)
-    require(len(base) == 285 and actual.keys() - base.keys() ==
+    require(len(base) == 304 and actual.keys() - base.keys() ==
             {name for entries in CRT.values() for name, _ in entries}
             and base.items() <= actual.items(), 'Changed shared objects')
     require((stage / 'group.exe').read_bytes() == (control / 'group.exe').read_bytes(),
@@ -110,7 +120,7 @@ def candidates(rekit, image, files, *options, linked=False, network=False):
         proof = info['wlink_map']
         require(not proof['diagnostics'] and not proof['unsupported_inputs'] and
                 (proof['supported_placements'], proof['public_names'], proof['referenced_names']) ==
-                (96, 527, 1567), 'Changed WLINK coverage')
+                (112, 556, 1667), 'Changed WLINK coverage')
     else:
         proof = info['provider_comparison']
         require(proof['equal'] and proof['control_sha256'] == IMAGE, 'Changed external providers')
@@ -158,7 +168,7 @@ def network_regions(stage, rekit, demo, before, after):
 def selections(stage, rekit, demo):
     image = stage / 'group.exe'
     core, menu = stage / 'gamecore.lib', stage / 'menus.lib'
-    libraries = (stage / 'front.lib', stage / 'hmi.lib', stage / 'pcm.lib')
+    libraries = (stage / 'front.lib', stage / 'hmi.lib', stage / 'pcm.lib', stage / 'updates.lib')
     direct = [stage / (name + '.obj') for name in DIRECT]
     network = (stage / 'netgame.lib', stage / 'printf.obj', stage / 'engheap.obj')
     # WLINK follows nested response files. Expand the four includes for
@@ -174,10 +184,10 @@ def selections(stage, rekit, demo):
         current = candidates(
             rekit, image, (*network, core, menu, *libraries, *direct), '--wlink-map', stage / 'group.map',
             '--wlink-aliases', aliases, '--require-clean-map', linked=True, network=True)
-        linked, archive, front_link, hmi_link, pcm_link, *loose = current[3:]
+        linked, archive, front_link, hmi_link, pcm_link, board_link, *loose = current[3:]
     compare = ('--compare-providers', image)
     prior = candidates(rekit, demo, (*network, core, *libraries, *direct), *compare, network=True)
-    original, front_old, hmi_old, pcm_old, *old = prior[3:]
+    original, front_old, hmi_old, pcm_old, board_old, *old = prior[3:]
     yield from network_regions(stage, rekit, demo, prior[:3], current[:3])
     rest, = candidates(rekit, demo, (menu,), '--members', '2,3,4,5,6,7,8', *compare)
     for name, first, second in zip(game.UNITS, original, linked, strict=True):
@@ -185,7 +195,7 @@ def selections(stage, rekit, demo):
                 f'Moved startup member {name}')
         yield name, first, second, 0, None
     for units, prior, current in ((front.UNITS, front_old, front_link), (hmi.UNITS, hmi_old, hmi_link),
-                                  (pcm.UNITS, pcm_old, pcm_link)):
+                                  (pcm.UNITS, pcm_old, pcm_link), (updates.UNITS, board_old, board_link)):
         for name, first, second in zip(units, prior, current, strict=True):
             if name in pcm.UNITS:
                 pcm.check_bindings(name, first['placements'][0], True)
@@ -217,13 +227,19 @@ def direct_call(code, operand, target):
 
 # The crusher defaults are all zero. Use the real public addresses to
 # locate the complete contribution in each image.
-SLOT_DATA = {'svtext': (0x5dc, 63), 'crshtext': (0x1368, 992), 'crshdef': (0x13bb0, 16)}
-SLOT_SCOPE = '07c9dae881ec13059968c09e5cb7a52f80df72c68830bcea21de783653b18cf6'
-STREAMS = {'fopen_': 0x605a2, 'fread_': 0x60638, 'fwrite_': 0x60944}
+SLOT_DATA = {'svtext': (0x5dc, 63), 'crshtext': (0x1368, 992), 'crshdef': (0x13bb0, 16),
+             'framedat': (0x127f4, 1076)}
+SLOT_SCOPE = '1d255bdffa96442f811ec17da5b0b0c3d8f870ef292bc9c890363da9a88358f3'
+CRT_ENTRIES = {
+    'fopen_': 0x605a2, 'fread_': 0x60638, 'fwrite_': 0x60944,
+    '__GETDS': 0x601d4, 'sprintf_': 0x601f3, 'strlen_': 0x60381,
+    '_dos_getvect_': 0x603a8, '_disable_': 0x603dc, '_dos_setvect_': 0x603de, '_enable_': 0x60409,
+}
+SPRITE_EXIT = 'shared_graphics_epilogue_'
 
 
 def slot_providers(stage, rekit, demo):
-    """Pair the initialized save and crusher fields with their OMF and WLINK storage."""
+    """Pair the initialized save, crusher and board fields with their OMF and WLINK storage."""
     text = (stage / 'group.map').read_text(encoding='ascii')
     addresses = {}
     for obj, offset, symbol in re.findall(r'^000([12]):([a-fA-F0-9]{8})[*+ ]+(\S+)\s*$', text, re.M):
@@ -239,27 +255,59 @@ def slot_providers(stage, rekit, demo):
             (obj, address), = addresses[name]
             require(obj == 2 and name not in providers, f'Wrong DATA provider for {name}')
             bases.add(address - delta)
+            # The other eight frame defaults belong to board startup. Check
+            # the entire object, but pair only the two referenced symbols.
+            if origin == SLOT_DATA['framedat'][0] and name not in ('_weapon_animations', '_board7_trigger_sectors'):
+                continue
             if name != '_crush_view_reserved':
                 providers[name] = ((2, origin + delta), (2, address))
         base, = bases
         chunk = old[origin:origin + size]
         require(len(chunk) == size and chunk == new[base:base + size] and
                 sha256(chunk).hexdigest() == scope['segment_sha256'] and not scope['fields'],
-                'Changed slot or crusher literals')
-    for name, entry in STREAMS.items():
+                'Changed slot, crusher or frame literals')
+    for name, entry in {**CRT_ENTRIES, SPRITE_EXIT: 0x4abbf}.items():
         (obj, address), = addresses[name]
-        require(obj == 1, f'Wrong CRT provider for {name}')
+        require(obj == 1, f'Wrong CODE provider for {name}')
         providers[name] = ((1, entry - 0x10000), (1, address))
     return providers
 
 
 def check_slot_bindings(providers, before, after, symbols):
-    """All 40 data symbols and all three stream entries must use the named providers."""
+    """All 42 DATA symbols and 11 CODE entries must use the named providers."""
     for name, (a, b) in providers.items():
         require((before.get(name), after.get(name)) == (a, b), f'Wrong slot provider for {name}')
-        if name in STREAMS:
-            require(name not in symbols, f'Shadowed stream provider {name}')
+        if name in CRT_ENTRIES:
+            require(name not in symbols, f'Shadowed CRT provider {name}')
             symbols[name] = (0x10000 + a[1], 0x10000 + b[1])
+
+
+def check_board_edges(sites, keyboard, exits, demo_code, linked_code):
+    """Check the IRQ1 address load and the nine jumps to the common sprite return."""
+    counts = {'keyboard_interrupt_': 0, SPRITE_EXIT: 0}
+    visited = set(), set()
+    for x, y, old, new in sites:
+        name = x['target'].get('external')
+        if name not in counts:
+            continue
+        counts[name] += 1
+        for i, (field, address, code) in enumerate(((x, old, demo_code), (y, new, linked_code))):
+            require(address not in visited[i] and field['target'].get('external') == name,
+                    f'Repeated or redirected board transfer for {name}')
+            visited[i].add(address)
+            site = address - 0x10000
+            require(0 < site <= len(code) - 4 and field['object'] == 1 and field['addend'] == 0,
+                    f'Invalid site for {name}')
+            if name == SPRITE_EXIT:
+                dest = exits[i][1]
+                require(field['relative'] and field['offset'] == dest and code[site - 1] == 0xe9
+                        and site + 4 + unpack_from('<i', code, site)[0] == dest
+                        and code[dest:dest+6] == bytes.fromhex('5f5e5a595bc3'), 'Changed sprite return')
+            else:
+                dest = keyboard[i] - 0x10000
+                require(not field['relative'] and field['offset'] == dest and code[site - 1] == 0xbb
+                        and unpack_from('<I', code, site)[0] == dest, 'Changed IRQ1 handler')
+    require(counts == {'keyboard_interrupt_': 1, SPRITE_EXIT: 9}, 'Missing board transfers')
 
 
 def verify_regions(regions, demo_code, linked_code, providers):
@@ -303,13 +351,14 @@ def verify_regions(regions, demo_code, linked_code, providers):
 
     groups = menus.provider_groups(before)
     require(menus.provider_groups(after) == groups, 'Split or merged external providers')
-    require((len(regions), total, len(sites), len(before), len(groups)) == (97, 98525, 6684, 1560, 1423),
+    require((len(regions), total, len(sites), len(before), len(groups)) == (113, 111707, 7586, 1660, 1479),
             'Unexpected combined coverage')
+    check_slot_bindings(providers, before, after, symbols)
     require(CALL_ALIASES.keys() <= before.keys() and CALL_ALIASES.keys().isdisjoint(symbols)
             and all(n in symbols for n in CALL_ALIASES.values()), 'Missing or shadowed call alias')
-    check_slot_bindings(providers, before, after, symbols)
+    check_board_edges(sites, symbols['keyboard_interrupt_'], providers[SPRITE_EXIT], demo_code, linked_code)
     calls, aliases = verify_calls(sites, symbols, demo_code, linked_code)
-    require(calls == 919 and aliases == CALL_ALIASES.keys(), 'Missing direct calls')
+    require(calls == 1037 and aliases == CALL_ALIASES.keys(), 'Missing direct calls')
     return dict(regions=len(regions), bytes=total, fields=len(sites), external_names=len(before),
                 providers=len(groups), direct_calls=calls)
 
@@ -340,7 +389,7 @@ def verify(stage, rekit, demo, control, repeat=None):
     image = stage / 'group.exe'
     le = report(rekit, 'le-summary', image)
     require(le['sha256'] == IMAGE and not le['issues'] and
-            (le['records'], le['unique_sites'], le['cross_page_sites']) == (7624, 7617, 7),
+            (le['records'], le['unique_sites'], le['cross_page_sites']) == (8426, 8422, 4),
             'Changed group link or fixups')
     compiled = check_sources(stage, rekit, control)
     game.verify(stage, rekit, demo=demo)
@@ -348,6 +397,7 @@ def verify(stage, rekit, demo, control, repeat=None):
     batch_scopes(rekit, stage / 'front.lib', front.UNITS, direct=front.DIRECT)
     hmi.check_objects(stage, rekit, None)
     batch_scopes(rekit, stage / 'netgame.lib', NETWORK, direct=('printf', 'engheap', *sync.UNITS, *SLOT_CODE))
+    batch_scopes(rekit, stage / 'updates.lib', updates.UNITS, direct=BOARD_CODE)
     net.shared_returns(rekit, stage / 'netgame.lib', packet_member=10)
     regions = list(selections(stage, rekit, demo))
     start = report(rekit, 'le-summary', demo)['layout']['data_pages_offset']

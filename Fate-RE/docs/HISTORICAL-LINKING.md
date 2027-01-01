@@ -133,12 +133,13 @@ Replace those providers before treating the startup path as runnable.
 The [combined startup and menu link](../experiments/conventional/README.md#combined-startup-and-menu-link)
 retains the startup addresses and includes all fifteen front-end members,
 menus, graphics, sound, cache, networking, synchronized play, saved
-games and crushers. The checker verifies 919 direct calls. Both slot
-routines use the same stream services and share the frame processor's
-player data. The animation and crusher entries replace four gameplay
-callbacks and both slot transfers reach their real stream functions.
-Supplying WCC386 9.5b alongside 10.5 removes the 37 CLIB3R dependencies
-without changing the trial image or its 7,624 LE records. Test hosts,
+games, crushers and board updates. The checker verifies 1,037 direct
+calls. Both slot routines use the same stream services and share the
+frame processor's player data. The board update archive links to the
+crusher and teleport routines. Check the keyboard handler address, the
+interrupt vector services and all nine sprite list returns.
+Supplying WCC386 9.5b alongside 10.5 removes the 38 CLIB3R dependencies
+without changing the trial image or its 8,426 LE records. Test hosts,
 the DOS stub and three GRAPH members remain. Use the full build for
 exact reconstruction.
 

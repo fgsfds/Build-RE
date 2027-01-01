@@ -96,7 +96,9 @@ static volatile int last_call;
 void report_game_error(void) { last_call = 1; }
 #endif
 void clipmove(void) { last_call = 2; }
+#ifndef WITH_MENUS
 void changespritesect(void) { last_call = 3; }
+#endif
 void getzrange(void) { last_call = 4; }
 #ifndef WITH_MENUS
 void updateinterpolations(void) { last_call = 5; }
@@ -104,10 +106,8 @@ void updateinterpolations(void) { last_call = 5; }
 void update_player_motion(void) { last_call = 6; }
 #ifndef WITH_MENUS
 void do_animations(void) { last_call = 7; }
-#endif
 void update_board_environment(void) { last_call = 8; }
 void rotate_network_lead_player(void) { last_call = 9; }
-#ifndef WITH_MENUS
 void getmousevalues(void) { last_call = 10; }
 void scale_mouse(void) { last_call = 11; }
 #endif

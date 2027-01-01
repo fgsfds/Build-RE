@@ -828,12 +828,12 @@ and adds no unique CODE bytes. Do not run this test image.
 ### Combined startup and menu link
 
 Use `-WithMenus` on the 10.0a startup target to link the front end, menus,
-sound, graphics, cache, networking, synchronized play and slot transfers
-with game startup. It includes the bitmap and XI/YI inputs. The front-end library
-supplies the shared audio settings.
+sound, graphics, cache, networking, synchronized play, slot transfers and
+board updates with game startup. It includes the bitmap and XI/YI inputs.
+The front-end library supplies the shared audio settings.
 Mouse reset, number drawing and menu dispatch call their game routines.
 The volume and pan callbacks resolve to HMI sample setters.
-The [DOS makefile](group.mak) uses six WMAKE invocations so each compiler
+The [DOS makefile](group.mak) uses seven WMAKE invocations so each compiler
 profile fits in conventional memory. A single [response file](group.rsp)
 resolves shared player, board, input and sprite data across the groups.
 
@@ -853,7 +853,7 @@ key bindings and mouse functions with the menus. The frame processor
 and save preview share previous coordinates, angle, horizon, height and
 the packed five-byte inputs. The checker compares shared addresses across
 the separately matched menu slices as well as whole objects. The trial
-still uses temporary callbacks for player motion and board updates.
+still uses a temporary callback for player motion.
 
 The slot group adds 15,539 bytes in eight complete objects. Both builds
 of [save_game.c](../../src/fate/save_game.c) use the stream library.
@@ -872,6 +872,17 @@ of the zero-filled crusher defaults. [Temporary storage](slothost.c)
 keeps the remaining uninitialized targets separate and supplies a
 placeholder palette callback.
 
+The [board archive](updates.lst) and eleven more objects add 13,182
+matched bytes. The frame processor now calls [tagcode](../../src/fate/tagcode.c).
+Board events reach the crusher, teleport and hit routines. The menu,
+network and game modules use the same sprite lists, keyboard handlers
+and network lead rotation. Check all nine jumps to the shared six-byte
+sprite return, the IRQ1 handler address, and the calls that save and
+restore its interrupt vector. The [board host](brdhost.c) only provides
+temporary storage and six unresolved callbacks. The verifier compares
+all 1,076 initialized frame bytes, including the weapon animation table
+and the board 7 trigger list.
+
 ```powershell
 $options = @{ Target = 'startup'; Watcom = $watcom; Watcom100a = 'work/historical-kit'
               Tasm = $tasm; WithMenus = $true }
@@ -882,21 +893,21 @@ python -m unittest discover -s experiments/conventional -p test_group.py
 python experiments/conventional/check_group.py $a $rekit --reference work/reference.exe --control $control --repeat $b
 ```
 
-The [verifier](check_group.py) compares 285 common objects and 37 CRT
-replacements across 325 selected modules. WCC386 9.5b supplies strcat and
+The [verifier](check_group.py) compares 304 common objects and 38 CRT
+replacements across 345 selected modules. WCC386 9.5b supplies strcat and
 strstr. Watcom 10.5 builds the remaining replacements, including the WASM
-interrupt dispatcher. The [ten file and string members](rtextra.lst),
+interrupt dispatcher. The [eleven DOS and file members](rtextra.lst),
 [thirteen front-end members](rtfront.lst), [five network and cache
 members](rtnet.lst) and eight slot members retain their CLIB3R names.
 The checker pins the complete segread object before accounting for one
 extra zero-length BSS declaration. WLINK needs only the three GRAPH
 font members from vendor libraries when both compilers are available.
 
-All three links produce the same 271,799-byte image with 7,624 LE records
-at 7,617 sites. The 97 regions matched against the demo cover 98,525
-bytes and 6,684 bindings. The checker verifies 919 calls between known
-entries, including 22 calls through thirteen aliases and 476 calls to
-fopen, fread and fwrite. The 1,560 external names retain the same 1,423
+All three links produce the same 292,327-byte image with 8,426 LE records
+at 8,422 sites. The 113 regions matched against the demo cover 111,707
+bytes and 7,586 bindings. The checker verifies 1,037 calls between known
+entries, including 35 calls through twenty aliases and 476 calls to
+fopen, fread and fwrite. The 1,660 external names retain the same 1,479
 groups of providers.
 
 The [DATA check](check_group_order.py) follows all 801 pointers to 409
@@ -906,7 +917,7 @@ records in order, reverses the fields within each record, and writes
 bytes and a long one takes nine. The 27 fewer long targets in this link
 explain the reduction from 6,433 to 6,379 encoded bytes.
 
-**Do not run this link.** Six test hosts still supply provisional
+**Do not run this link.** Seven test hosts still supply provisional
 storage and callbacks. The image also needs the DOS stub. The demo
 comparison excludes the intro and private menu renderer. These results
 overlap the separate trials and add no exact-build coverage.

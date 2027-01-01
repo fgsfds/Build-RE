@@ -2,7 +2,7 @@
 from struct import pack
 import unittest
 
-from check_group import check_slot_bindings, direct_call, verify_calls
+from check_group import check_board_edges, check_slot_bindings, direct_call, verify_calls
 from check_runtime_state import declarations
 from check_netlink import check_heap
 from check_group_order import page_order
@@ -105,8 +105,37 @@ class GroupTests(unittest.TestCase):
                 check_slot_bindings(providers, original, {**linked, name: linked[other]}, {})
             with self.assertRaisesRegex(ValueError, 'Wrong slot provider'):
                 check_slot_bindings(providers, {**original, name: original[other]}, linked, {})
-        with self.assertRaisesRegex(ValueError, 'Shadowed stream'):
+        with self.assertRaisesRegex(ValueError, 'Shadowed CRT'):
             check_slot_bindings(providers, original, linked, symbols)
+
+    def test_board_returns_and_keyboard_vector(self):
+        code = bytearray(80)
+        sites = []
+        for n in range(9):
+            off = 1 + 5 * n
+            code[off - 1:off + 4] = b'\xe9' + pack('<i', 64 - off - 4)
+            jump = dict(target={'external': 'shared_graphics_epilogue_'}, relative=True,
+                        object=1, offset=64, addend=0)
+            sites.append((jump, jump, 0x10000 + off, 0x10000 + off))
+        code[64:70] = bytes.fromhex('5f5e5a595bc3')
+        code[45:50] = b'\xbb' + pack('<I', 72)
+        irq = dict(target={'external': 'keyboard_interrupt_'}, relative=False, object=1, offset=72, addend=0)
+        sites.append((irq, irq, 0x1002e, 0x1002e))
+
+        def check(rows, linked):
+            check_board_edges(rows, (0x10048, 0x10048), ((1, 64), (1, 64)), code, linked)
+
+        check(sites, code)
+        for offset in (*range(50), *range(64, 70)):
+            wrong = bytearray(code)
+            wrong[offset] ^= 1
+            with self.subTest(offset=offset), self.assertRaises(ValueError):
+                check(sites, wrong)
+        with self.assertRaisesRegex(ValueError, 'Repeated'):
+            check([sites[1], *sites[1:]], code)
+        for missing in range(len(sites)):
+            with self.assertRaisesRegex(ValueError, 'Missing board'):
+                check(sites[:missing] + sites[missing+1:], code)
 
     def test_direct_call(self):
         direct_call(b'\xe8' + pack('<i', -5), 0x10001, 0x10000)

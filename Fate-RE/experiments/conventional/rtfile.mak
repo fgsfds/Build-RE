@@ -139,7 +139,7 @@ umaskval.obj : umaskval.c
     $(CC105) umaskval.c $(LIFEFLAGS) /or /nm=umaskval /fo=$@
 
 rtextra.lib : open.obj read.obj close.obj write.obj flushall.obj strupr.obj &
-              accss.obj fmemcpy.obj d_setvec.obj umaskval.obj rtextra.lst
+              accss.obj fmemcpy.obj d_getvec.obj d_setvec.obj umaskval.obj rtextra.lst
     $(AR) $@ /n /b @rtextra.lst
 
 # Separate providers for the DOS front end. Keep CLIB3R names and order.

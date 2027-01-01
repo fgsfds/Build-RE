@@ -86,8 +86,8 @@ void add_listed_sprite(void) {}
 void broadcast_network_ready(void) {}
 #endif
 void cansee(void) {}
-void deletesprite(void) {}
 #ifndef WITH_MENUS
+void deletesprite(void) {}
 void draw_number_text(void) {}
 void draw_tile(void) {}
 #endif
@@ -100,8 +100,8 @@ void initialize_board_actors(void) {}
 void initialize_board_entry(void) {}
 void initialize_game_menus(void) {}
 void initialize_game_subsystems(void) {}
-#endif
 void insertsprite(void) {}
+#endif
 void main_install_resource(void) {}
 #ifndef WITH_MENUS
 void main_load_selection(void) {}
@@ -127,7 +127,7 @@ void setsprite(void) {}
 void show_intro(void) {}
 #endif
 void start_sequence(void) {}
-void updatesector(void) {}
 #ifndef WITH_MENUS
+void updatesector(void) {}
 void write_game_data(void) {}
 #endif

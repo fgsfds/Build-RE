@@ -1,5 +1,6 @@
 -+umaskval.obj
 -+d_setvec.obj
+-+d_getvec.obj
 -+fmemcpy.obj
 -+accss.obj
 -+strupr.obj

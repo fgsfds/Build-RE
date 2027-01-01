@@ -279,6 +279,40 @@ function Get-SlotSources {
         'experiments/conventional/slothost.c' = 'slothost.c'
     }
 }
+function Get-BoardSources {
+    return @{
+        'src/fate/sprite_interaction.c' = 'pickup.c'
+        'src/fate/weapon_animation.c' = 'wanim.c'
+        'src/fate/sprite_view.c' = 'sprview.c'
+        'src/fate/tagcode.c' = 'tagcode.c'
+        'src/fate/dispatch_hit_event.c' = 'hitdisp.c'
+        'src/engine/krand.c' = 'krand.c'
+        'src/engine/clipinsidebox.c' = 'clbox.c'
+        'src/engine/inside.c' = 'inside.c'
+        'src/engine/updatesector.c' = 'updsect.c'
+        'src/engine/spritelists.c' = 'sprlists.c'
+        'src/fate/game_input.c' = 'gamekeys.c'
+        'src/fate/find_spawn_position.c' = 'spawnpos.c'
+        'src/fate/resolve_teleport_destination.c' = 'telepdst.c'
+        'src/fate/teleport_sprite.c' = 'telepspr.c'
+        'src/fate/initialize_ripple_tables.c' = 'ripinit.c'
+        'src/fate/animate_ripple_texture.c' = 'ripflow.c'
+        'src/fate/animrow.h' = 'animrow.h'
+        'src/fate/rotate_network_lead_player.c' = 'netlead.c'
+        'src/fate/install_keyboard_interrupt.c' = 'kbdinst.c'
+        'src/fate/restore_keyboard_interrupt.c' = 'kbdrest.c'
+        'src/fate/kbdvect.h' = 'kbdvect.h'
+        'src/fate/keyboard_interrupt.c' = 'kbdirq.c'
+        'src/fate/sectors_share_portal.c' = 'sectport.c'
+        'src/fate/level_animation_data.c' = 'framedat.c'
+        'src/engine/initspritelists.c' = 'initspr.c'
+        'src/engine/spriteinsert.c' = 'insert.c'
+        'src/engine/spritechange.c' = 'sprchang.c'
+        'experiments/conventional/mirret.asm' = 'mirret.asm'
+        'experiments/conventional/updates.lst' = 'updates.lst'
+        'experiments/conventional/brdhost.c' = 'brdhost.c'
+    }
+}
 function Get-SyncSources {
     return @{
         'src/fate/add_listed_sprite.c' = 'add.c'
@@ -1474,6 +1508,7 @@ if ($WithMenus) {
         $sources['experiments/conventional/rtaccss.c'] = 'accss.c'
         $sources['experiments/conventional/rtmode.c'] = 'rtmode.c'
         $sources['src/runtime/far_memory_copy.c'] = 'fmemcpy.c'
+        $sources['src/runtime/dos_interrupt_vectors.c'] = 'd_getvec.c'
         $sources['src/runtime/set_interrupt_vector.c'] = 'd_setvec.c'
         $sources['src/runtime/file_creation_mask.c'] = 'umaskval.c'
         $sources['experiments/conventional/rtnet.lst'] = 'rtnet.lst'
@@ -1505,7 +1540,7 @@ if ($WithMenus) {
     $sources['experiments/conventional/netgame.lst'] = 'netgame.lst'
     $sources['experiments/conventional/netalias.rsp'] = 'netalias.rsp'
     $sources['experiments/conventional/syncbind.rsp'] = 'syncbind.rsp'
-    foreach ($set in $menu, $network, (Get-SyncSources), (Get-SlotSources), $cacheSources, (Get-HmiSources), (Get-PaletteSources), (Get-FrontSources)) {
+    foreach ($set in $menu, $network, (Get-SyncSources), (Get-SlotSources), (Get-BoardSources), $cacheSources, (Get-HmiSources), (Get-PaletteSources), (Get-FrontSources)) {
         foreach ($file in $set.Keys) {
             if ($file -like '*.rsp') { continue }
             if ($sources.ContainsKey($file) -and $sources[$file] -ne $set[$file]) {
@@ -1946,7 +1981,7 @@ if ($isolated) {
             }
         }
         if ($WithMenus) {
-            $groupArchives = 'front', 'menus', 'hmi', 'netgame', 'rtgraph', 'rtdos', 'rtview', 'rtvideo', 'rtbits', 'rmath'
+            $groupArchives = 'front', 'updates', 'menus', 'hmi', 'netgame', 'rtgraph', 'rtdos', 'rtview', 'rtvideo', 'rtbits', 'rmath'
             foreach ($archive in $groupArchives) {
                 $members += @(Read-ArchiveMembers $archive)
             }
@@ -1957,6 +1992,8 @@ if ($isolated) {
                 $rules = $rules.Replace('$(SLOTCRT)', $Matches[1].Trim())
             }
             $members += $syncMembers
+            $members += 'krand', 'clbox', 'inside', 'updsect', 'sprlists', 'gamekeys', 'spawnpos',
+                        'telepdst', 'telepspr', 'ripinit', 'ripflow', 'framedat', 'sprret', 'brdhost'
             $members += 'boardent', 'animstep', 'anim', 'loadslot', 'saveslot', 'crushers',
                         'flatsp', 'crushvw', 'svtext', 'crshdef', 'crshtext', 'slothost'
             $members += 'engheap', 'netstate', 'nethost', 'setup', 'video', 'itemsel', 'gamecfg', 'animdefs', 'arcdefs', 'joined',

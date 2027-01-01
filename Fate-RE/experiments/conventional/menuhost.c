@@ -112,14 +112,12 @@ void allocate_permanent_tile(void) {}
 void initialize_game_audio(void) {}
 void initialize_game_timer(void) {}
 void initialize_network(void) {}
-#endif
 void initialize_ripple_tables(void) {}
-#ifndef WITH_MENUS
 void initialize_sound_slots(void) {}
 void initialize_video_console(void) {}
-#endif
 void install_keyboard_interrupt(void) {}
 void interact_with_sector_sprites(void) {}
+#endif
 void load_art_files(void) {}
 #ifndef WITH_MENUS
 void load_sound_archive(void) {}
@@ -131,9 +129,7 @@ void process_gameplay_frame(void) {}
 void render_playback_frame(void) {}
 #ifndef WITH_MENUS
 void reset_mouse_driver(void) {}
-#endif
 void restore_keyboard_interrupt(void) {}
-#ifndef WITH_MENUS
 void restore_text_video_mode(void) {}
 void save_video_settings(void) {}
 void shutdown_cd_audio(void) {}
