@@ -181,15 +181,43 @@
         "exhumed-eu-retail": "lighting_eu.s",
         "powerslave-1996-09-24-modified": "lighting_early.s"
       },
-      "functions": [
-        "GrabFlash_",
-        "InitLights_",
-        "AddGlow_",
-        "AddFlicker_",
-        "DoLights_",
-        "SetTorch_",
-        "BuildFlash_"
-      ],
+      "functions": {
+        "powerslave-us-retail": [
+          "GrabFlash_",
+          "InitLights_",
+          "UndoFlashes_",
+          "AddGlow_",
+          "AddFlicker_",
+          "DoGlows_",
+          "DoFlows_",
+          "DoLights_",
+          "SetTorch_",
+          "BuildFlash_"
+        ],
+        "exhumed-eu-retail": [
+          "GrabFlash_",
+          "InitLights_",
+          "UndoFlashes_",
+          "AddGlow_",
+          "AddFlicker_",
+          "DoGlows_",
+          "DoFlows_",
+          "DoLights_",
+          "SetTorch_",
+          "BuildFlash_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "GrabFlash_",
+          "InitLights_",
+          "UndoFlashes_",
+          "AddGlow_",
+          "AddFlicker_",
+          "DoGlows_",
+          "DoLights_",
+          "SetTorch_",
+          "BuildFlash_"
+        ]
+      },
       "per_release": true,
       "verify_storage": true
     },
@@ -405,6 +433,28 @@
       },
       "per_release": true,
       "verify_initializers": true
+    },
+    {
+      "name": "stream",
+      "source": "stream.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "stream.s",
+        "exhumed-eu-retail": "stream_eu.s",
+        "powerslave-1996-09-24-modified": "stream_early.s"
+      },
+      "functions": {
+        "powerslave-us-retail": [
+          "serve_sample_",
+          "ReadFrame_"
+        ],
+        "exhumed-eu-retail": [
+          "serve_sample_",
+          "ReadFrame_"
+        ]
+      },
+      "per_release": true,
+      "verify_storage": true
     },
     {
       "name": "status",

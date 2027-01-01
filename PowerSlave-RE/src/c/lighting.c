@@ -62,15 +62,17 @@ typedef struct {
     unsigned int mask;
 } Flicker;
 
+/* X and Y wrap at 32 bits. The engine reads them as signed when
+ * panning and comparing wall offsets. */
 typedef struct {
-    short field_0;
-    short field_2;
-    int field_4;
-    int field_8;
-    int field_C;
-    int field_10;
-    int field_14;
-    int field_18;
+    short index;
+    short mode;
+    unsigned x;
+    unsigned y;
+    int xStep;
+    int yStep;
+    int xLimit;
+    int yLimit;
 } Flow;
 
 int bDoFlicks = 0;
@@ -101,8 +103,7 @@ extern short tilesizy[];
 extern short headspritesect[];
 extern short nextspritesect[];
 
-extern int Cos(short ang);
-extern int Sin(short ang);
+extern short sintable[];
 extern int StatusMessage(int duration, const char *fmt, ...);
 extern void __assert(int a, char *expr, char *file, int line);
 
@@ -296,6 +297,86 @@ void AddFlash(short nSector, int x, int y, int z, int val) {
     }
 }
 
+void UndoFlashes(void) {
+    Flash *flash;
+    short current;
+    short previous = -1;
+    signed char *shade;
+    short value;
+    unsigned char code;
+    short index;
+    short kind;
+    int fade;
+    short old;
+
+    if (!nFlashes)
+        return;
+
+    for (current = nFirstFlash; current >= 0; current = nNextFlash[current]) {
+        flash = &sFlash[current];
+        index = flash->index;
+        code = flash->type & 0x3f;
+        kind = code;
+        fade = flash->type & 0x80;
+        if (fade) {
+            /* AddFlash is the only producer. It queues kinds 1 through 4. */
+            switch (kind) {
+            case 1:
+                shade = &sector[index].floorshade;
+                break;
+            case 3:
+                shade = &sector[index].ceilingshade;
+                break;
+            case 2:
+                shade = &wall[index].shade;
+                break;
+            case 4:
+                if ((int)(signed char)sprite[index].pal < 7)
+                    goto release;
+                shade = &sprite[index].shade;
+                break;
+            }
+            value = *shade + 6;
+            old = flash->shade;
+            if (value < old) {
+                *shade = value;
+                previous = current;
+                continue;
+            }
+        }
+
+        switch (kind) {
+        case 1:
+            sector[index].floorpal -= 7;
+            sector[index].floorshade = flash->shade;
+            break;
+        case 3:
+            sector[index].ceilingpal -= 7;
+            sector[index].ceilingshade = flash->shade;
+            break;
+        case 2:
+            wall[index].pal -= 7;
+            wall[index].shade = flash->shade;
+            break;
+        case 4:
+            if ((int)(signed char)sprite[index].pal < 7)
+                break;
+            sprite[index].pal -= 7;
+            sprite[index].shade = flash->shade;
+            break;
+        }
+
+release:
+        nFreeFlash[--nFlashes] = current;
+        if ((int)previous != -1)
+            nNextFlash[previous] = nNextFlash[current];
+        if (current == nFirstFlash)
+            nFirstFlash = nNextFlash[nFirstFlash];
+        if (current == nLastFlash)
+            nLastFlash = previous;
+    }
+}
+
 void AddGlow(short nSector, short nVal) {
     if ((int)nGlowCount >= 50) {
         return;
@@ -334,14 +415,14 @@ void DoGlows(void) {
 
     for (i = 0; i < nGlowCount; i++) {
         short nSector;
-        short nShade;
+        signed char nShade;
         int startwall;
         int endwall;
         int nWall;
 
-        sGlow[i].ticks++;
         nSector = sGlow[i].nSector;
         nShade = sGlow[i].step;
+        sGlow[i].ticks++;
 
         if (sGlow[i].ticks >= sGlow[i].period) {
             sGlow[i].ticks = 0;
@@ -352,8 +433,8 @@ void DoGlows(void) {
         sector[nSector].floorshade += nShade;
 
         startwall = sector[nSector].wallptr;
-        endwall = startwall + sector[nSector].wallnum - 1;
-        for (nWall = startwall; nWall <= endwall; nWall++) {
+        endwall = startwall + sector[nSector].wallnum;
+        for (nWall = endwall - 1; nWall >= startwall; nWall--) {
             wall[nWall].shade += nShade;
         }
     }
@@ -367,121 +448,122 @@ void DoFlickers(void) {
     }
 
     for (i = 0; i < nFlickerCount; i++) {
-        short nSector = sFlicker[i].nSector;
-        unsigned int eax = sFlicker[i].mask & 1;
-        unsigned int edx = (sFlicker[i].mask & 1) << 31;
-        unsigned int ebp = sFlicker[i].mask >> 1;
+        unsigned int bit, rotated;
+        short nSector;
 
-        ebp |= edx;
-        edx = ebp & 1;
-        sFlicker[i].mask = ebp;
+        bit = sFlicker[i].mask & 1;
+        rotated = (bit << 31) | (sFlicker[i].mask >> 1);
+        nSector = sFlicker[i].nSector;
+        sFlicker[i].mask = rotated;
 
-        if (edx ^ eax) {
-            short shade;
+        if ((rotated & 1) ^ bit) {
+            signed char shade;
             int startwall;
             int endwall;
             int nWall;
 
-            if (eax) {
-                shade = sFlicker[i].amplitude;
-            } else {
+            if (!bit) {
                 shade = -sFlicker[i].amplitude;
+            } else {
+                shade = sFlicker[i].amplitude;
             }
 
             sector[nSector].ceilingshade += shade;
             sector[nSector].floorshade += shade;
 
             startwall = sector[nSector].wallptr;
-            endwall = startwall + sector[nSector].wallnum - 1;
-            for (nWall = endwall; nWall >= startwall; nWall--) {
+            endwall = startwall + sector[nSector].wallnum;
+            for (nWall = endwall - 1; nWall >= startwall; nWall--) {
                 wall[nWall].shade += shade;
             }
         }
     }
 }
 
-void AddFlow(int nSprite, int nSpeed, int b) {
+void AddFlow(short source, short nSpeed, short mode) {
+    Flow *flow;
     short nFlow;
-    short var_18;
+    short index;
 
-    if (nFlowCount >= 375) {
+    if ((int)nFlowCount >= 375) {
         return;
     }
 
-    nFlow = nFlowCount;
-    nFlowCount++;
+    nFlow = nFlowCount++;
+    flow = &sFlowInfo[nFlow];
 
-    if (b < 2) {
+    if ((int)mode < 2) {
+        short nAngle;
+        short nPic;
+        index = sprite[source].sectnum;
+        nPic = sector[index].floorpicnum;
+        nAngle = sprite[source].ang;
+        flow->xLimit = (tilesizx[nPic] << 14) - 1;
+        flow->yLimit = (tilesizy[nPic] << 14) - 1;
+        flow->xStep = -sintable[(nAngle + 512) & 2047] * nSpeed;
+        flow->yStep = sintable[nAngle & 2047] * nSpeed;
+    } else {
         short nPic;
         short nAngle;
-        var_18 = sprite[nSprite].sectnum;
-        nPic = sector[var_18].floorpicnum;
-        nAngle = sprite[nSprite].ang;
-        sFlowInfo[nFlow].field_14 = (tilesizx[nPic] << 14) - 1;
-        sFlowInfo[nFlow].field_18 = (tilesizy[nPic] << 14) - 1;
-        sFlowInfo[nFlow].field_C = -Cos(nAngle) * nSpeed;
-        sFlowInfo[nFlow].field_10 = Sin(nAngle) * nSpeed;
-    } else {
-        short nAngle = (b == 2) ? 512 : 1536;
-        short nPic;
-        var_18 = (short)nSprite;
-        nPic = wall[var_18].picnum;
-        sFlowInfo[nFlow].field_14 = (tilesizx[nPic] * wall[var_18].xrepeat) << 8;
-        sFlowInfo[nFlow].field_18 = (tilesizy[nPic] * wall[var_18].yrepeat) << 8;
-        sFlowInfo[nFlow].field_C = -Cos(nAngle) * nSpeed;
-        sFlowInfo[nFlow].field_10 = Sin(nAngle) * nSpeed;
+        if ((int)mode == 2)
+            nAngle = 512;
+        else
+            nAngle = 1536;
+        index = source;
+        nPic = wall[index].picnum;
+        flow->xLimit = (tilesizx[nPic] * wall[index].xrepeat) << 8;
+        flow->yLimit = (tilesizy[nPic] * wall[index].yrepeat) << 8;
+        flow->xStep = -sintable[(nAngle + 512) & 2047] * nSpeed;
+        flow->yStep = sintable[nAngle & 2047] * nSpeed;
     }
 
-    sFlowInfo[nFlow].field_8 = 0;
-    sFlowInfo[nFlow].field_4 = 0;
-    sFlowInfo[nFlow].field_0 = var_18;
-    sFlowInfo[nFlow].field_2 = (short)b;
+    flow->x = flow->y = 0;
+    flow->index = index;
+    flow->mode = mode;
 }
 
 void DoFlows(void) {
     int i;
-    for (i = 0; i < nFlowCount; i++) {
-        sFlowInfo[i].field_4 += sFlowInfo[i].field_C;
-        sFlowInfo[i].field_8 += sFlowInfo[i].field_10;
+    Flow *flow = sFlowInfo;
 
-        switch (sFlowInfo[i].field_2) {
-            case 0: {
-                short nSector = sFlowInfo[i].field_0;
-                sFlowInfo[i].field_4 &= sFlowInfo[i].field_14;
-                sFlowInfo[i].field_8 &= sFlowInfo[i].field_18;
-                sector[nSector].floorxpanning = (unsigned char)(sFlowInfo[i].field_4 >> 14);
-                sector[nSector].floorypanning = (unsigned char)(sFlowInfo[i].field_8 >> 14);
+    for (i = 0; i < nFlowCount; i++, flow++) {
+        flow->x += flow->xStep;
+        flow->y += flow->yStep;
+
+        switch (flow->mode) {
+            case 1: {
+                sector[flow->index].ceilingxpanning = (unsigned char)((int)flow->x >> 14);
+                sector[flow->index].ceilingypanning = (unsigned char)((int)flow->y >> 14);
+                flow->x &= flow->xLimit;
+                flow->y &= flow->yLimit;
                 break;
             }
-            case 1: {
-                short nSector = sFlowInfo[i].field_0;
-                sector[nSector].ceilingxpanning = (unsigned char)(sFlowInfo[i].field_4 >> 14);
-                sector[nSector].ceilingypanning = (unsigned char)(sFlowInfo[i].field_8 >> 14);
-                sFlowInfo[i].field_4 &= sFlowInfo[i].field_14;
-                sFlowInfo[i].field_8 &= sFlowInfo[i].field_18;
+            case 0: {
+                flow->x &= flow->xLimit;
+                flow->y &= flow->yLimit;
+                sector[flow->index].floorxpanning = (unsigned char)((int)flow->x >> 14);
+                sector[flow->index].floorypanning = (unsigned char)((int)flow->y >> 14);
                 break;
             }
             case 2: {
-                short nWall = sFlowInfo[i].field_0;
-                wall[nWall].xpanning = (unsigned char)(sFlowInfo[i].field_4 >> 14);
-                wall[nWall].ypanning = (unsigned char)(sFlowInfo[i].field_8 >> 14);
-                if (sFlowInfo[i].field_4 < 0) {
-                    sFlowInfo[i].field_4 += sFlowInfo[i].field_14;
+                wall[flow->index].xpanning = (unsigned char)((int)flow->x >> 14);
+                wall[flow->index].ypanning = (unsigned char)((int)flow->y >> 14);
+                if ((int)flow->x < 0) {
+                    flow->x += flow->xLimit;
                 }
-                if (sFlowInfo[i].field_8 < 0) {
-                    sFlowInfo[i].field_8 += sFlowInfo[i].field_18;
+                if ((int)flow->y < 0) {
+                    flow->y += flow->yLimit;
                 }
                 break;
             }
             case 3: {
-                short nWall = sFlowInfo[i].field_0;
-                wall[nWall].xpanning = (unsigned char)(sFlowInfo[i].field_4 >> 14);
-                wall[nWall].ypanning = (unsigned char)(sFlowInfo[i].field_8 >> 14);
-                if (sFlowInfo[i].field_4 >= sFlowInfo[i].field_14) {
-                    sFlowInfo[i].field_4 -= sFlowInfo[i].field_14;
+                wall[flow->index].xpanning = (unsigned char)((int)flow->x >> 14);
+                wall[flow->index].ypanning = (unsigned char)((int)flow->y >> 14);
+                if ((int)flow->x >= flow->xLimit) {
+                    flow->x -= flow->xLimit;
                 }
-                if (sFlowInfo[i].field_8 >= sFlowInfo[i].field_18) {
-                    sFlowInfo[i].field_8 -= sFlowInfo[i].field_18;
+                if ((int)flow->y >= flow->yLimit) {
+                    flow->y -= flow->yLimit;
                 }
                 break;
             }

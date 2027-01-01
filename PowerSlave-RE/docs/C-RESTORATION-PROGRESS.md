@@ -9,13 +9,13 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 157,985 | 164,928 | 157,053 |
-| ASM to reconstruct | 273,204 | 270,469 | 268,977 |
+| Restored C | 159,913 | 166,856 | 159,251 |
+| ASM to reconstruct | 271,276 | 268,541 | 266,779 |
 | ASM to keep | 15,694 | 15,740 | 15,694 |
 | WMAKE / WLINK | 137,385 | 138,412 | 137,628 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **64.175% remains in assembly**
+Across all 1,339,744 instruction bytes, **63.723% remains in assembly**
 including inline code. The retained assembly total includes 1,398 inline bytes in
 each PowerSlave release and 1,444 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
@@ -68,23 +68,23 @@ builds still use the assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) lists 152 units. It checks
-144 for each PowerSlave build and 151 for Exhumed. In all three releases,
+The [C verifier](../tools/c_restoration.py) lists 153 units. It checks
+145 for each PowerSlave build and 152 for Exhumed. In all three releases,
 98 match as whole CODE modules. The retail input modules, September network
-module and both PowerSlave `strtod` modules also match in full.
+and movie modules and both PowerSlave `strtod` modules also match in full.
 Exhumed additionally matches complete `prtf`, `efgfmt`, `gtctm`, `mktime`
 and eight more [floating-point units](#floating-point-runtime). That gives
-100 / 110 / 100 whole modules in US / EU / September order.
+100 / 110 / 101 whole modules in US / EU / September order.
 Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 160,347 | 445,051 | 157,985 |
-| Exhumed EU retail | 167,336 | 449,309 | 164,928 |
-| September 24 modified | 159,415 | 439,915 | 157,053 |
+| PowerSlave US retail | 162,293 | 445,051 | 159,913 |
+| Exhumed EU retail | 169,282 | 449,309 | 166,856 |
+| September 24 modified | 161,629 | 439,915 | 159,251 |
 
-The verifier counts the union of the matched spans. In each release
-964 bytes are tables or alignment. The [inline counts](#inline-assembly)
+The verifier counts the union of the matched spans. The retail spans include
+982 bytes of tables or alignment. September includes 980. The [inline counts](#inline-assembly)
 vary by release. The README excludes both from C credit and includes
 instructions outside the primary CODE object in its denominator. Recompute
 the intersections when registrations change. Keep compiler hashes and per-unit
@@ -1026,6 +1026,23 @@ brightness adjustment. The [lava diagnostic](../src/c/view.c) matches
 92 bytes per release. It starts with five slots when the screen has no
 sorted sprites and extends the scan for each lava tile it reports.
 
+## Movie stream
+
+[serve_sample and ReadFrame](../src/c/stream.c) match 835 instruction bytes
+and 34 absolute references in each retail release. September also matches
+`PlayMovie`, covering the entire module with 1,467 instruction bytes and
+47 references. All three checks include the four block dispatch entries.
+The 16-byte table and two retail alignment bytes receive no instruction credit.
+
+The frame reader updates the palette, fills the sound bank and applies
+image runs in column order. Retail uses static sample buffers and checks
+the sound card before requesting a free slot. September allocates the
+buffers and bank at runtime. The verifier checks the literal blocks,
+five scalar initializers and 26,500 / 26,500 / 44 bytes of BSS.
+
+The retail caller can pass an unset sample handle with sound disabled.
+The C caller initializes that handle and receives no credit in retail.
+
 ## Map cinematics
 
 Six [menu and cinema routines](../src/c/paul.c) match 269 instruction
@@ -1477,11 +1494,19 @@ is part of acceptance.
 
 ## Lighting
 
-Seven [lighting routines](../src/c/lighting.c) match 700 instruction bytes
-and 62 LE records in each release. They allocate flashes, initialize the
-pools, add glows and flickers, dispatch updates and control the local torch
-and screen flash. The flash undo routine and the per-frame effect loops
-remain outside the verified set.
+Ten [lighting routines](../src/c/lighting.c) match 1,793 instruction bytes
+and 122 LE records per retail release. September matches nine routines,
+1,431 bytes and 111 records. They allocate flashes, initialize the pools,
+add glows and flickers, dispatch updates and control the local torch and
+screen flash.
+
+`UndoFlashes` fades or releases each entry and repairs the list.
+`DoGlows` applies the current step before reversing it for the next
+period. Both match across all three releases. Retail also matches
+`DoFlows`, which updates floor, ceiling and wall panning. September has
+a different distance to the shared return in `UndoFlashes`. Its wall
+setup reads the tile through SI before replacing that index. The flow
+setup, flash creation and flicker loop remain outside the verified set.
 
 The [PCExhumed implementation](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/lighting.cpp)
 helped identify the pools. The DOS storage check covers 16 initialized
