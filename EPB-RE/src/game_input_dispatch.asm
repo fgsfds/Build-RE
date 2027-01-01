@@ -1,4 +1,4 @@
-; Input handling and dispatch.
+; Local input handling and command line help.
 bits 32
 org START_ADDRESS
 
@@ -484,7 +484,7 @@ loc_06c0:
     add eax, eax
     add edx, eax
     mov ax, word [LINK_ADDRESS_77]
-    db 0x05, 0x55, 0x00, 0x00, 0x00    ; add eax, 0x55
+    add eax, strict dword 0x55
     cwde
     call LINK_ADDRESS_8
 loc_0717:
@@ -602,8 +602,8 @@ loc_087d:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x54, 0x22, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x54, 0x22, 0x00    ; alignment, lea edx, [edx]
     push edx
     mov edx, dword [eax]
     push edx

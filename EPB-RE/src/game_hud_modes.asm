@@ -1,9 +1,18 @@
-; HUD drawing and display mode handling.
+; In-game command entry and dispatch. PART 0 preserves the original
+; fragment. PART 1 includes its command table and ends at the return.
+; PART 2 is the trailing alignment.
+%ifndef PART
+%define PART 0
+%endif
 bits 32
 org START_ADDRESS
+%if PART = 1
+%include "game_command_table.asm"
+%endif
+%if PART = 0 || PART = 1
 
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xd2    ; mov edx, edx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8b, 0xd2    ; alignment, mov edx, edx
     push ebx
     push ecx
     push edx
@@ -37,9 +46,9 @@ loc_0053:
     and eax, 0xff
     call TOLOWER
     mov word [esp], ax
-    db 0x66, 0x3d, 0x61, 0x00    ; cmp ax, 0x61
+    cmp ax, strict word 0x61
     jl short loc_0087
-    db 0x66, 0x3d, 0x7a, 0x00    ; cmp ax, 0x7a
+    cmp ax, strict word 0x7a
     jle short loc_00bc
 loc_0087:
     mov esi, dword [esp]
@@ -323,7 +332,7 @@ loc_0232:
     mov word [eax + LINK_ADDRESS_3], cx
     xor eax, eax
     mov al, byte [LINK_ADDRESS_29]
-    db 0x05, 0x70, 0x00, 0x00, 0x00    ; add eax, 0x70
+    add eax, strict dword 0x70
     cwde
     call LINK_ADDRESS_17
     add esp, 4
@@ -592,7 +601,7 @@ loc_06c5:
     add edx, ebx
     dec eax
     dec edx
-    db 0x66, 0x3d, 0x04, 0x00    ; cmp ax, 4
+    cmp ax, strict word 4
     jle short loc_0830
     movsx edx, word [MYCONNECTINDEX]
     mov eax, edx
@@ -1271,6 +1280,9 @@ loc_10c1:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    nop
+%endif
+%if PART = 0 || PART = 2
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment, lea edx, [edx]
+    db 0x90    ; alignment, nop
+%endif

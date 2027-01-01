@@ -112,7 +112,7 @@ For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu spawn render renderu gamedef tokens parser condefs condefsu conparse execute teammenu savegame tagnum tagnumu probe menutext menutxtu player playeru overlays overlayu precache premap premapu prelevel prelevu entry entryu gameloop gloopu netrecv nettick chat checkfta sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndplay sndpan pickup pickupu sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu spawn render renderu gamedef tokens parser condefs condefsu conparse execute teammenu savegame tagnum tagnumu probe menutext menutxtu player playeru overlays overlayu precache premap premapu prelevel prelevu entry entryu gameloop gloopu netrecv nettick chat checkfta cheats cheatsu keys hudindic hudindu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndplay sndpan pickup pickupu sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_weapons.py --dependencies work/analysis-deps --build work/actprobe
@@ -141,6 +141,7 @@ python -B tools/check_newgame.py --dependencies work/analysis-deps --build work/
 python -B tools/check_entry.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_gameloop.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_netplay.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_controls.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_sector.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_operate.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_hits.py --dependencies work/analysis-deps --build work/actprobe
@@ -494,6 +495,20 @@ calls including all 36 timer calls in the pinned Build engine object,
 spans. The four object sections contain 9,285 C bytes, 528 retained
 assembly bytes and 11 bytes of internal alignment per release.
 
+The [control check](../tools/check_controls.py) runs 108 calls per
+release. It supplies synthetic command strings to exercise all 26
+dispatch slots, including reserved entries. It checks multiplayer
+guards, level selection, weapon slots, map and brightness controls,
+help output order and the compact and full status displays. The
+fixtures intercept display, file, network and audio services.
+No direct game call to `coolgaugetext` was identified, so the CPU
+check invokes the status routine directly. The [boundary test](../tools/tests/test_controls.py)
+checks nine incoming calls, 154 calls within the three objects, all
+five dispatch tables and 696 ordered loader records. The objects have
+12,451 C bytes, including the 1,714 previously restored indicator
+bytes, plus 124 retained assembly and 264 table and alignment bytes
+per release.
+
 The [sector check](../tools/check_sector.py) exercises 1,128 calls per
 release, including every low-byte operator tag with and without high
 flags. It links sector, premap and combat together. Each object has its
@@ -582,7 +597,7 @@ The test supplies two different values. The
 spans and checks the six LE callback references.
 
 For HUD or display changes, probe
-`drawtile hudtiles hudammo hudammou hudindic display quotes netsync session clouds keyboard strfmt ltoa rtstrlen strcpy crtupper` together and run
+`drawtile hudtiles hudammo hudammou hudindic hudindu display quotes netsync session clouds keyboard strfmt ltoa rtstrlen strcpy crtupper` together and run
 `python -B tools/check_hud.py --dependencies work/analysis-deps`.
 It checks the sprite arguments, palette lookup, scaling, inventory
 and weapon counters with the compiled formatting adapter. The layout

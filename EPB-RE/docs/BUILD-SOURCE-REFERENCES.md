@@ -596,6 +596,21 @@ release independently.
   528 retained bytes. The assembly controls spell out the REP prefixes
   and classify all timer and packet alignment, reducing the measured
   instruction total by 23 bytes per release.
+- [keys.c](../src/game/keys.c), [cheats.c](../src/game/cheats.c) and
+  the status bar in [hudindic.c](../src/game/hudindic.c) adapt four
+  functions from Enhanced Duke's GPL-2.0-or-later `GAME.C` (SHA-256
+  `0f0bc4a665173c784d3bca8ed8bde5f6c119868a47febcd63aaccaec35c1c9b1`).
+  EPB cycles a label through 44 names while passing a fixed argument to
+  `playmusic`. Inventory and weapon drawing now share the packed
+  [player](../src/game/player.h) record. The update moves the first
+  grant from slot 6 to 9, the alternate count from 16 to 19 and the
+  remote weapon and bomb counters from 15 and 10 to 18 and 13.
+  The status bar follows the three indicators in one Watcom object.
+  This places the four inventory tables and eight alignment bytes
+  immediately before `coolgaugetext`. Its panel clipping uses Build's
+  [scale](../src/game/actscale.h) at 31 sites, including a shared
+  final edge calculation. The assembly controls now distinguish 47
+  more alignment bytes from instructions per image.
 - [sector.c](../src/game/sector.c) adapts 31 routines from the GPL
   release of Enhanced Duke's `SECTOR.C` (SHA-256
   `21deb87be73eb07ce55cf510483aca946e4eca7fc5642a54708c5dc080f71f39`).

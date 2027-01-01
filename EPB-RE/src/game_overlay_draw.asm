@@ -1,9 +1,15 @@
 ; Player overlay and display selection.
 bits 32
+%ifndef GAUGE_PART
+%define GAUGE_PART 0
+%endif
+%if GAUGE_PART != 1
 org START_ADDRESS
+%endif
+%if GAUGE_PART != 2
 
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xd2    ; mov edx, edx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8b, 0xd2    ; alignment, mov edx, edx
     push ebx
     push ecx
     push edx
@@ -1218,5 +1224,8 @@ loc_1027:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xd2    ; mov edx, edx
+%endif
+%if GAUGE_PART != 1
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8b, 0xd2    ; alignment, mov edx, edx
+%endif

@@ -14210,6 +14210,1239 @@
     }
   },
   {
+    "name": "cheats",
+    "source": "game/cheats",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_hud_modes",
+        "address": 127680,
+        "section": 1,
+        "bindings": {
+          "KB_KeyWaiting_": [
+            1,
+            585436
+          ],
+          "KB_Getch_": [
+            1,
+            585456
+          ],
+          "tolower_": [
+            1,
+            600629
+          ],
+          "addammo_": [
+            1,
+            95696
+          ],
+          "KB_FlushKeyboardQueue_": [
+            1,
+            585596
+          ],
+          "FTA_": [
+            1,
+            24208
+          ],
+          "sendpacket_": [
+            1,
+            440302
+          ],
+          "operatesectors_": [
+            1,
+            278736
+          ],
+          "operateforcefields_": [
+            1,
+            283616
+          ],
+          "@segment:_TEXT": [
+            1,
+            62144
+          ],
+          "_myconnectindex": [
+            3,
+            2494998
+          ],
+          "_ps": [
+            3,
+            741120
+          ],
+          "_cheatbuflen": [
+            3,
+            141122
+          ],
+          "_cheatbuf": [
+            3,
+            141112
+          ],
+          "_cheatquotes": [
+            3,
+            32740
+          ],
+          "_max_ammo": [
+            3,
+            946168
+          ],
+          "_max_player_health": [
+            3,
+            946720
+          ],
+          "_debug_on": [
+            3,
+            32688
+          ],
+          "_clipping": [
+            3,
+            953731
+          ],
+          "_KB_KeyDown": [
+            3,
+            2892672
+          ],
+          "_god": [
+            3,
+            953724
+          ],
+          "_status_changed": [
+            3,
+            956463
+          ],
+          "_text_changed": [
+            3,
+            956461
+          ],
+          "_sprite": [
+            3,
+            1837988
+          ],
+          "_hittype": [
+            3,
+            322008
+          ],
+          "_volume_number": [
+            3,
+            956395
+          ],
+          "_m_volume_number": [
+            3,
+            956379
+          ],
+          "_level_number": [
+            3,
+            956391
+          ],
+          "_m_level_number": [
+            3,
+            956375
+          ],
+          "_player_skill": [
+            3,
+            956387
+          ],
+          "_m_player_skill": [
+            3,
+            956371
+          ],
+          "_numplayers": [
+            3,
+            2494996
+          ],
+          "_connecthead": [
+            3,
+            2494992
+          ],
+          "_score_text": [
+            3,
+            770208
+          ],
+          "_m_monsters_off": [
+            3,
+            956355
+          ],
+          "_m_respawn_monsters": [
+            3,
+            956343
+          ],
+          "_m_respawn_items": [
+            3,
+            956339
+          ],
+          "_m_respawn_inventory": [
+            3,
+            956347
+          ],
+          "_m_coop": [
+            3,
+            955203
+          ],
+          "_m_marker": [
+            3,
+            956399
+          ],
+          "_m_ffire": [
+            3,
+            956363
+          ],
+          "_connectpoint2": [
+            3,
+            2494728
+          ],
+          "_coords_enabled": [
+            3,
+            955195
+          ],
+          "_cameradist": [
+            3,
+            32332
+          ],
+          "_totalclock": [
+            3,
+            2380972
+          ],
+          "_cameraclock": [
+            3,
+            32336
+          ],
+          "_numsectors": [
+            3,
+            2385154
+          ],
+          "_sector": [
+            3,
+            2327972
+          ],
+          "_cashman": [
+            3,
+            953726
+          ],
+          "_showallmap": [
+            3,
+            953728
+          ],
+          "_show2dsector": [
+            3,
+            1709988
+          ],
+          "_show2dwall": [
+            3,
+            1734692
+          ],
+          "_tickrate": [
+            3,
+            955199
+          ],
+          "_actor_tog": [
+            3,
+            32689
+          ],
+          "_screenpeek": [
+            3,
+            953542
+          ],
+          "_eog": [
+            3,
+            953727
+          ],
+          "_recstat": [
+            3,
+            956327
+          ],
+          "cheats_": [
+            1,
+            62256
+          ]
+        },
+        "instruction_ranges": [
+          [
+            112,
+            4291
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "name": "cheatsu",
+    "source": "game/cheats",
+    "flags": "/4r /s /ot /or /bt=dos /dGAME_UPDATE",
+    "targets": {
+      "update": {
+        "source": "game_hud_modes",
+        "address": 128560,
+        "section": 1,
+        "bindings": {
+          "KB_KeyWaiting_": [
+            1,
+            574364
+          ],
+          "KB_Getch_": [
+            1,
+            574384
+          ],
+          "tolower_": [
+            1,
+            589721
+          ],
+          "addammo_": [
+            1,
+            96640
+          ],
+          "KB_FlushKeyboardQueue_": [
+            1,
+            574524
+          ],
+          "FTA_": [
+            1,
+            24144
+          ],
+          "sendpacket_": [
+            1,
+            429230
+          ],
+          "operatesectors_": [
+            1,
+            267392
+          ],
+          "operateforcefields_": [
+            1,
+            272272
+          ],
+          "@segment:_TEXT": [
+            1,
+            63024
+          ],
+          "_myconnectindex": [
+            3,
+            3090726
+          ],
+          "_ps": [
+            3,
+            988960
+          ],
+          "_cheatbuflen": [
+            3,
+            190914
+          ],
+          "_cheatbuf": [
+            3,
+            190904
+          ],
+          "_cheatquotes": [
+            3,
+            32792
+          ],
+          "_max_ammo": [
+            3,
+            1194496
+          ],
+          "_max_player_health": [
+            3,
+            1194564
+          ],
+          "_debug_on": [
+            3,
+            32728
+          ],
+          "_clipping": [
+            3,
+            1202051
+          ],
+          "_KB_KeyDown": [
+            3,
+            3488400
+          ],
+          "_god": [
+            3,
+            1202044
+          ],
+          "_status_changed": [
+            3,
+            1204783
+          ],
+          "_text_changed": [
+            3,
+            1204781
+          ],
+          "_sprite": [
+            3,
+            2433716
+          ],
+          "_hittype": [
+            3,
+            569528
+          ],
+          "_volume_number": [
+            3,
+            1204715
+          ],
+          "_m_volume_number": [
+            3,
+            1204699
+          ],
+          "_level_number": [
+            3,
+            1204711
+          ],
+          "_m_level_number": [
+            3,
+            1204695
+          ],
+          "_player_skill": [
+            3,
+            1204707
+          ],
+          "_m_player_skill": [
+            3,
+            1204691
+          ],
+          "_numplayers": [
+            3,
+            3090724
+          ],
+          "_connecthead": [
+            3,
+            3090720
+          ],
+          "_score_text": [
+            3,
+            1018048
+          ],
+          "_m_monsters_off": [
+            3,
+            1204675
+          ],
+          "_m_respawn_monsters": [
+            3,
+            1204663
+          ],
+          "_m_respawn_items": [
+            3,
+            1204659
+          ],
+          "_m_respawn_inventory": [
+            3,
+            1204667
+          ],
+          "_m_coop": [
+            3,
+            1203523
+          ],
+          "_m_marker": [
+            3,
+            1204719
+          ],
+          "_m_ffire": [
+            3,
+            1204683
+          ],
+          "_connectpoint2": [
+            3,
+            3090456
+          ],
+          "_coords_enabled": [
+            3,
+            1203515
+          ],
+          "_cameradist": [
+            3,
+            32372
+          ],
+          "_totalclock": [
+            3,
+            2976700
+          ],
+          "_cameraclock": [
+            3,
+            32376
+          ],
+          "_numsectors": [
+            3,
+            2980882
+          ],
+          "_sector": [
+            3,
+            2923700
+          ],
+          "_cashman": [
+            3,
+            1202046
+          ],
+          "_showallmap": [
+            3,
+            1202048
+          ],
+          "_show2dsector": [
+            3,
+            2305716
+          ],
+          "_show2dwall": [
+            3,
+            2330420
+          ],
+          "_tickrate": [
+            3,
+            1203519
+          ],
+          "_actor_tog": [
+            3,
+            32729
+          ],
+          "_screenpeek": [
+            3,
+            1201862
+          ],
+          "_eog": [
+            3,
+            1202047
+          ],
+          "_recstat": [
+            3,
+            1204647
+          ],
+          "cheats_": [
+            1,
+            63136
+          ]
+        },
+        "instruction_ranges": [
+          [
+            112,
+            4291
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "name": "keys",
+    "source": "game/keys",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_input_dispatch",
+        "address": 132096,
+        "section": 1,
+        "bindings": {
+          "CONTROL_GetInput_": [
+            1,
+            592916
+          ],
+          "screencapture_": [
+            1,
+            348386
+          ],
+          "FTA_": [
+            1,
+            24208
+          ],
+          "CONTROL_ClearButton_": [
+            1,
+            592824
+          ],
+          "strcpy_": [
+            1,
+            599909
+          ],
+          "strcat_": [
+            1,
+            600476
+          ],
+          "playmusic_": [
+            1,
+            303776
+          ],
+          "adduserquote_": [
+            1,
+            1952
+          ],
+          "wrap_strlen_": [
+            1,
+            600048
+          ],
+          "sendpacket_": [
+            1,
+            440302
+          ],
+          "RTS_NumSounds_": [
+            1,
+            308384
+          ],
+          "RTS_GetSound_": [
+            1,
+            308640
+          ],
+          "FX_PlayVOC3D_": [
+            1,
+            543068
+          ],
+          "FX_PlayWAV3D_": [
+            1,
+            543116
+          ],
+          "KB_FlushKeyboardQueue_": [
+            1,
+            585596
+          ],
+          "cmenu_": [
+            1,
+            193216
+          ],
+          "FX_StopAllSounds_": [
+            1,
+            543380
+          ],
+          "clearsoundlocks_": [
+            1,
+            307840
+          ],
+          "vscrn_": [
+            1,
+            264752
+          ],
+          "setbrightness_": [
+            1,
+            409370
+          ],
+          "printf_": [
+            1,
+            599940
+          ],
+          "puts_": [
+            1,
+            600643
+          ],
+          "_recstat": [
+            3,
+            956327
+          ],
+          "_KB_KeyDown": [
+            3,
+            2892672
+          ],
+          "_capture_template": [
+            3,
+            864
+          ],
+          "_myconnectindex": [
+            3,
+            2494998
+          ],
+          "_ps": [
+            3,
+            741120
+          ],
+          "_control_buttons": [
+            3,
+            2894420
+          ],
+          "_coop": [
+            3,
+            955207
+          ],
+          "_screenpeek": [
+            3,
+            953542
+          ],
+          "_connectpoint2": [
+            3,
+            2494728
+          ],
+          "_connecthead": [
+            3,
+            2494992
+          ],
+          "_restorepalette": [
+            3,
+            141127
+          ],
+          "_multimode": [
+            3,
+            956383
+          ],
+          "_showweapons": [
+            3,
+            955122
+          ],
+          "_crosshair": [
+            3,
+            955219
+          ],
+          "_music_select": [
+            3,
+            956472
+          ],
+          "_playing_label": [
+            3,
+            880
+          ],
+          "_score_text": [
+            3,
+            770208
+          ],
+          "_music_fn": [
+            3,
+            939220
+          ],
+          "_selected_track": [
+            3,
+            892
+          ],
+          "_fta_quotes": [
+            3,
+            757344
+          ],
+          "_ridecule": [
+            3,
+            954244
+          ],
+          "_status_changed": [
+            3,
+            956463
+          ],
+          "_text_changed": [
+            3,
+            956461
+          ],
+          "_lockout": [
+            3,
+            955215
+          ],
+          "_SoundToggle": [
+            3,
+            1209256
+          ],
+          "_rtsplaying": [
+            3,
+            956468
+          ],
+          "_VoiceToggle": [
+            3,
+            1209260
+          ],
+          "_rtsptr": [
+            3,
+            140628
+          ],
+          "_typebuf": [
+            3,
+            956411
+          ],
+          "_inputloc": [
+            3,
+            32708
+          ],
+          "_ototalclock": [
+            3,
+            939180
+          ],
+          "_ready2send": [
+            3,
+            956474
+          ],
+          "_totalclock": [
+            3,
+            2380972
+          ],
+          "_overhead_on": [
+            3,
+            955120
+          ],
+          "_last_overhead": [
+            3,
+            955121
+          ],
+          "_scrollmode": [
+            3,
+            953730
+          ],
+          "_auto_run": [
+            3,
+            955191
+          ],
+          "_brightness": [
+            3,
+            956335
+          ],
+          "_option_usage": [
+            3,
+            904
+          ],
+          "_option_help": [
+            3,
+            940
+          ],
+          "_option_level": [
+            3,
+            976
+          ],
+          "_option_volume": [
+            3,
+            1004
+          ],
+          "_option_skill": [
+            3,
+            1032
+          ],
+          "_option_record": [
+            3,
+            1060
+          ],
+          "_option_demo": [
+            3,
+            1088
+          ],
+          "_option_monsters": [
+            3,
+            1128
+          ],
+          "_option_sound": [
+            3,
+            1156
+          ],
+          "_option_music": [
+            3,
+            1180
+          ],
+          "_option_respawn": [
+            3,
+            1204
+          ],
+          "_option_mode": [
+            3,
+            1276
+          ],
+          "_option_players": [
+            3,
+            1356
+          ],
+          "_option_ai": [
+            3,
+            1404
+          ],
+          "_option_network": [
+            3,
+            1460
+          ],
+          "_option_interval": [
+            3,
+            1528
+          ],
+          "_option_group": [
+            3,
+            1592
+          ],
+          "_option_script": [
+            3,
+            1664
+          ],
+          "_option_order": [
+            3,
+            1712
+          ],
+          "_option_slot": [
+            3,
+            1780
+          ],
+          "_option_memory": [
+            3,
+            1828
+          ],
+          "_option_map": [
+            3,
+            1864
+          ],
+          "_option_name": [
+            3,
+            1896
+          ],
+          "_option_net": [
+            3,
+            1924
+          ],
+          "nonsharedkeys_": [
+            1,
+            66560
+          ],
+          "comlinehelp_": [
+            1,
+            68752
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            2182
+          ],
+          [
+            2192,
+            252
+          ]
+        ]
+      },
+      "update": {
+        "source": "game_input_dispatch",
+        "address": 132976,
+        "section": 1,
+        "bindings": {
+          "CONTROL_GetInput_": [
+            1,
+            581844
+          ],
+          "screencapture_": [
+            1,
+            337314
+          ],
+          "FTA_": [
+            1,
+            24144
+          ],
+          "CONTROL_ClearButton_": [
+            1,
+            581752
+          ],
+          "strcpy_": [
+            1,
+            588837
+          ],
+          "strcat_": [
+            1,
+            589404
+          ],
+          "playmusic_": [
+            1,
+            292704
+          ],
+          "adduserquote_": [
+            1,
+            1952
+          ],
+          "wrap_strlen_": [
+            1,
+            588976
+          ],
+          "sendpacket_": [
+            1,
+            429230
+          ],
+          "RTS_NumSounds_": [
+            1,
+            297312
+          ],
+          "RTS_GetSound_": [
+            1,
+            297568
+          ],
+          "FX_PlayVOC3D_": [
+            1,
+            531996
+          ],
+          "FX_PlayWAV3D_": [
+            1,
+            532044
+          ],
+          "KB_FlushKeyboardQueue_": [
+            1,
+            574524
+          ],
+          "cmenu_": [
+            1,
+            181744
+          ],
+          "FX_StopAllSounds_": [
+            1,
+            532308
+          ],
+          "clearsoundlocks_": [
+            1,
+            296768
+          ],
+          "vscrn_": [
+            1,
+            253328
+          ],
+          "setbrightness_": [
+            1,
+            398298
+          ],
+          "printf_": [
+            1,
+            588868
+          ],
+          "puts_": [
+            1,
+            589735
+          ],
+          "_recstat": [
+            3,
+            1204647
+          ],
+          "_KB_KeyDown": [
+            3,
+            3488400
+          ],
+          "_capture_template": [
+            3,
+            860
+          ],
+          "_myconnectindex": [
+            3,
+            3090726
+          ],
+          "_ps": [
+            3,
+            988960
+          ],
+          "_control_buttons": [
+            3,
+            3490148
+          ],
+          "_coop": [
+            3,
+            1203527
+          ],
+          "_screenpeek": [
+            3,
+            1201862
+          ],
+          "_connectpoint2": [
+            3,
+            3090456
+          ],
+          "_connecthead": [
+            3,
+            3090720
+          ],
+          "_restorepalette": [
+            3,
+            190919
+          ],
+          "_multimode": [
+            3,
+            1204703
+          ],
+          "_showweapons": [
+            3,
+            1203442
+          ],
+          "_crosshair": [
+            3,
+            1203539
+          ],
+          "_music_select": [
+            3,
+            1204792
+          ],
+          "_playing_label": [
+            3,
+            876
+          ],
+          "_score_text": [
+            3,
+            1018048
+          ],
+          "_music_fn": [
+            3,
+            1187540
+          ],
+          "_selected_track": [
+            3,
+            888
+          ],
+          "_fta_quotes": [
+            3,
+            1005184
+          ],
+          "_ridecule": [
+            3,
+            1202564
+          ],
+          "_status_changed": [
+            3,
+            1204783
+          ],
+          "_text_changed": [
+            3,
+            1204781
+          ],
+          "_lockout": [
+            3,
+            1203535
+          ],
+          "_SoundToggle": [
+            3,
+            1804984
+          ],
+          "_rtsplaying": [
+            3,
+            1204788
+          ],
+          "_VoiceToggle": [
+            3,
+            1804988
+          ],
+          "_rtsptr": [
+            3,
+            190420
+          ],
+          "_typebuf": [
+            3,
+            1204731
+          ],
+          "_inputloc": [
+            3,
+            32748
+          ],
+          "_ototalclock": [
+            3,
+            1187500
+          ],
+          "_ready2send": [
+            3,
+            1204794
+          ],
+          "_totalclock": [
+            3,
+            2976700
+          ],
+          "_overhead_on": [
+            3,
+            1203440
+          ],
+          "_last_overhead": [
+            3,
+            1203441
+          ],
+          "_scrollmode": [
+            3,
+            1202050
+          ],
+          "_auto_run": [
+            3,
+            1203511
+          ],
+          "_brightness": [
+            3,
+            1204655
+          ],
+          "_option_usage": [
+            3,
+            900
+          ],
+          "_option_help": [
+            3,
+            936
+          ],
+          "_option_level": [
+            3,
+            972
+          ],
+          "_option_volume": [
+            3,
+            1000
+          ],
+          "_option_skill": [
+            3,
+            1028
+          ],
+          "_option_record": [
+            3,
+            1056
+          ],
+          "_option_demo": [
+            3,
+            1084
+          ],
+          "_option_monsters": [
+            3,
+            1124
+          ],
+          "_option_sound": [
+            3,
+            1152
+          ],
+          "_option_music": [
+            3,
+            1176
+          ],
+          "_option_respawn": [
+            3,
+            1200
+          ],
+          "_option_mode": [
+            3,
+            1272
+          ],
+          "_option_players": [
+            3,
+            1352
+          ],
+          "_option_ai": [
+            3,
+            1400
+          ],
+          "_option_network": [
+            3,
+            1456
+          ],
+          "_option_interval": [
+            3,
+            1524
+          ],
+          "_option_group": [
+            3,
+            1588
+          ],
+          "_option_script": [
+            3,
+            1660
+          ],
+          "_option_order": [
+            3,
+            1708
+          ],
+          "_option_slot": [
+            3,
+            1776
+          ],
+          "_option_memory": [
+            3,
+            1824
+          ],
+          "_option_map": [
+            3,
+            1860
+          ],
+          "_option_name": [
+            3,
+            1892
+          ],
+          "_option_net": [
+            3,
+            1920
+          ],
+          "nonsharedkeys_": [
+            1,
+            67440
+          ],
+          "comlinehelp_": [
+            1,
+            69632
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            2182
+          ],
+          [
+            2192,
+            252
+          ]
+        ]
+      }
+    }
+  },
+  {
     "source": "game/gameloop",
     "name": "gameloop",
     "flags": "/4r /s /ot /or /bt=dos",
@@ -48973,9 +50206,10 @@
         ],
         "inline_assembly": {
           "sources": {
-            "src/game/hudammo.c": "21d87151dcabda5968acef2877167ace2c1357bc8d69d8009d93e6408cc723db",
+            "src/game/actscale.h": "8df74d8cfe5fa6ce41d56111e7744787151f3b3267d90e5cb39968ad0b1a89c6",
             "src/game/hudabi.h": "c81fd4aa91a17e0826326268acec93511f4b00b3a13386a3afac8394e15bc16d",
-            "src/game/actscale.h": "8df74d8cfe5fa6ce41d56111e7744787151f3b3267d90e5cb39968ad0b1a89c6"
+            "src/game/hudammo.c": "d48257f3352f644bb4d3b7bb710e56fccf2609d3b9015067bbca2eac43ee17eb",
+            "src/game/player.h": "89d0d441fdedd1d7575232ff7ba460e0bdeb438786f270f88f51eb0b54874b33"
           },
           "declarations": {
             "src/game/actscale.h:scale": "2eba032cd6d0f51bff7c6eb2d7e73d0738bb9c8e1536d78df1c16da5e5755cb9"
@@ -49210,9 +50444,10 @@
         ],
         "inline_assembly": {
           "sources": {
-            "src/game/hudammo.c": "21d87151dcabda5968acef2877167ace2c1357bc8d69d8009d93e6408cc723db",
+            "src/game/actscale.h": "8df74d8cfe5fa6ce41d56111e7744787151f3b3267d90e5cb39968ad0b1a89c6",
             "src/game/hudabi.h": "c81fd4aa91a17e0826326268acec93511f4b00b3a13386a3afac8394e15bc16d",
-            "src/game/actscale.h": "8df74d8cfe5fa6ce41d56111e7744787151f3b3267d90e5cb39968ad0b1a89c6"
+            "src/game/hudammo.c": "d48257f3352f644bb4d3b7bb710e56fccf2609d3b9015067bbca2eac43ee17eb",
+            "src/game/player.h": "89d0d441fdedd1d7575232ff7ba460e0bdeb438786f270f88f51eb0b54874b33"
           },
           "declarations": {
             "src/game/actscale.h:scale": "2eba032cd6d0f51bff7c6eb2d7e73d0738bb9c8e1536d78df1c16da5e5755cb9"
@@ -49394,9 +50629,69 @@
         "address": 82368,
         "section": 1,
         "bindings": {
-          "_window_x1": [
+          "ltoa_": [
+            1,
+            599882
+          ],
+          "wrap_strlen_": [
+            1,
+            600048
+          ],
+          "rotatesprite_": [
+            1,
+            399006
+          ],
+          "mini_text_": [
+            1,
+            1472
+          ],
+          "sprintf_": [
+            1,
+            599993
+          ],
+          "draw_inventory_": [
+            1,
+            17072
+          ],
+          "draw_frag_bar_": [
+            1,
+            18048
+          ],
+          "draw_digital_number_": [
+            1,
+            16832
+          ],
+          "draw_inventory_count_": [
+            1,
+            12656
+          ],
+          "draw_weapon_amounts_": [
+            1,
+            14832
+          ],
+          "_tile_width": [
             3,
-            2376140
+            1735716
+          ],
+          "_ydim": [
+            3,
+            2380980
+          ],
+          "_xdim": [
+            3,
+            2380984
+          ],
+          "_screen_size": [
+            3,
+            955211
+          ],
+          "_multimode": [
+            3,
+            956383
+          ],
+          "_window_y2": [
+            3,
+            2376124
           ],
           "_window_x2": [
             3,
@@ -49406,53 +50701,21 @@
             3,
             2376128
           ],
-          "_window_y2": [
+          "_window_x1": [
             3,
-            2376124
+            2376140
           ],
-          "_xdim": [
+          "_connecthead": [
             3,
-            2380984
+            2494992
           ],
-          "_ydim": [
+          "_connectpoint2": [
             3,
-            2380980
-          ],
-          "rotatesprite_": [
-            1,
-            399006
+            2494728
           ],
           "_player_sectors": [
             3,
             741790
-          ],
-          "sprintf_": [
-            1,
-            599993
-          ],
-          "ltoa_": [
-            1,
-            599882
-          ],
-          "wrap_strlen_": [
-            1,
-            600048
-          ],
-          "mini_text_": [
-            1,
-            1472
-          ],
-          "_tile_width": [
-            3,
-            1735716
-          ],
-          "_screen_size": [
-            3,
-            955211
-          ],
-          "_multimode": [
-            3,
-            956383
           ],
           "_sprite_palettes": [
             3,
@@ -49470,13 +50733,57 @@
             3,
             770208
           ],
-          "_connecthead": [
-            3,
-            2494992
+          "@segment:_TEXT": [
+            1,
+            16832
           ],
-          "_connectpoint2": [
+          "_ps": [
             3,
-            2494728
+            741120
+          ],
+          "_current_menu": [
+            3,
+            939176
+          ],
+          "_coop": [
+            3,
+            955207
+          ],
+          "_status_changed": [
+            3,
+            956463
+          ],
+          "_sbar": [
+            3,
+            934700
+          ],
+          "_myconnectindex": [
+            3,
+            2494998
+          ],
+          "_sprite": [
+            3,
+            1837988
+          ],
+          "_percent": [
+            3,
+            444
+          ],
+          "_item_on": [
+            3,
+            448
+          ],
+          "_item_off": [
+            3,
+            452
+          ],
+          "_automatic": [
+            3,
+            456
+          ],
+          "coolgaugetext_": [
+            1,
+            18688
           ]
         },
         "instruction_ranges": [
@@ -49491,17 +50798,259 @@
           [
             1216,
             518
+          ],
+          [
+            1856,
+            4136
           ]
-        ]
-      },
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/game/actscale.h": "8df74d8cfe5fa6ce41d56111e7744787151f3b3267d90e5cb39968ad0b1a89c6",
+            "src/game/hudabi.h": "c81fd4aa91a17e0826326268acec93511f4b00b3a13386a3afac8394e15bc16d",
+            "src/game/hudindic.c": "5666d2c1cafbff502f22653d1bd849e50bb6d54d4f79cd0f7c9bab91f0d6fd62",
+            "src/game/player.h": "89d0d441fdedd1d7575232ff7ba460e0bdeb438786f270f88f51eb0b54874b33",
+            "src/game/tileabi.h": "8bf4626ed5f3daec0969a824c70b2f9a4e85cae93b6e5d861daee88380f89490",
+            "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23"
+          },
+          "declarations": {
+            "src/game/actscale.h:scale": "2eba032cd6d0f51bff7c6eb2d7e73d0738bb9c8e1536d78df1c16da5e5755cb9"
+          },
+          "code_sha256": "12402622243872bf7ecc051614a1e6f347c506dad9fe3b5c5bb93fbccd891a12",
+          "ranges": [
+            {
+              "offset": 3831,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 3850,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 3869,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 3887,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4055,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4077,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4099,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4120,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4242,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4264,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4286,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4307,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4596,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4618,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4640,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4661,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4819,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4841,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4863,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4884,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4986,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 5008,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 5030,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 5051,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 5201,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 5223,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 5245,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 5284,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 5306,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 5328,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 5349,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "hudindu",
+    "source": "game/hudindic",
+    "flags": "/4r /s /ot /or /bt=dos /dGAME_UPDATE",
+    "targets": {
       "update": {
         "source": "game_hud_indicators",
         "address": 82304,
         "section": 1,
         "bindings": {
-          "_window_x1": [
+          "ltoa_": [
+            1,
+            588810
+          ],
+          "wrap_strlen_": [
+            1,
+            588976
+          ],
+          "rotatesprite_": [
+            1,
+            387934
+          ],
+          "mini_text_": [
+            1,
+            1472
+          ],
+          "sprintf_": [
+            1,
+            588921
+          ],
+          "draw_inventory_": [
+            1,
+            17008
+          ],
+          "draw_frag_bar_": [
+            1,
+            17984
+          ],
+          "draw_digital_number_": [
+            1,
+            16768
+          ],
+          "draw_inventory_count_": [
+            1,
+            12624
+          ],
+          "draw_weapon_amounts_": [
+            1,
+            14800
+          ],
+          "_tile_width": [
             3,
-            2971868
+            2331444
+          ],
+          "_ydim": [
+            3,
+            2976708
+          ],
+          "_xdim": [
+            3,
+            2976712
+          ],
+          "_screen_size": [
+            3,
+            1203531
+          ],
+          "_multimode": [
+            3,
+            1204703
+          ],
+          "_window_y2": [
+            3,
+            2971852
           ],
           "_window_x2": [
             3,
@@ -49511,53 +51060,21 @@
             3,
             2971856
           ],
-          "_window_y2": [
+          "_window_x1": [
             3,
-            2971852
+            2971868
           ],
-          "_xdim": [
+          "_connecthead": [
             3,
-            2976712
+            3090720
           ],
-          "_ydim": [
+          "_connectpoint2": [
             3,
-            2976708
-          ],
-          "rotatesprite_": [
-            1,
-            387934
+            3090456
           ],
           "_player_sectors": [
             3,
             989630
-          ],
-          "sprintf_": [
-            1,
-            588921
-          ],
-          "ltoa_": [
-            1,
-            588810
-          ],
-          "wrap_strlen_": [
-            1,
-            588976
-          ],
-          "mini_text_": [
-            1,
-            1472
-          ],
-          "_tile_width": [
-            3,
-            2331444
-          ],
-          "_screen_size": [
-            3,
-            1203531
-          ],
-          "_multimode": [
-            3,
-            1204703
           ],
           "_sprite_palettes": [
             3,
@@ -49575,13 +51092,57 @@
             3,
             1018048
           ],
-          "_connecthead": [
-            3,
-            3090720
+          "@segment:_TEXT": [
+            1,
+            16768
           ],
-          "_connectpoint2": [
+          "_ps": [
             3,
-            3090456
+            988960
+          ],
+          "_current_menu": [
+            3,
+            1187496
+          ],
+          "_coop": [
+            3,
+            1203527
+          ],
+          "_status_changed": [
+            3,
+            1204783
+          ],
+          "_sbar": [
+            3,
+            1183020
+          ],
+          "_myconnectindex": [
+            3,
+            3090726
+          ],
+          "_sprite": [
+            3,
+            2433716
+          ],
+          "_percent": [
+            3,
+            440
+          ],
+          "_item_on": [
+            3,
+            444
+          ],
+          "_item_off": [
+            3,
+            448
+          ],
+          "_automatic": [
+            3,
+            452
+          ],
+          "coolgaugetext_": [
+            1,
+            18624
           ]
         },
         "instruction_ranges": [
@@ -49596,8 +51157,183 @@
           [
             1216,
             518
+          ],
+          [
+            1856,
+            4136
           ]
-        ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/game/actscale.h": "8df74d8cfe5fa6ce41d56111e7744787151f3b3267d90e5cb39968ad0b1a89c6",
+            "src/game/hudabi.h": "c81fd4aa91a17e0826326268acec93511f4b00b3a13386a3afac8394e15bc16d",
+            "src/game/hudindic.c": "5666d2c1cafbff502f22653d1bd849e50bb6d54d4f79cd0f7c9bab91f0d6fd62",
+            "src/game/player.h": "89d0d441fdedd1d7575232ff7ba460e0bdeb438786f270f88f51eb0b54874b33",
+            "src/game/tileabi.h": "8bf4626ed5f3daec0969a824c70b2f9a4e85cae93b6e5d861daee88380f89490",
+            "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23"
+          },
+          "declarations": {
+            "src/game/actscale.h:scale": "2eba032cd6d0f51bff7c6eb2d7e73d0738bb9c8e1536d78df1c16da5e5755cb9"
+          },
+          "code_sha256": "526928ddfdf863e3ea152836a890408ddc02cbc750135d29472f776befd64d13",
+          "ranges": [
+            {
+              "offset": 3831,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 3850,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 3869,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 3887,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4055,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4077,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4099,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4120,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4242,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4264,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4286,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4307,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4596,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4618,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4640,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4661,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4819,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4841,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4863,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4884,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 4986,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 5008,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 5030,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 5051,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 5201,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 5223,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 5245,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 5284,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 5306,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 5328,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            },
+            {
+              "offset": 5349,
+              "bytes": "f7eaf7f9",
+              "declaration": "src/game/actscale.h:scale"
+            }
+          ]
+        }
       }
     }
   },

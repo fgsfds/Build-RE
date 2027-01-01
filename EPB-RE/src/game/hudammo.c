@@ -17,20 +17,8 @@
 #include "hudabi.h"
 #include "actscale.h"
 
-/* This view covers slots through 19, the highest used here.
- * The subweapon selector is a signed word in both releases. */
-typedef struct {
-    unsigned char prefix[676];
-    short subweapon;
-    short ammo[20];
-    unsigned char gap[68];
-    short current;
-    unsigned char tail[191];
-    unsigned char owned[20];
-    unsigned char rest[15];
-} AmmoPlayer;
+#include "player.h"
 
-typedef char CheckPlayerSize[sizeof(AmmoPlayer) == 1014 ? 1 : -1];
 extern long max_ammo[];
 
 /* Scale the four edges from the 320 by 200 coordinate space. */
@@ -53,12 +41,12 @@ enum {
 #define EARLY_SLOT(bit) (mask & (bit))
 #endif
 
-#define TOTALS(i) p->ammo[i], max_ammo[i]
-#define SHADE(i, strength) ((!p->owned[i]) * 9 + 12 - (strength) * (current == (i)))
+#define TOTALS(i) p->ammo_amount[i], max_ammo[i]
+#define SHADE(i, strength) ((!p->gotweapon[i]) * 9 + 12 - (strength) * (current == (i)))
 
-void draw_weapon_amounts(const AmmoPlayer *p, unsigned x, unsigned y, unsigned mask)
+void draw_weapon_amounts(const struct Player *p, unsigned x, unsigned y, unsigned mask)
 {
-    int current = p->current;
+    int current = p->curr_weapon;
     enum { REMOTE = CENTER_MIDDLE };
 
 #ifdef GAME_UPDATE
@@ -98,7 +86,7 @@ void draw_weapon_amounts(const AmmoPlayer *p, unsigned x, unsigned y, unsigned m
         /* The upstream weapon and remote checks both compare against
          * the same slot here. Both comparisons are present in EPB. */
         draw_weapon_pair(CENTER_MIDDLE, x + 39, y + 6, TOTALS(CENTER_MIDDLE),
-                         ((!p->ammo[CENTER_MIDDLE]) | (!p->owned[CENTER_MIDDLE])) * 9 + 12 -
+                         ((!p->ammo_amount[CENTER_MIDDLE]) | (!p->gotweapon[CENTER_MIDDLE])) * 9 + 12 -
                          19 * ((current == CENTER_MIDDLE) || (current == REMOTE)));
     }
     if (EARLY_SLOT(128)) {

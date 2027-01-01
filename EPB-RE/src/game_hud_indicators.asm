@@ -1,11 +1,12 @@
-; HUD numeric and status indicators.
+; HUD numeric and status indicators. PART 3 extends the full PART 0
+; control with the inventory dispatch tables and status bar routine.
 bits 32
 org START_ADDRESS
 
 %ifndef PART
 %define PART 0
 %endif
-%if PART = 0 || PART = 1
+%if PART = 0 || PART = 1 || PART = 3
 
     push esi
     push edi
@@ -595,6 +596,21 @@ frag_0125:
     pop ebx
     ret
 %endif
-%if PART = 0 || PART = 2
+%if PART = 0 || PART = 2 || PART = 3
     db 0x8b, 0xc0    ; alignment after return
+%endif
+
+%if PART = 3
+%include "game_overlay_jump_table.asm"
+; Reuse the original gauge assembly with its own symbol numbering.
+%undef LINK_ADDRESS_1
+%define LINK_ADDRESS_1 GAUGE_PLAYERS
+%undef LINK_ADDRESS_6
+%define LINK_ADDRESS_6 GAUGE_MULTIMODE
+%undef LINK_ADDRESS_7
+%define LINK_ADDRESS_7 GAUGE_COOP
+%undef LINK_ADDRESS_8
+%define LINK_ADDRESS_8 GAUGE_CHANGED
+%define GAUGE_PART 1
+%include "game_overlay_draw.asm"
 %endif
