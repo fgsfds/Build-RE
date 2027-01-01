@@ -494,7 +494,7 @@ class AudioTrialTests(TestCase):
             with self.subTest(change=next(iter(change))), self.assertRaisesRegex(ValueError, "HARDWARE"):
                 audio_layout.port_section("HARDWARE", original, self.port_fragment(**(options | change)))
 
-    def test_note_ranges_and_vibrato_dispatch(self):
+    def test_note_entry_and_vibrato_dispatch(self):
         self.assertNotIn("GF1NOTE", conventional.audio_layout_rows())
         self.assertNotIn("GF1NOTE", conventional.TRIAL_MODULES)
         self.assertIn("GF1NOTE", conventional.TRIAL_INPUTS)
@@ -510,35 +510,10 @@ class AudioTrialTests(TestCase):
                 audio_layout.code_data("GF1NOTE", changed, fields, labels)
         with self.assertRaisesRegex(ValueError, "vibrato dispatch"):
             audio_layout.code_data("GF1NOTE", code, [f for f in fields if f[0] != 0x854], labels)
-        with self.assertRaisesRegex(ValueError, "sections differ"):
-            audio_layout.partial_section("GF1NOTE", original, original)
+        self.assertIn((0x10c4, "gf1_midi_note_on_"), labels)
+        self.assertEqual(len(fields), 522)
 
-        gap = audio_layout.RETAINED["GF1NOTE"]
-        first, last = 0x10c4, 0x174c
-        self.assertEqual(gap.original_offset(first - 1), first - 1)
-        self.assertEqual(gap.original_offset(first), last)
-        expected = audio_layout.partial_expected("GF1NOTE", original)
-        parts, names, publics, _, refs = expected
-        self.assertEqual(parts[0]["data"], code[:first] + code[last:])
-        self.assertEqual([len(parts[0]["data"]), len(refs)], [7596, 429])
-        self.assertEqual(sum(seg == 1 for seg, *_ in names), 28)
-        self.assertIn((1, first, "gf1_midi_note_off_"), publics)
-        self.assertNotIn((1, first, "gf1_midi_note_on_"), publics)
-        self.assertEqual(refs[-1].offset, fields[-1][0] - 1672)
-        changed = (*expected[:-1], [*refs[:-1], replace(refs[-1], frame=(1, 1))])
-        with patch.object(audio_layout, "partial_expected", return_value=expected):
-            with patch.object(omf_contributions, "contributions",
-                              return_value=changed):
-                with self.assertRaisesRegex(ValueError, "fixups differ"):
-                    audio_layout.partial_section("GF1NOTE", original, original)
-        changed = omf_contributions.contributions("GF1NOTE", original,
-                                                   empty_suffix=audio_layout.far_suffix("GF1NOTE"))
-        raw = (*changed[:-1], [replace(changed[-1][0], offset=first - 1)])
-        with patch.object(omf_contributions, "contributions", return_value=raw):
-            with self.assertRaisesRegex(ValueError, "split operand"):
-                audio_layout.partial_expected("GF1NOTE", original)
-
-    def test_note_inline_excludes_the_retained_procedure(self):
+    def test_note_inline_and_guard_charges(self):
         src = conventional.sources()
         self.assertNotIn("entry_rate", conventional.helpers(src))
         code = src["AUDIO/GF1NOTE.C"].replace("entry_rate = value [ebx]", "entry_rate = value [eax]")
@@ -546,36 +521,84 @@ class AudioTrialTests(TestCase):
             conventional.helpers(src | {"AUDIO/GF1NOTE.C": code})
         ledger = json.loads(conventional.LEDGER.read_bytes())
         sites = ledger["modules"]["GF1NOTE"]
-        self.assertEqual(len(sites), 36)
-        self.assertEqual(sum(key == "save_flags" for _, key in sites), 17)
-        self.assertTrue(any(at >= 0x174c for at, _ in sites))
-        # This is a real PUSHF/CLI in the original. The source does not own it.
-        ledger["modules"]["GF1NOTE"] = sorted(sites + [[0x111b, "save_flags"]])
-        with self.assertRaisesRegex(ValueError, "retained gf1_midi_note_on_"):
+        self.assertEqual(len(sites), 38)
+        self.assertEqual(sum(key == "save_flags" for _, key in sites), 18)
+        self.assertEqual([s for s in sites if 0x10c4 <= s[0] < 0x174c],
+                         [[0x111b, "save_flags"], [0x1740, "restore_flags"]])
+        self.assertEqual(conventional.read_measurements(ledger, src)["GF1NOTE"],
+                         dict(bytes=9252, compiler=9134, guarded=24, assembly=0,
+                              data_bytes=16, inline=94, expansions=38))
+        sites.remove([0x111b, "save_flags"])
+        with self.assertRaisesRegex(ValueError, "helper in gf1_midi_note_on_"):
             conventional.read_measurements(ledger, src)
 
-    def test_patch_retains_only_the_loader(self):
-        name = "GF1PATCH"
-        self.assertNotIn(name, conventional.audio_layout_rows())
-        self.assertNotIn(name, conventional.TRIAL_MODULES)
-        self.assertIn(name, conventional.TRIAL_INPUTS)
-        row = conventional.audio_layout_rows(partial=True)[name]
-        archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
-        blob = dict(link_libraries.members(archive.read_bytes()))[row["member"]]
-        code, fields, labels, _ = audio_layout.link.read_section(blob, 1)
-        parts, names, publics, externals, refs = audio_layout.partial_expected(name, blob)
-        self.assertEqual(parts[0]["data"], code[:0xe8] + code[0x57c:])
-        self.assertEqual([len(parts[0]["data"]), len(fields), len(refs)], [383, 41, 18])
-        self.assertNotIn("gf1_malloc_", externals)
-        self.assertIn("gf1_free_", externals)
-        self.assertEqual(publics, [(1, 0, "gf1_get_patch_info_"), (1, 232, "gf1_unload_patch_"),
-                                   (1, 372, "gf1_detune_patch_")])
-        self.assertEqual(names, publics)
-        with self.assertRaisesRegex(ValueError, "sections differ"):
-            audio_layout.partial_section(name, blob, blob)
+    def test_patch_loader_is_present_only_in_the_exact_source_profile(self):
+        self.assertNotIn("GF1PATCH", conventional.audio_layout_rows())
+        for name in ("GF1FRAME", "GF1PATCH"):
+            self.assertNotIn(name, conventional.TRIAL_MODULES)
+            self.assertIn(name, conventional.TRIAL_INPUTS)
+            self.assertIn(name, conventional.BASE_INPUTS)
         ledger = json.loads(conventional.LEDGER.read_bytes())
-        self.assertEqual(ledger["modules"][name], [[0x58a, "save_flags"], [0x5fa, "restore_flags"]])
-        self.assertEqual(conventional.read_measurements(ledger)[name]["compiler"], 378)
+        self.assertEqual(ledger["modules"]["GF1PATCH"],
+                         [[0x58a, "save_flags"], [0x5fa, "restore_flags"]])
+        result = conventional.read_measurements(ledger)
+        self.assertNotIn("GF1FRAME", result)
+        self.assertEqual(result["GF1PATCH"],
+                         dict(bytes=1555, compiler=1505, guarded=45, assembly=0,
+                              data_bytes=0, inline=5, expansions=2))
+
+    def test_gravis_frame_object_requires_matching_mov_pairs(self):
+        # Test the OMF contract without TASM. The full build independently
+        # assembles the real register sequences and checks all 23 accesses.
+        def loads(slot, count):
+            return struct.pack("BBb", 0x8b, 0x45, -slot) * count
+
+        raw = loads(0x3c, 8) + loads(0x1c, 8) + loads(0x3c, 15) + loads(0x34, 15)
+        exports = [(0, "note_compiled"), (24, "note_original"),
+                   (48, "patch_compiled"), (93, "patch_original")]
+        fixture = dict(body=raw, sites=[], externals=[], exports=exports)
+
+        def read(**changes):
+            return audio_layout.frame_pairs(self.port_fragment(**(fixture | changes)))
+
+        rows = read()
+        self.assertEqual([len(rows[k]) for k in ("GF1NOTE", "GF1PATCH")], [8, 15])
+        for offset in range(len(raw)):
+            changed = bytearray(raw)
+            changed[offset] ^= 1
+            with self.subTest(offset=offset), self.assertRaisesRegex(ValueError, "frame pair"):
+                read(body=changed)
+        for change in (dict(exports=exports[1:]), dict(body=raw + b" "),
+                       dict(body=raw[:-1]), dict(externals=["spurious"]),
+                       dict(sites=[(2, False, 0)])):
+            with self.subTest(change=next(iter(change))), self.assertRaises(ValueError):
+                read(**change)
+
+    def test_gravis_checks_all_fields_before_accepting_frame_instructions(self):
+        archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
+        members = dict(link_libraries.members(archive.read_bytes()))
+        rows = conventional.audio_layout_rows(partial=True)
+        for name, count in (("GF1NOTE", 93), ("GF1PATCH", 23)):
+            layout = audio_layout.FRAMES[name]
+            original = members[rows[name]["member"]]
+            expected = omf_contributions.contributions(
+                name, original, empty_suffix=audio_layout.far_suffix(name))
+            fields = expected[-1]
+            self.assertEqual(len(fields), layout.fields)
+            self.assertEqual(sum(layout.start <= f.offset < layout.end for f in fields), count)
+            self.assertTrue(all(f.offset + f.width <= at or f.offset >= at + 3
+                                for f in fields for at in layout.sites))
+            for altered in ([replace(fields[0], offset=fields[0].offset + 1), *fields[1:]],
+                            [*reversed(fields)]):
+                with patch.object(omf_contributions, "contributions",
+                                  side_effect=[expected, (*expected[:-1], altered)]):
+                    with self.assertRaisesRegex(ValueError, "ordered fields differ"):
+                        audio_layout.guarded_section(name, original, original, b"")
+            # A raw original is never a substitute for the paired compiler form.
+            with patch.object(audio_layout, "frame_pairs",
+                              return_value={name: [(layout.sites[0], b"", b"")]}):
+                with self.assertRaisesRegex(ValueError, "compiler instruction"):
+                    audio_layout.guarded_section(name, original, original, b"")
 
     def test_creative_switch_tables_are_data(self):
         archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
@@ -607,7 +630,7 @@ class AudioTrialTests(TestCase):
     def test_marker_ledger_and_disjoint_coverage(self):
         ledger = json.loads(conventional.LEDGER.read_bytes())
         result = conventional.read_measurements(ledger)
-        self.assertEqual(sum(r["expansions"] for r in result.values()), 285)
+        self.assertEqual(sum(r["expansions"] for r in result.values()), 287)
         self.assertEqual(sum(r["data_bytes"] for r in result.values()), 97)
         self.assertEqual(result["MIDIENG"], {"bytes": 7098, "compiler": 0, "assembly": 7098,
                                              "data_bytes": 0, "inline": 0, "expansions": 0})
@@ -620,11 +643,16 @@ class AudioTrialTests(TestCase):
                    pinned_object_code_bytes_unattributed=110000, runtime_sections={},
                    watcom100b_runtime_sections=scale)
         new = conventional.coverage(old, result)
-        self.assertEqual(restoration_coverage.counts(new), (89864, 0, 958, 12094, 0, 7084))
+        self.assertEqual(restoration_coverage.counts(new), (92634, 69, 963, 12094, 0, 4240))
         self.assertEqual(new["runtime_sections"], scale)
         self.assertNotIn("watcom100b_runtime_sections", new)
         self.assertEqual(old["pinned_object_code_bytes_unattributed"], 110000)
         self.assertEqual(old["runtime_sections"], {})
+        for name in ("GF1NOTE", "GF1PATCH"):
+            overstated = result[name] | {"guarded": 0, "compiler": result[name]["compiler"]
+                                                                  + result[name]["guarded"]}
+            with self.assertRaisesRegex(ValueError, "Inconsistent library counts"):
+                conventional.coverage(old, result | {name: overstated})
         for invalid in ({"watcom100b_runtime_sections": {}}, {"runtime_sections": scale}):
             with self.assertRaisesRegex(ValueError, "Watcom 10.0b"):
                 conventional.coverage(old | invalid, result)

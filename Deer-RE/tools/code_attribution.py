@@ -1473,7 +1473,7 @@ def report(executable):
     data += mact_data
     for name, size in audio_layout.CODE_DATA.items():
         external -= size
-        if name in audio_layout.AUDIO_C + audio_layout.PARTIAL_C:
+        if name in audio_layout.AUDIO_C + audio_layout.GUARDED_C:
             data += size
         else:
             asm_data += size

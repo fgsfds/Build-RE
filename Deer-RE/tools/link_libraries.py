@@ -81,8 +81,9 @@ def verify(image, libraries, manifest, output, generated_fixups=None, *, collect
         runtime_layout.math_placements(manifest["math"]["sections"])
         runtime_layout.data_placements(manifest["math"]["data"], runtime_layout.MATH_DATA)
     pending = {} if audio_objects is None else dict(audio_objects)
-    if audio_objects is not None and set(pending) != set(audio_layout.SOURCE_MODULES):
+    if audio_objects is not None and set(pending) != set(audio_layout.SOURCE_OBJECTS):
         raise ValueError("Expected the complete Apogee driver and mixer set")
+    frames = pending.pop(audio_layout.FRAME_OBJECT, None)
     spans = [(m.base, m.base + m.size, m.name) for m in MODULES]
     data_base = OBJECTS[2].base
     spans.extend((data_base + offset, data_base + offset + size, m.name)
@@ -149,12 +150,12 @@ def verify(image, libraries, manifest, output, generated_fixups=None, *, collect
                 if stem in audio_layout.AUDIO:
                     source = stem
                     blob = audio_layout.qualify(stem, blob, pending.pop(stem))
-                elif stem in audio_layout.PARTIAL_C:
+                elif stem in audio_layout.GUARDED_C:
                     if row["section"] != 1:
                         raise ValueError(f"Unexpected {stem} section")
                     source, original = stem, blob
                     blob = pending.pop(stem)
-                    partial = audio_layout.partial_section(stem, original, blob)
+                    partial = audio_layout.guarded_section(stem, original, blob, frames)
                 elif stem in audio_layout.PARTIAL_ASM:
                     if row["section"] != 1:
                         raise ValueError(f"Unexpected {stem} section")

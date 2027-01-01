@@ -2,11 +2,11 @@
 
 The 21 Apogee C modules and three assembler modules supply the Apogee driver,
 sound manager, MIDI interface, software mixer and reverb used in Deer 1.06.
-The exact build also uses nineteen complete Gravis modules, 28 of the
-29 procedures in GF1NOTE, three of the four in GF1PATCH and the
-complete MIDIENG and AWE32 hardware CODE sections. The remaining
-Gravis and Creative code comes from the library. This directory contains
-no sound banks or game assets.
+The exact build uses all 21 Gravis modules and the complete MIDIENG and
+AWE32 hardware CODE sections. Two Gravis modules use guarded stack
+instructions from [gf1frame.asm](gf1frame.asm). Creative NRPN and SBKLOAD
+still come from the library. This directory contains no sound banks or
+game assets.
 
 ## Sources and notices
 
@@ -120,9 +120,11 @@ The far sample and pointer types in [gf1drv.h](gf1drv.h) reproduce both
 the SDK segment declaration and the alignment of the voice records.
 
 [GF1PATCH](gf1patch.c) checks the 129-byte file header and reads the
-63-byte instrument description. Unloading silences active notes before
-freeing waveforms. The exact link preserves the original loading routine
-and its 23 fixups. Only the reader, unload and detune routines come from C.
+63-byte instrument description. The loader reads 47-byte layer headers
+and 96-byte sample headers, then streams the waveform data in DMA
+chunks. For 8-bit playback of a 16-bit waveform it keeps each high
+byte and halves the size and loop offsets. Unloading silences active
+notes before freeing waveforms.
 
 The patch loader advances by 73 bytes per waveform. The packed record in
 [gf1abi.h](gf1abi.h) keeps that stride and the two fractional loop offsets
@@ -179,8 +181,15 @@ layers per patch. The 33-byte voice record holds the waveform pointer,
 envelope state and per-voice vibrato counters. Timer 2 advances the
 vibrato phase. The zero-amount path in gf1_midi_set_vibrato preserves
 the incoming EBX value for the rate. The compiler emits no instructions
-for that register declaration. Only gf1_midi_note_on remains in the
-library for the exact link.
+for that register declaration. Note-on searches each layer for a matching
+waveform, sets frequency and envelope registers, then records the voice
+list for the note. A zero velocity follows the note-off path.
+
+Watcom 10.5 exchanges two stack slots in each of these functions.
+[GF1FRAME](gf1frame.asm) assembles both sets of complete MOV instructions.
+The exact linker checks the compiler sequence before selecting the
+original layout. The eight accesses in note-on and fifteen in the loader
+count as 69 guarded bytes until both raw compiler outputs match.
 
 The error switch has a 76-byte dispatch table, the delay module starts
 with five zero bytes and the vibrato switch has four 32-bit destinations.

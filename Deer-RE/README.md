@@ -12,11 +12,11 @@ AI assisted with the restoration. The original game and engine are the work of t
 
 | Measure | Share of CODE | Progress |
 | --- | ---: | --- |
-| C | **87.399%** | `█████████████████████░░░` |
-| ASM to reconstruct | **0.436%** | `▏░░░░░░░░░░░░░░░░░░░░░░░` |
-| ASM to keep | **10.168%** | `██▌░░░░░░░░░░░░░░░░░░░░░` |
+| C | **87.943%** | `█████████████████████▏░░` |
+| ASM to reconstruct | **0.450%** | `▏░░░░░░░░░░░░░░░░░░░░░░░` |
+| ASM to keep | **10.169%** | `██▌░░░░░░░░░░░░░░░░░░░░░` |
 | WMAKE / WLINK | **65.289%** | `███████████████▋░░░░░░░░` |
-| Precompiled code | **1.997%** | `▌░░░░░░░░░░░░░░░░░░░░░░░` |
+| Precompiled code | **1.439%** | `▍░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <!-- code-attribution:end -->
 

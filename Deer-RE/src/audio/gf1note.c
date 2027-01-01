@@ -1,5 +1,5 @@
 /* Gravis GF1NOTE, recovered from the Deer 1.06 sound library.
- * The exact link retains gf1_midi_note_on between the two compiled ranges.
+ * The layer counter and voice index in note-on use the frame in gf1frame.asm.
  */
 #include "gf1abi.h"
 #include "gf1drv.h"
@@ -620,6 +620,182 @@ void gf1_midi_stop_note(int voice)
         n = other_voices[voice][i];
         if (n != -1 && (voice_status[n].flags & ACTIVE))
             gf1_midi_wait_voice(n);
+    }
+    LEAVE();
+}
+
+/* Note-on uses AX for the unbent frequency and EAX for the detune check. */
+int gf1_allocate_voice(unsigned long, void (*)(int));
+unsigned short in_ax(unsigned short);
+#pragma aux in_ax = parm nomemory [ax] value [ax] modify exact [];
+struct patch *volume_patch(struct patch *);
+#pragma aux volume_patch = parm nomemory [eax] value [eax] modify exact [];
+
+void gf1_midi_note_on(struct patch *patch, int priority, int key,
+                      int velocity, int channel)
+{
+    int layer;
+    int layers, l, count;
+    int voices[LAYERS];
+    int m;
+    int i;
+    struct note_voice *v;
+    short sibling;
+    struct channel *ch;
+    struct wave_struct *wave, *next;
+    long frequency;
+    unsigned long adjusted;
+    int shift;
+    unsigned volume;
+
+    if (!velocity) {
+        gf1_midi_note_off(key, channel);
+        return;
+    }
+    ch = &channel_status[channel];
+    if (!patch)
+        patch = ch->patch;
+    if (!patch)
+        return;
+
+    ENTER();
+    layers = patch->nlayers;
+    voices[0] = -1;
+    for (layer = 0; layer < layers; ++layer) {
+        int voice;
+        voices[layer] = -1;
+        wave = patch->layer[layer];
+        if (wave->scale_factor != 1024)
+            frequency = calculate_scaled_frequency(wave, key);
+        else
+            frequency = gf1_scale_table[key];
+        if (volume_patch(patch)->detune != 1024) {
+            /* Reduce the product before applying the 10-bit detune factor. */
+            shift = 0;
+            if (frequency >= 0x80000) {
+                frequency >>= 4;
+                ++shift;
+                if (frequency >= 0x80000) {
+                    frequency >>= 4;
+                    ++shift;
+                }
+            }
+            adjusted = (unsigned long)frequency * in_edx(patch->detune) + 512;
+            frequency = adjusted >> 10;
+            if (shift) {
+                frequency = (unsigned long)frequency << 4;
+                --shift;
+            }
+            if (shift)
+                frequency = (unsigned long)frequency << 4;
+        }
+        /* Prefer the following waveform when two note ranges overlap. */
+        count = patch->waves[layer];
+        for (i = 0; i < count; ++i) {
+            next = wave + 1;
+            if (frequency <= (long)in_edi(wave->high_note)
+                    && frequency >= wave->low_note) {
+                if (i >= count - 1)
+                    break;
+                if (frequency > next->high_note || frequency < next->low_note)
+                    break;
+            }
+            wave = next;
+        }
+        if (i == count)
+            continue;
+        voice = gf1_allocate_voice(priority, gf1_midi_stop_note);
+        if (voice == -1)
+            continue;
+        voices[layer] = voice;
+        note_status[voice].key = in_dl(key);
+        note_status[voice].channel = in_dl(channel);
+        note_status[voice].flags = 0;
+        v = &voice_status[voice];
+        v->channel = in_al(channel);
+        if (velocity < 1)
+            velocity = 1;
+        else if (velocity > 127)
+            velocity = 127;
+        v->velocity = velocity;
+        if (gf1_linear_volumes)
+            v->volume = (gf1_m_volume[ch->synth] * vol_table[velocity]
+                         * vol_table[ch->volume]) / 65025;
+        else
+            v->volume = ((int)in_eax(gf1_m_volume[ch->synth])
+                         * (velocity + 128) * (ch->volume + 128)) / 65025;
+        v->wave = wave;
+        v->base_fc = gf1_calc_fc(wave->rate, wave->root_note, frequency);
+        if (ch->bend == 1024)
+            v->fc = in_ax(v->base_fc);
+        else {
+            unsigned long bend = (unsigned long)v->base_fc * ch->bend;
+            v->fc = bend >> 10;
+        }
+        outp(gf1_page_register, voice);
+        WRITE_WORD(1, v->fc << 1);
+        SELECT(12);
+        if (ch->balance != 16)
+            outp(gf1_data_high, ch->balance);
+        else
+            outp(gf1_data_high, wave->balance);
+        v->control = 0;
+        v->ramp = 0;
+        if (wave->modes & 4)
+            v->control |= 8;
+        if (wave->modes & 1)
+            v->control |= 4;
+        if (wave->modes & 8)
+            v->control |= 16;
+        if (wave->modes & 16) {
+            v->control |= 64;
+            WRITE_WORD(11, wave->end_low);
+            WRITE_WORD(10, wave->end_high);
+        } else {
+            WRITE_WORD(11, wave->start_low);
+            WRITE_WORD(10, wave->start_high);
+        }
+        WRITE_WORD(3, wave->loop_start_low);
+        WRITE_WORD(2, wave->loop_start_high);
+        WRITE_WORD(5, wave->loop_end_low);
+        WRITE_WORD(4, wave->loop_end_high);
+        v->envelope_step = 0;
+        WRITE(6, wave->envelope_rate[0]);
+        WRITE(7, 5);
+        SELECT(8);
+        volume = wave->envelope_offset[0] * v->volume / 255U;
+        if (volume < 5)
+            volume = 5;
+        v->sustain_level = 0;
+        v->previous_level = 0;
+        v->target_level = volume;
+        outp(gf1_data_high, volume);
+        v->ramp |= 32;
+        if (wave->vibrato_depth || ch->vibrato_depth) {
+            calculate_vibrato(voice, 1, channel);
+            if (++vibrato_voice_count == 1)
+                enable_vibrato();
+        }
+        if (wave->tremolo_depth || ch->tremolo_depth)
+            calculate_tremolo(in_edi(voice), channel);
+        v->flags = ACTIVE;
+        v->resume_step = 0;
+        LATCH(13, v->ramp);
+        LATCH(0, v->control);
+    }
+    /* Every allocated voice carries the complete list, including itself.
+       Layers with no matching wave or no free voice keep the -1 sentinel. */
+    for (l = 0; l < layers; ++l) {
+        if (voices[l] != -1) {
+            for (m = 0; m < layers; ++m) {
+                sibling = voices[m];
+                other_voices[voices[l]][m] = sibling;
+            }
+            for (; m < LAYERS; ++m) {
+                sibling = -1;
+                other_voices[voices[l]][m] = sibling;
+            }
+        }
     }
     LEAVE();
 }

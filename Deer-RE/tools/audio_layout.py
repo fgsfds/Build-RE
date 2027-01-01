@@ -15,32 +15,44 @@ AUDIO_C = tuple(("FX_MAN MUSIC BLASTER PAS16 SNDSCAPE GUSWAVE SNDSRC MULTIVOC US
 AUDIO_ASM = ("MVREVERB", "MV_MIX", "MV_MIX16") + GF1_ASM
 AUDIO = AUDIO_C + AUDIO_ASM
 
-# The exact build can use complete procedures from an otherwise pinned member.
-# WLINK must keep resolving the whole member until all its publics are present.
+# WMAKE builds these complete C members and a separate TASM frame layout.
+# WLINK still resolves the library versions. Only the exact linker combines
+# the complete instructions after checking both sides of every frame access.
 @dataclass(frozen=True)
-class RetainedProcedure:
+class FrameLayout:
     start: int
     end: int
     size: int
     symbol: str
     following: str
+    fields: int
+    slots: tuple
+    offsets: tuple
+    inline: tuple = ()
 
     @property
-    def length(self):
-        return self.end - self.start
-
-    def original_offset(self, offset):
-        return offset if offset < self.start else offset + self.length
+    def sites(self):
+        return tuple(self.start + at for at in self.offsets)
 
 
-RETAINED = {
-    "GF1NOTE": RetainedProcedure(0x10c4, 0x174c, 9268, "gf1_midi_note_on_", "gf1_midi_note_off_"),
-    "GF1PATCH": RetainedProcedure(0xe8, 0x57c, 1555, "gf1_load_patch_", "gf1_unload_patch_"),
+# All accesses are three-byte MOVs. Sites are relative to the named procedure.
+FRAME_MOV = 3
+FRAMES = {
+    "GF1NOTE": FrameLayout(
+        0x10c4, 0x174c, 9268, "gf1_midi_note_on_", "gf1_midi_note_off_", 522,
+        (0x1c, 0x3c), (0x06f, 0x086, 0x08c, 0x168, 0x5d9, 0x5dc, 0x5f2, 0x5f5),
+        ((0x111b, "save_flags"), (0x1740, "restore_flags"))),
+    "GF1PATCH": FrameLayout(
+        0xe8, 0x57c, 1555, "gf1_load_patch_", "gf1_unload_patch_", 41,
+        (0x34, 0x3c), (0x0ef, 0x165, 0x1b9, 0x1bf, 0x283, 0x294, 0x2d4, 0x340,
+                       0x385, 0x390, 0x3f9, 0x421, 0x42f, 0x43d, 0x45a)),
 }
-PARTIAL_C = tuple(RETAINED)
+FRAME_OBJECT = "GF1FRAME"
+GUARDED_C = tuple(FRAMES)
 PARTIAL_ASM = ("MIDIENG", "HARDWARE")
-PARTIAL = PARTIAL_C + PARTIAL_ASM
-SOURCE_MODULES = AUDIO + PARTIAL
+EXACT_ONLY = GUARDED_C + PARTIAL_ASM + (FRAME_OBJECT,)
+SOURCE_MODULES = AUDIO + GUARDED_C + PARTIAL_ASM
+SOURCE_OBJECTS = SOURCE_MODULES + (FRAME_OBJECT,)
 
 
 def far_suffix(name):
@@ -479,71 +491,73 @@ def qualify(name, original, candidate):
                                      empty_suffix=suffix)
 
 
-def partial_expected(name, original):
-    """Derive the OMF layout with precisely one procedure omitted."""
-    gap = RETAINED[name]
-    before = omf_contributions.contributions(name, original, empty_suffix=far_suffix(name))
-    parts, labels, publics, externals, fields = before
-    if (len(parts[0]["data"]) != gap.size
-            or (1, gap.start, gap.symbol) not in publics
-            or (1, gap.end, gap.following) not in publics
-            or [symbol for seg, pos, symbol in labels if seg == 1 and gap.start <= pos < gap.end]
-               != [gap.symbol]):
-        raise ValueError(f"Unexpected {name} procedure boundaries")
-
-    def omitted(pos):
-        return gap.start <= pos < gap.end
-
-    def compact(pos):
-        return pos if pos < gap.start else pos - gap.length
-
-    def names(rows):
-        return [(seg, compact(pos) if seg == 1 else pos, name)
-                for seg, pos, name in rows if seg != 1 or not omitted(pos)]
-
-    # Segment-relative operands point to the earlier vibrato table or
-    # constant strings. Procedure calls use symbolic references.
-    data = parts[0]["data"]
-    parts[0]["data"] = data[:gap.start] + data[gap.end:]
-    visible = []
-    for fix in fields:
-        if (fix.segment != 1 or fix.width != 4 or not 0 <= fix.offset <= len(data) - 4
-                or any(fix.offset < at < fix.offset + 4 for at in (gap.start, gap.end))):
-            raise ValueError(f"Invalid {name} field or split operand")
-        if not omitted(fix.offset):
-            visible.append(replace(fix, offset=compact(fix.offset)))
-
-    def referenced(group):
-        return {target for fix in group for method, target in (fix.frame, fix.target) if method == 2}
-
-    # Declarations used only in the retained procedure disappear with it.
-    for symbol in referenced(fields) - referenced(visible):
-        del externals[symbol]
-    return parts, names(labels), names(publics), externals, visible
+def frame_pairs(blob):
+    """Read the four named instruction groups assembled from gf1frame.asm."""
+    parts, labels, publics, externals, fields = omf_contributions.contributions(FRAME_OBJECT, blob)
+    if ([(s["name"], s["cls"], s["attributes"]) for s in parts] !=
+            [("_TEXT", "CODE", 0xa9), ("_DATA", "DATA", 0xa9)]
+            or parts[1]["data"] or fields or externals != Counter({None: 1})):
+        raise ValueError("Unexpected GF1FRAME sections or operands")
+    code = bytes(parts[0]["data"])
+    entries = []
+    pairs = {}
+    cursor = 0
+    for name, layout in FRAMES.items():
+        size = len(layout.sites) * FRAME_MOV
+        prefix = name[3:].lower()
+        entries.extend(((1, cursor, prefix + "_compiled"), (1, cursor + size, prefix + "_original")))
+        block = []
+        for i, at in enumerate(layout.sites):
+            left = cursor + i * FRAME_MOV
+            right = left + size
+            old = code[left:left + FRAME_MOV]
+            new = code[right:right + FRAME_MOV]
+            # Same register and direction. Only the two designated dword
+            # locals can exchange roles. Neither instruction has a fixup.
+            if (len(new) != FRAME_MOV or old[:2] != new[:2]
+                    or old[0] not in (0x89, 0x8b) or old[1] & 0xc7 != 0x45
+                    or {256 - old[2], 256 - new[2]} != set(layout.slots)):
+                raise ValueError(f"Unexpected {name} frame pair at {at:#x}")
+            block.append((at, old, new))
+        pairs[name] = block
+        cursor += 2 * size
+    if len(code) != cursor or sorted(labels) != entries or sorted(publics) != entries:
+        raise ValueError("Unexpected GF1FRAME entries")
+    return pairs
 
 
-def partial_section(name, original, candidate):
-    """Qualify and place the two compiled ranges around the retained procedure."""
-    gap = RETAINED[name]
-    expected = partial_expected(name, original)
-    after = omf_contributions.contributions(name, candidate, empty_suffix=far_suffix(name))
-    for what, a, b in zip(("sections", "labels", "publics", "externals", "fixups"),
-                          expected, after, strict=True):
-        if a != b:
-            raise ValueError(f"{name} {what} differ")
-
-    old, original_refs, original_labels, _ = link.read_section(original, 1)
-    new, refs, labels, _ = link.read_section(candidate, 1)
-    code_data(name, old, original_refs, original_labels)
-    code = new[:gap.start] + old[gap.start:gap.end] + new[gap.start:]
-
-    def restore(rows, saved):
-        return ([row for row in rows if row[0] < gap.start]
-                + [row for row in saved if gap.start <= row[0] < gap.end]
-                + [(gap.original_offset(pos), *rest) for pos, *rest in rows if pos >= gap.start])
-
-    placed = restore(refs, original_refs)
-    publics = restore(labels, original_labels)
-    if code != old or placed != original_refs or publics != original_labels:
-        raise ValueError(f"{name} placement differs")
-    return code, placed, publics
+def guarded_section(name, original, candidate, frame):
+    """Compose a complete CODE section from Watcom and TASM before relocation."""
+    layout = FRAMES[name]
+    expected = omf_contributions.contributions(name, original, empty_suffix=far_suffix(name))
+    compiled = omf_contributions.contributions(name, candidate, empty_suffix=far_suffix(name))
+    parts, labels, publics, _, fields = compiled
+    if (len(parts[0]["data"]) != layout.size or len(fields) != layout.fields
+            or (1, layout.start, layout.symbol) not in publics
+            or (1, layout.end, layout.following) not in publics
+            or any(seg == 1 and layout.start < at < layout.end for seg, at, _ in labels)):
+        raise ValueError(f"Unexpected {name} procedure or member layout")
+    if (parts[1:] != expected[0][1:]
+            or (parts[0] | {"data": None}) != (expected[0][0] | {"data": None})
+            or compiled[1:] != expected[1:]):
+        raise ValueError(f"{name} metadata, data or ordered fields differ")
+    code, refs, entries, _ = link.read_section(candidate, 1)
+    code_data(name, code, refs, entries)
+    _, original_refs, original_entries, _ = link.read_section(original, 1)
+    if refs != original_refs or entries != original_entries:
+        raise ValueError(f"{name} CODE bindings or entries differ")
+    pieces = []
+    cursor = 0
+    for at, old, new in frame_pairs(frame)[name]:
+        end = at + FRAME_MOV
+        if (at < cursor or not layout.start <= at < end <= layout.end
+                or code[at:end] != old or any(f.segment == 1 and f.offset < end
+                                              and f.offset + f.width > at for f in fields)):
+            raise ValueError(f"Unexpected {name} compiler instruction or field at {at:#x}")
+        pieces.extend((code[cursor:at], new))
+        cursor = end
+    pieces.append(code[cursor:])
+    placed = bytearray().join(pieces)
+    if placed != expected[0][0]["data"]:
+        raise ValueError(f"{name} assembled CODE differs")
+    return placed, refs, entries
