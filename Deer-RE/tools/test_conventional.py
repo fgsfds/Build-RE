@@ -638,19 +638,22 @@ class AudioTrialTests(TestCase):
             with self.assertRaisesRegex(ValueError, "compiler instruction"):
                 audio_layout.guarded_section(name, original, original, b"")
 
-    def nrpn_fixture(self):
-        row = conventional.audio_layout_rows(partial=True)["NRPN"]
+    def creative_port_fixture(self, name, externals):
+        row = conventional.audio_layout_rows(partial=True)[name]
         archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
         original = dict(link_libraries.members(archive.read_bytes()))[row["member"]]
         code, fields, labels, _ = audio_layout.link.read_section(original, 1)
-        externals = ["_awe32Scratch", "_awe32NRPNChannel", "_awe32SFont",
-                     "_awe32MIDIChannel", "_awe32NumG", "_awe32GChannel",
-                     "AWE32REGW", "AWE32REGRW"]
         targets = {sym: i for i, sym in enumerate(externals, 1)}
         targets.update({"@segment:_DATA": None, "@segment:_TEXT": 0})
         sites = [(at, rel, targets[sym]) for at, rel, sym, _ in fields]
         options = dict(body=code, sites=sites, externals=externals, exports=labels[::-1])
         return original, code, fields, labels, options
+
+    def nrpn_fixture(self):
+        externals = ["_awe32Scratch", "_awe32NRPNChannel", "_awe32SFont",
+                     "_awe32MIDIChannel", "_awe32NumG", "_awe32GChannel",
+                     "AWE32REGW", "AWE32REGRW"]
+        return self.creative_port_fixture("NRPN", externals)
 
     def test_creative_nrpn_complete_code_and_dispatch(self):
         self.assertNotIn("NRPN", conventional.TRIAL_MODULES)
@@ -686,6 +689,56 @@ class AudioTrialTests(TestCase):
                        dict(externals=options["externals"][::-1])):
             with self.subTest(change=next(iter(change))), self.assertRaisesRegex(ValueError, "NRPN"):
                 audio_layout.port_section("NRPN", original, self.port_fragment(**(options | change)))
+
+    def sbkload_fixture(self):
+        externals = ["_awe32DramSize", "_awe32Scratch", "_awe32GChannel", "_awe32NumG",
+                     "AWE32REGRDW", "AWE32REGW", "___awe32AllocGChannel", "AWE32REGDW"]
+        return self.creative_port_fixture("SBKLOAD", externals)
+
+    def test_creative_sbkload_complete_code_and_dispatch(self):
+        self.assertNotIn("SBKLOAD", conventional.TRIAL_MODULES)
+        self.assertIn("SBKLOAD", conventional.TRIAL_INPUTS)
+        original, code, fields, labels, options = self.sbkload_fixture()
+        self.assertEqual((len(code), len(fields), len(labels)), (4884, 149, 15))
+        ranges = audio_layout.port_ranges("SBKLOAD", code, fields, labels)
+        self.assertEqual(ranges, ((0, 0x32b), (0x3b4, 0x1314)))
+        self.assertEqual(sum(end - start for start, end in ranges), 4747)
+        self.assertEqual(sum(relative for _, relative, _, _ in fields), 26)
+        self.assertEqual(sum(sym == "@segment:_TEXT" for _, _, sym, _ in fields), 35)
+        obj = self.port_fragment(**options)
+        self.assertEqual(audio_layout.port_section("SBKLOAD", original, obj), (code, fields, labels))
+
+    def test_creative_sbkload_rejects_changed_calls_bindings_and_storage(self):
+        original, code, fields, labels, options = self.sbkload_fixture()
+        calls = (0x185, 0x56e, 0x57c, 0x613, 0x641, 0x8dd, 0x9d0, 0xced, 0xf68, 0xf84,
+                 0x100b, 0x1029, 0x114b)
+        for offset in calls:
+            changed = bytearray(code)
+            changed[offset + 1] ^= 1
+            with self.subTest(offset=offset), self.assertRaisesRegex(ValueError, "SBKLOAD"):
+                audio_layout.port_ranges("SBKLOAD", changed, fields, labels)
+        sites = options["sites"]
+        for target in (None, 0, *range(1, 9)):
+            index = next(i for i, site in enumerate(sites) if site[2] == target)
+            at, rel, _ = sites[index]
+            rebound = sites.copy()
+            rebound[index] = (at, rel, None if target is not None else 0)
+            with self.subTest(target=target), self.assertRaisesRegex(ValueError, "SBKLOAD"):
+                audio_layout.port_section("SBKLOAD", original, self.port_fragment(
+                    **(options | dict(sites=rebound))))
+        # Move the bank directory store and its encoded addend together.
+        changed = bytearray(code)
+        moved = fields.copy()
+        index = next(i for i, item in enumerate(moved) if item[3] == 0x124)
+        at, rel, symbol, add = moved[index]
+        struct.pack_into("<I", changed, at, add + 4)
+        moved[index] = at, rel, symbol, add + 4
+        with self.assertRaisesRegex(ValueError, "SBKLOAD operands"):
+            audio_layout.port_ranges("SBKLOAD", changed, moved, labels)
+        for change in (dict(frame=2), dict(exports=labels[:-1]), dict(sites=sites[::-1]),
+                       dict(externals=options["externals"][::-1])):
+            with self.subTest(change=next(iter(change))), self.assertRaisesRegex(ValueError, "SBKLOAD"):
+                audio_layout.port_section("SBKLOAD", original, self.port_fragment(**(options | change)))
 
     def test_creative_switch_tables_are_data(self):
         archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
@@ -725,17 +778,19 @@ class AudioTrialTests(TestCase):
                                               "data_bytes": 0, "inline": 0, "expansions": 0})
         self.assertEqual(result["NRPN"], {"bytes": 2587, "compiler": 0, "assembly": 2587,
                                           "data_bytes": 0, "inline": 0, "expansions": 0})
+        self.assertEqual(result["SBKLOAD"], {"bytes": 4747, "compiler": 0, "assembly": 4747,
+                                             "data_bytes": 0, "inline": 0, "expansions": 0})
         old = {key: 0 for _, key in restoration_coverage.LABELS}
         scale = {"0x82aa4": {"member": "scale", "bytes": 350, "data_bytes": 0,
                             "compiler": 350, "inline": 0, "assembly": 0}}
-        old.update(whole_code_bearing_bytes=110000, standalone_code_bearing_bytes=0,
-                   pinned_object_code_bytes_unattributed=110000, runtime_sections={},
+        old.update(whole_code_bearing_bytes=113094, standalone_code_bearing_bytes=0,
+                   pinned_object_code_bytes_unattributed=113094, runtime_sections={},
                    watcom100b_runtime_sections=scale)
         new = conventional.coverage(old, result)
-        self.assertEqual(restoration_coverage.counts(new), (92658, 45, 963, 14681, 0, 1653))
+        self.assertEqual(restoration_coverage.counts(new), (92658, 45, 963, 19428, 0, 0))
         self.assertEqual(new["runtime_sections"], scale)
         self.assertNotIn("watcom100b_runtime_sections", new)
-        self.assertEqual(old["pinned_object_code_bytes_unattributed"], 110000)
+        self.assertEqual(old["pinned_object_code_bytes_unattributed"], 113094)
         self.assertEqual(old["runtime_sections"], {})
         loader = result["GF1PATCH"]
         overstated = loader | {"guarded": 0, "compiler": loader["compiler"] + loader["guarded"]}

@@ -15,9 +15,12 @@ also compiles all four [GF1PATCH](../src/audio/gf1patch.c) procedures.
 The exact link uses [GF1FRAME](../src/audio/gf1frame.asm) for 15 stack
 instructions in the patch loader. TASM assembles the complete
 CODE sections of [MIDIENG](../src/audio/midieng.asm),
-[NRPN](../src/audio/nrpn.asm) and [HARDWARE](../src/audio/hardware.asm).
-These Creative members retain their library DATA. WLINK resolves all
-three and GF1PATCH from the library, outside the native coverage total.
+[NRPN](../src/audio/nrpn.asm), [SBKLOAD](../src/audio/sbkload.asm)
+and [HARDWARE](../src/audio/hardware.asm). These four Creative members
+retain their library DATA. The extended exact build now supplies all
+49 audio CODE sections from source. The WLINK trial still resolves the
+four Creative members and GF1PATCH from the library, outside its native
+coverage total.
 
 ## Local inputs
 
@@ -732,6 +735,13 @@ Use all three kits with `--write` to refresh the joint WLINK report.
    reference the original 580-byte DATA section and 76 reference
    externals. The two switches have 34 and 21 cases. The 220 bytes
    of targets and one alignment byte leave 2,587 bytes of assembly.
+
+   SBKLOAD has 4,884 bytes of CODE, 15 exports and 13 internal calls.
+   The 149 ordered fields comprise 35 references to CODE, 11 to the
+   original 520-byte DATA section, 77 references to external storage
+   and 26 calls to MIDIENG. The generator switch accounts for 34 dword
+   targets and one alignment byte. The remaining 4,747 bytes count as
+   assembly.
 
    For HARDWARE the verifier checks all five exports, 13 internal calls
    and 2,660 bytes of CODE. Its 154 ordered OMF fields include 111 calls

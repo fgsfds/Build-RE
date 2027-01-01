@@ -2,11 +2,10 @@
 
 The 21 Apogee C modules and three assembler modules supply the Apogee driver,
 sound manager, MIDI interface, software mixer and reverb used in Deer 1.06.
-The exact build uses all 21 Gravis modules and the complete MIDIENG,
-NRPN and HARDWARE code sections. Only the patch loader uses guarded
-stack instructions from [gf1frame.asm](gf1frame.asm). Creative SBKLOAD
-still comes from the library. This directory contains no sound banks
-or game assets.
+The extended exact build uses all 21 Gravis modules and the complete
+MIDIENG, NRPN, SBKLOAD and HARDWARE code sections. Only the Gravis
+patch loader uses guarded stack instructions from [gf1frame.asm](gf1frame.asm).
+This directory contains no sound banks or game assets.
 
 ## Sources and notices
 
@@ -101,6 +100,20 @@ and fills the gap with NOPs. The local macro keeps the six-byte
 form and computes each relative operand from its target label.
 Assembly-time checks also tie the three callback addresses and
 the forward switch entries to their destinations.
+
+[Bank and waveform loading](sbkload.asm) divides the available sample
+RAM into up to 64 banks. Bank sizes are in bytes and DRAM offsets are
+in words. Streaming uses blocks of up to 4,096 words or 8,192 unsigned
+bytes. The writer reserves ten voices, filters the samples and releases
+the voices after each transfer. The first block inserts 48 zero words.
+Flushing sends two filter outputs before the trailing silence.
+
+The preset loader compacts the bank in place, drops the modulator
+chunks and writes a seven-pointer directory after the records. The
+waveform interface builds a single preset and puts the same directory
+at the front of an 88-byte buffer. Both paths use the 34-case generator
+converter. Its jump table and one alignment byte occupy 137 bytes of
+CODE. The attack and decay thresholds remain in the library DATA.
 
 [Hardware control](hardware.asm) detects the card, resets 32 voices,
 loads the two original initialization tables and measures sample memory
@@ -224,4 +237,5 @@ in [AUDIO.MAK](https://github.com/gamesrc-ver-recreation/audiolib/blob/c363124d3
 Watcom 10.0b builds the Apogee C modules and TASM 3.1 assembles the three mixers.
 The [build guide](../../docs/CONVENTIONAL.md) describes the compiler inputs,
 inline audit and independent WLINK trial. The original library remains the
-reference for every restored member and supplies the remaining code.
+reference for every restored member and supplies the Creative DATA.
+The WLINK trial still uses the original Creative and GF1PATCH members.

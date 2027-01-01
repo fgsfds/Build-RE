@@ -43,7 +43,7 @@ FRAMES = {
 }
 FRAME_OBJECT = "GF1FRAME"
 GUARDED_C = tuple(FRAMES)
-PARTIAL_ASM = ("MIDIENG", "HARDWARE", "NRPN")
+PARTIAL_ASM = ("MIDIENG", "HARDWARE", "NRPN", "SBKLOAD")
 EXACT_ONLY = GUARDED_C + PARTIAL_ASM + (FRAME_OBJECT,)
 SOURCE_MODULES = AUDIO + GUARDED_C + PARTIAL_ASM
 SOURCE_OBJECTS = SOURCE_MODULES + (FRAME_OBJECT,)
@@ -171,6 +171,7 @@ HARDWARE_ENTRIES = [(0, "___hardware_code"), (8, "AWE32DETECT"),
                     (0x8a8, "AWE32INITHARDWARE"), (0x9f0, "AWE32TERMINATE"),
                     (0xa5c, "___hardware_ecode")]
 AWE_DATA = "@segment:_DATA"
+AWE_CODE_TARGETS = ("MIDIENG", "NRPN", "SBKLOAD")
 
 
 def check_member_calls(name, code, fields, calls):
@@ -374,6 +375,49 @@ def check_nrpn(code, fields, publics):
     return tables
 
 
+def check_sbkload(code, fields, publics):
+    """Check the bank loader, compact preset builder and waveform calls."""
+    entries = [(0, "___sbkload_code"), (8, "AWE32TOTALPATCHRAM"),
+               (0x1c, "AWE32DEFINEBANKSIZES"), (0xdc, "AWE32RELEASEBANK"),
+               (0x174, "AWE32RELEASEALLBANKS"), (0x658, "AWE32SETPRESETS"),
+               (0xc9c, "AWE32STREAMSAMPLE"), (0xd04, "AWE32SFONTLOADREQUEST"),
+               (0xe7c, "AWE32WPLOADREQUEST"), (0xf28, "AWE32WPLOADWAVE"),
+               (0xf9c, "AWE32WPSTREAMWAVE"), (0x1044, "AWE32WPBUILDSFONT"),
+               (0x11cc, "__AWE32NOTEOFF"), (0x1264, "__AWE32ISPLAYING"),
+               (0x130c, "___sbkload_ecode")]
+    if len(code) != 0x1314 or publics != entries:
+        raise ValueError("Unexpected SBKLOAD entry points")
+    calls = [(0x185, 0xdc)]
+    calls.extend((at, 0x1a0) for at in (0x8dd, 0x9d0, 0x114b))  # generators
+    calls.extend((at, 0x3d4) for at in (0x56e, 0x57c, 0x613, 0x641))  # filter
+    calls.extend((at, 0x474) for at in (0xced, 0xf68, 0xf84, 0x100b, 0x1029))  # DRAM
+    check_member_calls("SBKLOAD", code, fields, calls)
+
+    # Both the jump operand and the 34 entries bind to the local CODE.
+    tables = awe_switch_ranges("sbkload.c", code, fields, publics)
+    read_pair = "AWE32REGRDW"
+    helpers = ([read_pair, AWE_WORD, "___awe32AllocGChannel", AWE_WORD]
+               + [AWE_PAIR] * 8 + [AWE_WORD] * 4 + [AWE_PAIR, AWE_WORD, AWE_PAIR]
+               + [AWE_WORD] * 4 + [read_pair] * 3)
+    # Bank boundaries occupy 65 dwords at 0x14. The per-bank directory
+    # pointers start at 0x124 after three callback pointers.
+    storage = {
+        AWE_DATA: {0: 1, 4: 3, 0x104: 6, 0x204: 1},
+        "_awe32DramSize": {0: 2}, "_awe32NumG": {0: 3},
+        "_awe32GChannel": {0: 6, 2: 2, 3: 2, 8: 1, 10: 1},
+        "_awe32Scratch": {0: 3, 2: 3, 4: 3, 6: 3, 8: 10, 12: 8, 16: 2,
+                          0x14: 19, 0x18: 3, 0x124: 6},
+    }
+    expected = {(symbol, offset): n for symbol, row in storage.items() for offset, n in row.items()}
+    actual = Counter((symbol, offset) for _, relative, symbol, offset in fields
+                     if not relative and symbol != "@segment:_TEXT")
+    if (len(fields) != 149 or any(a[0] + 4 > b[0] for a, b in zip(fields, fields[1:]))
+            or actual != expected
+            or [(sym, add) for _, rel, sym, add in fields if rel] != [(sym, 0) for sym in helpers]):
+        raise ValueError("Unexpected SBKLOAD operands")
+    return tables
+
+
 def port_ranges(name, code, fields, publics):
     """Check every operand. Count only instructions and their internal alignment."""
     if name == "MIDIENG":
@@ -383,6 +427,9 @@ def port_ranges(name, code, fields, publics):
     elif name == "NRPN":
         (start, end), (second, stop) = check_nrpn(code, fields, publics)
         ranges = ((0, start), (end, second), (stop, len(code)))
+    elif name == "SBKLOAD":
+        (start, end), = check_sbkload(code, fields, publics)
+        ranges = ((0, start), (end, len(code)))
     elif name == "HARDWARE":
         check_hardware(code, fields, publics)
         ranges = ((0, len(code)),)
@@ -411,6 +458,10 @@ def port_section(name, original, candidate):
         storage = 580
         externals = [None, "_awe32Scratch", "_awe32NRPNChannel", "_awe32SFont",
                      "_awe32MIDIChannel", "_awe32NumG", "_awe32GChannel", AWE_WORD, AWE_READ]
+    elif name == "SBKLOAD":
+        storage = 520
+        externals = [None, "_awe32DramSize", "_awe32Scratch", "_awe32GChannel",
+                     "_awe32NumG", "AWE32REGRDW", AWE_WORD, "___awe32AllocGChannel", AWE_PAIR]
     else:
         storage = 520
         externals = [None, AWE_BASE, "_awe32DramSize", "_awe32NumG", "_awe32GChannel",
@@ -437,7 +488,7 @@ def port_section(name, original, candidate):
             continue
         if f.frame != (5, None) or f.displacement:
             raise ValueError(f"Unexpected {name} port fixup")
-        if f.target == (0, 1) and not f.relative and name in ("MIDIENG", "NRPN"):
+        if f.target == (0, 1) and not f.relative and name in AWE_CODE_TARGETS:
             expected.append(replace(f, frame=(1, 1)))
             continue
         if f.target[0] != 2 or symbols[f.target[1]] not in externals[1:]:

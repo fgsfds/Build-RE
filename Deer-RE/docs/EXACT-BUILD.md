@@ -344,12 +344,13 @@ indexed jump, alignment gap and segment-relative operand. The
 and compares the relocated bytes and LE fixups with the accepted image.
 All profiles exclude these 544 bytes from code. The extended profiles use
 [TASM](../src/audio/README.md#creative-awe32) for the complete CODE
-sections of `midieng.c`, `nrpn.c` and `hardware.c`. MIDIENG contributes
-7,098 assembly bytes after excluding its 186 bytes of controller tables
-and alignment. NRPN contributes 2,587 after excluding 221 bytes of tables
-and alignment. HARDWARE contributes 2,660 bytes. These totals include
-internal NOP alignment. The original members supply DATA. SBKLOAD still
-counts as precompiled.
+sections of `midieng.c`, `nrpn.c`, `sbkload.c` and `hardware.c`.
+MIDIENG contributes 7,098 assembly bytes after excluding 186 bytes of
+controller tables and alignment. NRPN contributes 2,587 after excluding
+221 bytes. SBKLOAD contributes 4,747 after excluding 137 bytes.
+HARDWARE contributes 2,660 bytes. These totals include internal NOP
+alignment. The original members supply DATA. The extended exact build
+uses no precompiled audio instructions.
 
 A guard can overlap an earlier replacement or a verified inline helper.
 For the affected Deer routines, the [verifier](../tools/verify_control.py)

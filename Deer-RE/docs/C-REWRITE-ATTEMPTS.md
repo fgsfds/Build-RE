@@ -98,29 +98,30 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
 
 ## Game, configuration and sound
 
-- **Gravis patch loading**. The [three surrounding procedures](../src/audio/gf1patch.c)
-  match Watcom 10.5 with `/5r /s /of+ /otxan /zl /d1`. The closest
-  `gf1_load_patch` probe matches the instruction sequence and 1,172-byte
-  length. Clearing each waveform address with `(wave++)->address = 0`
-  puts the DRAM address at `[ebp-0x10]`. The remaining 15 displacements
-  exchange the waveform pointer at `[ebp-0x3c]` with the layer end
-  pointer at `[ebp-0x34]`. All 41 object references match in order. Preserve
-  the two-byte loop comparison and the packed 47-byte layer and 96-byte
+- **Gravis patch loading**. Watcom 10.5 with `/5r /s /of+ /otxan /zl /d1`
+  matches the [three surrounding procedures](../src/audio/gf1patch.c).
+  In the 1,172-byte `gf1_load_patch`, clearing each waveform address
+  with `(wave++)->address = 0` puts the DRAM address at `[ebp-0x10]`.
+  Preserve the word comparison and the packed 47-byte layer and 96-byte
   sample headers. Following [LameDuke's stack layout analysis](https://github.com/missingno7/lameduke_recon/blob/c5e398ba1df143079191ee95f732b01f1dc3414e/docs/CG95.md),
   replay the Watcom 10.5 temporary sort before trying declaration orders.
-  The waveform pointer is a compiler temporary. A single added or removed
-  temporary cannot exchange just these two slots in this ordering.
-  Keep the loader and its 23 fixups in the original member until the entire
-  object matches.
+  The waveform cursor is a compiler temporary. Adding or removing one
+  temporary cannot exchange just the cursor and the layer limit. The
+  compiler still swaps EBP-3Ch and EBP-34h at 15 accesses. The exact
+  linker checks both layouts in [GF1FRAME](../src/audio/gf1frame.asm)
+  before selecting 15 complete MOVs. All 1,555 bytes and 41 ordered
+  fields match. The 45 guarded bytes remain outside the C total.
+  WLINK still uses the original GF1PATCH member.
 
-- **Gravis note-on**. Watcom 10.5 with `/5r /s /of+ /otxan /zl /d1`
-  reproduces the other 28 [GF1NOTE procedures](../src/audio/gf1note.c).
-  The best full unit has the correct length and instruction sequence
-  for `gf1_midi_note_on` with 23 frame displacement differences. Keep
-  the four-element local voice array, the layer and wave loops and the
-  two conditional four-bit shifts around the detune multiply. Compare
-  spill allocation across the whole function before changing individual
-  operands. The original procedure and its 93 fixups remain in the link.
+- **Gravis note-on**. Watcom 10.5 now matches the complete
+  [GF1NOTE member](../src/audio/gf1note.c) for the exact build and
+  WLINK. Keep the four-element voice array and reuse the layer counter
+  for both passes. For each balance choice and the first envelope rate,
+  clear a dword and store the low byte through an unsigned character
+  pointer. The detune product has already been consumed when channel
+  balance reuses its accumulator. These lifetimes and the declaration
+  order remove the frame differences. All 9,268 CODE bytes and 522
+  ordered fields match. The 16-byte vibrato table remains data.
 
 - **MemCheck stack diagnostics** now compile without guards. The stack base
   uses a far pointer to `main` for the `%Fp` conversion. Pass the format, context
