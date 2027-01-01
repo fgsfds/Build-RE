@@ -20,11 +20,11 @@ struct gf1_voice {
     unsigned char flags, mode;
     unsigned char *source;
     unsigned short frequency;
-    unsigned char reserved0a[2];
+    unsigned short threshold;
     unsigned long source_bytes, played;
     struct dma_buffer *staging;
     unsigned long base, limit;
-    unsigned char reserved20[4];
+    unsigned long middle;
     unsigned long capacity, buffered;
     unsigned short volume, current, next;
     unsigned long cursor, remaining, channel_bytes;

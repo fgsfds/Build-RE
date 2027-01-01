@@ -21,6 +21,16 @@ from test_c_note_field import module
 
 def level_fixture(public=omf.GF1_SYNTH_VOLUME):
     """Synthetic instructions for testing the IRQ guards, addends and call sites."""
+    if public == omf.GF1_PLAY:
+        code = bytearray(465)
+        code[18:21] = b"\x66\x9c\xfa"
+        for site in (64, 133, 452):
+            code[site:site+2] = b"\x66\x9d"
+        for site in (37, 93):
+            code[site] = 0xba
+        for site in (21, 45, 59, 101, 123, 128, 202, 359, 372, 396, 425, 442, 447):
+            code[site] = 0xe8
+        return bytes(code)
     if public == omf.GF1_VOLUME_HANDLER:
         code = bytearray(1004)
         code[556] = 14
@@ -77,7 +87,7 @@ class GravisModules(unittest.TestCase):
                 self.assertEqual(getattr(fragment, "bindings", ()), bindings)
                 self.assertEqual(len(fragment), qc.GF1_LAYOUT[stem][1])
                 loop = (public in (*omf.GF1_MEMORY, *omf.GF1_IRQ, omf.GF1_VOICE_INIT, omf.GF1_DMA_WAIT,
-                                   omf.GF1_NOTE_INIT, omf.GF1_CALC_TREMOLO, omf.GF1_BEND, omf.GF1_MIDI_BEND,
+                                   omf.GF1_PLAY, omf.GF1_NOTE_INIT, omf.GF1_CALC_TREMOLO, omf.GF1_BEND, omf.GF1_MIDI_BEND,
                                    omf.GF1_PARAMETER, omf.GF1_SET_VIBRATO, omf.GF1_SILENCE_PATCH, omf.GF1_SYNTH_VOLUME,
                                    omf.GF1_CHANNEL_VOLUME, omf.GF1_CHANNEL_BALANCE,
                                    omf.GF1_VIBRATO_TICK, omf.GF1_SCALE_NOTE,
@@ -469,6 +479,8 @@ class GravisModules(unittest.TestCase):
             irq = {"voiceirq.h", "gf1irq.h", "gf1os.h"}.intersection(omf.GF1_HEADERS.get(public, ()))
             inline = (irq or public in omf.GF1_DMA) and public not in shared_only
             instructions = [b"\x66\x9c\xfa", b"\x66\x9d"] if inline else []
+            if public == omf.GF1_PLAY:
+                instructions.extend([b"\x66\x9d"] * 2)
             if public in (omf.GF1_TIMER_ON1, omf.GF1_TIMER_ON2, omf.GF1_XFER_START, omf.GF1_QUEUE):
                 instructions.append(b"\x66\x9d")
             if public == omf.GF1_SERVICE:
@@ -1235,6 +1247,33 @@ class GravisModules(unittest.TestCase):
             page[i] = (site % 4096, 2, scale + 508, 2)
             with self.assertRaises(ValueError):
                 qc.gf1_pitch_depth(image, changed, data_at, handler, scale)
+
+    def test_playback_allocator_checks_the_paired_channels_and_all_exits(self):
+        public = omf.GF1_PLAY
+        pin, bindings, tail = omf.GF1_MODULES[public]
+        self.assertEqual((pin.size, tail), (465, None))
+        self.assertEqual(qc.GF1_LAYOUT["voice_operation_307fc"],
+                         (-500, 465, ("audio_backend_dispatch_2ad20", -23760, 1198, 695)))
+        self.assertEqual([(b.offset, b.symbol) for b in bindings if b.kind == "abs32"], [
+            (38, "lot7p_stop_voice_"), (84, "_lot7p_voice_records"), (94, "lot7p_stop_voice_")])
+        entry = build_c.gf1_entry(public)
+        self.assertEqual(entry["inline_ranges"], [[18, 3], [64, 2], [133, 2], [452, 2]])
+        self.assertEqual(build_c.c_byte_kinds(entry).count(1), 456)
+        code = level_fixture(public)
+        with self.assertRaises(ValueError):
+            omf.gf1_record_shape(public, code)
+        synthetic = omf.CodeDigest(len(code), sha256(code).hexdigest())
+        with patch.dict(omf.GF1_MODULES, {public: (synthetic, bindings, tail)}):
+            shape = omf.gf1_record_shape(public, code)
+            self.assertEqual([len(body) - 5 for tag, body in shape if tag == 0xa1], [172, 173, 120])
+            obj = module(shape)
+            self.assertEqual(omf.extract_gf1(obj, public, bindings).data, code)
+            for site in (38, 46, 60, 84, 94, 102, 124, 129, 397, 426, 443, 448):
+                entry = build_c.gf1_entry(public)
+                operand, = [b for b in entry["mixed32"] if b["offset"] == site]
+                operand["symbol"] = "lot7p_other_channel_"
+                with self.assertRaises(ValueError):
+                    build_c.extract_compiled(obj, entry)
 
     def test_both_stop_callbacks_need_code_fixups_even_across_a_page(self):
         allocator, stop = 4056, 0x2fd88

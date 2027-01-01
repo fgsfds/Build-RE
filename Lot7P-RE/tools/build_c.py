@@ -19,7 +19,7 @@ from omf_leaf import (FLI_UNITS, fli_bindings, PITCH_UNITS, DMA_PORT_UNITS, FX_D
                       GF1_SILENCE_PATCH, GF1_SET_VIBRATO, GF1_PARAMETER, GF1_MIDI_BEND, GF1_SUSTAIN, GF1_NOTE_HANDLER, GF1_FORGET_PATCH, GF1_SILENCE_CHANNEL,
                       GF1_PHYSICAL, GF1_DETECT, GF1_ADDRESS, GF1_PAN, GF1_PAIR,
                       GF1_VOICE_PAN, GF1_VOICE_RATE, GF1_VOICE_VOLUME, GF1_RESUME, GF1_CONTROL, GF1_FREQUENCY,
-                      GF1_QUEUE, GF1_SPLIT, GF1_REQUEST,
+                      GF1_PLAY, GF1_QUEUE, GF1_SPLIT, GF1_REQUEST,
                       GF1_RESET_BUFFERS, GF1_REFILL,
                       GF1_UNLOAD_PATCH,
                       GF1_START, GF1_APPLY_VOLUME, GF1_STOP, GF1_WAVE, GF1_SHARED, GF1_SHARED_SOURCE, GF1_TIMER_INIT,
@@ -465,6 +465,7 @@ GF1_GUARDS = {
     GF1_WAVE: (8, 322), GF1_TIMER_INIT: (),
     GF1_TIMER_ON1: (9, 40, 183), GF1_TIMER_ON2: (9, 40, 183),
     GF1_TIMER_OFF1: (4, 98), GF1_TIMER_OFF2: (4, 98),
+    GF1_PLAY: (18, 64, 133, 452),
     GF1_QUEUE: (21, 85, 96),
     GF1_RESET_BUFFERS: (18, 167),
     GF1_UNLOAD_PATCH: (10, 98),
@@ -486,7 +487,7 @@ def gf1_entry(public):
                  size=size, sha256=digest)
     if public in (*GF1_NOTE_LOOPS, *GF1_MEMORY, *GF1_IRQ, GF1_VOICE_INIT, GF1_DMA_WAIT, GF1_PATCH_READ, GF1_UPLOAD,
                   GF1_DOWN, GF1_RESET, GF1_DISPATCH, GF1_SPLIT, GF1_RESET_BUFFERS, GF1_REFILL,
-                  GF1_UNLOAD_PATCH):
+                  GF1_PLAY, GF1_UNLOAD_PATCH):
         entry["profile"] = "watcom-10.5-gf1-loop"
     if public in GF1_HEADERS:
         entry["headers"] = [f"src/c/{h}" for h in GF1_HEADERS[public]]
@@ -597,6 +598,7 @@ REPLACEMENTS = {
     "src/game/voice_operation_2fc68.asm": gf1_entry(GF1_FREQUENCY),
     "src/game/voice_operation_2f900.asm": gf1_entry(GF1_START),
     "src/game/voice_operation_2f9e8.asm": gf1_entry(GF1_APPLY_VOLUME),
+    "src/game/voice_operation_307fc.asm": gf1_entry(GF1_PLAY),
     "src/game/voice_operation_3078c.asm": gf1_entry(GF1_QUEUE),
     "src/game/voice_operation_300c4.asm": gf1_entry(GF1_SPLIT),
     "src/game/voice_operation_30448.asm": gf1_entry(GF1_REQUEST),

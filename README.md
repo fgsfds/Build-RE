@@ -14,8 +14,8 @@ The bars show the share of instruction bytes restored to C. WMAKE / WLINK measur
 | [EPB](EPB-RE/README.md) | Extreme Paintbrawl 1.0 | `███████████▉░░░░░░░░░░░░` | 49.430% | 2.723% |
 | [EPB](EPB-RE/README.md) | Extreme Paintbrawl update | `███████████▌░░░░░░░░░░░░` | 48.119% | 2.771% |
 | [Fate](Fate-RE/README.md) | Fate demo · 1996-10-18 | `█████████████████████▉░░` | 91.261% | 99.993% |
-| [Lot7P](Lot7P-RE/README.md) | Seven Paladins 1.00 | `███████▋░░░░░░░░░░░░░░░░` | 31.538% | 20.466% |
-| [Lot7P](Lot7P-RE/README.md) | Seven Paladins · 1994-11-04 | `███████▋░░░░░░░░░░░░░░░░` | 31.566% | 20.497% |
+| [Lot7P](Lot7P-RE/README.md) | Seven Paladins 1.00 | `███████▋░░░░░░░░░░░░░░░░` | 31.725% | 20.466% |
+| [Lot7P](Lot7P-RE/README.md) | Seven Paladins · 1994-11-04 | `███████▋░░░░░░░░░░░░░░░░` | 31.753% | 20.497% |
 | [PowerSlave](PowerSlave-RE/README.md) | PowerSlave US | `█████████░░░░░░░░░░░░░░░` | 37.635% | 31.260% |
 | [PowerSlave](PowerSlave-RE/README.md) | Exhumed EU | `█████████▍░░░░░░░░░░░░░░` | 38.819% | 31.193% |
 | [PowerSlave](PowerSlave-RE/README.md) | PowerSlave · 1996-09-24 | `█████████░░░░░░░░░░░░░░░` | 37.482% | 31.352% |

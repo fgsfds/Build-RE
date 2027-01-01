@@ -963,6 +963,7 @@ GF1_LAYOUT = {
     "runtime_platform_37378": (27016, 106, ("music_operation_320a8", 5816, 12, 3)),
     "voice_operation_2f900": (-4336, 144, ("voice_operation_2ff04", -2796, 308, 283)),
     "voice_operation_2f9e8": (-4104, 476, ("voice_operation_2fbc4", -3628, 96, 52, 73)),
+    "voice_operation_307fc": (-500, 465, ("audio_backend_dispatch_2ad20", -23760, 1198, 695)),
     "voice_operation_3078c": (-612, 112, ("voice_operation_307fc", -500, 465, 442)),
     "voice_operation_300c4": (-2348, 124, ("voice_operation_30150", -2208, 760, 198)),
     "voice_operation_30448": (-1448, 236, ("voice_timer_callback", -1212, 240, 40, 124, 194)),
@@ -1647,7 +1648,7 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
                           GF1_CHANGE_VOLUME, GF1_CALC_TREMOLO, GF1_VIBRATO_TICK, GF1_CALC_VIBRATO, VibratoFragment,
                           GF1_WAIT_NOTE_VOICE, GF1_STOP_NOTE, GF1_NOTE_HANDLER, GF1_VOLUME_HANDLER,
                           GF1_PUBLICS, GF1_MODULES, GF1_DETECT, GF1_CONTROL, GF1_STOP, GF1_REQUEST, GF1_REFILL,
-                          GF1_APPLY_VOLUME, GF1_TIMERS, GF1_WAVE, GF1_VOICE_INIT, GF1_UNLOAD_PATCH,
+                          GF1_PLAY, GF1_APPLY_VOLUME, GF1_TIMERS, GF1_WAVE, GF1_VOICE_INIT, GF1_UNLOAD_PATCH,
                           GF1_PIC, GF1_CONFIG, GF1_DMA_STOP, INTEGER_WRAPPER_SIGNED_OFFSET,
                           GF1_DMA, GF1_DMA_CONFIG, GF1_DMA_WAIT, GF1_MEMORY, GF1_IRQ, GF1_PATCH_READ,
                           GF1_TRANSFERS, GF1_XFER_START, GF1_CLEAR, GF1_CARD, GF1_DRIVER, GF1_VECTORS,
@@ -1787,6 +1788,7 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
                "voice_operation_2ff04": (-2796, 308), "voice_operation_30150": (-2208, 760),
                "find_environment_value": (-5677, 81), "runtime_platform_3751e": (27438, 18)}
     helpers["music_operation_3208c"] = (5788, 28)
+    helpers["voice_support_3618c"] = (22428, 368)
     helpers["voice_support_36544"] = (23380, 426)
     helpers.update({"runtime_vector_set": (25604, 12), "runtime_vector_get": (25616, 12),
                     "dos_buffer_read_write": (42004, 49)})
@@ -1818,6 +1820,13 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
             expected[site] = (2, target, width)
 
     used = {b.define for b in bindings if getattr(b, "kind", "rel32") == "abs32"}
+    if public == GF1_PLAY:
+        stop = placed("voice_operation_2fd88", -3176, 200)
+        gf1_stop_pointers(blob, pages, data_at, start, stop)
+        defines["CODE_2FD88"] = stop
+        fields.append(dict(symbol="CODE_2FD88", target=1, width=4, delta=stop-start, sites=[38, 94]))
+        for site in (38, 94):
+            expected[site] = (1, stop, 4)
     if stem in GF1_NOTES:
         gf1_note_fields(blob, pages, layout, data_at, key, manifest, image, placed, used, state)
         if public == GF1_NOTE_INIT:

@@ -2631,6 +2631,7 @@ GF1_CONTROL = "lot7p_update_voice_control_"
 GF1_FREQUENCY = "lot7p_update_frequency_"
 GF1_START = "lot7p_start_voice_"
 GF1_APPLY_VOLUME = "lot7p_apply_volume_"
+GF1_PLAY = "lot7p_play_digital_"
 GF1_QUEUE = "lot7p_queue_voice_data_"
 GF1_SPLIT = "lot7p_split_stereo_"
 GF1_REQUEST = "lot7p_request_voice_data_"
@@ -2742,6 +2743,7 @@ GF1_PUBLICS = {
     "runtime_platform_37378": GF1_TIMER_OFF2,
     "voice_operation_2f900": GF1_START,
     "voice_operation_2f9e8": GF1_APPLY_VOLUME,
+    "voice_operation_307fc": GF1_PLAY,
     "voice_operation_3078c": GF1_QUEUE,
     "voice_operation_300c4": GF1_SPLIT,
     "voice_operation_30448": GF1_REQUEST,
@@ -2809,6 +2811,7 @@ GF1_HEADERS = {
     GF1_WAVE: ("voiceirq.h",),
     GF1_START: ("voiceirq.h", "gfvoice.h"),
     GF1_APPLY_VOLUME: ("voiceio.h", "voiceirq.h", "gfvoice.h"),
+    GF1_PLAY: ("voiceirq.h", "gfvoice.h"),
     GF1_QUEUE: ("voiceirq.h", "gfvoice.h"),
     GF1_SPLIT: ("gf1xfer.h", "gfvoice.h"),
     GF1_REQUEST: ("gfvoice.h",),
@@ -3033,6 +3036,10 @@ GF1_OPERANDS = {
     "UPDATE_VOICE_CONTROL": ("rel32", "update_voice_control", "update_voice_control"),
     "READ_PORT_WORD": ("rel32", "read_port_word", "voice_support_35c58"),
     "FUNCTION_360A4": ("rel32", "stop_voice_dma", "voice_support_360a4"),
+    "CODE_2FD88": ("abs32", "stop_voice", "voice_operation_2fd88"),
+    "VOICE_HELPER_3618C": ("rel32", "allocate_voice", "voice_support_3618c"),
+    "VOICE_OPERATION_2FE50": ("rel32", "reset_voice_buffers", "voice_operation_2fe50"),
+    "VOICE_OPERATION_3078C": ("rel32", "queue_voice_data", "voice_operation_3078c"),
     "VOICE_HELPER_362FC": ("rel32", "release_voice", "voice_support_362fc"),
     "VOICE_RECORDS": ("abs32", "voice_records", "initialize_voice_runtime"),
     "VOICE_RUNTIME_FLAG_0": ("abs32", "voice_runtime_flag_0", "initialize_voice_runtime"),
@@ -3734,6 +3741,14 @@ GF1_MODULES = {
             ("VOICE_DATA_PORT", (73, 100, 177, 271, 310, 354, 390, 426, 449)),
             ("VOICE_IO_DELAY", (83, 439)), ("STATE_32E8", (131,)),
             ("READ_PORT_WORD", (136,)), ("VOICE_LEAVE_CRITICAL", (462,))), "lot7p_apply_volume_end_"),
+    GF1_PLAY: (
+        CodeDigest(465, "1d6986aefd4403b2b670064fd9bc4b6f839df733efdfe1f74a69249ea687d456"),
+        gf1_voice_operands(
+            ("VOICE_ENTER_CRITICAL", (22,)), ("CODE_2FD88", (38, 94)), ("VOICE_HELPER_3618C", (46, 102)),
+            ("VOICE_LEAVE_CRITICAL", (60, 129, 448)), ("VOICE_RECORDS", (84,)),
+            ("VOICE_HELPER_362FC", (124,)), ("VOICE_OPERATION_30A2C", (203,)),
+            ("VOICE_OPERATION_2FE50", (360,)), ("VOICE_OPERATION_2FC68", (373,)),
+            ("VOICE_OPERATION_2F990", (397, 426)), ("VOICE_OPERATION_3078C", (443,))), None),
     GF1_QUEUE: (
         bytes.fromhex("5589e5515689c189d669d0dd00000081c200000000669cfae800000000837a0c007538895a0c8b42288b"
                       "5a2489720439d8731d31db668b5a308d049d0000000001d8f644424b01750789c8e800000000e8000000"
@@ -3915,6 +3930,7 @@ def gf1_record_shape(symbol, candidate=None):
             GF1_STOP_NOTE_VOICE: (157,), GF1_VOICE_STATUS: (86,), GF1_WAIT_NOTE_VOICE: (129,),
             GF1_ADDRESS: (128,), GF1_FREQUENCY: (141,), GF1_CONTROL: (173, 345),
             GF1_REQUEST: (172,),
+            GF1_PLAY: (172, 345),
             GF1_RESET_BUFFERS: (172,), GF1_REFILL: (172,),
             GF1_APPLY_VOLUME: (140, 314), GF1_STOP: (172,), GF1_WAVE: (174,),
             GF1_CONFIG: (172,), GF1_UPLOAD: (173,), GF1_CLEAR: (173,), GF1_INIT: (137,),

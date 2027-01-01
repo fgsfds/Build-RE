@@ -154,6 +154,10 @@ register writes follow Lot7P's instructions. The packed records in
 `src/c/gfvoice.h` preserve the 221-byte stride and the 15 buffer slots
 used by the driver. Count three inline bytes on entry to a guarded
 section and two at each restore.
+The [playback entry](../src/c/play_digital.c) adapts
+[Deer's DIGITAL member](../../Deer-RE/src/audio/digital.c). It retains
+Lot7P's packed partner index and ramp byte, both stop callbacks and
+the release of the first voice when stereo allocation fails.
 `src/c/stop_voice.c` also keeps the two instructions that save and
 restore DS around the user callback. The start and volume paths use
 register constraints that generate no additional instructions.
