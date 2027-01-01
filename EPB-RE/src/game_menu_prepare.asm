@@ -1,6 +1,13 @@
-; Prepare the full-screen menu view.
+; Four ordering screens. Part 1 joins the main loop object and part 2
+; keeps the final three bytes of alignment separate.
+%ifndef ORDER_PART
+%define ORDER_PART 0
+%endif
+%if ORDER_PART != 1
 bits 32
 org START_ADDRESS
+%endif
+%if ORDER_PART != 2
 
     push ebx
     push ecx
@@ -237,4 +244,7 @@ loc_0259:
     jne near LINK_ADDRESS_13
     call 0x10800
     jmp short loc_0259
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+%endif
+%if ORDER_PART != 1
+    db 0x8d, 0x40, 0x00    ; alignment, lea eax, [eax]
+%endif

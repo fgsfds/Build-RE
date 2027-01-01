@@ -30,10 +30,10 @@ source as it is released.
 
 */
 
-/* Demo I/O and movement from Enhanced Duke GAME.C. The engine supplies
- * a complete demo header, whole multiplayer frames, 1 to 16 connected
- * players and valid sprite and sector indices for prediction. Counter
- * and world coordinate arithmetic uses the original 32-bit wrap. */
+/* Demos, movement and order screens from Enhanced Duke GAME.C.
+ * The engine supplies a complete demo header, whole multiplayer frames,
+ * 1 to 16 connected players and valid sprite and sector indices for
+ * prediction. Counters and coordinates use the original 32-bit wrap. */
 #include "player.h"
 #include "gameio.h"
 #include "copybyte.h"
@@ -42,6 +42,7 @@ source as it is released.
 #include "actsign.h"
 #include "world.h"
 
+#define ORDERING 3270
 #define MAXPLAYERS 16
 #define MOVEFIFOSIZ 256
 #define BYTEVERSION 117
@@ -80,6 +81,9 @@ extern short connecthead, connectpoint2[], myconnectindex, numplayers;
 extern long multimode, recstat, m_recstat, movefifoplc, fakemovefifoplc, movefifoend[];
 extern input inputfifo[MOVEFIFOSIZ][MAXPLAYERS];
 extern char domovethings(void);
+extern long xdim, ydim;
+extern void setview(long, long, long, long);
+extern void rotatesprite(long, long, long, short, int, int, int, int, long, long, long, long);
 extern void getpackets(void);
 
 extern char demo_template[], demo_out[], firstdemofile[], demo_write[];
@@ -974,4 +978,61 @@ char domovethings(void)
         pan3dsound();
     }
     return 0;
+}
+
+/* Each page has a separate key wait that keeps servicing game packets. */
+void doorders(void)
+{
+    short i;
+
+    setview(0, 0, xdim - 1, ydim - 1);
+
+    for (i = 0; i < 63; i += 7)
+        palto(0, 0, 0, i);
+    ps[myconnectindex].palette = palette;
+    totalclock = 0;
+    KB_FlushKeyboardQueue();
+    rotatesprite(0, 0, 65536L, 0, ORDERING, 0, 0, 2 + 8 + 16 + 64, 0, 0, xdim - 1, ydim - 1);
+    nextpage();
+    for (i = 63; i > 0; i -= 7)
+        palto(0, 0, 0, i);
+    totalclock = 0;
+    while (!KB_KeyWaiting())
+        getpackets();
+
+    for (i = 0; i < 63; i += 7)
+        palto(0, 0, 0, i);
+    totalclock = 0;
+    KB_FlushKeyboardQueue();
+    rotatesprite(0, 0, 65536L, 0, ORDERING + 1, 0, 0, 2 + 8 + 16 + 64, 0, 0, xdim - 1, ydim - 1);
+    nextpage();
+    for (i = 63; i > 0; i -= 7)
+        palto(0, 0, 0, i);
+    totalclock = 0;
+    while (!KB_KeyWaiting())
+        getpackets();
+
+    for (i = 0; i < 63; i += 7)
+        palto(0, 0, 0, i);
+    totalclock = 0;
+    KB_FlushKeyboardQueue();
+    rotatesprite(0, 0, 65536L, 0, ORDERING + 2, 0, 0, 2 + 8 + 16 + 64, 0, 0, xdim - 1, ydim - 1);
+    nextpage();
+    for (i = 63; i > 0; i -= 7)
+        palto(0, 0, 0, i);
+    totalclock = 0;
+    while (!KB_KeyWaiting())
+        getpackets();
+
+    for (i = 0; i < 63; i += 7)
+        palto(0, 0, 0, i);
+    totalclock = 0;
+    KB_FlushKeyboardQueue();
+    rotatesprite(0, 0, 65536L, 0, ORDERING + 3, 0, 0, 2 + 8 + 16 + 64, 0, 0, xdim - 1, ydim - 1);
+    nextpage();
+    for (i = 63; i > 0; i -= 7)
+        palto(0, 0, 0, i);
+    totalclock = 0;
+    while (!KB_KeyWaiting())
+        getpackets();
 }

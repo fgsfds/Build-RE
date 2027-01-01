@@ -31,6 +31,7 @@ source as it is released.
 */
 
 #include "player.h"
+#include "printchr.h"
 #include "fx_man.h"
 
 #define MODE_MENU 1
@@ -303,4 +304,313 @@ void comlinehelp(char **argv)
     puts(option_map);
     puts(option_name);
     printf(option_net);
+}
+
+/* The DOS launcher supplies writable arguments with space for .dmo and
+ * .grp, script and demo filenames that fit their destination buffers,
+ * and at most seventeen preferences. Options /1 through /5 return immediately. */
+extern long fta_on, m_respawn_items, m_respawn_monsters, m_respawn_inventory;
+extern long m_player_skill, player_skill, playerai, groupfile, no_sound, no_music, m_coop;
+extern long m_monsters_off, coords_enabled, m_marker, marker, respawn_monsters;
+extern long respawn_items, respawn_inventory, m_recstat, m_level_number, level_number;
+extern long m_volume_number, volume_number, match_level, wchoice[][17];
+extern unsigned char god, warp_on, cashman, mute_network_music, networkmode, skip_memory_check,
+    movesperpacket;
+extern char confilename[], firstdemofile[], mode_spawn[], mode_coop[], mode_no_spawn[];
+extern char version_label[], level_label[], order_default[], con_missing[], con_use[],
+    group_extension[], group_missing[], group_use[], ai_on[], sound_off[], music_off[],
+    network_mode[], respawn_on[], msg_monsters_off[], fake_multi[], record_mode[], demo_extension[],
+    play_demo[], order_preferred[];
+extern void exit_program(int), setpackettimeout(long, long);
+extern int SafeFileExists(const char *), initgroupfile(char *);
+extern char *strchr(const char *, int);
+extern long atol(const char *);
+
+void checkcommandline(int argc, char **argv)
+{
+    short i, j;
+    char *c;
+
+    i = 1;
+
+    fta_on = 1;
+    god = 0;
+    m_respawn_items = 0;
+    m_respawn_monsters = 0;
+    m_respawn_inventory = 0;
+    warp_on = 0;
+    cashman = 0;
+    m_player_skill = player_skill = 2;
+
+    if (argc > 1) {
+        while (i < argc) {
+            c = argv[i];
+            if (*c == '-') {
+                if (*(c + 1) == '8')
+                    mute_network_music = 1;
+                i++;
+                continue;
+            }
+
+            if (*c == '?') {
+                comlinehelp(argv);
+                exit_program(-1);
+            }
+
+            if (*c == '/') {
+                c++;
+                switch (*c) {
+                default:
+
+                case '?':
+                    comlinehelp(argv);
+                    exit_program(0);
+                case 'x':
+                case 'X':
+                    c++;
+                    if (*c) {
+                        strcpy(confilename, c);
+                        if (SafeFileExists(c) == 0) {
+                            printf(con_missing, confilename);
+                            exit_program(-1);
+                        } else
+                            printf(con_use, confilename);
+                    }
+                    break;
+                case 'g':
+                case 'G':
+                    c++;
+                    if (*c) {
+                        if (strchr(c, '.') == 0)
+                            strcat(c, group_extension);
+
+                        j = initgroupfile(c);
+                        if (j == -1)
+                            printf(group_missing, c);
+                        else {
+                            groupfile = j;
+                            printf(group_use, c);
+                        }
+                    }
+
+                    break;
+                case 'a':
+                case 'A':
+                    playerai = 1;
+                    puts(ai_on);
+                    break;
+                case 'n':
+                case 'N':
+                    c++;
+                    if (*c == 's' || *c == 'S') {
+                        no_sound = 2;
+                        puts(sound_off);
+                    } else if (*c == 'm' || *c == 'M') {
+                        no_music = 1;
+                        puts(music_off);
+                    } else {
+                        comlinehelp(argv);
+                        exit_program(-1);
+                    }
+                    break;
+                case 'i':
+                case 'I':
+                    c++;
+                    if (*c == '0')
+                        networkmode = 0;
+                    if (*c == '1')
+                        networkmode = 1;
+                    printf(network_mode, networkmode);
+                    break;
+                case 'c':
+                case 'C':
+                    c++;
+                    if (*c == '1' || *c == '2' || *c == '3')
+                        m_coop = *c - '0' - 1;
+                    else
+                        m_coop = 0;
+
+                    switch (m_coop) {
+                    case 0:
+                        puts(mode_spawn);
+                        break;
+                    case 1:
+                        puts(mode_coop);
+                        break;
+                    case 2:
+                        puts(mode_no_spawn);
+                        break;
+                    }
+                    break;
+                case 'z':
+                case 'Z':
+                    skip_memory_check = 1;
+                    break;
+                case 'f':
+                case 'F':
+                    c++;
+                    if (*c == '1')
+                        movesperpacket = 1;
+                    if (*c == '2')
+                        movesperpacket = 2;
+                    if (*c == '4') {
+                        movesperpacket = 4;
+                        setpackettimeout(0x3fffffff, 0x3fffffff);
+                    }
+                    break;
+                case 't':
+                case 'T':
+                    c++;
+                    if (*c == '1')
+                        m_respawn_monsters = 1;
+                    else if (*c == '2')
+                        m_respawn_items = 1;
+                    else if (*c == '3')
+                        m_respawn_inventory = 1;
+                    else {
+                        m_respawn_monsters = 1;
+                        m_respawn_items = 1;
+                        m_respawn_inventory = 1;
+                    }
+                    puts(respawn_on);
+                    break;
+                case 'm':
+                case 'M':
+                    if (*(c + 1) != 'a' && *(c + 1) != 'A') {
+                        m_monsters_off = 1;
+                        m_player_skill = player_skill = 0;
+                        puts(msg_monsters_off);
+                    }
+                    break;
+                case 'w':
+                case 'W':
+                    coords_enabled = 1;
+                    break;
+                case 'q':
+                case 'Q':
+                    puts(fake_multi);
+                    if (*(++c) == 0)
+                        multimode = 1;
+                    else
+                        multimode = atol(c) % 17;
+                    m_coop = coop = 0;
+                    m_marker = marker = 1;
+                    m_respawn_monsters = respawn_monsters = 1;
+                    m_respawn_items = respawn_items = 1;
+                    m_respawn_inventory = respawn_inventory = 1;
+
+                    break;
+                case 'r':
+                case 'R':
+                    m_recstat = 1;
+                    puts(record_mode);
+                    break;
+                case 'd':
+                case 'D':
+                    c++;
+                    if (strchr(c, '.') == 0)
+                        strcat(c, demo_extension);
+                    printf(play_demo, c);
+                    strcpy(firstdemofile, c);
+                    break;
+                case 'l':
+                case 'L':
+                    warp_on = 1;
+                    c++;
+                    m_level_number = level_number = (long)(atol(c) - 1UL) % 11;
+                    break;
+                case 'j':
+                case 'J':
+                    printf(version_label);
+                    exit_program(0);
+
+                case 'v':
+                case 'V':
+                    c++;
+                    warp_on = 1;
+                    m_volume_number = volume_number = atol(c) - 1UL;
+                    break;
+                case 's':
+                case 'S':
+                    c++;
+                    m_player_skill = player_skill = (atol(c) % 5);
+                    if (m_player_skill == 4)
+                        m_respawn_monsters = respawn_monsters = 1;
+                    break;
+                case '1':
+                    match_level = 0;
+                    puts(level_label);
+                    return;
+                case '2':
+                    match_level = 1;
+                    return;
+                case '3':
+                    match_level = 2;
+                    return;
+                case '4':
+                    match_level = 3;
+                    return;
+                case '5':
+                    match_level = 4;
+                    return;
+                case '6':
+                case '7':
+                case '8':
+                case '9':
+                    warp_on = 2 + (*c) - '0';
+                    break;
+                case 'u':
+                case 'U':
+                    c++;
+                    j = 0;
+                    if (*c) {
+                        puts(order_preferred);
+                        while (*c) {
+                            wchoice[0][j] = *c - '0';
+                            c++;
+                            j++;
+                        }
+                        while (j < 10) {
+                            if (j == 9)
+                                wchoice[0][9] = 1;
+                            else
+                                wchoice[0][j] = 2;
+
+                            j++;
+                        }
+                    } else {
+                        puts(order_default);
+                        wchoice[0][0] = 3;
+                        wchoice[0][1] = 4;
+                        wchoice[0][2] = 5;
+                        wchoice[0][3] = 7;
+                        wchoice[0][4] = 8;
+                        wchoice[0][5] = 6;
+                        wchoice[0][6] = 0;
+                        wchoice[0][7] = 2;
+                        wchoice[0][8] = 9;
+                        wchoice[0][9] = 1;
+                    }
+                    break;
+                }
+            }
+            i++;
+        }
+    }
+}
+
+/* Write a zero-terminated DOS text line at the supplied screen coordinates. */
+void printstr(short x, short y, char string[81], unsigned char attribute)
+{
+    unsigned char character;
+    short i, pos;
+
+    pos = (y * 80 + x) * 2;
+    i = 0;
+    while (string[i] != 0) {
+        character = string[i];
+        printchrasm(0xb8000 + (long)pos, 1L, ((long)attribute << 8) + character);
+        i++;
+        pos += 2;
+    }
 }

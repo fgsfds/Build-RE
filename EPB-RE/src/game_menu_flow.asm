@@ -1,12 +1,13 @@
 ; Demo I/O, playback, movement prediction and the game tick.
-; PART 0 includes all nine functions and their final alignment.
+; PART 0 includes the first nine functions and their final alignment.
+; Part 3 also includes doorders, which shares the preceding return.
 %ifndef PART
 %define PART 0
 %endif
 bits 32
 org START_ADDRESS
 
-%if PART = 0 || PART = 1
+%if PART = 0 || PART = 1 || PART = 3
 
 loc_0000:
     push ebx
@@ -2563,6 +2564,16 @@ loc_2494:
     pop ebx
     ret
 %endif
-%if PART = 0 || PART = 2
+%if PART = 0 || PART = 2 || PART = 3
     db 0x8d, 0x40, 0x00    ; alignment, lea eax, [eax]
+%endif
+%if PART = 3
+%assign slot 4
+%rep 10
+    %undef LINK_ADDRESS_%[slot]
+    %xdefine LINK_ADDRESS_%[slot] ORDER_ADDRESS_%[slot]
+    %assign slot slot + 1
+%endrep
+%define ORDER_PART 1
+%include "game_menu_prepare.asm"
 %endif

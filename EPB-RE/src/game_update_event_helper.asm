@@ -1,9 +1,16 @@
-; Update-only player event dispatch.
+; Update checkweapons. Part 1 joins the counter object and part 2
+; keeps the final three bytes of alignment separate.
+%ifndef WEAPON_PART
+%define WEAPON_PART 0
+%endif
+%if WEAPON_PART = 0
 bits 32
 org 0x48758
+%endif
+%if WEAPON_PART != 2
 
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xd2    ; mov edx, edx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8b, 0xd2    ; alignment, mov edx, edx
     push ebx
     push edx
     mov ebx, eax
@@ -19,7 +26,7 @@ org 0x48758
     je short loc_48799
     movsx edx, dx
     movsx eax, word [ebx + 0x340]
-    db 0x0f, 0xbf, 0x14, 0x55, 0xf0, 0x92, 0x00, 0x00    ; movsx edx, word [edx*2 + 0x92f0]
+    movsx edx, word [nosplit edx*2 + 0x92f0]
     jmp short loc_487b9
 loc_48799:
     dec edx
@@ -36,4 +43,7 @@ loc_487be:
     pop edx
     pop ebx
     ret
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+%endif
+%if WEAPON_PART != 1
+    db 0x8d, 0x40, 0x00    ; alignment, lea eax, [eax]
+%endif

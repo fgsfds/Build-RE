@@ -39,7 +39,7 @@ class InputTests(unittest.TestCase):
         joined = b''
         for part in parts:
             self.assertEqual(part['address'], start + len(joined))
-            joined += self.read(target, part)
+            joined += self.read(target, part)[:end - part['address']]
         self.assertEqual(len(joined), end - start)
         prefix = build_epb.assemble(self.nasm, self.tmp, 'game_playback_handlers',
                                     dict(START_ADDRESS=hex(start), GAME_UPDATE=update, PART=2))
@@ -65,7 +65,7 @@ class InputTests(unittest.TestCase):
             'getinput': (2607, 209, [('getinput_', 0, 2607)]),
             'getinpu': (2623, 211, [('getinput_', 0, 2623)]),
             'incr': (969, 8, [('doincrements_', 0, 865), ('checkweapons_', 880, 89)]),
-            'incru': (860, 7, [('doincrements_', 0, 860)]),
+            'incru': (993, 16, [('doincrements_', 0, 860), ('checkweapons_', 896, 97)]),
         }
         size, records, functions = sizes[name]
         body, = [p for p in layout if p['address'] == address]
@@ -95,6 +95,26 @@ class InputTests(unittest.TestCase):
         audit = assemble_audit(self.nasm, self.tmp, body['source'], args)
         code = sum(n for _, _, n in functions)
         self.assertEqual((audit['assembly'], audit['data_or_padding']), (code, size - code))
+
+        if name == 'incru':
+            base = address - 0x10000
+            self.assertEqual(binding['@segment:_TEXT'], [1, base])
+            self.assertEqual(image[965:969], bytes.fromhex('2eff2485'))
+            targets = (973, 990, 973, 973, 973, 990, 973)
+            pointers = []
+            for i, off in enumerate(targets + (860,)):
+                site = 860 + 4 * i if i < 7 else 969
+                self.assertEqual(struct.unpack_from('<I', image, site)[0], base + off)
+                pointers.append([site, 7, 16, 1, base + off])
+            self.assertEqual([r for r in sites if r[3] == 1], pointers)
+
+            table = build_epb.assemble(self.nasm, self.tmp, 'game_final_dispatch_tables',
+                                       dict(GAME_UPDATE=1, TABLE=0))
+            helper = build_epb.assemble(self.nasm, self.tmp, 'game_update_event_helper', {})
+            pad, = [p for p in layout if p['address'] == address + size]
+            self.assertEqual((pad['size'], pad['relocations']), (3, []))
+            self.assertEqual(image[860:] + self.read(target, pad), table + helper)
+            self.assertEqual(sha256(helper).hexdigest(), hashes[2])
 
         if name in ('getinput', 'getinpu'):
             offsets = (2464, 2491, 2518, 2554) if target == 'update' else (2429, 2473, 2499, 2538)
@@ -151,6 +171,8 @@ class InputTests(unittest.TestCase):
                 'shoot_': (0x184,),
                 'checkhitswitch_': (0x1fc, 0x251),
                 'FTA_': (0x2f7,),
+                'krand_': (0x39c,),
+                'spawn_': (0x3d9,),
             },
         }
         for symbol, offsets in calls[name].items():
@@ -206,10 +228,12 @@ class InputTests(unittest.TestCase):
             'getinput_': (0x119aa,),
         })
         self.verify('update', 'incru', 0x483e0, [
-            '0822074051b16b5bc415df45a5e5e72eab2ab09c7b50c83d7f13975b7d2d99af',
-            '52a4417a40230d20848e1c28d50f1a8c0823e5bf9c514ee72405cb869e9e3729',
+            '1bd10e9bfbb0ef42f0c91ad9e58542b698a679ff3654c7c21238eae948e523df',
+            'd202abb482c0a8f9315880b074840f97463e8491096f801560c9d761a0b049ca',
+            '39856503c75a106a480d69d961395549f1002ad4b0789b4fcf5b26a3f13c9ffd',
         ], {
             'doincrements_': (0x4a9d9,),
+            'checkweapons_': (0x38ca5,),
         })
 
 

@@ -68,12 +68,14 @@ int save_results(void)
     } while (0)
 
 /* A failed open stops the operation. After a short read the rest of
- * the buffer keeps its previous contents. */
-int read_game_data(void)
+ * the buffer keeps its previous contents.
+ * Startup passes zero in EAX. The loader ignores it. */
+int read_game_data(int unused)
 {
     long file, i;
     struct RosterEntry *p;
 
+    (void)unused;
     file = kopen4load(game_file, 0);
     if (file == -1)
         return -1;

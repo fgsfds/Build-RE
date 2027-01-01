@@ -1,9 +1,20 @@
-; Parse and dispatch game commands.
+; COMMAND_PART 0 preserves the full fragment. Part 1 follows the command
+; table in game_input_dispatch. Parts 2, 3 and 4 select padding, startup
+; and the remaining name, debug and media handlers.
+%ifndef COMMAND_PART
+%define COMMAND_PART 0
+%endif
+%if COMMAND_PART != 1
 bits 32
 org START_ADDRESS
+%endif
+%if COMMAND_PART = 3
+%define loc_0b2c GETNAMES
+%endif
+%if COMMAND_PART = 0 || COMMAND_PART = 1
 
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment, lea edx, [edx]
     push ebx
     push ecx
     push esi
@@ -501,8 +512,8 @@ loc_0627:
 loc_069a:
     inc ecx
     jmp near loc_0070
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment, lea edx, [edx]
     push esi
     push edi
     sub esp, 4
@@ -527,7 +538,8 @@ loc_06bf:
     mov ecx, 1
     add edi, 0xb8000
     inc ebx
-    db 0xf3, 0x66, 0xab    ; rep stosw word es:[edi], ax
+    rep    ; Watcom emits REP before the word-size prefix.
+    stosw
     add edx, 2
     jmp short loc_06bf
 loc_06f1:
@@ -535,8 +547,12 @@ loc_06f1:
     pop edi
     pop esi
     ret
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xc9    ; mov ecx, ecx
+%endif
+%if COMMAND_PART = 0 || COMMAND_PART = 2
+    db 0x8d, 0x40, 0x00    ; alignment, lea eax, [eax]
+    db 0x8b, 0xc9    ; alignment, mov ecx, ecx
+%endif
+%if COMMAND_PART = 0 || COMMAND_PART = 3
     push ebx
     push ecx
     push edx
@@ -590,8 +606,8 @@ loc_0757:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x54, 0x22, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x54, 0x22, 0x00    ; alignment, lea edx, [edx]
 loc_07bc:
     push ebx
     push ecx
@@ -618,8 +634,8 @@ loc_07f6:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment, lea edx, [edx]
     call LINK_ADDRESS_101
     call LINK_ADDRESS_102
     call LINK_ADDRESS_103
@@ -628,8 +644,8 @@ loc_07f6:
     call LINK_ADDRESS_105
     call LINK_ADDRESS_106
     jmp near LINK_ADDRESS_107
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xd2    ; mov edx, edx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8b, 0xd2    ; alignment, mov edx, edx
 loc_083c:
     push ebx
     push ecx
@@ -655,8 +671,8 @@ loc_0890:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xd2    ; mov edx, edx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8b, 0xd2    ; alignment, mov edx, edx
 loc_089c:
     push ebx
     push ecx
@@ -695,9 +711,9 @@ loc_089c:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
-    db 0x8b, 0xdb    ; mov ebx, ebx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment, lea edx, [edx]
+    db 0x8b, 0xdb    ; alignment, mov ebx, ebx
     push ebx
     push ecx
     push edx
@@ -822,7 +838,9 @@ loc_0b22:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
+%endif
+%if COMMAND_PART = 0 || COMMAND_PART = 4
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
 loc_0b2c:
     push ebx
     push ecx
@@ -950,7 +968,7 @@ loc_0ce6:
     pop ecx
     pop ebx
     ret
-    nop
+    db 0x90    ; alignment, nop
     push esi
     push edi
     push ebp
@@ -981,8 +999,8 @@ loc_0ce6:
     pop edi
     pop esi
     ret 0xc
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    nop
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x90    ; alignment, nop
 loc_0d3c:
     push ebx
     push ecx
@@ -1091,8 +1109,8 @@ loc_0e49:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x54, 0x22, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x54, 0x22, 0x00    ; alignment, lea edx, [edx]
     push edx
     sub esp, 0x100
     xor ah, ah
@@ -1124,4 +1142,5 @@ loc_0eb6:
     add esp, 0x100
     pop edx
     ret
-    db 0x8b, 0xc0    ; mov eax, eax
+    db 0x8b, 0xc0    ; alignment, mov eax, eax
+%endif

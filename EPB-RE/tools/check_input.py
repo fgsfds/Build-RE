@@ -14,11 +14,12 @@ def check(target, objects, sections, rows, build):
     stubs = {
         'CONTROL_GetInput': 1, 'FTA': 2, 'swap_member_word': 4,
         'checkavailinven': 1, 'stop_last_voice': 1, 'shoot': 2, 'checkhitswitch': 3,
+        'krand': 0, 'spawn': 2,
     }
     if update:
         stubs.update(deletesprite=1, resetweapons=1)
     else:
-        stubs.update(krand=0, spawn=2, setpal=1)
+        stubs.update(setpal=1)
     sym, put, get, expect, call, stack, calls = scripted_game(
         target, objects, sections, rows, build, stubs)
     player = sym['_ps'] + 1014
@@ -273,16 +274,16 @@ def check(target, objects, sections, rows, build):
     call('doincrements', player)
     require(get(player + 848, 'h') == (32,), 'Underwater damage')
 
-    if not update:
-        for weapon in (-1, 0, 1, 5, 6, 16, 17):
-            for choice in range(2):
-                put(player + 786, 'h', weapon)
-                if 1 <= weapon < 17:
-                    expect('krand', result=choice)
-                    setval('weapon_sprites', 1010 + weapon, 'h', weapon * 2)
-                    if choice or weapon <= 5:
-                        expect('spawn', 3, 1010 + weapon if choice else 637)
-                call('checkweapons', player)
+    splats = (1, 3, 4, 5, 7) if update else (1, 2, 3, 4, 5)
+    for weapon in range(-1, 18):
+        for choice in range(2):
+            put(player + 786, 'h', weapon)
+            if 1 <= weapon < 17:
+                expect('krand', result=choice)
+                setval('weapon_sprites', 1010 + weapon, 'h', weapon * 2)
+                if choice or weapon in splats:
+                    expect('spawn', 3, 1010 + weapon if choice else 637)
+            call('checkweapons', player)
     return len(calls)
 
 

@@ -108,7 +108,8 @@ def scripted_game(target, objects, sections, rows, build, stubs, *, manifest=Non
     # Watcom passes the first four arguments in registers and the callee
     # removes any remaining arguments from the stack.
     for name, argc in stubs.items():
-        addr = sym[name + '_']
+        # Watcom's compiler helpers, such as __STOSB, use the bare name.
+        addr = sym[name if name.startswith('__') and name in sym else name + '_']
         cleanup = 0 if name in cdecl else 4 * max(0, argc - 4)
         cpu.mem_write(addr, struct.pack('<BH', 0xc2, cleanup) if cleanup else b'\xc3')
         cpu.hook_add(UC_HOOK_CODE, external, (name, argc), addr, addr)

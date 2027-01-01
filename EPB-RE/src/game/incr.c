@@ -173,7 +173,6 @@ char doincrements(struct Player *p)
     return 0;
 }
 
-#ifndef GAME_UPDATE
 #define SPLAT_B 637
 extern short weapon_sprites[17];
 extern int krand(void);
@@ -191,7 +190,11 @@ void checkweapons(struct Player *p)
         else
             switch (cw) {
             case 1:
+#ifndef GAME_UPDATE
             case 2:
+#else
+            case 7:
+#endif
             case 3:
             case 4:
             case 5:
@@ -200,4 +203,3 @@ void checkweapons(struct Player *p)
             }
     }
 }
-#endif

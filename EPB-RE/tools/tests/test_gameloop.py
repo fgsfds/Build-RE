@@ -34,32 +34,47 @@ class GameLoopTests(unittest.TestCase):
     def verify(self, target, address, hashes, incoming):
         parts = self.layout[target]
         loop, = [p for p in parts if p['address'] == address]
-        pad, = [p for p in parts if p['address'] == address + 9373]
-        self.assertEqual((loop['size'], pad['size'], pad['relocations']), (9373, 3, []))
+        pad, = [p for p in parts if p['address'] == address + 9997]
+        self.assertEqual((loop['size'], pad['size'], pad['relocations']), (9997, 3, []))
         self.assertEqual(assemble_audit(self.nasm, self.tmp, pad['source'], pad['bindings']),
                          {'data_or_padding': 3})
 
         whole = build_epb.assemble(self.nasm, self.tmp, loop['source'], dict(loop['bindings'], PART=0))
         image = self.read(target, loop)
-        self.assertEqual(image + self.read(target, pad), whole)
+        orders = {k.replace('ORDER_ADDRESS_', 'LINK_ADDRESS_'): v
+                  for k, v in loop['bindings'].items() if k.startswith('ORDER_ADDRESS_')}
+        for key in ('YDIM', 'XDIM', 'SETVIEW', 'MYCONNECTINDEX', 'PALETTE', 'TOTALCLOCK'):
+            orders[key] = loop['bindings'][key]
+        orders['START_ADDRESS'] = hex(address + 9376)
+        suffix = build_epb.assemble(self.nasm, self.tmp, 'game_menu_prepare', orders)
+        self.assertEqual(image + self.read(target, pad), whole + suffix)
+        self.assertEqual(sha256(suffix).hexdigest(), hashes[3])
+        self.assertEqual(sha256(image[:9373]).hexdigest(), hashes[4])
         self.assertEqual(sha256(whole).hexdigest(), hashes[0])
         self.assertEqual(sha256(image).hexdigest(), hashes[1])
         sites = loop['relocations']
         serial = json.dumps([address, len(image), sites], separators=(',', ':'))
-        self.assertEqual((len(sites), sha256(serial.encode()).hexdigest()), (645, hashes[2]))
+        self.assertEqual((len(sites), sha256(serial.encode()).hexdigest()), (666, hashes[2]))
 
         update = target == 'update'
         placement = self.units['gloopu' if update else 'gameloop']['targets'][target]
         self.assertEqual((placement['source'], placement['address']), (loop['source'], address))
         binding = placement['bindings']
         names = ('opendemoread_', 'opendemowrite_', 'record_', 'closedemowrite_', 'playback_',
-                 'moveloop_', 'fakedomovethingscorrect_', 'fakedomovethings_', 'domovethings_')
-        offsets = (0, 688, 1232, 1488, 1632, 3040, 3216, 3680, 7776)
-        lengths = (679, 540, 251, 138, 1400, 165, 456, 4090, 1597)
+                 'moveloop_', 'fakedomovethingscorrect_', 'fakedomovethings_', 'domovethings_',
+                 'doorders_')
+        offsets = (0, 688, 1232, 1488, 1632, 3040, 3216, 3680, 7776, 9376)
+        lengths = (679, 540, 251, 138, 1400, 165, 456, 4090, 1597, 621)
         self.assertEqual(placement['instruction_ranges'], [list(p) for p in zip(offsets, lengths)])
         for symbol, off, n in zip(names, offsets, lengths, strict=True):
             self.assertEqual(binding[symbol], [1, address + off - 0x10000])
-            if symbol == 'fakedomovethingscorrect_':
+            if symbol == 'doorders_':
+                # The last key wait exits through the domovethings epilogue.
+                self.assertEqual(image[off + 0x260:off + 0x262], bytes.fromhex('0f85'))
+                delta, = struct.unpack_from('<i', image, off + 0x262)
+                self.assertEqual(off + 0x266 + delta, 9366)
+                self.assertEqual(image[off + n - 2:off + n], bytes.fromhex('ebec'))
+            elif symbol == 'fakedomovethingscorrect_':
                 self.assertEqual(image[off + n - 2:off + n], bytes.fromhex('ebda'))
             else:
                 self.assertEqual(image[off + n - 1], 0xc3)
@@ -72,7 +87,7 @@ class GameLoopTests(unittest.TestCase):
                 self.assertEqual(other[key], binding[key], (unit['name'], key))
 
         audit = assemble_audit(self.nasm, self.tmp, loop['source'], loop['bindings'])
-        self.assertEqual((audit['assembly'], audit['data_or_padding']), (9316, 57))
+        self.assertEqual((audit['assembly'], audit['data_or_padding']), (9937, 60))
         spans = placement['inline_assembly']['ranges']
         positions = {
             'copybufbyte': (61, (0x517, 0x8d5, 0x2159)),
@@ -107,38 +122,39 @@ class GameLoopTests(unittest.TestCase):
         calls = {
             'kopen4load_': (0x48, 0x68),
             'kread_': (
-                0x8d, 0x9e, 0xce, 0xe2, 0xf6, 0x10a, 0x11e, 0x132,
-                0x146, 0x15a, 0x16e, 0x182, 0x19b, 0x1af, 0x1c3, 0x1d7,
-                0x228,
+                0x8d, 0x9e, 0xce, 0xe2, 0xf6, 0x10a, 0x11e, 0x132, 0x146,
+                0x15a, 0x16e, 0x182, 0x19b, 0x1af, 0x1c3, 0x1d7, 0x228,
             ),
             'kclose_': (0xae, 0x2d1, 0xb89, 0xb9f),
             'newgame_': (0x296,),
             'fopen_': (0x2e3,),
             'fwrite_': (
-                0x303, 0x319, 0x330, 0x347, 0x35e, 0x375, 0x38c, 0x3a6,
-                0x3c0, 0x3da, 0x3f4, 0x40e, 0x428, 0x442, 0x45c, 0x4a4,
-                0x639,
+                0x303, 0x319, 0x330, 0x347, 0x35e, 0x375, 0x38c, 0x3a6, 0x3c0,
+                0x3da, 0x3f4, 0x40e, 0x428, 0x442, 0x45c, 0x4a4, 0x639,
             ),
             'dfwrite_': (0x59d, 0x60f),
             'fseek_': (0x61d,),
             'fclose_': (0x64f,),
             'flushperms_': (0x6b1,),
             'opendemoread_': (0x6c7,),
-            'palto_': (0x6f9, 0x747),
+            'palto_': (
+                0x6f9, 0x747, 0x24ca, 0x2546, 0x2578, 0x25d1, 0x2603, 0x265c, 0x268d,
+                0x26e4,
+            ),
             'drawbackground_': (0x706, 0x954),
             'menus_': (0x70b, 0xab8),
-            'nextpage_': (0x738, 0xb4b),
+            'nextpage_': (0x738, 0xb4b, 0x2536, 0x25c1, 0x264c, 0x26d4),
             'enterlevel_': (0x787,),
-            'KB_KeyWaiting_': (0x79c,),
+            'KB_KeyWaiting_': (0x79c, 0x255b, 0x25e6, 0x2670, 0x26f9),
             'FX_StopAllSounds_': (0x7af, 0xa39),
             'clearsoundlocks_': (0x7b4, 0xa3e),
-            'KB_FlushKeyboardQueue_': (0x7e6, 0xad9),
+            'KB_FlushKeyboardQueue_': (0x7e6, 0xad9, 0x2503, 0x258e, 0x2619, 0x26a3),
             'kdfread_': (0x870,),
             'domovethings_': (0x880, 0x943, 0xc70),
             'nonsharedkeys_': (0x95e,),
             'displayrooms_': (0x9c0,),
             'displayrest_': (0x9c7,),
-            'getpackets_': (0x9f6, 0xb46, 0xc11),
+            'getpackets_': (0x9f6, 0xb46, 0xc11, 0x2564, 0x25ef, 0x2679, 0x2706),
             'intomenusounds_': (0xa62,),
             'typemode_': (0xa88,),
             'CONTROL_GetInput_': (0xac8,),
@@ -191,6 +207,8 @@ class GameLoopTests(unittest.TestCase):
             'animatewalls_': (0x2485,),
             'movecyclers_': (0x248a,),
             'pan3dsound_': (0x248f,),
+            'setview_': (0x24ba,),
+            'rotatesprite_': (0x2531, 0x25bc, 0x2647, 0x26cf),
         }
         for symbol, offsets in calls.items():
             for off in offsets:
@@ -199,8 +217,10 @@ class GameLoopTests(unittest.TestCase):
     def test_retail(self):
         self.verify('retail-1.0', 0x22460, (
             '6d5f1ea5a73474a2f9888b79c36ebd928886d02fb40244de4d32be67928bd609',
+            'f7ba97bb0b9738dbc974e87473f5a4c387d149f0855ae7ac902c0d5b6e4da9ad',
+            '3e81a349cfa5e1ca98451f0d88e241228bfd4b1e34623fdf7d623db0b379d2d1',
+            '840a56f9e00e055fb74c56521312d767204129008e23b3f76c385c387e604ce4',
             '8313d41dd40be3738e233ac186501ea7de44cc1c873b0dfeac44e345762cdf1c',
-            'b8059d7703dfed6c301d895d7e7c07b95304b24b8d2ee39fe2fb027e87a2c95a',
         ), {
             'closedemowrite_': (0x16078, 0x2225f, 0x442e6, 0x45844, 0x4b6bf, 0x4b96b),
             'playback_': (0x2216d,),
@@ -211,8 +231,10 @@ class GameLoopTests(unittest.TestCase):
     def test_update(self):
         self.verify('update', 0x227a0, (
             '3302c95cb3825a75d1392b892f8153d3c8e565715a82a72f6977317107948e6f',
+            '45333a387fa43f4f4c57c27c8e59501928762969d9cf29bf71e6cc08db9aa0d7',
+            '4d96070cd20e4777a03dd5936e3a67994e4c74b9a30141ccd5c82988e7ef31ff',
+            '5c024fa927406ec003e435046d1758f2a84a620563ed157e56541f66a99e7dda',
             'bd019d7d95031389e07bb1b32b6fa76c35a666f25de9c2525f45721f1f6c9ea1',
-            'f4246a18087444565ced50b37e88d8567caab20979c08db8b1b11fc84a221e7a',
         ), {
             'closedemowrite_': (0x16038, 0x225a4, 0x41621, 0x42d70),
             'playback_': (0x224b0,),

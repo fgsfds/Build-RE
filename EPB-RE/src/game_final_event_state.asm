@@ -1,6 +1,7 @@
 ; EVENT_PART 0 preserves the complete fragment. Part 1 finishes getinput,
 ; part 2 is alignment, part 3 has doincrements and retail checkweapons,
-; part 4 the trailing alignment in retail.
+; part 4 the trailing alignment in retail. Part 5 appends the update
+; switch table and checkweapons to doincrements.
 %ifndef EVENT_PART
 %define EVENT_PART 0
 %endif
@@ -142,7 +143,7 @@ loc_0142:
 %if EVENT_PART = 0 || EVENT_PART = 2
     db 0x90    ; alignment, nop
 %endif
-%if EVENT_PART = 0 || EVENT_PART = 3
+%if EVENT_PART = 0 || EVENT_PART = 3 || EVENT_PART = 5
     push ebx
     push ecx
     push edx
@@ -374,6 +375,12 @@ loc_055f:
     pop ecx
     pop ebx
     ret
+%endif
+%if EVENT_PART = 5
+%define TABLE 0
+%include "game_final_dispatch_tables.asm"
+%define WEAPON_PART 1
+%include "game_update_event_helper.asm"
 %endif
 %else
 %if EVENT_PART = 0 || EVENT_PART = 1

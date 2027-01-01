@@ -567,7 +567,7 @@ release independently.
   one byte copy and three doubleword clears account for 433 retained
   inline bytes. The assembly control identifies 98 more instruction
   bytes and separates 27 retail and 37 update alignment bytes.
-- [gameloop.c](../src/game/gameloop.c) adapts nine routines from
+- [gameloop.c](../src/game/gameloop.c) adapts ten routines from
   Enhanced Duke's GPL-2.0-or-later `GAME.C` (SHA-256
   `0f0bc4a665173c784d3bca8ed8bde5f6c119868a47febcd63aaccaec35c1c9b1`).
   Both releases use demo version 117 and buffer 2,520 ten-byte inputs.
@@ -581,8 +581,27 @@ release independently.
   adds the carry to AL. Both helpers and the existing Build copy,
   absolute value and multiply instructions account for 287 retained
   bytes per image. The [assembly control](../src/game_menu_flow.asm)
-  spells out the string instructions and identifies all 60 alignment
-  bytes, reducing each measured instruction total by 24 bytes.
+  spells out the string instructions. The four ordering screens in
+  `doorders` share the final return of `domovethings`. The order screens
+  follow 60 internal alignment bytes across the full object. The final
+  three alignment bytes remain outside it.
+- [startup.c](../src/game/startup.c) follows the same `GAME.C` for
+  `Logo`, `loadtmb`, shutdown, CON initialization, startup and score
+  reporting. The [command control](../src/game_command_dispatch.asm)
+  supplies EPB's default values and the order of startup calls. Startup
+  passes zero to the [file loader](../src/game/matchio.c). Its ignored
+  parameter documents that register argument. The shutdown routine
+  tail-calls `KB_Shutdown` after saving the launcher results.
+- The command-line parser and text writer in [keys.c](../src/game/keys.c)
+  follow `checkcommandline` and `printstr` from the same `GAME.C`.
+  The EPB parser dispatches 74 options from `1` to `z` through a table
+  following the help text. Options `/1` through `/5` return immediately.
+  The DOS launcher supplies writable arguments and sufficient room for
+  the optional extensions. Build's [printchrasm](../src/game/printchr.h)
+  from Enhanced Duke's `PRAGMAS.H` (SHA-256
+  `f314037a6069fbb38fed91d0510fabe40b872bf6910fa88c0acb3719b84a1de8`)
+  accounts for three retained assembly bytes. The control spells out
+  REP before the word-size prefix to preserve Watcom's order.
 - [netrecv.c](../src/game/netrecv.c), [nettick.c](../src/game/nettick.c),
   [chat.c](../src/game/chat.c) and [checkfta.c](../src/game/checkfta.c)
   adapt five functions from the same GPL-2.0-or-later `GAME.C`.
@@ -629,7 +648,7 @@ release independently.
   reduces the measured instruction totals by eight bytes in retail
   and sixteen in the update.
 - [getinput.c](../src/game/getinput.c) and [incr.c](../src/game/incr.c)
-  adapt `getinput`, `doincrements` and the retail `checkweapons` from
+  adapt `getinput`, `doincrements` and `checkweapons` from
   Enhanced Duke's `PLAYER.C` (SHA-256
   `fb81176351f0dea1cf6c572908c55cd04e86c155593117a4da4ef0d47e391706`).
   The release notice in `eduke 2.0.txt` points to the GNU license in
@@ -638,7 +657,10 @@ release independently.
   weapons outside team mode. The directional products use Build's
   [mulscale9](../src/game/mul9.h) at four sites in each release. The
   update inlines its empty `setpal` after the heat counter expires,
-  preserving the player argument in EAX.
+  preserving the player argument in EAX. Its seven-way `checkweapons`
+  table selects weapon 7 instead of 2 for a paint splat. Reclassifying
+  alignment and the repeated word store in these controls reduces the
+  measured instruction totals by 104 bytes in retail and 107 in the update.
 - [swplayer.c](../src/game/swplayer.c) follows the two EPB team
   changes. The replacement flag also stays in ECX during all seven
   four-byte exchanges. The [original helper](../src/game_playback_handlers.asm)

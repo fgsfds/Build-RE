@@ -144,6 +144,7 @@ python -B tools/check_netplay.py --dependencies work/analysis-deps --build work/
 python -B tools/check_controls.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_bonus.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_input.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_startup.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_sector.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_operate.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_hits.py --dependencies work/analysis-deps --build work/actprobe
@@ -477,11 +478,11 @@ It checks version rejection, chunking, final count writes, replay
 through a paused tick, the order of world updates, prediction at FIFO
 wrap, peer removal, consistency samples and the multiplayer menu retry.
 File, network, control, display and sound services are intercepted.
-The [boundary test](../tools/tests/test_gameloop.py) checks all nine
-entries, nine retail and seven update incoming calls, 140 calls within
-each section, 645 ordered loader sites and the unsplit assembly.
-Of the 9,373 bytes in each object, 9,029 come from C, 287 from retained
-assembly and 57 from internal alignment. The final three alignment
+The [boundary test](../tools/tests/test_gameloop.py) checks all ten
+entries, nine retail and seven update incoming calls, 169 calls within
+each section, 666 ordered loader sites and the unsplit assembly.
+Of the 9,997 bytes in each object, 9,650 come from C, 287 from retained
+assembly and 60 from internal alignment. The final three alignment
 bytes follow the object.
 
 The [netplay check](../tools/check_netplay.py) runs 592 returning calls
@@ -505,11 +506,23 @@ help output order and the compact and full status displays. The
 fixtures intercept display, file, network and audio services.
 No direct game call to `coolgaugetext` was identified, so the CPU
 check invokes the status routine directly. The [boundary test](../tools/tests/test_controls.py)
-checks nine incoming calls, 154 calls within the three objects, all
-five dispatch tables and 696 ordered loader records. The objects have
-12,451 C bytes, including the 1,714 previously restored indicator
-bytes, plus 124 retained assembly and 264 table and alignment bytes
+checks seven incoming calls, 197 calls within the three objects, all
+six dispatch tables and 875 ordered loader records. The objects have
+14,207 C bytes, including the 1,714 previously restored indicator
+bytes, plus 127 retained assembly and 584 table and alignment bytes
 per release.
+
+The [startup check](../tools/check_startup.py) runs 29 calls per
+release. Synthetic arguments exercise option handling, immediate
+returns, alternate weapon orders and file extensions. The check
+also verifies text output, startup with and without game data,
+the audio driver interface, four page waits, score transmission and
+the shutdown sequence. File, network, audio and display services are
+intercepted. The [boundary test](../tools/tests/test_startup.py)
+reassembles the 3,776-byte command control, verifies 71 loader
+records and checks all 68 external and internal transfers in the
+startup object, including the final keyboard jump. The object has
+1,017 bytes of C and 49 bytes of internal alignment per release.
 
 The [bonus check](../tools/check_bonus.py) uses 16 synthetic calls
 per release to cover the four endings, multiplayer scoring and the
@@ -522,15 +535,16 @@ and 269 ordered loader records. It also checks the update's 152-byte
 actor section, three calls and four records. Both checks keep the
 original trailing alignment outside the compiler sections.
 
-The [local input check](../tools/check_input.py) runs 80 retail and
-66 update calls. It checks packet bits, turn acceleration, aim toggles,
+The [local input check](../tools/check_input.py) runs 104 calls per
+release. It checks packet bits, turn acceleration, aim toggles,
 movement limits, team switches, access cards and inventory timers. A
 stub checks both swap addresses and ECX, then exchanges synthetic
 fields without touching low DOS memory. The [boundary test](../tools/tests/test_input.py)
 joins the two former fragments, checks both incoming and outgoing calls
-and verifies 235 retail and 243 update loader records. The three objects
-supply 3,902 retail and 3,898 update C bytes after accounting for the
-four retained six-byte multiplies in each release.
+and verifies 235 retail and 252 update loader records. The three objects
+supply 3,902 retail and 3,995 update C bytes after accounting for the
+four retained six-byte multiplies in each release. Both random branches
+of `checkweapons` run for all 17 slots and two out-of-range values.
 
 The [sector check](../tools/check_sector.py) exercises 1,128 calls per
 release, including every low-byte operator tag with and without high

@@ -1,4 +1,5 @@
 ; Local input handling and command line help.
+; WITH_COMMANDS adds the option table, parser and DOS text writer.
 bits 32
 org START_ADDRESS
 
@@ -659,3 +660,17 @@ loc_087d:
     add esp, 4
     pop edx
     ret
+
+%ifdef WITH_COMMANDS
+%define TABLE 1
+%include "game_command_table.asm"
+; Each of the original controls numbered its own address arguments.
+%assign slot 1
+%rep 79
+    %undef LINK_ADDRESS_%[slot]
+    %xdefine LINK_ADDRESS_%[slot] OPTION_ADDRESS_%[slot]
+    %assign slot slot + 1
+%endrep
+%define COMMAND_PART 1
+%include "game_command_dispatch.asm"
+%endif

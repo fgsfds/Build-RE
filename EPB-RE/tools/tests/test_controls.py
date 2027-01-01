@@ -37,7 +37,10 @@ class ControlTests(unittest.TestCase):
         key = {'cheats': 'cheatsu', 'hudindic': 'hudindu'}.get(name, name) if update else name
         controls = {
             'cheats': (4403, 13, 295, [('cheats_', 112, 4291)]),
-            'keys': (2444, 0, 188, [('nonsharedkeys_', 0, 2182), ('comlinehelp_', 2192, 252)]),
+            'keys': (4523, 5, 367, [
+                ('nonsharedkeys_', 0, 2182), ('comlinehelp_', 2192, 252),
+                ('checkcommandline_', 2752, 1684), ('printstr_', 4448, 75),
+            ]),
             'hudindic': (5992, 8, 213, [
                 ('draw_digital_number_', 0, 229), ('draw_inventory_', 240, 967),
                 ('draw_frag_bar_', 1216, 518), ('coolgaugetext_', 1856, 4136),
@@ -81,14 +84,28 @@ class ControlTests(unittest.TestCase):
             parts = [assemble(body['source'], **dict(args, PART=part)) for part in (1, 2)]
             parts.extend([table, assemble('game_overlay_draw', **overlay)])
         else:
-            parts = [image]
+            old = {k: v for k, v in args.items() if not k.startswith('OPTION_ADDRESS_')}
+            del old['WITH_COMMANDS']
+            table = assemble('game_command_table', TABLE=1, TARGET_SHIFT=args['TARGET_SHIFT'])
+            parts = [assemble(body['source'], **old), table, image[2740:]]
+            combined = image
+            spans = placement['inline_assembly']['ranges']
+            self.assertEqual([(r['offset'], r['bytes']) for r in spans], [(4509, 'f366ab')])
+            self.assertEqual(image[4509:4512], bytes.fromhex('f366ab'))
+            self.assertEqual(dict(retained_counts(placement, {'authored_inline_assembly': 3})),
+                             {'src/game/printchr.h:printchrasm': 3})
         self.assertEqual([sha256(b).hexdigest() for b in parts], hashes[2:])
         self.assertEqual(b''.join(parts), combined)
 
         self.assertEqual(placement['instruction_ranges'], [[p, n] for _, p, n in functions])
         for symbol, off, n in functions:
             self.assertEqual(binding[symbol], [1, address + off - 0x10000])
-            if symbol == 'draw_digital_number_':
+            if symbol == 'checkcommandline_':
+                branch = off + n - 5
+                self.assertEqual(image[branch], 0xe9)
+                disp, = struct.unpack_from('<i', image, branch + 1)
+                self.assertEqual(branch + 5 + disp, 2740 + 0x70)
+            elif symbol == 'draw_digital_number_':
                 self.assertEqual(image[off + n - 3:off + n], bytes.fromhex('c20400'))
             else:
                 self.assertEqual(image[off + n - 1], 0xc3)
@@ -119,6 +136,18 @@ class ControlTests(unittest.TestCase):
 
         # Each switch uses CS-relative entries relocated in object 1.
         tables = {
+            'keys': [
+                (0xb78, 0x98c, (
+                    0x1009, 0x1023, 0x1036, 0x1049, 0x105c, 0x106f, 0x106f, 0x106f, 0x106f, 0xb80,
+                    0xb80, 0xb80, 0xb80, 0xb80, 0xb80, 0xb80, 0xc4c, 0xb80, 0xd04, 0xf27,
+                    0xb80, 0xd89, 0xbea, 0xb80, 0xccc, 0xf95, 0xb80, 0xf64, 0xe3e, 0xc67,
+                    0xb80, 0xb80, 0xe8c, 0xf0c, 0xfc9, 0xdc7, 0x107e, 0xfa9, 0xe7c, 0xb8e,
+                    0xb80, 0xd7c, 0xb80, 0xb80, 0xb80, 0xb80, 0xb80, 0xb80, 0xc4c, 0xb80,
+                    0xd04, 0xf27, 0xb80, 0xd89, 0xbea, 0xb80, 0xccc, 0xf95, 0xb80, 0xf64,
+                    0xe3e, 0xc67, 0xb80, 0xb80, 0xe8c, 0xf0c, 0xfc9, 0xdc7, 0x107e, 0xfa9,
+                    0xe7c, 0xb8e, 0xb80, 0xd7c,
+                )),
+            ],
             'cheats': [
                 (0x239, 0x0, (
                     0x53b, 0x6bb, 0x831, 0xa42, 0xa84, 0xb2a, 0xb84, 0xc87,
@@ -190,8 +219,8 @@ class ControlTests(unittest.TestCase):
                 'screencapture_': (0x30,),
                 'FTA_': (0x5a, 0x146, 0x1a0, 0x3aa, 0x712, 0x83d, 0x878),
                 'CONTROL_ClearButton_': (0xb6, 0x103, 0x15c, 0x5c2, 0x6d1, 0x728),
-                'strcpy_': (0x34c, 0x380),
-                'strcat_': (0x367, 0x3f5),
+                'strcpy_': (0x34c, 0x380, 0xba1, 0xf59),
+                'strcat_': (0x367, 0x3f5, 0xc0d, 0xf3f),
                 'playmusic_': (0x376,),
                 'adduserquote_': (0x3db,),
                 'wrap_strlen_': (0x3fc,),
@@ -206,12 +235,21 @@ class ControlTests(unittest.TestCase):
                 'clearsoundlocks_': (0x616,),
                 'vscrn_': (0x6bb, 0x779),
                 'setbrightness_': (0x7fe,),
-                'printf_': (0x899, 0x982),
+                'printf_': (0x899, 0x982, 0xbbb, 0xbdc, 0xc25, 0xc3e, 0xcf6, 0xf4a, 0xf9a),
                 'puts_': (
-                    0x8a6, 0x8b0, 0x8ba, 0x8c4, 0x8ce, 0x8d8, 0x8e2, 0x8ec,
-                    0x8f6, 0x900, 0x90a, 0x914, 0x91e, 0x928, 0x932, 0x93c,
-                    0x946, 0x950, 0x95a, 0x964, 0x96e, 0x978,
+                    0x8a6, 0x8b0, 0x8ba, 0x8c4, 0x8ce, 0x8d8, 0x8e2, 0x8ec, 0x8f6,
+                    0x900, 0x90a, 0x914, 0x91e, 0x928, 0x932, 0x93c, 0x946, 0x950,
+                    0x95a, 0x964, 0x96e, 0x978, 0xc5c, 0xc85, 0xcaa, 0xd51, 0xd61,
+                    0xd71, 0xdf0, 0xe0f, 0xe33, 0xe71, 0xe91, 0xf1c, 0x1015, 0x108d,
+                    0x10f4,
                 ),
+                'comlinehelp_': (0xb51, 0xb82, 0xcb7),
+                'exit_program_': (0xb5b, 0xb89, 0xbc8, 0xcc1, 0xfa4),
+                'SafeFileExists_': (0xba8,),
+                'strchr_': (0xbfd, 0xf2f),
+                'initgroupfile_': (0xc14,),
+                'setpackettimeout_': (0xdbc,),
+                'atol_': (0xeac, 0xf6f, 0xfb3, 0xfcc),
             },
             'hudindic': {
                 'ltoa_': (0x19,),
@@ -244,11 +282,14 @@ class ControlTests(unittest.TestCase):
             'cheats_': (0x22346,),
         })
         self.verify('retail-1.0', 'keys', 0x20400, [
+            '1a2adf8592b7ecd8e5da1a25974143ef2f40cb1aa1cf2583ec37b604b66e9e5a',
+            '2147d6aa182686e1a185dcaf19117a6793cf55eadc259be90dfc5d743612c15a',
             '6ee4a770a321e2ae60dfb357fa28e6f72e4165e7c691b6f3017a774e360a586f',
-            'e0284b9349687d8b48acd73cef05d68810c058db8d9fbff15d08e89b7c0d9eef',
-            '6ee4a770a321e2ae60dfb357fa28e6f72e4165e7c691b6f3017a774e360a586f',
+            'be109c544435c3c93bb068e21ef1dccfa9c64fb7a0b96e0657b4413d0308184a',
+            '66068a756d58f9dac9a6ee68f0d0771f84f96c85dcdfbe53e2bf3bb0773510b9',
         ], {
             'comlinehelp_': (0x20f51, 0x20f82, 0x210b7),
+            'checkcommandline_': (0x21dbb,),
             'nonsharedkeys_': (0x2234b, 0x22dbe),
         })
         self.verify('retail-1.0', 'hudindic', 0x141c0, [
@@ -272,11 +313,14 @@ class ControlTests(unittest.TestCase):
             'cheats_': (0x2268d,),
         })
         self.verify('update', 'keys', 0x20770, [
+            '74c4d0189dbc0b8eda1f1a361ee55859bf47a33d6ad7c586180dd5f29cc31a13',
+            '18dcdd6d28cdffa4b5fded535ad6c60db5ca6b20e9d4007b4378666059cd402d',
             'c2fa00449df1f2c82a02ba877946601b621fe9a04ae069aceb89fb2d18ec699c',
-            '6f2c04f830dbafb6d1b0fa95fb017db28f0423ff204b1d9a9813c29f40322bbf',
-            'c2fa00449df1f2c82a02ba877946601b621fe9a04ae069aceb89fb2d18ec699c',
+            'b49b0ae39f135094078f0694cfe09f2b09286bfbc9e6ffb94a435dc20e86788b',
+            'aca678b8adbb59fadb74f726ab9bf3cd01126af4d8c63ae9260a7abf6134ce6d',
         ], {
             'comlinehelp_': (0x212c1, 0x212f2, 0x21427),
+            'checkcommandline_': (0x2212b,),
             'nonsharedkeys_': (0x22692, 0x230fe),
         })
         self.verify('update', 'hudindic', 0x14180, [

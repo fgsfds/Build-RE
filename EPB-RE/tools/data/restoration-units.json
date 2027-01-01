@@ -15066,6 +15066,266 @@
           "comlinehelp_": [
             1,
             68752
+          ],
+          "exit_program_": [
+            1,
+            600430
+          ],
+          "SafeFileExists_": [
+            1,
+            586316
+          ],
+          "strchr_": [
+            1,
+            600688
+          ],
+          "initgroupfile_": [
+            1,
+            435708
+          ],
+          "setpackettimeout_": [
+            1,
+            440112
+          ],
+          "atol_": [
+            1,
+            600708
+          ],
+          "@segment:_TEXT": [
+            1,
+            66560
+          ],
+          "_fta_on": [
+            3,
+            955183
+          ],
+          "_god": [
+            3,
+            953724
+          ],
+          "_m_respawn_items": [
+            3,
+            956339
+          ],
+          "_m_respawn_monsters": [
+            3,
+            956343
+          ],
+          "_m_respawn_inventory": [
+            3,
+            956347
+          ],
+          "_warp_on": [
+            3,
+            953725
+          ],
+          "_player_skill": [
+            3,
+            956387
+          ],
+          "_m_player_skill": [
+            3,
+            956371
+          ],
+          "_cashman": [
+            3,
+            953726
+          ],
+          "_mute_network_music": [
+            3,
+            32340
+          ],
+          "_confilename": [
+            3,
+            32352
+          ],
+          "_con_missing": [
+            3,
+            1956
+          ],
+          "_con_use": [
+            3,
+            1988
+          ],
+          "_group_extension": [
+            3,
+            2012
+          ],
+          "_group_missing": [
+            3,
+            2020
+          ],
+          "_group_use": [
+            3,
+            2052
+          ],
+          "_groupfile": [
+            3,
+            939200
+          ],
+          "_ai_on": [
+            3,
+            2076
+          ],
+          "_playerai": [
+            3,
+            956311
+          ],
+          "_sound_off": [
+            3,
+            2096
+          ],
+          "_no_sound": [
+            3,
+            32344
+          ],
+          "_music_off": [
+            3,
+            2108
+          ],
+          "_no_music": [
+            3,
+            32348
+          ],
+          "_networkmode": [
+            3,
+            36193
+          ],
+          "_network_mode": [
+            3,
+            2120
+          ],
+          "_m_coop": [
+            3,
+            955203
+          ],
+          "_mode_spawn": [
+            3,
+            2140
+          ],
+          "_mode_coop": [
+            3,
+            2160
+          ],
+          "_mode_no_spawn": [
+            3,
+            2180
+          ],
+          "_skip_memory_check": [
+            3,
+            32690
+          ],
+          "_movesperpacket": [
+            3,
+            36194
+          ],
+          "_respawn_on": [
+            3,
+            2204
+          ],
+          "_msg_monsters_off": [
+            3,
+            2216
+          ],
+          "_m_monsters_off": [
+            3,
+            956355
+          ],
+          "_coords_enabled": [
+            3,
+            955195
+          ],
+          "_fake_multi": [
+            3,
+            2232
+          ],
+          "_marker": [
+            3,
+            956403
+          ],
+          "_m_marker": [
+            3,
+            956399
+          ],
+          "_respawn_monsters": [
+            3,
+            956315
+          ],
+          "_respawn_items": [
+            3,
+            956319
+          ],
+          "_respawn_inventory": [
+            3,
+            956323
+          ],
+          "_record_mode": [
+            3,
+            2256
+          ],
+          "_m_recstat": [
+            3,
+            956351
+          ],
+          "_demo_extension": [
+            3,
+            2280
+          ],
+          "_play_demo": [
+            3,
+            2288
+          ],
+          "_firstdemofile": [
+            3,
+            32608
+          ],
+          "_level_number": [
+            3,
+            956391
+          ],
+          "_m_level_number": [
+            3,
+            956375
+          ],
+          "_version_label": [
+            3,
+            2304
+          ],
+          "_volume_number": [
+            3,
+            956395
+          ],
+          "_m_volume_number": [
+            3,
+            956379
+          ],
+          "_match_level": [
+            3,
+            33104
+          ],
+          "_level_label": [
+            3,
+            2340
+          ],
+          "_order_preferred": [
+            3,
+            2364
+          ],
+          "_wchoice": [
+            3,
+            955223
+          ],
+          "_order_default": [
+            3,
+            2396
+          ],
+          "checkcommandline_": [
+            1,
+            69312
+          ],
+          "printstr_": [
+            1,
+            71008
           ]
         },
         "instruction_ranges": [
@@ -15076,8 +15336,36 @@
           [
             2192,
             252
+          ],
+          [
+            2752,
+            1684
+          ],
+          [
+            4448,
+            75
           ]
-        ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/audio/fx_man.h": "0f7da31b751d1986f3cc2622fadebfc51b353109b54cca2f51f2571a90406b26",
+            "src/audio/sndcards.h": "ddf43c5b68eac6e7e2163ecd8e605d6d5758da026b55ce0130c14460ccbc7d6e",
+            "src/game/keys.c": "3695188e392360420b41a7bd83540e355f13c0fe9391f04f266864dbb95a7443",
+            "src/game/player.h": "89d0d441fdedd1d7575232ff7ba460e0bdeb438786f270f88f51eb0b54874b33",
+            "src/game/printchr.h": "3cd3acc40a206d0cfeecc7a1c421272b5010d1e67a9e30159f5e93c2bb64be4e"
+          },
+          "declarations": {
+            "src/game/printchr.h:printchrasm": "74a38a136d60201f8074b63706a238ebac7110b9f7319e29adecff05e0c3d059"
+          },
+          "code_sha256": "cbbd2104858cd3876d5cf267fb616ea09829b3d5e0c87ae67c615ebff8dd845c",
+          "ranges": [
+            {
+              "offset": 4509,
+              "bytes": "f366ab",
+              "declaration": "src/game/printchr.h:printchrasm"
+            }
+          ]
+        }
       },
       "update": {
         "source": "game_input_dispatch",
@@ -15427,6 +15715,266 @@
           "comlinehelp_": [
             1,
             69632
+          ],
+          "exit_program_": [
+            1,
+            589358
+          ],
+          "SafeFileExists_": [
+            1,
+            575244
+          ],
+          "strchr_": [
+            1,
+            589780
+          ],
+          "initgroupfile_": [
+            1,
+            424636
+          ],
+          "setpackettimeout_": [
+            1,
+            429040
+          ],
+          "atol_": [
+            1,
+            589800
+          ],
+          "@segment:_TEXT": [
+            1,
+            67440
+          ],
+          "_fta_on": [
+            3,
+            1203503
+          ],
+          "_god": [
+            3,
+            1202044
+          ],
+          "_m_respawn_items": [
+            3,
+            1204659
+          ],
+          "_m_respawn_monsters": [
+            3,
+            1204663
+          ],
+          "_m_respawn_inventory": [
+            3,
+            1204667
+          ],
+          "_warp_on": [
+            3,
+            1202045
+          ],
+          "_player_skill": [
+            3,
+            1204707
+          ],
+          "_m_player_skill": [
+            3,
+            1204691
+          ],
+          "_cashman": [
+            3,
+            1202046
+          ],
+          "_mute_network_music": [
+            3,
+            32380
+          ],
+          "_confilename": [
+            3,
+            32392
+          ],
+          "_con_missing": [
+            3,
+            1952
+          ],
+          "_con_use": [
+            3,
+            1984
+          ],
+          "_group_extension": [
+            3,
+            2008
+          ],
+          "_group_missing": [
+            3,
+            2016
+          ],
+          "_group_use": [
+            3,
+            2048
+          ],
+          "_groupfile": [
+            3,
+            1187520
+          ],
+          "_ai_on": [
+            3,
+            2072
+          ],
+          "_playerai": [
+            3,
+            1204631
+          ],
+          "_sound_off": [
+            3,
+            2092
+          ],
+          "_no_sound": [
+            3,
+            32384
+          ],
+          "_music_off": [
+            3,
+            2104
+          ],
+          "_no_music": [
+            3,
+            32388
+          ],
+          "_networkmode": [
+            3,
+            36285
+          ],
+          "_network_mode": [
+            3,
+            2116
+          ],
+          "_m_coop": [
+            3,
+            1203523
+          ],
+          "_mode_spawn": [
+            3,
+            2136
+          ],
+          "_mode_coop": [
+            3,
+            2156
+          ],
+          "_mode_no_spawn": [
+            3,
+            2176
+          ],
+          "_skip_memory_check": [
+            3,
+            32730
+          ],
+          "_movesperpacket": [
+            3,
+            36286
+          ],
+          "_respawn_on": [
+            3,
+            2200
+          ],
+          "_msg_monsters_off": [
+            3,
+            2212
+          ],
+          "_m_monsters_off": [
+            3,
+            1204675
+          ],
+          "_coords_enabled": [
+            3,
+            1203515
+          ],
+          "_fake_multi": [
+            3,
+            2228
+          ],
+          "_marker": [
+            3,
+            1204723
+          ],
+          "_m_marker": [
+            3,
+            1204719
+          ],
+          "_respawn_monsters": [
+            3,
+            1204635
+          ],
+          "_respawn_items": [
+            3,
+            1204639
+          ],
+          "_respawn_inventory": [
+            3,
+            1204643
+          ],
+          "_record_mode": [
+            3,
+            2252
+          ],
+          "_m_recstat": [
+            3,
+            1204671
+          ],
+          "_demo_extension": [
+            3,
+            2276
+          ],
+          "_play_demo": [
+            3,
+            2284
+          ],
+          "_firstdemofile": [
+            3,
+            32648
+          ],
+          "_level_number": [
+            3,
+            1204711
+          ],
+          "_m_level_number": [
+            3,
+            1204695
+          ],
+          "_version_label": [
+            3,
+            2300
+          ],
+          "_volume_number": [
+            3,
+            1204715
+          ],
+          "_m_volume_number": [
+            3,
+            1204699
+          ],
+          "_match_level": [
+            3,
+            33156
+          ],
+          "_level_label": [
+            3,
+            2336
+          ],
+          "_order_preferred": [
+            3,
+            2360
+          ],
+          "_wchoice": [
+            3,
+            1203543
+          ],
+          "_order_default": [
+            3,
+            2392
+          ],
+          "checkcommandline_": [
+            1,
+            70192
+          ],
+          "printstr_": [
+            1,
+            71888
           ]
         },
         "instruction_ranges": [
@@ -15437,6 +15985,1035 @@
           [
             2192,
             252
+          ],
+          [
+            2752,
+            1684
+          ],
+          [
+            4448,
+            75
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/audio/fx_man.h": "0f7da31b751d1986f3cc2622fadebfc51b353109b54cca2f51f2571a90406b26",
+            "src/audio/sndcards.h": "ddf43c5b68eac6e7e2163ecd8e605d6d5758da026b55ce0130c14460ccbc7d6e",
+            "src/game/keys.c": "3695188e392360420b41a7bd83540e355f13c0fe9391f04f266864dbb95a7443",
+            "src/game/player.h": "89d0d441fdedd1d7575232ff7ba460e0bdeb438786f270f88f51eb0b54874b33",
+            "src/game/printchr.h": "3cd3acc40a206d0cfeecc7a1c421272b5010d1e67a9e30159f5e93c2bb64be4e"
+          },
+          "declarations": {
+            "src/game/printchr.h:printchrasm": "74a38a136d60201f8074b63706a238ebac7110b9f7319e29adecff05e0c3d059"
+          },
+          "code_sha256": "cbbd2104858cd3876d5cf267fb616ea09829b3d5e0c87ae67c615ebff8dd845c",
+          "ranges": [
+            {
+              "offset": 4509,
+              "bytes": "f366ab",
+              "declaration": "src/game/printchr.h:printchrasm"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "startup",
+    "source": "game/startup",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_command_dispatch",
+        "address": 136624,
+        "section": 1,
+        "bindings": {
+          "KB_FlushKeyboardQueue_": [
+            1,
+            585596
+          ],
+          "setview_": [
+            1,
+            398019
+          ],
+          "clearview_": [
+            1,
+            419733
+          ],
+          "palto_": [
+            1,
+            222496
+          ],
+          "flushperms_": [
+            1,
+            398989
+          ],
+          "nextpage_": [
+            1,
+            345424
+          ],
+          "MUSIC_StopSong_": [
+            1,
+            507837
+          ],
+          "waitforeverybody_": [
+            1,
+            272640
+          ],
+          "sound_": [
+            1,
+            305792
+          ],
+          "kopen4load_": [
+            1,
+            436270
+          ],
+          "kfilelength_": [
+            1,
+            436964
+          ],
+          "kread_": [
+            1,
+            436576
+          ],
+          "MUSIC_RegisterTimbreBank_": [
+            1,
+            508983
+          ],
+          "kclose_": [
+            1,
+            437029
+          ],
+          "save_results_": [
+            1,
+            94128
+          ],
+          "SoundShutdown_": [
+            1,
+            303360
+          ],
+          "MusicShutdown_": [
+            1,
+            303568
+          ],
+          "uninittimer_": [
+            1,
+            528
+          ],
+          "uninitengine_": [
+            1,
+            345255
+          ],
+          "CONTROL_Shutdown_": [
+            1,
+            593984
+          ],
+          "CONFIG_WriteSetup_": [
+            1,
+            313536
+          ],
+          "KB_Shutdown_": [
+            1,
+            585800
+          ],
+          "loadefs_": [
+            1,
+            170272
+          ],
+          "printf_": [
+            1,
+            599940
+          ],
+          "puts_": [
+            1,
+            600643
+          ],
+          "KB_Startup_": [
+            1,
+            585716
+          ],
+          "compilecons_": [
+            1,
+            71408
+          ],
+          "game_defaults_": [
+            1,
+            71504
+          ],
+          "CONFIG_GetSetupFilename_": [
+            1,
+            308832
+          ],
+          "CONFIG_ReadSetup_": [
+            1,
+            311824
+          ],
+          "CONTROL_Startup_": [
+            1,
+            593360
+          ],
+          "initengine_": [
+            1,
+            344916
+          ],
+          "inittimer_": [
+            1,
+            480
+          ],
+          "loadpics_": [
+            1,
+            346766
+          ],
+          "genspriteremaps_": [
+            1,
+            272352
+          ],
+          "read_menu_palettes_": [
+            1,
+            94608
+          ],
+          "readsavenames_": [
+            1,
+            311648
+          ],
+          "__STOSB": [
+            1,
+            600832
+          ],
+          "initmultiplayers_": [
+            1,
+            439721
+          ],
+          "SetupGameButtons_": [
+            1,
+            93408
+          ],
+          "MusicStartup_": [
+            1,
+            303408
+          ],
+          "SoundStartup_": [
+            1,
+            303088
+          ],
+          "read_game_data_": [
+            1,
+            94240
+          ],
+          "trigger_handler_": [
+            1,
+            24624
+          ],
+          "loadtmb_": [
+            1,
+            71280
+          ],
+          "getnames_": [
+            1,
+            72160
+          ],
+          "resetplayerstats_": [
+            1,
+            265712
+          ],
+          "wrap_strlen_": [
+            1,
+            600048
+          ],
+          "genericmultifunction_": [
+            1,
+            441901
+          ],
+          "_ready2send": [
+            3,
+            956474
+          ],
+          "_ydim": [
+            3,
+            2380980
+          ],
+          "_xdim": [
+            3,
+            2380984
+          ],
+          "_multimode": [
+            3,
+            956383
+          ],
+          "_myconnectindex": [
+            3,
+            2494998
+          ],
+          "_palette": [
+            3,
+            1837220
+          ],
+          "_ps": [
+            3,
+            741120
+          ],
+          "_timbre_file": [
+            3,
+            2428
+          ],
+          "_hittype": [
+            3,
+            322008
+          ],
+          "_sector": [
+            3,
+            2327972
+          ],
+          "_sprite": [
+            3,
+            1837988
+          ],
+          "_confilename": [
+            3,
+            32352
+          ],
+          "_mymembuf": [
+            3,
+            946728
+          ],
+          "_labelcode": [
+            3,
+            939792
+          ],
+          "_label": [
+            3,
+            946156
+          ],
+          "_loadfromgrouponly": [
+            3,
+            956467
+          ],
+          "_writing_defaults": [
+            3,
+            2444
+          ],
+          "_const_visibility": [
+            3,
+            955135
+          ],
+          "_impact_damage": [
+            3,
+            946236
+          ],
+          "_max_player_health": [
+            3,
+            946720
+          ],
+          "_max_armour_amount": [
+            3,
+            946252
+          ],
+          "_default_limit_a": [
+            3,
+            36148
+          ],
+          "_default_limit_b": [
+            3,
+            36152
+          ],
+          "_running_speed": [
+            3,
+            36188
+          ],
+          "_blast_radius_1": [
+            3,
+            934672
+          ],
+          "_pipebombblastradius": [
+            3,
+            934684
+          ],
+          "_blast_radius_3": [
+            3,
+            934656
+          ],
+          "_tripbombblastradius": [
+            3,
+            934680
+          ],
+          "_blast_radius_5": [
+            3,
+            934696
+          ],
+          "_blast_radius_6": [
+            3,
+            934660
+          ],
+          "_seenineblastradius": [
+            3,
+            934688
+          ],
+          "_camerashitable": [
+            3,
+            956460
+          ],
+          "_freezerhurtowner": [
+            3,
+            36192
+          ],
+          "_numfreezebounces": [
+            3,
+            36200
+          ],
+          "_lasermode": [
+            3,
+            956459
+          ],
+          "_spriteqamount": [
+            3,
+            36144
+          ],
+          "_startup_header": [
+            3,
+            2488
+          ],
+          "_no_sound": [
+            3,
+            32344
+          ],
+          "_SoundToggle": [
+            3,
+            1209256
+          ],
+          "_no_music": [
+            3,
+            32348
+          ],
+          "_music_enabled": [
+            3,
+            1209252
+          ],
+          "GetTime_": [
+            1,
+            94032
+          ],
+          "_ControllerType": [
+            3,
+            1209752
+          ],
+          "_abort_help": [
+            3,
+            2508
+          ],
+          "_loading_art": [
+            3,
+            2532
+          ],
+          "_art_path": [
+            3,
+            2552
+          ],
+          "_progress_line": [
+            3,
+            2568
+          ],
+          "_loading_palette": [
+            3,
+            2576
+          ],
+          "_playerreadyflag": [
+            3,
+            730048
+          ],
+          "_background_ready": [
+            3,
+            140588
+          ],
+          "_tilesizy": [
+            3,
+            1748004
+          ],
+          "_tilesizx": [
+            3,
+            1735716
+          ],
+          "_numplayers": [
+            3,
+            2494996
+          ],
+          "_network_ready": [
+            3,
+            2608
+          ],
+          "_networkmode": [
+            3,
+            36193
+          ],
+          "_start_music": [
+            3,
+            2636
+          ],
+          "_start_sound": [
+            3,
+            2660
+          ],
+          "_opening_data": [
+            3,
+            2684
+          ],
+          "_data_error": [
+            3,
+            2704
+          ],
+          "_trigger_message": [
+            3,
+            432
+          ],
+          "_data_ready": [
+            3,
+            2732
+          ],
+          "_load_profiles": [
+            3,
+            2740
+          ],
+          "Logo_": [
+            1,
+            71088
+          ],
+          "Shutdown_": [
+            1,
+            71360
+          ],
+          "Startup_": [
+            1,
+            71680
+          ],
+          "sendscore_": [
+            1,
+            72112
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            182
+          ],
+          [
+            192,
+            68
+          ],
+          [
+            272,
+            40
+          ],
+          [
+            320,
+            88
+          ],
+          [
+            416,
+            165
+          ],
+          [
+            592,
+            432
+          ],
+          [
+            1024,
+            42
+          ]
+        ]
+      },
+      "update": {
+        "source": "game_command_dispatch",
+        "address": 137504,
+        "section": 1,
+        "bindings": {
+          "KB_FlushKeyboardQueue_": [
+            1,
+            574524
+          ],
+          "setview_": [
+            1,
+            386947
+          ],
+          "clearview_": [
+            1,
+            408661
+          ],
+          "palto_": [
+            1,
+            211536
+          ],
+          "flushperms_": [
+            1,
+            387917
+          ],
+          "nextpage_": [
+            1,
+            334352
+          ],
+          "MUSIC_StopSong_": [
+            1,
+            496765
+          ],
+          "waitforeverybody_": [
+            1,
+            261296
+          ],
+          "sound_": [
+            1,
+            294720
+          ],
+          "kopen4load_": [
+            1,
+            425198
+          ],
+          "kfilelength_": [
+            1,
+            425892
+          ],
+          "kread_": [
+            1,
+            425504
+          ],
+          "MUSIC_RegisterTimbreBank_": [
+            1,
+            497911
+          ],
+          "kclose_": [
+            1,
+            425957
+          ],
+          "save_results_": [
+            1,
+            94960
+          ],
+          "SoundShutdown_": [
+            1,
+            292288
+          ],
+          "MusicShutdown_": [
+            1,
+            292496
+          ],
+          "uninittimer_": [
+            1,
+            528
+          ],
+          "uninitengine_": [
+            1,
+            334183
+          ],
+          "CONTROL_Shutdown_": [
+            1,
+            582912
+          ],
+          "CONFIG_WriteSetup_": [
+            1,
+            302464
+          ],
+          "KB_Shutdown_": [
+            1,
+            574728
+          ],
+          "loadefs_": [
+            1,
+            159376
+          ],
+          "printf_": [
+            1,
+            588868
+          ],
+          "puts_": [
+            1,
+            589735
+          ],
+          "KB_Startup_": [
+            1,
+            574644
+          ],
+          "compilecons_": [
+            1,
+            72288
+          ],
+          "game_defaults_": [
+            1,
+            72384
+          ],
+          "CONFIG_GetSetupFilename_": [
+            1,
+            297760
+          ],
+          "CONFIG_ReadSetup_": [
+            1,
+            300752
+          ],
+          "CONTROL_Startup_": [
+            1,
+            582288
+          ],
+          "initengine_": [
+            1,
+            333844
+          ],
+          "inittimer_": [
+            1,
+            480
+          ],
+          "loadpics_": [
+            1,
+            335694
+          ],
+          "genspriteremaps_": [
+            1,
+            261008
+          ],
+          "read_menu_palettes_": [
+            1,
+            95568
+          ],
+          "readsavenames_": [
+            1,
+            300576
+          ],
+          "__STOSB": [
+            1,
+            589456
+          ],
+          "initmultiplayers_": [
+            1,
+            428649
+          ],
+          "SetupGameButtons_": [
+            1,
+            94240
+          ],
+          "MusicStartup_": [
+            1,
+            292336
+          ],
+          "SoundStartup_": [
+            1,
+            292016
+          ],
+          "read_game_data_": [
+            1,
+            95168
+          ],
+          "trigger_handler_": [
+            1,
+            24560
+          ],
+          "loadtmb_": [
+            1,
+            72160
+          ],
+          "getnames_": [
+            1,
+            73040
+          ],
+          "resetplayerstats_": [
+            1,
+            254272
+          ],
+          "wrap_strlen_": [
+            1,
+            588976
+          ],
+          "genericmultifunction_": [
+            1,
+            430829
+          ],
+          "_ready2send": [
+            3,
+            1204794
+          ],
+          "_ydim": [
+            3,
+            2976708
+          ],
+          "_xdim": [
+            3,
+            2976712
+          ],
+          "_multimode": [
+            3,
+            1204703
+          ],
+          "_myconnectindex": [
+            3,
+            3090726
+          ],
+          "_palette": [
+            3,
+            2432948
+          ],
+          "_ps": [
+            3,
+            988960
+          ],
+          "_timbre_file": [
+            3,
+            2424
+          ],
+          "_hittype": [
+            3,
+            569528
+          ],
+          "_sector": [
+            3,
+            2923700
+          ],
+          "_sprite": [
+            3,
+            2433716
+          ],
+          "_confilename": [
+            3,
+            32392
+          ],
+          "_mymembuf": [
+            3,
+            1195048
+          ],
+          "_labelcode": [
+            3,
+            1188112
+          ],
+          "_label": [
+            3,
+            1194476
+          ],
+          "_loadfromgrouponly": [
+            3,
+            1204787
+          ],
+          "_writing_defaults": [
+            3,
+            2440
+          ],
+          "_const_visibility": [
+            3,
+            1203455
+          ],
+          "_impact_damage": [
+            3,
+            1194568
+          ],
+          "_max_player_health": [
+            3,
+            1194564
+          ],
+          "_max_armour_amount": [
+            3,
+            1194488
+          ],
+          "_default_limit_a": [
+            3,
+            36240
+          ],
+          "_default_limit_b": [
+            3,
+            36244
+          ],
+          "_running_speed": [
+            3,
+            36280
+          ],
+          "_blast_radius_1": [
+            3,
+            1182996
+          ],
+          "_pipebombblastradius": [
+            3,
+            1183004
+          ],
+          "_blast_radius_3": [
+            3,
+            1182984
+          ],
+          "_tripbombblastradius": [
+            3,
+            1183000
+          ],
+          "_blast_radius_5": [
+            3,
+            1183016
+          ],
+          "_blast_radius_6": [
+            3,
+            1182988
+          ],
+          "_seenineblastradius": [
+            3,
+            1183008
+          ],
+          "_camerashitable": [
+            3,
+            1204776
+          ],
+          "_freezerhurtowner": [
+            3,
+            36284
+          ],
+          "_numfreezebounces": [
+            3,
+            36292
+          ],
+          "_lasermode": [
+            3,
+            1204773
+          ],
+          "_spriteqamount": [
+            3,
+            36236
+          ],
+          "_startup_header": [
+            3,
+            2484
+          ],
+          "_no_sound": [
+            3,
+            32384
+          ],
+          "_SoundToggle": [
+            3,
+            1804984
+          ],
+          "_no_music": [
+            3,
+            32388
+          ],
+          "_music_enabled": [
+            3,
+            1804980
+          ],
+          "GetTime_": [
+            1,
+            94864
+          ],
+          "_ControllerType": [
+            3,
+            1805480
+          ],
+          "_abort_help": [
+            3,
+            2504
+          ],
+          "_loading_art": [
+            3,
+            2528
+          ],
+          "_art_path": [
+            3,
+            2548
+          ],
+          "_progress_line": [
+            3,
+            2564
+          ],
+          "_loading_palette": [
+            3,
+            2572
+          ],
+          "_playerreadyflag": [
+            3,
+            948664
+          ],
+          "_background_ready": [
+            3,
+            190380
+          ],
+          "_tilesizy": [
+            3,
+            2343732
+          ],
+          "_tilesizx": [
+            3,
+            2331444
+          ],
+          "_numplayers": [
+            3,
+            3090724
+          ],
+          "_network_ready": [
+            3,
+            2604
+          ],
+          "_networkmode": [
+            3,
+            36285
+          ],
+          "_start_music": [
+            3,
+            2632
+          ],
+          "_start_sound": [
+            3,
+            2656
+          ],
+          "_opening_data": [
+            3,
+            2680
+          ],
+          "_data_error": [
+            3,
+            2700
+          ],
+          "_trigger_message": [
+            3,
+            2728
+          ],
+          "_data_ready": [
+            3,
+            2732
+          ],
+          "_load_profiles": [
+            3,
+            2740
+          ],
+          "Logo_": [
+            1,
+            71968
+          ],
+          "Shutdown_": [
+            1,
+            72240
+          ],
+          "Startup_": [
+            1,
+            72560
+          ],
+          "sendscore_": [
+            1,
+            72992
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            182
+          ],
+          [
+            192,
+            68
+          ],
+          [
+            272,
+            40
+          ],
+          [
+            320,
+            88
+          ],
+          [
+            416,
+            165
+          ],
+          [
+            592,
+            432
+          ],
+          [
+            1024,
+            42
           ]
         ]
       }
@@ -16870,12 +18447,36 @@
           "doincrements_": [
             1,
             230368
+          ],
+          "krand_": [
+            1,
+            384095
+          ],
+          "spawn_": [
+            1,
+            38528
+          ],
+          "@segment:_TEXT": [
+            1,
+            230368
+          ],
+          "_weapon_sprites": [
+            3,
+            37616
+          ],
+          "checkweapons_": [
+            1,
+            231264
           ]
         },
         "instruction_ranges": [
           [
             0,
             860
+          ],
+          [
+            896,
+            97
           ]
         ]
       }
@@ -17698,6 +19299,26 @@
           "moveloop_": [
             1,
             77888
+          ],
+          "setview_": [
+            1,
+            398019
+          ],
+          "rotatesprite_": [
+            1,
+            399006
+          ],
+          "_ydim": [
+            3,
+            2380980
+          ],
+          "_xdim": [
+            3,
+            2380984
+          ],
+          "doorders_": [
+            1,
+            84224
           ]
         },
         "instruction_ranges": [
@@ -17736,6 +19357,10 @@
           [
             7776,
             1597
+          ],
+          [
+            9376,
+            621
           ]
         ],
         "inline_assembly": {
@@ -17745,18 +19370,18 @@
             "src/game/actsign.h": "31a9240cba5b3157ae876058aa865ff507787365c8380d408def516d7ff1d0e5",
             "src/game/copybyte.h": "340d9f2f7a15201f3dd1504e3a2c96b6034920a194d2fb34e2b58fff377b3879",
             "src/game/gameio.h": "9ee21fc92b2bb11bc18c3ac62701901727ca5073457b0f642c03cf34160ec70c",
-            "src/game/gameloop.c": "bc1d576a46cf0d46eb667523ba9f2c74dcd6ff57c8483433df1bc0241840f261",
+            "src/game/gameloop.c": "bb57b22f837e1f44c6178d26f2d0476a7d7618651b2d5296bc40197f0692f934",
             "src/game/player.h": "89d0d441fdedd1d7575232ff7ba460e0bdeb438786f270f88f51eb0b54874b33",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23"
           },
           "declarations": {
-            "src/game/gameloop.c:sgn": "7d0985a6624ea06e191430f5356759e27e55951328b727a62de9639b3dcd1058",
+            "src/game/actabs.h:klabs": "c050c3f77bbb406d798a090b09b6c67470727c2bc57b08fd9ea3b64641e8b7b8",
             "src/game/actmul.h:mulscale16": "2c2a48d52931a54513283673bcadcf85602fa1a8456c834dc834e4e71f25b6c7",
             "src/game/actsign.h:ksgn": "36d9956a6878e10f3f6df6bae460a81fcf4ac5803fdf453451e9023618df7955",
-            "src/game/actabs.h:klabs": "c050c3f77bbb406d798a090b09b6c67470727c2bc57b08fd9ea3b64641e8b7b8",
-            "src/game/copybyte.h:copybufbyte": "f7c46ea9ced8c35081827d83b578968db70dfb0a3ba0797b606224d20fcd0b3e"
+            "src/game/copybyte.h:copybufbyte": "f7c46ea9ced8c35081827d83b578968db70dfb0a3ba0797b606224d20fcd0b3e",
+            "src/game/gameloop.c:sgn": "7d0985a6624ea06e191430f5356759e27e55951328b727a62de9639b3dcd1058"
           },
-          "code_sha256": "43a1525247ee2d8322b33e8031d7692fd0841015fa64c565c439338eecab499e",
+          "code_sha256": "ed914c3aa6a280e7a802e6d70fc3b66f07f28a28a3fcac9577c9b4d18f025fbe",
           "ranges": [
             {
               "offset": 1303,
@@ -18675,6 +20300,26 @@
           "moveloop_": [
             1,
             78720
+          ],
+          "setview_": [
+            1,
+            386947
+          ],
+          "rotatesprite_": [
+            1,
+            387934
+          ],
+          "_ydim": [
+            3,
+            2976708
+          ],
+          "_xdim": [
+            3,
+            2976712
+          ],
+          "doorders_": [
+            1,
+            85056
           ]
         },
         "instruction_ranges": [
@@ -18713,6 +20358,10 @@
           [
             7776,
             1597
+          ],
+          [
+            9376,
+            621
           ]
         ],
         "inline_assembly": {
@@ -18722,18 +20371,18 @@
             "src/game/actsign.h": "31a9240cba5b3157ae876058aa865ff507787365c8380d408def516d7ff1d0e5",
             "src/game/copybyte.h": "340d9f2f7a15201f3dd1504e3a2c96b6034920a194d2fb34e2b58fff377b3879",
             "src/game/gameio.h": "9ee21fc92b2bb11bc18c3ac62701901727ca5073457b0f642c03cf34160ec70c",
-            "src/game/gameloop.c": "bc1d576a46cf0d46eb667523ba9f2c74dcd6ff57c8483433df1bc0241840f261",
+            "src/game/gameloop.c": "bb57b22f837e1f44c6178d26f2d0476a7d7618651b2d5296bc40197f0692f934",
             "src/game/player.h": "89d0d441fdedd1d7575232ff7ba460e0bdeb438786f270f88f51eb0b54874b33",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23"
           },
           "declarations": {
-            "src/game/gameloop.c:sgn": "7d0985a6624ea06e191430f5356759e27e55951328b727a62de9639b3dcd1058",
+            "src/game/actabs.h:klabs": "c050c3f77bbb406d798a090b09b6c67470727c2bc57b08fd9ea3b64641e8b7b8",
             "src/game/actmul.h:mulscale16": "2c2a48d52931a54513283673bcadcf85602fa1a8456c834dc834e4e71f25b6c7",
             "src/game/actsign.h:ksgn": "36d9956a6878e10f3f6df6bae460a81fcf4ac5803fdf453451e9023618df7955",
-            "src/game/actabs.h:klabs": "c050c3f77bbb406d798a090b09b6c67470727c2bc57b08fd9ea3b64641e8b7b8",
-            "src/game/copybyte.h:copybufbyte": "f7c46ea9ced8c35081827d83b578968db70dfb0a3ba0797b606224d20fcd0b3e"
+            "src/game/copybyte.h:copybufbyte": "f7c46ea9ced8c35081827d83b578968db70dfb0a3ba0797b606224d20fcd0b3e",
+            "src/game/gameloop.c:sgn": "7d0985a6624ea06e191430f5356759e27e55951328b727a62de9639b3dcd1058"
           },
-          "code_sha256": "36e879e4598d9b75f89ce9a2623bc77da98309e8b51252a41d1c1e0d068b8cc0",
+          "code_sha256": "0ca00bce510baa9627315673f78cb0f8254537d29d4697647d730634b2e8b381",
           "ranges": [
             {
               "offset": 1303,
