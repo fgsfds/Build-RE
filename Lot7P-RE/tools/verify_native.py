@@ -9,7 +9,7 @@ import native_gf1 as gf1
 
 from build_c import REPLACEMENTS, extract_compiled, template_bytes
 from build_native import UNITS
-from omf_leaf import (MidiTracksFragment, MpuFragment, VibratoFragment, VoiceResetFragment, VoiceIncrementFragment, VoiceFlagFragment,
+from omf_leaf import (DmaErrorFragment, MidiTracksFragment, MpuFragment, VibratoFragment, VoiceResetFragment, VoiceIncrementFragment, VoiceFlagFragment,
                       VoiceConfigFirstFragment, VoiceConfigSecondFragment,
                       GF1_DETECT, GF1_MODULES, SUPPORT_EXPORTS, MATH_EXPORTS, MathFragment,
                       INTEGER_WRAPPER_PUBLIC, INTEGER_WRAPPER_SIGNED_PUBLIC, INTEGER_WRAPPER_SIGNED_OFFSET,
@@ -255,11 +255,16 @@ RT_DATA = {
     "_lot7p_environment_vector": 292, "_lot7p_environment_mask": 296, "_lot7p_temp_seed_value": 300,
     "_lot7p_mpu_port": 304, "_lot7p_mpu_delay": 308, "_lot7p_mpu_delay_option": 312,
     "_lot7p_random_state": 324,
+    "_lot7p_dma_error": 328, "_lot7p_dma_ok_message": 332,
+    "_lot7p_dma_invalid_channel_message": 348, "_lot7p_dma_reserved_channel_message": 380,
+    "_lot7p_dma_unknown_error_message": 408,
 }
 RT_BSS = {"_lot7p_stream_list": 0, "_lot7p_game_argument_vector": 4,
           "_lot7p_game_argument_count": 8, "_lot7p_delay_iterations": 12}
 RT_INITIAL = character_table() + bytes(3) + pack("<II", 0, 0x100) + bytes(36)
 RT_INITIAL += pack("<II12sI", 0x330, 500, b"MPUDELAY", 1)
+RT_INITIAL += pack("<I16s32s28s24s", 0, b"DMA channel ok.", b"DMA channel out of valid range.",
+                   b"Unsupported DMA channel.", b"Unknown DMA error code.")
 RT_BASE = len(HEAP_INITIAL) + gf1.GF_STORED
 
 IO_DATA = {
@@ -813,8 +818,61 @@ def gf1_port_transfers(fragment, start, symbols):
     return tuple(result)
 
 
+DMA_UNITS = {
+    "dmatab": ("dma_channel_descriptors", bytes, {"_lot7p_dma_channels": 0}),
+    "dmaerr": ("dma_error_message", DmaErrorFragment,
+               {"lot7p_dma_error_message_": 16, "lot7p_dma_error_end_": 76}),
+    "dmacheck": ("dma_validate_channel", Mixed32Fragment,
+                 {"lot7p_dma_validate_channel_": 0, "lot7p_dma_validate_end_": 56}),
+    "dmaports": ("dma_ports", Mixed32Fragment,
+                 {"lot7p_dma_program_transfer_": 0, "lot7p_dma_current_address_": 216,
+                  "lot7p_dma_remaining_count_": 308}),
+}
+
+
+def dma_operands(module, stem, fragment, start, symbols, fixups, code_fixups):
+    """Keep channel descriptors in CODE, the status and message strings in DATA."""
+    owner, expected, exports = DMA_UNITS[module]
+    public = next(iter(exports))
+    base = symbols[module][public] - exports[public]
+    if (stem != owner or type(fragment) is not expected or symbols[module] !=
+            {name: base + offset for name, offset in exports.items()}):
+        raise ValueError("Incorrect DMA module or displaced public")
+    if module == "dmatab":
+        return ()
+    if module == "dmaerr":
+        code_fixups.extend((start + site, start + delta) for site, delta in fragment.internal_targets)
+    operands = []
+    for binding in fragment.bindings:
+        site, name = binding.offset, binding.symbol
+        if binding.symbol_addend or fragment.data[site:site+4] != bytes(4):
+            raise ValueError("Unexpected DMA operand addend")
+        if name == "lot7p_dma_validate_channel_":
+            source = "dma_validate_channel"
+            if binding.kind != "rel32" or fragment.data[site-1] != 0xe8:
+                raise ValueError("Incorrect DMA validation call")
+            value = symbols["dmacheck"][name] - (start + site + 4)
+        else:
+            if binding.kind != "abs32":
+                raise ValueError("Incorrect DMA reference")
+            if name == "_lot7p_dma_channels":
+                source = "dma_channel_descriptors"
+                value = symbols["dmatab"][name]
+                code_fixups.append((start + site, value))
+            else:
+                source = "runtime_file_and_opl_data" if name == "_lot7p_dma_error" else "shared_data"
+                if name not in RT_DATA or not name.startswith("_lot7p_dma_") or symbols["rtstate"] != RT_STATE:
+                    raise ValueError("Incorrect DMA state")
+                value = RT_STATE[name]
+                fixups.append((start + site, value))
+        if binding.target_source != f"src/game/{source}.asm":
+            raise ValueError("Incorrect DMA target owner")
+        operands.append((site, name, value))
+    return tuple(operands)
+
+
 RELOCATABLE = (EngineFragment, EngineExitFragment, Rel32Fragment, Abs32Fragment, Mixed32Fragment, MathFragment,
-               VoiceResetFragment, VoiceIncrementFragment, VoiceFlagFragment, VibratoFragment,
+               VoiceResetFragment, VoiceIncrementFragment, VoiceFlagFragment, VibratoFragment, DmaErrorFragment,
                MidiTracksFragment, MpuFragment, VoiceConfigFirstFragment, VoiceConfigSecondFragment)
 
 
@@ -857,12 +915,12 @@ class LinkedSpan:
             if template[153:158] != b"\xe8" + bytes(4):
                 return False
             template = template[:154] + pack("<i", 40 - 158) + template[158:]
-        if type(fragment) is VibratoFragment:
-            # CODE owns both the four dispatch destinations and the address
-            # of the table itself. No other bytes move with the contribution.
+        if type(fragment) in (VibratoFragment, DmaErrorFragment):
+            # Both switches have four local destinations. The DMA extractor
+            # normalizes the original offsets to zero, while GF1 retains them.
             template = bytearray(template)
             for site, delta in fragment.internal_targets:
-                if template[site:site+4] != pack("<I", delta):
+                if template[site:site+4] != pack("<I", delta if type(fragment) is VibratoFragment else 0):
                     return False
                 template[site:site+4] = pack("<I", self.offset + delta)
         previous = 0
@@ -1074,7 +1132,10 @@ def verify(directory, compiled):
             if fresh != compiled[source] or start is None:
                 raise ValueError(f"Unverified native object for {source}")
             operands = ()
-            if name in HEAP_UNITS:
+            if name in DMA_UNITS:
+                start -= entry.get("entry_offset", 0)
+                operands = dma_operands(name, stem, fresh, start, symbols, fixups, code_fixups)
+            elif name in HEAP_UNITS:
                 if stem != HEAP_UNITS[name] or type(fresh) not in (Abs32Fragment, Mixed32Fragment):
                     raise ValueError("Incorrect heap object owner or type")
                 operands, writes = heap_operands(fresh, start, heap_targets)
@@ -1149,6 +1210,10 @@ def verify(directory, compiled):
     fields = symbols["fmtexp"]["lot7p_format_exponent_"]
     check_decimal_returns(text[fields:fields+265])
     gf1.check_companions(text, gf_targets)
+    for module, public in (("dmaerr", "lot7p_dma_error_end_"), ("dmacheck", "lot7p_dma_validate_end_")):
+        end = symbols[module][public]
+        if text[end:end+3] != bytes.fromhex("31c0c3"):
+            raise ValueError("Incorrect excluded DMA companion")
     seek_end = symbols["patchsek"]["lot7p_patch_seek_end_"]
     if text[seek_end:seek_end+9] != bytes.fromhex("5589e531c089ec5dc3"):
         raise ValueError("Incorrect excluded patch seek companion")

@@ -72,9 +72,9 @@ class NativeGF1(unittest.TestCase):
         self.assertEqual(state["_lot7p_gf1_scale_table"], state["_lot7p_gf1_log_table"] + 500)
         self.assertEqual(state["_lot7p_midi_service_depth"], state["_lot7p_gf1_scale_table"] + 128 * 4)
         self.assertEqual(gf1.GF_STORED, gf1.GF_DATA["_lot7p_voice_memory_initialized"] + 4)
-        self.assertEqual(native.HEAP_STATE["_lot7p_heap_clean"], 3040)
-        self.assertEqual(native.HEAP_STATE["_lot7p_errno_value"], 3044)
-        self.assertEqual(state["_lot7p_voice_records"], 3048)
+        self.assertEqual(native.HEAP_STATE["_lot7p_heap_clean"], 3152)
+        self.assertEqual(native.HEAP_STATE["_lot7p_errno_value"], 3156)
+        self.assertEqual(state["_lot7p_voice_records"], 3160)
         self.assertEqual(state["_lot7p_timer_control"], state["_lot7p_voice_ports"] + 4)
         self.assertEqual(state["_lot7p_timer_data"], state["_lot7p_voice_ports"] + 6)
         self.assertEqual(state["_lot7p_voice_state"], state["_lot7p_gf1_rates"] + 4)
@@ -503,7 +503,7 @@ class NativeGF1(unittest.TestCase):
                 gf1.operands(replace(fragment, data=bytes(code)), 0x800, state, targets)
 
     def test_startup_tail_records_and_loader_targets(self):
-        self.assertEqual(native.GF_BOOT_BASE, 3016)
+        self.assertEqual(native.GF_BOOT_BASE, 3120)
         records = gf1.initializer_records()
         self.assertEqual(records[15], (0x99, bytes.fromhex("a9120000000a0301")))
         self.assertEqual(records[20], (0x8c, b"\x1alot7p_voice_support_35cbc_\0"
@@ -585,8 +585,8 @@ class NativeGF1(unittest.TestCase):
         fragment = omf.Mixed32Fragment(data, bindings)
         targets = gf1.code_symbols(gf_map())
         operands, writes = gf1.operands(fragment, 0x800, native.GF_STATE, targets)
-        self.assertEqual(operands, ((21, "_lot7p_voice_records", 3048),))
-        self.assertEqual(writes, [(0x815, 3048)])
+        self.assertEqual(operands, ((21, "_lot7p_voice_records", 3160),))
+        self.assertEqual(writes, [(0x815, 3160)])
         shifted = data[:21] + pack("<I", 221) + data[25:]
         with self.assertRaises(ValueError):
             gf1.operands(replace(fragment, data=shifted), 0x800, native.GF_STATE, targets)

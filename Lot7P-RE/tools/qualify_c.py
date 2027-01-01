@@ -7024,7 +7024,7 @@ def dma_error_message_targets(fragment,row,edition,start,version,name,defines,bl
         absolute.append(dict(offset=site,symbol='CODE_BASE',target_source='src/game/dma_error_message.asm',target_object=1,target_offset=target,record_width=4,internal=True))
     if edition.get('fields',row['fields'])!=fields:raise ValueError('DMA switch differs from complete LE field roles')
     entry=REPLACEMENTS['src/game/dma_error_message.asm']
-    if entry.get('entry_offset')!=16 or entry.get('data_ranges')!=[[0,16]]:
+    if entry.get('entry_offset')!=16 or entry.get('data_ranges')!=[[0,16],[73,3]]:
         raise ValueError('DMA switch entry or constant attribution differs')
     if 'DMA_ERROR_DISPATCH' in defines and defines['DMA_ERROR_DISPATCH']!=start:raise ValueError('Wrong DMA dispatch base')
     defines['DMA_ERROR_DISPATCH']=start

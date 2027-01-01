@@ -41,6 +41,16 @@ _lot7p_mpu_delay_option db 'MPUDELAY', 4 dup (0)
 public _lot7p_random_state
 _lot7p_random_state dd 1
 
+; AudioLib DMA error and the four descriptions referenced by its dispatcher.
+public _lot7p_dma_error, _lot7p_dma_ok_message
+public _lot7p_dma_invalid_channel_message, _lot7p_dma_reserved_channel_message
+public _lot7p_dma_unknown_error_message
+_lot7p_dma_error dd 0
+_lot7p_dma_ok_message db 'DMA channel ok.',0
+_lot7p_dma_invalid_channel_message db 'DMA channel out of valid range.',0
+_lot7p_dma_reserved_channel_message db 'Unsupported DMA channel.',4 dup (0)
+_lot7p_dma_unknown_error_message db 'Unknown DMA error code.',0
+
 .data?
 public _lot7p_stream_list, _lot7p_game_argument_vector, _lot7p_game_argument_count
 _lot7p_stream_list dd ?

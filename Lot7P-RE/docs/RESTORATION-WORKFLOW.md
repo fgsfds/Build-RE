@@ -236,6 +236,7 @@ part of the native link evidence.
 - [DOS runtime and storage](NATIVE-LINK-EVIDENCE.md#dos-runtime-and-storage)
 - [Formatting and x87](NATIVE-LINK-EVIDENCE.md#formatting-and-x87)
 - [Startup and file handling](NATIVE-LINK-EVIDENCE.md#startup-and-file-handling)
+- [AudioLib DMA](NATIVE-LINK-EVIDENCE.md#audiolib-dma)
 - [Gravis audio](NATIVE-LINK-EVIDENCE.md#gravis-audio)
 - [SpaceWare and mouse](NATIVE-LINK-EVIDENCE.md#spaceware-and-mouse)
 - [Game and renderer](NATIVE-LINK-EVIDENCE.md#game-and-renderer)

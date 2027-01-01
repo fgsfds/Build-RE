@@ -21,6 +21,7 @@ NATIVE = {
 # DOS filenames and compiler options. No addresses, original image or placement tables.
 UNITS = {
     "w105": ("-3r -mf -s -os", {
+        "dmatab": "dma_channel_descriptors",
         "rngaddr": "random_state_address", "srand": "random_seed", "rand": "random_next",
         "erraddr": "errno_address", "dosaddr": "dos_error_address",
         "remove": "remove_file", "tempseed": "temp_name_seed",
@@ -72,11 +73,13 @@ UNITS = {
         "scanhex": "scan_decode_hex_digit", "segread": "save_segment_registers", "isatty": "is_terminal", "splitarg": "parse_command_arguments",
     }),
     "w95": ("-3r -mf -s -ot -or", {
+        "dmaerr": "dma_error_message", "dmacheck": "dma_validate_channel",
         "heapinit": "initialize_heap_growth", "gfdepth": "voice_critical_state",
         "inbyte": "read_port_byte",
         "outbyte": "write_port_byte", "outword": "write_port_word", "inword": "read_port_word",
     }),
     "w95-audio": ("-5r -mf -s -omaxnet", {
+        "dmaports": "dma_ports",
         "llman": "audio_list", "miditrk": "midi_tracks", "mpu401": "mpu401",
     }),
     "w95-clip": ("-4r -mf -s -oa", {"cliptest": "clip_trace"}),

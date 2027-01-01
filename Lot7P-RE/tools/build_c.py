@@ -402,9 +402,15 @@ def audiolib_entry(stem):
     public, bindings, digest, size = units[stem]
     # Only the variable shifts in PITCH_GetScale require instruction forms.
     shifts = [[151, 2], [157, 2]] if stem == "pitch_scale" else []
-    return dict(source=f"src/c/{source}.c", symbol=public, size=size, sha256=digest,
-                profile="watcom-9.5b-audiolib", mixed32=declared_external_operands(bindings),
-                inline_ranges=shifts)
+    entry = dict(source=f"src/c/{source}.c", symbol=public, size=size, sha256=digest,
+                 profile="watcom-9.5b-audiolib", mixed32=declared_external_operands(bindings),
+                 inline_ranges=shifts)
+    # Compiler padding between DMA entries stays in the byte comparison.
+    if stem == "dma_program_transfer":
+        entry["data_ranges"] = [[213, 3]]
+    elif stem == "dma_current_address":
+        entry["data_ranges"] = [[91, 1]]
+    return entry
 
 
 def voice_entry(symbol):
@@ -1265,7 +1271,7 @@ REPLACEMENTS = {
         "profile": "watcom-9.5b-386",
         "size": 76,
         "entry_offset": 16,
-        "data_ranges": [[0,16]],
+        "data_ranges": [[0, 16], [73, 3]],
         "sha256": "0416385cfa11a8538dbf4298b374a735afa4ccfc4caaf5ade109a30d46e14b2b",
         "mixed32": [
             {"kind":"abs32","offset":31,"symbol":"_lot7p_dma_error","define":"DMA_ERROR","target_source":"src/game/runtime_file_and_opl_data.asm"},
@@ -1280,6 +1286,7 @@ REPLACEMENTS = {
         "symbol": "lot7p_dma_validate_channel_",
         "profile": "watcom-9.5b-386",
         "size": 56,
+        "data_ranges": [[55, 1]],
         "sha256": "8b0249407cde1d7a3f94d0d6339421609297832201b5856f494d4d112b2f5a11",
         "mixed32": [
             {

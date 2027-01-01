@@ -20,7 +20,7 @@ class NativeRuntime(unittest.TestCase):
             code, fields, _ = omf_leaf.DOS_SERVICES[stem]
             frag = omf_leaf.Abs32Fragment(code, fields)
             self.assertEqual(native.runtime_operands(stem, frag, 300, table),
-                             (((site, "_lot7p_delay_iterations", 12624),), [(300 + site, 12624)]))
+                             (((site, "_lot7p_delay_iterations", 12736),), [(300 + site, 12736)]))
             table["rtstate"]["_lot7p_delay_iterations"] -= 4
             with self.assertRaises(ValueError):
                 native.runtime_operands(stem, frag, 300, table)
@@ -33,11 +33,56 @@ class NativeRuntime(unittest.TestCase):
         with self.assertRaises(ValueError):
             native.runtime_transfer(name, replace(jump, data=b"\xe8" + bytes(4)), 100, table)
 
+    def test_dma_internal_dispatch_and_channel_references(self):
+        from test_c_dma_ports import CODE
+        symbols = {"rtstate": native.RT_STATE.copy()}
+        for i, (name, (_, _, exports)) in enumerate(native.DMA_UNITS.items()):
+            symbols[name] = {label: 512 * (i + 1) + off for label, off in exports.items()}
+        objects = {"dmaerr": module(omf_leaf.dma_error_record_shape()),
+                   "dmacheck": module(omf_leaf.dma_validate_record_shape()),
+                   "dmaports": module(omf_leaf.dma_port_records(CODE))}
+        fixups, code = [], []
+        for name, obj in objects.items():
+            stem, _, exports = native.DMA_UNITS[name]
+            for label in exports:
+                if label.endswith("_end_"):
+                    continue
+                entry = build_c.REPLACEMENTS["src/game/" + label[6:-1] + ".asm"]
+                fragment = build_c.extract_compiled(obj, entry)
+                start = symbols[name][label] - entry.get("entry_offset", 0)
+                operands = native.dma_operands(name, stem, fragment, start, symbols, fixups, code)
+                defines = {"CODE_BASE": start}
+                for binding, (_, _, value) in zip(fragment.bindings, operands):
+                    defines[binding.define] = value + binding.offset + 4 if binding.kind == "rel32" else value
+                linked = fragment.bind(defines)
+                span = native.LinkedSpan(start, linked, operands)
+                self.assertTrue(span.covers(fragment, defines, linked))
+                for i in range(len(linked)):
+                    broken = linked[:i] + bytes([linked[i] ^ 1]) + linked[i+1:]
+                    self.assertFalse(replace(span, code=broken).agrees(fragment))
+                with self.assertRaises(ValueError):
+                    native.dma_operands(name, stem, fragment, start,
+                                        {**symbols, name: {**symbols[name], label: start + 1}}, [], [])
+        self.assertEqual(code[:6], [(1024 + site, 1024 + target)
+                                    for site, target in ((0, 30), (4, 49), (8, 55), (12, 61), (26, 0), (45, 0))])
+        self.assertEqual(code[6:], [(1563, 512), (2090, 512), (2285, 512), (2390, 512), (2407, 512)])
+        self.assertEqual(fixups, [(1055, 2380), (1074, 2384), (1080, 2400), (1086, 2432), (1092, 2460),
+                                  (1582, 2380), (2453, 2380)])
+
+    def test_dma_compiler_alignment_is_excluded(self):
+        for stem, size in (("error_message", 57), ("validate_channel", 55), ("program_transfer", 213),
+                           ("current_address", 91), ("remaining_count", 107), ("channel_descriptors", 0)):
+            entry = build_c.REPLACEMENTS["src/game/dma_" + stem + ".asm"]
+            self.assertEqual(build_c.c_byte_kinds(entry).count(1), size)
+
     def test_stored_runtime_and_zero_fill(self):
         self.assertEqual(sha256(native.RT_INITIAL[:257]).hexdigest(),
                          "b82b50ac02333075690f9a8b85e8b817da47b71ca2b8dfb427e253dc9dc18523")
         self.assertEqual(native.RT_INITIAL[257:304], bytes(7) + pack("<I", 256) + bytes(36))
-        self.assertEqual(native.RT_INITIAL[304:], pack("<II12sI", 0x330, 500, b"MPUDELAY", 1))
+        self.assertEqual(native.RT_INITIAL[304:328], pack("<II12sI", 0x330, 500, b"MPUDELAY", 1))
+        self.assertEqual(native.RT_INITIAL[328:],
+                         bytes(4) + b"DMA channel ok.\0DMA channel out of valid range.\0"
+                         b"Unsupported DMA channel.\0\0\0\0Unknown DMA error code.\0")
         self.assertEqual(native.RT_STATE, {
             "_lot7p_character_class": 2052, "_lot7p_console_lookahead": 2312,
             "_lot7p_default_stream_translation": 2316, "_lot7p_raw_command_line": 2320,
@@ -46,8 +91,11 @@ class NativeRuntime(unittest.TestCase):
             "_lot7p_environment_vector": 2344, "_lot7p_environment_mask": 2348, "_lot7p_temp_seed_value": 2352,
             "_lot7p_mpu_port": 2356, "_lot7p_mpu_delay": 2360, "_lot7p_mpu_delay_option": 2364,
             "_lot7p_random_state": 2376,
-            "_lot7p_stream_list": 12612, "_lot7p_game_argument_vector": 12616, "_lot7p_game_argument_count": 12620,
-            "_lot7p_delay_iterations": 12624})
+            "_lot7p_dma_error": 2380, "_lot7p_dma_ok_message": 2384,
+            "_lot7p_dma_invalid_channel_message": 2400, "_lot7p_dma_reserved_channel_message": 2432,
+            "_lot7p_dma_unknown_error_message": 2460,
+            "_lot7p_stream_list": 12724, "_lot7p_game_argument_vector": 12728, "_lot7p_game_argument_count": 12732,
+            "_lot7p_delay_iterations": 12736})
         records = native.data_state_records("rtstate", native.RT_DATA, native.RT_BSS, native.RT_INITIAL, 16)
         omf_leaf.check_legacy_flat_records(module(records), records, ())
         for index in (3, 4, 6, 7, 9):
@@ -94,7 +142,7 @@ class NativeRuntime(unittest.TestCase):
         self.assertEqual(data[20:28], pack("<II", 0, 20))
         self.assertEqual(data[28:108], pack("<5I", 1, 2, 2, 3, 2) + bytes(60))
         self.assertEqual(data[108:112], pack("<I", 28))
-        self.assertEqual(native.io_initial(native.IO_BASE), data[:108] + pack("<I", 2408) + data[112:])
+        self.assertEqual(native.io_initial(native.IO_BASE), data[:108] + pack("<I", 2512) + data[112:])
         for handle in range(5):
             at = 112 + handle * 26
             mode = data[28+4*handle]
@@ -139,7 +187,7 @@ class NativeRuntime(unittest.TestCase):
         fields = omf_leaf.abs32_bindings(entry["abs32"])
         flags = omf_leaf.Abs32Fragment(bytes(entry["size"]), fields)
         _, writes = native.runtime_operands("set_handle_flags", flags, 300, {"iostate": native.IO_STATE})
-        self.assertEqual(writes, [(300 + fields[0].offset, 2488)])
+        self.assertEqual(writes, [(300 + fields[0].offset, 2592)])
         with self.assertRaises(ValueError):
             native.runtime_operands("set_handle_flags", flags, 300, {"rtstate": native.IO_STATE})
         entry = build_c.REPLACEMENTS["src/game/shared_library_2dda9.asm"]

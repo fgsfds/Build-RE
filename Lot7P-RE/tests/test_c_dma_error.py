@@ -75,12 +75,12 @@ class DmaErrorObjectTests(unittest.TestCase):
 
 class CConstantAttributionTests(unittest.TestCase):
     def test_code_table_counts_as_data_including_sliced_and_duplicate_placements(self):
-        labels=c_byte_kinds(ENTRY);self.assertEqual(labels.count(1),60);self.assertEqual(labels.count(2),16)
+        labels=c_byte_kinds(ENTRY);self.assertEqual(labels.count(1),57);self.assertEqual(labels.count(2),19)
         source='src/game/dma_error_message.asm'
         pieces=[dict(assembly=0,start=0,size=20,offset=10),dict(assembly=0,start=20,size=56,offset=30)]
         manifest=dict(assemblies=[dict(source=source)],images=[dict(version='unit',program='test',size=100,sha256='unit',pieces=pieces+pieces)])
         r=c_attribution(manifest,{source:self.fragment()})
-        self.assertEqual((r['c_code_bytes'],r['c_data_bytes'],r['c_total_bytes']),(60,16,76))
+        self.assertEqual((r['c_code_bytes'],r['c_data_bytes'],r['c_total_bytes']),(57,19,76))
         self.assertEqual(c_attribution(manifest,{})['c_total_bytes'],0)
     def fragment(self):return extract_mixed_leaf(module(dma_error_record_shape()),DMA_ERROR_PUBLIC,DECL)
     def test_invalid_constant_ranges_rejected(self):
@@ -91,4 +91,4 @@ class CConstantAttributionTests(unittest.TestCase):
         source='src/game/dma_error_message.asm'
         manifest=dict(assemblies=[dict(source=source)],images=[dict(version='unit',program='test',size=68,sha256='unit',pieces=[dict(assembly=0,start=8,size=68,offset=0),dict(assembly=0,start=16,size=60,offset=8)])])
         result=c_attribution(manifest,{source:self.fragment()})
-        self.assertEqual((result['c_code_bytes'],result['c_data_bytes'],result['c_total_bytes']),(60,8,68))
+        self.assertEqual((result['c_code_bytes'],result['c_data_bytes'],result['c_total_bytes']),(57,11,68))

@@ -67,6 +67,8 @@ calls `lot7p_strlen_` at +23 in the three-entry string module.
 The MPU-401 defaults at +304 and +308 are port 330h and delay 500.
 The padded MPUDELAY option follows at +312. The random state starts
 at 1 at +324. Both the seed setter and the generator call its accessor.
+The 32-bit DMA error code and four descriptions follow at +328, +332, +348,
++380 and +408. Check the stored zero and the complete padded strings.
 
 The fourth block, [iostate.asm](../src/conventional/iostate.asm), shares
 [dosmap.inc](../src/game/dosmap.inc) and [ioslots.inc](../src/game/ioslots.inc)
@@ -94,10 +96,10 @@ the six- and five-register restores. These shared link helpers earn
 no additional coverage. Verify the two separate 50-byte DPMI images
 and the extra node slot in the engine BSS.
 
-Heap, GF1, argument and file BSS occupy 8, 9,564, 12 and 4 bytes in that
+Heap, GF1, runtime and file BSS occupy 8, 9,564, 16 and 4 bytes in that
 order. The framed vector wrapper contributes an empty paragraph-aligned
-BSS segment. The three packed startup records end at 3,034. WLINK places
-BSS at 3,040 after six alignment bytes. Engine arrays follow at 12,628.
+BSS segment. The three packed startup records end at 3,138. WLINK places
+BSS at 3,152 after 14 alignment bytes. Engine arrays follow at 12,744.
 The timer wrapper uses the same instructions
 and calls a distinct GF1 public. Verify CODE padding separately
 from stored DATA and project loader writes relative to each object.
@@ -300,6 +302,21 @@ transfers against those offsets, including the note-off tail jump at
 All eight absolute fields must have a loader write to the corresponding
 port, timeout or option. The 14 alignment bytes remain outside coverage.
 
+## AudioLib DMA
+
+Keep all eight 32-byte channel descriptors in CODE. Check the five
+references to them, the four switch destinations and both references
+to the switch table as CODE loader writes. The seven absolute writes
+targeting DATA resolve to the error state and the four messages.
+Programming a transfer and reading the current address both call the
+validator. The remaining-count routine reads the table directly.
+
+The error routine starts 16 bytes after its table. Check the transfer,
+address and count entries in a single object at +0, +216 and +308.
+The five functions contribute 523 instruction bytes per game. Compare
+the table, descriptors, eight padding bytes and two three-byte compiler
+companions separately and exclude them from the instruction totals.
+
 ## AudioLib lists
 
 `LLMAN.OBJ` comes from `audio_list.c` with the 9.5b AudioLib profile.
@@ -461,7 +478,7 @@ The [EPB startup entries](https://github.com/fgsfds/EPB-RE/blob/eb83600202bd6a9c
 give the six-byte layout. Check entries 13–15 of Lot7P's zero-based
 table against the DMA, voice and timer initializers. Each has a zero flag,
 priority zero and one CODE address. In the trial, verify the three OMF
-fixups and DATA-to-CODE loader writes at 2,994, 3,000 and 3,006. The
+fixups and DATA-to-CODE loader writes at 3,122, 3,128 and 3,134. The
 loader supplies the final pointer's two high zero bytes. Check the
 absolute callback at DMA startup +61 separately from the relative call
 at +66. Exclude the table and alignment helpers from instruction credit.
