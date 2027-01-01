@@ -36,6 +36,104 @@
     }
   },
   {
+    "source": "runtime/rtdec",
+    "name": "rtatoi",
+    "flags": "/4r /s /or /bt=dos /ol /dDECIMAL_INT",
+    "targets": {
+      "retail-1.0": {
+        "source": "runtime_stream_char",
+        "address": 673915,
+        "section": 1,
+        "bindings": {
+          "_decimal_ctype": [
+            3,
+            31292
+          ],
+          "atoi_": [
+            1,
+            608379
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            109
+          ]
+        ]
+      },
+      "update": {
+        "source": "runtime_stream_char",
+        "address": 662843,
+        "section": 1,
+        "bindings": {
+          "_decimal_ctype": [
+            3,
+            31328
+          ],
+          "atoi_": [
+            1,
+            597307
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            109
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "source": "runtime/rtdec",
+    "name": "rtatol",
+    "flags": "/4r /s /or /bt=dos /ol",
+    "targets": {
+      "retail-1.0": {
+        "source": "runtime_stream_byte",
+        "address": 666244,
+        "section": 1,
+        "bindings": {
+          "_decimal_ctype": [
+            3,
+            31292
+          ],
+          "atol_": [
+            1,
+            600708
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            109
+          ]
+        ]
+      },
+      "update": {
+        "source": "runtime_stream_byte",
+        "address": 655336,
+        "section": 1,
+        "bindings": {
+          "_decimal_ctype": [
+            3,
+            31328
+          ],
+          "atol_": [
+            1,
+            589800
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            109
+          ]
+        ]
+      }
+    }
+  },
+  {
     "source": "runtime/scratch",
     "name": "scratch",
     "targets": {

@@ -146,6 +146,8 @@ python -B tools/check_bonus.py --dependencies work/analysis-deps --build work/ac
 python -B tools/check_input.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_startup.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_setup.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/restore.py probe rtatoi rtatol --build work/actprobe
+python -B tools/check_decimal.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_gameinfo.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_sector.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_operate.py --dependencies work/analysis-deps --build work/actprobe
@@ -525,6 +527,12 @@ reassembles the 3,776-byte command control, verifies 71 loader
 records and checks all 68 external and internal transfers in the
 startup object, including the final keyboard jump. The object has
 1,017 bytes of C and 49 bytes of internal alignment per release.
+
+The [decimal reader check](../tools/check_decimal.py) exercises 530
+calls per release across `rtatoi` and `rtatol`. Cases cover every initial
+byte, all six whitespace bytes, optional signs, stopping at a non-digit
+and wrapping a 32-bit value. The two compiler objects have separate
+entry points, two ctype loader sites each and identical instructions.
 
 The [setup check](../tools/check_setup.py) exercises 50 calls per
 release across `rts`, `cfgname`, `cfgdef`, `cfginput` and `cfgfile`.

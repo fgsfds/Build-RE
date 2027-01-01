@@ -5,29 +5,29 @@ The [README](../README.md#restoration) shows progress bars.
 
 <!-- code-attribution:start -->
 
-306 registered C units across both releases.
+308 registered C units across both releases.
 
 | Measure | Retail 1.0 | Update |
 | --- | ---: | ---: |
 | Measured CODE bytes | 641,699 | 630,535 |
-| Restored C instructions | 318,884 (49.694%) | 305,140 (48.394%) |
-| Standalone ASM | 107,639 (16.774%) | 110,311 (17.495%) |
+| Restored C instructions | 319,102 (49.728%) | 305,358 (48.428%) |
+| Standalone ASM | 107,421 (16.740%) | 110,093 (17.460%) |
 | Audited inline ASM | 5,264 (0.820%) | 5,172 (0.820%) |
 | Unaudited mixed sections charged to ASM | 0 (0.000%) | 0 (0.000%) |
-| Total ASM | 112,903 (17.594%) | 115,483 (18.315%) |
-| ASM to reconstruct | 84,858 (13.224%) | 87,532 (13.882%) |
+| Total ASM | 112,685 (17.560%) | 115,265 (18.281%) |
+| ASM to reconstruct | 84,640 (13.190%) | 87,314 (13.848%) |
 | ASM to keep | 28,045 (4.370%) | 27,951 (4.433%) |
 | Of which Watcom runtime ASM | 16,179 (2.521%) | 16,179 (2.566%) |
 | Of which standalone AudioLib ASM | 2,279 (0.355%) | 2,279 (0.361%) |
 | Of which retained inline ASM | 3,841 (0.599%) | 3,747 (0.594%) |
 | Precompiled CODE | 209,912 (32.712%) | 209,912 (33.291%) |
 | WMAKE / WLINK instructions (overlapping) | 17,476 (2.723%) | 17,476 (2.772%) |
-| ASM as a share of source-owned instructions | 26.148% | 27.455% |
+| ASM as a share of source-owned instructions | 26.097% | 27.403% |
 | Excluded table and padding bytes in audited sections | 11,006 | 11,127 |
-| Active placements | 275 | 277 |
+| Active placements | 277 | 279 |
 | Replaced historical sections | 164 | 165 |
 | Placements with audited inline ASM | 100 | 100 |
-| Compiled CODE definitions | 1220 | 1223 |
+| Compiled CODE definitions | 1222 | 1225 |
 
 | Precompiled input | Retail CODE bytes | Update CODE bytes |
 | --- | ---: | ---: |

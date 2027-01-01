@@ -6,6 +6,7 @@ The [registry](../tools/data/restoration-units.json) is authoritative for origin
 
 | Area /examples | Contract worth preserving |
 | --- | --- |
+| [Decimal readers](../src/runtime/rtdec.c) | The `atoi` and `atol` entries each consume 109 bytes. Preserve byte wrapping in the ctype lookup, explicit integer promotions for both flags and the sign check, and unsigned 32-bit arithmetic through negation. The loop optimization switch `/ol` selects the original multiply. |
 | [Stream prefix](../src/runtime/crtstrm.h), [full record](../src/runtime/crtfile.h) | Prefix20 bytes, packed complete record26, link8. iob has20 records/520 bytes; tmpfnext follows. Dynamic records allocate34 including the link. Never use sizeof(Stream) as the record stride. Packing permits unaligned fields. |
 | [Flush](../src/runtime/rtflush.c), [block input](../src/runtime/rtfread.c), [seek](../src/runtime/rtseek.c) | EPB retries partial writes. Counts, transient failure cursors and negative seeks use unsigned wrap; guard buffer access before the handoff and preserve reset-load/store order. Fate's flush body is different. |
 | [Buffer allocation](../src/runtime/ioalloc.c), [initialization](../src/runtime/rtifile.c) | Capacity0 chooses134/1/4096 by native mode priority. Failure selects the real internal fallback byte; prefix-to-record views are only for actual capacity/tail storage. Fatal can return, so nullable link stores stay machine operations. |
