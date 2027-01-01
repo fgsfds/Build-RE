@@ -1,4 +1,14 @@
 #include "build95.h"
+#include "player.h"
+#include "runlist.h"
+
+extern int nLocalPlayer;
+extern short besttarget;
+extern short nCreepyTimer;
+extern short sintable[];
+extern int GetSpriteHeight(int nSprite);
+extern long cansee(long x1, long y1, long z1, short sect1,
+                   long x2, long y2, long z2, short sect2);
 
 extern short xdim;
 extern short screensize;
@@ -45,6 +55,72 @@ void InitView(void) {
     screensize = xdim;
 }
 
+/* Both background routines share the register pops at the end of
+ * analyzesprites. Target selection is still outside C coverage. */
+void analyzesprites(void) {
+    short player = PlayerList[nLocalPlayer].nSprite;
+    int bestError = 20;
+    int bestDistance = 30000;
+    spritetype *s = &sprite[player];
+    short i = spritesortcnt;
+    short index, sectorNum;
+    int x, y, z;
+    short angle;
+
+    besttarget = -1;
+    x = s->x;
+    y = s->y;
+    z = (int)((unsigned)s->z - GetSpriteHeight(player) / 2);
+    sectorNum = s->sectnum;
+    angle = (2048 - s->ang) & 2047;
+
+    while (--i >= 0) {
+        index = tsprite[i].owner;
+        s = &sprite[index];
+        if (s->statnum > 0) {
+            SignalRun((short)(s->lotag - 1), 0x90000 | i);
+            if (s->statnum < 150 && (s->cstat & 0x101) && index != player) {
+                int dx = (int)((unsigned)s->x - x);
+                int dy = (int)((unsigned)s->y - y);
+                int cosine = sintable[(angle + 512) & 2047];
+                int sine = sintable[angle];
+                int depth = (int)((unsigned)dx * cosine - (unsigned)dy * sine) >> 14;
+                int offset = (int)((unsigned)dy * cosine + (unsigned)dx * sine) >> 14;
+                int error;
+
+                /* Rank targets by forward distance and lateral error. */
+                if (depth < 0)
+                    depth = -depth;
+                if (depth) {
+                    if (offset < 0)
+                        offset = -offset;
+                    error = (offset << 5) / depth;
+                    if (depth < 1000 && depth < bestDistance && error < 10) {
+                        besttarget = index;
+                        bestError = error;
+                        bestDistance = depth;
+                    } else if (depth < 30000) {
+                        int diff = bestError - error;
+                        if (diff > 3 || (depth < bestDistance && (diff < 0 ? -diff : diff) < 5)) {
+                            bestError = error;
+                            bestDistance = depth;
+                            besttarget = index;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (besttarget != -1) {
+        s = &sprite[besttarget];
+        nCreepyTimer = 450;
+        if (!(short)cansee(x, y, z, sectorNum, s->x, s->y,
+                           (int)((unsigned)s->z - GetSpriteHeight(besttarget)), s->sectnum))
+            besttarget = -1;
+    }
+}
+
 void ResetView(void) {
     unsigned char pal[768];
     memset(pal, 0, 768);
@@ -70,18 +146,17 @@ void SetView2(void) {
 
 void FlushMessageLine(void) {
     short tileX = tilesizx[nBackgroundPic];
-    int nTileOffset = 0;
-    int xPos = 0;
+    short nTileOffset = 0;
+    int xPos;
 
-    while (xPos < nScreenWidth) {
+    for (xPos = 0; xPos < nScreenWidth; xPos += tileX) {
         overwritesprite(xPos, 0, (short)(nBackgroundPic + nTileOffset), -32, 0, 0);
         nTileOffset = (nTileOffset == 0);
-        xPos += tileX;
     }
 }
 
 void RefreshBackground(void) {
-    int nTileOffset = 0;
+    short nTileOffset = 0;
     short tileX = tilesizx[nBackgroundPic];
     short tileY = tilesizy[nBackgroundPic];
     int y;

@@ -189,6 +189,7 @@
           "AddGlow_",
           "AddFlicker_",
           "DoGlows_",
+          "AddFlow_",
           "DoFlows_",
           "DoLights_",
           "SetTorch_",
@@ -201,6 +202,7 @@
           "AddGlow_",
           "AddFlicker_",
           "DoGlows_",
+          "AddFlow_",
           "DoFlows_",
           "DoLights_",
           "SetTorch_",
@@ -240,7 +242,9 @@
         "MySetView_",
         "TestLava_",
         "NoClip_",
-        "Clip_"
+        "Clip_",
+        "FlushMessageLine_",
+        "RefreshBackground_"
       ]
     },
     {
@@ -1427,7 +1431,8 @@
         "FuncFishLimb_",
         "BuildFish_",
         "DestroyFish_",
-        "FishBitesEnemy_"
+        "FishBitesEnemy_",
+        "IdleFish_"
       ],
       "per_release": true
     },

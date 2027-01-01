@@ -10,10 +10,11 @@ from check_actors_link import check_pools
 # Offsets from the first array in the acttest WLINK map. The final
 # 25,600 eight-byte run records must fit entirely inside the driver.
 POOLS = {
-    "_nFreeChunk": 0, "_FishChunk": 512, "_FishList": 1536, "_MummyList": 3584,
-    "_SeqSize": 5984, "_sprite": 6112, "_SeqOffsets": 6456, "_RunData": 6496,
+    "_nFreeChunk": 0, "_sintable": 512, "_FishChunk": 4608, "_FishList": 5632,
+    "_MummyList": 7680, "_SeqSize": 10080, "_sprite": 10208, "_SeqOffsets": 10552,
+    "_RunData": 10592,
 }
-END = 211296
+END = 215392
 
 
 def linked(base):
@@ -44,7 +45,7 @@ class ActorLayoutTests(unittest.TestCase):
 
     def test_reject_overlapping_publics(self):
         debug = restored_debug(next(iter(RELEASE_DEFINES)))
-        for offset in (0, 1024, END - 1):
+        for offset in (0, 512, 4607, 4608, END - 1):
             with self.subTest(offset=offset), self.assertRaises(ValueError):
                 check_pools({**linked(0), "_alias": (2, offset)}, debug, (2, 0, END))
 

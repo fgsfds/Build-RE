@@ -5,6 +5,7 @@
 #include "anims.h"
 #include "sequence.h"
 
+extern void IdleFish(short fish, short vertical);
 extern int puts(const char *);
 extern void exit(int);
 #define CHECK(test) do { if (!(test)) { puts(#test); exit(1); } } while (0)
@@ -17,13 +18,14 @@ int nFreeChunk[MAX_FISH_LIMBS];
 FishLimb FishChunk[MAX_FISH_LIMBS];
 RunRec RunData[25600];
 short SeqOffsets[20], SeqSize[64];
+short sintable[2048];
 short ActionSeq[10][2] = {{8, 0}};
 short NewRun = 531;
 
 static int spawned, reused, heads, timers, links, tiles, blood;
 static int expectedRun, removing;
 static short deadSprite;
-static int limbRandom;
+static int limbRandom, idleRandom;
 static int draws, frames, falls, moves, collisions, bitCalls, bloodBit;
 
 void __assert(int expression, const char *text, const char *file, int line) {
@@ -202,6 +204,10 @@ static void test_fish(void) {
 }
 
 int RandomSize(short width) {
+    if (width == 9) {
+        CHECK(idleRandom < 2);
+        return idleRandom++ ? 123 : 256;
+    }
     CHECK(limbRandom < 3 && width == (limbRandom == 0 ? 3 : 5));
     limbRandom++;
     return limbRandom == 1 ? 7 : limbRandom == 2 ? 1 : 31;
@@ -347,6 +353,29 @@ static void test_revival(void) {
     }
 }
 
+static void test_idle(void) {
+    ActorRec *fish = &FishList[MAX_FISH - 1];
+    spritetype *s = &sprite[5];
+    int vertical;
+
+    fish->nSprite = 5;
+    sintable[257] = -1024;
+    sintable[769] = 768;
+    for (vertical = -1; vertical <= 1; vertical++) {
+        for (bloodBit = 0; bloodBit <= 1; bloodBit++) {
+            bitCalls = idleRandom = 0;
+            s->ang = 1281;
+            fish->action = 3;
+            fish->frame = 9;
+            IdleFish(MAX_FISH - 1, vertical);
+            CHECK(idleRandom == 2 && bitCalls == (vertical == 0));
+            CHECK(s->ang == 257 && s->xvel == 3 && s->yvel == -4);
+            CHECK(s->zvel == (vertical < 0 || (!vertical && bloodBit) ? -123 : 123));
+            CHECK(!fish->action && !fish->frame);
+        }
+    }
+}
+
 int main(void) {
     int i;
     MummyCount = FishCount = 9;
@@ -373,6 +402,7 @@ int main(void) {
     test_fish();
     test_limbs();
     test_revival();
+    test_idle();
     puts("Mummy revival, fish spawning, combat and limb tests passed");
     return 0;
 }

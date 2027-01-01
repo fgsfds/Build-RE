@@ -9,13 +9,13 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 162,415 | 169,358 | 161,906 |
-| ASM to reconstruct | 268,774 | 266,039 | 264,124 |
+| Restored C | 163,300 | 170,243 | 162,403 |
+| ASM to reconstruct | 267,889 | 265,154 | 263,627 |
 | ASM to keep | 15,694 | 15,740 | 15,694 |
-| WMAKE / WLINK | 137,385 | 138,412 | 137,628 |
+| WMAKE / WLINK | 137,590 | 138,617 | 137,833 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **63.151% remains in assembly**
+Across all 1,339,744 instruction bytes, **62.982% remains in assembly**
 including inline code. The retained assembly total includes 1,398 inline bytes in
 each PowerSlave release and 1,444 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
@@ -23,8 +23,8 @@ and consumes no precompiled code.
 
 WMAKE / WLINK measures the overlapping share verified by the [forty-nine
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 6,272 for US retail, 6,296 for Exhumed
-and 6,266 for September. [CD audio](#cd-audio), [packet handling](#input-and-packet-handling)
+The native relocation counts are 6,286 for US retail, 6,310 for Exhumed
+and 6,280 for September. [CD audio](#cd-audio), [packet handling](#input-and-packet-handling)
 and the [HUD](#inventory-and-status) each have a separate program for
 every release. The actor, bubble, calendar,
 creature, engine, event, file, flight, grenade, map, object, spawn, stream
@@ -32,7 +32,7 @@ and text programs each cover two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings)
 and the XMIDI driver in the [audio tests](#miles-audio-tracing).
-Of the 413,425 bytes across the releases, 399,174 also count toward C.
+Of the 414,040 bytes across the releases, 399,789 also count toward C.
 The 14,251 remaining bytes comprise 9,951 bytes of retained Build
 rasterizer assembly, 639 bytes of HMI interrupt helpers,
 2,868 inline engine bytes, 366 inline map bytes, 213 bytes of DOS file services,
@@ -79,9 +79,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 164,795 | 445,051 | 162,415 |
-| Exhumed EU retail | 171,784 | 449,309 | 169,358 |
-| September 24 modified | 164,284 | 439,915 | 161,906 |
+| PowerSlave US retail | 165,697 | 445,051 | 163,300 |
+| Exhumed EU retail | 172,686 | 449,309 | 170,243 |
+| September 24 modified | 164,781 | 439,915 | 162,403 |
 
 The verifier counts the union of the matched spans. The retail spans include
 982 bytes of tables or alignment. September includes 980. The [inline counts](#inline-assembly)
@@ -1040,6 +1040,14 @@ brightness adjustment. The [lava diagnostic](../src/c/view.c) matches
 92 bytes per release. It starts with five slots when the screen has no
 sorted sprites and extends the scan for each lava tile it reports.
 
+`FlushMessageLine` draws a row of alternating tiles. `RefreshBackground`
+continues the same pattern from one row to the next, then restores the
+view rectangle. The pair matches 292 instruction bytes and 16 LE records
+per release. Both jumps to the final register pops of `analyzesprites`
+match directly. The [player checks](../tools/check_player_actions.py)
+verify the return bytes and drawing calls. The targeting routine and
+its shared pops receive no C credit.
+
 ## Movie stream
 
 [serve_sample and ReadFrame](../src/c/stream.c) match 835 instruction bytes
@@ -1321,6 +1329,13 @@ a second record for the game clock. The [native tests](../experiments/convention
 also check the fish bite range, blood animation and cleanup order.
 The two retail register declarations emit no instructions.
 
+When a fish idles, `IdleFish` turns it around with a random angle offset,
+derives both horizontal velocities from the new heading and resets the
+action and frame. It draws a random bit for the sign of the vertical
+velocity only when the caller supplies no direction. The volatile sprite
+store preserves the two reads of the new angle in all three 205-byte
+functions.
+
 `CheckMummyRevive` tests each fallen mummy within 20 whole steps of
 256 units on both axes. It skips the caster and checks line of sight
 8,192 units above each sprite. The 283-byte function includes two
@@ -1531,19 +1546,24 @@ is part of acceptance.
 
 ## Lighting
 
-Ten [lighting routines](../src/c/lighting.c) match 1,793 instruction bytes
-and 122 LE records per retail release. September matches nine routines,
+Eleven [lighting routines](../src/c/lighting.c) match 2,181 instruction bytes
+and 144 LE records per retail release. September matches nine routines,
 1,431 bytes and 111 records. They allocate flashes, initialize the pools,
 add glows and flickers, dispatch updates and control the local torch and
 screen flash.
 
 `UndoFlashes` fades or releases each entry and repairs the list.
 `DoGlows` applies the current step before reversing it for the next
-period. Both match across all three releases. Retail also matches
-`DoFlows`, which updates floor, ceiling and wall panning. September has
-a different distance to the shared return in `UndoFlashes`. Its wall
-setup reads the tile through SI before replacing that index. The flow
-setup, flash creation and flicker loop remain outside the verified set.
+period. Both match across all three releases.
+
+Retail matches `AddFlow` and `DoFlows` for floor, ceiling and wall
+panning. The setup stops at 375 entries. It uses floor tile dimensions
+for both horizontal surfaces, and scales wall tiles by their repeat
+counts. The four pointers to the update cases and one alignment byte
+following `AddFlow` are outside the C count. September uses the incoming
+SI for a wall tile lookup and has a different jump distance to the
+shared return in `UndoFlashes`. Both flow routines remain unverified
+there. Flash creation and the flicker loop remain open in every release.
 
 The [PCExhumed implementation](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/lighting.cpp)
 helped identify the pools. The DOS storage check covers 16 initialized

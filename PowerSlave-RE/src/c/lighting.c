@@ -480,41 +480,41 @@ void DoFlickers(void) {
     }
 }
 
-void AddFlow(short source, short nSpeed, short mode) {
+void AddFlow(short source, short speed, short mode) {
+    short direction, tile;
     Flow *flow;
-    short nFlow;
     short index;
+    int kind;
 
     if ((int)nFlowCount >= 375) {
         return;
     }
 
-    nFlow = nFlowCount++;
-    flow = &sFlowInfo[nFlow];
+    flow = &sFlowInfo[nFlowCount++];
 
-    if ((int)mode < 2) {
-        short nAngle;
-        short nPic;
+    kind = mode;
+    if (kind < 2) {
+        /* Both horizontal surfaces use the floor tile for wrapping. */
         index = sprite[source].sectnum;
-        nPic = sector[index].floorpicnum;
-        nAngle = sprite[source].ang;
-        flow->xLimit = (tilesizx[nPic] << 14) - 1;
-        flow->yLimit = (tilesizy[nPic] << 14) - 1;
-        flow->xStep = -sintable[(nAngle + 512) & 2047] * nSpeed;
-        flow->yStep = sintable[nAngle & 2047] * nSpeed;
+        tile = sector[index].floorpicnum;
+        direction = sprite[source].ang;
+        flow->xLimit = ((unsigned)tilesizx[tile] << 14) - 1;
+        flow->yLimit = ((unsigned)tilesizy[tile] << 14) - 1;
+        flow->xStep = -sintable[(direction + 512) & 2047] * speed;
+        flow->yStep = sintable[direction & 2047] * speed;
     } else {
-        short nPic;
-        short nAngle;
-        if ((int)mode == 2)
-            nAngle = 512;
+        if (kind == 2)
+            direction = 512;
         else
-            nAngle = 1536;
+            direction = 1536;
+        /* The September wall lookup uses an incoming SI here and
+         * remains outside the verified function list. */
         index = source;
-        nPic = wall[index].picnum;
-        flow->xLimit = (tilesizx[nPic] * wall[index].xrepeat) << 8;
-        flow->yLimit = (tilesizy[nPic] * wall[index].yrepeat) << 8;
-        flow->xStep = -sintable[(nAngle + 512) & 2047] * nSpeed;
-        flow->yStep = sintable[nAngle & 2047] * nSpeed;
+        tile = wall[index].picnum;
+        flow->xLimit = ((unsigned)tilesizx[tile] * wall[index].xrepeat) << 8;
+        flow->yLimit = ((unsigned)tilesizy[tile] * wall[index].yrepeat) << 8;
+        flow->xStep = -sintable[(direction + 512) & 2047] * speed;
+        flow->yStep = sintable[direction & 2047] * speed;
     }
 
     flow->x = flow->y = 0;

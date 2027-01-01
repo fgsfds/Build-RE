@@ -16,6 +16,7 @@ extern short ActionSeq[][2];
 extern short FishSprite;
 extern short nChunksFree;
 extern int nFreeChunk[MAX_FISH_LIMBS];
+extern short sintable[2048];
 
 extern int RandomBit(void);
 extern int RandomByte(void);
@@ -224,4 +225,24 @@ int FishBitesEnemy(short nFishSprite, short nTargetSprite) {
         return 0;
     }
     return 1;
+}
+
+void IdleFish(short fish, short vertical) {
+    short spr = FishList[fish].nSprite;
+    short angle = sprite[spr].ang;
+
+    angle += 256 - RandomSize(9) + 1024;
+    /* Read the narrowed angle back from the sprite for both velocities. */
+    ((volatile spritetype *)sprite)[spr].ang = angle & 2047;
+    sprite[spr].xvel = sintable[(sprite[spr].ang + 512) & 2047] >> 8;
+    sprite[spr].yvel = sintable[sprite[spr].ang & 2047] >> 8;
+    FishList[fish].action = 0;
+    FishList[fish].frame = 0;
+    sprite[spr].zvel = RandomSize(9);
+    if (vertical == 0) {
+        if (RandomBit())
+            sprite[spr].zvel = -sprite[spr].zvel;
+    } else if (vertical < 0) {
+        sprite[spr].zvel = -sprite[spr].zvel;
+    }
 }

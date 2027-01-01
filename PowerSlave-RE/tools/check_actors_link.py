@@ -27,15 +27,15 @@ def check_pools(symbols, debug, bss):
             and fish == free + 128 * 4
             and debug.symbol("fish.c", "_nChunksFree", 3) == fish + 128 * 16,
             "Wrong original fish pool boundaries")
-    # The isolated driver keeps the chunk stack before the limb pool.
-    # Its sequence lengths now sit between the mummy and sprite arrays.
+    # WLINK places the driver sine table between the chunk stack and limb pool.
     obj, base, length = bss
     _, start = symbols["_nFreeChunk"]
     require(obj == 2 and base <= start, "Wrong actor driver BSS")
-    for name, size in (("_nFreeChunk", 128 * 4), ("_FishChunk", 128 * 8),
-                       ("_FishList", 128 * 16), ("_MummyList", 150 * 16),
-                       ("_SeqSize", 64 * 2), ("_sprite", 8 * 43),
-                       ("_SeqOffsets", 20 * 2), ("_RunData", 25600 * 8)):
+    for name, size in (("_nFreeChunk", 128 * 4), ("_sintable", 2048 * 2),
+                       ("_FishChunk", 128 * 8), ("_FishList", 128 * 16),
+                       ("_MummyList", 150 * 16), ("_SeqSize", 64 * 2),
+                       ("_sprite", 8 * 43), ("_SeqOffsets", 20 * 2),
+                       ("_RunData", 25600 * 8)):
         require(symbols[name] == (obj, start) and start + size <= base + length,
                 f"Wrong linked extent for {name}")
         require(not any(other != name and seg == obj and start <= addr < start + size
@@ -57,7 +57,7 @@ def check(stage, *, september=False):
         check_pools(symbols, debug, modules["acttest"][1]["_BSS"])
         info = loader_context(release)
         for actor, expected in (("mummy", (813, 51, 8, 51)),
-                                ("fish", (1639 if september else 1641, 82, 35, 82))):
+                                ("fish", (1844 if september else 1846, 96, 38, 96))):
             coverage = verify_module(image, symbols, *modules[actor], units[actor], release, info,
                                      spans[release], debug, partial=True)
             require(coverage == expected, f"Unexpected {actor} coverage")

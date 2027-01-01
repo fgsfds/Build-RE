@@ -4,6 +4,7 @@ import json
 from math import isqrt
 from pathlib import Path
 from struct import pack, unpack
+from tempfile import TemporaryDirectory
 
 from unicorn import Uc, UC_ARCH_X86, UC_HOOK_CODE, UC_MODE_32, UC_PROT_EXEC, UC_PROT_READ, UC_PROT_WRITE
 from unicorn.x86_const import UC_X86_REG_EAX as EAX, UC_X86_REG_EDX as EDX, UC_X86_REG_EBX as EBX
@@ -20,10 +21,12 @@ ROUTINES = {"gun": ("WeaponCanFire_", "CheckClip_"),
             "move": ("AboveNear_", "GetUpAngle_", "GetSpriteHeight_", "FindPlayer_",
                      "SetQuake_", "clipwall_"),
             "snake": ("FindSnakeEnemy_",),
+            "view": ("FlushMessageLine_", "RefreshBackground_"),
             "status": ("RefreshStatus_",)}
 CALLS = ("cansee_", "PlotCourseToSprite_", "GetAngleToSprite_", "ksqrt_",
          "lsqrt_", "GetMyAngle_", "bail2dos_", "BuildStatusAnim_", "SetPlayerItem_",
-         "SetHealthFrame_", "SetMagicFrame_", "SetAirFrame_")
+         "SetHealthFrame_", "SetMagicFrame_", "SetAirFrame_",
+         "setview_", "MaskStatus_", "overwritesprite_")
 
 
 def check(actual, expected):
@@ -153,6 +156,53 @@ def check_snake(cpu, names, invoke, put, log, angles):
         check(log, [])
 
 
+def view_return(obj, names, reference, origin):
+    # Both background routines jump back into the uncounted end of
+    # analyzesprites. Load only the matching register pops and return.
+    sections, publics = cr.read_object(obj)
+    segment, = (i for i, s in enumerate(sections) if s and s["cls"] == "CODE")
+    code = sections[segment]["data"]
+    offsets = {name: pos for seg, pos, name in publics if seg == segment}
+    stop = offsets["ResetView_"]
+    ref_end = names["ResetView_"] - origin
+    tail = bytes(code[stop - 7:stop])
+    check(tail, reference[ref_end - 7:ref_end])
+    check(offsets["analyzesprites_"] < stop - 7, True)
+    check(any(f.segment == segment and f.offset < stop and f.offset + f.width > stop - 7
+              for f in cr.read_fixups(obj)), False)
+    for following, size in (("RefreshBackground_", 6), ("PushScreenSettings_", 7)):
+        cr.c_shared_returns.check_return(tail[-size:])
+        end = offsets[following]
+        check(code[end - 5], 0xe9)
+        delta, = unpack("<i", code[end - 4:end])
+        check(end + delta, stop - size)
+        check(names[following] + delta, names["ResetView_"] - size)
+    return tail
+
+
+def check_background(invoke, put, log):
+    for field, value in (("Left", 7), ("Top", 8), ("Right", 155), ("Bottom", 90)):
+        put("_nView" + field, 0, "h", value)
+    put("_nBackgroundPic", 0, "h", 27)
+    put("_tilesizx", 2 * 27, "h", 8)
+    put("_tilesizy", 2 * 27, "h", 6)
+    for width, height in ((0, 0), (7, 0), (16, 6), (17, 11)):
+        put("_nScreenWidth", 0, "h", width)
+        put("_nScreenHeight", 0, "h", height)
+        row = [("overwritesprite_", x, 0, 27 + i % 2, -32, 0, 0)
+               for i, x in enumerate(range(0, width, 8))]
+        invoke("FlushMessageLine_")
+        check(log, row)
+        invoke("RefreshBackground_")
+        expected = [("setview_", 0, 0, width - 1, height - 1), ("MaskStatus_",)]
+        tile = 27
+        for y in range(0, height, 6):
+            for x in range(0, width, 8):
+                expected.append(("overwritesprite_", x, y, tile, -32, 0, 0))
+                tile = 28 if tile == 27 else 27
+        check(log, expected + [("setview_", 7, 8, 155, 90)])
+
+
 def exercise(build, units, release, spans):
     debug = cr.restored_debug(release)
     names = {name.decode(): address + (CODE if section == 1 else 0)
@@ -172,8 +222,19 @@ def exercise(build, units, release, spans):
         stem, = (s for r, s, _ in cr.compile_targets_for_unit(unit) if r in (None, release))
         obj = (build / (stem.upper() + ".OBJ")).read_bytes()
         ranges = []
-        linked, _ = cr.link_code_section(obj, unit, release, context, spans, debug,
-                                         matched_ranges=ranges)
+        info = context
+        if key == "view":
+            span = cr.code_span(unit, release, spans)
+            with TemporaryDirectory() as tmp:
+                ref = cr.assemble(cr.select_nasm(), Path(tmp), span["source"], **span["bindings"])
+            info = dict(context, references={span["source"]: ref})
+        linked, _ = cr.link_code_section(obj, unit, release, info, spans, debug, matched_ranges=ranges)
+        if key == "view":
+            tail = view_return(obj, names, ref, CODE + span["offset"])
+            start = names["ResetView_"] - len(tail)
+            check(occupied.isdisjoint(range(start, names["ResetView_"])), True)
+            occupied.update(range(start, names["ResetView_"]))
+            cpu.mem_write(start, tail)
         if key == "status":
             # The complete HUD object includes several of this test's
             # callees. Load only the refresh body so the stubs stay separate.
@@ -222,6 +283,13 @@ def exercise(build, units, release, spans):
                         signed(machine.reg_read(ECX)), *args))
             machine.reg_write(EAX, 0x77aa0000 | visible.pop(0))
             extra = 16
+        elif name in ("setview_", "overwritesprite_"):
+            extra = 8 if name == "overwritesprite_" else 0
+            args = unpack("<ii", machine.mem_read(sp + 4, extra)) if extra else ()
+            log.append((name, signed(x), y, signed(machine.reg_read(EBX)),
+                        signed(machine.reg_read(ECX)), *args))
+        elif name == "MaskStatus_":
+            log.append((name,))
         elif name == "GetAngleToSprite_":
             log.append((name, x, y))
             machine.reg_write(EAX, 0x77aa0000 | angles[y])
@@ -255,6 +323,7 @@ def exercise(build, units, release, spans):
     def put(name, offset, fmt, *values):
         cpu.mem_write(names[name] + offset, pack("<" + fmt, *values))
 
+    check_background(invoke, put, log)
     check_wall(invoke, put)
     check_visibility(invoke, put, log, visible)
     check_quake(cpu, names, invoke, put, log)

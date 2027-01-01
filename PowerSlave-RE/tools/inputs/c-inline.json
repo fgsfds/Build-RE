@@ -1080,7 +1080,7 @@
         1623
       ]
     ],
-    "sha256": "704ff62e4bf7ea4e963c646f50ff85134f61b7a267bd84e920c0cab9e819c3ed"
+    "sha256": "ad6cbf1fa03f9788a01c29c95f9631951a4f2c17a08aae354dd74f6d6c19d26b"
   },
   "fish_e": {
     "ranges": [
@@ -1097,7 +1097,7 @@
         1623
       ]
     ],
-    "sha256": "704ff62e4bf7ea4e963c646f50ff85134f61b7a267bd84e920c0cab9e819c3ed"
+    "sha256": "ad6cbf1fa03f9788a01c29c95f9631951a4f2c17a08aae354dd74f6d6c19d26b"
   },
   "fish_s": {
     "ranges": [
@@ -1114,7 +1114,7 @@
         1621
       ]
     ],
-    "sha256": "1297f63c7964a2d075e3fac92c33e287f702fdc796e03de027292a2b7e1ac973"
+    "sha256": "d0527c00d2cdba5d3984960eeee86490ec3b7176633b00f26779f4771e9e2cb1"
   },
   "mathutil": {
     "ranges": [

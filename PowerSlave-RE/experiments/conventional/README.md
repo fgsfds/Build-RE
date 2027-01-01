@@ -33,8 +33,8 @@ the default for all three releases.
 | [September spiders, rats and lava](crsept.lnk) | 2,789 | 199 |
 | [Retail enemy pools](spawns.lnk) | 4,328 | 334 |
 | [September enemy pools](spwnsept.lnk) | 4,326 | 334 |
-| [Retail enemy spawning](actors.lnk) | 2,454 | 133 |
-| [September enemy spawning](actsept.lnk) | 2,452 | 133 |
+| [Retail enemy spawning](actors.lnk) | 2,659 | 147 |
+| [September enemy spawning](actsept.lnk) | 2,657 | 147 |
 | [Retail bubbles](bubbles.lnk) | 1,278 | 81 |
 | [September bubbles](bubsept.lnk) | 1,277 | 81 |
 | [Retail events](events.lnk) | 5,665 | 324 |
@@ -61,9 +61,9 @@ the default for all three releases.
 | [September CD audio](cdsept.lnk) | 3,884 | 185 |
 | [Retail map](automap.lnk) | 2,133 | 71 |
 | [September map](mapsept.lnk) | 2,172 | 71 |
-| **US retail** | **137,385** | **6,272** |
-| **Exhumed retail** | **138,412** | **6,296** |
-| **September release** | **137,628** | **6,266** |
+| **US retail** | **137,590** | **6,286** |
+| **Exhumed retail** | **138,617** | **6,310** |
+| **September release** | **137,833** | **6,280** |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -642,7 +642,7 @@ chunks, one explosion and five limbs before deleting the sprite.
 ### Enemy spawning
 
 The [checker](../../tools/check_actors_link.py) verifies three mummy and
-seven fish routines, 43 calls and 133 native LE records per release.
+eight fish routines, 46 calls and 147 native LE records per release.
 It checks the original and linked storage for 150 mummies, 128 fish,
 128 limbs and their free stack. In September, `BuildFish` narrows the
 sector argument on entry. Both cleanup paths pass a promoted run index
@@ -652,6 +652,8 @@ The [test](acttest.c) exercises new and existing sprites, palette and
 sequence selection, the last slot in each actor pool, failed allocations,
 fish bite limits and cleanup order. It checks which mummies revive at
 the distance boundary, including blocked sight and a skipped caster.
+It tests angle wraparound, both sine table lookups, frame and action
+reset, and all three vertical direction choices for an idle fish.
 
 Limb checks cover an empty stack, a nonsequential slot, random velocity,
 signed view indices, frame wrap, blood animation, collision and sinking.
@@ -855,8 +857,8 @@ consume no precompiled code.
 | `hudsept.exe` | 18,148 | 4,586 | 4,361 | 9,201 |
 | `flying.exe` | 18,723 | 3,584 | 9,074 | 6,065 |
 | `flysept.exe` | 18,707 | 3,583 | 9,064 | 6,060 |
-| `actors.exe` | 14,547 | 2,454 | 6,030 | 6,063 |
-| `actsept.exe` | 14,547 | 2,452 | 6,032 | 6,063 |
+| `actors.exe` | 15,139 | 2,659 | 6,426 | 6,054 |
+| `actsept.exe` | 15,139 | 2,657 | 6,428 | 6,054 |
 | `bubbles.exe` | 9,123 | 1,278 | 1,790 | 6,055 |
 | `bubsept.exe` | 12,163 | 1,277 | 1,776 | 9,110 |
 | `events.exe` | 17,116 | 5,665 | 5,216 | 6,235 |
@@ -918,8 +920,8 @@ timestamps and record checksums can vary.
 | `hudsept.exe` | 40,794 | `81d40794081676bdc0c56b9d016c9893d2925e789d57450c01aab7b4899c87c5` |
 | `flying.exe` | 45,938 | `8734b2cd58f6dcfa53da739f3de0aa9be0376a79e08b05bb4da68d0e292420d1` |
 | `flysept.exe` | 45,938 | `11365ef4ebd2fceef972a7d4cf77ca7d30023d29b32f2de3ded0eadc485ac33b` |
-| `actors.exe` | 37,354 | `737442047d689d11d785c8ba1c765349914010436d4d0f07165994af664044df` |
-| `actsept.exe` | 37,362 | `a1dab72c0f100527492c91af5498ebc9a5bc2c7b6152f02dbc8db883d071417c` |
+| `actors.exe` | 38,074 | `eaeea01c8d401ef3e1f8343c8686b4467d1d4e890c992a35adba30627e27047a` |
+| `actsept.exe` | 38,078 | `b9d9af4b4b0942d9ce55235d5e01d9340b906aa53c97584d09a154fc05988e7d` |
 | `bubbles.exe` | 28,230 | `b4cd2fbf388a6efa1ee1e661811a39f7c4b1ad4c766e10052c42ac45ba52c301` |
 | `bubsept.exe` | 28,274 | `4d9952a7d63f0cef72ce49500e95101ef56f0b74178ee476aa46b225363e6aa3` |
 | `events.exe` | 41,382 | `9775e4c606f52145f143ab9d2a464fffbc2af2438edeb52e9a194420e5d83710` |
