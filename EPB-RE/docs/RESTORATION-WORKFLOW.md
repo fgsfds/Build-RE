@@ -112,7 +112,7 @@ For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu spawn render renderu gamedef tokens parser condefs condefsu conparse execute teammenu savegame tagnum tagnumu probe menutext menutxtu player playeru overlays overlayu precache premap premapu prelevel prelevu entry entryu gameloop gloopu netrecv nettick chat checkfta cheats cheatsu keys hudindic hudindu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndplay sndpan pickup pickupu sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu spawn render renderu gamedef tokens parser condefs condefsu conparse execute teammenu savegame tagnum tagnumu probe menutext menutxtu player playeru overlays overlayu precache premap premapu prelevel prelevu entry entryu gameloop gloopu netrecv nettick chat checkfta cheats cheatsu keys hudindic hudindu bonus moveactu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndplay sndpan pickup pickupu sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_weapons.py --dependencies work/analysis-deps --build work/actprobe
@@ -142,6 +142,7 @@ python -B tools/check_entry.py --dependencies work/analysis-deps --build work/ac
 python -B tools/check_gameloop.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_netplay.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_controls.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_bonus.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_sector.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_operate.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_hits.py --dependencies work/analysis-deps --build work/actprobe
@@ -508,6 +509,17 @@ five dispatch tables and 696 ordered loader records. The objects have
 12,451 C bytes, including the 1,714 previously restored indicator
 bytes, plus 124 retained assembly and 264 table and alignment bytes
 per release.
+
+The [bonus check](../tools/check_bonus.py) uses 16 synthetic calls
+per release to cover the four endings, multiplayer scoring and the
+timed single-player summary. It stubs the audio, network, rendering,
+capture and animation services. The update also runs the actor loop
+once with all 4,096 sprite slots, checking each distance, script call
+and position copy. The [boundary test](../tools/tests/test_bonus.py)
+checks the 6,060-byte bonus section with its three tables, 213 calls
+and 269 ordered loader records. It also checks the update's 152-byte
+actor section, three calls and four records. Both checks keep the
+original trailing alignment outside the compiler sections.
 
 The [sector check](../tools/check_sector.py) exercises 1,128 calls per
 release, including every low-byte operator tag with and without high

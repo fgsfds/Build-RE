@@ -1,9 +1,17 @@
-; Menu screens, input, and rendering.
+; Bonus screens and end sequences. PART 0 keeps the former fragment.
+; PART 1 includes its switch tables. PART 2 holds trailing alignment.
+%ifndef PART
+%define PART 0
+%endif
 bits 32
 org START_ADDRESS
+%if PART = 1
+%include "game_menu_table.asm"
+%endif
+%if PART != 2
 
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xd2    ; mov edx, edx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8b, 0xd2    ; alignment, mov edx, edx
     push ebx
     push ecx
     push edx
@@ -15,11 +23,11 @@ org START_ADDRESS
     mov ecx, 0x14
     lea edi, [esp + 0x78]
     mov esi, 0x100
-    db 0xf3, 0xa5    ; rep movsd dword es:[edi], dword [esi]
+    rep movsd
     mov ecx, 0x1e
     mov edi, esp
     mov esi, 0x150
-    db 0xf3, 0xa5    ; rep movsd dword es:[edi], dword [esi]
+    rep movsd
     xor edi, edi
     xor esi, esi
     jmp short loc_0050
@@ -911,7 +919,7 @@ loc_0bc2:
     jmp short loc_0cc1
 loc_0c56:
     mov eax, ebp
-    db 0x8d, 0x14, 0x7d, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edi*2]
+    lea edx, [nosplit edi*2]
     shl eax, 5
     add eax, edx
     mov dword [esp + 0xc8], eax
@@ -1702,4 +1710,7 @@ loc_1767:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x44, 0x20, 0x00    ; lea eax, [eax]
+%endif
+%if PART != 1
+    db 0x8d, 0x44, 0x20, 0x00    ; alignment, lea eax, [eax]
+%endif

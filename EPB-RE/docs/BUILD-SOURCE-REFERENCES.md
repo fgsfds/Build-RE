@@ -611,6 +611,23 @@ release independently.
   [scale](../src/game/actscale.h) at 31 sites, including a shared
   final edge calculation. The assembly controls now distinguish 47
   more alignment bytes from instructions per image.
+- [bonus.c](../src/game/bonus.c) adapts `dobonus` from the same
+  GPL-2.0-or-later Enhanced Duke `GAME.C`. Three switch tables precede
+  the entry point. Two fixed animation arrays at code offsets 0x100 and
+  0x150 remain separate. The original tests seven motion records after
+  copying only six. A packed sequence of 50 words exposes the first
+  breathing record as the seventh motion record in both releases.
+  A linked Watcom writer handles a trailing percent in the temporary
+  secret percentage. Its [scanner](../src/stream_formatter.asm) exits
+  at the NUL after the percent, before reading a new argument. The next
+  write replaces that temporary result with the missed count.
+- [moveactu.c](../src/game/moveactu.c) follows the EPB update's
+  [world loop](../src/game_world_variant_handlers.asm). Every one
+  of the 4,096 slots reaches `findplayer` and `execute`, including
+  slots just passed to `deletesprite`. The retail implementation stays
+  in assembly. Explicit alignment in the bonus and actor controls
+  reduces the measured instruction totals by eight bytes in retail
+  and sixteen in the update.
 - [sector.c](../src/game/sector.c) adapts 31 routines from the GPL
   release of Enhanced Duke's `SECTOR.C` (SHA-256
   `21deb87be73eb07ce55cf510483aca946e4eca7fc5642a54708c5dc080f71f39`).

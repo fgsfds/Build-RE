@@ -3,6 +3,12 @@ bits 32
 org START_ADDRESS
 
 %if GAME_UPDATE
+; The update has a separate moveactors. PART 0 is the original
+; fragment, PART 1 the routine and PART 2 the trailing alignment.
+%ifndef PART
+%define PART 0
+%endif
+%if PART != 2
     push ebx
     push ecx
     push edx
@@ -61,8 +67,11 @@ loc_0071:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xd2    ; mov edx, edx
+%endif
+%if PART != 1
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8b, 0xd2    ; alignment, mov edx, edx
+%endif
 %else
     db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
     db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]

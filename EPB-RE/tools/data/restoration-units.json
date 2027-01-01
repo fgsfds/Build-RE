@@ -15443,6 +15443,779 @@
     }
   },
   {
+    "name": "bonus",
+    "source": "game/bonus",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_menu_draw",
+        "address": 150384,
+        "section": 1,
+        "bindings": {
+          "palto_": [
+            1,
+            222496
+          ],
+          "setview_": [
+            1,
+            398019
+          ],
+          "clearview_": [
+            1,
+            419733
+          ],
+          "nextpage_": [
+            1,
+            345424
+          ],
+          "flushperms_": [
+            1,
+            398989
+          ],
+          "FX_StopAllSounds_": [
+            1,
+            543380
+          ],
+          "clearsoundlocks_": [
+            1,
+            307840
+          ],
+          "FX_SetReverb_": [
+            1,
+            542692
+          ],
+          "rotatesprite_": [
+            1,
+            399006
+          ],
+          "KB_FlushKeyboardQueue_": [
+            1,
+            585596
+          ],
+          "sound_": [
+            1,
+            305792
+          ],
+          "getpackets_": [
+            1,
+            2048
+          ],
+          "KB_KeyWaiting_": [
+            1,
+            585436
+          ],
+          "MUSIC_StopSong_": [
+            1,
+            507837
+          ],
+          "playanm_": [
+            1,
+            227568
+          ],
+          "menutext_": [
+            1,
+            202256
+          ],
+          "game_text_": [
+            1,
+            576
+          ],
+          "mini_text_": [
+            1,
+            1472
+          ],
+          "sprintf_": [
+            1,
+            599993
+          ],
+          "sendscore_": [
+            1,
+            72112
+          ],
+          "screencapture_": [
+            1,
+            348386
+          ],
+          "rand_": [
+            1,
+            600540
+          ],
+          "@segment:_TEXT": [
+            1,
+            84848
+          ],
+          "_bonus_breath": [
+            1,
+            256
+          ],
+          "_bonus_motion": [
+            1,
+            336
+          ],
+          "_ydim": [
+            3,
+            2380980
+          ],
+          "_xdim": [
+            3,
+            2380984
+          ],
+          "_numplayers": [
+            3,
+            2494996
+          ],
+          "_eog": [
+            3,
+            953727
+          ],
+          "_from_bonus": [
+            3,
+            955125
+          ],
+          "_volume_number": [
+            3,
+            956395
+          ],
+          "_lockout": [
+            3,
+            955215
+          ],
+          "_myconnectindex": [
+            3,
+            2494998
+          ],
+          "_endingpal": [
+            3,
+            134456
+          ],
+          "_ps": [
+            3,
+            741120
+          ],
+          "_totalclock": [
+            3,
+            2380972
+          ],
+          "_palette": [
+            3,
+            1837220
+          ],
+          "_bonus_cinema2": [
+            3,
+            4084
+          ],
+          "_bonus_end1": [
+            3,
+            4096
+          ],
+          "_bonus_end2": [
+            3,
+            4108
+          ],
+          "_bonus_end3": [
+            3,
+            4120
+          ],
+          "_bonus_fans1": [
+            3,
+            4132
+          ],
+          "_bonus_fans2": [
+            3,
+            4152
+          ],
+          "_bonus_fans3": [
+            3,
+            4168
+          ],
+          "_bonus_fans4": [
+            3,
+            4184
+          ],
+          "_bonus_fans5": [
+            3,
+            4212
+          ],
+          "_bonus_team": [
+            3,
+            4228
+          ],
+          "_bonus_cinema3": [
+            3,
+            4244
+          ],
+          "_ototalclock": [
+            3,
+            939180
+          ],
+          "_bonus_logo": [
+            3,
+            4256
+          ],
+          "_sample_state": [
+            3,
+            947664
+          ],
+          "_playerswhenstarted": [
+            3,
+            141126
+          ],
+          "_coop": [
+            3,
+            955207
+          ],
+          "_music_enabled": [
+            3,
+            1209252
+          ],
+          "_music_device": [
+            3,
+            1209812
+          ],
+          "_bonus_totals": [
+            3,
+            4268
+          ],
+          "_last_level": [
+            3,
+            955131
+          ],
+          "_level_names": [
+            3,
+            936820
+          ],
+          "_bonus_continue": [
+            3,
+            4288
+          ],
+          "_bonus_names": [
+            3,
+            4316
+          ],
+          "_bonus_kills_fmt": [
+            3,
+            4372
+          ],
+          "_score_text": [
+            3,
+            770208
+          ],
+          "_decimal_fmt": [
+            3,
+            436
+          ],
+          "_player_names": [
+            3,
+            953732
+          ],
+          "_frags": [
+            3,
+            312416
+          ],
+          "_connecthead": [
+            3,
+            2494992
+          ],
+          "_bonus_stats_fmt": [
+            3,
+            4380
+          ],
+          "_bonus_deaths": [
+            3,
+            4408
+          ],
+          "_KB_KeyDown": [
+            3,
+            2892672
+          ],
+          "_capture_template": [
+            3,
+            864
+          ],
+          "_multimode": [
+            3,
+            956383
+          ],
+          "_bonus_completed": [
+            3,
+            4416
+          ],
+          "_bonus_time": [
+            3,
+            4428
+          ],
+          "_bonus_par": [
+            3,
+            4440
+          ],
+          "_bonus_designer": [
+            3,
+            4452
+          ],
+          "_bonus_time_fmt": [
+            3,
+            4472
+          ],
+          "_partime": [
+            3,
+            321000
+          ],
+          "_designertime": [
+            3,
+            318768
+          ],
+          "_bonus_killed": [
+            3,
+            4484
+          ],
+          "_bonus_left": [
+            3,
+            4500
+          ],
+          "_bonus_count_fmt": [
+            3,
+            4516
+          ],
+          "_player_skill": [
+            3,
+            956387
+          ],
+          "_bonus_na": [
+            3,
+            4524
+          ],
+          "_bonus_found": [
+            3,
+            4528
+          ],
+          "_bonus_missed": [
+            3,
+            4544
+          ],
+          "_bonus_percent_fmt": [
+            3,
+            4560
+          ],
+          "dobonus_": [
+            1,
+            84912
+          ]
+        },
+        "instruction_ranges": [
+          [
+            64,
+            5996
+          ]
+        ]
+      },
+      "update": {
+        "source": "game_menu_draw",
+        "address": 151216,
+        "section": 1,
+        "bindings": {
+          "palto_": [
+            1,
+            211536
+          ],
+          "setview_": [
+            1,
+            386947
+          ],
+          "clearview_": [
+            1,
+            408661
+          ],
+          "nextpage_": [
+            1,
+            334352
+          ],
+          "flushperms_": [
+            1,
+            387917
+          ],
+          "FX_StopAllSounds_": [
+            1,
+            532308
+          ],
+          "clearsoundlocks_": [
+            1,
+            296768
+          ],
+          "FX_SetReverb_": [
+            1,
+            531620
+          ],
+          "rotatesprite_": [
+            1,
+            387934
+          ],
+          "KB_FlushKeyboardQueue_": [
+            1,
+            574524
+          ],
+          "sound_": [
+            1,
+            294720
+          ],
+          "getpackets_": [
+            1,
+            2048
+          ],
+          "KB_KeyWaiting_": [
+            1,
+            574364
+          ],
+          "MUSIC_StopSong_": [
+            1,
+            496765
+          ],
+          "playanm_": [
+            1,
+            216608
+          ],
+          "menutext_": [
+            1,
+            190848
+          ],
+          "game_text_": [
+            1,
+            576
+          ],
+          "mini_text_": [
+            1,
+            1472
+          ],
+          "sprintf_": [
+            1,
+            588921
+          ],
+          "sendscore_": [
+            1,
+            72992
+          ],
+          "screencapture_": [
+            1,
+            337314
+          ],
+          "rand_": [
+            1,
+            589632
+          ],
+          "@segment:_TEXT": [
+            1,
+            85680
+          ],
+          "_bonus_breath": [
+            1,
+            256
+          ],
+          "_bonus_motion": [
+            1,
+            336
+          ],
+          "_ydim": [
+            3,
+            2976708
+          ],
+          "_xdim": [
+            3,
+            2976712
+          ],
+          "_numplayers": [
+            3,
+            3090724
+          ],
+          "_eog": [
+            3,
+            1202047
+          ],
+          "_from_bonus": [
+            3,
+            1203445
+          ],
+          "_volume_number": [
+            3,
+            1204715
+          ],
+          "_lockout": [
+            3,
+            1203535
+          ],
+          "_myconnectindex": [
+            3,
+            3090726
+          ],
+          "_endingpal": [
+            3,
+            184536
+          ],
+          "_ps": [
+            3,
+            988960
+          ],
+          "_totalclock": [
+            3,
+            2976700
+          ],
+          "_palette": [
+            3,
+            2432948
+          ],
+          "_bonus_cinema2": [
+            3,
+            4064
+          ],
+          "_bonus_end1": [
+            3,
+            4076
+          ],
+          "_bonus_end2": [
+            3,
+            4088
+          ],
+          "_bonus_end3": [
+            3,
+            4100
+          ],
+          "_bonus_fans1": [
+            3,
+            4112
+          ],
+          "_bonus_fans2": [
+            3,
+            4132
+          ],
+          "_bonus_fans3": [
+            3,
+            4148
+          ],
+          "_bonus_fans4": [
+            3,
+            4164
+          ],
+          "_bonus_fans5": [
+            3,
+            4192
+          ],
+          "_bonus_team": [
+            3,
+            4208
+          ],
+          "_bonus_cinema3": [
+            3,
+            4224
+          ],
+          "_ototalclock": [
+            3,
+            1187500
+          ],
+          "_bonus_logo": [
+            3,
+            4236
+          ],
+          "_sample_state": [
+            3,
+            1195984
+          ],
+          "_playerswhenstarted": [
+            3,
+            190918
+          ],
+          "_coop": [
+            3,
+            1203527
+          ],
+          "_music_enabled": [
+            3,
+            1804980
+          ],
+          "_music_device": [
+            3,
+            1805540
+          ],
+          "_bonus_totals": [
+            3,
+            4248
+          ],
+          "_last_level": [
+            3,
+            1203451
+          ],
+          "_level_names": [
+            3,
+            1183312
+          ],
+          "_bonus_continue": [
+            3,
+            4268
+          ],
+          "_bonus_names": [
+            3,
+            4296
+          ],
+          "_bonus_kills_fmt": [
+            3,
+            4352
+          ],
+          "_score_text": [
+            3,
+            1018048
+          ],
+          "_decimal_fmt": [
+            3,
+            432
+          ],
+          "_player_names": [
+            3,
+            1202052
+          ],
+          "_frags": [
+            3,
+            560256
+          ],
+          "_connecthead": [
+            3,
+            3090720
+          ],
+          "_bonus_stats_fmt": [
+            3,
+            4360
+          ],
+          "_bonus_deaths": [
+            3,
+            4388
+          ],
+          "_KB_KeyDown": [
+            3,
+            3488400
+          ],
+          "_capture_template": [
+            3,
+            860
+          ],
+          "_multimode": [
+            3,
+            1204703
+          ],
+          "_bonus_completed": [
+            3,
+            4396
+          ],
+          "_bonus_time": [
+            3,
+            4408
+          ],
+          "_bonus_par": [
+            3,
+            4420
+          ],
+          "_bonus_designer": [
+            3,
+            4432
+          ],
+          "_bonus_time_fmt": [
+            3,
+            4452
+          ],
+          "_partime": [
+            3,
+            566656
+          ],
+          "_designertime": [
+            3,
+            560848
+          ],
+          "_bonus_killed": [
+            3,
+            4464
+          ],
+          "_bonus_left": [
+            3,
+            4480
+          ],
+          "_bonus_count_fmt": [
+            3,
+            4496
+          ],
+          "_player_skill": [
+            3,
+            1204707
+          ],
+          "_bonus_na": [
+            3,
+            4504
+          ],
+          "_bonus_found": [
+            3,
+            4508
+          ],
+          "_bonus_missed": [
+            3,
+            4524
+          ],
+          "_bonus_percent_fmt": [
+            3,
+            4540
+          ],
+          "dobonus_": [
+            1,
+            85744
+          ]
+        },
+        "instruction_ranges": [
+          [
+            64,
+            5996
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "name": "moveactu",
+    "source": "game/moveactu",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "update": {
+        "source": "game_world_variant_handlers",
+        "address": 188720,
+        "section": 1,
+        "bindings": {
+          "deletesprite_": [
+            1,
+            360437
+          ],
+          "findplayer_": [
+            1,
+            264880
+          ],
+          "execute_": [
+            1,
+            179360
+          ],
+          "_sprite": [
+            3,
+            2433716
+          ],
+          "_hittype": [
+            3,
+            569528
+          ],
+          "moveactors_": [
+            1,
+            123184
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            152
+          ]
+        ]
+      }
+    }
+  },
+  {
     "source": "game/gameloop",
     "name": "gameloop",
     "flags": "/4r /s /ot /or /bt=dos",

@@ -5,29 +5,29 @@ The [README](../README.md#restoration) shows progress bars.
 
 <!-- code-attribution:start -->
 
-288 registered C units across both releases.
+290 registered C units across both releases.
 
 | Measure | Retail 1.0 | Update |
 | --- | ---: | ---: |
-| Measured CODE bytes | 642,024 | 630,865 |
-| Restored C instructions | 297,805 (46.385%) | 283,776 (44.982%) |
-| Standalone ASM | 129,086 (20.106%) | 132,048 (20.931%) |
+| Measured CODE bytes | 642,016 | 630,849 |
+| Restored C instructions | 303,801 (47.320%) | 289,924 (45.958%) |
+| Standalone ASM | 123,082 (19.171%) | 125,884 (19.955%) |
 | Audited inline ASM | 5,221 (0.813%) | 5,129 (0.813%) |
 | Unaudited mixed sections charged to ASM | 0 (0.000%) | 0 (0.000%) |
-| Total ASM | 134,307 (20.919%) | 137,177 (21.744%) |
-| ASM to reconstruct | 106,289 (16.555%) | 109,253 (17.318%) |
+| Total ASM | 128,303 (19.984%) | 131,013 (20.768%) |
+| ASM to reconstruct | 100,285 (15.620%) | 103,089 (16.341%) |
 | ASM to keep | 28,018 (4.364%) | 27,924 (4.426%) |
 | Of which Watcom runtime ASM | 16,179 (2.520%) | 16,179 (2.565%) |
 | Of which standalone AudioLib ASM | 2,279 (0.355%) | 2,279 (0.361%) |
 | Of which retained inline ASM | 3,814 (0.594%) | 3,720 (0.590%) |
-| Precompiled CODE | 209,912 (32.695%) | 209,912 (33.274%) |
+| Precompiled CODE | 209,912 (32.696%) | 209,912 (33.275%) |
 | WMAKE / WLINK instructions (overlapping) | 17,476 (2.722%) | 17,476 (2.770%) |
-| ASM as a share of source-owned instructions | 31.082% | 32.587% |
-| Excluded table and padding bytes in audited sections | 10,681 | 10,797 |
-| Active placements | 262 | 262 |
+| ASM as a share of source-owned instructions | 29.693% | 31.124% |
+| Excluded table and padding bytes in audited sections | 10,689 | 10,813 |
+| Active placements | 263 | 264 |
 | Replaced historical sections | 164 | 165 |
 | Placements with audited inline ASM | 96 | 96 |
-| Compiled CODE definitions | 1177 | 1178 |
+| Compiled CODE definitions | 1178 | 1180 |
 
 | Precompiled input | Retail CODE bytes | Update CODE bytes |
 | --- | ---: | ---: |
