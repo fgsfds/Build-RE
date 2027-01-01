@@ -15,7 +15,7 @@ all : fx_man.obj music.obj blaster.obj pas16.obj sndscape.obj guswave.obj &
       gf1addr.obj gf1detct.obj gf1error.obj gf1wisr.obj &
       gf1voice.obj gf1utils.obj gf1wave.obj timer.obj gf1dram.obj gf1mem.obj &
       gf1midi.obj os.obj gf1dma.obj gf1init.obj digital.obj gf1isr.obj &
-      gf1note.obj gf1patch.obj gf1frame.obj midieng.obj hardware.obj &
+      gf1note.obj gf1patch.obj gf1frame.obj midieng.obj hardware.obj nrpn.obj &
       gf1init2.obj gf1sem.obj gf1ainit.obj .SYMBOLIC
 
 .c.obj:
@@ -105,12 +105,15 @@ gf1patch.obj : gf1patch.c gf1drv.h gf1abi.h
 gf1frame.obj : gf1frame.asm
     tasm /t /ml gf1frame.asm,$@
 
-# WLINK uses both full members. The exact build retains their library DATA.
+# WLINK uses the original Creative members. The exact build retains their library DATA.
 midieng.obj : midieng.asm awereg.inc
     tasm /t /ml midieng.asm,$@
 
 hardware.obj : hardware.asm awereg.inc
     tasm /t /ml hardware.asm,$@
+
+nrpn.obj : nrpn.asm awereg.inc
+    tasm /t /ml nrpn.asm,$@
 
 gf1init2.obj : gf1init2.asm gfports.inc
     tasm /t /ml gf1init2.asm,$@

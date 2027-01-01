@@ -43,7 +43,7 @@ FRAMES = {
 }
 FRAME_OBJECT = "GF1FRAME"
 GUARDED_C = tuple(FRAMES)
-PARTIAL_ASM = ("MIDIENG", "HARDWARE")
+PARTIAL_ASM = ("MIDIENG", "HARDWARE", "NRPN")
 EXACT_ONLY = GUARDED_C + PARTIAL_ASM + (FRAME_OBJECT,)
 SOURCE_MODULES = AUDIO + GUARDED_C + PARTIAL_ASM
 SOURCE_OBJECTS = SOURCE_MODULES + (FRAME_OBJECT,)
@@ -151,7 +151,7 @@ def awe_switch_data(name, code, fields, publics):
     return sum(end - start for start, end in awe_switch_ranges(name, code, fields, publics))
 
 
-# Both AWE members now have complete CODE. The archive supplies DATA.
+# The restored AWE members supply complete CODE. The archive supplies DATA.
 AWE_REGISTER_ENTRIES = ((0xB0, "AWE32REGW"), (0x118, "AWE32REGRW"),
                         (0x180, "AWE32REGDW"), (0x1F8, "AWE32REGRDW"))
 MIDIENG_SIZE = 0x1C74
@@ -330,11 +330,58 @@ def check_hardware(code, fields, publics):
         raise ValueError("Unexpected HARDWARE operands")
 
 
+def check_nrpn(code, fields, publics):
+    """Check the two DATA markers, three callbacks and both generator tables."""
+    entries = [(0, "___nrpn_code"), (8, "AWE32INITNRPN"), (0xaf0, "___nrpn_ecode")]
+    if len(code) != 0xaf8 or publics != entries:
+        raise ValueError("Unexpected NRPN entry points")
+
+    # The initializer stores three code pointers in the driver's scratch
+    # area. Each instruction has both a destination and a source fixup.
+    text = "@segment:_TEXT"
+    refs = [(2, False, AWE_DATA, 0)]
+    for i, entry in enumerate((0x308, 0xa54, 0xaa4)):
+        at = 8 + 10 * i
+        if code[at:at + 2] != b"\xc7\x05":
+            raise ValueError("Unexpected NRPN callback store")
+        refs.extend(((at + 2, False, "_awe32Scratch", 0x118 + 4 * i),
+                     (at + 6, False, text, entry)))
+    if fields[:7] != refs or fields[-1:] != [(0xaf2, False, AWE_DATA, 0x240)]:
+        raise ValueError("Unexpected NRPN callbacks or markers")
+
+    # Replay converts each stored value before applying it to a template.
+    # Nine live updates share this converter. Both selector bytes reload
+    # the data entry through the same packed-list search.
+    calls = [(0x351, 0x2a4), (0xa97, 0x988), (0xae6, 0x988)]
+    calls.extend((at, 0x54) for at in (
+        0x346, 0x543, 0x5cf, 0x647, 0x6bf, 0x737, 0x7af, 0x827, 0x89f, 0x917))
+    check_member_calls("NRPN", code, fields, calls)
+
+    # TASM can shorten a near conditional and pad it with four NOPs.
+    # Require the original six-byte branch and its actual error target.
+    for at, op, target in ((0x38f, 0x85, 0x410), (0x9be, 0x83, 0xa3c)):
+        if (code[at:at + 2] != bytes((0x0f, op))
+                or at + 6 + int.from_bytes(code[at + 2:at + 6], "little", signed=True) != target):
+            raise ValueError("Unexpected NRPN error branch")
+    tables = awe_switch_ranges("nrpn.c", code, fields, publics)
+    ports = [sym for _, relative, sym, _ in fields if relative]
+    if (len(fields) != 149 or any(a[0] + 4 > b[0] for a, b in zip(fields, fields[1:]))
+            or ports != [AWE_WORD] + [AWE_READ, AWE_WORD] * 9
+            or sum(symbol == text for _, _, symbol, _ in fields) != 60
+            or Counter(add for _, _, symbol, add in fields if symbol == AWE_DATA)
+            != {0: 1, 4: 2, 0x40: 3, 0x140: 6, 0x240: 1}):
+        raise ValueError("Unexpected NRPN operands")
+    return tables
+
+
 def port_ranges(name, code, fields, publics):
     """Check every operand. Count only instructions and their internal alignment."""
     if name == "MIDIENG":
         # The Creative data total already excludes these two table ranges.
         (start, end), (second, stop) = check_midieng(code, fields, publics)
+        ranges = ((0, start), (end, second), (stop, len(code)))
+    elif name == "NRPN":
+        (start, end), (second, stop) = check_nrpn(code, fields, publics)
         ranges = ((0, start), (end, second), (stop, len(code)))
     elif name == "HARDWARE":
         check_hardware(code, fields, publics)
@@ -360,6 +407,10 @@ def port_section(name, original, candidate):
         check_sysex_handlers(*link.read_section(original, 2)[:2])
         externals = [None, "_awe32SoundPad", "_awe32Scratch", "_awe32MIDIChannel",
                      AWE_BASE, "_awe32NumG", "_awe32GChannel", "_awe32SFont"]
+    elif name == "NRPN":
+        storage = 580
+        externals = [None, "_awe32Scratch", "_awe32NRPNChannel", "_awe32SFont",
+                     "_awe32MIDIChannel", "_awe32NumG", "_awe32GChannel", AWE_WORD, AWE_READ]
     else:
         storage = 520
         externals = [None, AWE_BASE, "_awe32DramSize", "_awe32NumG", "_awe32GChannel",
@@ -386,7 +437,7 @@ def port_section(name, original, candidate):
             continue
         if f.frame != (5, None) or f.displacement:
             raise ValueError(f"Unexpected {name} port fixup")
-        if f.target == (0, 1) and not f.relative and name == "MIDIENG":
+        if f.target == (0, 1) and not f.relative and name in ("MIDIENG", "NRPN"):
             expected.append(replace(f, frame=(1, 1)))
             continue
         if f.target[0] != 2 or symbols[f.target[1]] not in externals[1:]:

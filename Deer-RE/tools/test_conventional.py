@@ -267,8 +267,13 @@ class AudioTrialTests(TestCase):
             parts.append(record(0x90, b"\1\1" + name(key) + struct.pack("<HB", off, 0)))
         # FIXUPP has ten bits for an offset within the preceding LEDATA.
         # None and zero denote local _DATA and _TEXT. Positive targets are EXTDEFs.
-        for start in range(0, len(body), 0x320):
-            chunk = body[start:start + 0x320]
+        start = 0
+        while start < len(body):
+            # Never split a four-byte field across LEDATA records.
+            stop = start + 0x320
+            while any(at < stop < at + 4 for at, _, _ in sites):
+                stop -= 1
+            chunk = body[start:stop]
             parts.append(record(0xa0, struct.pack("<BH", 1, start) + chunk))
             fixes = bytearray()
             for at, rel, target in sites:
@@ -279,6 +284,7 @@ class AudioTrialTests(TestCase):
                                          2 if target is None else target or 1)
             if fixes:
                 parts.append(record(0x9d, fixes))
+            start = stop
         return b"".join(parts) + record(0x8a, b"\0")
 
     def midieng_fixture(self):
@@ -632,6 +638,55 @@ class AudioTrialTests(TestCase):
             with self.assertRaisesRegex(ValueError, "compiler instruction"):
                 audio_layout.guarded_section(name, original, original, b"")
 
+    def nrpn_fixture(self):
+        row = conventional.audio_layout_rows(partial=True)["NRPN"]
+        archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
+        original = dict(link_libraries.members(archive.read_bytes()))[row["member"]]
+        code, fields, labels, _ = audio_layout.link.read_section(original, 1)
+        externals = ["_awe32Scratch", "_awe32NRPNChannel", "_awe32SFont",
+                     "_awe32MIDIChannel", "_awe32NumG", "_awe32GChannel",
+                     "AWE32REGW", "AWE32REGRW"]
+        targets = {sym: i for i, sym in enumerate(externals, 1)}
+        targets.update({"@segment:_DATA": None, "@segment:_TEXT": 0})
+        sites = [(at, rel, targets[sym]) for at, rel, sym, _ in fields]
+        options = dict(body=code, sites=sites, externals=externals, exports=labels[::-1])
+        return original, code, fields, labels, options
+
+    def test_creative_nrpn_complete_code_and_dispatch(self):
+        self.assertNotIn("NRPN", conventional.TRIAL_MODULES)
+        self.assertIn("NRPN", conventional.TRIAL_INPUTS)
+        original, code, fields, labels, options = self.nrpn_fixture()
+        self.assertEqual(len(code), 2808)
+        ranges = audio_layout.port_ranges("NRPN", code, fields, labels)
+        self.assertEqual(ranges, ((0, 0x1fb), (0x284, 0x464), (0x4b8, 0xaf8)))
+        self.assertEqual(sum(end - start for start, end in ranges), 2587)
+        self.assertEqual(len(fields), 149)
+        self.assertEqual(sum(relative for _, relative, _, _ in fields), 19)
+        self.assertEqual(sum(sym == "@segment:_TEXT" for _, _, sym, _ in fields), 60)
+        obj = self.port_fragment(**options)
+        self.assertEqual(audio_layout.port_section("NRPN", original, obj), (code, fields, labels))
+
+    def test_creative_nrpn_rejects_changed_callbacks_branches_and_operands(self):
+        original, code, fields, labels, options = self.nrpn_fixture()
+        for offset in (8, 14, 24, 34, 0x347, 0x38f, 0x391, 0x5d0, 0x9be, 0x9c0, 0xae7):
+            changed = bytearray(code)
+            changed[offset] ^= 1
+            with self.subTest(offset=offset), self.assertRaisesRegex(ValueError, "NRPN"):
+                audio_layout.port_ranges("NRPN", changed, fields, labels)
+        sites = options["sites"]
+        for target in (None, 0, *range(1, 9)):
+            index = next(i for i, site in enumerate(sites) if site[2] == target)
+            at, rel, _ = sites[index]
+            rebound = sites.copy()
+            rebound[index] = (at, rel, None if target is not None else 0)
+            with self.subTest(target=target), self.assertRaisesRegex(ValueError, "NRPN"):
+                audio_layout.port_section("NRPN", original, self.port_fragment(
+                    **(options | dict(sites=rebound))))
+        for change in (dict(frame=2), dict(exports=labels[:-1]), dict(sites=sites[::-1]),
+                       dict(externals=options["externals"][::-1])):
+            with self.subTest(change=next(iter(change))), self.assertRaisesRegex(ValueError, "NRPN"):
+                audio_layout.port_section("NRPN", original, self.port_fragment(**(options | change)))
+
     def test_creative_switch_tables_are_data(self):
         archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
         members = dict(link_libraries.members(archive.read_bytes()))
@@ -668,6 +723,8 @@ class AudioTrialTests(TestCase):
                                              "data_bytes": 0, "inline": 0, "expansions": 0})
         self.assertEqual(result["HARDWARE"], {"bytes": 2660, "compiler": 0, "assembly": 2660,
                                               "data_bytes": 0, "inline": 0, "expansions": 0})
+        self.assertEqual(result["NRPN"], {"bytes": 2587, "compiler": 0, "assembly": 2587,
+                                          "data_bytes": 0, "inline": 0, "expansions": 0})
         old = {key: 0 for _, key in restoration_coverage.LABELS}
         scale = {"0x82aa4": {"member": "scale", "bytes": 350, "data_bytes": 0,
                             "compiler": 350, "inline": 0, "assembly": 0}}
@@ -675,7 +732,7 @@ class AudioTrialTests(TestCase):
                    pinned_object_code_bytes_unattributed=110000, runtime_sections={},
                    watcom100b_runtime_sections=scale)
         new = conventional.coverage(old, result)
-        self.assertEqual(restoration_coverage.counts(new), (92658, 45, 963, 12094, 0, 4240))
+        self.assertEqual(restoration_coverage.counts(new), (92658, 45, 963, 14681, 0, 1653))
         self.assertEqual(new["runtime_sections"], scale)
         self.assertNotIn("watcom100b_runtime_sections", new)
         self.assertEqual(old["pinned_object_code_bytes_unattributed"], 110000)

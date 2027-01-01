@@ -344,11 +344,12 @@ indexed jump, alignment gap and segment-relative operand. The
 and compares the relocated bytes and LE fixups with the accepted image.
 All profiles exclude these 544 bytes from code. The extended profiles use
 [TASM](../src/audio/README.md#creative-awe32) for the complete CODE
-sections of `midieng.c` and `hardware.c`. MIDIENG contributes 7,098
-assembly bytes after excluding its 186 bytes of controller tables and
-alignment. HARDWARE contributes 2,660 bytes. Both totals include internal
-NOP alignment. The original members supply both DATA sections. NRPN and
-SBKLOAD still count as precompiled.
+sections of `midieng.c`, `nrpn.c` and `hardware.c`. MIDIENG contributes
+7,098 assembly bytes after excluding its 186 bytes of controller tables
+and alignment. NRPN contributes 2,587 after excluding 221 bytes of tables
+and alignment. HARDWARE contributes 2,660 bytes. These totals include
+internal NOP alignment. The original members supply DATA. SBKLOAD still
+counts as precompiled.
 
 A guard can overlap an earlier replacement or a verified inline helper.
 For the affected Deer routines, the [verifier](../tools/verify_control.py)
@@ -384,7 +385,7 @@ The [status page](C-RESTORATION-PROGRESS.md#native-build) reports WMAKE separate
 - **ASM to keep** covers the selected A.ASM rasterizer bytes, DOS runtime
   assembly, MemCheck DPMI and stack handlers, the x87 emulator and startup
   jumps, the Apogee mixer and reverb,
-  the original GF1 assembly modules, AWE32 MIDI and hardware control, MACT joystick
+  the original GF1 assembly modules, AWE32 MIDI, NRPN and hardware control, MACT joystick
   polling and the measured helpers in those source builds. It also includes reviewed game helpers such as
   fixed-point math and buffer operations, the small-model
   [string copy loop](../src/runtime/strcpy.c) and runtime DOS, stack

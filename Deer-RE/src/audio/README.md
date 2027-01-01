@@ -2,11 +2,11 @@
 
 The 21 Apogee C modules and three assembler modules supply the Apogee driver,
 sound manager, MIDI interface, software mixer and reverb used in Deer 1.06.
-The exact build uses all 21 Gravis modules and the complete MIDIENG and
-AWE32 hardware CODE sections. Only the patch loader uses guarded stack
-instructions from [gf1frame.asm](gf1frame.asm). Creative NRPN and SBKLOAD
-still come from the library. This directory contains no sound banks or
-game assets.
+The exact build uses all 21 Gravis modules and the complete MIDIENG,
+NRPN and HARDWARE code sections. Only the patch loader uses guarded
+stack instructions from [gf1frame.asm](gf1frame.asm). Creative SBKLOAD
+still comes from the library. This directory contains no sound banks
+or game assets.
 
 ## Sources and notices
 
@@ -87,6 +87,20 @@ when a lower score was found. Both scans use the original doubleword
 reader with its flags return. The allocator writes the new tag to a
 20-byte voice record and restores the caller's interrupt state. A private
 routine adds or replaces individual values in a 124-byte SoundFont record.
+
+[Nonregistered parameters](nrpn.asm) installs three callbacks for
+data entry and controller bytes 98 and 99. Each channel stores up
+to 32 generator/value pairs. Bank 127 selects a generator through
+the original 58-entry map. The driver applies saved values to the
+voice template and updates matching active voices through the word
+register routines. The two descending 128-word tables supply the
+attack, decay and release thresholds.
+
+TASM shortens two conditional jumps near the limit of a signed byte
+and fills the gap with NOPs. The local macro keeps the six-byte
+form and computes each relative operand from its target label.
+Assembly-time checks also tie the three callback addresses and
+the forward switch entries to their destinations.
 
 [Hardware control](hardware.asm) detects the card, resets 32 voices,
 loads the two original initialization tables and measures sample memory
