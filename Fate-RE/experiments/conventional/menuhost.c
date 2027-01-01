@@ -18,13 +18,23 @@ long presentation_width, presentation_height, totalclock;
 long editing_save_slot;
 unsigned char save_preview_lock;
 unsigned char *save_preview_pixels, save_name_key_ascii[256];
+#ifdef WITH_MENUS
+short preview_previous_angle[16];
+unsigned long preview_horizon[16], preview_phase[16];
+#else
 short preview_angle[16], preview_previous_angle[16], preview_sector[16], preview_sprite[16];
 unsigned long preview_x[16], preview_y[16], preview_z[16], preview_horizon[16], preview_phase[16];
+#endif
 unsigned long preview_previous_x[16], preview_previous_y[16], preview_previous_z[16];
 unsigned long preview_previous_horizon[16], preview_previous_phase[16];
 long preview_scale, waloff[4096];
+#ifdef WITH_MENUS
+short listener_index, weapon_x_offset, weapon_y_offset, tilesizy[4096];
+spritetype sprite[4096];
+#else
 short listener_index, weapon_tile, weapon_x_offset, weapon_y_offset, tilesizy[4096];
 spritetype sprite[32];
+#endif
 sectortype sector[32];
 unsigned char weapon_input[5 * 16];
 
@@ -51,7 +61,11 @@ long window_bottom, window_top, window_right, window_left;
 short tilesizx[4096];
 walltype wall[1024];
 short action_latch, alternate_fire_requested, holding_sprite, player_action;
+#ifdef WITH_MENUS
+short pskybits_fate, pskyoff[256], special_sector;
+#else
 short pskybits_fate, pskyoff[256], special_sector, trigger_count, weapon_action;
+#endif
 unsigned long input_frame, input_read_index;
 long input_clock, ticks_per_step;
 char board_filename[80], current_board, loaded_level;
@@ -99,10 +113,14 @@ void save_video_settings(void) {}
 void shutdown_cd_audio(void) {}
 void shutdown_game_audio(void) {}
 void shutdown_game_timer(void) {}
+#ifndef WITH_MENUS
 void spawn_counted_player_effect(void) {}
+#endif
 void uninitengine(void) {}
 void uninitgroupfile(void) {}
 void uninitmultiplayers(void) {}
 void update_gameplay(void) {}
 void update_mouse_held_sprite(void) {}
+#ifndef WITH_MENUS
 int main(void) { return 0; }
+#endif

@@ -130,6 +130,13 @@ targets. Both reproduce their own output from clean stages. The links
 still depend on a test host for 33 callbacks and provisional storage.
 Replace those providers before treating the startup path as runnable.
 
+The [combined startup and menu link](../experiments/conventional/README.md#combined-startup-and-menu-link)
+retains the startup addresses and resolves the shared state across both
+subsystems. Supplying WCC386 9.5b removes all eleven CLIB3R dependencies
+without changing the image or its 4,594 LE records. The link still uses
+test hosts, the DOS stub and three GRAPH members. It does not replace
+the full build.
+
 WLINK selects twelve process and path members from `rtproc.lib`, three
 WASM modules from `rtbase.lib`, 27 state and startup members from
 `rtstate.lib`, five members from `rtlife.lib`, ten from `rtsvc.lib` and

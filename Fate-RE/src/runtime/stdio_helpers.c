@@ -6,6 +6,12 @@ extern int flush_stream(RuntimeStream *);
 
 int flush_matching_streams(unsigned long mask);
 
+#ifdef FATE_CRT_MEMBER
+#pragma aux open_streams "___OpenStreams";
+#pragma aux flush_stream "__flush_";
+#pragma aux flush_matching_streams "__flushall_";
+#endif
+
 /* Place this wrapper first so Watcom falls through to the shared body. */
 int flushall(void)
 {

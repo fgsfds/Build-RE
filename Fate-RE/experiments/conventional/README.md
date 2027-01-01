@@ -825,6 +825,44 @@ object or executable. The checker verifies all ten priorities or slots,
 pointer values and LE targets. The extra link contains 979 LE records
 and adds no unique CODE bytes. Do not run this test image.
 
+### Combined startup and menu link
+
+Use `-WithMenus` on the 10.0a startup target to link the menus, sound
+and graphics with game startup. It includes the bitmap and XI/YI inputs.
+The [DOS makefile](group.mak) uses four WMAKE invocations so each compiler
+profile fits in conventional memory. A single [response file](group.rsp)
+resolves shared player, board, input and sprite data across the groups.
+
+```powershell
+$options = @{ Target = 'startup'; Watcom = $watcom; Watcom100a = 'work/historical-kit'
+              Tasm = $tasm; WithMenus = $true }
+$control = .\experiments\conventional\build.ps1 @options
+$a = .\experiments\conventional\build.ps1 @options -Watcom95 work/wat95
+$b = .\experiments\conventional\build.ps1 @options -Watcom95 work/wat95
+python -m unittest discover -s experiments/conventional -p test_group.py
+python experiments/conventional/check_group.py $a $rekit --reference work/reference.exe --control $control --repeat $b
+```
+
+With 9.5b for `strcat` and 10.5 for [ten more members](rtextra.lst),
+WLINK selects no CLIB3R objects. Only the three GRAPH font members
+remain from vendor libraries. The [verifier](check_group.py) compares
+the 222 common objects, eleven replacements and extraction order across
+232 modules. All three links produce the same 180,619-byte image with
+4,594 LE records at 4,592 sites. The 26 regions matched against the demo
+cover 16,741 bytes, 1,394 bindings and 101 calls between known entries.
+
+The [DATA check](check_group_order.py) follows all 801 pointers to 409
+distinct destinations in each image. WLINK visits modules and LEDATA
+records in order, reverses the fields within each record, and writes
+512-byte blocks last to first on each page. A short target takes seven
+bytes and a long one takes nine. The 46 fewer long targets in this link
+explain the reduction from 6,433 to 6,341 encoded bytes.
+
+**Do not run this link.** The two test hosts still supply provisional
+storage and callbacks. The image also needs the DOS stub. The demo
+comparison excludes the intro and private menu renderer. These results
+overlap the separate trials and add no exact-build coverage.
+
 ## Provenance and open work
 
 The bundled DOS WCC386 uses `/4r /s /or /bt=dos` for restored sources.

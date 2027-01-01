@@ -105,3 +105,40 @@ CATCRT = library rtcat.lib option nodefaultlibs
 CATDEP =
 CATCRT =
 !endif
+
+# Compiler-built CLIB3R members for the startup and menu link.
+!ifdef GROUPLINK
+open.obj : rtmode.c open.c read.c write.c dosmode.h
+    $(CC105) rtmode.c $(LIFEFLAGS) /dRT_OPEN /or /nm=open /fo=$@
+
+read.obj : rtmode.c open.c read.c write.c dosmode.h
+    $(CC105) rtmode.c $(LIFEFLAGS) /dRT_READ /or /nm=read /fo=$@
+
+close.obj : close.c
+    $(CC105) close.c $(LIFEFLAGS) /or /nm=close /fo=$@
+
+write.obj : rtmode.c open.c read.c write.c dosmode.h
+    $(CC105) rtmode.c $(LIFEFLAGS) /dRT_WRITE /or /nm=write /fo=$@
+
+flushall.obj : flushall.c rtstream.h
+    $(CC105) flushall.c $(LIFEFLAGS) /or /nm=flushall /fo=$@
+
+strupr.obj : strupr.c
+    $(CC105) strupr.c $(LIFEFLAGS) /or /nm=strupr /fo=$@
+
+accss.obj : accss.c dosacc.c
+    $(CC105) accss.c $(LIFEFLAGS) /or /nm=accss /fo=$@
+
+fmemcpy.obj : fmemcpy.c
+    $(CC105) fmemcpy.c $(LIFEFLAGS) /or /nm=fmemcpy /fo=$@
+
+d_setvec.obj : d_setvec.c
+    $(CC105) d_setvec.c $(LIFEFLAGS) /or /nm=d_setvec /fo=$@
+
+umaskval.obj : umaskval.c
+    $(CC105) umaskval.c $(LIFEFLAGS) /or /nm=umaskval /fo=$@
+
+rtextra.lib : open.obj read.obj close.obj write.obj flushall.obj strupr.obj &
+              accss.obj fmemcpy.obj d_setvec.obj umaskval.obj rtextra.lst
+    $(AR) $@ /n /b @rtextra.lst
+!endif

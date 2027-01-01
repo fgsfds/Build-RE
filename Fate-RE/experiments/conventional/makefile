@@ -1,5 +1,6 @@
 # Isolated DOS Watcom link experiment. Run inside the stage only.
 CC = wcc386
+HOSTMODE =
 CC105 = $(CC)
 AS = wasm
 AR = wlib
@@ -583,7 +584,7 @@ startup : startup.exe .SYMBOLIC
 ksqrt.obj : ksqrt.c
 # Keep the link-only callbacks distinct so a misdirected call is detectable.
 gchost.obj : gchost.c
-    $(CC) gchost.c /4r /s /od /bt=dos /fo=$@
+    $(CC) gchost.c /4r /s /od /bt=dos $(HOSTMODE) /fo=$@
 
 # Shared by the startup and subsystem links. WCC386 10.5 builds
 # these small-model CRT members with either version of WLINK.
@@ -1449,7 +1450,7 @@ cfgmenu.obj : cfgmenu.c menurows.h menurec.h mousedef.c
 dlgstate.obj : dlgstate.c menurows.h menurec.h gameset.h
 
 menuhost.obj : menuhost.c saverow.h menurec.h bgeom.h bsprite.h
-    $(CC) menuhost.c /4r /s /od /bt=dos /fo=$@
+    $(CC) menuhost.c /4r /s /od /bt=dos $(HOSTMODE) /fo=$@
 
 # Run the NASM rules with host WMAKE before starting DOS WMAKE.
 NASM = binnt\nasm.exe -f obj -Ox -Werror
@@ -1903,3 +1904,28 @@ frontord : front.exe setup.obj video.obj ordered.rsp ordunits.rsp .SYMBOLIC
 
 tailord : frontail setup.obj video.obj ordered.rsp ordunits.rsp .SYMBOLIC
     $(LD) @ordered.rsp
+
+# The startup + menu link uses the original entry and both sets of providers.
+# Keep the runtime, graphics and audio profiles in separate DOS rule spaces.
+!ifdef GROUPLINK
+!ifdef RTPROC
+!ifdef CC95
+GROUPCRT = rtcat.lib rtextra.lib
+!else
+GROUPCRT =
+!endif
+groupcrt : rtproc.lib rtbase.lib rtstate.lib rtlife.lib rtsvc.lib rtentry.lib rtfile.lib $(GROUPCRT) .SYMBOLIC
+!else
+groupgfx : setup.obj video.obj rtgraph.lib rtdos.lib rtview.lib rtvideo.lib &
+           rtbits.lib rmath.lib bit.obj bmpmasks.obj .SYMBOLIC
+
+groupgame : gamecore.lib ksqrt.obj sprdefs.obj gchost.obj menuhost.obj &
+            itemsel.obj gamecfg.obj animdefs.obj arcdefs.obj joined.obj menus.lib &
+            demo.obj help.obj mcap.obj mset.obj diff.obj audio.obj limits.obj &
+            gameinit.obj shutstat.obj frameprf.obj lvldefs.obj audset.obj hook387.obj .SYMBOLIC
+
+groupaud : hmi.lib timerirq.obj hmimark.obj tvnoop.obj mixserv.obj pcm.lib &
+           timstate.obj hmidata.obj dmstate.obj mixstate.obj audiocmd.obj windi.obj &
+           gdt.obj sdc.obj qwin.obj rds.obj audcmds.obj hmiprot.obj dosio.obj dossstat.obj .SYMBOLIC
+!endif
+!endif

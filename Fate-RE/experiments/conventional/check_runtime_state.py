@@ -84,6 +84,11 @@ def declarations(blob, name, historical):
     return result
 
 
+def open_header(blob, historical):
+    return [(kind, data) for kind, data in declarations(blob, 'open', historical)
+            if kind not in (0xa1, 0x9d)]
+
+
 def check_archive(stage, rekit, controls, crt, *, library_name='rtstate.lib', members=MEMBERS, wasm=WASM):
     library = stage / library_name
     archive = library.read_bytes()
@@ -118,6 +123,12 @@ def check_archive(stage, rekit, controls, crt, *, library_name='rtstate.lib', me
                 # WCC emits extra empty segments and uses 32-bit data records.
                 # Require the original alignment, bytes and __STOSB call.
                 check_sections(stage, rekit, crt, ((name, (('_TEXT', 24, 1),)),), (ordinal,))
+            elif name == 'open':
+                # The 10.5 compiler splits _TEXT at 0x15a/0x207 instead of
+                # 0x160/0x215. Compare the contiguous section and its ordered
+                # fields at segment offsets, then every other declaration.
+                check_sections(stage, rekit, crt, ((name, (('_TEXT', 590, 12),)),), (ordinal,))
+                require(open_header(obj, False) == open_header(old, True), 'Changed open declarations')
             elif name in wasm:
                 require(obj == old, f'Changed WASM member {name}')
             else:

@@ -11,3 +11,10 @@ char *strupr(char *text)
     }
     return text;
 }
+
+#ifdef FATE_CRT_MEMBER
+char *_strupr(char *text)
+{
+    return strupr(text);
+}
+#endif

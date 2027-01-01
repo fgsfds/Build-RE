@@ -7,7 +7,8 @@ param(
     [ValidateNotNullOrEmpty()][string]$Watcom95,
     [ValidateNotNullOrEmpty()][string]$Tasm,
     [ValidateNotNullOrEmpty()][string]$SosLibrary,
-    [switch]$DataOrder
+    [switch]$DataOrder,
+    [switch]$WithMenus
 )
 # Stage an isolated DOS filesystem. WMAKE owns compilation, archiving and linking.
 $ErrorActionPreference = 'Stop'
@@ -35,12 +36,16 @@ $unit = switch ($Target) {
 }
 $archiveOnly = $unit -or $Target -eq 'gamecore'
 $graphicsTail = $Target -eq 'frontend' -and $Watcom100a -and $PSBoundParameters.ContainsKey('Tasm')
-$callbacks = $DataOrder -and $Target -eq 'startup'
-if ($callbacks -and (!$Watcom100a -or $Watcom95)) {
-    throw 'The startup DATA comparison uses -Watcom100a with the standard 10.5 runtime objects.'
+if ($WithMenus -and ($Target -ne 'startup' -or $DataOrder)) {
+    throw 'Use -WithMenus only with startup. It includes the DATA ordering trial.'
+}
+$callbacks = $WithMenus -or ($DataOrder -and $Target -eq 'startup')
+$groupRuntime = $WithMenus -and $Watcom95
+if ($callbacks -and (!$Watcom100a -or ($Watcom95 -and !$WithMenus))) {
+    throw 'Use -Watcom100a for startup callbacks. Only -WithMenus accepts -Watcom95 here.'
 }
 if (($Target -eq 'render' -or $graphicsTail -or $callbacks) -ne $PSBoundParameters.ContainsKey('Tasm')) {
-    throw 'Supply -Tasm for render, startup -DataOrder or optionally for frontend with -Watcom100a.'
+    throw 'Supply -Tasm for render, startup -DataOrder or -WithMenus, or optionally for frontend with -Watcom100a.'
 }
 if ($Watcom95 -and $Target -notin 'strings', 'streams', 'startup' -and
         ($Target -ne 'frontend' -or -not $Watcom100a)) {
@@ -137,6 +142,7 @@ if ($legacyLink) {
         'lib386/math387r.lib' = '0317ecaae6a4f993f991885466a15277c966c0b7e2be64ff9b0fc9812617a889'
     }
     foreach ($path in $legacy.Keys) {
+        if ($groupRuntime -and $path -like '*.lib') { continue }
         if ($Target -in 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload', 'missiles', 'display', 'panel', 'joins', 'marks' -and $path -like '*.lib') { continue }
         if ($Target -eq 'menus' -and $path -in 'lib386/dos/emu387.lib', 'lib386/math387r.lib') { continue }
         $dest = $path -replace '^bin/', 'binw/'
@@ -148,14 +154,14 @@ if ($legacyLink) {
         Copy-PinnedInput (Join-Path $inputs "watcom/$path") $path $bundled["watcom/$path"]
     }
 }
-if ($Target -eq 'frontend') {
+if ($Target -eq 'frontend' -or $WithMenus) {
     if ($legacyLink) {
         Copy-PinnedInput (Join-Path $Watcom100a 'lib386/dos/graph.lib') 'lib386/dos/graph.lib' '93701eb6ae0d6bed268dc2b3217b5fe0b1da6ce43a9bea4b94c223b7ec4cc85e'
     } else {
         Copy-PinnedInput (Join-Path $inputs 'watcom/lib386/dos/graph.lib') 'lib386/dos/graph.lib' '95a4c2dd3b078e65f3793e0451b654abadf63ce0d73a5a5c53b9a9f78f087c04'
     }
 }
-if ($Target -eq 'startup') {
+if ($Target -eq 'startup' -and !$groupRuntime) {
     # blast.c uses /fpi87. Both verified kits ship the same NOEMU387.
     $fpRoot = if ($legacyLink) { $Watcom100a } else { $Watcom }
     Copy-PinnedInput (Join-Path $fpRoot 'lib386/noemu387.lib') 'lib386/noemu387.lib' '21afb6e48ff0860fff42a55202770c5e844f2e860ab0d7c4b91bf4d8ce1d956a'
@@ -265,8 +271,8 @@ if ($Target -eq 'syncplay') {
         'experiments/conventional/syncbind.rsp' = 'syncbind.rsp'
     }
 }
-if ($Target -eq 'hmi') {
-    $sources = @{
+function Get-HmiSources {
+    return @{
         'src/runtime/audio_driver_control.c' = 'hmictrl.c'
         'src/runtime/audio_driver_interface.c' = 'hmicaps.c'
         'src/runtime/audio_backend.c' = 'hmilock.c'
@@ -307,8 +313,11 @@ if ($Target -eq 'hmi') {
         'experiments/conventional/hmi.rsp' = 'hmi.rsp'
     }
 }
-if ($Target -eq 'menus') {
-    $sources = @{
+if ($Target -eq 'hmi') {
+    $sources = Get-HmiSources
+}
+function Get-MenuSources {
+    return @{
         'src/fate/animation_defaults.c' = 'animdefs.c'
         'src/fate/text_archive_defaults.c' = 'arcdefs.c'
         'src/fate/level_defaults.c' = 'lvldefs.c'
@@ -400,8 +409,11 @@ if ($Target -eq 'menus') {
         'experiments/conventional/menus.rsp' = 'menus.rsp'
     }
 }
-if ($Target -in 'palette', 'frontend') {
-    $sources = @{
+if ($Target -eq 'menus') {
+    $sources = Get-MenuSources
+}
+function Get-PaletteSources {
+    return @{
         'src/engine/bmouse.h' = 'bmouse.h'
         'src/engine/getmousevalues.c' = 'mouse.c'
         'src/fate/presentation_input.c' = 'presinp.c'
@@ -418,12 +430,15 @@ if ($Target -in 'palette', 'frontend') {
         'src/fate/write_vga_palette.c' = 'vgapal.c'
         'experiments/conventional/palhost.c' = 'palhost.c'
     }
+}
+if ($Target -in 'palette', 'frontend') {
+    $sources = Get-PaletteSources
     if ($Target -eq 'palette') {
         $sources['experiments/conventional/palette.rsp'] = 'palette.rsp'
     }
 }
-if ($Target -eq 'frontend') {
-    $sources += @{
+function Get-FrontSources {
+    return @{
         'src/engine/bsprite.h' = 'bsprite.h'
         'src/engine/getangle.c' = 'getangle.c'
         'src/engine/ksqrt.c' = 'ksqrt.c'
@@ -546,6 +561,9 @@ if ($Target -eq 'frontend') {
         'experiments/conventional/fast256r.c' = 'fast256r.c'
         'experiments/conventional/rtdos.lst' = 'rtdos.lst'
     }
+}
+if ($Target -eq 'frontend') {
+    $sources += Get-FrontSources
 }
 if ($Target -eq 'native') {
     $sources = @{
@@ -1205,11 +1223,6 @@ if ($Target -eq 'pcm') {
         $sources['experiments/conventional/pcmsos.rsp'] = 'pcmsos.rsp'
     }
 }
-if ($Target -in 'pcm', 'hmi') {
-    $sources['src/runtime/audio_input_pcm.c'] = 'pcminput.c'
-    $sources['src/runtime/audio_output_pcm.c'] = 'pcmaudio.c'
-    $sources['src/runtime/mixstate.h'] = 'mixstate.h'
-}
 if ($Target -in 'gamecore', 'startup') {
     $sources = @{
         'src/fate/main_cleanup.c' = 'maincln.c'
@@ -1394,11 +1407,50 @@ if ($Target -eq 'collide') {
         'experiments/conventional/collide.rsp' = 'collide.rsp'
     }
 }
+
+if ($WithMenus) {
+    # Use the WASM variants already staged for the startup runtime.
+    $menu = Get-MenuSources
+    foreach ($name in 'fchop', 'ini87386', '__stos', 'stk386') {
+        $menu.Remove("experiments/conventional/$name.asm")
+    }
+    if ($groupRuntime) {
+        $sources['experiments/conventional/rtextra.lst'] = 'rtextra.lst'
+        $sources['src/runtime/open_file.c'] = 'open.c'
+        $sources['src/runtime/read_descriptor.c'] = 'read.c'
+        $sources['src/runtime/close_handle.c'] = 'close.c'
+        $sources['src/runtime/write_descriptor.c'] = 'write.c'
+        $sources['src/runtime/stdio_helpers.c'] = 'flushall.c'
+        $sources['src/runtime/strupr.c'] = 'strupr.c'
+        $sources['src/runtime/dos_access.c'] = 'dosacc.c'
+        $sources['experiments/conventional/rtaccss.c'] = 'accss.c'
+        $sources['experiments/conventional/rtmode.c'] = 'rtmode.c'
+        $sources['src/runtime/far_memory_copy.c'] = 'fmemcpy.c'
+        $sources['src/runtime/set_interrupt_vector.c'] = 'd_setvec.c'
+        $sources['src/runtime/file_creation_mask.c'] = 'umaskval.c'
+    }
+    foreach ($set in $menu, (Get-HmiSources), (Get-PaletteSources), (Get-FrontSources)) {
+        foreach ($file in $set.Keys) {
+            if ($file -like '*.rsp') { continue }
+            if ($sources.ContainsKey($file) -and $sources[$file] -ne $set[$file]) {
+                throw "Inconsistent DOS name for $file"
+            }
+            $sources[$file] = $set[$file]
+        }
+    }
+    foreach ($file in 'group.rsp', 'group.mak', 'joined.c') {
+        $sources["experiments/conventional/$file"] = $file
+    }
+}
+if ($WithMenus -or $Target -in 'pcm', 'hmi') {
+    $sources['src/runtime/audio_input_pcm.c'] = 'pcminput.c'
+    $sources['src/runtime/audio_output_pcm.c'] = 'pcmaudio.c'
+    $sources['src/runtime/mixstate.h'] = 'mixstate.h'
+}
 if ($Tasm) {
     Copy-PinnedInput $Tasm 'binw/tasm.exe' '80534cd6a1e2c2b4376ae3f21954c6dbfa77a6998d5e0bf8b8bee6153f3174ea'
 }
-if ($graphicsTail) {
-    $sources['src/engine/raster.asm'] = 'raster.asm'
+if ($graphicsTail -or $WithMenus) {
     $sources['src/runtime/coordinate_transforms.c'] = 'windfunc.c'
     $sources['src/runtime/graphics_cursor.c'] = 'gcursor.c'
     $sources['src/runtime/get_video_configuration.c'] = 'gfxconf.c'
@@ -1431,6 +1483,9 @@ if ($graphicsTail) {
     foreach ($unitName in 'fsi386', 'ifs386', 'fsfd386', 'dummyr') {
         $sources["experiments/conventional/$unitName.c"] = "$unitName.c"
     }
+}
+if ($graphicsTail) {
+    $sources['src/engine/raster.asm'] = 'raster.asm'
     $sources['experiments/conventional/rasdata.asm'] = 'rasdata.asm'
     $sources['experiments/conventional/frontail.rsp'] = 'frontail.rsp'
 }
@@ -1559,7 +1614,7 @@ if ($runtimeStartup) {
         'src/runtime/environment_copy.c' = 'setenvp.c'
     }
 }
-if ($graphicsTail -or $Target -eq 'numeric') {
+if ($graphicsTail -or $WithMenus -or $Target -eq 'numeric') {
     $sources += @{
         'src/runtime/float_integer_conversions.c' = 'fltint.c'
         'src/runtime/software_float_truncate.c' = 'flttrunc.c'
@@ -1795,11 +1850,26 @@ if ($isolated) {
             $objects += 'cstrt386.obj'
             $runtimeArchives = @('rtproc', 'rtbase', 'rtstate', 'rtlife', 'rtsvc', 'rtfile')
             if ($Watcom95) { $runtimeArchives += 'rtcat' }
+            if ($groupRuntime) { $runtimeArchives += 'rtextra' }
             foreach ($archive in $runtimeArchives) {
                 $order = @(Read-ArchiveMembers $archive)
                 $members += $order
                 $objects += @($order | ForEach-Object { "$_.obj" })
             }
+        }
+        if ($WithMenus) {
+            $groupArchives = 'menus', 'hmi', 'rtgraph', 'rtdos', 'rtview', 'rtvideo', 'rtbits', 'rmath'
+            foreach ($archive in $groupArchives) {
+                $members += @(Read-ArchiveMembers $archive)
+            }
+            $members += 'setup', 'video', 'itemsel', 'gamecfg', 'animdefs', 'arcdefs', 'joined',
+                        'demo', 'help', 'mcap', 'mset', 'diff', 'audio', 'limits', 'gameinit',
+                        'shutstat', 'frameprf', 'lvldefs', 'audset', 'menuhost',
+                        'timerirq', 'hmimark', 'tvnoop', 'mixserv', 'pcminput', 'pcmaudio',
+                        'timstate', 'hmidata', 'dmstate', 'mixstate', 'audiocmd', 'windi',
+                        'gdt', 'sdc', 'qwin', 'rds', 'audcmds', 'hmiprot', 'dosio', 'dossstat'
+            $members = @($members | Sort-Object -Unique)
+            $objects = @($members | ForEach-Object { "$_.obj" })
         }
         if ($Target -eq 'frontend') {
             $members += 'setupdat', 'animdefs', 'ksqrt', 'getangle', 'mouse', 'vgapal', 'rtfmove', 'fronthst', 'grownear', 'sbrk386'
@@ -1822,6 +1892,9 @@ if ($isolated) {
         }
         foreach ($object in $members) {
             $source = switch ($object) {
+                { $_ -in 'setup', 'video' } { 'setupdat.c' }
+                { $_ -in 'demo', 'help', 'mcap', 'mset' } { 'cfgmenu.c' }
+                { $_ -in 'diff', 'audio', 'limits' } { 'dlgstate.c' }
                 'loadslot' { 'svgame.c' }
                 'saveslot' { 'svgame.c' }
                 'sprret'   { 'mirret.asm' }
@@ -1832,9 +1905,10 @@ if ($isolated) {
                 'cstrt386' { 'cstrt386.asm' }
                 'chktty' { 'ioalloc.c' }
                 'ftell' { 'flush.c' }
+                { $groupRuntime -and $_ -in 'open', 'read', 'write' } { 'rtmode.c' }
                 { $_ -in 'inirt386', 'find386', 'memalloc', 'spawn386', 'argcv386', '_8087386',
                          'seg386', 'crwd386', 'stinit', 'environ', 'error386' } { "$object.asm" }
-                { $_ -in 'grmath', 'fdfs386', 'cgautils', 'bit' -or ($graphicsTail -and $_ -in $videoUnits) } { "$object.asm" }
+                { $_ -in 'grmath', 'fdfs386', 'cgautils', 'bit' -or (($graphicsTail -or $WithMenus) -and $_ -in $videoUnits) } { "$object.asm" }
                 '386inite' { '386inite.asm' }
                 'fchop'    { 'fchop.asm' }
                 'dosinite' { 'dosinite.asm' }
@@ -1893,7 +1967,7 @@ if ($Target -eq 'menus' -or $graphicsTail -or $callbacks) {
     Copy-PinnedInput (Join-Path $inputs 'nasm/nasm.exe') 'binnt/nasm.exe' '04ec2385879f7e1c45dbe76c4020970555de48eeb97c23f59620ede061328f51'
     Push-Location -LiteralPath $stage
     try {
-        $asmTarget = if ($callbacks) { 'initasm' } elseif ($graphicsTail) { 'videoasm' } else { 'menuasm' }
+        $asmTarget = if ($WithMenus) { 'initasm', 'videoasm' } elseif ($callbacks) { 'initasm' } elseif ($graphicsTail) { 'videoasm' } else { 'menuasm' }
         & .\binnt\wmake.exe $asmTarget *> nasm.log
         if ($LASTEXITCODE -ne 0) {
             throw "NASM build failed. Inspect $stage\nasm.log"
@@ -1902,6 +1976,7 @@ if ($Target -eq 'menus' -or $graphicsTail -or $callbacks) {
         # reproducible stage time as the source files before building it.
         $asmObjects = if ($callbacks) {
             '386inite.obj', 'emu387.obj', 'dosinite.obj'
+            if ($WithMenus) { $videoUnits | ForEach-Object { "$_.obj" } }
         } elseif ($graphicsTail) {
             $videoUnits | ForEach-Object { "$_.obj" }
         } else {
@@ -1919,14 +1994,15 @@ $makeTarget = if ($SosLibrary) { 'pcmpair' } elseif ($graphicsTail) { 'frontail'
 if ($DataOrder -and !$callbacks) {
     $makeTarget = if ($Target -eq 'menus') { 'menuord' } elseif ($graphicsTail) { 'tailord' } else { 'frontord' }
 }
+if ($WithMenus) { $makeTarget = '-f group.mak group' }
 if ($Watcom95) {
     # The front end already stages DOS/4GW. Keep the 10.5 compiler
     # environment unchanged when selecting the separate scroll compiler.
     if ($Target -ne 'frontend') { $dosPath += ';C:\BIN95' }
     $makeTarget += ' CC95=bin95\wcc386'
 }
-if ($callbacks) { $makeTarget = 'initord' }
-elseif ($Target -eq 'startup') { $makeTarget += ' RTPROC=1' }
+if ($callbacks -and !$WithMenus) { $makeTarget = 'initord' }
+elseif ($Target -eq 'startup' -and !$WithMenus) { $makeTarget += ' RTPROC=1' }
 if ($Target -eq 'marks') { $makeTarget += ' MARKLINK=1' }
 if ($Target -eq 'joins') { $makeTarget += ' JOINLINK=1' }
 if ($Target -eq 'panel') { $makeTarget += ' PNLLINK=1' }
@@ -1937,7 +2013,7 @@ if ($Target -eq 'actors') { $makeTarget += ' ACTLINK=1' }
 if ($Target -eq 'sectors') { $makeTarget += ' DOORLINK=1' }
 if ($Target -eq 'players') { $makeTarget += ' PLAYLINK=1' }
 if ($Target -eq 'scripts') { $makeTarget += ' SCRLINK=1' }
-if ($legacyLink -and $Target -in 'menus', 'startup') { $makeTarget += ' CRT100=1' }
+if ($legacyLink -and !$WithMenus -and $Target -in 'menus', 'startup') { $makeTarget += ' CRT100=1' }
 if ($legacyLink -and $Target -eq 'frontend') { $makeTarget += ' GRAPH100=1' }
 if ($legacyLink -and ($runtimeStartup -or $Target -in 'updates', 'startup')) {
     # Reproduce the verified small-model library objects with 10.5
@@ -2028,7 +2104,7 @@ if (Select-String -LiteralPath $log -Pattern '^\s*(warning|(?:fatal )?error)[(!:
     throw "Reported tool diagnostic. Inspect $log"
 }
 if ($Tasm) {
-    $reports = if ($graphicsTail) { 5 } else { 1 }
+    $reports = if ($WithMenus) { 3 } elseif ($graphicsTail) { 5 } else { 1 }
     $assembly = Get-Content -LiteralPath $log
     foreach ($kind in 'Error', 'Warning') {
         if (@($assembly -match "^$kind messages:\s+None\s*$").Count -ne $reports) {
@@ -2070,7 +2146,17 @@ $required = switch ($Target) {
     'menus' { 'menus.exe', 'menus.map', 'menus.lib', 'hooks.lib', 'lib386/dos/emu387.lib', 'lib386/math387r.lib', 'rtstart.lib', 'rtasm.lib', 'rtentry.lib'; $objects }
     'frontend' { 'front.exe', 'front.map', 'front.lib', 'rtstart.lib', 'rtheap.lib', 'rtprint.lib'; if ($legacyLink) { 'rtgraph.lib', 'rtdos.lib' }; $objects }
     'gamecore' { 'gamecore.lib'; $objects }
-    'startup' { 'startup.exe', 'startup.map', 'control/startup.exe', 'control/startup.map', 'gamecore.lib', 'rtproc.lib', 'rtbase.lib', 'rtstate.lib', 'rtlife.lib', 'rtsvc.lib', 'rtentry.lib', 'rtfile.lib', 'ksqrt.obj', 'sprdefs.obj', 'gchost.obj'; if ($Watcom95) { 'rtcat.lib' }; $objects }
+    'startup' {
+        'gamecore.lib', 'rtentry.lib', 'ksqrt.obj', 'sprdefs.obj', 'gchost.obj'
+        $runtimeArchives | ForEach-Object { "$_.lib" }
+        if ($WithMenus) {
+            'group.exe', 'group.map', 'pcm.lib'
+            $groupArchives | ForEach-Object { "$_.lib" }
+        } else {
+            'startup.exe', 'startup.map', 'control/startup.exe', 'control/startup.map'
+        }
+        $objects
+    }
     'movement' { 'movement.lib', 'moveunit.obj' }
     'render' { 'render.exe', 'render.map', 'render.lib', 'cacheunt.obj', 'raster.obj', 'rot100.obj', 'clipfour.obj', 'map100.obj', 'rndhost.obj', 'returns.obj', 'render.obj',
                'exitcb.obj', 'exitreg.obj', 'vidmsgs.obj', 'sectwall.obj', 'align.obj',
@@ -2081,7 +2167,7 @@ $required = switch ($Target) {
     'game'    { 'interp.obj', 'intdraw.obj' }
 }
 if ($graphicsTail) { $required += 'frontail.exe', 'frontail.map', 'graster.obj', 'rasdata.obj', 'rmath.lib', 'rtbits.lib', 'rtvideo.lib', 'rtview.lib' }
-if ($callbacks) { $required += 'joined.exe', 'joined.map' }
+if ($callbacks -and !$WithMenus) { $required += 'joined.exe', 'joined.map' }
 if ($SosLibrary) { $required += 'pcmsos.exe', 'pcmsos.map' }
 if ($DataOrder -and !$callbacks) {
     $required += "order/$ordered.exe", "order/$ordered.map"

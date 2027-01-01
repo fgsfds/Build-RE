@@ -1,0 +1,10 @@
+-+umaskval.obj
+-+d_setvec.obj
+-+fmemcpy.obj
+-+accss.obj
+-+strupr.obj
+-+flushall.obj
+-+write.obj
+-+close.obj
+-+read.obj
+-+open.obj
