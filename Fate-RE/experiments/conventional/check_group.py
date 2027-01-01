@@ -7,6 +7,7 @@ import re
 from struct import unpack_from
 from tempfile import TemporaryDirectory
 
+import check_defaults as defaults
 import check_front as front
 import check_gamecore as game
 import check_hmi as hmi
@@ -24,7 +25,7 @@ from check_runtime_state import check_archive
 from verify import DEMO, report, require
 
 
-IMAGE = 'f47beab35b7c91be83f8cc72058bc47f80d7d0b0e70a461fbfe23010ab63248c'
+IMAGE = '9ab63c53997ad7acbebf4183aa786f338c5c1dae50dfdfdbb087da11e4fee23a'
 # WLIB order and physical CLIB3R 10.0a ordinals.
 EXTRA = (('open', 324), ('read', 330), ('close', 310), ('write', 337), ('flushall', 147),
          ('strupr', 130), ('accss', 339), ('fmemcpy', 244), ('d_getvec', 59), ('d_setvec', 61), ('umaskval', 334))
@@ -44,7 +45,9 @@ BOARD_CODE = {k: updates.DIRECT[k] for k in (
     'krand', 'clbox', 'inside', 'updsect', 'sprlists', 'gamekeys',
     'spawnpos', 'telepdst', 'telepspr', 'ripinit', 'ripflow')}
 DIRECT = {k: v for k, v in menus.DIRECT.items() if k != 'audset'} | front.DIRECT | hmi.SERVICE | sync.UNITS | SLOT_CODE | BOARD_CODE
-DIRECT['boardact'] = (737, 2, 46, 8, 0x26749)
+DIRECT.update(boardact=(737, 2, 46, 8, 0x26749),
+              actinit=defaults.UNITS['actinit'], initseq=defaults.UNITS['initseq'],
+              sprpos=(98, 1, 5, 2, 0x506f6))
 VENDOR = 'C:\\lib386\\dos\\'
 FONTS = [VENDOR + f'graph.lib({name})' for name in ('std', 'font8x8', 'hercfont')]
 
@@ -52,7 +55,7 @@ FONTS = [VENDOR + f'graph.lib({name})' for name in ('std', 'font8x8', 'hercfont'
 def modules(stage):
     text = (stage / 'group.map').read_text(encoding='ascii')
     rows = re.findall(r'^Module: (.+)', text, re.M)
-    require(len(rows) == len(set(rows)) == 347, 'Missing or repeated WLINK modules')
+    require(len(rows) == len(set(rows)) == 350, 'Missing or repeated WLINK modules')
     return rows
 
 
@@ -72,7 +75,7 @@ def check_sources(stage, rekit, control):
     require(not (stage / 'lib386/dos/clib3r.lib').exists(), 'Unexpected staged CLIB3R')
     base = objects(control)
     actual = objects(stage)
-    require(len(base) == 306 and actual.keys() - base.keys() ==
+    require(len(base) == 309 and actual.keys() - base.keys() ==
             {name for entries in CRT.values() for name, _ in entries}
             and base.items() <= actual.items(), 'Changed shared objects')
     require((stage / 'group.exe').read_bytes() == (control / 'group.exe').read_bytes(),
@@ -98,7 +101,7 @@ def candidates(rekit, image, files, *options, linked=False, network=False):
         proof = info['wlink_map']
         require(not proof['diagnostics'] and not proof['unsupported_inputs'] and
                 (proof['supported_placements'], proof['public_names'], proof['referenced_names']) ==
-                (113, 558, 1671), 'Changed WLINK coverage')
+                (116, 561, 1671), 'Changed WLINK coverage')
     else:
         proof = info['provider_comparison']
         require(proof['equal'] and proof['control_sha256'] == IMAGE, 'Changed external providers')
@@ -180,6 +183,9 @@ def selections(stage, rekit, demo):
                 pcm.check_bindings(name, second['placements'][0], False)
             yield name, first, second, 0, units[name]
     for name, (first,), (second,) in zip(DIRECT, old, loose, strict=True):
+        if name in ('actinit', 'initseq'):
+            defaults.check_startup(name, first['placements'][0], True)
+            defaults.check_startup(name, second['placements'][0], False)
         yield name, first, second, 0, DIRECT[name]
     for name, first, second in zip(list(menus.UNITS)[1:], rest, archive[1:], strict=True):
         yield name, first, second, 0, menus.UNITS[name]
@@ -281,6 +287,14 @@ def check_board_edges(sites, keyboard, exits, demo_code, linked_code):
     require(counts == {'keyboard_interrupt_': 1, SPRITE_EXIT: 9}, 'Missing board transfers')
 
 
+def actor_rows(providers):
+    # A mode byte can reach past the 501 rows into the adjacent health words.
+    obj, tiles = providers['_actor_tiles']
+    require(obj == 2 and providers['_startup_actor_tile_rows'] == (2, tiles)
+            and providers['_actor_health'] == (2, tiles + 501 * 18),
+            'Separated actor tile and health arrays')
+
+
 def verify_regions(stage, regions, demo_code, linked_code, providers):
     """Compare ordered fields and alias groups even across separate public selections."""
     before, after, symbols = {}, {}, {}
@@ -322,9 +336,11 @@ def verify_regions(stage, regions, demo_code, linked_code, providers):
 
     groups = menus.provider_groups(before)
     require(menus.provider_groups(after) == groups, 'Split or merged external providers')
-    require((len(regions), total, len(sites), len(before), len(groups)) == (114, 112444, 7640, 1664, 1482),
+    require((len(regions), total, len(sites), len(before), len(groups)) == (117, 162959, 12182, 1664, 1482),
             'Unexpected combined coverage')
     check_slot_bindings(providers, before, after, symbols)
+    actor_rows(before)
+    actor_rows(after)
     check_board_edges(sites, symbols['keyboard_interrupt_'], providers[SPRITE_EXIT], demo_code, linked_code)
     calls = check_transfers(stage, sites, symbols, demo_code, linked_code, SPRITE_EXIT)
     return dict(regions=len(regions), bytes=total, fields=len(sites), external_names=len(before),
@@ -336,14 +352,14 @@ def verify(stage, rekit, demo, control, repeat=None):
     image = stage / 'group.exe'
     le = report(rekit, 'le-summary', image)
     require(le['sha256'] == IMAGE and not le['issues'] and
-            (le['records'], le['unique_sites'], le['cross_page_sites']) == (8474, 8468, 6),
+            (le['records'], le['unique_sites'], le['cross_page_sites']) == (13014, 13008, 6),
             'Changed group link or fixups')
     compiled = check_sources(stage, rekit, control)
     game.verify(stage, rekit, demo=demo)
     batch_scopes(rekit, stage / 'menus.lib', menus.UNITS, direct=menus.DIRECT)
     batch_scopes(rekit, stage / 'front.lib', front.UNITS, direct=front.DIRECT)
     hmi.check_objects(stage, rekit, None)
-    batch_scopes(rekit, stage / 'netgame.lib', NETWORK, direct=('printf', 'engheap', *sync.UNITS, *SLOT_CODE, 'boardact'))
+    batch_scopes(rekit, stage / 'netgame.lib', NETWORK, direct=('printf', 'engheap', *sync.UNITS, *SLOT_CODE, 'boardact', 'actinit', 'initseq', 'sprpos'))
     batch_scopes(rekit, stage / 'updates.lib', updates.UNITS, direct=BOARD_CODE)
     net.shared_returns(rekit, stage / 'netgame.lib', packet_member=10)
     regions = list(selections(stage, rekit, demo))

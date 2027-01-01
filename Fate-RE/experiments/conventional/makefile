@@ -795,6 +795,7 @@ defaults : defaults.exe .SYMBOLIC
 
 actinit.obj : actinit.c boardini.h
 initseq.obj : initseq.c objseq.h
+sprpos.obj : sprpos.c bsprite.h
 
 crushers.obj : crushers.c crush.h
 flatsp.obj : flatsp.c crush.h

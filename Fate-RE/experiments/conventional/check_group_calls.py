@@ -217,11 +217,11 @@ def check_transfers(stage, sites, publics, demo_code, linked_code, sprite_exit):
     targets = {CALL_ALIASES.get(name, name) for name in names}
     mapped = code_map((stage / 'group.map').read_text(encoding='ascii'))
     symbols, hosts = pair_entries(targets, publics, mapped, inventory(), demo_code)
-    require(len(hosts) == 38 and len(targets - hosts) == 345, 'Changed combined target set')
+    require(len(hosts) == 35 and len(targets - hosts) == 348, 'Changed combined target set')
     count, aliases, tails = verify_calls(branches, symbols, demo_code, linked_code, hosts)
     require(aliases == CALL_ALIASES.keys() and tails == Counter(
         malloc_=1, free_=1, close_=1, report_timer_error_=1, report_game_error_=1, loadtile_=1),
         'Changed aliases or tail jumps')
-    require(count == Counter(direct_calls=1551, host_calls=113, direct_jumps=5, host_jumps=1,
+    require(count == Counter(direct_calls=1558, host_calls=108, direct_jumps=5, host_jumps=1,
                              aliased_calls=116, error_calls=59), 'Incorrect combined transfer counts')
     return count

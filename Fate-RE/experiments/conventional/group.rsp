@@ -50,6 +50,7 @@ file crushers.obj,flatsp.obj,crushvw.obj,svtext.obj,crshdef.obj,crshtext.obj,slo
 file updates.lib,krand.obj,clbox.obj,inside.obj,updsect.obj,sprlists.obj
 file gamekeys.obj,spawnpos.obj,telepdst.obj,telepspr.obj,ripinit.obj,ripflow.obj
 file framedat.obj,sprret.obj,brdhost.obj,boardact.obj,acttext.obj
+file actinit.obj,initseq.obj,sprpos.obj
 @netbind.rsp
 @syncall.rsp
 alias _actor_tiles=_startup_actor_tile_rows

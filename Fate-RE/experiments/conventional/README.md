@@ -891,6 +891,13 @@ newline field. All 59 calls and both tail jumps to the error handler
 now reach its real entry. It calls the existing shutdown path, prints the
 message and newline, then exits through the runtime.
 
+The startup path calls the actor and object sequence initializers. They
+contribute 32,303 and 18,114 bytes and 4,535 DATA references. The
+98-byte sprite placement routine calls the sector update and sprite
+list providers. The verifier checks that actor initialization and
+restoration share the startup tile rows and that the health table
+begins immediately after all 501 rows.
+
 ```powershell
 $options = @{ Target = 'startup'; Watcom = $watcom; Watcom100a = 'work/historical-kit'
               Tasm = $tasm; WithMenus = $true }
@@ -901,8 +908,8 @@ python -m unittest discover -s experiments/conventional -p test_group.py
 python experiments/conventional/check_group.py $a $rekit --reference work/reference.exe --control $control --repeat $b
 ```
 
-The [verifier](check_group.py) compares 306 common objects and 38 CRT
-replacements across 347 selected modules. WCC386 9.5b supplies strcat and
+The [verifier](check_group.py) compares 309 common objects and 38 CRT
+replacements across 350 selected modules. WCC386 9.5b supplies strcat and
 strstr. Watcom 10.5 builds the remaining replacements, including the WASM
 interrupt dispatcher. The [eleven DOS and file members](rtextra.lst),
 [thirteen front-end members](rtfront.lst), [five network and cache
@@ -911,18 +918,18 @@ The checker pins the complete segread object before accounting for one
 extra zero-length BSS declaration. WLINK needs only the three GRAPH
 font members from vendor libraries when both compilers are available.
 
-All three links produce the same 296,983-byte image with 8,474 LE records
-at 8,468 sites. The 114 regions matched against the demo cover 112,444
-bytes and 7,640 bindings. The 1,664 external names retain the same 1,482
+All three links produce the same 387,095-byte image with 13,014 LE records
+at 13,008 sites. The 117 regions matched against the demo cover 162,959
+bytes and 12,182 bindings. The 1,664 external names retain the same 1,482
 groups of providers.
 
 The [transfer check](check_group_calls.py) pairs the demo and WLINK
-destinations of all 1,679 relative fields in these regions. For entries
+destinations of all 1,681 relative fields in these regions. For entries
 outside the matched regions it checks the demo bytes against the C and
-assembly inventories. It counts 1,551 calls to linked routines, including
+assembly inventories. It counts 1,558 calls to linked routines, including
 116 through aliases and 476 to fopen, fread and fwrite. Five tail jumps
 reach linked routines. Nine jumps use the shared sprite return. Another
-113 calls and one jump reach 38 temporary host entries. Four of these
+108 calls and one jump reach 35 temporary host entries. Four of these
 calls originally entered the shared sound return that pops eight bytes.
 
 The [DATA check](check_group_order.py) follows all 801 pointers to 409

@@ -90,13 +90,9 @@ void cansee(void) {}
 void deletesprite(void) {}
 void draw_number_text(void) {}
 void draw_tile(void) {}
-#endif
 void init_object_sequences(void) {}
-#ifndef WITH_MENUS
 void initgroupfile(void) {}
-#endif
 void initialize_board_actors(void) {}
-#ifndef WITH_MENUS
 void initialize_board_entry(void) {}
 void initialize_game_menus(void) {}
 void initialize_game_subsystems(void) {}
@@ -121,9 +117,7 @@ void register_exit_callback(void) {}
 void report_game_error(void) {}
 void schedule_crush_view_kick(void) {}
 void set_sprite_motion(void) {}
-#endif
 void setsprite(void) {}
-#ifndef WITH_MENUS
 void show_intro(void) {}
 #endif
 void start_sequence(void) {}

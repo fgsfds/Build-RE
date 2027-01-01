@@ -315,6 +315,9 @@ function Get-BoardSources {
         'src/fate/game_error.c' = 'gamerr.c'
         'src/fate/objseq.h' = 'objseq.h'
         'src/fate/boardids.h' = 'boardids.h'
+        'src/fate/initialize_board_actors.c' = 'actinit.c'
+        'src/fate/init_object_sequences.c' = 'initseq.c'
+        'src/engine/sprite_position.c' = 'sprpos.c'
         'experiments/conventional/brdhost.c' = 'brdhost.c'
     }
 }
@@ -1998,7 +2001,7 @@ if ($isolated) {
             }
             $members += $syncMembers
             $members += 'krand', 'clbox', 'inside', 'updsect', 'sprlists', 'gamekeys', 'spawnpos',
-                        'telepdst', 'telepspr', 'ripinit', 'ripflow', 'framedat', 'sprret', 'brdhost', 'boardact', 'acttext'
+                        'telepdst', 'telepspr', 'ripinit', 'ripflow', 'framedat', 'sprret', 'brdhost', 'boardact', 'acttext', 'actinit', 'initseq', 'sprpos'
             $members += 'boardent', 'animstep', 'anim', 'loadslot', 'saveslot', 'crushers',
                         'flatsp', 'crushvw', 'svtext', 'crshdef', 'crshtext', 'slothost'
             $members += 'engheap', 'netstate', 'nethost', 'setup', 'video', 'itemsel', 'gamecfg', 'animdefs', 'arcdefs', 'joined',

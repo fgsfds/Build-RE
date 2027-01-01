@@ -3,7 +3,7 @@ from hashlib import sha256
 from struct import pack
 import unittest
 
-from check_group import check_board_edges, check_slot_bindings
+from check_group import actor_rows, check_board_edges, check_slot_bindings
 from check_group_calls import code_map, direct_branch, pair_entries, verify_calls
 from check_runtime_state import declarations
 from check_netlink import check_heap
@@ -141,6 +141,14 @@ class GroupTests(unittest.TestCase):
         for missing in range(len(sites)):
             with self.assertRaisesRegex(ValueError, 'Missing board'):
                 check(sites[:missing] + sites[missing+1:], code)
+
+    def test_actor_initializers_and_restoration_share_tile_storage(self):
+        positions = {'_actor_tiles': (2, 20), '_startup_actor_tile_rows': (2, 20),
+                     '_actor_health': (2, 20 + 501 * 18)}
+        actor_rows(positions)
+        for name, (_, address) in positions.items():
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'Separated actor'):
+                actor_rows({**positions, name: (2, address + 2)})
 
     def test_actor_errors_and_tail_exits(self):
         def branch(name, off):
