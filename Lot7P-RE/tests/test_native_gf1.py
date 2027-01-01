@@ -102,7 +102,7 @@ class NativeGF1(unittest.TestCase):
         self.assertEqual(state["_lot7p_gf1_synth_volume"], state["_lot7p_note_channels"] + 32 * 18)
         self.assertEqual(state["_lot7p_vibrato_voice_count"], state["_lot7p_gf1_synth_volume"] + 4)
         self.assertEqual(native.RT_ZERO, state["_lot7p_vibrato_voice_count"] + 4)
-        self.assertEqual(native.IO_ZERO, native.RT_ZERO + 12)
+        self.assertEqual(native.IO_ZERO, native.RT_ZERO + 16)
         self.assertEqual(native.ENGINE_BASE, native.IO_ZERO + 4)
         bad = native.data_state_records("gfstate", gf1.GF_DATA, gf1.GF_BSS, bytes(1984), 9564)
         with self.assertRaises(ValueError):

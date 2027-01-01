@@ -28,6 +28,7 @@ UNITS = {
         "zero": "runtime_zero_result", "empty": "empty_callback", "forward": "runtime_zero_forward",
     }),
     "w901": ("-4r -ms -fpc -s -or", {
+        "caldelay": "calibrate_delay", "delay": "delay_milliseconds", "delayjmp": "delay_milliseconds_thunk",
         "itoa": "signed_integer_to_string", "utoa": "unsigned_integer_to_string",
         "ltoa": "signed_long_to_string", "ultoa": "unsigned_long_to_string",
         "fmtfixed": "format_fixed_point", "fputc": "write_stream_character",

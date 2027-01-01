@@ -199,6 +199,20 @@ and [Deer's DOS services](https://github.com/fgsfds/Deer-RE/tree/66896e14ee563ca
 The patched-only console status routine ends at its return. Its following
 zero belongs to `runtime_padding_8.asm`, also used after the delay thunk.
 
+The third priority-32 callback calibrates the DOS delay. In the original
+images the counter sits between the stream list head and the pitch table.
+The trial link gives it a separate uninitialized word in rtstate. Verify
+both four-byte DATA references, the FLI player's call to the five-byte
+thunk and its tail jump to the delay routine. Watcom 9.01 generates 97
+instruction bytes. Count the two time reads, the measured read with its
+service number and the delay poll with its flag comparison as 12 inline
+bytes per image. These loops use DOS interrupt 21h, function 2Ch.
+
+A CPU check with a simulated DOS clock covered all 56 instructions in
+330 cases per image. It checked rollover from 59 to 0, the last sample of
+each calibration, zero delay, minimum one poll, rounding and 32-bit
+wraparound through both delay entries. It does not measure wall time.
+
 The startup callback table begins with the priority-32 argument builder.
 `main_wrapper` sets heap growth, then reads the game vector and count from
 BSS. Check both paths when moving startup code. The Watcom 9.01 compiler

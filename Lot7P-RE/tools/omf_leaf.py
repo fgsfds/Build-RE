@@ -1248,6 +1248,22 @@ def option_operands(value):
 
 
 DOS_SERVICES = {
+    "calibrate_delay": (
+        bytes.fromhex("53515256b42ccd2131c088f089c3b42ccd2131c088f039c374f431f688c3b42ccd21"
+                      "4638f374f78935000000005e5a595bc3"),
+        (Abs32Binding(41, "_lot7p_delay_iterations", "DELAY_ITERATIONS_PER_SECOND",
+                      "src/game/calibrate_delay.asm"),),
+        ((6, 2), (16, 2), (30, 4))),
+    "delay_milliseconds": (
+        bytes.fromhex("5351525685c074290faf0500000000bee803000031d205f4010000f7f689c685c0750146"
+                      "31c088c3b42ccd2138f34e75f75e5a595bc3"),
+        (Abs32Binding(11, "_lot7p_delay_iterations", "DELAY_ITERATIONS_PER_SECOND",
+                      "src/game/calibrate_delay.asm"),),
+        ((42, 4),)),
+    "delay_milliseconds_thunk": (
+        bytes.fromhex("e900000000"),
+        (Rel32Binding(1, "lot7p_delay_milliseconds_", "DELAY_MILLISECONDS",
+                      "src/game/delay_milliseconds.asm"),), ()),
     "open_shared_handle": (
         bytes.fromhex("53515256575589e583ec0c8b751c803e20750346ebf88b452025830000008945f88a45f889f20a4524bf"
                       "ffffffffb43dcd21d1d0d1c88945f485c07c040fb77df4f64520030f84ad00000083ffff0f84a4000000"
@@ -1775,7 +1791,7 @@ def dos_service_records(symbol):
     records = errno_invalid_record_shape()
     records[6] = (0x99, b"\x29" + len(code).to_bytes(4, "little") + b"\x06\x02\x01")
     records[17:21] = small_model_body(code, bindings, DOS_RECORD_CUTS.get(stem, ()), {symbol: 0})
-    if stem == "set_handle_flags":
+    if stem in ("set_handle_flags", "delay_milliseconds_thunk"):
         records[14:17] = [(0x9a, bytes.fromhex("05ff02ff03ff04"))]
     return records
 

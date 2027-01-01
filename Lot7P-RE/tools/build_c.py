@@ -336,6 +336,8 @@ def dos_entry(stem):
         mode = ("mixed32" if isinstance(bindings[0], Mixed32Binding) else
                 "abs32" if isinstance(bindings[0], Abs32Binding) else "rel32")
         result[mode] = declared_external_operands(bindings)
+    if stem in ("calibrate_delay", "delay_milliseconds", "delay_milliseconds_thunk"):
+        result["profile"] = "watcom-9.01"
     if stem == "open_shared_handle":
         result["headers"] = ["src/c/strglob.h", "src/c/stream.h"]
     if stem in ("raw_write_handle", "write_handle"):
@@ -5345,6 +5347,9 @@ REPLACEMENTS = {
     "src/game/write_handle.asm": dos_entry("write_handle"),
     "src/game/has_command_line_option.asm": dos_entry("has_command_line_option"),
     "src/game/command_line_option_value.asm": dos_entry("command_line_option_value"),
+    "src/game/calibrate_delay.asm": dos_entry("calibrate_delay"),
+    "src/game/delay_milliseconds.asm": dos_entry("delay_milliseconds"),
+    "src/game/delay_milliseconds_thunk.asm": dos_entry("delay_milliseconds_thunk"),
     "src/game/save_segment_registers.asm": dos_entry("save_segment_registers"),
     "src/game/is_terminal.asm": dos_entry("is_terminal"),
     "src/game/read_console_input.asm": dos_entry("read_console_input"),
@@ -5481,6 +5486,13 @@ INLINE_ASSEMBLY_FORMS[inline_form_key(_form)] = dict(_form, directives=[
 
 # Pin each literal DOS instruction sequence separately from register-only contracts.
 DOS_INLINE_DIRECTIVES = {
+    "calibrate_delay": [
+        '#pragma aux dos_second = "int 21h" parm [ah] value [dh] modify exact [eax ecx edx]',
+        '#pragma aux poll_second = "mov ah,2ch" "int 21h" value [dh] modify exact [eax ecx edx]',
+    ],
+    "delay_milliseconds": [
+        '#pragma aux poll_time = "int 21h" "cmp bl,dh" parm [bl] [ah] value [bl] modify exact [eax ecx edx]',
+    ],
     "save_segment_registers": [
         "#pragma aux read_cs = 0x8c 0xc8 value [ax] modify exact [eax]",
         "#pragma aux read_ds = 0x8c 0xd8 value [ax] modify exact [eax]",

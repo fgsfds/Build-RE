@@ -18,6 +18,45 @@ from verify import ENGINE_HELPER_LAYOUTS
 
 
 class DosServiceTests(unittest.TestCase):
+    def test_timer_callback_loop_and_animation_caller(self):
+        layout = SimpleNamespace(code_size=4096, code_pages=1, data_pages=1,
+                                 final_page_size=95, data_size=4096)
+        manifest = {"assemblies": [{"source": "src/game/callback_records.asm", "size": 96}]}
+        image = {"pieces": [{"assembly": 0, "size": 95, "offset": 4096, "start": 0}]}
+        for key in qc.DOS_ORDER:
+            update = key[0].startswith("patched")
+            call = 1000 + (214 if update else 201)
+            blob = bytearray(4096 + 95)
+            blob[4096+13] = 32
+            blob[4096+14:4096+18] = (100).to_bytes(4, "little")
+            blob[call:call+5] = b"\xe8" + (400 - call - 5).to_bytes(4, "little", signed=True)
+            blob[400:405] = b"\xe9" + (150 - 405).to_bytes(4, "little", signed=True)
+            blob[139:145] = b"\x89\x35" + (204).to_bytes(4, "little")
+            blob[158:165] = b"\x0f\xaf\x05" + (204).to_bytes(4, "little")
+            blob[625:630] = b"\xa1" + (208).to_bytes(4, "little")
+            pages = [[(141, 2, 204, 4), (161, 2, 204, 4), (626, 2, 208, 4)], [(14, 1, 100, 4)]]
+            positions = {"calibrate_delay": 100, "delay_milliseconds": 150,
+                         "delay_milliseconds_thunk": 400, "pitch_scale": 600,
+                         "play_fli_update" if update else "play_fli": 1000}
+
+            def place(image, manifest, source, size):
+                return positions[Path(source).stem]
+
+            def resolve():
+                return qc.delay_counter(blob, pages, 0, layout, image, manifest, key)
+
+            with patch.object(qc, "complete_placement", side_effect=place), \
+                    patch.object(qc, "runtime_stream_global_targets", return_value={"STREAM_LIST": (200, 4)}):
+                self.assertEqual(resolve(), 204)
+                for where in (4096+13, 4096+14, call+1, 400, 141, 161, 626):
+                    blob[where] ^= 1
+                    with self.assertRaises(ValueError):
+                        resolve()
+                    blob[where] ^= 1
+                pages[0][1] = (161, 2, 204, 2)
+                with self.assertRaises(ValueError):
+                    resolve()
+
     def test_open_forwards_mode_to_adjacent_shared_entry(self):
         source = "src/game/open_handle.asm"
         entry = build_c.REPLACEMENTS[source]

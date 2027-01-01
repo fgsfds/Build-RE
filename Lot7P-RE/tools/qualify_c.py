@@ -502,6 +502,9 @@ def require_voice_editions(row):
 DOS_ORDER = (("retail-1.00", "LAART000.DAT"), ("retail-1.00", "LTART000.DAT"),
              ("patched-1994-11-04", "LAART000.DAT"), ("patched-1994-11-04", "LTART000.DAT"))
 DOS_STARTS = {
+    "calibrate_delay": (0x2ee24, 0x27104, 0x2ecf4, 0x270e4),
+    "delay_milliseconds": (0x2ee56, 0x27136, 0x2ed26, 0x27116),
+    "delay_milliseconds_thunk": (0x26026, 0x1e2fe, 0x25eea, 0x1e2e2),
     "open_shared_handle": (0x258b9, 0x1db91, 0x25765, 0x1db5d),
     "set_handle_raw_mode": (0x25a9d, 0x1dd75, 0x25949, 0x1dd41),
     "read_handle": (0x25b03, 0x1dddb, 0x259af, 0x1dda7),
@@ -536,7 +539,8 @@ def require_dos_editions(row):
     for b in bindings:
         if isinstance(b, Abs32Binding) or getattr(b, "kind", None) == "abs32":
             sites.setdefault(b.define, []).append(b.offset)
-    fields = [dict(symbol=name, target=2, width=4 if name.startswith("GAME_") else 2, delta=None, sites=offsets)
+    fields = [dict(symbol=name, target=2, width=4 if name.startswith("GAME_") or name == "DELAY_ITERATIONS_PER_SECOND" else 2,
+                   delta=None, sites=offsets)
               for name, offsets in sites.items()]
     eds = row["editions"]
     if (len(eds) != 4 or {(e["version"], e["name"]) for e in eds} != set(DOS_ORDER)
@@ -642,6 +646,36 @@ def check_runtime_calls(bindings, image, manifest, data_at, layout, start, editi
         raise ValueError("Wrong DOS service call target")
 
 
+def delay_counter(blob, pages, data_at, layout, image, manifest, key):
+    """The timer word lies between the stream list head and the pitch table in BSS."""
+    from omf_leaf import FLI_UNITS, fli_source
+
+    def placed(source, size):
+        return complete_placement(image, manifest, source, size) - data_at
+
+    calibrate = placed("src/game/calibrate_delay.asm", 50)
+    delay = placed("src/game/delay_milliseconds.asm", 54)
+    thunk = placed("src/game/delay_milliseconds_thunk.asm", 5)
+    if delay != calibrate + 50:
+        raise ValueError("Separated delay routines")
+    startup_callback(blob, pages, layout, data_at, image, manifest, 2, 32, calibrate)
+    update = key[0] == "patched-1994-11-04"
+    player = placed(fli_source("play_fli", update), FLI_UNITS["play_fli"][update][0])
+    direct_transfer(blob, pages, data_at, player + (214 if update else 201), b"\xe8", thunk)
+    direct_transfer(blob, pages, data_at, thunk, b"\xe9", delay)
+
+    head, _ = runtime_stream_global_targets(blob, manifest, *key)["STREAM_LIST"]
+    slot = head + 4
+    if slot % 4 or slot + 4 + 12 * 25 * 4 > layout.data_size:
+        raise ValueError("Delay count and pitch table must fit in BSS")
+    require_no_intersecting_fixups(pages, layout.code_pages * 4096 + slot, 4)
+    pitch = placed("src/game/pitch_scale.asm", 167)
+    data_reference(blob, pages, data_at, pitch + 26, b"\xa1", slot + 4, 4)
+    data_reference(blob, pages, data_at, calibrate + 41, b"\x89\x35", slot, 4)
+    data_reference(blob, pages, data_at, delay + 11, b"\x0f\xaf\x05", slot, 4)
+    return slot
+
+
 def dos_service_targets(fragment, row, edition, start, version, name, defines, blob):
     from build_c import c_byte_kinds
     from omf_leaf import DOS_SERVICES
@@ -666,6 +700,8 @@ def dos_service_targets(fragment, row, edition, start, version, name, defines, b
            Abs32Fragment if isinstance(bindings[0], Abs32Binding) else Rel32Fragment)
     if type(fragment) is not cls or fragment.data != code or fragment.bindings != bindings:
         raise ValueError("Wrong DOS service object or external operands")
+    if stem in ("calibrate_delay", "delay_milliseconds", "delay_milliseconds_thunk"):
+        counter = delay_counter(blob, pages, data_at, layout, image, manifest, key)
     if cls is not Abs32Fragment:
         check_runtime_calls(bindings, image, manifest, data_at, layout, start, edition)
         if cls is Rel32Fragment:
@@ -689,7 +725,9 @@ def dos_service_targets(fragment, row, edition, start, version, name, defines, b
         return fixups, evidence
 
     symbol = bindings[0].define
-    if symbol == "HANDLE_FLAGS_POINTER":
+    if symbol == "DELAY_ITERATIONS_PER_SECOND":
+        slot, width = counter, 4
+    elif symbol == "HANDLE_FLAGS_POINTER":
         slot, width = runtime_handle_targets(blob, manifest, version, name)[symbol]
     else:
         member, size = {"CONSOLE_LOOKAHEAD": (2020, 4), "DOS_EXTENDER_KIND": (2034, 1)}[symbol]
@@ -703,7 +741,8 @@ def dos_service_targets(fragment, row, edition, start, version, name, defines, b
         if slot % size or slot > 0xffff:
             raise ValueError("Invalid DOS DATA record")
         require_no_intersecting_fixups(pages, layout.code_pages * 4096 + slot, size)
-    if edition["values"] != {symbol: slot} or edition["calls"] or width != 2:
+    if (edition["values"] != {symbol: slot} or edition["calls"]
+            or width != (4 if symbol == "DELAY_ITERATIONS_PER_SECOND" else 2)):
         raise ValueError("Wrong DOS state target")
     defines[symbol] = slot
     return ({b.offset: (2, slot, width) for b in bindings},
@@ -11928,7 +11967,7 @@ def fli_targets(fragment, row, edition, assembly, start, defines, blob):
                     raise ValueError("Incorrect FLI call target symbol")
                 target = placed(owner, target_entry["size"]) + target_entry.get("entry_offset", 0)
             else:
-                sizes = {"src/game/stack_probe.asm": 19, "src/game/delay_milliseconds_thunk.asm": 5}
+                sizes = {"src/game/stack_probe.asm": 19}
                 target = placed(owner, sizes[owner])
             opcode = b"\xe9" if label == "TERMINATE_WITH_ERROR" else b"\xe8"
             direct_transfer(blob, pages, data_at, start+site-1, opcode, target)

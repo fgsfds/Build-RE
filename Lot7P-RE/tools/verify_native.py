@@ -256,7 +256,8 @@ RT_DATA = {
     "_lot7p_mpu_port": 304, "_lot7p_mpu_delay": 308, "_lot7p_mpu_delay_option": 312,
     "_lot7p_random_state": 324,
 }
-RT_BSS = {"_lot7p_stream_list": 0, "_lot7p_game_argument_vector": 4, "_lot7p_game_argument_count": 8}
+RT_BSS = {"_lot7p_stream_list": 0, "_lot7p_game_argument_vector": 4,
+          "_lot7p_game_argument_count": 8, "_lot7p_delay_iterations": 12}
 RT_INITIAL = character_table() + bytes(3) + pack("<II", 0, 0x100) + bytes(36)
 RT_INITIAL += pack("<II12sI", 0x330, 500, b"MPUDELAY", 1)
 RT_BASE = len(HEAP_INITIAL) + gf1.GF_STORED
@@ -287,7 +288,7 @@ HEAP_STATE = {**HEAP_DATA, **{k: BSS_START + v for k, v in HEAP_BSS.items()}}
 GF_STATE = gf1.state_symbols(len(HEAP_INITIAL), BSS_START + 8)
 RT_ZERO = BSS_START + 8 + gf1.GF_ZERO
 RT_STATE = {**{k: RT_BASE + v for k, v in RT_DATA.items()}, **{k: RT_ZERO + v for k, v in RT_BSS.items()}}
-IO_ZERO = RT_ZERO + 12
+IO_ZERO = RT_ZERO + 16
 IO_STATE = {**{k: IO_BASE + v for k, v in IO_DATA.items()}, "_lot7p_dos_error_value": IO_ZERO}
 ENGINE_BASE = IO_ZERO + 4
 HEAP_UNITS = {
@@ -603,6 +604,7 @@ def check_interrupt_slots(code):
 # Complete direct calls or tail jumps to an already linked compiler module.
 # Bind by public and owner. The map address is independent of the original.
 RUNTIME_LINKS = {
+    "delay_milliseconds_thunk": ("delay", "lot7p_delay_milliseconds_", 1, 0xe9),
     "open_handle": ("sopen", "lot7p_open_shared_handle_", 22, 0xe8),
     "signed_integer_to_string": ("utoa", "lot7p_unsigned_integer_to_string_", 19, 0xe8),
     "signed_long_to_string": ("ultoa", "lot7p_unsigned_long_to_string_", 19, 0xe8),
@@ -690,6 +692,7 @@ RUNTIME_OWNERS = {
     "lot7p_allocate_memory_": "malloc", "lot7p_release_memory_": "free",
 }
 RUNTIME_STATE = {
+    "_lot7p_delay_iterations": ("calibrate_delay", RT_STATE["_lot7p_delay_iterations"]),
     "_lot7p_random_state": ("runtime_initialized_state", RT_STATE["_lot7p_random_state"]),
     "_lot7p_mpu_port": ("sound_driver_data", RT_STATE["_lot7p_mpu_port"]),
     "_lot7p_mpu_delay": ("sound_driver_data", RT_STATE["_lot7p_mpu_delay"]),
@@ -713,6 +716,7 @@ RUNTIME_STATE = {
     "_lot7p_dos_extender_kind": ("sound_driver_data", HEAP_STATE["_lot7p_dos_extender_kind"]),
 }
 RUNTIME_TYPES = {
+    "calibrate_delay": Abs32Fragment, "delay_milliseconds": Abs32Fragment,
     "mpu401": MpuFragment, "patch_file_seek": Rel32Fragment,
     "write_stream_character": Mixed32Fragment, "put_string": MathFragment,
     "format_emit_byte": Rel32Fragment, "random_state_address": Abs32Fragment,
@@ -963,7 +967,7 @@ def verify(directory, compiled):
     if symbols["gfstate"] != GF_STATE:
         raise ValueError("Incorrect GF1 data ownership or offset")
     rt_object = (directory / "RTSTATE.OBJ").read_bytes()
-    check_legacy_flat_records(rt_object, data_state_records("rtstate", RT_DATA, RT_BSS, RT_INITIAL, 12), ())
+    check_legacy_flat_records(rt_object, data_state_records("rtstate", RT_DATA, RT_BSS, RT_INITIAL, 16), ())
     if symbols["rtstate"] != RT_STATE:
         raise ValueError("Incorrect runtime data ownership or offset")
     io_object = (directory / "IOSTATE.OBJ").read_bytes()

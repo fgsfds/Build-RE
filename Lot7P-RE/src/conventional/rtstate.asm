@@ -46,4 +46,6 @@ public _lot7p_stream_list, _lot7p_game_argument_vector, _lot7p_game_argument_cou
 _lot7p_stream_list dd ?
 _lot7p_game_argument_vector dd ?
 _lot7p_game_argument_count dd ?
+public _lot7p_delay_iterations
+_lot7p_delay_iterations dd ?
 end

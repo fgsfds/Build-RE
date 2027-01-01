@@ -14,6 +14,25 @@ from test_c_note_field import module
 
 
 class NativeRuntime(unittest.TestCase):
+    def test_delay_reads_the_measured_word_and_the_thunk_tail_calls_it(self):
+        table = {"rtstate": native.RT_STATE.copy(), "delay": {"lot7p_delay_milliseconds_": 700}}
+        for stem, site in (("calibrate_delay", 41), ("delay_milliseconds", 11)):
+            code, fields, _ = omf_leaf.DOS_SERVICES[stem]
+            frag = omf_leaf.Abs32Fragment(code, fields)
+            self.assertEqual(native.runtime_operands(stem, frag, 300, table),
+                             (((site, "_lot7p_delay_iterations", 12624),), [(300 + site, 12624)]))
+            table["rtstate"]["_lot7p_delay_iterations"] -= 4
+            with self.assertRaises(ValueError):
+                native.runtime_operands(stem, frag, 300, table)
+            table["rtstate"]["_lot7p_delay_iterations"] += 4
+        name = "delay_milliseconds_thunk"
+        code, fields, _ = omf_leaf.DOS_SERVICES[name]
+        jump = omf_leaf.Rel32Fragment(code, fields)
+        self.assertEqual(native.runtime_transfer(name, jump, 100, table),
+                         ((1, "lot7p_delay_milliseconds_", 595),))
+        with self.assertRaises(ValueError):
+            native.runtime_transfer(name, replace(jump, data=b"\xe8" + bytes(4)), 100, table)
+
     def test_stored_runtime_and_zero_fill(self):
         self.assertEqual(sha256(native.RT_INITIAL[:257]).hexdigest(),
                          "b82b50ac02333075690f9a8b85e8b817da47b71ca2b8dfb427e253dc9dc18523")
@@ -27,8 +46,9 @@ class NativeRuntime(unittest.TestCase):
             "_lot7p_environment_vector": 2344, "_lot7p_environment_mask": 2348, "_lot7p_temp_seed_value": 2352,
             "_lot7p_mpu_port": 2356, "_lot7p_mpu_delay": 2360, "_lot7p_mpu_delay_option": 2364,
             "_lot7p_random_state": 2376,
-            "_lot7p_stream_list": 12612, "_lot7p_game_argument_vector": 12616, "_lot7p_game_argument_count": 12620})
-        records = native.data_state_records("rtstate", native.RT_DATA, native.RT_BSS, native.RT_INITIAL, 12)
+            "_lot7p_stream_list": 12612, "_lot7p_game_argument_vector": 12616, "_lot7p_game_argument_count": 12620,
+            "_lot7p_delay_iterations": 12624})
+        records = native.data_state_records("rtstate", native.RT_DATA, native.RT_BSS, native.RT_INITIAL, 16)
         omf_leaf.check_legacy_flat_records(module(records), records, ())
         for index in (3, 4, 6, 7, 9):
             kind, data = records[index]
