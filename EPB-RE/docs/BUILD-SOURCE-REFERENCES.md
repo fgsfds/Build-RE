@@ -583,6 +583,19 @@ release independently.
   bytes per image. The [assembly control](../src/game_menu_flow.asm)
   spells out the string instructions and identifies all 60 alignment
   bytes, reducing each measured instruction total by 24 bytes.
+- [netrecv.c](../src/game/netrecv.c), [nettick.c](../src/game/nettick.c),
+  [chat.c](../src/game/chat.c) and [checkfta.c](../src/game/checkfta.c)
+  adapt five functions from the same GPL-2.0-or-later `GAME.C`.
+  The enemy tile IDs follow its companion `NAMES.H` (SHA-256
+  `88d8056086026747535b140c82fbf32052c61f158fcf74a9bd184366840b5f13`).
+  Only the bosses retain recognition calls. Both releases accept version
+  117 names, copy the custom map name from byte 10 and use a logical
+  OR in the chat recipient test. The receive and keyboard calls keep
+  the register views of the game code via Watcom symbol aliases.
+  The existing Build byte copy, absolute value and sign helpers occupy
+  528 retained bytes. The assembly controls spell out the REP prefixes
+  and classify all timer and packet alignment, reducing the measured
+  instruction total by 23 bytes per release.
 - [sector.c](../src/game/sector.c) adapts 31 routines from the GPL
   release of Enhanced Duke's `SECTOR.C` (SHA-256
   `21deb87be73eb07ce55cf510483aca946e4eca7fc5642a54708c5dc080f71f39`).

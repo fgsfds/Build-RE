@@ -226,9 +226,11 @@ loc_029c:
     pop esi
     ret 4
 %endif
-%if PART = 0 || PART = 2
+%if PART = 0 || PART = 2 || PART = 5
     db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [eax]
     db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [edx]
+%endif
+%if PART = 0 || PART = 2 || PART = 6
     push ebx
     push ecx
     push edx
@@ -395,7 +397,7 @@ loc_04ee:
     mov si, word [nosplit esi*2 + CONNECTPOINT2]
 loc_0505:
     mov eax, ecx
-    db 0x05, 0x07, 0x00, 0x00, 0x00    ; add eax, 7
+    add eax, strict dword 7
     mov dword [esp], eax
     test si, si
     jge near loc_046c
@@ -431,18 +433,18 @@ loc_0560:
     je near loc_0706
     call LINK_ADDRESS_20
     mov esi, eax
-    db 0x66, 0x3d, 0x41, 0x00    ; cmp ax, 0x41
+    cmp ax, strict word 0x41
     je short loc_059c
-    db 0x66, 0x3d, 0x61, 0x00    ; cmp ax, 0x61
+    cmp ax, strict word 0x61
     je short loc_059c
-    db 0x66, 0x3d, 0x0d, 0x00    ; cmp ax, 0xd
+    cmp ax, strict word 0xd
     jne short loc_05ab
 loc_059c:
     mov eax, dword [LINK_ADDRESS_33]
     mov dword [LINK_ADDRESS_32], eax
     jmp near loc_061d
 loc_05ab:
-    db 0x66, 0x3d, 0x31, 0x00    ; cmp ax, 0x31
+    cmp ax, strict word 0x31
     jge short loc_05c1
     mov edx, dword [LINK_ADDRESS_33]
     movsx ebx, ax
@@ -457,7 +459,7 @@ loc_05c1:
 loc_05ce:
     mov edx, dword [LINK_ADDRESS_33]
     mov dword [LINK_ADDRESS_32], edx
-    db 0x66, 0x3d, 0x1b, 0x00    ; cmp ax, 0x1b
+    cmp ax, strict word 0x1b
     jne short loc_0615
     movsx edx, word [MYCONNECTINDEX]
     mov eax, edx
@@ -513,7 +515,7 @@ loc_0680:
 %else
     call STRGET
 %endif
-    db 0x66, 0x3d, 0x01, 0x00    ; cmp ax, 1
+    cmp ax, strict word 1
     jne short loc_06d0
     xor bh, bh
     mov byte [LINK_ADDRESS_22], bh

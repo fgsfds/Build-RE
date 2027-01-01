@@ -1,6 +1,10 @@
 ; Game tick processing and player-state synchronization.
 bits 32
 org START_ADDRESS
+%ifndef PART
+%define PART 0
+%endif
+%if PART = 0 || PART = 1
 
     push ebx
     push ecx
@@ -105,7 +109,7 @@ loc_00af:
     movsb
 loc_01a5:
     shr ecx, 1
-    db 0xf3
+    rep    ; Watcom places REP before the operand-size prefix.
     movsw
     jmp short loc_01d7
 loc_01ac:
@@ -1153,9 +1157,9 @@ loc_0f3a:
     movsx ecx, word [CONNECTHEAD]
     mov ebp, dword [LINK_ADDRESS_45]
     jmp near loc_0ad4
-    lea eax, [dword eax + 0]
-    lea edx, [byte edx + 0]
-    db 0x8b, 0xdb    ; mov ebx, ebx
+    db 0x8d, 0x80, 0, 0, 0, 0    ; alignment, lea eax, [dword eax + 0]
+    db 0x8d, 0x52, 0    ; alignment, lea edx, [byte edx + 0]
+    db 0x8b, 0xdb    ; alignment, mov ebx, ebx
     push ebx
     push ecx
     push edx
@@ -1196,7 +1200,7 @@ loc_0fdd:
 loc_0fde:
     mov eax, edi
     mov ebx, dword [CACNUM]
-    db 0x05, 0x06, 0x00, 0x00, 0x00    ; add eax, 6
+    add eax, strict dword 6
     movsx edx, si
     mov dword [esp], eax
     cmp edx, ebx
@@ -1240,5 +1244,8 @@ loc_1048:
     pop ecx
     pop ebx
     ret
-    lea eax, [dword eax + 0]
-    db 0x8b, 0xd2    ; mov edx, edx
+%endif
+%if PART = 0 || PART = 2
+    db 0x8d, 0x80, 0, 0, 0, 0    ; alignment, lea eax, [dword eax + 0]
+    db 0x8b, 0xd2    ; alignment, mov edx, edx
+%endif

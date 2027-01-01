@@ -112,7 +112,7 @@ For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu spawn render renderu gamedef tokens parser condefs condefsu conparse execute teammenu savegame tagnum tagnumu probe menutext menutxtu player playeru overlays overlayu precache premap premapu prelevel prelevu entry entryu gameloop gloopu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndplay sndpan pickup pickupu sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu spawn render renderu gamedef tokens parser condefs condefsu conparse execute teammenu savegame tagnum tagnumu probe menutext menutxtu player playeru overlays overlayu precache premap premapu prelevel prelevu entry entryu gameloop gloopu netrecv nettick chat checkfta sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndplay sndpan pickup pickupu sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_weapons.py --dependencies work/analysis-deps --build work/actprobe
@@ -140,6 +140,7 @@ python -B tools/check_prelevel.py --dependencies work/analysis-deps --build work
 python -B tools/check_newgame.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_entry.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_gameloop.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_netplay.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_sector.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_operate.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_hits.py --dependencies work/analysis-deps --build work/actprobe
@@ -479,6 +480,19 @@ each section, 645 ordered loader sites and the unsplit assembly.
 Of the 9,373 bytes in each object, 9,029 come from C, 287 from retained
 assembly and 57 from internal alignment. The final three alignment
 bytes follow the object.
+
+The [netplay check](../tools/check_netplay.py) runs 592 returning calls
+and two intercepted exits per release. It links the timer directly to
+game packet dispatch and round-trips all 256 input masks. Other cases
+cover master and peer timing, FIFO wrap, lag correction, map selection,
+version rejection, player readiness, cache locks, recipient selection
+and boss recognition. The fixtures use complete in-memory packets.
+Transport, keyboard, text and audio calls are intercepted.
+The [boundary test](../tools/tests/test_netplay.py) verifies 73 incoming
+calls including all 36 timer calls in the pinned Build engine object,
+54 outgoing calls, 612 ordered loader records and the prior assembly
+spans. The four object sections contain 9,285 C bytes, 528 retained
+assembly bytes and 11 bytes of internal alignment per release.
 
 The [sector check](../tools/check_sector.py) exercises 1,128 calls per
 release, including every low-byte operator tag with and without high

@@ -105,10 +105,12 @@ loc_014e:
     pop ebx
     ret
 %endif
-%if PART = 0 || PART = 2
+%if PART = 0 || PART = 2 || PART = 3
     db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [dword eax + 0]
     db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [dword edx + 0]
     db 0x90    ; alignment: nop
+%endif
+%if PART = 0 || PART = 2 || PART = 4
     push edx
     movsx edx, ax
     imul edx, edx, 0x2c
@@ -169,6 +171,8 @@ loc_021d:
 loc_0222:
     pop edx
     ret
+%endif
+%if PART = 0 || PART = 2 || PART = 5
     db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment: lea eax, [dword eax + 0]
     db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment: lea edx, [dword edx + 0]
 %endif

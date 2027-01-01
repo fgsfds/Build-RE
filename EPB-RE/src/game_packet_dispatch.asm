@@ -1,6 +1,10 @@
 ; Game packet dispatch and match-state updates.
 bits 32
 org START_ADDRESS
+%ifndef PART
+%define PART 0
+%endif
+%if PART = 0 || PART = 1
 
     push ebx
     push ecx
@@ -204,7 +208,7 @@ loc_0284:
     movsb
 loc_02b1:
     shr ecx, 1
-    db 0xf3
+    rep    ; Watcom places REP before the operand-size prefix.
     movsw
     jmp short loc_02e3
 loc_02b8:
@@ -420,7 +424,7 @@ loc_04f4:
     movsb
 loc_0540:
     shr ecx, 1
-    db 0xf3
+    rep    ; Watcom places REP before the operand-size prefix.
     movsw
     jmp short loc_0572
 loc_0547:
@@ -509,7 +513,7 @@ loc_05bc:
     movsb
 loc_0656:
     shr ecx, 1
-    db 0xf3
+    rep    ; Watcom places REP before the operand-size prefix.
     movsw
     jmp short loc_0688
 loc_065d:
@@ -713,7 +717,7 @@ loc_0888:
     movsb
 loc_08d1:
     shr ecx, 1
-    db 0xf3
+    rep    ; Watcom places REP before the operand-size prefix.
     movsw
     jmp short loc_0903
 loc_08d8:
@@ -957,7 +961,7 @@ loc_0b84:
     movsb
 loc_0c49:
     shr ecx, 1
-    db 0xf3
+    rep    ; Watcom places REP before the operand-size prefix.
     movsw
     jmp short loc_0c7b
 loc_0c50:
@@ -1073,7 +1077,7 @@ loc_0d58:
     movsb
 loc_0dca:
     shr ecx, 1
-    db 0xf3
+    rep    ; Watcom places REP before the operand-size prefix.
     movsw
     jmp short loc_0dfc
 loc_0dd1:
@@ -1259,7 +1263,7 @@ loc_0fb9:
     movsb
 loc_1002:
     shr ecx, 1
-    db 0xf3
+    rep    ; Watcom places REP before the operand-size prefix.
     movsw
     jmp short loc_1034
 loc_1009:
@@ -1338,5 +1342,8 @@ loc_10da:
     pop ecx
     pop ebx
     ret
-    lea eax, [dword eax + 0]
-    lea edx, [dword edx + 0]
+%endif
+%if PART = 0 || PART = 2
+    db 0x8d, 0x80, 0, 0, 0, 0    ; alignment, lea eax, [dword eax + 0]
+    db 0x8d, 0x92, 0, 0, 0, 0    ; alignment, lea edx, [dword edx + 0]
+%endif
