@@ -63,7 +63,6 @@ extern short nextspritesect[];
 extern void *memset(void *dst, int c, unsigned int n);
 extern int GetSpriteHeight(int nSprite);
 #ifndef RELEASE_SEPT
-extern void BuildSpark(int nSprite, int a2);
 extern void PlayFX2(int nSound, int nSprite);
 #endif
 extern short GetPlayerFromSprite(short nSprite);
@@ -231,15 +230,27 @@ short GrabSlide(void) {
     return SlideFree[SlideCount];
 }
 
-#ifdef RELEASE_SEPT
+extern SectorBob sBob[];
+extern short sBobID[];
+extern unsigned short SectFlag[];
 extern Trap sTrap[];
 extern short nTrapInterval[];
+extern int BuildBullet(int spr, int type, int x, int y, int z,
+                       int angle, int target, int damage);
+#ifdef RELEASE_SEPT
+extern int printf(const char *fmt, ...);
+#endif
 
 /* Preserve the EAX array index after GrabTimeSlot. */
 extern int trapIndex(int);
 #pragma aux trapIndex = "" parm nomemory [eax] value [eax] modify exact nomemory [];
 
+#ifdef RELEASE_SEPT
 int BuildTrap(short nSprite, short fire, short tag, short speed) {
+#else
+/* Retail keeps the incoming speed in its own stack slot. */
+int BuildTrap(short nSprite, short fire, short tag, volatile short speed) {
+#endif
     short trap, wallnum;
     sectortype *sect;
     int i;
@@ -282,17 +293,180 @@ int BuildTrap(short nSprite, short fire, short tag, short speed) {
     }
     return trap | 0x1f0000;
 }
+
+/* BuildBullet returns a packed value. Preserve the DOS field addresses
+ * even when its low word is -1. In that case they precede sprite[0]. */
+#define SHOT_ANGLE(i) (*(short *)((unsigned long)&sprite[0].ang + \
+                                 (unsigned long)(i) * sizeof(spritetype)))
+#define SHOT_CLIP(i) (*(unsigned char *)((unsigned long)&sprite[0].clipdist + \
+                                        (unsigned long)(i) * sizeof(spritetype)))
+
+void FuncTrap(int msg, int damage, short run) {
+    short index = RunData[run].nVal;
+    Trap *trap = &sTrap[index];
+    short spr = trap->sprite;
+    short type, shot;
+
+    switch (msg & 0x7f0000) {
+    case 0x20000:
+        if (trap->timer < 0) break;
+        trap->timer--;
+        if ((int)trap->timer > 10) break;
+        type = trap->type;
+        if (!trap->timer) {
+            trap->timer = nTrapInterval[index];
+            if ((int)type == 14) {
+                if ((int)trap->wall1 > -1) wall[trap->wall1].picnum = trap->pic1;
+                if ((int)trap->wall2 > -1) wall[trap->wall2].picnum = trap->pic2;
+            }
+        } else if ((int)trap->timer == 5) {
+            shot = BuildBullet(spr, type, 0, 0, 0, sprite[spr].ang, 0, 1);
+            if ((int)type == 15) {
+                SHOT_ANGLE(shot) = (SHOT_ANGLE(shot) - 512) & 0x7ff;
+                D3PlayFX(StaticSound[32], spr);
+            } else {
+                SHOT_CLIP(shot) = 50;
+                if ((int)trap->wall1 > -1) wall[trap->wall1].picnum = trap->pic1 + 1;
+                if ((int)trap->wall2 > -1) wall[trap->wall2].picnum = trap->pic2 + 1;
+                D3PlayFX(StaticSound[36], spr);
+            }
+        }
+        break;
+    case 0x10000:
+        if (channel[(short)(msg & 0x3fff)].value > 0) {
+            trap->timer = 12;
+        } else {
+            trap->timer = -1;
+        }
+        break;
+    case 0x30000:
+    case 0x80000:
+    case 0x90000:
+    case 0xa0000:
+        break;
+    default:
+#ifdef RELEASE_SEPT
+        printf("unknown msg %d for trap\n", msg & 0x7f0000);
+#else
+        DebugOut("unknown msg %d for trap\n", msg & 0x7f0000);
 #endif
+        break;
+    }
+}
+
+#undef SHOT_ANGLE
+#undef SHOT_CLIP
 
 void BuildArrow(short nSprite, short speed) {
-    BuildTrap(nSprite, 0, -1, speed);
+    BuildTrap(nSprite, 0, -1, (int)speed);
 }
 
 void BuildFireBall(short nSprite, short tag, short speed) {
-    BuildTrap(nSprite, 1, tag, speed);
+    BuildTrap(nSprite, 1, tag, (int)speed);
 }
 
 #ifndef RELEASE_SEPT
+extern short sintable[2048];
+extern int movesprite(short spr, int dx, int dy, int dz, int ceiling, int floor, int mask);
+
+/* The DOS build reads the source index from EDX for the Z copy and
+ * keeps the result in ESI across the two exits. */
+extern int sparkSource(int);
+#pragma aux sparkSource = "" parm nomemory [edx] value [edx] modify exact nomemory [];
+extern int sparkResult(int);
+#pragma aux sparkResult = "" parm nomemory [esi] value [esi] modify exact nomemory [];
+
+int BuildSpark(short source, short type) {
+    short spr, angle;
+    int index;
+    int result;
+
+    spr = insertsprite(sprite[source].sectnum, 0);
+    if (spr < 0) {
+        result = -1;
+        goto done;
+    }
+    if ((int)spr >= 4096) {
+        __assert(0, "spr<MAXSPRITES", "object.c", 2079);
+    }
+    sprite[spr].x = sprite[source].x;
+    sprite[spr].y = sprite[source].y;
+    sprite[spr].cstat = 0;
+    sprite[spr].shade = -127;
+    sprite[spr].pal = 1;
+    sprite[spr].xrepeat = 50;
+    sprite[spr].yrepeat = 50;
+    sprite[spr].xoffset = 0;
+    sprite[spr].yoffset = 0;
+    if ((int)type < 2) {
+        angle = sprite[source].ang + 256 - RandomSize(9);
+        if (type == 0) {
+            sprite[spr].xvel = sintable[(angle + 512) & 0x7ff] >> 6;
+            sprite[spr].yvel = sintable[angle & 0x7ff] >> 6;
+        } else {
+            index = angle & 0x7ff;
+            sprite[spr].xvel = sintable[(angle + 512) & 0x7ff] >> 5;
+            sprite[spr].yvel = sintable[index] >> 5;
+        }
+        sprite[spr].zvel = -(RandomSize(4) << 7);
+        sprite[spr].picnum = 985 + type;
+    } else {
+        nSmokeSparks++;
+        sprite[spr].picnum = 3605;
+        if ((int)type == 3) {
+            sprite[spr].xrepeat = sprite[spr].yrepeat = 120;
+        } else {
+            sprite[spr].xrepeat = sprite[spr].yrepeat = sprite[source].xrepeat + 15;
+        }
+    }
+    sprite[spr].z = sprite[sparkSource(source)].z;
+    sprite[spr].lotag = HeadRun() + 1;
+    sprite[spr].clipdist = 1;
+    sprite[spr].hitag = 0;
+    GrabTimeSlot(3);
+    sprite[spr].extra = -1;
+    sprite[spr].owner = AddRunRec(sprite[spr].lotag - 1, spr | 0x260000);
+    sprite[spr].hitag = AddRunRec(NewRun, spr | 0x260000);
+    result = spr;
+done:
+    return sparkResult(result);
+}
+
+void FuncSpark(int msg, int damage, short run) {
+    short spr = RunData[run].nVal;
+
+    if (spr < 0 || (int)spr >= 4096) {
+        __assert(0, "spr>=0 && spr<MAXSPRITES", "object.c", 2153);
+    }
+    switch (msg & 0x7f0000) {
+    case 0x20000:
+        sprite[spr].shade += 3;
+        sprite[spr].xrepeat -= 2;
+        if ((int)sprite[spr].xrepeat < 4 || (int)sprite[spr].shade > 100) goto remove;
+        sprite[spr].yrepeat -= 2;
+        if ((int)sprite[spr].picnum == 986 && (int)(unsigned char)(sprite[spr].xrepeat & 2)) {
+            BuildSpark(spr, 2);
+        }
+        /* Picture 3000 skips motion but does not count as smoke on removal. */
+        if ((int)sprite[spr].picnum >= 3000) break;
+        sprite[spr].zvel += 128;
+        if (!movesprite(spr, sprite[spr].xvel * 4096, sprite[spr].yvel * 4096,
+                        sprite[spr].zvel, 2560, -2560, 1)) break;
+        if (sprite[spr].zvel <= 0) break;
+    remove:
+        sprite[spr].xvel = sprite[spr].yvel = sprite[spr].zvel = 0;
+        if ((int)sprite[spr].picnum > 3000) nSmokeSparks--;
+        DoSubRunRec(sprite[spr].owner);
+        FreeRun(sprite[spr].lotag - 1);
+        SubRunRec(sprite[spr].hitag);
+        mydeletesprite(spr);
+        break;
+    case 0x10000:
+    case 0x30000:
+        break;
+    }
+}
+
 void ExplodeScreen(short nSprite) {
     int i;
     sprite[nSprite].z -= GetSpriteHeight(nSprite) / 2;
@@ -321,6 +495,21 @@ void BuildDrip(short nSprite) {
     drip->delay = RandomSize(8) + 90;
     drip->sprite = nSprite;
     sprite[nSprite].cstat = (short)0x8000;
+}
+
+/* Keep the running bob index in EDX through the phase store. */
+extern int bobIndex(int);
+#pragma aux bobIndex = "" parm nomemory [edx] value [edx] modify exact nomemory [];
+
+void AddSectorBob(short sect, short id, short ceiling) {
+    if ((int)nBobs >= 200) bail2dos("Too many bobs!\n");
+    sBob[nBobs].ceiling = ceiling;
+    if (ceiling) sBob[nBobs].z = sector[sect].ceilingz;
+    else sBob[nBobs].z = sector[sect].floorz;
+    sBob[nBobs].phase = (unsigned)id << 4;
+    sBobID[bobIndex(nBobs)] = id;
+    sBob[nBobs++].sector = sect;
+    SectFlag[sect] |= 0x1000;
 }
 
 short FindTrail(short id) {

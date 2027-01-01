@@ -42,8 +42,8 @@ the default for all three releases.
 | [Exhumed input and network](pkteu.lnk), excluding recording | 2,952 | 152 |
 | [September input and network](pktsept.lnk), excluding recording | 3,021 | 138 |
 | [September events](evsept.lnk) | 5,519 | 314 |
-| [Retail objects](objects.lnk) | 1,637 | 94 |
-| [September objects](objsept.lnk) | 2,023 | 119 |
+| [Retail objects](objects.lnk) | 3,744 | 224 |
+| [September objects](objsept.lnk) | 2,680 | 149 |
 | [PowerSlave descriptors and lines](files.lnk), US and September | 749 | 6 |
 | [Exhumed descriptors and lines](files_e.lnk) | 765 | 6 |
 | [PowerSlave streams](streams.lnk), US and September | 1,285 | 22 |
@@ -61,9 +61,9 @@ the default for all three releases.
 | [September CD audio](cdsept.lnk) | 3,884 | 185 |
 | [Retail map](automap.lnk) | 2,133 | 71 |
 | [September map](mapsept.lnk) | 2,172 | 71 |
-| **US retail** | **137,590** | **6,286** |
-| **Exhumed retail** | **138,617** | **6,310** |
-| **September release** | **137,833** | **6,280** |
+| **US retail** | **139,697** | **6,416** |
+| **Exhumed retail** | **140,724** | **6,440** |
+| **September release** | **138,490** | **6,310** |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -530,18 +530,19 @@ file. It calls no network or audio drivers.
 
 ### Objects and moving sectors
 
-The [checker](../../tools/check_objects_link.py) verifies all 21 public
-entries in each [object module](../../src/c/object.c), 18 retail calls
-or 21 September calls, and one tail jump to `D3PlayFX`. WLINK places all
-94 retail or 119 September code references. The [driver](objtest.c)
-supplies the world, sound and dispatch callbacks. Only September links
-the restored trap builder. Retail checks its callers through a callback.
+The [checker](../../tools/check_objects_link.py) verifies all 26 retail
+or 23 September entries in the [object module](../../src/c/object.c).
+WLINK resolves 43 calls and 224 code references in retail, 25 calls
+and 149 references in September, and one tail jump to `D3PlayFX` in
+both. The [driver](objtest.c) supplies the world, sound and dispatch
+callbacks.
 
 The tests cover clearance and crushing, stationary sprites, the wall
 picture limit and inclusive frame check, both object pools, trail reuse,
-channel allocation, movement speeds and drip delay. September exercises
-a two-wall fire trap, an arrow trap and the minimum trigger interval.
-Retail checks the screen explosion and all 30 spark requests.
+channel allocation, movement speeds and drip delay. Both profiles exercise
+a two-wall fire trap, an arrow trap, the minimum trigger interval and
+the last bob slot. Retail tests all 30 failed spark requests from a screen
+explosion, then checks launch velocity, smoke, collision and cleanup.
 
 ### Grenades
 
@@ -863,8 +864,8 @@ consume no precompiled code.
 | `bubsept.exe` | 12,163 | 1,277 | 1,776 | 9,110 |
 | `events.exe` | 17,116 | 5,665 | 5,216 | 6,235 |
 | `evsept.exe` | 16,963 | 5,519 | 5,211 | 6,233 |
-| `objects.exe` | 10,444 | 1,637 | 2,752 | 6,055 |
-| `objsept.exe` | 11,100 | 2,023 | 3,023 | 6,054 |
+| `objects.exe` | 15,372 | 3,744 | 5,582 | 6,046 |
+| `objsept.exe` | 16,096 | 2,680 | 4,320 | 9,096 |
 | `packets.exe` | 20,925 | 3,577 | 4,760 | 12,588 |
 | `pkteu.exe` | 21,037 | 3,589 | 4,867 | 12,581 |
 | `pktsept.exe` | 17,119 | 3,658 | 3,777 | 9,684 |
@@ -926,8 +927,8 @@ timestamps and record checksums can vary.
 | `bubsept.exe` | 28,274 | `4d9952a7d63f0cef72ce49500e95101ef56f0b74178ee476aa46b225363e6aa3` |
 | `events.exe` | 41,382 | `9775e4c606f52145f143ab9d2a464fffbc2af2438edeb52e9a194420e5d83710` |
 | `evsept.exe` | 41,410 | `71ed6645cc1d0ea1f6f0288375ac6396552ba0534af0e43bcffc73b1c95ad785` |
-| `objects.exe` | 29,306 | `966f0886d4a0673f9d50b38574d9fd2e6d6953b3bffec1a0bcc4de70135fec9b` |
-| `objsept.exe` | 30,054 | `d8af5e30ecd9ca9394474fa506fb91f1b3d432802ca8f6d8bfe54124be7b37a2` |
+| `objects.exe` | 38,130 | `20676f3c4e18a16ec0afc6d5a3ac636f92938426119228eaa620a4f5a4e211b0` |
+| `objsept.exe` | 35,694 | `4a444fb18a33ae0a85fc98bf4255852afefc328471aa4a3ad5f98108c53f6e4d` |
 | `packets.exe` | 45,188 | `e20a2d974358680c40ca5f7d2ad882647948ab480b72c7a63e7731d9972c3dc8` |
 | `pkteu.exe` | 45,268 | `245877790adeaa8da271c1ca451a066bd49fc486bde661b930227c1fbc07b74f` |
 | `pktsept.exe` | 39,602 | `315a560bee9df0a1d65345a1f7f1783158e54390b992fa392f32a525d8660643` |

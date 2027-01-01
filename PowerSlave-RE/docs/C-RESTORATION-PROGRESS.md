@@ -9,13 +9,13 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 166,077 | 173,020 | 164,912 |
-| ASM to reconstruct | 265,112 | 262,377 | 261,118 |
+| Restored C | 168,184 | 175,127 | 165,569 |
+| ASM to reconstruct | 263,005 | 260,270 | 260,461 |
 | ASM to keep | 15,694 | 15,740 | 15,694 |
-| WMAKE / WLINK | 137,590 | 138,617 | 137,833 |
+| WMAKE / WLINK | 139,697 | 140,724 | 138,490 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **62.380% remains in assembly**
+Across all 1,339,744 instruction bytes, **62.017% remains in assembly**
 including inline code. The retained assembly total includes 1,398 inline bytes in
 each PowerSlave release and 1,444 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
@@ -23,8 +23,8 @@ and consumes no precompiled code.
 
 WMAKE / WLINK measures the overlapping share verified by the [forty-nine
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 6,286 for US retail, 6,310 for Exhumed
-and 6,280 for September. [CD audio](#cd-audio), [packet handling](#input-and-packet-handling)
+The native relocation counts are 6,416 for US retail, 6,440 for Exhumed
+and 6,310 for September. [CD audio](#cd-audio), [packet handling](#input-and-packet-handling)
 and the [HUD](#inventory-and-status) each have a separate program for
 every release. The actor, bubble, calendar,
 creature, engine, event, file, flight, grenade, map, object, spawn, stream
@@ -32,7 +32,7 @@ and text programs each cover two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings)
 and the XMIDI driver in the [audio tests](#miles-audio-tracing).
-Of the 414,040 bytes across the releases, 399,789 also count toward C.
+Of the 418,911 bytes across the releases, 404,660 also count toward C.
 The 14,251 remaining bytes comprise 9,951 bytes of retained Build
 rasterizer assembly, 639 bytes of HMI interrupt helpers,
 2,868 inline engine bytes, 366 inline map bytes, 213 bytes of DOS file services,
@@ -79,9 +79,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 168,474 | 445,051 | 166,077 |
-| Exhumed EU retail | 175,463 | 449,309 | 173,020 |
-| September 24 modified | 167,290 | 439,915 | 164,912 |
+| PowerSlave US retail | 170,581 | 445,051 | 168,184 |
+| Exhumed EU retail | 177,570 | 449,309 | 175,127 |
+| September 24 modified | 167,947 | 439,915 | 165,569 |
 
 The verifier counts the union of the matched spans. The retail spans include
 982 bytes of tables or alignment. September includes 980. The [inline counts](#inline-assembly)
@@ -1455,9 +1455,9 @@ module has additional functions that still use assembly.
 
 | Verified object code | US | EU | September |
 | --- | ---: | ---: | ---: |
-| Public entries | 21 | 21 | 21 |
-| C instruction bytes | 1,637 | 1,637 | 2,023 |
-| LE records | 94 | 94 | 119 |
+| Public entries | 26 | 26 | 23 |
+| C instruction bytes | 3,744 | 3,744 | 2,680 |
+| LE records | 224 | 224 | 149 |
 
 The DOS [records](../src/c/object.h) use eight bytes per trail and
 16 per moving sector. Wall switches allocate backwards from 4,096 and
@@ -1466,10 +1466,19 @@ equal to the stored count. `CheckSectorSprites` returns a short. A gap
 exactly as high as the sprite causes no damage. `MoveSectorSprites`
 leaves sprites with status 200 in place.
 
-September initializes fewer counters and builds traps with two optional
-wall pictures and a minimum interval of five ticks. Retail has a separate
-screen explosion effect. Its trap builder still differs in register and
-stack allocation. Only September receives credit for `BuildTrap`.
+Both versions build traps with two optional wall pictures and a minimum
+interval of five ticks. Retail keeps the speed argument in a separate
+stack slot. `FuncTrap` arms on a positive channel, fires at five ticks
+and restores the pictures at zero. It uses the low word returned by
+`BuildBullet`. The DOS address calculation also preserves the historical
+failed-shot case. For sprite -1 the angle and clip distance land 20 and
+27 bytes before the sprite table, respectively.
+
+`AddSectorBob` stores the starting floor or ceiling height, derives an
+eight-bit phase from the ID and marks the sector. The two retail spark
+routines account for 944 bytes. They handle the two launch speeds,
+smoke, collisions and removal from both run lists. The register-only
+declarations in the object module emit no inline instructions.
 The [native tests](../experiments/conventional/README.md#objects-and-moving-sectors)
 exercise these paths against synthetic data.
 

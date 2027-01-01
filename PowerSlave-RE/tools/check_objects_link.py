@@ -27,7 +27,7 @@ def check(stage, *, september=False):
                                spans[release], restored_debug(release), partial=True,
                                tail_targets=("D3PlayFX_",))
         size, records, calls, total = result
-        expected = (2023, 119, 21) if september else (1637, 94, 18)
+        expected = (2680, 149, 25) if september else (3744, 224, 43)
         require((size, records, calls) == expected and records == total
                 and size == modules["object"][1]["_TEXT"][2], "Unexpected object coverage")
         print(f"{release} objects: {size} bytes, {calls} calls, one tail jump, "

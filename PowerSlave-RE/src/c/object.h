@@ -30,14 +30,20 @@ typedef struct {
 
 typedef char WallSwitchSize[sizeof(WallSwitch) == 22 ? 1 : -1];
 
-#ifdef RELEASE_SEPT
 typedef struct {
     short timer, sprite, type;
     short wall1, wall2, pic1, pic2, reserved;
 } Trap;
 
 typedef char TrapSize[sizeof(Trap) == 16 ? 1 : -1];
-#endif
+
+typedef struct {
+    short sector;
+    unsigned char phase, ceiling;
+    long z;
+} SectorBob;
+
+typedef char BobSize[sizeof(SectorBob) == 8 ? 1 : -1];
 
 #pragma pack()
 
@@ -56,11 +62,15 @@ int LongSeek(int *value, int target, int minStep, int maxStep);
 void InitSlide(void);
 short GrabSlide(void);
 int BuildTrap(short nSprite, short fire, short tag, short speed);
+void FuncTrap(int msg, int damage, short run);
 void BuildArrow(short nSprite, short speed);
 void BuildFireBall(short nSprite, short tag, short speed);
 #ifndef RELEASE_SEPT
+int BuildSpark(short source, short type);
+void FuncSpark(int msg, int damage, short run);
 void ExplodeScreen(short nSprite);
 #endif
+void AddSectorBob(short sect, short id, short ceiling);
 void BuildDrip(short nSprite);
 short FindTrail(short id);
 int SectIsMoving(short nSector);
