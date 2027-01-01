@@ -45,12 +45,12 @@ def cases():
                 yield points + (angle,), alias
 
 
-def exercise(entry, body, clip, line):
+def exercise(entry, body, clip, line, *, sine=SINE):
     cpu = Uc(UC_ARCH_X86, UC_MODE_32)
     cpu.mem_map(0x10000, 0x3f0000)
     cpu.mem_write(entry, body)
     cpu.mem_write(clip, line)
-    cpu.mem_write(SINE, pack('<2048h', *TABLE))
+    cpu.mem_write(sine, pack('<2048h', *TABLE))
     for args, alias in cases():
         x, y = rotated(*args)
         for reg, value in zip(ARGS, args):

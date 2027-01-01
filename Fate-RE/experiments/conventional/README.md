@@ -879,7 +879,7 @@ network and game modules use the same sprite lists, keyboard handlers
 and network lead rotation. Check all nine jumps to the shared six-byte
 sprite return, the IRQ1 handler address, and the calls that save and
 restore its interrupt vector. The [board host](brdhost.c) only provides
-temporary storage and six unresolved callbacks. The verifier compares
+temporary storage and four unresolved callbacks. The verifier compares
 all 1,076 initialized frame bytes, including the weapon animation table
 and the board 7 trigger list.
 
@@ -898,6 +898,18 @@ list providers. The verifier checks that actor initialization and
 restoration share the startup tile rows and that the health table
 begins immediately after all 501 rows.
 
+The [engine unit](rotpair.c) compiles the line collision test and point
+rotation together. WCC386 branches from the end of the rotation routine
+into the collision routine's nine-byte return. The [engine check](check_group_engine.py)
+verifies that branch and both sine table operands at their respective
+addresses in the demo and the trial. The DATA verifier checks all 696
+bytes of video messages.
+
+With `--exercise`, the [isolated tests](group_engine_cases.py) run 2,144
+rotations, 12 wall drags, 336 tile animation cases and one frame timer
+reset in each layout. Unicorn runs the original instructions with test
+data at the offsets encoded by each link. It never starts the game.
+
 ```powershell
 $options = @{ Target = 'startup'; Watcom = $watcom; Watcom100a = 'work/historical-kit'
               Tasm = $tasm; WithMenus = $true }
@@ -905,11 +917,11 @@ $control = .\experiments\conventional\build.ps1 @options
 $a = .\experiments\conventional\build.ps1 @options -Watcom95 work/wat95
 $b = .\experiments\conventional\build.ps1 @options -Watcom95 work/wat95
 python -m unittest discover -s experiments/conventional -p test_group.py
-python experiments/conventional/check_group.py $a $rekit --reference work/reference.exe --control $control --repeat $b
+python experiments/conventional/check_group.py $a $rekit --reference work/reference.exe --control $control --repeat $b --exercise
 ```
 
-The [verifier](check_group.py) compares 309 common objects and 38 CRT
-replacements across 350 selected modules. WCC386 9.5b supplies strcat and
+The [verifier](check_group.py) compares 314 common objects and 38 CRT
+replacements across 355 selected modules. WCC386 9.5b supplies strcat and
 strstr. Watcom 10.5 builds the remaining replacements, including the WASM
 interrupt dispatcher. The [eleven DOS and file members](rtextra.lst),
 [thirteen front-end members](rtfront.lst), [five network and cache
@@ -918,18 +930,18 @@ The checker pins the complete segread object before accounting for one
 extra zero-length BSS declaration. WLINK needs only the three GRAPH
 font members from vendor libraries when both compilers are available.
 
-All three links produce the same 387,095-byte image with 13,014 LE records
-at 13,008 sites. The 117 regions matched against the demo cover 162,959
-bytes and 12,182 bindings. The 1,664 external names retain the same 1,482
+All three links produce the same 387,791-byte image with 13,041 LE records
+at 13,033 sites. The 122 regions matched against the demo cover 163,867
+bytes and 12,210 bindings. The 1,668 external names retain the same 1,485
 groups of providers.
 
 The [transfer check](check_group_calls.py) pairs the demo and WLINK
-destinations of all 1,681 relative fields in these regions. For entries
+destinations of all 1,684 relative fields in these regions. For entries
 outside the matched regions it checks the demo bytes against the C and
-assembly inventories. It counts 1,558 calls to linked routines, including
-116 through aliases and 476 to fopen, fread and fwrite. Five tail jumps
+assembly inventories. It counts 1,567 calls to linked routines, including
+117 through aliases and 476 to fopen, fread and fwrite. Five tail jumps
 reach linked routines. Nine jumps use the shared sprite return. Another
-108 calls and one jump reach 35 temporary host entries. Four of these
+102 calls and one jump reach 32 temporary host entries. Four of these
 calls originally entered the shared sound return that pops eight bytes.
 
 The [DATA check](check_group_order.py) follows all 801 pointers to 409

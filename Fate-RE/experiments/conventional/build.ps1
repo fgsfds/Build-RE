@@ -318,6 +318,16 @@ function Get-BoardSources {
         'src/fate/initialize_board_actors.c' = 'actinit.c'
         'src/fate/init_object_sequences.c' = 'initseq.c'
         'src/engine/sprite_position.c' = 'sprpos.c'
+        'src/engine/clipinsideboxline.c' = 'clipline.c'
+        'src/engine/rotatepoint.c' = 'rotpoint.c'
+        'src/engine/dmul14.h' = 'dmul14.h'
+        'src/engine/dragpoint.c' = 'dragpt.c'
+        'src/engine/lastwall.c' = 'lastwall.c'
+        'src/engine/animateoffs.c' = 'animate.c'
+        'src/engine/frame_timing.c' = 'frmtime.c'
+        'src/engine/video_messages.c' = 'vidmsgs.c'
+        'src/engine/buildmsg.h' = 'buildmsg.h'
+        'experiments/conventional/rotpair.c' = 'rotpair.c'
         'experiments/conventional/brdhost.c' = 'brdhost.c'
     }
 }
@@ -2001,7 +2011,8 @@ if ($isolated) {
             }
             $members += $syncMembers
             $members += 'krand', 'clbox', 'inside', 'updsect', 'sprlists', 'gamekeys', 'spawnpos',
-                        'telepdst', 'telepspr', 'ripinit', 'ripflow', 'framedat', 'sprret', 'brdhost', 'boardact', 'acttext', 'actinit', 'initseq', 'sprpos'
+                        'telepdst', 'telepspr', 'ripinit', 'ripflow', 'framedat', 'sprret', 'brdhost', 'boardact', 'acttext', 'actinit', 'initseq', 'sprpos',
+                        'dragpt', 'rotpair', 'frmtime', 'animate', 'vidmsgs'
             $members += 'boardent', 'animstep', 'anim', 'loadslot', 'saveslot', 'crushers',
                         'flatsp', 'crushvw', 'svtext', 'crshdef', 'crshtext', 'slothost'
             $members += 'engheap', 'netstate', 'nethost', 'setup', 'video', 'itemsel', 'gamecfg', 'animdefs', 'arcdefs', 'joined',

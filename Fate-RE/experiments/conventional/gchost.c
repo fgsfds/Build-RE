@@ -102,8 +102,8 @@ void main_install_resource(void) {}
 #ifndef WITH_MENUS
 void main_load_selection(void) {}
 #endif
-void main_reset_timer(void) {}
 #ifndef WITH_MENUS
+void main_reset_timer(void) {}
 void main_run(void) {}
 void main_step_d(void) {}
 #endif

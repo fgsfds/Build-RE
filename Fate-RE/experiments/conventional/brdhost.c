@@ -13,7 +13,7 @@ volatile unsigned char key_fifo[64], scan_code, previous_scan_code;
 volatile unsigned char extended_scan_offset, keyboard_port_scratch;
 char door_close_sound[64], teleport_sound_name[32];
 CrusherSprite tsprite[4096];
-long spritesortcnt;
+long spritesortcnt, totalclocklock;
 volatile short frame_direction, animation_limit, requested_weapon;
 volatile short projectile_frame, projectile_type;
 
@@ -23,8 +23,6 @@ int ripple_count, ripple_frame, ripple_origin_x[32], ripple_origin_y[32];
 unsigned char ripple_wave[128], ripple_buffer[130][132];
 
 void fire_player_projectile(void) {}
-void dragpoint(void) {}
 void wsayfollow(void) {}
-void rotatepoint(void) {}
 void activate_sector(void) {}
 void pushmove(void) {}

@@ -16,5 +16,5 @@ group : group.rsp netbind.rsp syncall.rsp initord.rsp rtlink.rsp .SYMBOLIC
     wmake groupsv GROUPLINK=1 GRAPH100=1 CC105=$(CC105)
     wmake groupbrd GROUPLINK=1 GRAPH100=1 CC105=$(CC105)
     wmake boardact.obj acttext.obj SCRLINK=1
-    wmake actinit.obj initseq.obj sprpos.obj
+    wmake actinit.obj initseq.obj sprpos.obj dragpt.obj rotpair.obj frmtime.obj animate.obj vidmsgs.obj
     wlink @group.rsp $(LIBS)

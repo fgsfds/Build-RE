@@ -29,6 +29,7 @@ CALL_ALIASES = {
     'format_string_': 'sprintf_',
     'get_text_color_': '_gettextcolor_',
     'handle_board_sector_event_': 'trigger_crusher_on_entry_',
+    'main_reset_timer_': 'reset_frame_timing_',
     'melee_distance_': 'ksqrt_',
     'melee_random_': 'rand_',
     'melee_sound_': 'play_sound_',
@@ -217,11 +218,11 @@ def check_transfers(stage, sites, publics, demo_code, linked_code, sprite_exit):
     targets = {CALL_ALIASES.get(name, name) for name in names}
     mapped = code_map((stage / 'group.map').read_text(encoding='ascii'))
     symbols, hosts = pair_entries(targets, publics, mapped, inventory(), demo_code)
-    require(len(hosts) == 35 and len(targets - hosts) == 348, 'Changed combined target set')
+    require(len(hosts) == 32 and len(targets - hosts) == 352, 'Changed combined target set')
     count, aliases, tails = verify_calls(branches, symbols, demo_code, linked_code, hosts)
     require(aliases == CALL_ALIASES.keys() and tails == Counter(
         malloc_=1, free_=1, close_=1, report_timer_error_=1, report_game_error_=1, loadtile_=1),
         'Changed aliases or tail jumps')
-    require(count == Counter(direct_calls=1558, host_calls=108, direct_jumps=5, host_jumps=1,
-                             aliased_calls=116, error_calls=59), 'Incorrect combined transfer counts')
+    require(count == Counter(direct_calls=1567, host_calls=102, direct_jumps=5, host_jumps=1,
+                             aliased_calls=117, error_calls=59), 'Incorrect combined transfer counts')
     return count

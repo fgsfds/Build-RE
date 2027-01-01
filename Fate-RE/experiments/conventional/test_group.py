@@ -7,6 +7,7 @@ from check_group import actor_rows, check_board_edges, check_slot_bindings
 from check_group_calls import code_map, direct_branch, pair_entries, verify_calls
 from check_runtime_state import declarations
 from check_netlink import check_heap
+from check_group_engine import shared_return
 from check_group_order import page_order
 
 
@@ -97,6 +98,29 @@ class GroupTests(unittest.TestCase):
             verify_calls(sites, {'move_sprite_': (0x10010, 0x10021)}, old, new, set())
         with self.assertRaisesRegex(ValueError, 'direct call'):
             verify_calls(sites, symbols, old, old, set())
+
+    def test_point_rotation_uses_the_complete_collision_return(self):
+        tail = bytes.fromhex('83c40c5d5f5ec20c00')
+        clip, rotate = 0x10000, 0x10000 + 225
+        jump = clip + 216 - (rotate + 146)
+        code = bytes(216) + tail + bytes(141) + b'\xe9' + pack('<i', jump)
+        shared_return(code, clip, rotate)
+        with self.assertRaisesRegex(ValueError, 'collision return'):
+            shared_return(code[:223] + b'\x08' + code[224:], clip, rotate)
+        for delta in (-1, 3, 6):
+            with self.subTest(delta=delta), self.assertRaisesRegex(ValueError, 'direct call or jump'):
+                shared_return(code[:-4] + pack('<i', jump + delta), clip, rotate)
+
+    def test_startup_timer_alias_reaches_frame_reset(self):
+        old = b'\xe8' + pack('<i', 11)
+        new = b'\xe8' + pack('<i', 27)
+        field = dict(target={'external': 'main_reset_timer_'}, relative=True, object=1, offset=16)
+        sites = [(field, dict(field, offset=32), 0x10001, 0x10001)]
+        targets = {'reset_frame_timing_': (0x10010, 0x10020)}
+        self.assertEqual(verify_calls(sites, targets, old, new, set()),
+                         ({'direct_calls': 1, 'aliased_calls': 1}, {'main_reset_timer_'}, {}))
+        with self.assertRaisesRegex(ValueError, 'Wrong call'):
+            verify_calls(sites, {'reset_frame_timing_': (0x10010, 0x10021)}, old, new, set())
 
     def test_both_slot_directions_require_their_own_targets(self):
         original = {'fwrite_': (1, 80), 'fread_': (1, 40), '_save_mode': (2, 120), '_load_mode': (2, 88)}
