@@ -1,4 +1,4 @@
-"""Exercise the six verified Watcom menu and cinema routines without starting a game."""
+"""Exercise seven verified Watcom menu and cinema routines without starting a game."""
 import argparse
 import json
 from pathlib import Path
@@ -15,10 +15,11 @@ CODE = 0x400000
 STOP = CODE + 0xff000
 STACK = 0x800000
 ROUTINES = ("ResetZoom_", "DoCinemaText_", "CheckBeforeScene_",
-            "showmap_", "DoAfterCinemaScene_", "CheckForEscape_")
+            "showmap_", "DoAfterCinemaScene_", "CheckForEscape_", "DoFailedFinalScene_")
 CALLS = ("DoLastLevelCinema_", "GoToTheCinema_", "FadeOut_", "EraseScreen_", "GrabPalette_",
          "BlackOut_", "DrawTheMap_", "KB_KeyWaiting_", "KB_Getch_", "PlayLocalSound_",
-         "ReadyCinemaText_", "overwritesprite_", "AdvanceCinemaText_", "WaitVBL_", "nextpage_")
+         "ReadyCinemaText_", "overwritesprite_", "AdvanceCinemaText_", "WaitVBL_", "nextpage_",
+         "setview_", "CDplaying_", "fadecdaudio_", "FadeToWhite_")
 
 
 def check(actual, expected):
@@ -34,7 +35,8 @@ def exercise(obj, unit, release, spans):
     names = {name.decode(): address + (CODE if section == 1 else 0)
              for address, section, _, _, name in debug.globals if section in (1, 3)}
     entries = {names[name] for name in ROUTINES}
-    stubs = {names[name]: name for name in CALLS}
+    track, = (n for n in names if n.lower() == "playcdtrack_")
+    stubs = {names[name]: name for name in (*CALLS, track)}
 
     cpu = Uc(UC_ARCH_X86, UC_MODE_32)
     cpu.mem_map(CODE, 0x100000, UC_PROT_READ | UC_PROT_EXEC)
@@ -50,7 +52,7 @@ def exercise(obj, unit, release, spans):
 
     # Direct operands are still relative to the data object, mapped at zero.
     data = ("_nBeforeScene", "_nAfterScene", "_nCinemaSeen", "_overscanindex",
-            "_zoomsize", "_StaticSound", "_cinematile")
+            "_zoomsize", "_StaticSound", "_cinematile", "_nScreenWidth", "_nScreenHeight")
     for page in {names[n] & ~4095 for n in data} | {(names["_StaticSound"] + 62) & ~4095}:
         cpu.mem_map(page, 4096)
     for group, name in enumerate(("_nBeforeScene", "_nAfterScene")):
@@ -75,7 +77,11 @@ def exercise(obj, unit, release, spans):
             machine.reg_write(EAX, waiting)
         if name == "KB_Getch_":
             machine.reg_write(EAX, 0xfeed0000 | key)
-        if name == "PlayLocalSound_":
+        if name == "CDplaying_":
+            machine.reg_write(EAX, playing)
+        if name == "setview_":
+            event += tuple(machine.reg_read(reg) for reg in (EAX, EDX, EBX, ECX))
+        if name in ("PlayLocalSound_", track):
             event += (machine.reg_read(EAX), machine.reg_read(EDX))
         if name == "overwritesprite_":
             event += tuple(machine.reg_read(reg) for reg in (EAX, EDX, EBX, ECX))
@@ -135,6 +141,15 @@ def exercise(obj, unit, release, spans):
         scene = {10: 5, 15: 7, 20: 6}.get(level)
         check(log, [("GoToTheCinema_", scene)] if scene else [])
 
+    for playing in (0, 1):
+        cpu.mem_write(names["_nScreenWidth"], pack("<h", 320))
+        cpu.mem_write(names["_nScreenHeight"], pack("<h", 200))
+        invoke("DoFailedFinalScene_")
+        expected = [("setview_", 0, 0, 319, 199), ("CDplaying_",)]
+        if playing:
+            expected.append(("fadecdaudio_",))
+        check(log, expected + [(track, 9, 1), ("FadeToWhite_",), ("GoToTheCinema_", 4)])
+
     for waiting in (0, 1):
         for key in range(256):
             check(invoke("CheckForEscape_"), int(waiting and key == 27))
@@ -143,12 +158,13 @@ def exercise(obj, unit, release, spans):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("object", type=Path, help="PAUL.OBJ from a fresh C build")
+    parser.add_argument("build", type=Path, help="directory containing the three PAUL objects")
     args = parser.parse_args()
-    obj = args.object.read_bytes()
     unit = next(u for u in cr.load_manifest()["units"] if u["name"] == "paul")
     spans = json.loads((cr.INPUTS / "source-spans.json").read_bytes())
     for release in cr.RELEASE_DEFINES:
+        stem, = (s for r, s, _ in cr.compile_targets_for_unit(unit) if r == release)
+        obj = (args.build / (stem.upper() + ".OBJ")).read_bytes()
         exercise(obj, unit, release, spans[release])
-        print(release, "zoom reset, three text loops, 40 map paths, 20 after-scenes",
-              "and 512 keyboard cases passed")
+        print(release, "zoom reset, three text loops, 40 map paths, 20 after-scenes,",
+              "two final-scene paths and 512 keyboard cases passed")

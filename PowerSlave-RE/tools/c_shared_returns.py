@@ -4,7 +4,7 @@ A partial translation unit can reuse exactly the same return instructions
 with a different near-jump distance. Assemble the original, unchanged GAS
 procedures in both orders. Never modify the compiler output or the LE image.
 """
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 import re
 from struct import unpack_from
@@ -91,7 +91,7 @@ def boundaries(publics, size):
     return dict(zip(names, zip(starts, starts[1:] + [size], strict=True), strict=True))
 
 
-def prove_transfer(transfer, original, ordered, raw, occupied):
+def prove_transfer(transfer, original, ordered, raw, occupied, fixed_calls=()):
     caller, marker, mnemonic, owner, target = transfer
     opcode = OPCODE[mnemonic]
     width = len(opcode) + 4
@@ -111,9 +111,23 @@ def prove_transfer(transfer, original, ordered, raw, occupied):
     if location(ordered) != expected:
         raise ValueError("Shared return changed owner offset or cleanup")
     within, _, suffix = expected
-    check_return(suffix)
     data, symbols, _ = ordered
     site, tail = symbols[marker], symbols[target]
+    # A jump to an unchanged CALL and register pops keeps its ordinary
+    # byte comparison. No different instruction is accepted for this case.
+    if (tail + 1 in fixed_calls and suffix[:1] == b"\xe8"
+            and mnemonic == "jmp" and original[1][marker] == site
+            and original[1][target] == tail):
+        check_return(suffix[5:])
+        if (not occupied.isdisjoint(range(site, site + width))
+                or raw[site:site + width] != original[0][site:site + width]
+                or raw[tail:tail + 1] != suffix[:1]
+                or raw[tail + 5:tail + len(suffix)] != suffix[5:]
+                or tail in occupied
+                or not occupied.isdisjoint(range(tail + 5, tail + len(suffix)))):
+            raise ValueError("Changed fixed tail call or jump")
+        return None
+    check_return(suffix)
     for start, size in ((site, width), (tail, len(suffix))):
         if (not occupied.isdisjoint(range(start, start + size))
                 or raw[start:start + size] != data[start:start + size]):
@@ -156,13 +170,27 @@ def dispatch_preambles(bodies, ref_limits, got_limits):
 def verify(source, bindings, reference, ref_pubs, raw, got_pubs, fixups, selected, expected, *,
            dispatch_end=None):
     """Return only instructions proved in the exact assembly and compiler layouts."""
-    ref_limits = boundaries(ref_pubs, len(reference))
+    # PAUL begins with the typed DrawTheMap data in both assembly orders.
+    # The C object contains procedures only. Never count the data as code.
+    lead = b""
+    if ref_pubs and ref_pubs[0][0]:
+        from map_menu_data import packed_records
+        lead = packed_records()
+        if ref_pubs[0][0] != len(lead) or not reference.startswith(lead):
+            raise ValueError("Unverified data before first assembly procedure")
+    size = len(lead)
+    ref_limits = boundaries([(a - size, n) for a, n in ref_pubs], len(reference) - size)
     got_limits = boundaries(got_pubs, len(raw))
     if (set(selected) != got_limits.keys() or len(selected) != len(got_limits)
             or not got_limits.keys() <= ref_limits.keys()):
         raise ValueError("Shared returns require all compiler entries")
     head, bodies, end, transfers = split_procedures(
         source.read_text(encoding="ascii"), ref_limits, got_limits)
+    if lead and not head.endswith('    .include "map_menu.generated.inc"\n'):
+        raise ValueError("Missing typed DrawTheMap table")
+    # PE/COFF GAS suppresses symbols starting with L as private labels.
+    # Keep the public boundaries visible to nm in both verification builds.
+    head += "".join(f".globl {name}\n" for name in ref_limits if name.startswith("L"))
     if type(expected) is not int or expected <= 0 or len(transfers) != expected:
         raise ValueError("Unexpected number of shared returns")
     prefixes, markers = {}, {}
@@ -174,6 +202,11 @@ def verify(source, bindings, reference, ref_pubs, raw, got_pubs, fixups, selecte
         def assemble(names, limits):
             text = head + "".join(prefixes.get(n, "") + bodies[n] for n in names) + end
             data, symbols = assemble_order(Path(scratch), tools, bindings, text)
+            if lead:
+                if not data.startswith(lead):
+                    raise ValueError("Changed DrawTheMap data while reordering procedures")
+                data = data[size:]
+                symbols = {name: off - size for name, off in symbols.items()}
             for name, (start, stop) in limits.items():
                 lo, hi = ref_limits[name]
                 if name in markers:
@@ -187,18 +220,32 @@ def verify(source, bindings, reference, ref_pubs, raw, got_pubs, fixups, selecte
             return data, symbols, limits
 
         original = assemble(ref_limits, ref_limits)
-        if original[0] != reference:
+        if original[0] != reference[size:]:
             raise ValueError("Marked assembly changed the original image")
         alternate = assemble(ordered, got_limits)
-    occupied = {p for f in fixups for p in range(f.offset, f.offset + f.width)}
+    uses = Counter(p for f in fixups for p in range(f.offset, f.offset + f.width))
+    occupied = set(uses)
     if any(x != y and i not in occupied for i, (x, y) in
            enumerate(zip(raw, alternate[0][:len(raw)], strict=True))):
         raise ValueError("Compiler order differs from assembly outside OMF fixups")
+    # The unchanged InitEnergyTile jump ends at ClearCinemaSeen's
+    # external memset. Only one relative OMF fixup can own its operand.
+    # The normal link pass must still resolve that call and compare it.
+    fixed_calls = {
+        f.offset for f in fixups
+        if lead and f.relative and f.location == 9 and f.width == 4
+        and f.target[0] == 2 and f.displacement == 0
+        and raw[f.offset:f.offset + 4] == bytes(4)
+        and all(uses[i] == 1 for i in range(f.offset, f.offset + 4))
+    }
     result = defaultdict(list)
     for transfer in transfers:
-        result[transfer[0]].append(prove_transfer(transfer, original, alternate, raw, occupied))
+        proof = prove_transfer(transfer, original, alternate, raw, occupied, fixed_calls)
+        if proof is not None:
+            result[transfer[0]].append(proof)
     for name, marker in markers.items():
-        if dispatch_end(*ref_limits[name], result.get(name, ())) != original[1][marker]:
+        start, end = ref_limits[name]
+        if dispatch_end(start + size, end + size, result.get(name, ())) != original[1][marker] + size:
             raise ValueError(f"Unproved dispatch boundary for {name}")
     return result
 

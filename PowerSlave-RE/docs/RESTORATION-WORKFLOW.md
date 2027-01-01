@@ -320,7 +320,7 @@ and substitute external calls. They never start the game.
 
 ```powershell
 python -B tools/check_player_actions.py $fresh
-python -B tools/check_cinema.py "$fresh/PAUL.OBJ"
+python -B tools/check_cinema.py $fresh
 ```
 
 The C verifier, source verifier, independent build and largest data tests

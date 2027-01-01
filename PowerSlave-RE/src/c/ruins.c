@@ -2,6 +2,16 @@
 #include "build95.h"
 #include "sound.h"
 #include "sequence.h"
+#include "player.h"
+
+extern void MySetView(int x1, int y1, int x2, int y2);
+extern void MySetPalette(unsigned char *pal);
+extern void RestorePalette(void);
+extern void drawline256(long x1, long y1, long x2, long y2, int color);
+extern int Query(int lines, int choices, ...);
+extern void DoFailedFinalScene(void);
+extern short PlayFX2(int sound, int spr);
+extern short headspritestat[], nextspritestat[];
 
 extern int _toupper(int c);
 
@@ -17,9 +27,28 @@ typedef struct {
 } RaStruct;
 
 extern int moveframes;
-extern int totalclock;
+extern volatile unsigned int totalclock;
 extern short bInMove;
-extern void *debugfp;
+
+/* The timer's private tick count follows the debug file pointer.
+ * September labels this pair from the preceding player count. */
+#ifdef RELEASE_SEPT
+extern struct {
+    short players;
+    void *file;
+    short ticks;
+} nCfgNetPlayers;
+#define frameTicks nCfgNetPlayers.ticks
+#define FRAME_LIMIT 8
+#else
+extern struct {
+    void *file;
+    short ticks;
+} debugfp;
+#define frameTicks debugfp.ticks
+#define FRAME_LIMIT 4
+#endif
+
 extern short fps;
 extern short lastfps;
 extern short nCDTrackLength;
@@ -32,7 +61,6 @@ extern long visibility;
 extern int deletesprite(short spr);
 extern RaStruct Ra[];
 extern int nLocalPlayer;
-extern char sPlayerInput[];
 extern short nScreenWidth;
 extern short nScreenHeight;
 extern short nViewLeft;
@@ -60,7 +88,8 @@ extern void nextpage(void);
 extern void PlayerInterruptKeys(void);
 extern void setview(long x1, long y1, long x2, long y2);
 extern void BlackOut(void);
-extern void overwritesprite(long x, long y, short tilenum, signed char shade, unsigned char stat, unsigned char dapalnum);
+extern void overwritesprite(long x, long y, short tilenum, signed char shade,
+                            signed char stat, unsigned char dapalnum);
 extern void FadeIn(void);
 extern void PlayGameOverSound(void);
 extern void ClearAllKeys(void);
@@ -86,24 +115,16 @@ extern void DrawView(void);
 extern void DoAfterCinemaScene(int nLevel);
 extern void DoCredits(void);
 
+#ifndef RELEASE_SEPT
 void DebugOut(const char *fmt, ...) {
 }
+#endif
 
 int GetStringWidth(const char *s) {
     return strlen(s) << 3;
 }
 
-void WritePlaybackInputs(void) {
-    fwrite(&moveframes, 1, 4, vcrfp);
-    fwrite(sPlayerInput + nLocalPlayer * 32, 1, 32, vcrfp);
-}
-
-void SetHiRes(void) {
-    nScreenWidth = 640;
-    nScreenHeight = 400;
-    bHiRes = 1;
-}
-
+#ifndef RELEASE_SEPT
 void LockEnergyTiles(void) {
     loadtilelockmode = 1;
     loadtile(3603);
@@ -111,11 +132,16 @@ void LockEnergyTiles(void) {
     loadtile(3605);
     loadtilelockmode = 0;
 }
+#endif
 
 void mychangespritesect(short spr, short sect) {
+#ifndef RELEASE_SEPT
     DoKenTest();
+#endif
     changespritesect(spr, sect);
+#ifndef RELEASE_SEPT
     DoKenTest();
+#endif
 }
 
 void EraseScreen(short color) {
@@ -131,32 +157,16 @@ void EraseScreen(short color) {
 
 void timerhandler(void) {
     totalclock++;
-    if ((totalclock & 3) == 0 && bInMove == 0 && moveframes < 4) {
+    if (!(totalclock & 3) && !bInMove && moveframes < FRAME_LIMIT)
         moveframes++;
-    }
     PlayerInterruptKeys();
-    (*((short *)&debugfp + 2))++;
-    if (*((short *)&debugfp + 2) == 120) {
-        *((short *)&debugfp + 2) = 0;
+    if ((int)++frameTicks == 120) {
+        frameTicks = 0;
         lastfps = fps;
         fps = 0;
-        if (nCDTrackLength > 0) {
+        if (nCDTrackLength > 0)
             nCDTrackLength--;
-        }
     }
-}
-
-int ReadPlaybackInputs(void) {
-    if (!fread(&moveframes, 1, 4, vcrfp)) {
-        fclose(vcrfp);
-        vcrfp = 0;
-        bPlayback = 0;
-        return 0;
-    }
-    fread(sPlayerInput + nLocalPlayer * 32, 1, 32, vcrfp);
-    besttarget = *(short *)(sPlayerInput + nLocalPlayer * 32 + 12);
-    Ra[nLocalPlayer].field_8 = besttarget;
-    return 1;
 }
 
 void DoEndTitle(void) {
@@ -198,54 +208,101 @@ void DoGameOverScene(void) {
     }
 }
 
-void CopyTileToBitmap(short nTile, short nDstTile, int x, int y) {
+void DoHelp(void) {
+    short page;
+    setview(0, 0, nScreenWidth - 1, nScreenHeight - 1);
+    BlackOut();
+    LoadCinemaPalette(8);
+    MySetPalette(cinemapal);
+    page = 0;
+    while ((int)page < 2) {
+        short pic = GetSeqPicnum(0x3b, 0, page + 1);
+        overwritesprite(0, 0, pic, 0, 2, 0);
+        nextpage();
+        ClearAllKeys();
+        WaitAnyKey(20);
+        page++;
+    }
+    EraseScreen(overscanindex);
+    BlackOut();
+    RestorePalette();
+    MySetView(nViewLeft, nViewTop, nViewRight, nViewBottom);
+}
+
+void MyLine(short x1, short y1, short x2, short y2, short color) {
+    if (bHiRes) {
+        x1 *= 2;
+        y1 *= 2;
+        x2 *= 2;
+        y2 *= 2;
+        drawline256(x1 * 4096, y1 * 4096, x2 * 4096, y2 * 4096, color);
+        y1++;
+        y2++;
+    }
+    drawline256(x1 * 4096, y1 * 4096, x2 * 4096, y2 * 4096, color);
+}
+
+/* The inner copy matches, but the destination setup remains unverified. */
+void CopyTileToBitmap(int nTile, int nDstTile, int x, int y) {
     unsigned char *dst;
     unsigned char *src;
+    unsigned long column;
     short nStride;
     short nH;
-    int i;
-    int j;
+    int i, j;
 
-    loadtile(nTile);
+    x = (int)((unsigned)x * tilesizy[nDstTile]);
+    dst = (unsigned char *)waloff[nDstTile];
+    loadtile((short)nTile);
+    dst += x;
+    dst += y;
     nStride = tilesizy[nDstTile];
-    dst = (unsigned char *)waloff[nDstTile] + x * nStride + y;
+    column = (unsigned long)dst;
     src = (unsigned char *)waloff[nTile];
     nH = tilesizy[nTile];
     for (i = 0; i < tilesizx[nTile]; i++) {
-        dst += nStride;
+        column += nStride;
         for (j = 0; j < nH; j++) {
-            unsigned char c = *src;
-            if (c != 0xff) {
-                *dst = c;
-            }
+            if ((int)*src != 255)
+                *dst = *src;
             dst++;
             src++;
         }
+        dst = (unsigned char *)column;
     }
 }
 
-int CopyCharToBitmap(int ch, short nDstTile, int x, int y) {
-    int pic;
-    if (ch == ' ') {
+int CopyCharToBitmap(int ch, int nDstTile, int x, int y) {
+#ifndef RELEASE_SEPT
+    if (ch == ' ')
         return 4;
-    }
-    pic = GetSeqPicnum(0x45, 0, (short)(_toupper(ch) - ' ')) + 0x66;
-    CopyTileToBitmap((short)pic, nDstTile, x, y);
-    return tilesizx[pic] + 1;
+#endif
+    ch = GetSeqPicnum(0x45, 0, (short)(_toupper(ch) - ' '));
+#ifndef RELEASE_SEPT
+    ch += 0x66;
+#endif
+    CopyTileToBitmap(ch, nDstTile, x, y);
+    return tilesizx[ch] + 1;
 }
 
-int myprintext(short x, short y, const char *s, signed char shade) {
-    if (y >= -15 && y < 200) {
-        while (*s != 0) {
-            int pic = GetSeqPicnum(0x45, 0, (short)(*s - ' '));
-            overwritesprite(x, y, (short)pic, shade, 2, 0);
+short myprintext(short x, short y, const char *s, short shade) {
+    short flags, c, pic;
+    const char *p;
+
+    if ((int)y >= -15 && (int)y < 200) {
+        flags = 2;
+        p = s;
+        while ((c = (signed char)*p) != 0) {
+            pic = GetSeqPicnum(0x45, 0, c - ' ');
+            overwritesprite(x, y, pic, shade, (signed char)flags, 0);
             x += tilesizx[pic] + 1;
-            s++;
+            p++;
         }
     }
     return x;
 }
 
+/* DoClockBeep shares the final register pops with FinishLevel. */
 void FinishLevel(void) {
     if (levelnum > nBestLevel) {
         nBestLevel = levelnum - 1;
@@ -254,10 +311,18 @@ void FinishLevel(void) {
     StopAllSounds();
     bCamera = 0;
     bMapMode = 0;
-    if ((int)levelnum != 20) {
+#ifndef RELEASE_SEPT
+    if ((int)levelnum != 20)
+#endif
+    {
         EraseScreen(4);
         SetLocalChan(1);
-        PlayLocalSound(StaticSound[59], 0);
+#ifdef RELEASE_SEPT
+        if ((int)levelnum == 20) {
+            DoFailedFinalScene();
+        } else
+#endif
+            PlayLocalSound(StaticSound[59], 0);
         SetLocalChan(0);
         nextpage();
         WaitTicks(12);
@@ -271,13 +336,60 @@ void FinishLevel(void) {
     EraseScreen(overscanindex);
     if (levelnum == 0) {
         nPlayerLives[0] = 0;
+#ifndef RELEASE_SEPT
         levelnew = 100;
+#endif
         return;
     }
     DoAfterCinemaScene(levelnum);
     if ((int)levelnum == 20) {
         DoCredits();
+#ifdef RELEASE_SEPT
+        levelnew = 100;
+#else
         nPlayerLives[0] = 0;
+#endif
+    }
+}
+
+void WritePlaybackInputs(void) {
+    fwrite(&moveframes, 1, 4, vcrfp);
+    fwrite(&sPlayerInput[nLocalPlayer], 1, 32, vcrfp);
+}
+
+int ReadPlaybackInputs(void) {
+    if (!fread(&moveframes, 1, 4, vcrfp)) {
+        fclose(vcrfp);
+        vcrfp = 0;
+        bPlayback = 0;
+        return 0;
+    }
+    fread(&sPlayerInput[nLocalPlayer], 1, 32, vcrfp);
+    Ra[nLocalPlayer].field_8 = sPlayerInput[nLocalPlayer].nTarget;
+    besttarget = sPlayerInput[nLocalPlayer].nTarget;
+    return 1;
+}
+
+void SetHiRes(void) {
+    nScreenWidth = 640;
+    nScreenHeight = 400;
+    bHiRes = 1;
+}
+
+void DoClockBeep(void) {
+    int spr;
+#ifdef RELEASE_SEPT
+    spr = headspritestat[405];
+#else
+    spr = headspritestat[407];
+#endif
+    while (spr != -1) {
+#ifdef RELEASE_SEPT
+        PlayFX2((short)StaticSound[74], spr);
+#else
+        PlayFX2(StaticSound[74], (short)spr);
+#endif
+        spr = nextspritestat[spr];
     }
 }
 
@@ -287,10 +399,11 @@ void ResetPassword(void) {
     nCodeIndex = 0;
 }
 
-/* Only retail exposes this brightness control. */
+#ifndef RELEASE_SEPT
 void mysetbrightness(signed char brightness) {
     visibility = 2048 - 512 * brightness;
 }
+#endif
 
 void mydeletesprite(short spr) {
     /* The original check uses a strict upper comparison. */
@@ -301,4 +414,9 @@ void mydeletesprite(short spr) {
     if (spr == besttarget) {
         besttarget = -1;
     }
+}
+
+void MessageBox(char *message) {
+    Query(2, 1, message, "Press any key to continue", 0);
+    RefreshBackground();
 }

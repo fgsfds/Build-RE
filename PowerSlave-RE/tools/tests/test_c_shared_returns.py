@@ -107,3 +107,70 @@ class SharedReturns(unittest.TestCase):
                     "5d c2 00 00", "5d c2 06 00", "5d c3 90", "5d 90 c3"):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 exits.check_return(bytes.fromhex(bad))
+
+    def test_menu_data_is_verified_in_both_orders(self):
+        from map_menu_data import packed_records
+        prefix = packed_records()
+        include = '    .include "map_menu.generated.inc"\n'
+        text = SOURCE.replace('owner_:\n', include + 'owner_:\n')
+        publics = [(len(prefix) + site, name) for site, name in PUBLICS]
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "fixture.s"
+            def verify(header, data, starts):
+                path.write_text(header, encoding="ascii")
+                return exits.verify(path, {"CODE_ORG": 0x125}, data + REF, starts, OBJ,
+                                    ENTRIES, (), ["owner_", "caller_"], 1)
+            self.assertEqual(verify(text, prefix, publics), check())
+            for args in ((text, bytes(len(prefix)), publics),
+                         (text, prefix, [(a + 1, n) for a, n in publics]),
+                         (SOURCE, prefix, publics)):
+                with self.subTest(case=args[2]), self.assertRaises(ValueError):
+                    verify(*args)
+
+    def test_unmoved_tail_call_keeps_exact_jump(self):
+        from map_menu_data import packed_records
+        prefix = packed_records()
+        source = SOURCE.replace('owner_:\n', '    .include "map_menu.generated.inc"\nowner_:\n')
+        source = source.replace('common:\n', 'common:\n    call after\nafter:\n')
+        source = source.replace('gap_:\n    nop\n    ret\n', '')
+        owner = b"\x53\xe8" + pack("<i", 0) + b"\x5b\xc3"
+        raw = owner + b"\x53\xe9" + pack("<i", -13)
+        entries = [(0, "owner_"), (len(owner), "caller_")]
+        starts = [(len(prefix) + site, name) for site, name in entries]
+        call = SimpleNamespace(offset=2, width=4, location=9, relative=True,
+                               target=(2, 1), displacement=0)
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "fixture.s"
+            path.write_text(source, encoding="ascii")
+            def verify(body, fixups):
+                return exits.verify(path, {"CODE_ORG": 0x123}, prefix + raw, starts, body,
+                                    entries, fixups, ["owner_", "caller_"], 1)
+            self.assertEqual(verify(raw, [call]), {})
+            with self.assertRaises(ValueError):
+                verify(raw, ())
+            bad_calls = [SimpleNamespace(**(vars(call) | change)) for change in
+                         ({"relative": False}, {"target": (0, 1)}, {"location": 1},
+                          {"displacement": 1})]
+            for fixups in [[call, call], *[[bad] for bad in bad_calls]]:
+                with self.subTest(fixups=fixups), self.assertRaises(ValueError):
+                    verify(raw, fixups)
+            for offset in range(1, len(raw)):
+                altered = raw[:offset] + bytes([raw[offset] ^ 1]) + raw[offset + 1:]
+                with self.subTest(offset=offset), self.assertRaises(ValueError):
+                    verify(altered, [call])
+                if offset == len(owner):  # caller's push is outside the shared transfer
+                    continue
+                bad = SimpleNamespace(offset=offset, width=1, location=0, relative=False)
+                with self.subTest(relocated=offset), self.assertRaises(ValueError):
+                    verify(raw, [call, bad])
+
+    def test_public_names_beginning_with_capital_l(self):
+        text = SOURCE.replace("owner_", "LoadOwner_").replace("caller_", "LoadCaller_")
+        entries = [(0, "LoadOwner_"), (3, "LoadCaller_")]
+        starts = [(0, "LoadOwner_"), (3, "gap_"), (5, "LoadCaller_")]
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "fixture.s"
+            path.write_text(text, encoding="ascii")
+            result = exits.verify(path, {"CODE_ORG": 0x123}, REF, starts, OBJ, entries, (),
+                                  ["LoadOwner_", "LoadCaller_"], 1)
+        self.assertEqual(result["LoadCaller_"], check()["caller_"])

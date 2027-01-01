@@ -9,13 +9,13 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 159,913 | 166,856 | 159,251 |
-| ASM to reconstruct | 271,276 | 268,541 | 266,779 |
+| Restored C | 162,415 | 169,358 | 161,906 |
+| ASM to reconstruct | 268,774 | 266,039 | 264,124 |
 | ASM to keep | 15,694 | 15,740 | 15,694 |
 | WMAKE / WLINK | 137,385 | 138,412 | 137,628 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **63.723% remains in assembly**
+Across all 1,339,744 instruction bytes, **63.151% remains in assembly**
 including inline code. The retained assembly total includes 1,398 inline bytes in
 each PowerSlave release and 1,444 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
@@ -79,9 +79,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 162,293 | 445,051 | 159,913 |
-| Exhumed EU retail | 169,282 | 449,309 | 166,856 |
-| September 24 modified | 161,629 | 439,915 | 159,251 |
+| PowerSlave US retail | 164,795 | 445,051 | 162,415 |
+| Exhumed EU retail | 171,784 | 449,309 | 169,358 |
+| September 24 modified | 164,284 | 439,915 | 161,906 |
 
 The verifier counts the union of the matched spans. The retail spans include
 982 bytes of tables or alignment. September includes 980. The [inline counts](#inline-assembly)
@@ -595,8 +595,8 @@ symbolic module in original order, then in compiler order with the remaining
 procedures last. The original assembly must still match its full hash.
 All compiler bytes outside OMF fixups must equal the second assembly.
 Each shared jump must enter the same instruction in the same selected
-procedure with the same complete stack cleanup. Both the branch and exit
-must be free of fixups. All other bytes, including resolved OMF fields,
+procedure with the same complete stack cleanup. For an alternate encoding, both the branch and
+exit must be free of fixups. All other bytes, including resolved OMF fields,
 still face the original comparison. Neither assembly is a WLINK input.
 
 ### Sliding movement and view calculations
@@ -1018,6 +1018,20 @@ exceeds 200. `ClearSectorsUsed` resets the 128-byte sector mask.
 `RemoveEngine` ends in a tail jump to `uninitgroupfile`.
 
 `DeleteAllSprites` saves each successor before deleting the current sprite.
+The [main game module](../src/c/ruins.c) now matches 22 routines and
+1,833 instruction bytes in each retail executable. September matches
+19 routines and 1,724 bytes. Each version runs the timer, reads playback
+records, shows two help pages and renders text and lines. The timer queues
+a frame every fourth tick up to a limit of four in retail or eight in
+September. Only retail treats a bitmap space as a fixed four-pixel advance.
+The tile copy itself remains outside these totals.
+
+`DoClockBeep` follows the sprite list for status 407 in retail and 405
+in September. Its branch back to the final register pops of `FinishLevel`
+matches directly in each object. September runs the failed final scene on
+level 20 and switches to level 100 after the credits. Retail switches to
+level 100 on level zero.
+
 The [deletion wrapper](../src/c/ruins.c) resets the selected target when
 it deletes that sprite. The original diagnostic checks for indices below
 zero or above 4,096. The 61-byte wrapper and the 42-byte password range
@@ -1045,8 +1059,31 @@ The C caller initializes that handle and receives no credit in retail.
 
 ## Map cinematics
 
-Six [menu and cinema routines](../src/c/paul.c) match 269 instruction
-bytes and eight absolute relocations per release. The
+All three [menu and cinema objects](../src/c/paul.c) match 26 routines.
+Each retail build covers 2,649 instruction bytes and 138 LE records.
+September covers 2,485 bytes and 131 records.
+
+`DoEnergyTile` updates a 64 by 64 region inside a 66 by 66 buffer.
+Retail draws button stripes first and turns color 96 into transparency
+after copying back the result. September uses a different tile and
+spark range. `DoStatic` also uses a different tile and vertical center.
+`GameSave2` and `GameLoad2` handle a 75-byte record. The pistol clip
+uses the live ammo count before the saved player record replaces it.
+
+Five jumps from the save, palette and text routines reuse the final
+register pops in `DoEnergyTile`. The [shared return check](#shared-engine-returns)
+proves both procedure orders. It verifies the 932 bytes of typed
+[map data](../tools/map_menu_data.py) before the first routine in both
+orders and excludes them from C credit. The sixth jump, from
+`InitEnergyTile` to the end of `ClearCinemaSeen`, retains its exact
+distance. Its `memset` call must resolve normally. Neither instruction
+accepts a different encoding.
+
+`FindGString` returns the index after a match or minus one at the end.
+`LoadCinemaPalette` selects one of 16 files. `IncrementCinemaFadeIn`
+moves each palette component by one step toward its target.
+`AdvanceCinemaText` scrolls the lines and checks the keyboard during
+the wait. The
 [scene tables](TIMEZONE-SCENE-DATA.md) use one-based levels.
 `CheckBeforeScene` (61 bytes) records each scene after playing it. Level
 20 goes straight to the final sequence.
@@ -1065,12 +1102,12 @@ text until the low word returned by `AdvanceCinemaText` is zero.
 Two seven-entry jump tables for `GoToTheCinema` follow the return.
 The verifier checks their bounds and excludes both tables from C credit.
 
-The optional [behavior check](../tools/check_cinema.py) runs the six
+The optional [behavior check](../tools/check_cinema.py) runs seven
 verified functions in isolation with Unicorn 2.1.4. It uses the restored
 scene tables and substitutes calls to the display, cinema and keyboard.
 Each release covers the zoom reset, three text loops, 40 map paths,
-all 20 post-level lookups and all 256 key bytes with and without pending
-input. See the [acceptance workflow](RESTORATION-WORKFLOW.md#acceptance)
+all 20 post-level lookups, both CD states for the failed final scene and
+all 256 key bytes with and without pending input. See the [acceptance workflow](RESTORATION-WORKFLOW.md#acceptance)
 for the command.
 
 ## Input and packet handling
