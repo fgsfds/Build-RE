@@ -5,32 +5,7 @@
 
 /* Flat and sloped sector edges share the same projection and clipping
  * conventions. This revision uses the unscaled view rays at the sides. */
-#pragma pack(1)
-typedef struct
-{
-    short wallptr, wallnum;
-    long ceilingz, floorz;
-    short ceilingstat, floorstat;
-    short ceilingpicnum, ceilingheinum;
-    signed char ceilingshade;
-    char ceilingpal, ceilingxpanning, ceilingypanning;
-    short floorpicnum, floorheinum;
-    signed char floorshade;
-    char floorpal, floorxpanning, floorypanning;
-    char visibility, filler;
-    short lotag, hitag, extra;
-} sectortype;
-
-typedef struct
-{
-    long x, y;
-    short point2, nextwall, nextsector, cstat;
-    short picnum, overpicnum;
-    signed char shade;
-    char pal, xrepeat, yrepeat, xpanning, ypanning;
-    short lotag, hitag, extra;
-} walltype;
-#pragma pack()
+#include "bgeom.h"
 
 /* Preserve 32-bit wraparound for negative coordinates and long rays. */
 #define shl32(v,n) ((long)((unsigned long)(v) << (n)))
@@ -42,8 +17,9 @@ extern sectortype sector[];
 extern walltype wall[];
 extern long camera_x, camera_y, camera_z, view_ray_y, view_ray_x;
 extern long xb1[], xb2[], scan_left_depth[], scan_right_depth[], globalhoriz, xdimen, ydimen;
-extern long xdimenscale, wall_clip_top, wall_clip_bottom, fpuasm;
+extern long xdimenscale, wall_clip_top, wall_clip_bottom;
 extern unsigned short sqrtable[];
+extern volatile unsigned long fpuasm;
 extern short scan_wall_index[];
 #define globaluclip wall_clip_top
 #define globaldclip wall_clip_bottom
@@ -83,8 +59,8 @@ extern long dmulscale24(long, long, long, long);
 
 /* Keep the historical default promotions here. With a long prototype,
  * Watcom 10.0a combines the signed height load and extension. */
-extern long divscale15();
-#pragma aux divscale15 = \
+extern long wallproj_divscale15();
+#pragma aux wallproj_divscale15 = \
     "mov edx, eax" \
     "sar edx, 17" \
     "shl eax, 15" \
@@ -92,8 +68,8 @@ extern long divscale15();
     parm nomemory [eax][ebx] \
     modify exact [eax edx];
 
-extern long divscale28(long, long);
-#pragma aux divscale28 = \
+extern long wallproj_divscale28(long, long);
+#pragma aux wallproj_divscale28 = \
     "mov edx, eax" \
     "sar edx, 4" \
     "shl eax, 28" \
@@ -118,8 +94,8 @@ extern long klabs(long);
     "skipnegate:" \
     parm nomemory [eax];
 
-extern void clearbufbyte(void *, long, long);
-#pragma aux clearbufbyte = \
+extern void wallproj_clearbufbyte(void *, long, long);
+#pragma aux wallproj_clearbufbyte = \
     "cmp ecx, 4" \
     "jae longcopy" \
     "test cl, 1" \
@@ -149,8 +125,8 @@ extern void clearbufbyte(void *, long, long);
     parm [edi][ecx][eax] \
     modify [ebx];
 
-extern void qinterpolatedown16short(void *, long, long, long);
-#pragma aux qinterpolatedown16short = \
+extern void wallproj_qinterpolatedown16short(void *, long, long, long);
+#pragma aux wallproj_qinterpolatedown16short = \
     "test ecx, ecx" \
     "jz endit" \
     "test al, 2" \
@@ -224,13 +200,13 @@ long owallmost(short *mostbuf, long w, long z)
 
     if ((bad&3) == 3)
     {
-        clearbufbyte(&mostbuf[ix1], (ix2-ix1+1)*sizeof(mostbuf[0]), 0L);
+        wallproj_clearbufbyte(&mostbuf[ix1], (ix2-ix1+1)*sizeof(mostbuf[0]), 0L);
         return bad;
     }
 
     if ((bad&12) == 12)
     {
-        clearbufbyte(&mostbuf[ix1], (ix2-ix1+1)*sizeof(mostbuf[0]), ydimen+(ydimen<<16));
+        wallproj_clearbufbyte(&mostbuf[ix1], (ix2-ix1+1)*sizeof(mostbuf[0]), ydimen+(ydimen<<16));
         return bad;
     }
 
@@ -243,12 +219,12 @@ long owallmost(short *mostbuf, long w, long z)
         if ((bad&3) == 2)
         {
             if (xb1[w] <= xcross) { iy2 = inty; ix2 = xcross; }
-            clearbufbyte(&mostbuf[xcross+1], (xb2[w]-xcross)*sizeof(mostbuf[0]), 0L);
+            wallproj_clearbufbyte(&mostbuf[xcross+1], (xb2[w]-xcross)*sizeof(mostbuf[0]), 0L);
         }
         else
         {
             if (xcross <= xb2[w]) { iy1 = inty; ix1 = xcross; }
-            clearbufbyte(&mostbuf[xb1[w]], (xcross-xb1[w]+1)*sizeof(mostbuf[0]), 0L);
+            wallproj_clearbufbyte(&mostbuf[xb1[w]], (xcross-xb1[w]+1)*sizeof(mostbuf[0]), 0L);
         }
     }
 
@@ -261,19 +237,19 @@ long owallmost(short *mostbuf, long w, long z)
         if ((bad&12) == 8)
         {
             if (xb1[w] <= xcross) { iy2 = inty; ix2 = xcross; }
-            clearbufbyte(&mostbuf[xcross+1], (xb2[w]-xcross)*sizeof(mostbuf[0]), ydimen+(ydimen<<16));
+            wallproj_clearbufbyte(&mostbuf[xcross+1], (xb2[w]-xcross)*sizeof(mostbuf[0]), ydimen+(ydimen<<16));
         }
         else
         {
             if (xcross <= xb2[w]) { iy1 = inty; ix1 = xcross; }
-            clearbufbyte(&mostbuf[xb1[w]], (xcross-xb1[w]+1)*sizeof(mostbuf[0]), ydimen+(ydimen<<16));
+            wallproj_clearbufbyte(&mostbuf[xb1[w]], (xcross-xb1[w]+1)*sizeof(mostbuf[0]), ydimen+(ydimen<<16));
         }
     }
 
     /* The interpolation spans both endpoints and clamps the outer samples. */
     y = shl32(scale(z, xdimenscale, iy1), 4);
     yinc = (shl32(scale(z, xdimenscale, iy2), 4)-y) / (ix2-ix1+1);
-    qinterpolatedown16short(&mostbuf[ix1], ix2-ix1+1, y+shl32(globalhoriz, 16), yinc);
+    wallproj_qinterpolatedown16short(&mostbuf[ix1], ix2-ix1+1, y+shl32(globalhoriz, 16), yinc);
 
     if (mostbuf[ix1] < 0) mostbuf[ix1] = 0;
     if (mostbuf[ix1] > ydimen) mostbuf[ix1] = ydimen;
@@ -318,15 +294,15 @@ long wallmost(short *mostbuf, long w, long sectnum, char dastat)
         { xv = x1-camera_x; yv = y1-camera_y; }
     i = cross32(xv, yv, x1-camera_x, y1-camera_y);
     j = cross32(x2, y2, xv, yv);
-    if (klabs(j) > klabs(i>>3)) i = divscale28(i, j);
+    if (klabs(j) > klabs(i>>3)) i = wallproj_divscale28(i, j);
     if (dastat == 0)
     {
-        t = divscale15(sector[sectnum].ceilingheinum, dasqr);
+        t = wallproj_divscale15(sector[sectnum].ceilingheinum, dasqr);
         z1 = sector[sectnum].ceilingz;
     }
     else
     {
-        t = divscale15(sector[sectnum].floorheinum, dasqr);
+        t = wallproj_divscale15(sector[sectnum].floorheinum, dasqr);
         z1 = sector[sectnum].floorz;
     }
     z1 = dmulscale24(mul32(dx, t), mulscale20(y2, i) + shl32(y1-wall[fw].y, 8),
@@ -339,15 +315,15 @@ long wallmost(short *mostbuf, long w, long sectnum, char dastat)
         { xv = (x2+x1)-camera_x; yv = (y2+y1)-camera_y; }
     i = cross32(xv, yv, x1-camera_x, y1-camera_y);
     j = cross32(x2, y2, xv, yv);
-    if (klabs(j) > klabs(i>>3)) i = divscale28(i, j);
+    if (klabs(j) > klabs(i>>3)) i = wallproj_divscale28(i, j);
     if (dastat == 0)
     {
-        t = divscale15(sector[sectnum].ceilingheinum, dasqr);
+        t = wallproj_divscale15(sector[sectnum].ceilingheinum, dasqr);
         z2 = sector[sectnum].ceilingz;
     }
     else
     {
-        t = divscale15(sector[sectnum].floorheinum, dasqr);
+        t = wallproj_divscale15(sector[sectnum].floorheinum, dasqr);
         z2 = sector[sectnum].floorz;
     }
     z2 = dmulscale24(mul32(dx, t), mulscale20(y2, i) + shl32(y1-wall[fw].y, 8),
@@ -367,13 +343,13 @@ long wallmost(short *mostbuf, long w, long sectnum, char dastat)
 
     if ((bad&3) == 3)
     {
-        clearbufbyte(&mostbuf[ix1], (ix2-ix1+1)*sizeof(mostbuf[0]), 0L);
+        wallproj_clearbufbyte(&mostbuf[ix1], (ix2-ix1+1)*sizeof(mostbuf[0]), 0L);
         return bad;
     }
 
     if ((bad&12) == 12)
     {
-        clearbufbyte(&mostbuf[ix1], (ix2-ix1+1)*sizeof(mostbuf[0]), ydimen+(ydimen<<16));
+        wallproj_clearbufbyte(&mostbuf[ix1], (ix2-ix1+1)*sizeof(mostbuf[0]), ydimen+(ydimen<<16));
         return bad;
     }
 
@@ -387,12 +363,12 @@ long wallmost(short *mostbuf, long w, long sectnum, char dastat)
         if ((bad&3) == 2)
         {
             if (xb1[w] <= xcross) { z2 = intz; iy2 = inty; ix2 = xcross; }
-            clearbufbyte(&mostbuf[xcross+1], (xb2[w]-xcross)*sizeof(mostbuf[0]), 0L);
+            wallproj_clearbufbyte(&mostbuf[xcross+1], (xb2[w]-xcross)*sizeof(mostbuf[0]), 0L);
         }
         else
         {
             if (xcross <= xb2[w]) { z1 = intz; iy1 = inty; ix1 = xcross; }
-            clearbufbyte(&mostbuf[xb1[w]], (xcross-xb1[w]+1)*sizeof(mostbuf[0]), 0L);
+            wallproj_clearbufbyte(&mostbuf[xb1[w]], (xcross-xb1[w]+1)*sizeof(mostbuf[0]), 0L);
         }
     }
 
@@ -406,19 +382,19 @@ long wallmost(short *mostbuf, long w, long sectnum, char dastat)
         if ((bad&12) == 8)
         {
             if (xb1[w] <= xcross) { z2 = intz; iy2 = inty; ix2 = xcross; }
-            clearbufbyte(&mostbuf[xcross+1], (xb2[w]-xcross)*sizeof(mostbuf[0]), ydimen+(ydimen<<16));
+            wallproj_clearbufbyte(&mostbuf[xcross+1], (xb2[w]-xcross)*sizeof(mostbuf[0]), ydimen+(ydimen<<16));
         }
         else
         {
             if (xcross <= xb2[w]) { z1 = intz; iy1 = inty; ix1 = xcross; }
-            clearbufbyte(&mostbuf[xb1[w]], (xcross-xb1[w]+1)*sizeof(mostbuf[0]), ydimen+(ydimen<<16));
+            wallproj_clearbufbyte(&mostbuf[xb1[w]], (xcross-xb1[w]+1)*sizeof(mostbuf[0]), ydimen+(ydimen<<16));
         }
     }
 
     /* The interpolation spans both endpoints and clamps the outer samples. */
     y = shl32(scale(z1, xdimenscale, iy1), 4);
     yinc = (shl32(scale(z2, xdimenscale, iy2), 4)-y) / (ix2-ix1+1);
-    qinterpolatedown16short(&mostbuf[ix1], ix2-ix1+1, y+shl32(globalhoriz, 16), yinc);
+    wallproj_qinterpolatedown16short(&mostbuf[ix1], ix2-ix1+1, y+shl32(globalhoriz, 16), yinc);
 
     if (mostbuf[ix1] < 0) mostbuf[ix1] = 0;
     if (mostbuf[ix1] > ydimen) mostbuf[ix1] = ydimen;

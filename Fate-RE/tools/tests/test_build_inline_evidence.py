@@ -178,6 +178,16 @@ mulscale16();
             verify(publics[1:], counts, sites)
         with patch.object(helpers, 'calls', return_value=Counter()), self.assertRaisesRegex(ValueError, 'layout'):
             verify(publics, counts, sites)
+        real_calls = helpers.calls
+
+        def mixed_names(text, symbol):
+            result = real_calls(text, symbol)
+            if symbol == 'dorotatesprite':
+                result['scale'] += 1
+            return result
+
+        with patch.object(helpers, 'calls', side_effect=mixed_names), self.assertRaisesRegex(ValueError, 'scale'):
+            verify(publics, counts, sites)
         counts['drawsprite']['mulscale16'] -= 1
         with self.assertRaisesRegex(ValueError, 'layout'):
             verify(publics, counts, sites)

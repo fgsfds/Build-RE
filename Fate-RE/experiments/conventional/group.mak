@@ -15,9 +15,9 @@ group : group.rsp drawbind.rsp netbind.rsp syncall.rsp initord.rsp rtlink.rsp .S
     wmake groupnet GROUPLINK=1 GRAPH100=1 HOSTMODE=/dWITH_MENUS CC105=$(CC105)
     wmake groupsv GROUPLINK=1 GRAPH100=1 CC105=$(CC105)
     wmake groupbrd GROUPLINK=1 GRAPH100=1 CC105=$(CC105)
-    wmake boardact.obj acttext.obj SCRLINK=1
-    wmake actinit.obj initseq.obj sprpos.obj dragpt.obj rotpair.obj frmtime.obj animate.obj vidmsgs.obj
-    # Keep the renderer targets out of the other WMAKE dependency lists.
-    wmake rndhost.obj returns.obj render.obj sectwall.obj slphgt.obj align.obj HOSTMODE=/dWITH_MENUS
-    wmake wallproj.obj grouscan.obj pallook.obj rot100.obj clipfour.obj map100.obj raster.obj
+    wmake boardact.obj acttext.obj SCRLINK=1 JOINT=1
+    wmake actinit.obj initseq.obj sprpos.obj dragpt.obj rotpair.obj frmtime.obj animate.obj vidmsgs.obj JOINT=1
+    wmake -f engine.mak fulleng.obj
+    wmake rndhost.obj sectwall.obj slphgt.obj align.obj HOSTMODE=/dWITH_MENUS JOINT=1
+    wmake wallproj.obj grouscan.obj pallook.obj rot100.obj clipfour.obj map100.obj raster.obj JOINT=1
     wlink @group.rsp $(LIBS)

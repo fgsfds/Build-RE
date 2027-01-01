@@ -138,13 +138,16 @@ immediately follow the network archive. The network history follows
 the cache file pointer by four bytes. The renderer shares the menu
 palette, the sprite lists and the frame counter with the game.
 
-The checker compares 258,955 CODE bytes in 186 regions. It follows
-2,119 calls to linked routines, 33 calls to 16 temporary entries and
-all 71 jumps between renderer parts. Two temporary return sequences
-serve five slope exits. The isolated ART cases exercise the archive
-and cache code, tile loading and an animated sprite queue wrap.
+The combined link matches 281,690 CODE bytes in 107 regions. The
+[Build engine](../experiments/conventional/fulleng.c) now occupies
+one continuous 116,475-byte span with 133 public entries. Its five
+slope exits reach the original returns in inside and drawline256.
+The verifier checks 2,191 calls to linked routines, 19 calls to 11
+temporary entries and 102 compiler-local jumps across engine routines.
+Isolated cases exercise the archive, cache, animated sprites, slope
+heights, portal visibility, sliding collisions and line clipping.
 Supplying WCC386 9.5b alongside 10.5 removes the 42 CLIB3R dependencies
-without changing the trial image or its 18,373 LE records. Test hosts,
+without changing the trial image or its 18,768 LE records. Test hosts,
 the DOS stub and three GRAPH members remain. Use the full build for
 exact reconstruction.
 

@@ -32,8 +32,9 @@ extern short startumost[], startdmost[], uplc[], dplc[];
 extern char walock[], gotpic[], pow2char[], *palookup[];
 
 /* The tile number and animation seed use signed 16-bit arguments. */
-extern long animateoffs(short, short);
-extern long clippoly4(long, long, long, long);
+extern long animate_tile(short, short);
+#pragma aux animate_tile "animateoffs_"
+extern int clippoly4(long, long, long, long);
 extern void loadtile(short);
 extern void setactivepage(long);
 extern void faketimerhandler(void);
@@ -54,9 +55,9 @@ extern long rhlineasm4(long, long, long, long, long, long);
 #pragma aux rhlineasm4 parm [eax][ebx][ecx][edx][esi][edi];
 extern long rmhlineasm4(long, long, long, long, long, long);
 #pragma aux rmhlineasm4 parm [eax][ebx][ecx][edx][esi][edi];
-extern long settransnormal();
+extern void settransnormal();
 #pragma aux settransnormal parm;
-extern long settransreverse();
+extern void settransreverse();
 #pragma aux settransreverse parm;
 extern long setupmvlineasm(long);
 #pragma aux setupmvlineasm parm [eax];
@@ -79,29 +80,29 @@ extern void tspritevline(long, long, long, long, long, long);
 extern long vlineasm4(long, long);
 #pragma aux vlineasm4 parm [ecx][edi] modify [eax ebx ecx edx esi edi];
 
-extern long scale(long, long, long);
-#pragma aux scale = \
+extern long rot_scale(long, long, long);
+#pragma aux rot_scale = \
     "imul ebx" \
     "idiv ecx" \
     parm nomemory [eax][ebx][ecx] \
     modify exact [eax edx];
 
-extern long mulscale14(long, long);
-#pragma aux mulscale14 = \
+extern long rot_mulscale14(long, long);
+#pragma aux rot_mulscale14 = \
     "imul ebx" \
     "shrd eax, edx, 14" \
     parm nomemory [eax][ebx] \
     modify exact [eax edx];
 
-extern long mulscale16(long, long);
-#pragma aux mulscale16 = \
+extern long rot_mulscale16(long, long);
+#pragma aux rot_mulscale16 = \
     "imul ebx" \
     "shrd eax, edx, 16" \
     parm nomemory [eax][ebx] \
     modify exact [eax edx];
 
-extern long dmulscale16(long, long, long, long);
-#pragma aux dmulscale16 = \
+extern long rot_dmulscale16(long, long, long, long);
+#pragma aux rot_dmulscale16 = \
     "imul ebx" \
     "xchg esi, eax" \
     "mov ebx, edx" \
@@ -121,8 +122,8 @@ extern long divscale16(long, long);
     parm nomemory [eax][ebx] \
     modify exact [eax edx];
 
-extern long divscale32(long, long);
-#pragma aux divscale32 = \
+extern long rot_divscale32(long, long);
+#pragma aux rot_divscale32 = \
     "xor eax, eax" \
     "idiv ebx" \
     parm nomemory [edx][ebx] \
@@ -200,7 +201,7 @@ void rotatesprite(long sx, long sy, long z, short a, short picnum,
 
     if ((cx1 > cx2) || (cy1 > cy2)) return;
     if (z <= 16) return;
-    if (picanm[picnum]&192) picnum += animateoffs(picnum,49152);
+    if (picanm[picnum]&192) picnum += animate_tile(picnum,49152);
     if ((tilesizx[picnum] <= 0) || (tilesizy[picnum] <= 0)) return;
 
     dorotatesprite(sx,sy,z,a,picnum,dashade,dapalnum,dastat,cx1,cy1,cx2,cy2);
@@ -295,24 +296,24 @@ void dorotatesprite(long sx, long sy, long z, short a, short picnum,
         if (TEST_VALUE(dastat&8) == 0)
         {
             x = xdimenscale;
-            sx = ((cx1+cx2+2)<<15)+scale(sx-(320<<15),xdimen,320);
+            sx = ((cx1+cx2+2)<<15)+rot_scale(sx-(320<<15),xdimen,320);
         }
         else
         {
             /* Use the full display width but keep the clip center. */
-            x = scale(xdim,yxaspect,320);
-            sx = ((cx1+cx2+2)<<15)+scale(sx-(320<<15),xdim,320);
+            x = rot_scale(xdim,yxaspect,320);
+            sx = ((cx1+cx2+2)<<15)+rot_scale(sx-(320<<15),xdim,320);
         }
-        sy = ((cy1+cy2+2)<<15)+mulscale16(sy-(200<<15),x);
-        z = mulscale16(z,x);
+        sy = ((cy1+cy2+2)<<15)+rot_mulscale16(sy-(200<<15),x);
+        z = rot_mulscale16(z,x);
     }
 
-    xv = mulscale14(cosang,z);
-    yv = mulscale14(sinang,z);
+    xv = rot_mulscale14(cosang,z);
+    yv = rot_mulscale14(sinang,z);
     if ((TEST_VALUE(dastat&2) != 0) || (TEST_VALUE(dastat&8) == 0))
     {
-        xv2 = mulscale16(xv,xyaspect);
-        yv2 = mulscale16(yv,xyaspect);
+        xv2 = rot_mulscale16(xv,xyaspect);
+        yv2 = rot_mulscale16(yv,xyaspect);
     }
     else
     {
@@ -353,12 +354,12 @@ void dorotatesprite(long sx, long sy, long z, short a, short picnum,
             yinc = divscale16(y2-y1,x2-x1);
             if (dax2 > dax1)
             {
-                yplc = y1 + mulscale16((dax1<<16)+65535-x1,yinc);
+                yplc = y1 + rot_mulscale16((dax1<<16)+65535-x1,yinc);
                 qinterpolatedown16short((long)(&uplc[dax1]),dax2-dax1,yplc,yinc);
             }
             else
             {
-                yplc = y2 + mulscale16((dax2<<16)+65535-x2,yinc);
+                yplc = y2 + rot_mulscale16((dax2<<16)+65535-x2,yinc);
                 qinterpolatedown16short((long)(&dplc[dax2]),dax1-dax2,yplc,yinc);
             }
         }
@@ -373,13 +374,13 @@ void dorotatesprite(long sx, long sy, long z, short a, short picnum,
     dashade = max(min(dashade,numpalookups-1),0);
     palookupoffs = FP_OFF(palookup[dapalnum]) + (dashade<<8);
 
-    i = divscale32(1L,z);
-    xv = mulscale14(sinang,i);
-    yv = mulscale14(cosang,i);
+    i = rot_divscale32(1L,z);
+    xv = rot_mulscale14(sinang,i);
+    yv = rot_mulscale14(cosang,i);
     if ((TEST_VALUE(dastat&2) != 0) || (TEST_VALUE(dastat&8) == 0))
     {
-        yv2 = mulscale16(-xv,yxaspect);
-        xv2 = mulscale16(yv,yxaspect);
+        yv2 = rot_mulscale16(-xv,yxaspect);
+        xv2 = rot_mulscale16(yv,yxaspect);
     }
     else
     {
@@ -391,8 +392,8 @@ void dorotatesprite(long sx, long sy, long z, short a, short picnum,
 
     oy = 0;
     x = (x1<<16)-1-gx1; y = (oy<<16)+65535-gy1;
-    bx = dmulscale16(x,xv2,y,xv);
-    by = dmulscale16(x,yv2,y,yv);
+    bx = rot_dmulscale16(x,xv2,y,xv);
+    by = rot_dmulscale16(x,yv2,y,yv);
     if (TEST_VALUE(dastat&4)) { yv = -yv; yv2 = -yv2; by = (ysiz<<16)-1-by; }
 
     if (TEST_VALUE(video_backend) == 1)

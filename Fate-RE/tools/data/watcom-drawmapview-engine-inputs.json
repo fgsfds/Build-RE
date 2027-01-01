@@ -1,0 +1,44 @@
+{
+  "method": "Share the geometry and sprite declarations and scope the map helpers. For each build, remove only the two new dependency comments for bgeom.h and bsprite.h before comparing. Compare ordinary and marker OMF content after checking record checksums and normalizing dependency times and external name batching. All measured placements and inline ranges are unchanged. Each combined digest hashes the sorted compact JSON object mapping object names to content digests.",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "15a751901c9a5219c8027aa483b21806b455151b5ef91535f3debd3f6261e0df",
+  "inventory_sha256": "d4577b370174662c1328404288f7c5f3dd7b3d744cf02108824999f1997ab6a3",
+  "baseline_report_sha256": "dfee031fc52937d34a7b6c06a4b7bd5fb19ecde79790cd241329fa339759c1a4",
+  "updated_report_sha256": "5f3823d944024cb4f692789daac5d57962c697cbbe0d8dd76280ef1fc7c28f9e",
+  "before_inputs": {
+    "src/engine/drawmapview.c": "20983d91d53756549458445b505ce6c016e88bae119a2a5ccc4781886e951c7f"
+  },
+  "inputs": {
+    "src/engine/bgeom.h": "10fdb196571ccf555e66c0a790a79658ee31c4719e78ec2e1f56ae9977667c44",
+    "src/engine/bsprite.h": "9ae15444f41dc2fa3e98a378fdcef62beed451587458cd015fd9fa1869134813",
+    "src/engine/drawmapview.c": "102c574fabd73fb12c19ac87c774f9c3584cd017cdbbb2c4a90f6186f688031c"
+  },
+  "objects": [
+    "mapmask.obj",
+    "mapowner.obj",
+    "mapsort.obj",
+    "mapview.obj"
+  ],
+  "measured_publics": 151,
+  "measured_bytes": 1035,
+  "added_headers": [
+    "src/engine/bgeom.h",
+    "src/engine/bsprite.h"
+  ],
+  "baseline_ordinary_content_sha256": "f9f645706c6415124cc8deef01a0b9dc98dd32c8297196ec6b04d09d2551f829",
+  "ordinary_content_sha256": "f9f645706c6415124cc8deef01a0b9dc98dd32c8297196ec6b04d09d2551f829",
+  "ordinary_objects": {
+    "mapmask.obj": "4bd32ddccc985ed17f68015595f86cec18c05de894f0fb58825c6092d8c0480b",
+    "mapowner.obj": "cc529903897016e8744899a7f924328b414de601f8e4be7f77f6abc7afd758e5",
+    "mapsort.obj": "0354b89cc769d082a927e9aa1f473ea0d9301ed4641eb90d5ae137a91cdff9d9",
+    "mapview.obj": "9c26f3eba6296e5b6e18d391ebb64285cb6fe21bb0c060fbd93176cc789e9669"
+  },
+  "baseline_marker_content_sha256": "6ad02e3cdd57662ac05668881dffff27c0d9968a13ca59ee68a03e76f139284d",
+  "marker_content_sha256": "6ad02e3cdd57662ac05668881dffff27c0d9968a13ca59ee68a03e76f139284d",
+  "marker_objects": {
+    "mapmask.obj": "77ce20cd4de6f90a6d64997b7793cb2dd015952a3d52ea08448a6662bbe1303e",
+    "mapowner.obj": "fc17935e2f99cd75e3da308d557674173884ba8e02cdbb75a6926cebfc1cf054",
+    "mapsort.obj": "c028fcc215ce0bb9d4f448965711a419a16a5f3cec6eab7c3e028698c6a7e5d3",
+    "mapview.obj": "51e6df70ec9abfb3d878efcb5846c6258ac515e712b684d59cb4c0a420e2f81a"
+  }
+}

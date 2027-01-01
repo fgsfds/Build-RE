@@ -883,6 +883,16 @@ def check_row_offsets(source, symbol, argument, count):
         raise ValueError('Unexpected 640-pixel row calculation in ' + symbol)
 
 
+# The complete engine gives helpers with different register contracts
+# distinct C names. The historical source and object still use the old keys.
+DRAW_ALIASES = {
+    ('drawalls', 'copybufbyte'): 'wall_copybufbyte',
+    ('dorotatesprite', 'scale'): 'rot_scale',
+    ('dorotatesprite', 'mulscale16'): 'rot_mulscale16',
+    ('dorotatesprite', 'divscale32'): 'rot_divscale32',
+}
+
+
 def check_draw_sites(publics, counts, sites, source=None):
     starts = {name.removesuffix('_'): off for seg, off, name in publics if seg == 1}
     reviewed = set()
@@ -898,8 +908,9 @@ def check_draw_sites(publics, counts, sites, source=None):
                 check_row_offsets(text, symbol, arg, current)
                 if source is not None:
                     check_row_offsets(source, symbol, arg, early)
-            alias = 'wall_copybufbyte' if (symbol, name) == ('drawalls', 'copybufbyte') else name
+            alias = DRAW_ALIASES.get((symbol, name), name)
             if (counts.get(symbol, {}).get(name) != early or restored[alias] != current or
+                    (name != alias and restored[name]) or
                     symbol not in starts or sites.get((symbol, name)) != [starts[symbol]+i for i in positions]):
                 raise ValueError(f'Unverified {name} layout in {symbol}')
             reviewed.add((symbol, name))

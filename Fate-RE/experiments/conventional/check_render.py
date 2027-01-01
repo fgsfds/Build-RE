@@ -283,6 +283,18 @@ def renderer_control(unit, controls, base):
     return code[:cut] + timing + code[cut:], dict(scope, layout=layout, fields=fields), 0
 
 
+def check_switches(layout):
+    offsets = {p['name']: p['offset'] for p in layout['layout']['publics']}
+    tables = []
+    for unit, (_, dispatch, cases) in SWITCHES.items():
+        name, = PARTS[unit][3]
+        end = offsets[name]
+        start = end - 4 * len(cases)
+        tables.append(dict(start=start, end=end, public=name, dispatch_site=start + dispatch,
+                           targets=[start + pos for pos in cases]))
+    require(layout['switch_tables'] == tables, 'Wrong renderer jump tables')
+
+
 def renderer_layout(rekit, obj):
     """Pin CODE, the ordered FIXUPP stream, internal branches and switch tables."""
     layout = report(rekit, 'omf-layout', obj, '--segment', 'CODE', '--slice', '0', str(RENDER.size),
@@ -297,15 +309,7 @@ def renderer_layout(rekit, obj):
     require(tails['decoded_publics'] == 96 and len(tails['jumps']) == 68
             and not any(tails[key] for key in ('incomplete_publics', 'ambiguous_or_empty', 'omitted')),
             'Incomplete shared-return scan')
-    offsets = {p['name']: p['offset'] for p in layout['layout']['publics']}
-    tables = []
-    for unit, (_, dispatch, cases) in SWITCHES.items():
-        name, = PARTS[unit][3]
-        end = offsets[name]
-        start = end - 4 * len(cases)
-        tables.append(dict(start=start, end=end, public=name, dispatch_site=start + dispatch,
-                           targets=[start + pos for pos in cases]))
-    require(layout['switch_tables'] == tables, 'Wrong renderer jump tables')
+    check_switches(layout)
     targets = {j['next_site'] - 4: demo_address(j['target']) for j in jumps
                if j['immediate_width'] == 4 and j['next_site'] - 4 in exits}
     require(targets.keys() == exits.keys(), 'Missing inter-object jump')
@@ -327,14 +331,15 @@ def check_renderer(rekit, obj, original, controls, linked):
                 inter_object_jumps=len(exits), cross_public_jumps=len(jumps))
 
 
-def check_presentation(scopes, positions, bound, aliases):
+def check_presentation(scopes, positions, bound, aliases, *, complete=False):
     """Check resolved destinations, including aliases for the ART file operations."""
     providers = {}
-    for name in ('cacheunt', 'rot100', 'render'):
+    engine = 'fulleng' if complete else 'render'
+    for name in (('cacheunt', engine) if complete else ('cacheunt', 'rot100', engine)):
         for symbol in scopes[name]['layout']['publics']:
             providers[symbol['name']] = positions[name] - 0x10000 + symbol['offset']
     cache = positions['cacheunt'] - 0x10000
-    renderer = positions['render'] - 0x10000
+    renderer = positions[engine] - 0x10000
     expected = {}
     for unit, (_, operand, cases) in SWITCHES.items():
         name, = PARTS[unit][3]
@@ -343,7 +348,7 @@ def check_presentation(scopes, positions, bound, aliases):
         expected.update({base + 4*i: base + target for i, target in enumerate(cases)})
     dispatch = {}
     calls = Counter()
-    for field in bound['render']:
+    for field in bound[engine]:
         target = field['target'].get('external')
         if target is None:
             site = renderer + field['site']
@@ -362,14 +367,14 @@ def check_presentation(scopes, positions, bound, aliases):
     require(sum(count for name, count in calls.items()
                 if cache <= providers[name] < cache + LIBRARY['cacheunt'][0]) == 49,
             'Expected all cache, ART, map, table and palette calls')
-    for name, count in {'agecache_': 1, 'dorotatesprite_': 2, 'stereoblit_': 1,
+    for name, count in {'agecache_': 1, 'dorotatesprite_': 3 if complete else 2, 'stereoblit_': 1,
                         'present_regions_': 1, 'set_vga_vertical_timing_': 1,
                         'getclosestcol_': 1, 'initialize_color_lookup_': 1,
                         'initksqrt_': 1, 'initspritelists_': 1, 'insertsprite_': 1,
                         'deletespritesect_': 2, 'deletespritestat_': 2, 'changespritesect_': 1,
                         'insertspritesect_': 2, 'insertspritestat_': 2,
                         'engine_malloc_': 11, 'loadtables_': 1, 'load_palette_tables_': 1,
-                        'reset_frame_timing_': 1, 'animateoffs_': 11, 'setview_': 3,
+                        'reset_frame_timing_': 1, 'animateoffs_': 15 if complete else 11, 'setview_': 3,
                         'dpmi_real_mode_interrupt_': 6, 'dpmi_real_mode_far_call_': 2,
                         'engine_free_': 6, 'reset_vesa_state_': 1}.items():
         require(calls[name] == count, f'Missing presentation link to {name}')

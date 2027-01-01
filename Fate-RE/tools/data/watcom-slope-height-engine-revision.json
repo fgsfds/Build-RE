@@ -1,0 +1,30 @@
+{
+  "kind": "source_revision",
+  "method": "Keep the paired slope return in the default build. Only the full engine uses the preceding function in the same translation unit to supply the shared exit. Compare ordinary and marker OMF content after checking record checksums and normalizing dependency times and external name batching. All measured placements and inline ranges are unchanged.",
+  "object": "slppair.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "15a751901c9a5219c8027aa483b21806b455151b5ef91535f3debd3f6261e0df",
+  "inventory_sha256": "d4577b370174662c1328404288f7c5f3dd7b3d744cf02108824999f1997ab6a3",
+  "baseline_report_sha256": "dfee031fc52937d34a7b6c06a4b7bd5fb19ecde79790cd241329fa339759c1a4",
+  "updated_report_sha256": "5f3823d944024cb4f692789daac5d57962c697cbbe0d8dd76280ef1fc7c28f9e",
+  "before_source_sha256": "2d08e92e1e3d5c883d2a3c5a5293ffb5df65e5fd45dac90a14f93c5bb8512a86",
+  "source_sha256": "404c00a2ac190a76ddb89c5e99b98b28268602e91f27032c4544f55bb448117f",
+  "source_headers": {
+    "src/engine/drawline256.c": "5bbc14e729cdacd95f347f71591977e66c6910df64486607760463f7bae5bb1e",
+    "src/engine/pixstore.h": "149b54dee5baf4e0363708dbf28fed457bc4da97e12a2f81a1347146669aae68",
+    "src/engine/slope_unit.c": "8e7a3a3c5abd9850c4c0fb0a13a09de9b69bf7c8d6c532527457ff4ab7502d35",
+    "src/engine/slpsqrt.h": "1e5a1551d40d69184d5f3ee8a8bf56a5f2b831e9da80729598f48a1dbc7838ae"
+  },
+  "measured_publics": 1,
+  "measured_bytes": 301,
+  "prior_ordinary_sha256": "7318dee0d5b054b175571c2a347a549d89dd8f2f7ed90ab1c4a2ecc9d67c7cc5",
+  "baseline_ordinary_sha256": "eda9f0fa516a4c29a57b285c2d7df8733a84d607ae87f92ca1c24f9ecd79d5fb",
+  "ordinary_object_sha256": "056fa2ee11c57ca8002f1d9f6ed269d18757f9d6ed43d4de76e300c72bb502e7",
+  "baseline_ordinary_content_sha256": "2cc7ed0bff95be4cc95f707c4bd5b8ddc168e3d63a6c65be9677c0122aa294fa",
+  "ordinary_content_sha256": "2cc7ed0bff95be4cc95f707c4bd5b8ddc168e3d63a6c65be9677c0122aa294fa",
+  "prior_marker_sha256": "6afe25638a75566fccac6626245d208629890082ef2dce9bf828a65eeb9a69f2",
+  "baseline_marker_sha256": "6afe25638a75566fccac6626245d208629890082ef2dce9bf828a65eeb9a69f2",
+  "marker_object_sha256": "cad40245f199c4ec89fbc1f05b40ca9c55d665b4e0d1e714fad149ba6617f1e5",
+  "baseline_marker_content_sha256": "2cd0c2ca211dd14e979df4609204c83a0be3c6e69606773404f89f5c53d4da05",
+  "marker_content_sha256": "2cd0c2ca211dd14e979df4609204c83a0be3c6e69606773404f89f5c53d4da05"
+}

@@ -43,8 +43,8 @@ extern long blocked(long);
 
 /* This Build version normalizes a signed magnitude in even bit steps.
  * The table supplies a root with ten fractional bits. */
-extern long nsqrtasm(long);
-#pragma aux nsqrtasm = "test eax,eax" "jns pos" "neg eax" "pos: bsr ecx,eax" \
+extern long hit_nsqrtasm(long);
+#pragma aux hit_nsqrtasm = "test eax,eax" "jns pos" "neg eax" "pos: bsr ecx,eax" \
     "cmp cl,11" "jge big" "movzx eax,word ptr sqrtable[eax*2]" "jmp done" \
     "big: sub cl,9" "and cl,0feh" "sar eax,cl" "movzx eax,word ptr sqrtable[eax*2]" \
     "sar cl,1" "shl eax,cl" "done: sar eax,10" \
@@ -53,14 +53,14 @@ extern long nsqrtasm(long);
 extern long klabs(long);
 #pragma aux klabs = "test eax,eax" "jns pos" "neg eax" "pos:" parm nomemory [eax];
 
-extern long scale(long, long, long);
-#pragma aux scale = "imul ebx" "idiv ecx" \
+extern long hit_scale(long, long, long);
+#pragma aux hit_scale = "imul ebx" "idiv ecx" \
     parm nomemory [eax] [ebx] [ecx] modify exact [eax edx];
 
 /* The first argument is the signed sector heinum field. This helper
  * needs its sign extended into EAX before the 64-bit shift. */
-extern long divscale15(short, long);
-#pragma aux divscale15 = "mov edx,eax" "sar edx,17" "shl eax,15" "idiv ebx" \
+extern long hit_divscale15(short, long);
+#pragma aux hit_divscale15 = "mov edx,eax" "sar edx,17" "shl eax,15" "idiv ebx" \
     parm nomemory [eax] [ebx] modify exact [eax edx];
 
 extern long divscale30(long, long);
@@ -120,8 +120,8 @@ int hitscan(long xs, long ys, long zs, short sectnum, long vx, long vy, long vz,
         {
             wal = &wall[sec->wallptr]; wal2 = &wall[wal->point2];
             dax = wal2->x-wal->x; day = wal2->y-wal->y;
-            i = nsqrtasm(dax*dax+day*day); if (i == 0) continue;
-            i = divscale15(sec->ceilingheinum,i);
+            i = hit_nsqrtasm(dax*dax+day*day); if (i == 0) continue;
+            i = hit_divscale15(sec->ceilingheinum,i);
             dax *= i; day *= i;
 
             j = (vz<<8)-dmulscale15(dax,vy,-day,vx);
@@ -159,8 +159,8 @@ int hitscan(long xs, long ys, long zs, short sectnum, long vx, long vy, long vz,
         {
             wal = &wall[sec->wallptr]; wal2 = &wall[wal->point2];
             dax = wal2->x-wal->x; day = wal2->y-wal->y;
-            i = nsqrtasm(dax*dax+day*day); if (i == 0) continue;
-            i = divscale15(sec->floorheinum,i);
+            i = hit_nsqrtasm(dax*dax+day*day); if (i == 0) continue;
+            i = hit_divscale15(sec->floorheinum,i);
             dax *= i; day *= i;
 
             j = (vz<<8)-dmulscale15(dax,vy,-day,vx);
@@ -238,7 +238,7 @@ int hitscan(long xs, long ys, long zs, short sectnum, long vx, long vy, long vz,
                     topt = vx*(x1-xs) + vy*(y1-ys); if (topt <= 0) continue;
                     bot = vx*vx + vy*vy; if (bot == 0) continue;
 
-                    intz = zs+scale(vz,topt,bot);
+                    intz = zs+hit_scale(vz,topt,bot);
 
                     i = (tilesizy[spr->picnum]*spr->yrepeat<<2);
                     if (cstat&128) z1 += (i>>1);
@@ -247,13 +247,13 @@ int hitscan(long xs, long ys, long zs, short sectnum, long vx, long vy, long vz,
                     if ((intz > z1) || (intz < z1-i)) continue;
                     topu = vx*(y1-ys) - vy*(x1-xs);
 
-                    offx = scale(vx,topu,bot);
-                    offy = scale(vy,topu,bot);
+                    offx = hit_scale(vx,topu,bot);
+                    offy = hit_scale(vy,topu,bot);
                     dist = offx*offx + offy*offy;
                     i = tilesizx[spr->picnum]*spr->xrepeat; i *= i;
                     if (dist > (i>>7)) continue;
-                    intx = xs + scale(vx,topt,bot);
-                    inty = ys + scale(vy,topt,bot);
+                    intx = xs + hit_scale(vx,topt,bot);
+                    inty = ys + hit_scale(vy,topt,bot);
 
                     if (klabs(intx-xs)+klabs(inty-ys) > klabs((*hitx)-xs)+klabs((*hity)-ys))
                         continue;
@@ -296,8 +296,8 @@ int hitscan(long xs, long ys, long zs, short sectnum, long vx, long vy, long vz,
                     if ((cstat&64) != 0)
                         if ((zs > intz) == ((cstat&8)==0)) continue;
 
-                    intx = xs+scale(intz-zs,vx,vz);
-                    inty = ys+scale(intz-zs,vy,vz);
+                    intx = xs+hit_scale(intz-zs,vx,vz);
+                    inty = ys+hit_scale(intz-zs,vy,vz);
 
                     if (klabs(intx-xs)+klabs(inty-ys) > klabs((*hitx)-xs)+klabs((*hity)-ys))
                         continue;
@@ -364,12 +364,12 @@ extern int lintersect(long, long, long, long, long, long, long, long, long, long
 
 /* Keep the sine factors signed words so the compiler widens them at the
  * helper boundary. Ranges, coordinate differences and distances are longs. */
-extern long mulscale14(short, long);
-#pragma aux mulscale14 = "imul ebx" "shrd eax,edx,14" \
+extern long hit_mulscale14(short, long);
+#pragma aux hit_mulscale14 = "imul ebx" "shrd eax,edx,14" \
     parm nomemory [eax] [ebx] modify exact [eax edx];
 
-extern long dmulscale14(long, short, long, short);
-#pragma aux dmulscale14 = "imul ebx" "xchg eax,esi" "mov ebx,edx" "imul edi" \
+extern long hit_dmulscale14(long, short, long, short);
+#pragma aux hit_dmulscale14 = "imul ebx" "xchg eax,esi" "mov ebx,edx" "imul edi" \
     "add eax,esi" "adc edx,ebx" "shrd eax,edx,14" \
     parm nomemory [eax] [ebx] [esi] [edi] modify exact [eax ebx edx esi];
 
@@ -392,8 +392,8 @@ int neartag(long xs, long ys, long zs, short sectnum, short ange,
     if (sectnum < 0) return 0;
     if ((long)tagsearch < 1 || (long)tagsearch > 3) return 0;
 
-    vx = mulscale14(sintable[(ange + 2560) & 2047], neartagrange); xe = xs+vx;
-    vy = mulscale14(sintable[(ange + 2048) & 2047], neartagrange); ye = ys+vy;
+    vx = hit_mulscale14(sintable[(ange + 2560) & 2047], neartagrange); xe = xs+vx;
+    vy = hit_mulscale14(sintable[(ange + 2048) & 2047], neartagrange); ye = ys+vy;
     vz = 0; ze = 0;
 
     clipsectorlist[0] = sectnum;
@@ -433,7 +433,7 @@ int neartag(long xs, long ys, long zs, short sectnum, short ange,
                 {
                     if ((long)(good & 1)) *neartagsector = nextsector;
                     if ((long)(good & 2)) *neartagwall = z;
-                    *neartaghitdist = dmulscale14(
+                    *neartaghitdist = hit_dmulscale14(
                         intx - xs, sintable[(ange + 2560) & 2047],
                         inty - ys, sintable[(ange + 2048) & 2047]);
                     xe = intx; ye = inty; ze = intz;
@@ -464,7 +464,7 @@ int neartag(long xs, long ys, long zs, short sectnum, short ange,
                     bot = vx*vx + vy*vy;
                     if (bot != 0)
                     {
-                        intz = zs+scale(vz, topt, bot);
+                        intz = zs+hit_scale(vz, topt, bot);
                         i = tilesizy[spr->picnum]*spr->yrepeat;
                         if ((long)(spr->cstat & 128)) z1 += (i<<1);
                         if (picanm[spr->picnum] & 0x00ff0000)
@@ -474,19 +474,19 @@ int neartag(long xs, long ys, long zs, short sectnum, short ange,
                         {
                             topu = vx*(y1-ys) - vy*(x1-xs);
 
-                            offx = scale(vx, topu, bot);
-                            offy = scale(vy, topu, bot);
+                            offx = hit_scale(vx, topu, bot);
+                            offy = hit_scale(vy, topu, bot);
                             dist = offx*offx + offy*offy;
                             i = (tilesizx[spr->picnum]*spr->xrepeat); i *= i;
                             if (dist <= (i>>7))
                             {
-                                intx = xs + scale(vx, topt, bot);
-                                inty = ys + scale(vy, topt, bot);
+                                intx = xs + hit_scale(vx, topt, bot);
+                                inty = ys + hit_scale(vy, topt, bot);
                                 if (klabs(intx - xs) + klabs(inty - ys) <
                                     klabs(xe - xs) + klabs(ye - ys))
                                 {
                                     *neartagsprite = z;
-                                    *neartaghitdist = dmulscale14(
+                                    *neartaghitdist = hit_dmulscale14(
                                         intx - xs, sintable[(ange + 2560) & 2047],
                                         inty - ys, sintable[(ange + 2048) & 2047]);
                                     xe = intx;

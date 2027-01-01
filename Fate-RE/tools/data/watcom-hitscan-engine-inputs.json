@@ -1,0 +1,41 @@
+{
+  "method": "Scope the ray helpers to avoid collisions in the combined engine. Include the existing geometry and sprite headers in the source pins. Compare ordinary and marker OMF content after checking record checksums and normalizing dependency times and external name batching. All measured placements and inline ranges are unchanged. Each combined digest hashes the sorted compact JSON object mapping object names to content digests.",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "15a751901c9a5219c8027aa483b21806b455151b5ef91535f3debd3f6261e0df",
+  "inventory_sha256": "d4577b370174662c1328404288f7c5f3dd7b3d744cf02108824999f1997ab6a3",
+  "baseline_report_sha256": "dfee031fc52937d34a7b6c06a4b7bd5fb19ecde79790cd241329fa339759c1a4",
+  "updated_report_sha256": "5f3823d944024cb4f692789daac5d57962c697cbbe0d8dd76280ef1fc7c28f9e",
+  "before_inputs": {
+    "src/engine/hitscan.c": "24807322ef900b3fea3f8caff0728a9cde5a8b3bb0960b7c25d5cb258e0d6bdb"
+  },
+  "inputs": {
+    "src/engine/bgeom.h": "10fdb196571ccf555e66c0a790a79658ee31c4719e78ec2e1f56ae9977667c44",
+    "src/engine/bsprite.h": "9ae15444f41dc2fa3e98a378fdcef62beed451587458cd015fd9fa1869134813",
+    "src/engine/hitscan.c": "2312202980a43fb19b1510e74a80313fc42a2b6edaf2d1bed569ff2e39708787"
+  },
+  "objects": [
+    "hitedge.obj",
+    "hitmasks.obj",
+    "hittrace.obj"
+  ],
+  "measured_publics": 181,
+  "measured_bytes": 3236,
+  "added_headers": [
+    "src/engine/bgeom.h",
+    "src/engine/bsprite.h"
+  ],
+  "baseline_ordinary_content_sha256": "4d862be5cf7091f69c7bdf1965d053eb07b4ed7ff6fe56a60bc370615a800841",
+  "ordinary_content_sha256": "4d862be5cf7091f69c7bdf1965d053eb07b4ed7ff6fe56a60bc370615a800841",
+  "ordinary_objects": {
+    "hitedge.obj": "cfd762d6883b92bb24f0549174f82d60a5f99de015ad9ac7c087a429c0911f90",
+    "hitmasks.obj": "fe5d23581fcb90c120e9647f9bdf1b8ba188b78de85f26d93b901d2897bab20b",
+    "hittrace.obj": "3d698640fe304f1841c6e1db8938cc12c1a6046bab250e04f7d47bcd4e59adf2"
+  },
+  "baseline_marker_content_sha256": "e19ec56aefc99271eb305ce1b8cce5b9589d14cd7d9142e4c58802d647dc960a",
+  "marker_content_sha256": "e19ec56aefc99271eb305ce1b8cce5b9589d14cd7d9142e4c58802d647dc960a",
+  "marker_objects": {
+    "hitedge.obj": "058ee22b892512ee2d7ffead636691a404fea46b979648d9f3fd157bdc5b8590",
+    "hitmasks.obj": "12ea000d3cfa96d07240945967db9ed5a3fb083666f6fea7d3df40b2b6d6a6e0",
+    "hittrace.obj": "2e12e29905c6e5b6fdcf696059e3e207ac07014d4844e7c14dd56ef4cf28b7a5"
+  }
+}

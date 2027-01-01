@@ -24,6 +24,10 @@ short prevspritestat[4096], nextspritestat[4096];
 long map_version;
 char tablesloaded;
 short clipsectnum, clipsectorlist[1024], scan_sector_stack[1024], scan_sector_depth;
+#ifdef WITH_MENUS
+short editstatus, clipnum, clipobjectval[512], hitwalls[4];
+long clipx1[512], clipx2[512], clipy1[512], clipy2[512];
+#endif
 short bunchfirst[2048], bunchlast[2048], thewall[2048], scan_sector[2048], p2[2048];
 short numhits, numscans, numbunches, maskwall[2048], maskwallcnt, smostcnt;
 short smost[51200], smoststart[2048];

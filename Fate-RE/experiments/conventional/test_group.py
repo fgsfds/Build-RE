@@ -7,7 +7,7 @@ from check_group import actor_rows, check_board_edges, check_slot_bindings
 from check_group_calls import code_map, direct_branch, pair_entries, verify_calls
 from check_runtime_state import declarations
 from check_netlink import check_heap
-from check_group_engine import SLOPE_RETURNS, shared_palette, shared_return, slope_returns
+from check_group_engine import clip_bounds, shared_exits, shared_palette, shared_return
 from check_group_order import page_order
 
 
@@ -173,30 +173,55 @@ class GroupTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'palette'):
             shared_palette(dict.fromkeys(group, (1, 0x100)))
 
-    def test_slope_exits_require_the_right_cleanup_and_owner(self):
-        old, new = bytearray(0x45000), bytearray(0x100)
-        sites, mapped = [], {}
-        for i, (name, (origin, tail, count)) in enumerate(SLOPE_RETURNS.items()):
-            a, b = origin - 0x10000, 64 + 16*i
-            mapped[name] = [(0x10000 + b, 'returns.obj')]
-            old[a:a + len(tail)] = new[b:b + len(tail)] = tail
-            for _ in range(count):
-                offset = len(sites) * 5
-                for data, target in ((old, a), (new, b)):
-                    data[offset:offset + 5] = b'\xe9' + pack('<i', target - offset - 5)
-                field = dict(relative=True, object=1, addend=0, offset=a, target={'external': name})
-                sites.append((field, dict(field, offset=b), 0x10001 + offset, 0x10001 + offset))
-        slope_returns(sites, old, new, mapped)
-        with self.assertRaisesRegex(ValueError, 'Missing slope'):
-            slope_returns(sites[:-1], old, new, mapped)
-        for offset in (*range(25), *range(64, 72), *range(80, 86)):
-            changed = bytearray(new)
-            changed[offset] ^= 1
-            with self.subTest(offset=offset), self.assertRaises(ValueError):
-                slope_returns(sites, old, changed, mapped)
-        mapped[name] = [(0x10000 + b, 'other.obj')]
-        with self.assertRaisesRegex(ValueError, 'Shadowed'):
-            slope_returns(sites, old, new, mapped)
+    def test_clip_bounds_are_distinct_scaled_view_edges(self):
+        pairs = zip(('wx1', 'wx2', 'wy1', 'wy2'), ('left', 'right', 'top', 'bottom'))
+        data = {}
+        for i, (coord, edge) in enumerate(pairs):
+            data['_' + coord] = data['_view_' + edge + '_scaled'] = (2, 4*i)
+        clip_bounds(data)
+        for name in data:
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'clip bounds'):
+                clip_bounds(dict(data, **{name: (1, data[name][1])}))
+        with self.assertRaisesRegex(ValueError, 'clip bounds'):
+            clip_bounds(dict.fromkeys(data, (2, 0)))
+        with self.assertRaisesRegex(ValueError, 'clip bounds'):
+            clip_bounds(dict(data, _wx1=data['_wy1'], _wy1=data['_wx1']))
+
+    def test_shared_returns_require_the_exact_owner_and_cleanup(self):
+        code, entries = bytearray(0x5000), {}
+        # Offsets are local to this synthetic image.
+        def define(name, offset):
+            entries[name + '_'] = (0x10000 + offset, 0x10000 + offset)
+
+        for n, a in (('rotatepoint', 0), ('clipinsideboxline', 0x200), ('inside', 0x400),
+                     ('drawline256', 0x600), ('copytilepiece', 0xb00), ('clipmove', 0xe00),
+                     ('ceilscan', 0x1200), ('getceilzofslope', 0x1900), ('getflorzofslope', 0x1b00),
+                     ('getzsofslope', 0x1d00), ('cansee', 0x1f00), ('pushmove', 0x2100),
+                     ('getcliplines', 0x2500), ('getzrange', 0x3500), ('preparemirror', 0x4100),
+                     ('keepaway', 0x4400)):
+            define(n, a)
+        mutations = []
+        for target, raw, sources in (
+            (0x200 + 216, '83c40c5d5f5ec20c00', (142,)),
+            (0x400 + 181, '83c40c5d5f5e59c3', (0x1900+43, 0x1900+257, 0x1b00+43, 0x1b00+257)),
+            (0x600 + 1117, '5d5f5ec20400', (0x1d00+297,)),
+            (0xb00 + 330, '5d5f5ec21000', (0x1f00+478, 0x2100+995)),
+            (0xe00 + 867, '5d5f5ec21800', (0x2500+3937, 0x3500+2962, 0x4100+708)),
+            (0x1200 + 1615, '83c4145d5f5e59c3', (0x4400+142,)),
+        ):
+            tail = bytes.fromhex(raw)
+            code[target:target+len(tail)] = tail
+            mutations.extend(range(target, target+len(tail)))
+            for operand in sources:
+                op = b'\x0f\x8f' if operand == 0x4400+142 else b'\xe9'
+                code[operand-len(op):operand+4] = op + pack('<i', target - operand - 4)
+                mutations.extend(range(operand-len(op), operand+4))
+        shared_exits(code, entries, 1)
+        for index in mutations:
+            changed = code.copy()
+            changed[index] ^= 1
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                shared_exits(changed, entries, 1)
 
     def test_renderer_call_follows_the_video_alias(self):
         field = dict(target={'external': 'restore_engine_video_mode_'}, relative=True, object=1, offset=8)

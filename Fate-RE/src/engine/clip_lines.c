@@ -19,19 +19,19 @@ extern long getceilzofslope(short, long, long);
 extern void addclipline(long, long, long, long, long);
 extern int rintersect(long, long, long, long, long, long, long, long, long, long,
                       long *, long *, long *);
-extern long clipinsideboxline(long, long, long, long, long, long, long);
+extern int clipinsideboxline(long, long, long, long, long, long, long);
 #define MAXCLIPDIST 1024
 
-extern long nsqrtasm(long);
-#pragma aux nsqrtasm = "test eax,eax" "jns pos" "neg eax" "pos: bsr ecx,eax" \
+extern long clip_sqrt(long);
+#pragma aux clip_sqrt = "test eax,eax" "jns pos" "neg eax" "pos: bsr ecx,eax" \
     "cmp cl,11" "jge big" "movzx eax,word ptr sqrtable[eax*2]" "jmp done" \
     "big: sub cl,9" "and cl,0feh" "sar eax,cl" "movzx eax,word ptr sqrtable[eax*2]" \
     "sar cl,1" "shl eax,cl" "done: sar eax,10" \
     parm nomemory [eax] modify exact [eax ecx];
 
 /* The sine table supplies a signed word, extended at the call site. */
-extern long mulscale14(short, long);
-#pragma aux mulscale14 = "imul ebx" "shrd eax,edx,14" \
+extern long clipmul14(short, long);
+#pragma aux clipmul14 = "imul ebx" "shrd eax,edx,14" \
     parm nomemory [eax] [ebx] modify exact [eax edx];
 
 extern long mulscale16(long, long);
@@ -46,7 +46,7 @@ extern long dmulscale16(long, long, long, long);
 extern short numsectors, clipobjectval[], hitwalls[];
 extern long clipx1[], clipy1[], clipx2[], clipy2[];
 extern int inside(long, long, short);
-extern long raytrace(long, long, long *, long *);
+extern int raytrace(long, long, long *, long *);
 extern void keepaway(long *, long *, short);
 extern void getcliplines(long, long, long, long, long, short, long, long, long, char);
 
@@ -190,7 +190,7 @@ void getcliplines(long x, long y, long z, long goalx, long goaly,
 
     /* Pad the search for sprites on sector boundaries. */
     gx = goalx-x; gy = goaly-y;
-    rad = nsqrtasm(gx*gx + gy*gy) + MAXCLIPDIST+walldist + 8;
+    rad = clip_sqrt(gx*gx + gy*gy) + MAXCLIPDIST+walldist + 8;
     xmin = cx-rad; ymin = cy-rad;
     xmax = cx+rad; ymax = cy+rad;
 
@@ -319,8 +319,8 @@ void getcliplines(long x, long y, long z, long goalx, long goaly,
                         y1 -= mulscale16(day,k); y2 = y1+mulscale16(day,l);
                         if (clipinsideboxline(cx,cy,x1,y1,x2,y2,rad) != 0)
                         {
-                            dax = mulscale14(sintable[(spr->ang+256+512)&2047],walldist);
-                            day = mulscale14(sintable[(spr->ang+256)&2047],walldist);
+                            dax = clipmul14(sintable[(spr->ang+256+512)&2047],walldist);
+                            day = clipmul14(sintable[(spr->ang+256)&2047],walldist);
 
                             if ((x1-x)*(y2-y) >= (x2-x)*(y1-y))  /* Front face */
                             {
@@ -369,8 +369,8 @@ void getcliplines(long x, long y, long z, long goalx, long goaly,
                         k = -mulscale16(cosang,l); rxi[2] = rxi[1]+k; rxi[3] = rxi[0]+k;
                         k = -mulscale16(sinang,l); ryi[2] = ryi[1]+k; ryi[3] = ryi[0]+k;
 
-                        dax = mulscale14(sintable[(spr->ang-256+512)&2047],walldist);
-                        day = mulscale14(sintable[(spr->ang-256)&2047],walldist);
+                        dax = clipmul14(sintable[(spr->ang-256+512)&2047],walldist);
+                        day = clipmul14(sintable[(spr->ang-256)&2047],walldist);
 
                         if ((rxi[0]-x)*(ryi[1]-y) < (rxi[1]-x)*(ryi[0]-y))
                         {

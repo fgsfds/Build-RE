@@ -1706,9 +1706,9 @@ slopes.exe : slhost.obj returns.obj slopes.lib slopes.rsp
 geometry : geometry.exe .SYMBOLIC
 
 cmpmir.obj : cmpmir.c bgeom.h
-sectwall.obj : sectwall.c
-align.obj : align.c
-wallproj.obj : wallproj.c
+sectwall.obj : sectwall.c bgeom.h
+align.obj : align.c bgeom.h
+wallproj.obj : wallproj.c bgeom.h
 
 geohost.obj : geohost.c slhost.c bgeom.h
     $(CC) geohost.c $(HOSTFLAGS) /fo=$@
@@ -1736,10 +1736,14 @@ editor.lib : editunit.obj
 editor.exe : edhost.obj editor.lib editor.rsp
     $(LD) @editor.rsp
 
+# The joint game uses engine.mak. Do not retain the standalone renderer
+# prerequisites in memory during other DOS passes of the joint build.
+!ifndef GROUPLINK
+!ifndef JOINT
 # The 10.0a compiler chooses the shared exits across the ordered renderer.
 render : render.exe .SYMBOLIC
 
-render.obj : render.c dpmirm.c dpmifar.c vesabios.c vesainit.c vesapage.c vesa.h dpmiregs.h &
+render.obj : render.c engbase.c dpmirm.c dpmifar.c vesabios.c vesainit.c vesapage.c vesa.h dpmiregs.h &
              vidscan.c mode100.c frmtime.c clbox.c inside.c getangle.c ksqrt.c krecip.c &
              animate.c neighz.c dragpt.c lastwall.c updsect.c setview.c setxmode.c &
              viewfill.c pagefill.c pixels.c pixstore.h viewtile.c viewback.c tilerot.c viewfill.h &
@@ -1752,13 +1756,15 @@ render.obj : render.c dpmirm.c dpmifar.c vesabios.c vesainit.c vesapage.c vesa.h
              palookmk.c palinit.c stereo.c vgavtime.c &
              setbrigh.c clpoly.c fillpoly.c cmpmir.c ceilscan.c ceilhl.c bgeom.h &
              bsprite.h scale4.h bufbyte.h vgaport.h dmul14.h buildmsg.h
+!endif
+!endif
 
 rndhost.obj : rndhost.c bgeom.h bsprite.h vesa.h dpmiregs.h buildmsg.h
     $(CC) rndhost.c $(HOSTFLAGS) $(HOSTMODE) /fo=$@
 
 rot100.obj : rot100.c
 clipfour.obj : clipfour.c
-map100.obj : map100.c
+map100.obj : map100.c bgeom.h bsprite.h
 clbox.obj : clbox.c bgeom.h
 updsect.obj : updsect.c bgeom.h
 getangle.obj : getangle.c

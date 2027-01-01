@@ -3,7 +3,9 @@
 // See the included license file "BUILDLIC.TXT" for license info.
 // This file has been modified from Ken Silverman's original release.
 /* Slope heights. See docs/BUILD-SOURCE-REFERENCES.md for sources and ABI. */
+#ifndef FATE_FULL_ENGINE
 #include "slpsqrt.h"
+#endif
 
 #ifndef FATE_SLOPE_PAIR
 #pragma aux divscale15 =\
@@ -26,7 +28,13 @@
     modify exact [eax ebx edx esi]\
 
 extern long finish_slope_height(long);
+#ifdef FATE_FULL_ENGINE
+/* Preserve EAX through the C return. WCC386 shares inside's cleanup
+ * for both queries when it sees their complete stack frames. */
+#pragma aux finish_slope_height = "" parm [eax] value [eax] modify exact [eax];
+#else
 #pragma aux finish_slope_height aborts parm [eax] modify exact [eax];
+#endif
 
 /* Watcom needs the two squared deltas live in separate registers at the
  * addition. These bindings emit no instructions. Both products are C. */
@@ -90,13 +98,13 @@ long getflorzofslope(short sectnum, long dax, long day)
     parm nomemory [eax][ebx][esi][edi]\
     modify exact [eax ebx edx esi]\
 
-#pragma aux scale =\
+#pragma aux slope_scale =\
     "imul ebx",\
     "idiv ecx",\
     parm nomemory [eax][ebx][ecx]\
     modify exact [eax edx]\
 
-#ifndef FATE_SLOPE_PAIR
+#if !defined(FATE_SLOPE_PAIR) && !defined(FATE_FULL_ENGINE)
 /* The shared return restores EBP, EDI and ESI and removes the last
  * argument. The caller discards its three saved inputs and two locals. */
 extern void drop_combined_locals(void);
@@ -125,12 +133,12 @@ void getzsofslope(short sectnum, long dax, long day, long *ceilz, long *florz)
             goto done;
         cross = dmulscale3(dx, day - wal->y, -dy, dax - wal->x);
         if ((long)(short)(sec->ceilingstat & 2))
-            *ceilz += scale(sec->ceilingheinum, cross, divisor);
+            *ceilz += slope_scale(sec->ceilingheinum, cross, divisor);
         if ((long)(short)(sec->floorstat & 2))
-            *florz += scale(sec->floorheinum, cross, divisor);
+            *florz += slope_scale(sec->floorheinum, cross, divisor);
     }
 done:
-#ifdef FATE_SLOPE_PAIR
+#if defined(FATE_SLOPE_PAIR) || defined(FATE_FULL_ENGINE)
     return;
 #else
     drop_combined_locals();

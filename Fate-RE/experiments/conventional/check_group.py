@@ -1,4 +1,4 @@
-"""Verify the joint DOS startup, menus, audio, networking and renderer link against the demo and a CLIB3R build."""
+"""Verify the joint DOS startup, menus, audio, networking and engine link against the demo and a CLIB3R build."""
 import argparse
 from hashlib import sha256
 import json
@@ -27,7 +27,7 @@ from check_runtime_state import check_archive
 from verify import DEMO, report, require
 
 
-IMAGE = '735807de017c9ad6d5d70df22371ce855229da324f0ac42ae95bec236e2e7e4c'
+IMAGE = 'c602d1cacb0d9f1cba5398d94f58eba80b405a14dbce7898c98b343e37f6fbc7'
 # WLIB order and physical CLIB3R 10.0a ordinals.
 EXTRA = (('open', 324), ('read', 330), ('close', 310), ('write', 337), ('flushall', 147),
          ('strupr', 130), ('accss', 339), ('fmemcpy', 244), ('d_getvec', 59), ('d_setvec', 61), ('umaskval', 334))
@@ -41,12 +41,12 @@ DRAW_CRT = (('strncpy', 120), ('strncmp', 119), ('div', 262), ('outpw', 281))
 CRT = {'rtdraw': DRAW_CRT, 'rtslot': SLOT, 'rtcat': (('strcat', 108),), 'rtextra': EXTRA, 'rtfront': FRONT, 'rtnet': NET}
 # The renderer starts at the two DPMI wrappers following the network archive.
 NETWORK = {name: spec for name, spec in net.UNITS.items() if name not in ('rtprint', 'dpmirm', 'dpmifar')}
-FRONT_CODE = {k: v for k, v in front.DIRECT.items() if k not in ('ksqrt', 'getangle')}
+FRONT_CODE = {k: v for k, v in front.DIRECT.items() if k not in ('ksqrt', 'getangle', 'mouse')}
 # The menu trial links audset directly. Here front.lib already supplies it.
 SLOT_CODE = {k: updates.DIRECT[k] for k in (
     'boardent', 'animstep', 'anim', 'loadslot', 'saveslot', 'crushers', 'flatsp', 'crushvw')}
 BOARD_CODE = {k: updates.DIRECT[k] for k in (
-    'krand', 'gamekeys',
+    'gamekeys',
     'spawnpos', 'telepdst', 'telepspr', 'ripinit', 'ripflow')}
 DIRECT = {k: v for k, v in menus.DIRECT.items() if k != 'audset'}
 DIRECT.update(FRONT_CODE | hmi.SERVICE | sync.UNITS | SLOT_CODE | BOARD_CODE | engine.DRAW)
@@ -59,7 +59,7 @@ FONTS = [VENDOR + f'graph.lib({name})' for name in ('std', 'font8x8', 'hercfont'
 def modules(stage):
     text = (stage / 'group.map').read_text(encoding='ascii')
     rows = re.findall(r'^Module: (.+)', text, re.M)
-    require(len(rows) == len(set(rows)) == 357, 'Missing or repeated WLINK modules')
+    require(len(rows) == len(set(rows)) == 345, 'Missing or repeated WLINK modules')
     return rows
 
 
@@ -79,7 +79,7 @@ def check_sources(stage, rekit, control):
     require(not (stage / 'lib386/dos/clib3r.lib').exists(), 'Unexpected staged CLIB3R')
     base = objects(control)
     actual = objects(stage)
-    require(len(base) == 325 and actual.keys() - base.keys() ==
+    require(len(base) == 324 and actual.keys() - base.keys() ==
             {name for entries in CRT.values() for name, _ in entries}
             and base.items() <= actual.items(), 'Changed shared objects')
     require((stage / 'group.exe').read_bytes() == (control / 'group.exe').read_bytes(),
@@ -102,7 +102,7 @@ def candidates(rekit, image, files, *options, linked=False):
         proof = info['wlink_map']
         require(not proof['diagnostics'] and not proof['unsupported_inputs'] and
                 (proof['supported_placements'], proof['public_names'], proof['referenced_names']) ==
-                (117, 693, 2109), 'Changed WLINK coverage')
+                (106, 713, 2130), 'Changed WLINK coverage')
     else:
         proof = info['provider_comparison']
         require(proof['equal'] and proof['control_sha256'] == IMAGE, 'Changed external providers')
@@ -117,7 +117,7 @@ def candidates(rekit, image, files, *options, linked=False):
 
 
 def check_network(stage, rekit, demo, regions, symbols, sites):
-    """Join the network archive to the DPMI calls and heap wrappers in render.obj."""
+    """Join the network archive to the DPMI calls and heap wrappers in fulleng.obj."""
     def inspect(image, index):
         positions, fields = {}, {}
         cursor = None
@@ -161,13 +161,12 @@ def selections(stage, rekit, demo):
         aliases = Path(temp) / 'flat.rsp'
         aliases.write_text(response, encoding='ascii')
         current = candidates(
-            rekit, image, (*network, core, menu, *libraries, *direct, stage / 'render.obj'),
+            rekit, image, (*network, core, menu, *libraries, *direct),
             '--wlink-map', stage / 'group.map',
             '--wlink-aliases', aliases, '--require-clean-map', linked=True)
     compare = ('--compare-providers', image)
     prior = candidates(rekit, demo, (*network, core, *libraries, *direct), *compare)
-    (renderer,) = current[-1]
-    return list(paired_regions(rekit, demo, menu, compare, prior, current[:-1])), renderer
+    return list(paired_regions(rekit, demo, menu, compare, prior, current))
 
 
 def paired_regions(rekit, demo, menu, compare, prior, current):
@@ -295,7 +294,7 @@ def actor_rows(providers):
             'Separated actor tile and health arrays')
 
 
-def verify_regions(stage, regions, renderer, demo_code, linked_code, providers, rekit, demo, exercise=False):
+def verify_regions(stage, regions, demo_code, linked_code, providers, rekit, demo, exercise=False):
     """Compare ordered fields and alias groups even across separate public selections."""
     before, after, symbols = {}, {}, {}
     sites = []
@@ -334,33 +333,28 @@ def verify_regions(stage, regions, renderer, demo_code, linked_code, providers, 
         for x, y in zip(a['bindings'], selected, strict=True):
             sites.append((x, y, a['address'] + x['site'], b['address'] + y['site']))
 
-    branches, exits = engine.check_renderer(stage, rekit, demo, renderer, symbols, demo_code, linked_code)
-    placement, = renderer['placements']
-    renderer_sites = list(engine.renderer_sites(demo_code, placement))
-    menus.add_providers(before, {'bindings': [row[0] for row in renderer_sites]})
-    menus.add_providers(after, placement)
-    sites.extend(renderer_sites)
-    total += render.RENDER.size
-    count = len(regions) + len(render.PARTS)
+    branches, exits = engine.check_layout(stage, rekit, symbols, demo_code, linked_code)
+    count = len(regions)
     check_network(stage, rekit, demo, regions, symbols, sites)
     engine.shared_palette(before)
     engine.shared_palette(after)
+    engine.clip_bounds(before)
+    engine.clip_bounds(after)
     groups = menus.provider_groups(before)
     require(menus.provider_groups(after) == groups, 'Split or merged external providers')
-    require((count, total, len(sites), len(before), len(groups)) == (186, 258955, 18017, 2102, 1849),
+    require((count, total, len(sites), len(before), len(groups)) == (107, 281690, 18475, 2123, 1866),
             'Unexpected combined coverage')
     check_slot_bindings(providers, before, after, symbols)
     actor_rows(before)
     actor_rows(after)
     check_board_edges(sites, symbols['keyboard_interrupt_'], branches, exits, demo_code, linked_code)
     mapped = code_map((stage / 'group.map').read_text(encoding='ascii'))
-    engine.slope_returns(sites, demo_code, linked_code, mapped)
-    calls = check_transfers(sites, symbols, demo_code, linked_code, mapped, engine.SLOPE_RETURNS)
+    calls = check_transfers(sites, symbols, demo_code, linked_code, mapped)
     calls['host_jumps'] = calls.get('host_jumps', 0)
-    calls['slope_jumps'] = sum(row[2] for row in engine.SLOPE_RETURNS.values())
     if exercise:
         from group_art_cases import exercise_art
         from group_engine_cases import exercise_engine
+        from group_move_cases import exercise_move
         require(__debug__, 'Enable assertions to exercise the linked code')
         cases = exercise_engine(demo_code, symbols, before, 0)
         require(cases == exercise_engine(linked_code, symbols, after, 1), 'Changed engine test coverage')
@@ -368,6 +362,9 @@ def verify_regions(stage, regions, renderer, demo_code, linked_code, providers, 
         art = exercise_art(demo_code, symbols, before, 0)
         require(art == exercise_art(linked_code, symbols, after, 1), 'Changed ART test coverage')
         calls['art_per_image'] = art
+        movement = exercise_move(demo_code, symbols, before, 0)
+        require(movement == exercise_move(linked_code, symbols, after, 1), 'Changed movement test coverage')
+        calls['movement_per_image'] = movement
     return dict(regions=count, bytes=total, fields=len(sites), external_names=len(before),
                 providers=len(groups), **calls)
 
@@ -377,7 +374,7 @@ def verify(stage, rekit, demo, control, repeat=None, *, exercise=False):
     image = stage / 'group.exe'
     le = report(rekit, 'le-summary', image)
     require(le['sha256'] == IMAGE and not le['issues'] and
-            (le['records'], le['unique_sites'], le['cross_page_sites']) == (18373, 18360, 13),
+            (le['records'], le['unique_sites'], le['cross_page_sites']) == (18768, 18762, 6),
             'Changed group link or fixups')
     compiled = check_sources(stage, rekit, control)
     game.verify(stage, rekit, demo=demo)
@@ -385,15 +382,15 @@ def verify(stage, rekit, demo, control, repeat=None, *, exercise=False):
     batch_scopes(rekit, stage / 'front.lib', front.UNITS, direct=FRONT_CODE)
     hmi.check_objects(stage, rekit, None)
     direct = ('printf', *sync.UNITS, *SLOT_CODE, 'boardact', 'actinit', 'initseq', *engine.DRAW,
-              *engine.SPLIT, 'engheap', 'rotpair', 'sprret', 'render')
+              *engine.SPLIT, 'engheap', 'rotpair', 'sprret')
     scopes = batch_scopes(rekit, stage / 'netgame.lib', NETWORK, direct=direct)
     engine.split_controls(stage, rekit, demo, scopes)
     batch_scopes(rekit, stage / 'updates.lib', updates.UNITS, direct=BOARD_CODE)
     net.shared_returns(rekit, stage / 'netgame.lib', packet_member=10)
-    regions, renderer = selections(stage, rekit, demo)
-    engine.check_drawing(stage, scopes, regions, renderer['placements'][0])
+    regions = selections(stage, rekit, demo)
+    engine.check_drawing(stage, scopes, regions)
     start = report(rekit, 'le-summary', demo)['layout']['data_pages_offset']
-    result = verify_regions(stage, regions, renderer, demo.read_bytes()[start:],
+    result = verify_regions(stage, regions, demo.read_bytes()[start:],
                             image.read_bytes()[le['layout']['data_pages_offset']:],
                             slot_providers(stage, rekit, demo), rekit, demo, exercise)
     data = verify_data(stage, rekit, demo, modules(stage))

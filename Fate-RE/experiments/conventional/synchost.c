@@ -94,13 +94,9 @@ long smoothratio, xdim, ydim, yxaspect, windowx1, windowy1, windowx2, windowy2;
 static volatile int last_call;
 #ifndef WITH_MENUS
 void report_game_error(void) { last_call = 1; }
-#endif
 void clipmove(void) { last_call = 2; }
-#ifndef WITH_MENUS
 void changespritesect(void) { last_call = 3; }
-#endif
 void getzrange(void) { last_call = 4; }
-#ifndef WITH_MENUS
 void updateinterpolations(void) { last_call = 5; }
 #endif
 void update_player_motion(void) { last_call = 6; }
@@ -111,9 +107,7 @@ void rotate_network_lead_player(void) { last_call = 9; }
 void getmousevalues(void) { last_call = 10; }
 void scale_mouse(void) { last_call = 11; }
 void setbrightness(void) { last_call = 12; }
-#endif
 void drawline256(void) { last_call = 13; }
-#ifndef WITH_MENUS
 void rotatesprite(void) { last_call = 14; }
 void loadtile(void) { last_call = 15; }
 #endif

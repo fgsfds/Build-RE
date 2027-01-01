@@ -84,9 +84,7 @@ void activate_sprite_at_player(void) {}
 #ifndef WITH_MENUS
 void add_listed_sprite(void) {}
 void broadcast_network_ready(void) {}
-#endif
 void cansee(void) {}
-#ifndef WITH_MENUS
 void deletesprite(void) {}
 void draw_number_text(void) {}
 void draw_tile(void) {}
@@ -101,13 +99,11 @@ void insertsprite(void) {}
 void main_install_resource(void) {}
 #ifndef WITH_MENUS
 void main_load_selection(void) {}
-#endif
-#ifndef WITH_MENUS
 void main_reset_timer(void) {}
 void main_run(void) {}
 void main_step_d(void) {}
-#endif
 void melee_hitscan(void) {}
+#endif
 void move_actor(void) {}
 #ifndef WITH_MENUS
 void parse_startup_arguments(void) {}

@@ -3,44 +3,8 @@
 // See the included license file "BUILDLIC.TXT" for license info.
 // This file has been modified from Ken Silverman's original release.
 /* Textured overhead map. See docs/BUILD-SOURCE-REFERENCES.md for sources and ABI. */
-#pragma pack(1)
-typedef struct
-{
-    short wallptr, wallnum;
-    long ceilingz, floorz;
-    short ceilingstat, floorstat;
-    short ceilingpicnum, ceilingheinum;
-    signed char ceilingshade;
-    char ceilingpal, ceilingxpanning, ceilingypanning;
-    short floorpicnum, floorheinum;
-    signed char floorshade;
-    char floorpal, floorxpanning, floorypanning;
-    char visibility, filler;
-    short lotag, hitag, extra;
-} sectortype;
-
-typedef struct
-{
-    long x, y;
-    short point2, nextwall, nextsector, cstat;
-    short picnum, overpicnum;
-    signed char shade;
-    char pal, xrepeat, yrepeat, xpanning, ypanning;
-    short lotag, hitag, extra;
-} walltype;
-
-typedef struct
-{
-    long x, y, z;
-    short cstat, picnum;
-    signed char shade;
-    char pal, clipdist, filler;
-    unsigned char xrepeat, yrepeat;
-    signed char xoffset, yoffset;
-    short sectnum, statnum;
-    short ang, owner, xvel, yvel, zvel;
-    short lotag, hitag, extra;
-} spritetype;
+#include "bgeom.h"
+#include "bsprite.h"
 
 #define MAXTILES 4096
 #define min(a,b) (((a) < (b)) ? (a) : (b))
@@ -52,10 +16,11 @@ extern spritetype sprite[], tsprite[];
 extern short numsectors, numpalookups, globalpicnum;
 extern short headspritesect[], nextspritesect[], tilesizx[], tilesizy[], sintable[];
 extern unsigned short sqrtable[];
+extern volatile unsigned long fpuasm;
 extern char gotpic[], gotsector[], show2dsector[], walock[], picsiz[], pow2char[];
 extern char globalpolytype, globalxshift, globalyshift;
 extern char *palookup[], *globalpalwritten;
-extern long asm1, asm2, asm3, fpuasm, chainnumpages, beforedrawrooms, totalarea;
+extern long asm1, asm2, asm3, chainnumpages, beforedrawrooms, totalarea;
 extern long windowx1, windowy1, windowx2, windowy2, xdim, ydim, xyaspect, yxaspect;
 extern long rx1[], ry1[], xb1[], picanm[], waloff[], pow2long[];
 extern long globalx1, globaly1, globalx2, globaly2, globalposx, globalposy;
@@ -64,10 +29,11 @@ extern long globalorientation, globalbufplc, globalshade, globvis, globalhisibil
 extern long clippoly(long, long);
 extern void fillpolygon(long);
 extern void loadtile(short);
-extern long animateoffs(short, short);
-extern void setpalookupaddress(char *);
+extern long animate_tile(short, short);
+#pragma aux animate_tile "animateoffs_"
+extern long setpalookupaddress(char *);
 #pragma aux setpalookupaddress parm [eax];
-extern void sethlinesizes(long, long, long);
+extern long sethlinesizes(long, long, long);
 #pragma aux sethlinesizes parm [eax] [ebx] [ecx];
 extern void msethlineshift(long, long);
 #pragma aux msethlineshift parm [eax] [ebx];
@@ -78,25 +44,25 @@ extern void tsethlineshift(long, long);
  * Keep the observed operand widths and the wall component used by the
  * length calculation. These register bindings emit no instructions. */
 #if defined(MAP_VIEW) || defined(MAP_SORT) || defined(MAP_MASK) || defined(MAP_OWNER)
-extern short in_ax(short);
-#pragma aux in_ax = parm [ax] value [ax] modify exact [];
-extern long in_eax(long);
-#pragma aux in_eax = parm [eax] value [eax] modify exact [];
-extern long in_edx(long);
-#pragma aux in_edx = parm [edx] value [edx] modify exact [];
+extern short map_in_ax(short);
+#pragma aux map_in_ax = parm [ax] value [ax] modify exact [];
+extern long map_in_eax(long);
+#pragma aux map_in_eax = parm [eax] value [eax] modify exact [];
+extern long map_in_edx(long);
+#pragma aux map_in_edx = parm [edx] value [edx] modify exact [];
 
-#define FLOOR_FLAGS(x) in_edx(x)
+#define FLOOR_FLAGS(x) map_in_edx(x)
 #ifdef MAP_OWNER
-#define SIDED_FLAGS(x) in_ax(x)
-#define LAST_FLIP(x) in_ax(x)
+#define SIDED_FLAGS(x) map_in_ax(x)
+#define LAST_FLIP(x) map_in_ax(x)
 #else
-#define SIDED_FLAGS(x) in_eax(x)
+#define SIDED_FLAGS(x) map_in_eax(x)
 #define LAST_FLIP(x) (x)
 #endif
 #ifdef MAP_MASK
-#define SPRITE_FLAGS(x) in_eax(x)
+#define SPRITE_FLAGS(x) map_in_eax(x)
 #else
-#define SPRITE_FLAGS(x) in_ax(x)
+#define SPRITE_FLAGS(x) map_in_ax(x)
 #endif
 #else
 #define FLOOR_FLAGS(x) (x)
@@ -106,7 +72,7 @@ extern long in_edx(long);
 #endif
 
 #if defined(MAP_VIEW) || defined(MAP_SORT)
-#define WALL_COMPONENT(x) in_eax(x)
+#define WALL_COMPONENT(x) map_in_eax(x)
 #else
 #define WALL_COMPONENT(x) (x)
 #endif
@@ -123,8 +89,8 @@ extern long in_edx(long);
 
 extern void clearbuf(long, long, long);
 #pragma aux clearbuf = "rep stosd" parm [edi] [ecx] [eax] modify exact [edi ecx];
-extern void koutp(long, long);
-#pragma aux koutp = "out dx,al" parm [edx] [eax] modify exact [];
+extern void map_koutp(long, long);
+#pragma aux map_koutp = "out dx,al" parm [edx] [eax] modify exact [];
 
 extern long getclipmask(long, long, long, long);
 #pragma aux getclipmask = "sar eax,31" "add ebx,ebx" "adc eax,eax" \
@@ -153,16 +119,16 @@ extern long mulscale(long, long, long);
 #pragma aux mulscale = "imul ebx" "shrd eax,edx,cl" \
     parm nomemory [eax] [ebx] [ecx] modify exact [eax edx];
 
-extern long divscale28(short, long);
-#pragma aux divscale28 = "mov edx,eax" "sar edx,4" "shl eax,28" "idiv ebx" \
+extern long map_divscale28(short, long);
+#pragma aux map_divscale28 = "mov edx,eax" "sar edx,4" "shl eax,28" "idiv ebx" \
     parm nomemory [eax] [ebx] modify exact [eax edx];
 
 extern long mulscale4(long, long);
 #pragma aux mulscale4 = "imul ebx" "shrd eax,edx,4" \
     parm nomemory [eax] [ebx] modify exact [eax edx];
 
-extern long mulscale8(short, long);
-#pragma aux mulscale8 = "imul ebx" "shrd eax,edx,8" \
+extern long map_mulscale8(short, long);
+#pragma aux map_mulscale8 = "imul ebx" "shrd eax,edx,8" \
     parm nomemory [eax] [ebx] modify exact [eax edx];
 
 extern long mulscale10(long, long);
@@ -222,14 +188,14 @@ void drawmapview(long dax, long day, long zoome, short ang)
     cx1 = (windowx1<<16); cy1 = (windowy1<<16);
     cx2 = ((windowx2+1)<<16)-1; cy2 = ((windowy2+1)<<16)-1;
     zoome <<= 8;
-    bakgxvect = divscale28(sintable[(1536-ang)&2047],zoome);
-    bakgyvect = divscale28(sintable[(2048-ang)&2047],zoome);
-    xvect = mulscale8(sintable[(2048-ang)&2047],zoome);
-    yvect = mulscale8(sintable[(1536-ang)&2047],zoome);
+    bakgxvect = map_divscale28(sintable[(1536-ang)&2047],zoome);
+    bakgyvect = map_divscale28(sintable[(2048-ang)&2047],zoome);
+    xvect = map_mulscale8(sintable[(2048-ang)&2047],zoome);
+    yvect = map_mulscale8(sintable[(1536-ang)&2047],zoome);
     xvect2 = mulscale16(xvect,yxaspect);
     yvect2 = mulscale16(yvect,yxaspect);
 
-    if (chainnumpages > 0) koutp(0x3c4,2);
+    if (chainnumpages > 0) map_koutp(0x3c4,2);
 
     sortnum = 0;
     for(s=0,sec=&sector[s];s<numsectors;s++,sec++)
@@ -278,7 +244,7 @@ void drawmapview(long dax, long day, long zoome, short ang)
             if ((globalpicnum & ~(MAXTILES-1)) != 0) globalpicnum = 0;
             setgotpic(globalpicnum);
             if ((tilesizx[globalpicnum] <= 0) || (tilesizy[globalpicnum] <= 0)) continue;
-            if ((picanm[globalpicnum]&192) != 0) globalpicnum += animateoffs((short)globalpicnum,s);
+            if ((picanm[globalpicnum]&192) != 0) globalpicnum += animate_tile((short)globalpicnum,s);
             if (waloff[globalpicnum] == 0) loadtile(globalpicnum);
             globalbufplc = waloff[globalpicnum];
             globalshade = max(min(sec->floorshade,numpalookups-1),0);
@@ -427,7 +393,7 @@ void drawmapview(long dax, long day, long zoome, short ang)
             if ((globalpicnum & ~(MAXTILES-1)) != 0) globalpicnum = 0;
             setgotpic(globalpicnum);
             if ((tilesizx[globalpicnum] <= 0) || (tilesizy[globalpicnum] <= 0)) continue;
-            if ((picanm[globalpicnum]&192) != 0) globalpicnum += animateoffs((short)globalpicnum,s);
+            if ((picanm[globalpicnum]&192) != 0) globalpicnum += animate_tile((short)globalpicnum,s);
             if (waloff[globalpicnum] == 0) loadtile(globalpicnum);
             globalbufplc = waloff[globalpicnum];
 #ifdef MAP_SORT

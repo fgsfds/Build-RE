@@ -17,24 +17,27 @@ extern long frameplace, viewoffset, globalposx, globalposy, globalposz;
 extern long globalorientation, globalpal, globalshade, globalvisibility;
 extern long globalx, globalx1, globalx2, globalx3, globaly, globaly1, globaly2, globaly3;
 extern long globalz, globalzd, globalzx, globvis, halfxdimen, picanm[];
-extern long fpuasm, reciptable[], slopalookup[], waloff[], xdimenrecip, xdimenscale;
+extern long reciptable[], slopalookup[], waloff[], xdimenrecip, xdimenscale;
 extern long xdimscale, ydimen, ylookup[];
 extern char *palookup[], chainstat, gotpic[], pow2char[];
 extern unsigned char picsiz[], walock[];
 extern short globalpicnum, tilesizx[], tilesizy[], umost[], dmost[], uplc[], dplc[];
 extern unsigned short sqrtable[];
-extern int animateoffs(short, short);
+extern volatile unsigned long fpuasm;
+
 extern long getflorzofslope(short, long, long);
 extern long getceilzofslope(short, long, long);
 extern void loadtile(short);
+extern long animate_tile(short, short);
+#pragma aux animate_tile "animateoffs_"
 extern void faketimerhandler(void);
-extern int getpalookup(long, long);
+extern long getpalookup(long, long);
 extern void setupslopevlin(long, long, long);
 #pragma aux setupslopevlin parm [eax][ebx][ecx] modify [edx];
 extern void slopevlin(long, long, long, long, long, long);
 #pragma aux slopevlin parm [eax][ebx][ecx][edx][esi][edi];
-extern void setgotpic(short);
-#pragma aux setgotpic = \
+extern void slope_setgotpic(short);
+#pragma aux slope_setgotpic = \
     "mov ebx, eax" \
     "cmp byte ptr walock[eax], 200" \
     "jae skipit" \
@@ -90,8 +93,8 @@ extern long krecipasm(long);
     parm [eax] \
     modify exact [eax ebx ecx];
 
-extern void koutp(long, long);
-#pragma aux koutp = "out dx, al" parm [edx][eax] modify exact [];
+extern void slope_koutp(long, long);
+#pragma aux slope_koutp = "out dx, al" parm [edx][eax] modify exact [];
 extern long dmulscale16(long, long, long, long);
 #pragma aux dmulscale16 = \
     "imul ebx" \
@@ -210,8 +213,8 @@ extern long mulscale27(long, long);
     parm nomemory [eax][ebx] \
     modify exact [eax edx];
 
-extern long mulscale28(long, long);
-#pragma aux mulscale28 = \
+extern long slope_mulscale28(long, long);
+#pragma aux slope_mulscale28 = \
     "imul ebx" \
     "shrd eax, edx, 28" \
     parm nomemory [eax][ebx] \
@@ -250,10 +253,10 @@ void grouscan(long dax1, long dax2, short sectnum, char dastat)
         daz = sec->floorz;
     }
 
-    if ((picanm[globalpicnum]&192) != 0) globalpicnum += animateoffs(globalpicnum, sectnum);
+    if ((picanm[globalpicnum]&192) != 0) globalpicnum += animate_tile(globalpicnum, sectnum);
     if ((tilesizx[globalpicnum] <= 0) || (tilesizy[globalpicnum] <= 0)) return;
     if (waloff[globalpicnum] == 0) loadtile(globalpicnum);
-    setgotpic(globalpicnum);
+    slope_setgotpic(globalpicnum);
 
     wal = &wall[sec->wallptr];
     wx = wall[wal->point2].x - wal->x;
@@ -304,8 +307,8 @@ void grouscan(long dax1, long dax2, short sectnum, char dastat)
     if (globalorientation&0x20) { globaly1 = -globaly1, globaly2 = -globaly2, globaly = -globaly; }
 
     daz = dmulscale9(wx, globalposy-wal->y, -wy, globalposx-wal->x) + ((daz-globalposz)<<8);
-    globalx2 = mulscale20(globalx2, daz); globalx = mulscale28(globalx, daz);
-    globaly2 = mulscale20(globaly2, -daz); globaly = mulscale28(globaly, -daz);
+    globalx2 = mulscale20(globalx2, daz); globalx = slope_mulscale28(globalx, daz);
+    globaly2 = mulscale20(globaly2, -daz); globaly = slope_mulscale28(globaly, -daz);
 
     /* Texture dimensions are stored as a pair of log2 sizes. */
     i = 8-(picsiz[globalpicnum]&15); j = 8-(picsiz[globalpicnum]>>4);
@@ -374,7 +377,7 @@ void grouscan(long dax1, long dax2, short sectnum, char dastat)
             asm3 = mulscale16(y2, globalzd) + (globalzx>>6);
             if (chainstat != 0)
             {
-                koutp(0x3c5, pow2char[(x+viewoffset)&3]);
+                slope_koutp(0x3c5, pow2char[(x+viewoffset)&3]);
                 slopevlin(ylookup[y2]+((x+viewoffset)>>2)+chainplace,
                           krecipasm(asm3>>3), (long)nptr2, y2-y1+1, globalx1, globaly1);
             }

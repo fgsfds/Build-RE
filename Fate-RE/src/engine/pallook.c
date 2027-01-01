@@ -5,7 +5,7 @@
 extern short numpalookups;
 #define max(a,b) ((a)>(b)?(a):(b))
 #define min(a,b) ((a)<(b)?(a):(b))
-getpalookup(long davis, long dashade)
+long getpalookup(long davis, long dashade)
 {
     return(min(max(dashade+(davis>>8),0),numpalookups-1));
 }

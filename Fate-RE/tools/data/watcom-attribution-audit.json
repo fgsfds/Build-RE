@@ -1,7 +1,7 @@
 {
   "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
-  "build_inventory_sha256": "a682bac1db4384709b90d83426beb6ea39e94b23e4b654163ea6adf61345f9a3",
-  "report_sha256": "8c6e533f8ddd521935061bc70046b99ff8a8f7d1d567d80f6da8c3ce5548df80",
+  "build_inventory_sha256": "d4577b370174662c1328404288f7c5f3dd7b3d744cf02108824999f1997ab6a3",
+  "report_sha256": "5f3823d944024cb4f692789daac5d57962c697cbbe0d8dd76280ef1fc7c28f9e",
   "method": "Fresh Watcom 10.5 marker comparison with distinct-end retry, checked segment overrides and packed banked switch. Counts use verified placements only. Older transfer records document individual changes.",
   "code_bytes": 414639,
   "compiler_instructions": 378403,
@@ -1150,6 +1150,16 @@
       "source": "src/runtime/stdio_write_character.c",
       "evidence": "tools/data/watcom-startup-rtfputc-revision.json",
       "sha256": "cbcc29a751c069a67a8c879c0a89198a283123a26f2099a9b79b926e55b949bf"
+    },
+    {
+      "source": "src/engine/slope_height.c",
+      "evidence": "tools/data/watcom-slope-height-engine-revision.json",
+      "sha256": "2a1911f3550b2e66f4329a23ac2d18f9af148579ab4ce19729b3f078c379ba6b"
+    },
+    {
+      "source": "src/engine/editor16.c",
+      "evidence": "tools/data/watcom-editor-mode-engine-revision.json",
+      "sha256": "34a0b57b4f878865ac29b106826e583c4b526c6656effc154b73b02a9b1de1df"
     }
   ],
   "standalone_transfers": [
@@ -1661,7 +1671,13 @@
     {
       "source": "src/engine/hitscan.c",
       "evidence": "tools/data/watcom-hitscan-transfer.json",
-      "sha256": "c1e63cd141937a3d0fbd17b064a2d7a0f02b83691407270427175d95a4bcafac"
+      "sha256": "c1e63cd141937a3d0fbd17b064a2d7a0f02b83691407270427175d95a4bcafac",
+      "input_revisions": [
+        {
+          "evidence": "tools/data/watcom-hitscan-engine-inputs.json",
+          "sha256": "e7bb804984b2d42f300aa6901e58a79c4447c7ea67baa564253435ea9a9c3715"
+        }
+      ]
     },
     {
       "source": "src/fate/menu_render.c",
@@ -1671,7 +1687,13 @@
     {
       "source": "src/engine/drawmapview.c",
       "evidence": "tools/data/watcom-drawmapview-transfer.json",
-      "sha256": "9269eb838a171910265837dcb3804cf79fbb130cc3fa7bb47d8c307fbb56146b"
+      "sha256": "9269eb838a171910265837dcb3804cf79fbb130cc3fa7bb47d8c307fbb56146b",
+      "input_revisions": [
+        {
+          "evidence": "tools/data/watcom-drawmapview-engine-inputs.json",
+          "sha256": "5963072246a0459743e252952acd9f3715c85a8193757449a159e1fb30cc5043"
+        }
+      ]
     },
     {
       "source": "src/fate/draw_map_overlays.c",
@@ -1681,7 +1703,13 @@
     {
       "source": "src/engine/rotated_sprite.c",
       "evidence": "tools/data/watcom-rotation-transfer.json",
-      "sha256": "e9f021013204c8b5baaf12cba2b5b35697db722abe80e50406ad94d260b9a0ff"
+      "sha256": "e9f021013204c8b5baaf12cba2b5b35697db722abe80e50406ad94d260b9a0ff",
+      "input_revisions": [
+        {
+          "evidence": "tools/data/watcom-rotated-sprite-engine-inputs.json",
+          "sha256": "632f10ae496dd8664191f25413338da665de5b2c93300791329948e6381ba60f"
+        }
+      ]
     },
     {
       "source": "src/fate/render_gameplay_frame.c",
@@ -1727,7 +1755,13 @@
     {
       "source": "src/engine/grouscan.c",
       "evidence": "tools/data/watcom-slope-flow-transfer.json",
-      "sha256": "de86a08fdbef6e75101b7a0783c3d59f093abf994f75557679e7f3e62d8cf29a"
+      "sha256": "de86a08fdbef6e75101b7a0783c3d59f093abf994f75557679e7f3e62d8cf29a",
+      "input_revisions": [
+        {
+          "evidence": "tools/data/watcom-grouscan-engine-inputs.json",
+          "sha256": "5a93034a6ad3c91129a7161d7510f3c6a170628bcdc4304c093bec21e8199c18"
+        }
+      ]
     },
     {
       "source": "src/runtime/fpu_d9_register.c",

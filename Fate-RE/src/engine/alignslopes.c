@@ -3,26 +3,10 @@
 // See the included license file "BUILDLIC.TXT" for license info.
 // This file has been modified from Ken Silverman's original release
 
-#pragma pack(1)
-typedef struct
-{
-	short wallptr, wallnum;
-	long ceilingz, floorz;
-	short ceilingstat, floorstat;
-	short ceilingpicnum, ceilingheinum;
-	signed char ceilingshade;
-	char ceilingpal, ceilingxpanning, ceilingypanning;
-	short floorpicnum, floorheinum;
-	signed char floorshade;
-	char floorpal, floorxpanning, floorypanning;
-	char visibility, filler;
-	short lotag, hitag, extra;
-} sectortype;
-typedef struct { long x, y; short point2; char reserved[22]; } walltype;
-#pragma pack()
+#include "bgeom.h"
 extern sectortype sector[];
 extern walltype wall[];
-extern short sqrtable[];
+extern unsigned short sqrtable[];
 
 #pragma aux scale =\
 	"imul ebx",\

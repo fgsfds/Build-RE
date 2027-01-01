@@ -36,6 +36,7 @@ CALL_ALIASES = {
     'kmalloc_': 'engine_malloc_',
     'main_reset_timer_': 'reset_frame_timing_',
     'melee_distance_': 'ksqrt_',
+    'melee_hitscan_': 'hitscan_',
     'melee_random_': 'rand_',
     'melee_sound_': 'play_sound_',
     'melee_start_sequence_': 'start_sequence_',
@@ -99,7 +100,6 @@ DEMO_NAMES = {
     'main_reset_timer_': 'reset_frame_timing_',
     'malloc_': 'near_allocate_',
     'map_dpmi_buffer_': 'map_audio_physical_region',
-    'melee_hitscan_': 'hit_trace_000_',
     'menu_shared_return_': 'menu_entries_saved_regs_',
     'nextpage_': 'page_display_000_',
     'query_dpmi_buffer_': 'start_real_mode_audio_service_retained_0',
@@ -189,7 +189,7 @@ def direct_branch(code, operand, target, opcode):
 
 
 def verify_calls(sites, symbols, demo_code, linked_code, hosts):
-    """Handle every relative call and tail jump except the separately checked slope exits."""
+    """Handle every relative call and tail jump in the paired regions."""
     old_sites, moved, aliases = set(), set(), set()
     count, tails = Counter(), Counter()
     for x, y, old, new in sites:
@@ -225,18 +225,18 @@ def verify_calls(sites, symbols, demo_code, linked_code, hosts):
     return count, aliases, tails
 
 
-def check_transfers(sites, publics, demo_code, linked_code, mapped, returns):
-    branches = [row for row in sites if row[0]['relative'] and row[0]['target'].get('external') not in returns]
+def check_transfers(sites, publics, demo_code, linked_code, mapped):
+    branches = [row for row in sites if row[0]['relative']]
     names = {x['target']['external'] for x, *_ in branches}
     require(CALL_ALIASES.keys() <= names and CALL_ALIASES.keys().isdisjoint(publics),
             'Missing or shadowed call alias')
     targets = {CALL_ALIASES.get(name, name) for name in names}
     symbols, hosts = pair_entries(targets, publics, mapped, inventory(), demo_code)
-    require(len(hosts) == 16 and len(targets - hosts) == 471, 'Changed combined target set')
+    require(len(hosts) == 11 and len(targets - hosts) == 487, 'Changed combined target set')
     count, aliases, tails = verify_calls(branches, symbols, demo_code, linked_code, hosts)
     require(aliases == CALL_ALIASES.keys() and tails == Counter(
         malloc_=1, free_=1, close_=1, report_timer_error_=1, report_game_error_=1, loadtile_=1),
         'Changed aliases or tail jumps')
-    require(count == Counter(direct_calls=2119, host_calls=33, direct_jumps=6, host_jumps=0,
-                             aliased_calls=165, error_calls=59), 'Incorrect combined transfer counts')
+    require(count == Counter(direct_calls=2191, host_calls=19, direct_jumps=6, host_jumps=0,
+                             aliased_calls=166, error_calls=59), 'Incorrect combined transfer counts')
     return count

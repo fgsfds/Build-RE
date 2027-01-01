@@ -1,18 +1,6 @@
 /* Build Engine & Tools copyright (c) 1993-1997 Ken Silverman. See BUILDLIC.TXT. */
-typedef struct {
-    long x, y;
-    short point2, nextwall;
-    short nextsector;
-    char reserved[18];
-} WallRecord;
-
-extern WallRecord wall[];
-typedef struct {
-    short wallptr, wallnum;
-    char reserved[36];
-} WallSector;
+#include "bgeom.h"
 extern short numwalls, numsectors;
-extern WallSector sector[];
 
 /* No-code constraints reproduce the original Watcom register choices. */
 extern unsigned long wall_offset_in_eax(unsigned long);
@@ -31,7 +19,7 @@ int sectorofwall(short wallnum)
         return -1;
     next = wall[wallnum].nextwall;
     if (next >= 0)
-        return ((WallRecord *)((char *)wall + wall_offset_in_eax((unsigned long)next << 5)))->nextsector;
+        return ((walltype *)((char *)wall + wall_offset_in_eax((unsigned long)next << 5)))->nextsector;
 
     /* Narrow the sector range, then correct for exact wall boundaries. */
     half = numsectors >> 1;

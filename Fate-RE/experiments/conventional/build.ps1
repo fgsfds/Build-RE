@@ -1724,6 +1724,7 @@ if ($WithMenus -or $Target -eq 'render') {
         'src/engine/buildmsg.h' = 'buildmsg.h'
         'src/engine/video_messages.c' = 'vidmsgs.c'
         'src/engine/viewfill.h' = 'viewfill.h'
+        'experiments/conventional/engbase.c' = 'engbase.c'
         'experiments/conventional/render.c' = 'render.c'
         'experiments/conventional/rndhost.c' = 'rndhost.c'
         'experiments/conventional/returns.asm' = 'returns.asm'
@@ -1732,6 +1733,29 @@ if ($WithMenus -or $Target -eq 'render') {
         'experiments/conventional/render.rsp' = 'render.rsp'
     }
     if ($WithMenus) {
+        $renderSources += @{
+            'experiments/conventional/fulleng.c' = 'fulleng.c'
+            'experiments/conventional/engine.mak' = 'engine.mak'
+            'src/engine/cansee.c' = 'vizporta.c'
+            'src/engine/hitscan.c' = 'hit100.c'
+            'src/engine/clip_lines.c' = 'cliplins.c'
+            'src/engine/raytrace.c' = 'raytrace.c'
+            'src/engine/clipadd.c' = 'clipadd.c'
+            'src/engine/keepaway.c' = 'keepaway.c'
+            'src/engine/drawline256.c' = 'line256.c'
+            'src/engine/vertical_range.c' = 'zrange.c'
+            'src/engine/preparemirror.c' = 'prepmir.c'
+            'src/engine/printscreeninterrupt.c' = 'codehelp.c'
+            'src/engine/editor16.c' = 'edvideo.c'
+            'src/engine/lines.c' = 'lines.c'
+            'src/engine/drawline16.c' = 'line16.c'
+            'src/engine/modes16.c' = 'modes16.c'
+            'src/engine/clear2dscreen.c' = 'clear2d.c'
+            'src/engine/draw2dgrid.c' = 'grid2d.c'
+            'src/engine/draw_2d_screen.c' = 'screen2d.c'
+            'src/engine/editor_group.c' = 'editunit.c'
+        }
+        $renderSources.Remove('experiments/conventional/returns.asm')
         foreach ($item in $renderSources.Keys) {
             if ($sources.ContainsKey($item) -and $sources[$item] -ne $renderSources[$item]) {
                 throw "Inconsistent renderer name for $item"
@@ -1883,6 +1907,9 @@ if ($isolated) {
         $rules = $rules.Replace('!include rtstate.mak', $stateRules)
         $fileRules = Get-Content -LiteralPath (Join-Path $stage 'rtfile.mak') -Raw
         $rules = $rules.Replace('!include rtfile.mak', $fileRules)
+        if ($WithMenus) {
+            $rules += [Environment]::NewLine + (Get-Content -LiteralPath (Join-Path $stage 'engine.mak') -Raw)
+        }
     }
     $rules = $rules -replace '&\r?\n', ' '
     if ($Target -eq 'palette') {
@@ -2034,8 +2061,8 @@ if ($isolated) {
                 $rules = $rules.Replace('$(SLOTCRT)', $Matches[1].Trim())
             }
             $members += $syncMembers
-            $members += 'rndhost', 'render', 'rot100', 'clipfour', 'map100', 'sectwall', 'align',
-                        'wallproj', 'slphgt', 'grouscan', 'pallook', 'returns', 'raster'
+            $members += 'rndhost', 'fulleng', 'rot100', 'clipfour', 'map100', 'sectwall', 'align',
+                        'wallproj', 'slphgt', 'grouscan', 'pallook', 'raster'
             $members += 'krand', 'clbox', 'inside', 'updsect', 'sprlists', 'gamekeys', 'spawnpos',
                         'telepdst', 'telepspr', 'ripinit', 'ripflow', 'framedat', 'sprret', 'brdhost', 'boardact', 'acttext', 'actinit', 'initseq', 'sprpos',
                         'dragpt', 'rotpair', 'frmtime', 'animate', 'vidmsgs'

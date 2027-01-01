@@ -829,12 +829,13 @@ and adds no unique CODE bytes. Do not run this test image.
 
 Use `-WithMenus` on the 10.0a startup target to link the front end, menus,
 sound, graphics, networking, synchronized play, slot transfers, board
-updates and the Build renderer. It includes the bitmap and XI/YI inputs.
+updates and the Build engine. It includes the bitmap and XI/YI inputs.
 The front-end library supplies the shared audio settings.
 Mouse reset, number drawing and menu dispatch call their game routines.
 The volume and pan callbacks resolve to HMI sample setters.
-The [DOS makefile](group.mak) splits the work across eleven WMAKE
-invocations so each compiler profile fits in conventional memory. The
+The [DOS makefile](group.mak) splits the work across twelve WMAKE
+invocations. The [engine makefile](engine.mak) keeps the full dependency
+list out of the library passes in DOS conventional memory. The
 [response file](group.rsp) links the results once. The renderer starts
 with both DPMI wrappers directly after the network archive. Keep the
 network history four bytes after the cache file pointer when adding
@@ -900,14 +901,20 @@ list providers. The verifier checks that actor initialization and
 restoration share the startup tile rows and that the health table
 begins immediately after all 501 rows.
 
-The [renderer](render.c) combines 69 parts in 70,984 bytes. Its DPMI
-and heap wrappers, square root, collision and sprite routines replace
-standalone providers in this link. Thirteen split objects remain as
-controls. The [engine check](check_group_engine.py) follows all 71 jumps
-between parts, including point rotation's jump into the collision test.
-It checks three switch tables, 49 cache calls, the video constants and
-the rasterizer's 277 self-references. The renderer and drawing objects
-together contribute 98,685 bytes, including the 5,055-byte rasterizer.
+The [complete engine](fulleng.c) and [standalone renderer](render.c)
+share the [code through nextsectorneighborz](engbase.c). The full
+build continues in demo order through visibility, collision, line and
+editor drawing, rotation, map rendering and slopes. WCC386 10.0a emits
+one 116,475-byte CODE segment with 133 public entries and 6,054 fixups.
+It matches the demo from `0x4380a` through `0x5ff04`. The 24 split objects
+serve as controls. The rasterizer adds 5,055 bytes separately.
+
+The [engine check](check_group_engine.py) follows all 102 jumps across
+public entries and identifies 87 shared returns. Both single-height
+queries use the cleanup in inside. The combined query returns through
+drawline256. The collision code shares exits with ceilscan, clipmove
+and copytilepiece. The verifier checks all three switch tables, 49 cache
+calls, the shared clip bounds and 277 rasterizer self-references.
 
 With `--exercise`, the [isolated tests](group_engine_cases.py) run 2,144
 rotations, 12 wall drags, 336 tile animation cases and one frame timer
@@ -917,7 +924,11 @@ feeds two synthetic archives through the archive reader, cache allocator
 and tile loader. It checks the 64 KiB allocation retry, a backward seek,
 a permanent tile, animated tile selection and the sprite queue wrap.
 Only the outer file, allocation, timer and drawing calls are simulated.
-Neither test starts the game.
+The [movement test](group_move_cases.py) initializes the square-root
+table, compares 32 height pairs with a numerical model, and exercises
+collision, ray casting and line of sight between two rooms. It also
+checks every pixel for five clipped lines. The tests run only the
+selected routines.
 
 ```powershell
 $options = @{ Target = 'startup'; Watcom = $watcom; Watcom100a = 'work/historical-kit'
@@ -929,8 +940,8 @@ python -m unittest discover -s experiments/conventional -p test_group.py
 python experiments/conventional/check_group.py $a $rekit --reference work/reference.exe --control $control --repeat $b --exercise
 ```
 
-The [verifier](check_group.py) compares 325 common objects and 42 CRT
-replacements across 357 selected modules. WCC386 9.5b supplies strcat and
+The [verifier](check_group.py) compares 324 common objects and 42 CRT
+replacements across 345 selected modules. WCC386 9.5b supplies strcat and
 strstr. Watcom 10.5 builds the remaining replacements, including the WASM
 interrupt dispatcher. The [eleven DOS and file members](rtextra.lst),
 [thirteen front-end members](rtfront.lst), [five network and cache
@@ -941,21 +952,21 @@ The checker pins the complete segread object before accounting for one
 extra zero-length BSS declaration. WLINK needs only the three GRAPH
 font members from vendor libraries when both compilers are available.
 
-All three links produce the same 530,127-byte image with 18,373 LE records
-at 18,360 sites. The 186 regions matched against the demo cover 258,955
-bytes and 18,017 bindings. The 2,102 external names retain the same 1,849
-groups of providers.
+All three links produce the same 558,287-byte image with 18,768 LE records
+at 18,762 sites. The 107 regions matched against the demo cover 281,690
+bytes and 18,475 bindings. This count treats the full engine as a single
+region and excludes every split control. The 2,123 external names retain
+the same 1,866 groups of providers.
 
 The [transfer check](check_group_calls.py) pairs the demo and WLINK
-destinations of all 2,163 relative fields in these regions. For entries
+destinations of all 2,216 relative fields in these regions. For entries
 outside the matched regions it checks the demo bytes against the C and
-assembly inventories. It counts 2,119 calls to linked routines, including
-165 through aliases and 476 to fopen, fread and fwrite. Six tail jumps
-reach linked routines. Another 33 calls reach 16 temporary host entries.
+assembly inventories. It counts 2,191 calls to linked routines, including
+166 through aliases and 476 to fopen, fread and fwrite. Six tail jumps
+reach linked routines. Another 19 calls reach 11 temporary host entries.
 Four originally entered the shared sound return that pops eight bytes.
-Five jumps still use the two [temporary slope returns](returns.asm).
 The nine sprite list jumps now share the real six-byte return inside
-the renderer and count only as compiler-local jumps.
+the engine and count only as compiler-local jumps.
 
 The [DATA check](check_group_order.py) follows all 801 pointers to 409
 distinct destinations in each image. WLINK visits modules and LEDATA

@@ -1,0 +1,27 @@
+{
+  "method": "Scope the slope renderer helpers and use the shared animation declaration. Compare ordinary and marker OMF content after checking record checksums and normalizing dependency times and external name batching. All measured placements and inline ranges are unchanged.",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "15a751901c9a5219c8027aa483b21806b455151b5ef91535f3debd3f6261e0df",
+  "inventory_sha256": "d4577b370174662c1328404288f7c5f3dd7b3d744cf02108824999f1997ab6a3",
+  "baseline_report_sha256": "dfee031fc52937d34a7b6c06a4b7bd5fb19ecde79790cd241329fa339759c1a4",
+  "updated_report_sha256": "5f3823d944024cb4f692789daac5d57962c697cbbe0d8dd76280ef1fc7c28f9e",
+  "before_inputs": {
+    "src/engine/grouscan.c": "d865f7b18b8c06abfc5ed08ed7a668568b4626be4a9f3be2f34ef3cc5fff52f2",
+    "src/engine/bgeom.h": "10fdb196571ccf555e66c0a790a79658ee31c4719e78ec2e1f56ae9977667c44",
+    "src/engine/scale4.h": "758cf338d25c83eb6763efc30538ea5141c51eba1fb59995f8b5a15dfddcf03b"
+  },
+  "inputs": {
+    "src/engine/bgeom.h": "10fdb196571ccf555e66c0a790a79658ee31c4719e78ec2e1f56ae9977667c44",
+    "src/engine/grouscan.c": "8f7b26f20e8423903b139a93f86d3e70a35a2e8b5d123d444883f534e8cafdde",
+    "src/engine/scale4.h": "758cf338d25c83eb6763efc30538ea5141c51eba1fb59995f8b5a15dfddcf03b"
+  },
+  "objects": [
+    "grflow.obj"
+  ],
+  "measured_publics": 35,
+  "measured_bytes": 408,
+  "baseline_ordinary_content_sha256": "29ff2497f4c6686f67f2f5d80ac6658743b9c9b0f39d7efd8cbe2ed3ad7d0288",
+  "ordinary_content_sha256": "29ff2497f4c6686f67f2f5d80ac6658743b9c9b0f39d7efd8cbe2ed3ad7d0288",
+  "baseline_marker_content_sha256": "ac7645ebc7cf66ba597551a4813e49c7a77aab4ca6cec54b729888653bca96f0",
+  "marker_content_sha256": "ac7645ebc7cf66ba597551a4813e49c7a77aab4ca6cec54b729888653bca96f0"
+}

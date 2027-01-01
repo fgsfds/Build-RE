@@ -10,7 +10,7 @@ extern long qsetmode, stereofps, pageoffset, ydim16;
 	"int 0x10",\
 	parm [eax]\
 
-#pragma aux kinp =\
+#pragma aux mode_port_input =\
 	"in al, dx",\
 	parm nomemory [edx]\
 	modify exact [eax]\
@@ -58,8 +58,8 @@ qsetmode640480()
 
 		i = 479-144;
 		outpw(0x3d4,0x18+((i&255)<<8));             //line compare
-		outp(0x3d4,vga_index(0x7)); outp(0x3d5,(kinp(0x3d5)&239)|((i&256)>>4));
-		outp(0x3d4,vga_index(0x9)); outp(0x3d5,(kinp(0x3d5)&191)|((i&512)>>3));
+		outp(0x3d4,vga_index(0x7)); outp(0x3d5,(mode_port_input(0x3d5)&239)|((i&256)>>4));
+		outp(0x3d4,vga_index(0x9)); outp(0x3d5,(mode_port_input(0x3d5)&191)|((i&512)>>3));
 
 		pageoffset = 92160;
 		outpw(0x3d4,0xc+((pageoffset>>11)<<8));

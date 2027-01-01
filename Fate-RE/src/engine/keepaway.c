@@ -1,8 +1,10 @@
 /* Build Engine & Tools copyright (c) 1993-1997 Ken Silverman. See BUILDLIC.TXT. */
 extern long clipx1[], clipx2[], clipy1[], clipy2[];
 
+#ifndef FATE_FULL_ENGINE
 extern void finish_keepaway(void);
 #pragma aux finish_keepaway aborts modify exact [];
+#endif
 extern long clip_direction(long value);
 #pragma aux clip_direction = "add ebx,ebx" "sbb eax,eax" "cmp eax,ebx" "adc al,0" parm [ebx] value [eax] modify exact [eax ebx];
 extern long clip_absolute(long value);
@@ -25,7 +27,11 @@ void keepaway(long *x, long *y, short line)
     for (;;) {
         if ((long)((unsigned long)dx * ((unsigned long)*y - (unsigned long)y1)) >
             (long)(((unsigned long)*x - (unsigned long)x1) * (unsigned long)dy))
+#ifdef FATE_FULL_ENGINE
+            return;
+#else
             finish_keepaway();
+#endif
         if (first == 0)
             *x = (unsigned long)*x + (unsigned long)ox;
         else

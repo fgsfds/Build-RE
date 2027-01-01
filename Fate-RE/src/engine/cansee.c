@@ -30,14 +30,14 @@ extern unsigned short visibility_flags(unsigned short);
 #pragma aux visibility_flags = "" parm [ax] value [ax] modify exact [];
 extern long visibility_blocked_flag(long);
 #pragma aux visibility_blocked_flag = "" parm [eax] value [eax] modify exact [];
-extern long in_ebx(long);
-#pragma aux in_ebx = "" parm [ebx] value [ebx] modify exact [];
-extern long in_edx(long);
-#pragma aux in_edx = "" parm [edx] value [edx] modify exact [];
-extern long in_edi(long);
-#pragma aux in_edi = "" parm [edi] value [edi] modify exact [];
-extern walltype *in_eax(walltype *);
-#pragma aux in_eax = "" parm [eax] value [eax] modify exact [];
+extern long visibility_ebx(long);
+#pragma aux visibility_ebx = "" parm [ebx] value [ebx] modify exact [];
+extern long visibility_edx(long);
+#pragma aux visibility_edx = "" parm [edx] value [edx] modify exact [];
+extern long visibility_edi(long);
+#pragma aux visibility_edi = "" parm [edi] value [edi] modify exact [];
+extern walltype *visibility_eax(walltype *);
+#pragma aux visibility_eax = "" parm [eax] value [eax] modify exact [];
 
 int cansee(long x1, long y1, long z1, short sect1,
            long x2, long y2, long z2, short sect2)
@@ -63,11 +63,11 @@ int cansee(long x1, long y1, long z1, short sect1,
             unsigned short flags;
 
             /* Compare the signed low halves of two wrapped products. */
-            wal2 = in_eax(&wall[wal->point2]);
-            oy = in_edx(y1);
-            ox = in_ebx(x1);
+            wal2 = visibility_eax(&wall[wal->point2]);
+            oy = visibility_edx(y1);
+            ox = visibility_ebx(x1);
             dx = wal->x - ox;
-            left = in_edi((long)((wal2->y - oy) * dx));
+            left = visibility_edi((long)((wal2->y - oy) * dx));
             right = (long)((wal2->x - ox) * (wal->y - oy));
             if (left < right)
                 continue;

@@ -12,7 +12,7 @@ extern long picanm[];
 
 extern short clipsectnum, editstatus;
 extern void getzsofslope(short, long, long, long *, long *);
-extern long clipinsideboxline(long, long, long, long, long, long, long);
+extern int clipinsideboxline(long, long, long, long, long, long, long);
 #define MAXCLIPDIST 1024
 
 extern long klabs(long);
@@ -20,8 +20,8 @@ extern long klabs(long);
 
 #ifndef FATE_MOVEMENT_UNIT
 /* The sine table supplies a signed word, extended at the call site. */
-extern long mulscale14(short, long);
-#pragma aux mulscale14 = "imul ebx" "shrd eax,edx,14" \
+extern long clipmul14(short, long);
+#pragma aux clipmul14 = "imul ebx" "shrd eax,edx,14" \
     parm nomemory [eax] [ebx] modify exact [eax edx];
 
 extern long mulscale16(long, long);
@@ -198,8 +198,8 @@ void getzrange(long x, long y, long z, short sectnum,
                         k = -mulscale16(cosang,l); x3 = x2+k; x4 = x1+k;
                         k = -mulscale16(sinang,l); y3 = y2+k; y4 = y1+k;
 
-                        dax = mulscale14(sintable[(spr->ang-256+512)&2047],walldist+4);
-                        day = mulscale14(sintable[(spr->ang-256)&2047],walldist+4);
+                        dax = clipmul14(sintable[(spr->ang-256+512)&2047],walldist+4);
+                        day = clipmul14(sintable[(spr->ang-256)&2047],walldist+4);
                         x1 += dax; x2 -= day; x3 -= dax; x4 += day;
                         y1 += day; y2 += dax; y3 -= day; y4 -= dax;
 

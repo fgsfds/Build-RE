@@ -10,9 +10,12 @@ extern long numframes;
 extern short editstatus, numwalls, numsectors, headspritesect[], nextspritesect[];
 extern short linehighlight, pointhighlight, highlightcnt, sintable[];
 extern char show2dsprite[], show2dwall[];
-extern void faketimerhandler(void);
+/* Use the ordinary Watcom call clobbers here. The view clear helpers
+ * give this same timer entry a narrower register contract. */
+extern void editor_timer(void);
+#pragma aux editor_timer "faketimerhandler_"
 
-#pragma aux mulscale11 = "imul ebx" "shrd eax,edx,11" \
+#pragma aux editor_mulscale11 = "imul ebx" "shrd eax,edx,11" \
     parm nomemory [eax][ebx] modify exact [eax edx];
 
 /* Watcom 10.5 narrows these comparisons unless the promotion is
@@ -33,15 +36,15 @@ void draw2dscreen(long posxe, long posye, short ange, long zoome, short gride)
 
     if (editstatus == 0)
     {
-        faketimerhandler();
+        editor_timer();
         clear2dscreen();
 
-        faketimerhandler();
+        editor_timer();
         draw2dgrid(posxe,posye,ange,zoome,gride);
     }
 
     /* Draw each shared edge once, preferring the visible side. */
-    faketimerhandler();
+    editor_timer();
     for(i=numwalls-1,wal=&wall[i];i>=0;i--,wal--)
     {
         if (editstatus == 0)
@@ -126,7 +129,7 @@ void draw2dscreen(long posxe, long posye, short ange, long zoome, short gride)
                     drawpixel16(templong+2+640);
                 }
     }
-    faketimerhandler();
+    editor_timer();
 
     /* Sprite markers and their facing arrows follow the wall pass. */
     if ((zoome >= 256) || (editstatus == 0))
@@ -175,8 +178,8 @@ void draw2dscreen(long posxe, long posye, short ange, long zoome, short gride)
                             drawpixel16(templong+1-640);
                             drawpixel16(templong-1-640);
 
-                            xp2 = mulscale11(sintable[(sprite[j].ang+2560)&2047],zoome) / 768;
-                            yp2 = mulscale11(sintable[(sprite[j].ang+2048)&2047],zoome) / 768;
+                            xp2 = editor_mulscale11(sintable[(sprite[j].ang+2560)&2047],zoome) / 768;
+                            yp2 = editor_mulscale11(sintable[(sprite[j].ang+2048)&2047],zoome) / 768;
 
                             if (EDITOR_TEST(sprite[j].cstat & 256) > 0)
                             {
@@ -197,9 +200,9 @@ void draw2dscreen(long posxe, long posye, short ange, long zoome, short gride)
                 }
 
     /* The player arrow is independent of sprite visibility. */
-    faketimerhandler();
-    xp1 = mulscale11(sintable[(ange+2560)&2047],zoome) / 768;
-    yp1 = mulscale11(sintable[(ange+2048)&2047],zoome) / 768;
+    editor_timer();
+    xp1 = editor_mulscale11(sintable[(ange+2560)&2047],zoome) / 768;
+    yp1 = editor_mulscale11(sintable[(ange+2048)&2047],zoome) / 768;
     drawline16(320+xp1,200+yp1,320-xp1,200-yp1,15);
     drawline16(320+xp1,200+yp1,320+yp1,200-xp1,15);
     drawline16(320+xp1,200+yp1,320-yp1,200+xp1,15);
