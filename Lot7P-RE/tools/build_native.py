@@ -86,6 +86,7 @@ UNITS = {
     "w95-engine": ("-4r -mf -s", {
         "tileoff": "tile_animation_offset", "crc": "packet_checksum",
         "timing": "timing_and_box_test", "intersct": "intersect_segments",
+        "cansee": "can_see", "loadmap": "load_map",
         "inside": "point_in_sector", "adjacent": "neighbor_height",
         "animreg": "animation_register", "animstep": "animation_advance",
         "crcinit": "init_packet_checksum", "sprites": "sprite_lists",
@@ -174,7 +175,7 @@ ASSEMBLY = {
                  "lot7p_return_screen_text_", "lot7p_return_palette_", "lot7p_return_grid_",
                  "lot7p_return_map_", "lot7p_return_text_", "lot7p_return_node_", "lot7p_return_vesa_",
                  "lot7p_disable_interrupts_", "lot7p_enable_interrupts_", "lot7p_return_trace_",
-                 "lot7p_return_nudge_", "lot7p_return_span_"),
+                 "lot7p_return_nudge_", "lot7p_return_span_", "lot7p_return_visibility_"),
     "wallret": ("lot7p_return_wall_",), "sampret": ("lot7p_channel_return_",),
     "gfports": ("lot7p_voice_io_delay_", "lot7p_rebase_voice_ports_"),
     "gfenter": ("lot7p_try_enter_voice_",),
@@ -266,7 +267,12 @@ lot7p_return_nudge_:
     include nudgeend.inc
 lot7p_return_span_:
     add esp, 24h
-    jmp short lot7p_return_palette_"""
+    jmp short lot7p_return_palette_
+lot7p_return_visibility_:
+    pop ebp
+    pop edi
+    pop esi
+    ret 16"""
         # WLINK can place these exits together. The exact game jumps from
         # the EBP restore at the end of initialize_art to the serial exit.
         prefix = {"idigits": "_lot7p_integer_digits:\n", "ldigits": "_lot7p_long_digits:\n",

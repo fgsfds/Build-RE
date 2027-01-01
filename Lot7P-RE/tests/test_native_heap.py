@@ -40,7 +40,7 @@ class NativeHeap(unittest.TestCase):
         engine = native.state_symbols(native.ENGINE_BASE)
         self.assertEqual(engine["_lot7p_channel_steps"], 12744)
         self.assertEqual(engine["_lot7p_last_tile"], 177328)
-        self.assertEqual(engine["_lot7p_packet_checksum_table"], 180752)
+        self.assertEqual(engine["_lot7p_packet_checksum_table"], 181912)
         records = native.heap_state_records()
         omf.check_legacy_flat_records(module(records), records, ())
         for i, (kind, body) in enumerate(records):

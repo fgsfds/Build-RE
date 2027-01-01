@@ -46,14 +46,16 @@ STATE = {
     "_lot7p_scan_sector": 4096 * 2,
     "_lot7p_scan_wall": 4096 * 2,
     "_lot7p_scan_right": 4096 * 4,
+    "_lot7p_visited_sectors": 1024,
     "_lot7p_initial_upper": 320 * 4,
     "_lot7p_sector_stack": 256 * 2,
     "_lot7p_view_angles": 320 * 2,
     "_lot7p_initial_lower": 320 * 4,
-    "_lot7p_visited_sectors": 1024,
     "_lot7p_last_tile": 260 * 4,
     "_lot7p_first_tile": 260 * 4,
     "_lot7p_packet_offsets": 64 * 4,
+    "_lot7p_map_offsets": 34 * 4,
+    "_lot7p_sector_queue": 512 * 2,
     "_lot7p_node_names": 16 * 50,
     "_lot7p_node_addresses": 16 * 6,
     "_lot7p_network_addresses": 16 * 12,
@@ -97,12 +99,12 @@ STATE = {
     "_lot7p_sectors": 1024 * 32,
     "_lot7p_midi_active_tracks": 4,
     "_lot7p_midi_tracks": 4,
+    "_lot7p_audio_dma_cursor": 4,
+    "_lot7p_audio_dma_end": 4,
     "_lot7p_tick": 4,
     "_lot7p_frame_count": 4,
     "_lot7p_sample_cache": 4,
     "_lot7p_channel_names": 4 * 13,
-    "_lot7p_audio_dma_cursor": 4,
-    "_lot7p_audio_dma_end": 4,
     "_lot7p_view_sin": 4,
     "_lot7p_view_width": 4,
     "_lot7p_view_x": 4,
@@ -110,6 +112,7 @@ STATE = {
     "_lot7p_inverse_width_ratio": 4,
     "_lot7p_width_ratio": 4,
     "_lot7p_view_left": 4,
+    "_lot7p_packet_sequence": 4,
     "_lot7p_view_cos": 4,
     "_lot7p_view_bottom": 4,
     "_lot7p_view_top": 4,
@@ -117,12 +120,12 @@ STATE = {
     "_lot7p_view_left_copy": 4,
     "_lot7p_view_right": 4,
     "_lot7p_total_tile_bytes": 4,
+    "_lot7p_map_file": 4,
     "_lot7p_forward_axis": 4,
     "_lot7p_strafe_axis": 4,
     "_lot7p_node_request": 4,
     "_lot7p_copy_phase": 4,
     "_lot7p_art_version": 4,
-    "_lot7p_packet_sequence": 4,
     "_lot7p_archive_number": 4,
     "_lot7p_node_reply": 4,
     "_lot7p_tile_count": 4,
@@ -172,8 +175,8 @@ STATE = {
     "_lot7p_setup": 6,
     "_lot7p_status_heads": 1025 * 2,
     "_lot7p_sector_heads": 1025 * 2,
-    "_lot7p_clip_count": 2,
     "_lot7p_dsp_base_port": 2,
+    "_lot7p_clip_count": 2,
     "_lot7p_scan_count": 2,
     "_lot7p_sector_stack_count": 2,
     "_lot7p_local_slot": 2,
@@ -209,7 +212,7 @@ def state_symbols(offset=0):
 def state_records():
     definitions = [named_record(name) + pack("<IB", offset, 0) for name, offset in state_symbols().items()]
     # The compiler splits PUBDEFs by encoded name and record size.
-    cuts = (0, 8, 16, 24, 32, 41, 49, 57, 65, 74, 82, 90, 98, 106, 114, 122, 131, 139, 147, 155, 163, len(definitions))
+    cuts = (0, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 89, 97, 105, 113, 121, 129, 138, 145, 153, 162, len(definitions))
     publics = [(0x91, b"\1\5" + b"".join(definitions[i:j])) for i, j in zip(cuts, cuts[1:])]
     return flat_records(0, 0x29, STATE_HEADERS, publics, bss_size=sum(STATE.values()))
 
@@ -505,12 +508,13 @@ ASSEMBLY_SPANS = {
         "interrupt_stubs": 216, "interrupt_breakpoint": 225,
     }),
     # Shared returns belong to the original callers' neighboring units.
-    "restregs": (None, 52, {"lot7p_return_six_": 0, "lot7p_return_five_": 1,
+    "restregs": (None, 58, {"lot7p_return_six_": 0, "lot7p_return_five_": 1,
                             "lot7p_return_screen_text_": 7, "lot7p_return_palette_": 13,
                             "lot7p_return_grid_": 19, "lot7p_return_map_": 7, "lot7p_return_text_": 19,
                             "lot7p_return_node_": 25, "lot7p_return_vesa_": 30,
                             "lot7p_disable_interrupts_": 35, "lot7p_enable_interrupts_": 37,
-                            "lot7p_return_trace_": 7, "lot7p_return_nudge_": 39, "lot7p_return_span_": 47}),
+                            "lot7p_return_trace_": 7, "lot7p_return_nudge_": 39, "lot7p_return_span_": 47,
+                            "lot7p_return_visibility_": 52}),
     "wallret": ("wall_vertex_return", 7, {"lot7p_return_wall_": 0}),
     "sampret": ("sample_channel_return", 8, {"lot7p_channel_return_": 0}),
     "gfports": ("voice_support_35b89", 94, {"lot7p_voice_io_delay_": 0, "lot7p_rebase_voice_ports_": 20}),
@@ -960,6 +964,8 @@ def check_audio_publics(stem, symbols):
 
 
 ENGINE_CALLEES = {
+    "intersct": ("lot7p_intersect_segments_",), "fseek": ("lot7p_seek_stream_",),
+    "fread": ("lot7p_read_stream_items_",), "rtfill": ("lot7p_fill_pattern_",),
     "netqueue": ("lot7p_send_ipx_", "lot7p_queue_serial_byte_"),
     "sendpkt": ("lot7p_send_game_packet_",), "crc": ("lot7p_packet_checksum_",),
     "ipxnodes": ("lot7p_register_node_", "lot7p_unregister_node_"),
@@ -1101,7 +1107,7 @@ def verify(directory, compiled):
             continue
         if module == "restregs" and fresh != bytes.fromhex(
                 "5d5f5e5a595bc3 5d5f5ec20800 5d5f5e595bc3 5d5f5ec20400 83c404ebe2 83c428ebde"
-                "fac3 fbc3 83c4105d5f5e59c3 83c424ebd9"):
+                "fac3 fbc3 83c4105d5f5e59c3 83c424ebd9 5d5f5ec21000"):
             raise ValueError("Unexpected native register restores")
         if module == "sampret" and fresh != bytes.fromhex("83c4145d5f5e59c3"):
             raise ValueError("Unexpected shared channel return")
@@ -1207,6 +1213,12 @@ def verify(directory, compiled):
         raise ValueError("Unexpected trailing native CODE outside the last heap entry")
     if text[:7] != bytes.fromhex("b8004c0000cd21"):
         raise ValueError("Changed native entry")
+    # The game branches into the last six bytes of tile_copy. The
+    # independent link uses a named exit with identical stack cleanup.
+    tail = symbols["tilecopy"]["lot7p_tile_copy_"] + 312
+    exit_at = symbols["restregs"]["lot7p_return_visibility_"]
+    if text[tail:tail+6] != text[exit_at:exit_at+6]:
+        raise ValueError("Visibility exit differs from the tile-copy return")
     fields = symbols["fmtexp"]["lot7p_format_exponent_"]
     check_decimal_returns(text[fields:fields+265])
     gf1.check_companions(text, gf_targets)

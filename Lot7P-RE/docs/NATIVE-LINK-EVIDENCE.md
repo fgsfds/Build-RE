@@ -857,6 +857,14 @@ return. Verify the ten 20-byte padded names in `engine_data` and the
 74-byte format block in `shared_data`, including both bar glyphs.
 Keep the timer volatile. Watcom reads it again after the zero check.
 
+The archive loader and visibility query share the native engine arrays.
+WLINK resolves the archive seek, twelve item reads, sprite reset and
+insertion, and both pattern fills. The visibility query uses a 512-word
+sector queue and calls the linked segment intersection routine. Its
+final jump reaches a six-byte helper that restores EBP, EDI and ESI
+and removes four arguments. Compare the helper with the return at +312
+in the tile copy routine. Only the original tile copy earns those bytes.
+
 The map archive uses 34 offsets. Check its stream and index against
 `main_resources` and retain the two-byte LE targets. The archive calls the
 byte-count entry of `fill_pattern` with 128 despite the `CLEAR_DWORDS` name.

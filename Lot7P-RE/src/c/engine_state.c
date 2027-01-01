@@ -66,6 +66,10 @@ char lot7p_archive_name[20];
 long lot7p_archive_number, lot7p_art_version, lot7p_tile_count;
 long lot7p_first_tile[260], lot7p_last_tile[260];
 unsigned long lot7p_total_tile_bytes;
+/* Archive stream and 34 directory entries read by the game loader. */
+struct stream *lot7p_map_file;
+unsigned long lot7p_map_offsets[34];
+short lot7p_sector_queue[512];
 long lot7p_map_version;
 short lot7p_wall_count;
 unsigned char lot7p_sprite_visibility[512], lot7p_wall_visibility[512];
