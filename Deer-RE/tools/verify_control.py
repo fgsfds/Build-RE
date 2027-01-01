@@ -18305,25 +18305,6 @@ C_FRAME_SLOT_PATCHES = {
         (bytes.fromhex("8945d0"), bytes.fromhex("8945dc"), 1),
         (bytes.fromhex("8b55d0"), bytes.fromhex("8b55dc"), 2),
     ),
-    # The sector checks, saved height and clipmove operands are stack locals.
-    # No adjustment to scheduling, immediates or relocation sites is needed.
-    "process_player_input": (
-        (bytes.fromhex("8945e4"), bytes.fromhex("8945e8"), 2),
-        (bytes.fromhex("66837de401"), bytes.fromhex("66837de801"), 3),
-        (bytes.fromhex("894de4"), bytes.fromhex("894de8"), 1),
-        (bytes.fromhex("8b55e4"), bytes.fromhex("8b55e8"), 1),
-        (bytes.fromhex("8945c4"), bytes.fromhex("8945ac"), 1),
-        (bytes.fromhex("8b55c4"), bytes.fromhex("8b55ac"), 1),
-        (bytes.fromhex("8b45c4"), bytes.fromhex("8b45ac"), 2),
-        (bytes.fromhex("8b45e4"), bytes.fromhex("8b45e8"), 1),
-        (bytes.fromhex("8b5de4"), bytes.fromhex("8b5de8"), 1),
-        (bytes.fromhex("8945e8"), bytes.fromhex("8945e4"), 1),
-        (bytes.fromhex("8945ac"), bytes.fromhex("8945c0"), 1),
-        (bytes.fromhex("8b5dac"), bytes.fromhex("8b5dc0"), 2),
-        (bytes.fromhex("8b45e8"), bytes.fromhex("8b45e4"), 1),
-        (bytes.fromhex("8945c0"), bytes.fromhex("8945c4"), 1),
-        (bytes.fromhex("8b45c0"), bytes.fromhex("8b45c4"), 1),
-    ),
 }
 
 

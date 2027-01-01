@@ -377,9 +377,13 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   stay live across the sound and bait calls. All 61 relocation sites and
   instruction choices match. Keep the signed turn sample local to the
   sign test. Assign the coordinate pointers on the first clipmove call
-  and reuse them when the sector hitag is 2002. Declaring Y before X
-  and Z restores five operands. The turn sample restores five more. The 20
-  remaining frame operands cover 66 bytes. Use unsigned products for
+  and reuse them when the sector hitag is 2002. Move all three coordinate
+  pointer declarations to the function scope. Declare X before the loop
+  variables, Z before the sector tags and Y after the floor hit code.
+  The declarations restore the standing height and clipmove spills and
+  place both sector values in their original slots. All 4,907 bytes now
+  compile without frame corrections, with 61 relocation sites and 32
+  relative calls. Use unsigned products for
   wrapped velocity and squared distance, and double the signed turn
   by multiplication to avoid shifting a negative value.
 

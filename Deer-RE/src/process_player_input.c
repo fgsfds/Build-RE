@@ -94,16 +94,21 @@ extern long target_z_in_eax(long);
 
 void process_player_input(short snum)
 {
-    short psectlotag, psect;
-    long x, truefdist;
-    long fz, cz, hz, lz;
+    /* Keep all three clipmove pointers in the function frame. Watcom
+       uses this declaration order for the landing and sector spills. */
+    long *move_x;
+    long j, i, k, tempang;
     short tempsect, pi;
-    long j, i, k, doubvel;
-    long standing_z;
     unsigned long sb_snum;
-    long tempang;
+    long fz, cz, hz;
+    long *move_z;
+    short psectlotag, psect;
+    long doubvel, standing_z;
+    long lz;
+    long *move_y;
     struct player_record *p;
     struct sprite_record *s;
+    long x, truefdist;
 
     check_player(snum, input_player_label);
     p = player_in_ecx(&players[snum]);
@@ -390,8 +395,6 @@ void process_player_input(short snum)
         updatesector(p->posx, p->posy, &p->cursectnum);
         changespritesect(pi, p->cursectnum);
     } else {
-        long *move_y, *move_x, *move_z;
-
         tempsect = p->cursectnum;
         /* Reuse these three addresses if sector hitag 2002 forces a retry. */
         j = clipmove(move_x = &p->posx, move_y = &p->posy, move_z = &p->posz,

@@ -158,25 +158,23 @@ class RestorationTests(unittest.TestCase):
             self.assertEqual(control.C_SYMBOL_BINDINGS[name][key],
                              control.C_SYMBOL_BINDINGS["move_actor"][key])
 
-    def test_player_movement_changes_only_frame_displacements(self):
+    def test_player_movement_uses_compiler_layout(self):
         name = "process_player_input"
         self.assertNotIn(name, control.C_CODE_PATCHES)
+        self.assertNotIn(name, control.C_FRAME_SLOT_PATCHES)
+        self.assertNotIn(name, control.GAME_GUARD_OVERLAPS)
         self.assertEqual(control.C_COMPILE_INCLUDE_FILES[name], control.INPUT_HEADERS)
         for key in ("_players", "_sectors", "_ud"):
             self.assertEqual(control.C_SYMBOL_BINDINGS[name][key],
                              control.C_SYMBOL_BINDINGS["get_player_input"][key])
-        rows = control.C_FRAME_SLOT_PATCHES[name]
-        self.assertEqual(sum(count for _, _, count in rows), 20)
-        original = b"".join(old * count for old, _, count in rows)
-        wanted = b"".join(new * count for _, new, count in rows)
-        self.assertEqual(len(original), 66)
-        covered = bytearray(len(original))
-        self.assertEqual(control.apply_c_frame_slots(name, original, (), covered=covered), wanted)
-        self.assertEqual(covered, bytes([1]) * len(original))
-        with self.assertRaisesRegex(ValueError, "Overlapping"):
-            control.apply_c_frame_slots(name, original, (Fixup(
-                segment=1, offset=2, width=4, location=9, relative=False,
-                frame=(1, 2), target=(2, 1), displacement=0),))
+        # Preserve the signed halfword load and the landing/clipmove slots.
+        raw = bytes.fromhex("8b45da 66837de801 8945ac 8b55ac 8945c0 8b5dc0 8945c4 8b45c4")
+        covered = bytearray(len(raw))
+        self.assertEqual(control.apply_c_frame_slots(name, raw, (), covered=covered), raw)
+        self.assertEqual(covered, bytes(len(raw)))
+
+    def test_frame_slot_changes_reject_overlapping_fixups_and_modified_compares(self):
+        name = "test"
         before = bytes.fromhex("66837de401")
         after = bytes.fromhex("66837de801")
         for result in (after, after[:-1] + b"\x02", b"\x66\x83\x75" + after[3:]):
@@ -184,6 +182,10 @@ class RestorationTests(unittest.TestCase):
                     control.C_FRAME_SLOT_PATCHES, {name: ((before, result, 1),)}):
                 if result == after:
                     self.assertEqual(control.apply_c_frame_slots(name, before, ()), after)
+                    with self.assertRaisesRegex(ValueError, "Overlapping"):
+                        control.apply_c_frame_slots(name, before, (Fixup(
+                            segment=1, offset=2, width=4, location=9, relative=False,
+                            frame=(1, 2), target=(2, 1), displacement=0),))
                 else:
                     with self.assertRaises(ValueError):
                         control.apply_c_frame_slots(name, before, ())
