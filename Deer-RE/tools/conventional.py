@@ -758,13 +758,15 @@ def read_measurements(measurements=None, src=None):
             raise ValueError(f"Audio helper overlaps data in {name}")
         size = len(code) - data
         guarded = 0
+        if name == "GF1NOTE":
+            inside = tuple((at, key) for at, key in sites
+                           if at < 0x174c and at + len(patterns[key]) > 0x10c4)
+            if inside != ((0x111b, "save_flags"), (0x1740, "restore_flags")):
+                raise ValueError("Unexpected helper in gf1_midi_note_on_")
         if name in GUARDED_C:
             layout = audio_layout.FRAMES[name]
-            inside = tuple((at, key) for at, key in sites
-                           if at < layout.end and at + len(patterns[key]) > layout.start)
-            if (inside != layout.inline or any(
-                    at < pos + audio_layout.FRAME_MOV and at + len(patterns[key]) > pos
-                    for at, key in inside for pos in layout.sites)):
+            if any(at < layout.end and at + len(patterns[key]) > layout.start
+                   for at, key in sites):
                 raise ValueError(f"Unexpected helper in {layout.symbol}")
             guarded = len(layout.sites) * audio_layout.FRAME_MOV
         if name in audio_layout.PARTIAL_ASM:

@@ -95,7 +95,7 @@ digital.obj : digital.c gf1drv.h gf1abi.h
 gf1isr.obj : gf1isr.c gf1drv.h
     $(GF1CC) /otxan /d1+ gf1isr.c /fo=$@
 
-# Compile both complete members. Only the exact link uses the frame pairs.
+# WLINK takes GF1NOTE directly. Only the exact link uses the patch loader frame.
 gf1note.obj : gf1note.c gf1drv.h gf1abi.h
     $(GF1CC) /otxan gf1note.c /fo=$@
 

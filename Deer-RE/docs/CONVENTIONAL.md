@@ -1,7 +1,7 @@
 # WMAKE, WLINK and the extended source build
 
 The extended profile compiles [Deer game units](#game-code), both full
-Build C modules, 24 Apogee modules, nineteen [Gravis modules](../src/audio/README.md#gravis-ultrasound),
+Build C modules, 24 Apogee modules, twenty [Gravis modules](../src/audio/README.md#gravis-ultrasound),
 all twelve [MACT modules](../src/mact/README.md)
 and the [restored Watcom runtime](../src/runtime/README.md).
 WMAKE assembles the [Build rasterizer](../src/build/a.asm) with WASM.
@@ -10,13 +10,13 @@ WLINK places all these objects in an isolated DOS/4G executable. The full Deer b
 uses the verified objects with the [exact linker](EXACT-BUILD.md).
 No test host or test executable contributes bytes to the game.
 
-WMAKE also compiles all 29 procedures in [GF1NOTE](../src/audio/gf1note.c)
-and all four in [GF1PATCH](../src/audio/gf1patch.c). The exact link uses
-[GF1FRAME](../src/audio/gf1frame.asm) for 23 stack instructions. TASM
-assembles the full CODE sections of [MIDIENG](../src/audio/midieng.asm)
-and [HARDWARE](../src/audio/hardware.asm). Both Creative members retain
-their library DATA. WLINK still resolves all four members from the
-library, so their code stays outside the native coverage total.
+WLINK now places [GF1NOTE](../src/audio/gf1note.c) directly. WMAKE
+also compiles all four [GF1PATCH](../src/audio/gf1patch.c) procedures.
+The exact link uses [GF1FRAME](../src/audio/gf1frame.asm) for 15 stack
+instructions in the patch loader. TASM assembles the full CODE sections
+of [MIDIENG](../src/audio/midieng.asm) and [HARDWARE](../src/audio/hardware.asm).
+Both Creative members retain their library DATA. WLINK resolves GF1PATCH,
+MIDIENG and HARDWARE from the library, outside the native coverage total.
 
 ## Local inputs
 
@@ -693,25 +693,23 @@ Use all three kits with `--write` to refresh the joint WLINK report.
    alignment. The verifier requires the empty FAR_DATA segment and rejects
    storage, labels or fixups involving it. The voice state, the configuration
    string pointer and the referenced initialization list match in full.
-   GF1NOTE and GF1PATCH use complete Watcom objects. The verifier checks
-   every section, public and local entry, external and ordered operand.
-   The raw objects still exchange the following dword stack slots.
+   Watcom 10.5 reproduces all 9,268 bytes and 522 ordered operands in
+   GF1NOTE. The compiler alone selects the original stack slots in
+   note-on. Loading a balance or envelope byte through a cleared
+   accumulator preserves the original zero extension. The 16-byte
+   vibrato table stays outside the instruction count. The marker
+   builds identify five bytes of flag and interrupt instructions
+   inside note-on and 94 inline bytes across the complete member.
 
-   - In note-on [0x10c4, 0x174c), the layer counter and the byte index
-     into the four local voices use EBP-1Ch and EBP-3Ch in the original.
-     The index addresses EBP-54h through EBP-45h for at most four layers.
-   - In the loader [0xe8, 0x57c), the layer limit and waveform cursor use
-     EBP-34h and EBP-3Ch. The two file reads into the frame write 96 bytes
-     at EBP-CCh and 47 bytes at EBP-6Ch. Both end below these slots.
-
-   TASM builds paired instructions with width assertions. Before relocation,
-   the verifier requires a matching compiler instruction at each site,
-   identical registers and direction, and no intersecting field. It joins
-   the untouched compiler ranges with whole assembled MOVs. GF1NOTE must
-   match all 9,268 bytes and 522 fields, GF1PATCH all 1,555 bytes and 41
-   fields. The 24 and 45 assembled bytes count as guarded. The vibrato
-   switch contributes 16 bytes of data. Marker builds count the five
-   flag and interrupt bytes in note-on separately as inline assembly.
+   In GF1PATCH the raw compiler still exchanges the layer limit and
+   waveform cursor at EBP-34h and EBP-3Ch. The two local file reads
+   write 96 bytes at EBP-CCh and 47 bytes at EBP-6Ch. Both end below
+   these slots. TASM builds paired MOVs with width assertions. Before
+   relocation the verifier requires a matching compiler instruction,
+   identical registers and direction, and no intersecting field at each
+   site. It joins the untouched compiler ranges with the 15 complete
+   assembled instructions in the loader [0xe8, 0x57c). All 1,555 bytes
+   and 41 fields must match. The 45 assembled bytes count as guarded.
 
    For MIDIENG the verifier checks all 7,284 bytes of CODE, 16 exports,
    71 direct calls, seven indirect calls and 227 ordered absolute fields.

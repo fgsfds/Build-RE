@@ -1,6 +1,4 @@
-/* Gravis GF1NOTE, recovered from the Deer 1.06 sound library.
- * The layer counter and voice index in note-on use the frame in gf1frame.asm.
- */
+/* Gravis GF1NOTE, recovered from the Deer 1.06 sound library. */
 #include "gf1abi.h"
 #include "gf1drv.h"
 
@@ -631,20 +629,25 @@ unsigned short in_ax(unsigned short);
 struct patch *volume_patch(struct patch *);
 #pragma aux volume_patch = parm nomemory [eax] value [eax] modify exact [];
 
+/* The GF1 data port takes a dword argument. Clear the accumulator
+ * before loading its low byte on little-endian x86. The channel path
+ * reuses the detune accumulator after the frequency is final. */
+#define EXTEND_BYTE(acc, x) ((acc) = 0, *(unsigned char *)&(acc) = (x), (acc))
+
 void gf1_midi_note_on(struct patch *patch, int priority, int key,
                       int velocity, int channel)
 {
-    int layer;
-    int layers, l, count;
+    int layers, layer, count;
     int voices[LAYERS];
     int m;
     int i;
-    struct note_voice *v;
+    unsigned long wave_data;
     short sibling;
     struct channel *ch;
     struct wave_struct *wave, *next;
     long frequency;
     unsigned long adjusted;
+    struct note_voice *v;
     int shift;
     unsigned volume;
 
@@ -736,9 +739,9 @@ void gf1_midi_note_on(struct patch *patch, int priority, int key,
         WRITE_WORD(1, v->fc << 1);
         SELECT(12);
         if (ch->balance != 16)
-            outp(gf1_data_high, ch->balance);
+            outp(gf1_data_high, EXTEND_BYTE(adjusted, ch->balance));
         else
-            outp(gf1_data_high, wave->balance);
+            outp(gf1_data_high, EXTEND_BYTE(wave_data, wave->balance));
         v->control = 0;
         v->ramp = 0;
         if (wave->modes & 4)
@@ -760,7 +763,7 @@ void gf1_midi_note_on(struct patch *patch, int priority, int key,
         WRITE_WORD(5, wave->loop_end_low);
         WRITE_WORD(4, wave->loop_end_high);
         v->envelope_step = 0;
-        WRITE(6, wave->envelope_rate[0]);
+        WRITE(6, EXTEND_BYTE(wave_data, wave->envelope_rate[0]));
         WRITE(7, 5);
         SELECT(8);
         volume = wave->envelope_offset[0] * v->volume / 255U;
@@ -785,20 +788,22 @@ void gf1_midi_note_on(struct patch *patch, int priority, int key,
     }
     /* Every allocated voice carries the complete list, including itself.
        Layers with no matching wave or no free voice keep the -1 sentinel. */
-    for (l = 0; l < layers; ++l) {
-        if (voices[l] != -1) {
+    for (layer = 0; layer < layers; ++layer) {
+        if (voices[layer] != -1) {
             for (m = 0; m < layers; ++m) {
                 sibling = voices[m];
-                other_voices[voices[l]][m] = sibling;
+                other_voices[voices[layer]][m] = sibling;
             }
             for (; m < LAYERS; ++m) {
                 sibling = -1;
-                other_voices[voices[l]][m] = sibling;
+                other_voices[voices[layer]][m] = sibling;
             }
         }
     }
     LEAVE();
 }
+
+#undef EXTEND_BYTE
 
 void gf1_midi_note_off(int key, int channel)
 {

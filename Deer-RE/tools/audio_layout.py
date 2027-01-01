@@ -8,16 +8,15 @@ import omf_contributions
 
 GF1_C = ("GF1ADDR", "GF1DETCT", "GF1ERROR", "GF1WISR", "GF1VOICE", "GF1UTILS",
          "GF1WAVE", "TIMER", "GF1DRAM", "GF1MEM", "GF1MIDI", "OS", "GF1DMA",
-         "GF1INIT", "DIGITAL", "GF1ISR")
+         "GF1INIT", "DIGITAL", "GF1ISR", "GF1NOTE")
 GF1_ASM = ("GF1INIT2", "GF1SEM", "GF1AINIT")
 AUDIO_C = tuple(("FX_MAN MUSIC BLASTER PAS16 SNDSCAPE GUSWAVE SNDSRC MULTIVOC USER LL_MAN "
                  "AWE32 GUS MIDI AL_MIDI MPU401 GUSMIDI DMA DPMI IRQ DEBUGIO PITCH").split()) + GF1_C
 AUDIO_ASM = ("MVREVERB", "MV_MIX", "MV_MIX16") + GF1_ASM
 AUDIO = AUDIO_C + AUDIO_ASM
 
-# WMAKE builds these complete C members and a separate TASM frame layout.
-# WLINK still resolves the library versions. Only the exact linker combines
-# the complete instructions after checking both sides of every frame access.
+# The exact linker uses a separate TASM frame layout for the loader.
+# WLINK still resolves GF1PATCH from the library.
 @dataclass(frozen=True)
 class FrameLayout:
     start: int
@@ -28,7 +27,6 @@ class FrameLayout:
     fields: int
     slots: tuple
     offsets: tuple
-    inline: tuple = ()
 
     @property
     def sites(self):
@@ -38,10 +36,6 @@ class FrameLayout:
 # All accesses are three-byte MOVs. Sites are relative to the named procedure.
 FRAME_MOV = 3
 FRAMES = {
-    "GF1NOTE": FrameLayout(
-        0x10c4, 0x174c, 9268, "gf1_midi_note_on_", "gf1_midi_note_off_", 522,
-        (0x1c, 0x3c), (0x06f, 0x086, 0x08c, 0x168, 0x5d9, 0x5dc, 0x5f2, 0x5f5),
-        ((0x111b, "save_flags"), (0x1740, "restore_flags"))),
     "GF1PATCH": FrameLayout(
         0xe8, 0x57c, 1555, "gf1_load_patch_", "gf1_unload_patch_", 41,
         (0x34, 0x3c), (0x0ef, 0x165, 0x1b9, 0x1bf, 0x283, 0x294, 0x2d4, 0x340,
@@ -483,7 +477,7 @@ def qualify(name, original, candidate):
         raise ValueError(f"Unexpected Apogee module {name}")
     suffix = None
     if name in ("GF1ADDR", "GF1DETCT", "GF1WISR", "GF1VOICE", "GF1WAVE", "TIMER",
-                "GF1DRAM", "GF1MEM", "OS", "GF1DMA", "GF1INIT", "DIGITAL", "GF1ISR"):
+                "GF1DRAM", "GF1MEM", "OS", "GF1DMA", "GF1INIT", "DIGITAL", "GF1ISR", "GF1NOTE"):
         # Require the SDK segment, even though it contains no data. The
         # preceding _BSS, including alignment and voice state, matches in full.
         suffix = far_suffix(name)
@@ -492,7 +486,7 @@ def qualify(name, original, candidate):
 
 
 def frame_pairs(blob):
-    """Read the four named instruction groups assembled from gf1frame.asm."""
+    """Read the two named instruction groups assembled from gf1frame.asm."""
     parts, labels, publics, externals, fields = omf_contributions.contributions(FRAME_OBJECT, blob)
     if ([(s["name"], s["cls"], s["attributes"]) for s in parts] !=
             [("_TEXT", "CODE", 0xa9), ("_DATA", "DATA", 0xa9)]

@@ -3,7 +3,7 @@
 The 21 Apogee C modules and three assembler modules supply the Apogee driver,
 sound manager, MIDI interface, software mixer and reverb used in Deer 1.06.
 The exact build uses all 21 Gravis modules and the complete MIDIENG and
-AWE32 hardware CODE sections. Two Gravis modules use guarded stack
+AWE32 hardware CODE sections. Only the patch loader uses guarded stack
 instructions from [gf1frame.asm](gf1frame.asm). Creative NRPN and SBKLOAD
 still come from the library. This directory contains no sound banks or
 game assets.
@@ -185,11 +185,16 @@ for that register declaration. Note-on searches each layer for a matching
 waveform, sets frequency and envelope registers, then records the voice
 list for the note. A zero velocity follows the note-off path.
 
-Watcom 10.5 exchanges two stack slots in each of these functions.
-[GF1FRAME](gf1frame.asm) assembles both sets of complete MOV instructions.
-The exact linker checks the compiler sequence before selecting the
-original layout. The eight accesses in note-on and fifteen in the loader
-count as 69 guarded bytes until both raw compiler outputs match.
+Watcom 10.5 builds the complete GF1NOTE member for both WLINK and
+the exact linker. Note-on reuses its layer counter across the two
+passes. A cleared dword takes the low byte for the balance and
+envelope writes. These lifetimes and the order of declarations
+preserve the compiler's original stack layout.
+
+Only GF1PATCH still exchanges two stack slots. [GF1FRAME](gf1frame.asm)
+assembles both sets of complete MOV instructions. The exact linker
+checks the compiler sequence before selecting the original layout.
+The 15 accesses in the loader count as 45 guarded bytes.
 
 The error switch has a 76-byte dispatch table, the delay module starts
 with five zero bytes and the vibrato switch has four 32-bit destinations.

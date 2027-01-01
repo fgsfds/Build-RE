@@ -495,10 +495,17 @@ class AudioTrialTests(TestCase):
                 audio_layout.port_section("HARDWARE", original, self.port_fragment(**(options | change)))
 
     def test_note_entry_and_vibrato_dispatch(self):
-        self.assertNotIn("GF1NOTE", conventional.audio_layout_rows())
-        self.assertNotIn("GF1NOTE", conventional.TRIAL_MODULES)
+        self.assertIn("GF1NOTE", conventional.audio_layout_rows())
+        self.assertIn("GF1NOTE", conventional.TRIAL_MODULES)
         self.assertIn("GF1NOTE", conventional.TRIAL_INPUTS)
-        row = conventional.audio_layout_rows(partial=True)["GF1NOTE"]
+        row = conventional.audio_layout_rows()["GF1NOTE"]
+        self.assertIn("GF1NOTE", conventional.BASE_MODULES)
+        self.assertNotIn("GF1NOTE", audio_layout.EXACT_ONLY)
+        for mact in (False, True):
+            with self.subTest(mact=mact):
+                scope = conventional.expected_scope(mact=mact)["modules"]["GF1NOTE"]
+                self.assertEqual(scope, dict(start=row["address"], bytes=9252, data_bytes=16,
+                                             sites=282, wmake=True))
         archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
         original = dict(link_libraries.members(archive.read_bytes()))[row["member"]]
         code, fields, labels, _ = audio_layout.link.read_section(original, 1)
@@ -513,7 +520,33 @@ class AudioTrialTests(TestCase):
         self.assertIn((0x10c4, "gf1_midi_note_on_"), labels)
         self.assertEqual(len(fields), 522)
 
-    def test_note_inline_and_guard_charges(self):
+    def test_note_qualifies_the_complete_compiler_object(self):
+        name = "GF1NOTE"
+        row = conventional.audio_layout_rows()[name]
+        archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
+        original = dict(link_libraries.members(archive.read_bytes()))[row["member"]]
+        self.assertIs(audio_layout.qualify(name, original, original), original)
+        expected = omf_contributions.contributions(
+            name, original, empty_suffix=audio_layout.far_suffix(name))
+        fields = expected[-1]
+        self.assertEqual(len(fields), 522)
+        self.assertEqual(sum(0x10c4 <= f.offset < 0x174c for f in fields), 93)
+        for altered in ([replace(fields[0], offset=fields[0].offset + 1), *fields[1:]],
+                        [*reversed(fields)]):
+            with patch.object(omf_contributions, "contributions",
+                              side_effect=[expected, (*expected[:-1], altered)]):
+                with self.assertRaisesRegex(ValueError, "GF1NOTE fixups differ"):
+                    audio_layout.qualify(name, original, original)
+        # Even one reversed stack slot in note-on now fails full qualification.
+        parts = expected[0]
+        code = bytearray(parts[0]["data"])
+        code[0x10c4 + 0x71] ^= 0x20
+        changed = ([parts[0] | {"data": code}, *parts[1:]], *expected[1:])
+        with patch.object(omf_contributions, "contributions", side_effect=[expected, changed]):
+            with self.assertRaisesRegex(ValueError, "GF1NOTE sections differ"):
+                audio_layout.qualify(name, original, original)
+
+    def test_note_inline_charges(self):
         src = conventional.sources()
         self.assertNotIn("entry_rate", conventional.helpers(src))
         code = src["AUDIO/GF1NOTE.C"].replace("entry_rate = value [ebx]", "entry_rate = value [eax]")
@@ -526,7 +559,7 @@ class AudioTrialTests(TestCase):
         self.assertEqual([s for s in sites if 0x10c4 <= s[0] < 0x174c],
                          [[0x111b, "save_flags"], [0x1740, "restore_flags"]])
         self.assertEqual(conventional.read_measurements(ledger, src)["GF1NOTE"],
-                         dict(bytes=9252, compiler=9134, guarded=24, assembly=0,
+                         dict(bytes=9252, compiler=9158, assembly=0,
                               data_bytes=16, inline=94, expansions=38))
         sites.remove([0x111b, "save_flags"])
         with self.assertRaisesRegex(ValueError, "helper in gf1_midi_note_on_"):
@@ -549,20 +582,19 @@ class AudioTrialTests(TestCase):
 
     def test_gravis_frame_object_requires_matching_mov_pairs(self):
         # Test the OMF contract without TASM. The full build independently
-        # assembles the real register sequences and checks all 23 accesses.
+        # assembles the real register sequences and checks all 15 accesses.
         def loads(slot, count):
             return struct.pack("BBb", 0x8b, 0x45, -slot) * count
 
-        raw = loads(0x3c, 8) + loads(0x1c, 8) + loads(0x3c, 15) + loads(0x34, 15)
-        exports = [(0, "note_compiled"), (24, "note_original"),
-                   (48, "patch_compiled"), (93, "patch_original")]
+        raw = loads(0x3c, 15) + loads(0x34, 15)
+        exports = [(0, "patch_compiled"), (45, "patch_original")]
         fixture = dict(body=raw, sites=[], externals=[], exports=exports)
 
         def read(**changes):
             return audio_layout.frame_pairs(self.port_fragment(**(fixture | changes)))
 
         rows = read()
-        self.assertEqual([len(rows[k]) for k in ("GF1NOTE", "GF1PATCH")], [8, 15])
+        self.assertEqual({k: len(v) for k, v in rows.items()}, {"GF1PATCH": 15})
         for offset in range(len(raw)):
             changed = bytearray(raw)
             changed[offset] ^= 1
@@ -578,27 +610,27 @@ class AudioTrialTests(TestCase):
         archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
         members = dict(link_libraries.members(archive.read_bytes()))
         rows = conventional.audio_layout_rows(partial=True)
-        for name, count in (("GF1NOTE", 93), ("GF1PATCH", 23)):
-            layout = audio_layout.FRAMES[name]
-            original = members[rows[name]["member"]]
-            expected = omf_contributions.contributions(
-                name, original, empty_suffix=audio_layout.far_suffix(name))
-            fields = expected[-1]
-            self.assertEqual(len(fields), layout.fields)
-            self.assertEqual(sum(layout.start <= f.offset < layout.end for f in fields), count)
-            self.assertTrue(all(f.offset + f.width <= at or f.offset >= at + 3
-                                for f in fields for at in layout.sites))
-            for altered in ([replace(fields[0], offset=fields[0].offset + 1), *fields[1:]],
-                            [*reversed(fields)]):
-                with patch.object(omf_contributions, "contributions",
-                                  side_effect=[expected, (*expected[:-1], altered)]):
-                    with self.assertRaisesRegex(ValueError, "ordered fields differ"):
-                        audio_layout.guarded_section(name, original, original, b"")
-            # A raw original is never a substitute for the paired compiler form.
-            with patch.object(audio_layout, "frame_pairs",
-                              return_value={name: [(layout.sites[0], b"", b"")]}):
-                with self.assertRaisesRegex(ValueError, "compiler instruction"):
+        name, count = "GF1PATCH", 23
+        layout = audio_layout.FRAMES[name]
+        original = members[rows[name]["member"]]
+        expected = omf_contributions.contributions(
+            name, original, empty_suffix=audio_layout.far_suffix(name))
+        fields = expected[-1]
+        self.assertEqual(len(fields), layout.fields)
+        self.assertEqual(sum(layout.start <= f.offset < layout.end for f in fields), count)
+        self.assertTrue(all(f.offset + f.width <= at or f.offset >= at + 3
+                            for f in fields for at in layout.sites))
+        for altered in ([replace(fields[0], offset=fields[0].offset + 1), *fields[1:]],
+                        [*reversed(fields)]):
+            with patch.object(omf_contributions, "contributions",
+                              side_effect=[expected, (*expected[:-1], altered)]):
+                with self.assertRaisesRegex(ValueError, "ordered fields differ"):
                     audio_layout.guarded_section(name, original, original, b"")
+        # A raw original is never a substitute for the paired compiler form.
+        with patch.object(audio_layout, "frame_pairs",
+                          return_value={name: [(layout.sites[0], b"", b"")]}):
+            with self.assertRaisesRegex(ValueError, "compiler instruction"):
+                audio_layout.guarded_section(name, original, original, b"")
 
     def test_creative_switch_tables_are_data(self):
         archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
@@ -643,16 +675,15 @@ class AudioTrialTests(TestCase):
                    pinned_object_code_bytes_unattributed=110000, runtime_sections={},
                    watcom100b_runtime_sections=scale)
         new = conventional.coverage(old, result)
-        self.assertEqual(restoration_coverage.counts(new), (92634, 69, 963, 12094, 0, 4240))
+        self.assertEqual(restoration_coverage.counts(new), (92658, 45, 963, 12094, 0, 4240))
         self.assertEqual(new["runtime_sections"], scale)
         self.assertNotIn("watcom100b_runtime_sections", new)
         self.assertEqual(old["pinned_object_code_bytes_unattributed"], 110000)
         self.assertEqual(old["runtime_sections"], {})
-        for name in ("GF1NOTE", "GF1PATCH"):
-            overstated = result[name] | {"guarded": 0, "compiler": result[name]["compiler"]
-                                                                  + result[name]["guarded"]}
-            with self.assertRaisesRegex(ValueError, "Inconsistent library counts"):
-                conventional.coverage(old, result | {name: overstated})
+        loader = result["GF1PATCH"]
+        overstated = loader | {"guarded": 0, "compiler": loader["compiler"] + loader["guarded"]}
+        with self.assertRaisesRegex(ValueError, "Inconsistent library counts"):
+            conventional.coverage(old, result | {"GF1PATCH": overstated})
         for invalid in ({"watcom100b_runtime_sections": {}}, {"runtime_sections": scale}):
             with self.assertRaisesRegex(ValueError, "Watcom 10.0b"):
                 conventional.coverage(old | invalid, result)
