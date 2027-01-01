@@ -1,4 +1,4 @@
-"""Pin both large menu text routines and the shared renderer return."""
+"""Pin the six menu entries, shared font return and ordered loader records."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -30,16 +30,23 @@ class MenuTextTests(unittest.TestCase):
                                                  section['bindings'])
         return self.cache[key]
 
-
-    def verify(self, target, address, incoming, code_hash, sites_hash):
+    def verify(self, target, address, incoming, code_hash, sites_hash, callers, group_hash,
+               records_hash):
         parts = self.layout[target]
         sections = [p for p in parts if p['source'] == 'game_ui_text']
-        before, text, after = sections
+        before, text = sections
         image = self.read(target, text)
-        place = self.units['menutext']['targets'][target]
-        self.assertEqual((text['address'], text['size'], place['address']), (address, 789, address))
-        self.assertEqual(sha256(image).hexdigest(), code_hash)
+        unit = self.units['menutxtu' if target == 'update' else 'menutext']
+        self.assertEqual(list(unit['targets']), [target])
+        place = unit['targets'][target]
+        self.assertEqual((text['address'], text['size'], place['address']), (address, 3048, address))
+        self.assertEqual(sha256(image[:789]).hexdigest(), code_hash)
+        self.assertEqual(sha256(image).hexdigest(), group_hash)
         sites = text['relocations']
+        self.assertEqual(len(sites), 88)
+        serial = json.dumps([address, 3048, sites], separators=(',', ':'))
+        self.assertEqual(sha256(serial.encode()).hexdigest(), records_hash)
+        sites = [r for r in sites if r[0] < 789]
         self.assertEqual(len(sites), 12)
         serial = json.dumps([address, 789, sites], separators=(',', ':'))
         self.assertEqual(sha256(serial.encode()).hexdigest(), sites_hash)
@@ -57,13 +64,35 @@ class MenuTextTests(unittest.TestCase):
             disp, = struct.unpack_from('<i', raw, off + len(op))
             self.assertEqual(pc + len(op) + 4 + disp, dest)
 
-        for pc in incoming:
-            transfer(pc, address)
-        for offset, name in ((0x79, 'toupper_'), (0x209, 'toupper_'), (0x2f5, 'rotatesprite_')):
-            transfer(address + offset, 0x10000 + place['bindings'][name][1])
+        entries = ('menutext_', 'menutextc_', 'bar_', 'dispnames_', 'getfilenames_', 'sortfilenames_')
+        ranges = [[0, 789], [800, 705], [1520, 556], [2080, 533], [2624, 215], [2848, 200]]
+        self.assertEqual(place['instruction_ranges'], ranges)
+        self.assertEqual(sum(size for _, size in ranges), 2998)
+        callers = {'menutext_': incoming, **callers}
+        self.assertEqual(set(callers), set(entries))
+        for name, (offset, _) in zip(entries, ranges):
+            entry = address + offset
+            self.assertEqual(place['bindings'][name], [1, entry - 0x10000])
+            for pc in callers[name]:
+                transfer(pc, entry)
+
+        calls = {
+            'toupper_': (0x79, 0x209),
+            'rotatesprite_': (0x2f5, 0x5cb, 0x799, 0x80e, 0x85b, 0x895, 0x8cb, 0x901, 0x93a),
+            'mini_text_': range(0x952, 0xa2b, 24),
+            'strcmp_': (0xa50,),
+            'strcpy_': (0xa62, 0xadd),
+            '_dos_findfirst_': (0xa6e, 0xa8e),
+            '_dos_findnext_': (0xb02,),
+            'memcpy_': (0xba4, 0xbb2, 0xbc0),
+        }
+        self.assertEqual(sum(map(len, calls.values())), 30)
+        for name, offsets in calls.items():
+            for offset in offsets:
+                transfer(address + offset, 0x10000 + place['bindings'][name][1])
         # The next renderer returns through this routine's final eleven bytes.
         transfer(address + 0x4de, address + 778, b'\x0f\x84')
-        self.assertEqual(image[778:].hex(), '89f883c40c5d5f5ec20400')
+        self.assertEqual(image[778:789].hex(), '89f883c40c5d5f5ec20400')
 
     def test_retail(self):
         self.verify(
@@ -79,7 +108,24 @@ class MenuTextTests(unittest.TestCase):
                 0x46473, 0x46499, 0x464ce, 0x52ab5,
             ),
             'a9b45a3dc6668adaa40e8b2b0cdae8d0d43f734c78a17a5a0d5df30811e9fc48',
-            '0c5517a31ad9634e8ee85eacf1d51b52edf70017cc35876fd8c4073c73aa034a')
+            '0c5517a31ad9634e8ee85eacf1d51b52edf70017cc35876fd8c4073c73aa034a',
+            {
+                'menutextc_': (
+                    0x3ed30, 0x3edf0, 0x3ee42, 0x3eee7, 0x3ef95, 0x3f03a, 0x3f076, 0x415c5,
+                    0x4244f, 0x43556, 0x43580, 0x435a8, 0x435c1, 0x43630, 0x43658, 0x4373d,
+                    0x43808, 0x43845, 0x4391b, 0x43958, 0x43a2e, 0x43a6b, 0x43b41, 0x43b7e,
+                    0x43bb0, 0x43c1c, 0x43c34, 0x43e2c, 0x43e69, 0x43e9b, 0x43f06, 0x43f1e,
+                    0x440dd,
+                ),
+                'bar_': (0x4441a, 0x4445f, 0x444ed, 0x44592, 0x44aa3, 0x44bd3),
+                'dispnames_': (
+                    0x42987, 0x42ea3, 0x450e8, 0x45407, 0x45468, 0x45498, 0x454d8,
+                ),
+                'getfilenames_': (0x459bb,),
+                'sortfilenames_': (0x459c0,),
+            },
+            '8cceac4b09dfb229143ff8d768ac151e579cb6521be305133e4f5c0fbe7df64f',
+            '8be1338e6f994c4d98b4878ab4f4d4d3a761e22701a5516391719045334891a9')
 
     def test_update(self):
         self.verify(
@@ -95,7 +141,24 @@ class MenuTextTests(unittest.TestCase):
                 0x439a0, 0x439c6, 0x439fb,
             ),
             'fe23575a7dd55cd6ea7286956e967f0e356aa2363d25f618a675648517653bbb',
-            '66c63322b124bb273e47923fabb3b78880325e2876cd02a54dabd0b60e362338')
+            '66c63322b124bb273e47923fabb3b78880325e2876cd02a54dabd0b60e362338',
+            {
+                'menutextc_': (
+                    0x2cd63, 0x2cd7c, 0x2cdac, 0x3c060, 0x3c120, 0x3c172, 0x3c217, 0x3c2c5,
+                    0x3c36a, 0x3c3a6, 0x3e935, 0x4088f, 0x408b9, 0x408e1, 0x408fa, 0x40969,
+                    0x40991, 0x40a76, 0x40b41, 0x40b7e, 0x40c54, 0x40c91, 0x40d67, 0x40da4,
+                    0x40e7a, 0x40eb7, 0x40ee9, 0x40f55, 0x40f6d, 0x41166, 0x411a3, 0x411d5,
+                    0x41240, 0x41258, 0x41418, 0x42b26, 0x42bba, 0x4fe1c,
+                ),
+                'bar_': (0x41755, 0x4179a, 0x41828, 0x418cd, 0x41ddb, 0x41f08),
+                'dispnames_': (
+                    0x3fcc2, 0x401dc, 0x42420, 0x4273f, 0x427a0, 0x427d0, 0x427f6, 0x4281f,
+                ),
+                'getfilenames_': (0x42ee7,),
+                'sortfilenames_': (0x42eec,),
+            },
+            '530337cbae0c796a6d1b020d15bfa6ef9c3ae12c999aaf86c83ba07830354985',
+            '6b84b255651a3c9e2d919b30a4f1ed5933d6784e8fa27485a4816b9f914a87df')
 
 
 if __name__ == '__main__':

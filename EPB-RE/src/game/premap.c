@@ -28,6 +28,7 @@ Prepared for public release: 03/21/2003 - Charlie Wiederhold, 3D Realms
  * Duke's PREMAP.C with the two EPB weapon layouts and initial roster. */
 #include "player.h"
 #include "starts.h"
+#include "plyrteam.h"
 
 #define MAX_WEAPONS 17
 #define MODE_EOL 8
@@ -42,26 +43,6 @@ Prepared for public release: 03/21/2003 - Charlie Wiederhold, 3D Realms
 #define HANDREMOTE_WEAPON 15
 #endif
 
-#pragma pack(push, 1)
-/* This roster uses 46-byte members. The launcher uses a separate
- * 71-byte layout. Number stats by source column. Only the ten reserve
- * members receive the sixth column, and names copy ten bytes verbatim. */
-struct Member {
-    char name[10];
-    unsigned char before_stats[12];
-    long stat0, stat2, stat5, stat1, stat3, stat4;
-};
-
-struct PlayerRoster {
-    long balance, unknown, flags[2];
-    unsigned char before_members[120];
-    struct Member members[8];
-};
-#pragma pack(pop)
-typedef char member_size[sizeof(struct Member) == 46 ? 1 : -1];
-
-extern struct PlayerRoster starting_roster;
-extern struct Member reserve_members[10];
 extern char *member_names[18];
 extern long stat0[18], stat1[18], stat2[18], stat3[18], stat4[18], stat5[18];
 
@@ -102,9 +83,9 @@ void init_roster(short snum)
     short i, j;
 
     p = &ps[snum];
-    p->roster = &starting_roster;
+    p->roster = &starting_roster[0];
     p->roster->balance = 9000;
-    p->roster->unknown = 0;
+    p->roster->gun_count = 0;
     p->roster_index = 0;
 
     for (i = 0; i < 8; i++) {
@@ -127,7 +108,7 @@ void init_roster(short snum)
         reserve_members[i].stat5 = stat5[i + 8];
     }
     for (i = 0; i < 2; i++)
-        p->roster->flags[i] = 0;
+        p->roster->surplus[i] = 0;
 }
 
 void resetplayerstats(short snum)

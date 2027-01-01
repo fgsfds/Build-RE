@@ -1,7 +1,7 @@
 ; Game interface text and input display.
 bits 32
 org START_ADDRESS
-; PART 0 assembles the original UI region. PART 2 is menutext.
+; PART 0 assembles the original UI region. PART 2 begins at menutext.
 %ifndef PART
 %define PART 0
 %endif
@@ -741,15 +741,10 @@ loc_099a:
     pop edi
     pop esi
     ret 4
-%endif
-%if PART = 3
-    ; The next renderer shares the final eleven bytes of menutext.
-    loc_099a equ START_ADDRESS - 11
-%endif
-%if PART = 0 || PART = 3
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
-    db 0x8b, 0xdb    ; mov ebx, ebx
+    ; menutextc jumps to the final eleven bytes of menutext.
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment, lea edx, [edx]
+    db 0x8b, 0xdb    ; alignment, mov ebx, ebx
 loc_09b0:
     push esi
     push edi
@@ -1020,9 +1015,9 @@ loc_0c22:
     inc esi
     add edi, eax
     jmp near loc_0b6a
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment, lea edx, [edx]
+    db 0x8d, 0x40, 0x00    ; alignment, lea eax, [eax]
     push esi
     push edi
     push ebp
@@ -1195,7 +1190,7 @@ loc_0e9e:
     pop edi
     pop esi
     ret 0xc
-    db 0x8d, 0x44, 0x20, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x44, 0x20, 0x00    ; alignment, lea eax, [eax]
     push ebx
     push ecx
     push edx
@@ -1361,9 +1356,9 @@ loc_0ef0:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
-    db 0x8b, 0xdb    ; mov ebx, ebx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment, lea edx, [edx]
+    db 0x8b, 0xdb    ; alignment, mov ebx, ebx
     push ebx
     push ecx
     push edx
@@ -1443,8 +1438,8 @@ loc_119d:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment, lea edx, [edx]
     push ebx
     push ecx
     push edx

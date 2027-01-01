@@ -414,11 +414,24 @@ release independently.
   reads VGA status twice or more. These helpers and the existing
   `klabs` and `mulscale16` account for 501 assembly bytes per release.
   EPB uses tile 2567 for the laser and starts the player icon at 1400.
-- [menutext.c](../src/game/menutext.c) adapts the large menu font from
-  Enhanced Duke 1.5 `MENUES.C` under GPL-2.0-or-later, SHA-256
+- [menutext.c](../src/game/menutext.c) adapts six Enhanced Duke 1.5
+  `MENUES.C` routines under GPL-2.0-or-later, SHA-256
   `1dfa05b4c4a19ff7c13eb613f3f8c19e835dff7abbe9cea72d5f81b30cb12b48`.
-  EPB uses tile 1025 for the first letter. The next renderer jumps into
-  the final eleven bytes to restore registers and remove the string argument.
+  EPB starts the large letters at tile 1025 and the centered set at 1280.
+  The second renderer uses 1326 for the colon in retail and 1327 in the
+  update. It jumps to the first renderer's eleven-byte return. The slider
+  uses the arrow and keypad states without the original sound calls.
+  Ten saved names occupy 22 bytes each. Directory search and sorting
+  share a separate 256-entry table with 17 bytes per row.
+- [teammenu.c](../src/game/teammenu.c) adapts the player-angle display
+  and saved-game header reader from the same GPL-2.0-or-later
+  `MENUES.C`. Both EPB images use version 117, a 19-byte text field
+  and tile 6141 for the 160-by-100 preview. The menu switch, file
+  helper and team routines follow the EPB instructions and object 3
+  strings. The [packed roster](../src/game/plyrteam.h) shared with premap
+  holds 504 bytes. A purchase checks the balance before the nine-gun
+  limit. The displayed gun names use a four-entry table in CODE.
+  The two member adjustments use the source columns and cap at 100.
 - [animplay.c](../src/game/animplay.c) adapts the Enhanced Duke 1.5
   `MENUES.C` driver and eight event handlers (GPL-2.0-or-later, SHA-256
   `1dfa05b4c4a19ff7c13eb613f3f8c19e835dff7abbe9cea72d5f81b30cb12b48`).

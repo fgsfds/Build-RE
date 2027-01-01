@@ -112,7 +112,7 @@ For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu spawn render renderu gamedef tokens parser condefs condefsu conparse execute menutext player playeru overlays overlayu premap premapu prelevel prelevu entry entryu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu spawn render renderu gamedef tokens parser condefs condefsu conparse execute teammenu menutext menutxtu player playeru overlays overlayu premap premapu prelevel prelevu entry entryu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_weapons.py --dependencies work/analysis-deps --build work/actprobe
@@ -127,6 +127,7 @@ python -B tools/check_gamedef.py --dependencies work/analysis-deps --build work/
 python -B tools/check_parser.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_condefs.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_execute.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_teammenu.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_menutext.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_player.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_overlays.py --dependencies work/analysis-deps --build work/actprobe
@@ -313,11 +314,26 @@ bytes and excludes 10 bytes of interpreter alignment. Both releases
 exclude eight zero bytes following `execute`. The code denominator
 rises by 222 bytes in retail and falls by eight in the update.
 
-The [menu text check](../tools/check_menutext.py) runs 36 synthetic
-strings and positions per release with distinct glyph widths, including
-the colon and semicolon measurement difference. The [boundary test](../tools/tests/test_menutext.py)
-pins 68 retail and 67 update callers, two case conversions, one renderer
-call, 12 ordered loader sites and the next renderer's shared return.
+The [team menu check](../tools/check_teammenu.py) links premap to
+the team menus and runs 45 calls per release. It checks packed rows,
+reserve columns, purchases, stat edits, player bearings, file errors
+and cached or newly allocated save previews. The
+[boundary test](../tools/tests/test_teammenu.py) rejoins the NASM
+sections and checks all 16 entries, the gun dispatch table, 62 retail
+and 68 update incoming calls, 40 calls inside the object and 87 ordered
+loader sites. Each image gains 2,251 C bytes. Six bytes remain in the
+Build `klabs` helper. The listing recognizes 28 bytes of string moves
+and sign extensions and excludes 80 alignment bytes, reducing each
+instruction denominator by 52 bytes.
+
+The [menu check](../tools/check_menutext.py) runs 108 synthetic calls
+per release. It checks both fonts, shared punctuation widths, reversed
+slider controls, save slot addresses and DOS file searches. Synthetic
+directory entries cover filtering, sorting and the byte counter wrap.
+The [boundary test](../tools/tests/test_menutext.py) pins 116 retail and
+121 update incoming calls, 30 external calls, 88 ordered loader sites
+and the shared return. Exclude 50 alignment bytes between the six
+routines. This reduces each instruction denominator by 50 bytes.
 
 The [palette and map check](../tools/check_overhead.py) runs both
 functions directly and from `displayrest`. It supplies simulated VGA

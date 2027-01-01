@@ -6663,6 +6663,653 @@
     }
   },
   {
+    "source": "game/teammenu",
+    "name": "teammenu",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_player_input_helpers",
+        "address": 257152,
+        "section": 1,
+        "bindings": {
+          "menutextc_": [
+            1,
+            203056
+          ],
+          "tag_number_": [
+            1,
+            200288
+          ],
+          "draw_surplus_": [
+            1,
+            192544
+          ],
+          "fopen_": [
+            1,
+            601457
+          ],
+          "fwrite_": [
+            1,
+            602607
+          ],
+          "fclose_": [
+            1,
+            600073
+          ],
+          "getangle_": [
+            1,
+            349848
+          ],
+          "rotatesprite_": [
+            1,
+            399006
+          ],
+          "kopen4load_": [
+            1,
+            436270
+          ],
+          "kdfread_": [
+            1,
+            437072
+          ],
+          "FTA_": [
+            1,
+            24208
+          ],
+          "kclose_": [
+            1,
+            437029
+          ],
+          "allocache_": [
+            1,
+            434248
+          ],
+          "_starting_roster": [
+            3,
+            727448
+          ],
+          "_roster_rows": [
+            3,
+            956504
+          ],
+          "@segment:_TEXT": [
+            1,
+            191616
+          ],
+          "_myconnectindex": [
+            3,
+            2494998
+          ],
+          "_ps": [
+            3,
+            741120
+          ],
+          "_no_guns": [
+            3,
+            9820
+          ],
+          "_gun_exc": [
+            3,
+            9840
+          ],
+          "_gun_p68": [
+            3,
+            9856
+          ],
+          "_gun_pgp": [
+            3,
+            9872
+          ],
+          "_gun_vm68": [
+            3,
+            9888
+          ],
+          "_reserve_members": [
+            3,
+            140640
+          ],
+          "_surplus_paint": [
+            3,
+            9904
+          ],
+          "_surplus_air": [
+            3,
+            9920
+          ],
+          "_lastprobey": [
+            3,
+            36830
+          ],
+          "_menu_empty": [
+            3,
+            9936
+          ],
+          "_current_menu": [
+            3,
+            939176
+          ],
+          "_menu_label": [
+            3,
+            995844
+          ],
+          "_write_binary": [
+            3,
+            9940
+          ],
+          "_connecthead": [
+            3,
+            2494992
+          ],
+          "_ydim": [
+            3,
+            2380980
+          ],
+          "_xdim": [
+            3,
+            2380984
+          ],
+          "_sintable": [
+            3,
+            1802148
+          ],
+          "_connectpoint2": [
+            3,
+            2494728
+          ],
+          "_save_name": [
+            3,
+            9944
+          ],
+          "_walock": [
+            3,
+            1760420
+          ],
+          "_tempbuf": [
+            3,
+            770208
+          ],
+          "_waloff": [
+            3,
+            1775524
+          ],
+          "_tilesizx": [
+            3,
+            1735716
+          ],
+          "_tilesizy": [
+            3,
+            1748004
+          ],
+          "setup_roster_rows_": [
+            1,
+            191616
+          ],
+          "draw_roster_rows_": [
+            1,
+            191744
+          ],
+          "draw_guns_": [
+            1,
+            191920
+          ],
+          "draw_roster_": [
+            1,
+            192160
+          ],
+          "draw_reserves_": [
+            1,
+            192368
+          ],
+          "buy_gun_": [
+            1,
+            192672
+          ],
+          "reset_stat2_": [
+            1,
+            192832
+          ],
+          "reset_stat0_": [
+            1,
+            192880
+          ],
+          "adjust_stat2_": [
+            1,
+            192928
+          ],
+          "adjust_stat0_": [
+            1,
+            193040
+          ],
+          "find_member_": [
+            1,
+            193152
+          ],
+          "cmenu_": [
+            1,
+            193216
+          ],
+          "savetemp_": [
+            1,
+            193248
+          ],
+          "getangplayers_": [
+            1,
+            193312
+          ],
+          "loadpheader_": [
+            1,
+            193632
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            127
+          ],
+          [
+            128,
+            158
+          ],
+          [
+            304,
+            228
+          ],
+          [
+            544,
+            193
+          ],
+          [
+            752,
+            174
+          ],
+          [
+            928,
+            119
+          ],
+          [
+            1056,
+            155
+          ],
+          [
+            1216,
+            48
+          ],
+          [
+            1264,
+            48
+          ],
+          [
+            1312,
+            105
+          ],
+          [
+            1424,
+            105
+          ],
+          [
+            1536,
+            63
+          ],
+          [
+            1600,
+            32
+          ],
+          [
+            1632,
+            52
+          ],
+          [
+            1696,
+            313
+          ],
+          [
+            2016,
+            337
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/game/actabs.h": "050b9082de0ebd22716f99869b284ee5bc8cf6c04623fd2f2417633041537187",
+            "src/game/player.h": "89d0d441fdedd1d7575232ff7ba460e0bdeb438786f270f88f51eb0b54874b33",
+            "src/game/plyrteam.h": "c3ae5b451d01e14c815605eca243aee4a0fafb1e144cb3dfe3faf725bb398f66",
+            "src/game/teammenu.c": "0e7f5c12a086da81700351a67fceb262cc3d0228b43e8bf3bccfc430f76958b4"
+          },
+          "declarations": {
+            "src/game/actabs.h:klabs": "c050c3f77bbb406d798a090b09b6c67470727c2bc57b08fd9ea3b64641e8b7b8"
+          },
+          "code_sha256": "8b62894a93544dbf1b41ff45b2da54353c6a3c921c295c0502e1569e381a6940",
+          "ranges": [
+            {
+              "offset": 1924,
+              "bytes": "85c07902f7d8",
+              "declaration": "src/game/actabs.h:klabs"
+            }
+          ]
+        }
+      },
+      "update": {
+        "source": "game_player_input_helpers",
+        "address": 245680,
+        "section": 1,
+        "bindings": {
+          "menutextc_": [
+            1,
+            191648
+          ],
+          "tag_number_": [
+            1,
+            188816
+          ],
+          "draw_surplus_": [
+            1,
+            181072
+          ],
+          "fopen_": [
+            1,
+            590371
+          ],
+          "fwrite_": [
+            1,
+            591521
+          ],
+          "fclose_": [
+            1,
+            589001
+          ],
+          "getangle_": [
+            1,
+            338776
+          ],
+          "rotatesprite_": [
+            1,
+            387934
+          ],
+          "kopen4load_": [
+            1,
+            425198
+          ],
+          "kdfread_": [
+            1,
+            426000
+          ],
+          "FTA_": [
+            1,
+            24144
+          ],
+          "kclose_": [
+            1,
+            425957
+          ],
+          "allocache_": [
+            1,
+            423176
+          ],
+          "_starting_roster": [
+            3,
+            986104
+          ],
+          "_roster_rows": [
+            3,
+            1204984
+          ],
+          "@segment:_TEXT": [
+            1,
+            180144
+          ],
+          "_myconnectindex": [
+            3,
+            3090726
+          ],
+          "_ps": [
+            3,
+            988960
+          ],
+          "_no_guns": [
+            3,
+            9848
+          ],
+          "_gun_exc": [
+            3,
+            9868
+          ],
+          "_gun_p68": [
+            3,
+            9884
+          ],
+          "_gun_pgp": [
+            3,
+            9900
+          ],
+          "_gun_vm68": [
+            3,
+            9916
+          ],
+          "_reserve_members": [
+            3,
+            190432
+          ],
+          "_surplus_paint": [
+            3,
+            9932
+          ],
+          "_surplus_air": [
+            3,
+            9948
+          ],
+          "_lastprobey": [
+            3,
+            36930
+          ],
+          "_menu_empty": [
+            3,
+            9964
+          ],
+          "_current_menu": [
+            3,
+            1187496
+          ],
+          "_menu_label": [
+            3,
+            1293788
+          ],
+          "_write_binary": [
+            3,
+            9968
+          ],
+          "_connecthead": [
+            3,
+            3090720
+          ],
+          "_ydim": [
+            3,
+            2976708
+          ],
+          "_xdim": [
+            3,
+            2976712
+          ],
+          "_sintable": [
+            3,
+            2397876
+          ],
+          "_connectpoint2": [
+            3,
+            3090456
+          ],
+          "_save_name": [
+            3,
+            9972
+          ],
+          "_walock": [
+            3,
+            2356148
+          ],
+          "_tempbuf": [
+            3,
+            1018048
+          ],
+          "_waloff": [
+            3,
+            2371252
+          ],
+          "_tilesizx": [
+            3,
+            2331444
+          ],
+          "_tilesizy": [
+            3,
+            2343732
+          ],
+          "setup_roster_rows_": [
+            1,
+            180144
+          ],
+          "draw_roster_rows_": [
+            1,
+            180272
+          ],
+          "draw_guns_": [
+            1,
+            180448
+          ],
+          "draw_roster_": [
+            1,
+            180688
+          ],
+          "draw_reserves_": [
+            1,
+            180896
+          ],
+          "buy_gun_": [
+            1,
+            181200
+          ],
+          "reset_stat2_": [
+            1,
+            181360
+          ],
+          "reset_stat0_": [
+            1,
+            181408
+          ],
+          "adjust_stat2_": [
+            1,
+            181456
+          ],
+          "adjust_stat0_": [
+            1,
+            181568
+          ],
+          "find_member_": [
+            1,
+            181680
+          ],
+          "cmenu_": [
+            1,
+            181744
+          ],
+          "savetemp_": [
+            1,
+            181776
+          ],
+          "getangplayers_": [
+            1,
+            181840
+          ],
+          "loadpheader_": [
+            1,
+            182160
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            127
+          ],
+          [
+            128,
+            158
+          ],
+          [
+            304,
+            228
+          ],
+          [
+            544,
+            193
+          ],
+          [
+            752,
+            174
+          ],
+          [
+            928,
+            119
+          ],
+          [
+            1056,
+            155
+          ],
+          [
+            1216,
+            48
+          ],
+          [
+            1264,
+            48
+          ],
+          [
+            1312,
+            105
+          ],
+          [
+            1424,
+            105
+          ],
+          [
+            1536,
+            63
+          ],
+          [
+            1600,
+            32
+          ],
+          [
+            1632,
+            52
+          ],
+          [
+            1696,
+            313
+          ],
+          [
+            2016,
+            337
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/game/actabs.h": "050b9082de0ebd22716f99869b284ee5bc8cf6c04623fd2f2417633041537187",
+            "src/game/player.h": "89d0d441fdedd1d7575232ff7ba460e0bdeb438786f270f88f51eb0b54874b33",
+            "src/game/plyrteam.h": "c3ae5b451d01e14c815605eca243aee4a0fafb1e144cb3dfe3faf725bb398f66",
+            "src/game/teammenu.c": "0e7f5c12a086da81700351a67fceb262cc3d0228b43e8bf3bccfc430f76958b4"
+          },
+          "declarations": {
+            "src/game/actabs.h:klabs": "c050c3f77bbb406d798a090b09b6c67470727c2bc57b08fd9ea3b64641e8b7b8"
+          },
+          "code_sha256": "8b62894a93544dbf1b41ff45b2da54353c6a3c921c295c0502e1569e381a6940",
+          "ranges": [
+            {
+              "offset": 1924,
+              "bytes": "85c07902f7d8",
+              "declaration": "src/game/actabs.h:klabs"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
     "source": "game/menutext",
     "name": "menutext",
     "flags": "/4r /s /ot /or /bt=dos",
@@ -6680,6 +7327,30 @@
             1,
             399006
           ],
+          "mini_text_": [
+            1,
+            1472
+          ],
+          "strcmp_": [
+            1,
+            604112
+          ],
+          "strcpy_": [
+            1,
+            599909
+          ],
+          "_dos_findfirst_": [
+            1,
+            604274
+          ],
+          "_dos_findnext_": [
+            1,
+            604303
+          ],
+          "memcpy_": [
+            1,
+            600592
+          ],
           "_tilesizx": [
             3,
             1735716
@@ -6692,12 +7363,97 @@
             3,
             2380984
           ],
+          "_KB_KeyDown": [
+            3,
+            2892672
+          ],
+          "_buttonstat": [
+            3,
+            996336
+          ],
+          "_menu_yaw": [
+            3,
+            956492
+          ],
+          "_savegame": [
+            3,
+            954644
+          ],
+          "_subdir_filter": [
+            3,
+            10364
+          ],
+          "_all_files": [
+            3,
+            10372
+          ],
+          "_menunamecnt": [
+            3,
+            996338
+          ],
+          "_menuname": [
+            3,
+            957160
+          ],
           "menutext_": [
             1,
             202256
+          ],
+          "menutextc_": [
+            1,
+            203056
+          ],
+          "bar_": [
+            1,
+            203776
+          ],
+          "dispnames_": [
+            1,
+            204336
+          ],
+          "getfilenames_": [
+            1,
+            204880
+          ],
+          "sortfilenames_": [
+            1,
+            205104
           ]
-        }
-      },
+        },
+        "instruction_ranges": [
+          [
+            0,
+            789
+          ],
+          [
+            800,
+            705
+          ],
+          [
+            1520,
+            556
+          ],
+          [
+            2080,
+            533
+          ],
+          [
+            2624,
+            215
+          ],
+          [
+            2848,
+            200
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "source": "game/menutext",
+    "name": "menutxtu",
+    "flags": "/4r /s /ot /or /bt=dos /dGAME_UPDATE",
+    "targets": {
       "update": {
         "source": "game_ui_text",
         "address": 256384,
@@ -6711,6 +7467,30 @@
             1,
             387934
           ],
+          "mini_text_": [
+            1,
+            1472
+          ],
+          "strcmp_": [
+            1,
+            593024
+          ],
+          "strcpy_": [
+            1,
+            588837
+          ],
+          "_dos_findfirst_": [
+            1,
+            593186
+          ],
+          "_dos_findnext_": [
+            1,
+            593215
+          ],
+          "memcpy_": [
+            1,
+            589684
+          ],
           "_tilesizx": [
             3,
             2331444
@@ -6723,11 +7503,89 @@
             3,
             2976712
           ],
+          "_KB_KeyDown": [
+            3,
+            3488400
+          ],
+          "_buttonstat": [
+            3,
+            1294284
+          ],
+          "_menu_yaw": [
+            3,
+            1204812
+          ],
+          "_savegame": [
+            3,
+            1202964
+          ],
+          "_subdir_filter": [
+            3,
+            10392
+          ],
+          "_all_files": [
+            3,
+            10400
+          ],
+          "_menunamecnt": [
+            3,
+            1294286
+          ],
+          "_menuname": [
+            3,
+            1205480
+          ],
           "menutext_": [
             1,
             190848
+          ],
+          "menutextc_": [
+            1,
+            191648
+          ],
+          "bar_": [
+            1,
+            192368
+          ],
+          "dispnames_": [
+            1,
+            192928
+          ],
+          "getfilenames_": [
+            1,
+            193472
+          ],
+          "sortfilenames_": [
+            1,
+            193696
           ]
-        }
+        },
+        "instruction_ranges": [
+          [
+            0,
+            789
+          ],
+          [
+            800,
+            705
+          ],
+          [
+            1520,
+            556
+          ],
+          [
+            2080,
+            533
+          ],
+          [
+            2624,
+            215
+          ],
+          [
+            2848,
+            200
+          ]
+        ]
       }
     }
   },
