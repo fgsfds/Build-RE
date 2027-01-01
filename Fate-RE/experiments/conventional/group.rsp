@@ -42,8 +42,12 @@ file gameinit.obj,shutstat.obj,frameprf.obj,lvldefs.obj
 file getangle.obj,mouse.obj,vgapal.obj,rtfmove.obj
 file fronthst.obj,menuhost.obj
 file printf.obj,netgame.lib
-file engheap.obj,netstate.obj,nethost.obj
+file engheap.obj,netstate.obj,nethost.obj,synchost.obj
+file add.obj,movelist.obj,inpsnap.obj,procfram.obj,inp100.obj
+file faketick.obj,recvpkt.obj,ov100.obj,mvspr.obj,netrsync.obj,gamesum.obj,boardfin.obj
 @netbind.rsp
+@syncall.rsp
+alias set_sprite_motion_=move_sprite_
 alias _atexit_hook=___atexit
 file outtext.obj
 file exit.obj,vidmode.obj,iob.obj,crwd386.obj
@@ -122,3 +126,31 @@ alias _presentation_mouse_y=_mouse_dy
 alias _presentation_buttons=_mouse_buttons
 alias reset_mouse_driver_=initialize_mouse_
 alias draw_number_text_=draw_small_tile_text_
+
+alias _key_forward=_active_key_bindings
+alias _actor_clock=_audio_tick
+alias _listed_sprite_error_buffer=_error_buffer
+alias _holding_sprite=_map_mode
+alias _key_state=_mouse_key_state
+alias _last_tick=_menu_saved_tick
+alias _listed_sprite_count=_moving_sprite_count
+alias _recorded_frame_count=_main_before_players
+alias _processed_frame_count=_main_state_c
+alias _prior_action_word=_melee_mode
+alias _xdim=_presentation_width
+alias _ydim=_presentation_height
+alias _show2dsprite=_sprite_visibility
+alias _windowx1=_window_left
+alias _windowx2=_window_right
+alias _windowy1=_window_top
+alias _windowy2=_window_bottom
+
+alias _frame_current_input=_weapon_input
+alias _frame_player_height=_preview_phase
+alias _frame_old_x=_preview_previous_x
+alias _frame_old_y=_preview_previous_y
+alias _frame_old_z=_preview_previous_z
+alias _frame_old_height=_preview_previous_phase
+alias _frame_old_horizon=_preview_previous_horizon
+alias _frame_old_angle=_preview_previous_angle
+alias _toggled_mode=_new_game_requested

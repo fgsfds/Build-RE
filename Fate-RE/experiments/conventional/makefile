@@ -1653,7 +1653,7 @@ gamesum.obj : gamesum.c bsprite.h
 boardfin.obj : boardfin.c
 
 synchost.obj : synchost.c bgeom.h bsprite.h syncin.h inpstate.c
-    $(CC) synchost.c $(HOSTFLAGS) /fo=$@
+    $(CC) synchost.c $(HOSTFLAGS) $(HOSTMODE) /fo=$@
 
 syncplay.exe : add.obj movelist.obj inpsnap.obj procfram.obj inp100.obj faketick.obj &
                recvpkt.obj ov100.obj mvspr.obj netrsync.obj gamesum.obj boardfin.obj &
@@ -1931,7 +1931,9 @@ netgame.lib : exitcb.obj exitreg.obj cacheunt.obj initnet.obj &
               dpmirm.obj dpmifar.obj netgame.lst
     $(AR) netgame.lib /n /b @netgame.lst
 
-groupnet : netgame.lib engheap.obj netstate.obj nethost.obj .SYMBOLIC
+groupnet : netgame.lib engheap.obj netstate.obj nethost.obj synchost.obj &
+           add.obj movelist.obj inpsnap.obj procfram.obj inp100.obj faketick.obj &
+           recvpkt.obj ov100.obj mvspr.obj netrsync.obj gamesum.obj boardfin.obj .SYMBOLIC
 
 groupaud : hmi.lib timerirq.obj hmimark.obj tvnoop.obj mixserv.obj pcm.lib &
            timstate.obj hmidata.obj dmstate.obj mixstate.obj audiocmd.obj windi.obj &

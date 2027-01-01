@@ -7,7 +7,7 @@ CATOPT =
 LIBS = library graph
 !endif
 
-group : group.rsp netbind.rsp initord.rsp rtlink.rsp .SYMBOLIC
+group : group.rsp netbind.rsp syncall.rsp initord.rsp rtlink.rsp .SYMBOLIC
     wmake groupcrt GROUPLINK=1 RTPROC=1 CRT100=1 CC105=$(CC105) $(CATOPT)
     wmake groupgfx GROUPLINK=1 GRAPH100=1 CC105=$(CC105)
     wmake groupgame GROUPLINK=1 GRAPH100=1 CRT100=1 HOSTMODE=/dWITH_MENUS CC105=$(CC105)

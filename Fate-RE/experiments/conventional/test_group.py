@@ -81,6 +81,18 @@ class GroupTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'cache call pairs'):
             check_heap(result, False, linked_rejections=4, cache_member=3)
 
+    def test_sprite_motion_must_call_the_collision_entry(self):
+        call = dict(target={'external': 'set_sprite_motion_'}, relative=True, object=1, offset=16)
+        sites = [(call, dict(call, offset=32), 0x10001, 0x10001)]
+        old = b'\xe8' + pack('<i', 11)
+        new = b'\xe8' + pack('<i', 27)
+        symbols = {'move_sprite_': (0x10010, 0x10020)}
+        self.assertEqual(verify_calls(sites, symbols, old, new), (1, {'set_sprite_motion_'}))
+        with self.assertRaisesRegex(ValueError, 'Wrong call'):
+            verify_calls(sites, {'move_sprite_': (0x10010, 0x10021)}, old, new)
+        with self.assertRaisesRegex(ValueError, 'direct call'):
+            verify_calls(sites, symbols, old, old)
+
     def test_direct_call(self):
         direct_call(b'\xe8' + pack('<i', -5), 0x10001, 0x10000)
         direct_call(b'\xe8' + pack('<i', 3), 0x10001, 0x10008)

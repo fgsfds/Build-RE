@@ -828,8 +828,9 @@ and adds no unique CODE bytes. Do not run this test image.
 ### Combined startup and menu link
 
 Use `-WithMenus` on the 10.0a startup target to link the front end, menus,
-sound, graphics, cache and networking with game startup. It includes the bitmap and
-XI/YI inputs. The front-end library now supplies the shared audio settings.
+sound, graphics, cache, networking and synchronized gameplay with game
+startup. It includes the bitmap and XI/YI inputs. The front-end library
+supplies the shared audio settings.
 Mouse reset, number drawing and menu dispatch call their game routines.
 The volume and pan callbacks resolve to HMI sample setters.
 The [DOS makefile](group.mak) uses five WMAKE invocations so each compiler
@@ -845,6 +846,15 @@ the broadcast guard after the file pointer, all 15 shared returns in the
 packet reader and the 14 internal CODE pointers. The network host still
 supplies provisional storage. It contributes no instructions.
 
+The twelve [synchronized play objects](syncplay.rsp) add 14,211 bytes
+of matched CODE. Startup and menu calls reach the listed-sprite entry,
+collision movement and the frame processor. Input collection shares the
+key bindings and mouse functions with the menus. The frame processor
+and save preview share previous coordinates, angle, horizon, height and
+the packed five-byte inputs. The checker compares shared addresses across
+the separately matched menu slices as well as whole objects. The trial
+still uses temporary callbacks for player motion and board updates.
+
 ```powershell
 $options = @{ Target = 'startup'; Watcom = $watcom; Watcom100a = 'work/historical-kit'
               Tasm = $tasm; WithMenus = $true }
@@ -855,8 +865,8 @@ python -m unittest discover -s experiments/conventional -p test_group.py
 python experiments/conventional/check_group.py $a $rekit --reference work/reference.exe --control $control --repeat $b
 ```
 
-The [verifier](check_group.py) compares 260 common objects and 29 CRT
-replacements across 292 selected modules. WCC386 9.5b supplies strcat and
+The [verifier](check_group.py) compares 273 common objects and 29 CRT
+replacements across 305 selected modules. WCC386 9.5b supplies strcat and
 strstr. Watcom 10.5 builds the remaining replacements, including the WASM
 interrupt dispatcher. The [ten file and string members](rtextra.lst),
 [thirteen front-end members](rtfront.lst) and [five network and cache
@@ -865,11 +875,11 @@ The checker pins the complete segread object before accounting for one
 extra zero-length BSS declaration. WLINK needs only the three GRAPH
 font members from vendor libraries when both compilers are available.
 
-All three links produce the same 223,623-byte image with 6,064 LE records
-at 6,060 sites. The 77 regions matched against the demo cover 68,775
-bytes and 4,547 bindings. The checker verifies 382 calls between known
-entries, including 18 calls through ten aliases. The 1,176 external
-names retain the same 1,106 groups of providers.
+All three links produce the same 248,199-byte image with 6,910 LE records
+at 6,905 sites. The 89 regions matched against the demo cover 82,986
+bytes and 5,430 bindings. The checker verifies 404 calls between known
+entries, including 19 calls through eleven aliases. The 1,330 external
+names retain the same 1,226 groups of providers.
 
 The [DATA check](check_group_order.py) follows all 801 pointers to 409
 distinct destinations in each image. WLINK visits modules and LEDATA
@@ -878,7 +888,7 @@ records in order, reverses the fields within each record, and writes
 bytes and a long one takes nine. The 36 fewer long targets in this link
 explain the reduction from 6,433 to 6,361 encoded bytes.
 
-**Do not run this link.** Four test hosts still supply provisional
+**Do not run this link.** Five test hosts still supply provisional
 storage and callbacks. The image also needs the DOS stub. The demo
 comparison excludes the intro and private menu renderer. These results
 overlap the separate trials and add no exact-build coverage.

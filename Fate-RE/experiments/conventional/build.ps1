@@ -248,8 +248,10 @@ function Get-NetworkSources {
     }
 }
 if ($Target -in 'netlink', 'syncplay') { $sources = Get-NetworkSources }
-if ($Target -eq 'syncplay') {
-    $sources += @{
+$syncMembers = 'add', 'movelist', 'inpsnap', 'procfram', 'inp100', 'faketick',
+               'recvpkt', 'ov100', 'mvspr', 'netrsync', 'gamesum', 'boardfin', 'synchost'
+function Get-SyncSources {
+    return @{
         'src/fate/add_listed_sprite.c' = 'add.c'
         'src/fate/move_listed_sprite.c' = 'movelist.c'
         'src/fate/input_snapshot.c' = 'inpsnap.c'
@@ -273,6 +275,7 @@ if ($Target -eq 'syncplay') {
         'experiments/conventional/syncbind.rsp' = 'syncbind.rsp'
     }
 }
+if ($Target -eq 'syncplay') { $sources += Get-SyncSources }
 function Get-HmiSources {
     return @{
         'src/runtime/audio_driver_control.c' = 'hmictrl.c'
@@ -1458,7 +1461,8 @@ if ($WithMenus) {
     $network.Remove('experiments/conventional/netlink.lst')
     $sources['experiments/conventional/netgame.lst'] = 'netgame.lst'
     $sources['experiments/conventional/netalias.rsp'] = 'netalias.rsp'
-    foreach ($set in $menu, $network, $cacheSources, (Get-HmiSources), (Get-PaletteSources), (Get-FrontSources)) {
+    $sources['experiments/conventional/syncbind.rsp'] = 'syncbind.rsp'
+    foreach ($set in $menu, $network, (Get-SyncSources), $cacheSources, (Get-HmiSources), (Get-PaletteSources), (Get-FrontSources)) {
         foreach ($file in $set.Keys) {
             if ($file -like '*.rsp') { continue }
             if ($sources.ContainsKey($file) -and $sources[$file] -ne $set[$file]) {
@@ -1674,6 +1678,13 @@ foreach ($source in $sources.Keys) {
 }
 $isolated = $archiveOnly -or $Target -in 'editor', 'palette', 'frontend', 'menus', 'hmi', 'netlink', 'syncplay', 'slopes', 'pcm', 'defaults', 'updates', 'scripts', 'streams', 'strings', 'numeric', 'players', 'sectors', 'actors', 'mapload', 'missiles', 'display', 'panel', 'joins', 'marks', 'paths', 'geometry', 'collide', 'render', 'startup'
 if ($WithMenus) {
+    # The joint link owns the horizon and visibility arrays. Bind their
+    # names directly so the map does not depend on following an alias chain.
+    $syncPath = Join-Path $stage 'syncbind.rsp'
+    $syncAliases = Get-Content -LiteralPath $syncPath
+    $syncAliases = $syncAliases -replace '_view_adjustment=_player_horizon$', '_view_adjustment=_preview_horizon'
+    $syncAliases = $syncAliases -replace '_show_2d_sprites=_show2dsprite$', '_show_2d_sprites=_sprite_visibility'
+    Set-Content -LiteralPath (Join-Path $stage 'syncall.rsp') -Value $syncAliases -Encoding Ascii
     # The standalone network trial redirects printf to a format callback.
     $path = Join-Path $stage 'netalias.rsp'
     $shared = @(Get-Content -LiteralPath $path | Where-Object { $_ -ne 'alias printf_=print_runtime_message_' })
@@ -1857,8 +1868,7 @@ if ($isolated) {
         if ($Target -in 'netlink', 'syncplay') {
             $members += 'engheap', 'netstate', 'nethost'
             if ($Target -eq 'syncplay') {
-                $members += 'add', 'movelist', 'inpsnap', 'procfram', 'inp100', 'faketick',
-                            'recvpkt', 'ov100', 'mvspr', 'netrsync', 'gamesum', 'boardfin', 'synchost'
+                $members += $syncMembers
             }
             $objects = @($members | ForEach-Object { "$_.obj" })
         }
@@ -1897,6 +1907,7 @@ if ($isolated) {
             foreach ($archive in $groupArchives) {
                 $members += @(Read-ArchiveMembers $archive)
             }
+            $members += $syncMembers
             $members += 'engheap', 'netstate', 'nethost', 'setup', 'video', 'itemsel', 'gamecfg', 'animdefs', 'arcdefs', 'joined',
                         'demo', 'help', 'mcap', 'mset', 'diff', 'audio', 'limits', 'gameinit',
                         'shutstat', 'frameprf', 'lvldefs', 'menuhost', 'fronthst',

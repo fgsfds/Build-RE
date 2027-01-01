@@ -81,8 +81,8 @@ struct { long x, y, z; } sprite_old_positions[4096];
 
 /* Resolve outstanding names only. These bodies have no gameplay ABI. */
 void activate_sprite_at_player(void) {}
-void add_listed_sprite(void) {}
 #ifndef WITH_MENUS
+void add_listed_sprite(void) {}
 void broadcast_network_ready(void) {}
 #endif
 void cansee(void) {}
@@ -123,7 +123,9 @@ void register_exit_callback(void) {}
 void report_game_error(void) {}
 #endif
 void schedule_crush_view_kick(void) {}
+#ifndef WITH_MENUS
 void set_sprite_motion(void) {}
+#endif
 void setsprite(void) {}
 #ifndef WITH_MENUS
 void show_intro(void) {}

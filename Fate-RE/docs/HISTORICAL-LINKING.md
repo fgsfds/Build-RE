@@ -132,13 +132,14 @@ Replace those providers before treating the startup path as runnable.
 
 The [combined startup and menu link](../experiments/conventional/README.md#combined-startup-and-menu-link)
 retains the startup addresses and includes all fifteen front-end members,
-menus, graphics, sound, cache and network code. WLINK now places the
-two heap wrappers immediately after the network archive. Four calls from
-the cache unambiguously identify both wrappers at their separate demo
-address. The checker follows 382 direct calls to verified entries.
-Supplying WCC386 9.5b alongside 10.5 removes all 29 CLIB3R dependencies
-without changing the trial image or its 6,064 LE records. Test hosts, the DOS stub and
-three GRAPH members remain. Use the full build for exact reconstruction.
+menus, graphics, sound, cache, networking and twelve synchronized play
+objects. Four cache calls identify the two heap wrappers that WLINK
+places after the network archive. The checker follows 404 direct calls,
+including sprite collision movement, and compares shared data providers
+across the frame processor and menu preview. Supplying WCC386 9.5b alongside
+10.5 removes all 29 CLIB3R dependencies without changing the trial image
+or its 6,910 LE records. Test hosts, the DOS stub and three GRAPH members
+remain. Use the full build for exact reconstruction.
 
 WLINK selects twelve process and path members from `rtproc.lib`, three
 WASM modules from `rtbase.lib`, 27 state and startup members from

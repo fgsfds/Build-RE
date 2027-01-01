@@ -31,11 +31,14 @@ long preview_scale, waloff[4096];
 #ifdef WITH_MENUS
 short listener_index, weapon_x_offset, weapon_y_offset, tilesizy[4096];
 spritetype sprite[4096];
+sectortype sector[1024];
+walltype wall[8192];
+long status_right_tenths[16], intro_visibility;
 #else
 short listener_index, weapon_tile, weapon_x_offset, weapon_y_offset, tilesizy[4096];
 spritetype sprite[32];
-#endif
 sectortype sector[32];
+#endif
 unsigned char weapon_input[5 * 16];
 
 MenuRecord *help_back_entries[1];
@@ -56,11 +59,19 @@ char key_menu_rows[25][30];
 unsigned char *active_text_message;
 long text_message_timeout;
 volatile unsigned char character_types[256];
+#ifndef WITH_MENUS
 long status_right_tenths, intro_visibility;
+#endif
 long window_bottom, window_top, window_right, window_left;
 short tilesizx[4096];
+#ifndef WITH_MENUS
 walltype wall[1024];
+#endif
+#ifdef WITH_MENUS
+short action_latch, alternate_fire_requested, player_action;
+#else
 short action_latch, alternate_fire_requested, holding_sprite, player_action;
+#endif
 #ifdef WITH_MENUS
 short pskybits_fate, pskyoff[256], special_sector;
 #else
@@ -117,8 +128,8 @@ void load_sound_archive(void) {}
 void load_video_settings(void) {}
 void loop_finish(void) {}
 void print_video_settings_help(void) {}
-#endif
 void process_gameplay_frame(void) {}
+#endif
 void render_playback_frame(void) {}
 #ifndef WITH_MENUS
 void reset_mouse_driver(void) {}
