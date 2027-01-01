@@ -198,9 +198,10 @@ class RoomTests(unittest.TestCase):
 
                 # Both signed divisions here and the two in SE40_Draw use
                 # the same register-destination form of SBB, encoded as db.
-                playback, = [r for r in parts if r['source'] == 'game_playback_handlers']
+                playback, = [r for r in parts if r['source'] == 'game_playback_handlers'
+                             and r['bindings'].get('PART') == 6]
                 counts = assemble_audit(nasm, scratch, playback['source'], playback['bindings'])
-                self.assertEqual(counts['assembly'], 2607 if target == 'update' else 2467)
+                self.assertEqual(counts['assembly'], 2623 if target == 'update' else 2607)
 
 
 if __name__ == '__main__':

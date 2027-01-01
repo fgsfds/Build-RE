@@ -112,7 +112,7 @@ For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu spawn render renderu gamedef tokens parser condefs condefsu conparse execute teammenu savegame tagnum tagnumu probe menutext menutxtu player playeru overlays overlayu precache premap premapu prelevel prelevu entry entryu gameloop gloopu netrecv nettick chat checkfta cheats cheatsu keys hudindic hudindu bonus moveactu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndplay sndpan pickup pickupu sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu spawn render renderu gamedef tokens parser condefs condefsu conparse execute teammenu savegame tagnum tagnumu probe menutext menutxtu player playeru overlays overlayu precache premap premapu prelevel prelevu entry entryu gameloop gloopu netrecv nettick chat checkfta cheats cheatsu keys hudindic hudindu bonus moveactu swplayer swplayu getinput getinpu incr incru sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndplay sndpan pickup pickupu sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_weapons.py --dependencies work/analysis-deps --build work/actprobe
@@ -143,6 +143,7 @@ python -B tools/check_gameloop.py --dependencies work/analysis-deps --build work
 python -B tools/check_netplay.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_controls.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_bonus.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_input.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_sector.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_operate.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_hits.py --dependencies work/analysis-deps --build work/actprobe
@@ -520,6 +521,16 @@ checks the 6,060-byte bonus section with its three tables, 213 calls
 and 269 ordered loader records. It also checks the update's 152-byte
 actor section, three calls and four records. Both checks keep the
 original trailing alignment outside the compiler sections.
+
+The [local input check](../tools/check_input.py) runs 80 retail and
+66 update calls. It checks packet bits, turn acceleration, aim toggles,
+movement limits, team switches, access cards and inventory timers. A
+stub checks both swap addresses and ECX, then exchanges synthetic
+fields without touching low DOS memory. The [boundary test](../tools/tests/test_input.py)
+joins the two former fragments, checks both incoming and outgoing calls
+and verifies 235 retail and 243 update loader records. The three objects
+supply 3,902 retail and 3,898 update C bytes after accounting for the
+four retained six-byte multiplies in each release.
 
 The [sector check](../tools/check_sector.py) exercises 1,128 calls per
 release, including every low-byte operator tag with and without high

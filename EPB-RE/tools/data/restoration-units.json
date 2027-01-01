@@ -16216,6 +16216,672 @@
     }
   },
   {
+    "name": "swplayer",
+    "source": "game/swplayer",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_playback_handlers",
+        "address": 303744,
+        "section": 1,
+        "bindings": {
+          "swap_member_word_": [
+            1,
+            238192
+          ],
+          "_switch_delay": [
+            3,
+            37496
+          ],
+          "_home": [
+            3,
+            140456
+          ],
+          "_ps": [
+            3,
+            741120
+          ],
+          "switch_to_player_": [
+            1,
+            238208
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            365
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "name": "swplayu",
+    "source": "game/swplayer",
+    "flags": "/4r /s /ot /or /bt=dos /dGAME_UPDATE",
+    "targets": {
+      "update": {
+        "source": "game_playback_handlers",
+        "address": 292832,
+        "section": 1,
+        "bindings": {
+          "swap_member_word_": [
+            1,
+            227232
+          ],
+          "resetweapons_": [
+            1,
+            255120
+          ],
+          "deletesprite_": [
+            1,
+            360437
+          ],
+          "_home": [
+            3,
+            190024
+          ],
+          "_switch_delay": [
+            3,
+            37608
+          ],
+          "_ps": [
+            3,
+            988960
+          ],
+          "_sprite": [
+            3,
+            2433716
+          ],
+          "_myconnectindex": [
+            3,
+            3090726
+          ],
+          "_counter": [
+            3,
+            159704
+          ],
+          "switch_to_player_": [
+            1,
+            227296
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            439
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "name": "getinput",
+    "source": "game/getinput",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_playback_handlers",
+        "address": 304112,
+        "section": 1,
+        "bindings": {
+          "CONTROL_GetInput_": [
+            1,
+            592916
+          ],
+          "FTA_": [
+            1,
+            24208
+          ],
+          "switch_to_player_": [
+            1,
+            238208
+          ],
+          "_ps": [
+            3,
+            741120
+          ],
+          "_pause_on": [
+            3,
+            955123
+          ],
+          "_KB_KeyDown": [
+            3,
+            2892672
+          ],
+          "_vel": [
+            3,
+            935004
+          ],
+          "_loc": [
+            3,
+            947652
+          ],
+          "_svel": [
+            3,
+            935000
+          ],
+          "_angvel": [
+            3,
+            936812
+          ],
+          "_horiz": [
+            3,
+            935008
+          ],
+          "_gamequit": [
+            3,
+            36195
+          ],
+          "_totalclock": [
+            3,
+            2380972
+          ],
+          "_lastcontroltime": [
+            3,
+            1035380
+          ],
+          "_control_buttons": [
+            3,
+            2894420
+          ],
+          "_MouseAiming": [
+            3,
+            1209740
+          ],
+          "_myaimmode": [
+            3,
+            37480
+          ],
+          "_myaimstat": [
+            3,
+            37484
+          ],
+          "_omyaimstat": [
+            3,
+            37488
+          ],
+          "_multiflag": [
+            3,
+            956453
+          ],
+          "_multiwhat": [
+            3,
+            956456
+          ],
+          "_multipos": [
+            3,
+            956457
+          ],
+          "_game_mode": [
+            3,
+            139064
+          ],
+          "_auto_run": [
+            3,
+            955191
+          ],
+          "_CONTROL_JoystickEnabled": [
+            3,
+            81876
+          ],
+          "_mouseflip": [
+            3,
+            956407
+          ],
+          "_move_speed": [
+            3,
+            37492
+          ],
+          "_panel_timer": [
+            3,
+            37472
+          ],
+          "_panel_period": [
+            3,
+            37468
+          ],
+          "_turnheldtime": [
+            3,
+            1035384
+          ],
+          "_scrollmode": [
+            3,
+            953730
+          ],
+          "_overhead_on": [
+            3,
+            955120
+          ],
+          "_folfvel": [
+            3,
+            955147
+          ],
+          "_folavel": [
+            3,
+            955151
+          ],
+          "_numplayers": [
+            3,
+            2494996
+          ],
+          "_myang": [
+            3,
+            953528
+          ],
+          "_sintable": [
+            3,
+            1802148
+          ],
+          "_fricxv": [
+            3,
+            946740
+          ],
+          "_fricyv": [
+            3,
+            946736
+          ],
+          "getinput_": [
+            1,
+            238576
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            2607
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/game/gameio.h": "9ee21fc92b2bb11bc18c3ac62701901727ca5073457b0f642c03cf34160ec70c",
+            "src/game/getinput.c": "ec2585f4a1a7b01023152cd0fb516caeaff521b1f9360d07ea392b722340066d",
+            "src/game/mul9.h": "a43d9116a80605571127aed46fa563cb7d49d5212057d714b5368aa1b3a46395",
+            "src/game/player.h": "89d0d441fdedd1d7575232ff7ba460e0bdeb438786f270f88f51eb0b54874b33",
+            "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23"
+          },
+          "declarations": {
+            "src/game/mul9.h:mulscale9": "872c66b2fbb71a614975776bacda5dd14bbb48a06ac7eb0b2df7595c39dd852e"
+          },
+          "code_sha256": "23246cc6e6f11720956e9bdd9c24026fc06388d86e66caf2e1965a72aa70863d",
+          "ranges": [
+            {
+              "offset": 2429,
+              "bytes": "f7ea0facd009",
+              "declaration": "src/game/mul9.h:mulscale9"
+            },
+            {
+              "offset": 2473,
+              "bytes": "f7ea0facd009",
+              "declaration": "src/game/mul9.h:mulscale9"
+            },
+            {
+              "offset": 2499,
+              "bytes": "f7ea0facd009",
+              "declaration": "src/game/mul9.h:mulscale9"
+            },
+            {
+              "offset": 2538,
+              "bytes": "f7ea0facd009",
+              "declaration": "src/game/mul9.h:mulscale9"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "getinpu",
+    "source": "game/getinput",
+    "flags": "/4r /s /ot /or /bt=dos /dGAME_UPDATE",
+    "targets": {
+      "update": {
+        "source": "game_playback_handlers",
+        "address": 293280,
+        "section": 1,
+        "bindings": {
+          "CONTROL_GetInput_": [
+            1,
+            581844
+          ],
+          "FTA_": [
+            1,
+            24144
+          ],
+          "switch_to_player_": [
+            1,
+            227296
+          ],
+          "_ps": [
+            3,
+            988960
+          ],
+          "_pause_on": [
+            3,
+            1203443
+          ],
+          "_KB_KeyDown": [
+            3,
+            3488400
+          ],
+          "_vel": [
+            3,
+            1184776
+          ],
+          "_loc": [
+            3,
+            1195972
+          ],
+          "_svel": [
+            3,
+            1184772
+          ],
+          "_angvel": [
+            3,
+            1186584
+          ],
+          "_horiz": [
+            3,
+            1184780
+          ],
+          "_gamequit": [
+            3,
+            36287
+          ],
+          "_totalclock": [
+            3,
+            2976700
+          ],
+          "_lastcontroltime": [
+            3,
+            1382948
+          ],
+          "_control_buttons": [
+            3,
+            3490148
+          ],
+          "_MouseAiming": [
+            3,
+            1805468
+          ],
+          "_myaimmode": [
+            3,
+            37592
+          ],
+          "_myaimstat": [
+            3,
+            37596
+          ],
+          "_omyaimstat": [
+            3,
+            37600
+          ],
+          "_multiflag": [
+            3,
+            1204774
+          ],
+          "_multiwhat": [
+            3,
+            1204778
+          ],
+          "_multipos": [
+            3,
+            1204779
+          ],
+          "_game_mode": [
+            3,
+            188376
+          ],
+          "_auto_run": [
+            3,
+            1203511
+          ],
+          "_CONTROL_JoystickEnabled": [
+            3,
+            82036
+          ],
+          "_mouseflip": [
+            3,
+            1204727
+          ],
+          "_move_speed": [
+            3,
+            37604
+          ],
+          "_panel_timer": [
+            3,
+            37584
+          ],
+          "_panel_period": [
+            3,
+            37580
+          ],
+          "_turnheldtime": [
+            3,
+            1382952
+          ],
+          "_scrollmode": [
+            3,
+            1202050
+          ],
+          "_overhead_on": [
+            3,
+            1203440
+          ],
+          "_folfvel": [
+            3,
+            1203467
+          ],
+          "_folavel": [
+            3,
+            1203471
+          ],
+          "_numplayers": [
+            3,
+            3090724
+          ],
+          "_myang": [
+            3,
+            1201850
+          ],
+          "_sintable": [
+            3,
+            2397876
+          ],
+          "_fricxv": [
+            3,
+            1195060
+          ],
+          "_fricyv": [
+            3,
+            1195056
+          ],
+          "getinput_": [
+            1,
+            227744
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            2623
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/game/gameio.h": "9ee21fc92b2bb11bc18c3ac62701901727ca5073457b0f642c03cf34160ec70c",
+            "src/game/getinput.c": "ec2585f4a1a7b01023152cd0fb516caeaff521b1f9360d07ea392b722340066d",
+            "src/game/mul9.h": "a43d9116a80605571127aed46fa563cb7d49d5212057d714b5368aa1b3a46395",
+            "src/game/player.h": "89d0d441fdedd1d7575232ff7ba460e0bdeb438786f270f88f51eb0b54874b33",
+            "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23"
+          },
+          "declarations": {
+            "src/game/mul9.h:mulscale9": "872c66b2fbb71a614975776bacda5dd14bbb48a06ac7eb0b2df7595c39dd852e"
+          },
+          "code_sha256": "4466429114c5490d8c8494f4610a8538749efc6ea5635889fe2f0811ae98f54c",
+          "ranges": [
+            {
+              "offset": 2464,
+              "bytes": "f7ea0facd009",
+              "declaration": "src/game/mul9.h:mulscale9"
+            },
+            {
+              "offset": 2491,
+              "bytes": "f7ea0facd009",
+              "declaration": "src/game/mul9.h:mulscale9"
+            },
+            {
+              "offset": 2518,
+              "bytes": "f7ea0facd009",
+              "declaration": "src/game/mul9.h:mulscale9"
+            },
+            {
+              "offset": 2554,
+              "bytes": "f7ea0facd009",
+              "declaration": "src/game/mul9.h:mulscale9"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "incr",
+    "source": "game/incr",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_final_event_state",
+        "address": 306720,
+        "section": 1,
+        "bindings": {
+          "checkavailinven_": [
+            1,
+            96000
+          ],
+          "setpal_": [
+            1,
+            228608
+          ],
+          "stop_last_voice_": [
+            1,
+            306400
+          ],
+          "shoot_": [
+            1,
+            231232
+          ],
+          "checkhitswitch_": [
+            1,
+            283856
+          ],
+          "FTA_": [
+            1,
+            24208
+          ],
+          "krand_": [
+            1,
+            395167
+          ],
+          "spawn_": [
+            1,
+            37664
+          ],
+          "_sprite": [
+            3,
+            1837988
+          ],
+          "_wall": [
+            3,
+            2018724
+          ],
+          "_sector": [
+            3,
+            2327972
+          ],
+          "_weapon_sprites": [
+            3,
+            37504
+          ],
+          "doincrements_": [
+            1,
+            241184
+          ],
+          "checkweapons_": [
+            1,
+            242064
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            865
+          ],
+          [
+            880,
+            89
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "name": "incru",
+    "source": "game/incr",
+    "flags": "/4r /s /ot /or /bt=dos /dGAME_UPDATE",
+    "targets": {
+      "update": {
+        "source": "game_final_event_state",
+        "address": 295904,
+        "section": 1,
+        "bindings": {
+          "checkavailinven_": [
+            1,
+            96944
+          ],
+          "stop_last_voice_": [
+            1,
+            295328
+          ],
+          "shoot_": [
+            1,
+            219984
+          ],
+          "checkhitswitch_": [
+            1,
+            272512
+          ],
+          "FTA_": [
+            1,
+            24144
+          ],
+          "_sprite": [
+            3,
+            2433716
+          ],
+          "_wall": [
+            3,
+            2614452
+          ],
+          "_sector": [
+            3,
+            2923700
+          ],
+          "doincrements_": [
+            1,
+            230368
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            860
+          ]
+        ]
+      }
+    }
+  },
+  {
     "source": "game/gameloop",
     "name": "gameloop",
     "flags": "/4r /s /ot /or /bt=dos",
@@ -49365,7 +50031,7 @@
             "src/game/player.h": "89d0d441fdedd1d7575232ff7ba460e0bdeb438786f270f88f51eb0b54874b33",
             "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
             "src/game/stand.c": "d7bb1ab8451adc45d70e8d9ebf3cf1d7020f24e04a5dfd39429c6dc560de42d0",
-            "src/game/weapons.c": "b639a80e1151b18918760401ba57883c4941c3315edfdc0521691135256cb648",
+            "src/game/weapons.c": "9e03f67499af8c462f9b83849f3ae7882192eece1219a5d90390e583ae69e9cb",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23"
           },
           "declarations": {
@@ -50062,7 +50728,7 @@
             "src/game/player.h": "89d0d441fdedd1d7575232ff7ba460e0bdeb438786f270f88f51eb0b54874b33",
             "src/game/sndstate.h": "e586ef5d8b4788666b050fe238ec6a66eb70227ec8746b0ca249fdc00da44649",
             "src/game/stand.c": "d7bb1ab8451adc45d70e8d9ebf3cf1d7020f24e04a5dfd39429c6dc560de42d0",
-            "src/game/weapons.c": "b639a80e1151b18918760401ba57883c4941c3315edfdc0521691135256cb648",
+            "src/game/weapons.c": "9e03f67499af8c462f9b83849f3ae7882192eece1219a5d90390e583ae69e9cb",
             "src/game/world.h": "02065ea2394df615537e12b1d9cb7ae22740af3cab5e4926724451ef4971db23"
           },
           "declarations": {

@@ -1,4 +1,7 @@
-; Game event and playback handlers.
+; Display, player changes and input.
+; PART=0 preserves the complete fragment and PART=2 the previous suffix.
+; Parts 3 through 6 are the swap helpers, switch, alignment and input.
+; Part 6 includes the end of getinput from game_final_event_state.
 ; PART=1 is displayweapon, included immediately after its switch table.
 ; PART=2 starts with alignment before the following routine.
 %ifndef PART
@@ -10,7 +13,7 @@ org START_ADDRESS
 %endif
 
 %if GAME_UPDATE
-%if PART != 2
+%if PART = 0 || PART = 1
     db 0x8d, 0x44, 0x20, 0x00    ; alignment: lea eax, [eax]
     push ebx
     push ecx
@@ -808,8 +811,10 @@ loc_0bd9:
     pop ebx
     ret
 %endif
-%if PART != 1
-    nop
+%if PART = 0 || PART = 2 || PART = 3
+    db 0x90    ; alignment, nop
+; Exchange a four-byte field. ECX contains the replacement flag,
+; which the original helper also uses as a DOS scratch address.
 loc_0be4:
     push ebx
     mov ebx, dword [eax]
@@ -820,28 +825,33 @@ loc_0be4:
     mov dword [edx], eax
     pop ebx
     ret
-    nop
+    db 0x90    ; alignment, nop
     push ecx
     push esi
     push edi
     mov ecx, 0xb
     mov edi, ebx
     mov esi, eax
-    db 0xf3, 0xa5    ; rep movsd dword es:[edi], dword [esi]
+    rep movsd
     mov ecx, 0xb
     mov edi, eax
     mov esi, edx
-    db 0xf3, 0xa5    ; rep movsd dword es:[edi], dword [esi]
+    rep movsd
     mov ecx, 0xb
     mov edi, edx
     mov esi, ebx
-    db 0xf3, 0xa5    ; rep movsd dword es:[edi], dword [esi]
+    rep movsd
     pop edi
     pop esi
     pop ecx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xd2    ; mov edx, edx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8b, 0xd2    ; alignment, mov edx, edx
+%endif
+%if PART = 4
+%define loc_0be4 SWAP_MEMBER_WORD
+%endif
+%if PART = 0 || PART = 2 || PART = 4
 loc_0c24:
     push ecx
     push edi
@@ -952,8 +962,15 @@ loc_0dd4:
     pop edi
     pop ecx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
+%endif
+%if PART = 0 || PART = 2 || PART = 5
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment, lea edx, [edx]
+%endif
+%if PART = 6
+%define loc_0c24 SWITCH_TO_PLAYER
+%endif
+%if PART = 0 || PART = 2 || PART = 6
     push ebx
     push ecx
     push edx
@@ -1030,7 +1047,7 @@ loc_0ecd:
     jle short loc_0efc
     xor byte [0x92d8], 1
     mov ax, word [0x92d8]
-    db 0x05, 0x2c, 0x00, 0x00, 0x00    ; add eax, 0x2c
+    add eax, strict dword 0x2c
     mov edx, ecx
     cwde
     call 0x15e50
@@ -1565,7 +1582,7 @@ loc_15d1:
     jle short 0x481dd
 %endif
 %else
-%if PART != 2
+%if PART = 0 || PART = 1
     push ebx
     push ecx
     push edx
@@ -2343,9 +2360,11 @@ loc_0b41:
     pop ebx
     ret
 %endif
-%if PART != 1
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xc9    ; mov ecx, ecx
+%if PART = 0 || PART = 2 || PART = 3
+    db 0x8d, 0x40, 0x00    ; alignment, lea eax, [eax]
+    db 0x8b, 0xc9    ; alignment, mov ecx, ecx
+; Exchange a four-byte field. ECX contains the replacement flag,
+; which the original helper also uses as a DOS scratch address.
 loc_0b50:
     push ebx
     mov ebx, dword [eax]
@@ -2356,7 +2375,12 @@ loc_0b50:
     mov dword [edx], eax
     pop ebx
     ret
-    nop
+    db 0x90    ; alignment, nop
+%endif
+%if PART = 4
+%define loc_0b50 SWAP_MEMBER_WORD
+%endif
+%if PART = 0 || PART = 2 || PART = 4
 loc_0b60:
     push ecx
     push esi
@@ -2459,7 +2483,14 @@ loc_0cc6:
     pop esi
     pop ecx
     ret
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+%endif
+%if PART = 0 || PART = 2 || PART = 5
+    db 0x8d, 0x40, 0x00    ; alignment, lea eax, [eax]
+%endif
+%if PART = 6
+%define loc_0b60 SWITCH_TO_PLAYER
+%endif
+%if PART = 0 || PART = 2 || PART = 6
     push ebx
     push ecx
     push edx
@@ -2536,7 +2567,7 @@ loc_0db9:
     jle short loc_0de8
     xor byte [0x9268], 1
     mov ax, word [0x9268]
-    db 0x05, 0x2c, 0x00, 0x00, 0x00    ; add eax, 0x2c
+    add eax, strict dword 0x2c
     mov edx, ecx
     cwde
     call 0x15e90
@@ -3065,4 +3096,8 @@ loc_14a7:
     cmp dword [0x925c], 4
     jle short 0x4ac16
 %endif
+%endif
+%if PART = 6
+%define EVENT_PART 1
+%include "game_final_event_state.asm"
 %endif

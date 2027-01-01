@@ -49,7 +49,7 @@ extern void checkhitwall(short, short, long, long, long, short);
 extern long results[5], tagged_b;
 extern int find_sound_owner_a(int), find_sound_owner_b(int);
 extern int next_player(void);
-extern void switch_to_player(int, short, int);
+extern void switch_to_player(int, int, int);
 extern void draw_tag_tile(int, int, int, int, int, int);
 
 #ifdef GAME_UPDATE

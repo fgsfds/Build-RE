@@ -1,8 +1,16 @@
-; Game event state and counters.
+; EVENT_PART 0 preserves the complete fragment. Part 1 finishes getinput,
+; part 2 is alignment, part 3 has doincrements and retail checkweapons,
+; part 4 the trailing alignment in retail.
+%ifndef EVENT_PART
+%define EVENT_PART 0
+%endif
+%if EVENT_PART != 1
 bits 32
 org START_ADDRESS
+%endif
 
 %if GAME_UPDATE
+%if EVENT_PART = 0 || EVENT_PART = 1
     sub dword [0x92e4], 3
     jmp short loc_0010
     sub dword [0x92e4], 5
@@ -130,7 +138,11 @@ loc_0142:
     pop ecx
     pop ebx
     ret
-    nop
+%endif
+%if EVENT_PART = 0 || EVENT_PART = 2
+    db 0x90    ; alignment, nop
+%endif
+%if EVENT_PART = 0 || EVENT_PART = 3
     push ebx
     push ecx
     push edx
@@ -362,7 +374,9 @@ loc_055f:
     pop ecx
     pop ebx
     ret
+%endif
 %else
+%if EVENT_PART = 0 || EVENT_PART = 1
     dec dword [0x9274]
     jmp short loc_000f
     sub dword [0x9274], 4
@@ -450,7 +464,7 @@ loc_0141:
     mov ebp, eax
     lea eax, [edi + 0x800]
     and eax, 0x7ff
-    db 0x8d, 0x1c, 0x45, 0x00, 0x00, 0x00, 0x00    ; lea ebx, [eax*2]
+    lea ebx, [nosplit eax*2]
     mov ax, word [ebx + 0x1b7fa4]
     mov ecx, dword [0xe445c]
     movsx edx, ax
@@ -492,7 +506,11 @@ loc_0141:
     pop ecx
     pop ebx
     ret
-    nop
+%endif
+%if EVENT_PART = 0 || EVENT_PART = 2
+    db 0x90    ; alignment, nop
+%endif
+%if EVENT_PART = 0 || EVENT_PART = 3
     push ebx
     push ecx
     push edx
@@ -725,9 +743,9 @@ loc_056a:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment, lea edx, [edx]
+    db 0x8d, 0x40, 0x00    ; alignment, lea eax, [eax]
     push ebx
     push edx
     mov ebx, eax
@@ -743,7 +761,7 @@ loc_056a:
     je short loc_05bb
     movsx edx, dx
     movsx eax, word [ebx + 0x340]
-    db 0x0f, 0xbf, 0x14, 0x55, 0x80, 0x92, 0x00, 0x00    ; movsx edx, word [edx*2 + 0x9280]
+    movsx edx, word [nosplit edx*2 + 0x9280]
     jmp short loc_05d3
 loc_05bb:
     cmp dx, 1
@@ -758,5 +776,8 @@ loc_05d8:
     pop edx
     pop ebx
     ret
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+%endif
+%if EVENT_PART = 0 || EVENT_PART = 4
+    db 0x8d, 0x40, 0x00    ; alignment, lea eax, [eax]
+%endif
 %endif

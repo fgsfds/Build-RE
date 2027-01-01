@@ -628,6 +628,26 @@ release independently.
   in assembly. Explicit alignment in the bonus and actor controls
   reduces the measured instruction totals by eight bytes in retail
   and sixteen in the update.
+- [getinput.c](../src/game/getinput.c) and [incr.c](../src/game/incr.c)
+  adapt `getinput`, `doincrements` and the retail `checkweapons` from
+  Enhanced Duke's `PLAYER.C` (SHA-256
+  `fb81176351f0dea1cf6c572908c55cd04e86c155593117a4da4ef0d47e391706`).
+  The release notice in `eduke 2.0.txt` points to the GNU license in
+  `GNU.txt`. Both EPB releases switch members or weapons immediately.
+  The update limits team changes to seven keys but accepts eight
+  weapons outside team mode. The directional products use Build's
+  [mulscale9](../src/game/mul9.h) at four sites in each release. The
+  update inlines its empty `setpal` after the heat counter expires,
+  preserving the player argument in EAX.
+- [swplayer.c](../src/game/swplayer.c) follows the two EPB team
+  changes. The replacement flag also stays in ECX during all seven
+  four-byte exchanges. The [original helper](../src/game_playback_handlers.asm)
+  treats this register as a DOS scratch address, including offset zero
+  for a manual change. That helper stays in assembly. The update resets
+  weapons, exchanges the sprite Z coordinate and sets the player's Z to
+  10,000. The controls identify 20 fewer instruction bytes in retail
+  and 14 fewer in the update after separating alignment and spelling
+  out the repeated and indexed instructions.
 - [sector.c](../src/game/sector.c) adapts 31 routines from the GPL
   release of Enhanced Duke's `SECTOR.C` (SHA-256
   `21deb87be73eb07ce55cf510483aca946e4eca7fc5642a54708c5dc080f71f39`).

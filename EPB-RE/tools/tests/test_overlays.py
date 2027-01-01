@@ -188,15 +188,20 @@ class OverlayTests(unittest.TestCase):
 
                 # Rejoin the former handler section including its untouched
                 # tail. Also assemble the original unsplit control directly.
-                tail, = [r for r in layout[target] if r['address'] == base + len(code)]
-                full = code[table:] + assemble(tail)
+                end = start + extent
+                tail = sorted((r for r in layout[target] if base + len(code) <= r['address'] < end),
+                              key=lambda r: r['address'])
+                full = code[table:]
+                for part in tail:
+                    self.assertEqual(start + len(full), part['address'])
+                    full += assemble(part)[:end - part['address']]
                 self.assertEqual(len(full), extent)
                 self.assertEqual(sha256(full).hexdigest(), body_hash)
                 self.assertEqual(build_epb.assemble(
                     nasm, scratch, 'game_playback_handlers',
                     {'START_ADDRESS': hex(start), 'GAME_UPDATE': int(update)}), full)
-                old = [[r['address'] - start + at, *fields] for r in (body, tail)
-                       for at, *fields in r['relocations'] if r['address'] + at >= start]
+                old = [[r['address'] - start + at, *fields] for r in (body, *tail)
+                       for at, *fields in r['relocations'] if start <= r['address'] + at < end]
                 self.assertEqual(len(old), count)
                 serial = json.dumps([start, extent, old], separators=(',', ':'))
                 self.assertEqual(sha256(serial.encode('ascii')).hexdigest(), sites_hash)
