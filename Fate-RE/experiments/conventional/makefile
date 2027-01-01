@@ -1943,7 +1943,7 @@ slothost.obj : slothost.c crush.h $(SVHEADERS)
 groupsv : boardent.obj animstep.obj anim.obj loadslot.obj saveslot.obj &
           crushers.obj flatsp.obj crushvw.obj svtext.obj crshdef.obj crshtext.obj slothost.obj .SYMBOLIC
 
-brdhost.obj : brdhost.c crush.h kbdvect.h
+brdhost.obj : brdhost.c crush.h kbdvect.h objseq.h
     $(CC) brdhost.c /4r /s /od /bt=dos /fo=$@
 
 groupbrd : updates.lib krand.obj clbox.obj inside.obj updsect.obj sprlists.obj &

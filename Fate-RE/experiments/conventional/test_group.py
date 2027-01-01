@@ -1,8 +1,10 @@
 """Small loader-order and branch regressions independent of the DOS toolchain."""
+from hashlib import sha256
 from struct import pack
 import unittest
 
-from check_group import check_board_edges, check_slot_bindings, direct_call, verify_calls
+from check_group import check_board_edges, check_slot_bindings
+from check_group_calls import code_map, direct_branch, pair_entries, verify_calls
 from check_runtime_state import declarations
 from check_netlink import check_heap
 from check_group_order import page_order
@@ -40,13 +42,14 @@ class GroupTests(unittest.TestCase):
         new = b'\x90\xe8' + pack('<i', 4)
         symbols = {'initialize_mouse_': (0x10008, 0x1000a)}
         sites = [(call, dict(call, offset=10), 0x10001, 0x10002)]
-        self.assertEqual(verify_calls(sites, symbols, old, new), (1, {'reset_mouse_driver_'}))
+        self.assertEqual(verify_calls(sites, symbols, old, new, set()),
+                         ({'direct_calls': 1, 'aliased_calls': 1}, {'reset_mouse_driver_'}, {}))
         # A self-consistent branch to a stand-in must still fail.
         wrong = [(call, dict(call, offset=9), 0x10001, 0x10002)]
         with self.assertRaisesRegex(ValueError, 'Wrong call'):
-            verify_calls(wrong, symbols, old, b'\x90\xe8' + pack('<i', 3))
+            verify_calls(wrong, symbols, old, b'\x90\xe8' + pack('<i', 3), set())
         with self.assertRaisesRegex(ValueError, 'Repeated call'):
-            verify_calls(sites * 2, symbols, old, new)
+            verify_calls(sites * 2, symbols, old, new, set())
 
     def test_segread_exception_is_object_specific(self):
         end = b'\x8a\x02\0\0\x74'
@@ -63,10 +66,11 @@ class GroupTests(unittest.TestCase):
         for name, site in zip(names, (0x10001, 0x10006)):
             row = dict(target={'external': name}, relative=True, object=1, offset=18)
             calls.append((row, dict(row, offset=23), site, site))
-        self.assertEqual(verify_calls(calls, symbols, code, other), (2, set(names)))
+        self.assertEqual(verify_calls(calls, symbols, code, other, set()),
+                         ({'direct_calls': 2, 'aliased_calls': 2}, set(names), {}))
         calls[0][1]['offset'] = 22
         with self.assertRaisesRegex(ValueError, 'Wrong call'):
-            verify_calls(calls, symbols, code, b'\xe8' + pack('<i', 17) + other[5:])
+            verify_calls(calls, symbols, code, b'\xe8' + pack('<i', 17) + other[5:], set())
 
     def test_cache_calls_disambiguate_both_heap_wrappers(self):
         evidence = [dict(input=1, member=3, public=name, public_offset=offset)
@@ -87,11 +91,12 @@ class GroupTests(unittest.TestCase):
         old = b'\xe8' + pack('<i', 11)
         new = b'\xe8' + pack('<i', 27)
         symbols = {'move_sprite_': (0x10010, 0x10020)}
-        self.assertEqual(verify_calls(sites, symbols, old, new), (1, {'set_sprite_motion_'}))
+        self.assertEqual(verify_calls(sites, symbols, old, new, set()),
+                         ({'direct_calls': 1, 'aliased_calls': 1}, {'set_sprite_motion_'}, {}))
         with self.assertRaisesRegex(ValueError, 'Wrong call'):
-            verify_calls(sites, {'move_sprite_': (0x10010, 0x10021)}, old, new)
+            verify_calls(sites, {'move_sprite_': (0x10010, 0x10021)}, old, new, set())
         with self.assertRaisesRegex(ValueError, 'direct call'):
-            verify_calls(sites, symbols, old, old)
+            verify_calls(sites, symbols, old, old, set())
 
     def test_both_slot_directions_require_their_own_targets(self):
         original = {'fwrite_': (1, 80), 'fread_': (1, 40), '_save_mode': (2, 120), '_load_mode': (2, 88)}
@@ -137,12 +142,60 @@ class GroupTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Missing board'):
                 check(sites[:missing] + sites[missing+1:], code)
 
+    def test_actor_errors_and_tail_exits(self):
+        def branch(name, off):
+            return dict(target={'external': name}, relative=True, object=1, offset=off, addend=0)
+        symbols = {'report_game_error_': (0x10012, 0x1001a)}
+        old = b'\xe8' + pack('<i', 13) + b'\xe9' + pack('<i', 8)
+        new = b'\xe8' + pack('<i', 21) + b'\xe9' + pack('<i', 16)
+        names = ('report_sprite_event_error_', 'report_timer_error_')
+        sites = [(branch(n, 18), branch(n, 26), pos, pos) for n, pos in zip(names, (0x10001, 0x10006))]
+        counts, aliases, tails = verify_calls(sites, symbols, old, new, set())
+        self.assertEqual(counts, dict(direct_calls=1, direct_jumps=1, error_calls=1, aliased_calls=1))
+        self.assertEqual(aliases, set(names))
+        self.assertEqual(tails, {'report_timer_error_': 1})
+        with self.assertRaisesRegex(ValueError, 'direct call or jump'):
+            verify_calls(sites, symbols, old, new[:5] + b'\xe8' + new[6:], set())
+        with self.assertRaisesRegex(ValueError, 'Unpaired'):
+            verify_calls(sites, {}, old, new, set())
+        sites[1][1]['addend'] = 1
+        with self.assertRaisesRegex(ValueError, 'Wrong call'):
+            verify_calls(sites, symbols, old, new, set())
+
+    def test_transfer_excludes_link_only_targets(self):
+        text = 'Module: menuhost.obj(menuhost.c)\n0001:0000000c  loadtile_\n'
+        demo = b'\xe8' + pack('<i', 2) + b'\x90\x90\xc3'
+        linked = b'\xe8' + pack('<i', 7)
+        span = dict(loaded_address='0x10007', bytes=1, sha256=sha256(b'\xc3').hexdigest())
+        entries = {'loadtile_': [span]}
+        symbols, hosts = pair_entries({'loadtile_'}, {}, code_map(text), entries, demo)
+        call = dict(target={'external': 'loadtile_'}, relative=True, object=1, offset=7)
+        site = (call, dict(call, offset=12), 0x10001, 0x10001)
+        counts, _, _ = verify_calls([site], symbols, demo, linked, hosts)
+        self.assertEqual(counts, {'host_calls': 1})
+        with self.assertRaisesRegex(ValueError, 'ambiguous map'):
+            pair_entries({'loadtile_'}, {}, code_map(text * 2), entries, demo)
+        with self.assertRaisesRegex(ValueError, 'Changed demo'):
+            pair_entries({'loadtile_'}, {}, code_map(text), entries, demo[:-1] + b'\x90')
+        with self.assertRaisesRegex(ValueError, 'Shadowed public'):
+            pair_entries({'loadtile_'}, symbols, code_map(text), entries, demo)
+
+    def test_shared_sound_return_is_not_a_restored_function(self):
+        code = bytes.fromhex('b8ffffffffc20800')
+        defined = {'disabled_positioned_sound_': (0x10000, 0x10030)}
+        mapped = {'wsayfollow_': [(0x10050, 'brdhost.obj')]}
+        def resolve(data):
+            return pair_entries({'wsayfollow_'}, defined, mapped, {}, data)
+        self.assertEqual(resolve(code), ({'wsayfollow_': (0x10005, 0x10050)}, {'wsayfollow_'}))
+        with self.assertRaisesRegex(ValueError, 'shared sound'):
+            resolve(code[:6] + b'\x04\0')
+
     def test_direct_call(self):
-        direct_call(b'\xe8' + pack('<i', -5), 0x10001, 0x10000)
-        direct_call(b'\xe8' + pack('<i', 3), 0x10001, 0x10008)
+        direct_branch(b'\xe8' + pack('<i', -5), 0x10001, 0x10000, 0xe8)
+        direct_branch(b'\xe8' + pack('<i', 3), 0x10001, 0x10008, 0xe8)
         for code in (b'\xe9' + pack('<i', -5), b'\xe8' + pack('<i', -4), b'\xe8\xfb\xff\xff'):
             with self.subTest(code=code), self.assertRaisesRegex(ValueError, 'direct call'):
-                direct_call(code, 0x10001, 0x10000)
+                direct_branch(code, 0x10001, 0x10000, 0xe8)
 
 
 if __name__ == '__main__':

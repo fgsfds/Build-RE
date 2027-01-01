@@ -102,8 +102,8 @@ void nextpage(void) {}
 void play_sound(void) {}
 void presentation_input(void) {}
 void presentation_reset(void) {}
-#endif
 void report_game_error(void) {}
+#endif
 void rotatesprite(void) {}
 void setviewback(void) {}
 void setviewtotile(void) {}

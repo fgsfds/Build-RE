@@ -49,9 +49,10 @@ file boardent.obj,animstep.obj,anim.obj,loadslot.obj,saveslot.obj
 file crushers.obj,flatsp.obj,crushvw.obj,svtext.obj,crshdef.obj,crshtext.obj,slothost.obj
 file updates.lib,krand.obj,clbox.obj,inside.obj,updsect.obj,sprlists.obj
 file gamekeys.obj,spawnpos.obj,telepdst.obj,telepspr.obj,ripinit.obj,ripflow.obj
-file framedat.obj,sprret.obj,brdhost.obj
+file framedat.obj,sprret.obj,brdhost.obj,boardact.obj,acttext.obj
 @netbind.rsp
 @syncall.rsp
+alias _actor_tiles=_startup_actor_tile_rows
 alias _actor_mode=_sequence_actor_flag
 alias _actor_sector=_sequence_actor_sector
 alias _actor_sequence_initial=_sequence_actor_first

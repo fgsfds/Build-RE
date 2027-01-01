@@ -883,6 +883,14 @@ temporary storage and six unresolved callbacks. The verifier compares
 all 1,076 initialized frame bytes, including the weapon animation table
 and the board 7 trigger list.
 
+The script build supplies the [actor restoration routine](../../src/fate/restore_board_actor_sprites.c)
+and its [error handler](../../src/fate/game_error.c) in one 737-byte object.
+The actor tile numbers share storage with the startup tile rows. The
+two message addresses select the 44-byte format and the four-byte
+newline field. All 59 calls and both tail jumps to the error handler
+now reach its real entry. It calls the existing shutdown path, prints the
+message and newline, then exits through the runtime.
+
 ```powershell
 $options = @{ Target = 'startup'; Watcom = $watcom; Watcom100a = 'work/historical-kit'
               Tasm = $tasm; WithMenus = $true }
@@ -893,8 +901,8 @@ python -m unittest discover -s experiments/conventional -p test_group.py
 python experiments/conventional/check_group.py $a $rekit --reference work/reference.exe --control $control --repeat $b
 ```
 
-The [verifier](check_group.py) compares 304 common objects and 38 CRT
-replacements across 345 selected modules. WCC386 9.5b supplies strcat and
+The [verifier](check_group.py) compares 306 common objects and 38 CRT
+replacements across 347 selected modules. WCC386 9.5b supplies strcat and
 strstr. Watcom 10.5 builds the remaining replacements, including the WASM
 interrupt dispatcher. The [eleven DOS and file members](rtextra.lst),
 [thirteen front-end members](rtfront.lst), [five network and cache
@@ -903,12 +911,19 @@ The checker pins the complete segread object before accounting for one
 extra zero-length BSS declaration. WLINK needs only the three GRAPH
 font members from vendor libraries when both compilers are available.
 
-All three links produce the same 292,327-byte image with 8,426 LE records
-at 8,422 sites. The 113 regions matched against the demo cover 111,707
-bytes and 7,586 bindings. The checker verifies 1,037 calls between known
-entries, including 35 calls through twenty aliases and 476 calls to
-fopen, fread and fwrite. The 1,660 external names retain the same 1,479
+All three links produce the same 296,983-byte image with 8,474 LE records
+at 8,468 sites. The 114 regions matched against the demo cover 112,444
+bytes and 7,640 bindings. The 1,664 external names retain the same 1,482
 groups of providers.
+
+The [transfer check](check_group_calls.py) pairs the demo and WLINK
+destinations of all 1,679 relative fields in these regions. For entries
+outside the matched regions it checks the demo bytes against the C and
+assembly inventories. It counts 1,551 calls to linked routines, including
+116 through aliases and 476 to fopen, fread and fwrite. Five tail jumps
+reach linked routines. Nine jumps use the shared sprite return. Another
+113 calls and one jump reach 38 temporary host entries. Four of these
+calls originally entered the shared sound return that pops eight bytes.
 
 The [DATA check](check_group_order.py) follows all 801 pointers to 409
 distinct destinations in each image. WLINK visits modules and LEDATA

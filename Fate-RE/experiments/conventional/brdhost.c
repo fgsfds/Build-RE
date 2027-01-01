@@ -3,6 +3,9 @@
  * Do not run the linked image. */
 #include "crush.h"
 #include "kbdvect.h"
+#include "objseq.h"
+
+ObjectSequenceDefinition object_sequence_definitions[256];
 
 char rotate_local_lead_message[18], rotate_remote_lead_format[64];
 KeyboardHandler previous_keyboard_vector;

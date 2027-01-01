@@ -17,37 +17,14 @@ import check_syncplay as sync
 import check_updates as updates
 from check_storage import data_scopes
 from startup_bindings import stored_data
+from check_group_calls import check_transfers
 from check_group_order import verify_data
 from check_library import batch_scopes
 from check_runtime_state import check_archive
 from verify import DEMO, report, require
 
 
-IMAGE = '9ae60f21fa81d9117484e712a808c83073e2257197aedbfdd62eb69a0f5ad6ad'
-# Cross-library calls include references to the two public slices
-# of menuunit. Their providers must agree across separate scans.
-CALL_ALIASES = {
-    'activatehitag_': 'dispatch_hit_event_',
-    'handle_board_sector_event_': 'trigger_crusher_on_entry_',
-    'testneighborsectors_': 'sectors_share_portal_',
-    'update_board_environment_': 'tagcode_',
-    'warpsprite_': 'teleport_sprite_',
-    'disable_interrupts_': '_disable_',
-    'enable_interrupts_': '_enable_',
-    'classify_sector_hit_': 'is_crush_sector_',
-    'do_animations_': 'doanimations_',
-    'set_sprite_motion_': 'move_sprite_',
-    'draw_number_text_': 'draw_small_tile_text_',
-    'melee_sound_': 'play_sound_',
-    'simulate_network_interrupt_': 'simulateint_',
-    'send_ready_packet_': 'sendpacket_',
-    'send_packet_': 'sendpacket_',
-    'melee_distance_': 'ksqrt_',
-    'dispatch_command_': 'dispatch_main_menu_',
-    'reset_mouse_driver_': 'initialize_mouse_',
-    'audio_set_volume_': 'set_sample_field_2c_',
-    'audio_set_pan_': 'set_sample_field_44_',
-}
+IMAGE = 'f47beab35b7c91be83f8cc72058bc47f80d7d0b0e70a461fbfe23010ab63248c'
 # WLIB order and physical CLIB3R 10.0a ordinals.
 EXTRA = (('open', 324), ('read', 330), ('close', 310), ('write', 337), ('flushall', 147),
          ('strupr', 130), ('accss', 339), ('fmemcpy', 244), ('d_getvec', 59), ('d_setvec', 61), ('umaskval', 334))
@@ -67,6 +44,7 @@ BOARD_CODE = {k: updates.DIRECT[k] for k in (
     'krand', 'clbox', 'inside', 'updsect', 'sprlists', 'gamekeys',
     'spawnpos', 'telepdst', 'telepspr', 'ripinit', 'ripflow')}
 DIRECT = {k: v for k, v in menus.DIRECT.items() if k != 'audset'} | front.DIRECT | hmi.SERVICE | sync.UNITS | SLOT_CODE | BOARD_CODE
+DIRECT['boardact'] = (737, 2, 46, 8, 0x26749)
 VENDOR = 'C:\\lib386\\dos\\'
 FONTS = [VENDOR + f'graph.lib({name})' for name in ('std', 'font8x8', 'hercfont')]
 
@@ -74,7 +52,7 @@ FONTS = [VENDOR + f'graph.lib({name})' for name in ('std', 'font8x8', 'hercfont'
 def modules(stage):
     text = (stage / 'group.map').read_text(encoding='ascii')
     rows = re.findall(r'^Module: (.+)', text, re.M)
-    require(len(rows) == len(set(rows)) == 345, 'Missing or repeated WLINK modules')
+    require(len(rows) == len(set(rows)) == 347, 'Missing or repeated WLINK modules')
     return rows
 
 
@@ -94,7 +72,7 @@ def check_sources(stage, rekit, control):
     require(not (stage / 'lib386/dos/clib3r.lib').exists(), 'Unexpected staged CLIB3R')
     base = objects(control)
     actual = objects(stage)
-    require(len(base) == 304 and actual.keys() - base.keys() ==
+    require(len(base) == 306 and actual.keys() - base.keys() ==
             {name for entries in CRT.values() for name, _ in entries}
             and base.items() <= actual.items(), 'Changed shared objects')
     require((stage / 'group.exe').read_bytes() == (control / 'group.exe').read_bytes(),
@@ -120,7 +98,7 @@ def candidates(rekit, image, files, *options, linked=False, network=False):
         proof = info['wlink_map']
         require(not proof['diagnostics'] and not proof['unsupported_inputs'] and
                 (proof['supported_placements'], proof['public_names'], proof['referenced_names']) ==
-                (112, 556, 1667), 'Changed WLINK coverage')
+                (113, 558, 1671), 'Changed WLINK coverage')
     else:
         proof = info['provider_comparison']
         require(proof['equal'] and proof['control_sha256'] == IMAGE, 'Changed external providers')
@@ -218,18 +196,11 @@ def field(row, start):
             row['addend'], row['object'])
 
 
-def direct_call(code, operand, target):
-    index = operand - 0x10000
-    require(0 < index <= len(code) - 4 and code[index - 1] == 0xe8 and
-            operand + 4 + unpack_from('<i', code, index)[0] == target,
-            f'Unexpected direct call at {operand - 1:#x}')
-
-
 # The crusher defaults are all zero. Use the real public addresses to
 # locate the complete contribution in each image.
 SLOT_DATA = {'svtext': (0x5dc, 63), 'crshtext': (0x1368, 992), 'crshdef': (0x13bb0, 16),
-             'framedat': (0x127f4, 1076)}
-SLOT_SCOPE = '1d255bdffa96442f811ec17da5b0b0c3d8f870ef292bc9c890363da9a88358f3'
+             'framedat': (0x127f4, 1076), 'acttext': (0x3e0, 48)}
+SLOT_SCOPE = 'cf068b05e09b94ef2a25891e339650983853a50c2bb339f160b85113fc459578'
 CRT_ENTRIES = {
     'fopen_': 0x605a2, 'fread_': 0x60638, 'fwrite_': 0x60944,
     '__GETDS': 0x601d4, 'sprintf_': 0x601f3, 'strlen_': 0x60381,
@@ -274,7 +245,7 @@ def slot_providers(stage, rekit, demo):
 
 
 def check_slot_bindings(providers, before, after, symbols):
-    """All 42 DATA symbols and 11 CODE entries must use the named providers."""
+    """All 44 DATA symbols and 11 CODE entries must use the named providers."""
     for name, (a, b) in providers.items():
         require((before.get(name), after.get(name)) == (a, b), f'Wrong slot provider for {name}')
         if name in CRT_ENTRIES:
@@ -310,7 +281,7 @@ def check_board_edges(sites, keyboard, exits, demo_code, linked_code):
     require(counts == {'keyboard_interrupt_': 1, SPRITE_EXIT: 9}, 'Missing board transfers')
 
 
-def verify_regions(regions, demo_code, linked_code, providers):
+def verify_regions(stage, regions, demo_code, linked_code, providers):
     """Compare ordered fields and alias groups even across separate public selections."""
     before, after, symbols = {}, {}, {}
     sites = []
@@ -351,37 +322,13 @@ def verify_regions(regions, demo_code, linked_code, providers):
 
     groups = menus.provider_groups(before)
     require(menus.provider_groups(after) == groups, 'Split or merged external providers')
-    require((len(regions), total, len(sites), len(before), len(groups)) == (113, 111707, 7586, 1660, 1479),
+    require((len(regions), total, len(sites), len(before), len(groups)) == (114, 112444, 7640, 1664, 1482),
             'Unexpected combined coverage')
     check_slot_bindings(providers, before, after, symbols)
-    require(CALL_ALIASES.keys() <= before.keys() and CALL_ALIASES.keys().isdisjoint(symbols)
-            and all(n in symbols for n in CALL_ALIASES.values()), 'Missing or shadowed call alias')
     check_board_edges(sites, symbols['keyboard_interrupt_'], providers[SPRITE_EXIT], demo_code, linked_code)
-    calls, aliases = verify_calls(sites, symbols, demo_code, linked_code)
-    require(calls == 1037 and aliases == CALL_ALIASES.keys(), 'Missing direct calls')
+    calls = check_transfers(stage, sites, symbols, demo_code, linked_code, SPRITE_EXIT)
     return dict(regions=len(regions), bytes=total, fields=len(sites), external_names=len(before),
-                providers=len(groups), direct_calls=calls)
-
-
-def verify_calls(sites, symbols, demo_code, linked_code):
-    """Compare both instructions with their defining publics, including aliased entries."""
-    calls, moved, aliases = set(), set(), set()
-    for x, y, old, new in sites:
-        name = x['target'].get('external')
-        if x['relative'] and name in CALL_ALIASES:
-            aliases.add(name)
-            name = CALL_ALIASES[name]
-        if x['relative'] and name in symbols:
-            first, second = symbols[name]
-            require(x['object'] == y['object'] == 1 and
-                    (0x10000 + x['offset'], 0x10000 + y['offset']) == (first, second),
-                    f'Wrong call to {name}')
-            direct_call(demo_code, old, first)
-            direct_call(linked_code, new, second)
-            require(old not in calls and new not in moved, 'Repeated call site')
-            calls.add(old)
-            moved.add(new)
-    return len(calls), aliases
+                providers=len(groups), **calls)
 
 
 def verify(stage, rekit, demo, control, repeat=None):
@@ -389,19 +336,19 @@ def verify(stage, rekit, demo, control, repeat=None):
     image = stage / 'group.exe'
     le = report(rekit, 'le-summary', image)
     require(le['sha256'] == IMAGE and not le['issues'] and
-            (le['records'], le['unique_sites'], le['cross_page_sites']) == (8426, 8422, 4),
+            (le['records'], le['unique_sites'], le['cross_page_sites']) == (8474, 8468, 6),
             'Changed group link or fixups')
     compiled = check_sources(stage, rekit, control)
     game.verify(stage, rekit, demo=demo)
     batch_scopes(rekit, stage / 'menus.lib', menus.UNITS, direct=menus.DIRECT)
     batch_scopes(rekit, stage / 'front.lib', front.UNITS, direct=front.DIRECT)
     hmi.check_objects(stage, rekit, None)
-    batch_scopes(rekit, stage / 'netgame.lib', NETWORK, direct=('printf', 'engheap', *sync.UNITS, *SLOT_CODE))
+    batch_scopes(rekit, stage / 'netgame.lib', NETWORK, direct=('printf', 'engheap', *sync.UNITS, *SLOT_CODE, 'boardact'))
     batch_scopes(rekit, stage / 'updates.lib', updates.UNITS, direct=BOARD_CODE)
     net.shared_returns(rekit, stage / 'netgame.lib', packet_member=10)
     regions = list(selections(stage, rekit, demo))
     start = report(rekit, 'le-summary', demo)['layout']['data_pages_offset']
-    result = verify_regions(regions, demo.read_bytes()[start:], image.read_bytes()[le['layout']['data_pages_offset']:],
+    result = verify_regions(stage, regions, demo.read_bytes()[start:], image.read_bytes()[le['layout']['data_pages_offset']:],
                             slot_providers(stage, rekit, demo))
     data = verify_data(stage, rekit, demo, modules(stage))
     if repeat:
