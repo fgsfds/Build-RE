@@ -81,14 +81,15 @@ extern short getincangle(short, short);
 
 extern long SoundToggle, AmbienceToggle, NumVoices;
 extern short screenpeek, connecthead, connectpoint2[], myconnectindex;
-extern unsigned char soundm[NUM_SOUNDS], soundpr[NUM_SOUNDS], numenvsnds;
+extern unsigned char soundm[NUM_SOUNDS], soundpr[NUM_SOUNDS];
+extern long numenvsnds;
 extern long ldist(spritetype *, spritetype *);
 extern long dist(spritetype *, spritetype *);
 extern void FX_SetReverb(int);
 extern void FX_SetReverbDelay(int);
 extern int FX_VoiceAvailable(int);
 extern void stopenvsound(short, short);
-extern int sound(short);
+extern void sound(short);
 
 short ssp(short i, unsigned long cliptype)
 {
@@ -693,7 +694,7 @@ void movefx(void)
                     x = dist(&sprite[ps[screenpeek].i], s);
                     if (x < ht && hittype[i].temp_data[0] == 0 &&
                         FX_VoiceAvailable(soundpr[s->lotag] - 1)) {
-                        if (numenvsnds == NumVoices) {
+                        if ((unsigned char)numenvsnds == NumVoices) {
                             j = headspritestat[11];
                             while (j >= 0) {
                                 if (sprite[i].picnum == MUSICANDSFX && j != i &&

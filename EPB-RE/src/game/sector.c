@@ -1167,7 +1167,7 @@ void operateforcefields(short source, short tag)
 
 extern long level_number, volume_number, m_level_number;
 extern short from_bonus, numwalls;
-extern int play_xyz(int, int, int, int, int);
+extern int play_xyz(short, short, long, long, long);
 extern void lotsofglass(short, short, short);
 extern void updatesector(long, long, short *);
 extern void lotsofcolourglass(short, short, short);
@@ -1979,7 +1979,7 @@ extern short badguy(spritetype *);
 extern unsigned char actor_flags[];
 extern long *actorscrptr[], player_skill;
 extern char freezerhurtowner;
-extern int sound(short);
+extern void sound(short);
 extern void guts(spritetype *, short, short, short);
 extern int pushmove(long *, long *, long *, short *, long, long, long, unsigned long);
 extern int changespritesect(short, short), changespritestat(short, short);

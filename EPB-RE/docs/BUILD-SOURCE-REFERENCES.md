@@ -492,6 +492,26 @@ release independently.
   bytes of alignment. This corrects the measured instruction totals by
   40 retail and 36 update bytes. The ten `klabs` sites contribute
   60 inline bytes per release.
+- [pickup.c](../src/game/pickup.c) adapts `getspritescore` from the same
+  GPL-2.0-or-later `PLAYER.C`. Retail tests ammo slots 7 through 12
+  and 14. The update adds three to each slot. Both images score tile
+  40 against the same slot as shotgun ammo.
+- [sndplay.c](../src/game/sndplay.c) and [sndpan.c](../src/game/sndpan.c)
+  adapt Enhanced Duke's GPL-2.0-or-later `SOUNDS.C` (SHA-256
+  `8dab9bea8c0c19e7b1b03d15f737719d43e8973d181d6182d1fa6998cb3dcc49`).
+  The volatile sample lock follows `DUKE3D.H` (SHA-256
+  `36be6b0e36f3b5aeaaaee343d59d4b71b9f422d6ee9447b965255949626803d1`).
+  Both images reuse the pitch range as the listener X coordinate for
+  visibility and angle checks when starting a sound. They use the
+  actual listener or camera position when updating a voice. Panning
+  writes a 32-bit ambient counter. The actor code
+  compares just its low byte. [divscale14](../src/game/snddiv.h) comes
+  from the same Build `PRAGMAS.H` as the map helpers. The two sound
+  groups retain 20 bytes of division and 12 bytes of absolute value per
+  image. Spelling out the indexed instructions and separating alignment
+  in the [player](../src/game_final_player_state.asm) and
+  [session](../src/game_final_session_handlers.asm) controls adds a net
+  49 bytes to each measured instruction total.
 - [precache.c](../src/game/precache.c) adapts the opening eight routines
   in Enhanced Duke's GPL-2.0-or-later `PREMAP.C` (SHA-256
   `7ca8f9189087fad3f0358b91850101bc7b1ec4cf873b9e72d7f071f863226bd1`).

@@ -254,7 +254,7 @@ extern unsigned long reserve;
 extern void myos(unsigned, unsigned, short, signed char, unsigned char);
 extern void draw_scaled_tile(unsigned, unsigned, short, signed char, unsigned char, short);
 extern int tag_number(int, int, int, int);
-extern int sound(short);
+extern void sound(short);
 
 #ifdef GAME_UPDATE
 #define RESERVE_X 85

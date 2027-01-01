@@ -112,7 +112,7 @@ For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu spawn render renderu gamedef tokens parser condefs condefsu conparse execute teammenu savegame tagnum tagnumu probe menutext menutxtu player playeru overlays overlayu precache premap premapu prelevel prelevu entry entryu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu spawn render renderu gamedef tokens parser condefs condefsu conparse execute teammenu savegame tagnum tagnumu probe menutext menutxtu player playeru overlays overlayu precache premap premapu prelevel prelevu entry entryu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndplay sndpan pickup pickupu sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_weapons.py --dependencies work/analysis-deps --build work/actprobe
@@ -133,6 +133,7 @@ python -B tools/check_probe.py --dependencies work/analysis-deps --build work/ac
 python -B tools/check_menutext.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_player.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_overlays.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_sndplay.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_precache.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_premap.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_prelevel.py --dependencies work/analysis-deps --build work/actprobe
@@ -399,6 +400,17 @@ each switch pointer against its loader record, then rejoins the
 original handler section and compares all the bytes and ordered
 sites. The combined group has 178 retail and 180 update loader sites.
 Keep the dispatch table and entry alignment outside the C count.
+
+The [playback and pickup check](../tools/check_sndplay.py) runs 80
+calls per image with synthetic headers and stubbed file and mixer calls.
+These cover missing files, playback gates, pitch and distance, loop
+offsets, camera panning, callback cleanup and the ammo and inventory
+thresholds. The [boundary test](../tools/tests/test_sndplay.py) pins
+the three earlier sections, eight entries, 101 retail and 102 update
+incoming transfers, 36 internal calls and 212 ordered loader sites per
+image. The three groups contain 4,945 C bytes, 32 retained inline bytes
+and 59 internal alignment bytes. The following 20 bytes of alignment
+remain in separate parts.
 
 The [precache check](../tools/check_precache.py) runs 84 calls per
 image. It checks tile masks, sprite cases, sample size limits, allocation

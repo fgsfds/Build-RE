@@ -1,7 +1,8 @@
 ; Player state and per-tick actions.
 ; PART=1 selects the premap routines for game_premap.asm.
 ; PART=2 keeps the earlier player and cache code together. The runtime
-; uses PART=3 for player actions, PART=4 for precache and PART=5 for padding.
+; uses PART=3 for player actions, PART=6 for pickup scoring, PART=8 for
+; computer input and PART=4 for precache. PART=7 and PART=5 select padding.
 ; Default to the unsplit section.
 %ifndef PART
 %define PART 0
@@ -2759,6 +2760,8 @@ loc_285b:
     ret
     db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
     nop
+%endif
+%if PART = 0 || PART = 2 || PART = 6
 loc_286c:
     push ebx
     push ecx
@@ -2884,7 +2887,7 @@ loc_29ca:
     lea eax, [eax*4]
     sub eax, ebx
     mov ecx, dword [0x123a44]
-    db 0x0f, 0xbf, 0x04, 0x45, 0xe8, 0x19, 0x0f, 0x00    ; movsx eax, word [eax*2 + 0xf19e8]
+    movsx eax, word [nosplit eax*2 + 0xf19e8]
     cmp eax, ecx
     jge near loc_2ce0
     mov eax, 0xa
@@ -2901,7 +2904,7 @@ loc_29fb:
     lea eax, [eax*4]
     sub eax, ebx
     mov ebx, dword [0x123a28]
-    db 0x0f, 0xbf, 0x04, 0x45, 0xda, 0x19, 0x0f, 0x00    ; movsx eax, word [eax*2 + 0xf19da]
+    movsx eax, word [nosplit eax*2 + 0xf19da]
     cmp eax, ebx
     jge near loc_2ce0
     mov eax, 0xa
@@ -2918,7 +2921,7 @@ loc_2a2c:
     lea eax, [eax*4]
     sub eax, ebx
     mov edx, dword [0x123a2c]
-    db 0x0f, 0xbf, 0x04, 0x45, 0xdc, 0x19, 0x0f, 0x00    ; movsx eax, word [eax*2 + 0xf19dc]
+    movsx eax, word [nosplit eax*2 + 0xf19dc]
     cmp eax, edx
     jge near loc_2ce0
     mov eax, 0x14
@@ -2935,7 +2938,7 @@ loc_2a5d:
     lea eax, [eax*4]
     sub eax, ebx
     mov ebp, dword [0x123a3c]
-    db 0x0f, 0xbf, 0x04, 0x45, 0xe4, 0x19, 0x0f, 0x00    ; movsx eax, word [eax*2 + 0xf19e4]
+    movsx eax, word [nosplit eax*2 + 0xf19e4]
     cmp eax, ebp
     jge near loc_2ce0
     mov eax, 0x19
@@ -2952,7 +2955,7 @@ loc_2a8e:
     lea eax, [eax*4]
     sub eax, ebx
     mov edi, dword [0x123a30]
-    db 0x0f, 0xbf, 0x04, 0x45, 0xde, 0x19, 0x0f, 0x00    ; movsx eax, word [eax*2 + 0xf19de]
+    movsx eax, word [nosplit eax*2 + 0xf19de]
     cmp eax, edi
     jge near loc_2ce0
     mov eax, 0x32
@@ -2969,7 +2972,7 @@ loc_2abf:
     lea eax, [eax*4]
     sub eax, ebx
     mov esi, dword [0x123a38]
-    db 0x0f, 0xbf, 0x04, 0x45, 0xe2, 0x19, 0x0f, 0x00    ; movsx eax, word [eax*2 + 0xf19e2]
+    movsx eax, word [nosplit eax*2 + 0xf19e2]
     cmp eax, esi
     jge near loc_2ce0
     mov eax, 0xa
@@ -2986,7 +2989,7 @@ loc_2af0:
     lea eax, [eax*4]
     sub eax, ebx
     mov ecx, dword [0x123a34]
-    db 0x0f, 0xbf, 0x04, 0x45, 0xe0, 0x19, 0x0f, 0x00    ; movsx eax, word [eax*2 + 0xf19e0]
+    movsx eax, word [nosplit eax*2 + 0xf19e0]
     cmp eax, ecx
     jge near loc_2ce0
     mov eax, 0x1e
@@ -3003,7 +3006,7 @@ loc_2b21:
     lea eax, [eax*4]
     sub eax, ebx
     mov ebx, dword [0x123a28]
-    db 0x0f, 0xbf, 0x04, 0x45, 0xda, 0x19, 0x0f, 0x00    ; movsx eax, word [eax*2 + 0xf19da]
+    movsx eax, word [nosplit eax*2 + 0xf19da]
     cmp eax, ebx
     jge near loc_2ce0
 loc_2b47:
@@ -3020,7 +3023,7 @@ loc_2b52:
     sub eax, ebx
     lea eax, [eax*4]
     sub eax, ebx
-    db 0x0f, 0xbf, 0x04, 0x45, 0x60, 0x1a, 0x0f, 0x00    ; movsx eax, word [eax*2 + 0xf1a60]
+    movsx eax, word [nosplit eax*2 + 0xf1a60]
     imul eax, eax, 0x2c
     cmp word [eax + 0x2522de], 0x64
     jge near loc_2ce0
@@ -3037,7 +3040,7 @@ loc_2b86:
     sub eax, ebx
     lea eax, [eax*4]
     sub eax, ebx
-    db 0x0f, 0xbf, 0x04, 0x45, 0x60, 0x1a, 0x0f, 0x00    ; movsx eax, word [eax*2 + 0xf1a60]
+    movsx eax, word [nosplit eax*2 + 0xf1a60]
     imul eax, eax, 0x2c
     cmp word [eax + 0x2522de], 0x64
     jge near loc_2ce0
@@ -3054,7 +3057,7 @@ loc_2bba:
     sub eax, ebx
     lea eax, [eax*4]
     sub eax, ebx
-    db 0x66, 0x83, 0x3c, 0x45, 0x5a, 0x1a, 0x0f, 0x00, 0x64    ; cmp word [eax*2 + 0xf1a5a], 0x64
+    cmp word [nosplit eax*2 + 0xf1a5a], 0x64
     jge near loc_2ce0
     mov eax, 0x64
     pop ebp
@@ -3069,7 +3072,7 @@ loc_2be4:
     sub eax, ebx
     lea eax, [eax*4]
     sub eax, ebx
-    db 0x66, 0x83, 0x3c, 0x45, 0xac, 0x1a, 0x0f, 0x00, 0x64    ; cmp word [eax*2 + 0xf1aac], 0x64
+    cmp word [nosplit eax*2 + 0xf1aac], 0x64
     jge near loc_2ce0
     mov eax, 0x32
     pop ebp
@@ -3084,7 +3087,7 @@ loc_2c0e:
     sub eax, ebx
     lea eax, [eax*4]
     sub eax, ebx
-    db 0x66, 0x81, 0x3c, 0x45, 0xaa, 0x1a, 0x0f, 0x00, 0x90, 0x01    ; cmp word [eax*2 + 0xf1aaa], 0x190
+    cmp word [nosplit eax*2 + 0xf1aaa], 0x190
     jge near loc_2ce0
     mov eax, 0x1e
     pop ebp
@@ -3175,7 +3178,14 @@ loc_2ce2:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x44, 0x20, 0x00    ; lea eax, [eax]
+%endif
+%if PART = 0 || PART = 2 || PART = 7
+    db 0x8d, 0x44, 0x20, 0x00    ; alignment, lea eax, [eax]
+%endif
+%if PART = 8
+%define loc_286c (START_ADDRESS - 0x480)
+%endif
+%if PART = 0 || PART = 2 || PART = 8
     push ebx
     push ecx
     push esi
@@ -9457,6 +9467,8 @@ loc_2b0b:
     ret
     db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
     nop
+%endif
+%if PART = 0 || PART = 2 || PART = 6
 loc_2b1c:
     push ebx
     push ecx
@@ -9582,7 +9594,7 @@ loc_2c7a:
     lea eax, [eax*4]
     sub eax, ebx
     mov ecx, dword [0xe7030]
-    db 0x0f, 0xbf, 0x04, 0x45, 0xc2, 0x51, 0x0b, 0x00    ; movsx eax, word [eax*2 + 0xb51c2]
+    movsx eax, word [nosplit eax*2 + 0xb51c2]
     cmp eax, ecx
     jge near loc_2f90
     mov eax, 0xa
@@ -9599,7 +9611,7 @@ loc_2cab:
     lea eax, [eax*4]
     sub eax, ebx
     mov ebx, dword [0xe7014]
-    db 0x0f, 0xbf, 0x04, 0x45, 0xb4, 0x51, 0x0b, 0x00    ; movsx eax, word [eax*2 + 0xb51b4]
+    movsx eax, word [nosplit eax*2 + 0xb51b4]
     cmp eax, ebx
     jge near loc_2f90
     mov eax, 0xa
@@ -9616,7 +9628,7 @@ loc_2cdc:
     lea eax, [eax*4]
     sub eax, ebx
     mov edx, dword [0xe7018]
-    db 0x0f, 0xbf, 0x04, 0x45, 0xb6, 0x51, 0x0b, 0x00    ; movsx eax, word [eax*2 + 0xb51b6]
+    movsx eax, word [nosplit eax*2 + 0xb51b6]
     cmp eax, edx
     jge near loc_2f90
     mov eax, 0x14
@@ -9633,7 +9645,7 @@ loc_2d0d:
     lea eax, [eax*4]
     sub eax, ebx
     mov ebp, dword [0xe7028]
-    db 0x0f, 0xbf, 0x04, 0x45, 0xbe, 0x51, 0x0b, 0x00    ; movsx eax, word [eax*2 + 0xb51be]
+    movsx eax, word [nosplit eax*2 + 0xb51be]
     cmp eax, ebp
     jge near loc_2f90
     mov eax, 0x19
@@ -9650,7 +9662,7 @@ loc_2d3e:
     lea eax, [eax*4]
     sub eax, ebx
     mov edi, dword [0xe701c]
-    db 0x0f, 0xbf, 0x04, 0x45, 0xb8, 0x51, 0x0b, 0x00    ; movsx eax, word [eax*2 + 0xb51b8]
+    movsx eax, word [nosplit eax*2 + 0xb51b8]
     cmp eax, edi
     jge near loc_2f90
     mov eax, 0x32
@@ -9667,7 +9679,7 @@ loc_2d6f:
     lea eax, [eax*4]
     sub eax, ebx
     mov esi, dword [0xe7024]
-    db 0x0f, 0xbf, 0x04, 0x45, 0xbc, 0x51, 0x0b, 0x00    ; movsx eax, word [eax*2 + 0xb51bc]
+    movsx eax, word [nosplit eax*2 + 0xb51bc]
     cmp eax, esi
     jge near loc_2f90
     mov eax, 0xa
@@ -9684,7 +9696,7 @@ loc_2da0:
     lea eax, [eax*4]
     sub eax, ebx
     mov ecx, dword [0xe7020]
-    db 0x0f, 0xbf, 0x04, 0x45, 0xba, 0x51, 0x0b, 0x00    ; movsx eax, word [eax*2 + 0xb51ba]
+    movsx eax, word [nosplit eax*2 + 0xb51ba]
     cmp eax, ecx
     jge near loc_2f90
     mov eax, 0x1e
@@ -9701,7 +9713,7 @@ loc_2dd1:
     lea eax, [eax*4]
     sub eax, ebx
     mov ebx, dword [0xe7014]
-    db 0x0f, 0xbf, 0x04, 0x45, 0xb4, 0x51, 0x0b, 0x00    ; movsx eax, word [eax*2 + 0xb51b4]
+    movsx eax, word [nosplit eax*2 + 0xb51b4]
     cmp eax, ebx
     jge near loc_2f90
 loc_2df7:
@@ -9718,7 +9730,7 @@ loc_2e02:
     sub eax, ebx
     lea eax, [eax*4]
     sub eax, ebx
-    db 0x0f, 0xbf, 0x04, 0x45, 0x40, 0x52, 0x0b, 0x00    ; movsx eax, word [eax*2 + 0xb5240]
+    movsx eax, word [nosplit eax*2 + 0xb5240]
     imul eax, eax, 0x2c
     cmp word [eax + 0x1c0bce], 0x64
     jge near loc_2f90
@@ -9735,7 +9747,7 @@ loc_2e36:
     sub eax, ebx
     lea eax, [eax*4]
     sub eax, ebx
-    db 0x0f, 0xbf, 0x04, 0x45, 0x40, 0x52, 0x0b, 0x00    ; movsx eax, word [eax*2 + 0xb5240]
+    movsx eax, word [nosplit eax*2 + 0xb5240]
     imul eax, eax, 0x2c
     cmp word [eax + 0x1c0bce], 0x64
     jge near loc_2f90
@@ -9752,7 +9764,7 @@ loc_2e6a:
     sub eax, ebx
     lea eax, [eax*4]
     sub eax, ebx
-    db 0x66, 0x83, 0x3c, 0x45, 0x3a, 0x52, 0x0b, 0x00, 0x64    ; cmp word [eax*2 + 0xb523a], 0x64
+    cmp word [nosplit eax*2 + 0xb523a], 0x64
     jge near loc_2f90
     mov eax, 0x64
     pop ebp
@@ -9767,7 +9779,7 @@ loc_2e94:
     sub eax, ebx
     lea eax, [eax*4]
     sub eax, ebx
-    db 0x66, 0x83, 0x3c, 0x45, 0x8c, 0x52, 0x0b, 0x00, 0x64    ; cmp word [eax*2 + 0xb528c], 0x64
+    cmp word [nosplit eax*2 + 0xb528c], 0x64
     jge near loc_2f90
     mov eax, 0x32
     pop ebp
@@ -9782,7 +9794,7 @@ loc_2ebe:
     sub eax, ebx
     lea eax, [eax*4]
     sub eax, ebx
-    db 0x66, 0x81, 0x3c, 0x45, 0x8a, 0x52, 0x0b, 0x00, 0x90, 0x01    ; cmp word [eax*2 + 0xb528a], 0x190
+    cmp word [nosplit eax*2 + 0xb528a], 0x190
     jge near loc_2f90
     mov eax, 0x1e
     pop ebp
@@ -9873,7 +9885,14 @@ loc_2f92:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x44, 0x20, 0x00    ; lea eax, [eax]
+%endif
+%if PART = 0 || PART = 2 || PART = 7
+    db 0x8d, 0x44, 0x20, 0x00    ; alignment, lea eax, [eax]
+%endif
+%if PART = 8
+%define loc_2b1c (START_ADDRESS - 0x480)
+%endif
+%if PART = 0 || PART = 2 || PART = 8
     push ebx
     push ecx
     push esi

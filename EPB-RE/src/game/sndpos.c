@@ -1,7 +1,7 @@
 #include "world.h"
 #include "sndstate.h"
 
-extern int play_xyz(int sound, int owner, int x, int y, int z);
+extern int play_xyz(short sound, short owner, long x, long y, long z);
 
 /* The caller supplies a valid sprite index. The unsigned comparison
  * rejects negative sample IDs as well as IDs past the end of the bank. */

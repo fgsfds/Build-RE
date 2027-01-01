@@ -41,7 +41,7 @@ extern volatile long totalclock;
 extern long ototalclock, xdim, ydim;
 extern void KB_FlushKeyboardQueue(void);
 extern long KB_KeyWaiting(void);
-extern int sound(short);
+extern void sound(short);
 extern void FX_StopAllSounds(void);
 extern long kopen4load(char *, char);
 extern long kfilelength(long);
