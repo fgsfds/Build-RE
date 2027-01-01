@@ -145,6 +145,7 @@ python -B tools/check_controls.py --dependencies work/analysis-deps --build work
 python -B tools/check_bonus.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_input.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_startup.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_setup.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_sector.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_operate.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_hits.py --dependencies work/analysis-deps --build work/actprobe
@@ -523,6 +524,20 @@ reassembles the 3,776-byte command control, verifies 71 loader
 records and checks all 68 external and internal transfers in the
 startup object, including the final keyboard jump. The object has
 1,017 bytes of C and 49 bytes of internal alignment per release.
+
+The [setup check](../tools/check_setup.py) exercises 48 calls per
+release across `rts`, `cfgname`, `cfginput` and `cfgfile`. Synthetic
+archives check directory expansion, cache misses and lock wrapping.
+Synthetic settings exercise file selection and override, keyboard and
+controller mapping, missing axis scales, save header versions, all six
+controller cases and the fallback. The writer uses a different player
+slot from the reader. The [boundary test](../tools/tests/test_setup.py)
+reassembles the three earlier controls, checks 18 entry points, eight
+incoming transfers from other objects, 255 calls within the four
+objects and 446 ordered loader records. Each release has 6,122 C bytes,
+16 inline assembly bytes and 116 table and alignment bytes in these
+objects. Separating the macro key and alignment and decoding the string
+copies reduces each measured instruction total by 136 bytes.
 
 The [bonus check](../tools/check_bonus.py) uses 16 synthetic calls
 per release to cover the four endings, multiplayer scoring and the

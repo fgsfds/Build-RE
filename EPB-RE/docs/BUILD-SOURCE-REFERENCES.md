@@ -602,6 +602,23 @@ release independently.
   `f314037a6069fbb38fed91d0510fabe40b872bf6910fa88c0acb3719b84a1de8`)
   accounts for three retained assembly bytes. The control spells out
   REP before the word-size prefix to preserve Watcom's order.
+- [rts.c](../src/game/rts.c) reconstructs the archive manager from the
+  [session control](../src/game_final_session_handlers.asm), file and
+  error strings, and the existing cache and MACT interfaces. The reader
+  keeps the file open, adds the handle to each 16-byte directory entry
+  and numbers the first sound at slot one. The checked allocation uses
+  Watcom 10.5's 386 stack convention. The two-byte stack subtraction
+  is audited as inline assembly.
+- [cfgname.c](../src/game/cfgname.c), [cfginput.c](../src/game/cfginput.c)
+  and [cfgfile.c](../src/game/cfgfile.c) reconstruct setup from the
+  session and [setup](../src/game_final_setup.asm) controls, release
+  strings, [script parser](../src/mact/scriplib.c) and
+  [control library](../src/mact/control.c). Both releases keep the
+  15-byte macro key template in CODE. A missing scale entry leaves the
+  output untouched. The two explicit seven-byte reads in the mouse and
+  joystick paths preserve that stack value without evaluating an
+  uninitialized C variable. Both reads count as inline assembly.
+  The defaults routine remains in the session control.
 - [netrecv.c](../src/game/netrecv.c), [nettick.c](../src/game/nettick.c),
   [chat.c](../src/game/chat.c) and [checkfta.c](../src/game/checkfta.c)
   adapt five functions from the same GPL-2.0-or-later `GAME.C`.

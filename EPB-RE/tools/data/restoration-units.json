@@ -17020,6 +17020,2356 @@
     }
   },
   {
+    "name": "rts",
+    "source": "game/rts",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_final_session_handlers",
+        "address": 373472,
+        "section": 1,
+        "bindings": {
+          "SafeOpenRead_": [
+            1,
+            586096
+          ],
+          "printf_": [
+            1,
+            599940
+          ],
+          "SafeRead_": [
+            1,
+            586344
+          ],
+          "strncmp_": [
+            1,
+            604761
+          ],
+          "Error_": [
+            1,
+            572076
+          ],
+          "IntelLong_": [
+            1,
+            572608
+          ],
+          "stackavail_": [
+            1,
+            604802
+          ],
+          "lseek_": [
+            1,
+            604811
+          ],
+          "SafeRealloc_": [
+            1,
+            572960
+          ],
+          "strncpy_": [
+            1,
+            604878
+          ],
+          "SafeMalloc_": [
+            1,
+            572916
+          ],
+          "SafeFileExists_": [
+            1,
+            586316
+          ],
+          "RTS_AddFile_": [
+            1,
+            307936
+          ],
+          "memset_": [
+            1,
+            604928
+          ],
+          "RTS_SoundLength_": [
+            1,
+            308400
+          ],
+          "allocache_": [
+            1,
+            434248
+          ],
+          "RTS_ReadLump_": [
+            1,
+            308528
+          ],
+          "_numlumps": [
+            3,
+            1174472
+          ],
+          "_adding_rts": [
+            3,
+            13116
+          ],
+          "_iwad_id": [
+            3,
+            13132
+          ],
+          "_rts_bad_id": [
+            3,
+            13140
+          ],
+          "_rts_no_memory": [
+            3,
+            13176
+          ],
+          "_lump_directory": [
+            3,
+            1174468
+          ],
+          "_rts_start": [
+            3,
+            13228
+          ],
+          "_lumpcache": [
+            3,
+            1174464
+          ],
+          "_rts_started": [
+            3,
+            40540
+          ],
+          "_rts_bad_length": [
+            3,
+            13252
+          ],
+          "_rts_bad_name": [
+            3,
+            13284
+          ],
+          "_rts_overflow": [
+            3,
+            13320
+          ],
+          "_rts_negative": [
+            3,
+            13352
+          ],
+          "_rts_bad_sound": [
+            3,
+            13376
+          ],
+          "_lumplockbyte": [
+            3,
+            1174948
+          ],
+          "RTS_Init_": [
+            1,
+            308272
+          ],
+          "RTS_NumSounds_": [
+            1,
+            308384
+          ],
+          "RTS_GetSoundName_": [
+            1,
+            308464
+          ],
+          "RTS_GetSound_": [
+            1,
+            308640
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            328
+          ],
+          [
+            336,
+            112
+          ],
+          [
+            448,
+            7
+          ],
+          [
+            464,
+            53
+          ],
+          [
+            528,
+            57
+          ],
+          [
+            592,
+            101
+          ],
+          [
+            704,
+            165
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/game/rts.c": "7785c307c1fcac66470f393a505251bdd50d82e227fda59fb1ae083e309d38a1"
+          },
+          "declarations": {
+            "src/game/rts.c:reserve_directory": "8481283144cf6dd856e55796c5b13355681bad192a835fb429b27ec421370cd2"
+          },
+          "code_sha256": "a4ec3968bf1e87c14d2cfa4090355780a642dc632b3e6114335253674456f837",
+          "ranges": [
+            {
+              "offset": 141,
+              "bytes": "29c4",
+              "declaration": "src/game/rts.c:reserve_directory"
+            }
+          ]
+        }
+      },
+      "update": {
+        "source": "game_final_session_handlers",
+        "address": 362400,
+        "section": 1,
+        "bindings": {
+          "SafeOpenRead_": [
+            1,
+            575024
+          ],
+          "printf_": [
+            1,
+            588868
+          ],
+          "SafeRead_": [
+            1,
+            575272
+          ],
+          "strncmp_": [
+            1,
+            593702
+          ],
+          "Error_": [
+            1,
+            561004
+          ],
+          "IntelLong_": [
+            1,
+            561536
+          ],
+          "stackavail_": [
+            1,
+            593743
+          ],
+          "lseek_": [
+            1,
+            593752
+          ],
+          "SafeRealloc_": [
+            1,
+            561888
+          ],
+          "strncpy_": [
+            1,
+            593819
+          ],
+          "SafeMalloc_": [
+            1,
+            561844
+          ],
+          "SafeFileExists_": [
+            1,
+            575244
+          ],
+          "RTS_AddFile_": [
+            1,
+            296864
+          ],
+          "memset_": [
+            1,
+            593856
+          ],
+          "RTS_SoundLength_": [
+            1,
+            297328
+          ],
+          "allocache_": [
+            1,
+            423176
+          ],
+          "RTS_ReadLump_": [
+            1,
+            297456
+          ],
+          "_numlumps": [
+            3,
+            1720568
+          ],
+          "_adding_rts": [
+            3,
+            13152
+          ],
+          "_iwad_id": [
+            3,
+            13168
+          ],
+          "_rts_bad_id": [
+            3,
+            13176
+          ],
+          "_rts_no_memory": [
+            3,
+            13212
+          ],
+          "_lump_directory": [
+            3,
+            1720564
+          ],
+          "_rts_start": [
+            3,
+            13264
+          ],
+          "_lumpcache": [
+            3,
+            1720560
+          ],
+          "_rts_started": [
+            3,
+            40684
+          ],
+          "_rts_bad_length": [
+            3,
+            13288
+          ],
+          "_rts_bad_name": [
+            3,
+            13320
+          ],
+          "_rts_overflow": [
+            3,
+            13356
+          ],
+          "_rts_negative": [
+            3,
+            13388
+          ],
+          "_rts_bad_sound": [
+            3,
+            13412
+          ],
+          "_lumplockbyte": [
+            3,
+            1721044
+          ],
+          "RTS_Init_": [
+            1,
+            297200
+          ],
+          "RTS_NumSounds_": [
+            1,
+            297312
+          ],
+          "RTS_GetSoundName_": [
+            1,
+            297392
+          ],
+          "RTS_GetSound_": [
+            1,
+            297568
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            328
+          ],
+          [
+            336,
+            112
+          ],
+          [
+            448,
+            7
+          ],
+          [
+            464,
+            53
+          ],
+          [
+            528,
+            57
+          ],
+          [
+            592,
+            101
+          ],
+          [
+            704,
+            165
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/game/rts.c": "7785c307c1fcac66470f393a505251bdd50d82e227fda59fb1ae083e309d38a1"
+          },
+          "declarations": {
+            "src/game/rts.c:reserve_directory": "8481283144cf6dd856e55796c5b13355681bad192a835fb429b27ec421370cd2"
+          },
+          "code_sha256": "a4ec3968bf1e87c14d2cfa4090355780a642dc632b3e6114335253674456f837",
+          "ranges": [
+            {
+              "offset": 141,
+              "bytes": "29c4",
+              "declaration": "src/game/rts.c:reserve_directory"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "cfgname",
+    "source": "game/cfgname",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_final_session_handlers",
+        "address": 374368,
+        "section": 1,
+        "bindings": {
+          "strcpy_": [
+            1,
+            599909
+          ],
+          "wrap_strlen_": [
+            1,
+            600048
+          ],
+          "_dos_findfirst_": [
+            1,
+            604274
+          ],
+          "SafeMalloc_": [
+            1,
+            572916
+          ],
+          "_dos_findnext_": [
+            1,
+            604303
+          ],
+          "CheckParm_": [
+            1,
+            572176
+          ],
+          "printf_": [
+            1,
+            599940
+          ],
+          "stricmp_": [
+            1,
+            604952
+          ],
+          "KB_FlushKeyboardQueue_": [
+            1,
+            585596
+          ],
+          "KB_ClearKeysDown_": [
+            1,
+            585616
+          ],
+          "clock_": [
+            1,
+            605024
+          ],
+          "flush_buffer_": [
+            1,
+            605029
+          ],
+          "KB_KeyWaiting_": [
+            1,
+            585436
+          ],
+          "KB_Getch_": [
+            1,
+            585456
+          ],
+          "SafeFree_": [
+            1,
+            572996
+          ],
+          "_default_setup": [
+            3,
+            14172
+          ],
+          "_setup_file": [
+            3,
+            41356
+          ],
+          "_parm_setup": [
+            3,
+            14184
+          ],
+          "__argv": [
+            3,
+            82016
+          ],
+          "_setup_title": [
+            3,
+            14196
+          ],
+          "_setup_underline": [
+            3,
+            14240
+          ],
+          "_setup_choice": [
+            3,
+            14284
+          ],
+          "_setup_letter": [
+            3,
+            14360
+          ],
+          "_setup_row": [
+            3,
+            14384
+          ],
+          "_setup_default_row": [
+            3,
+            14392
+          ],
+          "_setup_break": [
+            3,
+            14412
+          ],
+          "_setup_prompt": [
+            3,
+            14416
+          ],
+          "_setup_seconds": [
+            3,
+            14480
+          ],
+          "_console_out": [
+            3,
+            82058
+          ],
+          "_setup_end": [
+            3,
+            14500
+          ],
+          "_using_setup": [
+            3,
+            14504
+          ],
+          "_function_names": [
+            3,
+            41148
+          ],
+          "_analog_turning": [
+            3,
+            14528
+          ],
+          "_analog_strafing": [
+            3,
+            14544
+          ],
+          "_analog_moving": [
+            3,
+            14560
+          ],
+          "_analog_look": [
+            3,
+            14576
+          ],
+          "CONFIG_GetSetupFilename_": [
+            1,
+            308832
+          ],
+          "CONFIG_FunctionNameToNum_": [
+            1,
+            309440
+          ],
+          "CONFIG_FunctionNumToName_": [
+            1,
+            309504
+          ],
+          "CONFIG_AnalogNameToNum_": [
+            1,
+            309520
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            600
+          ],
+          [
+            608,
+            60
+          ],
+          [
+            672,
+            16
+          ],
+          [
+            688,
+            98
+          ]
+        ]
+      },
+      "update": {
+        "source": "game_final_session_handlers",
+        "address": 363296,
+        "section": 1,
+        "bindings": {
+          "strcpy_": [
+            1,
+            588837
+          ],
+          "wrap_strlen_": [
+            1,
+            588976
+          ],
+          "_dos_findfirst_": [
+            1,
+            593186
+          ],
+          "SafeMalloc_": [
+            1,
+            561844
+          ],
+          "_dos_findnext_": [
+            1,
+            593215
+          ],
+          "CheckParm_": [
+            1,
+            561104
+          ],
+          "printf_": [
+            1,
+            588868
+          ],
+          "stricmp_": [
+            1,
+            593880
+          ],
+          "KB_FlushKeyboardQueue_": [
+            1,
+            574524
+          ],
+          "KB_ClearKeysDown_": [
+            1,
+            574544
+          ],
+          "clock_": [
+            1,
+            593952
+          ],
+          "flush_buffer_": [
+            1,
+            593957
+          ],
+          "KB_KeyWaiting_": [
+            1,
+            574364
+          ],
+          "KB_Getch_": [
+            1,
+            574384
+          ],
+          "SafeFree_": [
+            1,
+            561924
+          ],
+          "_default_setup": [
+            3,
+            14208
+          ],
+          "_setup_file": [
+            3,
+            41508
+          ],
+          "_parm_setup": [
+            3,
+            14220
+          ],
+          "__argv": [
+            3,
+            82176
+          ],
+          "_setup_title": [
+            3,
+            14232
+          ],
+          "_setup_underline": [
+            3,
+            14276
+          ],
+          "_setup_choice": [
+            3,
+            14320
+          ],
+          "_setup_letter": [
+            3,
+            14396
+          ],
+          "_setup_row": [
+            3,
+            14420
+          ],
+          "_setup_default_row": [
+            3,
+            14428
+          ],
+          "_setup_break": [
+            3,
+            14448
+          ],
+          "_setup_prompt": [
+            3,
+            14452
+          ],
+          "_setup_seconds": [
+            3,
+            14516
+          ],
+          "_console_out": [
+            3,
+            82218
+          ],
+          "_setup_end": [
+            3,
+            14536
+          ],
+          "_using_setup": [
+            3,
+            14540
+          ],
+          "_function_names": [
+            3,
+            41300
+          ],
+          "_analog_turning": [
+            3,
+            14564
+          ],
+          "_analog_strafing": [
+            3,
+            14580
+          ],
+          "_analog_moving": [
+            3,
+            14596
+          ],
+          "_analog_look": [
+            3,
+            14612
+          ],
+          "CONFIG_GetSetupFilename_": [
+            1,
+            297760
+          ],
+          "CONFIG_FunctionNameToNum_": [
+            1,
+            298368
+          ],
+          "CONFIG_FunctionNumToName_": [
+            1,
+            298432
+          ],
+          "CONFIG_AnalogNameToNum_": [
+            1,
+            298448
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            600
+          ],
+          [
+            608,
+            60
+          ],
+          [
+            672,
+            16
+          ],
+          [
+            688,
+            98
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "name": "cfginput",
+    "source": "game/cfginput",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_final_session_handlers",
+        "address": 375312,
+        "section": 1,
+        "bindings": {
+          "SCRIPT_NumberEntries_": [
+            1,
+            579176
+          ],
+          "SCRIPT_Entry_": [
+            1,
+            579252
+          ],
+          "CONFIG_FunctionNameToNum_": [
+            1,
+            309440
+          ],
+          "memset_": [
+            1,
+            604928
+          ],
+          "SCRIPT_GetDoubleString_": [
+            1,
+            579624
+          ],
+          "KB_StringToScanCode_": [
+            1,
+            585668
+          ],
+          "CONTROL_MapKey_": [
+            1,
+            590316
+          ],
+          "sprintf_": [
+            1,
+            599993
+          ],
+          "SCRIPT_GetString_": [
+            1,
+            579472
+          ],
+          "CONTROL_MapButton_": [
+            1,
+            590544
+          ],
+          "CONFIG_AnalogNameToNum_": [
+            1,
+            309520
+          ],
+          "CONTROL_MapAnalogAxis_": [
+            1,
+            590612
+          ],
+          "CONTROL_MapDigitalAxis_": [
+            1,
+            590716
+          ],
+          "SCRIPT_GetNumber_": [
+            1,
+            579912
+          ],
+          "CONTROL_SetAnalogAxisScale_": [
+            1,
+            590676
+          ],
+          "CONTROL_SetMouseSensitivity_": [
+            1,
+            587820
+          ],
+          "_key_definitions": [
+            3,
+            14600
+          ],
+          "_setup_handle": [
+            3,
+            1209248
+          ],
+          "_mouse_button": [
+            3,
+            14616
+          ],
+          "_controls_setup": [
+            3,
+            14632
+          ],
+          "_mouse_clicked": [
+            3,
+            14644
+          ],
+          "_mouse_analog": [
+            3,
+            14668
+          ],
+          "_mouse_negative": [
+            3,
+            14688
+          ],
+          "_mouse_positive": [
+            3,
+            14712
+          ],
+          "_mouse_scale": [
+            3,
+            14736
+          ],
+          "_key_mouse_sensitivity": [
+            3,
+            14756
+          ],
+          "_joystick_button": [
+            3,
+            14776
+          ],
+          "_joystick_clicked": [
+            3,
+            14796
+          ],
+          "_gamepad_negative": [
+            3,
+            14824
+          ],
+          "_gamepad_positive": [
+            3,
+            14848
+          ],
+          "_key_joystick_port": [
+            3,
+            14872
+          ],
+          "_joystick_port": [
+            3,
+            81880
+          ],
+          "_joystick_analog": [
+            3,
+            14888
+          ],
+          "_joystick_negative": [
+            3,
+            14912
+          ],
+          "_joystick_positive": [
+            3,
+            14940
+          ],
+          "_joystick_scale": [
+            3,
+            14968
+          ],
+          "_enable_rudder": [
+            3,
+            81864
+          ],
+          "_key_enable_rudder": [
+            3,
+            14992
+          ],
+          "CONFIG_ReadKeys_": [
+            1,
+            309776
+          ],
+          "CONFIG_SetupMouse_": [
+            1,
+            310016
+          ],
+          "CONFIG_SetupGamePad_": [
+            1,
+            310608
+          ],
+          "CONFIG_SetupJoystick_": [
+            1,
+            311056
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            230
+          ],
+          [
+            240,
+            583
+          ],
+          [
+            832,
+            444
+          ],
+          [
+            1280,
+            585
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/game/cfginput.c": "2ee8c74877c373a374c6c85c2c8aa4791f473103ecf7fe6a568709e493fe4e78"
+          },
+          "declarations": {
+            "src/game/cfginput.c:read_axis_scale": "ebfd8168659a835f6b21909804fe8c367aab98d1f0522b7d04b9f3d8a8ec1eab"
+          },
+          "code_sha256": "ab87ec506b9c49e17672919e5047b733f6a00be8422d8d16068ddcb4126dd480",
+          "ranges": [
+            {
+              "offset": 751,
+              "bytes": "8b9424a4000000",
+              "declaration": "src/game/cfginput.c:read_axis_scale"
+            },
+            {
+              "offset": 1771,
+              "bytes": "8b9424a4000000",
+              "declaration": "src/game/cfginput.c:read_axis_scale"
+            }
+          ]
+        }
+      },
+      "update": {
+        "source": "game_final_session_handlers",
+        "address": 364240,
+        "section": 1,
+        "bindings": {
+          "SCRIPT_NumberEntries_": [
+            1,
+            568104
+          ],
+          "SCRIPT_Entry_": [
+            1,
+            568180
+          ],
+          "CONFIG_FunctionNameToNum_": [
+            1,
+            298368
+          ],
+          "memset_": [
+            1,
+            593856
+          ],
+          "SCRIPT_GetDoubleString_": [
+            1,
+            568552
+          ],
+          "KB_StringToScanCode_": [
+            1,
+            574596
+          ],
+          "CONTROL_MapKey_": [
+            1,
+            579244
+          ],
+          "sprintf_": [
+            1,
+            588921
+          ],
+          "SCRIPT_GetString_": [
+            1,
+            568400
+          ],
+          "CONTROL_MapButton_": [
+            1,
+            579472
+          ],
+          "CONFIG_AnalogNameToNum_": [
+            1,
+            298448
+          ],
+          "CONTROL_MapAnalogAxis_": [
+            1,
+            579540
+          ],
+          "CONTROL_MapDigitalAxis_": [
+            1,
+            579644
+          ],
+          "SCRIPT_GetNumber_": [
+            1,
+            568840
+          ],
+          "CONTROL_SetAnalogAxisScale_": [
+            1,
+            579604
+          ],
+          "CONTROL_SetMouseSensitivity_": [
+            1,
+            576748
+          ],
+          "_key_definitions": [
+            3,
+            14636
+          ],
+          "_setup_handle": [
+            3,
+            1804976
+          ],
+          "_mouse_button": [
+            3,
+            14652
+          ],
+          "_controls_setup": [
+            3,
+            14668
+          ],
+          "_mouse_clicked": [
+            3,
+            14680
+          ],
+          "_mouse_analog": [
+            3,
+            14704
+          ],
+          "_mouse_negative": [
+            3,
+            14724
+          ],
+          "_mouse_positive": [
+            3,
+            14748
+          ],
+          "_mouse_scale": [
+            3,
+            14772
+          ],
+          "_key_mouse_sensitivity": [
+            3,
+            14792
+          ],
+          "_joystick_button": [
+            3,
+            14812
+          ],
+          "_joystick_clicked": [
+            3,
+            14832
+          ],
+          "_gamepad_negative": [
+            3,
+            14860
+          ],
+          "_gamepad_positive": [
+            3,
+            14884
+          ],
+          "_key_joystick_port": [
+            3,
+            14908
+          ],
+          "_joystick_port": [
+            3,
+            82040
+          ],
+          "_joystick_analog": [
+            3,
+            14924
+          ],
+          "_joystick_negative": [
+            3,
+            14948
+          ],
+          "_joystick_positive": [
+            3,
+            14976
+          ],
+          "_joystick_scale": [
+            3,
+            15004
+          ],
+          "_enable_rudder": [
+            3,
+            82024
+          ],
+          "_key_enable_rudder": [
+            3,
+            15028
+          ],
+          "CONFIG_ReadKeys_": [
+            1,
+            298704
+          ],
+          "CONFIG_SetupMouse_": [
+            1,
+            298944
+          ],
+          "CONFIG_SetupGamePad_": [
+            1,
+            299536
+          ],
+          "CONFIG_SetupJoystick_": [
+            1,
+            299984
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            230
+          ],
+          [
+            240,
+            583
+          ],
+          [
+            832,
+            444
+          ],
+          [
+            1280,
+            585
+          ]
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/game/cfginput.c": "2ee8c74877c373a374c6c85c2c8aa4791f473103ecf7fe6a568709e493fe4e78"
+          },
+          "declarations": {
+            "src/game/cfginput.c:read_axis_scale": "ebfd8168659a835f6b21909804fe8c367aab98d1f0522b7d04b9f3d8a8ec1eab"
+          },
+          "code_sha256": "ab87ec506b9c49e17672919e5047b733f6a00be8422d8d16068ddcb4126dd480",
+          "ranges": [
+            {
+              "offset": 751,
+              "bytes": "8b9424a4000000",
+              "declaration": "src/game/cfginput.c:read_axis_scale"
+            },
+            {
+              "offset": 1771,
+              "bytes": "8b9424a4000000",
+              "declaration": "src/game/cfginput.c:read_axis_scale"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "cfgfile",
+    "source": "game/cfgfile",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_final_session_handlers",
+        "address": 377184,
+        "section": 1,
+        "bindings": {
+          "fopen_": [
+            1,
+            601457
+          ],
+          "dfread_": [
+            1,
+            437613
+          ],
+          "fclose_": [
+            1,
+            600073
+          ],
+          "SafeFileExists_": [
+            1,
+            586316
+          ],
+          "Error_": [
+            1,
+            572076
+          ],
+          "CONFIG_SetDefaults_": [
+            1,
+            309632
+          ],
+          "SCRIPT_Load_": [
+            1,
+            577340
+          ],
+          "SCRIPT_GetString_": [
+            1,
+            579472
+          ],
+          "CheckParm_": [
+            1,
+            572176
+          ],
+          "strcpy_": [
+            1,
+            599909
+          ],
+          "strchr_": [
+            1,
+            600688
+          ],
+          "strcat_": [
+            1,
+            600476
+          ],
+          "printf_": [
+            1,
+            599940
+          ],
+          "SCRIPT_GetNumber_": [
+            1,
+            579912
+          ],
+          "sprintf_": [
+            1,
+            599993
+          ],
+          "CONTROL_ClearAssignments_": [
+            1,
+            590816
+          ],
+          "CONFIG_ReadKeys_": [
+            1,
+            309776
+          ],
+          "CONFIG_SetupMouse_": [
+            1,
+            310016
+          ],
+          "CONFIG_SetupJoystick_": [
+            1,
+            311056
+          ],
+          "CONFIG_SetupGamePad_": [
+            1,
+            310608
+          ],
+          "SCRIPT_PutNumber_": [
+            1,
+            580548
+          ],
+          "SCRIPT_PutString_": [
+            1,
+            580448
+          ],
+          "CONTROL_GetMouseSensitivity_": [
+            1,
+            587808
+          ],
+          "SCRIPT_Save_": [
+            1,
+            577436
+          ],
+          "SCRIPT_Free_": [
+            1,
+            577028
+          ],
+          "_save_pattern": [
+            3,
+            15008
+          ],
+          "_save_read_mode": [
+            3,
+            15020
+          ],
+          "_savegame": [
+            3,
+            954644
+          ],
+          "@segment:_TEXT": [
+            1,
+            311648
+          ],
+          "_macro_template": [
+            1,
+            308816
+          ],
+          "_setup_file": [
+            3,
+            41356
+          ],
+          "_setup_missing": [
+            3,
+            15024
+          ],
+          "_setup_handle": [
+            3,
+            1209248
+          ],
+          "_ridecule": [
+            3,
+            954244
+          ],
+          "_comm_setup": [
+            3,
+            15088
+          ],
+          "_local_name": [
+            3,
+            846080
+          ],
+          "_key_player_name": [
+            3,
+            15100
+          ],
+          "_parm_name": [
+            3,
+            15112
+          ],
+          "__argv": [
+            3,
+            82016
+          ],
+          "_parm_map": [
+            3,
+            15120
+          ],
+          "_boardfilename": [
+            3,
+            32480
+          ],
+          "_map_extension": [
+            3,
+            15124
+          ],
+          "_using_level": [
+            3,
+            15132
+          ],
+          "_rts_name": [
+            3,
+            954992
+          ],
+          "_key_rts_name": [
+            3,
+            15152
+          ],
+          "_shadows": [
+            3,
+            955179
+          ],
+          "_key_shadows": [
+            3,
+            15160
+          ],
+          "_screen_setup": [
+            3,
+            15168
+          ],
+          "_setup_password": [
+            3,
+            954864
+          ],
+          "_key_password": [
+            3,
+            15184
+          ],
+          "_detail": [
+            3,
+            956359
+          ],
+          "_key_detail": [
+            3,
+            15196
+          ],
+          "_screen_tilting": [
+            3,
+            955175
+          ],
+          "_key_tilt": [
+            3,
+            15204
+          ],
+          "_fta_on": [
+            3,
+            955183
+          ],
+          "_key_messages": [
+            3,
+            15212
+          ],
+          "_screen_width": [
+            3,
+            1209768
+          ],
+          "_key_screen_width": [
+            3,
+            15224
+          ],
+          "_screen_height": [
+            3,
+            1209732
+          ],
+          "_key_screen_height": [
+            3,
+            15236
+          ],
+          "_screen_mode": [
+            3,
+            1209744
+          ],
+          "_key_screen_mode": [
+            3,
+            15252
+          ],
+          "_brightness": [
+            3,
+            956335
+          ],
+          "_key_screen_gamma": [
+            3,
+            15264
+          ],
+          "_screen_size": [
+            3,
+            955211
+          ],
+          "_key_screen_size": [
+            3,
+            15276
+          ],
+          "_lockout": [
+            3,
+            955215
+          ],
+          "_key_out": [
+            3,
+            15288
+          ],
+          "_executions": [
+            3,
+            955187
+          ],
+          "_key_executions": [
+            3,
+            15292
+          ],
+          "_misc_setup": [
+            3,
+            15304
+          ],
+          "_auto_run": [
+            3,
+            955191
+          ],
+          "_key_run_mode": [
+            3,
+            15312
+          ],
+          "_crosshair": [
+            3,
+            955219
+          ],
+          "_key_crosshairs": [
+            3,
+            15320
+          ],
+          "_wchoice": [
+            3,
+            955223
+          ],
+          "_weapon_choice": [
+            3,
+            15332
+          ],
+          "_buf": [
+            3,
+            729968
+          ],
+          "_FXDevice": [
+            3,
+            1209816
+          ],
+          "_key_fxdevice": [
+            3,
+            15348
+          ],
+          "_sound_setup": [
+            3,
+            15360
+          ],
+          "_music_device": [
+            3,
+            1209812
+          ],
+          "_key_music_device": [
+            3,
+            15372
+          ],
+          "_fx_volume": [
+            3,
+            1209800
+          ],
+          "_key_fx_volume": [
+            3,
+            15384
+          ],
+          "_music_volume": [
+            3,
+            1209804
+          ],
+          "_key_music_volume": [
+            3,
+            15396
+          ],
+          "_SoundToggle": [
+            3,
+            1209256
+          ],
+          "_key_sound_toggle": [
+            3,
+            15408
+          ],
+          "_music_enabled": [
+            3,
+            1209252
+          ],
+          "_key_music_toggle": [
+            3,
+            15420
+          ],
+          "_VoiceToggle": [
+            3,
+            1209260
+          ],
+          "_key_voice_toggle": [
+            3,
+            15432
+          ],
+          "_AmbienceToggle": [
+            3,
+            1209264
+          ],
+          "_key_ambience_toggle": [
+            3,
+            15444
+          ],
+          "_NumVoices": [
+            3,
+            1209808
+          ],
+          "_key_num_voices": [
+            3,
+            15460
+          ],
+          "_num_channels": [
+            3,
+            1209756
+          ],
+          "_key_num_channels": [
+            3,
+            15472
+          ],
+          "_num_bits": [
+            3,
+            1209760
+          ],
+          "_key_num_bits": [
+            3,
+            15484
+          ],
+          "_mix_rate": [
+            3,
+            1209736
+          ],
+          "_key_mix_rate": [
+            3,
+            15492
+          ],
+          "_midi_port": [
+            3,
+            1209748
+          ],
+          "_key_midi_port": [
+            3,
+            15500
+          ],
+          "_key_blaster_address": [
+            3,
+            15512
+          ],
+          "_key_blaster_type": [
+            3,
+            15528
+          ],
+          "_blaster_address": [
+            3,
+            1209772
+          ],
+          "_key_blaster_interrupt": [
+            3,
+            15540
+          ],
+          "_blaster_type": [
+            3,
+            1209776
+          ],
+          "_key_blaster_dma8": [
+            3,
+            15560
+          ],
+          "_blaster_interrupt": [
+            3,
+            1209780
+          ],
+          "_key_blaster_dma16": [
+            3,
+            15572
+          ],
+          "_blaster_dma8": [
+            3,
+            1209784
+          ],
+          "_key_blaster_emu": [
+            3,
+            15588
+          ],
+          "_blaster_dma16": [
+            3,
+            1209788
+          ],
+          "_key_reverse_stereo": [
+            3,
+            15600
+          ],
+          "_blaster_emu": [
+            3,
+            1209796
+          ],
+          "_ControllerType": [
+            3,
+            1209752
+          ],
+          "_key_controller_type": [
+            3,
+            15616
+          ],
+          "_controls_setup": [
+            3,
+            14632
+          ],
+          "_reverse_stereo": [
+            3,
+            1209764
+          ],
+          "_mouseflip": [
+            3,
+            956407
+          ],
+          "_key_mouse_aiming_flipped": [
+            3,
+            15632
+          ],
+          "_MouseAiming": [
+            3,
+            1209740
+          ],
+          "_key_mouse_aiming": [
+            3,
+            15652
+          ],
+          "_ps": [
+            3,
+            741120
+          ],
+          "_key_game_mouse_aiming": [
+            3,
+            15664
+          ],
+          "_myaimmode": [
+            3,
+            37480
+          ],
+          "_key_aiming_flag": [
+            3,
+            15680
+          ],
+          "_setup_loaded": [
+            3,
+            41484
+          ],
+          "_myconnectindex": [
+            3,
+            2494998
+          ],
+          "_key_mouse_sensitivity": [
+            3,
+            14756
+          ],
+          "readsavenames_": [
+            1,
+            311648
+          ],
+          "CONFIG_ReadSetup_": [
+            1,
+            311824
+          ],
+          "CONFIG_WriteSetup_": [
+            1,
+            313536
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            152
+          ],
+          [
+            176,
+            1701
+          ],
+          [
+            1888,
+            846
+          ]
+        ]
+      },
+      "update": {
+        "source": "game_final_session_handlers",
+        "address": 366112,
+        "section": 1,
+        "bindings": {
+          "fopen_": [
+            1,
+            590371
+          ],
+          "dfread_": [
+            1,
+            426541
+          ],
+          "fclose_": [
+            1,
+            589001
+          ],
+          "SafeFileExists_": [
+            1,
+            575244
+          ],
+          "Error_": [
+            1,
+            561004
+          ],
+          "CONFIG_SetDefaults_": [
+            1,
+            298560
+          ],
+          "SCRIPT_Load_": [
+            1,
+            566268
+          ],
+          "SCRIPT_GetString_": [
+            1,
+            568400
+          ],
+          "CheckParm_": [
+            1,
+            561104
+          ],
+          "strcpy_": [
+            1,
+            588837
+          ],
+          "strchr_": [
+            1,
+            589780
+          ],
+          "strcat_": [
+            1,
+            589404
+          ],
+          "printf_": [
+            1,
+            588868
+          ],
+          "SCRIPT_GetNumber_": [
+            1,
+            568840
+          ],
+          "sprintf_": [
+            1,
+            588921
+          ],
+          "CONTROL_ClearAssignments_": [
+            1,
+            579744
+          ],
+          "CONFIG_ReadKeys_": [
+            1,
+            298704
+          ],
+          "CONFIG_SetupMouse_": [
+            1,
+            298944
+          ],
+          "CONFIG_SetupJoystick_": [
+            1,
+            299984
+          ],
+          "CONFIG_SetupGamePad_": [
+            1,
+            299536
+          ],
+          "SCRIPT_PutNumber_": [
+            1,
+            569476
+          ],
+          "SCRIPT_PutString_": [
+            1,
+            569376
+          ],
+          "CONTROL_GetMouseSensitivity_": [
+            1,
+            576736
+          ],
+          "SCRIPT_Save_": [
+            1,
+            566364
+          ],
+          "SCRIPT_Free_": [
+            1,
+            565956
+          ],
+          "_save_pattern": [
+            3,
+            15044
+          ],
+          "_save_read_mode": [
+            3,
+            15056
+          ],
+          "_savegame": [
+            3,
+            1202964
+          ],
+          "@segment:_TEXT": [
+            1,
+            300576
+          ],
+          "_macro_template": [
+            1,
+            297744
+          ],
+          "_setup_file": [
+            3,
+            41508
+          ],
+          "_setup_missing": [
+            3,
+            15060
+          ],
+          "_setup_handle": [
+            3,
+            1804976
+          ],
+          "_ridecule": [
+            3,
+            1202564
+          ],
+          "_comm_setup": [
+            3,
+            15124
+          ],
+          "_local_name": [
+            3,
+            1094400
+          ],
+          "_key_player_name": [
+            3,
+            15136
+          ],
+          "_parm_name": [
+            3,
+            15148
+          ],
+          "__argv": [
+            3,
+            82176
+          ],
+          "_parm_map": [
+            3,
+            15156
+          ],
+          "_boardfilename": [
+            3,
+            32520
+          ],
+          "_map_extension": [
+            3,
+            15160
+          ],
+          "_using_level": [
+            3,
+            15168
+          ],
+          "_rts_name": [
+            3,
+            1203312
+          ],
+          "_key_rts_name": [
+            3,
+            15188
+          ],
+          "_shadows": [
+            3,
+            1203499
+          ],
+          "_key_shadows": [
+            3,
+            15196
+          ],
+          "_screen_setup": [
+            3,
+            15204
+          ],
+          "_setup_password": [
+            3,
+            1203184
+          ],
+          "_key_password": [
+            3,
+            15220
+          ],
+          "_detail": [
+            3,
+            1204679
+          ],
+          "_key_detail": [
+            3,
+            15232
+          ],
+          "_screen_tilting": [
+            3,
+            1203495
+          ],
+          "_key_tilt": [
+            3,
+            15240
+          ],
+          "_fta_on": [
+            3,
+            1203503
+          ],
+          "_key_messages": [
+            3,
+            15248
+          ],
+          "_screen_width": [
+            3,
+            1805496
+          ],
+          "_key_screen_width": [
+            3,
+            15260
+          ],
+          "_screen_height": [
+            3,
+            1805460
+          ],
+          "_key_screen_height": [
+            3,
+            15272
+          ],
+          "_screen_mode": [
+            3,
+            1805472
+          ],
+          "_key_screen_mode": [
+            3,
+            15288
+          ],
+          "_brightness": [
+            3,
+            1204655
+          ],
+          "_key_screen_gamma": [
+            3,
+            15300
+          ],
+          "_screen_size": [
+            3,
+            1203531
+          ],
+          "_key_screen_size": [
+            3,
+            15312
+          ],
+          "_lockout": [
+            3,
+            1203535
+          ],
+          "_key_out": [
+            3,
+            15324
+          ],
+          "_executions": [
+            3,
+            1203507
+          ],
+          "_key_executions": [
+            3,
+            15328
+          ],
+          "_misc_setup": [
+            3,
+            15340
+          ],
+          "_auto_run": [
+            3,
+            1203511
+          ],
+          "_key_run_mode": [
+            3,
+            15348
+          ],
+          "_crosshair": [
+            3,
+            1203539
+          ],
+          "_key_crosshairs": [
+            3,
+            15356
+          ],
+          "_wchoice": [
+            3,
+            1203543
+          ],
+          "_weapon_choice": [
+            3,
+            15368
+          ],
+          "_buf": [
+            3,
+            988624
+          ],
+          "_FXDevice": [
+            3,
+            1805544
+          ],
+          "_key_fxdevice": [
+            3,
+            15384
+          ],
+          "_sound_setup": [
+            3,
+            15396
+          ],
+          "_music_device": [
+            3,
+            1805540
+          ],
+          "_key_music_device": [
+            3,
+            15408
+          ],
+          "_fx_volume": [
+            3,
+            1805528
+          ],
+          "_key_fx_volume": [
+            3,
+            15420
+          ],
+          "_music_volume": [
+            3,
+            1805532
+          ],
+          "_key_music_volume": [
+            3,
+            15432
+          ],
+          "_SoundToggle": [
+            3,
+            1804984
+          ],
+          "_key_sound_toggle": [
+            3,
+            15444
+          ],
+          "_music_enabled": [
+            3,
+            1804980
+          ],
+          "_key_music_toggle": [
+            3,
+            15456
+          ],
+          "_VoiceToggle": [
+            3,
+            1804988
+          ],
+          "_key_voice_toggle": [
+            3,
+            15468
+          ],
+          "_AmbienceToggle": [
+            3,
+            1804992
+          ],
+          "_key_ambience_toggle": [
+            3,
+            15480
+          ],
+          "_NumVoices": [
+            3,
+            1805536
+          ],
+          "_key_num_voices": [
+            3,
+            15496
+          ],
+          "_num_channels": [
+            3,
+            1805484
+          ],
+          "_key_num_channels": [
+            3,
+            15508
+          ],
+          "_num_bits": [
+            3,
+            1805488
+          ],
+          "_key_num_bits": [
+            3,
+            15520
+          ],
+          "_mix_rate": [
+            3,
+            1805464
+          ],
+          "_key_mix_rate": [
+            3,
+            15528
+          ],
+          "_midi_port": [
+            3,
+            1805476
+          ],
+          "_key_midi_port": [
+            3,
+            15536
+          ],
+          "_key_blaster_address": [
+            3,
+            15548
+          ],
+          "_key_blaster_type": [
+            3,
+            15564
+          ],
+          "_blaster_address": [
+            3,
+            1805500
+          ],
+          "_key_blaster_interrupt": [
+            3,
+            15576
+          ],
+          "_blaster_type": [
+            3,
+            1805504
+          ],
+          "_key_blaster_dma8": [
+            3,
+            15596
+          ],
+          "_blaster_interrupt": [
+            3,
+            1805508
+          ],
+          "_key_blaster_dma16": [
+            3,
+            15608
+          ],
+          "_blaster_dma8": [
+            3,
+            1805512
+          ],
+          "_key_blaster_emu": [
+            3,
+            15624
+          ],
+          "_blaster_dma16": [
+            3,
+            1805516
+          ],
+          "_key_reverse_stereo": [
+            3,
+            15636
+          ],
+          "_blaster_emu": [
+            3,
+            1805524
+          ],
+          "_ControllerType": [
+            3,
+            1805480
+          ],
+          "_key_controller_type": [
+            3,
+            15652
+          ],
+          "_controls_setup": [
+            3,
+            14668
+          ],
+          "_reverse_stereo": [
+            3,
+            1805492
+          ],
+          "_mouseflip": [
+            3,
+            1204727
+          ],
+          "_key_mouse_aiming_flipped": [
+            3,
+            15668
+          ],
+          "_MouseAiming": [
+            3,
+            1805468
+          ],
+          "_key_mouse_aiming": [
+            3,
+            15688
+          ],
+          "_ps": [
+            3,
+            988960
+          ],
+          "_key_game_mouse_aiming": [
+            3,
+            15700
+          ],
+          "_myaimmode": [
+            3,
+            37592
+          ],
+          "_key_aiming_flag": [
+            3,
+            15716
+          ],
+          "_setup_loaded": [
+            3,
+            41636
+          ],
+          "_myconnectindex": [
+            3,
+            3090726
+          ],
+          "_key_mouse_sensitivity": [
+            3,
+            14792
+          ],
+          "readsavenames_": [
+            1,
+            300576
+          ],
+          "CONFIG_ReadSetup_": [
+            1,
+            300752
+          ],
+          "CONFIG_WriteSetup_": [
+            1,
+            302464
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            152
+          ],
+          [
+            176,
+            1701
+          ],
+          [
+            1888,
+            846
+          ]
+        ]
+      }
+    }
+  },
+  {
     "name": "bonus",
     "source": "game/bonus",
     "flags": "/4r /s /ot /or /bt=dos",

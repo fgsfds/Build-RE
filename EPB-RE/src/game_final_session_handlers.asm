@@ -18,6 +18,12 @@ org START_ADDRESS
 ; PART 0 keeps the contiguous control. Cross-part calls still use its labels.
 ; PART 12 combines playback and its padding (18 and 19). PART 17 combines
 ; voice updates, their padding and the remaining session code (20 to 22).
+; CONFIG_PART subdivides part 22. Part 1 covers the RTS manager, 2 the
+; macro key and alignment, 3 the setup chooser and name lookups, 4 defaults,
+; 5 input mapping and 6 alignment. Part 7 joins the save names to setup I/O.
+%ifndef CONFIG_PART
+%define CONFIG_PART 0
+%endif
 
 %if GAME_UPDATE
 %if PART = 1
@@ -3404,6 +3410,11 @@ loc_2d77:
     times 12 db 0    ; alignment
 %endif
 %if PART = 0 || PART = 17 || PART = 22
+%if CONFIG_PART = 5
+%define loc_336c FUNCTION_NAME
+%define loc_33bc ANALOG_NAME
+%endif
+%if CONFIG_PART = 0 || CONFIG_PART = 1
 loc_2d8c:
     push ebx
     push ecx
@@ -3515,8 +3526,8 @@ loc_2ec3:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xd2    ; mov edx, edx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8b, 0xd2    ; alignment, mov edx, edx
     push ebx
     push ecx
     push edx
@@ -3557,8 +3568,8 @@ loc_2f47:
     mov eax, dword [0x1a40f8]
     dec eax
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment, lea edx, [edx]
 loc_2f5c:
     push ebx
     push edx
@@ -3579,9 +3590,9 @@ loc_2f7b:
     pop edx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
-    db 0x8b, 0xdb    ; mov ebx, ebx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment, lea edx, [edx]
+    db 0x8b, 0xdb    ; alignment, mov ebx, ebx
     push ebx
     push edx
     mov edx, eax
@@ -3602,8 +3613,8 @@ loc_2fbb:
     pop edx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    nop
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x90    ; alignment, nop
 loc_2fdc:
     push ebx
     push ecx
@@ -3641,9 +3652,9 @@ loc_300b:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
-    db 0x8b, 0xdb    ; mov ebx, ebx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment, lea edx, [edx]
+    db 0x8b, 0xdb    ; alignment, mov ebx, ebx
     push ebx
     push ecx
     push edx
@@ -3705,20 +3716,17 @@ loc_30e3:
     pop ecx
     pop ebx
     ret
-    add byte [eax], al
-    add byte [eax], al
-    add byte [eax], al
-    add byte [eax], al
-    add byte [eax], al
-    add byte [ebx + 0x6f], al
-    db 0x6d    ; insd dword es:[edi], dx
-    db 0x6d    ; insd dword es:[edi], dx
-    bound esp, qword [ecx + 0x74]
-    dec ebp
-    popad
-    arpl word [edx + 0x6f], si
-    and esp, dword [eax]
-    add byte [eax + 0x56525153], dl
+%endif
+%if CONFIG_PART = 0 || CONFIG_PART = 2
+    times 11 db 0    ; alignment
+    db "CommbatMacro# ", 0
+    db 0x90    ; alignment, nop
+%endif
+%if CONFIG_PART = 0 || CONFIG_PART = 3
+    push ebx
+    push ecx
+    push edx
+    push esi
     push edi
     sub esp, 0x17c
     mov edx, 0x3780
@@ -3903,8 +3911,8 @@ loc_3347:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xd2    ; mov edx, edx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8b, 0xd2    ; alignment, mov edx, edx
 loc_336c:
     push ebx
     push ecx
@@ -3938,7 +3946,7 @@ loc_3399:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x44, 0x20, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x44, 0x20, 0x00    ; alignment, lea eax, [eax]
     cmp eax, 0x34
     jge short loc_33b9
     mov eax, dword [eax*4 + 0xa154]
@@ -3989,9 +3997,11 @@ loc_341b:
     pop edx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    db 0x8b, 0xc0    ; mov eax, eax
+%endif
+%if CONFIG_PART = 0 || CONFIG_PART = 4
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment, lea edx, [edx]
+    db 0x8b, 0xc0    ; alignment, mov eax, eax
     push ebx
     push ecx
     push edx
@@ -4029,7 +4039,9 @@ loc_341b:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x44, 0x20, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x44, 0x20, 0x00    ; alignment, lea eax, [eax]
+%endif
+%if CONFIG_PART = 0 || CONFIG_PART = 5
     push ebx
     push ecx
     push edx
@@ -4105,8 +4117,8 @@ loc_3588:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x54, 0x22, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x54, 0x22, 0x00    ; alignment, lea edx, [edx]
     push ebx
     push ecx
     push edx
@@ -4280,8 +4292,8 @@ loc_37ba:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment, lea edx, [edx]
     push ebx
     push ecx
     push edx
@@ -4417,7 +4429,7 @@ loc_397f:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x44, 0x20, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x44, 0x20, 0x00    ; alignment, lea eax, [eax]
     push ebx
     push ecx
     push edx
@@ -4596,8 +4608,12 @@ loc_3bb6:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    nop
+%endif
+%if CONFIG_PART = 0 || CONFIG_PART = 6
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x90    ; alignment, nop
+%endif
+%if CONFIG_PART = 0 || CONFIG_PART = 7
     push ebx
     push ecx
     push edx
@@ -4652,6 +4668,7 @@ loc_3c9b:
     pop ecx
     pop ebx
     ret
+%endif
 %endif
 %else
 %if PART = 1
@@ -8037,6 +8054,11 @@ loc_2d73:
     times 12 db 0    ; alignment
 %endif
 %if PART = 0 || PART = 17 || PART = 22
+%if CONFIG_PART = 5
+%define loc_3368 FUNCTION_NAME
+%define loc_33b8 ANALOG_NAME
+%endif
+%if CONFIG_PART = 0 || CONFIG_PART = 1
 loc_2d88:
     push ebx
     push ecx
@@ -8148,8 +8170,8 @@ loc_2ebf:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xd2    ; mov edx, edx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8b, 0xd2    ; alignment, mov edx, edx
     push ebx
     push ecx
     push edx
@@ -8190,8 +8212,8 @@ loc_2f43:
     mov eax, dword [0x11ebc8]
     dec eax
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment, lea edx, [edx]
 loc_2f58:
     push ebx
     push edx
@@ -8212,9 +8234,9 @@ loc_2f77:
     pop edx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
-    db 0x8b, 0xdb    ; mov ebx, ebx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment, lea edx, [edx]
+    db 0x8b, 0xdb    ; alignment, mov ebx, ebx
     push ebx
     push edx
     mov edx, eax
@@ -8235,8 +8257,8 @@ loc_2fb7:
     pop edx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    nop
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x90    ; alignment, nop
 loc_2fd8:
     push ebx
     push ecx
@@ -8274,9 +8296,9 @@ loc_3007:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
-    db 0x8b, 0xdb    ; mov ebx, ebx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment, lea edx, [edx]
+    db 0x8b, 0xdb    ; alignment, mov ebx, ebx
     push ebx
     push ecx
     push edx
@@ -8338,20 +8360,17 @@ loc_30df:
     pop ecx
     pop ebx
     ret
-    add byte [eax], al
-    add byte [eax], al
-    add byte [eax], al
-    add byte [eax], al
-    add byte [eax], al
-    add byte [ebx + 0x6f], al
-    db 0x6d    ; insd dword es:[edi], dx
-    db 0x6d    ; insd dword es:[edi], dx
-    bound esp, qword [ecx + 0x74]
-    dec ebp
-    popad
-    arpl word [edx + 0x6f], si
-    and esp, dword [eax]
-    add byte [eax + 0x56525153], dl
+%endif
+%if CONFIG_PART = 0 || CONFIG_PART = 2
+    times 11 db 0    ; alignment
+    db "CommbatMacro# ", 0
+    db 0x90    ; alignment, nop
+%endif
+%if CONFIG_PART = 0 || CONFIG_PART = 3
+    push ebx
+    push ecx
+    push edx
+    push esi
     push edi
     sub esp, 0x17c
     mov edx, 0x375c
@@ -8536,8 +8555,8 @@ loc_3343:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8b, 0xd2    ; mov edx, edx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8b, 0xd2    ; alignment, mov edx, edx
 loc_3368:
     push ebx
     push ecx
@@ -8571,7 +8590,7 @@ loc_3395:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x44, 0x20, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x44, 0x20, 0x00    ; alignment, lea eax, [eax]
     cmp eax, 0x34
     jge short loc_33b5
     mov eax, dword [eax*4 + 0xa0bc]
@@ -8622,9 +8641,11 @@ loc_3417:
     pop edx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    db 0x8b, 0xc0    ; mov eax, eax
+%endif
+%if CONFIG_PART = 0 || CONFIG_PART = 4
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment, lea edx, [edx]
+    db 0x8b, 0xc0    ; alignment, mov eax, eax
     push ebx
     push ecx
     push edx
@@ -8662,7 +8683,9 @@ loc_3417:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x44, 0x20, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x44, 0x20, 0x00    ; alignment, lea eax, [eax]
+%endif
+%if CONFIG_PART = 0 || CONFIG_PART = 5
     push ebx
     push ecx
     push edx
@@ -8738,8 +8761,8 @@ loc_3584:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x54, 0x22, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x54, 0x22, 0x00    ; alignment, lea edx, [edx]
     push ebx
     push ecx
     push edx
@@ -8913,8 +8936,8 @@ loc_37b6:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment, lea edx, [edx]
     push ebx
     push ecx
     push edx
@@ -9050,7 +9073,7 @@ loc_397b:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x44, 0x20, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x44, 0x20, 0x00    ; alignment, lea eax, [eax]
     push ebx
     push ecx
     push edx
@@ -9229,8 +9252,12 @@ loc_3bb2:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    nop
+%endif
+%if CONFIG_PART = 0 || CONFIG_PART = 6
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x90    ; alignment, nop
+%endif
+%if CONFIG_PART = 0 || CONFIG_PART = 7
     push ebx
     push ecx
     push edx
@@ -9286,4 +9313,11 @@ loc_3c97:
     pop ebx
     ret
 %endif
+%endif
+%endif
+
+%if CONFIG_PART = 7
+%include "game_final_dispatch_tables.asm"
+%define AFTER_SAVE_NAMES 1
+%include "game_final_setup.asm"
 %endif

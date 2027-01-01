@@ -93,7 +93,11 @@ class PlaybackTests(unittest.TestCase):
         self.assertEqual((row['size'], pad['size'], pad['relocations']), (size, gap, []))
         self.assertEqual(assemble_audit(self.nasm, self.tmp, pad['source'], pad['bindings']),
                          {'data_or_padding': gap})
-        joined = b''.join(self.read(target, p) for p in parts if start <= p['address'] < end)
+        # The settings reader now spans the old PART 17 boundary.
+        # Compare exactly the original window, including its final partial row.
+        joined = b''.join(self.read(target, p)[:end - p['address']]
+                          for p in parts if start <= p['address'] < end)
+        self.assertEqual(len(joined), end - start)
         self.assertEqual(sha256(joined).hexdigest(), hashes[0])
         if original is not None:
             old = build_epb.assemble(self.nasm, self.tmp, row['source'],

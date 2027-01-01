@@ -1,6 +1,8 @@
 ; Game setup and engine-facing calls.
+%ifndef AFTER_SAVE_NAMES
 bits 32
 org START_ADDRESS
+%endif
 
     push ebx
     push ecx
@@ -12,11 +14,11 @@ org START_ADDRESS
     mov edi, esp
     mov esi, LINK_ADDRESS_1
     mov eax, LINK_ADDRESS_2
-    db 0xa5    ; movsd dword es:[edi], dword [esi]
-    db 0xa5    ; movsd dword es:[edi], dword [esi]
-    db 0xa5    ; movsd dword es:[edi], dword [esi]
-    db 0x66, 0xa5    ; movsw word es:[edi], word [esi]
-    db 0xa4    ; movsb byte es:[edi], byte [esi]
+    movsd
+    movsd
+    movsd
+    movsw
+    movsb
     call SAFEFILEEXISTS
     test eax, eax
     jne short loc_0036
@@ -548,9 +550,9 @@ loc_0691:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
-    db 0x8b, 0xdb    ; mov ebx, ebx
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment, lea edx, [edx]
+    db 0x8b, 0xdb    ; alignment, mov ebx, ebx
     push ebx
     push ecx
     push edx
