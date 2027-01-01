@@ -17405,6 +17405,71 @@
     }
   },
   {
+    "name": "sndmenu",
+    "source": "game/sndmenu",
+    "flags": "/4r /s /ot /or /bt=dos /zu",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_final_session_handlers",
+        "address": 369216,
+        "section": 1,
+        "bindings": {
+          "sound_": [
+            1,
+            305792
+          ],
+          "_menu_samples": [
+            1,
+            302976
+          ],
+          "_next_sample": [
+            3,
+            39932
+          ],
+          "intomenusounds_": [
+            1,
+            303680
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            93
+          ]
+        ]
+      },
+      "update": {
+        "source": "game_final_session_handlers",
+        "address": 358144,
+        "section": 1,
+        "bindings": {
+          "sound_": [
+            1,
+            294720
+          ],
+          "_menu_samples": [
+            1,
+            291904
+          ],
+          "_next_sample": [
+            3,
+            40068
+          ],
+          "intomenusounds_": [
+            1,
+            292608
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            93
+          ]
+        ]
+      }
+    }
+  },
+  {
     "name": "gameinfo",
     "source": "game/gameinfo",
     "flags": "/4r /s /ot /or /bt=dos",

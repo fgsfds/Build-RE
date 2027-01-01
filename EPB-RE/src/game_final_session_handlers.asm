@@ -2016,7 +2016,7 @@ loc_1cb4:
     mov esi, 0x47440
     push ds
     xor edx, edx
-    db 0xf3, 0xa5    ; rep movsd dword es:[edi], dword [esi]
+    rep movsd
     pop es
     mov al, byte [0x9c84]
     mov dl, al
@@ -6653,7 +6653,7 @@ loc_1cb0:
     mov esi, 0x49f80
     push ds
     xor edx, edx
-    db 0xf3, 0xa5    ; rep movsd dword es:[edi], dword [esi]
+    rep movsd
     pop es
     mov al, byte [0x9bfc]
     mov dl, al

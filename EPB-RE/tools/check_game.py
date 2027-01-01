@@ -125,10 +125,11 @@ def scripted_game(target, objects, sections, rows, build, stubs, *, manifest=Non
         cpu.mem_write(addr, struct.pack('<BH', 0xc2, cleanup) if cleanup else b'\xc3')
         cpu.hook_add(UC_HOOK_CODE, external, (name, argc), addr, addr)
 
-    def call(name, *args, edi=0xc771da3e, full=False, instruction_limit=50000):
+    def call(name, *args, edi=0xc771da3e, ebp=0x1918f55d, full=False,
+             instruction_limit=50000):
         for i, r in enumerate(regs):
             cpu.reg_write(r, (args[i] if i < len(args) else 0xbad00000 + i) & 0xffffffff)
-        markers = (0xa1147521, edi, 0x1918f55d)
+        markers = (0xa1147521, edi, ebp)
         for r, marker in zip(saved, markers):
             cpu.reg_write(r, marker)
         # Stack arguments follow the return address. RET n must pop

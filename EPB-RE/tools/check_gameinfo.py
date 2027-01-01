@@ -211,6 +211,27 @@ def info_calls(target, objects, sections, rows, build):
     return len(calls)
 
 
+def menu_sounds(target, objects, sections, rows, build):
+    sym, put, get, expect, call, stack, calls = scripted_game(
+        target, objects, sections, [rows['sndmenu']], build, {'sound': 1}, flat_segments=True)
+    table = (17, 38, 200, 6, 69, 1, 2, 3, 109, 156, 9, 13, 14, 213, 7, 219)
+    put(sym['_menu_samples'], '16h', *table)
+    cursor = sym['_next_sample']
+    put(cursor, 'B', 0)
+    # The low half of the caller's saved EBP is signed on entry to sound.
+    for ebp, last in ((0x12340000, 0), (0x11117fff, 32767), (0x55558000, -32768),
+                      (0x7a3affff, -1), (0xabcdf55d, -2723)):
+        for index, value in enumerate((*table, last)):
+            def observe(_):
+                require(get(cursor, 'B') == (index + 1,), 'Menu index before wrap')
+                require(get(stack - 56, '16hI') == (*table, ebp), 'Menu stack and saved EBP')
+
+            expect('sound', value, effect=observe)
+            call('intomenusounds', ebp=ebp)
+            require(get(cursor, 'B') == ((index + 1) % 17,), 'Menu index after wrap')
+    return len(calls)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--dependencies', type=Path, help='directory containing Unicorn')
@@ -223,7 +244,8 @@ def main():
     for target, info in versions.items():
         rows = {u['name']: u for u in registrations()}
         inputs = (target, info['objects'], layout[target], rows, args.build)
-        print(target, audio(*inputs) + info_calls(*inputs), 'audio and game information calls passed')
+        print(target, audio(*inputs) + info_calls(*inputs) + menu_sounds(*inputs),
+              'audio and game information calls passed')
 
 
 if __name__ == '__main__':

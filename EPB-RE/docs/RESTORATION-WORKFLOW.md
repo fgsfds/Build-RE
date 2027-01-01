@@ -543,10 +543,12 @@ objects. Separating the macro key and alignment and decoding the string
 copies reduces each measured instruction total by 136 bytes.
 
 The [audio and game information check](../tools/check_gameinfo.py)
-uses `sndstart`, `gameinfo` and `sndpan`. Its 487 calls per release
+uses `sndstart`, `sndmenu`, `gameinfo` and `sndpan`. Its 572 calls per release
 cover the 450 sample and ten RTS callback values, card setup, network
 limits, shutdown, the three player packets, diagnostics and simulated
-DOS media services. The test gives SS a distinct 32-bit selector to
+DOS media services. Five 17-step menu cycles check the saved EBP word,
+including both signed boundaries, and the cursor before and after the
+callback. The test gives SS a distinct 32-bit selector to
 verify that the by-value card copy restores ES. The
 [boundary test](../tools/tests/test_gameinfo.py) pins the callback
 address and both original controls. It checks four incoming calls, 48
@@ -554,7 +556,10 @@ transfers from the restored routines and 77 ordered loader sites. Each
 release has 1,432 C bytes and 41 internal alignment bytes in these
 two new objects. Separating the data before audio startup, identifying
 alignment and spelling out the string moves lowers the instruction
-total by 59 bytes per release.
+total by 59 bytes per release. The separate `sndmenu` object adds
+93 C bytes, two incoming calls, one outgoing call and five loader
+records per release. Decoding its repeated string move adds two
+instruction bytes to each previous total.
 
 The [bonus check](../tools/check_bonus.py) uses 16 synthetic calls
 per release to cover the four endings, multiplayer scoring and the

@@ -607,6 +607,16 @@ release independently.
   confirms the three outgoing player packets, diagnostic arguments and
   original DOS media checks. The instruction-free segment constraint
   follows the Watcom 10.5 386 register convention.
+- [sndmenu.c](../src/game/sndmenu.c) follows the two EPB
+  [session controls](../src/game_final_session_handlers.asm). The cursor
+  starts at zero and wraps modulo 17. The table has only 16 words, one
+  fewer than the local Duke `SOUNDS.C` reference. The last position
+  reads the signed low word of the saved caller EBP. The address
+  calculation uses an integer DOS byte address and a volatile read.
+  This relies on Watcom 10.5, 32-bit flat SS and DS with the same base,
+  a 32-byte local copy immediately below EBP and a little-endian saved
+  EBP at its upper edge. This is a native DOS implementation. A portable
+  build would need to model the caller state explicitly.
 - [sndstart.c](../src/game/sndstart.c) reconstructs the error path,
   effects startup and shutdown and music startup from the
   [session control](../src/game_final_session_handlers.asm) and the

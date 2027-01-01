@@ -176,3 +176,43 @@ class GameInfoTests(unittest.TestCase):
         ), {
             'getnames_': 0x21d09,
         })
+
+    def test_menu_sound_frame(self):
+        cases = {
+            'retail-1.0': (
+                0x5a240, (0x17921, 0x22ec2),
+                '71d98ac520776b7ea3d022ae857d2f63a88e7634e1f7e39d1b6fd7749f28d787',
+                '4016b09ed1bee8e349d3d5a5c31f18e2e15544f5359bba7944e4ff42970777fd'),
+            'update': (
+                0x57700, (0x17c11, 0x23202),
+                'e3400625cbf654c4b572a0911e09825b40bab8d3de4d45ccefe40cf845805815',
+                '2fe757686f7ac6cef0a8fddfdc7dd9f2a626e9ef834efd168d9e8979c0cb8e7e'),
+        }
+        for target, (start, callers, digest, site_hash) in cases.items():
+            layout = self.layout[target]
+            unit = self.units['sndmenu']['targets'][target]
+            body, = [p for p in layout if p['address'] == start]
+            data = self.read(target, body)
+            self.assertEqual(sha256(data).hexdigest(), digest)
+            serial = json.dumps([start, 93, body['relocations']], separators=(',', ':'))
+            self.assertEqual(sha256(serial.encode()).hexdigest(), site_hash)
+            self.assertEqual((unit['address'], unit['instruction_ranges']), (start, [[0, 93]]))
+            audit = assemble_audit(self.nasm, self.tmp, body['source'], body['bindings'])
+            self.assertEqual(audit, {'assembly': 93})
+            bindings = unit['bindings']
+            self.assertEqual(bindings['intomenusounds_'], [1, start - 0x10000])
+            table = bindings['_menu_samples'][1] + 0x10000
+            lead, = [p for p in layout if p['address'] == table - 9]
+            self.assertEqual(struct.unpack('<16h', self.read(target, lead)[9:]),
+                             (17, 38, 200, 6, 69, 1, 2, 3, 109, 156, 9, 13, 14, 213, 7, 219))
+            for p, _, _, obj, off in body['relocations']:
+                symbol = '_menu_samples' if p == 24 else '_next_sample'
+                self.assertEqual(bindings[symbol], [obj, off])
+            self.assertEqual(bindings['sound_'],
+                             self.units['sndplay']['targets'][target]['bindings']['sound_'])
+            for pc in (*callers, start + 55):
+                src, = [p for p in layout if p['address'] <= pc < p['address'] + p['size']]
+                op, disp = struct.unpack_from('<Bi', self.read(target, src), pc - src['address'])
+                symbol = 'sound_' if pc == start + 55 else 'intomenusounds_'
+                self.assertEqual(op, 0xe8)
+                self.assertEqual(bindings[symbol], [1, pc + 5 + disp - 0x10000])
