@@ -91,7 +91,7 @@ AWE_SWITCHES = {
 }
 
 
-def awe_switch_data(name, code, fields, publics):
+def awe_switch_ranges(name, code, fields, publics):
     """Prove each dispatch, alignment gap and array of relocated case addresses."""
     ranges = []
     targets = []
@@ -137,20 +137,26 @@ def awe_switch_data(name, code, fields, publics):
         ranges.append((start, end))
     if any(left <= target < right for left, right in ranges for target in targets):
         raise ValueError(f"AWE switch target in data in {name}")
-    return sum(end - start for start, end in ranges)
+    return tuple(ranges)
 
 
-# The archive supplies the remaining MIDIENG code and both DATA sections.
+def awe_switch_data(name, code, fields, publics):
+    """Exclude both table entries and their alignment from executable bytes."""
+    return sum(end - start for start, end in awe_switch_ranges(name, code, fields, publics))
+
+
+# Both AWE members now have complete CODE. The archive supplies DATA.
 AWE_REGISTER_ENTRIES = ((0xB0, "AWE32REGW"), (0x118, "AWE32REGRW"),
                         (0x180, "AWE32REGDW"), (0x1F8, "AWE32REGRDW"))
-MIDIENG_ENTRIES = [(0, "___midieng_code"), (8, "AWE32INITMIDI"),
-                   *AWE_REGISTER_ENTRIES, (0x26C, "___awe32AllocGChannel")]
-MIDIENG_END = 0x45C
-PROGRAM_START, PROGRAM_END = 0x17F8, 0x19B0
 MIDIENG_SIZE = 0x1C74
-MIDIENG_SUFFIX = [(PROGRAM_START, "AWE32PROGRAMCHANGE"), (PROGRAM_END, "AWE32POLYKEYPRESSURE"),
-                  (0x19B8, "AWE32CHANNELPRESSURE"), (0x1A00, "AWE32PITCHBEND"),
-                  (0x1BEC, "AWE32SYSEX"), (0x1C6C, "___midieng_ecode")]
+PROGRAM_START, PROGRAM_END = 0x17F8, 0x19B0
+MIDIENG_ENTRIES = [(0, "___midieng_code"), (8, "AWE32INITMIDI"),
+                   (PROGRAM_START, "AWE32PROGRAMCHANGE"), *AWE_REGISTER_ENTRIES,
+                   (0x26C, "___awe32AllocGChannel"), (0xEE0, "AWE32NOTEOFF"),
+                   (0x1000, "AWE32NOTEON"), (0x14D8, "AWE32CONTROLLER"),
+                   (PROGRAM_END, "AWE32POLYKEYPRESSURE"), (0x19B8, "AWE32CHANNELPRESSURE"),
+                   (0x1A00, "AWE32PITCHBEND"), (0x1BEC, "AWE32SYSEX"),
+                   (0x1C6C, "___midieng_ecode")]
 AWE_BASE = "_awe32BaseAddx"
 AWE_WORD = "AWE32REGW"
 AWE_PAIR = "AWE32REGDW"
@@ -172,25 +178,30 @@ def check_member_calls(name, code, fields, calls):
 
 
 def check_midieng(code, fields, publics):
-    """Check the channel setup, program selection, events and private boundaries."""
-    entries = [row for row in publics if row[0] <= MIDIENG_END]
-    if (len(code) != MIDIENG_SIZE or entries != MIDIENG_ENTRIES
-            or [row for row in publics if row[0] >= PROGRAM_START] != MIDIENG_SUFFIX):
+    """Check the public entries and the private callees between them."""
+    if len(code) != MIDIENG_SIZE or publics != MIDIENG_ENTRIES:
         raise ValueError("Unexpected MIDIENG entry points")
 
-    # INITMIDI calls the placed program selector. The allocator calls
-    # the register routines. The private parameter updater at 3F8h and
-    # the next function at 45Ch have no PUBDEF, so check their callers.
-    calls = [(0x9c, PROGRAM_START), (0x2db, 0x1f8), (0x30c, 0x118),
-             (0x36b, 0x1f8), (0x37e, 0x1f8), (0x395, 0x1f8), (0x3d9, 0xb0),
-             (0x965, 0x26c), (0x93d, MIDIENG_END)]
+    # TASM resolves direct calls without relocations. Check each destination
+    # separately, including private procedures missing from the public list.
+    calls = [(0x9c, PROGRAM_START), (0x93d, 0x45c), (0x965, 0x26c), (0xb7f, 0x874),
+             (0x1018, 0xee0), (0x1023, 0x8f8), (0x1503, 0x1358), (0x154a, 0x1204),
+             (0x155e, 0x12c4), (0x1572, 0x102c), (0x15c7, 0x102c), (0x15de, 0x1150),
+             (0x16c2, 0x13e0), (0x16d6, 0x1470), (0x19f7, 0x1204)]
     calls.extend((site, 0x3f8) for site in (0x718, 0x725, 0x748, 0x76e, 0x787, 0x7a0, 0x7b9))
-    # Pressure still calls the private updater in the archive. The bend
-    # and both SysEx handlers call back into the assembled register routines.
-    calls.append((0x19f7, 0x1204))
-    calls.extend((site, 0xb0) for site in (0x1abb, 0x1aff, 0x1b11, 0x1b23, 0x1bd6))
-    calls.extend((site, 0x180) for site in (0x1b33, 0x1b43, 0x1b52, 0x1b5e))
+    calls.extend((site, 0x118) for site in (0x30c, 0x1121, 0x129b))
+    calls.extend((site, 0x1f8) for site in (0x2db, 0x36b, 0x37e, 0x395, 0xdfe, 0xf9f, 0xfc1))
+    calls.extend((site, 0xb0) for site in (
+        0x3d9, 0x9dc, 0xc92, 0xcb6, 0xcd4, 0xce6, 0xd02, 0xd1e, 0xd29, 0xd44, 0xd56,
+        0xd68, 0xd84, 0xdb9, 0xdd5, 0xdf1, 0xebd, 0xf75, 0xf8b, 0x112f, 0x11cf, 0x12a8,
+        0x14bd, 0x1abb, 0x1aff, 0x1b11, 0x1b23, 0x1bd6))
+    calls.extend((site, 0x180) for site in (
+        0xca4, 0xe26, 0xe62, 0xe8e, 0xea6, 0xfb6, 0xfd3, 0x1b33, 0x1b43, 0x1b52, 0x1b5e))
     check_member_calls("MIDIENG", code, fields, calls)
+    indirect = ((0x7ce, 0xd1), (0x1342, 0xd1), (0x13cc, 0xd2), (0x1467, 0xd0),
+                (0x16f4, 0xd1), (0x170b, 0xd0), (0x1c5c, 0x91))
+    if any(code[at:at + 2] != bytes((0xff, op)) for at, op in indirect):
+        raise ValueError("Unexpected MIDIENG indirect call")
 
     # Check both fields in the store of the sound pad address. Each
     # channel initializer has a seven-byte instruction and a fixed addend.
@@ -206,7 +217,7 @@ def check_midieng(code, fields, publics):
                  (0x325, False, "_awe32NumG", 0), (0x3aa, False, "_awe32NumG", 0),
                  (0x3ca, False, "_awe32GChannel", 0), (0x41e, False, "_awe32SFont", 0),
                  (0x427, False, "_awe32SFont", 16), (0x451, False, "_awe32SFont", 8)])
-    if [row for row in fields if row[0] < MIDIENG_END] != refs:
+    if [row for row in fields if row[0] < 0x45c] != refs:
         raise ValueError("Unexpected MIDIENG port operands")
     # The selector's two bank lookups address the same 64-pointer array.
     # Its other fields name words in a 30-byte MIDI channel record.
@@ -227,7 +238,50 @@ def check_midieng(code, fields, publics):
                               (0x1c5e, 0x570), (0x1c6e, 0x58c))]
     if [row for row in fields if row[0] + 4 > PROGRAM_END] != channels + tables:
         raise ValueError("Unexpected MIDIENG event operands")
-    return refs + program + channels + tables
+    # The resolver, attack and controller code covers both note events.
+    # Index operands by structure, then compare in physical field order.
+    records = {
+        "_awe32Scratch": (
+            (0x46c, 0x124), (0x4b7, 0x124), (0x4fe, 0x124), (0x57d, 0x224), (0x585, 0x226),
+            (0x5ea, 0x124), (0x6b9, 0x224), (0x6c1, 0x226), (0x739, 0x226), (0x742, 0x224),
+            (0x75a, 0x124), (0x779, 0x124), (0x792, 0x124), (0x7ab, 0x124), (0x7c0, 0x118),
+            (0x1316, 0x118), (0x13a6, 0x118), (0x145c, 0x120), (0x16e2, 0x11c), (0x16f9, 0x120)),
+        "_awe32SFont": ((0x6fd, 0), (0x9c8, 0), (0x9ea, 60), (0x9f4, 58), (0xa0f, 76), (0xa19, 102)),
+        AWE_DATA: ((0x703, 4), (0xae1, 128), (0xaed, 128), (0xafd, 128), (0xb12, 128),
+                   (0xbf4, 384), (0xc26, 512), (0xc70, 640), (0x108c, 384), (0x10bb, 512), (0x1107, 640)),
+        "_awe32MIDIChannel": (
+            (0x919, 0), (0x930, 0), (0x938, 16), (0xf50, 2), (0x1048, 7), (0x10f6, 6),
+            (0x1175, 2), (0x11fa, 2), (0x122e, 8), (0x1273, 10), (0x12dc, 22), (0x12e9, 24),
+            (0x12f3, 12), (0x12fa, 12), (0x130b, 12), (0x1321, 28), (0x132c, 28), (0x133d, 28),
+            (0x136f, 22), (0x137c, 24), (0x1386, 12), (0x1391, 12), (0x139c, 12), (0x13b1, 28),
+            (0x13bc, 28), (0x13c7, 28), (0x13fc, 3), (0x1403, 4), (0x140a, 5), (0x1411, 6),
+            (0x1418, 7), (0x1420, 8), (0x1426, 2), (0x142e, 14), (0x1435, 12), (0x1442, 24),
+            (0x1449, 26), (0x1450, 18), (0x1457, 20), (0x1524, 20), (0x152f, 18), (0x1536, 20),
+            (0x1598, 5), (0x15ba, 6), (0x15c1, 7), (0x1610, 3), (0x1644, 4), (0x1660, 22),
+            (0x1669, 24), (0x1675, 24), (0x1690, 22), (0x1699, 24), (0x16a0, 24), (0x16b1, 24)),
+        "_awe32GChannel": (
+            (0x9b8, 0), (0xf1c, 0), (0xf5e, 0), (0xf6d, 8), (0xf83, 10), (0xf92, 16),
+            (0xfac, 16), (0xfce, 16), (0xfe9, 0), (0x1073, 0), (0x1086, 4), (0x109a, 6),
+            (0x1194, 0), (0x11b8, 0), (0x11c7, 8), (0x1256, 0), (0x1280, 14), (0x1493, 0), (0x14ac, 0)),
+        "_awe32NumG": [(at, 0) for at in (0xefd, 0xfdb, 0x1050, 0x1136, 0x117f, 0x11d7,
+                                          0x1237, 0x12b0, 0x147a, 0x14c5)],
+    }
+    notes = sorted((at, False, symbol, add) for symbol, pairs in records.items() for at, add in pairs)
+
+    # Each dispatch has a relocated table base and one field per case.
+    # An unused controller must reach the same default as an out-of-range one.
+    cases = {0: 0x1510, 1: 0x1540, 6: 0x1554, 7: 0x1568, 10: 0x157c, 11: 0x15a4,
+             91: 0x15e8, 93: 0x161c, 98: 0x16e0, 99: 0x16f8, 100: 0x1650,
+             101: 0x1680, 121: 0x16b8, 123: 0x16cc}
+    ranges = awe_switch_ranges("midieng.c", code, fields, publics)
+    for first, (operand, _, count) in zip((0, 91), AWE_SWITCHES["midieng.c"], strict=True):
+        table = (operand + 7) & ~3
+        notes.append((operand, False, "@segment:_TEXT", table))
+        notes.extend((table + 4 * i, False, "@segment:_TEXT", cases.get(first + i, 0x1710))
+                     for i in range(count))
+    if fields != refs + notes + program + channels + tables:
+        raise ValueError("Unexpected MIDIENG note or controller operands")
+    return ranges
 
 
 def check_sysex_handlers(data, fields):
@@ -271,39 +325,26 @@ def check_hardware(code, fields, publics):
 
 
 def port_ranges(name, code, fields, publics):
-    """Check the boundaries and ordered operands in each MetaWare member."""
+    """Check every operand. Count only instructions and their internal alignment."""
     if name == "MIDIENG":
-        refs = check_midieng(code, fields, publics)
-        ranges = ((0, MIDIENG_END), (PROGRAM_START, MIDIENG_SIZE))
+        # The Creative data total already excludes these two table ranges.
+        (start, end), (second, stop) = check_midieng(code, fields, publics)
+        ranges = ((0, start), (end, second), (stop, len(code)))
     elif name == "HARDWARE":
         check_hardware(code, fields, publics)
-        ranges, refs = ((0, len(code)),), fields
+        ranges = ((0, len(code)),)
     else:
         raise ValueError(f"Unknown AWE port member: {name}")
     if any(code[at:at + 4] != addend.to_bytes(4, "little") or relative and code[at - 1] != 0xe8
-           for at, relative, _, addend in refs):
+           for at, relative, _, addend in fields):
         raise ValueError(f"Unexpected {name} port operands")
     return ranges
 
 
 def port_section(name, original, candidate):
-    """Place TASM's code over the matching ranges and retain the archive's DATA."""
+    """Use the complete TASM CODE section while retaining the original DATA."""
     code, fields, publics, source = link.read_section(original, 1)
-    ranges = port_ranges(name, code, fields, publics)
-    # TASM packs the MIDIENG ranges back to back. Translate
-    # original addresses to the corresponding offsets in the object.
-    spans = []
-    size = 0
-    for start, end in ranges:
-        spans.append((start, end, size))
-        size += end - start
-
-    def packed(at):
-        for start, end, offset in spans:
-            if start <= at < end:
-                return offset + at - start
-        return None
-
+    port_ranges(name, code, fields, publics)
     groups = []
     sections, labels = omf_contributions.read_object(candidate, include_static=True, groups=groups)
     body, refs, names, _ = link.read_section(candidate, 1)
@@ -319,52 +360,43 @@ def port_section(name, original, candidate):
                      "_awe32Scratch", AWE_WORD, AWE_PAIR, AWE_READ]
     if len(source) != 3 or source[2]["name"] != "_DATA" or len(source[2]["data"]) != storage:
         raise ValueError(f"Unexpected {name} table storage")
-    if (layout != [("_TEXT", "CODE", 0xA9, size), ("_DATA", "DATA", 0xA9, 0)]
+    if (layout != [("_TEXT", "CODE", 0xA9, len(code)), ("_DATA", "DATA", 0xA9, 0)]
             or groups != [("FLAT", ()), ("DGROUP", (2,))]
             or omf_contributions.read_externals(candidate) != externals
             or labels != [(1, at, symbol) for at, symbol in names]):
         raise ValueError(f"Unexpected {name} port object")
 
-    # MetaWare F5 takes the frame from the external. TASM F1 names the
-    # empty FLAT group. Local DATA references already use F1 in both
-    # objects and must retain their segment, addend and absolute mode.
+    # The original uses F5 for CODE and external targets, and F1 for DATA.
+    # TASM uses F1 with the empty FLAT group in all three cases.
     symbols = omf_contributions.read_externals(original)
     expected = []
     for f in omf_contributions.read_fixups(original):
-        offset = packed(f.offset)
-        if f.segment != 1 or offset is None:
+        if f.segment != 1:
             continue
         if f.target == (0, 2):
             if f.frame != (1, 1) or f.displacement or f.relative:
                 raise ValueError(f"Unexpected {name} DATA fixup")
-            expected.append(replace(f, offset=offset))
+            expected.append(f)
             continue
-        if (f.frame != (5, None) or f.displacement or f.target[0] != 2
-                or symbols[f.target[1]] not in externals[1:]):
+        if f.frame != (5, None) or f.displacement:
             raise ValueError(f"Unexpected {name} port fixup")
+        if f.target == (0, 1) and not f.relative and name == "MIDIENG":
+            expected.append(replace(f, frame=(1, 1)))
+            continue
+        if f.target[0] != 2 or symbols[f.target[1]] not in externals[1:]:
+            raise ValueError(f"Unexpected {name} port target")
         target = externals.index(symbols[f.target[1]])
-        expected.append(replace(f, offset=offset, frame=(1, 1), target=(2, target)))
+        expected.append(replace(f, frame=(1, 1), target=(2, target)))
     if omf_contributions.read_fixups(candidate) != expected:
         raise ValueError(f"Unexpected {name} port fixups")
 
-    # TASM emits publics out of address order. Check every export,
-    # then retain the order from the original member.
-    exports = sorted((packed(at), sym) for at, sym in publics if packed(at) is not None)
-    if sorted(names) != exports:
+    # TASM emits publics out of address order. Keep the order of the
+    # original member only after proving the complete set of exports.
+    if sorted(names) != sorted(publics):
         raise ValueError(f"{name} port exports differ")
-    result = bytearray(code)
-    linked = []
-    cursor = 0
-    for start, end, offset in spans:
-        limit = offset + end - start
-        result[start:end] = body[offset:limit]
-        linked.extend(row for row in fields if cursor <= row[0] < start)
-        linked.extend((start + at - offset, *rest) for at, *rest in refs if offset <= at < limit)
-        cursor = end
-    linked.extend(row for row in fields if row[0] >= cursor)
-    if result != code or linked != fields:
+    if body != code or refs != fields:
         raise ValueError(f"{name} port placement differs")
-    return result, linked, publics
+    return body, refs, publics
 
 
 def alignment(name, segment, payload, labels):

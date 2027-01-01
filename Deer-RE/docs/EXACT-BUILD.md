@@ -343,10 +343,12 @@ indexed jump, alignment gap and segment-relative operand. The
 [library verifier](../tools/link_libraries.py) checks the pinned members
 and compares the relocated bytes and LE fixups with the accepted image.
 All profiles exclude these 544 bytes from code. The extended profiles use
-[assembled AWE32 code](../src/audio/README.md#creative-awe32) for 2,264
-bytes of `midieng.c` and all 2,660 CODE bytes of `hardware.c`, including
-internal NOP alignment. The original members supply both DATA sections.
-The other Creative procedures still count as precompiled.
+[TASM](../src/audio/README.md#creative-awe32) for the complete CODE
+sections of `midieng.c` and `hardware.c`. MIDIENG contributes 7,098
+assembly bytes after excluding its 186 bytes of controller tables and
+alignment. HARDWARE contributes 2,660 bytes. Both totals include internal
+NOP alignment. The original members supply both DATA sections. NRPN and
+SBKLOAD still count as precompiled.
 
 A guard can overlap an earlier replacement or a verified inline helper.
 For the affected Deer routines, the [verifier](../tools/verify_control.py)

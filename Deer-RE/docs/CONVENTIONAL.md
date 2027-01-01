@@ -13,8 +13,8 @@ No test host or test executable contributes bytes to the game.
 WMAKE also builds 28 procedures from [GF1NOTE](../src/audio/gf1note.c)
 and three from [GF1PATCH](../src/audio/gf1patch.c). The exact link places
 them around the original note-on and patch loading procedures. TASM builds
-the [MIDIENG routines](../src/audio/midieng.asm) and all the
-[HARDWARE code](../src/audio/hardware.asm). Both Creative members retain
+the full CODE sections of [MIDIENG](../src/audio/midieng.asm) and
+[HARDWARE](../src/audio/hardware.asm). Both Creative members retain
 their library DATA. WLINK resolves the four complete members from the
 library, so these partial objects earn no historical build credit.
 
@@ -703,14 +703,18 @@ Use all three kits with `--write` to refresh the joint WLINK report.
    The three compiled procedures contribute 383 bytes and 18 fixups.
    The complete member must reproduce all 1,555 bytes and 41 fixups.
 
-   For MIDIENG the verifier places the first 1,116 bytes at offset zero
-   and the next 1,148 bytes at 0x17f8. The second range runs from program
-   selection through the end marker. The archive supplies the intervening
-   code and switch tables. The verifier checks 13 exports, 26 direct calls,
-   60 ordered absolute fields and the two SysEx handler addresses in DATA.
-   MetaWare takes the external frame from its target and TASM names FLAT.
-   The verifier checks both encodings, all 7,284 bytes and 227 ordered
-   fields. The archive still supplies the 1,424-byte DATA section.
+   For MIDIENG the verifier checks all 7,284 bytes of CODE, 16 exports,
+   71 direct calls, seven indirect calls and 227 ordered absolute fields.
+   The 157 external references and 47 CODE references take their frame
+   from the target in MetaWare. TASM uses the FLAT group. All 23 DATA
+   references use FLAT in both objects. The archive supplies the original
+   1,424-byte DATA section, including two SysEx callback addresses.
+
+   The controller tables have 12 and 33 case entries. Each table follows
+   an indexed jump and three alignment bytes. The verifier checks the
+   bounds, the relocated base and each target, including the shared
+   default. These tables and their alignment account for 186 bytes in
+   the Creative data total. The remaining 7,098 bytes count as assembly.
 
    For HARDWARE the verifier checks all five exports, 13 internal calls
    and 2,660 bytes of CODE. Its 154 ordered OMF fields include 111 calls

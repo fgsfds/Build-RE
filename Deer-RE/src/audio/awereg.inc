@@ -26,7 +26,7 @@ ax_imm8 macro operation,dest,value,trailing
         ifdifi  <dest>,<ax>
         .err
         endif
-        if      (value) lt 0
+        if      (value) lt -80h
         .err
         endif
         if      (value) gt 7fh

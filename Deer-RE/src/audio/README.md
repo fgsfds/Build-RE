@@ -3,8 +3,8 @@
 The 21 Apogee C modules and three assembler modules supply the Apogee driver,
 sound manager, MIDI interface, software mixer and reverb used in Deer 1.06.
 The exact build also uses nineteen complete Gravis modules, 28 of the
-29 procedures in GF1NOTE, three of the four in GF1PATCH, 2,264
-bytes of MIDIENG and the complete AWE32 hardware code. The remaining
+29 procedures in GF1NOTE, three of the four in GF1PATCH and the
+complete MIDIENG and AWE32 hardware CODE sections. The remaining
 Gravis and Creative code comes from the library. This directory contains
 no sound banks or game assets.
 
@@ -34,16 +34,30 @@ opaque fields.
 
 ## Creative AWE32
 
-[MIDI setup and voice control](midieng.asm) rebuilds two ranges in the
-MetaWare High C 2.5k member `midieng.c` in `AUDIO_WF.LIB`. Initialization
-sets up sixteen 30-byte channel records and calls the program selector
-for each one. The archive supplies DATA and the intervening code.
+[MIDI setup and voice control](midieng.asm) rebuilds the CODE section
+of MetaWare High C 2.5k member `midieng.c` in `AUDIO_WF.LIB`. Its 7,284
+bytes include 7,098 bytes of instructions and internal alignment. Two
+controller tables and their alignment occupy the other 186 bytes. The
+archive supplies DATA. Initialization sets up sixteen 30-byte channel
+records and calls the program selector for each one.
 
 The program selector scans up to 64 bank slots. Channel 9 chooses the
 highest percussion program at or below the request, keeping the later
 entry on a tie. Other channels take the first exact match in the selected
 bank. Both searches can fall back to bank zero. The caller ignores the
 status returned in AX.
+
+For each note the driver scans the preset and instrument zones. It
+tests key and velocity ranges, copies the defaults for each matching
+sample and applies the collected SoundFont parameters. It reserves up
+to four voices before programming their envelopes, pitch, level, pan
+and loop addresses. A note with zero velocity follows the note-off path.
+Sustain marks a released key until the pedal comes up.
+
+Controller numbers 38 and 64 have direct handlers. Two jump tables cover
+0 through 11 and 91 through 123. Their unused entries share a default
+handler. The table addresses precede the case addresses in the original
+fixup order. Assembly-time checks tie each table to its indexed jump.
 
 Polyphonic pressure returns immediately. Channel pressure stores the
 quotient of the input divided by 30 and updates the active voices.
