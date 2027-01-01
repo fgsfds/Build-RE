@@ -432,6 +432,16 @@ release independently.
   holds 504 bytes. A purchase checks the balance before the nine-gun
   limit. The displayed gun names use a four-entry table in CODE.
   The two member adjustments use the source columns and cap at 100.
+- [savegame.c](../src/game/savegame.c) adapts `loadplayer` and
+  `saveplayer` from Enhanced Duke 1.5's GPL-2.0-or-later `MENUES.C`
+  (SHA-256
+  `1dfa05b4c4a19ff7c13eb613f3f8c19e835dff7abbe9cea72d5f81b30cb12b48`).
+  The images agree on all 75 blocks in each direction. The 20,460-word
+  script uses byte offsets. Separate masks mark script words and three
+  actor temporaries. Animated sector pointers use the sector array as
+  their base. A two-digit remote slot has different names on write
+  and read. The writer adds the full player number to the character
+  `0` in the last position, while the reader uses its last digit.
 - [animplay.c](../src/game/animplay.c) adapts the Enhanced Duke 1.5
   `MENUES.C` driver and eight event handlers (GPL-2.0-or-later, SHA-256
   `1dfa05b4c4a19ff7c13eb613f3f8c19e835dff7abbe9cea72d5f81b30cb12b48`).

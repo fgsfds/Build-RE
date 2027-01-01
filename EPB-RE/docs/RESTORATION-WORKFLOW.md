@@ -112,7 +112,7 @@ For actor changes, probe the actor units with the classifier, sprite
 sound wrapper and other users of the shared records.
 
 ```text
-python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu spawn render renderu gamedef tokens parser condefs condefsu conparse execute teammenu menutext menutxtu player playeru overlays overlayu premap premapu prelevel prelevu entry entryu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
+python -B tools/restore.py probe actors actorsu teams teamsu flags flagsu frame camera fof rooms create createu spawn render renderu gamedef tokens parser condefs condefsu conparse execute teammenu savegame menutext menutxtu player playeru overlays overlayu premap premapu prelevel prelevu entry entryu sector sectoru overhead effects hudtiles matchio matchiou slotaret slotaupd slotbret slotbupd transprt combat combatu sprclass picclass tilea tileb sndpos sndstop session quotes clouds --build work/actprobe
 python -B tools/check_actors.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_stand.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_weapons.py --dependencies work/analysis-deps --build work/actprobe
@@ -128,6 +128,7 @@ python -B tools/check_parser.py --dependencies work/analysis-deps --build work/a
 python -B tools/check_condefs.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_execute.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_teammenu.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_savegame.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_menutext.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_player.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_overlays.py --dependencies work/analysis-deps --build work/actprobe
@@ -325,6 +326,18 @@ loader sites. Each image gains 2,251 C bytes. Six bytes remain in the
 Build `klabs` helper. The listing recognizes 28 bytes of string moves
 and sign extensions and excludes 80 alignment bytes, reducing each
 instruction denominator by 52 bytes.
+
+The [savegame check](../tools/check_savegame.py) runs 12 calls per
+release, including single-player and network save/load round trips.
+It checks record sizes and ordering in memory, script and animation
+pointer restoration, cached preview handling, world interpolation,
+clock state and error exits. The
+[boundary test](../tools/tests/test_savegame.py) checks ten incoming
+calls, 188 calls from the saved-game routines and 341 ordered loader
+sites. Each release gains 6,160 C bytes and keeps two 61-byte Build
+`clearbufbyte` expansions in assembly. The listing recognizes 48
+bytes of string stores and sign extensions and excludes 37 bytes
+of alignment. The instruction denominator increases by 11 bytes.
 
 The [menu check](../tools/check_menutext.py) runs 108 synthetic calls
 per release. It checks both fonts, shared punctuation widths, reversed

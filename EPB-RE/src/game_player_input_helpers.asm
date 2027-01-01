@@ -1,5 +1,6 @@
 ; Team menus, save preview, player input and display helpers.
-; PART 1 ends at loadpheader. PART 2 starts with the alignment before loadplayer.
+; Parts 1, 3 and 5 cover the menus, saved games and tag_number.
+; Parts 2 and 4 are the intervening alignment.
 bits 32
 org START_ADDRESS
 
@@ -819,9 +820,11 @@ loc_07f8:
     ret 4
 %endif
 %if PART = 0 || PART = 2
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment, lea edx, [edx]
+    db 0x8d, 0x40, 0x00    ; alignment, lea eax, [eax]
+%endif
+%if PART = 0 || PART = 3
     push ebx
     push ecx
     push edx
@@ -1487,32 +1490,33 @@ loc_126c:
     jae short loc_1296
     test cl, 1
     je short loc_128f
-    db 0xaa    ; stosb byte es:[edi], al
+    stosb
 loc_128f:
     shr ecx, 1
-    db 0xf3, 0x66, 0xab    ; rep stosw word es:[edi], ax
+    rep    ; Watcom places REP before the operand-size prefix.
+    stosw
     jmp short loc_12c1
 loc_1296:
     test edi, 1
     je short loc_12a0
-    db 0xaa    ; stosb byte es:[edi], al
+    stosb
     dec ecx
 loc_12a0:
     test edi, 2
     je short loc_12ad
-    db 0x66, 0xab    ; stosw word es:[edi], ax
+    stosw
     sub ecx, 2
 loc_12ad:
     mov ebx, ecx
     shr ecx, 2
-    db 0xf3, 0xab    ; rep stosd dword es:[edi], eax
+    rep stosd
     test bl, 2
     je short loc_12bb
-    db 0x66, 0xab    ; stosw word es:[edi], ax
+    stosw
 loc_12bb:
     test bl, 1
     je short loc_12c1
-    db 0xaa    ; stosb byte es:[edi], al
+    stosb
 loc_12c1:
     call 0x58740
     call 0x4daf0
@@ -1565,7 +1569,7 @@ loc_1338:
 loc_137c:
     lea eax, [edx*4]
     sub eax, edx
-    db 0x0f, 0xbf, 0x04, 0x45, 0x00, 0xfb, 0x0f, 0x00    ; movsx eax, word [eax*2 + 0xffb00]
+    movsx eax, word [nosplit eax*2 + 0xffb00]
     shl eax, 5
     mov bx, word [eax + 0x27e4d2]
     test bx, bx
@@ -1586,7 +1590,7 @@ loc_13b4:
 loc_13c2:
     lea eax, [edx*4]
     sub eax, edx
-    db 0x0f, 0xbf, 0x1c, 0x45, 0x00, 0xfb, 0x0f, 0x00    ; movsx ebx, word [eax*2 + 0xffb00]
+    movsx ebx, word [nosplit eax*2 + 0xffb00]
     shl ebx, 5
     mov ax, word [ebx + 0x27e4c4]
     cmp ax, 0x509
@@ -1603,7 +1607,7 @@ loc_13ed:
 loc_13fc:
     lea eax, [edx*4]
     sub eax, edx
-    db 0x0f, 0xbf, 0x04, 0x45, 0x00, 0xfb, 0x0f, 0x00    ; movsx eax, word [eax*2 + 0xffb00]
+    movsx eax, word [nosplit eax*2 + 0xffb00]
     shl eax, 5
     mov word [eax + 0x27e4c4], si
 loc_1417:
@@ -1623,33 +1627,33 @@ loc_1438:
     movsx edx, bx
     imul edx, edx, 0x2c
     mov ax, word [edx + 0x2522da]
-    db 0x66, 0x3d, 0x11, 0x00    ; cmp ax, 0x11
+    cmp ax, strict word 0x11
     jb short loc_149a
     jbe near loc_150b
-    db 0x66, 0x3d, 0x1e, 0x00    ; cmp ax, 0x1e
+    cmp ax, strict word 0x1e
     jb short loc_147b
     jbe near loc_1563
-    db 0x66, 0x3d, 0x1f, 0x00    ; cmp ax, 0x1f
+    cmp ax, strict word 0x1f
     jbe short loc_14d7
-    db 0x66, 0x3d, 0x20, 0x00    ; cmp ax, 0x20
+    cmp ax, strict word 0x20
     je near loc_152f
     jmp near loc_156b
 loc_147b:
-    db 0x66, 0x3d, 0x19, 0x00    ; cmp ax, 0x19
+    cmp ax, strict word 0x19
     jb near loc_156b
     jbe near loc_150b
-    db 0x66, 0x3d, 0x1a, 0x00    ; cmp ax, 0x1a
+    cmp ax, strict word 0x1a
     je near loc_1563
     jmp near loc_156b
 loc_149a:
-    db 0x66, 0x3d, 0x05, 0x00    ; cmp ax, 5
+    cmp ax, strict word 5
     jb short loc_14c9
-    db 0x66, 0x3d, 0x06, 0x00    ; cmp ax, 6
+    cmp ax, strict word 6
     jbe near loc_1563
-    db 0x66, 0x3d, 0x0b, 0x00    ; cmp ax, 0xb
+    cmp ax, strict word 0xb
     jb near loc_156b
     jbe near loc_1563
-    db 0x66, 0x3d, 0x0e, 0x00    ; cmp ax, 0xe
+    cmp ax, strict word 0xe
     jb near loc_156b
     jmp near loc_1563
 loc_14c9:
@@ -1665,7 +1669,7 @@ loc_14d7:
     add eax, 8
     call 0x27780
     movsx eax, bx
-    db 0x66, 0x8b, 0x1c, 0x45, 0xb4, 0x0e, 0x24, 0x00    ; mov bx, word [eax*2 + 0x240eb4]
+    mov bx, word [nosplit eax*2 + 0x240eb4]
     jmp near loc_1438
 loc_150b:
     movsx ecx, word [edx + 0x2522cc]
@@ -1684,14 +1688,14 @@ loc_152f:
     add eax, 4
     call 0x27780
     movsx eax, bx
-    db 0x66, 0x8b, 0x1c, 0x45, 0xb4, 0x0e, 0x24, 0x00    ; mov bx, word [eax*2 + 0x240eb4]
+    mov bx, word [nosplit eax*2 + 0x240eb4]
     jmp near loc_1438
 loc_1563:
     movsx eax, bx
     call 0x28ff0
 loc_156b:
     movsx eax, bx
-    db 0x66, 0x8b, 0x1c, 0x45, 0xb4, 0x0e, 0x24, 0x00    ; mov bx, word [eax*2 + 0x240eb4]
+    mov bx, word [nosplit eax*2 + 0x240eb4]
     jmp near loc_1438
 loc_157b:
     mov edx, dword [0x8dd4]
@@ -1727,32 +1731,33 @@ loc_15b7:
     jae short loc_15ec
     test cl, 1
     je short loc_15e5
-    db 0xaa    ; stosb byte es:[edi], al
+    stosb
 loc_15e5:
     shr ecx, 1
-    db 0xf3, 0x66, 0xab    ; rep stosw word es:[edi], ax
+    rep    ; Watcom places REP before the operand-size prefix.
+    stosw
     jmp short loc_1617
 loc_15ec:
     test edi, 1
     je short loc_15f6
-    db 0xaa    ; stosb byte es:[edi], al
+    stosb
     dec ecx
 loc_15f6:
     test edi, 2
     je short loc_1603
-    db 0x66, 0xab    ; stosw word es:[edi], ax
+    stosw
     sub ecx, 2
 loc_1603:
     mov ebx, ecx
     shr ecx, 2
-    db 0xf3, 0xab    ; rep stosd dword es:[edi], eax
+    rep stosd
     test bl, 2
     je short loc_1611
-    db 0x66, 0xab    ; stosw word es:[edi], ax
+    stosw
 loc_1611:
     test bl, 1
     je short loc_1617
-    db 0xaa    ; stosb byte es:[edi], al
+    stosb
 loc_1617:
     mov cl, 1
     call 0x50020
@@ -1771,8 +1776,8 @@ loc_163a:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment, lea edx, [edx]
     push ebx
     push ecx
     push edx
@@ -2448,9 +2453,13 @@ loc_2096:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    nop
+%endif
+%if PART = 0 || PART = 4
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment, lea edx, [edx]
+    db 0x90    ; alignment
+%endif
+%if PART = 0 || PART = 5
 loc_20b0:
     push esi
     push edi
@@ -3298,9 +3307,11 @@ loc_07f8:
     ret 4
 %endif
 %if PART = 0 || PART = 2
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    db 0x8d, 0x40, 0x00    ; lea eax, [eax]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment, lea edx, [edx]
+    db 0x8d, 0x40, 0x00    ; alignment, lea eax, [eax]
+%endif
+%if PART = 0 || PART = 3
     push ebx
     push ecx
     push edx
@@ -3966,32 +3977,33 @@ loc_126c:
     jae short loc_1296
     test cl, 1
     je short loc_128f
-    db 0xaa    ; stosb byte es:[edi], al
+    stosb
 loc_128f:
     shr ecx, 1
-    db 0xf3, 0x66, 0xab    ; rep stosw word es:[edi], ax
+    rep    ; Watcom places REP before the operand-size prefix.
+    stosw
     jmp short loc_12c1
 loc_1296:
     test edi, 1
     je short loc_12a0
-    db 0xaa    ; stosb byte es:[edi], al
+    stosb
     dec ecx
 loc_12a0:
     test edi, 2
     je short loc_12ad
-    db 0x66, 0xab    ; stosw word es:[edi], ax
+    stosw
     sub ecx, 2
 loc_12ad:
     mov ebx, ecx
     shr ecx, 2
-    db 0xf3, 0xab    ; rep stosd dword es:[edi], eax
+    rep stosd
     test bl, 2
     je short loc_12bb
-    db 0x66, 0xab    ; stosw word es:[edi], ax
+    stosw
 loc_12bb:
     test bl, 1
     je short loc_12c1
-    db 0xaa    ; stosb byte es:[edi], al
+    stosb
 loc_12c1:
     call 0x5b280
     call 0x50790
@@ -4044,7 +4056,7 @@ loc_1338:
 loc_137c:
     lea eax, [edx*4]
     sub eax, edx
-    db 0x0f, 0xbf, 0x04, 0x45, 0x00, 0x31, 0x0c, 0x00    ; movsx eax, word [eax*2 + 0xc3100]
+    movsx eax, word [nosplit eax*2 + 0xc3100]
     shl eax, 5
     mov bx, word [eax + 0x1ecdc2]
     test bx, bx
@@ -4065,7 +4077,7 @@ loc_13b4:
 loc_13c2:
     lea eax, [edx*4]
     sub eax, edx
-    db 0x0f, 0xbf, 0x1c, 0x45, 0x00, 0x31, 0x0c, 0x00    ; movsx ebx, word [eax*2 + 0xc3100]
+    movsx ebx, word [nosplit eax*2 + 0xc3100]
     shl ebx, 5
     mov ax, word [ebx + 0x1ecdb4]
     cmp ax, 0x509
@@ -4082,7 +4094,7 @@ loc_13ed:
 loc_13fc:
     lea eax, [edx*4]
     sub eax, edx
-    db 0x0f, 0xbf, 0x04, 0x45, 0x00, 0x31, 0x0c, 0x00    ; movsx eax, word [eax*2 + 0xc3100]
+    movsx eax, word [nosplit eax*2 + 0xc3100]
     shl eax, 5
     mov word [eax + 0x1ecdb4], si
 loc_1417:
@@ -4102,33 +4114,33 @@ loc_1438:
     movsx edx, bx
     imul edx, edx, 0x2c
     mov ax, word [edx + 0x1c0bca]
-    db 0x66, 0x3d, 0x11, 0x00    ; cmp ax, 0x11
+    cmp ax, strict word 0x11
     jb short loc_149a
     jbe near loc_150b
-    db 0x66, 0x3d, 0x1e, 0x00    ; cmp ax, 0x1e
+    cmp ax, strict word 0x1e
     jb short loc_147b
     jbe near loc_1563
-    db 0x66, 0x3d, 0x1f, 0x00    ; cmp ax, 0x1f
+    cmp ax, strict word 0x1f
     jbe short loc_14d7
-    db 0x66, 0x3d, 0x20, 0x00    ; cmp ax, 0x20
+    cmp ax, strict word 0x20
     je near loc_152f
     jmp near loc_156b
 loc_147b:
-    db 0x66, 0x3d, 0x19, 0x00    ; cmp ax, 0x19
+    cmp ax, strict word 0x19
     jb near loc_156b
     jbe near loc_150b
-    db 0x66, 0x3d, 0x1a, 0x00    ; cmp ax, 0x1a
+    cmp ax, strict word 0x1a
     je near loc_1563
     jmp near loc_156b
 loc_149a:
-    db 0x66, 0x3d, 0x05, 0x00    ; cmp ax, 5
+    cmp ax, strict word 5
     jb short loc_14c9
-    db 0x66, 0x3d, 0x06, 0x00    ; cmp ax, 6
+    cmp ax, strict word 6
     jbe near loc_1563
-    db 0x66, 0x3d, 0x0b, 0x00    ; cmp ax, 0xb
+    cmp ax, strict word 0xb
     jb near loc_156b
     jbe near loc_1563
-    db 0x66, 0x3d, 0x0e, 0x00    ; cmp ax, 0xe
+    cmp ax, strict word 0xe
     jb near loc_156b
     jmp near loc_1563
 loc_14c9:
@@ -4144,7 +4156,7 @@ loc_14d7:
     add eax, 8
     call 0x273d0
     movsx eax, bx
-    db 0x66, 0x8b, 0x1c, 0x45, 0xa4, 0xf7, 0x1a, 0x00    ; mov bx, word [eax*2 + 0x1af7a4]
+    mov bx, word [nosplit eax*2 + 0x1af7a4]
     jmp near loc_1438
 loc_150b:
     movsx ecx, word [edx + 0x1c0bbc]
@@ -4163,14 +4175,14 @@ loc_152f:
     add eax, 4
     call 0x273d0
     movsx eax, bx
-    db 0x66, 0x8b, 0x1c, 0x45, 0xa4, 0xf7, 0x1a, 0x00    ; mov bx, word [eax*2 + 0x1af7a4]
+    mov bx, word [nosplit eax*2 + 0x1af7a4]
     jmp near loc_1438
 loc_1563:
     movsx eax, bx
     call 0x28c20
 loc_156b:
     movsx eax, bx
-    db 0x66, 0x8b, 0x1c, 0x45, 0xa4, 0xf7, 0x1a, 0x00    ; mov bx, word [eax*2 + 0x1af7a4]
+    mov bx, word [nosplit eax*2 + 0x1af7a4]
     jmp near loc_1438
 loc_157b:
     mov edx, dword [0x8d78]
@@ -4206,32 +4218,33 @@ loc_15b7:
     jae short loc_15ec
     test cl, 1
     je short loc_15e5
-    db 0xaa    ; stosb byte es:[edi], al
+    stosb
 loc_15e5:
     shr ecx, 1
-    db 0xf3, 0x66, 0xab    ; rep stosw word es:[edi], ax
+    rep    ; Watcom places REP before the operand-size prefix.
+    stosw
     jmp short loc_1617
 loc_15ec:
     test edi, 1
     je short loc_15f6
-    db 0xaa    ; stosb byte es:[edi], al
+    stosb
     dec ecx
 loc_15f6:
     test edi, 2
     je short loc_1603
-    db 0x66, 0xab    ; stosw word es:[edi], ax
+    stosw
     sub ecx, 2
 loc_1603:
     mov ebx, ecx
     shr ecx, 2
-    db 0xf3, 0xab    ; rep stosd dword es:[edi], eax
+    rep stosd
     test bl, 2
     je short loc_1611
-    db 0x66, 0xab    ; stosw word es:[edi], ax
+    stosw
 loc_1611:
     test bl, 1
     je short loc_1617
-    db 0xaa    ; stosb byte es:[edi], al
+    stosb
 loc_1617:
     mov cl, 1
     call 0x52c80
@@ -4250,8 +4263,8 @@ loc_163a:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x52, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x52, 0x00    ; alignment, lea edx, [edx]
     push ebx
     push ecx
     push edx
@@ -4927,9 +4940,13 @@ loc_2096:
     pop ecx
     pop ebx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    nop
+%endif
+%if PART = 0 || PART = 4
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment, lea edx, [edx]
+    db 0x90    ; alignment
+%endif
+%if PART = 0 || PART = 5
 loc_20b0:
     push esi
     push edi
