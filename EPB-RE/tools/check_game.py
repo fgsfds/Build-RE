@@ -55,7 +55,7 @@ def link(cpu, rows, target, sections, objects, build, manifest):
 
 
 def scripted_game(target, objects, sections, rows, build, stubs, *, manifest=None, cdecl=(),
-                  read_port=None):
+                  read_port=None, flat_segments=False):
     """Run real Watcom calls with checked external calls and synthetic game state."""
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE
     from unicorn.x86_const import (UC_X86_REG_EAX, UC_X86_REG_EDX, UC_X86_REG_EBX,
@@ -64,6 +64,17 @@ def scripted_game(target, objects, sections, rows, build, stubs, *, manifest=Non
 
     cpu = Uc(UC_ARCH_X86, UC_MODE_32)
     cpu.mem_map(0x10000, 0x600000)
+    if flat_segments:
+        # An explicit 32-bit stack is needed when /zu changes ES to SS
+        # for a structure copy. Give SS a separate selector and check
+        # that the caller sees ES restored to its original DS selector.
+        from unicorn import x86_const as x86
+        arena, flat = 0x600000, 0x00cf92000000ffff
+        cpu.mem_write(arena, struct.pack('<4Q', 0, 0x00cf9a000000ffff, flat, flat))
+        cpu.reg_write(x86.UC_X86_REG_GDTR, (0, arena, 31, 0))
+        cpu.reg_write(x86.UC_X86_REG_DS, 0x10)
+        cpu.reg_write(x86.UC_X86_REG_ES, 0x10)
+        cpu.reg_write(x86.UC_X86_REG_SS, 0x18)
     if read_port is not None:
         from unicorn import UC_HOOK_INSN
         from unicorn.x86_const import UC_X86_INS_IN
@@ -131,6 +142,9 @@ def scripted_game(target, objects, sections, rows, build, stubs, *, manifest=Non
                 get(top, 'I') == (0x13572468,) and tuple(map(reg, saved)) == markers,
                 'Bad return from ' + name)
         require(not expected, f'Missing calls in {name}: {expected}')
+        if flat_segments:
+            require(reg(x86.UC_X86_REG_DS) == reg(x86.UC_X86_REG_ES) == 0x10
+                    and reg(x86.UC_X86_REG_SS) == 0x18, 'Bad segments after ' + name)
         calls.append(name)
         return reg(UC_X86_REG_EAX) & (0xffffffff if full else 0xffff)
 

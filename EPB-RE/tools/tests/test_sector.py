@@ -450,10 +450,14 @@ class SectorTests(unittest.TestCase):
                 # Reassemble the seven original controls at their own origins,
                 # including the padding right outside this Watcom object.
                 left, = [r for r in layout[target] if r['address'] + r['size'] == base]
-                right, = [r for r in layout[target] if r['address'] == base + len(code)]
+                at = base + len(code)
+                right = sorted((r for r in layout[target] if at <= r['address'] < at + 601),
+                               key=lambda r: r['address'])
+                self.assertEqual([r['size'] for r in right], [41, 559, 1])
+                suffix = b''.join(assemble(r) for r in right)
                 self.assertEqual(assemble(left), bytes(13 if update else 2))
                 self.assertEqual(code[3661:3664], bytes.fromhex('8d4000'))
-                self.assertEqual(len(assemble(right)), 601)
+                self.assertEqual(len(suffix), 601)
                 for name, params, data in [
                         (left['source'], {'PART': 6, 'START_ADDRESS': hex(left['address'])},
                          assemble(left) + code[:916]),
@@ -466,8 +470,8 @@ class SectorTests(unittest.TestCase):
                          code[3756:previous[0] + 2]),
                         ('game_final_dispatch_tables', {'TABLE': 5 if update else 4},
                          code[previous[0] + 2:table]),
-                        (right['source'], {'PART': 1, 'START_ADDRESS': hex(base + table)},
-                         code[table:] + assemble(right))]:
+                        (right[0]['source'], {'PART': 1, 'START_ADDRESS': hex(base + table)},
+                         code[table:] + suffix)]:
                     params['GAME_UPDATE'] = int(update)
                     self.assertEqual(build_epb.assemble(nasm, scratch, name, params), data)
 

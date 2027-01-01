@@ -146,6 +146,7 @@ python -B tools/check_bonus.py --dependencies work/analysis-deps --build work/ac
 python -B tools/check_input.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_startup.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_setup.py --dependencies work/analysis-deps --build work/actprobe
+python -B tools/check_gameinfo.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_sector.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_operate.py --dependencies work/analysis-deps --build work/actprobe
 python -B tools/check_hits.py --dependencies work/analysis-deps --build work/actprobe
@@ -538,6 +539,20 @@ objects and 446 ordered loader records. Each release has 6,122 C bytes,
 16 inline assembly bytes and 116 table and alignment bytes in these
 objects. Separating the macro key and alignment and decoding the string
 copies reduces each measured instruction total by 136 bytes.
+
+The [audio and game information check](../tools/check_gameinfo.py)
+uses `sndstart`, `gameinfo` and `sndpan`. Its 487 calls per release
+cover the 450 sample and ten RTS callback values, card setup, network
+limits, shutdown, the three player packets, diagnostics and simulated
+DOS media services. The test gives SS a distinct 32-bit selector to
+verify that the by-value card copy restores ES. The
+[boundary test](../tools/tests/test_gameinfo.py) pins the callback
+address and both original controls. It checks four incoming calls, 48
+transfers from the restored routines and 77 ordered loader sites. Each
+release has 1,432 C bytes and 41 internal alignment bytes in these
+two new objects. Separating the data before audio startup, identifying
+alignment and spelling out the string moves lowers the instruction
+total by 59 bytes per release.
 
 The [bonus check](../tools/check_bonus.py) uses 16 synthetic calls
 per release to cover the four endings, multiplayer scoring and the

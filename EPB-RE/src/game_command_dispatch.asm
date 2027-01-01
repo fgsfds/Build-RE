@@ -1,6 +1,7 @@
 ; COMMAND_PART 0 preserves the full fragment. Part 1 follows the command
 ; table in game_input_dispatch. Parts 2, 3 and 4 select padding, startup
-; and the remaining name, debug and media handlers.
+; and the remaining name, debug and media handlers. Parts 5, 6 and 7
+; split part 4 into leading alignment, handlers and trailing alignment.
 %ifndef COMMAND_PART
 %define COMMAND_PART 0
 %endif
@@ -839,8 +840,10 @@ loc_0b22:
     pop ebx
     ret
 %endif
-%if COMMAND_PART = 0 || COMMAND_PART = 4
+%if COMMAND_PART = 0 || COMMAND_PART = 4 || COMMAND_PART = 5
     db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+%endif
+%if COMMAND_PART = 0 || COMMAND_PART = 4 || COMMAND_PART = 6
 loc_0b2c:
     push ebx
     push ecx
@@ -1142,5 +1145,7 @@ loc_0eb6:
     add esp, 0x100
     pop edx
     ret
+%endif
+%if COMMAND_PART = 0 || COMMAND_PART = 4 || COMMAND_PART = 7
     db 0x8b, 0xc0    ; alignment, mov eax, eax
 %endif

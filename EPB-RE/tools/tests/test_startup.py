@@ -59,8 +59,11 @@ class StartupTests(unittest.TestCase):
         # outside this object. The key object carries the first 0x6f7 bytes.
         prefix, = [p for p in layout if p['address'] == address - 4528]
         pad, = [p for p in layout if p['address'] == address - 5]
-        tail, = [p for p in layout if p['address'] == address + len(image)]
-        command = body['bindings'] | tail['bindings']
+        at = address + len(image)
+        tail = sorted((p for p in layout if at <= p['address'] < at + 922),
+                      key=lambda p: p['address'])
+        self.assertEqual([p['size'] for p in tail], [6, 914, 2])
+        command = body['bindings'] | tail[1]['bindings']
         for key, value in prefix['bindings'].items():
             if key.startswith('OPTION_ADDRESS_'):
                 command[key.replace('OPTION_ADDRESS_', 'LINK_ADDRESS_')] = value
@@ -69,7 +72,7 @@ class StartupTests(unittest.TestCase):
         command.update(START_ADDRESS=hex(address - 0x6fc), COMMAND_PART=0)
         legacy = build_epb.assemble(self.nasm, self.tmp, 'game_command_dispatch', command)
         joined = (self.read(target, prefix)[2740:] + self.read(target, pad) + image
-                  + self.read(target, tail))
+                  + b''.join(self.read(target, p) for p in tail))
         self.assertEqual(joined, legacy)
         self.assertEqual((len(legacy), sha256(legacy).hexdigest()), (3776, hashes[2]))
         self.assertEqual([r for r in sites if r[3] == 1],

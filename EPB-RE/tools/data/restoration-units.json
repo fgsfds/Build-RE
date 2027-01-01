@@ -17020,6 +17020,744 @@
     }
   },
   {
+    "name": "sndstart",
+    "source": "game/sndstart",
+    "flags": "/4r /s /ot /or /bt=dos /zu",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_final_session_handlers",
+        "address": 368544,
+        "section": 1,
+        "bindings": {
+          "uninittimer_": [
+            1,
+            528
+          ],
+          "uninitengine_": [
+            1,
+            345255
+          ],
+          "CONTROL_Shutdown_": [
+            1,
+            593984
+          ],
+          "CONFIG_WriteSetup_": [
+            1,
+            313536
+          ],
+          "KB_Shutdown_": [
+            1,
+            585800
+          ],
+          "uninitgroupfile_": [
+            1,
+            436192
+          ],
+          "unlink_": [
+            1,
+            600396
+          ],
+          "puts_": [
+            1,
+            600643
+          ],
+          "exit_program_": [
+            1,
+            600430
+          ],
+          "FX_SetupSoundBlaster_": [
+            1,
+            541776
+          ],
+          "FX_Init_": [
+            1,
+            541984
+          ],
+          "FX_SetVolume_": [
+            1,
+            542488
+          ],
+          "FX_GetReverseStereo_": [
+            1,
+            542684
+          ],
+          "FX_SetReverseStereo_": [
+            1,
+            542676
+          ],
+          "audio_abort_": [
+            1,
+            303008
+          ],
+          "FX_SetCallBack_": [
+            1,
+            542384
+          ],
+          "FX_Shutdown_": [
+            1,
+            542232
+          ],
+          "trigger_handler_": [
+            1,
+            24624
+          ],
+          "MUSIC_Init_": [
+            1,
+            507384
+          ],
+          "MUSIC_SetVolume_": [
+            1,
+            507759
+          ],
+          "_temporary_file": [
+            3,
+            12872
+          ],
+          "_FXDevice": [
+            3,
+            1209816
+          ],
+          "_fx_blaster": [
+            3,
+            1209772
+          ],
+          "_mute_network_music": [
+            3,
+            32340
+          ],
+          "_numplayers": [
+            3,
+            2494996
+          ],
+          "_NumVoices": [
+            3,
+            1209808
+          ],
+          "_mix_rate": [
+            3,
+            1209736
+          ],
+          "_num_bits": [
+            3,
+            1209760
+          ],
+          "_num_channels": [
+            3,
+            1209756
+          ],
+          "_fx_volume": [
+            3,
+            1209800
+          ],
+          "_reverse_stereo": [
+            3,
+            1209764
+          ],
+          "_audio_error": [
+            3,
+            12884
+          ],
+          "dos_release_sound_": [
+            1,
+            307456
+          ],
+          "_stop_error": [
+            3,
+            12912
+          ],
+          "_music_device": [
+            3,
+            1209812
+          ],
+          "_midi_port": [
+            3,
+            1209748
+          ],
+          "_music_volume": [
+            3,
+            1209804
+          ],
+          "_music_error": [
+            3,
+            12916
+          ],
+          "SoundStartup_": [
+            1,
+            303088
+          ],
+          "SoundShutdown_": [
+            1,
+            303360
+          ],
+          "MusicStartup_": [
+            1,
+            303408
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            67
+          ],
+          [
+            80,
+            272
+          ],
+          [
+            352,
+            38
+          ],
+          [
+            400,
+            159
+          ]
+        ]
+      },
+      "update": {
+        "source": "game_final_session_handlers",
+        "address": 357472,
+        "section": 1,
+        "bindings": {
+          "uninittimer_": [
+            1,
+            528
+          ],
+          "uninitengine_": [
+            1,
+            334183
+          ],
+          "CONTROL_Shutdown_": [
+            1,
+            582912
+          ],
+          "CONFIG_WriteSetup_": [
+            1,
+            302464
+          ],
+          "KB_Shutdown_": [
+            1,
+            574728
+          ],
+          "uninitgroupfile_": [
+            1,
+            425120
+          ],
+          "unlink_": [
+            1,
+            589324
+          ],
+          "puts_": [
+            1,
+            589735
+          ],
+          "exit_program_": [
+            1,
+            589358
+          ],
+          "FX_SetupSoundBlaster_": [
+            1,
+            530704
+          ],
+          "FX_Init_": [
+            1,
+            530912
+          ],
+          "FX_SetVolume_": [
+            1,
+            531416
+          ],
+          "FX_GetReverseStereo_": [
+            1,
+            531612
+          ],
+          "FX_SetReverseStereo_": [
+            1,
+            531604
+          ],
+          "audio_abort_": [
+            1,
+            291936
+          ],
+          "FX_SetCallBack_": [
+            1,
+            531312
+          ],
+          "FX_Shutdown_": [
+            1,
+            531160
+          ],
+          "trigger_handler_": [
+            1,
+            24560
+          ],
+          "MUSIC_Init_": [
+            1,
+            496312
+          ],
+          "MUSIC_SetVolume_": [
+            1,
+            496687
+          ],
+          "_temporary_file": [
+            3,
+            12908
+          ],
+          "_FXDevice": [
+            3,
+            1805544
+          ],
+          "_fx_blaster": [
+            3,
+            1805500
+          ],
+          "_mute_network_music": [
+            3,
+            32380
+          ],
+          "_numplayers": [
+            3,
+            3090724
+          ],
+          "_NumVoices": [
+            3,
+            1805536
+          ],
+          "_mix_rate": [
+            3,
+            1805464
+          ],
+          "_num_bits": [
+            3,
+            1805488
+          ],
+          "_num_channels": [
+            3,
+            1805484
+          ],
+          "_fx_volume": [
+            3,
+            1805528
+          ],
+          "_reverse_stereo": [
+            3,
+            1805492
+          ],
+          "_audio_error": [
+            3,
+            12920
+          ],
+          "dos_release_sound_": [
+            1,
+            296384
+          ],
+          "_stop_error": [
+            3,
+            12948
+          ],
+          "_music_device": [
+            3,
+            1805540
+          ],
+          "_midi_port": [
+            3,
+            1805476
+          ],
+          "_music_volume": [
+            3,
+            1805532
+          ],
+          "_music_error": [
+            3,
+            12952
+          ],
+          "SoundStartup_": [
+            1,
+            292016
+          ],
+          "SoundShutdown_": [
+            1,
+            292288
+          ],
+          "MusicStartup_": [
+            1,
+            292336
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            67
+          ],
+          [
+            80,
+            272
+          ],
+          [
+            352,
+            38
+          ],
+          [
+            400,
+            159
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "name": "gameinfo",
+    "source": "game/gameinfo",
+    "flags": "/4r /s /ot /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "source": "game_command_dispatch",
+        "address": 137696,
+        "section": 1,
+        "bindings": {
+          "toupper_": [
+            1,
+            599757
+          ],
+          "sendpacket_": [
+            1,
+            440302
+          ],
+          "waitforeverybody_": [
+            1,
+            272640
+          ],
+          "getpackets_": [
+            1,
+            2048
+          ],
+          "trigger_handler_": [
+            1,
+            24624
+          ],
+          "fopen_": [
+            1,
+            601457
+          ],
+          "fprintf_": [
+            1,
+            601637
+          ],
+          "fclose_": [
+            1,
+            600073
+          ],
+          "int386_": [
+            1,
+            601670
+          ],
+          "int386x_": [
+            1,
+            601699
+          ],
+          "open_": [
+            1,
+            601724
+          ],
+          "filelength_": [
+            1,
+            602350
+          ],
+          "close_": [
+            1,
+            602411
+          ],
+          "fscanf_": [
+            1,
+            602574
+          ],
+          "strcat_": [
+            1,
+            600476
+          ],
+          "testcd_": [
+            1,
+            72688
+          ],
+          "_local_name": [
+            3,
+            846080
+          ],
+          "_myconnectindex": [
+            3,
+            2494998
+          ],
+          "_player_names": [
+            3,
+            953732
+          ],
+          "_buf": [
+            3,
+            729968
+          ],
+          "_numplayers": [
+            3,
+            2494996
+          ],
+          "_connecthead": [
+            3,
+            2494992
+          ],
+          "_connectpoint2": [
+            3,
+            2494728
+          ],
+          "_wchoice": [
+            3,
+            955223
+          ],
+          "_ps": [
+            3,
+            741120
+          ],
+          "_media_missing": [
+            3,
+            141124
+          ],
+          "_media_message": [
+            3,
+            2772
+          ],
+          "_debug_mode": [
+            3,
+            2828
+          ],
+          "_debug_file": [
+            3,
+            2832
+          ],
+          "_debug_format": [
+            3,
+            2844
+          ],
+          "_media_read": [
+            3,
+            2876
+          ],
+          "_media_ini": [
+            3,
+            2880
+          ],
+          "_media_drive": [
+            3,
+            2892
+          ],
+          "_media_name": [
+            3,
+            2896
+          ],
+          "getnames_": [
+            1,
+            72160
+          ],
+          "writestring_": [
+            1,
+            72608
+          ],
+          "copyprotect_": [
+            1,
+            72976
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            447
+          ],
+          [
+            448,
+            73
+          ],
+          [
+            528,
+            278
+          ],
+          [
+            816,
+            98
+          ]
+        ]
+      },
+      "update": {
+        "source": "game_command_dispatch",
+        "address": 138576,
+        "section": 1,
+        "bindings": {
+          "toupper_": [
+            1,
+            588685
+          ],
+          "sendpacket_": [
+            1,
+            429230
+          ],
+          "waitforeverybody_": [
+            1,
+            261296
+          ],
+          "getpackets_": [
+            1,
+            2048
+          ],
+          "trigger_handler_": [
+            1,
+            24560
+          ],
+          "fopen_": [
+            1,
+            590371
+          ],
+          "fprintf_": [
+            1,
+            590551
+          ],
+          "fclose_": [
+            1,
+            589001
+          ],
+          "int386_": [
+            1,
+            590584
+          ],
+          "int386x_": [
+            1,
+            590613
+          ],
+          "open_": [
+            1,
+            590638
+          ],
+          "filelength_": [
+            1,
+            591264
+          ],
+          "close_": [
+            1,
+            591325
+          ],
+          "fscanf_": [
+            1,
+            591488
+          ],
+          "strcat_": [
+            1,
+            589404
+          ],
+          "testcd_": [
+            1,
+            73568
+          ],
+          "_local_name": [
+            3,
+            1094400
+          ],
+          "_myconnectindex": [
+            3,
+            3090726
+          ],
+          "_player_names": [
+            3,
+            1202052
+          ],
+          "_buf": [
+            3,
+            988624
+          ],
+          "_numplayers": [
+            3,
+            3090724
+          ],
+          "_connecthead": [
+            3,
+            3090720
+          ],
+          "_connectpoint2": [
+            3,
+            3090456
+          ],
+          "_wchoice": [
+            3,
+            1203543
+          ],
+          "_ps": [
+            3,
+            988960
+          ],
+          "_media_missing": [
+            3,
+            190915
+          ],
+          "_media_message": [
+            3,
+            2772
+          ],
+          "_debug_mode": [
+            3,
+            2828
+          ],
+          "_debug_file": [
+            3,
+            2832
+          ],
+          "_debug_format": [
+            3,
+            2844
+          ],
+          "_media_read": [
+            3,
+            2876
+          ],
+          "_media_ini": [
+            3,
+            2880
+          ],
+          "_media_drive": [
+            3,
+            2892
+          ],
+          "_media_name": [
+            3,
+            2896
+          ],
+          "getnames_": [
+            1,
+            73040
+          ],
+          "writestring_": [
+            1,
+            73488
+          ],
+          "copyprotect_": [
+            1,
+            73856
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            447
+          ],
+          [
+            448,
+            73
+          ],
+          [
+            528,
+            278
+          ],
+          [
+            816,
+            98
+          ]
+        ]
+      }
+    }
+  },
+  {
     "name": "rts",
     "source": "game/rts",
     "flags": "/4r /s /ot /or /bt=dos",

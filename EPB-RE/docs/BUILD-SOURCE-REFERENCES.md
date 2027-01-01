@@ -602,6 +602,20 @@ release independently.
   `f314037a6069fbb38fed91d0510fabe40b872bf6910fa88c0acb3719b84a1de8`)
   accounts for three retained assembly bytes. The control spells out
   REP before the word-size prefix to preserve Watcom's order.
+- [gameinfo.c](../src/game/gameinfo.c) adapts four more functions from
+  the same GPL `GAME.C`. The [command control](../src/game_command_dispatch.asm)
+  confirms the three outgoing player packets, diagnostic arguments and
+  original DOS media checks. The instruction-free segment constraint
+  follows the Watcom 10.5 386 register convention.
+- [sndstart.c](../src/game/sndstart.c) reconstructs the error path,
+  effects startup and shutdown and music startup from the
+  [session control](../src/game_final_session_handlers.asm) and the
+  [AudioLib interface](../src/audio/fx_man.h). The DOS binding
+  `dos_release_sound_` names the same entry as `release_sound_` in
+  [sndpan.c](../src/game/sndpan.c). AudioLib supplies an unsigned
+  32-bit word in EAX. The native handler uses the signed interpretation
+  for RTS slots. The alias is specific to this binary interface.
+  A portable port needs a callback with a matching C type.
 - [rts.c](../src/game/rts.c) reconstructs the archive manager from the
   [session control](../src/game_final_session_handlers.asm), file and
   error strings, and the existing cache and MACT interfaces. The reader

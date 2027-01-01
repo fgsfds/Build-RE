@@ -5,29 +5,29 @@ The [README](../README.md#restoration) shows progress bars.
 
 <!-- code-attribution:start -->
 
-301 registered C units across both releases.
+303 registered C units across both releases.
 
 | Measure | Retail 1.0 | Update |
 | --- | ---: | ---: |
-| Measured CODE bytes | 641,756 | 630,592 |
-| Restored C instructions | 317,219 (49.430%) | 303,435 (48.119%) |
-| Standalone ASM | 109,361 (17.041%) | 112,073 (17.773%) |
+| Measured CODE bytes | 641,697 | 630,533 |
+| Restored C instructions | 318,651 (49.658%) | 304,867 (48.351%) |
+| Standalone ASM | 107,870 (16.810%) | 110,582 (17.538%) |
 | Audited inline ASM | 5,264 (0.820%) | 5,172 (0.820%) |
 | Unaudited mixed sections charged to ASM | 0 (0.000%) | 0 (0.000%) |
-| Total ASM | 114,625 (17.861%) | 117,245 (18.593%) |
-| ASM to reconstruct | 86,580 (13.491%) | 89,294 (14.160%) |
+| Total ASM | 113,134 (17.630%) | 115,754 (18.358%) |
+| ASM to reconstruct | 85,089 (13.260%) | 87,803 (13.925%) |
 | ASM to keep | 28,045 (4.370%) | 27,951 (4.433%) |
 | Of which Watcom runtime ASM | 16,179 (2.521%) | 16,179 (2.566%) |
 | Of which standalone AudioLib ASM | 2,279 (0.355%) | 2,279 (0.361%) |
 | Of which retained inline ASM | 3,841 (0.599%) | 3,747 (0.594%) |
-| Precompiled CODE | 209,912 (32.709%) | 209,912 (33.288%) |
-| WMAKE / WLINK instructions (overlapping) | 17,476 (2.723%) | 17,476 (2.771%) |
-| ASM as a share of source-owned instructions | 26.543% | 27.870% |
-| Excluded table and padding bytes in audited sections | 10,949 | 11,070 |
-| Active placements | 271 | 272 |
+| Precompiled CODE | 209,912 (32.712%) | 209,912 (33.291%) |
+| WMAKE / WLINK instructions (overlapping) | 17,476 (2.723%) | 17,476 (2.772%) |
+| ASM as a share of source-owned instructions | 26.201% | 27.520% |
+| Excluded table and padding bytes in audited sections | 11,008 | 11,129 |
+| Active placements | 273 | 274 |
 | Replaced historical sections | 164 | 165 |
 | Placements with audited inline ASM | 100 | 100 |
-| Compiled CODE definitions | 1210 | 1212 |
+| Compiled CODE definitions | 1218 | 1220 |
 
 | Precompiled input | Retail CODE bytes | Update CODE bytes |
 | --- | ---: | ---: |

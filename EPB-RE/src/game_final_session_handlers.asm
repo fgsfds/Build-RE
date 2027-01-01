@@ -1,6 +1,11 @@
 ; Session and game-state handlers.
 ; FIRST_PART splits PART 1. Value 1 supplies the end of game_sector,
 ; value 2 keeps the following session code at its original address.
+; AUDIO_PART 1 selects the preceding data, 2 the effects and music
+; startup object and 3 the last byte of alignment.
+%ifndef AUDIO_PART
+%define AUDIO_PART 0
+%endif
 %ifndef FIRST_PART
 %define FIRST_PART 0
 %endif
@@ -1741,32 +1746,16 @@ loc_1a1a:
     ret
 %endif
 %if FIRST_PART != 1
-    add byte [eax], al
-    add byte [eax], al
-    add byte [eax], al
-    add byte [eax], al
-    add byte [ecx], dl
-    add byte [esi], ah
-    add al, cl
-    add byte [esi], al
-    add byte [ebp], al
-    add dword [eax], eax
-    add al, byte [eax]
-    add eax, dword [eax]
-    db 0x6d    ; insd dword es:[edi], dx
-    add byte [eax + eax + 0xd0009], bl
-    push cs
-    add ch, dl
-    add byte [edi], al
-    add bl, bl
-    add byte [edx - 0x77], dl
-    ret 0x58e8
-    add dword [eax], eax
-    add al, ch
-    mov dword [0xe8fffb8d], eax
-    cmc
-    db 0xa4    ; movsb byte es:[edi], byte [esi]
-    add byte [eax], al
+%if AUDIO_PART = 0 || AUDIO_PART = 1
+    times 9 db 0    ; alignment
+    dw 17, 38, 200, 6, 69, 1, 2, 3, 109, 156, 9, 13, 14, 213, 7, 219
+%endif
+%if AUDIO_PART = 0 || AUDIO_PART = 2
+    push edx
+    mov edx, eax
+    call sound_shutdown
+    call 0x10210
+    call 0x61967
     call 0x9e500
     call 0x59d80
     call 0x9c508
@@ -1779,9 +1768,9 @@ loc_1a1a:
     call 0x9fe2e
     pop edx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    nop
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment, lea edx, [edx]
+    db 0x90    ; alignment, nop
     push ebx
     push ecx
     push edx
@@ -1811,7 +1800,7 @@ loc_1abf:
     mov es, edx
     mov esi, 0x1b8cbc
     push ds
-    db 0xf3, 0xa5    ; rep movsd dword es:[edi], dword [esi]
+    rep movsd
     pop es
     call 0x91910
     mov ecx, eax
@@ -1879,6 +1868,7 @@ loc_1ba3:
     pop ebx
 loc_1bab:
     ret
+sound_shutdown:
     cmp dword [0x1b8ce8], 0xd
     je short loc_1bab
     call 0x91ad8
@@ -1888,8 +1878,8 @@ loc_1bab:
     call 0x9ffa7
     mov eax, 0x3294
     jmp near 0x15ff0
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x54, 0x22, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x54, 0x22, 0x00    ; alignment, lea edx, [edx]
     push ebx
     push ecx
     push edx
@@ -1926,7 +1916,7 @@ loc_1c20:
     mov es, eax
     mov esi, 0x1b8cbc
     push ds
-    db 0xf3, 0xa5    ; rep movsd dword es:[edi], dword [esi]
+    rep movsd
     pop es
     call 0x91910
 loc_1c48:
@@ -1950,7 +1940,10 @@ loc_1c72:
     pop ecx
     pop ebx
     ret
-    nop
+%endif
+%if AUDIO_PART = 0 || AUDIO_PART = 3
+    db 0x90    ; alignment, nop
+%endif
 %endif
 %endif
 %if PART = 0 || PART = 2
@@ -6386,30 +6379,15 @@ loc_1a16:
     ret
 %endif
 %if FIRST_PART != 1
-    add byte [eax], al
-    add byte [eax], al
-    add byte [eax], al
-    add byte [eax], al
-    add byte [ecx], dl
-    add byte [esi], ah
-    add al, cl
-    add byte [esi], al
-    add byte [ebp], al
-    add dword [eax], eax
-    add al, byte [eax]
-    add eax, dword [eax]
-    db 0x6d    ; insd dword es:[edi], dx
-    add byte [eax + eax + 0xd0009], bl
-    push cs
-    add ch, dl
-    add byte [edi], al
-    add bl, bl
-    add byte [edx - 0x77], dl
-    ret 0x58e8
-    add dword [eax], eax
-    add al, ch
-    arpl word [edx - 5], sp
-    db 0xff
+%if AUDIO_PART = 0 || AUDIO_PART = 1
+    times 9 db 0    ; alignment
+    dw 17, 38, 200, 6, 69, 1, 2, 3, 109, 156, 9, 13, 14, 213, 7, 219
+%endif
+%if AUDIO_PART = 0 || AUDIO_PART = 2
+    push edx
+    mov edx, eax
+    call sound_shutdown
+    call 0x10210
     call 0x644a7
     call 0xa1040
     call 0x5c8c0
@@ -6423,9 +6401,9 @@ loc_1a16:
     call 0xa296e
     pop edx
     ret
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; lea edx, [edx]
-    nop
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x92, 0x00, 0x00, 0x00, 0x00    ; alignment, lea edx, [edx]
+    db 0x90    ; alignment, nop
     push ebx
     push ecx
     push edx
@@ -6455,7 +6433,7 @@ loc_1abb:
     mov es, edx
     mov esi, 0x1275ac
     push ds
-    db 0xf3, 0xa5    ; rep movsd dword es:[edi], dword [esi]
+    rep movsd
     pop es
     call 0x94450
     mov ecx, eax
@@ -6523,6 +6501,7 @@ loc_1b9f:
     pop ebx
 loc_1ba7:
     ret
+sound_shutdown:
     cmp dword [0x1275d8], 0xd
     je short loc_1ba7
     call 0x94618
@@ -6532,8 +6511,8 @@ loc_1ba7:
     call 0xa2a43
     mov eax, 0x3270
     jmp near 0x16030
-    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; lea eax, [eax]
-    db 0x8d, 0x54, 0x22, 0x00    ; lea edx, [edx]
+    db 0x8d, 0x80, 0x00, 0x00, 0x00, 0x00    ; alignment, lea eax, [eax]
+    db 0x8d, 0x54, 0x22, 0x00    ; alignment, lea edx, [edx]
     push ebx
     push ecx
     push edx
@@ -6570,7 +6549,7 @@ loc_1c1c:
     mov es, eax
     mov esi, 0x1275ac
     push ds
-    db 0xf3, 0xa5    ; rep movsd dword es:[edi], dword [esi]
+    rep movsd
     pop es
     call 0x94450
 loc_1c44:
@@ -6594,7 +6573,10 @@ loc_1c6e:
     pop ecx
     pop ebx
     ret
-    nop
+%endif
+%if AUDIO_PART = 0 || AUDIO_PART = 3
+    db 0x90    ; alignment, nop
+%endif
 %endif
 %endif
 %if PART = 0 || PART = 2
