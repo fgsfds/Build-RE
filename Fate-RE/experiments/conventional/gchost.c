@@ -48,7 +48,7 @@ long sector_floor_z[1024];
 
 char number_format[8], invalid_difficulty_message[80];
 #ifdef WITH_MENUS
-short status_left_value, status_left_tenths, status_right_index;
+short status_left_value, status_left_tenths;
 #else
 short show_left_icon, show_middle_icon, show_right_icon;
 short status_left_value, status_left_tenths, status_right_index, difficulty_divisor;
@@ -96,8 +96,8 @@ void init_object_sequences(void) {}
 void initgroupfile(void) {}
 #endif
 void initialize_board_actors(void) {}
-void initialize_board_entry(void) {}
 #ifndef WITH_MENUS
+void initialize_board_entry(void) {}
 void initialize_game_menus(void) {}
 void initialize_game_subsystems(void) {}
 #endif
@@ -116,14 +116,10 @@ void move_actor(void) {}
 #ifndef WITH_MENUS
 void parse_startup_arguments(void) {}
 void play_sound(void) {}
-#endif
 void read_game_data(void) {}
-#ifndef WITH_MENUS
 void register_exit_callback(void) {}
 void report_game_error(void) {}
-#endif
 void schedule_crush_view_kick(void) {}
-#ifndef WITH_MENUS
 void set_sprite_motion(void) {}
 #endif
 void setsprite(void) {}
@@ -132,4 +128,6 @@ void show_intro(void) {}
 #endif
 void start_sequence(void) {}
 void updatesector(void) {}
+#ifndef WITH_MENUS
 void write_game_data(void) {}
+#endif

@@ -14,16 +14,21 @@ import check_menus as menus
 import check_netlink as net
 import check_pcm as pcm
 import check_syncplay as sync
+import check_updates as updates
+from check_storage import data_scopes
+from startup_bindings import stored_data
 from check_group_order import verify_data
 from check_library import batch_scopes
 from check_runtime_state import check_archive
 from verify import DEMO, report, require
 
 
-IMAGE = '6d47b0fe9f50895c6da12c17b600b5015067d3b038112a59f652a35b917dd752'
+IMAGE = '6ef8bca7292791ec1619132b9ecd882c48e5ba852eab19d56dbf35682e9aef09'
 # Cross-library calls include references to the two public slices
 # of menuunit. Their providers must agree across separate scans.
 CALL_ALIASES = {
+    'classify_sector_hit_': 'is_crush_sector_',
+    'do_animations_': 'doanimations_',
     'set_sprite_motion_': 'move_sprite_',
     'draw_number_text_': 'draw_small_tile_text_',
     'melee_sound_': 'play_sound_',
@@ -43,11 +48,15 @@ FRONT = (('vsprintf', 132), ('outp', 280), ('atoi', 363), ('memmove', 253), ('ge
          ('strstr', 128), ('strtok', 129), ('segread', 285), ('intx386', 279), ('int386', 277),
          ('istable', 387), ('bits', 80), ('intxa386', 4))
 NET = (('disable', 270), ('enable', 271), ('min', 267), ('filelen', 317), ('inp', 274))
-CRT = {'rtcat': (('strcat', 108),), 'rtextra': EXTRA, 'rtfront': FRONT, 'rtnet': NET}
+SLOT = (('fopen', 148), ('fread', 154), ('fwrite', 159), ('fseek', 156),
+        ('fgetc', 142), ('qread', 328), ('gtche', 373), ('tolower', 390))
+CRT = {'rtslot': SLOT, 'rtcat': (('strcat', 108),), 'rtextra': EXTRA, 'rtfront': FRONT, 'rtnet': NET}
 # The joint trial uses the CRT printf object and excludes the standalone formatter.
 NETWORK = {name: spec for name, spec in net.UNITS.items() if name != 'rtprint'}
 # The menu trial links audset directly. Here front.lib already supplies it.
-DIRECT = {k: v for k, v in menus.DIRECT.items() if k != 'audset'} | front.DIRECT | hmi.SERVICE | sync.UNITS
+SLOT_CODE = {k: updates.DIRECT[k] for k in (
+    'boardent', 'animstep', 'anim', 'loadslot', 'saveslot', 'crushers', 'flatsp', 'crushvw')}
+DIRECT = {k: v for k, v in menus.DIRECT.items() if k != 'audset'} | front.DIRECT | hmi.SERVICE | sync.UNITS | SLOT_CODE
 VENDOR = 'C:\\lib386\\dos\\'
 FONTS = [VENDOR + f'graph.lib({name})' for name in ('std', 'font8x8', 'hercfont')]
 
@@ -55,12 +64,12 @@ FONTS = [VENDOR + f'graph.lib({name})' for name in ('std', 'font8x8', 'hercfont'
 def modules(stage):
     text = (stage / 'group.map').read_text(encoding='ascii')
     rows = re.findall(r'^Module: (.+)', text, re.M)
-    require(len(rows) == len(set(rows)) == 305, 'Missing or repeated WLINK modules')
+    require(len(rows) == len(set(rows)) == 325, 'Missing or repeated WLINK modules')
     return rows
 
 
 def check_sources(stage, rekit, control):
-    """Hold all other link inputs fixed when replacing the 29 CRT providers."""
+    """Hold all other link inputs fixed when replacing the 37 CRT providers."""
     names = {}
     for lib, entries in CRT.items():
         members = [(name, ordinal, None) for name, ordinal in entries]
@@ -75,7 +84,7 @@ def check_sources(stage, rekit, control):
     require(not (stage / 'lib386/dos/clib3r.lib').exists(), 'Unexpected staged CLIB3R')
     base = objects(control)
     actual = objects(stage)
-    require(len(base) == 273 and actual.keys() - base.keys() ==
+    require(len(base) == 285 and actual.keys() - base.keys() ==
             {name for entries in CRT.values() for name, _ in entries}
             and base.items() <= actual.items(), 'Changed shared objects')
     require((stage / 'group.exe').read_bytes() == (control / 'group.exe').read_bytes(),
@@ -101,7 +110,7 @@ def candidates(rekit, image, files, *options, linked=False, network=False):
         proof = info['wlink_map']
         require(not proof['diagnostics'] and not proof['unsupported_inputs'] and
                 (proof['supported_placements'], proof['public_names'], proof['referenced_names']) ==
-                (88, 502, 1337), 'Changed WLINK coverage')
+                (96, 527, 1567), 'Changed WLINK coverage')
     else:
         proof = info['provider_comparison']
         require(proof['equal'] and proof['control_sha256'] == IMAGE, 'Changed external providers')
@@ -206,7 +215,54 @@ def direct_call(code, operand, target):
             f'Unexpected direct call at {operand - 1:#x}')
 
 
-def verify_regions(regions, demo_code, linked_code):
+# The crusher defaults are all zero. Use the real public addresses to
+# locate the complete contribution in each image.
+SLOT_DATA = {'svtext': (0x5dc, 63), 'crshtext': (0x1368, 992), 'crshdef': (0x13bb0, 16)}
+SLOT_SCOPE = '07c9dae881ec13059968c09e5cb7a52f80df72c68830bcea21de783653b18cf6'
+STREAMS = {'fopen_': 0x605a2, 'fread_': 0x60638, 'fwrite_': 0x60944}
+
+
+def slot_providers(stage, rekit, demo):
+    """Pair the initialized save and crusher fields with their OMF and WLINK storage."""
+    text = (stage / 'group.map').read_text(encoding='ascii')
+    addresses = {}
+    for obj, offset, symbol in re.findall(r'^000([12]):([a-fA-F0-9]{8})[*+ ]+(\S+)\s*$', text, re.M):
+        addresses.setdefault(symbol, []).append((int(obj), int(offset, 16)))
+    scopes = data_scopes(stage, rekit, None, SLOT_DATA, SLOT_SCOPE, unique_nonempty=True)
+    old = stored_data(demo.read_bytes())
+    new = stored_data((stage / 'group.exe').read_bytes())
+    providers = {}
+    for (origin, size), scope in zip(SLOT_DATA.values(), scopes, strict=True):
+        bases = set()
+        for public in scope['symbols']:
+            name, delta = public['name'], public['offset']
+            (obj, address), = addresses[name]
+            require(obj == 2 and name not in providers, f'Wrong DATA provider for {name}')
+            bases.add(address - delta)
+            if name != '_crush_view_reserved':
+                providers[name] = ((2, origin + delta), (2, address))
+        base, = bases
+        chunk = old[origin:origin + size]
+        require(len(chunk) == size and chunk == new[base:base + size] and
+                sha256(chunk).hexdigest() == scope['segment_sha256'] and not scope['fields'],
+                'Changed slot or crusher literals')
+    for name, entry in STREAMS.items():
+        (obj, address), = addresses[name]
+        require(obj == 1, f'Wrong CRT provider for {name}')
+        providers[name] = ((1, entry - 0x10000), (1, address))
+    return providers
+
+
+def check_slot_bindings(providers, before, after, symbols):
+    """All 40 data symbols and all three stream entries must use the named providers."""
+    for name, (a, b) in providers.items():
+        require((before.get(name), after.get(name)) == (a, b), f'Wrong slot provider for {name}')
+        if name in STREAMS:
+            require(name not in symbols, f'Shadowed stream provider {name}')
+            symbols[name] = (0x10000 + a[1], 0x10000 + b[1])
+
+
+def verify_regions(regions, demo_code, linked_code, providers):
     """Compare ordered fields and alias groups even across separate public selections."""
     before, after, symbols = {}, {}, {}
     sites = []
@@ -247,12 +303,13 @@ def verify_regions(regions, demo_code, linked_code):
 
     groups = menus.provider_groups(before)
     require(menus.provider_groups(after) == groups, 'Split or merged external providers')
-    require((len(regions), total, len(sites), len(before), len(groups)) == (89, 82986, 5430, 1330, 1226),
+    require((len(regions), total, len(sites), len(before), len(groups)) == (97, 98525, 6684, 1560, 1423),
             'Unexpected combined coverage')
     require(CALL_ALIASES.keys() <= before.keys() and CALL_ALIASES.keys().isdisjoint(symbols)
             and all(n in symbols for n in CALL_ALIASES.values()), 'Missing or shadowed call alias')
+    check_slot_bindings(providers, before, after, symbols)
     calls, aliases = verify_calls(sites, symbols, demo_code, linked_code)
-    require(calls == 404 and aliases == CALL_ALIASES.keys(), 'Missing direct calls')
+    require(calls == 919 and aliases == CALL_ALIASES.keys(), 'Missing direct calls')
     return dict(regions=len(regions), bytes=total, fields=len(sites), external_names=len(before),
                 providers=len(groups), direct_calls=calls)
 
@@ -283,18 +340,19 @@ def verify(stage, rekit, demo, control, repeat=None):
     image = stage / 'group.exe'
     le = report(rekit, 'le-summary', image)
     require(le['sha256'] == IMAGE and not le['issues'] and
-            (le['records'], le['unique_sites'], le['cross_page_sites']) == (6910, 6905, 5),
+            (le['records'], le['unique_sites'], le['cross_page_sites']) == (7624, 7617, 7),
             'Changed group link or fixups')
     compiled = check_sources(stage, rekit, control)
     game.verify(stage, rekit, demo=demo)
     batch_scopes(rekit, stage / 'menus.lib', menus.UNITS, direct=menus.DIRECT)
     batch_scopes(rekit, stage / 'front.lib', front.UNITS, direct=front.DIRECT)
     hmi.check_objects(stage, rekit, None)
-    batch_scopes(rekit, stage / 'netgame.lib', NETWORK, direct=('printf', 'engheap', *sync.UNITS))
+    batch_scopes(rekit, stage / 'netgame.lib', NETWORK, direct=('printf', 'engheap', *sync.UNITS, *SLOT_CODE))
     net.shared_returns(rekit, stage / 'netgame.lib', packet_member=10)
     regions = list(selections(stage, rekit, demo))
     start = report(rekit, 'le-summary', demo)['layout']['data_pages_offset']
-    result = verify_regions(regions, demo.read_bytes()[start:], image.read_bytes()[le['layout']['data_pages_offset']:])
+    result = verify_regions(regions, demo.read_bytes()[start:], image.read_bytes()[le['layout']['data_pages_offset']:],
+                            slot_providers(stage, rekit, demo))
     data = verify_data(stage, rekit, demo, modules(stage))
     if repeat:
         require(not stage.samefile(repeat), 'Repeat requires a separate stage')

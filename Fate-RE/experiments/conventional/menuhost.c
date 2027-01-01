@@ -85,9 +85,7 @@ unsigned char network_enabled, network_settings, timer_enabled, quit_requested;
 /* External subsystems are outside this trial. */
 #ifndef WITH_MENUS
 void allocache(void) {}
-#endif
 void classify_sector_hit(void) {}
-#ifndef WITH_MENUS
 void dispatch_ticks(void) {}
 #endif
 void draw_screen_text(void) {}

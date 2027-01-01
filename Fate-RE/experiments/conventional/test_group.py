@@ -2,7 +2,7 @@
 from struct import pack
 import unittest
 
-from check_group import direct_call, verify_calls
+from check_group import check_slot_bindings, direct_call, verify_calls
 from check_runtime_state import declarations
 from check_netlink import check_heap
 from check_group_order import page_order
@@ -92,6 +92,21 @@ class GroupTests(unittest.TestCase):
             verify_calls(sites, {'move_sprite_': (0x10010, 0x10021)}, old, new)
         with self.assertRaisesRegex(ValueError, 'direct call'):
             verify_calls(sites, symbols, old, old)
+
+    def test_both_slot_directions_require_their_own_targets(self):
+        original = {'fwrite_': (1, 80), 'fread_': (1, 40), '_save_mode': (2, 120), '_load_mode': (2, 88)}
+        linked = {name: (obj, value + 256) for name, (obj, value) in original.items()}
+        providers = {name: (original[name], linked[name]) for name in original}
+        symbols = {}
+        check_slot_bindings(providers, original, linked, symbols)
+        self.assertEqual(symbols, {'fread_': (0x10028, 0x10128), 'fwrite_': (0x10050, 0x10150)})
+        for name, other in (('fread_', 'fwrite_'), ('_save_mode', '_load_mode')):
+            with self.assertRaisesRegex(ValueError, 'Wrong slot provider'):
+                check_slot_bindings(providers, original, {**linked, name: linked[other]}, {})
+            with self.assertRaisesRegex(ValueError, 'Wrong slot provider'):
+                check_slot_bindings(providers, {**original, name: original[other]}, linked, {})
+        with self.assertRaisesRegex(ValueError, 'Shadowed stream'):
+            check_slot_bindings(providers, original, linked, symbols)
 
     def test_direct_call(self):
         direct_call(b'\xe8' + pack('<i', -5), 0x10001, 0x10000)

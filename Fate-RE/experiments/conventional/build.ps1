@@ -250,6 +250,35 @@ function Get-NetworkSources {
 if ($Target -in 'netlink', 'syncplay') { $sources = Get-NetworkSources }
 $syncMembers = 'add', 'movelist', 'inpsnap', 'procfram', 'inp100', 'faketick',
                'recvpkt', 'ov100', 'mvspr', 'netrsync', 'gamesum', 'boardfin', 'synchost'
+function Get-SlotSources {
+    return @{
+        'src/fate/svfields.h' = 'svfields.h'
+        'src/fate/trigger.h' = 'trigger.h'
+        'src/fate/syncin.h' = 'syncin.h'
+        'src/fate/boardini.h' = 'boardini.h'
+        'src/fate/actstate.h' = 'actstate.h'
+        'src/fate/acttempl.h' = 'acttempl.h'
+        'src/engine/bsprite.h' = 'bsprite.h'
+        'src/fate/sprtmpl.h' = 'sprtmpl.h'
+        'src/fate/doorreg.h' = 'doorreg.h'
+        'src/fate/doorrec.h' = 'doorrec.h'
+        'src/fate/svtext.h' = 'svtext.h'
+        'src/fate/crush.h' = 'crush.h'
+        'src/engine/bgeom.h' = 'bgeom.h'
+        'src/fate/copybuf.h' = 'copybuf.h'
+        'src/fate/initialize_board_entry.c' = 'boardent.c'
+        'src/fate/advance_animation.c' = 'animstep.c'
+        'src/fate/animation.c' = 'anim.c'
+        'src/fate/save_game.c' = 'svgame.c'
+        'src/fate/save_game_strings.c' = 'svtext.c'
+        'src/fate/crushers.c' = 'crushers.c'
+        'src/fate/flatten_sprite.c' = 'flatsp.c'
+        'src/fate/crush_view.c' = 'crushvw.c'
+        'src/fate/crusher_runtime_strings.c' = 'crshtext.c'
+        'src/fate/crusher_defaults.c' = 'crshdef.c'
+        'experiments/conventional/slothost.c' = 'slothost.c'
+    }
+}
 function Get-SyncSources {
     return @{
         'src/fate/add_listed_sprite.c' = 'add.c'
@@ -1420,6 +1449,20 @@ if ($WithMenus) {
         $menu.Remove("experiments/conventional/$name.asm")
     }
     if ($groupRuntime) {
+        $sources['experiments/conventional/rtslot.lst'] = 'rtslot.lst'
+        $sources['experiments/conventional/slotcrt.c'] = 'slotcrt.c'
+        $sources['src/runtime/parse_stdio_mode.c'] = 'openflag.c'
+        $sources['src/runtime/open_stdio_stream.c'] = 'rtdoopen.c'
+        $sources['src/runtime/close_file.c'] = 'rtclose.c'
+        $sources['src/runtime/stdio_read_items.c'] = 'rtfread.c'
+        $sources['src/runtime/stdio_write_items.c'] = 'rtfwrite.c'
+        $sources['src/runtime/seek_stream.c'] = 'rtfseek.c'
+        $sources['src/runtime/seek_within_buffer.c'] = 'bufseek.c'
+        $sources['src/runtime/stdio_read_character.c'] = 'rtfgetc.c'
+        $sources['src/runtime/refill_stream_buffer.c'] = 'rtfillb.c'
+        $sources['src/runtime/read_descriptor_raw.c'] = 'rawread.c'
+        $sources['src/runtime/read_console_character.c'] = 'conread.c'
+        $sources['src/runtime/ascii_lowercase.c'] = 'asciilow.c'
         $sources['experiments/conventional/rtextra.lst'] = 'rtextra.lst'
         $sources['src/runtime/open_file.c'] = 'open.c'
         $sources['src/runtime/read_descriptor.c'] = 'read.c'
@@ -1462,7 +1505,7 @@ if ($WithMenus) {
     $sources['experiments/conventional/netgame.lst'] = 'netgame.lst'
     $sources['experiments/conventional/netalias.rsp'] = 'netalias.rsp'
     $sources['experiments/conventional/syncbind.rsp'] = 'syncbind.rsp'
-    foreach ($set in $menu, $network, (Get-SyncSources), $cacheSources, (Get-HmiSources), (Get-PaletteSources), (Get-FrontSources)) {
+    foreach ($set in $menu, $network, (Get-SyncSources), (Get-SlotSources), $cacheSources, (Get-HmiSources), (Get-PaletteSources), (Get-FrontSources)) {
         foreach ($file in $set.Keys) {
             if ($file -like '*.rsp') { continue }
             if ($sources.ContainsKey($file) -and $sources[$file] -ne $set[$file]) {
@@ -1895,7 +1938,7 @@ if ($isolated) {
             $objects += 'cstrt386.obj'
             $runtimeArchives = @('rtproc', 'rtbase', 'rtstate', 'rtlife', 'rtsvc', 'rtfile')
             if ($Watcom95) { $runtimeArchives += 'rtcat' }
-            if ($groupRuntime) { $runtimeArchives += 'rtextra', 'rtfront', 'rtnet' }
+            if ($groupRuntime) { $runtimeArchives += 'rtextra', 'rtfront', 'rtnet', 'rtslot' }
             foreach ($archive in $runtimeArchives) {
                 $order = @(Read-ArchiveMembers $archive)
                 $members += $order
@@ -1907,7 +1950,15 @@ if ($isolated) {
             foreach ($archive in $groupArchives) {
                 $members += @(Read-ArchiveMembers $archive)
             }
+            if ($rules -notmatch '(?mi)^SVHEADERS\s*=\s*(.+)$') { throw 'Missing slot header list' }
+            $rules = $rules.Replace('$(SVHEADERS)', $Matches[1].Trim())
+            if ($groupRuntime) {
+                if ($rules -notmatch '(?mi)^SLOTCRT\s*=\s*(.+)$') { throw 'Missing stream member inputs' }
+                $rules = $rules.Replace('$(SLOTCRT)', $Matches[1].Trim())
+            }
             $members += $syncMembers
+            $members += 'boardent', 'animstep', 'anim', 'loadslot', 'saveslot', 'crushers',
+                        'flatsp', 'crushvw', 'svtext', 'crshdef', 'crshtext', 'slothost'
             $members += 'engheap', 'netstate', 'nethost', 'setup', 'video', 'itemsel', 'gamecfg', 'animdefs', 'arcdefs', 'joined',
                         'demo', 'help', 'mcap', 'mset', 'diff', 'audio', 'limits', 'gameinit',
                         'shutstat', 'frameprf', 'lvldefs', 'menuhost', 'fronthst',
@@ -1941,6 +1992,7 @@ if ($isolated) {
                 { $_ -in 'setup', 'video' } { 'setupdat.c' }
                 { $_ -in 'demo', 'help', 'mcap', 'mset' } { 'cfgmenu.c' }
                 { $_ -in 'diff', 'audio', 'limits' } { 'dlgstate.c' }
+                { $groupRuntime -and $_ -in 'fopen', 'fread', 'fwrite', 'fseek', 'fgetc', 'qread', 'gtche', 'tolower' } { 'slotcrt.c' }
                 'loadslot' { 'svgame.c' }
                 'saveslot' { 'svgame.c' }
                 'sprret'   { 'mirret.asm' }

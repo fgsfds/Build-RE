@@ -204,4 +204,32 @@ inp.obj : inp.c
 
 rtnet.lib : disable.obj enable.obj min.obj filelen.obj inp.obj rtnet.lst
     $(AR) $@ /n /b @rtnet.lst
+
+SLOTCRT = slotcrt.c rtstream.h doskey.h openflag.c rtdoopen.c rtclose.c rtfread.c rtfwrite.c rtfseek.c bufseek.c rtfgetc.c rtfillb.c rawread.c conread.c asciilow.c
+fopen.obj : $(SLOTCRT)
+    $(CC105) slotcrt.c $(STRINGFLAGS) /or /dFATE_DOS_SHORT_NAMES /dRT_FOPEN /nm=fopen /fo=$@
+
+fread.obj : $(SLOTCRT)
+    $(CC105) slotcrt.c $(STRINGFLAGS) /or /dFATE_DOS_SHORT_NAMES /dRT_FREAD /nm=fread /fo=$@
+
+fwrite.obj : $(SLOTCRT)
+    $(CC105) slotcrt.c $(STRINGFLAGS) /or /dFATE_DOS_SHORT_NAMES /dRT_FWRITE /nm=fwrite /fo=$@
+
+fseek.obj : $(SLOTCRT)
+    $(CC105) slotcrt.c $(STRINGFLAGS) /or /dFATE_DOS_SHORT_NAMES /dRT_FSEEK /nm=fseek /fo=$@
+
+fgetc.obj : $(SLOTCRT)
+    $(CC105) slotcrt.c $(STRINGFLAGS) /or /dFATE_DOS_SHORT_NAMES /dRT_FGETC /nm=fgetc /fo=$@
+
+qread.obj : $(SLOTCRT)
+    $(CC105) slotcrt.c $(STRINGFLAGS) /or /dFATE_DOS_SHORT_NAMES /dRT_QREAD /nm=qread /fo=$@
+
+gtche.obj : $(SLOTCRT)
+    $(CC105) slotcrt.c $(STRINGFLAGS) /or /dFATE_DOS_SHORT_NAMES /dRT_GTCHE /nm=gtche /fo=$@
+
+tolower.obj : $(SLOTCRT)
+    $(CC105) slotcrt.c $(STRINGFLAGS) /or /dFATE_DOS_SHORT_NAMES /dRT_TOLOWER /nm=tolower /fo=$@
+
+rtslot.lib : fopen.obj fread.obj fwrite.obj fseek.obj fgetc.obj qread.obj gtche.obj tolower.obj rtslot.lst
+    $(AR) $@ /n /b @rtslot.lst
 !endif

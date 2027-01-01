@@ -1,9 +1,9 @@
 #include "rtstream.h"
 
-extern unsigned long __open_flags(const char *);
+extern unsigned __open_flags(const char *);
 #pragma aux __open_flags modify exact [eax];
-extern unsigned char lowercase_mode(int);
-#pragma aux lowercase_mode "tolower_" value [al] modify exact [eax];
+extern unsigned lower_mode(int);
+#pragma aux lower_mode "tolower_" modify exact [eax];
 extern int sopen(const char *, int, int, ...);
 #pragma aux sopen parm caller [] modify exact [eax];
 extern void recycle_stream(RuntimeStream *);
@@ -42,7 +42,7 @@ RuntimeStream *__doopen(const char *path, const char *mode, int sharing, Runtime
     flags = word_in_edi(flags | access);
     access = result_in_eax(0);
     stream->flags.word = flags;
-    ch = lowercase_mode(byte_from_al((unsigned char)*mode));
+    ch = lower_mode(byte_from_al((unsigned char)*mode));
     saved_ch = mode_in_dl(ch);
 
     /* Read modes open an existing file. Write modes can create it. */

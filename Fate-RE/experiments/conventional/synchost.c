@@ -102,7 +102,9 @@ void getzrange(void) { last_call = 4; }
 void updateinterpolations(void) { last_call = 5; }
 #endif
 void update_player_motion(void) { last_call = 6; }
+#ifndef WITH_MENUS
 void do_animations(void) { last_call = 7; }
+#endif
 void update_board_environment(void) { last_call = 8; }
 void rotate_network_lead_player(void) { last_call = 9; }
 #ifndef WITH_MENUS

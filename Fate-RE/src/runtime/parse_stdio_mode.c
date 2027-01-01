@@ -10,7 +10,7 @@ enum {
 extern unsigned default_file_mode;
 extern unsigned lower_mode(int);
 #pragma aux lower_mode "tolower_" modify exact [eax];
-extern int set_errno(int);
+extern void set_errno(int);
 #pragma aux set_errno modify exact [eax];
 extern void mode_in_edx(const char *);
 #pragma aux mode_in_edx = parm [edx] modify exact [];
