@@ -510,6 +510,7 @@
         "powerslave-us-retail": [
           "ResetMoveFifo_",
           "clipwall_",
+          "BelowNear_",
           "AboveNear_",
           "GetSpriteHeight_",
           "MoveCreature_",
@@ -537,6 +538,7 @@
         "exhumed-eu-retail": [
           "ResetMoveFifo_",
           "clipwall_",
+          "BelowNear_",
           "AboveNear_",
           "GetSpriteHeight_",
           "MoveCreature_",
@@ -564,6 +566,7 @@
         "powerslave-1996-09-24-modified": [
           "ResetMoveFifo_",
           "clipwall_",
+          "BelowNear_",
           "AboveNear_",
           "GetSpriteHeight_",
           "MoveCreature_",
@@ -773,13 +776,15 @@
         "USRHOOKS_FreeMem_",
         "DeleteAllSprites_",
         "ClearSectorsUsed_",
+        "precachesect_",
         "BuildWallCenters_",
         "myprecache_",
         "ResetEngine_",
         "InstallEngine_",
         "RemoveEngine_",
         "SetBelow_",
-        "SetAbove_"
+        "SetAbove_",
+        "InitSectFlag_"
       ]
     },
     {

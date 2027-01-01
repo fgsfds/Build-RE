@@ -218,6 +218,64 @@ short clipwall(int x, int y, short nWall, int walldist) {
     return inside != 0;
 }
 
+extern int SectBelow[], SectDepth[];
+extern int lohit;
+extern short overridesect, bTouchFloor;
+
+
+/* EAX holds the sector number for the first depth lookup. */
+#ifdef __WATCOMC__
+extern int floorIndex(int);
+#pragma aux floorIndex = "" parm nomemory [eax] value [eax] modify exact nomemory [];
+#else
+#define floorIndex(v) (v)
+#endif
+
+
+int BelowNear(short spr) {
+    spritetype *s = &sprite[spr];
+    short sect = s->sectnum;
+    int z = s->z;
+    int hit, floor;
+
+    if ((lohit & 0xc000) == 0xc000) {
+        hit = 0xc000;
+        floor = sprite[lohit & 0x3fff].z;
+    } else {
+        int local = floorIndex(sect);
+        floor = (int)((unsigned)sector[sect].floorz + SectDepth[local]);
+        hit = 0x20000;
+        /* BuildNear seeds and appends only valid sectors. Each traversal
+         * visits the first sector before it reaches a negative link. */
+        if (NearCount > 0) {
+            short i, bottom, next;
+            for (i = 0; i < NearCount; i++) {
+                int height, diff;
+                next = NearSector[i];
+                while (next >= 0) {
+                    bottom = next;
+                    next = SectBelow[next];
+                }
+                height = (int)((unsigned)sector[bottom].floorz + SectDepth[bottom]);
+                diff = (int)((unsigned)height - z);
+                if (diff < 0 && diff >= -5120) {
+                    floor = height;
+                    sect = bottom;
+                }
+            }
+        }
+    }
+    if (floor < s->z) {
+        s->z = floor;
+        overridesect = sect;
+        s->zvel = 0;
+        bTouchFloor = 1;
+    } else {
+        hit = 0;
+    }
+    return hit;
+}
+
 int AboveNear(short spr) {
     int z = sprite[spr].z;
     int ceiling = sector[sprite[spr].sectnum].ceilingz;

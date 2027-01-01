@@ -9,13 +9,13 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 168,184 | 175,127 | 165,569 |
-| ASM to reconstruct | 263,005 | 260,270 | 260,461 |
+| Restored C | 168,785 | 175,728 | 166,170 |
+| ASM to reconstruct | 262,404 | 259,669 | 259,860 |
 | ASM to keep | 15,694 | 15,740 | 15,694 |
 | WMAKE / WLINK | 139,697 | 140,724 | 138,490 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **62.017% remains in assembly**
+Across all 1,339,744 instruction bytes, **61.882% remains in assembly**
 including inline code. The retained assembly total includes 1,398 inline bytes in
 each PowerSlave release and 1,444 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
@@ -79,12 +79,12 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 170,581 | 445,051 | 168,184 |
-| Exhumed EU retail | 177,570 | 449,309 | 175,127 |
-| September 24 modified | 167,947 | 439,915 | 165,569 |
+| PowerSlave US retail | 171,182 | 445,051 | 168,785 |
+| Exhumed EU retail | 178,171 | 449,309 | 175,728 |
+| September 24 modified | 168,548 | 439,915 | 166,170 |
 
 The verifier counts the union of the matched spans. The retail spans include
-982 bytes of tables or alignment. September includes 980. The [inline counts](#inline-assembly)
+999 bytes of tables or alignment. September includes 980. The [inline counts](#inline-assembly)
 vary by release. The README excludes both from C credit and includes
 instructions outside the primary CODE object in its denominator. Recompute
 the intersections when registrations change. Keep compiler hashes and per-unit
@@ -1045,6 +1045,15 @@ exceeds 200. `ClearSectorsUsed` resets the 128-byte sector mask.
 `ResetEngine` rereads the timer after clearing it.
 `RemoveEngine` ends in a tail jump to `uninitgroupfile`.
 
+`precachesect` loads the ceiling and floor before marking the sector
+as visited. It loads every wall texture, loads positive overlays and
+follows unvisited neighbors while depth is below 30. Its 225 bytes
+fall through to the existing one-byte `BuildWallCenters` return.
+
+`InitSectFlag` resets eight sector arrays in 99 bytes per release.
+The following sprite-tag word values and dispatch addresses belong
+to `ProcessSpriteTag` and receive no C credit.
+
 `DeleteAllSprites` saves each successor before deleting the current sprite.
 The [main game module](../src/c/ruins.c) now matches 22 routines and
 1,833 instruction bytes in each retail executable. September matches
@@ -1673,10 +1682,15 @@ target validation and sprite pools from [PCExhumed](https://github.com/NBlood/NB
 under [GPL version 2](../licenses/GPL-2.0.txt). Both retail builds run
 the level 20 finale check. The September tick returns after regeneration.
 
-The 25 verified movement entries total 3,461 instruction bytes and
-132 LE records in each retail release. September has 24 entries, 3,209
-instruction bytes and 120 records. All three totals include 18 inline
+The 26 verified movement entries total 3,738 instruction bytes and
+146 LE records in each retail release. September has 25 entries, 3,486
+instruction bytes and 134 records. All three totals include 18 inline
 bytes in `FindPlayer`.
+
+`BelowNear` follows the sector links downward after `BuildNear`
+populates the nearby list. It uses the last floor within 5,120 units
+above the sprite. A sprite collision uses the hit sprite's height
+coordinate instead.
 
 `AboveNear` follows each nearby sector
 to the top of its stack and tests the distance against 2,040.

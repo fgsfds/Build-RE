@@ -801,6 +801,49 @@ class CRestorationTests(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 check(**bad)
 
+    def test_scanned_sprite_tag_switch_belongs_to_the_next_public(self):
+        boundary = c_restoration._following_dispatch_start
+        for count, pad in ((40, 0), (38, 1)):
+            values = pack("<H", 938) + b"".join(pack("<H", i) for i in reversed(range(count - 2)))
+            table = 4 + len(values)
+            end = table + count * 4
+            scan, jump = end + 20, end + 34
+            first = jump + 4
+            tail = (bytes.fromhex("8d 42 c3 3d aa 03 00 00 0f 87") + pack("<i", first + 1 - (scan - 6))
+                    + b"\xb9" + pack("<I", count) + b"\xbf" + pack("<I", 4)
+                    + bytes.fromhex("f2 66 af 6b c6 2b 2e ff 24 8d") + pack("<I", table))
+            slots = [(table + i * 4, first if i else first + 1) for i in range(count)]
+            code = ((b"\x90" * (3 - pad) + b"\xc3" + b"\x90" * pad)
+                    + values + b"".join(pack("<I", dest) for _, dest in slots) + tail + b"\xc3\xc3")
+            rows = [[a, 7, 0, 1, b, 0] for a, b in slots + [(scan, 4), (jump, table)]]
+            ranges = [dict(offset=3, size=1, kind="alignment")] if pad else []
+            ranges += [dict(offset=4, size=len(values), kind="switch_values"),
+                       dict(offset=table, size=count * 4, kind="dispatch_targets")]
+            span = dict(offset=0, size=len(code), relocations=rows, data_ranges=ranges,
+                        source="init.s" if count == 40 else "init_early.s")
+            desc = {a: tuple(d[:-1]) for a, *d in rows}
+            tables = {"span_row": span, "descriptors": desc}
+            entries = [(0, "InitSectFlag_"), (end, "ProcessSpriteTag_")]
+            self.assertEqual(boundary(tables, code, entries, 0, end), 4 - pad)
+            for off in (3 - pad, 4, end + 4, end + 8, end + 10, scan - 5, scan - 1,
+                        scan + 4, scan + 6, jump - 1):
+                changed = bytearray(code)
+                changed[off] ^= 0x40
+                with self.subTest(count=count, offset=off):
+                    self.assertEqual(boundary(tables, changed, entries, 0, end), end)
+            own = [(0, "InitSectFlag_"), (end, "Unrelated_")]
+            self.assertEqual(boundary(tables, code, own, 0, end), end)
+            mismatch = dict(span, source="init_early.s" if count == 40 else "init.s")
+            self.assertEqual(boundary(dict(tables, span_row=mismatch), code, entries, 0, end), end)
+            with self.assertRaisesRegex(ValueError, "Switch case IDs"):
+                boundary(tables, code[:4] + b"\0\0" + code[6:], entries, 0, end)
+            for off in (scan, jump):
+                bad = {k: v for k, v in desc.items() if k != off}
+                self.assertEqual(boundary(dict(tables, descriptors=bad), code, entries, 0, end), end)
+            with self.assertRaisesRegex(ValueError, "Dispatch pointer"):
+                boundary(dict(tables, descriptors={**desc, table: (7, 0, 1, first)}),
+                         code, entries, 0, end)
+
     def test_sector_table_reordered_after_a_local_return(self):
         # Both sector switches check AX and jump through zero-extended
         # EDX. September also reloads the speed argument before MOV DX,AX.

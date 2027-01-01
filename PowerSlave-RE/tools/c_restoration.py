@@ -684,13 +684,17 @@ def _following_dispatch_start(tables, code, publics, start, end, returns=(), *, 
     ranges = module_data_ranges(span, code)
     table = tails[0]["offset"]
     # WCC aligns within the contribution. Its final LE address can be unaligned.
-    if table % 4 or table + 8 > end:
-        return end
     before = next((r for r in ranges if r["offset"] + r["size"] == table), None)
-    stop = table
+    values = before["offset"] if before and before["kind"] == "switch_values" else None
+    lead = table if values is None else values
+    if lead % 4 or table + 8 > end:
+        return end
+    if values is not None:
+        before = next((r for r in ranges if r["offset"] + r["size"] == lead), None)
+    stop = lead
     if before and before["kind"] == "alignment":
         stop = before["offset"]
-        if table - stop != -stop % 4:
+        if lead - stop != -stop % 4:
             return end
     if stop <= start:
         return end
@@ -726,6 +730,39 @@ def _following_dispatch_start(tables, code, publics, start, end, returns=(), *, 
         dest = code_pointer(site)
         if not end <= dest < limit or any(r["offset"] <= dest < r["offset"] + r["size"] for r in ranges):
             return end
+    if values is not None:
+        # ProcessSpriteTag scans descending words with REPNE SCASW.
+        # ECX starts one above the case count. A miss scans the low
+        # word of the default pointer and leaves ECX zero either way.
+        if (span.get("source") not in ("init.s", "init_eu.s", "init_early.s")
+                or (start, "InitSectFlag_") not in publics or (end, "ProcessSpriteTag_") not in publics):
+            return end
+        users = sorted(site for site, (_, _, obj, target) in desc.items()
+                       if obj == 1 and stop <= target - base < end)
+        if len(users) != 2 or users[1] - users[0] != 14:
+            return end
+        scan, jump = users
+        lo = scan - 20
+        if (lo < end or jump + 4 > limit or code_pointer(scan) != values
+                or code_pointer(jump) != table or code[stop - 1] != 0xc3):
+            return end
+        if any(r["offset"] < jump + 4 and r["offset"] + r["size"] > lo for r in ranges):
+            return end
+        if any(p not in users and lo < p + 4 and p < jump + 4 for p in desc):
+            return end
+        count = (table - values) // 2 + 1
+        default = scan - 6 + unpack_from("<i", code, scan - 10)[0]
+        if (count != (38 if span["source"] == "init_early.s" else 40)
+                or end - table != 4 * count or default != code_pointer(table)
+                or any(code_pointer(s) < jump + 4 for s in range(table, end, 4))
+                or default < jump + 4 or unpack_from("<H", code, values)[0] != 938
+                or code[lo:scan - 10] != bytes.fromhex("8d 42 c3 3d aa 03 00 00 0f 87")
+                or code[scan - 6] != 0xb9 or unpack_from("<I", code, scan - 5)[0] != count
+                or code[scan - 1] != 0xbf
+                or code[scan + 4:jump] != bytes.fromhex("f2 66 af 6b c6 2b 2e ff 24 8d")):
+            return end
+        return stop
+
     users = [site for site, (_, _, obj, target) in desc.items()
              if obj == 1 and table <= target - base < end]
     if not 1 <= len(users) <= 2:
