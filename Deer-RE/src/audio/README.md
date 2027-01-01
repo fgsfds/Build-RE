@@ -3,7 +3,7 @@
 The 21 Apogee C modules and three assembler modules supply the Apogee driver,
 sound manager, MIDI interface, software mixer and reverb used in Deer 1.06.
 The exact build also uses nineteen complete Gravis modules, 28 of the
-29 procedures in GF1NOTE, three of the four in GF1PATCH, 1,556
+29 procedures in GF1NOTE, three of the four in GF1PATCH, 2,264
 bytes of MIDIENG and the complete AWE32 hardware code. The remaining
 Gravis and Creative code comes from the library. This directory contains
 no sound banks or game assets.
@@ -44,6 +44,18 @@ highest percussion program at or below the request, keeping the later
 entry on a tie. Other channels take the first exact match in the selected
 bank. Both searches can fall back to bank zero. The caller ignores the
 status returned in AX.
+
+Polyphonic pressure returns immediately. Channel pressure stores the
+quotient of the input divided by 30 and updates the active voices.
+Pitch bend reads the high byte of the bend range, defaulting to two
+semitones. The channel lookup masks the channel number to four bits.
+The subsequent voice comparison uses the full input word.
+
+The system exclusive (SysEx) parser compares two patterns. A pattern
+byte of FEh matches any input byte. The FFh terminator dispatches the
+preset only while the input length still covers that position. Byte
+eight, counted from zero, selects one of eight reverb or chorus presets.
+The original DATA section holds the patterns, tables and both callbacks.
 
 TASM 3.1 assembles the four register routines together with their
 Pascal stack interface. The selector occupies a four-byte slot above the

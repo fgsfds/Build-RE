@@ -147,6 +147,10 @@ MIDIENG_ENTRIES = [(0, "___midieng_code"), (8, "AWE32INITMIDI"),
                    *AWE_REGISTER_ENTRIES, (0x26C, "___awe32AllocGChannel")]
 MIDIENG_END = 0x45C
 PROGRAM_START, PROGRAM_END = 0x17F8, 0x19B0
+MIDIENG_SIZE = 0x1C74
+MIDIENG_SUFFIX = [(PROGRAM_START, "AWE32PROGRAMCHANGE"), (PROGRAM_END, "AWE32POLYKEYPRESSURE"),
+                  (0x19B8, "AWE32CHANNELPRESSURE"), (0x1A00, "AWE32PITCHBEND"),
+                  (0x1BEC, "AWE32SYSEX"), (0x1C6C, "___midieng_ecode")]
 AWE_BASE = "_awe32BaseAddx"
 AWE_WORD = "AWE32REGW"
 AWE_PAIR = "AWE32REGDW"
@@ -168,11 +172,10 @@ def check_member_calls(name, code, fields, calls):
 
 
 def check_midieng(code, fields, publics):
-    """Check the channel routines, program selector and private boundaries."""
+    """Check the channel setup, program selection, events and private boundaries."""
     entries = [row for row in publics if row[0] <= MIDIENG_END]
-    if (len(code) != 7284 or entries != MIDIENG_ENTRIES
-            or [row for row in publics if PROGRAM_START <= row[0] <= PROGRAM_END] != [
-                (PROGRAM_START, "AWE32PROGRAMCHANGE"), (PROGRAM_END, "AWE32POLYKEYPRESSURE")]):
+    if (len(code) != MIDIENG_SIZE or entries != MIDIENG_ENTRIES
+            or [row for row in publics if row[0] >= PROGRAM_START] != MIDIENG_SUFFIX):
         raise ValueError("Unexpected MIDIENG entry points")
 
     # INITMIDI calls the placed program selector. The allocator calls
@@ -182,6 +185,11 @@ def check_midieng(code, fields, publics):
              (0x36b, 0x1f8), (0x37e, 0x1f8), (0x395, 0x1f8), (0x3d9, 0xb0),
              (0x965, 0x26c), (0x93d, MIDIENG_END)]
     calls.extend((site, 0x3f8) for site in (0x718, 0x725, 0x748, 0x76e, 0x787, 0x7a0, 0x7b9))
+    # Pressure still calls the private updater in the archive. The bend
+    # and both SysEx handlers call back into the assembled register routines.
+    calls.append((0x19f7, 0x1204))
+    calls.extend((site, 0xb0) for site in (0x1abb, 0x1aff, 0x1b11, 0x1b23, 0x1bd6))
+    calls.extend((site, 0x180) for site in (0x1b33, 0x1b43, 0x1b52, 0x1b5e))
     check_member_calls("MIDIENG", code, fields, calls)
 
     # Check both fields in the store of the sound pad address. Each
@@ -200,16 +208,36 @@ def check_midieng(code, fields, publics):
                  (0x427, False, "_awe32SFont", 16), (0x451, False, "_awe32SFont", 8)])
     if [row for row in fields if row[0] < MIDIENG_END] != refs:
         raise ValueError("Unexpected MIDIENG port operands")
-    # The second range is a complete Pascal procedure. Its two bank
-    # lookups address the same 64-pointer array. All other fields name
-    # words within a 30-byte MIDI channel record.
+    # The selector's two bank lookups address the same 64-pointer array.
+    # Its other fields name words in a 30-byte MIDI channel record.
     program = [(at, False, "_awe32Scratch" if add == 0x124 else "_awe32MIDIChannel", add)
                for at, add in ((0x1828, 20), (0x1839, 18), (0x1846, 16), (0x184d, 0),
                                (0x187c, 0x124), (0x18d2, 16), (0x18d9, 0), (0x192b, 18),
                                (0x1940, 0x124), (0x1997, 16), (0x199e, 0))]
     if [row for row in fields if row[0] + 4 > PROGRAM_START and row[0] < PROGRAM_END] != program:
         raise ValueError("Unexpected MIDIENG selector operands")
-    return refs + program
+    channels = [(at, False, "_awe32MIDIChannel", add)
+                for at, add in ((0x19e0, 10), (0x19e7, 8), (0x1a2d, 12), (0x1a65, 14))]
+    channels.extend([(0x1a6d, False, "_awe32NumG", 0), (0x1a82, False, "_awe32GChannel", 0),
+                     (0x1a9c, False, "_awe32GChannel", 12), (0x1ac2, False, "_awe32NumG", 0)])
+    tables = [(at, False, AWE_DATA, add)
+              for at, add in ((0x1afa, 0x300), (0x1b0c, 0x302), (0x1b1e, 0x304),
+                              (0x1b2f, 0x308), (0x1b3f, 0x30c), (0x1bb2, 0x380),
+                              (0x1bd1, 0x39c), (0x1c17, 0x55c), (0x1c53, 0x56c),
+                              (0x1c5e, 0x570), (0x1c6e, 0x58c))]
+    if [row for row in fields if row[0] + 4 > PROGRAM_END] != channels + tables:
+        raise ValueError("Unexpected MIDIENG event operands")
+    return refs + program + channels + tables
+
+
+def check_sysex_handlers(data, fields):
+    """Qualify both indirect targets stored in the archived MIDIENG tables."""
+    expected = [(0x570, False, "@segment:_TEXT", 0x1b6c),
+                (0x588, False, "@segment:_TEXT", 0x1ad8)]
+    if (len(data) != 1424 or fields != expected
+            or any(int.from_bytes(data[at:at + 4], "little") != target
+                   for at, _, _, target in expected)):
+        raise ValueError("Unexpected MIDIENG SysEx handlers")
 
 
 def check_hardware(code, fields, publics):
@@ -246,7 +274,7 @@ def port_ranges(name, code, fields, publics):
     """Check the boundaries and ordered operands in each MetaWare member."""
     if name == "MIDIENG":
         refs = check_midieng(code, fields, publics)
-        ranges = ((0, MIDIENG_END), (PROGRAM_START, PROGRAM_END))
+        ranges = ((0, MIDIENG_END), (PROGRAM_START, MIDIENG_SIZE))
     elif name == "HARDWARE":
         check_hardware(code, fields, publics)
         ranges, refs = ((0, len(code)),), fields
@@ -282,6 +310,7 @@ def port_section(name, original, candidate):
     layout = [(s["name"], s["cls"], s["attributes"], len(s["data"])) for s in sections[1:]]
     if name == "MIDIENG":
         storage = 1424
+        check_sysex_handlers(*link.read_section(original, 2)[:2])
         externals = [None, "_awe32SoundPad", "_awe32Scratch", "_awe32MIDIChannel",
                      AWE_BASE, "_awe32NumG", "_awe32GChannel", "_awe32SFont"]
     else:

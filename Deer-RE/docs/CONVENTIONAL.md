@@ -704,11 +704,10 @@ Use all three kits with `--write` to refresh the joint WLINK report.
    The complete member must reproduce all 1,555 bytes and 41 fixups.
 
    For MIDIENG the verifier places the first 1,116 bytes at offset zero
-   and the following 440 bytes at 0x17f8, the program selector's original
-   entry point. The selector ends at 0x19b0. The archive supplies the
-   intervening code and switch tables. The verifier checks eight exports,
-   16 direct calls and 41 ordered absolute fields. The selector contributes
-   nine references to the channel records and two to the bank table.
+   and the next 1,148 bytes at 0x17f8. The second range runs from program
+   selection through the end marker. The archive supplies the intervening
+   code and switch tables. The verifier checks 13 exports, 26 direct calls,
+   60 ordered absolute fields and the two SysEx handler addresses in DATA.
    MetaWare takes the external frame from its target and TASM names FLAT.
    The verifier checks both encodings, all 7,284 bytes and 227 ordered
    fields. The archive still supplies the 1,424-byte DATA section.

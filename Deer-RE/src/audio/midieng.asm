@@ -1,5 +1,5 @@
-; Creative AWE32 channel setup, register I/O, voice allocation and
-; SoundFont updates in the AUDIO_WF.LIB member midieng.c.
+; Creative AWE32 channel setup, register I/O, voice allocation,
+; SoundFont updates and MIDI events from AUDIO_WF.LIB member midieng.c.
 ; Arguments use the Pascal stack convention. Select and data port I/O must
 ; be contiguous while IF is clear. Preserve the caller's interrupt state.
         .386p
@@ -404,9 +404,8 @@ parameter_done:
         nop
         nop
 
-; TASM appends the program selector to the rebuilt prefix. The exact
-; linker places this complete procedure at program_address, leaving the
-; intervening note handlers and controller dispatch in the archive.
+; The exact linker places this suffix at program_address. The archive
+; supplies the intervening note handlers and controller dispatch.
         public  AWE32PROGRAMCHANGE
 channel_offset  equ 28h
 slot_index      equ 24h
@@ -585,5 +584,310 @@ program_done:
         ret     8
         nop
         nop
+        nop
+
+; The assembler emits the suffix immediately after the channel routines.
+; Near calls back into the prefix or the archive use the distance at
+; the program selector's original placement.
+suffix_gap      equ program_address-AWE32PROGRAMCHANGE
+write_word      equ AWE32REGW-suffix_gap
+write_pair      equ AWE32REGDW-suffix_gap
+pressure_update equ ___midieng_code+1204h-suffix_gap
+
+        public  AWE32POLYKEYPRESSURE, AWE32CHANNELPRESSURE
+        public  AWE32PITCHBEND, AWE32SYSEX, ___midieng_ecode
+
+; Per-key pressure is ignored. Channel pressure is scaled in steps of 30.
+AWE32POLYKEYPRESSURE:
+        sub     eax,eax
+        ret     12
+        nop
+        nop
+        nop
+
+AWE32CHANNELPRESSURE:
+        push    ebp
+        mov_reg ebp,esp
+        mov     ax,[ebp+8]
+        mov     ecx,30
+        sub     edx,edx
+        div     cx
+        mov     dx,[ebp+12]
+        and     dx,0fh
+        movzx   edx,dx
+        mov_reg ecx,edx
+        shl     ecx,4
+        sub     ecx,edx
+        shl     ecx,1
+        mov     word ptr _awe32MIDIChannel[ecx+10],ax
+        mov     ax,word ptr _awe32MIDIChannel[ecx+8]
+        mov_reg ecx,eax
+        shl     ecx,4
+        sub     cx,ax
+        shl     ecx,1
+        push    ecx
+        push    edx
+        call    pressure_update
+        leave
+        ret     8
+
+; Compose the 14-bit pitch wheel value around its centre. The high byte
+; of the configured range selects the bend depth, defaulting to two.
+AWE32PITCHBEND:
+        push    ebp
+        mov_reg ebp,esp
+        push    edi
+        push    esi
+        push    ebx
+        movzx   ecx,byte ptr [ebp+8]
+        shl     ecx,7
+        movzx   eax,byte ptr [ebp+12]
+        lea     edx,[eax+ecx-2000h]
+        mov     di,[ebp+16]
+        mov_reg eax,edi
+        and     eax,0fh
+        mov_reg ecx,eax
+        shl     ecx,4
+        sub     ecx,eax
+        shl     ecx,1
+        movzx   eax,word ptr _awe32MIDIChannel[ecx+12]
+        shr     eax,8
+        movzx   eax,al
+        and     al,al
+        jne     short have_range
+        mov     al,2
+
+; Multiply by 341 pitch units, then divide the signed product by 8192
+; with truncation toward zero. Keep the low word for each voice.
+have_range:
+        movzx   esi,al
+        lea     eax,[esi+esi*4]
+        lea     eax,[esi+eax*4]
+        lea     eax,[esi+eax*4]
+        lea     eax,[esi+eax*4]
+        movsx   esi,ax
+        movsx   eax,dx
+        imul    eax,esi
+        mov_reg ebx,eax
+        sar     ebx,12
+        shr     ebx,19
+        add     ebx,eax
+        sar     ebx,13
+        mov     word ptr _awe32MIDIChannel[ecx+14],bx
+
+        sub     esi,esi
+        mov     ax,_awe32NumG
+        cmp     si,ax
+        jae     short bend_done
+bend_voice:
+        movzx   ecx,si
+        lea     ecx,[ecx+ecx*4]
+        shl     ecx,2
+        movzx   edx,word ptr _awe32GChannel[ecx]
+        sar     edx,8
+        cmp     dx,0ffh
+        je      short bend_next
+        and     dx,0fh
+        cmp     dx,di
+        jne     short bend_next
+        movzx   ecx,word ptr _awe32GChannel[ecx+12]
+        movsx   eax,bx
+        add     eax,ecx
+        cmp     eax,0ffffh
+        jl      short bend_write
+        mov     eax,0ffffh
+bend_write:
+        mov_reg ecx,esi
+        or      ch,8
+        push    ecx
+        movzx   eax,ax
+        push    eax
+        call    write_word
+        mov     ax,_awe32NumG
+bend_next:
+        inc     esi
+        cmp     si,ax
+        jb      short bend_voice
+bend_done:
+        sub     eax,eax
+        pop     ebx
+        pop     esi
+        pop     edi
+        leave
+        ret     12
+        nop
+        nop
+        nop
+
+; The 38h System Exclusive pattern selects one of eight presets.
+; Each 16-byte record supplies three words and two dwords.
+chorus_table    equ midi_data+300h
+set_chorus:
+        push    ebp
+        mov_reg ebp,esp
+        push    esi
+        mov     ax,[ebp+8]
+        ax_imm8 cmp,ax,8
+        jb      short chorus_preset
+        mov     ax,1
+        jmp     short chorus_done
+chorus_preset:
+        push    3409h
+        movzx   esi,ax
+        shl     esi,4
+        mov     ax,word ptr chorus_table[esi]
+        push    eax
+        call    write_word
+        push    340ch
+        mov     ax,word ptr chorus_table[esi+2]
+        push    eax
+        call    write_word
+        push    3603h
+        mov     ax,word ptr chorus_table[esi+4]
+        push    eax
+        call    write_word
+        push    1409h
+        push    dword ptr chorus_table[esi+8]
+        call    write_pair
+        push    140ah
+        push    dword ptr chorus_table[esi+12]
+        call    write_pair
+        push    140dh
+        push    8000h
+        call    write_pair
+        push    140eh
+        push    0
+        call    write_pair
+        sub     eax,eax
+chorus_done:
+        pop     esi
+        leave
+        ret     4
+        nop
+        nop
+
+; The 30h pattern uses 28 register selectors followed by eight rows
+; of 28 words. Each selector combines a bank index and a voice.
+reverb_select   equ midi_data+380h
+reverb_table    equ midi_data+39ch
+set_reverb:
+        push    ebp
+        mov_reg ebp,esp
+        sub     esp,8
+        push    edi
+        push    esi
+        mov     ax,[ebp+8]
+        ax_imm8 cmp,ax,8
+        jb      short reverb_preset
+        mov     ax,1
+        jmp     short reverb_done
+reverb_preset:
+        mov     word ptr [ebp-8],2400h
+        mov     word ptr [ebp-6],2600h
+        mov     word ptr [ebp-4],3400h
+        mov     word ptr [ebp-2],3600h
+        movzx   eax,ax
+        mov_reg edi,eax
+        shl     edi,3
+        sub     edi,eax
+        shl     edi,3
+        sub     esi,esi
+reverb_register:
+        mov_reg edx,esi
+        movsx   edx,dx
+        mov     al,byte ptr reverb_select[edx]
+        mov_reg ecx,eax
+        shr     cl,5
+        movzx   ecx,cl
+        lea     ecx,[ebp+ecx*2]
+        ax_imm8 and,ax,1fh
+        or      ax,[ecx-8]
+        push    eax
+        lea     eax,[edi+edx*2]
+        mov     ax,word ptr reverb_table[eax]
+        push    eax
+        call    write_word
+        inc     esi
+        cmp     si,28
+        jl      short reverb_register
+        sub     eax,eax
+reverb_done:
+        pop     esi
+        pop     edi
+        leave
+        ret     4
+        nop
+        nop
+
+; Two 24-byte entries hold a message pattern, argument offset and
+; callback. FEh consumes one arbitrary byte. FFh dispatches the match.
+sysex_table     equ midi_data+55ch
+AWE32SYSEX:
+        push    ebp
+        mov_reg ebp,esp
+        sub     esp,4
+        push    edi
+        push    esi
+        push    ebx
+        mov     ax,[ebp+8]
+        mov     esi,[ebp+12]
+        mov     dword ptr [ebp-4],0
+        jmp     short sysex_pattern
+        nop
+        nop
+        nop
+sysex_advance:
+        mov     [ebp-4],ecx
+sysex_pattern:
+        movzx   ecx,word ptr [ebp-4]
+        lea     ecx,[ecx+ecx*2]
+        shl     ecx,3
+        lea     edx,sysex_table[ecx]
+        sub     edi,edi
+        cmp     di,ax
+        jae     short sysex_next
+sysex_compare:
+        mov     bl,[edx]
+        cmp     bl,0feh
+        je      short sysex_wildcard
+        cmp     bl,0ffh
+        je      short sysex_apply
+        movzx   edi,di
+        cmp     bl,[esi+edi]
+        jne     short sysex_next
+sysex_wildcard:
+        inc     edi
+        inc     edx
+        cmp     di,ax
+        jb      short sysex_compare
+sysex_next:
+        mov     cx,[ebp-4]
+        inc     ecx
+        cmp     cx,2
+        jl      short sysex_advance
+        mov     ax,1
+        jmp     short sysex_done
+        nop
+        nop
+sysex_apply:
+        movzx   eax,word ptr sysex_table[ecx+16]
+        movzx   eax,byte ptr [esi+eax]
+        push    eax
+        call    dword ptr sysex_table[ecx+20]
+sysex_done:
+        pop     ebx
+        pop     esi
+        pop     edi
+        leave
+        ret     12
+        nop
+        nop
+        nop
+
+___midieng_ecode:
+        nosmart
+        lea     eax,midi_data+58ch
+        smart
+        ret
         nop
         end
