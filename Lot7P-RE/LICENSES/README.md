@@ -60,6 +60,14 @@ read, used the shared descriptors, and made the length adjustment wrap
 at 32 bits. [EPB's port declarations and arithmetic](https://github.com/fgsfds/EPB-RE/blob/e6f0e8fc3304e80f2119339dda911c621316aea6/src/audio/dma.c)
 provided a comparison.
 
+## MPU-401 MIDI output
+
+[The MPU-401 driver](../src/c/mpu401.c) adapts Apogee's MPU401.C by
+James R. Dose (January 1, 1994) from the Deer audio sources. It retains
+the Apogee notices and [GPL-2.0-or-later terms](GPL-2.0.txt). Lot7P uses
+its own port and delay storage, command-line lookup and callback order.
+The driver contains no music data.
+
 ## Sound Blaster error messages
 
 [The driver error switch](../src/c/blaster_message.c) follows the recovered

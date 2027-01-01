@@ -7140,7 +7140,7 @@ def audiolib_targets(fragment, unit, row, edition, start, defines, blob, pages, 
             layout_fields.insert(index, dict(symbol=label, target=1, width=4, delta=delta, sites=[site]))
 
     selectors = {"PROLOGUE": int(edition["name"] == "LTART000.DAT")} if stem == "configure_music_callbacks_0" else {}
-    if stem in ("audio_library_2b550", "audio_backend_query"):
+    if stem in ("audio_library_2b550", "audio_library_2da30", "audio_backend_query"):
         index = DOS_ORDER.index((edition["version"], edition["name"]))
         selectors = dict(PROLOGUE=index % 2, PATCHED=index // 2, LEADING_PADDING_BYTES=(0, 8, 12, 4)[index])
     if (edition.get("fields", row["fields"]) != layout_fields or edition["values"] != values
@@ -7153,6 +7153,8 @@ def audiolib_targets(fragment, unit, row, edition, start, defines, blob, pages, 
 # Offsets inside the original owners, independent of the compiler's
 # external symbol order. The PAS volume restore is a bare RET in Lot7P.
 AUDIO_SERVICE_ENTRIES = {
+    "FUNCTION_2F4EC": ("command_line_option_value", 96, 0, "53515256575589c6"),
+    "FUNCTION_3489D": ("ascii_to_integer", 81, 0, "5351528a10fec20f"),
     "FUNCTION_2F1B0": ("dma_error_message", 76, 16, "4083f803772d"),
     "FUNCTION_268E0": ("audio_backend_query", 168, 52, "4083f80c7767"),
     "FUNCTION_27BC4": ("audio_backend_query_27ba0", 3187, 36, "83c00283f808774b"),
@@ -7398,7 +7400,26 @@ def audio_service_targets(fragment, row, edition, start, version, name, defines,
         else:
             addresses[label] = (1, target, 4)
 
-    if stem == "audio_library_2b550":
+    if stem == "audio_library_2da30":
+        # Validate the caller's probe and all seven MIDI callback slots.
+        config = placed("configure_music_callbacks_1", 160)
+        direct_transfer(blob, pages, data_at, config + 5, b"\xe8", start + 184)
+        for index, (_, delta) in enumerate(fragment.callbacks):
+            site = config + 36 + 7 * index
+            opcode = b"\xc7\x02" if not index else bytes((0xc7, 0x42, index * 4))
+            if (blob[data_at+site-len(opcode):data_at+site] != opcode
+                    or blob[data_at+site:data_at+site+4] != (start+delta).to_bytes(4, "little")):
+                raise ValueError("Wrong MPU callback initializer")
+            require_canonical_page_fixups(pages, site, 4, {0: (1, start + delta, 4)})
+        state = placed("sound_driver_data", 2044) - page + 1976
+        option = placed("shared_data", 4008) - page + 2404
+        for offset, value in ((state, b"\x30\x03\0\0\xf4\x01\0\0"), (option, b"MPUDELAY\0")):
+            if (not 0 <= offset <= min(stored, layout.data_size, 0x10000) - len(value)
+                    or not blob.startswith(value, data_at + page + offset)):
+                raise ValueError("Wrong MPU port, timeout or option")
+            require_no_intersecting_fixups(pages, page + offset, len(value))
+        addresses.update(STATE_2728=(2, state, 2), STATE_272C=(2, state + 4, 2), STATE_F74=(2, option, 2))
+    elif stem == "audio_library_2b550":
         backend = placed("audio_backend_dispatch_2b608", 2365)
         if start + 184 != backend or placed("midi_channel_payload_lengths", 64) + 64 != start:
             raise ValueError("Wrong MIDI reader boundaries")
@@ -7494,6 +7515,22 @@ def audio_service_targets(fragment, row, edition, start, version, name, defines,
 
     expected, absolute, relative = audiolib_targets(fragment, unit, row, edition, start, defines,
                                                    blob, pages, data_at, addresses, entries)
+    if stem == "audio_library_2da30":
+        local = dict(((fragment.public, 0), *fragment.exports))
+        for fix in fragment.transfers:
+            target = start + local[fix.symbol]
+            op = b"\xe9" if fix.offset == 265 else b"\xe8"
+            direct_transfer(blob, pages, data_at, start + fix.offset - 1, op, target)
+            relative.append(dict(offset=fix.offset, symbol=fix.symbol, target_source=source, code_offset=target))
+        relative.sort(key=lambda field: field["offset"])
+        # Five short tail jumps and the pitch bend fall-through have no OMF fixups.
+        for pos in (288, 308, 328, 341, 353):
+            if blob[data_at+start+pos:data_at+start+pos+2] != bytes((0xeb, 372 - pos - 2)):
+                raise ValueError("Wrong short MPU transfer")
+            require_no_intersecting_fixups(pages, start + pos, 2)
+        if not blob.startswith(b"\x89\xd8\x53\x51\x52", data_at + start + 370):
+            raise ValueError("Wrong MPU sender fall-through")
+        require_no_intersecting_fixups(pages, start + 370, 5)
     if stem == "audio_library_2b550":
         relative.append(dict(offset=154, symbol="lot7p_midi_read_delta_", target_source=source,
                              code_offset=start + 40))

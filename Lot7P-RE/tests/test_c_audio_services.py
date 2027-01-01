@@ -17,6 +17,16 @@ from test_c_note_field import module
 
 # Unlinked output from the C files. No DOS tools or game inputs needed.
 CODE = {
+    "audio_library_2da30": bytes.fromhex(
+        "53515283ec048904248b0d00000000bbffff00004189ca29c0eca84074054b85db77f28a042489caee83c4045a595bc35351"
+        "52b8ff000000b9ffff00008b1d00000000e8000000004389da29c0eca88075144b89da29c0ec3dfe000000750631c05a595b"
+        "c3434985c977deb8ffffffff5a595bc3535152b83f000000b9ffff00008b1d00000000e8000000004389da29c0eca8807514"
+        "4b89da29c0ec3dfe000000750631c05a595bc3434985c977deb8feffffff5a595bc35289c2b800000000e80000000085c074"
+        "0ae800000000a300000000891500000000ba04000000e80000000085c07507e8000000005ac34a85d27feb5ac38d40000c80"
+        "e80000000089d0e80000000089d8e9000000008d40000c90e80000000089d0e80000000089d8eb528bc00ca0e80000000089"
+        "d0e80000000089d8eb3e8bc00cb0e80000000089d0e80000000089d8eb2a8bc00cc0e80000000089d0eb1d900cd0e8000000"
+        "0089d0eb11900ce0e80000000089d0e80000000089d853515283ec048904248b0d000000008b1d000000004185db760e89ca"
+        "29c0eca84074054b85db77f28a04248d51ffee83c4045a595bc3"),
     "audio_backend_query": bytes.fromhex(
         "42000000550000005b00000061000000670000006d00000073000000790000007f000000850000008b000000910000009b00"
         "00004083f80c77672eff248500000000a1000000004083f80c77542eff248500000000b800000000c3b800000000c3b80000"
@@ -53,8 +63,9 @@ STOP = "stop_music_device"
 FM = "configure_music_callbacks_0"
 LOAD = "load_sample_file"
 MIDI = "audio_library_2b550"
-START = {SB: 157868, FX: 146112, STOP: 149100, FM: 149436, LOAD: 139889, MIDI: 177488}
-ENTRY = {SB: 52, FX: 56, STOP: 24, FM: 0, LOAD: 0, MIDI: 0}
+MPU = "audio_library_2da30"
+START = {MPU: 186928, SB: 157868, FX: 146112, STOP: 149100, FM: 149436, LOAD: 139889, MIDI: 177488}
+ENTRY = {MPU: 0, SB: 52, FX: 56, STOP: 24, FM: 0, LOAD: 0, MIDI: 0}
 
 
 def extract(stem):
@@ -76,6 +87,8 @@ class AudioObjects(unittest.TestCase):
             self.assertEqual(fragment.data, code)
             self.assertEqual(entry.get("entry_offset", 0), offset)
             ranges = [[0, offset]] if offset else []
+            if stem == MPU:
+                ranges = [[245, 3], [269, 3], [290, 2], [310, 2], [330, 2], [343, 1], [355, 1]]
             if stem == SB:
                 ranges.append([167, 1])
             self.assertEqual(entry.get("data_ranges", []), ranges)
@@ -119,7 +132,8 @@ class AudioObjects(unittest.TestCase):
                 with self.assertRaises(ValueError, msg=(stem, i)):
                     build_c.extract_compiled(module(wrong), entry)
             bad = deepcopy(entry)
-            bad["mixed32"][0]["symbol"] = bad["mixed32"][1]["symbol"]
+            first = bad["mixed32"][0]
+            first["symbol"] = next(op["symbol"] for op in bad["mixed32"] if op["symbol"] != first["symbol"])
             with self.assertRaises(ValueError):
                 build_c.extract_compiled(module(records), bad)
         # Redirect the recursive REL32 to the adjacent text external.
@@ -188,6 +202,35 @@ class AudioLayout(unittest.TestCase):
         defines = dict(edition["calls"], CODE_BASE=START[stem], **edition.get("defines", {}))
         return qc.audio_service_targets(extract(stem), row, edition, START[stem],
                                         *qc.DOS_ORDER[0], defines, self.blob)
+
+    def test_mpu_callbacks_and_sender(self):
+        base, config, data = START[MPU], 149616, 61 * 4096
+        self.write(data + 10024, pack("<II", 0x330, 500))
+        self.write(data + 3956, b"MPUDELAY\0")
+        self.write(193772, bytes.fromhex("53515256575589c6"))
+        self.write(215197, bytes.fromhex("5351528a10fec20f"))
+        self.write(config + 5, b"\xe8" + pack("<i", base + 184 - config - 10))
+        for i, offset in enumerate((248, 272, 292, 312, 332, 344, 356)):
+            site = config + 36 + i * 7
+            opcode = bytes((0xc7, 0x42, i * 4)) if i else b"\xc7\x02"
+            self.write(site - len(opcode), opcode + pack("<I", base + offset))
+            self.pages[site // 4096].append((site % 4096, 1, base + offset, 4))
+
+        fields, _, relative = self.check(MPU)
+        self.assertEqual(sorted(fields), [11, 63, 131, 188, 207, 213, 383, 389])
+        self.assertEqual([r["code_offset"] - base for r in relative],
+                         [0, 0, 6844, 28269, 48, 116] + [372] * 13)
+        for site in (config + 6, config + 36, config + 78, data + 10024, data + 10028,
+                     data + 3956, base + 68, base + 264, base + 288, base + 370, 193772, 215197):
+            self.blob[self.at + site] ^= 1
+            with self.assertRaises(ValueError, msg=site):
+                self.check(MPU)
+            self.blob[self.at + site] ^= 1
+        page = self.pages[config // 4096]
+        at, obj, target, _ = page[-1]
+        page[-1] = at, obj, target, 2
+        with self.assertRaises(ValueError):
+            self.check(MPU)
 
     def test_midi_reader_entries_and_backend(self):
         backend, delta = 177672, 177528

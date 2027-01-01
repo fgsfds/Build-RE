@@ -610,6 +610,26 @@ class MidiTracksFragment(Mixed32Fragment):
         return Rel32Fragment(data, (self.delta,)).bind({self.delta.define: self.exports[0][1]})
 
 
+class MpuFragment(Mixed32Fragment):
+    """WCC emits 17 external references to publics defined in this object."""
+    public = "lot7p_mpu_command_"
+    callbacks = tuple((f"lot7p_music1_slot{i}_", offset)
+                      for i, offset in enumerate((248, 272, 292, 312, 332, 344, 356)))
+    exports = (("lot7p_mpu_reset_", 48), ("lot7p_mpu_uart_", 116),
+               ("lot7p_probe_music_backend_1_", 184), *callbacks, ("lot7p_mpu_send_", 372))
+    transfers = tuple(Rel32Binding(site, name, name, "src/game/audio_library_2da30.asm")
+                      for name, sites in ((public, (68, 136)),
+                                          ("lot7p_mpu_reset_", (223,)),
+                                          ("lot7p_mpu_uart_", (232,)),
+                                          ("lot7p_mpu_send_", (251, 258, 265, 275, 282, 295, 302,
+                                                               315, 322, 335, 347, 359, 366)))
+                      for site in sites)
+
+    def bind(self, defines):
+        targets = dict(((self.public, 0), *self.exports))
+        return Rel32Fragment(super().bind(defines), self.transfers).bind(targets)
+
+
 class StopMusicFragment(SwitchTableFragment):
     entry_offset = 24
     internal_targets = tuple((4*i, t) for i, t in enumerate((86, 101, 76, 121, 91, 116))) + ((72, 0),)
@@ -621,6 +641,18 @@ def audio_service_operands(*rows):
 
 
 AUDIO_SERVICES = {
+    "audio_library_2da30": (MpuFragment.public, audio_service_operands(
+        (11, "abs32", "_lot7p_mpu_port", "STATE_2728", "sound_driver_data"),
+        (63, "abs32", "_lot7p_mpu_port", "STATE_2728", "sound_driver_data"),
+        (131, "abs32", "_lot7p_mpu_port", "STATE_2728", "sound_driver_data"),
+        (188, "abs32", "_lot7p_mpu_delay_option", "STATE_F74", "shared_data"),
+        (193, "rel32", "lot7p_command_line_option_value_", "FUNCTION_2F4EC", "command_line_option_value"),
+        (202, "rel32", "lot7p_ascii_to_integer_", "FUNCTION_3489D", "ascii_to_integer"),
+        (207, "abs32", "_lot7p_mpu_delay", "STATE_272C", "sound_driver_data"),
+        (213, "abs32", "_lot7p_mpu_port", "STATE_2728", "sound_driver_data"),
+        (383, "abs32", "_lot7p_mpu_port", "STATE_2728", "sound_driver_data"),
+        (389, "abs32", "_lot7p_mpu_delay", "STATE_272C", "sound_driver_data")),
+        "cc26486c21d3edd69bcfbab62fa859345e8262b5483c4a4c439cb497589b5550", 426),
     "audio_library_2b550": ("lot7p_midi_read_number_", audio_service_operands(
         (118, "abs32", "_lot7p_midi_active_tracks", "STATE_EF218", "audio_backend_dispatch_2b608"),
         (124, "abs32", "_lot7p_midi_tracks", "STATE_EF1D0", "audio_backend_dispatch_2b608"),
@@ -699,7 +731,8 @@ AUDIO_SERVICE_SWITCHES = {
     "fx_error_message": FxErrorFragment,
     "stop_music_device": StopMusicFragment,
 }
-AUDIO_SERVICE_FRAGMENTS = {**AUDIO_SERVICE_SWITCHES, "audio_library_2b550": MidiTracksFragment}
+AUDIO_SERVICE_FRAGMENTS = {**AUDIO_SERVICE_SWITCHES, "audio_library_2b550": MidiTracksFragment,
+                           "audio_library_2da30": MpuFragment}
 AUDIO_SERVICE_HEADERS = {"configure_music_callbacks_0": "musiccfg.h", "load_sample_file": "artio.h"}
 
 
@@ -716,6 +749,12 @@ def audio_service_records(stem, code):
     end = {"audio_backend_query": "lot7p_blaster_message_end_",
            "configure_music_callbacks_0": "lot7p_music_config0_end_", "stop_music_device": "lot7p_stop_music_end_"}
     exports = ((end[stem], size),) if stem in end else ()
+    if stem == "audio_library_2da30":
+        # The first eight PUBDEFs precede the second group of EXTDEFs.
+        # Preserve that boundary as well as both LEDATA cuts.
+        fields = sorted((*operands, *MpuFragment.transfers), key=lambda op: op.offset)
+        return framed_external_records(public, code, fields, None, audio_service_sources(stem),
+                                       (173, 346), exports=MpuFragment.exports, public_split=(173, 8))
     if switch is FxErrorFragment:
         operands = (*operands, switch.recursive)
     elif stem == "audio_library_2b550":
@@ -3955,15 +3994,20 @@ def voice_sources(symbol):
 
 def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attributes=0x69,
                             entry_offset=0, internal=(),
-                            exports=(), bss_size=0, bss_attributes=0xa9):
+                            exports=(), bss_size=0, bss_attributes=0xa9, public_split=None):
     """Watcom flat CODE. Require the exact LEDATA partition and file-wide external ordinals."""
     module = code + (bytes.fromhex("5589e589ec5dc3") if tail else b"")
     publics = b"\2\1" + named_record(symbol) + entry_offset.to_bytes(4, "little") + b"\0"
-    for name, position in exports:
+    for index, (name, position) in enumerate(exports, 1):
+        if public_split and index == public_split[1]:
+            first_publics = publics
+            publics = b"\2\1"
         publics += named_record(name) + position.to_bytes(4, "little") + b"\0"
     if tail:
         publics += named_record(tail) + len(code).to_bytes(4, "little") + b"\0"
 
+    if public_split and (public_split[0] not in cuts or not 1 <= public_split[1] <= len(exports)):
+        raise ValueError("Invalid Watcom public split")
     body = []
     ordinals = {}
     operands = [(b.offset, b) for b in bindings]
@@ -3975,6 +4019,8 @@ def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attr
         operands.sort(key=lambda item: item[0])
     begin = 0
     for end in (*cuts, len(module)):
+        if public_split and begin == public_split[0]:
+            body.append((0x91, first_publics))
         names = bytearray()
         fixups = bytearray()
         for site, b in operands:

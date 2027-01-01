@@ -367,6 +367,10 @@ def audio_service_entry(stem):
                  profile=profile, mixed32=declared_external_operands(operands))
     if stem == "audio_library_2b550":
         entry["source"] = "src/c/midi_tracks.c"
+    if stem == "audio_library_2da30":
+        entry["source"] = "src/c/mpu401.c"
+        # Unreachable Watcom alignment between probe and callback entries.
+        entry["data_ranges"] = [[245, 3], [269, 3], [290, 2], [310, 2], [330, 2], [343, 1], [355, 1]]
     if stem in AUDIO_SERVICE_SWITCHES:
         offset = AUDIO_SERVICE_SWITCHES[stem].entry_offset
         entry.update(entry_offset=offset, data_ranges=[[0, offset]])
@@ -2284,6 +2288,7 @@ REPLACEMENTS = {
     "src/game/configure_music_callbacks_0.asm": audio_service_entry("configure_music_callbacks_0"),
     "src/game/load_sample_file.asm": audio_service_entry("load_sample_file"),
     "src/game/audio_library_2b550.asm": audio_service_entry("audio_library_2b550"),
+    "src/game/audio_library_2da30.asm": audio_service_entry("audio_library_2da30"),
     "src/game/initialize_audio.asm": game_audio_entry("initialize_audio"),
     "src/game/audio_interrupt.asm": game_audio_entry("audio_interrupt"),
     "src/game/mix_audio_samples.asm": game_audio_entry("mix_audio_samples"),
